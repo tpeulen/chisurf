@@ -128,7 +128,8 @@ def _setup_metadata(name: str, setup: dict) -> dict:
         {"id": i + 1, "setup_id": name, "name": det_name,
          "channels": json.dumps([int(c) for c in det.get("chs") or det.get("channels") or []]),
          "micro_time_ranges": json.dumps(det.get("micro_time_ranges") or []),
-         "g_factor": det.get("g_factor", 1.0), "l1": det.get("l1", 0.0), "l2": det.get("l2", 0.0)}
+         "g_factor": det.get("g_factor", 1.0), "l1": det.get("l1", 0.0), "l2": det.get("l2", 0.0),
+         **({"g_factor_channels": json.dumps(det["g_factor_channels"])} if det.get("g_factor_channels") else {})}
         for i, (det_name, det) in enumerate((setup.get("detectors") or {}).items())
     ]
     meta: dict[str, Any] = {"mmfdb_setup": head, "mmfdb_setup_detector_channel": channels}
@@ -148,7 +149,9 @@ def _setup_from_metadata(meta: dict) -> tuple[str, dict]:
         row["name"]: {"chs": json.loads(row.get("channels") or "[]"),
                       "micro_time_ranges": json.loads(row.get("micro_time_ranges") or "[]"),
                       "g_factor": float(row.get("g_factor") or 1.0),
-                      "l1": float(row.get("l1") or 0.0), "l2": float(row.get("l2") or 0.0)}
+                      "l1": float(row.get("l1") or 0.0), "l2": float(row.get("l2") or 0.0),
+                      **({"g_factor_channels": json.loads(row["g_factor_channels"])}
+                         if row.get("g_factor_channels") else {})}
         for row in meta.get("mmfdb_setup_detector_channel") or []
     }
     windows = {row["name"]: [float(row["start"]), float(row["end"])]
