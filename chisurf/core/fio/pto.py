@@ -1217,7 +1217,8 @@ class Measurement:
         ----------
         metadata : mapping or str
             Either ``{category: {item: value}}`` — for example
-            ``{"flr_sample": {"sample_description": "Cy3B-Cy5 dsDNA"}}`` — or a
+            ``{"flr_sample": {"sample_description": "Cy3B-Cy5 dsDNA"}}`` — with a
+            list of such rows for a category with several (a loop), or a
             ready-made mmCIF text block, which is written as it is.
         name : str, optional
             Label for the object.
@@ -1248,6 +1249,22 @@ class Measurement:
             mime_type="chemical/x-cif",
         )
         return uid
+
+    def set_profile(self, profile: str, version: int = 1) -> None:
+        """Name the container's profile (root tags ``chisurf.profile`` and
+        ``chisurf.profile_version``): what the data type register sorts it by."""
+        self._require_writable()
+        self._text(0, "chisurf.profile", profile)
+        self._text(0, "chisurf.profile_version", str(int(version)))
+
+    def metadata_categories(self) -> dict[str, list[dict[str, str]]]:
+        """The metadata block read back as ``{category: [row, ...]}``.
+
+        Every category is a list of rows, one row for a plain category; values
+        are the text as written (``.`` and ``?`` read as ``""``). Only the
+        subset of mmCIF :meth:`put_metadata` writes is read.
+        """
+        return _cif_to_metadata(self.metadata())
 
     def metadata(self) -> str:
         """Return the measurement's mmCIF metadata block, or ``""``.
@@ -2360,13 +2377,72 @@ def _metadata_to_cif(metadata: Mapping[str, Mapping[str, Any]]) -> str:
                 f"{cat!r} is not a category in the loaded dictionaries; add it "
                 "to the MMFDB extension before writing it"
             )
-        for item, value in items.items():
-            full = f"_{cat}.{item}"
-            if _VOCABULARY.get_item(full) is None:
-                raise PtoMfdbError(f"{full!r} is not a declared item")
-            lines.append(f"{full}   {_cif_value(value)}")
+        rows = [items] if isinstance(items, Mapping) else list(items)
+        names = list(dict.fromkeys(k for row in rows for k in row))
+        for item in names:
+            if _VOCABULARY.get_item(f"_{cat}.{item}") is None:
+                raise PtoMfdbError(f"'_{cat}.{item}' is not a declared item")
+        if isinstance(items, Mapping):
+            lines += [f"_{cat}.{item}   {_cif_value(items[item])}" for item in names]
+        else:
+            lines += ["loop_"] + [f"_{cat}.{item}" for item in names]
+            lines += [" ".join(_cif_value(row.get(item)) for item in names) for row in rows]
         lines.append("#")
     return "\n".join(lines) + "\n"
+
+
+def _cif_to_metadata(text: str) -> dict[str, list[dict[str, str]]]:
+    """Read the mmCIF subset :func:`_metadata_to_cif` writes: plain items and loops whose rows
+    are one line each."""
+    out: dict[str, list[dict[str, str]]] = {}
+    value = lambda v: "" if v in (".", "?") else v  # noqa: E731
+    lines = [ln for ln in text.splitlines() if ln.strip() and not ln.startswith(("#", "data_"))]
+    i = 0
+    while i < len(lines):
+        if lines[i].strip() == "loop_":
+            i += 1
+            names = []
+            while i < len(lines) and lines[i].startswith("_") and len(lines[i].split()) == 1:
+                names.append(lines[i].strip())
+                i += 1
+            cat = names[0][1:].split(".", 1)[0]
+            rows = out.setdefault(cat, [])
+            while i < len(lines) and not lines[i].startswith("_") and lines[i].strip() != "loop_":
+                tokens = _cif_tokens(lines[i])
+                rows.append({n.split(".", 1)[1]: value(t) for n, t in zip(names, tokens)})
+                i += 1
+            continue
+        key, rest = lines[i].split(None, 1) if " " in lines[i].strip() else (lines[i].strip(), "")
+        cat, item = key[1:].split(".", 1)
+        tokens = _cif_tokens(rest)
+        rows = out.setdefault(cat, [{}])
+        rows[0][item] = value(tokens[0] if tokens else "")
+        i += 1
+    return out
+
+
+def _cif_tokens(line: str) -> list[str]:
+    """Split one mmCIF line into values; a quote closes only where whitespace or the line end
+    follows it, so ``'it's'`` is one value."""
+    out, i, n = [], 0, len(line)
+    while i < n:
+        if line[i].isspace():
+            i += 1
+            continue
+        q = line[i]
+        if q in "'\"":
+            j = i + 1
+            while j < n and not (line[j] == q and (j + 1 == n or line[j + 1].isspace())):
+                j += 1
+            out.append(line[i + 1:j])
+            i = j + 1
+        else:
+            j = i
+            while j < n and not line[j].isspace():
+                j += 1
+            out.append(line[i:j])
+            i = j
+    return out
 
 
 def _cif_value(value: Any) -> str:
@@ -2380,7 +2456,7 @@ def _cif_value(value: Any) -> str:
     text = str(value)
     if not text:
         return "."
-    if any(c in text for c in " \t'\"") or text.startswith(("_", "#", ";")):
+    if any(c in text for c in " \t'\"") or text.startswith(("_", "#", ";", "[", "$")):
         if "\n" in text:
             return "\n;" + text + "\n;"
         quote = "'" if '"' not in text else '"'
