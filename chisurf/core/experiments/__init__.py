@@ -1,5 +1,3 @@
-import pathlib
-
 import chisurf.core.experiments.deer
 import chisurf.core.experiments.fcs
 import chisurf.core.experiments.globalfit
@@ -8,54 +6,11 @@ import chisurf.core.experiments.modelling
 import chisurf.core.experiments.pda2c
 import chisurf.core.experiments.tcspc
 from chisurf.core.experiments.core import Experiment
-from chisurf.core.settings import get_path
-
-def get_experiment_config_files() -> tuple[pathlib.Path, pathlib.Path]:
-    """The register that declares the experiments, and the deprecated per-user override file.
-
-    The experiments (readers and models of each) are declared in the data-type register
-    (:func:`chisurf.core.registry.data_types.experiments_config`). A user file
-    ``experiment_configs.yaml`` in the settings directory is no longer read
-    (:func:`warn_deprecated_user_config`); its path is resolved here so it can be reported and
-    removed.
-
-    Returns
-    -------
-    tuple of pathlib.Path
-        ``(register, user)``.
-    """
-    from chisurf.core.registry import data_types
-
-    return data_types._FILE, pathlib.Path(get_path("settings")) / "experiment_configs.yaml"
-
-
-_WARNED: set = set()
-
-
-def warn_deprecated_user_config() -> bool:
-    """Log once that a user ``experiment_configs.yaml`` is no longer read; whether one exists.
-
-    The experiments come from the data-type register alone. What people customised in that file
-    (a reader's settings) is remembered per file type by the settings window of a dropped file;
-    onboarding's *Update experiments* removes the old file.
-    """
-    _register, user = get_experiment_config_files()
-    if not user.is_file():
-        return False
-    if str(user) not in _WARNED:
-        _WARNED.add(str(user))
-        import logging
-
-        logging.getLogger(__name__).warning(
-            "%s is deprecated and ignored: experiments come from the data-type register "
-            "(chisurf/core/registry/data_types.json). Remove the file (onboarding: Update experiments).",
-            user,
-        )
-    return True
 
 
 def packaged_experiment_config() -> dict:
-    """The experiments the register declares (see :func:`get_experiment_config_files`)."""
+    """The experiments the data-type register declares, in the mapping layout the loaders read
+    (:func:`chisurf.core.registry.data_types.experiments_config`)."""
     from chisurf.core.registry.data_types import experiments_config
 
     return experiments_config()
@@ -73,7 +28,6 @@ def load_experiment_types():
     entry.
     """
     config = packaged_experiment_config()
-    warn_deprecated_user_config()
 
     experiment_types: dict[str, Experiment] = {}
 

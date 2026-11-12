@@ -30,7 +30,6 @@ STEPS = [
     "Welcome",
     "Settings",
     "Fix / Initialize",
-    "Experiments",
     "Dependencies",
     "Detector setup",
     "FCS channels",
@@ -271,18 +270,6 @@ def test_failing_copy_is_reported_not_raised(model, monkeypatch):
     assert model.repair_ok is False and "disk full (test)" in model.repair_message
 
 
-def test_update_experiments_removes_only_the_override(model, hermetic):
-    target = hermetic / "experiment_configs.yaml"
-    target.write_text("old: 1\n")
-    other = hermetic / "settings_colors.yaml"
-    other.write_text("keep: 1\n")
-    model.update_experiments()
-    assert model.repair_ok and "updated" in model.repair_message
-    assert not target.exists() and other.read_text() == "keep: 1\n"
-    model.update_experiments()
-    assert "already up to date" in model.repair_message
-
-
 def test_open_settings_folder_opens_the_user_folder(model, hermetic):
     model.open_settings_dir()
     assert hermetic.opened == [hermetic]
@@ -345,13 +332,13 @@ def test_detector_editor_is_the_shared_editor_and_lists_saved_setups(app):
 
 
 def test_saved_detector_setup_marks_the_step_and_is_stored(app):
-    app.model.go_to(5)
+    app.model.go_to(4)
     frames(app)
-    assert app.model.step_complete(5) is False
+    assert app.model.step_complete(4) is False
     editor = app.detector
     editor.toolbar.save("lab")
     app.model.refresh_completion()
-    assert app.model.step_complete(5) is True
+    assert app.model.step_complete(4) is True
     assert "lab" in editor.model.refresh_setups()
     assert editor.model.setups["lab"]["detectors"]["G|G"]["chs"] == [8, 0, 3]
 
@@ -362,18 +349,18 @@ def test_fcs_editor_saves_a_pair_and_marks_the_step(app):
     fcs.model.reload_setups()
     fcs.select_setup("lab")
     assert fcs.model.channel_names == ["G|G", "R|G", "R|R"]
-    assert app.model.step_complete(6) is False
+    assert app.model.step_complete(5) is False
     fcs.channel_a, fcs.channel_b = "G|G", "R|R"
     fcs.add_pair()
     fcs.save()
     app.model.refresh_completion()
-    assert app.model.step_complete(6) is True
+    assert app.model.step_complete(5) is True
     assert fcs.model.pairs[0]["channel_a"] == "G|G" and fcs.model.pairs[0]["channel_b"] == "R|R"
     assert app.model.has_fcs_setups is True
 
 
 def test_fcs_close_goes_on_to_the_last_step(app):
-    app.model.go_to(6)
+    app.model.go_to(5)
     fcs = app.fcs_editor()
     fcs.request_close()
     assert app.model.step == len(STEPS) - 1
@@ -382,10 +369,10 @@ def test_fcs_close_goes_on_to_the_last_step(app):
 def test_editors_are_built_on_first_use_only(app):
     frames(app)
     assert app.detector is None and app.fcs is None
-    app.model.go_to(5)
+    app.model.go_to(4)
     frames(app)
     assert app.detector is not None and app.fcs is None
-    app.model.go_to(6)
+    app.model.go_to(5)
     frames(app)
     assert app.fcs is not None
 
@@ -407,7 +394,6 @@ def test_every_spec_key_exists_on_the_model(model, app):
         "welcome",
         "settings",
         "fix",
-        "experiments",
         "dependencies",
         "detector",
         "fcs",
@@ -486,11 +472,10 @@ def test_every_step_draws_empty_and_populated(size, app):
         0: "Welcome to ChiSurf",
         1: "Settings status",
         2: "Create missing files",
-        3: "Update experiments",
-        4: "Optional dependencies",
-        5: "Detector setup",
-        6: "FCS channels",
-        7: "Open Plugin Manager",
+        3: "Optional dependencies",
+        4: "Detector setup",
+        5: "FCS channels",
+        6: "Open Plugin Manager",
     }
     for index in range(len(STEPS)):
         app.model.go_to(index)
@@ -524,28 +509,28 @@ def test_restore_question_is_drawn_and_declined_by_keep(app, hermetic):
 
 
 def test_finish_closes_the_window(app):
-    app.model.go_to(7)
+    app.model.go_to(6)
     assert click(app, "Finish")
     assert app.model.finished
     assert app.close_requested
 
 
 def test_repair_outcome_is_drawn_green_or_red(app, monkeypatch):
-    app.model.go_to(3)
-    app.model.update_experiments()
+    app.model.go_to(2)
+    app.model.create_missing()
     assert app.model.repair_message in " ".join(frames(app).strings)
 
 
 # --------------------------------------------------------------- persistence
 def test_settings_round_trip(app):
-    app.model.go_to(4)
+    app.model.go_to(3)
     saved = json.loads(json.dumps(app.export_settings()))
-    assert saved["step"] == 4
+    assert saved["step"] == 3
     from chisurf.plugins.core.boarding.app import BoardingApp
 
     other = BoardingApp()
     other.restore_settings(saved)
-    assert other.model.step == 4 and other.model.title == "Dependencies"
+    assert other.model.step == 3 and other.model.title == "Dependencies"
     other.restore_settings({"step": "garbage"})
     assert other.model.step == 0
     other.restore_settings({"step": 99})
@@ -573,12 +558,12 @@ sys.meta_path.insert(0, BlockQt())
 from emtk.testing import RecordingPainter
 from chisurf.plugins.core.boarding.app import make_app
 app = make_app()
-for i in range(8):
+for i in range(7):
     app.model.go_to(i)
     for _ in range(3):
         app.draw(RecordingPainter(), 0, 0, 1200, 800)
 app.model.open_settings_editor(); app.model.open_help(); app.model.open_plugin_manager()
-app.model.create_missing(); app.model.update_experiments()
+app.model.create_missing()
 bad = sorted(m for m in sys.modules if m == 'chisurf.gui' or m.startswith('chisurf.gui.'))
 assert not bad, bad[:5]
 print('QT-FREE OK')

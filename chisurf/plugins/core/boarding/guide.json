@@ -20,12 +20,6 @@
       "await": {"hint": "Go to the Fix / Initialize step and press Create missing files."}
     },
     {
-      "title": "New fitting models",
-      "text": "<b>Update experiments</b> copies the packaged model list over yours so new models show up in the add-fit list. Restart ChiSurf afterwards.",
-      "target": {"name": "update_experiments"},
-      "await": {"hint": "Go to the Experiments step and press Update experiments."}
-    },
-    {
       "title": "Describe your detectors",
       "text": "The <b>Detector setup</b> step hosts the channel-definition editor. Set up the routing channels and PIE windows once for your hardware and press <b>Save</b>; the step then gets its check mark.",
       "target": {"name": "detector_save"}

@@ -60,10 +60,9 @@ def resolve_class(class_path: str | None) -> type | None:
 
 
 def _experiment_config() -> dict[str, Any]:
-    """The experiments the register declares (a user override file is deprecated and ignored)."""
-    from chisurf.core.experiments import packaged_experiment_config, warn_deprecated_user_config
+    """The experiments the data-type register declares."""
+    from chisurf.core.experiments import packaged_experiment_config
 
-    warn_deprecated_user_config()
     return packaged_experiment_config() or {}
 
 

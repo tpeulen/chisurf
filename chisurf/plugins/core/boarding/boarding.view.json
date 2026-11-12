@@ -63,22 +63,6 @@
           ]
         },
         {
-          "title": "Experiments",
-          "icon": "🧪",
-          "subtitle": "Update experiment/model configuration so new models appear.",
-          "sections": [
-            {"type": "info", "source": "experiments_intro_html", "height": 120},
-            {
-              "type": "button_row",
-              "buttons": [
-                {"label": "🔁 Update experiments", "action": "update_experiments",
-                 "description": "Remove your experiment overrides (experiment_configs.yaml) so every shipped fitting model shows up. Requires a restart."}
-              ]
-            },
-            {"type": "info", "source": "repair_status_html", "height": 60}
-          ]
-        },
-        {
           "title": "Dependencies",
           "icon": "📦",
           "subtitle": "Check optional Python packages used by specific features.",

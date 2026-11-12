@@ -353,28 +353,6 @@ def build_deps_html() -> str:
     )
 
 
-def update_experiment_config() -> tuple[bool, str]:
-    """Remove the deprecated user ``experiment_configs.yaml``.
-
-    The experiments (readers and models of each) come from the data-type register alone; the
-    old user file is ignored and reported at start-up until it is gone. Other settings are
-    untouched.
-
-    Returns
-    -------
-    tuple of (bool, str)
-        ``(ok, message)``.
-    """
-    try:
-        target = cs.core.settings.get_path("settings") / "experiment_configs.yaml"
-        if not target.exists():
-            return True, "Experiment configuration already up to date."
-        target.unlink()
-        return True, "Experiment configuration updated: the old experiment_configs.yaml was removed."
-    except Exception as e:
-        return False, str(e)
-
-
 def copy_defaults(overwrite: bool) -> tuple[bool, str]:
     """Copy packaged default settings into the user folder; return ``(ok, message)``.
 

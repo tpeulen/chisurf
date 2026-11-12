@@ -17,12 +17,12 @@ def test_view_spec_is_a_wizard_of_steps() -> None:
     assert len(spec.sections) == 1
     wiz = spec.sections[0]
     assert isinstance(wiz, WizardSection)
-    assert len(wiz.steps) == 8
+    assert len(wiz.steps) == 7
     assert all(isinstance(s, WizardStepSection) for s in wiz.steps)
     titles = [s.title for s in wiz.steps]
     assert titles[0] == "Welcome"
     assert "FCS channels" in titles
-    assert "Experiments" in titles
+    assert "Experiments" not in titles
 
 
 def test_every_reference_resolves_on_the_model() -> None:

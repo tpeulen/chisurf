@@ -141,32 +141,6 @@
     },
     {
       "type": "panel",
-      "title": "Experiments",
-      "name": "experiments",
-      "description": "Re-sync the fitting-model list so new models appear.",
-      "sections": [
-        {
-          "type": "custom", "key": "markdown",
-          "description": "What updating the experiment configuration does.",
-          "options": {"source": "experiments_intro_html"}
-        },
-        {
-          "type": "button_row",
-          "description": "Remove your experiment overrides so the shipped experiments and models apply.",
-          "buttons": [
-            {"action": "update_experiments", "label": "Update experiments",
-             "description": "Remove your experiment overrides (experiment_configs.yaml) so every shipped fitting model shows up. Requires a restart."}
-          ]
-        },
-        {
-          "type": "custom", "key": "repair_status",
-          "description": "The outcome of the last create, restore or update action.",
-          "options": {}
-        }
-      ]
-    },
-    {
-      "type": "panel",
       "title": "Dependencies",
       "name": "dependencies",
       "description": "Which optional Python packages are importable.",

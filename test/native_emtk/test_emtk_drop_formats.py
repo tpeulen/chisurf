@@ -45,11 +45,15 @@ def shell(tmp_path, monkeypatch):
     return app
 
 
-def _settle(shell, driver):
-    for _ in range(300):
-        if all(h.build is None for h in shell.hosted.values()):
+def _settle(shell, driver, ready=lambda: True):
+    import time
+
+    end = time.monotonic() + 60
+    while time.monotonic() < end:
+        if all(h.build is None for h in shell.hosted.values()) and ready():
             break
         driver.frame(1)
+        time.sleep(0.01)
     driver.frame(2)
 
 
@@ -78,7 +82,7 @@ def test_an_unclear_file_opens_the_curve_dock_and_the_written_set_is_dropped_in(
     np.savetxt(paired, np.random.default_rng(0).poisson(30, 1024))
     info.write_text(INFO, encoding="latin-1")
     assert shell._map_dropped("formats", [str(paired)], [str(info)], "any_decay")
-    _settle(shell, driver)
+    _settle(shell, driver, lambda: _formats(shell) is not None and bool(_formats(shell).curves.rows))
     m = _formats(shell).curves
     assert m.setup["detectors"]["G|G"]["chs"] == [1, 0] and len(m.rows) == 1
     m.layout, m.dx = "halves", 0.064

@@ -24,7 +24,7 @@ def test_native_boarding_steps_and_state_roundtrip():
     app.model.go_to(4)
     assert app.export_settings()["step"] == 4
     other = BoardingApp()
-    other.restore_settings({"step": 7})
+    other.restore_settings({"step": 6})
     assert other.model.step_id == "finish"
 
 

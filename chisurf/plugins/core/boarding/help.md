@@ -17,7 +17,6 @@ step without one still has something to do. Click a step to go there, or use **B
 | **Welcome** | Says what the wizard is for. **Open settings folder** shows your settings in the file manager. |
 | **Settings** | A table of the settings files and stores: **OK**, **MISSING**, the metadata store and how many detector and FCS setups exist. **Refresh** re-checks; **Open settings editor** opens the settings editor of the main window. |
 | **Fix / Initialize** | **Create missing files** writes only files that do not exist yet. **Restore defaults (overwrite)** replaces your settings files by the packaged defaults and asks first, because settings you changed are lost. |
-| **Experiments** | **Update experiments** removes your `experiment_configs.yaml` overrides so every shipped fitting model appears. Restart ChiSurf afterwards. |
 | **Dependencies** | Which optional packages import (TTTR reading, plotting, Markdown, the 3D viewer). A missing one only disables the feature that needs it. |
 | **Detector setup** | The editor of the Setup: Channel Definition tool: routing channels, PIE windows, timing, TAC corrections and the optical setup of your instrument. It is checked once a setup is saved. |
 | **FCS channels** | The editor of the Setup: FCS Definitions tool: which logical channels, or channel pairs, a correlation uses. It is checked once a preset is saved. |

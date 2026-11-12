@@ -1,10 +1,10 @@
 """Qt-free state of the onboarding wizard drawn by :mod:`.app`.
 
-``boarding.view.json`` declares the wizard as an AutoForm ``wizard`` section: eight steps in a
+``boarding.view.json`` declares the wizard as an AutoForm ``wizard`` section: seven steps in a
 navigation list with a check mark for each completed step, a Back / Next bar and a Finish button
 on the last step. This model is that stepper without a toolkit. It extends :class:`~.view_model.BoardingViewModel`, which
-already holds the texts, the settings-folder actions (create missing files, restore defaults,
-update experiments) and the completion booleans; every file is read and written through
+already holds the texts, the settings-folder actions (create missing files, restore defaults)
+and the completion booleans; every file is read and written through
 :mod:`.utils`.
 
 On top of the view model:
@@ -54,11 +54,6 @@ STEPS: tuple[Step, ...] = (
         "fix",
         "Fix / Initialize",
         "Create missing settings files or restore packaged defaults.",
-    ),
-    Step(
-        "experiments",
-        "Experiments",
-        "Update experiment/model configuration so new models appear.",
     ),
     Step(
         "dependencies",

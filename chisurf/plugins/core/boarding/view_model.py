@@ -117,17 +117,6 @@ class BoardingViewModel:
         """Return the outcome of the last create/restore action (HTML)."""
         return self._repair_status_html
 
-    def experiments_intro_html(self) -> str:
-        """Return the experiment-update-step explanation (HTML)."""
-        return (
-            "<p>The experiments and their fitting models ship with ChiSurf. An old "
-            "<code>experiment_configs.yaml</code> in your settings folder is no longer read; "
-            "updating removes it.</p>"
-            "<p>All other settings are left untouched.</p>"
-        )
-
-    # ── completion booleans (complete_when) ────────────────────────────
-    @property
     def settings_ok(self) -> bool:
         """Whether the user settings folder exists; the main settings file is optional overrides."""
         return utils.settings_paths()["user_settings_dir"].exists()
@@ -155,11 +144,6 @@ class BoardingViewModel:
     def overwrite_defaults(self) -> None:
         """Overwrite the user settings files with the packaged defaults."""
         ok, msg = utils.copy_defaults(overwrite=True)
-        self._set_repair_status(ok, msg)
-
-    def update_experiments(self) -> None:
-        """Re-sync the user experiment configuration so new models appear."""
-        ok, msg = utils.update_experiment_config()
         self._set_repair_status(ok, msg)
 
     def _set_repair_status(self, ok: bool, msg: str) -> None:
