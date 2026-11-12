@@ -1,0 +1,40 @@
+{
+  "window": {"width": 1250, "height": 820},
+  "title": "Legacy Decay Import",
+  "sections": [
+    {"type": "info", "key": "status", "source": "status_text",
+     "description": "What was read, mapped or written last."},
+    {"type": "panel", "title": "Setup", "sections": [
+      {"type": "choice", "attr": "setup_name", "label": "Detector setup", "options_source": "setup_options",
+       "description": "The setup the decays were measured with: its detectors and their routing channels, parallel first (chs[0::2] VV, chs[1::2] VH)."},
+      {"type": "value", "attr": "info_path", "label": "Paris info file", "kind": "file",
+       "description": "A Paris/Margarita info.txt: its green/red/yellow ch# entries, g factors, l1/l2 and TAC calibration become a setup."},
+      {"type": "button_row", "buttons": [
+        {"action": "read_info_file", "label": "Read setup from info file",
+         "description": "Take the setup the info file states and select it."}]}
+    ]},
+    {"type": "panel", "title": "Files", "sections": [
+      {"type": "choice", "attr": "layout", "label": "Layout", "options_source": "layout_options",
+       "description": "How a file holds its decays. auto: a ChiSurf VV/VH footer names its channels, otherwise every count column is one decay. halves: one column, the first half VV, the second VH."},
+      {"type": "value", "attr": "dt_ns", "label": "Bin width [ns]", "kind": "float",
+       "description": "Used for files that state no time axis; a file that does and disagrees is refused."},
+      {"type": "button_row", "buttons": [
+        {"action": "recut", "label": "Cut again with this layout",
+         "description": "Read the files again under the chosen layout; their mapping is reset."},
+        {"action": "clear", "label": "Clear", "role": "danger", "description": "Forget the files (nothing on disk changes)."}]}
+    ]},
+    {"type": "custom", "key": "data_table", "title": "",
+     "description": "One row per decay. Pick the detector channel it was recorded on, its role and sample; a row without a channel is not imported. The check column says what would be written.",
+     "options": {"source": "rows", "columns_source": "columns", "row_key": "id", "editable": true,
+                 "edited_call": "edited", "selected_call": "select", "tooltip_key": "detail",
+                 "expand": true, "min_column_width": 60}},
+    {"type": "plot", "source": "preview_series", "title": "Preview", "x_label": "Time (ns)",
+     "y_label": "Counts", "log_y": true, "legend": true, "height": 200,
+     "description": "The selected decay, or the first eight."},
+    {"type": "value", "attr": "output_path", "label": "Decay set", "kind": "file",
+     "description": "The .pto to write (default: beside the first file, .decays.pto). An existing file is never replaced."},
+    {"type": "button_row", "buttons": [
+      {"action": "write", "label": "Write decay set", "role": "primary",
+       "description": "Check every mapped row against the setup and write the decay set."}]}
+  ]
+}

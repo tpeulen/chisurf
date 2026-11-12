@@ -33,6 +33,7 @@ EXPECTED = {
         "Data": [
             "BID\u2192Analysis",
             "Burstwise\u2192PTO",
+            "Formats",
             "Legacy Export",
             "MFD Prepare",
             "Metadata Editor",

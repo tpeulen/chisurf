@@ -1,0 +1,20 @@
+{
+  "id": "formats",
+  "version": "1.0.0",
+  "display_name": "File:Data:Formats",
+  "description": "Every file format of other software in one place. Decay import: histograms without setup metadata (ASCII columns, VV/VH halves, ChiSurf VV/VH files) become a decay set, each decay assigned to a sample, a role and a detector channel of a setup, its polarisation following from the channel; the setup comes from the store or a Paris/Margarita info.txt. Decays enter from the Datasets workspace or by dropping files on the window. Scripts: chisurf.plugins.core.formats.api; command line: chisurf-formats.",
+  "authors": ["Thomas-Otavio Peulen"],
+  "categories": ["File", "Data"],
+  "icon": "🧰",
+  "accepts": [
+    {"name": "decays", "summary": "Map decay files onto a setup's channels and write a decay set.",
+     "receive": "chisurf.plugins.core.formats.gui.app:receive_decays",
+     "required": ["decays"],
+     "from_workspace": {"kinds": ["decay"], "many": true, "key": "decays"}}
+  ],
+  "entrypoints": {
+    "cli": "chisurf-formats=chisurf.plugins.core.formats.cli:cli",
+    "emtk": "chisurf.plugins.core.formats.gui.app:make_app"
+  },
+  "operation_types": ["tcspc_curve_load"]
+}

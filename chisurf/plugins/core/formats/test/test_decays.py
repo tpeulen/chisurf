@@ -1,4 +1,4 @@
-"""PRD-158 step 2: legacy decay files become decay sets with exactly the file's numbers; the setup
+"""Legacy decay import (formats plugin): files become decay sets with exactly the file's numbers; the setup
 of a Paris/Margarita info file is read, not typed; an unmapped slice or a contradiction is refused."""
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ pytest.importorskip("tttrlib")
 pytest.importorskip("mmfdb")
 
 from chisurf.core.fio.fluorescence.decay_set import DecaySetError, read_decay_set, write_decay_set  # noqa: E402
-from chisurf.core.fio.fluorescence.legacy_decay_import import (  # noqa: E402
+from chisurf.plugins.core.formats.core.decays import (  # noqa: E402
     cut, import_decays, read_paris_info, sniff_layout,
 )
 

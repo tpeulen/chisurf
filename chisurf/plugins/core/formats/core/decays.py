@@ -1,7 +1,6 @@
-"""Legacy decay import: histogram files without setup metadata, made into a decay set.
+"""Decay histograms of other software (no setup metadata) made into decay sets.
 
-The counterpart of :mod:`legacy_export`. A *layout* cuts a file into slices (one decay each);
-the user assigns every slice a sample, a role and a detector channel of a setup; the result is a
+A *layout* cuts a file into slices (one decay each); the user assigns every slice a sample, a role and a detector channel of a setup; the result is a
 :class:`~chisurf.core.fio.fluorescence.decay_set.DecaySet`. A mapping is proposed only from what
 a file states (a ChiSurf VV/VH footer, a Paris/Margarita ``info.txt`` setup), never from its name.
 """
