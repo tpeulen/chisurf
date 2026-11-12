@@ -4,24 +4,6 @@
 
 - PRD-156 (planned): one register of data types -- data_types.json + plugin manifest data_types, a .pto profile sniff (chisurf.profile root tag), classify() through the register with unchanged results, double click on a workspace row opens it in its type's tool; first contributor ucfret's .ucfret.pto queue/result files (owner 2026-11-12: "central type register in json or similar should exist, if not chreate").
 
-## 2026-11-11
-
-- Avoid redundant setup fitting during Burst MLE ahead-of-time preparation and report each preparation stage.
-
-## 2026-11-07
-
-- 2026-11-07: Installed and verified local tttrlib PhotonMLE burst-duration likelihood and calibrated streaming burst support. Live acquisition automatically enables configured detector fits, reports missing calibration or rejected fits, validates calibration before opening shutters, and keeps recording independent of the bounded analysis worker. The duration count model remains experimental; no physical hardware was accessed.
-- Burst analysis: reconcile restored reference G; keep detector-gated VV/VH background rates and capture effective MLE provenance; extend background support beyond PIE gate; improve slider performance, parallel sample progress and dataset table inspection.
-- Burst MLE handoff skips a redundant decay fit before preparing the new calibration and reports read, calibration and pooled-fit stages.
-- Table Viewer opens stored JSON calibration artifacts as searchable field/value rows.
-- Route photon dataset double-clicks to Photon Table; preserve non-finite calibration values as null in strict JSON.
-- Move theme choices into a Settings submenu and show only the active theme as checked.
-- Refresh the ChiSurf logo colors to a blue confocal volume with cyan and magenta dyes, and regenerate splash and platform icons.
-
-## 2026-11-06
-
-- 2026-11-06: Added locally configured PhotonMLE streaming burst fits with explicit IRF/background requirements and bounded per-burst retention; simulated recording preserves raw events. Duration-aware background likelihood remains experimental and is not validated for real burst-search selection.
-
 ## 2026-11-05
 
 - Nomenclature, core: burst window columns are written | lo:hi (burst_features.yaml; tttrlib f2f21e89e writes and reads lo:hi, lo-hi of older tables still read via detector_names.RANGE); detector_names.guess_burst_columns maps lo:hi for a tttrlib built before; PDA micro-time ranges, the G-factor gate and the excitation-window texts read a-b and write a:b; VV / VH, G|G / R|G and Bg_<detector> in core descriptions, docstrings and messages. New concept okf/references/nomenclature.md (names, read-side renames, guard, where to pick up).
