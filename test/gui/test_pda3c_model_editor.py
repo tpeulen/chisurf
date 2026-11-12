@@ -8,6 +8,7 @@ computes but cannot be opened is not a feature.
 
 from __future__ import annotations
 
+from chisurf.core.experiments import packaged_experiment_config
 import numpy as np
 import pytest
 
@@ -41,13 +42,9 @@ def test_the_experiment_type_and_model_are_registered():
     own, so the readers and the model are registered in the one ``pda`` section
     beside the two-colour ones.
     """
-    import pathlib
 
-    import yaml
 
-    config = yaml.safe_load(
-        pathlib.Path("chisurf/core/settings/experiment_configs.yaml").read_text()
-    )
+    config = packaged_experiment_config()
     assert "pda3c" not in config, "three-colour PDA must not be a separate experiment"
     assert "pda3c" not in config["experiment_types"]
     assert config["experiment_types"]["pda"]["hidden"] is False

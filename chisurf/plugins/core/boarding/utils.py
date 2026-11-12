@@ -354,12 +354,11 @@ def build_deps_html() -> str:
 
 
 def update_experiment_config() -> tuple[bool, str]:
-    """Refresh the user ``experiment_configs.yaml`` from the packaged default.
+    """Use the experiments ChiSurf ships: remove the user's override file.
 
-    New or renamed fitting models (e.g. the AutoForm-ported PDA models) only
-    appear once the user's copy of ``experiment_configs.yaml`` is re-synced with
-    the version shipped in the package. This copies just that one file (leaving
-    all other user settings untouched) and reports whether a restart is needed.
+    The experiments (readers and models of each) are declared in the data-type register; a user
+    file ``experiment_configs.yaml`` in the settings folder is merged over them. Removing it
+    brings back exactly what ships (new models included); other settings are untouched.
 
     Returns
     -------
@@ -367,18 +366,11 @@ def update_experiment_config() -> tuple[bool, str]:
         ``(ok, message)``.
     """
     try:
-        user_dir = cs.core.settings.get_path("settings")
-        pkg = pathlib.Path(cs.core.settings.__file__).resolve().parent / "experiment_configs.yaml"
-        if not pkg.exists():
-            return False, "Packaged experiment_configs.yaml not found."
-        target = user_dir / "experiment_configs.yaml"
-        if target.exists() and target.read_bytes() == pkg.read_bytes():
+        target = cs.core.settings.get_path("settings") / "experiment_configs.yaml"
+        if not target.exists():
             return True, "Experiment configuration already up to date."
-        shutil.copyfile(pkg, target)
-        return True, (
-            "Experiment configuration updated. Restart ChiSurf to load the new "
-            "models (e.g. the AutoForm PDA models)."
-        )
+        target.unlink()
+        return True, "Experiment configuration updated: your overrides were removed. Restart ChiSurf to load the shipped models."
     except Exception as e:
         return False, str(e)
 

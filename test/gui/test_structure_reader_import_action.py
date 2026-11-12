@@ -1,10 +1,10 @@
 """The configured structure reader keeps single-file import."""
 
+from chisurf.core.experiments import packaged_experiment_config
 from importlib import import_module
 from pathlib import Path
 
 import numpy as np
-import yaml
 
 from chisurf.core.experiments.core import Experiment
 from chisurf.core.experiments.modelling.reader import StructureReader
@@ -14,7 +14,7 @@ SOURCE = Path("test/data/atomic_coordinates/pdb_files/148l.pdb").resolve()
 
 def _configured_reader(require_native=True):
     """Construct the actual scientific row; native retirement is a separate gate."""
-    entry = yaml.safe_load(Path("chisurf/core/settings/experiment_configs.yaml").read_text())[
+    entry = packaged_experiment_config()[
         "structure"
     ]["readers"][0]
     if require_native:

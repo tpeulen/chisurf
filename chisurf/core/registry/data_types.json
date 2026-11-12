@@ -2,6 +2,7 @@
   "_meta": {
     "description": "ChiSurf's data types: what a file is (its suffix and, for a .pto container, the profile it names in its root tag chisurf.profile), how the workspace sorts it (classify), its kind, label and icon, and the tool a double click opens it in. Plugins add their own types in their manifest.json under data_types. Loaded by chisurf.core.registry.data_types.",
     "version": 1,
+    "experiments": "Top-level experiments: what a dataset is measured as (TCSPC, FCS, PDA, ...), each with its name, whether it is hidden, the readers that make its datasets (class, parameters) and the models that fit them. Read by chisurf.core.experiments.",
     "created": "2026-11-12",
     "keys": {
       "id": "Dotted, owner-prefixed identifier (chisurf.project, ucfret.queue).",
@@ -33,5 +34,390 @@
      "description": "An intensity image stack (TIFF)."},
     {"id": "chisurf.smfret_trace", "label": "smFRET time series", "classify": "trace", "kind": "trace", "suffixes": [".mat", ".tsv"],
      "description": "A single-molecule FRET time-series file of the trace tools."}
-  ]
+  ],
+  "experiments": {
+    "tcspc": {
+      "name": "TCSPC",
+      "hidden": false,
+      "description": "Time-correlated single photon counting decays. Most models are BFF descriptions (IMP.bff data/model_search/) ChiSurf shows a view on.",
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.tcspc.TCSPCReader",
+          "params": {
+            "name": "TXT/CSV"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.tcspc.TCSPCTTTRReader",
+          "params": {
+            "name": "TTTR-file"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.tcspc.sdt_reader.SDTReader",
+          "params": {
+            "name": "Becker-SDT"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.tcspc.TCSPCSimulatorSetup",
+          "params": {
+            "name": "Simulator",
+            "sample_name": "Dummy-sample",
+            "lifetime_spectrum": [
+              0.4,
+              1.1,
+              0.6,
+              4.1
+            ],
+            "rotation_spectrum": [
+              0.2,
+              1.0
+            ]
+          }
+        }
+      ],
+      "models": [
+        "chisurf.core.models.description.tcspc_polarized",
+        "chisurf.core.models.description.tcspc_mixture",
+        "chisurf.core.models.description.tcspc_fret_gaussian",
+        "chisurf.core.models.description.tcspc_fret_discrete",
+        "chisurf.core.models.description.tcspc_fret_worm_like_chain",
+        "chisurf.core.models.description.tcspc_fret_saw_nu",
+        "chisurf.core.models.description.tcspc_fret_ising_chain",
+        "chisurf.core.models.description.tcspc_pddem",
+        "chisurf.core.models.description.tcspc_fret_acceptor_density",
+        "chisurf.core.models.tcspc.parse.tcspc_parse.ParseDecayModel",
+        "chisurf.core.models.tcspc.fret_structure.FRETStructure",
+        "chisurf.core.models.description.tcspc_maxent_lifetime",
+        "chisurf.core.models.description.tcspc_maxent_fret",
+        "chisurf.core.models.acquisition.acquisition_model.AcquisitionModel"
+      ]
+    },
+    "fcs": {
+      "name": "FCS",
+      "hidden": false,
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.fcs.FCS",
+          "params": {
+            "name": "Seidel Kristine",
+            "experiment_reader": "kristine"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.fcs.FCS",
+          "params": {
+            "name": "FCS-CSV",
+            "experiment_reader": "csv"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.fcs.FCS",
+          "params": {
+            "name": "Zeiss Confocor3",
+            "experiment_reader": "confocor3"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.fcs.FCS",
+          "params": {
+            "name": "China FCS",
+            "experiment_reader": "china-mat"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.fcs.FCS",
+          "params": {
+            "name": "Ries SFCS",
+            "experiment_reader": "ries-mat"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.fcs.FCS",
+          "params": {
+            "name": "PyCorrFit",
+            "experiment_reader": "pycorrfit"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.fcs.FCS",
+          "params": {
+            "name": "ALV-Correlator",
+            "experiment_reader": "alv"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.fcs.FCS",
+          "params": {
+            "name": "Correlator.com SIN",
+            "experiment_reader": "sin"
+          }
+        }
+      ],
+      "models": [
+        "chisurf.core.models.fcs.parse.ParseFCSModel",
+        "chisurf.core.models.fcs.dye_shape.DyeShapeFCSModel",
+        "chisurf.core.models.fcs.mdf.MdfFCSModel",
+        "chisurf.core.models.fcs.general.GeneralFCSModel",
+        "chisurf.core.models.fcs.kinetics.FCSKineticsModel",
+        "chisurf.core.models.fcs.maxent_models.MaxEntFCSModel",
+        "chisurf.core.models.fcs.maxent_models.MaxEntRHModel"
+      ]
+    },
+    "pcf": {
+      "name": "PCF",
+      "hidden": false,
+      "description": "Pair-correlation-function analysis (distribution-of-transit-times fits); the generic 1D-curve CSV reader, models from the PCF catalogue (chisurf/core/models/pcf/models.yaml).",
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.fcs.FCS",
+          "params": {
+            "name": "PCF-CSV",
+            "experiment_reader": "csv"
+          }
+        }
+      ],
+      "models": [
+        "chisurf.core.models.pcf.parse.ParsePCFModel"
+      ]
+    },
+    "ics": {
+      "name": "Image correlation",
+      "hidden": false,
+      "description": "One model over the spatiotemporal carpet G(xi, psi, Delta): RICS, STICS, TICS and iMSD are readings of it.",
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.ics.ICSReader",
+          "params": {
+            "name": "Image correlation (RICS/STICS/TICS/iMSD)",
+            "reading_routine": "PTU",
+            "channel": 0
+          }
+        }
+      ],
+      "models": [
+        "chisurf.core.models.ics.ics.ImageCorrelationModel",
+        "chisurf.core.models.ics.ics.IcsGaussian2DModel"
+      ]
+    },
+    "pch": {
+      "name": "PCH",
+      "hidden": false,
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.pch.PCHReader",
+          "params": {
+            "name": "PCH (TTTR)",
+            "reading_routine": "PTU",
+            "channel": 0,
+            "bin_time_us": 100.0,
+            "micro_time_range": [
+              0,
+              65535
+            ]
+          }
+        }
+      ],
+      "models": [
+        "chisurf.core.models.pch.pch_model.PchMultiComponentModel",
+        "chisurf.core.models.pch.fida_model.FidaModel"
+      ]
+    },
+    "pda": {
+      "name": "PDA",
+      "hidden": false,
+      "description": "One PDA kind for both colour counts: the number of colours is a reader setting (two: a row of an S1S2 histogram, three: a row of a five-column photon table). A model that cannot fit the loaded payload hides itself via supports_data.",
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.pda2c.Pda2cReader",
+          "params": {
+            "name": "PTU/HT3/SPC",
+            "micro_time_ranges": [
+              [
+                0,
+                16000
+              ],
+              [
+                0,
+                16000
+              ]
+            ],
+            "channels": [
+              [
+                0,
+                3
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.pda3c.Pda3cBurstTableReader",
+          "params": {
+            "name": "Burst table (CSV/NPZ)"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.pda3c.Pda3cSimulatorReader",
+          "params": {
+            "name": "Simulator (3-colour)"
+          }
+        }
+      ],
+      "models": [
+        "chisurf.core.models.pda2c.simple.Pda2cSimpleModel",
+        "chisurf.core.models.pda2c.pdagauss.Pda2cGaussianDistanceModel",
+        "chisurf.core.models.pda2c.saw_nu.Pda2cSawNuModel",
+        "chisurf.core.models.pda2c.dynamic.Pda2cDynamicTwoStateModel",
+        "chisurf.core.models.pda2c.dynamic_mc.Pda2cDynamicNStateModel",
+        "chisurf.core.models.pda2c.anisotropy.Pda2cAnisotropyModel",
+        "chisurf.core.models.pda3c.pda3c.Pda3cModel"
+      ]
+    },
+    "mfd": {
+      "name": "MFD",
+      "hidden": false,
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.mfd.MfdReader",
+          "params": {
+            "name": "MFD (burst folder)",
+            "green": "green",
+            "red": "red",
+            "n_ratio_bins": 41,
+            "n_micro_time_bins": 41,
+            "micro_time_min": 0.0,
+            "micro_time_max": 8.0,
+            "min_green_photons": 20,
+            "n_signal_bins": 24,
+            "n_span_bins": 6
+          }
+        }
+      ],
+      "models": [
+        "chisurf.core.models.mfd.Mfd2DModel"
+      ]
+    },
+    "deer": {
+      "name": "DEER",
+      "hidden": false,
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.deer.DeerReader",
+          "params": {
+            "name": "DEER (BES3T/CSV)"
+          }
+        }
+      ],
+      "models": [
+        "chisurf.core.models.deer.deer.DeerGaussianModel",
+        "chisurf.core.models.deer.deer.DeerRiceModel",
+        "chisurf.core.models.deer.deer.DeerTikhonovModel",
+        "chisurf.core.models.deer.deer.DeerMaxEntModel"
+      ]
+    },
+    "stopped_flow": {
+      "name": "Stopped flow",
+      "hidden": true,
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.tcspc.TCSPCReader",
+          "params": {
+            "name": "TXT/CSV"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.tcspc.TCSPCTTTRReader",
+          "params": {
+            "name": "TTTR-file"
+          }
+        }
+      ],
+      "models": [
+        "chisurf.core.models.stopped_flow.parse.ParseStoppedFlowModel",
+        "chisurf.core.models.stopped_flow.reaction.ReactionModel"
+      ]
+    },
+    "structure": {
+      "name": "Modelling",
+      "hidden": false,
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.modelling.StructureReader",
+          "params": {}
+        }
+      ],
+      "models": [
+        "chisurf.core.models.structure.proteinmc_model.ProteinMCModel"
+      ]
+    },
+    "photon_counting": {
+      "name": "Single photon counting",
+      "hidden": false,
+      "description": "A single-photon (TTTR) stream, linked: a vendor file or a photon stream of a container; its burst runs are kept in its container.",
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.linked.PhotonStreamReader",
+          "params": {
+            "name": "Photon stream"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.linked.BurstRunReader",
+          "params": {
+            "name": "Burst run"
+          }
+        }
+      ],
+      "models": []
+    },
+    "imaging": {
+      "name": "Imaging",
+      "hidden": false,
+      "description": "An image, either photon events with a position or an intensity stack (TIFF); the reader detects which. Linked.",
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.linked.ImageStackReader",
+          "params": {
+            "name": "Image stack"
+          }
+        }
+      ],
+      "models": []
+    },
+    "instrument_setup": {
+      "name": "Instrument setup",
+      "hidden": false,
+      "description": "What a tool reads besides the measurement: detector/channel setups, look-up tables, kinetic schemes, IRF and background patterns. Linked.",
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.linked.InstrumentSetupReader",
+          "params": {
+            "name": "Setup file"
+          }
+        }
+      ],
+      "models": []
+    },
+    "global": {
+      "name": "Global",
+      "hidden": true,
+      "readers": [
+        {
+          "class": "chisurf.core.experiments.globalfit.GlobalFitSetup",
+          "params": {
+            "name": "Global-Fit"
+          }
+        }
+      ],
+      "models": [
+        "chisurf.core.models.global_model.globalfit.GlobalFitModel",
+        "chisurf.core.models.parameter_transform.model.ParameterTransformModel"
+      ]
+    }
+  }
 }

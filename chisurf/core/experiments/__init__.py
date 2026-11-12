@@ -125,31 +125,33 @@ def _deep_merge_dicts(base: dict, override: dict) -> dict:
 
 
 def get_experiment_config_files() -> tuple[pathlib.Path, pathlib.Path]:
-    """Locate the packaged and the per-user experiment configuration file.
+    """The register that declares the experiments, and the per-user override file.
 
-    Both files are named ``experiment_configs.yaml``. The packaged one is the
-    read-only default shipped inside ``chisurf/core/settings``; the user one
-    lives in the writable settings directory and overrides it. This is the one
-    place the pair is resolved — the GUI, the agent bootstrap and
-    :func:`load_experiment_types` all go through it so that a renamed or added
-    experiment cannot reach some consumers and not others.
+    The experiments (readers and models of each) are declared in the data-type register
+    (:func:`chisurf.core.registry.data_types.experiments_config`); a user file
+    ``experiment_configs.yaml`` in the settings directory, when present, is merged over them
+    (:func:`_deep_merge_dicts`). This is the one place the pair is resolved -- the GUI, the
+    agent bootstrap and :func:`load_experiment_types` all go through it.
 
     Returns
     -------
     tuple of pathlib.Path
-        ``(packaged, user)``. The user file need not exist.
+        ``(register, user)``.
     """
-    packaged = pathlib.Path(__file__).parent.parent / "settings" / "experiment_configs.yaml"
-    user = pathlib.Path(get_path("settings")) / "experiment_configs.yaml"
-    return packaged, user
+    from chisurf.core.registry import data_types
+
+    return data_types._FILE, pathlib.Path(get_path("settings")) / "experiment_configs.yaml"
+
+
+def packaged_experiment_config() -> dict:
+    """The experiments the register declares (see :func:`get_experiment_config_files`)."""
+    from chisurf.core.registry.data_types import experiments_config
+
+    return experiments_config()
 
 
 def load_experiment_types():
-    """Load experiment type registry from experiment_configs.yaml.
-
-    The primary source is the user settings file
-    ``get_path('settings') / 'experiment_configs.yaml'``; if that file does
-    not exist, the packaged default under ``chisurf/core/settings`` is used.
+    """Load the experiment types the register declares (user overrides merged).
 
     In addition to entries under the top-level ``experiment_types`` mapping,
     this function ensures that every top-level experiment section (except
@@ -159,12 +161,10 @@ def load_experiment_types():
     ``pch``) has been added without a corresponding ``experiment_types``
     entry.
     """
-    default_config_file, user_config_file = get_experiment_config_files()
+    _register, user_config_file = get_experiment_config_files()
 
-    # Load packaged defaults and merge user overrides on top so that
-    # previously hidden experiments (like "structure") become visible
-    # unless the user explicitly hides them again.
-    config = _load_yaml_config(default_config_file)
+    # The register's experiments, the user's overrides merged on top.
+    config = packaged_experiment_config()
     if user_config_file.is_file():
         user_config = _load_yaml_config(user_config_file)
         config = _deep_merge_dicts(config, user_config)

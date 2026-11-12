@@ -1,5 +1,6 @@
 """Bundled scientific readers restore measured arrays without source reads."""
 
+from chisurf.core.experiments import packaged_experiment_config
 import numpy as np
 import pytest
 
@@ -153,13 +154,11 @@ def test_configured_sdt_reader_restores_without_constructing_a_widget(monkeypatc
 def test_configured_headless_reader_catalog_has_curated_roundtrip():
     """Every other configured scientific reader has an explicit field adapter."""
     import importlib
-    from pathlib import Path
 
-    import yaml
 
     from chisurf.core.project.session import _reader_state, _restore_reader
 
-    config = yaml.safe_load(Path("chisurf/core/settings/experiment_configs.yaml").read_text())
+    config = packaged_experiment_config()
     classes = {
         entry["reader_class"]: entry.get("reader_params", {})
         for section in config.values()

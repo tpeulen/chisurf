@@ -271,14 +271,14 @@ def test_failing_copy_is_reported_not_raised(model, monkeypatch):
     assert model.repair_ok is False and "disk full (test)" in model.repair_message
 
 
-def test_update_experiments_resyncs_only_that_file(model, hermetic):
+def test_update_experiments_removes_only_the_override(model, hermetic):
     target = hermetic / "experiment_configs.yaml"
     target.write_text("old: 1\n")
     other = hermetic / "settings_colors.yaml"
     other.write_text("keep: 1\n")
     model.update_experiments()
     assert model.repair_ok and "updated" in model.repair_message
-    assert target.read_text() != "old: 1\n" and other.read_text() == "keep: 1\n"
+    assert not target.exists() and other.read_text() == "keep: 1\n"
     model.update_experiments()
     assert "already up to date" in model.repair_message
 

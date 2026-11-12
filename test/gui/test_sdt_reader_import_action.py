@@ -1,10 +1,10 @@
 """The configured SDT reader imports every curve of a real file."""
 
+from chisurf.core.experiments import packaged_experiment_config
 from importlib import import_module
 from pathlib import Path
 
 import numpy as np
-import yaml
 
 from chisurf.core.experiments.core import Experiment
 from chisurf.core.experiments.tcspc.sdt_reader import SDTReader
@@ -15,7 +15,7 @@ SOURCE = Path("test/data/tcspc/BH_SDT/140507p.sdt").resolve()
 
 def _configured_reader():
     """Construct exactly the SDT reader class selected by shipped settings."""
-    config = yaml.safe_load(Path("chisurf/core/settings/experiment_configs.yaml").read_text())
+    config = packaged_experiment_config()
     entry = next(
         reader
         for section in config.values()

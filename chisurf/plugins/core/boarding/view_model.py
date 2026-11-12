@@ -120,12 +120,10 @@ class BoardingViewModel:
     def experiments_intro_html(self) -> str:
         """Return the experiment-update-step explanation (HTML)."""
         return (
-            "<p>Fitting models (e.g. the AutoForm PDA models) are registered from "
-            "<code>experiment_configs.yaml</code> in your settings folder. If ChiSurf "
-            "ships new or updated models, re-sync your copy so they appear in the "
-            "add-fit list.</p>"
-            "<p>This updates only <code>experiment_configs.yaml</code>; all other "
-            "settings are left untouched. A restart is required afterwards.</p>"
+            "<p>The experiments and their fitting models ship with ChiSurf; an "
+            "<code>experiment_configs.yaml</code> in your settings folder overrides them. "
+            "Updating removes that file, so every shipped model appears in the add-fit list.</p>"
+            "<p>All other settings are left untouched. A restart is required afterwards.</p>"
         )
 
     # ── completion booleans (complete_when) ────────────────────────────

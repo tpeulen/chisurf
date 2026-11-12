@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from chisurf.core.experiments import packaged_experiment_config
 import numpy as np
 
 
@@ -16,17 +17,10 @@ def test_pcf_registered_in_experiment_types():
 
 def test_pcf_config_block_present():
     """The packaged config carries a pcf block with a reader and the PCF model."""
-    import pathlib
 
-    import yaml
 
-    import chisurf as cs
 
-    cfg = yaml.safe_load(
-        (
-            pathlib.Path(cs.__file__).parent / "core" / "settings" / "experiment_configs.yaml"
-        ).read_text()
-    )
+    cfg = packaged_experiment_config()
     assert "pcf" in cfg
     readers = cfg["pcf"]["readers"]
     assert readers[0]["reader_class"] == "chisurf.core.experiments.fcs.FCS"

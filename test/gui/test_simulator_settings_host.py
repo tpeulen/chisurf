@@ -1,6 +1,6 @@
 """Simulator settings model, picker contracts and project reader identity."""
 
-from pathlib import Path
+from chisurf.core.experiments import packaged_experiment_config
 from types import SimpleNamespace
 
 import numpy as np
@@ -9,7 +9,6 @@ import pytest
 from chisurf.core.api import ChiSurfAPI
 from chisurf.core.api.context import PluginContext
 from chisurf.core.data import DataCurve, DataCurveGroup
-from chisurf.core.experiments.modelling.reader import StructureReader
 from chisurf.core.experiments.tcspc.simulator import TCSPCSimulatorSetup
 from chisurf.emtk.tcspc_simulator import SimulatorSettingsModel
 from chisurf.server.session import SessionState
@@ -97,11 +96,8 @@ def _shipped_simulator():
     """Construct the actual configured reader without changing API constructor defaults."""
     import importlib
 
-    from chisurf.core.experiments import _load_yaml_config
 
-    config = _load_yaml_config(
-        Path(__file__).resolve().parents[2] / "chisurf/core/settings/experiment_configs.yaml"
-    )
+    config = packaged_experiment_config()
     row = next(
         row
         for row in config["tcspc"]["readers"]

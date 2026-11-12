@@ -7,19 +7,16 @@ vanishing from the model combobox).  Explicitly covers the new ``FidaModel``.
 
 from __future__ import annotations
 
+from chisurf.core.experiments import packaged_experiment_config
 import importlib
-import pathlib
 
 import pytest
 
 
 def _pch_model_paths():
-    import yaml
 
-    import chisurf.core.settings as settings
 
-    cfg = pathlib.Path(settings.__file__).parent / "experiment_configs.yaml"
-    data = yaml.safe_load(cfg.read_text())
+    data = packaged_experiment_config()
     return list(data.get("pch", {}).get("models", []))
 
 

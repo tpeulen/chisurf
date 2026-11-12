@@ -19,40 +19,34 @@ from __future__ import annotations
 import pathlib
 
 import pytest
-import yaml
 
 from chisurf.core.experiments import get_experiment_config_files
 from chisurf.core.settings import path_utils
 
 
-def test_packaged_experiment_config_exists() -> None:
-    """The packaged half of the pair resolves to a real, parseable YAML file."""
-    packaged, _ = get_experiment_config_files()
-    assert packaged.is_file(), f"packaged experiment configuration missing: {packaged}"
-    config = yaml.safe_load(packaged.read_text(encoding="utf-8"))
-    assert isinstance(config, dict) and config
+def test_the_register_declares_the_experiments() -> None:
+    """The packaged half of the pair is the data-type register, and it declares experiments."""
+    from chisurf.core.experiments import packaged_experiment_config
+    from chisurf.core.registry import data_types
+
+    register, _ = get_experiment_config_files()
+    assert register == data_types._FILE and register.is_file()
+    config = packaged_experiment_config()
+    assert {"tcspc", "fcs", "pda"} <= set(config["experiment_types"])
+    assert all(config[k]["readers"] for k in config["experiment_types"])
 
 
 def test_user_experiment_config_follows_the_settings_directory(tmp_path, monkeypatch) -> None:
     """The user half lives in the settings directory, override included."""
     monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path))
-    packaged, user = get_experiment_config_files()
+    register, user = get_experiment_config_files()
     assert user == tmp_path / "experiment_configs.yaml"
-    assert user != packaged
+    assert user != register
 
 
-def test_gui_and_bootstrap_resolve_the_same_files() -> None:
-    """Every consumer of the pair goes through the one resolver.
-
-    The GUI (``init_setups``) is not importable without Qt here, so this pins
-    the seam it now uses: the agent bootstrap and the experiment-type registry
-    must see the very same packaged file, otherwise a renamed experiment
-    reaches one of them and not the other.
-    """
-    packaged, user = get_experiment_config_files()
-    source = pathlib.Path(path_utils.__file__).parent / "experiment_configs.yaml"
-    assert packaged == source
-    assert user.parent == path_utils.get_path("settings")
+def test_no_experiment_yaml_is_shipped() -> None:
+    """The experiments live in the register; the old packaged YAML is gone."""
+    assert not (pathlib.Path(path_utils.__file__).parent / "experiment_configs.yaml").exists()
 
 
 def test_unknown_path_type_raises() -> None:

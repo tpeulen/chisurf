@@ -162,6 +162,27 @@ def data_types(*, refresh: bool = False) -> list[DataType]:
     return _TYPES
 
 
+def experiments_config() -> dict:
+    """ChiSurf's experiments as the register declares them, in the mapping layout the experiment
+    loaders read: ``{"experiment_types": {key: {name, hidden}}, key: {readers: [{reader_class,
+    reader_params}], models: [...]}, ...}`` (``global`` keeps its name and hidden flag in its own
+    section)."""
+    declared = json.loads(_FILE.read_text(encoding="utf-8")).get("experiments") or {}
+    out: dict = {"experiment_types": {}}
+    for key, entry in declared.items():
+        section = {
+            "readers": [{"reader_class": r["class"], "reader_params": dict(r.get("params") or {})}
+                        for r in entry.get("readers") or ()],
+            "models": list(entry.get("models") or ()),
+        }
+        if key == "global":
+            section.update(name=entry.get("name", key), hidden=bool(entry.get("hidden", False)))
+        else:
+            out["experiment_types"][key] = {"name": entry.get("name", key), "hidden": bool(entry.get("hidden", False))}
+        out[key] = section
+    return out
+
+
 def clear_cache() -> None:
     global _TYPES
     _TYPES = None

@@ -62,7 +62,7 @@ RETIRED_KEYS = {
     ),
 }
 
-#: Reader-entry keys of ``experiment_configs.yaml`` that named Qt widgets.
+#: Reader-entry keys of the register's experiments that named Qt widgets.
 RETIRED_READER_KEYS = ("controller_class", "controller_params", "settings_key")
 
 _SETTINGS = pathlib.Path(__file__).resolve().parents[2] / "chisurf" / "core" / "settings"
@@ -101,7 +101,9 @@ def test_shipped_settings_carry_no_retired_key():
 
 
 def test_shipped_experiment_configs_name_no_qt_controller():
-    config = yaml.safe_load((_SETTINGS / "experiment_configs.yaml").read_text(encoding="utf-8"))
+    from chisurf.core.experiments import packaged_experiment_config
+
+    config = packaged_experiment_config()
     for name, section in config.items():
         if not isinstance(section, dict):
             continue

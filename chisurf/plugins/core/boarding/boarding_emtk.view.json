@@ -152,10 +152,10 @@
         },
         {
           "type": "button_row",
-          "description": "Update experiment_configs.yaml from the packaged default.",
+          "description": "Remove your experiment overrides so the shipped experiments and models apply.",
           "buttons": [
             {"action": "update_experiments", "label": "Update experiments",
-             "description": "Re-sync experiment_configs.yaml from the packaged default so new fitting models (e.g. the AutoForm PDA models) show up. Requires a restart."}
+             "description": "Remove your experiment overrides (experiment_configs.yaml) so every shipped fitting model shows up. Requires a restart."}
           ]
         },
         {

@@ -72,7 +72,7 @@
               "type": "button_row",
               "buttons": [
                 {"label": "🔁 Update experiments", "action": "update_experiments",
-                 "description": "Re-sync experiment_configs.yaml from the packaged default so new fitting models (e.g. the AutoForm PDA models) show up. Requires a restart."}
+                 "description": "Remove your experiment overrides (experiment_configs.yaml) so every shipped fitting model shows up. Requires a restart."}
               ]
             },
             {"type": "info", "source": "repair_status_html", "height": 60}

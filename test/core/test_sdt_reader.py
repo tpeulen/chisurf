@@ -1,5 +1,6 @@
 """Real SDT decays retain their file calibration and all measured curves."""
 
+from chisurf.core.experiments import packaged_experiment_config
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -194,9 +195,8 @@ def test_sdt_source_configuration_stays_lazy_until_import(tmp_path):
 
 def test_shipped_sdt_configuration_names_the_headless_reader():
     """The shipped SDT setup requires no retired widget or controller import."""
-    import yaml
 
-    config = yaml.safe_load(Path("chisurf/core/settings/experiment_configs.yaml").read_text())
+    config = packaged_experiment_config()
     entry = next(
         reader
         for section in config.values()

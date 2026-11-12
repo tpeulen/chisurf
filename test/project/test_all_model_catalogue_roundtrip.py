@@ -4,6 +4,7 @@ The complete matrix deliberately exposes unsupported scientific paths as failure
 Passing class resolution is recorded separately from scientific file roundtrips.
 """
 
+from chisurf.core.experiments import packaged_experiment_config
 import importlib
 import json
 import os
@@ -13,7 +14,6 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-import yaml
 
 from chisurf.core.data import DataCurve
 from chisurf.core.experiments.core.experiment import Experiment
@@ -34,14 +34,14 @@ def _resolve(path):
 
 def test_shipped_catalogue_has_exactly_the_independent_43_entries():
     """New configured entries cannot silently fall outside the scientific matrix."""
-    config = yaml.safe_load(Path("chisurf/core/settings/experiment_configs.yaml").read_text())
+    config = packaged_experiment_config()
     configured = [
         (family, path)
         for family, settings in config.items()
         if isinstance(settings, dict)
         for path in settings.get("models", [])
     ]
-    assert configured == [(entry["experiment"], entry["configured_path"]) for entry in CATALOGUE]
+    assert sorted(configured) == sorted((entry["experiment"], entry["configured_path"]) for entry in CATALOGUE)
     assert len(configured) == 43
 
 

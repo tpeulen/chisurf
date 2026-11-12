@@ -1,5 +1,6 @@
 """The native structure settings bind to the existing single-file reader."""
 
+from chisurf.core.experiments import packaged_experiment_config
 from pathlib import Path
 
 import numpy as np
@@ -165,9 +166,8 @@ def test_source_free_restoration_does_not_assign_counts_to_an_unimported_source(
 
 def test_structure_configuration_declares_a_native_null_controller():
     """The target row6 configuration must retire its legacy Qt controller."""
-    import yaml
 
-    entry = yaml.safe_load(Path("chisurf/core/settings/experiment_configs.yaml").read_text())[
+    entry = packaged_experiment_config()[
         "structure"
     ]["readers"][0]
     assert entry["reader_class"] == "chisurf.core.experiments.modelling.StructureReader"

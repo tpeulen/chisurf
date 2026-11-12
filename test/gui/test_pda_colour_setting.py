@@ -10,8 +10,8 @@ carries.
 
 from __future__ import annotations
 
+from chisurf.core.experiments import packaged_experiment_config
 import numpy as np
-import pytest
 
 
 def _two_colour_curve():
@@ -38,13 +38,9 @@ def _three_colour_curve():
 
 
 def test_the_configuration_holds_a_single_pda_experiment():
-    import pathlib
 
-    import yaml
 
-    config = yaml.safe_load(
-        pathlib.Path("chisurf/core/settings/experiment_configs.yaml").read_text()
-    )
+    config = packaged_experiment_config()
     pda_sections = [k for k in config if k.startswith("pda")]
     assert pda_sections == ["pda"]
 

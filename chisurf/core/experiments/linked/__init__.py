@@ -1,6 +1,6 @@
 """Experiments whose data stays in a file the workspace links: photons, burst runs, images, setups.
 
-These are experiments like TCSPC or FCS -- declared in ``experiment_configs.yaml``, listed in the
+These are experiments like TCSPC or FCS -- declared in the data-type register's experiments, listed in the
 Datasets workspace's *Experiment* column, kept with a project -- but they read nothing into memory
 and take no fit model. Each reader turns an address (a file, or a member of a container) into a
 :class:`~chisurf.core.data.LinkedDataset` of its kind, linked (size + sha256) through
@@ -42,7 +42,7 @@ __all__ = [
     "reader_for_kind",
 ]
 
-#: The experiment (its section in ``experiment_configs.yaml``) that reads each linked kind.
+#: The experiment (its entry in the register's experiments) that reads each linked kind.
 KIND_EXPERIMENT: dict[str, str] = {
     "photons": "photon_counting",
     "bursts": "photon_counting",

@@ -26,8 +26,8 @@ this file is the first thing to run.
 
 from __future__ import annotations
 
+from chisurf.core.experiments import packaged_experiment_config
 import importlib
-import pathlib
 
 import numpy as np
 import pytest
@@ -39,12 +39,9 @@ def _default_tcspc_model_paths():
     Mirrors how ``main_helper.init_setups`` reads the bundled YAML (the user copy
     is intentionally ignored here so the test reflects the repo, not a machine).
     """
-    import yaml
 
-    import chisurf.core.settings as settings
 
-    cfg = pathlib.Path(settings.__file__).parent / "experiment_configs.yaml"
-    data = yaml.safe_load(cfg.read_text())
+    data = packaged_experiment_config()
     return list(data.get("tcspc", {}).get("models", []))
 
 
