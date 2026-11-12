@@ -533,3 +533,179 @@ def solve_fret_mem(
         }
     )
     return result
+
+
+def _window_mask(n: int, fitrange) -> np.ndarray:
+    mask = np.zeros(n, dtype=bool)
+    start, stop = (0, n - 1) if fitrange is None else (int(fitrange[0]), int(fitrange[1]))
+    mask[max(start, 0) : min(stop, n - 1) + 1] = True
+    return mask
+
+
+def _polarized_design(irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, shift_vv, shift_vh, scatter, n):
+    import IMP.bff as bff
+
+    design = np.asarray(
+        bff.bayesian_polarized_basis(
+            list(np.asarray(irf_vv, float)), list(np.asarray(irf_vh, float)), float(dt), float(period),
+            float(shift_vv), float(shift_vh), list(tau), list(rho), float(r0), float(g), float(l1), float(l2),
+        )
+    ).reshape(2 * n, -1)
+    if scatter:
+        extra = np.zeros((2 * n, 2))
+        for k, (resp, shift) in enumerate(((irf_vv, shift_vv), (irf_vh, shift_vh))):
+            resp = np.asarray(resp, dtype=float)
+            f = np.fft.rfft(resp) * np.exp(-2j * np.pi * np.arange(n // 2 + 1) / n * float(shift) / float(dt))
+            shifted = np.clip(np.fft.irfft(f, n), 0.0, None)
+            extra[k * n : (k + 1) * n, k] = shifted / max(shifted.sum(), 1e-300)
+        design = np.concatenate([design, extra], axis=1)
+    return design
+
+
+def _fit_shifts(vv, vh, irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, shift_vv, shift_vh,
+                background_vv, background_vh, fitrange_vv, fitrange_vh, scatter, bounds):
+    from scipy.optimize import minimize_scalar, nnls
+
+    vv, vh = np.asarray(vv, float).ravel(), np.asarray(vh, float).ravel()
+    n = vv.size
+    y = np.concatenate([vv, vh])
+    additive = np.concatenate([np.full(n, float(background_vv)), np.full(n, float(background_vh))])
+    active = np.concatenate([_window_mask(n, fitrange_vv), _window_mask(n, fitrange_vh)])
+    sigma = np.sqrt(np.maximum(y, 1.0))[active]
+    target = (y - additive)[active] / sigma
+
+    def chisq(sv, sh):
+        A = _polarized_design(irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, sv, sh, scatter, n)[active]
+        return nnls(A / sigma[:, None], target, maxiter=50 * A.shape[1])[1] ** 2
+
+    sv, sh = float(shift_vv), float(shift_vh)
+    for _ in range(2):
+        sv = minimize_scalar(lambda x: chisq(x, sh), bounds=bounds, method="bounded", options={"xatol": 2e-3}).x
+        sh = minimize_scalar(lambda x: chisq(sv, x), bounds=bounds, method="bounded", options={"xatol": 2e-3}).x
+    return float(sv), float(sh)
+
+
+def solve_anisotropy_mem(
+    vv: npt.ArrayLike,
+    vh: npt.ArrayLike,
+    irf_vv: npt.ArrayLike,
+    irf_vh: npt.ArrayLike,
+    dt: float,
+    period: float,
+    tau: npt.ArrayLike,
+    rho: npt.ArrayLike,
+    r0: float = 0.38,
+    g: float = 1.0,
+    l1: float = 0.0,
+    l2: float = 0.0,
+    shift_vv: float = 0.0,
+    shift_vh: float = 0.0,
+    background_vv: float = 0.0,
+    background_vh: float = 0.0,
+    fitrange_vv=None,
+    fitrange_vh=None,
+    nu: float = 1e-3,
+    max_iter: int = 200,
+    tol: float = 1e-4,
+    prior: npt.ArrayLike | None = None,
+    scatter: bool = True,
+    optimize_shifts: bool = False,
+    shift_bounds: tuple[float, float] = (-0.5, 0.5),
+) -> dict[str, Any]:
+    """Maximum-entropy amplitudes over a lifetime x rotational-correlation grid, VV and VH jointly.
+
+    ``optimize_shifts``: before the MaxEnt solve, the two response shifts (ns, within
+    ``shift_bounds``) minimise the chi-square of a non-negative least-squares fit of the same design
+    (coordinate descent, VV then VH, twice); the shifts used are returned.
+
+    ``scatter``: one more column per channel, the channel's response (scattered excitation light);
+    its amplitude is reported as ``scatter_vv`` / ``scatter_vh`` and is not part of the distribution.
+
+    Columns from IMP.bff ``bayesian_polarized_basis`` (each channel with its own IRF and shift in ns;
+    ``rho <= 0`` free rotor, ``inf`` rigid); a constant background per channel is the additive part.
+    The programme is MaxEntSpectrum's: one scale for every column, chi-square per point with
+    sigma^2 = max(y, 1), Skilling-Bryan entropy against the prior with weight ``nu``.
+    """
+    import IMP.bff as bff
+
+    if optimize_shifts:
+        shift_vv, shift_vh = _fit_shifts(vv, vh, irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2,
+                                         shift_vv, shift_vh, background_vv, background_vh, fitrange_vv,
+                                         fitrange_vh, scatter, shift_bounds)
+    vv, vh = (np.asarray(x, dtype=float).ravel() for x in (vv, vh))
+    n = vv.size
+    if vh.size != n:
+        raise ValueError("VV and VH histograms differ in length")
+    tau = np.asarray(tau, dtype=float).ravel()
+    rho = np.asarray(rho, dtype=float).ravel()
+    columns = tau.size * rho.size
+    design = _polarized_design(irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, shift_vv, shift_vh,
+                               scatter, n)
+    grid_columns = columns
+    columns = design.shape[1]
+    y = np.concatenate([vv, vh])
+    additive = np.concatenate([np.full(n, float(background_vv)), np.full(n, float(background_vh))])
+    active = np.concatenate([_window_mask(n, fitrange_vv), _window_mask(n, fitrange_vh)])
+    sigma = np.sqrt(np.maximum(y, 1.0))
+    counts = float(np.clip(y[active] - additive[active], 0.0, None).sum())
+    column_total = float(design[active].sum())
+    scale = counts * columns / column_total if counts > 0 and column_total > 0 else 1.0
+    W = design[active] * scale / sigma[active, None]
+    t = (y[active] - additive[active]) / sigma[active]
+    m = float(t.size)
+    H = (2.0 / m) * (W.T @ W)
+    g0 = (2.0 / m) * (W.T @ t)
+    constant = float(t @ t) / m
+    if prior is None:
+        prior_vec = np.full(columns, 1.0 / columns)
+    else:
+        prior_vec = np.asarray(prior, dtype=float).ravel()
+        if prior_vec.size != columns:
+            raise ValueError("prior must have one weight per grid point")
+        prior_vec = np.where(prior_vec > 0.0, prior_vec, MIN_PROB)
+        prior_vec = prior_vec / prior_vec.sum()
+    solution = bff.maxent_solve(list(H.ravel()), list(g0), list(prior_vec), constant, float(nu),
+                                int(max_iter), float(tol), MIN_PROB)
+    p_all = np.asarray(solution.amplitudes, dtype=float)
+    model = additive + design @ (p_all * scale)
+    p = p_all[:grid_columns]
+    wres = np.where(active, (y - model) / sigma, 0.0)
+    dof = lambda part: max(int(active[part].sum()), 1)
+    half = slice(0, n), slice(n, 2 * n)
+    fraction = p / p.sum() if p.sum() > 0 else p
+    grid2d = fraction.reshape(tau.size, rho.size)
+    # anisotropy of the recovered ensemble: r(t) = r0 sum_ij p_ij exp(-t/tau_i) exp(-t/rho_j) / sum p_ij exp(-t/tau_i)
+    times = np.arange(n) * float(dt)
+    life = np.exp(-times[:, None] / tau[None, :]) @ grid2d                       # n x n_rho
+    rot = np.where(rho > 0, np.exp(-times[:, None] / np.where(rho > 0, rho, 1.0)), 0.0)
+    rot = np.where(np.isinf(rho)[None, :], 1.0, rot)
+    total = life.sum(1)
+    r_t = np.where(total > 0, float(r0) * (life * rot).sum(1) / np.where(total > 0, total, 1.0), 0.0)
+    return {
+        "p": fraction,
+        "p_tau_rho": grid2d,
+        "p_tau": grid2d.sum(1),
+        "p_rho": grid2d.sum(0),
+        "tau": tau,
+        "rho": rho,
+        "model_vv": model[half[0]],
+        "model_vh": model[half[1]],
+        "wres_vv": wres[half[0]],
+        "wres_vh": wres[half[1]],
+        "chi2r_vv": float((wres[half[0]] ** 2).sum() / dof(half[0])),
+        "chi2r_vh": float((wres[half[1]] ** 2).sum() / dof(half[1])),
+        "chisq": float(solution.chisq),
+        "S": float(solution.entropy),
+        "nu": float(nu),
+        "converged": bool(solution.converged),
+        "gradient_angle": float(solution.gradient_angle),
+        "iterations": int(solution.iterations),
+        "r_t": r_t,
+        "scale": scale,
+        "shift_vv": float(shift_vv),
+        "shift_vh": float(shift_vh),
+        "scatter_vv": float(p_all[grid_columns] * scale) if scatter else 0.0,
+        "scatter_vh": float(p_all[grid_columns + 1] * scale) if scatter else 0.0,
+        "fitrange_vv": fitrange_vv,
+        "fitrange_vh": fitrange_vh,
+    }
