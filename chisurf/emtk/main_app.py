@@ -2678,10 +2678,68 @@ class EmtkShellApp(ImApp):
                     return True
         paths = [str(path) for path in paths or ()]
         tool = self.tool_at(*self.io.mouse_pos)
-        taken = self.data.drop(paths)
+        ready, unmapped, setups, sorter = self._sort_drop(paths, tool)
+        taken = bool(ready) and self.data.drop(ready)
         if taken and tool:
-            self._feed_after_import(tool, paths)
+            self._feed_after_import(tool, ready)
+        if unmapped:
+            taken = self._map_dropped(sorter, unmapped, setups, tool) or taken
         return taken
+
+    def _sort_drop(self, paths: list[str], tool: str = "") -> tuple[list[str], list[str], list[str], str]:
+        """The drop as the plugin declaring a ``drop`` entrypoint (formats) sorts it: the paths
+        ready to read, the curves that need mapping first -- a format that cannot be told, or a
+        curve stating no setup channels dropped on a tool that takes only curve sets -- the setup
+        files dropped with them, and that plugin's id. Without such a plugin every path is ready."""
+        import importlib
+
+        from chisurf.core.plugin.workspace_input import spec_for
+
+        target_manifest = self.catalog.get(tool) if tool else None
+
+        def sets_only(item) -> bool:
+            return (not item.channels_stated and target_manifest is not None
+                    and spec_for(target_manifest, kind="curve_set") is not None
+                    and spec_for(target_manifest, kind=item.kind) is None)
+
+        for plugin_id, manifest in self.catalog.items():
+            target = ((manifest or {}).get("entrypoints") or {}).get("drop")
+            if not target or plugin_id not in self.by_id:
+                continue
+            module, _, name = target.partition(":")
+            try:
+                items = getattr(importlib.import_module(module), name)(paths)
+            except Exception:  # noqa: BLE001 - a failing sorter must not lose the drop
+                _log.exception("sorting the drop with %s failed", plugin_id)
+                break
+            mapped = [i for i in items if i.needs_mapping or (i.ready and sets_only(i))]
+            return (
+                [i.path for i in items if i.ready and i not in mapped],
+                [i.path for i in mapped],
+                [i.path for i in items if i.kind == "setup_file"],
+                plugin_id,
+            )
+        return list(paths), [], [], ""
+
+    def _map_dropped(self, sorter: str, curves: list[str], setups: list[str], tool: str) -> bool:
+        """Curves that need mapping open in the sorter's curve dock; the curve set written there
+        enters the data list and goes to *tool*, as the drop would have."""
+        from chisurf.core.plugin.handoff import HandoffError
+
+        def delivered(app) -> None:
+            def written(path) -> None:
+                if self.data.drop([str(path)]) and tool and tool != sorter:
+                    self._feed_after_import(tool, [str(path)])
+
+            app.curves.on_written = written
+
+        try:
+            self.hand_off(sorter, "curves", {"curves": curves, "setups": setups}, on_delivered=delivered)
+        except HandoffError as exc:
+            self.status_strip.show_message(str(exc))
+            _log.warning("cannot map the dropped curves: %s", exc)
+            return False
+        return True
 
     #: How long a tool waits for the files dropped on it to be linked (a big file hashes for minutes).
     DROP_FEED_SECONDS = 900.0

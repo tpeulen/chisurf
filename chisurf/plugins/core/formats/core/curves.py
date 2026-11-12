@@ -1,7 +1,8 @@
-"""Decay histograms of other software (no setup metadata) made into decay sets.
+"""Curves of other software (no setup metadata) made into curve sets.
 
-A *layout* cuts a file into slices (one decay each); the user assigns every slice a sample, a role and a detector channel of a setup; the result is a
-:class:`~chisurf.core.fio.fluorescence.decay_set.DecaySet`. A mapping is proposed only from what
+A *layout* cuts a file into slices (one curve each); the user says what each slice is (a curve
+kind), its sample and role and the setup channels it was recorded from; the result is a
+:class:`~chisurf.core.fio.curve_set.CurveSet`. A mapping is proposed only from what
 a file states (a ChiSurf VV/VH footer, a Paris/Margarita ``info.txt`` setup), never from its name.
 """
 
@@ -14,19 +15,19 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from chisurf.core.fio.fluorescence import decay_set as ds_mod
-from chisurf.core.fio.fluorescence.decay_set import Decay, DecaySet, DecaySetError
+from chisurf.core.fio import curve_set as cs_mod
+from chisurf.core.fio.curve_set import Curve, CurveSet, CurveSetError
 from chisurf.core.fluorescence import detector_names as dn
 
 LAYOUTS: dict[str, str] = {
-    "columns": "Numeric columns. A first column that is a linear time axis gives the bin width; "
-               "every other column is one decay.",
-    "halves": "One column holding two decays, the first half then the second (VV then VH, as "
+    "columns": "Numeric columns. A strictly increasing first column is the x axis (a linear one "
+               "also gives the bin width); every other column is one curve.",
+    "halves": "One column holding two curves, the first half then the second (VV then VH, as "
               "Paris/Margarita write them).",
     "chisurf_vv_vh": "A ChiSurf VV/VH file: its footer names the channels.",
 }
 
-__all__ = ["LAYOUTS", "Slice", "cut", "import_decays", "read_paris_info", "sniff_layout"]
+__all__ = ["LAYOUTS", "Slice", "cut", "import_curves", "is_paris_info", "read_paris_info", "sniff_layout"]
 
 
 @dataclass
@@ -39,6 +40,7 @@ class Slice:
     sha256: str
     dt_ns: float | None = None
     polarization: str = ""
+    x: np.ndarray | None = None
     meta: dict = field(default_factory=dict)
 
 
@@ -78,7 +80,7 @@ def _time_axis(col: np.ndarray) -> float | None:
 
 
 def cut(path: str | pathlib.Path, layout: str = "") -> list[Slice]:
-    """The decays of *path* under *layout* (``sniff_layout`` when empty)."""
+    """The curves of *path* under *layout* (``sniff_layout`` when empty)."""
     path = pathlib.Path(path)
     layout = layout or sniff_layout(path)
     if layout not in LAYOUTS:
@@ -90,7 +92,7 @@ def cut(path: str | pathlib.Path, layout: str = "") -> list[Slice]:
 
         channels, meta = read_vv_vh(path, split=True, return_metadata=True)
         dt = float(meta["dt"]) if isinstance(meta.get("dt"), (int, float)) and meta["dt"] > 0 else None
-        return [make(i, name, counts, dt_ns=dt, polarization=name if name in ds_mod.POLARIZATIONS else "", meta=meta)
+        return [make(i, name, counts, dt_ns=dt, polarization=name if name in cs_mod.POLARIZATIONS else "", meta=meta)
                 for i, (name, counts) in enumerate(channels.items())]
     data = _table(path)
     if layout == "halves":
@@ -100,9 +102,20 @@ def cut(path: str | pathlib.Path, layout: str = "") -> list[Slice]:
         n = data.shape[1] // 2
         return [make(0, "first half", data[0, :n], polarization="VV"),
                 make(1, "second half", data[0, n:], polarization="VH")]
-    dt = _time_axis(data[0]) if data.shape[0] > 1 else None
-    cols = data[1:] if dt is not None else data
-    return [make(i, f"column {i + (2 if dt is not None else 1)}", c, dt_ns=dt) for i, c in enumerate(cols)]
+    x = data[0] if data.shape[0] > 1 and data.shape[1] > 2 and np.all(np.diff(data[0]) > 0) else None
+    if x is None:
+        return [make(i, f"column {i + 1}", c) for i, c in enumerate(data)]
+    dt = _time_axis(x)
+    return [make(i, f"column {i + 2}", c, dt_ns=dt, x=None if dt else x) for i, c in enumerate(data[1:])]
+
+
+def is_paris_info(path: str | pathlib.Path) -> bool:
+    """Whether *path* is a Paris/Margarita info file (its first 64 KiB name detector channels)."""
+    try:
+        head = pathlib.Path(path).read_bytes()[:65536].decode("latin-1")
+    except OSError:
+        return False
+    return "\toutput setup\t" in head and " ch#.[" in head
 
 
 def read_paris_info(path: str | pathlib.Path) -> tuple[str, dict]:
@@ -162,39 +175,54 @@ def read_paris_info(path: str | pathlib.Path) -> tuple[str, dict]:
     return path.stem, {"detectors": detectors, "windows": {}, "tttr_reading": reading}
 
 
-def import_decays(slices: list[Slice], mapping: list[dict | None], setup_name: str, setup: dict,
-                  samples: dict[str, str], dt_ns: float | None = None) -> DecaySet:
-    """A decay set of *slices*; ``mapping[i]`` places slice ``i`` (``sample``, ``role``,
-    ``detector``, ``routing_channel``, optional ``window``) or is ``None`` to leave it out.
+def _channels(m: dict) -> list[dict]:
+    if m.get("channels"):
+        return [dict(c) for c in m["channels"]]
+    if m.get("detector") not in (None, "") and m.get("routing_channel") not in (None, ""):
+        return [{"detector": str(m["detector"]), "routing_channel": int(m["routing_channel"])}]
+    return []
 
-    The bin width is the file's when it states one, else *dt_ns*; a file and *dt_ns* that
-    disagree are refused, as is a slice whose stated polarisation contradicts its channel.
+
+def import_curves(slices: list[Slice], mapping: list[dict | None], setup_name: str, setup: dict,
+                  samples: dict[str, str], dx: float | None = None) -> CurveSet:
+    """A curve set of *slices*; ``mapping[i]`` says what slice ``i`` is -- ``kind`` (default
+    ``tcspc_decay``), ``sample``, ``role``, its setup ``channels`` (or one ``detector`` +
+    ``routing_channel``), optional ``window`` and ``description`` -- or is ``None`` to leave it out.
+
+    The bin width is the file's when it states one, else *dx*; a file and *dx* that disagree are
+    refused, as is a slice whose stated polarisation contradicts its channel.
     """
     if len(mapping) != len(slices):
-        raise DecaySetError(f"{len(slices)} slices, {len(mapping)} mapping rows")
-    decays, problems = [], []
+        raise CurveSetError(f"{len(slices)} slices, {len(mapping)} mapping rows")
+    curves, problems = [], []
     for s, m in zip(slices, mapping):
         if m is None:
             continue
         name = f"{pathlib.Path(s.file).name} {s.label}"
-        missing = [k for k in ("sample", "role", "detector", "routing_channel") if m.get(k) in (None, "")]
+        missing = [k for k in ("sample", "role") if not m.get(k)]
         if missing:
             problems.append(f"{name}: no {', '.join(missing)}")
             continue
-        dt = s.dt_ns or dt_ns
-        if s.dt_ns and dt_ns and not np.isclose(s.dt_ns, dt_ns, rtol=1e-6):
-            problems.append(f"{name}: the file's bin width {s.dt_ns:g} ns is not {dt_ns:g} ns")
+        step = s.dt_ns or dx
+        if s.dt_ns and dx and not np.isclose(s.dt_ns, dx, rtol=1e-6):
+            problems.append(f"{name}: the file's bin width {s.dt_ns:g} is not {dx:g}")
             continue
-        if not dt:
+        if s.x is not None:
+            step = None
+        elif not step:
             problems.append(f"{name}: no bin width (the file states none; give one)")
             continue
-        decays.append(Decay(s.counts, float(dt), str(m["sample"]), str(m["role"]), str(m["detector"]),
-                            int(m["routing_channel"]), polarization=s.polarization,
-                            window=str(m.get("window") or ""),
-                            source={"file": pathlib.Path(s.file).name, "sha256": s.sha256,
-                                    "layout": s.layout, "slice": s.index}))
+        channels = _channels(m)
+        if s.polarization and len(channels) == 1:
+            channels[0]["polarization"] = s.polarization
+        curves.append(Curve(
+            s.counts, str(m.get("kind") or "tcspc_decay"), str(m["sample"]), str(m["role"]),
+            x=s.x, dx=float(step) if step else None,
+            channels=channels, window=str(m.get("window") or ""), description=dict(m.get("description") or {}),
+            source={"file": pathlib.Path(s.file).name, "sha256": s.sha256, "layout": s.layout, "slice": s.index},
+        ))
     if problems:
-        raise DecaySetError("; ".join(problems))
-    out = DecaySet(setup_name, setup, dict(samples), decays)
-    ds_mod.validate(out)
+        raise CurveSetError("; ".join(problems))
+    out = CurveSet(setup_name, setup, dict(samples), curves)
+    cs_mod.validate(out)
     return out

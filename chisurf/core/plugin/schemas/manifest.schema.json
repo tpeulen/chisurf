@@ -232,6 +232,12 @@
             "null"
           ]
         },
+        "drop": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "action": {
           "anyOf": [
             {

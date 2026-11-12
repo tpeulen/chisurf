@@ -2,7 +2,7 @@
   "_meta": {
     "description": "ChiSurf's data types: what a file is (its suffix and, for a .pto container, the profile it names in its root tag chisurf.profile), how the workspace sorts it (classify), its kind, label and icon, and the tool a double click opens it in. Plugins add their own types in their manifest.json under data_types. Loaded by chisurf.core.registry.data_types.",
     "version": 1,
-    "created": "2026-11-12, claude-code/Opus 5.5 for the owner",
+    "created": "2026-11-12",
     "keys": {
       "id": "Dotted, owner-prefixed identifier (chisurf.project, ucfret.queue).",
       "label": "What the workspace calls a file of this type.",
@@ -20,6 +20,9 @@
      "description": "A ChiSurf project: opened, not imported."},
     {"id": "pto.container", "label": "Measurement container", "classify": "container", "suffixes": [".pto"],
      "description": "A PTO measurement container: its photon streams and burst runs become workspace datasets."},
+    {"id": "chisurf.curve_set", "label": "Curve set", "classify": "container", "suffixes": [".curves.pto"],
+     "pto_profile": "ChiSurf.CurveSet", "opens_with": "formats",
+     "description": "Curves (decays, instrument responses, FCS correlations, anisotropies, ...), each stating what it is, its sample and role and the setup channels it was recorded from, with the detector setup (chisurf.core.fio.curve_set)."},
     {"id": "chisurf.structure", "label": "Molecular structure", "classify": "structure", "kind": "structure",
      "suffixes": [".pdb", ".ent", ".cif", ".mmcif", ".pdb.gz", ".cif.gz"],
      "description": "A molecular structure (PDB, mmCIF)."},

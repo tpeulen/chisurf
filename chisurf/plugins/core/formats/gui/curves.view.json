@@ -1,6 +1,6 @@
 {
   "window": {"width": 1250, "height": 820},
-  "title": "Legacy Decay Import",
+  "title": "Curve import",
   "sections": [
     {"type": "info", "key": "status", "source": "status_text",
      "description": "What was read, mapped or written last."},
@@ -15,26 +15,26 @@
     ]},
     {"type": "panel", "title": "Files", "sections": [
       {"type": "choice", "attr": "layout", "label": "Layout", "options_source": "layout_options",
-       "description": "How a file holds its decays. auto: a ChiSurf VV/VH footer names its channels, otherwise every count column is one decay. halves: one column, the first half VV, the second VH."},
-      {"type": "value", "attr": "dt_ns", "label": "Bin width [ns]", "kind": "float",
-       "description": "Used for files that state no time axis; a file that does and disagrees is refused."},
+       "description": "How a file holds its curves. auto: a ChiSurf VV/VH footer names its channels, otherwise every value column is one curve. halves: one column, the first half VV, the second VH."},
+      {"type": "value", "attr": "dx", "label": "Bin width", "kind": "float",
+       "description": "In the unit of the curve kind's x axis (ns for a decay). Used for files that state no axis; a file that does and disagrees is refused."},
       {"type": "button_row", "buttons": [
         {"action": "recut", "label": "Cut again with this layout",
          "description": "Read the files again under the chosen layout; their mapping is reset."},
         {"action": "clear", "label": "Clear", "role": "danger", "description": "Forget the files (nothing on disk changes)."}]}
     ]},
     {"type": "custom", "key": "data_table", "title": "",
-     "description": "One row per decay. Pick the detector channel it was recorded on, its role and sample; a row without a channel is not imported. The check column says what would be written.",
+     "description": "One row per curve: what it is, the setup channel(s) it was recorded on, its role and sample. Untick Use to leave it out. The check column says what would be written or why not.",
      "options": {"source": "rows", "columns_source": "columns", "row_key": "id", "editable": true,
                  "edited_call": "edited", "selected_call": "select", "tooltip_key": "detail",
                  "expand": true, "min_column_width": 60}},
     {"type": "plot", "source": "preview_series", "title": "Preview", "x_label": "Time (ns)",
      "y_label": "Counts", "log_y": true, "legend": true, "height": 200,
-     "description": "The selected decay, or the first eight."},
-    {"type": "value", "attr": "output_path", "label": "Decay set", "kind": "file",
-     "description": "The .pto to write (default: beside the first file, .decays.pto). An existing file is never replaced."},
+     "description": "The selected curve, or the first eight."},
+    {"type": "value", "attr": "output_path", "label": "Curve set", "kind": "file",
+     "description": "The .pto to write (default: beside the first file, .curves.pto). An existing file is never replaced."},
     {"type": "button_row", "buttons": [
-      {"action": "write", "label": "Write decay set", "role": "primary",
-       "description": "Check every mapped row against the setup and write the decay set."}]}
+      {"action": "write", "label": "Write curve set", "role": "primary",
+       "description": "Check every used row against the setup and write the curve set."}]}
   ]
 }

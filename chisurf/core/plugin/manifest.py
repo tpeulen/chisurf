@@ -87,6 +87,9 @@ class PluginEntrypoints:
     script: str | None = None
     #: Qt-free factory returning an EMTK control or surface for native/web hosts.
     emtk: str | None = None
+    #: ``module:function`` sorting files dropped on the main window before anything reads them
+    #: (the formats plugin's): called with the paths, returns one item per path.
+    drop: str | None = None
     #: Contextual operation receiving PluginContext; never constructs a plugin window.
     action: PluginActionEntrypoint | None = None
 
@@ -250,6 +253,7 @@ class PluginManifest:
             services=entrypoints_data.get("services"),
             script=entrypoints_data.get("script"),
             emtk=entrypoints_data.get("emtk"),
+            drop=entrypoints_data.get("drop"),
             action=PluginActionEntrypoint(
                 target=action_data["target"],
                 description=tr(action_data["description"]),
@@ -351,6 +355,7 @@ class PluginManifest:
                 "services": self.entrypoints.services,
                 "script": self.entrypoints.script,
                 "emtk": self.entrypoints.emtk,
+                "drop": self.entrypoints.drop,
                 "action": dataclasses.asdict(self.entrypoints.action)
                 if self.entrypoints.action
                 else None,

@@ -25,9 +25,9 @@ def list_formats() -> None:
 
 @cli.command("slices")
 @click.argument("files", nargs=-1, required=True, type=click.Path(exists=True))
-@click.option("--layout", default="", help="A decay layout (see 'list'); sniffed when not given.")
+@click.option("--layout", default="", help="A curve layout (see 'list'); sniffed when not given.")
 def slices(files, layout) -> None:
-    """The decays FILES hold, one per line: index, file, label, stated polarisation, bins, counts."""
+    """The curves FILES hold, one per line: index, file, label, stated polarisation, points, sum."""
     from chisurf.plugins.core.formats import api
 
     i = 0
@@ -47,17 +47,17 @@ def setup(path) -> None:
     click.echo(json.dumps({"name": name, **s}, indent=1))
 
 
-@cli.command("decays")
+@cli.command("curves")
 @click.argument("files", nargs=-1, required=True, type=click.Path(exists=True))
 @click.option("--setup", "setup_path", required=True, type=click.Path(exists=True),
               help="Paris info file, or a JSON {name, detectors, windows, tttr_reading}.")
 @click.option("--map", "map_", multiple=True, required=True,
-              help="One per slice, in 'slices' order: SAMPLE:ROLE:DETECTOR:CHANNEL[:WINDOW], or '-' to leave it out.")
+              help="One per slice, in 'slices' order: KIND:SAMPLE:ROLE[:DETECTOR/CHANNEL[,DETECTOR/CHANNEL]][:WINDOW], or '-' to leave it out.")
 @click.option("--layout", default="")
-@click.option("--dt", "dt_ns", type=float, default=None, help="Bin width [ns] for files that state none.")
+@click.option("--dx", type=float, default=None, help="Bin width (x unit of the kind) for files that state none.")
 @click.option("-o", "--out", required=True, type=click.Path())
-def decays(files, setup_path, map_, layout, dt_ns, out) -> None:
-    """Write the decay set OUT from FILES, every slice mapped onto a setup channel."""
+def curves(files, setup_path, map_, layout, dx, out) -> None:
+    """Write the curve set OUT from FILES: what each slice is and the setup channels it was recorded on."""
     from chisurf.plugins.core.formats import api
 
     if setup_path.endswith(".json"):
@@ -71,11 +71,13 @@ def decays(files, setup_path, map_, layout, dt_ns, out) -> None:
             mapping.append(None)
             continue
         parts = m.split(":")
-        if len(parts) not in (4, 5):
-            raise click.BadParameter(f"{m!r}: SAMPLE:ROLE:DETECTOR:CHANNEL[:WINDOW]")
-        mapping.append({"sample": parts[0], "role": parts[1], "detector": parts[2],
-                        "routing_channel": int(parts[3]), "window": parts[4] if len(parts) == 5 else ""})
-    click.echo(f"wrote {api.decays_to_pto(list(files), mapping, out, setup, layout=layout, dt_ns=dt_ns)}")
+        if not 3 <= len(parts) <= 5:
+            raise click.BadParameter(f"{m!r}: KIND:SAMPLE:ROLE[:DETECTOR/CHANNEL[,...]][:WINDOW]")
+        channels = [{"detector": d, "routing_channel": int(c)}
+                    for d, c in (x.rsplit("/", 1) for x in (parts[3].split(",") if len(parts) > 3 and parts[3] else []))]
+        mapping.append({"kind": parts[0], "sample": parts[1], "role": parts[2], "channels": channels,
+                        "window": parts[4] if len(parts) == 5 else ""})
+    click.echo(f"wrote {api.curves_to_pto(list(files), mapping, out, setup, layout=layout, dx=dx)}")
 
 
 main = cli
