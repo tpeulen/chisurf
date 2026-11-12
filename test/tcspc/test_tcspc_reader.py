@@ -9,8 +9,9 @@ def _tcspc_source() -> str:
     path = (
         Path(__file__).resolve().parents[2]
         / "chisurf"
+        / "plugins"
         / "core"
-        / "fio"
+        / "formats"
         / "fluorescence"
         / "tcspc.py"
     )

@@ -58,23 +58,6 @@
           "params": {
             "name": "Becker-SDT"
           }
-        },
-        {
-          "class": "chisurf.core.experiments.tcspc.TCSPCSimulatorSetup",
-          "params": {
-            "name": "Simulator",
-            "sample_name": "Dummy-sample",
-            "lifetime_spectrum": [
-              0.4,
-              1.1,
-              0.6,
-              4.1
-            ],
-            "rotation_spectrum": [
-              0.2,
-              1.0
-            ]
-          }
         }
       ],
       "models": [

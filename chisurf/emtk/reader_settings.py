@@ -442,19 +442,7 @@ class ReaderSettingsApp(ImApp):
 
 
 def reader_settings_app(reader: Any, *, context: Any = None) -> ReaderSettingsApp:
-    """The native settings app for *reader*: its own frontend where it has one, else the form.
-
-    The TCSPC simulator previews and adds its simulation itself
-    (:class:`chisurf.emtk.tcspc_simulator.SimulatorSettingsApp`, over *context* --
-    an object with ``load_dataset(experiment_reader=..., dataset=...)``, the
-    shell's API); every other reader is its declared form.
-    """
-    from chisurf.core.experiments.tcspc.simulator import TCSPCSimulatorSetup
-
-    if isinstance(reader, TCSPCSimulatorSetup) and context is not None:
-        from chisurf.emtk.tcspc_simulator import SimulatorSettingsApp
-
-        return SimulatorSettingsApp(reader, context=context)
+    """The native settings app for *reader*: its declared form."""
     return ReaderSettingsApp(reader)
 
 

@@ -2,7 +2,7 @@
 
 Each reader's ``view.json`` is drawn by :class:`chisurf.emtk.reader_settings.ReaderSettingsApp`;
 its ``custom`` sections need a native renderer (the photon-stream readers' detector cascade and
-ROI in :mod:`chisurf.emtk.detector_cascade`, the TCSPC simulator's own frontend). After a file
+ROI in :mod:`chisurf.emtk.detector_cascade`). After a file
 is chosen for a measurement reader the shell asks which MMFDB sample it is of
 (:mod:`chisurf.emtk.sample_picker`). No database and no saved setups are touched: the setups and
 the sample list are fakes handed in.
@@ -165,16 +165,6 @@ def test_readers_without_a_spec_now_declare_one(experiments):
     driver.frame(2)
     assert {"r_gr", "sigma", "n_bursts", "r0_bg"} <= set(app.form.rects)
     driver.screenshot(SHOTS / "emtk_shell_reader_pda3c_simulator.png")
-    app.close()
-
-
-def test_the_simulator_reader_has_its_own_frontend(experiments):
-    from chisurf.emtk.reader_settings import reader_settings_app
-    from chisurf.emtk.tcspc_simulator import SimulatorSettingsApp
-
-    reader = _reader(experiments, "TCSPC", "Simulator")
-    app = reader_settings_app(reader, context=object())
-    assert isinstance(app, SimulatorSettingsApp)
     app.close()
 
 
