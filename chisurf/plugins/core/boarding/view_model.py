@@ -120,10 +120,10 @@ class BoardingViewModel:
     def experiments_intro_html(self) -> str:
         """Return the experiment-update-step explanation (HTML)."""
         return (
-            "<p>The experiments and their fitting models ship with ChiSurf; an "
-            "<code>experiment_configs.yaml</code> in your settings folder overrides them. "
-            "Updating removes that file, so every shipped model appears in the add-fit list.</p>"
-            "<p>All other settings are left untouched. A restart is required afterwards.</p>"
+            "<p>The experiments and their fitting models ship with ChiSurf. An old "
+            "<code>experiment_configs.yaml</code> in your settings folder is no longer read; "
+            "updating removes it.</p>"
+            "<p>All other settings are left untouched.</p>"
         )
 
     # ── completion booleans (complete_when) ────────────────────────────

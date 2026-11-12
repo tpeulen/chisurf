@@ -1,7 +1,7 @@
 """Headless registration of experiments, readers and model classes.
 
 :func:`ensure_experiments_registered` builds :data:`chisurf.experiment` from
-the data-type register's experiments (user overrides merged): the readers to load a file with and the model classes
+the data-type register's experiments: the readers to load a file with and the model classes
 to fit it with. The emtk shell's session, the server, the LLM agent, the CLI, batch
 scripts and tests all call it; it is idempotent.
 """
@@ -60,19 +60,11 @@ def resolve_class(class_path: str | None) -> type | None:
 
 
 def _experiment_config() -> dict[str, Any]:
-    """Return the merged packaged/user experiment configuration mapping."""
-    from chisurf.core.experiments import (
-        _deep_merge_dicts,
-        _load_yaml_config,
-        get_experiment_config_files,
-        packaged_experiment_config,
-    )
+    """The experiments the register declares (a user override file is deprecated and ignored)."""
+    from chisurf.core.experiments import packaged_experiment_config, warn_deprecated_user_config
 
-    _register, user_config = get_experiment_config_files()
-    config = packaged_experiment_config()
-    if user_config.is_file():
-        config = _deep_merge_dicts(config, _load_yaml_config(user_config))
-    return config or {}
+    warn_deprecated_user_config()
+    return packaged_experiment_config() or {}
 
 
 def _register_readers(

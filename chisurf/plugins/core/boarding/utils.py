@@ -354,11 +354,11 @@ def build_deps_html() -> str:
 
 
 def update_experiment_config() -> tuple[bool, str]:
-    """Use the experiments ChiSurf ships: remove the user's override file.
+    """Remove the deprecated user ``experiment_configs.yaml``.
 
-    The experiments (readers and models of each) are declared in the data-type register; a user
-    file ``experiment_configs.yaml`` in the settings folder is merged over them. Removing it
-    brings back exactly what ships (new models included); other settings are untouched.
+    The experiments (readers and models of each) come from the data-type register alone; the
+    old user file is ignored and reported at start-up until it is gone. Other settings are
+    untouched.
 
     Returns
     -------
@@ -370,7 +370,7 @@ def update_experiment_config() -> tuple[bool, str]:
         if not target.exists():
             return True, "Experiment configuration already up to date."
         target.unlink()
-        return True, "Experiment configuration updated: your overrides were removed. Restart ChiSurf to load the shipped models."
+        return True, "Experiment configuration updated: the old experiment_configs.yaml was removed."
     except Exception as e:
         return False, str(e)
 

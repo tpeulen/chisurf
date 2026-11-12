@@ -662,6 +662,8 @@ class EmtkShellApp(ImApp):
         # rows again -- a run added in process publishes no server event of its own.
         _watch_containers(self.data, self)
         self.project = ShellProject(self)
+        #: The settings window of dropped files that cannot load on their own (formats plugin).
+        self._drop_settings = None
         from chisurf.emtk.post_show import PostShow
 
         #: The ``post_show`` startup stages (``None``: not run by this shell).
@@ -1185,6 +1187,8 @@ class EmtkShellApp(ImApp):
         self.data.draw_file_dialog((0.0, 0.0, width, height))
         self.console.draw_overlays((0.0, 0.0, width, height))
         self.project.draw((0.0, 0.0, width, height))
+        if self._drop_settings is not None:
+            self._drop_settings.draw((0.0, 0.0, width, height))
 
     def render(self) -> None:
         _refresh_stale_datasets(self.data)
@@ -1207,6 +1211,8 @@ class EmtkShellApp(ImApp):
         self.data.draw_file_dialog((0.0, 0.0, width, height))
         self.console.draw_overlays((0.0, 0.0, width, height))
         self.project.draw((0.0, 0.0, width, height))
+        if self._drop_settings is not None:
+            self._drop_settings.draw((0.0, 0.0, width, height))
 
     def host_child(self, window_key: str, child_id: str, app: Any, box) -> None:
         """Draw *app* into *box* (canvas coordinates) of dock window *window_key*; input over it goes to it.
@@ -2404,7 +2410,7 @@ class EmtkShellApp(ImApp):
 
     def _plugin_at(self, x: float, y: float) -> str | None:
         """The child whose drawn content is on top at (x, y): floating windows front to back, then docked tabs."""
-        if self._menu_open or self.data.modal_open or self.project.modal:
+        if self._menu_open or self.data.modal_open or self.project.modal or self._drop_modal():
             return None
         if self._tool_only:
             # The presented tool fills the window and has no dock: it is the only child.
@@ -2489,6 +2495,8 @@ class EmtkShellApp(ImApp):
     def pointer_press(self, x, y, button, modifiers=0, clicks=1):
         if self.project.modal and not self.project.contains(x, y):
             return  # a question is open: a press beside it does nothing (it is modal)
+        if self._drop_modal() and not self._drop_settings.contains(x, y):
+            return
         target = self._plugin_at(x, y)
         # The watermark (the workspace's background) folds in the frame, not here: only the
         # frame knows what is drawn over it (_watermark_pressed).
@@ -2561,7 +2569,7 @@ class EmtkShellApp(ImApp):
     def key(self, key, text="", modifiers=0):
         from emtk.keys import KEY_ESCAPE
 
-        if self.project.modal or (self._menu_open and key == KEY_ESCAPE):
+        if self.project.modal or self._drop_modal() or (self._menu_open and key == KEY_ESCAPE):
             return super().key(key, text, modifiers)
         if hasattr(self, "workspace_docks") and self.workspace_docks.handle_key(key, modifiers):
             self.docks.show("workspace")
@@ -2614,7 +2622,7 @@ class EmtkShellApp(ImApp):
 
     def compose(self, text, cursor=None):
         """The input method's composition goes where the keys go: the focused child, else the shell."""
-        if not self.project.modal:
+        if not self.project.modal and not self._drop_modal():
             focus_id = self._focus or (
                 self.docks.focused if self.docks.focused in self._drawn else None
             )
@@ -2682,9 +2690,31 @@ class EmtkShellApp(ImApp):
         taken = bool(ready) and self.data.drop(ready)
         if taken and tool:
             self._feed_after_import(tool, ready)
-        if unmapped:
-            taken = self._map_dropped(sorter, unmapped, setups, tool) or taken
+        unclear = [p for p in unmapped if p in self._unclear]
+        mapped = [p for p in unmapped if p not in self._unclear]
+        if unclear:
+            self._settings_for(unclear, setups, sorter, tool)
+            taken = True
+        if mapped:
+            taken = self._map_dropped(sorter, mapped, setups, tool) or taken
         return taken
+
+    def _settings_for(self, paths: list[str], setups: list[str], sorter: str, tool: str) -> None:
+        """Files whose format cannot be told: a modal settings window each (formats plugin)."""
+        from chisurf.plugins.core.formats.gui.drop_dialog import DropSettings
+
+        if self._drop_settings is None:
+            self._drop_settings = DropSettings(self.data.experiments, self.data.load)
+        window = self._drop_settings
+        window.on_loaded = (lambda path: self._feed_after_import(tool, [path])) if tool else None
+        window.map_channels = (
+            (lambda chosen: self._map_dropped(sorter, chosen, setups, tool)) if sorter else None
+        )
+        window.open(paths)
+        self.request_frame()
+
+    def _drop_modal(self) -> bool:
+        return self._drop_settings is not None and self._drop_settings.modal
 
     def _sort_drop(self, paths: list[str], tool: str = "") -> tuple[list[str], list[str], list[str], str]:
         """The drop as the plugin declaring a ``drop`` entrypoint (formats) sorts it: the paths
@@ -2713,13 +2743,18 @@ class EmtkShellApp(ImApp):
                 _log.exception("sorting the drop with %s failed", plugin_id)
                 break
             mapped = [i for i in items if i.needs_mapping or (i.ready and sets_only(i))]
+            self._unclear = {i.path for i in items if i.needs_mapping}
             return (
                 [i.path for i in items if i.ready and i not in mapped],
                 [i.path for i in mapped],
                 [i.path for i in items if i.kind == "setup_file"],
                 plugin_id,
             )
+        self._unclear = set()
         return list(paths), [], [], ""
+
+    #: The paths of the last drop whose format could not be told.
+    _unclear: set = set()
 
     def _map_dropped(self, sorter: str, curves: list[str], setups: list[str], tool: str) -> bool:
         """Curves that need mapping open in the sorter's curve dock; the curve set written there

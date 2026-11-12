@@ -49,32 +49,6 @@ def test_the_configuration_holds_a_single_pda_experiment():
     assert any("pda3c" in m for m in models)
 
 
-def test_a_superseded_section_of_an_old_settings_file_is_dropped():
-    """A stale user copy must not resurrect the experiment or shadow the new one.
-
-    The user settings file is a full copy of the packaged one merged *on top* of
-    it, and merging replaces lists — so an un-dropped ``pda2c`` section would
-    both appear as an experiment of its own and hide every model added since.
-    """
-    from chisurf.core.experiments import migrate_experiment_config
-
-    stale = {
-        "experiment_types": {
-            "pda2c": {"name": "PDA", "hidden": False},
-            "pda3c": {"name": "PDA3c (3-colour)", "hidden": False},
-            "fcs": {"name": "FCS", "hidden": False},
-        },
-        "pda2c": {"readers": [], "models": ["old.Model"]},
-        "pda3c": {"readers": [], "models": ["old.Model3c"]},
-        "fcs": {"readers": [], "models": []},
-    }
-    migrated = migrate_experiment_config(stale)
-    assert "pda2c" not in migrated and "pda3c" not in migrated
-    assert "pda2c" not in migrated["experiment_types"]
-    assert "pda3c" not in migrated["experiment_types"]
-    assert migrated["fcs"] == {"readers": [], "models": []}
-
-
 def test_both_model_families_and_all_readers_are_registered():
     from chisurf.core.experiments.bootstrap import ensure_experiments_registered
 

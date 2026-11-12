@@ -183,6 +183,16 @@ def experiments_config() -> dict:
     return out
 
 
+def experiment_models(name: str) -> list[str]:
+    """The model classes (dotted paths) the register declares for the experiment *name* (its key
+    or its display name, e.g. ``tcspc`` or ``TCSPC``): what a dataset of it can be fitted with."""
+    declared = json.loads(_FILE.read_text(encoding="utf-8")).get("experiments") or {}
+    for key, entry in declared.items():
+        if name in (key, entry.get("name")):
+            return list(entry.get("models") or ())
+    return []
+
+
 def clear_cache() -> None:
     global _TYPES
     _TYPES = None

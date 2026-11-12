@@ -88,3 +88,42 @@ def test_an_unclear_file_opens_the_curve_dock_and_the_written_set_is_dropped_in(
     m.output_path = str(tmp_path / "d0.curves.pto")
     assert m.write() is not None
     assert shell.dropped == [[str(tmp_path / "d0.curves.pto")]]
+
+
+def _real_experiments():
+    import chisurf
+    from chisurf.core.experiments.bootstrap import ensure_experiments_registered
+
+    ensure_experiments_registered()
+    return dict(chisurf.experiment)
+
+
+def test_an_unclear_file_gets_a_modal_settings_window_that_remembers(shell, tmp_path, monkeypatch):
+    experiments = _real_experiments()
+    loads: list = []
+    monkeypatch.setattr(shell.data, "experiments", lambda: experiments)
+    monkeypatch.setattr(shell.data, "load", lambda reader, path: loads.append((reader.name, path, reader.dt, reader.is_vv_vh)) or True)
+    driver = RealisticDriver(shell, (1300, 900), real_painter=False)
+    driver.frame(3)
+    first, second = tmp_path / "a.odd", tmp_path / "b.odd"
+    for f in (first, second):
+        f.write_text("counts\n" + "\n".join(str(v) for v in (5, -1, 3, 2, 8, 1, 0, 4, 9, 2)))
+    assert shell.on_files_dropped([str(first), str(second)])
+    window = shell._drop_settings
+    assert window.modal and window.path == str(first) and window.queue == [str(second)]
+    driver.frame(2)
+    assert window.window.modal and window.window.open          # drawn as a modal (washed, blurred)
+    assert shell._plugin_at(650, 450) is None                  # nothing behind it takes input
+    window.experiment, window.reader_name = "TCSPC", "TXT/CSV"
+    reader = window.reader()
+    reader.dt, reader.is_vv_vh = 0.032, True                   # the user sets the form once
+    assert window.load()
+    assert loads == [("TXT/CSV", str(first), 0.032, True)]
+    assert window.path == str(second)                          # the next file, filled in
+    assert (window.experiment, window.reader_name) == ("TCSPC", "TXT/CSV")
+    reader.dt, reader.is_vv_vh = 1.0, False                    # (a fresh session's reader)
+    window._build(__import__("chisurf.plugins.core.formats.gui.drop_dialog", fromlist=["x"]).load_memory()[".odd"]["values"])
+    driver.frame(2)
+    assert window.load()                                       # one click
+    assert loads[-1] == ("TXT/CSV", str(second), 0.032, True)
+    assert not window.modal

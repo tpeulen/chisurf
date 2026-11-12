@@ -106,3 +106,17 @@ def test_the_longest_suffix_wins_and_a_plugin_type_opens_in_its_plugin(tmp_path,
 
 def test_the_shipped_manifests_types_load():
     dt.load_data_types()                                        # every discovered plugin's types
+
+
+def test_the_models_offered_for_a_dataset_are_the_registers():
+    """A dataset's experiment (what the Datasets dock lists models from) holds exactly the model
+    classes the register declares for it, in its order."""
+    import chisurf
+    from chisurf.core.experiments.bootstrap import ensure_experiments_registered, resolve_class
+
+    ensure_experiments_registered()
+    for name in ("TCSPC", "FCS", "PDA", "DEER", "PCH"):
+        declared = [resolve_class(p) for p in dt.experiment_models(name)]
+        assert declared and None not in declared, name
+        assert list(chisurf.experiment[name].model_classes) == declared, name
+    assert dt.experiment_models("tcspc") == dt.experiment_models("TCSPC") and dt.experiment_models("nothing") == []
