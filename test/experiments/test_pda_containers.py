@@ -21,10 +21,8 @@ DATA = Path(__file__).resolve().parents[2] / "chisurf/plugins/burst/burst_select
 SPC = DATA / "data" / "bh_spc132_sm_dna" / "m000.spc"
 
 
-@pytest.fixture(scope="module")
-def measured(tmp_path_factory):
-    if not SPC.is_file():
-        pytest.skip("BH SPC-132 fixture absent")
+def make_measurement(root: Path):
+    """A container with a real burst run, the same search's legacy .bur, and a lone vendor copy."""
     sys.path.insert(0, str(DATA))
     from test_api import real_data_settings
 
@@ -33,7 +31,6 @@ def measured(tmp_path_factory):
     from chisurf.plugins.core.formats.fluorescence.burst_tree import list_runs
     from chisurf.plugins.core.tttr_to_pto.api import convert
 
-    root = tmp_path_factory.mktemp("pda")
     shutil.copy(SPC, root / "m000.spc")
     pto = convert(root / "m000.spc")
     settings = real_data_settings()
@@ -47,6 +44,13 @@ def measured(tmp_path_factory):
     alone.mkdir(parents=True)
     shutil.copy(SPC, alone / "m000.spc")                       # no burst folder within reach
     return pto, list_runs(pto)[-1], legacy / "m000.bur", alone / "m000.spc"
+
+
+@pytest.fixture(scope="module")
+def measured(tmp_path_factory):
+    if not SPC.is_file():
+        pytest.skip("BH SPC-132 fixture absent")
+    return make_measurement(tmp_path_factory.mktemp("pda"))
 
 
 def _reader():

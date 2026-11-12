@@ -268,7 +268,13 @@ def accepted_extensions(tttr_exts: Iterable[str] | None = None) -> frozenset[str
 
 
 def accepts_path(path: str | pathlib.Path, accepted: Iterable[str] | None = None) -> bool:
-    """Whether a file list takes *path*: a folder, or a file with an accepted extension."""
+    """Whether a file list takes *path*: a container or an address in one (a photon stream, a
+    burst run), a folder, or a file with an accepted extension."""
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+
+    container, _inner = split_container_path(path)
+    if container is not None:
+        return container.is_file()
     p = pathlib.Path(path)
     if p.is_dir():
         return True

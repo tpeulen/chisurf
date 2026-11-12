@@ -216,7 +216,7 @@
       "description": "One PDA kind for both colour counts: the number of colours is a reader setting (two: a row of an S1S2 histogram, three: a row of a five-column photon table). A model that cannot fit the loaded payload hides itself via supports_data.",
       "readers": [
         {
-          "reads": ["photons"],
+          "reads": ["photons", "bursts"],
           "class": "chisurf.core.experiments.pda2c.Pda2cReader",
           "params": {
             "name": "PTU/HT3/SPC",

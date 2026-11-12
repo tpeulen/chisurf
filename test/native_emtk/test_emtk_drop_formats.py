@@ -166,3 +166,31 @@ def test_pda_from_a_photon_stream_in_the_list_is_read_as_and_remembered(shell, t
     assert loads == [("PTU/HT3/SPC", str(streams[0]), 20, 300), ("PTU/HT3/SPC", str(streams[1]), 20, 300)]
     datasets.selection = [{"uid": "x", "kind": "decay", "address": "@x"}]
     assert datasets.read_as_items() == []                     # no reader takes a decay as input
+
+
+def test_pda_reads_a_burst_run_selected_in_the_list(shell, tmp_path_factory, monkeypatch):
+    """A burst run of a container (real BH data) offers PDA under Read as…, and the window reads it
+    through the real PDA reader: the histogram holds the run's bursts."""
+    from test.experiments.test_pda_containers import SPC, make_measurement
+
+    if not SPC.is_file():
+        pytest.skip("BH SPC-132 fixture absent")
+    pto, run, _bur, _vendor = make_measurement(tmp_path_factory.mktemp("pda"))
+    experiments = _real_experiments()
+    histograms: list = []
+
+    def load(reader, path):
+        reader.channels, reader.micro_time_ranges, reader.reading_routine = ([0, 8], [1, 9]), [(0, 4095)], "SPC-130"
+        histograms.append(np.asarray(reader.read(path)[0].pda["s1s2"]))
+        return True
+
+    monkeypatch.setattr(shell.data, "experiments", lambda: experiments)
+    monkeypatch.setattr(shell.data, "load", load)
+    datasets = shell.data.datasets
+    datasets.selection = [{"uid": "run", "kind": "bursts", "address": f"{pto}/{run}"}]
+    items = datasets.read_as_items()
+    assert [i["label"] for i in items] == ["PDA · PTU/HT3/SPC"]
+    items[0]["call"](None)
+    assert shell._drop_settings.load()
+    assert len(histograms) == 1 and histograms[0].sum() > 0
+
