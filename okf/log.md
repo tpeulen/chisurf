@@ -4,6 +4,7 @@
 
 - PRD-156 (planned): one register of data types -- data_types.json + plugin manifest data_types, a .pto profile sniff (chisurf.profile root tag), classify() through the register with unchanged results, double click on a workspace row opens it in its type's tool; first contributor ucfret's .ucfret.pto queue/result files (owner 2026-11-12: "central type register in json or similar should exist, if not chreate").
 - PRD-156 steps 2-3: the data-type register (chisurf/core/registry/data_types.json + data_types.py; plugins add types under data_types in manifest.json). classify() asks it first: a .pto naming a registered profile in its root tag chisurf.profile is of that type whatever its name, otherwise the longest registered suffix decides; ChiSurf's own types sort every suffix as the chain alone did (test/core/test_data_types.py). default_tool(path) gives the plugin a double click opens a file in; wiring it into the workspace double click waits for the uncommitted inspect_dataset work.
+- PRD-157 (in progress): MaxEnt with anisotropy -- VV and VH fitted jointly over a lifetime x rotational-correlation grid, columns from imp.bff bayesian_polarized_basis (owner 2026-11-12: "enhance MEM to MEM with aniso").
 
 ## 2026-11-05
 
