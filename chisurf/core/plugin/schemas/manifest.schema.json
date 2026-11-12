@@ -92,6 +92,53 @@
     "operation_types": {
       "type": "array"
     },
+    "data_types": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "classify": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "suffixes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\."
+            }
+          },
+          "pto_profile": {
+            "type": "string"
+          },
+          "opens_with": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "classify"
+        ],
+        "additionalProperties": false
+      }
+    },
     "dependencies": {
       "type": "object"
     },
@@ -127,6 +174,12 @@
     },
     "single_instance": {
       "type": "boolean"
+    },
+    "dock_side": {
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "deprecated": {
       "type": "boolean"

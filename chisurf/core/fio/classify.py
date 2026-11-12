@@ -214,6 +214,14 @@ def classify(path: str | Path) -> str:
 
     if is_burst_folder(path):
         return "burst_folder"
+    # A registered data type decides first (chisurf.core.registry.data_types): a plugin's file
+    # format, or a .pto naming a registered profile. ChiSurf's own types there agree with the
+    # chain below (test/core/test_data_types.py), which still sorts everything else.
+    from chisurf.core.registry.data_types import data_type
+
+    registered = data_type(path)
+    if registered is not None:
+        return registered.classify
     suffix = _suffix(Path(path))
     if suffix == PROJECT_SUFFIX:
         return "project"

@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "description": "ChiSurf's data types: what a file is (its suffix and, for a .pto container, the profile it names in its root tag chisurf.profile), how the workspace sorts it (classify), its kind, label and icon, and the tool a double click opens it in. Plugins add their own types in their manifest.json under data_types. Loaded by chisurf.core.registry.data_types.",
+    "version": 1,
+    "created": "2026-11-12, claude-code/Opus 5.5 for the owner",
+    "keys": {
+      "id": "Dotted, owner-prefixed identifier (chisurf.project, ucfret.queue).",
+      "label": "What the workspace calls a file of this type.",
+      "classify": "How a dropped file of this type enters the workspace: one of chisurf.core.fio.classify's results (project, container, photons, image, structure, trajectory, trace, table, setup, curve, companion, burst_folder).",
+      "kind": "The data kind of the workspace row (chisurf.core.data_kinds), when the file becomes a row.",
+      "suffixes": "File-name endings, lower case, with the leading dot; the longest registered ending of a name decides.",
+      "pto_profile": "For a .pto container: the value of its root tag chisurf.profile; a container naming a registered profile is of that type whatever its suffix.",
+      "opens_with": "Plugin id of the tool a double click opens a file of this type in.",
+      "icon": "Icon name for the workspace.",
+      "description": "One sentence for tooltips."
+    }
+  },
+  "types": [
+    {"id": "chisurf.project", "label": "ChiSurf project", "classify": "project", "suffixes": [".cs.pto"], "pto_profile": "ChiSurf.Project",
+     "description": "A ChiSurf project: opened, not imported."},
+    {"id": "pto.container", "label": "Measurement container", "classify": "container", "suffixes": [".pto"],
+     "description": "A PTO measurement container: its photon streams and burst runs become workspace datasets."},
+    {"id": "chisurf.structure", "label": "Molecular structure", "classify": "structure", "kind": "structure",
+     "suffixes": [".pdb", ".ent", ".cif", ".mmcif", ".pdb.gz", ".cif.gz"],
+     "description": "A molecular structure (PDB, mmCIF)."},
+    {"id": "chisurf.trajectory", "label": "MD trajectory", "classify": "trajectory", "kind": "trajectory",
+     "suffixes": [".dcd", ".xtc", ".trr", ".nc", ".netcdf"],
+     "description": "A molecular-dynamics trajectory, read with a structure as its topology."},
+    {"id": "chisurf.image_stack", "label": "Image stack", "classify": "image", "kind": "image", "suffixes": [".tif", ".tiff"],
+     "description": "An intensity image stack (TIFF)."},
+    {"id": "chisurf.smfret_trace", "label": "smFRET time series", "classify": "trace", "kind": "trace", "suffixes": [".mat", ".tsv"],
+     "description": "A single-molecule FRET time-series file of the trace tools."}
+  ]
+}

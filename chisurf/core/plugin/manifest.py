@@ -145,6 +145,11 @@ class PluginManifest:
     #: a result and continuing the analysis.
     operation_types: list[str] = field(default_factory=list)
 
+    #: File types this plugin defines (:mod:`chisurf.core.registry.data_types`): each names a
+    #: file by suffix and/or ``.pto`` profile, how a drop sorts it, and the tool a double click
+    #: opens it in (default: this plugin).
+    data_types: list[dict[str, Any]] = field(default_factory=list)
+
     #: External distributions this plugin needs (``{"ruff": ">=0.4"}``) -- PyPI /
     #: conda names, **not** plugin ids. Plugin-to-plugin edges live in
     #: :attr:`requires` and :attr:`optional_requires`.
@@ -297,6 +302,7 @@ class PluginManifest:
                 for a in data.get("accepts", [])
             ],
             operation_types=data.get("operation_types", []),
+            data_types=data.get("data_types", []),
             dependencies=data.get("dependencies", {}),
             requires=data.get("requires", {}),
             optional_requires=data.get("optional_requires", {}),
@@ -365,6 +371,7 @@ class PluginManifest:
             "events": list(self.events),
             "accepts": [dataclasses.asdict(a) for a in self.accepts],
             "operation_types": list(self.operation_types),
+            "data_types": [dict(t) for t in self.data_types],
             "dependencies": dict(self.dependencies),
             "requires": dict(self.requires),
             "optional_requires": dict(self.optional_requires),
@@ -578,6 +585,26 @@ def build_manifest_schema() -> dict:
         "items": {"$ref": "#/$defs/rpc_method"},
     }
     top_props["accepts"] = {"type": "array", "items": {"$ref": "#/$defs/handoff"}}
+    # data_types: file types the plugin defines (chisurf.core.registry.data_types)
+    top_props["data_types"] = {
+        "type": "array",
+        "items": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "string", "pattern": r"^[a-z][a-z0-9_]*(\.[a-z0-9_]+)+$"},
+                "label": {"type": "string", "minLength": 1},
+                "classify": {"type": "string"},
+                "kind": {"type": "string"},
+                "suffixes": {"type": "array", "items": {"type": "string", "pattern": r"^\."}},
+                "pto_profile": {"type": "string"},
+                "opens_with": {"type": "string"},
+                "icon": {"type": "string"},
+                "description": {"type": "string"},
+            },
+            "required": ["id", "label", "classify"],
+            "additionalProperties": False,
+        },
+    }
     # statefulness: bool or object
     top_props["statefulness"] = {
         "oneOf": [
