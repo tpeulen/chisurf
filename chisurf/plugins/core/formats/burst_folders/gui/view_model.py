@@ -13,7 +13,11 @@ from chisurf.plugins.core.formats.fluorescence.burstwise_import import (
     parse_mti,
     scan_folder,
 )
-from chisurf.plugins.burst.burstwise_import import create_beside_resolver, create_mti_resolver
+from chisurf.plugins.core.formats.burst_folders import (
+    create_auto_resolver,
+    create_beside_resolver,
+    create_mti_resolver,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -25,13 +29,15 @@ class BurstwiseImportViewModel:
         self.folder: str = ""
         self.inventory: dict[str, Any] | None = None
         self.mti_entries: dict[str, float] = {}
-        self.resolver_mode: str = "mti"  # "mti" | "beside"
+        self.resolver_mode: str = "auto"  # "auto" | "mti" | "beside"
         self.old_prefix: str = "N:\\"
         self.new_prefix: str = ""
         self.dry_run: bool = False
         self.raw_data: str = "sidecar"  # "embed" | "sidecar"
         self.report_unmapped: bool = True
         self.out_dir: str = ""
+        #: Folders the user located the measurement files in (searched first; remembered).
+        self.search_dirs: list[str] = []
 
         self.report: ImportReport | None = None
         self.status_text: str = ""
@@ -60,7 +66,7 @@ class BurstwiseImportViewModel:
 
     def load_example(self) -> None:
         """The demo affordance: the shipped legacy sample folder, inventoried."""
-        from chisurf.plugins.burst.burstwise_import.demo import load_into
+        from chisurf.plugins.core.formats.burst_folders.demo import load_into
 
         load_into(self)
 
@@ -89,13 +95,10 @@ class BurstwiseImportViewModel:
             self.mti_entries = {}
 
         stem_count = len(inv.get("tables", {}))
-        if inv.get("tables") and not self.new_prefix:
-            first_stem = next(iter(inv["tables"]))
-            beside_res = create_beside_resolver(self.folder)
-            if beside_res(first_stem, self.mti_entries) is not None:
-                self.resolver_mode = "beside"
-
-        self.status_text = f"Scanned: {stem_count} measurement stem(s) found."
+        missing = self.missing_sources()
+        self.status_text = (f"Scanned: {stem_count} measurement stem(s) found"
+                            + (f"; no measurement file for {', '.join(missing)}." if missing else
+                               ", every measurement file found."))
         self.messages.append(f"Scanned {self.folder}: {stem_count} stem(s).")
         self.notify("scan")
         return inv
@@ -104,7 +107,32 @@ class BurstwiseImportViewModel:
         """Construct the source TTTR resolver callback based on current mode."""
         if self.resolver_mode == "mti":
             return create_mti_resolver(self.old_prefix, self.new_prefix)
-        return create_beside_resolver(self.folder)
+        if self.resolver_mode == "beside":
+            return create_beside_resolver(self.folder)
+        return create_auto_resolver(self.folder, self.old_prefix, self.new_prefix,
+                                    search_dirs=self.search_dirs)
+
+    def sources(self) -> dict[str, Path | None]:
+        """Each burst-table stem of the scanned folder and the measurement file it resolves to."""
+        resolve = self.build_resolver()
+        return {stem: resolve(stem, self.mti_entries)
+                for stem, roles in sorted(((self.inventory or {}).get("tables") or {}).items())
+                if "bursts" in roles}
+
+    def locate_folder(self, folder: str | Path) -> list[str]:
+        """Search *folder* (first, from now on) for the measurement files; the stems still missing."""
+        folder = str(Path(folder).expanduser())
+        self.search_dirs = [folder] + [d for d in self.search_dirs if d != folder]
+        missing = self.missing_sources()
+        self.status_text = (f"No measurement file for {', '.join(missing)} in {folder}." if missing
+                            else f"Every measurement file found (searched {folder}).")
+        self.messages.append(self.status_text)
+        self.notify("locate")
+        return missing
+
+    def missing_sources(self) -> list[str]:
+        """The stems whose measurement file is not found: their bursts would have no photons."""
+        return [stem for stem, path in self.sources().items() if path is None]
 
     def convert(
         self,
@@ -120,6 +148,13 @@ class BurstwiseImportViewModel:
         resolver = self.build_resolver()
         effective_out = out_dir if out_dir is not None else (self.out_dir or None)
         effective_dry = dry_run if dry_run is not None else self.dry_run
+        if not effective_dry and self.inventory is not None:
+            missing = self.missing_sources()
+            if missing:
+                raise BurstwiseImportError(
+                    f"No measurement file for {', '.join(missing)}: bursts without their photons are "
+                    "not imported. Give the .mti prefix (old -> new) or put the files beside the folder."
+                )
 
         rep = convert_folder(
             target_folder,
@@ -153,6 +188,7 @@ class BurstwiseImportViewModel:
             "dry_run": self.dry_run,
             "report_unmapped": self.report_unmapped,
             "out_dir": self.out_dir,
+            "search_dirs": list(self.search_dirs),
         }
 
     def restore_settings(self, settings: dict[str, Any]) -> None:
@@ -167,6 +203,7 @@ class BurstwiseImportViewModel:
             "dry_run",
             "report_unmapped",
             "out_dir",
+            "search_dirs",
         ):
             if key in settings:
                 setattr(self, key, settings[key])

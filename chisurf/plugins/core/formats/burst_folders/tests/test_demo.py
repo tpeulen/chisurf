@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from chisurf.plugins.burst.burstwise_import.demo import SIDECAR_NAME, make_demo
-from chisurf.plugins.burst.burstwise_import.gui.app import create_app
-from chisurf.plugins.burst.burstwise_import.sample import FOLDER, write_sample
+from chisurf.plugins.core.formats.burst_folders.demo import SIDECAR_NAME, make_demo
+from chisurf.plugins.core.formats.burst_folders.gui.app import create_app
+from chisurf.plugins.core.formats.burst_folders.sample import FOLDER, write_sample
 
 FIXTURE = Path(__file__).resolve().parent / "data" / "burstwise" / FOLDER
 
@@ -32,12 +32,19 @@ def test_the_shipped_writer_reproduces_the_committed_test_fixture(tmp_path):
     assert _files(write_sample(tmp_path)) == _files(FIXTURE)
 
 
-def test_load_example_scans_the_folder_and_converts():
-    """The affordance inventories the folder; a conversion writes the container."""
+def test_load_example_scans_the_folder_and_says_its_photons_are_missing():
+    """The shipped example has no measurement files: the scan names every stem as missing and a
+    conversion is refused rather than importing bursts without their photons."""
+    import pytest
+
+    from chisurf.plugins.core.formats.fluorescence.burstwise_import import BurstwiseImportError
+
     app = create_app()
     model = app.model
     model.load_example()
-    inventory = model.inventory
-    assert inventory
-    report = model.convert()
-    assert report is not None
+    assert model.inventory
+    missing = model.missing_sources()
+    assert missing and set(missing) == set(model.sources())
+    with pytest.raises(BurstwiseImportError, match="No measurement file for"):
+        model.convert()
+    assert model.report is None

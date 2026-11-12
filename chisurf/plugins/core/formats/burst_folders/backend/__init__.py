@@ -1,4 +1,4 @@
-"""Backend (RPC services) of the burstwise_import plugin."""
+"""Backend (RPC services) of the formats plugin's burst-folder import."""
 
 from .services import list_methods, register_services
 

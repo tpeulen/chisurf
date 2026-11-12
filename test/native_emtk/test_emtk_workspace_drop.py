@@ -128,7 +128,7 @@ def _decay_rows(shell):  # noqa: F811
     return [r for r in shell.data.datasets.datasets if r.get("kind") == "decay"]
 
 
-def test_a_dropped_legacy_burst_folder_goes_to_burstwise_import(shell, tmp_path):  # noqa: F811
+def test_a_dropped_legacy_burst_folder_goes_to_the_formats_plugin(shell, tmp_path):  # noqa: F811
     """A legacy burstwise folder is not a curve: the drop hands it to Burstwise import (its
     ``legacy_folder`` hand-off), which brings its runs into the project's analysis containers."""
     data = REPO / "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna"
@@ -142,7 +142,7 @@ def test_a_dropped_legacy_burst_folder_goes_to_burstwise_import(shell, tmp_path)
     )
     Driver(shell, (1300, 900)).draw(2)
     assert shell.on_files_dropped([str(folder)]), shell.data.status
-    assert handed == [("burstwise_import", "legacy_folder", {"folder": str(folder)})]
+    assert handed == [("formats", "legacy_folder", {"folder": str(folder)})]
     assert not [r for r in shell.data.datasets.datasets if r.get("kind") == "curve"]
 
 

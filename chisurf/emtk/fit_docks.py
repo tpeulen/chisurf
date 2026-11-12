@@ -1970,7 +1970,7 @@ class DataDocks:
                 pass
 
         try:
-            self.shell.hand_off("burstwise_import", "legacy_folder", {"folder": str(path)})
+            self.shell.hand_off("formats", "legacy_folder", {"folder": str(path)})
         except HandoffError as exc:
             self.status = tr("Cannot import the burst folder {path}: {why}").format(
                 path=path, why=exc

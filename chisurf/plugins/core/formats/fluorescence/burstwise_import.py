@@ -473,6 +473,7 @@ def convert_measurement(
             report,
             write_burst_artifact,
             raw_data,
+            run=tree.name,
         )
         wrote_any = True
     if wrote_any:
@@ -552,8 +553,11 @@ def _write_concatenated(
     report,
     write_burst_artifact,
     raw_data,
+    run: str = "",
 ):
-    """Write one tree's analysis of the WHOLE measurement into the container.
+    """Write one tree's analysis of the WHOLE measurement into the container, as the run *run*
+    (the tree's folder name, ``burstwise_All 0.1000#15``): ``<run>/bursts`` and one
+    ``<run>/<companion>`` per companion table -- the names ChiSurf's own burst searches use.
 
     All rollover files of the acquisition are one measurement, so one
     ``bursts`` selection and one table per companion are written per threshold
@@ -572,10 +576,12 @@ def _write_concatenated(
         "column_renames": renames,
         "n_files": len(stems_here),
     }
+    from chisurf.plugins.core.formats.analysis_path import artifact_name
+
     write_burst_artifact(
         Path(container),
         burst_table,
-        name="bursts",
+        name=artifact_name(run, "bursts") if run else "bursts",
         artifact_kind="burst_table",
         operation_type="burst_selection",
         row_grain="burst",
@@ -600,7 +606,7 @@ def _write_concatenated(
         write_burst_artifact(
             Path(container),
             table,
-            name=role,
+            name=artifact_name(run, role) if run else role,
             artifact_kind="burst_table",
             operation_type="burst_lifetime_fitting",
             row_grain="burst",
@@ -610,7 +616,7 @@ def _write_concatenated(
                 "folder_parameters": folder_params,
                 "n_files": len(stems_here),
             },
-            derived_from="bursts",
+            derived_from=artifact_name(run, "bursts") if run else "bursts",
             out_dir=str(Path(container).parent),
             raw_data=raw_data,
         )

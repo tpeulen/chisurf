@@ -10,13 +10,13 @@ from emtk.app import ImApp
 from emtk.testing import RecordingPainter
 
 from chisurf.core.plugin import load_manifest
-from chisurf.plugins.burst.burstwise_import import (
+from chisurf.plugins.core.formats.burst_folders import (
     create_beside_resolver,
     create_mti_resolver,
     scan_folder,
 )
-from chisurf.plugins.burst.burstwise_import.gui.app import create_app
-from chisurf.plugins.burst.burstwise_import.gui.view_model import BurstwiseImportViewModel
+from chisurf.plugins.core.formats.burst_folders.gui.app import create_app
+from chisurf.plugins.core.formats.burst_folders.gui.view_model import BurstwiseImportViewModel
 
 #: Synthetic stand-in for a legacy burstwise analysis tree (3 stems, the real
 #: layout and file contract); regenerate with ``data/make_burstwise_sample.py``.
@@ -24,18 +24,14 @@ SAMPLE = pathlib.Path(__file__).resolve().parent / "data" / "burstwise" / "burst
 N_STEMS = 3
 
 
-def test_manifest_loads():
-    """Verify plugin manifest fields and entrypoints."""
-    manifest_path = Path(__file__).parents[1] / "manifest.json"
-    manifest = load_manifest(manifest_path)
-    assert manifest is not None
-    assert manifest.id == "burstwise_import"
-    assert manifest.version == "0.1.0"
-    assert manifest.display_name == "File:Data:Burstwise→PTO"
-    assert manifest.icon == "📥"  # import action, not a closed box
-    assert manifest.categories == ["File", "Data"]
-    assert manifest.authors == ["Thomas-Otavio Peulen"]
-    assert manifest.entrypoints.emtk == "chisurf.plugins.burst.burstwise_import.gui.app:create_app"
+def test_the_formats_manifest_takes_dropped_legacy_folders():
+    """The burst-folder import is part of the formats plugin: its hand-off and RPC are declared there."""
+    manifest = load_manifest(Path(__file__).parents[2] / "manifest.json")
+    assert manifest.id == "formats"
+    legacy = next(a for a in manifest.accepts if a.name == "legacy_folder")
+    assert legacy.receive == "chisurf.plugins.core.formats.gui.app:receive_burst_folder"
+    assert {m.name for m in manifest.rpc_methods} >= {"formats.burst_folders.import_folder",
+                                                      "formats.burst_folders.describe"}
 
 
 def test_create_app_returns_imapp():

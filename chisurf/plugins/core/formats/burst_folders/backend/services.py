@@ -1,12 +1,12 @@
-"""ServiceDispatcher-compatible RPC handlers for burstwise_import."""
+"""ServiceDispatcher-compatible RPC handlers for the burst-folder import."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
 
-from chisurf.plugins.burst.burstwise_import.api import import_folder
-from chisurf.plugins.burst.burstwise_import.api.models import (
+from chisurf.plugins.core.formats.burst_folders.api import import_folder
+from chisurf.plugins.core.formats.burst_folders.api.models import (
     METHOD_DESCRIBE_CONTRACT,
     METHOD_IMPORT_FOLDER,
     contract_descriptor,
@@ -17,7 +17,7 @@ from chisurf.plugins.burst.burstwise_import.api.models import (
 
 
 def register_services(dispatcher: Any) -> None:
-    """Register burstwise_import RPC handlers with a ServiceDispatcher."""
+    """Register burst-folder import RPC handlers with a ServiceDispatcher."""
     dispatcher.register(
         METHOD_IMPORT_FOLDER, lambda params: import_folder_handler(**(params or {}))
     )
@@ -27,7 +27,7 @@ def register_services(dispatcher: Any) -> None:
 def list_methods() -> dict[str, str]:
     return {
         METHOD_IMPORT_FOLDER: "Convert a legacy burstwise analysis folder to PTO.MFDB containers.",
-        METHOD_DESCRIBE_CONTRACT: "Return the burstwise_import workflow contract.",
+        METHOD_DESCRIBE_CONTRACT: "Return the burst-folder import workflow contract.",
     }
 
 

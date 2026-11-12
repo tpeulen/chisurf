@@ -45,4 +45,4 @@ The one-measurement-one-file arrangement behind the `.pto` is explained in
 Tools: Split/Convert (`chisurf/plugins/tttr/tttr_splitter/`), ⇄ .pto (`chisurf/plugins/core/tttr_to_pto/`),
 PTO Inspector (`chisurf/plugins/core/pto_inspector/`), TTTR Header editor (`chisurf/plugins/tttr/tttr_header_edit/`),
 TTTR→Time-Window BIDs (`chisurf/plugins/tttr/tttr_time_windows/`), BID→Analysis (`chisurf/plugins/burst/bid_to_analysis/`),
-MFD Prepare (`chisurf/plugins/burst/mfd_prepare/`), Burstwise→PTO (`chisurf/plugins/burst/burstwise_import/`).
+MFD Prepare (`chisurf/plugins/burst/mfd_prepare/`), Burstwise→PTO (`chisurf/plugins/core/formats/burst_folders/`).

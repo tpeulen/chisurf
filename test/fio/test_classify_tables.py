@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_a_burst_and_a_result_table_are_tables():
-    bur = next((ROOT / "chisurf/plugins/burst/burstwise_import/tests/data").rglob("*.bur"))
+    bur = next((ROOT / "chisurf/plugins/core/formats/burst_folders/tests/data").rglob("*.bur"))
     assert classify(bur) == "table"
     quest = ROOT / "chisurf/plugins/quenching_estimator/examples/male/tcspc_fit_results.csv"
     assert classify(quest) == "table"

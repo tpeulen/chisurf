@@ -72,7 +72,7 @@ def test_sidecar_mode_writes_analysis_only_container(tmp_path: pathlib.Path):
 
     import tttrlib
 
-    from chisurf.plugins.burst.burstwise_import.api import ImportSettings, import_folder
+    from chisurf.plugins.core.formats.burst_folders.api import ImportSettings, import_folder
 
     stem = "Split_44_132_75murea_sm-0000"
     day = tmp_path / "exp"
@@ -123,7 +123,7 @@ def test_sidecar_container_beside_its_raws_records_no_local_path(tmp_path: pathl
     """
     import tttrlib
 
-    from chisurf.plugins.burst.burstwise_import.api import ImportSettings, import_folder
+    from chisurf.plugins.core.formats.burst_folders.api import ImportSettings, import_folder
 
     stem = "Split_44_132_75murea_sm-0000"
     day = tmp_path / "exp"

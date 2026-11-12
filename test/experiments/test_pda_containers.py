@@ -95,3 +95,32 @@ def test_ambiguous_or_missing_inputs_are_refused(measured, inputs, reason):
     pto, run, _bur, _vendor = measured
     with pytest.raises(PdaInputError, match=reason):
         resolve_inputs(inputs(pto, run))
+
+
+def test_a_legacy_burst_folder_imported_through_formats_feeds_pda_with_the_same_bursts(tmp_path):
+    """A real Seidel-era folder (BH SPC-132, 10 files, .mti) imported by the formats plugin: its
+    TTTR files are found through the .mti, the tree becomes one named run, and PDA from that run
+    equals PDA from the legacy .bur tables read directly."""
+    from chisurf.core.experiments.pda2c.inputs import read_bur_bursts
+    from chisurf.plugins.core.formats.burst_folders.gui.view_model import BurstwiseImportViewModel
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import list_runs
+
+    data = SPC.parent
+    tree = data / "burstwise_All 0.1000#15"
+    if not tree.is_dir():
+        pytest.skip("legacy burstwise fixture absent")
+    model = BurstwiseImportViewModel()
+    model.scan(tree)
+    assert model.missing_sources() == []                       # found through the .mti
+    (pto,) = model.convert(out_dir=tmp_path).containers
+    assert tree.name in list_runs(pto)                          # one run per analysis tree
+    from_run = _s1s2(_reader().read(f"{pto}/{tree.name}"))
+    slices: dict = {}
+    for bur in sorted((tree / "bi4_bur").glob("*.bur")):
+        found = read_bur_bursts(bur)
+        if found is None:
+            continue
+        for name, start, stop in zip(*found):
+            slices.setdefault(str(data / Path(str(name)).name), []).append((int(start), int(stop)))
+    from_tables = _s1s2(_reader().read(sorted(slices), burst_slices=slices))
+    assert from_run.sum() > 1000 and np.array_equal(from_run, from_tables)

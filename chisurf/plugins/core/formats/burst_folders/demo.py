@@ -1,7 +1,7 @@
 """Example data for the Burstwise importer: a legacy burstwise folder, written on demand.
 
 ``make_demo`` writes the deterministic legacy sample
-(:mod:`chisurf.plugins.burst.burstwise_import.sample`: ``.bur`` splits, a ``.mti``
+(:mod:`chisurf.plugins.core.formats.burst_folders.sample`: ``.bur`` splits, a ``.mti``
 metadata file, ``bg4``/``br4`` companions, burst IDs) into the settings tree, beside
 a JSON sidecar holding :data:`DEMO` and a digest of the folder, and reuses it while
 both still match. *Load example* points the importer at it and inventories it,
@@ -15,7 +15,7 @@ import json
 import shutil
 from pathlib import Path
 
-from chisurf.plugins.burst.burstwise_import.sample import (
+from chisurf.plugins.core.formats.burst_folders.sample import (
     FOLDER,
     N_BURSTS,
     SEED,
@@ -33,7 +33,7 @@ def demo_folder() -> Path:
     """The settings-owned demonstration folder of the importer."""
     from chisurf.core.settings import get_path
 
-    return get_path("settings") / "demos" / "burstwise_import"
+    return get_path("settings") / "demos" / "burst_folders"
 
 
 def _digest(sample: Path) -> str:

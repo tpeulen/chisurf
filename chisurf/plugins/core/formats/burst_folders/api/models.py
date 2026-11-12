@@ -1,15 +1,15 @@
-"""Data models and workflow contract for the burstwise_import plugin API."""
+"""Data models and workflow contract for the formats plugin's burst-folder import API."""
 
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-PLUGIN_ID = "burstwise_import"
+PLUGIN_ID = "formats"
 CONTRACT_VERSION = "1.0.0"
 
-METHOD_IMPORT_FOLDER = "burstwise_import.jobs.import_folder"
-METHOD_DESCRIBE_CONTRACT = "burstwise_import.contract.describe"
+METHOD_IMPORT_FOLDER = "formats.burst_folders.import_folder"
+METHOD_DESCRIBE_CONTRACT = "formats.burst_folders.describe"
 
 CANONICAL_METHODS = (
     METHOD_IMPORT_FOLDER,

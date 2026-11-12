@@ -2,7 +2,7 @@
   "id": "formats",
   "version": "1.0.0",
   "display_name": "File:Data:Formats",
-  "description": "Every file format of other software in one place, and the first stop of every file dropped on ChiSurf. Curve import: curves without setup metadata (ASCII columns, VV/VH halves, ChiSurf VV/VH files) become a curve set, each curve stating what it is (a decay, an IRF, an FCS correlation, ...), its sample and role and the setup channels it was recorded from, its polarisation following from the channel; the setup comes from the store or a Paris/Margarita info.txt. Curves enter from the Datasets workspace or by dropping files on the window. Scripts: chisurf.plugins.core.formats.api; command line: chisurf-formats.",
+  "description": "Every file format of other software in one place, and the first stop of every file dropped on ChiSurf. Curve import: curves without setup metadata (ASCII columns, VV/VH halves, ChiSurf VV/VH files) become a curve set, each curve stating what it is (a decay, an IRF, an FCS correlation, ...), its sample and role and the setup channels it was recorded from, its polarisation following from the channel; the setup comes from the store or a Paris/Margarita info.txt. Burst folders: legacy burstwise analysis folders (bi4_bur, bg4/br4, BIDs, Info, .mti) become one .pto per measurement holding its TTTR files and its burst runs. Curves enter from the Datasets workspace or by dropping files on the window. Scripts: chisurf.plugins.core.formats.api; command line: chisurf-formats.",
   "authors": [
     "Thomas-Otavio Peulen"
   ],
@@ -27,14 +27,37 @@
         "many": true,
         "key": "curves"
       }
+    },
+    {
+      "name": "legacy_folder",
+      "summary": "Import a legacy burstwise analysis folder dropped on the ChiSurf window: its TTTR files (found through the .mti) and its burst runs become one container; the runs appear as children of their photon streams.",
+      "receive": "chisurf.plugins.core.formats.gui.app:receive_burst_folder",
+      "required": [
+        "folder"
+      ]
     }
   ],
   "entrypoints": {
     "cli": "chisurf-formats=chisurf.plugins.core.formats.cli:cli",
     "drop": "chisurf.plugins.core.formats.api:ingest",
-    "emtk": "chisurf.plugins.core.formats.gui.app:make_app"
+    "emtk": "chisurf.plugins.core.formats.gui.app:make_app",
+    "services": "chisurf.plugins.core.formats.burst_folders.backend.services:register_services"
   },
   "operation_types": [
+    "burst_lifetime_fitting",
+    "burst_selection",
     "tcspc_curve_load"
+  ],
+  "rpc_methods": [
+    {
+      "name": "formats.burst_folders.import_folder",
+      "summary": "Convert a legacy burstwise analysis folder to PTO.MFDB containers.",
+      "long_running": true
+    },
+    {
+      "name": "formats.burst_folders.describe",
+      "summary": "Return the burst-folder import workflow contract.",
+      "long_running": false
+    }
   ]
 }

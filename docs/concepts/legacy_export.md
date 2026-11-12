@@ -113,7 +113,7 @@ The legacy layouts hold less than the container:
 
 Keep the `.pto` as the record and export again when a reader needs the old
 layout. The way back in, a legacy burstwise folder to `.pto`, is
-**Burstwise→PTO** (`chisurf/plugins/burst/burstwise_import/`).
+**Burstwise→PTO** (`chisurf/plugins/core/formats/burst_folders/`).
 
 ## See also
 

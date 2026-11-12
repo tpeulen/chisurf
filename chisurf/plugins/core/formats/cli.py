@@ -80,4 +80,8 @@ def curves(files, setup_path, map_, layout, dx, out) -> None:
     click.echo(f"wrote {api.curves_to_pto(list(files), mapping, out, setup, layout=layout, dx=dx)}")
 
 
+from chisurf.plugins.core.formats.burst_folders.cli.main import cli as _burst_folders  # noqa: E402
+
+cli.add_command(_burst_folders, name="burst-folders")
+
 main = cli

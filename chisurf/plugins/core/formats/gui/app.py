@@ -1,5 +1,6 @@
-"""The formats window: one dock per task, each a view spec over its model. Files dropped on the
-window go to the dock that takes them (today: curve import)."""
+"""The formats window: one dock per task -- curve import, and the burst-folder import (setup,
+results, log). Files dropped on the window go to the curve import; a legacy burst folder handed
+over by the shell's drop goes to the burst-folder import."""
 
 from __future__ import annotations
 
@@ -31,8 +32,15 @@ class FormatsApp(ImApp):
         self.curve_sections = spec["sections"]
         self.form = FormState()
         self.curves.workspace_input_app = self
-        self.docks = DockManager(Region("curves"))
-        self.docks.add_window("curves", "Curve import", self.draw_curves, dock="curves")
+        from chisurf.plugins.core.formats.burst_folders.gui.app import create_app as burst_folders_app
+
+        self.burst_folders = burst_folders_app()
+        self.docks = DockManager(Region("main"), name="formats")
+        self.docks.add_window("curves", "Curve import", self.draw_curves, dock="main")
+        self.docks.add_window("burst_setup", "Burst folder", self.burst_folders.draw_setup, dock="main")
+        self.docks.add_window("burst_results", "Burst folder: results", self.burst_folders.draw_results, dock="main")
+        self.docks.add_window("burst_log", "Burst folder: log", self.burst_folders.draw_log, dock="main")
+        self.docks.focus("curves")
         super().__init__(self.render, continuous=True)
 
     @property
@@ -40,9 +48,11 @@ class FormatsApp(ImApp):
         return self.curves
 
     def render(self) -> None:
+        self.burst_folders.poll()
         vp = im.get_main_viewport()
         self.form.rects.clear()
         self.docks.draw((*vp.pos, *vp.size))
+        self.burst_folders.draw_overlays((*vp.pos, *vp.size))
 
     def draw_curves(self, box) -> None:
         draw_sections(self.curve_sections, self.curves, self.form, titles=True)
@@ -56,7 +66,8 @@ class FormatsApp(ImApp):
     def export_settings(self) -> dict:
         m = self.curves
         return {"curves": {"setup_name": m.setup_name, "layout": m.layout, "dx": m.dx,
-                           "info_path": m.info_path}}
+                           "info_path": m.info_path},
+                "burst_folders": self.burst_folders.export_settings()}
 
     def restore_settings(self, settings: dict) -> None:
         s = (settings or {}).get("curves") or {}
@@ -65,6 +76,10 @@ class FormatsApp(ImApp):
                 setattr(self.curves, key, s[key])
         if s.get("setup_name") in self.curves.setups:
             self.curves.setup_name = s["setup_name"]
+        self.burst_folders.restore_settings((settings or {}).get("burst_folders") or {})
+
+    def close(self) -> None:
+        self.burst_folders.close()
 
 
 def receive_curves(app: FormatsApp, payload: dict) -> None:
@@ -83,6 +98,15 @@ def receive_curves(app: FormatsApp, payload: dict) -> None:
     if not paths:
         raise ValueError("none of the picked curves is a file")
     app.curves.add_paths(paths)
+
+
+def receive_burst_folder(app: FormatsApp, payload: dict) -> None:
+    """Hand-off receiver (manifest ``accepts`` ``legacy_folder``): a legacy burstwise folder dropped
+    on ChiSurf; it is scanned in the burst-folder dock (its TTTR files found through the .mti)."""
+    from chisurf.plugins.core.formats.burst_folders.gui.app import receive_folder
+
+    receive_folder(app.burst_folders, payload)
+    app.docks.focus("burst_setup")
 
 
 def create_app() -> FormatsApp:

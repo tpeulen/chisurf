@@ -38,6 +38,9 @@ class BurstwiseImportApp(ImApp, TourTarget):
         super().__init__(self._draw_ui, continuous=True)
 
         self.running: bool = False
+        #: The folder picker of *Locate folder…*, and its window, while open.
+        self.folder_dialog: Any = None
+        self.folder_window: Any = None
         self.status: str = tr("Select a legacy burstwise folder to import.")
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="burstwise-importer")
         self.future: Future[Any] | None = None
@@ -91,6 +94,13 @@ class BurstwiseImportApp(ImApp, TourTarget):
     def convert(self) -> None:
         """Start conversion in background thread."""
         if self.running or not self.model.inventory:
+            return
+        missing = self.model.missing_sources()
+        if missing and not self.model.dry_run:
+            self.status = self.model.status_text = tr(
+                "No measurement file for {stems}: locate the folder with the TTTR files first."
+            ).format(stems=", ".join(missing))
+            self.model.messages.append(self.status)
             return
         self.running = True
         self.model.is_running = True
@@ -225,11 +235,39 @@ class BurstwiseImportApp(ImApp, TourTarget):
         else:
             im.text_disabled(tr("Scan a folder to view detected tables, Info, and parameters."))
 
+        # Measurement files not found: say so, and let the user point at them
+        missing = self.model.missing_sources() if self.model.inventory is not None else []
+        if missing:
+            im.text_colored(
+                tr("⚠ No TTTR file found for {n} measurement(s): {stems}").format(
+                    n=len(missing), stems=", ".join(missing[:6]) + (" …" if len(missing) > 6 else "")
+                ),
+                (0.95, 0.6, 0.1, 1.0),
+            )
+            im.text_wrapped(tr("Bursts are imported only with their photons. Locate the folder that "
+                               "holds the measurement files."))
+            if im.button(tr("📂  Locate folder…"), role="primary"):
+                self.locate_folder()
+            im.set_item_tooltip(tr("Choose the folder with the TTTR files; it is searched by the file "
+                                   "names the .mti recorded and by the measurement names, and remembered."))
+            self.remember("locate_folder")
+
         # Source resolution options
         im.separator()
         im.text(tr("Source TTTR Resolution:"))
         self.remember("resolution_mode")
 
+        if im.radio_button(tr("Automatic"), self.model.resolver_mode == "auto"):
+            self.model.resolver_mode = "auto"
+        im.set_item_tooltip(
+            tr(
+                "The path the .mti recorded when it exists here, else that path with the prefix "
+                "below replaced, else its file name searched near the folder, else <stem>.<ext> "
+                "beside the folder."
+            )
+        )
+        if im.get_line_avail() >= im.calc_text_size(tr("Resolve via .mti prefix mapping"))[0] + 40.0:
+            im.same_line()
         if im.radio_button(
             tr("Resolve via .mti prefix mapping"), self.model.resolver_mode == "mti"
         ):
@@ -248,7 +286,7 @@ class BurstwiseImportApp(ImApp, TourTarget):
             tr("Find raw TTTR files with matching stems beside the analysis folder.")
         )
 
-        if self.model.resolver_mode == "mti":
+        if self.model.resolver_mode in ("mti", "auto"):
             im.text(tr("Old root prefix in .mti:"))
             changed, self.model.old_prefix = im.input_text("##old_prefix", self.model.old_prefix)
             im.set_item_tooltip(tr("Original prefix recorded in .mti (e.g. N:\\)"))
@@ -392,6 +430,30 @@ class BurstwiseImportApp(ImApp, TourTarget):
         for msg in self.model.messages:
             im.text_wrapped(msg)
 
+    def locate_folder(self) -> None:
+        """Open the folder picker; the chosen folder is searched for the measurement files."""
+        from emtk.dialog_window import DialogWindow
+        from emtk.file_dialog import FileDialog
+
+        start = self.model.search_dirs[0] if self.model.search_dirs else (
+            str(Path(self.model.folder).parent) if self.model.folder else None)
+        self.folder_dialog = FileDialog(tr("Locate the TTTR files"), mode="folder", directory=start)
+        self.folder_window = DialogWindow(tr("Locate the folder with the TTTR files"), size=(760, 540), modal=True)
+        self.folder_window.show()
+
+    def draw_overlays(self, box) -> None:
+        """The folder picker over the whole window (drawn last)."""
+        if self.folder_dialog is None:
+            return
+        closed = self.folder_window.begin(box)
+        chosen = self.folder_dialog.draw()
+        self.folder_window.end()
+        if closed or chosen is False:
+            self.folder_dialog = self.folder_window = None
+        elif chosen:
+            self.folder_dialog = self.folder_window = None
+            self.model.locate_folder(chosen[0])
+
     def _draw_ui(self) -> None:
         """Master render callback."""
         self.poll()
@@ -400,6 +462,7 @@ class BurstwiseImportApp(ImApp, TourTarget):
         self.docks.draw((0.0, 0.0, float(width), float(height)))
         im.end_disabled()
 
+        self.draw_overlays((0.0, 0.0, float(width), float(height)))
         if self.help_window.open:
             self.help_window.draw((0.0, 0.0, float(width), float(height)))
         if self.tour.active:

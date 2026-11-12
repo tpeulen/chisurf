@@ -4,10 +4,11 @@ streams' analysis containers, and nothing is written beside the legacy folder.""
 
 from __future__ import annotations
 
+import re
 import time
 from pathlib import Path
 
-from chisurf.plugins.burst.burstwise_import.gui.app import (
+from chisurf.plugins.core.formats.burst_folders.gui.app import (
     adopt_into_project,
     create_app,
     receive_folder,
@@ -26,7 +27,7 @@ def _converted(app, timeout=60.0):
 
 def test_a_dropped_legacy_folder_is_scanned_and_converted_without_writing_beside_it():
     from chisurf.core.api import dataset_objects
-    from chisurf.plugins.burst.burstwise_import.demo import make_demo
+    from chisurf.plugins.core.formats.burst_folders.demo import make_demo
 
     folder = make_demo()
     before = {p for p in folder.parent.rglob("*.pto")}
@@ -35,12 +36,12 @@ def test_a_dropped_legacy_folder_is_scanned_and_converted_without_writing_beside
         with restore_workspace():
             receive_folder(app, {"folder": str(folder)})  # what the shell's drop hands over
             assert app.model.inventory
-            app.model.resolver_mode = "beside"
+            # The shipped sample has no raw photons: the window warns, nothing is converted, and
+            # the workspace gains no rows.
+            assert app.model.missing_sources()
             _converted(app)
-            # The shipped sample has no raw photons: nothing is converted, which the log says,
-            # and the workspace gains no rows.
-            assert app.model.report is not None and not app.model.report.containers
-            assert "0 burst run(s) added to the Datasets workspace." in app.model.messages
+            assert app.model.report is None
+            assert any("No measurement file for" in m for m in app.model.messages + [app.status])
             assert not [d for d in dataset_objects() if getattr(d, "data_kind", "") == "bursts"]
         assert {p for p in folder.parent.rglob("*.pto")} == before  # nothing beside the folder
     finally:
@@ -97,8 +98,39 @@ def test_receive_enclosing_folder_resolves_and_detects_beside(tmp_path):
     try:
         receive_folder(app, {"folder": str(workspace)})
         assert Path(app.model.folder).resolve() == burstwise.resolve()
-        assert app.model.resolver_mode == "beside"
+        assert app.model.sources() == {"Split_DNA-000000": workspace / "DNA.ptu"}   # found beside
         assert len(app.model.inventory.get("tables", {})) == 1
     finally:
         app.close()
 
+
+
+def test_locating_the_folder_of_the_measurement_files_finds_them_and_is_remembered(tmp_path):
+    """The shipped example names its measurements but has no photons beside it: the window warns;
+    the folder the user locates is searched by the measurement names and kept in the settings."""
+    from chisurf.plugins.core.formats.burst_folders.demo import make_demo
+
+    folder = make_demo()
+    app = create_app()
+    try:
+        receive_folder(app, {"folder": str(folder)})
+        missing = app.model.missing_sources()
+        assert missing
+        app.convert()                                    # refused, with the warning
+        assert app.future is None and "locate the folder" in app.status
+        located = tmp_path / "raw"
+        located.mkdir()
+        names = {re.sub(r"-\d+$", "", re.sub(r"^Split_", "", stem)) for stem in missing}
+        for name in names:
+            (located / f"{name}.spc").write_bytes(b"\0" * 16)
+        assert app.model.locate_folder(located) == []
+        assert set(app.model.sources().values()) == {located / f"{n}.spc" for n in names}
+        assert app.model.export_settings()["search_dirs"] == [str(located)]
+        other = create_app()
+        other.restore_settings(app.export_settings())
+        other.model.folder = app.model.folder
+        other.scan()
+        assert other.model.missing_sources() == []       # the next folder of this kind: found at once
+        other.close()
+    finally:
+        app.close()

@@ -2,7 +2,7 @@
 type: Plugin Reference
 title: Burstwise→PTO
 description: Convert legacy burstwise analysis folders (bi4_bur/bg4/br4/BIDs/Info/.mti) to PTO.MFDB containers.
-resource: chisurf/plugins/burst/burstwise_import/
+resource: chisurf/plugins/core/formats/burst_folders/
 tags: [reference, plugins, burstwise-import, file, data]
 anchor: plugin-burstwise_import
 generator: build_tools/docs/generate_plugin_docs.py
@@ -41,5 +41,5 @@ This plugin's window is an EMTK app without declarative parameter sections: its 
 
 ## Source
 
-- Plugin package: `chisurf/plugins/burst/burstwise_import/`
-- Manifest: {src}`chisurf/plugins/burst/burstwise_import/manifest.json`
+- Plugin package: `chisurf/plugins/core/formats/burst_folders/`
+- Manifest: {src}`chisurf/plugins/core/formats/burst_folders/manifest.json`

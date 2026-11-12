@@ -1,4 +1,4 @@
-"""Public API of the burstwise_import plugin.
+"""Public API of the formats plugin's burst-folder import.
 
 Thin, typed surface over the core importer so callers (CLI, GUI, RPC) share
 one implementation: resolve the instrument file per stem, then hand the

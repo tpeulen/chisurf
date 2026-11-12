@@ -1,10 +1,10 @@
-"""CLI entrypoint for the burstwise_import plugin."""
+"""CLI entrypoint for the formats plugin's burst-folder import."""
 
 from __future__ import annotations
 
 import click
 
-from chisurf.plugins.burst.burstwise_import.api import ImportSettings, import_folder
+from chisurf.plugins.core.formats.burst_folders.api import ImportSettings, import_folder
 
 
 @click.group(name="burstwise-import")

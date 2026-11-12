@@ -114,7 +114,7 @@ placed by the burst number its table declares; one that cannot be placed is refu
 rather than guessed. A zero in a companion is therefore the export's "skipped";
 the container still holds the real value.
 
-The door swings both ways: **Burstwise→PTO** (`chisurf/plugins/burst/burstwise_import/`,
+The door swings both ways: **Burstwise→PTO** (`chisurf/plugins/core/formats/burst_folders/`,
 **File → Data**) reads a legacy burstwise folder back in — `bi4_bur/` (or `bur/`),
 the `…4` companions, `BIDs/`, `Info/` and the `.mti` list — and writes one `.pto`
 container per measurement, its columns carried under their flrCIF dictionary
