@@ -179,7 +179,7 @@ def rois_from_label_image(path: str, crop: bool = True) -> list[MaskROI]:
     if p.suffix.lower() in (".npy",):
         labels = np.load(str(p))
     else:
-        from chisurf.core.fio.image import imread
+        from chisurf.plugins.core.formats.image import imread
 
         labels = np.asarray(imread(p))
     if labels.ndim != 2:
@@ -225,7 +225,7 @@ def load_regions(path: str, crop: bool = True) -> list[ROI]:
     if suffix == ".npy":
         arr = np.asarray(np.load(str(p)))
     else:
-        from chisurf.core.fio.image import imread
+        from chisurf.plugins.core.formats.image import imread
 
         arr = np.asarray(imread(p))
     if arr.ndim != 2:
@@ -304,7 +304,7 @@ def save_label_image(
     if out.suffix.lower() == ".npy":
         np.save(str(out), labels)
     else:
-        from chisurf.core.fio.image import imwrite
+        from chisurf.plugins.core.formats.image import imwrite
 
         imwrite(out, labels.astype(np.uint16))
     return str(out)
@@ -332,7 +332,7 @@ def roi_from_mask_file(path: str, name: str = "") -> MaskROI:
     if p.suffix.lower() == ".npy":
         arr = np.load(str(p))
     else:
-        from chisurf.core.fio.image import imread
+        from chisurf.plugins.core.formats.image import imread
 
         arr = np.asarray(imread(p))
     if arr.ndim != 2:

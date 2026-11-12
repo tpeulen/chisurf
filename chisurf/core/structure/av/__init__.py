@@ -44,9 +44,9 @@ import os
 import numpy as np
 
 import chisurf as cs
-import chisurf.core.fio as io
-import chisurf.core.fio.structure
-import chisurf.core.fio.structure.coordinates
+import chisurf.plugins.core.formats as io
+import chisurf.plugins.core.formats.structure
+import chisurf.plugins.core.formats.structure.coordinates
 import chisurf.core.settings
 import chisurf.core.support.common
 from chisurf.core.structure.av import radii as _radii
@@ -201,7 +201,7 @@ class BasicAV:
 
         attachment_atom_index = kwargs.get(
             "attachment_atom_index",
-            chisurf.core.fio.structure.coordinates.get_atom_index(
+            chisurf.plugins.core.formats.structure.coordinates.get_atom_index(
                 self.atoms,
                 chain_identifier,
                 self.attachment_residue,

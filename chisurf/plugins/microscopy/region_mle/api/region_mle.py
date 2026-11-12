@@ -78,7 +78,7 @@ def analyze_request(request: RegionMleRequest) -> RegionMleResult:
         # a `_analysis/` directory of its own; here it is a table at `molecule`
         # grain in the same container as everything else measured on this file.
         try:
-            from chisurf.core.fio.fluorescence.imaging_container import (
+            from chisurf.plugins.core.formats.fluorescence.imaging_container import (
                 write_imaging_table,
             )
 

@@ -1062,7 +1062,7 @@ def load_image_map(path: str) -> np.ndarray:
     """Load a 2-D intensity or lifetime map from ``.npy``/``.npz`` or an image.
 
     ``.npy``/``.npz`` load with numpy (first array of an ``.npz``); ``.tif`` and
-    other image formats load through :mod:`chisurf.core.fio.image`. A 3-D stack
+    other image formats load through :mod:`chisurf.plugins.core.formats.image`. A 3-D stack
     is collapsed to 2-D by summing over the leading axis.
     """
     p = str(path)
@@ -1073,7 +1073,7 @@ def load_image_map(path: str) -> np.ndarray:
         with np.load(p) as data:
             arr = data[list(data.keys())[0]]
     else:
-        from chisurf.core.fio.image import imread
+        from chisurf.plugins.core.formats.image import imread
 
         arr = imread(p)
     arr = np.asarray(arr, dtype=float)

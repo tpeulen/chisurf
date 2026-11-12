@@ -8,7 +8,7 @@ import yaml
 
 from chisurf.core.experiments.core import Experiment
 from chisurf.core.experiments.tcspc.sdt_reader import SDTReader
-from chisurf.core.fio.fluorescence.sdtfile import SdtFile
+from chisurf.plugins.core.formats.fluorescence.sdtfile import SdtFile
 
 SOURCE = Path("test/data/tcspc/BH_SDT/140507p.sdt").resolve()
 

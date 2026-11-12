@@ -4,7 +4,7 @@ from __future__ import annotations
 
 
 def test_settings_model_setter_persists(monkeypatch):
-    from chisurf.core.fio import staging_settings as sls
+    from chisurf.plugins.core.formats import staging_settings as sls
 
     saved = {}
     monkeypatch.setattr(sls, "set_data_loading_settings", lambda d: saved.update(d))

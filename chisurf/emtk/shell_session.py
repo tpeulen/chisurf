@@ -1331,7 +1331,7 @@ class ShellProject:
         """*Settings ▸ Data loading…*: the slow-storage staging settings (written as they change)."""
         import json
 
-        from chisurf.core.fio.staging_settings import VIEW_JSON, DataLoadingSettingsModel
+        from chisurf.plugins.core.formats.staging_settings import VIEW_JSON, DataLoadingSettingsModel
 
         spec = json.loads(VIEW_JSON.read_text(encoding="utf-8"))
         self.form = FormDialog(

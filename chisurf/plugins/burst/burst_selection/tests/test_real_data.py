@@ -10,7 +10,7 @@ import pytest
 from click.testing import CliRunner
 
 from chisurf.core.datastore import column_names, row_count, store_from_rows
-from chisurf.core.fio.fluorescence.burst import generate_burst_dataframe
+from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
 from chisurf.plugins.burst.burst_selection.api.io import load_tttr
 from chisurf.plugins.burst.burst_selection.api.models import (
     AnalysisSettings,

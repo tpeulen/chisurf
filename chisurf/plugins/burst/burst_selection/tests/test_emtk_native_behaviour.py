@@ -242,7 +242,7 @@ def test_mmfdb_output_needs_a_sample_and_registers_the_raw_files_to_it(
     from mmfdb.models import SampleDefinition
     from mmfdb.samples.sample_manager import create_sample
 
-    from chisurf.core.fio.setup_store import setup_id_for_name
+    from chisurf.plugins.core.formats.setup_store import setup_id_for_name
     from chisurf.plugins.burst.burst_selection.api.mmfdb import sample_id_for_raw_path
 
     db, session = _database(tmp_path, "gui-context-user")
@@ -388,7 +388,7 @@ def test_the_search_refuses_unconverted_alex_data(model, monkeypatch):  # noqa: 
     it -- in which every per-detector count is zero. The setup persists between sessions, so arriving here with last
     week's ``ALEX Suite (auto)`` and this week's raw files is ordinary.
     """
-    import chisurf.core.fio.staging as staging
+    import chisurf.plugins.core.formats.staging as staging
 
     class _Unconverted:
         micro_times = np.zeros(1000, dtype=int)

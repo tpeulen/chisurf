@@ -19,8 +19,8 @@ def fresh_session(tmp_path, monkeypatch):
 
 def _search(tmp_path, uid: str) -> Path:
     """A burst run of the demo measurement, written into *uid*'s analysis container."""
-    from chisurf.core.fio.fluorescence.burst import read_bur_file
-    from chisurf.core.fio.fluorescence.burst_container import deinterleave_bursts
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+    from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
     from chisurf.plugins.burst.burst_2cde.tests.demo_folder import build
     from chisurf.plugins.burst.burst_selection.api.io import write_container
 
@@ -76,8 +76,8 @@ def test_ndx_reads_the_run_out_of_the_container(tmp_path):
 def test_a_search_with_other_settings_is_a_new_run_the_same_settings_replace_it(tmp_path):
     """The run name (``sliding_window_All 0.1500#60``) does not carry every setting: a second
     search with other settings is a new analysis (``... (2)``), not hidden under the first."""
-    from chisurf.core.fio.fluorescence.burst import read_bur_file
-    from chisurf.core.fio.fluorescence.burst_container import deinterleave_bursts, new_run_name
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+    from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts, new_run_name
     from chisurf.plugins.burst.burst_2cde.tests.demo_folder import build
     from chisurf.plugins.burst.burst_selection.api.io import write_container
 

@@ -2,7 +2,7 @@
 
 A burst tool takes a **burst run** from the workspace -- a run of its photon dataset's analysis
 container in the project (``<name>.pto/<run>``, shown under its photon stream;
-:mod:`chisurf.core.project.analysis`) -- as an address (:mod:`chisurf.core.fio.address`), never from
+:mod:`chisurf.core.project.analysis`) -- as an address (:mod:`chisurf.plugins.core.formats.address`), never from
 a file dialog. What it computes per burst is a companion table of that run (``<run>/<table>``),
 written into the same container and read back with the run by ndX's reader; it is not a dataset of
 its own.
@@ -29,7 +29,7 @@ __all__ = [
 
 def is_burst_source(address) -> bool:
     """True for a legacy burst-analysis folder or a measurement container (or a run in one)."""
-    from chisurf.core.fio.fluorescence import burst_tree
+    from chisurf.plugins.core.formats.fluorescence import burst_tree
 
     path = Path(str(address))
     return path.is_dir() or burst_tree.is_container_path(path)
@@ -37,7 +37,7 @@ def is_burst_source(address) -> bool:
 
 def run_of(address) -> str:
     """The run named by *address* (``m000.pto/<run>`` -> ``<run>``); empty for a folder or a bare container."""
-    from chisurf.core.fio.address import split_address
+    from chisurf.plugins.core.formats.address import split_address
 
     _container, member = split_address(str(address))
     return str(member or "").strip("/")
@@ -96,7 +96,7 @@ def input_spec(manifest_path, handoff: str = "", *, title: str = "Input") -> dic
 def register_container(container) -> list:
     """Put a measurement container into the workspace the way the drop does: its photon streams,
     and its burst runs as children of the stream (a demo the tool generated enters this way)."""
-    from chisurf.core.fio.classify import container_entries
+    from chisurf.plugins.core.formats.classify import container_entries
     from chisurf.core.plugin.workspace_input import register_result
 
     added, stream = [], None

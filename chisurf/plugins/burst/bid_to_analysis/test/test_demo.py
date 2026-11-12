@@ -9,7 +9,7 @@ from ..demo import N_BURSTS, burst_windows, make_demo, photon_stream
 def test_demo_conversion_recovers_the_declared_bursts(tmp_path):
     """Burst count, photon numbers and durations follow from the simulated windows."""
     from chisurf.core.datastore import numeric_column, row_count
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     bid = make_demo(tmp_path)
     selection = np.loadtxt(bid, dtype=np.int64)

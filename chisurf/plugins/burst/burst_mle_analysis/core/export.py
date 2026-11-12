@@ -113,9 +113,9 @@ def _units_by_prefix(columns) -> dict[str, str]:
 def _burst_run(source: str | Path, out_dir=None) -> tuple[str, str]:
     """``(run, burst table)`` of the burst search *source* names (``m.pto/<run>``), else the
     newest search of the container; ``("", "")`` when it has none."""
-    from chisurf.core.fio.analysis_path import split_artifact_name, split_container_path
-    from chisurf.core.fio.fluorescence.burst_container import burst_table_name, container_for
-    from chisurf.core.fio.pto import Measurement, is_measurement
+    from chisurf.plugins.core.formats.analysis_path import split_artifact_name, split_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst_container import burst_table_name, container_for
+    from chisurf.plugins.core.formats.pto import Measurement, is_measurement
 
     container, source_run = split_container_path(source)
     target = container if container is not None else container_for(source, out_dir)
@@ -128,7 +128,7 @@ def _burst_run(source: str | Path, out_dir=None) -> tuple[str, str]:
 
 def _remove(source: str | Path, names, out_dir=None) -> None:
     """Take the objects named *names* out of *source*'s container (a refit replaces them)."""
-    from chisurf.core.fio.fluorescence.burst_container import open_measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
 
     wanted = set(names)
     with open_measurement(source, out_dir, raw_data="sidecar") as m:
@@ -174,7 +174,7 @@ def write_mle_container(
     background : mapping, optional
         ``{detector: {"rate_khz", "source", "seconds"}}``: the background rate each detector's
         fits were corrected with, written as the run's ``<run>/background``
-        (:func:`~chisurf.core.fio.fluorescence.run_background.write_run_background`), so ndX
+        (:func:`~chisurf.plugins.core.formats.fluorescence.run_background.write_run_background`), so ndX
         prefills ``Bg_<detector>`` with the rates the lifetimes were fitted with.
 
     Returns
@@ -183,8 +183,8 @@ def write_mle_container(
         Path of the container written.
     """
     from chisurf.core.datastore import column_names, store_from_arrays, store_from_rows
-    from chisurf.core.fio.analysis_path import artifact_name
-    from chisurf.core.fio.fluorescence.burst_container import analysis_run, write_burst_artifact
+    from chisurf.plugins.core.formats.analysis_path import artifact_name
+    from chisurf.plugins.core.formats.fluorescence.burst_container import analysis_run, write_burst_artifact
 
     # The fits are members of the burst run they were fitted from (``<run>/mle G|G``),
     # derived from that run's burst table -- as its 2CDE is: one Burst Analysis
@@ -204,8 +204,8 @@ def write_mle_container(
     rates = {d: float(v["rate_khz"]) for d, v in (background or {}).items()
              if v.get("rate_khz") is not None and np.isfinite(float(v["rate_khz"]))}
     if rates and run:
-        from chisurf.core.fio.fluorescence.burst_container import open_measurement
-        from chisurf.core.fio.fluorescence.run_background import write_run_background
+        from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
+        from chisurf.plugins.core.formats.fluorescence.run_background import write_run_background
 
         with open_measurement(source, out_dir, raw_data="sidecar") as m:
             write_run_background(

@@ -357,7 +357,7 @@ class MetadataPanel(Panel):
     # catalogue
     def catalogue(self) -> list[str]:
         if self._catalogue is None:
-            from chisurf.core.fio.mmcif.metadata_keys import all_metadata_keys
+            from chisurf.plugins.core.formats.mmcif.metadata_keys import all_metadata_keys
 
             self._catalogue = list(all_metadata_keys())
         extra = [r["key"] for r in self.rows if r["key"] and r["key"] not in self._catalogue]
@@ -367,7 +367,7 @@ class MetadataPanel(Panel):
         return [(k, k or "(pick a key from the catalogue)") for k in self.catalogue()]
 
     def key_help(self) -> str:
-        from chisurf.core.fio.mmcif.metadata_keys import key_description
+        from chisurf.plugins.core.formats.mmcif.metadata_keys import key_description
 
         if not self.detail_key:
             return "Pick a key from the mmCIF catalogue (type to filter), or type one in the table."

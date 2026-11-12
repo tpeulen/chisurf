@@ -10,17 +10,17 @@
 hdf5                chisurf/core/datastore.py  6  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/core/experiments/core/reader.py  1  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
 hdf5                chisurf/core/experiments/pda2c/inputs.py  7  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
-hdf5                chisurf/core/fio/fluorescence/burst.py  5  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
-detector            chisurf/core/fio/fluorescence/burst_companion.py  1  # detector: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
-detector            chisurf/core/fio/fluorescence/burst_container.py  1  # detector: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
-hdf5                chisurf/core/fio/fluorescence/burst_states.py  3  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
-detector            chisurf/core/fio/fluorescence/burstwise_import.py  4  # read side: legacy headers of external burst files, mapped on read
-hdf5                chisurf/core/fio/fluorescence/imaging_container.py  2  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
-hdf5                chisurf/core/fio/fluorescence/photons.py  4  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
-hdf5                chisurf/core/fio/pto.py  2  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
-hdf5                chisurf/core/fio/staging.py  5  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
-hdf5                chisurf/core/fio/structure/coordinates.py  1  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
-bg                  chisurf/core/fio/structure/elements.py  1  # false positive: bromine
+hdf5                chisurf/plugins/core/formats/fluorescence/burst.py  5  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
+detector            chisurf/plugins/core/formats/fluorescence/burst_companion.py  1  # detector: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
+detector            chisurf/plugins/core/formats/fluorescence/burst_container.py  1  # detector: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
+hdf5                chisurf/plugins/core/formats/fluorescence/burst_states.py  3  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
+detector            chisurf/plugins/core/formats/fluorescence/burstwise_import.py  4  # read side: legacy headers of external burst files, mapped on read
+hdf5                chisurf/plugins/core/formats/fluorescence/imaging_container.py  2  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
+hdf5                chisurf/plugins/core/formats/fluorescence/photons.py  4  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
+hdf5                chisurf/plugins/core/formats/pto.py  2  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
+hdf5                chisurf/plugins/core/formats/staging.py  5  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
+hdf5                chisurf/plugins/core/formats/structure/coordinates.py  1  # reads third-party / legacy HDF5 input (MFD HDF5, Photon-HDF5); nothing is written as HDF5
+bg                  chisurf/plugins/core/formats/structure/elements.py  1  # false positive: bromine
 hdf5                chisurf/core/fitting/fit.py  6  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 hdf5                chisurf/core/fitting/optimization_settings.py  2  # HDF5 still written/read by this tool (imaging maps, fit/project files); a format migration to CSV/.pto, follow-up
 polarisation_ident  chisurf/core/fluorescence/burst/simulate.py  9  # code identifier (i_par, n_perp, par/perp keys); rename is not local, follow-up

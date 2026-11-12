@@ -1436,7 +1436,7 @@ class ChannelDefinitionWidget:
 
     def _prepare_reference(self, snapshot, path, name, cancelled=None):
         """Reuse portable TTTR reading and native G-factor arithmetic for one reference."""
-        from chisurf.core.fio import write_vv_vh
+        from chisurf.plugins.core.formats import write_vv_vh
         from chisurf.plugins.vv_vh_g_factor.gui.model import GFactorModel
 
         cancelled = self._reference_cancel if cancelled is None else cancelled

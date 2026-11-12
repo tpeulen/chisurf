@@ -99,7 +99,7 @@ def sub_ensemble_decay(
     import pathlib
 
     from chisurf.core.datastore import row_count, store_from_arrays
-    from chisurf.core.fio.fluorescence.burst import _read_burst_analysis_from_container
+    from chisurf.plugins.core.formats.fluorescence.burst import _read_burst_analysis_from_container
 
     frame, tttrs = _read_burst_analysis_from_container(pathlib.Path(run_path))
     n_bursts = row_count(frame)
@@ -164,13 +164,13 @@ def write_sub_ensemble_decay_container(
     """
     import pathlib
 
-    from chisurf.core.fio.analysis_path import (
+    from chisurf.plugins.core.formats.analysis_path import (
         artifact_name,
         split_artifact_name,
         split_container_path,
     )
-    from chisurf.core.fio.fluorescence.burst_container import write_burst_artifact
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
+    from chisurf.plugins.core.formats.pto import Measurement
 
     container, run = split_container_path(pathlib.Path(run_path))
     if container is None:

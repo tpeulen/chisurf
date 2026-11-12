@@ -71,7 +71,7 @@ def _kind_and_source(dto: dict) -> dict:
         # A run of an analysis container (``…/m.pto/<run>``), or an analysis of a run
         # (``…/m.pto/<run>/<table>``): its source is the container -- the row's name is already
         # the run or the analysis -- not the run once more.
-        from chisurf.core.fio.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
 
         container, _run = split_container_path(address)
         if container is not None:
@@ -144,7 +144,7 @@ def _is_run_row(row: dict) -> bool:
     """Whether *row* is an analysis of the project's analysis containers -- a burst run, or an
     analysis of a run (BVA, 2CDE, lifetimes, ...) -- whose record is the container, so removing it
     removes it there; a run of a dropped user file is not."""
-    from chisurf.core.fio.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
     from chisurf.core.project.analysis import is_derived
 
     address = str(row.get("address") or "")
@@ -573,7 +573,7 @@ def _group_dropped(api: Any, datasets: list) -> dict:
     tops = [d for d in datasets if not str(getattr(d, "result_of", "") or "")]
     if len(tops) < 2:
         return {"ok": True}
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
 
     uids = {str(d.unique_identifier) for d in tops}
     indices = [int(r["index"]) for r in api.list_datasets() or [] if str(r.get("uid")) in uids]
@@ -1747,7 +1747,7 @@ class DataDocks:
         An analysis of the project's analysis container is not a dataset of its own: the container
         is its record, so one that only left the workspace would come back with the next restore.
         """
-        from chisurf.core.fio.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
         from chisurf.core.project.analysis import dependents, remove_analysis
 
         if not runs or self.session is None:
@@ -1887,7 +1887,7 @@ class DataDocks:
                 return True
             self.status = self.session_status()
             return False
-        from chisurf.core.fio.classify import classify
+        from chisurf.plugins.core.formats.classify import classify
 
         groups: dict[str, list[str]] = {}
         chosen = self.read.reader()
@@ -1953,9 +1953,9 @@ class DataDocks:
 
     def _curve_reader(self, path: str) -> Any:
         """The reader of a dropped curve: the one the file names
-        (:func:`chisurf.core.fio.classify.curve_reader`), set up as the file shows it, and then shown
+        (:func:`chisurf.plugins.core.formats.classify.curve_reader`), set up as the file shows it, and then shown
         in the Read data panel -- unless the panel has another experiment chosen, which wins."""
-        from chisurf.core.fio.classify import curve_reader
+        from chisurf.plugins.core.formats.classify import curve_reader
 
         chosen = self.read.reader()
         found = curve_reader(path)
@@ -2248,7 +2248,7 @@ class DataDocks:
     def link_selection(self, selection: Any) -> bool:
         """Add the picked MMFDB artifact *selection* as a linked dataset, then fetch it."""
         from chisurf.core.data import LinkedDataset, PhotonStreamDataset
-        from chisurf.core.fio.classify import classify
+        from chisurf.plugins.core.formats.classify import classify
         from chisurf.core.project.remote_links import link_for
 
         meta = dict(getattr(selection, "metadata", {}) or {})
@@ -2308,8 +2308,8 @@ class DataDocks:
         def build() -> tuple[list, list[str]]:
             from chisurf.core.data import LinkedDataset, PhotonStreamDataset
             from chisurf.core.experiments.linked import reader_for_kind
-            from chisurf.core.fio.address import container_of, split_address
-            from chisurf.core.fio.classify import container_entries
+            from chisurf.plugins.core.formats.address import container_of, split_address
+            from chisurf.plugins.core.formats.classify import container_entries
             from chisurf.core.project.links import add_link
 
             items: list[tuple[str, str]] = []

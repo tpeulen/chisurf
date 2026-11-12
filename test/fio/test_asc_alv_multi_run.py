@@ -85,7 +85,7 @@ def fixture_multi_run_asc(tmp_path):
 
 def test_every_run_keeps_its_own_correlation(multi_run_asc):
     """The columns become separate curves instead of one shared, aliased list."""
-    from chisurf.core.fio.fluorescence.fcs.asc_alv import openASC_old
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import openASC_old
 
     correlations = openASC_old(multi_run_asc)["Correlation"]
 
@@ -100,7 +100,7 @@ def test_every_run_keeps_its_own_correlation(multi_run_asc):
 
 def test_lag_times_are_strictly_increasing(multi_run_asc):
     """Interleaving repeated each lag once per curve, zeroing ``np.diff``."""
-    from chisurf.core.fio.fluorescence.fcs.asc_alv import read_asc
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import read_asc
 
     datasets = read_asc(multi_run_asc)
 
@@ -114,7 +114,7 @@ def test_lag_times_are_strictly_increasing(multi_run_asc):
 
 def test_the_runs_differ_from_each_other(multi_run_asc):
     """All curves were byte-identical while they shared one list."""
-    from chisurf.core.fio.fluorescence.fcs.asc_alv import read_asc
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import read_asc
 
     amplitudes = [np.asarray(d["correlation_amplitudes"]) for d in read_asc(multi_run_asc)]
 

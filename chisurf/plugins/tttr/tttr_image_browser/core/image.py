@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 from tttrlib import setup_channel_map, setup_gates
 
-from chisurf.core.fio.staging import open_tttr
+from chisurf.plugins.core.formats.staging import open_tttr
 from chisurf.core.fluorescence.excitation import (
     remembered_gate_check,
     setup_in_data,
@@ -584,7 +584,7 @@ def save_tiff_stacks(
                 )
                 dest = out / f"{p.stem}_{safe_name}.tiff"
                 try:
-                    from chisurf.core.fio.image import imwrite
+                    from chisurf.plugins.core.formats.image import imwrite
 
                     imwrite(
                         dest,

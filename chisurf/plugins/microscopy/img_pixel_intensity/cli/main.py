@@ -28,7 +28,7 @@ def cli(filename, channel, output, container):
         write_imaging_hdf5(maps_to_table(maps), output, source=filename)
         click.echo(f"wrote {output}")
     if container:
-        from chisurf.core.fio.fluorescence.imaging_container import (
+        from chisurf.plugins.core.formats.fluorescence.imaging_container import (
             write_imaging_table,
         )
 

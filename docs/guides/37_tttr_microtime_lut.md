@@ -126,6 +126,6 @@ burst and PDA analyses.
 ## See also
 
 - Plugin: `chisurf/plugins/tttr/tttr_lut_tools/` (api / cli / backend / gui).
-- Reading seam: `chisurf/core/fio/staging.py::open_tttr`.
+- Reading seam: `chisurf/plugins/core/formats/staging.py::open_tttr`.
 - Channel definition: `chisurf/emtk/channel_definition.py`.
 - Felekyan et al., *Rev. Sci. Instrum.* 76.8 (2005) 083104.

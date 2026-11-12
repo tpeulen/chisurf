@@ -62,9 +62,9 @@ def test_a_burst_run_picked_in_the_input_section_runs_and_registers_its_table(
 
 
 def test_old_result_is_flagged_and_new_result_records_stream_version(tmp_path):
-    from chisurf.core.fio.analysis_path import split_container_path
-    from chisurf.core.fio.fluorescence.burst_container import burst_table_name
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst_container import burst_table_name
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.burst.burst_2cde.backend.services import stale_results
     from chisurf.plugins.burst.burst_2cde.core.computation import STREAM_ALGORITHM_VERSION
 

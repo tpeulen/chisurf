@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from chisurf.core.data_io.detector_setups import DETECTOR_SETUPS_FILE, setup_lut_open_kwargs
-from chisurf.core.fio import setup_store as store
+from chisurf.plugins.core.formats import setup_store as store
 
 CONFIG = store.SetupTypeConfig(
     "tttr_detector_setup",
@@ -241,7 +241,7 @@ class ChannelDefinition:
         return save_lut(str(path), {"NTAC_fract": np.asarray(values)})
 
     def publish_lut(self):
-        from chisurf.core.fio.lut_context import set_active_setup_lut
+        from chisurf.plugins.core.formats.lut_context import set_active_setup_lut
 
         kwargs = setup_lut_open_kwargs(self.data)
         set_active_setup_lut(**kwargs)
@@ -505,7 +505,7 @@ class ChannelDefinition:
                 store.close_owned_db(db)
 
     def open_tttr(self, path, raw=False, cancel_cb=None, header_timing=False, auto=False):
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         reading = self.data["tttr_reading"]
         routine = reading.get("file_type")
@@ -524,7 +524,7 @@ class ChannelDefinition:
 
     def read_tttr(self, path, cancel_cb=None):
         if str(path).lower().endswith(".set"):
-            from chisurf.core.fio.fluorescence.bhfiles import BeckerHicklSetReader
+            from chisurf.plugins.core.formats.fluorescence.bhfiles import BeckerHicklSetReader
 
             resolution = BeckerHicklSetReader(str(path)).micro_time_resolution
             if resolution is None:
@@ -545,7 +545,7 @@ class ChannelDefinition:
             int(ch): np.asarray(tttr.get_microtime_histogram(1, [int(ch)])[0], dtype=float)
             for ch in tttr.get_used_routing_channels()
         }
-        from chisurf.core.fio.staging import apply_setup_lut
+        from chisurf.plugins.core.formats.staging import apply_setup_lut
 
         apply_setup_lut(tttr, **setup_lut_open_kwargs(self.data))
         self.preview = {

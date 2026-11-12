@@ -19,8 +19,8 @@ import numpy as np
 import pytest
 from click.testing import CliRunner
 
-from chisurf.core.fio.image import imwrite
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.image import imwrite
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.microscopy.spot_finder.cli.main import cli
 from chisurf.plugins.microscopy.spot_finder.core.spots import SpotFinderSettings
 from chisurf.plugins.microscopy.spot_finder.core.workflow import (
@@ -186,7 +186,7 @@ def test_the_cli_shows_a_document_that_can_be_edited_and_run(tmp_path: Path):
 
 
 def test_the_cli_runs_a_recipe(tmp_path: Path):
-    from chisurf.core.fio.fluorescence.region_container import list_region_sets
+    from chisurf.plugins.core.formats.fluorescence.region_container import list_region_sets
 
     field = _write_field(tmp_path / "field.tif")
     recipe = tmp_path / "mine.json"
@@ -245,7 +245,7 @@ def test_an_untouched_option_keeps_the_workflow_value(tmp_path: Path):
 
 
 def test_a_saved_workflow_reruns_the_same_detection(tmp_path: Path):
-    from chisurf.core.fio.fluorescence.region_container import read_regions
+    from chisurf.plugins.core.formats.fluorescence.region_container import read_regions
 
     by_options = _write_field(tmp_path / "options.tif")
     by_recipe = _write_field(tmp_path / "recipe.tif")

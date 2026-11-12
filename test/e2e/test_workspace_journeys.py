@@ -428,7 +428,7 @@ def leg_drop_photons(walk: Walk) -> dict:
 
 
 def leg_drop_container(walk: Walk) -> dict:
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     demo, spc = _photons(walk)
     with Measurement.create(spc, title="Workspace demo") as m:

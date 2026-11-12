@@ -123,7 +123,7 @@ def test_a_container_older_than_its_file_is_set_aside(env, ptu, tmp_path):
     import os
     import shutil
 
-    from chisurf.core.fio.fluorescence.burst_container import container_for, open_measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for, open_measurement
 
     raw = tmp_path / "m.ptu"
     shutil.copy(ptu, raw)

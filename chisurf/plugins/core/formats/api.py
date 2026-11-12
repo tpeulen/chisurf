@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pathlib
 
-from chisurf.core.fio.curve_set import CurveSet, write_curve_set
+from chisurf.plugins.core.formats.curve_set import CurveSet, write_curves_container
 from chisurf.plugins.core.formats.core.curves import LAYOUTS, Slice, cut, import_curves, read_paris_info
 from chisurf.plugins.core.formats.core.ingest import Item, ingest
 
@@ -35,4 +35,4 @@ def curves_to_pto(files: list[str | pathlib.Path], mapping: list[dict | None], o
     slices: list[Slice] = [s for f in files for s in cut(f, layout)]
     samples = samples or {m["sample"]: m["sample"] for m in mapping if m}
     cs: CurveSet = import_curves(slices, mapping, *setup, samples, dx=dx)
-    return write_curve_set(out, cs)
+    return write_curves_container(out, cs)

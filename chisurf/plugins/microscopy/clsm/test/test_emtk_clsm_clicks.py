@@ -247,7 +247,7 @@ def test_save_region_name_typed_compute_decay_and_exports(built, tmp_path):
 
 
 def test_settings_saved_through_the_dialog_come_back_through_the_workspace(empty, tmp_path):
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
 
     ui = empty
     ui.type_into("size", "13")

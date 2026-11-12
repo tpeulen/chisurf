@@ -8,7 +8,7 @@ from chisurf.plugins.microscopy.psf_determination.api import psf
 
 
 def _write_bead_tiff(path, nz=21, ny=50, nx=50, sxy=2.0, sz=4.0):
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     z, y, x = np.meshgrid(np.arange(nz), np.arange(ny), np.arange(nx), indexing="ij")
     bead = (

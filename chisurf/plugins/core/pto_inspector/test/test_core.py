@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.core.pto_inspector.core import (
     PtoInspection,
     provenance_graph,

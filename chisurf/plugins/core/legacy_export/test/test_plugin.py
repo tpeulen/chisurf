@@ -10,7 +10,7 @@ import pytest
 from click.testing import CliRunner
 
 from chisurf.core.datastore import store_from_arrays
-from chisurf.core.fio.fluorescence.burst_container import (
+from chisurf.plugins.core.formats.fluorescence.burst_container import (
     container_for,
     write_burst_artifact,
 )
@@ -83,7 +83,7 @@ def test_burst_folder_export_writes_bur_and_companions(container: Path, tmp_path
     suffixes = {p.suffix for p in written}
     assert ".bv4" in suffixes
     # The companion carries the analysis, one row per burst -- read it back.
-    from chisurf.core.fio.fluorescence.burst_companion import read_companion
+    from chisurf.plugins.core.formats.fluorescence.burst_companion import read_companion
 
     bv4 = next(p for p in written if p.suffix == ".bv4")
     _columns, rows = read_companion(bv4)

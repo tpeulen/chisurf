@@ -111,7 +111,7 @@ def load_structure(source: str | Path | Structure) -> ProteinCentroid:
 
 def _patch_rcsb_fetch_url() -> None:
     """Patch the legacy RCSB URL to the current HTTPS endpoint."""
-    import chisurf.core.fio.structure.coordinates as coordinates
+    import chisurf.plugins.core.formats.structure.coordinates as coordinates
 
     def fetch_pdb_string(pdb_id: str) -> str:
         import urllib.request

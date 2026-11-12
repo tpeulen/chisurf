@@ -31,7 +31,7 @@ def test_native_export_and_spectrum_load(tmp_path):
 
 
 def test_native_vvvh_save_preserves_calibration_and_identity(tmp_path):
-    from chisurf.core.fio.vv_vh import read_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import read_vv_vh
 
     app = SyntheticDecayApp()
     m = app.model
@@ -108,7 +108,7 @@ assert 'chisurf.gui' not in sys.modules
 
 
 def test_generated_data_keeps_original_calibration_after_input_edits(tmp_path):
-    from chisurf.core.fio.vv_vh import read_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import read_vv_vh
 
     app = SyntheticDecayApp()
     m = app.model

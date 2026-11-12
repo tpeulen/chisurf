@@ -75,7 +75,7 @@ def _open(path: str, reading_routine: str | None = None):
     A burst table is a set of pointers back into a photon stream, so these
     services have to reopen files someone else analysed. **How** they were read
     is recorded in the analysis folder's manifest
-    (:mod:`chisurf.core.fio.fluorescence.burst_manifest`), and that recorded
+    (:mod:`chisurf.plugins.core.formats.fluorescence.burst_manifest`), and that recorded
     container type is what is used — in preference to anything the caller passed
     and instead of anything inferred from the file extension.
 
@@ -87,14 +87,14 @@ def _open(path: str, reading_routine: str | None = None):
 
     Order of preference: the manifest, then an explicit argument, then letting
     ``tttrlib`` identify the container itself. Everything goes through
-    :func:`chisurf.core.fio.staging.open_tttr`, which resolves the type and adds
+    :func:`chisurf.plugins.core.formats.staging.open_tttr`, which resolves the type and adds
     staging and LUT-awareness.
     """
-    from chisurf.core.fio.fluorescence.burst_manifest import (
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
         read_analysis_manifest,
         reading_settings_for,
     )
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     recorded = reading_settings_for(path, read_analysis_manifest(path))
     container = recorded.get("container_type") or reading_routine

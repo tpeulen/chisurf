@@ -7,11 +7,11 @@ from pathlib import Path
 
 import tttrlib
 
-from chisurf.core.fio.fluorescence.burst import (
+from chisurf.plugins.core.formats.fluorescence.burst import (
     read_bur_file,
     write_dataframe_to_bur,
 )
-from chisurf.core.fio.fluorescence.burst_container import (
+from chisurf.plugins.core.formats.fluorescence.burst_container import (
     deinterleave_bursts,
     write_burst_artifact,
 )
@@ -27,7 +27,7 @@ def load_tttr(
 ) -> tttrlib.TTTR:
     """Load a TTTR file, applying the associated setup's LUT/shift when given.
 
-    Routes through :func:`chisurf.core.fio.staging.open_tttr` so that, when the
+    Routes through :func:`chisurf.plugins.core.formats.staging.open_tttr` so that, when the
     caller passes the selected detector-setup's per-routing-channel LUTs/shifts
     (typically via :func:`chisurf.core.data_io.detector_setups.setup_lut_open_kwargs`),
     the burst read is LUT-aware. With no correction it is equivalent to a plain
@@ -52,7 +52,7 @@ def load_tttr(
     tttrlib.TTTR
         Loaded (and, when requested, LUT-corrected) TTTR object.
     """
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     return open_tttr(
         str(path),
@@ -136,7 +136,7 @@ def write_container(
         legacy layout uses for its directory. A container holds several
         analyses of one measurement and they are addressed the way a folder's
         are (``m000.pto/countrate_All 0.1500#60``); see
-        :mod:`chisurf.core.fio.fluorescence.burst_tree`. Empty stores the table
+        :mod:`chisurf.plugins.core.formats.fluorescence.burst_tree`. Empty stores the table
         at the top level, which is what a container written before runs were
         named looks like.
 
@@ -145,7 +145,7 @@ def write_container(
     str
         Path of the container written.
     """
-    from chisurf.core.fio.analysis_path import bur_artifact_name
+    from chisurf.plugins.core.formats.analysis_path import bur_artifact_name
 
     written = write_burst_artifact(
         source,

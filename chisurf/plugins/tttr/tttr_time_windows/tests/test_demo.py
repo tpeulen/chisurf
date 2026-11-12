@@ -27,7 +27,7 @@ def example(tmp_path_factory):
 def test_a_40_s_measurement_cuts_into_50_ms_windows(example):
     """800 windows of 50 ms cover the whole demonstration stream, in the .pto."""
     from chisurf.core.datastore import row_count
-    from chisurf.core.fio.fluorescence.burst_tree import list_runs, read_burst_table
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import list_runs, read_burst_table
 
     path, result = example
     payload = result.get("result", {})

@@ -42,7 +42,7 @@ from .interpolate import interpolate_shift
 # --------------------------------------------------------------------------------------------------------------------
 def _is_container(path: Any) -> bool:
     """Whether *path* names a ``.pto`` (or a run in one) rather than a ``.bur`` file."""
-    from chisurf.core.fio.analysis_path import is_container_path
+    from chisurf.plugins.core.formats.analysis_path import is_container_path
 
     return is_container_path(path)
 
@@ -50,7 +50,7 @@ def _is_container(path: Any) -> bool:
 def _burst_file_stem(path: Any) -> str:
     """The measurement stem a burst input stands for: the container's for a run in a ``.pto``, the file's otherwise."""
     if _is_container(path):
-        from chisurf.core.fio.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
 
         container = split_container_path(path)[0]
         if container is not None:
@@ -79,9 +79,9 @@ def read_burst_container(path: Any) -> tuple[Any, Path]:
     container : Path
         The resolved container, which is also the measurement's photon source.
     """
-    from chisurf.core.fio.analysis_path import split_container_path
-    from chisurf.core.fio.fluorescence.burst import _read_burst_analysis_from_container
-    from chisurf.core.fio.fluorescence.burst_tree import RUN_COLUMN
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst import _read_burst_analysis_from_container
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import RUN_COLUMN
 
     found, _run = split_container_path(path)
     if found is None:
@@ -135,7 +135,7 @@ def header_time_ns(tttr: Any, binning: int) -> tuple[float, float] | None:
     if tttr is None:
         return None
     try:
-        from chisurf.core.fio.micro_time import channels_per_period
+        from chisurf.plugins.core.formats.micro_time import channels_per_period
 
         h = tttr.header
         micro_s = float(h.micro_time_resolution)
@@ -231,7 +231,7 @@ def vv_vh_histogram(
         tp, ts = photons(detector_chs[::2]), photons(detector_chs[1::2])
     else:
         tp = ts = photons(detector_chs)
-    from chisurf.core.fio.micro_time import channels_per_period, period_histogram
+    from chisurf.plugins.core.formats.micro_time import channels_per_period, period_histogram
 
     period = channels_per_period(tttr)  # one excitation period, whatever the header's TDC range
     cp = period_histogram(tp, binning, period=period)
@@ -661,7 +661,7 @@ def burst_histogram(
     pchs = chs[::2]
     schs = chs[1::2] if len(chs) > 1 else chs
     sb, eb = micro_time_range
-    from chisurf.core.fio.micro_time import channels_per_period, period_histogram
+    from chisurf.plugins.core.formats.micro_time import channels_per_period, period_histogram
 
     period = channels_per_period(burst)
     cp = period_histogram(burst[np.where(channel_mask(burst.routing_channels, pchs))[0]], binning, period=period)
@@ -719,8 +719,8 @@ def read_burst_analysis(
     """
     import json
 
-    from chisurf.core.fio.fluorescence.burst import read_bur_file
-    from chisurf.core.fio.fluorescence.burst_container import deinterleave_bursts
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+    from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
 
     paris_path = Path(paris_path)
     bur_files = sorted(paris_path.glob(pattern))
@@ -1026,7 +1026,7 @@ class LazyTTTRs(collections.abc.MutableMapping):
         self.read_kwargs = kwargs
 
     def __getitem__(self, key: str):
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         if key not in self.paths:
             matches = [identity for identity, path in self.paths.items() if path.stem == key]
@@ -1436,7 +1436,7 @@ class MleSession:
         disk allows works -- the decays, the IRF and background, the fits -- except writing the
         results: there is no run to write them into until :meth:`attach_run`.
         """
-        from chisurf.core.fio.fluorescence.burst_container import deinterleave_bursts
+        from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
 
         self.bur_files, tables_in, raw_paths = [], [], {}
         for photons, table in tables.items():
@@ -1471,7 +1471,7 @@ class MleSession:
         and every cached decay, background and fit is kept. ``False`` when *runs* are not the
         runs of these bursts (another measurement, other burst counts): then take them as usual.
         """
-        from chisurf.core.fio.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
 
         if not self.ahead_key or self.df_bursts is None:
             return False
@@ -1627,7 +1627,7 @@ class MleSession:
             count = max(count, n_states)
             messages.append(message)
         # A container records its H2MM run beside the bursts: the states of its photons.
-        from chisurf.core.fio.fluorescence.burst_states import container_state_array
+        from chisurf.plugins.core.formats.fluorescence.burst_states import container_state_array
 
         for identity, container in dict.fromkeys(
             (k, v) for k, v in self.tttr_paths.items() if _is_container(Path(str(v)))
@@ -2561,7 +2561,7 @@ class MleSession:
     # -- measured IRF / background files --------------------------------------------------------------------- #
     def _open_pattern_tttr(self, path: Path) -> Any:
         """Open one IRF / background measurement with the reader settings of the burst files."""
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         file_type: str | None = self.file_type
         if not file_type or str(file_type).lower() == "auto":
@@ -2573,7 +2573,7 @@ class MleSession:
 
         ``normalize`` is 2 for an IRF (each polarisation sums to one) and 3 for a background (counts per second).
         """
-        from chisurf.core.fio import write_vv_vh
+        from chisurf.plugins.core.formats import write_vv_vh
 
         info = self.detectors[det]
         chs = info.get("chs", [])
@@ -2609,7 +2609,7 @@ class MleSession:
         )
         half = row.size // 2
         if self.save_vv_vhs:
-            from chisurf.core.fio import write_vv_vh
+            from chisurf.plugins.core.formats import write_vv_vh
 
             chs = "".join(map(str, info.get("chs", [])))
             write_vv_vh(f"{Path(path).with_suffix('').as_posix()}_{chs}.dat", vv=row[:half], vh=row[half:])
@@ -2638,7 +2638,7 @@ class MleSession:
         the one with the most photons in the detector's gate (Rh110 for the green detectors, Alexa647 for the red ones of a PIE
         set-up). Each polarisation sums to one.
         """
-        from chisurf.core.fio.reference_files import reference_dye
+        from chisurf.plugins.core.formats.reference_files import reference_dye
         from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import (
             best_irf,
             irf_from_reference,
@@ -3158,7 +3158,7 @@ class MleSession:
         configs = {det: self.batch_config(det) for det in det_order}
         # one polarisation's histogram length: the IRF's -- or, for a model without one (the tail
         # fit), one excitation period of the measurement at this binning
-        from chisurf.core.fio.micro_time import channels_per_period
+        from chisurf.plugins.core.formats.micro_time import channels_per_period
 
         first_tttr = self.current_tttr()
         period_bins = (
@@ -3309,7 +3309,7 @@ class MleSession:
             # `First Stem` of a container row is the container itself: one container is one
             # measurement -- addressed as the run its bursts were read from (``m.pto/<run>``), so
             # the fits become members of that run, not of whichever search is newest.
-            from chisurf.core.fio.analysis_path import split_container_path
+            from chisurf.plugins.core.formats.analysis_path import split_container_path
 
             run_of = {}
             for path in self.bur_files:

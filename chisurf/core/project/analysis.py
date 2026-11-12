@@ -162,9 +162,9 @@ def analysis_graph(container: Any) -> list[dict]:
         ``uids``, ``parents`` (every analysis it read, by key) and ``parent`` (the first, or
         ``None`` when it was computed from the photons).
     """
-    from chisurf.core.fio.analysis_path import run_path, split_artifact_name
-    from chisurf.core.fio.classify import BURST_RUN_OPERATIONS
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.analysis_path import run_path, split_artifact_name
+    from chisurf.plugins.core.formats.classify import BURST_RUN_OPERATIONS
+    from chisurf.plugins.core.formats.pto import Measurement
 
     container = Path(container)
     nodes: dict[tuple[str, str], dict] = {}
@@ -325,7 +325,7 @@ def sync_runs(changed: Any = None) -> list:
     listed = listed_uids()
     only = None
     if changed is not None:
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         only = [container_of(str(changed))]
     added = []
@@ -378,7 +378,7 @@ def dependents(address: Any) -> list[dict]:
         A run (``…/m.pto/<run>``) or an analysis of a run (``…/m.pto/<run>/<table>``) of an
         analysis container.
     """
-    from chisurf.core.fio.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
 
     container, _ = split_container_path(address)
     if container is None or not container.exists():
@@ -402,8 +402,8 @@ def remove_analysis(address: Any) -> list[str]:
     list of str
         The addresses removed (the one asked for first, then what was computed from it).
     """
-    from chisurf.core.fio.analysis_path import split_container_path
-    from chisurf.core.fio.pto import Measurement, PtoMfdbError
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.pto import Measurement, PtoMfdbError
 
     container, _ = split_container_path(address)
     if container is None or not container.exists():

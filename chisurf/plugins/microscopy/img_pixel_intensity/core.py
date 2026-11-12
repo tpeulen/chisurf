@@ -22,7 +22,7 @@ def compute_intensity(filename: str, channels=(0,)) -> dict[str, Any]:
     dict
         ``{"maps": {"intensity": (ny, nx)}, "shape": (ny, nx)}``.
     """
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
     from chisurf.core.fluorescence.imaging import clsm_intensity_counts
 
     tttr = open_tttr(filename)

@@ -27,7 +27,7 @@ _FCS_CONFIG_CACHE = None
 def _fcs_config():
     global _FCS_CONFIG_CACHE
     if _FCS_CONFIG_CACHE is None:
-        from chisurf.core.fio.setup_store import SetupTypeConfig
+        from chisurf.plugins.core.formats.setup_store import SetupTypeConfig
 
         _FCS_CONFIG_CACHE = SetupTypeConfig(
             setup_type=FCS_SETUP_TYPE,
@@ -45,7 +45,7 @@ def _fcs_config():
 
 
 def _use_mmfdb(file_path: str | None = None) -> bool:
-    from chisurf.core.fio.setup_store import use_mmfdb as _use
+    from chisurf.plugins.core.formats.setup_store import use_mmfdb as _use
 
     return _use(file_path, FCS_CHANNEL_SETUPS_FILE)
 
@@ -57,7 +57,7 @@ def _save_setup_row(
     user_id: str | None = None,
     is_public: bool | int | None = None,
 ) -> None:
-    from chisurf.core.fio.setup_store import (
+    from chisurf.plugins.core.formats.setup_store import (
         save_setup_row as _save_row,
     )
     from chisurf.core.settings import cs_settings as _cs
@@ -97,7 +97,7 @@ def _fcs_row_to_data(row: dict, db) -> dict:
     """Extract FCS channel setup payload from an MMFDB row, including
     child-table data (``fcs_pairs``) and typed correlator columns.
     """
-    from chisurf.core.fio.setup_store import json_loads
+    from chisurf.plugins.core.formats.setup_store import json_loads
 
     configuration = json_loads(row.get("configuration_json"))
     sd = configuration.get("setup_data")
@@ -181,7 +181,7 @@ def load_fcs_channel_setups(
     path = pathlib.Path(file_path) if file_path is not None else FCS_CHANNEL_SETUPS_FILE
 
     if _use_mmfdb(str(path) if file_path else None):
-        from chisurf.core.fio.setup_store import (
+        from chisurf.plugins.core.formats.setup_store import (
             close_owned_db,
             get_db,
             load_mmfdb_setups,
@@ -241,7 +241,7 @@ def save_fcs_channel_setups(
     path = pathlib.Path(file_path) if file_path is not None else FCS_CHANNEL_SETUPS_FILE
 
     if _use_mmfdb(str(path) if file_path else None):
-        from chisurf.core.fio.setup_store import (
+        from chisurf.plugins.core.formats.setup_store import (
             save_setups as _save_setups,
         )
 
@@ -277,7 +277,7 @@ def _migrate_json_to_mmfdb(db, path: pathlib.Path, user_id: str | None = None) -
 
     Returns ``True`` when at least one setup was imported.
     """
-    from chisurf.core.fio.setup_store import (
+    from chisurf.plugins.core.formats.setup_store import (
         migrate_json_to_mmfdb as _migrate,
     )
 

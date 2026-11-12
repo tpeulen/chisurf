@@ -15,7 +15,7 @@ import pytest
 
 from chisurf.core.data import LinkedDataset, PhotonStreamDataset
 from chisurf.core.data_kinds import kind_of
-from chisurf.core.fio.classify import classify, container_entries
+from chisurf.plugins.core.formats.classify import classify, container_entries
 from chisurf.core.project import links
 from chisurf.core.project.project import Project
 from chisurf.core.project.session import capture_session, restore_session
@@ -170,7 +170,7 @@ def test_a_dropped_path_is_sorted_by_what_it_holds(name, kind):
 
 
 def test_a_container_contributes_its_photon_streams(measurement, tmp_path):
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     with Measurement.create(measurement, out_dir=tmp_path) as m:
         container = m.path

@@ -17,7 +17,7 @@ from emtk.i18n import tr
 from tttrlib import setup_channel_map
 
 from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
-from chisurf.core.fio.staging import TTTR_EXTENSIONS, open_tttr
+from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS, open_tttr
 from chisurf.core.fluorescence.excitation import (
     WindowsPreflightMixin,
     format_ranges,
@@ -156,7 +156,7 @@ class CountRateController(WindowsPreflightMixin):
         if self.job.running:
             self.message = "Wait for the running analysis to finish before adding files."
             return
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         expanded = []
         extensions = tuple(ext.lower() for ext in TTTR_EXTENSIONS)

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from chisurf.core.fio.decimate import thin_for_plot
+from chisurf.plugins.core.formats.decimate import thin_for_plot
 
 
 def test_under_budget_passes_through_unchanged():
@@ -142,7 +142,7 @@ def test_the_budget_splits_across_the_curves_sharing_a_plot():
     correctly bounded while the plot drew several times what it was configured
     for -- 1.5 M points became 3.3 M across a two-layer, four-diagnostic panel.
     """
-    from chisurf.core.fio.decimate import per_curve_budget
+    from chisurf.plugins.core.formats.decimate import per_curve_budget
 
     total, n_files, n_layers = 1_500_000, 10, 2
     budget = per_curve_budget(total, n_files * n_layers)
@@ -157,7 +157,7 @@ def test_the_budget_splits_across_the_curves_sharing_a_plot():
 
 def test_the_split_never_decimates_a_curve_to_nothing():
     """A floor, because a curve thinned to five points is not a plot."""
-    from chisurf.core.fio.decimate import MIN_CURVE_POINTS, per_curve_budget
+    from chisurf.plugins.core.formats.decimate import MIN_CURVE_POINTS, per_curve_budget
 
     assert per_curve_budget(1000, 500) == MIN_CURVE_POINTS
     assert per_curve_budget(1_500_000, 0) == 1_500_000

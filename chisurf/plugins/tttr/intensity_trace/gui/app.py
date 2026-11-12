@@ -21,7 +21,7 @@ from emtk.docking import DockManager, Region, Split
 from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_form
 
-from chisurf.core.fio.decimate import thin_for_plot
+from chisurf.plugins.core.formats.decimate import thin_for_plot
 from chisurf.core.plugin.workspace_input import (
     WorkspaceInputMixin,
     read_address,
@@ -751,7 +751,7 @@ def receive_trace(app: IntensityTraceApp, payload: dict) -> None:
     setup (its detectors all selected), as the requester had them. The file is read on the app's
     worker (``app.wait()`` joins it).
     """
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
 
     address = read_address(str(payload["file"]))
     if not container_of(address).is_file():

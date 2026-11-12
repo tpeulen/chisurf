@@ -573,7 +573,7 @@ def set_data_loading_settings(data_loading_settings: dict) -> bool:
     Parameters
     ----------
     data_loading_settings : dict
-        Keys understood by :func:`chisurf.core.fio.staging._settings`
+        Keys understood by :func:`chisurf.plugins.core.formats.staging._settings`
         (``enabled``, ``threshold_mbps``, ``min_size``, ``chunk_bytes``,
         ``probe_bytes`` ...).
 

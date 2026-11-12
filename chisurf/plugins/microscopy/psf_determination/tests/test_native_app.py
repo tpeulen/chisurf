@@ -107,7 +107,7 @@ def test_detection_batch_profiles_export_and_settings(tmp_path):
 
 
 def test_loader_reads_real_tiff_on_background_job(tmp_path):
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
     from chisurf.plugins.microscopy.psf_determination.gui.app import make_app
 
     path = tmp_path / "beads.tif"

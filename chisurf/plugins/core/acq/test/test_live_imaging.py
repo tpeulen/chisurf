@@ -125,7 +125,7 @@ def test_the_live_image_equals_clsmimage_of_the_recording(tmp_path):
     assert tags["ImgHdr_PixX"] == 32 and tags["ImgHdr_PixY"] == 24
     assert tags["ImgHdr_LineStart"] == 1 and tags["ImgHdr_Frame"] == 3
     assert isinstance(tags["ImgHdr_PixResol"], float) and tags["ImgHdr_BiDirect"] is False
-    from chisurf.core.fio.classify import is_photon_image
+    from chisurf.plugins.core.formats.classify import is_photon_image
 
     assert is_photon_image(result.ptu)
 

@@ -20,7 +20,7 @@ import pathlib
 
 import pytest
 
-from chisurf.core.fio.fluorescence.burst_manifest import (
+from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
     MANIFEST_NAME,
     describe_tttr_source,
     read_analysis_manifest,
@@ -181,7 +181,7 @@ def test_the_folder_carries_the_settings_it_ran_with(tmp_path, spc_tttr):
     Without this the numbers survive and the question they answer does not: an
     archive rather than a reproducible result.
     """
-    from chisurf.core.fio.fluorescence.burst_manifest import restore_settings
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import restore_settings
 
     write_analysis_manifest(
         tmp_path,
@@ -197,7 +197,7 @@ def test_the_folder_carries_the_settings_it_ran_with(tmp_path, spc_tttr):
 
 def test_a_real_analysis_records_settings_that_can_be_read_back(tmp_path):
     """End to end: run an analysis, then restore what it ran with."""
-    from chisurf.core.fio.fluorescence.burst_manifest import restore_settings
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import restore_settings
     from chisurf.plugins.burst.burst_selection.api import selection as sel
 
     staged = tmp_path / "m000.spc"
@@ -217,7 +217,7 @@ def test_a_real_analysis_records_settings_that_can_be_read_back(tmp_path):
 def test_a_form_is_repopulated_from_the_folder(tmp_path, spc_tttr):
     """The form-state path: a folder restores the tool's controls, key for key."""
     from chisurf.core.dataspec import ModelView, ValueSection
-    from chisurf.core.fio.fluorescence.burst_manifest import restore_form
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import restore_form
 
     class Tool:
         def __init__(self):
@@ -248,7 +248,7 @@ def test_a_form_is_repopulated_from_the_folder(tmp_path, spc_tttr):
 
 def test_restoring_from_a_folder_without_a_manifest_is_not_an_error(tmp_path):
     """Older folders must not raise; they simply have nothing to restore."""
-    from chisurf.core.fio.fluorescence.burst_manifest import (
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
         restore_form,
         restore_settings,
     )

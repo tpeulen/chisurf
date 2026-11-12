@@ -19,7 +19,7 @@ def prepare_folder(request: PrepareRequest) -> PrepareResult:
     """
     if not request.folder:
         return PrepareResult(error="No folder specified")
-    from chisurf.core.fio.analysis_path import is_container_path, split_container_path
+    from chisurf.plugins.core.formats.analysis_path import is_container_path, split_container_path
 
     folder = Path(request.folder)
     if is_container_path(folder):
@@ -107,7 +107,7 @@ def window_warnings(prep) -> list[str]:
         logger.debug("window pre-flight: photons not opened", exc_info=True)
         return []
     from chisurf.core.fluorescence.excitation import stored_micro_time_windows
-    from chisurf.core.fio.fluorescence.burst_manifest import read_analysis_manifest, reading_settings_for
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import read_analysis_manifest, reading_settings_for
 
     manifest = read_analysis_manifest(Path(str(prep.folder))) or {}
     warnings = []
@@ -128,7 +128,7 @@ def _photon_streams(prep) -> dict:
     tttrs = (getattr(prep, "summary", {}) or {}).get("_tttrs")
     if tttrs:
         return dict(tttrs)
-    from chisurf.core.fio.analysis_path import is_container_path
+    from chisurf.plugins.core.formats.analysis_path import is_container_path
     from chisurf.core.fluorescence.mfd.prepare import (
         is_sentinel_file_reference,
         open_sources,
@@ -137,7 +137,7 @@ def _photon_streams(prep) -> dict:
 
     folder = Path(str(prep.folder))
     if is_container_path(folder):
-        from chisurf.core.fio.fluorescence.burst import _read_burst_analysis_from_container
+        from chisurf.plugins.core.formats.fluorescence.burst import _read_burst_analysis_from_container
 
         return dict(_read_burst_analysis_from_container(folder)[1])
     keys = [k for k in dict.fromkeys(prep.file_key.tolist()) if not is_sentinel_file_reference(k)]

@@ -43,7 +43,7 @@ def calculate(
 ) -> None:
     """Calculate G-factor for VV_VH_FILE using tail matching."""
     try:
-        from chisurf.core.fio import read_vv_vh as _read_vv_vh
+        from chisurf.plugins.core.formats import read_vv_vh as _read_vv_vh
     except Exception:
         _read_vv_vh = None
 

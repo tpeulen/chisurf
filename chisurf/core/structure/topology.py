@@ -1,7 +1,7 @@
 """Topology over ChiSurf's atom array: what the atoms *are*, not where.
 
 A trajectory is coordinates plus a topology, and the coordinate half is
-ChiSurf's own (:mod:`chisurf.core.fio.trajectory`). This is the other half —
+ChiSurf's own (:mod:`chisurf.plugins.core.formats.trajectory`). This is the other half —
 atom names, elements, residues and chains — built directly on the structured
 atom array that :class:`chisurf.core.structure.Structure` already produces from
 a PDB or mmCIF, so nothing has to be re-parsed.
@@ -178,13 +178,13 @@ class Topology:
     ----------
     atoms : numpy.ndarray, optional
         ChiSurf's structured atom array (see
-        :mod:`chisurf.core.fio.structure.coordinates`). Omit it to build a
+        :mod:`chisurf.plugins.core.formats.structure.coordinates`). Omit it to build a
         topology up with :meth:`add_chain`, :meth:`add_residue` and
         :meth:`add_atom`.
     """
 
     def __init__(self, atoms: np.ndarray | None = None):
-        from chisurf.core.fio.structure.coordinates import atom_dtype
+        from chisurf.plugins.core.formats.structure.coordinates import atom_dtype
 
         self._atoms = np.zeros(0, dtype=atom_dtype) if atoms is None else np.asarray(atoms)
         self._residue_index: np.ndarray | None = None
@@ -255,7 +255,7 @@ class Topology:
         -------
         Atom
         """
-        from chisurf.core.fio.structure.coordinates import atom_dtype
+        from chisurf.plugins.core.formats.structure.coordinates import atom_dtype
 
         symbol = getattr(element_, "symbol", None)
         if symbol is None:

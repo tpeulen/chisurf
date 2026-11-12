@@ -7,7 +7,7 @@ place went stale the moment the selection was re-run, which is how BVA came to
 report "4 bursts with Std > 0 on 8 total" from a handoff folder while the panel
 above it showed hundreds.
 
-Both readers are covered: the shared one in `chisurf.core.fio.fluorescence.burst`
+Both readers are covered: the shared one in `chisurf.plugins.core.formats.fluorescence.burst`
 and BVA's own (which 2CDE reuses).
 """
 
@@ -72,7 +72,7 @@ def analysed(tmp_path: Path) -> tuple[Path, int]:
 
 def test_the_shared_reader_opens_a_container(analysed):
     container, n_bursts = analysed
-    from chisurf.core.fio.fluorescence.burst import read_burst_analysis
+    from chisurf.plugins.core.formats.fluorescence.burst import read_burst_analysis
 
     table, tttrs = read_burst_analysis(container, "SPC-130", pattern="bi4_bur")
 
@@ -126,7 +126,7 @@ def test_bva_computes_over_the_container(analysed):
 
 def test_a_container_without_bursts_says_what_is_missing(tmp_path: Path):
     """Photons but no search is not the same as a missing file."""
-    from chisurf.core.fio.fluorescence.burst import read_burst_analysis
+    from chisurf.plugins.core.formats.fluorescence.burst import read_burst_analysis
     from chisurf.plugins.core.tttr_to_pto import api as pto_api
 
     source = tmp_path / SPC.name

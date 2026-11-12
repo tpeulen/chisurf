@@ -174,7 +174,7 @@ def aniso(
     Output columns: time_ns, VV, VH, r(t). With --vvvh-file the two channels
     are additionally written in the VV/VH file format the reader consumes.
     """
-    from chisurf.core.fio.vv_vh import write_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
     taus = [float(x) for x in str(lifetimes).split(",") if x.strip()]
     amps = [float(x) for x in str(amplitudes).split(",")] if amplitudes else None

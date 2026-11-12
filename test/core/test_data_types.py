@@ -16,7 +16,7 @@ from __future__ import annotations
 import pytest
 
 from chisurf.core.registry import data_types as dt
-from chisurf.core.fio import classify as classify_module
+from chisurf.plugins.core.formats import classify as classify_module
 
 UCFRET = {"id": "ucfret.queue", "label": "UCFRET queue", "classify": "setup", "kind": "setup",
           "suffixes": [".ucfret.pto"], "pto_profile": "UCFRET.Queue"}

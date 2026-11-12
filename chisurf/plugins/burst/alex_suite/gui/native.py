@@ -333,7 +333,7 @@ class AlexHubApp(BurstAnalysisHubApp):
 
     def ndx_sources(self) -> tuple[list[str], str | None]:
         """The burst sources in the form ndX opens: the ``.pto`` itself for container runs, else the tables."""
-        from chisurf.core.fio.fluorescence import burst_tree
+        from chisurf.plugins.core.formats.fluorescence import burst_tree
 
         sources = burst_sources(self.context)
         if not sources:

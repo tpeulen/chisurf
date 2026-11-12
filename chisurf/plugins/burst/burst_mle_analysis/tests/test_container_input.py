@@ -14,8 +14,8 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import row_count, take_where
-from chisurf.core.fio.fluorescence.burst import read_bur_file
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.burst.burst_mle_analysis import engine
 from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel
 from chisurf.plugins.burst.burst_selection.api.io import write_container

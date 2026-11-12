@@ -33,9 +33,9 @@ class Item:
 
 
 def _curve_set_summary(path: str) -> dict:
-    from chisurf.core.fio.curve_set import read_curve_set
+    from chisurf.plugins.core.formats.curve_set import read_curves_container
 
-    cs = read_curve_set(path)
+    cs = read_curves_container(path)
     return {"setup": cs.setup_name, "samples": dict(cs.samples),
             "curves": [{"kind": c.kind, "sample": c.sample, "role": c.role, "channels": c.channels,
                         "x_units": c.x_units, "y_units": c.y_units, "description": c.description}
@@ -43,7 +43,7 @@ def _curve_set_summary(path: str) -> dict:
 
 
 def ingest_one(path: str | pathlib.Path) -> Item:
-    from chisurf.core.fio.classify import classify, curve_reader
+    from chisurf.plugins.core.formats.classify import classify, curve_reader
     from chisurf.core.registry.data_types import data_type
 
     path = str(path)

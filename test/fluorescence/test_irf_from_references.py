@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from chisurf.core.fio.reference_files import find_reference_measurements, reference_dye
+from chisurf.plugins.core.formats.reference_files import find_reference_measurements, reference_dye
 from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import (
     best_irf,
     irf_from_reference,
@@ -236,7 +236,7 @@ def test_a_dye_without_a_known_lifetime_has_it_fitted_and_says_so():
 
 
 def test_the_dye_lifetime_comes_from_the_dye_database():
-    from chisurf.core.fio.reference_files import dye_lifetime, reference_dye
+    from chisurf.plugins.core.formats.reference_files import dye_lifetime, reference_dye
 
     tau, info = dye_lifetime("Rh110")
     assert tau == 4.0 and info["sources"] and info["name"] == "Rhodamine 110"

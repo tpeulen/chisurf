@@ -1,6 +1,6 @@
 """Trajectory geometry: superposition, RMSD, distances, joining and slicing.
 
-Coordinates come from :mod:`chisurf.core.fio.trajectory` and the atom
+Coordinates come from :mod:`chisurf.plugins.core.formats.trajectory` and the atom
 descriptions from :mod:`chisurf.core.structure.topology`; this is what the rest
 of ChiSurf actually *does* with them. Together the three replace the MD library
 the tree used to depend on.
@@ -242,7 +242,7 @@ class Trajectory:
     # -- output --------------------------------------------------------------
     def save_dcd(self, filename) -> None:
         """Write the trajectory as a DCD. Both are ångströms, so nothing scales."""
-        from chisurf.core.fio.trajectory import write_dcd
+        from chisurf.plugins.core.formats.trajectory import write_dcd
 
         write_dcd(filename, self.xyz)
 
@@ -252,7 +252,7 @@ class Trajectory:
         Needs a topology: a PDB records atom names and residues, which
         coordinates alone cannot supply.
         """
-        from chisurf.core.fio.structure.coordinates import write_pdb
+        from chisurf.plugins.core.formats.structure.coordinates import write_pdb
 
         if self.topology is None:
             raise ValueError("cannot write a PDB without a topology")
@@ -404,13 +404,13 @@ def load(filename, top=None, stride: int | None = None, atom_indices=None) -> Tr
         if top is None:
             raise ValueError(f"{filename!r} stores coordinates only; pass top=")
         topology = top if isinstance(top, Topology) else Topology.from_file(str(top))
-        from chisurf.core.fio.trajectory import read_dcd
+        from chisurf.plugins.core.formats.trajectory import read_dcd
 
         xyz, _, _ = read_dcd(filename, stride=stride, atom_indices=atom_indices)
         # DCD records a first step, an interval and a timestep rather than a
         # free list of times. Rebuild the axis from those, so a strided
         # trajectory keeps its real spacing instead of counting frames.
-        from chisurf.core.fio.trajectory import read_time_axis
+        from chisurf.plugins.core.formats.trajectory import read_time_axis
 
         time = read_time_axis(filename, stride=stride)[: len(xyz)]
         return Trajectory(

@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from chisurf.core.fio.staging import TTTR_FILE_FILTER
+from chisurf.plugins.core.formats.staging import TTTR_FILE_FILTER
 from chisurf.core.math.regularization import LCurveData
 from chisurf.core.support.i18n import tr
 

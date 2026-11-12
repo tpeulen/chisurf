@@ -440,7 +440,7 @@ photon-noise model, `"starchev"` the empirical one {cite}`starchev2001`,
 weights):
 
 ```python
-from chisurf.core.fio.fluorescence.fcs import read_fcs
+from chisurf.plugins.core.formats.fluorescence.fcs import read_fcs
 
 curves = read_fcs("scan.cor", reader_name="kristine", weight_mode="file")
 ```

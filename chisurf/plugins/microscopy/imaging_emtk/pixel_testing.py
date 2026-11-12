@@ -124,7 +124,7 @@ def irf_ptu(path, seed: int = SEED + 5) -> str:
 
 def tiff_pair(path, seed: int = SEED):
     """A two-channel TIFF (channel B = channel A partly shifted + noise) for the colocalization tool."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     rng = np.random.default_rng(seed)
     y, x = np.mgrid[0:64, 0:64]

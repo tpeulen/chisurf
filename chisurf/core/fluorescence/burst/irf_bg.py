@@ -57,8 +57,8 @@ __all__ = [
 
 
 def _micro_time_channels_per_period(tttr: tttrlib.TTTR) -> int:
-    """The micro-time channels of one laser period (:func:`chisurf.core.fio.micro_time.channels_per_period`)."""
-    from chisurf.core.fio.micro_time import channels_per_period
+    """The micro-time channels of one laser period (:func:`chisurf.plugins.core.formats.micro_time.channels_per_period`)."""
+    from chisurf.plugins.core.formats.micro_time import channels_per_period
 
     return channels_per_period(tttr)
 
@@ -735,7 +735,7 @@ def extract_mle_irf_background(
         non_burst = tttr[keep_idx] if keep_idx.size else tttr[np.array([], dtype=int)]
 
     binning = max(1, int(micro_time_binning))
-    from chisurf.core.fio.micro_time import channels_per_period, period_histogram
+    from chisurf.plugins.core.formats.micro_time import channels_per_period, period_histogram
 
     period = channels_per_period(tttr)
     q = float(np.clip(baseline_quantile, 0.0, 1.0))

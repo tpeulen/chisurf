@@ -15,7 +15,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from chisurf.core.fio.fluorescence.burst_companion import (
+from chisurf.plugins.core.formats.fluorescence.burst_companion import (
     CompanionError,
     companion_path,
     is_companion_dir,
@@ -79,7 +79,7 @@ def test_non_finite_values_become_the_sentinel(tmp_path):
 
 def test_the_burst_plugins_declare_discoverable_companions():
     """Every companion name a burst plugin writes must be discoverable."""
-    from chisurf.core.fio.fluorescence.legacy_export import COMPANION_ENDINGS
+    from chisurf.plugins.core.formats.fluorescence.legacy_export import COMPANION_ENDINGS
 
     # Every companion directory the one legacy export writes. Sub-populations
     # are *columns* of the burst row (Tau S0 (green)), not folders of their own —

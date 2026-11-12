@@ -195,7 +195,7 @@ def test_copy_raw_files_and_tiff_are_greyed_until_a_file_is_selected(app, drv, o
 
 
 def test_tiff_writes_the_stacks_of_the_selected_file(app, drv, shown, tmp_path):
-    from chisurf.core.fio.image import imread
+    from chisurf.plugins.core.formats.image import imread
 
     (tmp_path / "tiffs").mkdir()
     drv.click("export_tiff")

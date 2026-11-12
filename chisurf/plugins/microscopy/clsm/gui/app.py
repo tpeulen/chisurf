@@ -748,7 +748,7 @@ class ClsmApp(TourTarget, ImApp):
                 try:
                     path = Path(result[0])
                     if self.action == "image":
-                        from chisurf.core.fio.image import imwrite
+                        from chisurf.plugins.core.formats.image import imwrite
 
                         if self.model.current_image is None:
                             raise ValueError("Create an image representation first.")

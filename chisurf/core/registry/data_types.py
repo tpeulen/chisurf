@@ -6,7 +6,7 @@ chisurf ... central type register in json or similar should exist, if not chreat
 A **data type** names a kind of file by its name ending (``suffixes``) and, for a ``.pto``
 container -- a generic format that holds many different things -- by the profile the container
 names in its root tag ``chisurf.profile`` (``pto_profile``). It says how a dropped file of that type
-enters the workspace (``classify``: one of :func:`chisurf.core.fio.classify.classify`'s results),
+enters the workspace (``classify``: one of :func:`chisurf.plugins.core.formats.classify.classify`'s results),
 the data kind of its workspace row, its label and icon, and the tool a double click opens it in
 (``opens_with``, a plugin id).
 
@@ -45,7 +45,7 @@ __all__ = [
 
 _FILE = pathlib.Path(__file__).resolve().parent / "data_types.json"
 
-#: What :func:`chisurf.core.fio.classify.classify` returns -- the ways a file enters the workspace.
+#: What :func:`chisurf.plugins.core.formats.classify.classify` returns -- the ways a file enters the workspace.
 CLASSIFY_RESULTS: frozenset[str] = frozenset(
     {"project", "container", "photons", "image", "structure", "trajectory", "trace", "table",
      "setup", "curve", "companion", "burst_folder"}

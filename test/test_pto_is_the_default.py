@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from chisurf.core.fio.staging import (
+from chisurf.plugins.core.formats.staging import (
     TTTR_EXTENSIONS,
     TTTR_FILE_FILTER,
     VENDOR_EXTENSIONS,
@@ -107,7 +107,7 @@ def test_no_file_dialog_offers_photons_without_offering_the_container():
     assert not offenders, (
         "these dialogs offer vendor photon files and not the container, so they "
         "hide the measurements ChiSurf writes. Use "
-        "chisurf.core.fio.staging.TTTR_FILE_FILTER, or add *.pto:\n  "
+        "chisurf.plugins.core.formats.staging.TTTR_FILE_FILTER, or add *.pto:\n  "
         + "\n  ".join(sorted(offenders))
     )
 
@@ -181,8 +181,8 @@ def test_opening_a_vendor_file_produces_the_measurement(tmp_path: Path):
     """And the photons read out of it are the same photons."""
     import numpy as np
 
-    from chisurf.core.fio.fluorescence.photons import Photons
-    from chisurf.core.fio.staging import import_measurement
+    from chisurf.plugins.core.formats.fluorescence.photons import Photons
+    from chisurf.plugins.core.formats.staging import import_measurement
 
     source = tmp_path / SPC.name
     source.write_bytes(SPC.read_bytes())
@@ -203,7 +203,7 @@ def test_opening_a_vendor_file_produces_the_measurement(tmp_path: Path):
 
 @pytest.mark.skipif(not SPC.exists(), reason="no BH SPC test data")
 def test_importing_twice_does_not_make_a_second_container(tmp_path: Path):
-    from chisurf.core.fio.staging import import_measurement
+    from chisurf.plugins.core.formats.staging import import_measurement
 
     source = tmp_path / SPC.name
     source.write_bytes(SPC.read_bytes())
@@ -222,12 +222,12 @@ def test_an_unwritable_location_still_reads(tmp_path: Path, monkeypatch):
     cannot hold a container would make the format a requirement rather than
     the default.
     """
-    from chisurf.core.fio import staging
+    from chisurf.plugins.core.formats import staging
 
     source = tmp_path / "m000.spc"
     source.write_bytes(b"not really a measurement")
 
-    import chisurf.core.fio.pto as pto
+    import chisurf.plugins.core.formats.pto as pto
 
     def _refuse(*args, **kwargs):
         raise PermissionError(tmp_path)

@@ -271,7 +271,7 @@ def test_autodetect_finds_a_plateau_where_there_is_one_and_reports_failure(env, 
 
 
 def test_tab_two_corrected_histograms_equal_the_production_reader(env):
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     app = make(env)
     model = load(app, env)

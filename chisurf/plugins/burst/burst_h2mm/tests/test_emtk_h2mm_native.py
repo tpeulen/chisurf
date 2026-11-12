@@ -461,7 +461,7 @@ def test_saved_settings_come_back_as_a_setup_row(app, tmp_path):
     app.dialog.filename = "s.json"
     drv.click_text("Save")
     assert path.exists(), "the Save button of the dialog wrote nothing"
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
     from chisurf.plugins.burst.burst_h2mm.gui.native import receive_settings
 
     assert classify(str(path)) == "setup"  # the saved file drops into the workspace as a setup

@@ -162,8 +162,8 @@ def write_report(
     ``<run>/burst_calibration``, derived from the run's burst table: everything one pipeline
     made of a measurement belongs together, and a new search gets a report of its own while the
     old run keeps its. Without one (no bursts yet) it is the container's, from the photons."""
-    from chisurf.core.fio.analysis_path import artifact_name
-    from chisurf.core.fio.fluorescence.burst_container import burst_table_name, open_measurement
+    from chisurf.plugins.core.formats.analysis_path import artifact_name
+    from chisurf.plugins.core.formats.fluorescence.burst_container import burst_table_name, open_measurement
 
     name = artifact_name(run, REPORT_NAME)
     payload = json.dumps(report, indent=1, sort_keys=True).encode("utf-8")
@@ -190,8 +190,8 @@ def write_report(
 def read_report(container: str | Path, run: str | None = None) -> dict[str, Any]:
     """The calibration report of a measurement's container (``{}``: none written): *run*'s, else
     the newest written (a run's or the container's)."""
-    from chisurf.core.fio.analysis_path import artifact_name
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.analysis_path import artifact_name
+    from chisurf.plugins.core.formats.pto import Measurement
 
     wanted = artifact_name(run, REPORT_NAME) if run else None
     found = None

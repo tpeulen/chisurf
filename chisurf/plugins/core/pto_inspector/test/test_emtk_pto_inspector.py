@@ -16,7 +16,7 @@ import numpy as np
 import pytest
 from emtk.testing import RecordingPainter
 
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.core.pto_inspector.gui.app import PtoInspectorApp, make_app
 from chisurf.plugins.core.pto_inspector.test.test_core import PTU
 from chisurf.plugins.core.pto_inspector.test.test_core import container as _fixture

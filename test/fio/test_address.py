@@ -12,7 +12,7 @@ import pathlib
 
 import pytest
 
-from chisurf.core.fio.address import (
+from chisurf.plugins.core.formats.address import (
     container_of,
     join_address,
     split_address,

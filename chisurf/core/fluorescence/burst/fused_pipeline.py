@@ -9,7 +9,7 @@ this module is the thin layer between it and ChiSurf's settings and call sites:
 * :func:`search_and_summarize` -- the burst search, selection mask and the burst table of
   :func:`~chisurf.plugins.burst.burst_selection.api.selection.analyze_file` (the search,
   :func:`apply_photon_filters`, :func:`find_bursts`, :func:`drop_short_bursts` and
-  :func:`~chisurf.core.fio.fluorescence.burst.generate_burst_dataframe`), in one call.
+  :func:`~chisurf.plugins.core.formats.fluorescence.burst.generate_burst_dataframe`), in one call.
 * :func:`strict_background` -- :func:`~.irf_bg.strict_background_mask` with the accept test, its
   histograms instead of a photon mask, and the ``bg`` patterns of
   :func:`~.irf_bg.extract_mle_irf_background` made from those histograms.
@@ -100,7 +100,7 @@ def search_config(tttr, settings, detectors: dict, windows: dict, *,
     channel / micro-time pre-filter. *detectors* and *windows* are the ones applied to this
     measurement (``applied_windows``), as ``generate_burst_dataframe`` gets them.
     """
-    from chisurf.core.fio.fluorescence.burst import micro_time_resolution_ns
+    from chisurf.plugins.core.formats.fluorescence.burst import micro_time_resolution_ns
     from chisurf.core.fluorescence.burst import tttrlib_search
     from chisurf.plugins.burst.burst_selection.api.models import BurstFilterMode
 
@@ -191,7 +191,7 @@ def burst_table(result, file_name: str, detectors: dict, windows: dict,
     import pathlib
 
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.fluorescence.burst import burst_feature_declaration
+    from chisurf.plugins.core.formats.fluorescence.burst import burst_feature_declaration
     from chisurf.core.fluorescence import detector_names as dn
 
     n = len(result)

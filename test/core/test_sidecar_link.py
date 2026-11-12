@@ -8,7 +8,7 @@ analysis container then had no photons -- every step after Burst Selection faile
 import os
 from pathlib import Path
 
-from chisurf.core.fio.pto import _follow_link
+from chisurf.plugins.core.formats.pto import _follow_link
 
 
 def test_the_link_is_found_from_the_symlinked_and_the_real_folder(tmp_path):
@@ -51,8 +51,8 @@ def test_every_step_shares_one_read_of_the_linked_photons(tmp_path):
     """
     import shutil
 
-    from chisurf.core.fio.fluorescence.burst_container import open_measurement
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     data = (
         Path(__file__).resolve().parents[2]

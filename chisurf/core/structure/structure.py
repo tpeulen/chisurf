@@ -7,8 +7,8 @@ import tempfile
 import numpy as np
 
 import chisurf.core.base
-import chisurf.core.fio
-import chisurf.core.fio.structure.coordinates
+import chisurf.plugins.core.formats
+import chisurf.plugins.core.formats.structure.coordinates
 from chisurf import typing
 
 clusterCriteria = ["maxclust", "inconsistent", "distance"]
@@ -40,7 +40,7 @@ def add_backbone_amide_hydrogens(
     Parameters
     ----------
     atoms : np.ndarray
-        Structured atom array (``chisurf.core.fio.structure.coordinates.atom_dtype``).
+        Structured atom array (``chisurf.plugins.core.formats.structure.coordinates.atom_dtype``).
     bond_length : float
         N-H bond length in Angstrom.
     max_peptide_bond : float
@@ -266,7 +266,7 @@ class Structure(chisurf.core.base.Base):
         self._potentials: list = list()
         self._sequence: typing.Dict | None = None
         self.verbose = verbose
-        self.io = chisurf.core.fio.structure.coordinates
+        self.io = chisurf.plugins.core.formats.structure.coordinates
         self.pdbid = None
 
         if isinstance(pdb_id, str):
@@ -330,8 +330,8 @@ class Structure(chisurf.core.base.Base):
             return np.zeros(
                 1,
                 dtype={
-                    "names": chisurf.core.fio.structure.coordinates.keys,
-                    "formats": chisurf.core.fio.structure.coordinates.formats,
+                    "names": chisurf.plugins.core.formats.structure.coordinates.keys,
+                    "formats": chisurf.plugins.core.formats.structure.coordinates.formats,
                 },
             )
 
@@ -704,7 +704,7 @@ def get_coordinates_of_residues(atoms, quencher, verbose=False):
 
     >>> import chisurf.core.settings as mfm
     >>> pdb_file = models
-    >>> pdb = chisurf.core.fio.pdb_file.read(pdb_file, verbose=True)
+    >>> pdb = chisurf.plugins.core.formats.pdb_file.read(pdb_file, verbose=True)
     Opening PDB-file: ./test/data/model/hgbp1/hGBP1_closed.pdb
     ======================================
     Filename: ./test/data/model/hgbp1/hGBP1_closed.pdb
@@ -744,9 +744,9 @@ def get_atom_index_of_residue_types(pdb, res_types, verbose: bool = False):
     Examples
     --------
 
-    >>> import chisurf.core.fio
+    >>> import chisurf.plugins.core.formats
     >>> pdb_file = models
-    >>> pdb = chisurf.core.fio.PDB.read(pdb_file, verbose=True)
+    >>> pdb = chisurf.plugins.core.formats.PDB.read(pdb_file, verbose=True)
     Opening PDB-file: ./test/data/model/hgbp1/hGBP1_closed.pdb
     ======================================
     Filename: ./test/data/model/hgbp1/hGBP1_closed.pdb
@@ -790,7 +790,7 @@ def get_atom_index_by_name(pdb, atom_names, verbose: bool = False):
 
     >>> import chisurf.core.settings as mfm
     >>> pdb_file = './test/data/model/hgbp1/hGBP1_closed.pdb'
-    >>> pdb = chisurf.core.fio.PDB.read(pdb_file, verbose=True)
+    >>> pdb = chisurf.plugins.core.formats.PDB.read(pdb_file, verbose=True)
     Opening PDB-file: ./test/data/model/hgbp1/hGBP1_closed.pdb
     ======================================
     Filename: ./test/data/model/hgbp1/hGBP1_closed.pdb

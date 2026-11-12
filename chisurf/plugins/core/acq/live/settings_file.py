@@ -42,7 +42,7 @@ TCSPC settings and, where SymPhoTime recorded them, the Sepia II program); :func
 reads the header tttrlib keeps for a photon stream (a ``.pto`` member or a workspace dataset's
 ``header_json``). Both report which fields the measurement did not record.
 
-These files enter ChiSurf like every input, through the workspace drop: ``chisurf.core.fio.classify``
+These files enter ChiSurf like every input, through the workspace drop: ``chisurf.plugins.core.formats.classify``
 sorts a JSON with this ``schema`` as a ``setup``.
 """
 
@@ -817,15 +817,15 @@ def from_address(address: str) -> tuple[dict, list[str]]:
     path = Path(address)
     if path.suffix.lower() == ".ptu" and path.is_file():
         return from_ptu(path)
-    from chisurf.core.fio.address import split_address
+    from chisurf.plugins.core.formats.address import split_address
 
     container, member = split_address(address)
     if container is not None and member and member.lower().endswith(".ptu"):
-        from chisurf.core.fio import pto
+        from chisurf.plugins.core.formats import pto
 
         blob = pto.Measurement.open(container).get_blob(member)
         return from_ptu_tags(_parse_ptu_header(io.BytesIO(blob), str(address)))
-    from chisurf.core.fio import staging
+    from chisurf.plugins.core.formats import staging
 
     tttr = staging.open_tttr(str(address), apply_lut=False)
     return from_header_json(tttr.header.json)

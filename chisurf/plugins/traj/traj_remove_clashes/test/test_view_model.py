@@ -6,7 +6,7 @@ import pytest
 
 def _read(path):
     """Read a written trajectory back, without needing a topology."""
-    from chisurf.core.fio.trajectory import read_dcd, read_times
+    from chisurf.plugins.core.formats.trajectory import read_dcd, read_times
     from chisurf.core.structure import trajectory_data as md
 
     xyz, _, _ = read_dcd(path)
@@ -41,7 +41,7 @@ def _clash_trajectory(path: str, spacing: float = 1.0) -> str:
     xyz[2] = [[0.0, 0.0, 0.0], [10.0, 0.0, 0.0], [20.0, 0.0, 0.0]]
     xyz[3] = [[0.0, 0.0, 0.0], [10.0, 0.0, 0.0], [10.1, 0.0, 0.0]]  # 1-2 clash
     trajectory = md.Trajectory(xyz=xyz, topology=topology)
-    from chisurf.core.fio.trajectory import write_dcd
+    from chisurf.plugins.core.formats.trajectory import write_dcd
 
     write_dcd(path, xyz, delta=spacing)
     pdb = str(path).replace(".dcd", ".pdb")

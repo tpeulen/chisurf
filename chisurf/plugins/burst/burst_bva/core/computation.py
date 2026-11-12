@@ -81,13 +81,13 @@ def read_burst_analysis(
     directory, which put the same results in a second place that then went
     stale.
     """
-    from chisurf.core.fio.fluorescence.burst_tree import is_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import is_container_path
 
     paris_path = pathlib.Path(paris_path)
     # A run inside a container ('m000.pto/countrate_All 0.2000#60') is a path
     # that does not exist on disk, so `is_file()` answers about the wrong thing.
     if is_container_path(paris_path):
-        from chisurf.core.fio.fluorescence.burst import (
+        from chisurf.plugins.core.formats.fluorescence.burst import (
             _read_burst_analysis_from_container,
         )
 
@@ -95,7 +95,7 @@ def read_burst_analysis(
 
     data_path = paris_path.parent
     table = new_store()
-    from chisurf.core.fio.fluorescence.burst_companion import is_companion_dir
+    from chisurf.plugins.core.formats.fluorescence.burst_companion import is_companion_dir
 
     for path in sorted(paris_path.glob(pattern)):
         parts = []
@@ -338,7 +338,7 @@ def write_bva_container(
     analysis_folder : str or Path, optional
         What the bursts were read from: a container receives every row, a burst
         folder is where relative ``First File`` names are resolved from. No
-        ``bv4`` companion is written -- :func:`~chisurf.core.fio.fluorescence.legacy_export.export_legacy`
+        ``bv4`` companion is written -- :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy`
         produces it on request.
 
     Returns
@@ -346,7 +346,7 @@ def write_bva_container(
     list of str
         The containers written.
     """
-    from chisurf.core.fio.fluorescence.burst_container import (
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
         as_table,
         destination_for,
         run_column,

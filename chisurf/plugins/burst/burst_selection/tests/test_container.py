@@ -22,7 +22,7 @@ import pandas as pd
 import pytest
 
 from chisurf.core.datastore import column_names, numeric_column, row_count
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.burst.burst_selection.api.io import deinterleave_bursts
 from chisurf.plugins.burst.burst_selection.api.models import (
     AnalysisRequest,
@@ -115,7 +115,7 @@ def test_the_burst_count_matches_the_legacy_writer(tmp_path: Path):
             selected_setup="Test",
         )
     )
-    from chisurf.core.fio.fluorescence.burst_tree import read_burst_table
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
 
     bur_lines = Path(result.output_paths["bur"]).read_text().splitlines()
     # The header line, then 2N+1 interleaved data rows.
@@ -134,7 +134,7 @@ def test_the_interleave_is_not_carried_out_of_the_container(analysed: Path):
     the folder reader applies to the same rows. What must never happen is a
     caller receiving them as bursts.
     """
-    from chisurf.core.fio.fluorescence.burst_tree import read_burst_table
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
 
     store = read_burst_table(analysed)
     numeric_names = [n for n in column_names(store) if store[n].dtype not in ("str", "bool")]
@@ -147,7 +147,7 @@ def test_the_trailing_tab_column_is_not_handed_to_a_reader(analysed: Path):
     """The blank column exists only to produce the trailing tab the `.bur`
     header needs. It is not data, and a reader is not given it.
     """
-    from chisurf.core.fio.fluorescence.burst_tree import read_burst_table
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
 
     store = read_burst_table(analysed)
     assert [c for c in column_names(store) if not str(c).strip()] == []
@@ -308,7 +308,7 @@ def test_a_pto_source_writes_no_folder_even_when_one_is_asked_for(tmp_path: Path
     # There *is* an analysis path — it just points inside the container. A
     # container is addressed like a folder, so a downstream step is handed
     # `m000.pto/<run>` and needs no idea which of the two it was given.
-    from chisurf.core.fio.analysis_path import is_container_path, split_container_path
+    from chisurf.plugins.core.formats.analysis_path import is_container_path, split_container_path
 
     analysis = result.output_paths["output_folder"]
     assert is_container_path(analysis)

@@ -621,8 +621,8 @@ Problem:
 
 The implementation created `chisurf/core/mmfdb/` while the PRD target and user
 language use `fdb`. The compatibility package
-`chisurf.core.fio.mmcif.db` re-exports the new repository, but the old local
-`chisurf/core/fio/mmcif/db/schema.py` still exists at schema version 16. Some
+`chisurf.plugins.core.formats.mmcif.db` re-exports the new repository, but the old local
+`chisurf/plugins/core/formats/mmcif/db/schema.py` still exists at schema version 16. Some
 imports resolve to the v17 schema and others still resolve to the v16 schema.
 
 Required direction:
@@ -906,7 +906,7 @@ lineage = pipeline.get_lineage()
 
 #### SQLite Storage Path
 By default, the Multiparameter Fluorescence Database (MMFDB) stores its data in an SQLite database file.
-- **Default Location**: `chisurf/core/fio/mmcif/db/sample_management.db`
+- **Default Location**: `chisurf/plugins/core/formats/mmcif/db/sample_management.db`
 - **Dynamic Selection**: You can specify a custom SQLite file by passing a path to the `FluorescenceDatabase` constructor:
   ```python
   from chisurf.core.mmfdb import FluorescenceDatabase

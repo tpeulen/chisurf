@@ -124,7 +124,7 @@ def test_the_survey_and_molecule_tables_name_their_datasets(surveyed):
 
 
 def test_the_provenance_travels_in_the_project(surveyed, tmp_path, monkeypatch):
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.core.project.project import Project
 
     point = surveyed.survey_rows[0]["point"]

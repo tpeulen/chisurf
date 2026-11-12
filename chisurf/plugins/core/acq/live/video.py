@@ -347,7 +347,7 @@ class TiffRecorder:
             raise FileExistsError(self.path)
         if self._shape is not None and image.shape != self._shape:
             raise ValueError("Video frame dimensions changed during recording.")
-        from chisurf.core.fio.image import append
+        from chisurf.plugins.core.formats.image import append
 
         append(self.path, image)
         self._shape = image.shape

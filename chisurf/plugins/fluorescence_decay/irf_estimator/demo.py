@@ -53,7 +53,7 @@ def synthetic_decay() -> np.ndarray:
 
 def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
     """Write (or reuse) the demo decay in the VV/VH format the tool reads."""
-    from chisurf.core.fio.vv_vh import write_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
     folder = demo_folder() if folder is None else Path(folder)
     path = folder / f"{STEM}_vvvh.dat"

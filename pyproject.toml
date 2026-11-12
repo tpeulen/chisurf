@@ -79,7 +79,7 @@ dependencies = [
     "jsonschema",
     "pyzmq>=25.0",
     # Data images are TIFF, through tttrlib's bundled libtiff behind
-    # chisurf.core.fio.image. Pillow is here for pictures, not measurements:
+    # chisurf.plugins.core.formats.image. Pillow is here for pictures, not measurements:
     # ChiMOL's render export and the docs figure tooling.
     "Pillow",
     "mmfdb==0.1.0",

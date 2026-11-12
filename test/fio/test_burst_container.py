@@ -17,13 +17,13 @@ import pandas as pd
 import pytest
 
 from chisurf.core.datastore import column_names, numeric_column, row_count
-from chisurf.core.fio.fluorescence.burst_container import (
+from chisurf.plugins.core.formats.fluorescence.burst_container import (
     container_for,
     deinterleave_bursts,
     write_burst_artifact,
     write_per_source,
 )
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 PTU = DATA / "clsm" / "Leica_SP5.ptu"
@@ -352,7 +352,7 @@ def test_a_writer_can_name_the_estimator_that_produced_its_table(tmp_path: Path)
     """
     import shutil
 
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     raw = tmp_path / "m.ptu"
     shutil.copy(PTU, raw)
@@ -378,7 +378,7 @@ def test_an_invented_estimator_is_refused(tmp_path: Path):
     """
     import shutil
 
-    from chisurf.core.fio.pto import PtoMfdbError
+    from chisurf.plugins.core.formats.pto import PtoMfdbError
 
     raw = tmp_path / "m.ptu"
     shutil.copy(PTU, raw)
@@ -404,7 +404,7 @@ def test_every_writer_that_knows_its_estimator_records_it(tmp_path: Path):
     term, and a mapping that names a term mmfdb does not declare would be
     caught only at write time on a real run -- which is too late.
     """
-    from chisurf.core.fio.pto import _ALGORITHM, _terms
+    from chisurf.plugins.core.formats.pto import _ALGORITHM, _terms
     from chisurf.plugins.burst.burst_mle_analysis.core.export import _IRF_ALGORITHM
     from chisurf.plugins.burst.burst_selection.api.selection import _FILTER_ALGORITHM
 
@@ -467,7 +467,7 @@ def test_the_search_that_ran_reaches_the_container(tmp_path: Path, mode, extra, 
         algorithm=_selection_algorithm(settings),
         run="a_run",
     )
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     with Measurement.open(out, writable=False) as m:
         tagged = [
@@ -515,7 +515,7 @@ def test_an_invented_unit_is_refused(tmp_path: Path):
     """The units vocabulary is the dictionary's, like every other term."""
     import shutil
 
-    from chisurf.core.fio.pto import PtoMfdbError
+    from chisurf.plugins.core.formats.pto import PtoMfdbError
 
     raw = tmp_path / "m.ptu"
     shutil.copy(PTU, raw)

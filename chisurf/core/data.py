@@ -11,12 +11,12 @@ import yaml
 
 import chisurf.core.base
 import chisurf.core.curve
-import chisurf.core.fio
-import chisurf.core.fio.ascii
+import chisurf.plugins.core.formats
+import chisurf.plugins.core.formats.ascii
 from chisurf import typing
-from chisurf.core.fio.address import container_of, split_address
-from chisurf.core.fio.pto import SUFFIX
-from chisurf.core.fio.pto import is_measurement as _is_measurement
+from chisurf.plugins.core.formats.address import container_of, split_address
+from chisurf.plugins.core.formats.pto import SUFFIX
+from chisurf.plugins.core.formats.pto import is_measurement as _is_measurement
 
 
 def _is_container(filename) -> bool:
@@ -453,7 +453,7 @@ class DataCurve(chisurf.core.curve.Curve, ExperimentalData, _FitDatasetBase):
             self._load_container(filename)
             return
         if file_type == "csv":
-            csv = chisurf.core.fio.ascii.Csv()
+            csv = chisurf.plugins.core.formats.ascii.Csv()
             csv.load(filename=filename, skiprows=skiprows, file_type=file_type, **kwargs)
             n_col, _ = csv.data.shape
             if n_col == 1:
@@ -523,7 +523,7 @@ class DataCurve(chisurf.core.curve.Curve, ExperimentalData, _FitDatasetBase):
         if file_type in ("pto", "container") or str(filename).endswith(SUFFIX):
             self._save_container(filename, xmin=xmin, xmax=xmax)
         elif file_type == "csv":
-            csv = chisurf.core.fio.ascii.Csv()
+            csv = chisurf.plugins.core.formats.ascii.Csv()
             # self[xmin:xmax] now returns (x, y, ex, ey, mask)
             x, y, ex, ey, mask = self[xmin:xmax]
             csv.save(data=np.vstack([x, y, ex, ey, mask]), filename=filename)
@@ -556,7 +556,7 @@ class DataCurve(chisurf.core.curve.Curve, ExperimentalData, _FitDatasetBase):
         stack and the FCS writers — none of which could say what the x axis was
         in, and only one of which kept the mask.
         """
-        from chisurf.core.fio.pto import Measurement, is_measurement
+        from chisurf.plugins.core.formats.pto import Measurement, is_measurement
 
         x, y, ex, ey, mask = self[xmin:xmax]
         path = pathlib.Path(filename)
@@ -584,7 +584,7 @@ class DataCurve(chisurf.core.curve.Curve, ExperimentalData, _FitDatasetBase):
 
     def _load_container(self, filename) -> None:
         """Read this curve back out of a container."""
-        from chisurf.core.fio.pto import Measurement
+        from chisurf.plugins.core.formats.pto import Measurement
 
         found, member = split_address(filename)
         path = found if found is not None else pathlib.Path(filename)
@@ -1257,12 +1257,12 @@ class ImageDataset(LinkedDataset):
     @classmethod
     def from_address(cls, address: str, **kwargs) -> ImageDataset:
         """Import the image at *address*, detecting its representation from what the file is."""
-        from chisurf.core.fio.address import container_of
-        from chisurf.core.fio.classify import is_photon_image
+        from chisurf.plugins.core.formats.address import container_of
+        from chisurf.plugins.core.formats.classify import is_photon_image
 
         source = container_of(str(address)) or str(address)
         if is_photon_image(source):
-            from chisurf.core.fio.staging import open_tttr
+            from chisurf.plugins.core.formats.staging import open_tttr
 
             try:
                 header = open_tttr(str(address)).header.json
@@ -1277,7 +1277,7 @@ class ImageDataset(LinkedDataset):
             raise TypeError(f"{self.name} is an intensity image: it holds no photons")
         if not self.resolved:
             raise FileNotFoundError(self.link_problem or f"{self.address} is not available")
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         return open_tttr(self.read_address)
 
@@ -1287,7 +1287,7 @@ class PhotonStreamDataset(LinkedDataset):
 
     Holds what the workspace lists without opening the photons again — the tttr header (JSON), the
     routing channels, the number of photons and the duration; :meth:`photons` opens the stream
-    lazily through :func:`chisurf.core.fio.staging.open_tttr` (cached, staged when slow).
+    lazily through :func:`chisurf.plugins.core.formats.staging.open_tttr` (cached, staged when slow).
     """
 
     data_kind = "photons"
@@ -1323,7 +1323,7 @@ class PhotonStreamDataset(LinkedDataset):
     @classmethod
     def from_address(cls, address: str, **kwargs) -> PhotonStreamDataset:
         """Import the photon stream at *address*: read its header and channels once, link the file."""
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         tttr = open_tttr(str(address))
         try:
@@ -1350,7 +1350,7 @@ class PhotonStreamDataset(LinkedDataset):
         """Open the photon stream (``tttrlib.TTTR``); refuses an unresolved link."""
         if not self.resolved:
             raise FileNotFoundError(self.link_problem or f"{self.address} is not available")
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         return open_tttr(self.read_address)
 

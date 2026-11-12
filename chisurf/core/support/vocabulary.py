@@ -1,6 +1,6 @@
 """The mmCIF dictionaries ChiSurf writes its terms and units against, parsed once.
 
-Units (:mod:`chisurf.core.support.units`) and the container vocabulary (:mod:`chisurf.core.fio.pto`)
+Units (:mod:`chisurf.core.support.units`) and the container vocabulary (:mod:`chisurf.plugins.core.formats.pto`)
 both read the bundled plus export-only dictionaries (~21 MB of ``.dic``; 1.3 s to parse on an M-series
 laptop, 10.8 s under cProfile). :func:`dictionary` parses them once per process and keeps the parse
 on disk, so the parse is paid once per *machine* and dictionary edition rather than once per session:

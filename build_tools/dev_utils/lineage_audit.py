@@ -25,7 +25,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 
 DATA = Path("chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna")
 PTU = Path("test/data/clsm/Leica_SP5.ptu")

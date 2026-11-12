@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from chisurf.core.fio.classify import classify
+from chisurf.plugins.core.formats.classify import classify
 
 ROOT = Path(__file__).resolve().parents[2]
 

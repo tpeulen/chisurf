@@ -80,7 +80,7 @@ def fetch_pdb_handler(pdb_id: str, output_dir: str | None = None) -> dict[str, A
         Where to write; the shared structure cache when omitted.
     """
     try:
-        from chisurf.core.fio.structure.fetch import (  # noqa: PLC0415
+        from chisurf.plugins.core.formats.structure.fetch import (  # noqa: PLC0415
             download_pdb_file,
             pdb_source_url,
         )

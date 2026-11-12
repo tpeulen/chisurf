@@ -101,7 +101,7 @@ def _plugin_dir(plugin: str) -> Path:
 
 def container_files(addresses: Iterable[str]) -> list[str]:
     """The distinct files behind *addresses*, in order (a member's container, a file itself)."""
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
 
     return list(dict.fromkeys(str(container_of(str(a))) for a in addresses if str(a)))
 
@@ -121,9 +121,9 @@ def add_photons(address: str, *, result_of: str = "", name: str = "") -> Any:
 def photon_addresses(path: str | Path) -> list[str]:
     """The photon streams *path* holds: each stream of a ``.pto`` (``path/<member>``), or the
     vendor file itself; nothing for anything else (a table, a sidecar)."""
-    from chisurf.core.fio import staging
-    from chisurf.core.fio.pto import SUFFIX as PTO_SUFFIX
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats import staging
+    from chisurf.plugins.core.formats.pto import SUFFIX as PTO_SUFFIX
+    from chisurf.plugins.core.formats.pto import Measurement
 
     path = Path(path)
     suffix = path.suffix.lower()
@@ -142,7 +142,7 @@ def photon_addresses(path: str | Path) -> list[str]:
 def register_outputs(paths: Iterable[str | Path], *, result_of: str = "") -> list[Any]:
     """Register the photon streams among *paths* (a written ``.pto`` or vendor files) in the
     workspace as children of *result_of*; returns the datasets added."""
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
 
     added = []
     for path in paths:
@@ -199,7 +199,7 @@ def add_setup(path: str | Path, setup: dict) -> str:
 def register_container(path: str | Path, *, result_of: str = "") -> list[Any]:
     """Register what the container at *path* holds as the shell's drop lists it -- its photon
     streams and its burst runs -- as children of *result_of*; returns the datasets added."""
-    from chisurf.core.fio.classify import container_entries
+    from chisurf.plugins.core.formats.classify import container_entries
     from chisurf.core.plugin.workspace_input import register_result
 
     path = Path(path)

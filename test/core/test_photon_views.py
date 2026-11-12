@@ -7,7 +7,7 @@ import pytest
 
 tttrlib = pytest.importorskip("tttrlib")
 
-from chisurf.core.fio.photon_views import COLUMNS, photon_column  # noqa: E402
+from chisurf.plugins.core.formats.photon_views import COLUMNS, photon_column  # noqa: E402
 
 
 def _stream(n=50_000, seed=0):

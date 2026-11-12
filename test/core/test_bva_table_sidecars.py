@@ -9,8 +9,8 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import column_names, numeric_column, row_count
-from chisurf.core.fio.fluorescence.burst import read_bur_file
-from chisurf.core.fio.fluorescence.burst_companion import write_companion
+from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+from chisurf.plugins.core.formats.fluorescence.burst_companion import write_companion
 from chisurf.plugins.burst.burst_bva.core.computation import compute_bva, read_burst_analysis
 
 DATA = (
@@ -39,8 +39,8 @@ def _assert_same_table(left, right):
 
 def _cache_table(bur):
     """Persist the real physical table in a valid binary PTO sidecar."""
-    from chisurf.core.fio.fluorescence.burst_tree import OPERATION
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import OPERATION
+    from chisurf.plugins.core.formats.pto import Measurement
 
     path = bur.with_suffix(".pto")
     with Measurement.create_empty(path) as cache:
@@ -128,8 +128,8 @@ def test_companions_case_custom_endings_stems_and_sentinels_keep_position(tmp_pa
 
 def test_actual_root_container_and_named_run_are_still_supported(tmp_path):
     """Explicit PTO input keeps shared container dispatch and real photons."""
-    from chisurf.core.fio.fluorescence.burst_tree import OPERATION
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import OPERATION
+    from chisurf.plugins.core.formats.pto import Measurement
 
     folder = _real_folder(tmp_path)
     expected, streams = read_burst_analysis(folder, "SPC-130")

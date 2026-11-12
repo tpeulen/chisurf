@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 
 DATA = (
     Path(__file__).resolve().parents[2]
@@ -47,7 +47,7 @@ def container(tmp_path: Path) -> Path:
 def _open_writable(path, queue):
     """Open for writing in a *separate process*, and report what happened."""
     try:
-        from chisurf.core.fio.pto import Measurement as M
+        from chisurf.plugins.core.formats.pto import Measurement as M
 
         with M.open(path, writable=True):
             queue.put(("ok", ""))

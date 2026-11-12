@@ -31,8 +31,8 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import column_names
-from chisurf.core.fio.fluorescence.burst_container import units_for
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.fluorescence.burst_container import units_for
+from chisurf.plugins.core.formats.pto import Measurement
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 
@@ -273,7 +273,7 @@ def test_every_term_the_cli_writes_is_in_the_dictionary(container: Path, setup_f
     `burst_lifetime_fitting`, and for a relation it does not define at all.
     Every container the CLI had written carried them.
     """
-    from chisurf.core.fio import pto as pto_module
+    from chisurf.plugins.core.formats import pto as pto_module
 
     raw = container.with_suffix(".spc")
     _extend(container, raw, setup_file)

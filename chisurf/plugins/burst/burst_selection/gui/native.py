@@ -1235,7 +1235,7 @@ def register_runs(model, sources: dict) -> None:
     analysis container in the project (the run is not stored as a dataset; the container is its
     record). Burst Analysis' *More samples* registers its runs the same way."""
     from chisurf.core.api import dataset_objects
-    from chisurf.core.fio.classify import container_entries
+    from chisurf.plugins.core.formats.classify import container_entries
     from chisurf.core.plugin.workspace_input import register_result
 
     known = {str(getattr(d, "address", "")) for d in dataset_objects()}

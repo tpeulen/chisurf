@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from chisurf.core.fio import read_vv_vh
-from chisurf.core.fio.vv_vh import write_vv_vh
+from chisurf.plugins.core.formats import read_vv_vh
+from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
 
 def _channels(path):

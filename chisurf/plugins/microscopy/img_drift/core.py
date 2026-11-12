@@ -315,7 +315,7 @@ def write_stack_tiff(data: np.ndarray, path: str) -> str:
     str
         The path written.
     """
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     arr = np.asarray(data)
     if arr.ndim == 4 and arr.shape[1] == 1:
@@ -360,7 +360,7 @@ def write_container(
         Path of the container written.
     """
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.fluorescence.imaging_container import (
+    from chisurf.plugins.core.formats.fluorescence.imaging_container import (
         write_image,
         write_imaging_table,
     )

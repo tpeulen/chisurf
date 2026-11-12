@@ -221,7 +221,7 @@ class SpotFinderViewModel(MleObserverMixin):
             self.notify("done")
             return
 
-        from chisurf.core.fio.fluorescence.region_container import region_table
+        from chisurf.plugins.core.formats.fluorescence.region_container import region_table
         from chisurf.core.roi.segmentation import relabel_sequential
 
         labels = np.array(result.labels, copy=True)

@@ -102,7 +102,7 @@ def run_analysis(
     bundle : H2mmAnalysisBundle
         The full in-memory analysis (for GUI plotting).
     """
-    from chisurf.core.fio.analysis_path import is_container_path, split_container_path
+    from chisurf.plugins.core.formats.analysis_path import is_container_path, split_container_path
 
     from ..core import photons as photons_mod
     from ..core.analysis import analyze
@@ -112,7 +112,7 @@ def run_analysis(
     if analysis_folder and is_container_path(analysis_folder):
         # A run in a measurement's `.pto`: the bursts and the photons are both in
         # the one file, so there is no folder to search and nothing to resolve.
-        from chisurf.core.fio.fluorescence.burst import _read_burst_analysis_from_container
+        from chisurf.plugins.core.formats.fluorescence.burst import _read_burst_analysis_from_container
 
         container, _run = split_container_path(analysis_folder)
         if container is None:  # is_container_path said it is one

@@ -11,7 +11,7 @@ Three things here are deliberate rather than incidental.
 **The photon sources are resolved, not guessed.** The chain is the recorded manifest
 (``Info/analysis.json``, written while the file was open), then the legacy
 ``Info/*.mti`` sidecar, then a look for a file of that name beside the analysis
-folder. Every open goes through :func:`chisurf.core.fio.staging.open_tttr`, the one
+folder. Every open goes through :func:`chisurf.plugins.core.formats.staging.open_tttr`, the one
 seam that resolves container types and applies per-channel corrections. **A read that
 yields zero photons raises** :class:`UnresolvedPhotonSource`. That is the one
 deliberate behaviour change: the failure this replaces was not an error at
@@ -44,8 +44,8 @@ import numpy as np
 from tttrlib import micro_time_mask, ranges_to_inclusive
 
 from chisurf.core.datastore import column_names, row_count, take_where
-from chisurf.core.fio.fluorescence.burst import DETECTOR_SENTINEL
-from chisurf.core.fio.fluorescence.burst_manifest import (
+from chisurf.plugins.core.formats.fluorescence.burst import DETECTOR_SENTINEL
+from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
     read_analysis_manifest,
     reading_settings_for,
 )
@@ -699,7 +699,7 @@ def open_sources(resolution: SourceResolution) -> dict[str, Any]:
         construction. Both present here as the same domain error, so a
         caller never has to know which build it is on.
     """
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     opened: dict[str, Any] = {}
     for key, path in resolution.paths.items():
@@ -1135,19 +1135,19 @@ def prepare_burst_folder(
         If the channel definition disagrees with the burst tables, or ``streams``
         leaves a detector undefined or names one the folder does not have.
     """
-    from chisurf.core.fio.analysis_path import is_container_path
+    from chisurf.plugins.core.formats.analysis_path import is_container_path
 
     preopened: dict[str, Any] | None = None
     container_settings: dict[str, Any] = {}
     if is_container_path(folder):
         # A burst run of a measurement container (``m000.pto/<run>``): read as every burst analysis
         # reads a run, with the container's photon stream opened by the same reader.
-        from chisurf.core.fio.fluorescence.burst import _read_burst_analysis_from_container
+        from chisurf.plugins.core.formats.fluorescence.burst import _read_burst_analysis_from_container
 
         frame, preopened = _read_burst_analysis_from_container(pathlib.Path(str(folder)))
-        from chisurf.core.fio.analysis_path import split_container_path
-        from chisurf.core.fio.fluorescence.burst_container import burst_table_name
-        from chisurf.core.fio.pto import Measurement
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.fluorescence.burst_container import burst_table_name
+        from chisurf.plugins.core.formats.pto import Measurement
 
         container_path, run = split_container_path(folder)
         with Measurement.open(container_path, writable=False) as measurement:

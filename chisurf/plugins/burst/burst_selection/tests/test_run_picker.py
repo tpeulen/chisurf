@@ -27,7 +27,7 @@ def model(tmp_path: Path, monkeypatch):
     # a session folder of its own: the runs other tests wrote there are not this file's
     monkeypatch.setenv("CHISURF_ANALYSIS_DIR", str(tmp_path / "analysis"))
     monkeypatch.setattr(analysis, "_SESSION", None)
-    from chisurf.core.fio.fluorescence.burst_container import container_for
+    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
     from chisurf.plugins.burst.burst_selection.api.io import write_container
     from chisurf.plugins.burst.burst_selection.gui.model import BurstSelectionModel
 
@@ -61,7 +61,7 @@ def test_the_runs_table_lists_the_container_of_the_file_on_show(model):
 
 def test_decay_from_selected_bursts_writes_the_decay_beside_the_run(model):
     from chisurf.core.datastore import numeric_column
-    from chisurf.core.fio.analysis_path import read_tables
+    from chisurf.plugins.core.formats.analysis_path import read_tables
 
     verdict = model.write_decay()
     assert verdict.startswith("Decay of "), verdict

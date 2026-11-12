@@ -146,7 +146,7 @@ def test_reloaded_fast_reference_requires_a_new_tttr_context(editor, tmp_path, m
 
     import numpy as np
 
-    from chisurf.core.fio import write_vv_vh
+    from chisurf.plugins.core.formats import write_vv_vh
     from chisurf.plugins.vv_vh_g_factor.gui.client import VvVhGFactorClient
 
     app, ui, notices, _ = editor
@@ -204,7 +204,7 @@ def test_parent_drop_is_captured_by_child_without_replacing_parent(editor, tmp_p
 
     import numpy as np
 
-    from chisurf.core.fio import write_vv_vh
+    from chisurf.plugins.core.formats import write_vv_vh
 
     app, ui, notices, _ = editor
     original_instance_hooks = {

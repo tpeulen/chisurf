@@ -29,7 +29,7 @@ def configured_model(tmp_path):
 
 
 def test_native_load_normalize_export_and_component_order(tmp_path):
-    from chisurf.core.fio.vv_vh import read_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import read_vv_vh
 
     model = configured_model(tmp_path)
     assert model.load_data()
@@ -140,7 +140,7 @@ assert 'chisurf.gui' not in sys.modules
 
 
 def test_native_stacked_files_select_both_channels_and_preserve_header_dt(tmp_path):
-    from chisurf.core.fio.vv_vh import write_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
     n = 64
     irf_vv = np.arange(n, dtype=float) + 2

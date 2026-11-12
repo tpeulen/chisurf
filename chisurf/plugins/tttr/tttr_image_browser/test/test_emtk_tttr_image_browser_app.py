@@ -234,7 +234,7 @@ def test_copy_raw_files_copies_the_source_bytes(photon_folder, tmp_path):
 
 
 def test_tiff_stacks_are_the_files_detector_images(photon_folder, tmp_path):
-    from chisurf.core.fio.image import imread
+    from chisurf.plugins.core.formats.image import imread
 
     model = model_on(photon_folder)
     model.set_recursive(True)

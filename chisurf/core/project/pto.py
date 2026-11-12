@@ -108,7 +108,7 @@ def _typed_tag(tttrlib: Any, uid: int, name: str, kind: str, value: Any) -> Any:
 
 def _local_source(source: str, scratch: pathlib.Path) -> pathlib.Path:
     """A file path for *source*: itself, or an object of a container extracted into *scratch*."""
-    from chisurf.core.fio.address import split_address
+    from chisurf.plugins.core.formats.address import split_address
 
     container, member = split_address(source)
     if container is None:

@@ -1562,7 +1562,7 @@ class ShellConsole:
 
     def save_macro(self, filename: str | os.PathLike) -> str:
         """Write the recorded macro to *filename* (zipped when it ends in ``.zip``); its path."""
-        import chisurf.core.fio as io
+        import chisurf.plugins.core.formats as io
 
         self.stop_recording()
         with io.zipped.open_maybe_zipped(filename=str(filename), mode="w") as handle:

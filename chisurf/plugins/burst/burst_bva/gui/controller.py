@@ -64,7 +64,7 @@ class BvaController:
             return
         if explicit:
             self._cache.allow()
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         folder = self.model.analysis_folder
         if folder is None or not container_of(folder).exists():
@@ -264,7 +264,7 @@ class BvaController:
 
     def set_folder(self, path):
         """Take a burst folder or container as the input (auto update recomputes)."""
-        from chisurf.core.fio.fluorescence import burst_tree
+        from chisurf.plugins.core.formats.fluorescence import burst_tree
 
         p = Path(path)
         if p.is_dir() or burst_tree.is_container_path(p):

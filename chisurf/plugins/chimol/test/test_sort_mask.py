@@ -114,7 +114,7 @@ def test_an_unknown_name_gets_a_defined_place():
 # --------------------------------------------------------------------------- #
 @pytest.fixture(scope="module")
 def protein():
-    from chisurf.core.fio.structure.coordinates import read_coordinates
+    from chisurf.plugins.core.formats.structure.coordinates import read_coordinates
 
     return read_coordinates(str(_PDB), keep_water=True, only_standard_residues=False)
 

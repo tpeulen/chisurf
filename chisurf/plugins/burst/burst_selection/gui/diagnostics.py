@@ -166,7 +166,7 @@ def output_formats_for_inputs(paths) -> list[str]:  # noqa: ARG001 - one rule fo
 
 def display_frame(frames: list, file_indices: list[int] | None = None):
     """The burst table the GUI shows: the frames stacked, tagged with ``File Idx``, the UI columns first."""
-    from chisurf.core.fio.fluorescence.burst_container import as_table
+    from chisurf.plugins.core.formats.fluorescence.burst_container import as_table
 
     indexed = []
     for index, frame in enumerate(frames):

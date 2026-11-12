@@ -4,8 +4,8 @@ import pathlib
 
 import pytest
 
-import chisurf.core.fio.fluorescence.fcs as fcs_io
-import chisurf.core.fio.fluorescence.fcs.sin_correlator as sin_reader
+import chisurf.plugins.core.formats.fluorescence.fcs as fcs_io
+import chisurf.plugins.core.formats.fluorescence.fcs.sin_correlator as sin_reader
 
 DATA_ROOT = pathlib.Path(__file__).parent / "data" / "fcs"
 if DATA_ROOT.is_dir():

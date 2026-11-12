@@ -549,7 +549,7 @@ once the window passes — nothing has to be reset.
 
 ### 1.13 `data_loading` (staging of slow files, plot budget)
 
-Read by `chisurf.core.fio.staging`; edited in **Settings ▸ Data loading…**.
+Read by `chisurf.plugins.core.formats.staging`; edited in **Settings ▸ Data loading…**.
 
 - **`enabled`**  
   Copy a file to a local cache before reading it when its source is slow.

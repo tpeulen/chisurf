@@ -52,7 +52,7 @@ class NativeHeaderEditor(WorkspaceInputMixin, ImApp):
             self.model = model
             self.validation_error = ""
             self.header_gui.rebuild_rows()
-            from chisurf.core.fio.address import container_of
+            from chisurf.plugins.core.formats.address import container_of
 
             self.last_directory = str(container_of(str(path)).parent)
             self.message = "Header loaded."
@@ -148,7 +148,7 @@ def create_app(json_data=None):
 def receive_photons(app: NativeHeaderEditor, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``photons``): read the header of ``payload["file"]``,
     an address as the workspace hands it (a TTTR file or a container's photon stream)."""
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
     from chisurf.core.plugin.workspace_input import read_address
 
     address = read_address(str(payload["file"]))

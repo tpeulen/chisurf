@@ -1,4 +1,4 @@
-"""A dropped curve finds its experiment from the file (chisurf.core.fio.classify.curve_reader).
+"""A dropped curve finds its experiment from the file (chisurf.plugins.core.formats.classify.curve_reader).
 
 The one drop takes curves too: with no file type chosen in Read data, the file's own content says
 whether it is a decay (TCSPC) or a correlation (FCS), and how to read it. The probe reads a bounded
@@ -11,7 +11,7 @@ import pathlib
 
 import numpy as np
 
-from chisurf.core.fio.classify import classify, curve_reader
+from chisurf.plugins.core.formats.classify import classify, curve_reader
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 

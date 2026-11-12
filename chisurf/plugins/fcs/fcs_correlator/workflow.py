@@ -136,7 +136,7 @@ class FcsWorkflow:
         empty result also triggers the filename-based auto-detection. With *lut_kwargs* (the setup's LUT/shift) the
         read is LUT-aware.
         """
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         lut_kwargs = lut_kwargs or {}
         tt = None

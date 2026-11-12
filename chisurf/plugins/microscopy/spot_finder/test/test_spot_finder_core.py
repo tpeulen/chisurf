@@ -264,9 +264,9 @@ def test_background_rate_excludes_the_pixels_touching_a_spot():
 
 def test_a_detection_round_trips_through_the_container(tmp_path: Path):
     """The detector's own columns survive beside the shared ones."""
-    from chisurf.core.fio.fluorescence.region_container import read_regions
-    from chisurf.core.fio.image import imwrite
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.fluorescence.region_container import read_regions
+    from chisurf.plugins.core.formats.image import imwrite
+    from chisurf.plugins.core.formats.pto import Measurement
 
     source = tmp_path / "field.tif"
     imwrite(source, _field().astype(np.uint16), axes="YX")

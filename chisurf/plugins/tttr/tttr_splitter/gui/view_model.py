@@ -25,10 +25,10 @@ _VIEW_JSON = pathlib.Path(__file__).parent / "splitter.view.json"
 def read_tttr(path: str, tttr_type: str | None = None):
     """The photon stream at *path*, as stored: a TTTR file through :mod:`tttrlib`, a photon stream
     of a container (``m000.pto/m000.ptu``) through the staging reader, no LUT applied."""
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
 
     if container_of(str(path)) != pathlib.Path(str(path)):
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         return open_tttr(str(path), tttr_type, apply_lut=False, cache=False)
     return tttrlib.TTTR(str(path)) if tttr_type is None else tttrlib.TTTR(str(path), tttr_type)
@@ -36,7 +36,7 @@ def read_tttr(path: str, tttr_type: str | None = None):
 
 def _is_member(path: pathlib.Path) -> bool:
     """Whether *path* addresses a stream inside a container rather than a file."""
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
 
     return container_of(str(path)) != pathlib.Path(str(path))
 
@@ -115,7 +115,7 @@ class SplitterViewModel:
     # ── loaded-file accessors ──────────────────────────────────────────
     def set_tttr(self, tttr, path: str) -> None:
         """Store a freshly loaded TTTR object and its source path."""
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         self._tttr = tttr
         self.input_file = str(path)
@@ -149,7 +149,7 @@ class SplitterViewModel:
     @property
     def tttr_input_filename(self) -> pathlib.Path | None:
         """The input as a ``Path`` if it is an existing file or a stream of an existing container."""
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         path = pathlib.Path(self.input_file.strip())
         return path if self.input_file.strip() and container_of(str(path)).is_file() else None
@@ -304,7 +304,7 @@ class SplitterViewModel:
         given) is called as ``(index, count, path)`` before each file. Returns the
         number of files processed.
         """
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         files = list(self.batch_files)
         count = len(files)

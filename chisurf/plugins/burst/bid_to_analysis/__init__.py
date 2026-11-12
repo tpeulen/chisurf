@@ -38,7 +38,7 @@ try:
 except Exception:  # pragma: no cover
     tttrlib = None
 
-from chisurf.core.fio.fluorescence.burst import generate_burst_dataframe
+from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
 
 # Plugin name in menu
 name = "File:Data:BID→Analysis"
@@ -56,7 +56,7 @@ icon = "🔗"
 #: does not raise: the library prints to stderr and hands back an object with
 #: zero photons. The container is detected from the file instead, which is what
 #: ``tttrlib`` is good at, so nothing needs to be guessed from a suffix.
-from chisurf.core.fio.staging import TTTR_EXTENSIONS as _TTTR_EXTENSIONS
+from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS as _TTTR_EXTENSIONS
 
 #: The suffixes of a burst-ID selection file.
 BID_SUFFIXES = (".bid", ".bst", ".txt")
@@ -136,7 +136,7 @@ def _load_tttr(tttr_path: pathlib.Path) -> tttrlib.TTTR:
         raise ValueError(f"Unsupported TTTR file extension: {ext}")
     # Through the shared seam, which detects the container and applies staging
     # and any channel LUTs.
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     return open_tttr(tttr_path)
 
@@ -423,7 +423,7 @@ def _write_container(
         in the first place.
     """
     from chisurf.core.datastore import row_count, take_rows
-    from chisurf.core.fio.fluorescence.burst_container import (
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
         open_measurement,
         units_for,
     )

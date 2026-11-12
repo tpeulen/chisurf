@@ -226,7 +226,7 @@ def test_settings_round_trip_through_the_dialogs(loaded, tmp_path):
     ui.type_into("pixel_size", "0.8")
     ui.app.model.sel_intensity = ""
     ui.draw(3)
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
 
     assert classify(tmp_path / "gen_state.json") == "setup"  # a drop puts it in the workspace
     pick(ui, "settings", tmp_path / "gen_state.json")

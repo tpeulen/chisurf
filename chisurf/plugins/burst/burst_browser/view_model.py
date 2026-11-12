@@ -2,7 +2,7 @@
 
 :class:`BurstBrowserViewModel` reads burstwise ``.bur`` tables (merging the ``…4``
 companions — BVA ``bv4``, 2CDE ``2c4`` … — via
-:func:`chisurf.core.fio.fluorescence.burst.read_bur_with_companions`), derives the
+:func:`chisurf.plugins.core.formats.fluorescence.burst.read_bur_with_companions`), derives the
 per-burst FRET efficiency ``E`` and stoichiometry ``S`` when absent, and holds the
 gating state (E/S/size ranges, selected detector, histogram column, selection
 mode). It computes the gating mask and the histogram data. Drawing (table, plot,
@@ -35,8 +35,8 @@ from chisurf.core.datastore import (
     store_from_arrays,
     take_where,
 )
-from chisurf.core.fio.fluorescence import burst as burstio
-from chisurf.core.fio.fluorescence import burst_tree
+from chisurf.plugins.core.formats.fluorescence import burst as burstio
+from chisurf.plugins.core.formats.fluorescence import burst_tree
 
 logger = logging.getLogger(__name__)
 
@@ -176,7 +176,7 @@ class BurstBrowserViewModel:
 
     def _load_container(self, path) -> None:
         """Load the burst table of a `.pto` run (or the file's first run)."""
-        from chisurf.core.fio.fluorescence.burst import read_burst_analysis
+        from chisurf.plugins.core.formats.fluorescence.burst import read_burst_analysis
 
         try:
             table, _ = read_burst_analysis(path, "PTO")

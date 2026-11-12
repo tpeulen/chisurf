@@ -309,7 +309,7 @@ def test_the_batch_rows_equal_the_engines_batch(batch):
 def test_save_results_click_writes_the_fits_into_the_containers(batch, burst_table):
     """Save results writes each fit as a run of its measurement's container; the b4
     companions are the Legacy Export plugin's business (it maps burst_lifetime_fitting)."""
-    from chisurf.core.fio.fluorescence.legacy_export import COMPANIONS, plan_legacy
+    from chisurf.plugins.core.formats.fluorescence.legacy_export import COMPANIONS, plan_legacy
 
     window, drv = batch
     drv.click_name("save_results")
@@ -361,7 +361,7 @@ def test_settings_round_trip_through_the_file_dialog(app, tmp_path):
     app.dialog.filename = "s.json"
     drv.click_text("Save")
     assert (tmp_path / "s.json").exists()
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
     from chisurf.plugins.burst.burst_mle_analysis.gui.native import receive_settings
 
     assert classify(str(tmp_path / "s.json")) == "setup"  # back through the workspace

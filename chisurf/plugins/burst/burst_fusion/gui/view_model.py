@@ -269,7 +269,7 @@ class FusionViewModel(WindowsPreflightMixin):
         if not self.folder:
             return "Pick a burst run in the Input section first."
         if is_run_source(self.folder):
-            from chisurf.core.fio.analysis_path import split_container_path
+            from chisurf.plugins.core.formats.analysis_path import split_container_path
 
             container, _run = split_container_path(self.folder)
             return (
@@ -426,7 +426,7 @@ class FusionViewModel(WindowsPreflightMixin):
 
     def _read_runs(self, runs) -> list | None:
         """Read the fused runs back the way every burst tool reads a run (the plots show them)."""
-        from chisurf.core.fio.fluorescence.burst import _read_burst_analysis_from_container
+        from chisurf.plugins.core.formats.fluorescence.burst import _read_burst_analysis_from_container
 
         frames = []
         for run in runs:
@@ -441,7 +441,7 @@ class FusionViewModel(WindowsPreflightMixin):
     def _register_runs(runs) -> None:
         """The fused runs enter the workspace as children of the photon dataset they belong to
         (whose analysis container they are in); outside a session nothing is registered."""
-        from chisurf.core.fio.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
         from chisurf.core.plugin.workspace_input import register_result
         from chisurf.core.project.analysis import is_derived
 
@@ -457,7 +457,7 @@ class FusionViewModel(WindowsPreflightMixin):
 
     def _read_written(self, paths) -> list | None:
         """Read the emitted burst tables back, so the plots show what was written."""
-        from chisurf.core.fio.fluorescence.burst import read_bur_file
+        from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
 
         from ..core.fusion import data_rows
 
@@ -772,9 +772,9 @@ def demo_run(demo: dict) -> str:
     of that dataset's analysis container (photons linked), the run row its child. Outside a session
     the container is still written -- in this process's analysis folder -- and its run returned.
     """
-    from chisurf.core.fio.classify import container_entries
-    from chisurf.core.fio.fluorescence.burst import read_bur_file
-    from chisurf.core.fio.fluorescence.burst_container import deinterleave_bursts
+    from chisurf.plugins.core.formats.classify import container_entries
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+    from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
     from chisurf.core.plugin.workspace_input import register_result
     from chisurf.core.project.analysis import container_dir
     from chisurf.plugins.burst.burst_selection.api.io import write_container

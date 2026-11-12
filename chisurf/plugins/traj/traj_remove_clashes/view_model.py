@@ -161,7 +161,7 @@ class RemoveClashesViewModel:
         target_filename : str
             Destination ``.dcd`` trajectory path.
         """
-        from chisurf.core.fio.trajectory import DCDWriter
+        from chisurf.plugins.core.formats.trajectory import DCDWriter
         from chisurf.core.structure import trajectory_data as md
 
         topology = self.topology_filename or None

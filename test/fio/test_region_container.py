@@ -18,13 +18,13 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import column_names, column_values, row_count
-from chisurf.core.fio.fluorescence.region_container import (
+from chisurf.plugins.core.formats.fluorescence.region_container import (
     list_region_sets,
     read_regions,
     region_table,
     write_regions,
 )
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 
 
 def _labels() -> np.ndarray:
@@ -48,7 +48,7 @@ def _intensity(labels: np.ndarray) -> np.ndarray:
 def container(tmp_path: Path) -> Path:
     """Return a container whose primary datum is an image, not a photon stream."""
     source = tmp_path / "field.tif"
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     imwrite(source, _intensity(_labels()).astype(np.uint16), axes="YX")
     with Measurement.create(source, artifact_kind="image_data") as m:
@@ -201,7 +201,7 @@ def test_a_detection_without_its_raster_is_refused_and_says_what_is_there(
 
 
 def test_only_complete_pairs_are_listed(container: Path, tmp_path: Path):
-    from chisurf.core.fio.fluorescence.imaging_container import write_image
+    from chisurf.plugins.core.formats.fluorescence.imaging_container import write_image
 
     labels = _labels()
     write_regions(container, labels, _intensity(labels), name="spots")

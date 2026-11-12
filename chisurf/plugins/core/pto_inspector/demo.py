@@ -38,7 +38,7 @@ def make_demo(folder: str | Path | None = None, *, overwrite: bool = False) -> P
     Path
         The container; the inspector's Open dialog accepts it.
     """
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.demo_cache import is_current, record
 
     folder = demo_folder() if folder is None else Path(folder)

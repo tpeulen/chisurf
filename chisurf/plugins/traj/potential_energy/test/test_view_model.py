@@ -10,7 +10,7 @@ def _peptide_trajectory(path: str, n_res: int = 3, n_frames: int = 4) -> str:
     parse it and the potentials have a genuine structure to score. Returns the
     topology PDB written beside it, since a DCD names no atoms.
     """
-    from chisurf.core.fio.trajectory import write_dcd
+    from chisurf.plugins.core.formats.trajectory import write_dcd
     from chisurf.core.structure import trajectory_data as md
 
     elements = {

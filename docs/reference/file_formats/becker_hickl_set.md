@@ -16,7 +16,7 @@ a typed value.
 ## Usage
 
 ```python
-from chisurf.core.fio.fluorescence import BeckerHicklSetReader
+from chisurf.plugins.core.formats.fluorescence import BeckerHicklSetReader
 
 reader = BeckerHicklSetReader("test/data/tttr/BH/830/bh.set")
 

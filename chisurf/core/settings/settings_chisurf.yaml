@@ -13,7 +13,7 @@ correlator:
   split: 6
 # How much of a large photon file ChiSurf touches: whether it is staged to a
 # local cache before reading, and how many points a raw per-photon plot draws.
-# The defaults also live in chisurf/core/fio/staging.py (DEFAULTS), which is
+# The defaults also live in chisurf/plugins/core/formats/staging.py (DEFAULTS), which is
 # what a headless run without a settings file falls back to; this section is
 # what the "Data loading" settings panel reads and writes, and is where the
 # values belong -- a tunable that exists only in Python is a tunable nobody can

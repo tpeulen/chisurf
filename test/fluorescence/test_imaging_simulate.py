@@ -132,7 +132,7 @@ def test_load_image_map_npy_and_tif(tmp_path):
     np.save(npy, arr)
     np.testing.assert_allclose(load_image_map(str(npy)), arr)
 
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     p = tmp_path / "map.tif"
     imwrite(p, arr.astype(np.float32))

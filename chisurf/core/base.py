@@ -963,4 +963,4 @@ def safe_import(module_name: str, package_name: str | None = None, parent=None):
         return None
 
 
-import chisurf.core.fio as io
+import chisurf.plugins.core.formats as io

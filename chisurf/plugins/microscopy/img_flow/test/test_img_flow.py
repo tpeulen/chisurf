@@ -251,7 +251,7 @@ def test_the_demo_reports_its_own_ground_truth(tmp_path):
 # ──────────────────────────────────────────────────────────────────────────────
 def test_the_rpc_payload_is_plain_json(tmp_path):
     """Every layer above core has to survive a JSON round trip."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     path = tmp_path / "drift.tif"
     imwrite(path, drifting_stack(0.5, n=32, n_frames=40).astype(np.float32))
@@ -270,7 +270,7 @@ def test_the_rpc_payload_is_plain_json(tmp_path):
 
 def test_the_client_speaks_the_contract(tmp_path):
     """The in-process client reaches every registered method."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     path = tmp_path / "drift.tif"
     imwrite(path, drifting_stack(0.5, n=32, n_frames=40).astype(np.float32))
@@ -305,7 +305,7 @@ def test_a_failing_call_comes_back_as_an_error_not_an_exception():
 
 def test_the_view_model_exposes_what_the_view_spec_names(tmp_path):
     """Every source the view.json names must exist and be callable Qt-free."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
     from chisurf.plugins.microscopy.img_flow.gui.view_model import FlowViewModel
 
     path = tmp_path / "drift.tif"

@@ -61,7 +61,7 @@ def make_stack(shape=(21, 110, 100), seed=4):
 
 @pytest.fixture
 def tiff(tmp_path):
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     path = tmp_path / "data" / "beads.tif"
     path.parent.mkdir()
@@ -468,7 +468,7 @@ def test_save_and_load_settings_round_trip_through_the_dialogs_and_reopen_the_st
     other = UI(make_app())
     other.draw(3)
     other.app.dialog = None
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
 
     assert classify(tmp_path / "mine.json") == "setup"  # a drop puts the settings in the workspace
     pick_input(other.app, "settings", tmp_path / "mine.json", kind="setup")

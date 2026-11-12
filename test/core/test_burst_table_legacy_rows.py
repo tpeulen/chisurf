@@ -12,9 +12,9 @@ import pytest
 import tttrlib
 
 from chisurf.core.datastore import numeric_column
-from chisurf.core.fio.fluorescence.burst import read_bur_with_companions
-from chisurf.core.fio.fluorescence.burst_companion import write_companion
-from chisurf.core.fio.fluorescence.burst_container import deinterleave_bursts
+from chisurf.plugins.core.formats.fluorescence.burst import read_bur_with_companions
+from chisurf.plugins.core.formats.fluorescence.burst_companion import write_companion
+from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
 from chisurf.core.fluorescence.burst.table import read_burst_table
 
 DATA = (
@@ -142,7 +142,7 @@ def test_npz_and_json_contracts_are_unchanged(tmp_path):
 
 def test_actual_pto_burst_run_values_remain_unchanged(tmp_path):
     """Container dispatch continues to read its declared burst artifact."""
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     table = deinterleave_bursts(read_bur_with_companions(REAL_BUR))
     with Measurement.create(DATA / "m000.spc", out_dir=tmp_path) as measurement:

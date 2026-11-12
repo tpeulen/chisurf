@@ -32,7 +32,7 @@ from chisurf.core.datastore import (
     rows_from_table,
     write_csv_table,
 )
-from chisurf.core.fio.fluorescence.burst import (
+from chisurf.plugins.core.formats.fluorescence.burst import (
     DETECTOR_SENTINEL,
     generate_burst_dataframe,
     mean_micro_time_ns,

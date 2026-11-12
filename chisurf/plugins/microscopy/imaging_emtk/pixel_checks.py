@@ -330,7 +330,7 @@ def container_is_greyed_without_a_result_and_writes_the_artifact_beside_the_sour
     app: Any, drv: Driver, path: Any, artifact: str
 ) -> None:
     from chisurf.core.datastore import numeric_column, row_count
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     assert not app.model.enabled("save_container")
     drv.click("save_container")

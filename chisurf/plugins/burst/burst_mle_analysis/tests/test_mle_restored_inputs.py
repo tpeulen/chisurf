@@ -66,7 +66,7 @@ def inputs(tmp_path_factory, hermetic_env):
     bur = Path(demo.make_demo(folder / "demo"))
     # pto-first: pack the demo's photons and its burst table as one container --
     # the .bur stays on disk for parity checks, the app gets the container.
-    from chisurf.core.fio.fluorescence.burst import read_bur_file
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
     from chisurf.plugins.burst.burst_selection.api.io import write_container
 
     bur = Path(
@@ -187,7 +187,7 @@ def test_a_measured_file_is_kept_by_auto_irf_background_and_re_read_at_a_new_bin
 def test_save_vv_vhs_writes_the_histogram_of_each_file(inputs, tmp_path):
     import shutil
 
-    from chisurf.core.fio import read_vv_vh
+    from chisurf.plugins.core.formats import read_vv_vh
 
     copy = shutil.copy(inputs["irf"], tmp_path / "irf_copy.ptu")
     session = fresh_session(inputs["bur"])

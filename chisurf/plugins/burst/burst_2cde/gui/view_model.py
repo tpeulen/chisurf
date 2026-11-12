@@ -13,7 +13,7 @@ from typing import Any, Callable
 import numpy as np
 
 from chisurf.core.datastore import numeric_column, row_count
-from chisurf.core.fio.fluorescence.burst_manifest import source_inputs
+from chisurf.plugins.core.formats.fluorescence.burst_manifest import source_inputs
 from chisurf.core.runtime import analysis_cache
 from chisurf.plugins.burst.burst_2cde.core import computation as core
 

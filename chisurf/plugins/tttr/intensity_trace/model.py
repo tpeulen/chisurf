@@ -162,8 +162,8 @@ class IntensityTraceModel:
 
     def load(self, path: str | pathlib.Path) -> bool:
         """Bin *path* with the current window, setup and selection; the HMM result is dropped (it was of the old trace)."""
-        from chisurf.core.fio.address import container_of
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.address import container_of
+        from chisurf.plugins.core.formats.staging import open_tttr
         from chisurf.plugins.tttr.trace_browser.core.binning import bin_trace
 
         address = str(path)  # a TTTR file, or a photon stream of a container (m000.pto/<stream>)
@@ -315,8 +315,8 @@ class IntensityTraceModel:
         """The HMM outputs beside the file, written after Compute HMM:
         ``<stem>_HMM#<n>_<ms>ms/`` with ``bst/`` (burst IDs per state), ``traces/`` (traces, state and FRET
         trajectories) and ``hist/`` (per-channel, sum and FRET histograms)."""
-        from chisurf.core.fio.address import container_of
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.address import container_of
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         src = container_of(self.path).resolve()  # beside the file, or beside its container
         stem = pathlib.Path(self.path).stem

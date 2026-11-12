@@ -6,13 +6,13 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from chisurf.core.fio.fluorescence.burst_states import UNASSIGNED, container_state_array
+from chisurf.plugins.core.formats.fluorescence.burst_states import UNASSIGNED, container_state_array
 
 
 @pytest.fixture(scope="module")
 def recorded(tmp_path_factory):
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.fluorescence.burst_container import open_measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
     from chisurf.plugins.burst.burst_h2mm.core.export import write_burst_states
     from chisurf.plugins.burst.burst_h2mm.core.h2mm import BurstPhotons
     from chisurf.plugins.burst.burst_h2mm.core.photons import PhotonMeta

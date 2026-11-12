@@ -22,7 +22,7 @@ def workspace():
 
 
 def test_channel_calibration_and_production_correction(workspace):
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     channels = workspace.compute.available_channels
     assert channels == [0, 1, 8, 9]
@@ -179,7 +179,7 @@ def test_populated_both_stages_render_with_tooltips_in_all_languages(workspace, 
 
 
 def test_photon_container_is_accepted_like_vendor_file(workspace, tmp_path):
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     with Measurement.create(SPC, out_dir=tmp_path) as container:
         container_path = container.path

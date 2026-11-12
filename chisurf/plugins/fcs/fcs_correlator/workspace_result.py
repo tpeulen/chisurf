@@ -104,7 +104,7 @@ def register_correlation(
     out.mkdir(parents=True, exist_ok=True)
     stem = re.sub(r"[^\w.-]+", "_", Path(source_name).stem or "correlation")
     path = out / f"{stem}_correlation.cor"
-    from chisurf.core.fio.fluorescence.fcs.kristine import write_kristine
+    from chisurf.plugins.core.formats.fluorescence.fcs.kristine import write_kristine
 
     write_kristine(
         filename=str(path),

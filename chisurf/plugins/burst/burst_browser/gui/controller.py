@@ -7,7 +7,7 @@ from threading import Event
 
 import numpy as np
 
-from chisurf.core.fio.fluorescence import burst_tree
+from chisurf.plugins.core.formats.fluorescence import burst_tree
 
 
 class BurstBrowserController:
@@ -87,7 +87,7 @@ class BurstBrowserController:
 
     def export(self, path, selected=False):
         from chisurf.core.datastore import take_rows
-        from chisurf.core.fio.fluorescence.burst import write_csv_table
+        from chisurf.plugins.core.formats.fluorescence.burst import write_csv_table
 
         if self.model.table is None:
             raise ValueError("Load bursts before exporting.")

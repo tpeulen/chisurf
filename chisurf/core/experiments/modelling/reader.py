@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 import chisurf.core.base
-import chisurf.core.fio
+import chisurf.plugins.core.formats
 import chisurf.core.structure
 import chisurf.core.support.decorators
 from chisurf import typing

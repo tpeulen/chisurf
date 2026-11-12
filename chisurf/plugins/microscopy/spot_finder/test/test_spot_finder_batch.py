@@ -15,8 +15,8 @@ import numpy as np
 import pytest
 from click.testing import CliRunner
 
-from chisurf.core.fio.image import imwrite
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.image import imwrite
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.microscopy.spot_finder.api.models import (
     SpotFinderRequest,
     SpotFinderSettings,
@@ -110,7 +110,7 @@ def test_the_run_table_carries_one_row_per_input(tmp_path: Path):
 
 def test_each_result_lands_in_its_own_measurement_container(tmp_path: Path):
     """A batch has no output file; it has N outputs, each beside its own data."""
-    from chisurf.core.fio.fluorescence.region_container import list_region_sets
+    from chisurf.plugins.core.formats.fluorescence.region_container import list_region_sets
 
     files = [str(_write_field(tmp_path / f"f{i}.tif")) for i in range(3)]
 
@@ -121,7 +121,7 @@ def test_each_result_lands_in_its_own_measurement_container(tmp_path: Path):
 
 
 def test_a_dry_run_writes_nothing(tmp_path: Path):
-    from chisurf.core.fio.fluorescence.region_container import list_region_sets
+    from chisurf.plugins.core.formats.fluorescence.region_container import list_region_sets
 
     good = _write_field(tmp_path / "good.tif")
 
@@ -135,7 +135,7 @@ def test_a_dry_run_writes_nothing(tmp_path: Path):
 
 def test_two_detections_under_different_names_coexist(tmp_path: Path):
     """Comparing parameter sets is the point of persisting them."""
-    from chisurf.core.fio.fluorescence.region_container import list_region_sets
+    from chisurf.plugins.core.formats.fluorescence.region_container import list_region_sets
 
     good = _write_field(tmp_path / "good.tif")
 
@@ -181,7 +181,7 @@ def test_the_cli_lists_what_a_container_holds(tmp_path: Path):
 
 def test_the_cli_writes_the_same_thing_the_api_does(tmp_path: Path):
     """The GUI/CLI/RPC divergence this loop exists to prevent, asserted."""
-    from chisurf.core.fio.fluorescence.region_container import read_regions
+    from chisurf.plugins.core.formats.fluorescence.region_container import read_regions
 
     by_api = _write_field(tmp_path / "api.tif")
     by_cli = _write_field(tmp_path / "cli.tif")

@@ -26,7 +26,7 @@ def load_tttr(path: str | Path) -> tttrlib.TTTR:
     tttrlib.TTTR
         Loaded TTTR object.
     """
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     return open_tttr(str(path), cache=False)
 
@@ -67,7 +67,7 @@ def save_bst(bids: np.ndarray, path: str | Path) -> None:
     Notes
     -----
     A ``.bst`` row is *first* and *last* photon, both inclusive -- the
-    convention every reader (:func:`chisurf.core.fio.fluorescence.burst.generate_burst_dataframe`,
+    convention every reader (:func:`chisurf.plugins.core.formats.fluorescence.burst.generate_burst_dataframe`,
     the .bur "Last Photon" column) assumes. The half-open stop is therefore
     written as ``stop - 1``, and windows holding no photon are dropped because
     an inclusive row cannot express an empty range.
@@ -117,9 +117,9 @@ def compute_and_save(
         If no data or computation fails.
     """
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.address import container_of
-    from chisurf.core.fio.analysis_path import bur_artifact_name
-    from chisurf.core.fio.fluorescence.burst_container import write_burst_artifact
+    from chisurf.plugins.core.formats.address import container_of
+    from chisurf.plugins.core.formats.analysis_path import bur_artifact_name
+    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
 
     bids = np.asarray(compute_bids_from_tttr(load_tttr(path), time_window_s))
     if bids.size == 0:

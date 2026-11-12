@@ -62,7 +62,7 @@ def _rotation(degrees, axis=(0.2, 0.7, 0.6)):
 def atoms():
     if not _CACHE.exists():
         pytest.skip("148l is not in the local structure cache")
-    from chisurf.core.fio.structure import coordinates
+    from chisurf.plugins.core.formats.structure import coordinates
 
     return np.asarray(coordinates.read_coordinates(str(_CACHE))["xyz"], dtype=float)
 

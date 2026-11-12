@@ -137,7 +137,7 @@ class MetadataRows(_Rows):
     def catalogue(self) -> list[str]:
         """Every key offered: the rows' own keys first, then the mmCIF catalogue."""
         if self._catalogue is None:
-            from chisurf.core.fio.mmcif.metadata_keys import all_metadata_keys
+            from chisurf.plugins.core.formats.mmcif.metadata_keys import all_metadata_keys
 
             self._catalogue = list(all_metadata_keys())
         extra = [r["key"] for r in self.rows if r["key"] and r["key"] not in self._catalogue]
@@ -164,7 +164,7 @@ class MetadataRows(_Rows):
 
     def key_help(self) -> str:
         """What the picked key means."""
-        from chisurf.core.fio.mmcif.metadata_keys import key_description
+        from chisurf.plugins.core.formats.mmcif.metadata_keys import key_description
 
         key = self.detail_key
         if not key:

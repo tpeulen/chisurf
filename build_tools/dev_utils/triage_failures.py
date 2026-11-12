@@ -61,7 +61,7 @@ def workstream_for(path: str) -> str:
             or _prefix(path, "test/gui/test_fit_group")):
         return "W3"
     if (re.search(r"(?:^|/)(?:test_)?pto(?:[/_.]|$)", path)
-            or _prefix(path, "chisurf/core/fio/") or _prefix(path, "core/fio/")
+            or _prefix(path, "chisurf/plugins/core/formats/") or _prefix(path, "plugins/core/formats/")
             or _prefix(path, "test/fio/")):
         return "W4"
     match = re.search(r"(?:^|/)chisurf/plugins/([^/]+)(?:/|$)", path)

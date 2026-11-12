@@ -57,7 +57,7 @@ _SPC = (
 @pytest.fixture(autouse=True)
 def _clear_lut_context():
     """Reset the process-global active-setup LUT context around each test."""
-    from chisurf.core.fio.lut_context import clear_active_setup_lut
+    from chisurf.plugins.core.formats.lut_context import clear_active_setup_lut
 
     clear_active_setup_lut()
     yield

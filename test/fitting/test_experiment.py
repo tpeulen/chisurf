@@ -11,7 +11,7 @@ TOPDIR = pathlib.Path(__file__).parent.parent
 utils.set_search_paths(TOPDIR)
 
 import chisurf.core.experiments
-import chisurf.core.fio
+import chisurf.plugins.core.formats
 import chisurf.core.models
 
 
@@ -162,7 +162,7 @@ class Tests(unittest.TestCase):
         ex = np.zeros_like(x)
         ey = np.ones_like(y)
         data = np.vstack([x, y, ex, ey])
-        csv_io = chisurf.core.fio.ascii.Csv(use_header=False)
+        csv_io = chisurf.plugins.core.formats.ascii.Csv(use_header=False)
         _, filename = tempfile.mkstemp(suffix=".csv")
         csv_io.save(data=data, filename=filename)
         d = chisurf.core.data.DataCurve(*data)

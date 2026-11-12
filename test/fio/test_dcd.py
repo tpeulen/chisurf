@@ -1,4 +1,4 @@
-"""The in-tree DCD codec (:mod:`chisurf.core.fio.trajectory.dcd`).
+"""The in-tree DCD codec (:mod:`chisurf.plugins.core.formats.trajectory.dcd`).
 
 A self-round-trip proves almost nothing about a binary interchange format: a
 reader and writer that share a misunderstanding — the wrong endianness, a
@@ -21,7 +21,7 @@ import tempfile
 import numpy as np
 import pytest
 
-from chisurf.core.fio.trajectory import dcd_info, read_dcd, write_dcd
+from chisurf.plugins.core.formats.trajectory import dcd_info, read_dcd, write_dcd
 
 DATA = pathlib.Path(__file__).resolve().parents[1] / "data/atomic_coordinates/trajectory/dcd"
 REAL = DATA / "hgbp1_transition.dcd"
@@ -278,7 +278,7 @@ def test_streaming_writer_matches_writing_all_at_once(tmp_path):
     This is the path the trajectory tools take for files too large to hold, so
     a difference here would only show up on the largest inputs.
     """
-    from chisurf.core.fio.trajectory.dcd import DCDWriter
+    from chisurf.plugins.core.formats.trajectory.dcd import DCDWriter
 
     xyz = _sample(n_frames=7, n_atoms=11)
     whole, streamed = tmp_path / "whole.dcd", tmp_path / "streamed.dcd"
@@ -294,7 +294,7 @@ def test_streaming_writer_matches_writing_all_at_once(tmp_path):
 def test_the_streaming_writer_patches_the_frame_count(tmp_path):
     # The count is written before the frames exist. Our reader falls back to
     # the file size, but other tools trust the header, so it must be corrected.
-    from chisurf.core.fio.trajectory.dcd import DCDWriter
+    from chisurf.plugins.core.formats.trajectory.dcd import DCDWriter
 
     path = tmp_path / "streamed.dcd"
     with DCDWriter(path, n_atoms=4) as writer:
@@ -304,7 +304,7 @@ def test_the_streaming_writer_patches_the_frame_count(tmp_path):
 
 
 def test_the_streaming_writer_refuses_a_wrong_atom_count(tmp_path):
-    from chisurf.core.fio.trajectory.dcd import DCDWriter
+    from chisurf.plugins.core.formats.trajectory.dcd import DCDWriter
 
     with DCDWriter(tmp_path / "x.dcd", n_atoms=4) as writer:
         with pytest.raises(ValueError, match="expected"):

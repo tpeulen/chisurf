@@ -416,7 +416,7 @@ search read; nothing is read twice.
 In the pipeline the IRF of each detector is taken, in this order (Auto), from:
 
 1. **A reference dye of known lifetime** (Rh110, Rh6G, Fluorescein, Alexa488,
-   Alexa647, Cy5; names and lifetimes in `chisurf/core/fio/reference_dyes.yaml`),
+   Alexa647, Cy5; names and lifetimes in `chisurf/plugins/core/formats/reference_dyes.yaml`),
    Data Selection's reference-dye row of the detector's colour. It comes first
    (the owner's choice): it is measured in the same conditions as the sample.
    Each polarisation of its decay is the IRF convolved with the dye's rotating

@@ -32,7 +32,7 @@ def load_state_arrays(
     Returns ``({stem: int8 array}, n_states, message)``; ``({}, 0, reason)`` when the folder has no usable H2MM run,
     so a missing upstream analysis turns the split off rather than failing the batch.
     """
-    from chisurf.core.fio.fluorescence import burst_states
+    from chisurf.plugins.core.formats.fluorescence import burst_states
 
     if analysis_dir is None:
         return {}, 0, "Split by state: no analysis folder - skipped."

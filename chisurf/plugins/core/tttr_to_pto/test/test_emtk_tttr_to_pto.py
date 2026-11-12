@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from emtk.testing import RecordingPainter
 
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.core.tttr_to_pto.gui.app import (
     TttrToPtoApp,
     create_app,
@@ -306,7 +306,7 @@ def test_picked_workspace_streams_are_packed_and_the_container_comes_back_as_chi
 @needs_data
 def test_a_stream_of_a_container_unpacks_the_container(tmp_path, workspace):
     """A .pto stream handed over (Open in…, a drag) unpacks its container."""
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.core.plugin.workspace_input import register_result
 
     make_folder(tmp_path)

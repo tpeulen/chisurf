@@ -82,7 +82,7 @@ class SplitterController:
     def load_input(self, path, source=""):
         """Read the photon stream *path* (a file or a container's stream) as the input to split;
         *source* is the workspace dataset it came from."""
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         if self.job.running:
             return
@@ -260,7 +260,7 @@ def _addresses(given) -> list[str]:
 def receive_split(app, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``split``): load ``payload["file"]`` -- a TTTR file
     or a container's photon stream, as the workspace hands it -- as the input to split."""
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
 
     (address,) = _addresses(payload["file"])
     if not container_of(address).is_file():

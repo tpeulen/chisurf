@@ -5,7 +5,7 @@ import logging
 import pathlib
 from typing import TYPE_CHECKING, Any
 
-from chisurf.core.fio.setup_store import (
+from chisurf.plugins.core.formats.setup_store import (
     SetupTypeConfig,
     close_owned_db,
     json_loads,
@@ -14,7 +14,7 @@ from chisurf.core.fio.setup_store import (
     resolve_active_user_id,
     save_setups,
 )
-from chisurf.core.fio.setup_store import save_setup_row as _save_row
+from chisurf.plugins.core.formats.setup_store import save_setup_row as _save_row
 from chisurf.core.settings.path_utils import get_path
 
 if TYPE_CHECKING:
@@ -36,13 +36,13 @@ DETECTOR_CONFIG = SetupTypeConfig(
 
 
 def setup_id_for_name(name: str, user_id: str = "") -> str:
-    from chisurf.core.fio.setup_store import setup_id_for_name as _sifn
+    from chisurf.plugins.core.formats.setup_store import setup_id_for_name as _sifn
 
     return _sifn(name, user_id, "tttr_detector_setup")
 
 
 def _db(db_path=None):
-    from chisurf.core.fio.setup_store import get_db
+    from chisurf.plugins.core.formats.setup_store import get_db
 
     return get_db(db_path)
 
@@ -57,7 +57,7 @@ def _db_available(db_path=None) -> bool:
 
 
 def _use_mmfdb(file_path=None) -> bool:
-    from chisurf.core.fio.setup_store import use_mmfdb
+    from chisurf.plugins.core.formats.setup_store import use_mmfdb
 
     return use_mmfdb(file_path, DETECTOR_SETUPS_FILE)
 
@@ -192,7 +192,7 @@ def _detector_save_row_fn(
 
 
 def _load_mmfdb_detector_setups(db: MFDatabase, user_id: str | None = None) -> dict:
-    from chisurf.core.fio.setup_store import load_mmfdb_setups
+    from chisurf.plugins.core.formats.setup_store import load_mmfdb_setups
 
     return load_mmfdb_setups(db, DETECTOR_CONFIG, user_id, row_to_data=_detector_row_to_data)
 
@@ -202,7 +202,7 @@ def _migrate_json_setups_to_mmfdb(
     path: pathlib.Path,
     user_id: str | None = None,
 ) -> bool:
-    from chisurf.core.fio.setup_store import migrate_json_to_mmfdb
+    from chisurf.plugins.core.formats.setup_store import migrate_json_to_mmfdb
 
     return migrate_json_to_mmfdb(
         db, DETECTOR_CONFIG, path, user_id=user_id, save_row_fn=_detector_save_row_fn

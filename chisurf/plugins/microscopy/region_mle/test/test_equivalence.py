@@ -20,7 +20,7 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import column_names, column_values
-from chisurf.core.fio.image import imread
+from chisurf.plugins.core.formats.image import imread
 
 DATA = Path(__file__).resolve().parent / "data"
 
@@ -144,8 +144,8 @@ def test_what_is_previewed_is_what_is_fitted():
 
 def test_regions_can_come_from_the_container_the_spot_finder_writes(tmp_path: Path):
     """The hand-off, end to end: detect, write, read back, fit those."""
-    from chisurf.core.fio.image import imwrite
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.image import imwrite
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.microscopy.region_mle.core import RegionMleSettings, resolve_labels
     from chisurf.plugins.microscopy.spot_finder.api.models import SpotFinderRequest
     from chisurf.plugins.microscopy.spot_finder.api.spot_finder import detect_request

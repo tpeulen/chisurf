@@ -397,7 +397,7 @@ class MleViewModel(RunPickerMixin):
         chosen = Path(self.run_path) if self.run_path else None
         if chosen is None or not engine._is_container(chosen):
             return
-        from chisurf.core.fio.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
 
         container = split_container_path(chosen)[0]
         files = [
@@ -1429,7 +1429,7 @@ class MleViewModel(RunPickerMixin):
         declares none. Only the standalone tool (*references* ``None``) looks for them by name
         beside the *analysed* files (or a folder up).
         """
-        from chisurf.core.fio.reference_files import find_reference_measurements, reference_dye
+        from chisurf.plugins.core.formats.reference_files import find_reference_measurements, reference_dye
 
         try:
             standalone = references is None
@@ -1678,7 +1678,7 @@ class MleViewModel(RunPickerMixin):
         self._ensure_editable()
         source = Path(path)
         if source.is_dir() or source.suffix.lower() != ".json":
-            from chisurf.core.fio.fluorescence.burst_manifest import read_analysis_manifest
+            from chisurf.plugins.core.formats.fluorescence.burst_manifest import read_analysis_manifest
 
             manifest = read_analysis_manifest(source)
             payload = (manifest or {}).get("mle_settings") or (manifest or {}).get("settings")

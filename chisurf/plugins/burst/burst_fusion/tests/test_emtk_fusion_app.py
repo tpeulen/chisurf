@@ -96,7 +96,7 @@ def test_the_demo_fuses_towards_the_declared_molecules(tmp_path, monkeypatch):
         # The fused bursts are a run named after the threshold in the source's analysis container.
         written = app.model.written_folder
         assert written == f"{app.model.folder} fused p0.50"
-        from chisurf.core.fio.pto import Measurement
+        from chisurf.plugins.core.formats.pto import Measurement
 
         with Measurement.open(Path(written).parent, writable=False) as m:
             names = {str(o.name) for o in m.artifacts()}

@@ -74,7 +74,7 @@ def read_burst_table(path: str | pathlib.Path) -> dict[str, np.ndarray]:
 
 def _is_container_run(path: pathlib.Path) -> bool:
     """Whether *path* addresses a burst run inside a `.pto` container."""
-    from chisurf.core.fio.fluorescence import burst_tree
+    from chisurf.plugins.core.formats.fluorescence import burst_tree
 
     return bool(burst_tree.is_container_path(path))
 
@@ -82,7 +82,7 @@ def _is_container_run(path: pathlib.Path) -> bool:
 def _read_container_run(path: pathlib.Path) -> dict[str, np.ndarray]:
     """Read the burst table of a `.pto` run into ``{column: array}``."""
     from chisurf.core.datastore import column_names, numeric_column
-    from chisurf.core.fio.fluorescence.burst import read_burst_analysis
+    from chisurf.plugins.core.formats.fluorescence.burst import read_burst_analysis
 
     table, _ = read_burst_analysis(path, "PTO")
     columns: dict[str, np.ndarray] = {}
@@ -177,8 +177,8 @@ def _read_delimited(path: pathlib.Path) -> dict[str, np.ndarray]:
 
     legacy_bur = path.suffix.lower() == ".bur"
     if legacy_bur:
-        from chisurf.core.fio.fluorescence.burst import read_bur_with_companions
-        from chisurf.core.fio.fluorescence.burst_container import deinterleave_bursts
+        from chisurf.plugins.core.formats.fluorescence.burst import read_bur_with_companions
+        from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
 
         # Merge first: companions share the physical grid, including padding.
         store = deinterleave_bursts(read_bur_with_companions(path))

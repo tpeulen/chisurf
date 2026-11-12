@@ -50,7 +50,7 @@ recovered by deconvolving them:
 - **τ** from the tail of the magic-angle sum $VV + 2\,VH$ (where rotation does
   not bend it), 1.5 ns past the peak, a weighted straight line through the
   logarithm of the floor-free counts; the listed lifetime
-  (`chisurf/core/fio/reference_dyes.yaml`) when that fails or lands more than a
+  (`chisurf/plugins/core/formats/reference_dyes.yaml`) when that fails or lands more than a
   factor two off.
 - **ρ** from the data: with the right ρ the IRFs deconvolved from VV and VH
   have one shape; a wrong one leaves rotation in one and takes it out of the

@@ -62,7 +62,7 @@ class TrajectoryFile(_Trajectory, chisurf.core.base.Base):
     """A trajectory of :class:`Structure` frames, read from a file.
 
     Coordinates come from ChiSurf's own readers
-    (:mod:`chisurf.core.fio.trajectory`) and the atom descriptions from
+    (:mod:`chisurf.plugins.core.formats.trajectory`) and the atom descriptions from
     :class:`~chisurf.core.structure.topology.Topology`; there is no MD library
     behind this.
 

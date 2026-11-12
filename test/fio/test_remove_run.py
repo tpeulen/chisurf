@@ -15,9 +15,9 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import store_from_arrays
-from chisurf.core.fio.analysis_path import list_runs, run_path
-from chisurf.core.fio.fluorescence.burst_container import container_for, write_burst_artifact
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.analysis_path import list_runs, run_path
+from chisurf.plugins.core.formats.fluorescence.burst_container import container_for, write_burst_artifact
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.core.project.analysis import analysis_graph, dependents, remove_analysis
 
 DATA = Path(__file__).resolve().parents[1] / "data"

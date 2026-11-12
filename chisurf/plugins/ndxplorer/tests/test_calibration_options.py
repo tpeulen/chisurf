@@ -309,7 +309,7 @@ def test_too_few_reference_bursts_are_not_guessed_from():
 def _container_with_calibration(container, **factors):
     """A container carrying the artifact the Accurate FRET step writes."""
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.fluorescence.burst_container import write_burst_artifact
+    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
     from chisurf.plugins.ndxplorer.calibration_bridge import CALIBRATION_ARTIFACT
 
     target = container
@@ -462,7 +462,7 @@ def test_a_measurement_with_only_a_background_still_restores(tmp_path):
     import shutil
 
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.fluorescence.burst_container import write_burst_artifact
+    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
     from chisurf.plugins.ndxplorer.calibration_bridge import (
         calibration_from_container,
         restore_calibration_from_container,
@@ -530,7 +530,7 @@ def _write_saved_calibration(container, constants):
     """Write what ndX's *Save calibration* writes: a JSON blob of constants."""
     import json
 
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     with Measurement.open(container, writable=True) as measurement:
         measurement.put_blob(
@@ -545,7 +545,7 @@ def _write_saved_calibration(container, constants):
 
 def _write_background(container, green, red, yellow):
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.fluorescence.burst_container import write_burst_artifact
+    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
 
     write_burst_artifact(
         container,
@@ -644,7 +644,7 @@ FULL = {
 
 def _write_full_calibration(container):
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.fluorescence.burst_container import write_burst_artifact
+    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
     from chisurf.plugins.ndxplorer.calibration_bridge import CALIBRATION_ARTIFACT
 
     rows = {"label": np.arange(3, dtype=float)}

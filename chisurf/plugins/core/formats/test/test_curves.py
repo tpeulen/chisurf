@@ -8,7 +8,7 @@ import pytest
 pytest.importorskip("tttrlib")
 pytest.importorskip("mmfdb")
 
-from chisurf.core.fio.curve_set import CurveSetError, read_curve_set, write_curve_set  # noqa: E402
+from chisurf.plugins.core.formats.curve_set import CurveSetError, read_curves_container, write_curves_container  # noqa: E402
 from chisurf.plugins.core.formats.core.curves import (  # noqa: E402
     cut, import_curves, read_paris_info, sniff_layout,
 )
@@ -60,7 +60,7 @@ def test_halves_import_exactly_and_round_trip(tmp_path, setup):
     ds = import_curves(s, [dict(sample="D0", role="donor_only", detector="G|G", routing_channel=1),
                            dict(sample="D0", role="donor_only", detector="G|G", routing_channel=0)],
                        *setup, {"D0": "donor only"}, dx=0.064)
-    back = read_curve_set(write_curve_set(tmp_path / "set.pto", ds))
+    back = read_curves_container(write_curves_container(tmp_path / "set.pto", ds))
     assert np.array_equal(back.curves[0].y, vv) and np.array_equal(back.curves[1].y, vh)
     assert [d.polarization for d in back.curves] == ["VV", "VH"]
     assert back.curves[0].source["layout"] == "halves" and back.setup == setup[1]
@@ -93,7 +93,7 @@ def test_unmapped_and_contradicting_slices_are_refused(tmp_path, setup):
 
 
 def test_a_chisurf_vv_vh_file_names_its_channels(tmp_path, setup):
-    from chisurf.core.fio.vv_vh import write_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import write_vv_vh
     f = tmp_path / "vvvh.txt"
     write_vv_vh(f, vv=np.arange(50.0), vh=np.arange(50.0) * 2)
     assert sniff_layout(f) == "chisurf_vv_vh"
@@ -111,7 +111,7 @@ def test_an_fcs_cross_correlation_keeps_its_lag_axis_and_both_channels(tmp_path,
     cs = import_curves([s], [dict(kind="fcs_correlation", sample="x", role="sample",
                                   channels=[{"detector": "G|G", "routing_channel": 1},
                                             {"detector": "R|G", "routing_channel": 3}])], *setup, {"x": ""})
-    back = read_curve_set(write_curve_set(tmp_path / "c.curves.pto", cs))
+    back = read_curves_container(write_curves_container(tmp_path / "c.curves.pto", cs))
     (c,) = back.curves
     assert np.allclose(c.axis(), lag) and np.array_equal(c.y, g) and c.x_units == "milliseconds"
     assert [ch["polarization"] for ch in c.channels] == ["VV", "VV"]

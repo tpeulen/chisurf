@@ -3,7 +3,7 @@
 This is the *consumer* side of the LUT pipeline: it takes computed LUTs, assigns
 them to routing channels, applies them to TTTR data, and (de)serializes the
 portable ``settings.tttr.json`` bundle. Correction application reuses the single
-LUT-aware reading seam :func:`chisurf.core.fio.staging.open_tttr`, so the tool and
+LUT-aware reading seam :func:`chisurf.plugins.core.formats.staging.open_tttr`, so the tool and
 every reader linearize photons identically.
 """
 
@@ -113,7 +113,7 @@ def apply_luts_to_tttr(
 ):
     """Open a TTTR file with per-channel LUTs + shifts applied (LUT-aware read).
 
-    Thin wrapper over :func:`chisurf.core.fio.staging.open_tttr` — the same seam
+    Thin wrapper over :func:`chisurf.plugins.core.formats.staging.open_tttr` — the same seam
     every LUT-aware reader uses — so previews match production reads.
 
     Returns
@@ -121,7 +121,7 @@ def apply_luts_to_tttr(
     tttrlib.TTTR
         The linearized TTTR object.
     """
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     return open_tttr(
         path,

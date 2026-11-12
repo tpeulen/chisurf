@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from chisurf.core.fio.classify import classify
+from chisurf.plugins.core.formats.classify import classify
 
 
 def _write(tmp_path, name, data):

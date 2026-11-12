@@ -5,7 +5,7 @@ import pathlib
 
 import chisurf.core.base
 import chisurf.core.data
-import chisurf.core.fio.fluorescence.tcspc as tcspc_io
+import chisurf.plugins.core.formats.fluorescence.tcspc as tcspc_io
 import chisurf.core.fluorescence
 import chisurf.core.fluorescence.tcspc
 import chisurf.core.settings
@@ -466,8 +466,8 @@ class TCSPCReader(ExperimentReader):
             Group containing the loaded TCSPC curves.
         """
         import chisurf.core.data
-        import chisurf.core.fio.fluorescence.pqres
-        import chisurf.core.fio.fluorescence.thdfile
+        import chisurf.plugins.core.formats.fluorescence.pqres
+        import chisurf.plugins.core.formats.fluorescence.thdfile
 
         if filename is None:
             filename = self.filename
@@ -517,7 +517,7 @@ class TCSPCReader(ExperimentReader):
                 x_on=self.x_on,
             )
         elif reading_routine == "thd":
-            data_group = chisurf.core.fio.fluorescence.thdfile.read_tcspc_thd(
+            data_group = chisurf.plugins.core.formats.fluorescence.thdfile.read_tcspc_thd(
                 filename=filename,
                 rebin=self.rebin,
                 dt=self.dt,
@@ -525,7 +525,7 @@ class TCSPCReader(ExperimentReader):
                 data_reader=self,
             )
         elif reading_routine == "pqres":
-            data_group = chisurf.core.fio.fluorescence.pqres.read_pqres_tcspc(
+            data_group = chisurf.plugins.core.formats.fluorescence.pqres.read_pqres_tcspc(
                 filename=filename,
                 rebin=self.rebin,
                 dt=self.dt,

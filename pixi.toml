@@ -54,7 +54,7 @@ jsonschema = "*"
 # threshold_otsu, clear_border, peak_local_max, watershed) in
 # chisurf.core.roi.segmentation.
 # imageio, tifffile and imagecodecs were dropped: data images are TIFF, through
-# tttrlib's bundled libtiff behind chisurf.core.fio.image. pillow is here for
+# tttrlib's bundled libtiff behind chisurf.plugins.core.formats.image. pillow is here for
 # pictures, not measurements: chimol's render export and the docs figure tooling.
 pillow = "*"
 # The agent's on-device default model (LFM3-1.7B GGUF) runs in llama.cpp's

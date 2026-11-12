@@ -238,7 +238,7 @@ def test_preview_then_plots_histogram_gmm_and_exports(model, tmp_path):
     cif = model.export_flr_cif(tmp_path / "out.cif")
     text = cif.read_text()
     assert "_pH 7.4" in text and "loop_" in text
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
 
     assert model.output_path() and container_of(model.output_path()).is_file()
     assert model.output_folder() is not None

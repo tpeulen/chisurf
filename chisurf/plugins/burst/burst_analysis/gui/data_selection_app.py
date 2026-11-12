@@ -31,7 +31,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
-from chisurf.core.fio.staging import TTTR_EXTENSIONS
+from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.burst.workspace_io import NamedWorkspaceInput
 from chisurf.plugins.emtk_layout import action_caption, action_tooltip, button_row
@@ -262,12 +262,12 @@ class BurstDataSelectionModel:
 
     def propose_references(self, measurements, notify: bool = True) -> list[Path]:
         """Put the buffer, IRF and reference-dye measurements found by name beside
-        *measurements* (:func:`chisurf.core.fio.reference_files.find_reference_measurements`:
+        *measurements* (:func:`chisurf.plugins.core.formats.reference_files.find_reference_measurements`:
         their folder, else one up) into their rows -- a dye's row by its colour (Rh110 the
         green reference, Alexa 647 the red). Data Selection is the one place the workflow's
         references come from; a proposal is shown like any file, marked as found, and one the
         user removes is not proposed again. Returns the files added."""
-        from chisurf.core.fio.reference_files import find_reference_measurements
+        from chisurf.plugins.core.formats.reference_files import find_reference_measurements
 
         from ..samples import colour_groups, guess_colour, guess_sample_type
 

@@ -195,7 +195,7 @@ def remembered_gate_check(path: str | pathlib.Path, setup: Mapping | None, tttr:
         _MEMO.move_to_end(key)
         return _MEMO[key]
     if tttr is None:
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         try:
             tttr = open_tttr(path, reading_routine)

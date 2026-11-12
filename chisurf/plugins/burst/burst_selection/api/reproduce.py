@@ -1,7 +1,7 @@
 """Reproduce a burst search stored in a ``.pto`` container, from the container alone.
 
 A derived result goes into the measurement's container together with the
-settings that made it, and :meth:`~chisurf.core.fio.pto.Measurement.lineage`
+settings that made it, and :meth:`~chisurf.plugins.core.formats.pto.Measurement.lineage`
 walks it back to the photon stream. This module closes that loop: it reads the
 burst table of a run, follows its lineage to the primary data, re-runs the
 burst selection with the *stored* settings through the same
@@ -69,7 +69,7 @@ class Reproduction:
 def _intervals(rows_or_table: Any) -> tuple[np.ndarray, np.ndarray]:
     """``(first, last)`` photon indices of every burst, padding rows dropped."""
     from chisurf.core.datastore import as_store
-    from chisurf.core.fio.fluorescence.burst_container import deinterleave_bursts
+    from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
 
     table = deinterleave_bursts(as_store(rows_or_table))
     first, last = (np.asarray(table[name], dtype=np.int64) for name in INTERVAL_COLUMNS)
@@ -99,8 +99,8 @@ def reproduce_burst_search(container: str | pathlib.Path, run: str = "") -> Repr
         settings to re-run with -- either way the result is not reproducible
         from the container, which is the claim being checked.
     """
-    from chisurf.core.fio.fluorescence.burst_container import burst_table_name
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import burst_table_name
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.burst.burst_selection.api.selection import analyze_file
 
     path = pathlib.Path(container)

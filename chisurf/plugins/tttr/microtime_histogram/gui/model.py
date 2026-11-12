@@ -20,9 +20,9 @@ from tttrlib import (
 )
 
 from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
-from chisurf.core.fio.address import container_of
-from chisurf.core.fio.pto import SUFFIX as PTO_SUFFIX
-from chisurf.core.fio.staging import TTTR_EXTENSIONS, open_tttr
+from chisurf.plugins.core.formats.address import container_of
+from chisurf.plugins.core.formats.pto import SUFFIX as PTO_SUFFIX
+from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS, open_tttr
 
 
 def _column_label(column) -> str:
@@ -36,7 +36,7 @@ def _column_label(column) -> str:
 
 def _photon_streams(container):
     """The photon streams a ``.pto`` container embeds, as addresses (``[]`` for none)."""
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     try:
         with Measurement.open(container, writable=False) as m:
@@ -52,7 +52,7 @@ def read_burst_ranges(path):
     read. Returns ``[]`` when the container holds no burst table with
     ``first photon``/``last photon`` columns.
     """
-    from chisurf.core.fio.fluorescence.burst_tree import read_burst_table
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
 
     try:
         table = read_burst_table(path)

@@ -13,7 +13,7 @@ import pathlib
 import numpy as np
 import pytest
 
-from chisurf.core.fio.fluorescence.burstwise_import import (
+from chisurf.plugins.core.formats.fluorescence.burstwise_import import (
     BurstwiseImportError,
     convert_folder,
     dictionary_columns,
@@ -140,7 +140,7 @@ def test_convert_one_measurement_writes_container(tmp_path):
 
     report = convert_folder(SAMPLE, source_resolver=resolver, out_dir=tmp_path)
     assert len(report.containers) == 1
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     with Measurement.open(report.containers[0]) as m:
         uid = m._resolve("bursts")

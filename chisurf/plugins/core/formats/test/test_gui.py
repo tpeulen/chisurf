@@ -9,7 +9,7 @@ pytest.importorskip("tttrlib")
 pytest.importorskip("mmfdb")
 from emtk.testing import RecordingPainter  # noqa: E402
 
-from chisurf.core.fio.curve_set import read_curve_set  # noqa: E402
+from chisurf.plugins.core.formats.curve_set import read_curves_container  # noqa: E402
 from chisurf.plugins.core.formats.gui.app import create_app, receive_curves  # noqa: E402
 
 INFO = ("\toutput setup\tTAC cal.:\t64.00000000E-3\n\toutput setup\tgreen ch#.[0]:\t1\n"
@@ -58,7 +58,7 @@ def test_drop_map_write(tmp_path):
     assert len(m.preview_series()) == 1
     m.output_path = str(tmp_path / "out.pto")
     assert m.write() is not None, m.status_text
-    back = read_curve_set(tmp_path / "out.pto")
+    back = read_curves_container(tmp_path / "out.pto")
     assert np.array_equal(back.curves[0].y, vv) and np.array_equal(back.curves[1].y, vh)
     assert [(d.detector, d.routing_channel, d.polarization) for d in back.curves] == [("G|G", 1, "VV"), ("G|G", 0, "VH")]
     assert m.write() is None and "exists" in m.status_text          # never replaced

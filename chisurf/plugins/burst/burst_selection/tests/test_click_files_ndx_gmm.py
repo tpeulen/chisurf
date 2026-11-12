@@ -117,7 +117,7 @@ def test_open_in_ndx_sends_the_runs_output_folder(app, files, monkeypatch):  # n
     drv.click_name("ndx_current")
     drv.draw(2)
     assert len(opened) == 1 and app.model.output_path() == opened[0]
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
 
     # the run's address in its photon dataset's analysis container (no folder is written)
     assert container_of(opened[0]).is_file() and opened[0].endswith("#60")

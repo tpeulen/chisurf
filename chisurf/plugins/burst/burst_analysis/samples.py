@@ -121,9 +121,9 @@ def guess_sample_type(path: str | Path) -> str:
     as ``PBS``) the buffer; a dye of ``reference_dyes.yaml`` (Rh110, Rh6G, Alexa488, ...) or a
     name with ``rh110``, ``rhodamine``, ``r6g``, ``dye``, ``ref`` the reference dye. Anything
     else is a measurement. The rules are those Burst MLE uses to find such files beside a
-    measurement (:mod:`chisurf.core.fio.reference_files`); a guess is only a start.
+    measurement (:mod:`chisurf.plugins.core.formats.reference_files`); a guess is only a start.
     """
-    from chisurf.core.fio.reference_files import BACKGROUND_PATTERN, IRF_PATTERN, reference_dye
+    from chisurf.plugins.core.formats.reference_files import BACKGROUND_PATTERN, IRF_PATTERN, reference_dye
 
     stem = Path(str(path)).stem
     if IRF_PATTERN.search(stem):
@@ -427,7 +427,7 @@ def _open(path: str | Path, setup: Mapping) -> Any:
     """The photons of *path*, read with the corrections of *setup* itself (its LUTs and channel
     shifts) -- never those of whichever setup another tool published last."""
     from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     memo = getattr(_READS, "memo", None)
     key = (str(path), json.dumps(setup_lut_open_kwargs(dict(setup)), sort_keys=True, default=str))
@@ -454,7 +454,7 @@ def _gate(info: Mapping, binning: int, n_bins: int) -> tuple[int, int]:
 
 
 def _seconds(tttr: Any) -> float:
-    from chisurf.core.fio.photon_views import photon_column
+    from chisurf.plugins.core.formats.photon_views import photon_column
 
     macro = photon_column(tttr, "macro_times")
     if macro.size < 2:
@@ -464,7 +464,7 @@ def _seconds(tttr: Any) -> float:
 
 def _in_gate_mask(tttr: Any, info: Mapping, binning: int, n_raw: int) -> np.ndarray:
     """Photons of *info*'s channels inside its first micro-time gate."""
-    from chisurf.core.fio.photon_views import photon_column
+    from chisurf.plugins.core.formats.photon_views import photon_column
 
     chs = [int(c) for c in info.get("chs", [])]
     mask = np.isin(photon_column(tttr, "routing_channels"), chs)
@@ -474,7 +474,7 @@ def _in_gate_mask(tttr: Any, info: Mapping, binning: int, n_raw: int) -> np.ndar
 
 
 def _n_raw(tttr: Any) -> int:
-    from chisurf.core.fio.micro_time import channels_per_period
+    from chisurf.plugins.core.formats.micro_time import channels_per_period
 
     return int(channels_per_period(tttr))
 
@@ -666,7 +666,7 @@ def _correlate(tttr: Any, info: Mapping, n_chunks: int) -> tuple[np.ndarray, np.
     a, b = (chs[::2], chs[1::2]) if len(chs) >= 2 else (chs, chs)
     gates = [list(g) for g in (info.get("micro_time_ranges") or []) if g and len(g) >= 2]
     n = len(tttr)
-    from chisurf.core.fio.photon_views import photon_column
+    from chisurf.plugins.core.formats.photon_views import photon_column
 
     macro = photon_column(tttr, "macro_times")
     routing = photon_column(tttr, "routing_channels")

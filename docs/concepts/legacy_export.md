@@ -16,7 +16,7 @@ old layouts. Older readers -- ndX's folder reader, the Seidel/Margarita software
 ALEX-Suite-era scripts -- need them, so the export is one explicit action:
 **File › Data › Legacy Export** (`chisurf/plugins/core/legacy_export/`), the PTO
 inspector's *Export legacy*, or the CLI. All three call one writer,
-{src}`chisurf/core/fio/fluorescence/legacy_export.py`.
+{src}`chisurf/plugins/core/formats/fluorescence/legacy_export.py`.
 
 ## The burst folder
 
@@ -51,7 +51,7 @@ A reader merges the folder by concatenating the `.bur` files and adding each
 companion **column-wise, by position**. Nothing checks the alignment at read
 time: a companion one row short does not fail, it shifts every later burst. So
 the writer keeps the companion contract
-({src}`chisurf/core/fio/fluorescence/burst_companion.py`, `write_companion`):
+({src}`chisurf/plugins/core/formats/fluorescence/burst_companion.py`, `write_companion`):
 
 1. one file per measurement, named for the `.bur` stem;
 2. the directory name ends in `4` (that is how a folder reader discovers it);
@@ -118,4 +118,4 @@ layout. The way back in, a legacy burstwise folder to `.pto`, is
 ## See also
 
 - Workflow: [Exporting burst data](../guides/34_exporting_burst_data.md).
-- The container format: {src}`chisurf/core/fio/pto.py`.
+- The container format: {src}`chisurf/plugins/core/formats/pto.py`.

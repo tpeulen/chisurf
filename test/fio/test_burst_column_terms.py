@@ -5,7 +5,7 @@
 reported as unmapped while their green twins resolved, because the dictionary had no red items.
 """
 
-from chisurf.core.fio.fluorescence.burstwise_import import dictionary_columns, rename_columns
+from chisurf.plugins.core.formats.fluorescence.burstwise_import import dictionary_columns, rename_columns
 
 
 def test_the_red_mle_columns_are_dictionary_terms():

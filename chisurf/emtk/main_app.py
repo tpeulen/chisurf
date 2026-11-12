@@ -1890,7 +1890,7 @@ class EmtkShellApp(ImApp):
 
     def _save_recorded_macro(self, filename: str) -> None:
         """Write what the last recording produced (actions and console) to *filename*."""
-        import chisurf.core.fio as io
+        import chisurf.plugins.core.formats as io
 
         script = self._macro_script()
         with io.zipped.open_maybe_zipped(filename=str(filename), mode="w") as handle:
@@ -2748,7 +2748,7 @@ class EmtkShellApp(ImApp):
         """Files dropped on a tool enter the workspace as any drop does; those of a kind the tool
         takes are handed to it (:meth:`feed_from_workspace`) once they are linked -- a PTU dropped
         on Burst Analysis' file list is in Datasets *and* in the list."""
-        from chisurf.core.fio.classify import classify
+        from chisurf.plugins.core.formats.classify import classify
         from chisurf.core.plugin.workspace_input import spec_for
 
         manifest = self.catalog.get(plugin_id)
@@ -2767,7 +2767,7 @@ class EmtkShellApp(ImApp):
         tool they were dropped on (grouped by kind; a container gives its photon streams)."""
         if not self._drop_feeds:
             return
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
         from chisurf.core.plugin.workspace_input import _flatten, address_of, matches, spec_for
 
         rows = _flatten(list(self.data.datasets.datasets))

@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import row_count, rows_from_table
-from chisurf.core.fio.fluorescence.burst import (
+from chisurf.plugins.core.formats.fluorescence.burst import (
     generate_burst_dataframe,
 )
 from chisurf.core.math.signal import find_bursts

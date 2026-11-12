@@ -34,7 +34,7 @@ def _tiny_trajectory(path: str, n_frames: int = 5, spacing: float = 1.0) -> str:
     rng = np.random.default_rng(0)
     xyz = rng.random((n_frames, 3, 3)).astype(np.float32)
     trajectory = md.Trajectory(xyz=xyz, topology=topology)
-    from chisurf.core.fio.trajectory import write_dcd
+    from chisurf.plugins.core.formats.trajectory import write_dcd
 
     write_dcd(path, xyz, delta=spacing)
     pdb = str(path).replace(".dcd", ".pdb")
@@ -97,7 +97,7 @@ def test_save_aligned_without_trajectory_is_noop(tmp_path):
 
 
 def test_save_aligned_writes_all_frames(tmp_path):
-    from chisurf.core.fio.trajectory import dcd_info
+    from chisurf.plugins.core.formats.trajectory import dcd_info
     from chisurf.plugins.traj.traj_align.view_model import AlignTrajectoryViewModel
 
     source = tmp_path / "traj.dcd"
@@ -118,7 +118,7 @@ def test_save_aligned_writes_all_frames(tmp_path):
 
 
 def test_save_aligned_respects_stride(tmp_path):
-    from chisurf.core.fio.trajectory import dcd_info
+    from chisurf.plugins.core.formats.trajectory import dcd_info
     from chisurf.plugins.traj.traj_align.view_model import AlignTrajectoryViewModel
 
     source = tmp_path / "traj.dcd"
@@ -152,7 +152,7 @@ def test_save_aligned_with_empty_selection_is_finite(tmp_path):
     model.set_topology(topology)
     model.save_aligned(str(target))
 
-    from chisurf.core.fio.trajectory import read_dcd
+    from chisurf.plugins.core.formats.trajectory import read_dcd
 
     xyz, _, _ = read_dcd(str(target))
     assert xyz.shape[0] == 5

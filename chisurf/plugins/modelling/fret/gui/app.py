@@ -310,7 +310,7 @@ def _tool(app, index: int):
 
 def _kind(address: str) -> str:
     """The workspace kind of *address*'s file (``structure``, ``trajectory``, ``setup``, ...)."""
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
 
     return classify(address)
 

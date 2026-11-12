@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from chisurf.core.fio.pto import Measurement, is_measurement
+from chisurf.plugins.core.formats.pto import Measurement, is_measurement
 
 logger = logging.getLogger(__name__)
 
@@ -225,7 +225,7 @@ class PtoInspection:
 
     @property
     def measurement(self) -> Measurement:
-        """The open :class:`~chisurf.core.fio.pto.Measurement`."""
+        """The open :class:`~chisurf.plugins.core.formats.pto.Measurement`."""
         if self._m is None:
             raise RuntimeError("the container is closed")
         return self._m
@@ -337,7 +337,7 @@ class PtoInspection:
         Returns
         -------
         dict or None
-            The :meth:`~chisurf.core.fio.pto.Measurement.get_curve` mapping, or
+            The :meth:`~chisurf.plugins.core.formats.pto.Measurement.get_curve` mapping, or
             ``None`` when the object is not a curve.
         """
         item = self.info(uid)
@@ -352,7 +352,7 @@ class PtoInspection:
     def text(self, uid: int) -> str:
         """Read a text payload (README, mmCIF metadata) back as a string.
 
-        Through :meth:`~chisurf.core.fio.pto.Measurement.get_blob`, which
+        Through :meth:`~chisurf.plugins.core.formats.pto.Measurement.get_blob`, which
         verifies the recorded checksum on the way out — a reader that shows a
         damaged payload as if it were intact is worse than one that shows
         nothing.
@@ -623,8 +623,8 @@ def run_rows_for(path, *, operation: str = DEFAULT_OPERATION) -> list[dict]:
         level), ``operation``, ``algorithm``, ``rows``, ``settings_hash`` and
         ``created`` (write order, from 1).
     """
-    from chisurf.core.fio.analysis_path import split_artifact_name, split_container_path
-    from chisurf.core.fio.pto import Measurement, is_measurement
+    from chisurf.plugins.core.formats.analysis_path import split_artifact_name, split_container_path
+    from chisurf.plugins.core.formats.pto import Measurement, is_measurement
 
     container, _wanted = split_container_path(path)
     if container is None:
@@ -725,7 +725,7 @@ class RunPickerMixin:
         """
         if not isinstance(row, dict):
             return
-        from chisurf.core.fio.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
 
         container, _ = split_container_path(self._run_picker_input())
         if container is None:

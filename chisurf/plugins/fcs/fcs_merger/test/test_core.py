@@ -43,7 +43,7 @@ def test_a_merged_error_column_never_holds_a_zero(tmp_path):
     The reader inverts the fourth column into fit weights, so a zero there
     becomes an infinite weight; the merger must not write one.
     """
-    from chisurf.core.fio.fluorescence.fcs.kristine import read_kristine
+    from chisurf.plugins.core.formats.fluorescence.fcs.kristine import read_kristine
     from chisurf.plugins.fcs.fcs_merger.core import (
         compute_average_correlations,
         save_mean_correlation,

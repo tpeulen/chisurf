@@ -6,8 +6,8 @@ import logging
 import numpy as np
 
 import chisurf.core.base
-import chisurf.core.fio
-import chisurf.core.fio.ascii
+import chisurf.plugins.core.formats
+import chisurf.plugins.core.formats.ascii
 import chisurf.core.math
 import chisurf.core.support.decorators
 from chisurf import typing
@@ -440,14 +440,14 @@ class Curve(NCurve):
         x_min: int | None = None,
         x_max: int | None = None,
     ) -> None:
-        """Save the curve to disk via :mod:`chisurf.core.fio`.
+        """Save the curve to disk via :mod:`chisurf.plugins.core.formats`.
 
         When ``file_type == 'csv'`` the data are written as two rows
-        ``[x, y]`` using :class:`chisurf.core.fio.ascii.Csv`.
+        ``[x, y]`` using :class:`chisurf.plugins.core.formats.ascii.Csv`.
         """
         super().save(filename=filename, file_type=file_type, verbose=verbose)
         if file_type == "csv":
-            csv = chisurf.core.fio.ascii.Csv()
+            csv = chisurf.plugins.core.formats.ascii.Csv()
             x, y = self[x_min:x_max]
             csv.save(data=np.vstack([x, y]), filename=filename)
 
@@ -466,7 +466,7 @@ class Curve(NCurve):
         """
         super().load(filename=filename, file_type=file_type, verbose=verbose)
         if file_type == "csv":
-            csv = chisurf.core.fio.ascii.Csv()
+            csv = chisurf.plugins.core.formats.ascii.Csv()
             csv.load(filename=filename, skiprows=skiprows, file_type=file_type, **kwargs)
             try:
                 self.x = csv.data[0]

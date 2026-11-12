@@ -397,7 +397,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         if self.context.raw_files:
             # Every step reads these photons: read them now, in the background, while the user
             # is still on this step (the search, its check and its preview then find them read).
-            from chisurf.core.fio.staging import prefetch_tttr
+            from chisurf.plugins.core.formats.staging import prefetch_tttr
 
             prefetch_tttr(self.context.raw_files)
             self._prepare_containers(data)
@@ -413,7 +413,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         files = [str(p) for p in self.context.raw_files]
 
         def work() -> None:
-            from chisurf.core.fio.fluorescence.burst_container import ensure_container
+            from chisurf.plugins.core.formats.fluorescence.burst_container import ensure_container
             from chisurf.core.project.analysis import container_dir
 
             for path in files:
@@ -512,7 +512,7 @@ class BurstAnalysisHubApp(ToolHubApp):
     def _on_fused_folder(self, folder: str) -> None:
         """Adopt the fused bursts -- a run of the analysis container (``m000.pto/<run>``), or a
         legacy folder -- as what the later steps analyse."""
-        from chisurf.core.fio.analysis_path import is_container_path
+        from chisurf.plugins.core.formats.analysis_path import is_container_path
 
         path = Path(folder)
         run = is_container_path(path)
@@ -588,7 +588,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         sources = dict(getattr(getattr(data, "model", None), "sources", None) or {})
         files = [str(p) for p in self.context.raw_files]
         # the report is the run's: the burst search the later steps read (``m.pto/<run>``)
-        from chisurf.core.fio.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
 
         run = split_container_path(self.context.burst_folder)[1] if self.context.burst_folder else ""
 
@@ -896,7 +896,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             child.controller.set_run(str(run))
 
     def _to_accurate_fret(self, child) -> None:
-        from chisurf.core.fio.fluorescence import burst_tree
+        from chisurf.plugins.core.formats.fluorescence import burst_tree
 
         sources = burst_sources(self.context)
         if not sources or getattr(child.model, "filename", None) or child.controller.running:

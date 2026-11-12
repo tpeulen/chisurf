@@ -96,12 +96,12 @@ class BurstTableParam(click.Path):
 
     The burst pipeline's output is a container run, and the burst-table readers open one;
     plain ``click.Path(exists=True)`` refused the address before any reader saw it. An address
-    inside an existing container (:mod:`chisurf.core.fio.address`) is passed through; anything
+    inside an existing container (:mod:`chisurf.plugins.core.formats.address`) is passed through; anything
     else is checked as an ordinary path.
     """
 
     def convert(self, value, param, ctx):
-        from chisurf.core.fio.address import split_address
+        from chisurf.plugins.core.formats.address import split_address
 
         container, member = split_address(str(value))
         if container is not None and member:

@@ -281,7 +281,7 @@ def test_load_and_save_dialogs_do_the_work(app, tmp_path, monkeypatch):
 
 
 def test_save_formats_and_the_vv_vh_file_round_trip(app, tmp_path):
-    from chisurf.core.fio.vv_vh import read_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import read_vv_vh
 
     m = app.model
     m.generate()

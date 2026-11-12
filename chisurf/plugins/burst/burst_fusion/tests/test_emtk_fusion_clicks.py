@@ -198,7 +198,7 @@ def test_run_click_fuses_writes_the_run_and_reports_it(app, tmp_path):
     press(app, "toolAction_run")
     settle(app)
     # The fused bursts are a run named after the threshold in the source's analysis container.
-    from chisurf.core.fio.classify import container_entries
+    from chisurf.plugins.core.formats.classify import container_entries
 
     written = app.model.written_folder
     assert written == f"{app.model.folder} fused p0.50"
@@ -484,7 +484,7 @@ def test_save_settings_writes_the_json_and_load_settings_reads_it_back(app, tmp_
     type_into(app, "threshold", "0.2")
     type_into(app, "max_gap_ms", "9")
     # The saved file comes back as a setup row of the workspace (no Load dialog).
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
     from chisurf.plugins.burst.burst_fusion.gui.app import receive_settings
 
     assert classify(str(written)) == "setup"

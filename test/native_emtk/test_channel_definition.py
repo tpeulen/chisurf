@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from chisurf.core.fio.lut_context import clear_active_setup_lut, get_active_setup_lut
+from chisurf.plugins.core.formats.lut_context import clear_active_setup_lut, get_active_setup_lut
 from chisurf.core.setup_channel_definition import ChannelDefinition
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.plugins.emtk_layout import action_caption
@@ -175,7 +175,7 @@ def test_named_setups_use_real_mmfdb_public_store(tmp_path):
     from mmfdb.repository import MFDatabase
 
     with MFDatabase(str(tmp_path / "setups.sqlite")) as db:
-        from chisurf.core.fio.setup_store import resolve_active_user_id
+        from chisurf.plugins.core.formats.setup_store import resolve_active_user_id
 
         db.add_user(resolve_active_user_id(), "Test User")
         model = definition(db=db)
@@ -195,7 +195,7 @@ def test_named_setups_use_real_mmfdb_public_store(tmp_path):
 def test_g_factor_archive_registers_real_reference_provenance(tmp_path, monkeypatch):
     from mmfdb.repository import MFDatabase
 
-    from chisurf.core.fio.setup_store import resolve_active_user_id
+    from chisurf.plugins.core.formats.setup_store import resolve_active_user_id
 
     path = tmp_path / "calibrations.sqlite"
     objects = tmp_path / "objects"
@@ -243,7 +243,7 @@ def test_failed_setup_persistence_preserves_working_state(tmp_path, monkeypatch)
 
     model = definition(file_path=tmp_path / "setups.json")
     model.save_setup("Original")
-    monkeypatch.setattr("chisurf.core.fio.setup_store.save_setups", lambda *a, **kw: False)
+    monkeypatch.setattr("chisurf.plugins.core.formats.setup_store.save_setups", lambda *a, **kw: False)
     for action in (
         lambda: model.save_setup("Other"),
         lambda: model.rename_setup("Other"),
@@ -297,7 +297,7 @@ def test_actual_photons_follow_channel_lut_and_shift_settings():
 def test_calibration_revision_survives_setup_save_and_reopen(tmp_path):
     from mmfdb.repository import MFDatabase
 
-    from chisurf.core.fio import setup_store
+    from chisurf.plugins.core.formats import setup_store
 
     with MFDatabase(str(tmp_path / "calibration_reopen.sqlite")) as db:
         user = setup_store.resolve_active_user_id()

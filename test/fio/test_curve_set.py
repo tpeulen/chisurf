@@ -9,10 +9,10 @@ import pytest
 pytest.importorskip("tttrlib")
 pytest.importorskip("mmfdb")
 
-from chisurf.core.fio.curve_set import (  # noqa: E402
-    Curve, CurveSet, CurveSetError, PROFILE, read_curve_set, write_curve_set,
+from chisurf.plugins.core.formats.curve_set import (  # noqa: E402
+    Curve, CurveSet, CurveSetError, PROFILE, read_curves_container, write_curves_container,
 )
-from chisurf.core.fio.pto import Measurement  # noqa: E402
+from chisurf.plugins.core.formats.pto import Measurement  # noqa: E402
 
 SETUP = {
     "detectors": {
@@ -47,7 +47,7 @@ def _curves(rng):
 
 def test_round_trip_keeps_every_number_and_every_field(tmp_path):
     cs = CurveSet("lab MFD", SETUP, SAMPLES, _curves(np.random.default_rng(0)))
-    back = read_curve_set(write_curve_set(tmp_path / "set.curves.pto", cs))
+    back = read_curves_container(write_curves_container(tmp_path / "set.curves.pto", cs))
     assert back.setup_name == "lab MFD" and back.setup == SETUP and back.samples == SAMPLES
     assert len(back.curves) == len(cs.curves)
     for a, b in zip(cs.curves, back.curves):
@@ -71,7 +71,7 @@ def test_item_names_are_the_mmfdb_dictionary_s():
     import re
     from importlib.resources import files
     text = (files("mmfdb") / "data" / "mmfdb_flr_ext.dic").read_text()
-    from chisurf.core.fio.curve_set import KINDS, _setup_metadata
+    from chisurf.plugins.core.formats.curve_set import KINDS, _setup_metadata
     for cat, rows in _setup_metadata("x", SETUP).items():
         for row in rows if isinstance(rows, list) else [rows]:
             for item in row:
@@ -98,7 +98,7 @@ def test_a_curve_that_contradicts_the_setup_is_refused(tmp_path, index, change, 
     for k, v in change.items():
         setattr(curves[index], k, v)
     with pytest.raises(CurveSetError, match=reason):
-        write_curve_set(tmp_path / "bad.pto", CurveSet("s", SETUP, SAMPLES, curves))
+        write_curves_container(tmp_path / "bad.pto", CurveSet("s", SETUP, SAMPLES, curves))
     assert not (tmp_path / "bad.pto").exists()
 
 
@@ -106,7 +106,7 @@ def test_the_same_curve_twice_is_refused(tmp_path):
     curves = _curves(np.random.default_rng(2))
     curves[1].channels = [ch("G|G", 0)]
     with pytest.raises(CurveSetError, match="same kind, sample, role and channels"):
-        write_curve_set(tmp_path / "dup.pto", CurveSet("s", SETUP, SAMPLES, curves))
+        write_curves_container(tmp_path / "dup.pto", CurveSet("s", SETUP, SAMPLES, curves))
 
 
 def test_metadata_loops_round_trip(tmp_path):

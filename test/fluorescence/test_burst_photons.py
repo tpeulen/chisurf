@@ -15,7 +15,7 @@ import pandas as pd
 import pytest
 
 from chisurf.core.datastore import numeric_column, row_count
-from chisurf.core.fio.fluorescence.burst import generate_burst_dataframe
+from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
 from chisurf.core.fluorescence.burst.photons import (
     StreamDef,
     default_streams,

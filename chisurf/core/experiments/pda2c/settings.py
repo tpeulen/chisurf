@@ -52,7 +52,7 @@ def _routines() -> list[str]:
             return names
     except Exception:  # noqa: BLE001
         pass
-    from chisurf.core.fio.staging import supported_container_types
+    from chisurf.plugins.core.formats.staging import supported_container_types
 
     return [str(n) for n in supported_container_types()]
 

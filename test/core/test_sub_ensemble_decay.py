@@ -11,9 +11,9 @@ import pytest
 import tttrlib
 
 from chisurf.core.datastore import numeric_column, row_count
-from chisurf.core.fio.analysis_path import read_tables
-from chisurf.core.fio.fluorescence.burst_container import container_for
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.analysis_path import read_tables
+from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.core.fluorescence.burst.decay import (
     DECAY_NAME,
     sub_ensemble_decay,

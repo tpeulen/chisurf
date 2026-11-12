@@ -18,7 +18,7 @@ FIXTURE = Path(__file__).resolve().parents[5] / "test/data/clsm/Leica_SP5.ptu"
 
 @pytest.fixture(scope="module")
 def stream():
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     if not FIXTURE.is_file():
         pytest.skip("Real PTU fixture unavailable.")

@@ -1429,7 +1429,7 @@ class BurstWorkflow:
         # which also strips the `.bur` interleave, so the rows are real bursts
         # already and no sentinel filtering is needed here.
         from chisurf.core.datastore import concat_stores
-        from chisurf.core.fio.fluorescence.burst import read_burst_analysis
+        from chisurf.plugins.core.formats.fluorescence.burst import read_burst_analysis
 
         stores = [
             read_burst_analysis(Path(roles["pto"]), "PTO")[0]

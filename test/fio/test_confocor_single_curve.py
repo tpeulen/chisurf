@@ -18,7 +18,7 @@ import pathlib
 import numpy as np
 import pytest
 
-from chisurf.core.fio.fluorescence.fcs.confocor3 import openFCS, read_zeiss_fcs
+from chisurf.plugins.core.formats.fluorescence.fcs.confocor3 import openFCS, read_zeiss_fcs
 
 # The single-curve layout the parser expects: "##NPOINTS" directly below the
 # "##DATA TYPE" line, count-rate values three lines below "##NPOINTS" and

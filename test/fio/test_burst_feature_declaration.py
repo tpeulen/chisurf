@@ -15,7 +15,7 @@ import numpy as np
 from tttrlib import micro_time_mask
 
 from chisurf.core.datastore import column_names, numeric_column, row_count
-from chisurf.core.fio.fluorescence.burst import (
+from chisurf.plugins.core.formats.fluorescence.burst import (
     burst_feature_declaration,
     generate_burst_dataframe,
     mean_micro_time_ns,
@@ -186,7 +186,7 @@ def test_declared_schema_equals_the_hardcoded_one_cell_for_cell():
 
 def test_a_dropped_column_actually_drops(monkeypatch, tmp_path):
     """The point of the declaration: schema drift without a code change."""
-    import chisurf.core.fio.fluorescence.burst as B
+    import chisurf.plugins.core.formats.fluorescence.burst as B
 
     decl = {
         "groups": [

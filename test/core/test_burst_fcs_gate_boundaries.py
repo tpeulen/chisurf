@@ -112,7 +112,7 @@ def test_actual_burst_worker_includes_zero_microtime_photon(tmp_path, monkeypatc
     )
     path = tmp_path / "m000.spc"
     shutil.copyfile(source, path)
-    from chisurf.core.fio import lut_context
+    from chisurf.plugins.core.formats import lut_context
     from chisurf.plugins.burst.burst_fcs_correlator.core.algorithms import open_tttr
 
     definition = json.loads(

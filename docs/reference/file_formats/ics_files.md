@@ -34,7 +34,7 @@ In the **Read data** dock choose **Experiment** `Image correlation` and
 The reader:
 
 1. For TIFF stacks
-   - Read the image data through `chisurf.core.fio.image`.
+   - Read the image data through `chisurf.plugins.core.formats.image`.
    - Normalize the stack to shape `(n_frames, ny, nx)`.
    - Optionally select a single colour channel for multi-channel images.
 2. For TTTR files

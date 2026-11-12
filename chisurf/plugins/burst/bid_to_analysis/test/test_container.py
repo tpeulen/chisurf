@@ -21,7 +21,7 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import column_names, numeric_column, row_count
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 
 SPC = (
     Path(__file__).resolve().parents[2]

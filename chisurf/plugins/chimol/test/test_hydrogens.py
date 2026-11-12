@@ -204,7 +204,7 @@ def fragment():
     # modelling code -- which would drop the zinc and the eight waters and leave
     # nothing to exercise the "no template" path against. The viewer keeps them,
     # so the fixture has to as well or it is testing a different molecule.
-    from chisurf.core.fio.structure.coordinates import read_coordinates
+    from chisurf.plugins.core.formats.structure.coordinates import read_coordinates
 
     atoms = read_coordinates(str(_FRAGMENT), keep_water=True, only_standard_residues=False)
     xyz = np.asarray(atoms["xyz"], dtype=float)
@@ -309,7 +309,7 @@ def stripped_protein():
     """hGBP1 with its 4671 hydrogens removed, plus the ground truth."""
     from scipy.spatial import cKDTree
 
-    from chisurf.core.fio.structure.coordinates import read
+    from chisurf.plugins.core.formats.structure.coordinates import read
 
     if not _HYDROGENATED.exists():
         pytest.skip("no hydrogenated fixture available")

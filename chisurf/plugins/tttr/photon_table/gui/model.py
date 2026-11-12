@@ -178,7 +178,7 @@ class PhotonTableViewModel(WorkspaceInputMixin):
 
         A failed load leaves the table that was shown and says why in the status line.
         """
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         path = str(path)
         if not container_of(path).is_file():

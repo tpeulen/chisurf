@@ -192,7 +192,7 @@ def _grab_drift_tool():
     from emtk.testing import Driver
     from screenshots.emtk_shot import FIG, app_from, wait
 
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     rng = np.random.default_rng(1)
     yy, xx = np.mgrid[0:64, 0:64]
@@ -386,7 +386,7 @@ def _grab_coloc_objects(app, driver):
 
     from screenshots.emtk_shot import FIG, wait
 
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     shape = (160, 160)
     yy, xx = np.mgrid[: shape[0], : shape[1]]
@@ -923,7 +923,7 @@ def _grab_pto_inspector():
 
     from screenshots.emtk_shot import app_from, render
 
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     ptu = pathlib.Path("test/data/clsm/Leica_SP5.ptu")
     if not ptu.is_file():
@@ -1357,7 +1357,7 @@ def _grab_vv_vh_g_factor_window():
     import numpy as np
     from emtk.pil_painter import PilPainter
 
-    from chisurf.core.fio import write_vv_vh
+    from chisurf.plugins.core.formats import write_vv_vh
     from chisurf.emtk.plugins import load_plugin
 
     folder = pathlib.Path(tempfile.mkdtemp(prefix="gfactor_"))

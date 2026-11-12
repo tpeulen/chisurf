@@ -51,7 +51,7 @@ def test_bursts_carry_per_detector_counts_and_recurrence_runs(workflow, names):
 
 
 def test_workflow_records_named_windows_and_width(workflow):
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.burst.burst_analysis.api.workflow import Detector, Setup
 
     wf, handle = workflow

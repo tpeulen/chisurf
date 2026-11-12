@@ -135,7 +135,7 @@ class BurstGsController:
         options = {"filters": filters} if filters else {}
         filename = None
         if self.model.bur_files:  # suggested beside the measurement
-            from chisurf.core.fio.address import container_of
+            from chisurf.plugins.core.formats.address import container_of
 
             source = container_of(self.model.bur_files[0])
             filename = f"{source.stem}.gs.csv"

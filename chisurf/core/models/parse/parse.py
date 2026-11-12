@@ -9,7 +9,7 @@ from typing import Callable
 import numpy
 from numpy import *
 
-import chisurf.core.fio
+import chisurf.plugins.core.formats
 import chisurf.core.parameter
 import chisurf.core.support.decorators
 import chisurf.logging

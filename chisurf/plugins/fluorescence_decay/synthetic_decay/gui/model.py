@@ -348,7 +348,7 @@ class SyntheticDecayModel:
             return
         import numpy as np
 
-        from chisurf.core.fio.vv_vh import write_vv_vh
+        from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
         write_vv_vh(
             path,

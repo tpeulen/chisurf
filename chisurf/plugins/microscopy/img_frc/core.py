@@ -431,7 +431,7 @@ def write_container(source, analysis, *, parameters: dict | None = None, out_dir
         Path of the container written.
     """
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.fluorescence.imaging_container import write_imaging_table
+    from chisurf.plugins.core.formats.fluorescence.imaging_container import write_imaging_table
 
     frequency = np.asarray(analysis.frequency, dtype=float)
     # The frequency axis is per nanometre or per pixel depending on whether a

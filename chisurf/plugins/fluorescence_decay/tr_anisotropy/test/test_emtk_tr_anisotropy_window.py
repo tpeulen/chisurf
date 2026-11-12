@@ -302,7 +302,7 @@ def test_reader_field_arrows_step_the_value(ui, attr, step):
 
 
 def test_stacked_files_are_read_with_the_channel_and_the_header_bin_width(ui, tmp_path):
-    from chisurf.core.fio.vv_vh import write_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
     n = 64
     arrays = {
@@ -435,7 +435,7 @@ def test_the_wheel_zooms_the_irf_plot(ui, files):
 
 
 def test_export_writes_the_corrected_irfs_through_the_dialog(ui, files, tmp_path):
-    from chisurf.core.fio.vv_vh import read_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import read_vv_vh
 
     m = go(ui, "Normalize IRF")
     ui.click_text("Export corrected IRFs")

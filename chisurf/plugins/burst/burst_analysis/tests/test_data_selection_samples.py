@@ -385,7 +385,7 @@ def test_the_calibration_report_is_complete_and_round_trips_through_the_containe
     container = write_report(demo_files["measurement"], report, tmp_path / "containers")
     write_report(demo_files["measurement"], report, tmp_path / "containers")  # replaced, not added
     assert read_report(container) == report
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     with Measurement.open(container) as m:
         names = [o.name for o in m._f.objects()]

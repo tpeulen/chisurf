@@ -171,7 +171,7 @@ class ExperimentReader(chisurf.core.base.Base):
         while a large file is fetched from slow/network storage; headless
         callers leave these unset, in which case staging still happens
         transparently but silently. See
-        :func:`chisurf.core.fio.staging.open_tttr`.
+        :func:`chisurf.plugins.core.formats.staging.open_tttr`.
         """
         self._stage_progress_cb = progress_cb
         self._stage_cancel_cb = cancel_cb
@@ -190,7 +190,7 @@ class ExperimentReader(chisurf.core.base.Base):
         reader's own ``channel_luts``/``channel_shifts``/``apply_lut`` attributes
         when the arguments are not given) so reading is LUT-aware.
         """
-        from chisurf.core.fio import staging
+        from chisurf.plugins.core.formats import staging
 
         if channel_luts is None:
             channel_luts = getattr(self, "channel_luts", None)

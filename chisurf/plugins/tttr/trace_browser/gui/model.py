@@ -468,7 +468,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         except (OSError, RuntimeError) as exc:
             self.error_text = f"Could not write the example: {exc}"
             return
-        from chisurf.core.fio.staging import VENDOR_EXTENSIONS
+        from chisurf.plugins.core.formats.staging import VENDOR_EXTENSIONS
         from chisurf.plugins.tttr.workspace_io import add_photons
 
         files = sorted(
@@ -487,7 +487,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         bool
             ``False`` when the folder could not be opened.
         """
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         paths = [str(p) for p in paths or ()]
         if not paths or not self.open_folder(container_of(paths[0]).parent):
@@ -1836,7 +1836,7 @@ class TraceBrowserModel(WorkspaceInputMixin, WindowsPreflightMixin):
         tw_s = tw_ms / 1000.0
         # Both in-tree and pure Python: the former None fallbacks (and a second,
         # inline copy of the time-window search) could never run.
-        from chisurf.core.fio.fluorescence import burst as burstio
+        from chisurf.plugins.core.formats.fluorescence import burst as burstio
         from chisurf.plugins.tttr.tttr_time_windows.api.selection import compute_bids_from_tttr
 
         try:

@@ -46,7 +46,7 @@ def test_read_fcs_pqres():
 
 def test_pqres_fcs_keeps_the_measured_amplitudes():
     """The correlation amplitudes are read, not recomputed or rescaled."""
-    from chisurf.core.fio.fluorescence.pqres import PQResReader, read_pqres_fcs
+    from chisurf.plugins.core.formats.fluorescence.pqres import PQResReader, read_pqres_fcs
 
     raw = PQResReader(FCS_FILE).get_curves()
     curves = {c["measurement_id"]: c for c in read_pqres_fcs(FCS_FILE)}

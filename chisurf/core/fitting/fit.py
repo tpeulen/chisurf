@@ -18,7 +18,7 @@ import chisurf.core.base
 import chisurf.core.curve
 import chisurf.core.data
 import chisurf.core.experiments
-import chisurf.core.fio
+import chisurf.plugins.core.formats
 import chisurf.core.fitting.diagnostics
 import chisurf.core.fitting.engine
 import chisurf.core.fitting.factorgraph

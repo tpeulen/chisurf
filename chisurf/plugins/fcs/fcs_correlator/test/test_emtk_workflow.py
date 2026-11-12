@@ -295,7 +295,7 @@ def test_lifetime_filters_presets_and_filter_calc(tmp_path, host):
     hub.nav("correlator")
     corr = hub.child
     from chisurf.core.api import dataset_container
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
     from chisurf.core.plugin.workspace_input import register_result
 
     assert classify(tmp_path / "filters.json") == "setup"  # a drop puts the filters there

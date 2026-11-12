@@ -91,7 +91,7 @@ def load_clsm_from_tttr(
 
     # Stage the file locally first if it is on slow storage (transparent;
     # no progress callbacks at this free-function layer).
-    from chisurf.core.fio import staging
+    from chisurf.plugins.core.formats import staging
 
     if tttr_type is None:
         # Let tttrlib auto-detect type from header if possible

@@ -35,7 +35,7 @@ def _rows(shell, kind):  # noqa: F811
 
 
 def test_a_recording_is_embedded_in_the_project_and_reopens(shell, tmp_path):  # noqa: F811
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     driver = Driver(shell, (1400, 900))
     driver.frame(4)

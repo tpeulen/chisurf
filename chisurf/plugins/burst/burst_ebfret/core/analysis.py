@@ -292,11 +292,11 @@ def write_container(
         Path of the container written.
     """
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.fluorescence.burst_container import (
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
         container_for,
         write_burst_artifact,
     )
-    from chisurf.core.fio.pto import Measurement, is_measurement
+    from chisurf.plugins.core.formats.pto import Measurement, is_measurement
 
     # ebFRET starts from binned traces, not photons, so the source is created
     # here rather than through the shared opener -- which would embed the `.dat`

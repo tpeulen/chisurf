@@ -38,7 +38,7 @@ def _load_tttr_handler(
         # zone runs the `tttr_to_pto` guard, so what it is handed is usually a
         # container -- and `open_tttr` is what resolves one to its stream, stages
         # a slow source with progress, and applies the TAC-linearization LUTs.
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         tttr = open_tttr(filename)
         routing = sorted(set(int(c) for c in tttr.routing_channels))
@@ -68,7 +68,7 @@ def _compute_handler(
     **kwargs: Any,
 ) -> dict[str, Any]:
     try:
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         tttr = open_tttr(filename)
         channels = channels or [0, 2]

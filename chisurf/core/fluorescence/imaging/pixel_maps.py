@@ -112,7 +112,7 @@ _CLSM_FILES = 2
 def get_tttr(filename: str) -> Any:
     """Return a cached ``tttrlib.TTTR`` for *filename* (loads once per session).
 
-    Opened through :func:`chisurf.core.fio.staging.open_tttr`, not
+    Opened through :func:`chisurf.plugins.core.formats.staging.open_tttr`, not
     ``tttrlib.TTTR`` directly. That function is where ChiSurf knows how to open
     a photon file -- it stages a slow or networked source locally with progress,
     resolves a container to the stream inside it, and applies the per-channel
@@ -124,7 +124,7 @@ def get_tttr(filename: str) -> Any:
     second one held three readers here regardless of their size, and kept every one of them
     alive after the budgeted cache had let it go.
     """
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     return open_tttr(str(filename))
 
@@ -189,7 +189,7 @@ def prefill_windows(filename: str, windows: dict) -> None:
 
 def clear_imaging_cache() -> None:
     """Drop all cached TTTR/CLSM objects (free memory / force a fresh rebuild)."""
-    from chisurf.core.fio.staging import clear_tttr_cache
+    from chisurf.plugins.core.formats.staging import clear_tttr_cache
 
     with _CACHE_LOCK:
         _CLSM_CACHE.clear()

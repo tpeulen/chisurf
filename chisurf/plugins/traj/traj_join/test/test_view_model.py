@@ -5,7 +5,7 @@ import numpy as np
 
 def _read(path):
     """Read a written trajectory back, without needing a topology."""
-    from chisurf.core.fio.trajectory import read_dcd, read_time_axis
+    from chisurf.plugins.core.formats.trajectory import read_dcd, read_time_axis
     from chisurf.core.structure import trajectory_data as md
 
     xyz, _, _ = read_dcd(path)

@@ -170,7 +170,7 @@ class PSFModel:
 
     def _save_tiff(self, path: pathlib.Path) -> pathlib.Path:
         """Write an ImageJ hyperstack with the voxel size in its metadata."""
-        from chisurf.core.fio.image import imwrite
+        from chisurf.plugins.core.formats.image import imwrite
 
         # ImageJ reads x/y spacing from the TIFF resolution tags (in
         # ``unit`` per pixel, hence the reciprocal) and z from the

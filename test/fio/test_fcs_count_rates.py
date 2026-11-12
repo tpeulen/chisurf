@@ -28,7 +28,7 @@ def confocor():
     """Return the curves of the FCCS sample, keyed by correlation type."""
     import collections
 
-    from chisurf.core.fio.fluorescence.fcs.confocor3 import read_zeiss_fcs
+    from chisurf.plugins.core.formats.fluorescence.fcs.confocor3 import read_zeiss_fcs
 
     path = FCS / "confocor3" / "Zeiss_Confocor3_LSM780_FCCS_HeLa_2015" / "017_cp_KIND+BFA.fcs"
     if not path.is_file():
@@ -88,7 +88,7 @@ def test_the_alv_fallback_agrees_with_the_rate_the_instrument_recorded():
     ``ALV-7004.ASC`` states 60.78 kHz. The mean of its trace gives 60.27, and
     the sum-over-duration the reader used to fall back to gives 30.25.
     """
-    from chisurf.core.fio.fluorescence.fcs.asc_alv import openASC
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import openASC
 
     path = FCS / "asc" / "ALV-7004.ASC"
     if not path.is_file():
@@ -108,7 +108,7 @@ def test_the_alv_fallback_agrees_with_the_rate_the_instrument_recorded():
 
 def test_a_file_without_a_recorded_rate_takes_the_corrected_path():
     """``ALV-5000E-WIN.ASC`` has no count rate, so it exercises the fallback."""
-    from chisurf.core.fio.fluorescence.fcs.asc_alv import openASC, read_asc
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import openASC, read_asc
 
     path = FCS / "asc" / "ALV-5000E-WIN.ASC"
     if not path.is_file():

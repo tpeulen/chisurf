@@ -157,7 +157,7 @@ def _artifacts(measurement):
 
 def _container_of(source):
     """The existing ``.pto`` a run address lives in (or that it is), or ``None``."""
-    from chisurf.core.fio.address import split_address
+    from chisurf.plugins.core.formats.address import split_address
 
     container, _ = split_address(source)
     return container if container is not None and container.suffix.lower() == ".pto" else None
@@ -207,7 +207,7 @@ def calibration_from_container(source) -> dict:
         uses), empty when the measurement carries no calibration. Values that
         are not finite are left out rather than applied.
     """
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     path = _container_of(source)
     if path is None:

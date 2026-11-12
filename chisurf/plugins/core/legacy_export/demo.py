@@ -64,7 +64,7 @@ def _write_container(folder: Path) -> Path:
     import tttrlib
 
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.burst.burst_bva.core.computation import (
         compute_bva,
         write_bva_container,

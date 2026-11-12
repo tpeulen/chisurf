@@ -254,8 +254,8 @@ def photon_read_context() -> dict[str, Any]:
         which is itself a stable state.
     """
     try:
-        from chisurf.core.fio.lut_context import get_active_setup_lut
-        from chisurf.core.fio.staging import LUT_DITHER_SEED
+        from chisurf.plugins.core.formats.lut_context import get_active_setup_lut
+        from chisurf.plugins.core.formats.staging import LUT_DITHER_SEED
     except Exception:
         return {"available": False}
     try:
@@ -446,7 +446,7 @@ def stamp_path(source, tool: str) -> Path:
     measurement container, ``m000.pto/<run>`` (beside the container, in ``Info/`` of its folder,
     named after the container and the run so two runs do not share a stamp).
     """
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
 
     source = Path(source)
     if source.is_dir():

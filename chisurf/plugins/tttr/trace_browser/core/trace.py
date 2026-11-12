@@ -159,7 +159,7 @@ def load_trace(
         if isinstance(setup_settings, dict) and "detectors" in setup_settings:
             if setup_gates(setup_settings):  # convert and check using the same source
                 try:
-                    from chisurf.core.fio.staging import open_tttr
+                    from chisurf.plugins.core.formats.staging import open_tttr
 
                     tttr_obj = open_tttr(file_path)  # as the binner opens it (auto-detect)
                 except Exception:  # noqa: BLE001 - the binner reports an unreadable file

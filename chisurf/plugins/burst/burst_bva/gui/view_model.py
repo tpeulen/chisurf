@@ -14,7 +14,7 @@ import numpy as np
 from tttrlib import ranges_to_inclusive
 
 from chisurf.core.datastore import numeric_column, row_count
-from chisurf.core.fio.fluorescence.burst_manifest import source_inputs
+from chisurf.plugins.core.formats.fluorescence.burst_manifest import source_inputs
 from chisurf.core.fluorescence.burst import streams as burst_streams
 from chisurf.core.fluorescence.excitation import WindowsPreflightMixin
 from chisurf.core.runtime import analysis_cache

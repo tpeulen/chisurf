@@ -58,8 +58,8 @@ def test_the_window_offers_no_input_dialog_or_drop_hook():
 def test_a_container_with_its_photons_becomes_the_runs_parent(tmp_path):
     """With the photon file found, it becomes the photon dataset and the runs its children."""
     from chisurf.core.api import dataset_objects
-    from chisurf.core.fio.fluorescence.burst import read_bur_file
-    from chisurf.core.fio.fluorescence.burst_container import deinterleave_bursts
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+    from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
     from chisurf.core.project.analysis import container_dir
     from chisurf.plugins.burst.burst_2cde.tests.demo_folder import build
     from chisurf.plugins.burst.burst_selection.api.io import write_container

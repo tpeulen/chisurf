@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from chisurf.core.fio.image import imwrite
+from chisurf.plugins.core.formats.image import imwrite
 from chisurf.core.fluorescence.imaging import frc as frc_mod
 from chisurf.plugins.emtk_layout import help_close_caption
 from chisurf.plugins.microscopy.imaging_emtk.testing import (

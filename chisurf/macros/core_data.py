@@ -11,7 +11,7 @@ import chisurf.core.fitting
 from chisurf import logging, typing
 from chisurf.core.actions import record_action
 from chisurf.core.data import DataGroup, ExperimentDataCurveGroup, ExperimentDataGroup
-from chisurf.core.fio.staging import StagingCancelled
+from chisurf.plugins.core.formats.staging import StagingCancelled
 
 
 def _is_global_fit_dataset(dataset: typing.Any) -> bool:

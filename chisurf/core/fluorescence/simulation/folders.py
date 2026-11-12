@@ -4,7 +4,7 @@ This is the half of simulation that is *not* the simulator's business. The TTTR
 library produces photons and burst boundaries; the folder layout around them —
 ``burstwise_.../bi4_bur/*.bur`` beside the photon file, with an analysis manifest
 — is a ChiSurf format, and the writers for it already exist in
-:mod:`chisurf.core.fio.fluorescence.burst`.
+:mod:`chisurf.plugins.core.formats.fluorescence.burst`.
 
 What did not exist was one way of *assembling* them, so each simulator grew its
 own sixty-line version. They agreed on almost everything, which is what made the
@@ -78,8 +78,8 @@ def write_burst_folder(
         If no bursts were given, or an index falls outside the photon stream —
         which is what an off-by-one in the caller's burst definition looks like.
     """
-    from chisurf.core.fio.fluorescence.burst import write_bur_file
-    from chisurf.core.fio.fluorescence.burst_manifest import (
+    from chisurf.plugins.core.formats.fluorescence.burst import write_bur_file
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
         describe_tttr_source,
         write_analysis_manifest,
     )

@@ -92,8 +92,8 @@ def write_fcs_container(
         Path of the container written.
     """
     from chisurf.core.datastore import column_names
-    from chisurf.core.fio.analysis_path import artifact_name
-    from chisurf.core.fio.fluorescence.burst_container import analysis_run, write_burst_artifact
+    from chisurf.plugins.core.formats.analysis_path import artifact_name
+    from chisurf.plugins.core.formats.fluorescence.burst_container import analysis_run, write_burst_artifact
 
     # A run of its own, derived from the burst table it correlated.
     run, parent = analysis_run(source, "burst fcs", parameters, out_dir=out_dir)
@@ -136,7 +136,7 @@ def write_fcs_results_container(rows, burst_counts, *, parameters=None, cancel_c
     -------
     list of pathlib.Path
         Published containers. The legacy ``td4`` companion is made on request by
-        :func:`~chisurf.core.fio.fluorescence.legacy_export.export_legacy`.
+        :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy`.
     """
     import hashlib
     import json
@@ -148,8 +148,8 @@ def write_fcs_results_container(rows, burst_counts, *, parameters=None, cancel_c
     import numpy as np
 
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.analysis_path import split_container_path
-    from chisurf.core.fio.fluorescence.burst_container import container_for
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
 
     groups = {}
     for row in rows:

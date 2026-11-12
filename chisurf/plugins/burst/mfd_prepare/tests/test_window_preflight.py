@@ -50,7 +50,7 @@ def _prep(path, streams, folder):
 
 
 def _manifest(folder: Path, windows: dict) -> None:
-    from chisurf.core.fio.fluorescence.burst_manifest import write_analysis_manifest
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import write_analysis_manifest
 
     write_analysis_manifest(folder, [{"path": "demo", "settings": {"windows": windows}}])
 

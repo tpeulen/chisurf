@@ -4,7 +4,7 @@ import gzip
 
 import pytest
 
-from chisurf.core.fio.zipped import open_maybe_zipped
+from chisurf.plugins.core.formats.zipped import open_maybe_zipped
 
 
 @pytest.mark.parametrize("name", ["models.pdb", "models.pdb.gz"])
@@ -30,8 +30,8 @@ def test_multi_model_pdb_has_separate_model_records(tmp_path):
 
     import numpy as np
 
-    from chisurf.core.fio.structure.coordinates import atom_dtype as ATOM_DTYPE
-    from chisurf.core.fio.structure.coordinates import write_pdb
+    from chisurf.plugins.core.formats.structure.coordinates import atom_dtype as ATOM_DTYPE
+    from chisurf.plugins.core.formats.structure.coordinates import write_pdb
 
     atoms = np.zeros(2, dtype=ATOM_DTYPE)
     atoms["atom_id"] = [1, 2]

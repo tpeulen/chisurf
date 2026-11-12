@@ -3,7 +3,7 @@ from __future__ import annotations
 import click
 import numpy as np
 
-from chisurf.core.fio import read_vv_vh, write_vv_vh
+from chisurf.plugins.core.formats import read_vv_vh, write_vv_vh
 
 from ..api.models import IRFEstimationSettings
 from ..core.estimation import estimate_irf

@@ -64,7 +64,7 @@ def convert(
 @click.argument("folder", type=click.Path(exists=True, file_okay=False))
 def scan(folder: str):
     """Inventory FOLDER: stems, tables, Info file, mti map."""
-    from chisurf.core.fio.fluorescence.burstwise_import import scan_folder
+    from chisurf.plugins.core.formats.fluorescence.burstwise_import import scan_folder
 
     inv = scan_folder(folder)
     click.echo(f"stems: {len(inv['tables'])}")

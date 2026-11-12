@@ -510,7 +510,7 @@ def receive_path(app, payload: dict) -> None:
     its address (``m000.pto/<run>``, what *Open in…* on a run of the Datasets workspace hands over),
     which ndX reads with its burst-analysis reader.
     """
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
     from chisurf.core.plugin.workspace_input import read_address
 
     path = Path(read_address(str(payload["path"])))

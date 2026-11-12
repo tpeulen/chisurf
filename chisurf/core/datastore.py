@@ -930,7 +930,7 @@ def write_csv_table(
 
     The burst companion formats are still **not** written through this: their
     canonical writer is
-    :func:`chisurf.core.fio.fluorescence.burst_companion.write_companion`, which
+    :func:`chisurf.plugins.core.formats.fluorescence.burst_companion.write_companion`, which
     owns their ``%.6f``, their zero interleaving and their one-row-per-burst
     rule, none of which is a formatting question.
 

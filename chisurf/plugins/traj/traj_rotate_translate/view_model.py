@@ -120,7 +120,7 @@ class RotateTranslateViewModel:
         target_filename : str
             Destination ``.dcd`` path.
         """
-        from chisurf.core.fio.trajectory import DCDWriter
+        from chisurf.plugins.core.formats.trajectory import DCDWriter
         from chisurf.core.structure import rotate, translate
         from chisurf.core.structure import trajectory_data as md
 

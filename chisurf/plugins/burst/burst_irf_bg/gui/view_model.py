@@ -142,7 +142,7 @@ class IrfBackgroundViewModel:
             if callable(provider):
                 tttr = provider(path)
             else:
-                from chisurf.core.fio.staging import open_tttr
+                from chisurf.plugins.core.formats.staging import open_tttr
 
                 tttr = open_tttr(path)
             keep = non_burst_mask(

@@ -52,7 +52,7 @@ def test_declared_default_and_saved_geometry_keep_custom_docks(tools, plugin_id)
 
 def test_loaded_photon_rows_and_timing_survive_resize_and_persistence(tools):
     """Geometry cannot change measured photons or remembered page preferences."""
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     factories, sample = tools
     reference = open_tttr(sample)

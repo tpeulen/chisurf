@@ -80,7 +80,7 @@ still needs one IRF per detector.
 - Where the shifted files go next: detector setup and PIE windows
   ({doc}`/guides/87_channel_definition`), decays
   ({doc}`/guides/73_tttr_decay_and_correlation`).
-- Implementation: {src}`chisurf/core/fio/tttr_shift.py` (the photon-level
+- Implementation: {src}`chisurf/plugins/core/formats/tttr_shift.py` (the photon-level
   shift, shared with the reading seam), {src}`chisurf/plugins/tttr/tttr_microtime_shifter/gui/app.py`
   (the window and the rising-edge search).
 - Key literature: {cite}`becker2005` (TCSPC instrumentation, detector and

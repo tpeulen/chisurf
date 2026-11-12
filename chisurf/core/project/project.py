@@ -508,7 +508,7 @@ def _object_name(link: dict, record: dict, taken: set[str]) -> str:
 def _object_kind(record: dict, link: dict) -> tuple[str, str]:
     """The ptolib kind and encoding of a linked dataset's object (a reader picks the decoder from
     the encoding)."""
-    from chisurf.core.fio.pto import _encoding_for
+    from chisurf.plugins.core.formats.pto import _encoding_for
 
     container = pathlib.Path(str(link.get("container", "")))
     if container.suffix.lower() == ".pto":
@@ -523,7 +523,7 @@ def _object_kind(record: dict, link: dict) -> tuple[str, str]:
 
 def _embedded_source(record: dict, link: dict, project_dir: pathlib.Path) -> str | None:
     """Where an embedded dataset's bytes are now (a file path or a container object address)."""
-    from chisurf.core.fio.address import split_address
+    from chisurf.plugins.core.formats.address import split_address
 
     from .links import resolve
 
@@ -550,7 +550,7 @@ def _saved_object(project_path: pathlib.Path, name: str, size: int) -> str | Non
     """
     if not project_path.is_file():
         return None
-    from chisurf.core.fio.address import join_address
+    from chisurf.plugins.core.formats.address import join_address
 
     from .pto import _tttrlib
 
@@ -573,7 +573,7 @@ def adopt_saved_links(project: Project, saved: PathLike) -> None:
     original file may go). Datasets living in another process (server mode) learn it when the
     project is next opened.
     """
-    from chisurf.core.fio.address import join_address
+    from chisurf.plugins.core.formats.address import join_address
 
     try:
         from chisurf.core.api import dataset_objects
@@ -597,7 +597,7 @@ def adopt_saved_links(project: Project, saved: PathLike) -> None:
 
 def _companion_source(primary_source: str, companion_name: str, companion_object: str) -> str:
     """Where a companion's bytes are: beside the primary's file, or in the same project save."""
-    from chisurf.core.fio.address import join_address, split_address
+    from chisurf.plugins.core.formats.address import join_address, split_address
 
     container, member = split_address(primary_source)
     if member and container is not None and str(container).endswith(PROJECT_SUFFIX):

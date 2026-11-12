@@ -233,7 +233,7 @@ def test_a_broken_or_missing_scheme_is_reported(drv, tmp_path):
 
 
 def test_a_dropped_scheme_is_a_setup_row_and_loads_when_picked(drv, tmp_path):
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
 
     src = Path(__file__).parents[1] / "schemes" / "two_state.json"
     (tmp_path / "dropped.json").write_text(src.read_text())

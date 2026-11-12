@@ -5,7 +5,7 @@
 ``reading_routine`` is ``None`` whenever no detector setup pins a container type,
 which is the state the browser is in the moment a folder is dropped, so browsing a
 folder of TTTR files before choosing a setup took the whole application down.
-:func:`chisurf.core.fio.staging.open_tttr` resolves that to auto-detection (and is
+:func:`chisurf.plugins.core.formats.staging.open_tttr` resolves that to auto-detection (and is
 the seam that makes a read LUT-aware), so these tests pin the call site to it.
 """
 

@@ -12,7 +12,7 @@ import hashlib
 
 import pytest
 
-from chisurf.core.fio.pto import Measurement, PtoMfdbError
+from chisurf.plugins.core.formats.pto import Measurement, PtoMfdbError
 
 
 @pytest.fixture()

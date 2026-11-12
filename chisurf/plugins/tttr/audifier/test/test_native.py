@@ -289,7 +289,7 @@ def test_preferences_roundtrip_excludes_live_data_and_preview_arrays():
 def test_selected_reader_lut_and_timing_units_are_honoured(monkeypatch):
     from types import SimpleNamespace
 
-    from chisurf.core.fio import staging
+    from chisurf.plugins.core.formats import staging
     from chisurf.plugins.tttr.audifier.core import load_tttr_with_tttrlib
 
     recorded = []

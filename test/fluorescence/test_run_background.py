@@ -1,6 +1,6 @@
 """A run's background: per-detector rates from the strict selection, stored with the run.
 
-``chisurf.core.fio.fluorescence.run_background`` computes each detector's background rate from
+``chisurf.plugins.core.formats.fluorescence.run_background`` computes each detector's background rate from
 the strict selection of background photons around a run's bursts and stores it as
 ``<run>/background`` (``Detector``, ``Rate`` kHz, ``Source``, ``Seconds``), derived from the
 run's burst table. ndX reads it back as ``Bg_<detector>`` -- what it opens a run with.
@@ -51,7 +51,7 @@ DETECTORS = {"G|G": {"chs": [0]}, "R|G": {"chs": [1]}}
 
 
 def test_each_detector_gets_its_own_rate():
-    from chisurf.core.fio.fluorescence.run_background import strict_selection_rates
+    from chisurf.plugins.core.formats.fluorescence.run_background import strict_selection_rates
 
     tttr, in_burst = _photons()
     rates, info = strict_selection_rates(tttr, in_burst, DETECTORS)
@@ -61,8 +61,8 @@ def test_each_detector_gets_its_own_rate():
 
 
 def _container(tmp_path):
-    from chisurf.core.fio.fluorescence.burst_tree import OPERATION
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import OPERATION
+    from chisurf.plugins.core.formats.pto import Measurement
 
     path = tmp_path / "m000.pto"
     with Measurement.create_empty(path, title="test") as m:
@@ -78,11 +78,11 @@ def _container(tmp_path):
 
 
 def test_the_record_is_the_runs_and_ndx_reads_it(tmp_path):
-    from chisurf.core.fio.fluorescence.run_background import (
+    from chisurf.plugins.core.formats.fluorescence.run_background import (
         read_run_background,
         write_run_background,
     )
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     path = _container(tmp_path)
     with Measurement.open(path, writable=True) as m:
@@ -131,7 +131,7 @@ def test_the_native_selection_gives_the_python_rates(monkeypatch):
     """The fused ``StrictBackground`` path (no photon mask, GIL released) and the Python mask keep
     the same photons over the same time; the rates differ only by the tail-rate fit's rounding
     (``np.polyfit`` against tttrlib's closed-form least squares, ~1e-11 relative on DNA13bp_3)."""
-    from chisurf.core.fio.fluorescence import run_background as rb
+    from chisurf.plugins.core.formats.fluorescence import run_background as rb
     from chisurf.core.fluorescence.burst import fused_pipeline
 
     if not fused_pipeline.available():

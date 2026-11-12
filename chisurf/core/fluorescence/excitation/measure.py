@@ -64,7 +64,7 @@ def _load(data: Any):
 def _arrays(tttr, max_photons: int):
     """The photons' micro times, routing channels and macro times (the first *max_photons*):
     read-only views of the stream's columns, not three copies of 12 M values to keep 4 M."""
-    from chisurf.core.fio.photon_views import photon_column
+    from chisurf.plugins.core.formats.photon_views import photon_column
 
     micro = photon_column(tttr, "micro_times")
     routing = photon_column(tttr, "routing_channels")

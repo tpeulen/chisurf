@@ -45,7 +45,7 @@ def channel_rates(curve) -> tuple[float, float]:
 
 def read_folder(folder):
     """``(curves, paths, skipped)`` of a folder's ``*.json.gz`` then ``*.cor`` chunks, each group sorted by name."""
-    from chisurf.core.fio.zipped import open_maybe_zipped
+    from chisurf.plugins.core.formats.zipped import open_maybe_zipped
 
     folder = Path(folder)
     if not folder.is_dir():
@@ -60,7 +60,7 @@ def read_folder(folder):
 
 def read_files(files):
     """``(curves, paths, skipped)`` of the ``.json.gz`` / ``.cor`` curve files *files*, in order."""
-    from chisurf.core.fio.zipped import open_maybe_zipped
+    from chisurf.plugins.core.formats.zipped import open_maybe_zipped
 
     curves, paths, skipped = [], [], []
     for path in (Path(f) for f in files):

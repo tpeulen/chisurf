@@ -97,7 +97,7 @@ def load_tttr_with_tttrlib(path: str, setup=None) -> TTTRData:
         tttr = tttrlib.TTTR(path)
     else:
         from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         reading = setup.get("tttr_reading") or {}
         filetype = reading.get("file_type") or "Auto"

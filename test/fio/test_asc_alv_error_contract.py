@@ -37,14 +37,14 @@ def alv_without_mode(tmp_path):
 
 def test_load_alv_error_is_an_exception():
     """The reader's error type is catchable by generic handlers."""
-    from chisurf.core.fio.fluorescence.fcs.asc_alv import LoadALVError
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import LoadALVError
 
     assert issubclass(LoadALVError, Exception)
 
 
 def test_malformed_alv_file_raises_a_catchable_error(alv_without_mode):
     """A file the parser cannot interpret raises `LoadALVError`, not a `BaseException`."""
-    from chisurf.core.fio.fluorescence.fcs.asc_alv import LoadALVError, openASC
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import LoadALVError, openASC
 
     with pytest.raises(LoadALVError):
         openASC(alv_without_mode)
@@ -66,6 +66,6 @@ def test_alv_writer_stub_is_gone():
     and an output file over a body of `pass`, so a caller that found it would
     have written nothing and been told it succeeded.
     """
-    from chisurf.core.fio.fluorescence.fcs import asc_alv
+    from chisurf.plugins.core.formats.fluorescence.fcs import asc_alv
 
     assert not hasattr(asc_alv, "write_asc")

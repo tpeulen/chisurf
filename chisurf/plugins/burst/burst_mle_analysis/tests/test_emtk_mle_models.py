@@ -182,7 +182,7 @@ def test_the_demo_clears_previous_curves_and_parameter_state(model):
 def test_the_reader_honours_an_explicit_correction_and_clock(hermetic_env, tmp_path):
     """Saved calibration reaches real photons and the effective fit timing, without changing their header."""
     from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     sample = tmp_path / "data"
     shutil.copytree(REPO_DATA, sample, ignore=shutil.ignore_patterns(".DS_Store"))
@@ -265,7 +265,7 @@ def test_settings_restore_from_a_burst_analysis_folder(model, tmp_path):
     A folder that recorded exactly what the tool needs can hand it over: passing the folder is equivalent to picking
     the file. (The manifest's ``mle_settings``, else the ``settings`` the analysis ran with.)
     """
-    from chisurf.core.fio.fluorescence.burst_manifest import write_analysis_manifest
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import write_analysis_manifest
 
     write_analysis_manifest(
         tmp_path,

@@ -48,8 +48,8 @@ def run_address(tmp_path):
     """A burst run in an analysis container (photons linked), as a project session holds it."""
     if not DATA.is_dir():
         pytest.skip("burst-selection test data not available")
-    from chisurf.core.fio.fluorescence.burst import read_bur_file
-    from chisurf.core.fio.fluorescence.burst_container import deinterleave_bursts
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+    from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
     from chisurf.plugins.burst.burst_selection.api.io import write_container
 
     data = tmp_path / "data"
@@ -82,8 +82,8 @@ def test_analyze_reads_the_run_and_remembers_it(run_address):
 
 
 def test_fusing_a_run_writes_a_run_of_the_same_container(run_address, tmp_path):
-    from chisurf.core.fio.classify import container_entries
-    from chisurf.core.fio.fluorescence.burst import _read_burst_analysis_from_container
+    from chisurf.plugins.core.formats.classify import container_entries
+    from chisurf.plugins.core.formats.fluorescence.burst import _read_burst_analysis_from_container
 
     settings = FusionSettings(threshold=0.5)
     result = fuse_folder(run_address, settings, detectors=DETECTORS, windows=WINDOWS)

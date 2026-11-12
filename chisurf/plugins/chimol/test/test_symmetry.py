@@ -524,7 +524,7 @@ def test_mates_are_found_in_a_real_crystal():
     """HIV-RT: lattice contacts within 5 A, out of 107 candidates."""
     if not _CRYSTAL.exists():
         pytest.skip("no crystal fixture")
-    from chisurf.core.fio.structure.coordinates import read_coordinates
+    from chisurf.plugins.core.formats.structure.coordinates import read_coordinates
 
     cell, space_group = read_cryst1(_CRYSTAL)
     atoms = read_coordinates(str(_CRYSTAL), keep_water=True, only_standard_residues=False)

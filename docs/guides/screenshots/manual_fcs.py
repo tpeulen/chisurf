@@ -99,8 +99,8 @@ def _a488_kristine_files() -> list[str]:
     """The AC1 curve of each bundled Confocor3 A488 measurement, as Kristine ``.cor``."""
     import numpy as np
 
-    from chisurf.core.fio.fluorescence.fcs.confocor3 import read_zeiss_fcs
-    from chisurf.core.fio.fluorescence.fcs.kristine import write_kristine
+    from chisurf.plugins.core.formats.fluorescence.fcs.confocor3 import read_zeiss_fcs
+    from chisurf.plugins.core.formats.fluorescence.fcs.kristine import write_kristine
 
     work = pathlib.Path(tempfile.mkdtemp(prefix="a488-"))
     paths = []

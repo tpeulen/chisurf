@@ -201,7 +201,7 @@ def test_actual_native_choice_pointer_commits_and_notifies_used():
 def test_actual_container_stores_registry_parameter_units(name, tmp_path):
     """The actual PTO writer records units for model-aware lifetime parameter columns."""
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.burst.burst_mle_analysis.core.export import write_mle_container
 
     source = tmp_path / "measurement.ptu"
@@ -539,7 +539,7 @@ def test_explicit_saved_timing_override_reaches_real_fit_and_settings(physical_m
 def test_declared_lut_and_shift_reach_actual_photons_without_global_leak(physical_model):
     """A nonidentity TAC correction and +2 shift use the same canonical reader as the preview."""
     from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     model = physical_model
     raw = model.session.current_tttr()

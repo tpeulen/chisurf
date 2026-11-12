@@ -245,7 +245,7 @@ def test_settings_round_trip_and_tolerant_import(tmp_path):
 # 3. export through its save dialog; settings come back through the workspace (a setup row);
 # failures are reported, not swallowed
 def test_export_and_import_through_the_workspace(tmp_path):
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
     from chisurf.core.plugin.workspace_input import register_result
     from chisurf.plugins.fcs.fcs_calculator.gui.app import receive_settings
 

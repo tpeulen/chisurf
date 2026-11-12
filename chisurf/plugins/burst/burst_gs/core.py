@@ -103,13 +103,13 @@ def load_photons(
     stream_defs = [s if isinstance(s, StreamDef) else streams_from_dicts([s])[0] for s in streams]
 
     paths = [pathlib.Path(p) for p in bur_paths]
-    from chisurf.core.fio.fluorescence.burst_tree import is_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import is_container_path
 
     if any(is_container_path(p) for p in paths):
         if len(paths) != 1:
             raise ValueError("fit one burst run at a time")
-        from chisurf.core.fio.address import container_of
-        from chisurf.core.fio.fluorescence.burst import read_burst_analysis
+        from chisurf.plugins.core.formats.address import container_of
+        from chisurf.plugins.core.formats.fluorescence.burst import read_burst_analysis
 
         table, tttrs = read_burst_analysis(paths[0], file_type)
         # ``First File`` names resolve beside the container, where the measurement lies.
@@ -726,8 +726,8 @@ def write_container(
         Path of the container written.
     """
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.fluorescence.burst_container import container_for, open_measurement
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for, open_measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     fit = analysis.fit
     path = np.asarray(analysis.state_path)

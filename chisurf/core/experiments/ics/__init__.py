@@ -16,7 +16,7 @@ import numpy as np
 import tttrlib
 
 import chisurf.core.data
-import chisurf.core.fio.image
+import chisurf.plugins.core.formats.image
 from chisurf.core.experiments.core.reader import ExperimentReader
 from chisurf.core.fluorescence.excitation import WindowsPreflightMixin
 from tttrlib import ranges_to_inclusive, setup_gates
@@ -52,7 +52,7 @@ def _load_tiff_stack(path: str) -> np.ndarray:
         Array of shape ``(n_frames, ny, nx)`` for a stack, or ``(ny, nx)`` /
         ``(ny, nx, channels)`` for a single frame.
     """
-    return np.asarray(chisurf.core.fio.image.imread(path))
+    return np.asarray(chisurf.plugins.core.formats.image.imread(path))
 
 
 class ICSReader(ExperimentReader, WindowsPreflightMixin):

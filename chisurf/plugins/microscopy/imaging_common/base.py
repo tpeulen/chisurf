@@ -553,7 +553,7 @@ class ImagingMapViewModel:
         if table is None or not self.filename:
             return ""
         from chisurf.core.datastore import column_names
-        from chisurf.core.fio.fluorescence.burst_container import (
+        from chisurf.plugins.core.formats.fluorescence.burst_container import (
             units_for,
             write_burst_artifact,
         )

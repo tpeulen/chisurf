@@ -23,7 +23,7 @@ def _rows(named, path):
 
 
 def test_recordings_and_settings_come_from_the_workspace(tmp_path):
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
     from chisurf.core.plugin.workspace_input import register_result
     from chisurf.plugins.microscopy.spot_finder.gui.app import (
         SETTINGS_SCHEMA,

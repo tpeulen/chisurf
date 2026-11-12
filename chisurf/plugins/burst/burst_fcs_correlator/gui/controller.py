@@ -31,7 +31,7 @@ class BurstFcsController(RunPickerMixin):
     @property
     def run_container(self) -> str:
         """The first input that is a ``.pto`` (or a run in one); the Runs table lists its runs."""
-        from chisurf.core.fio.analysis_path import is_container_path
+        from chisurf.plugins.core.formats.analysis_path import is_container_path
 
         return next((p for p in self.files if is_container_path(p)), "")
 
@@ -42,7 +42,7 @@ class BurstFcsController(RunPickerMixin):
         super().select_run(row)
         if not self.run_path:
             return
-        from chisurf.core.fio.analysis_path import is_container_path, split_container_path
+        from chisurf.plugins.core.formats.analysis_path import is_container_path, split_container_path
 
         container = split_container_path(self.run_path)[0]
         for i, path in enumerate(self.files):
@@ -228,8 +228,8 @@ class BurstFcsController(RunPickerMixin):
     def resolve_files(self):
         results = []
         self._resolved_roots = []
-        from chisurf.core.fio.analysis_path import is_container_path, resolve_run, run_path
-        from chisurf.core.fio.fluorescence.burst_tree import OPERATION
+        from chisurf.plugins.core.formats.analysis_path import is_container_path, resolve_run, run_path
+        from chisurf.plugins.core.formats.fluorescence.burst_tree import OPERATION
 
         for entry in self.checked_files():
             path = Path(entry)

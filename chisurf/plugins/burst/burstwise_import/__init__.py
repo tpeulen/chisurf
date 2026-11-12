@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from typing import Callable
 
-from chisurf.core.fio.fluorescence.burstwise_import import (
+from chisurf.plugins.core.formats.fluorescence.burstwise_import import (
     BurstwiseImportError,
     ImportReport,
     convert_folder,

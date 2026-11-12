@@ -470,7 +470,7 @@ def scan_of_file(address: str, header_json: str = "") -> tuple[ScanSettings | No
     text = header_json
     if not text:
         try:
-            from chisurf.core.fio.staging import open_tttr
+            from chisurf.plugins.core.formats.staging import open_tttr
 
             text = open_tttr(str(address)).header.json
         except Exception:  # noqa: BLE001 - not readable: no scan

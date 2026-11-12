@@ -103,7 +103,7 @@ def true_net(truth, y0, x0, y1, x1):
 
 @pytest.fixture
 def tiff(tmp_path, movie_frames):
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     path = tmp_path / "movie.tif"
     imwrite(path, movie_frames.astype(np.float32), axes="TYX")

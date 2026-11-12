@@ -19,7 +19,7 @@ findings in this file where those findings have already been fixed.
 ## Scope Reviewed
 
 - `chisurf/core/mmfdb/`
-- `chisurf/core/fio/mmcif/db/` compatibility shims
+- `chisurf/plugins/core/formats/mmcif/db/` compatibility shims
 - `chisurf/plugins/core/mmfdb_admin/`
 - compatibility sample-database services (formerly a separate `sample_database` plugin, now folded into the `mmfdb_admin` plugin above)
 - MMFDB/FDB tests under `test/fio/`

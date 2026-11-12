@@ -80,7 +80,7 @@ class FCSChannelViewModel:
             self.current_setup = names[0]
 
     def _reload_detector_setups_data(self) -> None:
-        from chisurf.core.fio import setup_store
+        from chisurf.plugins.core.formats import setup_store
         from chisurf.core.setup_channel_definition import ChannelDefinition
 
         db = setup_store.get_db(self._db_path) if self._detector_file is None else None
@@ -134,7 +134,7 @@ class FCSChannelViewModel:
         self._is_public = bool(cfg.get("_is_public", False)) if isinstance(cfg, dict) else False
         owner = cfg.get("_owner") if isinstance(cfg, dict) else None
         try:
-            from chisurf.core.fio.setup_store import (
+            from chisurf.plugins.core.formats.setup_store import (
                 resolve_active_user_id,
             )
 
@@ -274,7 +274,7 @@ class FCSChannelViewModel:
 
         if self._preset_file is not None:
             return bool(fcs.save_fcs_channel_setups(config, file_path=self._preset_file))
-        from chisurf.core.fio import setup_store as store
+        from chisurf.plugins.core.formats import setup_store as store
 
         setups = config.get("setups", {})
         names = {self.current_setup} if names is None else names
@@ -332,7 +332,7 @@ class FCSChannelViewModel:
         config.setdefault("setups", {}).pop(self.current_setup, None)
         config["last_used_setup"] = None
         if self._preset_file is None:
-            from chisurf.core.fio import setup_store as store
+            from chisurf.plugins.core.formats import setup_store as store
             from chisurf.core.fluorescence.fcs import channel_setups as fcs
 
             if not self.can_edit_public:

@@ -15,16 +15,16 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import numeric_column, store_from_arrays
-from chisurf.core.fio.fluorescence.burst_companion import (
+from chisurf.plugins.core.formats.fluorescence.burst_companion import (
     CompanionError,
     is_companion_dir,
     read_companion,
 )
-from chisurf.core.fio.fluorescence.burst_container import (
+from chisurf.plugins.core.formats.fluorescence.burst_container import (
     container_for,
     write_burst_artifact,
 )
-from chisurf.core.fio.fluorescence.legacy_export import (
+from chisurf.plugins.core.formats.fluorescence.legacy_export import (
     COMPANION_ENDINGS,
     COMPANIONS,
     export_legacy,
@@ -192,7 +192,7 @@ def test_a_result_that_does_not_fit_the_grid_is_refused(measurement: Path, tmp_p
 
 
 def test_the_companion_values_read_back_from_the_container(measurement: Path, tmp_path: Path):
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     values = np.linspace(0, 1, N)
     _write(
@@ -213,7 +213,7 @@ def test_mle_h2mm_fcs_are_runs_of_their_own_derived_from_the_burst_table(
     measurement: Path, tmp_path: Path
 ):
     """Each analysis is its own picker row, traces to the photons through the search, and exports."""
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.burst.burst_fcs_correlator.core.export import write_fcs_container
     from chisurf.plugins.burst.burst_h2mm.core.export import write_h2mm_container
     from chisurf.plugins.burst.burst_mle_analysis.core.export import write_mle_container

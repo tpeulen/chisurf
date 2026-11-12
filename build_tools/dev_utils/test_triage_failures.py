@@ -62,7 +62,7 @@ def test_three_case_report_routes_burst_schema_and_unknown(repo):
 @pytest.mark.parametrize(("file", "owner"), [
     ("chisurf/plugins/core/pto_inspector/test/test_open.py", "W4"),
     ("chisurf/plugins/core/sampling/test/test_chain.py", "W3"),
-    ("chisurf/core/fio/test_reader.py", "W4"),
+    ("chisurf/plugins/core/formats/test_reader.py", "W4"),
     ("test/fio/test_reader.py", "W4"),
     ("test/core/test_fit_group.py", "W3"),
     ("test/fitting/test_sampling_chain.py", "W3"),

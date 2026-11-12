@@ -19,7 +19,7 @@ def _is_container_run(path) -> bool:
     A burst search over a container keeps its bursts there and writes no ``.bur``; such a run is not a file on disk
     but every burst reader opens it.
     """
-    from chisurf.core.fio.fluorescence import burst_tree
+    from chisurf.plugins.core.formats.fluorescence import burst_tree
 
     path = Path(path)
     return path.suffix.lower() != burst_tree.SUFFIX and burst_tree.is_container_path(path)

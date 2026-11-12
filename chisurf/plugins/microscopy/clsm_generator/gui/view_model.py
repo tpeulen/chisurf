@@ -235,7 +235,7 @@ class ClsmGeneratorViewModel:
         if path.suffix.lower() == ".npz":
             return
         try:
-            from chisurf.core.fio.fluorescence.imaging_container import write_image
+            from chisurf.plugins.core.formats.fluorescence.imaging_container import write_image
 
             write_image(
                 path,
@@ -266,7 +266,7 @@ class ClsmGeneratorViewModel:
 
     def _save_intensity_tif(self, sim: SimulatedImage, path: pathlib.Path) -> None:
         try:
-            from chisurf.core.fio.image import imwrite
+            from chisurf.plugins.core.formats.image import imwrite
 
             imwrite(
                 path.with_name(f"{path.stem}_intensity.tif"),

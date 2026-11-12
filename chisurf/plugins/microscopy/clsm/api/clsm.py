@@ -138,7 +138,7 @@ def compute_representation(
         if out.suffix == ".npy":
             np.save(out, image)
         elif out.suffix.lower() in (".tif", ".tiff"):
-            from chisurf.core.fio import image as fio_image
+            from chisurf.plugins.core.formats import image as fio_image
 
             fio_image.imwrite(out, current)
         else:

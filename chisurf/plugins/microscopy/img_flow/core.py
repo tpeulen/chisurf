@@ -484,7 +484,7 @@ def write_container(source, analysis, *, parameters=None, out_dir=None) -> str:
         Path of the container written.
     """
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.fluorescence.imaging_container import (
+    from chisurf.plugins.core.formats.fluorescence.imaging_container import (
         write_image,
         write_imaging_table,
     )

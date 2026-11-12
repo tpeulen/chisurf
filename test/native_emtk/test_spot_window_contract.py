@@ -94,7 +94,7 @@ def test_real_example_await_preview_detect_and_resize_keep_detection_science(app
     app.job.thread.join(60)
     app.job.poll()
     assert not app.job.error
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
     from chisurf.core.fluorescence.imaging.simulate import clsm_from_scan
 
     stream = open_tttr(app.model.files[0])

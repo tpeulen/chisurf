@@ -14,7 +14,7 @@ import pathlib
 import numpy as np
 import pytest
 
-from chisurf.core.fio.fluorescence.sdtfile import SdtFile
+from chisurf.plugins.core.formats.fluorescence.sdtfile import SdtFile
 
 _SDT = (
     pathlib.Path(__file__).resolve().parents[2]
@@ -91,12 +91,12 @@ def test_measurement_info_supports_reordered_or_shared_descriptors():
 
 
 def test_the_documented_import_is_the_maintained_reader():
-    """``chisurf.core.fio.fluorescence.SdtFile`` once was a stale copy.
+    """``chisurf.plugins.core.formats.fluorescence.SdtFile`` once was a stale copy.
 
     The copy rejected every "Setup & Data" file and ignored the NumPy fixes, so
     the import the reference page shows could not open the repository's own SDT.
     """
-    import chisurf.core.fio.fluorescence as fluorescence
+    import chisurf.plugins.core.formats.fluorescence as fluorescence
 
     assert fluorescence.SdtFile is SdtFile
     sdt = fluorescence.SdtFile(_SDT)  # a pathlib.Path, not only a str

@@ -11,7 +11,7 @@ HT3 = Path(__file__).resolve().parent / "data/clsm/PQ_Olympus_MFIS.ht3"
 
 @pytest.mark.skipif(not HT3.exists(), reason="CLSM test data not present")
 def test_release_empties_the_shared_reader_cache():
-    from chisurf.core.fio import staging
+    from chisurf.plugins.core.formats import staging
     from test.process_caches import release_process_caches
 
     staging.open_tttr(str(HT3))

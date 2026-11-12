@@ -418,7 +418,7 @@ def test_the_atom_dtype_matches_the_host():
     """Chimol's atom row is the host's -- because the host takes it from chimol.
 
     The direction was inverted on 2026-08-14: ``chimol.io.atoms.ATOM_DTYPE``
-    is the single definition, and ``chisurf.core.fio.structure.coordinates``
+    is the single definition, and ``chisurf.plugins.core.formats.structure.coordinates``
     re-exports it, the same inversion the trajectory DCD reader follows.
     Reading a PDB no longer pulls in the host application from the engine
     side -- the portability leak this test originally guarded against is gone
@@ -426,7 +426,7 @@ def test_the_atom_dtype_matches_the_host():
     the two must stay the same object, not a drifted copy.
     """
     coordinates = pytest.importorskip(
-        "chisurf.core.fio.structure.coordinates",
+        "chisurf.plugins.core.formats.structure.coordinates",
         reason="the host application is not importable here",
     )
     from chimol.io.atoms import ATOM_DTYPE

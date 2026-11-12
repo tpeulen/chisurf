@@ -15,7 +15,7 @@ import utils
 TOPDIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 utils.set_search_paths(TOPDIR)
 
-import chisurf.core.fio  # noqa: F401 - registers the readers the tool imports
+import chisurf.plugins.core.formats  # noqa: F401 - registers the readers the tool imports
 
 
 class Tests(unittest.TestCase):

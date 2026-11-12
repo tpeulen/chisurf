@@ -336,7 +336,7 @@ def test_export_npy_opens_the_dialog_with_the_descriptive_name_and_writes_the_ty
 
 
 def test_export_tif_writes_an_imagej_stack_with_the_voxel_size(drv, tmp_path):
-    from chisurf.core.fio.image import imread, metadata
+    from chisurf.plugins.core.formats.image import imread, metadata
 
     drv.click("export_tif")
     assert drv.app.file_window.title == "Export PSF as .tif"

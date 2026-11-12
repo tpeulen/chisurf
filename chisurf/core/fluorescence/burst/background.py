@@ -406,7 +406,7 @@ def _applied_detectors(tttr, detectors, micro_time_resolution_ps):
 
 def _detector_interphoton_times(tttr, det_info, dt_scale):
     """Return the inter-photon times (ms) of one detector's photon stream."""
-    from chisurf.core.fio.photon_views import photon_column
+    from chisurf.plugins.core.formats.photon_views import photon_column
 
     rout = photon_column(tttr, "routing_channels")  # views of the stream, not copies
     micro = photon_column(tttr, "micro_times")

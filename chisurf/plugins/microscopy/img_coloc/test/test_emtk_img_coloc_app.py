@@ -150,7 +150,7 @@ def view_model_run(path, **settings):
 
 
 def test_the_coefficients_equal_the_view_model_and_an_independent_pearson(app, drv, pair):
-    from chisurf.core.fio.image import imread
+    from chisurf.plugins.core.formats.image import imread
 
     m = computed(app, drv, pair)
     vm = view_model_run(pair)

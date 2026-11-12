@@ -1,7 +1,7 @@
 """Qt-free core of the legacy export: the plan of what a container becomes, and the two writers.
 
 The *plan* is the point of this plugin: the legacy folder is a lossy, positional
-rendering of the container (see :mod:`chisurf.core.fio.fluorescence.legacy_export`),
+rendering of the container (see :mod:`chisurf.plugins.core.formats.fluorescence.legacy_export`),
 so the user should see before pressing the button which run becomes which
 ``<ending>4`` companion -- and which analysis has no registered ending and will
 be skipped.
@@ -25,10 +25,10 @@ logger = logging.getLogger(__name__)
 def export_plan(path: str | pathlib.Path) -> list[dict[str, Any]]:
     """One row per run of the container: what the export writes for it.
 
-    Delegates to :func:`chisurf.core.fio.fluorescence.legacy_export.plan_legacy`
+    Delegates to :func:`chisurf.plugins.core.formats.fluorescence.legacy_export.plan_legacy`
     so the preview and the writer share their rules and cannot drift.
     """
-    from chisurf.core.fio.fluorescence.legacy_export import plan_legacy
+    from chisurf.plugins.core.formats.fluorescence.legacy_export import plan_legacy
 
     return plan_legacy(path)
 
@@ -38,10 +38,10 @@ def export_burst_folder(
 ) -> list[pathlib.Path]:
     """Unpack the container at *path* into the Seidel/Margarita burst folder.
 
-    Delegates to :func:`chisurf.core.fio.fluorescence.legacy_export.export_legacy`
+    Delegates to :func:`chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy`
     -- the one implementation. Returns every file written.
     """
-    from chisurf.core.fio.fluorescence.legacy_export import export_legacy
+    from chisurf.plugins.core.formats.fluorescence.legacy_export import export_legacy
 
     return export_legacy(path, out_dir)
 

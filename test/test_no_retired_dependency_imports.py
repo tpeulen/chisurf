@@ -64,11 +64,11 @@ RETIRED = {
     "pytools": ("pytools", "it was never imported"),
     "tifffile": (
         "tifffile",
-        "use chisurf.core.fio.image (tttrlib's bundled libtiff)",
+        "use chisurf.plugins.core.formats.image (tttrlib's bundled libtiff)",
     ),
     "imageio": (
         "imageio",
-        "use chisurf.core.fio.image; note skimage.io routes through imageio too",
+        "use chisurf.plugins.core.formats.image; note skimage.io routes through imageio too",
     ),
     "imagecodecs": (
         "imagecodecs",
@@ -89,7 +89,7 @@ RETIRED = {
     ),
     "mdtraj": (
         "mdtraj",
-        "use chisurf.core.fio.trajectory + chisurf.core.structure.trajectory_data",
+        "use chisurf.plugins.core.formats.trajectory + chisurf.core.structure.trajectory_data",
     ),
     "boost_histogram": (
         "boost-histogram",
@@ -333,7 +333,7 @@ def test_no_module_imports_skimage_io():
     scikit-image stays a dependency, but its ``io`` subpackage reads and writes
     through an imageio plugin, so importing it undoes the removal without ever
     naming the package -- and it is the reader people reach for out of habit.
-    Everything it was used for goes through :mod:`chisurf.core.fio.image`.
+    Everything it was used for goes through :mod:`chisurf.plugins.core.formats.image`.
     """
     pattern = re.compile(
         r"^\s*(?:import\s+skimage\.io\b|from\s+skimage\.io\s|from\s+skimage\s+import\s+io\b)",
@@ -347,7 +347,7 @@ def test_no_module_imports_skimage_io():
     ]
     assert not offenders, (
         "skimage.io reads through imageio, a retired dependency; "
-        f"use chisurf.core.fio.image instead. Importing modules: {offenders}"
+        f"use chisurf.plugins.core.formats.image instead. Importing modules: {offenders}"
     )
 
 

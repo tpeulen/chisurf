@@ -465,7 +465,7 @@ class RegionMleViewModel(MleObserverMixin):
         Returns the written path (empty string when there is nothing to export).
         The separator is inferred from the extension (``.csv`` → comma, else tab).
         """
-        from chisurf.core.fio.fluorescence.burst_container import as_table
+        from chisurf.plugins.core.formats.fluorescence.burst_container import as_table
 
         # Through the frame boundary: `concat_stores` refuses a frame, and a
         # result computed before the store migration is still one.

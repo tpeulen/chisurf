@@ -1,6 +1,6 @@
 """Tests for the Qt-free slow-storage staging helper.
 
-Covers :mod:`chisurf.core.fio.staging`: the slow/fast decision, progress
+Covers :mod:`chisurf.plugins.core.formats.staging`: the slow/fast decision, progress
 reporting, cancellation, ephemeral cleanup, and that a staged load produces
 data identical to a direct ``tttrlib`` read.
 """
@@ -9,7 +9,7 @@ import pathlib
 
 import pytest
 
-from chisurf.core.fio import staging
+from chisurf.plugins.core.formats import staging
 
 HERE = pathlib.Path(__file__).resolve().parents[1]  # test/
 PTU = HERE / "data" / "clsm" / "Leica_SP8.ptu"
@@ -19,7 +19,7 @@ SPC = HERE / "data" / "tttr" / "BH" / "132" / "BH_SPC132.spc"
 @pytest.fixture(autouse=True)
 def _clear_lut_context():
     """Reset the process-global active-setup LUT context around each test."""
-    from chisurf.core.fio.lut_context import clear_active_setup_lut
+    from chisurf.plugins.core.formats.lut_context import clear_active_setup_lut
 
     clear_active_setup_lut()
     yield
@@ -228,7 +228,7 @@ def test_open_tttr_uses_active_setup_context():
     specifics' mechanism: publish once, every seam read is LUT-aware.
     """
     tttrlib = pytest.importorskip("tttrlib")
-    from chisurf.core.fio import lut_context
+    from chisurf.plugins.core.formats import lut_context
 
     ch, ntac = _spc_lut_for_first_channel()
     raw = np.asarray(tttrlib.TTTR(str(SPC)).micro_times)
@@ -280,7 +280,7 @@ def test_a_container_ignores_the_vendor_routine_of_its_setup(tmp_path):
     where twelve were planted, with no error.
     """
     tttrlib = pytest.importorskip("tttrlib")
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.burst.burst_selection import demo
 
     spc = demo.make_demo(tmp_path)

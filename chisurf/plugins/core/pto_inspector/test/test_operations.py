@@ -72,7 +72,7 @@ def test_every_declared_operation_is_a_dictionary_term():
     plugin claiming an invented one would sit in the index unreachable — the
     button would simply never light up, with nothing to see.
     """
-    from chisurf.core.fio.pto import _terms
+    from chisurf.plugins.core.formats.pto import _terms
 
     valid = _terms("_mmfdb_operation.operation_type")
     if not valid:

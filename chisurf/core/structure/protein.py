@@ -6,7 +6,7 @@ import math
 import numpy as np
 
 import chisurf as cs
-import chisurf.core.fio.structure
+import chisurf.plugins.core.formats.structure
 import chisurf.core.math.linalg
 from chisurf.core.structure.structure import Structure
 

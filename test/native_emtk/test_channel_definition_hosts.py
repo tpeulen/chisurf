@@ -87,7 +87,7 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(zmq.Socket, "bind", forbidden)
     from chisurf.core import settings, setup_channel_definition
     from chisurf.core.data_io import detector_setups
-    from chisurf.core.fio.lut_context import clear_active_setup_lut
+    from chisurf.plugins.core.formats.lut_context import clear_active_setup_lut
 
     monkeypatch.setattr(settings, "chisurf_settings_path", tmp_path / "settings")
     # Imported canonical paths must follow each test's scratch settings too.

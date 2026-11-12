@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from chisurf.core.fio.image import imread, imwrite
+from chisurf.plugins.core.formats.image import imread, imwrite
 from chisurf.plugins.emtk_layout import action_caption, help_close_caption
 from chisurf.plugins.microscopy.imaging_emtk.testing import (
     Driver,

@@ -174,7 +174,7 @@ def analyse_point(ptu: str | Path, index: int, point, *, window_ms: float = WIND
 def _fast_lifetime(ptu, on_s: float) -> float | None:
     """Mean arrival time of the photons before *on_s* after the decay's peak (ns)."""
     try:
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         tttr = open_tttr(str(ptu), cache=False)
         macro = np.asarray(tttr.macro_times, np.int64)

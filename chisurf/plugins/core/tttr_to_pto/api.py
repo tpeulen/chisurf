@@ -1,7 +1,7 @@
 """Qt-free conversion between a vendor photon file and its `.pto` container.
 
 Two directions, both already implemented by
-:class:`chisurf.core.fio.pto.Measurement` and both verified by checksum before
+:class:`chisurf.plugins.core.formats.pto.Measurement` and both verified by checksum before
 anything is ever deleted:
 
 - :func:`convert` -- pack one or more vendor files (``.ptu``, ``.spc``,
@@ -20,7 +20,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from chisurf.core.fio.pto import Measurement, PtoMfdbError
+from chisurf.plugins.core.formats.pto import Measurement, PtoMfdbError
 
 __all__ = ["convert", "extract"]
 
@@ -41,7 +41,7 @@ def convert(
         The vendor photon file (``.ptu``, ``.spc``, ``.ht3``, ...), or several
         belonging to the same split measurement -- all embedded (or referenced
         as sidecars) into the **same** container, in lexical order by file name
-        (:meth:`chisurf.core.fio.pto.Measurement.create`).
+        (:meth:`chisurf.plugins.core.formats.pto.Measurement.create`).
     keep_original : bool
         When ``False``, every vendor file passed in is deleted -- but only
         once the freshly written container's own checksum verifies clean, so
@@ -134,7 +134,7 @@ def extract(path: str | Path, *, out_dir=None, results: bool = True) -> list[Pat
         container stacking several measurements writes each of them back out --
         then one `.bur` per analysis found.
     """
-    from chisurf.core.fio.analysis_path import export_tree
+    from chisurf.plugins.core.formats.analysis_path import export_tree
 
     target_dir = Path(out_dir) if out_dir is not None else Path(path).parent
     with Measurement.open(path, writable=False) as measurement:

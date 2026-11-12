@@ -296,7 +296,7 @@ def _read(name: str):
         build_bond_pairs_by_element,
     )
 
-    from chisurf.core.fio.structure.coordinates import read_coordinates
+    from chisurf.plugins.core.formats.structure.coordinates import read_coordinates
 
     path = _PDB / name
     if not path.exists():

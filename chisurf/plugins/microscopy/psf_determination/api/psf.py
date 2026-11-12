@@ -40,7 +40,7 @@ def load_stack(path: str) -> np.ndarray:
         # a recorded scan of beads (a photon image): its frames and channels summed, one slice
         arr = load_image_stack(path).data.sum(axis=(0, 1))
     else:
-        from chisurf.core.fio.image import read_labelled
+        from chisurf.plugins.core.formats.image import read_labelled
 
         arr, _ = read_labelled(path)
     arr = np.asarray(arr, dtype=np.float32)

@@ -48,7 +48,7 @@ def alex_to_pto(
     up, and the container is ChiSurf's unit of *measurement*: embedding each
     piece separately would make six analyses of one experiment, six burst
     searches to run and six sets of results to pool by hand. `.pto` is built for
-    exactly this — :meth:`chisurf.core.fio.pto.Measurement.create` takes a list
+    exactly this — :meth:`chisurf.plugins.core.formats.pto.Measurement.create` takes a list
     and embeds them all, in lexical order by name.
 
     Parameters

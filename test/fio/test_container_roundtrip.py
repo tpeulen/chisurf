@@ -22,7 +22,7 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import column_names, row_count, store_from_arrays
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 
 DATA = (
     Path(__file__).resolve().parents[2]
@@ -125,7 +125,7 @@ def test_the_values_that_went_wrong_survive_the_round_trip(tmp_path: Path):
 
 def test_the_photon_stream_reads_back_the_same_from_a_container(tmp_path: Path):
     """The other half a viewer rests on: the photons, not just the tables."""
-    import chisurf.core.fio.staging as staging
+    import chisurf.plugins.core.formats.staging as staging
     from chisurf.plugins.core.tttr_to_pto import api as pto_api
 
     source = tmp_path / SPC.name
@@ -150,7 +150,7 @@ def test_a_merged_container_reads_back_as_the_files_concatenated(tmp_path: Path)
     that the axis is not broken: each file's photons follow the previous
     file's, and no macro time goes backwards at a boundary.
     """
-    import chisurf.core.fio.staging as staging
+    import chisurf.plugins.core.formats.staging as staging
     from chisurf.plugins.core.tttr_to_pto import api as pto_api
 
     sources = sorted(DATA.glob("m00*.spc"))

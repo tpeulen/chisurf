@@ -23,7 +23,7 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import get_locale, tr
 from emtk.view_form import FormState, draw_form
 
-from chisurf.core.fio.staging import TTTR_FILE_FILTER
+from chisurf.plugins.core.formats.staging import TTTR_FILE_FILTER
 from chisurf.core.fluorescence.excitation import alex
 from chisurf.core.settings.path_utils import get_path
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
@@ -772,7 +772,7 @@ def make_app(**kwargs):
 
 def _addresses(given) -> list[str]:
     """The handed addresses as paths; a stream inside a container is refused with the reason."""
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
     from chisurf.core.plugin.workspace_input import read_address
 
     addresses = [read_address(str(a)) for a in ([given] if isinstance(given, str) else given)]

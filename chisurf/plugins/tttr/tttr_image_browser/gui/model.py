@@ -189,7 +189,7 @@ class ImageBrowserModel(EmtkModelMixin, ImageBrowserViewModel, WindowsPreflightM
     def open_files(self, paths) -> None:
         """Show the photon images *paths* (picked in the workspace): their folder -- whose ratings,
         notes and caches the browser keeps -- listing exactly these files, the first selected."""
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         paths = [str(p) for p in paths or []]
         if not paths:

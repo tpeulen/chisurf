@@ -287,7 +287,7 @@ def test_a_site_table_row_reads_the_site_model_arrays(app):
 def test_the_three_tables_picked_in_the_workspace_open_their_folder(app, tmp_path):
     """The measurement tables are table rows of the workspace; picking the three opens the folder
     that holds them (the Data folder… dialog is gone)."""
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
     from chisurf.plugins.quenching_estimator.gui.analysis_card import DATA_FILES
     from chisurf.plugins.quenching_estimator.gui.app import receive_tables
 

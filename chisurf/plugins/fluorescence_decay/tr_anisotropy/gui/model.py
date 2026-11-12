@@ -192,7 +192,7 @@ class NativeAnisotropyModel(AnisotropyViewModel):
         for key, role, path in self._pairs():
             width = self.bin_width
             if self.stacked_files:
-                from chisurf.core.fio.vv_vh import read_vv_vh
+                from chisurf.plugins.core.formats.vv_vh import read_vv_vh
 
                 _, metadata = read_vv_vh(path, split=True, return_metadata=True)
                 width = float(metadata.get("dt", metadata.get("dt_ns", width)))
@@ -327,7 +327,7 @@ class NativeAnisotropyModel(AnisotropyViewModel):
         self.status = f"Saved spectra to {path}."
 
     def export_irfs(self, path):
-        from chisurf.core.fio.vv_vh import write_vv_vh
+        from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
         vv, vh = self.data["irf_vv_bg_norm"], self.data["irf_vh_bg_norm"]
         if vv is None or vh is None:

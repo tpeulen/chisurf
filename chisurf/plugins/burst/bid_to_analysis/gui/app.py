@@ -268,7 +268,7 @@ class BidToAnalysisApp(ImApp, TourTarget):
                     raise FileNotFoundError("Matching TTTR file not found")
                 if not row["bid"]:
                     raise FileNotFoundError("No burst-ID selection beside the measurement")
-                from chisurf.core.fio.fluorescence.burst_container import container_for
+                from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
                 from chisurf.core.project.analysis import container_dir
 
                 # A workspace stream's import goes into its analysis container in the project.
@@ -286,7 +286,7 @@ class BidToAnalysisApp(ImApp, TourTarget):
                 # The container is the one output: prove it holds what the
                 # import promised before the row is called Done.
                 from chisurf.core.datastore import row_count
-                from chisurf.core.fio.pto import Measurement
+                from chisurf.plugins.core.formats.pto import Measurement
 
                 row["container"] = str(container_for(row["tttr"], into))
                 with Measurement.open(row["container"]) as measurement:
@@ -328,7 +328,7 @@ class BidToAnalysisApp(ImApp, TourTarget):
     def _register_runs(self):
         """Show each imported selection in the workspace: the bursts of the container written for
         a workspace stream become a child row of that stream."""
-        from chisurf.core.fio.classify import container_entries
+        from chisurf.plugins.core.formats.classify import container_entries
         from chisurf.core.plugin.workspace_input import register_result
 
         for row in self.rows:
@@ -338,8 +338,8 @@ class BidToAnalysisApp(ImApp, TourTarget):
                 runs = [a for kind, a in container_entries(row["container"]) if kind == "bursts"]
                 if not runs:
                     # The import's table is not a burst-search run, which is all the container
-                    # listing knows (chisurf.core.fio.classify.container_entries): name it.
-                    from chisurf.core.fio.address import join_address
+                    # listing knows (chisurf.plugins.core.formats.classify.container_entries): name it.
+                    from chisurf.plugins.core.formats.address import join_address
 
                     runs = [join_address(row["container"], "bursts")]
                 for address in runs:

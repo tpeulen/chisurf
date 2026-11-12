@@ -14,8 +14,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from chisurf.core.fio import staging
-from chisurf.core.fio.lut_context import clear_active_setup_lut, set_active_setup_lut
+from chisurf.plugins.core.formats import staging
+from chisurf.plugins.core.formats.lut_context import clear_active_setup_lut, set_active_setup_lut
 
 
 @pytest.fixture

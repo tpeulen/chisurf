@@ -26,7 +26,7 @@ def isolated(tmp_path, monkeypatch):
         monkeypatch.setenv(name, str(tmp_path / suffix))
     monkeypatch.chdir(tmp_path)
     from chisurf.core import settings, setup_channel_definition
-    from chisurf.core.fio.lut_context import clear_active_setup_lut
+    from chisurf.plugins.core.formats.lut_context import clear_active_setup_lut
 
     monkeypatch.setattr(settings, "chisurf_settings_path", tmp_path / "settings")
     monkeypatch.setattr(setup_channel_definition.CONFIG, "canonical_file", tmp_path / "setups.json")
@@ -86,7 +86,7 @@ def test_complete_definition_export_preserves_metadata_and_named_unknown_fields(
     definition, tmp_path
 ):
     """The portable writer exports complete state and merges an owned named setup losslessly."""
-    from chisurf.core.fio import setup_store
+    from chisurf.plugins.core.formats import setup_store
 
     data = definition.get_settings()
     definition.current_name = "Validation"
@@ -106,7 +106,7 @@ def test_named_definition_export_preserves_remaining_metadata_without_resurrecti
     definition, tmp_path
 ):
     """The working detector key set is authoritative even when its store has older rows."""
-    from chisurf.core.fio import setup_store
+    from chisurf.plugins.core.formats import setup_store
 
     stored = definition.get_settings()
     stored["_owner"] = setup_store.resolve_active_user_id()
@@ -132,7 +132,7 @@ def test_definition_export_serialization_failure_keeps_existing_file(definition,
 
 def test_definition_export_rejects_its_named_library_target_before_writing(definition):
     """Definition and library exports cannot report success while overwriting one another."""
-    from chisurf.core.fio import setup_store
+    from chisurf.plugins.core.formats import setup_store
 
     stored = definition.get_settings()
     stored["_owner"] = setup_store.resolve_active_user_id()

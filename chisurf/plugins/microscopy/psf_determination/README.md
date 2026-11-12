@@ -82,7 +82,7 @@ GUI layers:
 
 - `numpy`
 - `scipy` (for `least_squares` fitting)
-- `tttrlib` (TIFF loading, via `chisurf.core.fio.image`)
+- `tttrlib` (TIFF loading, via `chisurf.plugins.core.formats.image`)
 - `qtpy` (Qt bindings)
 
 ## Planned Features

@@ -35,7 +35,7 @@ aligned; two detectors of the same colour can still differ by an IRF shift. That
 assumption is exactly why the per-channel decays are the thing written to disk:
 they are what you look at to check it. ChiSurf can correct such a shift when the
 data is read — see the per-channel micro-time shifts in
-:mod:`chisurf.core.fio.lut_context`.
+:mod:`chisurf.plugins.core.formats.lut_context`.
 """
 
 from __future__ import annotations

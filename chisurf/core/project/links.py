@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from chisurf.core.fio.address import join_address, split_address
+from chisurf.plugins.core.formats.address import join_address, split_address
 
 __all__ = [
     "EMBED_AVAILABLE",
@@ -202,7 +202,7 @@ def add_link(
 
 def _companions(primary: Path) -> list[dict[str, Any]]:
     """The files a primary is not readable without (an ``.spc``'s ``.set``), as found beside it."""
-    from chisurf.core.fio.pto import COMPANION_SUFFIXES
+    from chisurf.plugins.core.formats.pto import COMPANION_SUFFIXES
 
     out = []
     for suffix in COMPANION_SUFFIXES.get(primary.suffix.lower(), ()):

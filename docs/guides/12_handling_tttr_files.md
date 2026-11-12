@@ -54,7 +54,7 @@ inside, a vendor file gets a `bi4_bur/` folder beside it — the **Files** tab
 says which (*Results go to: …*).
 
 ```python
-from chisurf.core.fio.staging import import_measurement, open_tttr
+from chisurf.plugins.core.formats.staging import import_measurement, open_tttr
 
 container = import_measurement("measurement.ptu")   # -> measurement.pto
 photons = open_tttr(container)                      # the same photons
@@ -143,7 +143,7 @@ For a stream you want to slice and select on, `Photons` wraps a `tttrlib.TTTR`
 with the conveniences the tools use:
 
 ```python
-from chisurf.core.fio.fluorescence.photons import Photons
+from chisurf.plugins.core.formats.fluorescence.photons import Photons
 
 p = Photons("measurement.ptu")        # or a list of files, read as one stream
 p.mt_clk, p.dt                        # macro-time clock and TAC width, both in seconds
@@ -174,7 +174,7 @@ Micro-time histograms from a TTTR file.
 
 - [The photon container](../concepts/photon_container.md) — what a `.pto`
   holds, how a result says what one of its rows is, and how to take one apart.
-- `chisurf/core/fio/fluorescence/` and the `tttrlib.TTTR` reader; plugins in `chisurf/plugins/tttr/`.
+- `chisurf/plugins/core/formats/fluorescence/` and the `tttrlib.TTTR` reader; plugins in `chisurf/plugins/tttr/`.
 - Tools: **Photon Table** (`chisurf/plugins/tttr/photon_table/`) lists the records; **Split/Convert** (`chisurf/plugins/tttr/tttr_splitter/`) converts and splits and **TTTR Header editor** (`chisurf/plugins/tttr/tttr_header_edit/`) edits headers, both in **File → Data**; **TTTR ⇄ .pto** (`chisurf/plugins/core/tttr_to_pto/`) packs a vendor file into a `.pto` or unpacks one back out, with no prompt; **Microtime Shifter** (`chisurf/plugins/tttr/tttr_microtime_shifter/`) moves a detector's TAC axis; **ALEX Creator** (`chisurf/plugins/tttr/ptu_alex_creator/`) writes an alternating-excitation file; **Count Rate Analysis** (`chisurf/plugins/tttr/tttr_count_rate_analysis/`) compares detectors across many files; **Histogram-Microtime** (`chisurf/plugins/tttr/microtime_histogram/`) builds the decay; and **TTTR→Time-Window BIDs** (`chisurf/plugins/tttr/tttr_time_windows/`) turns fixed windows into burst ids.
 
 Tool: Photon Table (`chisurf/plugins/tttr/photon_table/`).

@@ -1074,7 +1074,7 @@ share.
 - [ ] `MMFDBClient` never imports `mmfdb.admin.backend`.
 - [ ] `MMFDBClient` never registers services.
 - [ ] `MMFDBWidget` uses only `MMFDBClient` and pure GUI/core helpers.
-- [ ] `MMFDBWidget` has no direct imports from `chisurf.core.fio.mmcif.db`.
+- [ ] `MMFDBWidget` has no direct imports from `chisurf.plugins.core.formats.mmcif.db`.
 - [ ] `MMFDBWidget` has no direct imports from `chisurf.core.mmfdb.repository`.
 - [ ] Add JSON-RPC methods for sample conditions:
   - [ ] `mmfdb.sample_conditions.get`

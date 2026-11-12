@@ -32,12 +32,12 @@ def _shared_downloader():
     """ChiSurf's shared RCSB fetch, when the host is reachable.
 
     Downloading a structure by accession is library work, and ChiSurf carries it
-    in `chisurf.core.fio.structure.fetch` — the same code its FPS JSON editor
+    in `chisurf.plugins.core.formats.structure.fetch` — the same code its FPS JSON editor
     uses. QuEst prefers that copy so there is one cache and one retry policy,
     and keeps its own only for running without a host.
     """
     try:
-        from chisurf.core.fio.structure.fetch import download_structure
+        from chisurf.plugins.core.formats.structure.fetch import download_structure
     except Exception:
         return None
     return download_structure

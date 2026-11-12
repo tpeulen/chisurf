@@ -198,7 +198,7 @@ def test_settings_from_a_picoharp_ptu_without_a_laser_program() -> None:
 
 @pytest.mark.skipif(not SP5_PTO.exists(), reason="CLSM test data not present")
 def test_settings_from_a_pto_member_equal_the_ptu() -> None:
-    from chisurf.core.fio import pto
+    from chisurf.plugins.core.formats import pto
 
     member = pto.Measurement.open(SP5_PTO).photon_member_names()[0]
     doc, missing = S.from_address(f"{SP5_PTO}/{member}")
@@ -215,7 +215,7 @@ def test_a_stored_settings_document_wins_over_the_hardware_tags() -> None:
 
 
 def test_a_settings_file_enters_the_workspace_as_a_setup(tmp_path) -> None:
-    from chisurf.core.fio import classify
+    from chisurf.plugins.core.formats import classify
 
     path = S.save(_doc(), tmp_path / "acq.json")
     assert classify.classify(path) == "setup"

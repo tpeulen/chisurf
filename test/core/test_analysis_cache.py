@@ -271,7 +271,7 @@ def test_the_ambient_read_context_is_reported(monkeypatch):
     if context.get("available") is False:
         pytest.skip("LUT context subsystem is not importable here")
 
-    from chisurf.core.fio import lut_context
+    from chisurf.plugins.core.formats import lut_context
 
     lut_context.clear_active_setup_lut()
     off = photon_read_context()

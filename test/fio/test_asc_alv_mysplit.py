@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from chisurf.core.fio.fluorescence.fcs.asc_alv import mysplit
+from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import mysplit
 
 
 @pytest.fixture()

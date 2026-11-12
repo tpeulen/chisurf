@@ -3,7 +3,7 @@
 Two facts that pull against each other, and getting either wrong is silent.
 
 The atom row every chisurf reader fills is defined once, in
-``chisurf.core.fio.structure.coordinates``. Its ``chain`` field was ``|U1``,
+``chisurf.plugins.core.formats.structure.coordinates``. Its ``chain`` field was ``|U1``,
 which is right for a PDB file and wrong for everything else: an mmCIF asym id
 runs ``A``..``Z`` and then ``AA``, ``AB``, ..., so on the eight-spoke nuclear
 pore (PDBDEV_00000012) 518 of 544 chains needed two characters and every one was
@@ -22,7 +22,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from chisurf.core.fio.structure.coordinates import atom_dtype, keys, write_pdb
+from chisurf.plugins.core.formats.structure.coordinates import atom_dtype, keys, write_pdb
 
 
 def _atoms(chains) -> np.ndarray:

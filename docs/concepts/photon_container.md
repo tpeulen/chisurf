@@ -134,7 +134,7 @@ dataset by its uid, which survives a rename), and addresses nest:
 `project.cs.pto/m000.pto/burstwise/bursts`. The rule: the container is the shortest leading
 part of the address that is an existing file — a folder never is — and the rest is the member.
 Every reader, the API and the command line take an address wherever they take a path
-({py:mod}`chisurf.core.fio.address`). ptolib and tttrlib are moving to the same rule; until the
+({py:mod}`chisurf.plugins.core.formats.address`). ptolib and tttrlib are moving to the same rule; until the
 installed tttrlib has it, ChiSurf translates the address where it hands a member to tttrlib.
 
 (concept-mmfdb-links)=
@@ -176,7 +176,7 @@ So a container can be asked to reconstruct the whole path from a number back to
 the photons:
 
 ```python
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 
 with Measurement.open("m000.pto") as m:
     print(m.describe_lineage("gs rates"))

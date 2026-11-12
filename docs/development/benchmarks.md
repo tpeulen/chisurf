@@ -663,7 +663,7 @@ surface per release, and now swaps only the map's own scene objects.
 ## Reading a PDB
 
 Measured 2026-08-06 on an M-series Mac, best of five after a warm-up, through
-`chisurf.core.fio.structure.coordinates.read_coordinates` with `keep_water=True`
+`chisurf.plugins.core.formats.structure.coordinates.read_coordinates` with `keep_water=True`
 and `only_standard_residues=False` (what the viewer asks for).
 
 | File | Atoms | IMP, before | IMP, after | Native (`radii="vdw"`) |
@@ -754,7 +754,7 @@ array: 66k and 660k differ by 40% once it is on, and by 10x when it is off. Qt
 then lays out what is *visible* rather than everything, which is also what makes
 zooming into 1% of a trace stop costing what drawing all of it costs. `peak`
 keeps each bin's extremes, for the same reason
-`chisurf.core.fio.decimate.thin_for_plot` is min/max-per-bin rather than a
+`chisurf.plugins.core.formats.decimate.thin_for_plot` is min/max-per-bin rather than a
 stride: a stride aliases the bursts away, which is worse than slow.
 
 **A pen one pixel wider costs 3-4x.** 0.014 -> 0.062 s undecimated, 0.010 ->

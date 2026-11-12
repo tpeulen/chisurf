@@ -234,7 +234,7 @@ class H2mmNativeApp(TourTarget, ImApp):
         from emtk.file_dialog import FileDialog
 
         title, mode, filters = self.DIALOGS[action]
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         # Beside the measurement: the burst folder itself, or the folder its container is in.
         source = Path(str(self.model.data_folder)) if self.model.data_folder else None

@@ -23,7 +23,7 @@ _CLSM = (
 @pytest.fixture
 def drifting_tiff(tmp_path):
     """Write a TIFF stack with a known linear drift and return its path."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     rng = np.random.default_rng(0)
     base = rng.random((40, 40)) * 100.0
@@ -66,7 +66,7 @@ def test_corrected_stack_covers_every_channel(drifting_tiff):
 
 def test_exports_are_written(drifting_tiff, tmp_path):
     """Both export paths produce readable files."""
-    from chisurf.core.fio.image import imread
+    from chisurf.plugins.core.formats.image import imread
 
     result = core.measure_drift(str(drifting_tiff))
     csv = core.write_shifts_csv(result.shifts, str(tmp_path / "s.csv"))
@@ -81,7 +81,7 @@ def test_exports_are_written(drifting_tiff, tmp_path):
 
 def test_a_single_frame_is_rejected(tmp_path):
     """One frame gives nothing to align, and says so rather than returning zeros."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     path = tmp_path / "one.tif"
     imwrite(path, np.zeros((8, 8), dtype=np.float32))

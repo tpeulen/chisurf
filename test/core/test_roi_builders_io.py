@@ -219,7 +219,7 @@ def test_label_image_round_trips_through_a_tiff(tmp_path):
 
 def test_binary_mask_file_imports_as_one_region(tmp_path):
     """The reference implementation's export shape: a single boolean mask."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     mask = np.zeros((10, 10), dtype=np.uint8)
     mask[3:7, 3:7] = 1
@@ -257,7 +257,7 @@ def test_load_regions_reads_each_kind_by_what_the_file_holds(tmp_path):
     silently, because a label image is also a valid mask. Consumers were each
     re-implementing that dispatch — and each getting the same case wrong.
     """
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
     from chisurf.core.roi import RectangleROI
     from chisurf.core.roi.io import load_region, load_regions
 

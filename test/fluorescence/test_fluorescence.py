@@ -5,8 +5,8 @@ import unittest
 import numpy as np
 import scipy.stats
 
-import chisurf.core.fio
-import chisurf.core.fio.fluorescence
+import chisurf.plugins.core.formats
+import chisurf.plugins.core.formats.fluorescence
 import chisurf.core.fluorescence
 import chisurf.core.fluorescence.anisotropy
 import chisurf.core.fluorescence.fcs
@@ -256,7 +256,7 @@ class Tests(unittest.TestCase):
 
         directory = "./test/data/tttr/BH/132/"
         spc_files = glob.glob(directory + "/BH_SPC132.spc")
-        photons = chisurf.core.fio.fluorescence.photons.Photons(spc_files)
+        photons = chisurf.plugins.core.formats.fluorescence.photons.Photons(spc_files)
         macro_times = np.ascontiguousarray(photons.macro_times, dtype=np.uint64)
         weights = np.ones(macro_times.size, dtype=np.float64)
 

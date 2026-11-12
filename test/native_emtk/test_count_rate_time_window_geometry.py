@@ -87,7 +87,7 @@ def test_primary_spec_reaches_shared_reader(tools, monkeypatch, plugin_id):
 
 def test_real_calculate_process_and_resize_preserve_science_and_output(tools, tmp_path):
     """Actualworkerbutton workflows preserve6.7Mphotons and16ten-secondwindows."""
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     sample = tmp_path / "Leica_SP5.ptu"
     shutil.copyfile(Path(__file__).parents[1] / "data/clsm/Leica_SP5.ptu", sample)
@@ -140,7 +140,7 @@ def test_real_calculate_process_and_resize_preserve_science_and_output(tools, tm
         import numpy as np
 
         from chisurf.core.datastore import row_count
-        from chisurf.core.fio.fluorescence.burst_tree import read_burst_table
+        from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
 
         container = next((tmp_path / "output").rglob("*.pto"))
         table = read_burst_table(container)

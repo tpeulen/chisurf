@@ -11,7 +11,7 @@ import pytest
 import tttrlib
 
 from chisurf.core.datastore import numeric_column, row_count
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.core.fluorescence.fret.accurate import AutoCalibration
 from chisurf.plugins.burst.accurate_fret import core
 from chisurf.plugins.burst.accurate_fret.gui.view_model import AccurateFretViewModel

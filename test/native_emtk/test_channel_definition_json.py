@@ -27,8 +27,8 @@ def editor(tmp_path, monkeypatch):
     monkeypatch.setattr(socket, "create_connection", forbidden)
     from emtk.testing import Driver
 
-    from chisurf.core.fio import setup_store
-    from chisurf.core.fio.lut_context import clear_active_setup_lut
+    from chisurf.plugins.core.formats import setup_store
+    from chisurf.plugins.core.formats.lut_context import clear_active_setup_lut
     from chisurf.core.setup_channel_definition import ChannelDefinition
     from chisurf.plugins.core.setup_channel_definition.gui.app import SetupChannelDefinitionApp
 

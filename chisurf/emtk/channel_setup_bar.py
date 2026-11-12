@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from chisurf.emtk.background_build import _FinishedThread
 
-from chisurf.core.fio import setup_store
+from chisurf.plugins.core.formats import setup_store
 from chisurf.core.setup_channel_definition import ChannelDefinition
 
 #: The label of the "no saved setup" entry of the Setup choice.

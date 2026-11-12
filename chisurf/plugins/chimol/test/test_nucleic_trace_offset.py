@@ -49,7 +49,7 @@ def _read_structure():
     most of its time warning about the nucleotide ligand, which this test does
     not look at.
     """
-    from chisurf.core.fio.structure.coordinates import read_coordinates
+    from chisurf.plugins.core.formats.structure.coordinates import read_coordinates
 
     out = read_coordinates(str(PDB), radii="vdw")
     return out[0] if isinstance(out, tuple) else out

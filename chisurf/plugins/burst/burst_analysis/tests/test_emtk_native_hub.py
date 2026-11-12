@@ -208,7 +208,7 @@ def test_a_fused_run_redirects_the_later_steps(hub, files):
     drv = walk_to_bursts(hub, files)
     hub.select("bva")
     settle(drv)
-    from chisurf.core.fio.fluorescence import burst_tree
+    from chisurf.plugins.core.formats.fluorescence import burst_tree
 
     container = analysis_path(hub.context)
     source = burst_tree.list_runs(container)[-1]

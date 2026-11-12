@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from chisurf.core.fio.tttr_shift import apply_shifts
+from chisurf.plugins.core.formats.tttr_shift import apply_shifts
 from chisurf.plugins.tttr.tttr_microtime_shifter.gui.app import create_app
 
 
@@ -242,7 +242,7 @@ def test_native_real_authenticated_archive_reopens_thread_owned_db(tmp_path):
 def test_native_pto_input_and_output_keep_photon_histograms(tmp_path):
     import pytest
 
-    from chisurf.core.fio.pto import Measurement, is_measurement
+    from chisurf.plugins.core.formats.pto import Measurement, is_measurement
     from chisurf.plugins.tttr.tttr_microtime_shifter.gui.client import MicrotimeShifterClient
 
     source = Path(__file__).resolve().parents[5] / "test/data/clsm/Leica_SP5.ptu"

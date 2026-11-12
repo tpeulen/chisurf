@@ -205,15 +205,15 @@ class PhotonTableModel:
         """Open a TTTR file (or a photon stream of a container) and load it, records as stored.
 
         ``tttr_type`` pins the container. A container's stream is read through
-        :func:`~chisurf.core.fio.staging.open_tttr` with no LUT applied, so its micro-times are
+        :func:`~chisurf.plugins.core.formats.staging.open_tttr` with no LUT applied, so its micro-times are
         the stored ones, as a file's are.
         """
         import tttrlib
 
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         if container_of(str(path)) != pathlib.Path(str(path)):
-            from chisurf.core.fio.staging import open_tttr
+            from chisurf.plugins.core.formats.staging import open_tttr
 
             tttr = open_tttr(str(path), tttr_type, apply_lut=False, cache=False)
         elif tttr_type is None:

@@ -12,7 +12,7 @@ def test_make_demo_writes_a_drifting_stack():
     """The demo stack exists and carries the declared drift."""
     path = make_demo()
     assert path.is_file() and path.stat().st_size > 0
-    from chisurf.core.fio.image import imread
+    from chisurf.plugins.core.formats.image import imread
 
     stack = imread(str(path))
     assert stack.shape[0] == N_FRAMES

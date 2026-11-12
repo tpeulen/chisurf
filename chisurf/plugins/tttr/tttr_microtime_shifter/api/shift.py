@@ -88,12 +88,12 @@ def _load_tttr(path: str, filetype: str | None = None) -> tttrlib.TTTR:
 
 
 # The pure shift logic now lives in the core module so that both this plugin and
-# the core reading seam (chisurf.core.fio.staging.open_tttr) share one code path.
+# the core reading seam (chisurf.plugins.core.formats.staging.open_tttr) share one code path.
 # Re-exported here under the historic private names for backward compatibility.
-from chisurf.core.fio.tttr_shift import (  # noqa: E402
+from chisurf.plugins.core.formats.tttr_shift import (  # noqa: E402
     apply_shifts as _apply_shifts,
 )
-from chisurf.core.fio.tttr_shift import (
+from chisurf.plugins.core.formats.tttr_shift import (
     compute_effective_shifts as _compute_effective_shifts,
 )
 

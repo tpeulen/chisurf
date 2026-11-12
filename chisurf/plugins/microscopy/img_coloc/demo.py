@@ -115,7 +115,7 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
     pathlib.Path
         The TIFF; its JSON sidecar records the settings and the true Manders coefficients.
     """
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     folder = demo_folder() if folder is None else Path(folder)
     path = folder / f"{STEM}.tif"

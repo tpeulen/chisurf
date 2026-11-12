@@ -94,7 +94,7 @@ def test_save_npy_round_trips(computed, tmp_path):
 
 def test_save_tiff_carries_the_voxel_size(computed, tmp_path):
     """ImageJ must find the voxel size, or the stack opens unscaled."""
-    from chisurf.core.fio import image
+    from chisurf.plugins.core.formats import image
 
     path = computed.save(tmp_path / "psf.tif")
     data, axes = image.read_labelled(path)

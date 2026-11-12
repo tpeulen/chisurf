@@ -362,7 +362,7 @@ class TitrationViewModel:
 
 def _exists(source) -> bool:
     """Whether a titration point's burst table is there: a file, or a run of an existing container."""
-    from chisurf.core.fio.analysis_path import is_container_path, split_container_path
+    from chisurf.plugins.core.formats.analysis_path import is_container_path, split_container_path
 
     if is_container_path(source):
         container, _run = split_container_path(source)

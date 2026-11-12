@@ -8,7 +8,7 @@ Burst Selection demo (twelve planted bursts, so every count below is known in ad
     -> reload -> "Open in ndX" -> legacy export
 
 Every step asserts something a user could check: a row count, the analyses inside the container
-(read back through :class:`chisurf.core.fio.pto.Measurement`), ``lineage()`` reaching the photon
+(read back through :class:`chisurf.plugins.core.formats.pto.Measurement`), ``lineage()`` reaching the photon
 stream, a file on disk. The worker runs once in its own process with scratch settings, home, temp
 and RPC ports -- it never touches the user's ``~/.chisurf``, keychain or a running ChiSurf -- and
 writes one JSON record per step plus screenshots to ``renders/e2e/release_scenario``. Each
@@ -199,7 +199,7 @@ class Scenario:
 
     def load_demo_pto(self):
         """The demo photon stream, packed into its measurement container; the vendor file goes."""
-        from chisurf.core.fio.pto import Measurement
+        from chisurf.plugins.core.formats.pto import Measurement
         from chisurf.plugins.burst.burst_selection import demo
 
         spc = demo.make_demo(self.scratch / "data")
@@ -320,7 +320,7 @@ class Scenario:
     def run_picker(self):
         """Every analysis is a run the picker lists; each traces back to the photons."""
         self.need("run")
-        from chisurf.core.fio.pto import Measurement
+        from chisurf.plugins.core.formats.pto import Measurement
         from chisurf.plugins.core.pto_inspector.core import run_rows_for
 
         pto = self.state["pto"]
@@ -502,8 +502,8 @@ class Scenario:
     def legacy_export(self):
         """The container unpacks to a folder the legacy readers open: ``.bur`` plus ``.bg4``."""
         self.need("run")
-        from chisurf.core.fio.fluorescence.burst import read_bur_file
-        from chisurf.core.fio.fluorescence.burst_companion import read_companion
+        from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+        from chisurf.plugins.core.formats.fluorescence.burst_companion import read_companion
         from chisurf.plugins.core.legacy_export.core import export_burst_folder as export_legacy
 
         demo = self.state["demo"]
@@ -523,7 +523,7 @@ class Scenario:
     # -- helpers --------------------------------------------------------------------------------------- #
     def _tables(self, *, operation: str = "", name: str = "") -> dict:
         """``{artifact name: rows}`` of the container's tables of one operation (or one name)."""
-        from chisurf.core.fio.pto import Measurement
+        from chisurf.plugins.core.formats.pto import Measurement
 
         out = {}
         with Measurement.open(self.state["pto"]) as m:

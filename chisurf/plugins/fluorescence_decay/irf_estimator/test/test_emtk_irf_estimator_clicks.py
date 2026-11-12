@@ -326,7 +326,7 @@ def test_save_irf_writes_a_vv_vh_file_and_every_way_out_works(estimated, tmp_pat
         and estimated.shown("IRF saved to")
         or "IRF saved to" in estimated.app.model.status
     )
-    from chisurf.core.fio import read_vv_vh
+    from chisurf.plugins.core.formats import read_vv_vh
 
     channels = read_vv_vh(str(target), split=True)
     vv = channels["VV"] if isinstance(channels, dict) else channels[0]
@@ -438,7 +438,7 @@ def _loaded(**kwargs):
 @pytest.fixture(scope="module")
 def tail_file(tmp_path_factory):
     """A VV/VH decay whose last tenth is a 7-9 count floor, so a file's background estimate shows."""
-    from chisurf.core.fio import write_vv_vh
+    from chisurf.plugins.core.formats import write_vv_vh
 
     t = np.arange(512.0)
     counts = np.round(
@@ -639,7 +639,7 @@ def test_save_writes_the_irf_an_unwritable_path_is_reported_and_transfer_registe
         app.dialog = None
         app.file_chosen(str(tmp_path / "irf"))
         assert "IRF saved to" in app.model.status and not app.error
-        from chisurf.core.fio import read_vv_vh
+        from chisurf.plugins.core.formats import read_vv_vh
 
         channels = read_vv_vh(str(tmp_path / "irf.dat"), split=True)
         vv = channels["VV"] if isinstance(channels, dict) else channels[0]

@@ -240,7 +240,7 @@ class Journeys:
     def container_open(self):
         """W1 leg 1: Add files -> the demo .pto -> the run appears; no sibling folder needed."""
         self.need("burst_tool")
-        from chisurf.core.fio.pto import Measurement
+        from chisurf.plugins.core.formats.pto import Measurement
         from chisurf.plugins.burst.burst_selection import demo
 
         spc = demo.make_demo(self.scratch / "data")
@@ -419,7 +419,7 @@ class Journeys:
             ctrl.close()
         except Exception:
             pass
-        from chisurf.core.fio.pto import Measurement
+        from chisurf.plugins.core.formats.pto import Measurement
 
         with Measurement.open(self.state["pto"]) as mm:
             tables = [str(o.name) for o in mm.artifacts() if "fcs" in str(o.kind).lower()]

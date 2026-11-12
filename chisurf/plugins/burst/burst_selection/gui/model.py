@@ -182,7 +182,7 @@ def load_setups() -> dict[str, dict[str, Any]]:
 
 def save_setup(name: str, data: dict[str, Any]) -> None:
     """Write one setup to that store (the other setups are left alone)."""
-    from chisurf.core.fio import setup_store
+    from chisurf.plugins.core.formats import setup_store
     from chisurf.core.setup_channel_definition import CONFIG, _save_row
 
     payload = {k: v for k, v in data.items() if k not in ("_owner",)}
@@ -443,7 +443,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
     # -- files ----------------------------------------------------------------------------------------------- #
     def add_paths(self, paths) -> int:
         """Add TTTR files and the TTTR files of folders (sorted); return how many were added."""
-        from chisurf.core.fio.staging import TTTR_EXTENSIONS
+        from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 
         added = 0
         for raw in paths:
@@ -846,7 +846,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         """Why a search must not run (an unconverted µs-ALEX file under micro-time gates), or ``None``."""
         if not self.detectors or not self.files:
             return None
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         try:
             tttr = open_tttr(str(self.files[0]))
@@ -960,7 +960,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
     def _ensure_setup_in_mmfdb(self, db, session) -> str:
         if not self.setup_name:
             return ""
-        from chisurf.core.fio.setup_store import setup_id_for_name
+        from chisurf.plugins.core.formats.setup_store import setup_id_for_name
 
         setup_id = setup_id_for_name(self.setup_name, session.user_id, "tttr_detector_setup")
         if db.get_setup(setup_id) is not None:
@@ -1703,7 +1703,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
 
         Zoomed in to fewer than :data:`TRACE_PLOT_POINTS` bins the plot draws every bin as it is.
         """
-        from chisurf.core.fio.decimate import thin_for_plot
+        from chisurf.plugins.core.formats.decimate import thin_for_plot
 
         out = {}
         for key, (t, r) in self.trace_curves().items():
@@ -1725,7 +1725,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
 
     def _dt_curves(self) -> dict[str, tuple[np.ndarray, np.ndarray]]:
         """Inter-photon time (ms) against photon index over the visible window (all / selected)."""
-        from chisurf.core.fio.decimate import thin_for_plot
+        from chisurf.plugins.core.formats.decimate import thin_for_plot
 
         diag = self.diagnostic or {}
         tttr = diag.get("tttr")
@@ -1828,7 +1828,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
 
     def metadata_keys(self) -> list[str]:
         try:
-            from chisurf.core.fio.mmcif.pdbx_metadata import get_pdbx_metadata_keys
+            from chisurf.plugins.core.formats.mmcif.pdbx_metadata import get_pdbx_metadata_keys
 
             extra = get_pdbx_metadata_keys()
         except Exception:  # noqa: BLE001
@@ -1869,8 +1869,8 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         (:meth:`container_dirs`), the place the window registers the run from; a file that is
         itself a measurement container (or one written beside it before) is its own.
         """
-        from chisurf.core.fio.fluorescence.burst_container import container_for
-        from chisurf.core.fio.pto import is_measurement
+        from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
+        from chisurf.plugins.core.formats.pto import is_measurement
 
         path = self.active_file
         if path is None:
@@ -1889,7 +1889,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         The selection is the one the histogram on screen shows: the bursts whose
         ``hist_feature`` lies inside ``[hist_min, hist_max]``.
         """
-        from chisurf.core.fio.fluorescence.burst_tree import read_burst_table
+        from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
 
         frame = read_burst_table(run_path)
         if frame is None:
@@ -2046,7 +2046,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
     def output_folder(self) -> Path | None:
         """The burst run the later workflow steps read (``None`` before a run): its address in the
         measurement container (``<container>/<run>``), or a legacy folder."""
-        from chisurf.core.fio.fluorescence.burst_tree import is_container_path
+        from chisurf.plugins.core.formats.fluorescence.burst_tree import is_container_path
 
         result = self.result or {}
         candidates = [

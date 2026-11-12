@@ -60,7 +60,7 @@ class LutWorkspace:
     @staticmethod
     def expand(paths):
         result = []
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         for path in paths:
             path = Path(path)

@@ -247,7 +247,7 @@ def vv_vh_files(addresses: list[str]) -> list[str]:
         low = str(getattr(dataset, "name", "")).lower()
         named.setdefault("vh" if "vh" in low or "perp" in low else "vv", dataset)
     if "vv" in named and "vh" in named:
-        from chisurf.core.fio.vv_vh import write_vv_vh
+        from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
         folder = Path(tempfile.gettempdir()) / "chisurf-vv-vh-input"
         folder.mkdir(parents=True, exist_ok=True)

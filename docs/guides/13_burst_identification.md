@@ -324,7 +324,7 @@ and one shaded span with a ragged top is one burst whose bins fluctuate.
 - **A fresh settings directory with a `detector_setups.json` stops the panel
   from opening.** On construction the setup list migrates the JSON file into
   MMFDB stamped with the active user, `user_default`
-  (`chisurf/core/fio/setup_store.py`, `resolve_active_user_id`), which a new
+  (`chisurf/plugins/core/formats/setup_store.py`, `resolve_active_user_id`), which a new
   database does not contain; `save_setup` fails with *FOREIGN KEY constraint
   failed* and the panel does not open
   (`tttr_detector_setups.py`, `load_detector_setups`). Reproduced with an empty

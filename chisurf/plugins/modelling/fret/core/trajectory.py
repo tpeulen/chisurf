@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-import chisurf.core.fio
+import chisurf.plugins.core.formats
 from chisurf.core.structure import trajectory_data as md
 
 
@@ -356,7 +356,7 @@ def rmsd_matrix(traj: md.Trajectory, atom_selection: str | None = None) -> np.nd
 
 def load_fps_json(path: str | Path) -> dict:
     p = Path(path)
-    with chisurf.core.fio.zipped.open_maybe_zipped(filename=str(p), mode="r") as fp:
+    with chisurf.plugins.core.formats.zipped.open_maybe_zipped(filename=str(p), mode="r") as fp:
         return json.load(fp)
 
 

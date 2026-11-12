@@ -50,7 +50,7 @@ def _ensure_bh_setup():
     )
     # A fresh isolated MMFDB has no row for the active user, and the FCS-pair
     # store references one (the detector store does not).
-    from chisurf.core.fio import setup_store
+    from chisurf.plugins.core.formats import setup_store
 
     uid = setup_store.resolve_active_user_id()
     db = setup_store.get_db()

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from chisurf.core.data import DataCurve, ExperimentDataCurveGroup
-from chisurf.core.fio.fluorescence.sdtfile import SdtFile
+from chisurf.plugins.core.formats.fluorescence.sdtfile import SdtFile
 from chisurf.core.fluorescence.tcspc import counting_noise
 from chisurf.core.support.i18n import tr
 

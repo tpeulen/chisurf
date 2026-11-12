@@ -172,10 +172,10 @@ class HeaderEditorViewModel:
     def _read(path: str):
         """The photon stream at *path*, as stored: a TTTR file through :mod:`tttrlib`, a
         container's stream (``m000.pto/m000.ptu``) through the staging reader, no LUT applied."""
-        from chisurf.core.fio.address import container_of
+        from chisurf.plugins.core.formats.address import container_of
 
         if container_of(str(path)) != pathlib.Path(str(path)):
-            from chisurf.core.fio.staging import open_tttr
+            from chisurf.plugins.core.formats.staging import open_tttr
 
             return open_tttr(str(path), apply_lut=False, cache=False)
         return tttrlib.TTTR(str(path))

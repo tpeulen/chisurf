@@ -172,7 +172,7 @@ def test_send_to_fit_creates_polarized_group():
 def test_vvvh_save_writes_vv_vh_file(tmp_path):
     import numpy as np
 
-    from chisurf.core.fio.vv_vh import read_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import read_vv_vh
     from chisurf.plugins.fluorescence_decay.synthetic_decay.gui.view_model import (
         SyntheticDecayViewModel,
     )

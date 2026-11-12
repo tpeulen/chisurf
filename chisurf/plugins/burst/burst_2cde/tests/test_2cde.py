@@ -201,8 +201,8 @@ def test_write_result_goes_into_the_container_not_a_companion(tmp_path):
 
     import pandas as pd
 
-    from chisurf.core.fio.fluorescence.burst_container import container_for
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
+    from chisurf.plugins.core.formats.pto import Measurement
 
     ptu = Path(__file__).resolve().parents[5] / "test" / "data" / "clsm" / "Leica_SP5.ptu"
     if not ptu.exists():
@@ -317,7 +317,7 @@ def test_fractional_alternation_period_is_not_truncated(monkeypatch):
 def test_cli_reads_recorded_setup(tmp_path, monkeypatch):
     from click.testing import CliRunner
 
-    from chisurf.core.fio.fluorescence.burst_manifest import write_analysis_manifest
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import write_analysis_manifest
     from chisurf.plugins.burst.burst_2cde.cli import main
 
     write_analysis_manifest(tmp_path, [{"path": "x", "settings": {
@@ -343,7 +343,7 @@ def test_cli_reads_recorded_setup(tmp_path, monkeypatch):
 
 
 def test_setup_from_run_restores_recorded_window_width(tmp_path):
-    from chisurf.core.fio.fluorescence.burst_manifest import write_analysis_manifest
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import write_analysis_manifest
     from chisurf.plugins.burst.burst_2cde.backend.services import (
         settings_from_setup,
         setup_from_run,

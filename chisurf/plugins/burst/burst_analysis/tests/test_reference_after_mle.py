@@ -139,8 +139,8 @@ def test_one_pipeline_leaves_one_container_with_one_linked_run(session_files):
     from ndxplorer.io.pto_reader import read_run
 
     from chisurf.core.datastore import column_names
-    from chisurf.core.fio.analysis_path import split_container_path
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.core.project.analysis import container_dir
 
     from chisurf.plugins.burst.burst_analysis.gui.native import create_app

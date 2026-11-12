@@ -157,7 +157,7 @@ def archive_g_factor_handler(
         derived_decays = None
         if os.path.exists(file_path):
             try:
-                from chisurf.core.fio import read_vv_vh as _read_vv_vh
+                from chisurf.plugins.core.formats import read_vv_vh as _read_vv_vh
 
                 if _read_vv_vh is not None:
                     vv, vh = _read_vv_vh(file_path, split=True)

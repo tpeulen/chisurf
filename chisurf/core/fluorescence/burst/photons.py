@@ -194,7 +194,7 @@ def extract_burst_photons(
     df : tttrlib.DataStore or pandas.DataFrame
         Burst table with ``First File`` / ``First Photon`` / ``Last Photon``.
         ``Last Photon`` is **inclusive**, as written by
-        :mod:`chisurf.core.fio.fluorescence.burst`.
+        :mod:`chisurf.plugins.core.formats.fluorescence.burst`.
     tttrs : dict
         Maps the ``First File`` value to a ``tttrlib.TTTR`` object.
     streams : sequence of StreamDef
@@ -329,7 +329,7 @@ def load_bur_dataframe(paths: Sequence[str | pathlib.Path]):
     ValueError
         If no paths were given.
     """
-    from chisurf.core.fio.fluorescence.burst import read_bur_file
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
 
     frames = [read_bur_file(p) for p in paths]
     if not frames:
@@ -344,7 +344,7 @@ def is_sentinel_file_reference(value: object) -> bool:
     """Return ``True`` for the ``First File`` value of an empty ``.bur`` row.
 
     A Seidel/PARIS ``.bur`` table is ``2n+1`` interleaved: every other row is an
-    all-zero sentinel that :func:`chisurf.core.fio.fluorescence.burst.read_bur_file`
+    all-zero sentinel that :func:`chisurf.plugins.core.formats.fluorescence.burst.read_bur_file`
     keeps on purpose, because the ``…4`` companion files align to it by position.
     Those rows carry ``"0"`` (or an empty cell) instead of a measurement name, and
     ``tttrlib`` does *not* raise on the resulting non-existent path — it returns an
@@ -401,7 +401,7 @@ def load_tttrs_for_dataframe(
         TTTR container type, or ``"auto"`` (the default in spirit) to let the
         library identify it from the file. Names ``tttrlib`` does not accept are
         resolved rather than passed through — see
-        :func:`chisurf.core.fio.staging.resolve_container_type`.
+        :func:`chisurf.plugins.core.formats.staging.resolve_container_type`.
 
     Returns
     -------
@@ -410,14 +410,14 @@ def load_tttrs_for_dataframe(
 
     Notes
     -----
-    Opens through :func:`chisurf.core.fio.staging.open_tttr`, the single seam that
+    Opens through :func:`chisurf.plugins.core.formats.staging.open_tttr`, the single seam that
     stages slow storage and applies the active setup's per-channel TAC-linearization
     LUTs and micro-time shifts. Reading these files with a bare ``tttrlib.TTTR``
     would silently produce *un-linearized* micro times here while every other reader
     in the tree produced linearized ones — a discrepancy that shows up as a lifetime
     shift, not as an error.
     """
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     data_dir = pathlib.Path(data_dir)
     tttrs: dict[str, tttrlib.TTTR] = {}

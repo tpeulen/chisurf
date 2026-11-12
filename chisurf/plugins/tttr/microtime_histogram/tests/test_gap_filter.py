@@ -37,7 +37,7 @@ def test_gap_selection_of_fewer_than_two_photons_is_empty():
 
 @pytest.mark.parametrize("invert", [False, True])
 def test_the_filtered_decay_equals_the_retired_generate_decay_tool(invert):
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     if not FIXTURE.is_file():
         pytest.skip("Real PTU fixture unavailable.")

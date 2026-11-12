@@ -4,9 +4,9 @@ import pathlib
 import typing
 
 import chisurf.core.data
-import chisurf.core.fio.ascii
-import chisurf.core.fio.fluorescence
-import chisurf.core.fio.fluorescence.fcs
+import chisurf.plugins.core.formats.ascii
+import chisurf.plugins.core.formats.fluorescence
+import chisurf.plugins.core.formats.fluorescence.fcs
 import chisurf.core.fluorescence.fcs
 from chisurf.core.experiments.core.reader import ExperimentReader
 
@@ -18,7 +18,7 @@ _COLUMNS_VIEW_JSON = pathlib.Path(__file__).parent / "fcs_columns.view.json"
 class FCS(ExperimentReader):
     """Reader for fluorescence correlation spectroscopy (FCS) data.
 
-    This reader wraps :func:`chisurf.core.fio.fluorescence.fcs.read_fcs` and
+    This reader wraps :func:`chisurf.plugins.core.formats.fluorescence.fcs.read_fcs` and
     returns an :class:`chisurf.core.data.ExperimentDataCurveGroup` for a
     single FCS file.
 
@@ -84,7 +84,7 @@ class FCS(ExperimentReader):
         self.use_header = use_header
         self.experiment_reader = experiment_reader.lower()
         # Optional weighting configuration; if set, these are passed through
-        # to :func:`chisurf.core.fio.fluorescence.fcs.read_fcs` so that FCS
+        # to :func:`chisurf.plugins.core.formats.fluorescence.fcs.read_fcs` so that FCS
         # correlation-amplitude weights can be recomputed on import.
         self.weight_mode: str | None = None
         self.weight_kwargs: dict[str, typing.Any] = dict()
@@ -133,7 +133,7 @@ class FCS(ExperimentReader):
                 error_x_on=self.error_x_on,
                 y_on=self.error_y_on,
             )
-        r = chisurf.core.fio.fluorescence.fcs.read_fcs(
+        r = chisurf.plugins.core.formats.fluorescence.fcs.read_fcs(
             filename=filename,
             data_reader=self,
             skiprows=self.skiprows,

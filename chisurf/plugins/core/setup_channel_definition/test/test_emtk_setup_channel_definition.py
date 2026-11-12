@@ -40,7 +40,7 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setenv("MMFDB_SETTINGS_DIR", str(tmp_path / "mmfdb"))
     monkeypatch.setenv("MMFDB_DATABASE_PATH", str(tmp_path / "unused.sqlite"))
     yield
-    from chisurf.core.fio.lut_context import clear_active_setup_lut
+    from chisurf.plugins.core.formats.lut_context import clear_active_setup_lut
 
     clear_active_setup_lut()
 
@@ -386,7 +386,7 @@ def _lut_file(tmp_path):
 
 def test_an_assigned_lut_is_the_file_and_turns_the_gate_on(data_app, measurement, tmp_path):
     """The LUT file's values are assigned to the channel and the gate is switched on."""
-    from chisurf.core.fio.lut_context import get_active_setup_lut
+    from chisurf.plugins.core.formats.lut_context import get_active_setup_lut
 
     lut = _lut_file(tmp_path)
     channel = 0
@@ -425,7 +425,7 @@ def test_compute_shift_export_and_remove_a_lut(data_app, measurement, tmp_path):
     np.testing.assert_allclose(load_lut_file(str(out)), table)
     model.data["channel_shifts"][str(channel)] = 3
     model.changed()
-    from chisurf.core.fio.lut_context import get_active_setup_lut
+    from chisurf.plugins.core.formats.lut_context import get_active_setup_lut
 
     luts, shifts, apply = get_active_setup_lut()
     assert apply and {int(k): int(v) for k, v in shifts.items()}[channel] == 3

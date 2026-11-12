@@ -7,8 +7,8 @@ from typing import Any
 
 import numpy as np
 
-from chisurf.core.fio import curve_set as cs_mod
-from chisurf.core.fio.curve_set import KINDS, ROLES, CurveSetError, channel_polarization, write_curve_set
+from chisurf.plugins.core.formats import curve_set as cs_mod
+from chisurf.plugins.core.formats.curve_set import KINDS, ROLES, CurveSetError, channel_polarization, write_curves_container
 from chisurf.plugins.core.formats.core import curves as L
 
 
@@ -180,7 +180,7 @@ class CurvesModel:
             first = next((s.file for s in self.slices), "")
             self.output_path = str(pathlib.Path(first).with_suffix(".curves.pto")) if first else ""
         try:
-            path = write_curve_set(self.output_path, self.build())
+            path = write_curves_container(self.output_path, self.build())
         except (CurveSetError, FileExistsError, ValueError) as e:
             self.status_text = f"Not written: {e}"
             return None

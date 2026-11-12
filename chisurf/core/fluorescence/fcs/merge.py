@@ -98,7 +98,7 @@ def parse_correlation_folder_with_paths(
         try:
             import json
 
-            from chisurf.core.fio.zipped import open_maybe_zipped
+            from chisurf.plugins.core.formats.zipped import open_maybe_zipped
 
             with open_maybe_zipped(file) as fp:
                 out.append((json.load(fp), file))

@@ -249,10 +249,10 @@ def settings_from_setup(setup: dict) -> dict:
 
 def setup_from_run(address: str | Path) -> dict:
     """Read the detector and window settings recorded with a burst run."""
-    from chisurf.core.fio.analysis_path import split_container_path
-    from chisurf.core.fio.fluorescence.burst_container import burst_table_name
-    from chisurf.core.fio.fluorescence.burst_manifest import read_analysis_manifest
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst_container import burst_table_name
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import read_analysis_manifest
+    from chisurf.plugins.core.formats.pto import Measurement
 
     container, run = split_container_path(address)
     if container is not None:
@@ -281,9 +281,9 @@ def setup_from_run(address: str | Path) -> dict:
 
 def stale_results(address: str | Path) -> list[str]:
     """Find old 2CDE artifacts of this run whose excitation streams are unrecorded."""
-    from chisurf.core.fio.analysis_path import split_container_path
-    from chisurf.core.fio.fluorescence.burst_container import burst_table_name
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst_container import burst_table_name
+    from chisurf.plugins.core.formats.pto import Measurement
 
     from ..core.computation import STREAM_ALGORITHM_VERSION
 

@@ -17,9 +17,9 @@ import tttrlib
 import chisurf
 import chisurf.core.fluorescence.burst.kalman as kalman_mod
 from chisurf.core.datastore import rows_from_table, store_from_rows
-from chisurf.core.fio.fluorescence.burst import generate_burst_dataframe, write_mti_summary
-from chisurf.core.fio.fluorescence.burst_container import new_run_name
-from chisurf.core.fio.fluorescence.burst_manifest import (
+from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe, write_mti_summary
+from chisurf.plugins.core.formats.fluorescence.burst_container import new_run_name
+from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
     describe_tttr_source,
     write_analysis_manifest,
 )
@@ -114,7 +114,7 @@ def _manifest_settings(analysis_settings) -> dict:
 
 def _delta_macro_time_ms(tttr: tttrlib.TTTR) -> np.ndarray:
     """Return delta macro times in milliseconds."""
-    from chisurf.core.fio.photon_views import photon_column
+    from chisurf.plugins.core.formats.photon_views import photon_column
 
     macro_times = photon_column(tttr, "macro_times")  # no copy of the column
     d_t = np.diff(macro_times, prepend=macro_times[0])
@@ -535,7 +535,7 @@ def _all_containers(paths) -> bool:
         ``False`` for an empty list -- nothing to decide about, and defaulting
         to "container" there would silently suppress a folder someone asked for.
     """
-    from chisurf.core.fio.pto import SUFFIX
+    from chisurf.plugins.core.formats.pto import SUFFIX
 
     paths = list(paths or [])
     return bool(paths) and all(Path(p).suffix.lower() == SUFFIX for p in paths)
@@ -596,7 +596,7 @@ def _measurement_name(path) -> Path:
     if path.suffix.lower() != ".pto":
         return path
     try:
-        from chisurf.core.fio.pto import Measurement
+        from chisurf.plugins.core.formats.pto import Measurement
 
         with Measurement.open(path, writable=False) as measurement:
             embedded = [
@@ -827,7 +827,7 @@ def _search_workers(request: AnalysisRequest, legacy_output_folder: Path | None)
         return 1
     if size < MIN_PARALLEL_BYTES * len(files):
         return 1  # starting a worker (~1 s) costs more than searching a small file
-    from chisurf.core.fio.fluorescence.burst_container import container_for
+    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
 
     targets = {
         str(container_for(f, request.container_dirs.get(str(f)) or request.output_dir))
@@ -979,8 +979,8 @@ def _prepare_container(path, out_dir, raw_data: str):
     """Create *path*'s container in a thread, if it does not exist yet; the thread (or ``None``)."""
     import threading
 
-    from chisurf.core.fio.fluorescence.burst_container import container_for, open_measurement
-    from chisurf.core.fio.pto import is_measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for, open_measurement
+    from chisurf.plugins.core.formats.pto import is_measurement
 
     if is_measurement(container_for(path, out_dir)):
         return None

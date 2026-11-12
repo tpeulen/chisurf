@@ -1,7 +1,7 @@
 """Mathematical helpers used across ChiSurf.
 
 Submodules are served **lazily** (PEP 562), matching the treatment already
-applied to :mod:`chisurf.core.fio` and :mod:`chisurf.core.fluorescence`.
+applied to :mod:`chisurf.plugins.core.formats` and :mod:`chisurf.core.fluorescence`.
 
 Importing them eagerly cost every consumer of this package ~1.6 s:
 :mod:`~chisurf.core.math.rand` pulls in ``scipy.stats`` (~1.0 s) and

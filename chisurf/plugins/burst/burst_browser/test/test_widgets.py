@@ -58,8 +58,8 @@ def _interleave(df_n: pd.DataFrame, cols) -> pd.DataFrame:
 
 def test_read_bur_with_companions_merges_bv4_and_2c4(tmp_path):
     """The browser's loader joins BVA (bv4) and 2CDE (2c4) columns into the table."""
-    from chisurf.core.fio.fluorescence import burst as burstio
-    from chisurf.core.fio.fluorescence.burst_companion import write_companion as legacy_writer
+    from chisurf.plugins.core.formats.fluorescence import burst as burstio
+    from chisurf.plugins.core.formats.fluorescence.burst_companion import write_companion as legacy_writer
     from chisurf.plugins.burst.burst_2cde.core.computation import COLUMN_FRET_2CDE
 
     n = 5
@@ -100,7 +100,7 @@ def test_read_bur_with_companions_merges_bv4_and_2c4(tmp_path):
 
 def test_read_bur_with_companions_without_companions(tmp_path):
     """With no …4 companions the loader returns just the .bur columns."""
-    from chisurf.core.fio.fluorescence import burst as burstio
+    from chisurf.plugins.core.formats.fluorescence import burst as burstio
 
     burd = tmp_path / "bi4_bur"
     burd.mkdir(parents=True)

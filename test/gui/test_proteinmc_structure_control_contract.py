@@ -38,7 +38,7 @@ def _shifted_pdb(work: pathlib.Path, model) -> pathlib.Path:
     xyz[sel, 0] += 0.1
     shifted_atoms = atoms.copy()
     shifted_atoms["xyz"] = xyz
-    from chisurf.core.fio.structure.coordinates import write_pdb
+    from chisurf.plugins.core.formats.structure.coordinates import write_pdb
 
     shifted_pdb = work / "148l-gui-shifted.pdb"
     write_pdb(str(shifted_pdb), shifted_atoms, append_model=False)

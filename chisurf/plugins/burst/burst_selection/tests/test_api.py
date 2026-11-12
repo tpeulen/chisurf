@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from chisurf.core.datastore import column_names, numeric_column, row_count
-from chisurf.core.fio.fluorescence.burst import generate_burst_dataframe
+from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
 from chisurf.plugins.burst.burst_selection.api import selection as selection_module
 from chisurf.plugins.burst.burst_selection.api.contract import (
     METHOD_ANALYZE_FILES,

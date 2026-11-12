@@ -86,7 +86,7 @@ def test_async_background_matches_direct_numerics_and_cancel(monkeypatch):
 def test_unreadable_measurement_is_reported(monkeypatch):
     import pytest
 
-    from chisurf.core.fio import staging
+    from chisurf.plugins.core.formats import staging
 
     model = BackgroundViewModel()
     model.add_files(["missing.ptu"])

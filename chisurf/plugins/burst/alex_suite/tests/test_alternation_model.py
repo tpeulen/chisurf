@@ -114,7 +114,7 @@ STORED_DETECTORS = {
 
 def _store_background_estimate(container: Path, detectors: dict, *, wrapped: bool) -> None:
     """Record a background estimate in the container, the way the Background step writes it."""
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     names = list(detectors)
     parameters = {"detectors": copy.deepcopy(detectors)} if wrapped else copy.deepcopy(detectors)

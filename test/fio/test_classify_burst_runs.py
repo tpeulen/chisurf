@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from chisurf.core.fio.classify import classify, container_entries, is_burst_folder
+from chisurf.plugins.core.formats.classify import classify, container_entries, is_burst_folder
 
 SPC = (
     Path(__file__).resolve().parents[2]

@@ -108,7 +108,7 @@ def test_an_atoms_join_stacks_frame_by_frame(source, tmp_path):
     try:
         app.save(str(tmp_path / "stacked.dcd"))
         _settle(app)
-        from chisurf.core.fio.trajectory.dcd import read_dcd
+        from chisurf.plugins.core.formats.trajectory.dcd import read_dcd
 
         stacked = np.asarray(
             read_dcd(str(tmp_path / "stacked.dcd"))[0]

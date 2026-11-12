@@ -20,7 +20,7 @@ Two properties make it safe to drop into the pipeline:
   between them*; every column — durations, per-detector counts, window rates,
   mean micro times — has to be recomputed over that span or the fused table
   would disagree with the photons any downstream step reads. That is what
-  :func:`~chisurf.core.fio.fluorescence.burst.generate_burst_dataframe` does,
+  :func:`~chisurf.plugins.core.formats.fluorescence.burst.generate_burst_dataframe` does,
   and it is the same writer burst selection itself uses, so the fused folder is
   a burst folder in every respect: BVA, 2CDE, the MLE and H2MM read it with no
   idea that fusion happened.
@@ -50,12 +50,12 @@ from chisurf.core.datastore import (
     take_where,
     write_csv_table,
 )
-from chisurf.core.fio.fluorescence.burst import (
+from chisurf.plugins.core.formats.fluorescence.burst import (
     generate_burst_dataframe,
     read_bur_file,
     write_mti_summary,
 )
-from chisurf.core.fio.fluorescence.burst_manifest import (
+from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
     describe_tttr_source,
     read_analysis_manifest,
     reading_settings_for,
@@ -175,7 +175,7 @@ def proximity_ratios(frame) -> np.ndarray | None:
 def is_run_source(source) -> bool:
     """Whether *source* names a measurement container or a burst run in one (``m000.pto/<run>``)
     rather than a legacy burst-analysis folder."""
-    from chisurf.core.fio.analysis_path import is_container_path
+    from chisurf.plugins.core.formats.analysis_path import is_container_path
 
     return is_container_path(source)
 
@@ -187,9 +187,9 @@ def read_runs(sources) -> tuple[OrderedDict, dict[str, str]]:
     reads a run (ndX's reader, companions joined), and the address returned is the run actually
     read, so the result is written beside exactly that search.
     """
-    from chisurf.core.fio.analysis_path import split_container_path
-    from chisurf.core.fio.fluorescence.burst import _read_burst_analysis_from_container
-    from chisurf.core.fio.fluorescence.burst_tree import RUN_COLUMN
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst import _read_burst_analysis_from_container
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import RUN_COLUMN
 
     frames: OrderedDict = OrderedDict()
     addresses: dict[str, str] = {}
@@ -209,7 +209,7 @@ def read_runs(sources) -> tuple[OrderedDict, dict[str, str]]:
 
 
 def _run_name(address) -> str:
-    from chisurf.core.fio.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
 
     return split_container_path(address)[1]
 
@@ -218,7 +218,7 @@ def analyze_runs(
     sources, settings: FusionSettings | None = None, cancel_check=None
 ) -> FusionAnalysis:
     """Decide which bursts of one or more container runs fuse, without writing anything."""
-    from chisurf.core.fio.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
 
     settings = settings or FusionSettings()
     sources = [str(s) for s in sources]
@@ -501,7 +501,7 @@ def preflight_source(
         ``name``, ``tttr``, ``detectors``, ``windows``; ``None`` when no measurement can be opened
         (no raw data, no detector definition).
     """
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     try:
         for measurement in analysis.measurements:
@@ -512,7 +512,7 @@ def preflight_source(
                 address = analysis.sources.get(measurement.stem)
                 if not address:
                     continue
-                from chisurf.core.fio.analysis_path import split_container_path
+                from chisurf.plugins.core.formats.analysis_path import split_container_path
 
                 container, _run = split_container_path(address)
                 return {
@@ -577,7 +577,7 @@ def write_fused_analysis(
         ``output_folder``, the ``bur_files`` written, per-measurement burst
         counts and the resolved recurrence window.
     """
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     target = pathlib.Path(output_folder) if output_folder else default_output_folder(analysis)
     bur_dir = target / "bi4_bur"
@@ -728,7 +728,7 @@ def write_fusion_container(
     str
         Path of the container written.
     """
-    from chisurf.core.fio.fluorescence.burst_container import (
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
         deinterleave_bursts,
         open_measurement,
     )
@@ -781,9 +781,9 @@ def _write_source_groups(source_path, measurement: MeasurementFusion, frame, par
 
     One row per source burst, so it is an ordinary burst-grain result of the
     measurement. The legacy ``fg4`` companion is what
-    :func:`~chisurf.core.fio.fluorescence.legacy_export.export_legacy` makes of it.
+    :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy` makes of it.
     """
-    from chisurf.core.fio.fluorescence.burst_container import write_burst_artifact
+    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
 
     labels = np.asarray(measurement.labels, dtype=int)
     if labels.size == 0:
@@ -835,8 +835,8 @@ def _write_fused_assembly(
     stored under the ``fused`` run, which is the folder the legacy layout wrote
     these bursts into.
     """
-    from chisurf.core.fio.analysis_path import artifact_name
-    from chisurf.core.fio.fluorescence.burst_container import write_burst_artifact
+    from chisurf.plugins.core.formats.analysis_path import artifact_name
+    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
 
     if not intervals:
         return
@@ -944,10 +944,10 @@ def write_fused_runs(
     dict
         ``runs`` (the fused run addresses), per-measurement burst counts and the recurrence window.
     """
-    from chisurf.core.fio.analysis_path import artifact_name, run_path, split_container_path
-    from chisurf.core.fio.fluorescence.burst_container import write_burst_artifact
-    from chisurf.core.fio.fluorescence.burst_tree import TABLE
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.analysis_path import artifact_name, run_path, split_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import TABLE
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     if not detectors:
         raise FusionError(
@@ -1051,8 +1051,8 @@ def write_fused_runs(
 
 def _write_run_assembly(fused_address, run: str, frame, kept, fused, parameters) -> None:
     """How each fused burst was assembled, a table of the fused run (one row per fused burst)."""
-    from chisurf.core.fio.analysis_path import artifact_name
-    from chisurf.core.fio.fluorescence.burst_container import write_burst_artifact
+    from chisurf.plugins.core.formats.analysis_path import artifact_name
+    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
 
     if not kept:
         return
@@ -1081,8 +1081,8 @@ def _write_run_assembly(fused_address, run: str, frame, kept, fused, parameters)
 
 def _write_run_groups(source_table, source_run: str, measurement, frame, parameters) -> None:
     """Each source burst's fused-burst membership, a per-burst companion of the source run."""
-    from chisurf.core.fio.analysis_path import artifact_name
-    from chisurf.core.fio.fluorescence.burst_container import write_burst_artifact
+    from chisurf.plugins.core.formats.analysis_path import artifact_name
+    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
 
     labels = np.asarray(measurement.labels, dtype=int)
     if labels.size == 0:

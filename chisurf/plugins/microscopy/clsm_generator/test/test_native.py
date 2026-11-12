@@ -68,7 +68,7 @@ assert not set(sys.modules)&{'qtpy','PyQt5','PyQt6','PySide2','PySide6'}
 def test_generate_unchanged_model_and_npz_pto_roundtrip(tmp_path):
     import tttrlib
 
-    from chisurf.core.fio.fluorescence.imaging_container import read_image
+    from chisurf.plugins.core.formats.fluorescence.imaging_container import read_image
 
     if not hasattr(tttrlib, "SimEngine"):
         pytest.skip("Photon simulator unavailable")

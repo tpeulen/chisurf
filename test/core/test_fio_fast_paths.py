@@ -10,8 +10,8 @@ import os
 import shutil
 from pathlib import Path
 
-from chisurf.core.fio.address import split_address
-from chisurf.core.fio.pto import is_measurement
+from chisurf.plugins.core.formats.address import split_address
+from chisurf.plugins.core.formats.pto import is_measurement
 
 DATA = (
     Path(__file__).resolve().parents[2]
@@ -34,7 +34,7 @@ def test_the_container_is_found_below_folders_with_dots(tmp_path):
 
 
 def test_is_measurement_follows_a_rewritten_file(tmp_path):
-    from chisurf.core.fio.fluorescence.burst_container import open_measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
 
     photons = tmp_path / "m000.spc"
     shutil.copy(DATA, photons)
@@ -54,7 +54,7 @@ def test_a_container_made_ahead_is_the_one_the_search_writes_into(tmp_path):
     meanwhile waits for it instead of making a second one."""
     import threading
 
-    from chisurf.core.fio.fluorescence.burst_container import ensure_container, open_measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import ensure_container, open_measurement
 
     photons = tmp_path / "m000.spc"
     shutil.copy(DATA, photons)

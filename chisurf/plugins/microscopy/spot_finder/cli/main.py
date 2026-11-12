@@ -211,7 +211,7 @@ def show(name: str) -> None:
 @click.argument("file", type=click.Path(exists=True))
 def list_detections(file) -> None:
     """List the detections held in FILE's container."""
-    from chisurf.core.fio.fluorescence.region_container import (
+    from chisurf.plugins.core.formats.fluorescence.region_container import (
         list_region_sets,
         read_regions,
     )

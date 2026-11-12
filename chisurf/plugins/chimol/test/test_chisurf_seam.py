@@ -170,7 +170,7 @@ SOFT = {
 #:
 #: **Empty.** The engine no longer imports ChiSurf unconditionally anywhere:
 #: the last entry was `analysis/elements.py`, which re-exported a periodic
-#: table from `chisurf.core.fio.structure.elements` -- a table whose generator
+#: table from `chisurf.plugins.core.formats.structure.elements` -- a table whose generator
 #: already lived in chimol and which nothing in ChiSurf imported. chimol owns
 #: it now. Keep this empty; a new name here means the move broke.
 HARD: set[str] = set()

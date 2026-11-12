@@ -29,7 +29,7 @@ DURATION_S = 30.0
 
 def test_dual_channel_file_opens():
     """The four-curve FCCS mode parses instead of raising on a ragged array."""
-    from chisurf.core.fio.fluorescence.fcs.asc_alv import openASC
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import openASC
 
     d = openASC(DUAL_CHANNEL)
 
@@ -39,7 +39,7 @@ def test_dual_channel_file_opens():
 
 def test_trace_list_stays_a_list_of_ragged_entries():
     """Autocorrelations carry one trace, cross-correlations carry a pair."""
-    from chisurf.core.fio.fluorescence.fcs.asc_alv import openASC
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import openASC
 
     traces = openASC(DUAL_CHANNEL)["Trace"]
 
@@ -58,7 +58,7 @@ def test_trace_list_stays_a_list_of_ragged_entries():
 
 def test_read_asc_returns_four_datasets_with_traces_in_seconds():
     """Every curve's trace spans the measurement, and none is scaled twice."""
-    from chisurf.core.fio.fluorescence.fcs.asc_alv import read_asc
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import read_asc
 
     datasets = read_asc(DUAL_CHANNEL)
 
@@ -78,7 +78,7 @@ def test_read_asc_returns_four_datasets_with_traces_in_seconds():
 
 def test_reader_does_not_mutate_its_own_trace_arrays():
     """Reading twice gives the same traces; the first read leaves no scaling behind."""
-    from chisurf.core.fio.fluorescence.fcs.asc_alv import read_asc
+    from chisurf.plugins.core.formats.fluorescence.fcs.asc_alv import read_asc
 
     first = read_asc(DUAL_CHANNEL)
     second = read_asc(DUAL_CHANNEL)

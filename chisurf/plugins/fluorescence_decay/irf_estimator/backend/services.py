@@ -81,7 +81,7 @@ def estimate_handler(
 def load_decay_handler(path: str) -> dict[str, Any]:
     """Load a VV/VH format decay file and return its data."""
     try:
-        from chisurf.core.fio import read_vv_vh
+        from chisurf.plugins.core.formats import read_vv_vh
 
         channels, metadata = read_vv_vh(path, split=True, return_metadata=True)
         vv = (
@@ -139,7 +139,7 @@ def save_irf_handler(path: str, irf_data: list[float], dt: float = 1.0) -> dict[
     try:
         import os
 
-        from chisurf.core.fio import write_vv_vh
+        from chisurf.plugins.core.formats import write_vv_vh
 
         if not path.lower().endswith(".dat"):
             path += ".dat"

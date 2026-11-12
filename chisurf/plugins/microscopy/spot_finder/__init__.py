@@ -4,7 +4,7 @@ Finds objects in an image and writes them — with their pixels — into the
 measurement's own container, so that an analysis downstream fits the regions
 that were found rather than deriving its own. The Qt-free detection core is
 :mod:`.core.spots`; the persistence contract is
-:mod:`chisurf.core.fio.fluorescence.region_container`.
+:mod:`chisurf.plugins.core.formats.fluorescence.region_container`.
 """
 
 from __future__ import annotations

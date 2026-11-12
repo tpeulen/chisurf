@@ -5,7 +5,7 @@ image inside the same function that fitted it, with one fixed algorithm, and
 threw the regions away afterwards — so a segmentation could not be reviewed,
 corrected, compared between parameter sets, or produced by anything else. This
 module is that step on its own, writing what it found through the shared
-contract in :mod:`chisurf.core.fio.fluorescence.region_container` so that the
+contract in :mod:`chisurf.plugins.core.formats.fluorescence.region_container` so that the
 fit reads regions rather than deriving them.
 
 Four detectors, all on the in-tree primitives in
@@ -241,7 +241,7 @@ class SpotFinderResult:
         str
             Path of the container written.
         """
-        from chisurf.core.fio.fluorescence.region_container import write_regions
+        from chisurf.plugins.core.formats.fluorescence.region_container import write_regions
 
         return write_regions(
             source,
@@ -318,7 +318,7 @@ def detect(image, settings: SpotFinderSettings) -> SpotFinderResult:
     -------
     SpotFinderResult
     """
-    from chisurf.core.fio.fluorescence.region_container import region_table
+    from chisurf.plugins.core.formats.fluorescence.region_container import region_table
 
     labels, extra = detect_labels(image, settings)
     table = region_table(labels, np.asarray(image, dtype=float), extra=extra or None)
@@ -533,7 +533,7 @@ def load_intensity(
 
     suffix = Path(path).suffix.lower()
     if suffix in (".tif", ".tiff"):
-        from chisurf.core.fio.image import imread
+        from chisurf.plugins.core.formats.image import imread
 
         data = np.asarray(imread(path), dtype=float)
     else:

@@ -34,7 +34,7 @@ def _band_limited_stack(n_frames=8, size=128, cutoff=0.15, noise=1.0, seed=3, ob
 @pytest.fixture()
 def tiff_stack(tmp_path):
     """Write a band-limited stack to a multi-page TIFF and return its path."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     path = tmp_path / "bandlimited.tif"
     imwrite(str(path), _band_limited_stack().astype(np.float32))
@@ -76,7 +76,7 @@ def test_the_first_second_half_split_also_works(tiff_stack):
 
 def test_a_single_frame_cannot_be_split_by_frame(tmp_path):
     """One frame holds no second measurement; saying so beats returning 1.0."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     path = tmp_path / "single.tif"
     imwrite(str(path), _band_limited_stack(n_frames=1)[0].astype(np.float32))
@@ -96,7 +96,7 @@ def test_unknown_splits_and_missing_second_files_are_rejected(tiff_stack):
 
 def test_two_files_correlates_two_acquisitions(tiff_stack, tmp_path):
     """The two-file split reads a second stack and correlates the two sums."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     second = tmp_path / "second.tif"
     imwrite(str(second), _band_limited_stack(seed=99).astype(np.float32))  # same object, new noise
@@ -136,7 +136,7 @@ def test_a_short_stack_can_be_forced_to_be_frames(tmp_path):
     series, not a corner case. Labelling the axes on write settles it for good;
     the override is for the files already on disk that did not.
     """
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     path = tmp_path / "short.tif"
     imwrite(str(path), _band_limited_stack(n_frames=4).astype(np.float32))
@@ -273,7 +273,7 @@ def test_the_cli_fails_loudly_when_nothing_crosses(tmp_path):
     """A flat image resolves nothing; exit 0 would read as a measurement."""
     from click.testing import CliRunner
 
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
     from chisurf.plugins.microscopy.img_frc.cli import cli
 
     path = tmp_path / "noiseless.tif"

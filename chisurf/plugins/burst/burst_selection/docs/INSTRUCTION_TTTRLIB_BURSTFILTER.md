@@ -39,7 +39,7 @@ cat chisurf/plugins/burst/burst_selection/api/io.py
 # Core implementations being replaced:
 cat chisurf/core/fluorescence/burst/burst.py
 cat chisurf/core/fluorescence/burst/count_rate.py
-cat chisurf/core/fio/fluorescence/burst.py
+cat chisurf/plugins/core/formats/fluorescence/burst.py
 
 # tttrlib BurstFilter header:
 cat /Users/tpeulen/dev/tttrlib/include/BurstFilter.h

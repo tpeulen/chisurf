@@ -6,7 +6,7 @@
     "keys": {
       "id": "Dotted, owner-prefixed identifier (chisurf.project, ucfret.queue).",
       "label": "What the workspace calls a file of this type.",
-      "classify": "How a dropped file of this type enters the workspace: one of chisurf.core.fio.classify's results (project, container, photons, image, structure, trajectory, trace, table, setup, curve, companion, burst_folder).",
+      "classify": "How a dropped file of this type enters the workspace: one of chisurf.plugins.core.formats.classify's results (project, container, photons, image, structure, trajectory, trace, table, setup, curve, companion, burst_folder).",
       "kind": "The data kind of the workspace row (chisurf.core.data_kinds), when the file becomes a row.",
       "suffixes": "File-name endings, lower case, with the leading dot; the longest registered ending of a name decides.",
       "pto_profile": "For a .pto container: the value of its root tag chisurf.profile; a container naming a registered profile is of that type whatever its suffix.",
@@ -22,7 +22,7 @@
      "description": "A PTO measurement container: its photon streams and burst runs become workspace datasets."},
     {"id": "chisurf.curve_set", "label": "Curve set", "classify": "container", "suffixes": [".curves.pto"],
      "pto_profile": "ChiSurf.CurveSet", "opens_with": "formats",
-     "description": "Curves (decays, instrument responses, FCS correlations, anisotropies, ...), each stating what it is, its sample and role and the setup channels it was recorded from, with the detector setup (chisurf.core.fio.curve_set)."},
+     "description": "Curves (decays, instrument responses, FCS correlations, anisotropies, ...), each stating what it is, its sample and role and the setup channels it was recorded from, with the detector setup (chisurf.plugins.core.formats.curve_set)."},
     {"id": "chisurf.structure", "label": "Molecular structure", "classify": "structure", "kind": "structure",
      "suffixes": [".pdb", ".ent", ".cif", ".mmcif", ".pdb.gz", ".cif.gz"],
      "description": "A molecular structure (PDB, mmCIF)."},

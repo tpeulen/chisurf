@@ -426,7 +426,7 @@ class MleNativeApp(TourTarget, ImApp):
             if engine._is_container(
                 first
             ):  # a run in a .pto is not a directory: start beside the container
-                from chisurf.core.fio.analysis_path import split_container_path
+                from chisurf.plugins.core.formats.analysis_path import split_container_path
 
                 container = split_container_path(first)[0]
                 options["directory"] = str((container or first).parent)

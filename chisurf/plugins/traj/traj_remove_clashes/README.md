@@ -14,7 +14,7 @@ atoms are closer than a minimum distance.
 ## Requirements
 
 - ChiSurf's trajectory readers and DCD writer (`chisurf.core.structure.trajectory_data`,
-  `chisurf.core.fio.trajectory`); no Qt for the emtk window (`app.py`), Qt only for the legacy
+  `chisurf.plugins.core.formats.trajectory`); no Qt for the emtk window (`app.py`), Qt only for the legacy
   AutoForm widget (`widget.py`).
 
 ## Usage

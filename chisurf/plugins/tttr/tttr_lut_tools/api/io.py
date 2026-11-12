@@ -64,7 +64,7 @@ def load_microtimes(
     RuntimeError
         If no micro-times are found in any input file.
     """
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     parts: list[np.ndarray] = []
     for filename in file_list:
@@ -98,7 +98,7 @@ def load_micro_and_routing(
     RuntimeError
         If no events are found in any input file.
     """
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     micro_parts: list[np.ndarray] = []
     route_parts: list[np.ndarray] = []

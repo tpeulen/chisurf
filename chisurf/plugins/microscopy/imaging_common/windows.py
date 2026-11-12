@@ -47,7 +47,7 @@ def gate_check(filename: str, detectors: Mapping | None) -> Any:
         setup["tttr_reading"] = {"micro_time_resolution": widths.pop()}
     elif widths:
         # Each detector may have come from a different setup; convert independently.
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
         from chisurf.core.fluorescence.excitation import setup_in_data
 
         tttr = open_tttr(filename)

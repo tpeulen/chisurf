@@ -136,7 +136,7 @@ def from_bursts(
 
 def _recorded_container(slices: dict[str, Any]) -> str | None:
     """The one container type the burst analysis recorded for these files, or ``None``."""
-    from chisurf.core.fio.fluorescence.burst_manifest import (
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
         read_analysis_manifest,
         reading_settings_for,
     )

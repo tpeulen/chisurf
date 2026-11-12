@@ -33,7 +33,7 @@ def hermetic(tmp_path, monkeypatch):
     monkeypatch.setenv("MMFDB_SETTINGS_DIR", str(tmp_path / "mmfdb"))
     monkeypatch.setenv("MMFDB_DATABASE_PATH", str(tmp_path / "unused.sqlite"))
     yield
-    from chisurf.core.fio.lut_context import clear_active_setup_lut
+    from chisurf.plugins.core.formats.lut_context import clear_active_setup_lut
 
     clear_active_setup_lut()
 
@@ -566,7 +566,7 @@ def test_shift_cell_is_typed_and_a_row_is_selected_by_a_click(make):
     app, ui = make()
     edit(ui, "luts", "9", "shift", "5")
     assert app.model.data["channel_shifts"] == {"9": 5}
-    from chisurf.core.fio.lut_context import get_active_setup_lut
+    from chisurf.plugins.core.formats.lut_context import get_active_setup_lut
 
     assert {int(k): int(v) for k, v in get_active_setup_lut()[1].items()} == {9: 5}
     ui.click("— none —", nth=1)
@@ -922,7 +922,7 @@ def test_the_last_used_setup_is_written_and_reopened(make, tmp_path):
 def test_the_last_used_setup_is_remembered_in_the_mmfdb_too(tmp_path):
     from mmfdb.repository import MFDatabase
 
-    from chisurf.core.fio import setup_store
+    from chisurf.plugins.core.formats import setup_store
     from chisurf.core.setup_channel_definition import ChannelDefinition
 
     db = MFDatabase(str(tmp_path / "m.sqlite"))

@@ -15,7 +15,7 @@ import shutil
 
 import pytest
 
-from chisurf.core.fio.fluorescence.burstwise_import import convert_folder, scan_folder
+from chisurf.plugins.core.formats.fluorescence.burstwise_import import convert_folder, scan_folder
 
 pytest.importorskip("ndxplorer.io.pto_reader")
 
@@ -185,7 +185,7 @@ def test_instrument_files_are_stored_under_the_reader_that_reads_them(tmp_path: 
     which picks its reader from the encoding, handed it to the PTU reader. A B&H
     .spc is decided from the module and ADC its .set names.
     """
-    from chisurf.core.fio.pto import _FORMAT_BY_SUFFIX, _encoding_for, _format_term
+    from chisurf.plugins.core.formats.pto import _FORMAT_BY_SUFFIX, _encoding_for, _format_term
 
     ht3 = tmp_path / "a.ht3"
     ht3.write_bytes(b"x")

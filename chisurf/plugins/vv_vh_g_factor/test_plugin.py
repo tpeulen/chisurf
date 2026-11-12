@@ -9,7 +9,7 @@ import os
 
 import numpy as np
 
-from chisurf.core.fio import write_vv_vh
+from chisurf.plugins.core.formats import write_vv_vh
 
 
 # Create synthetic VV/VH data for testing

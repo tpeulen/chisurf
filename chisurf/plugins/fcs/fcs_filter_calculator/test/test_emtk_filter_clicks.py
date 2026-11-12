@@ -129,7 +129,7 @@ def test_the_example_button_restores_the_example_after_a_change(drv):
 
 
 def test_save_project_dialog_writes_the_project_and_the_workspace_restores_it(drv, tmp_path):
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
 
     model(drv).components[0].enabled = False
     drv.settle()

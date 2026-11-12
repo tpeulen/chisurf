@@ -2,7 +2,7 @@
 
 A *layout* cuts a file into slices (one curve each); the user says what each slice is (a curve
 kind), its sample and role and the setup channels it was recorded from; the result is a
-:class:`~chisurf.core.fio.curve_set.CurveSet`. A mapping is proposed only from what
+:class:`~chisurf.plugins.core.formats.curve_set.CurveSet`. A mapping is proposed only from what
 a file states (a ChiSurf VV/VH footer, a Paris/Margarita ``info.txt`` setup), never from its name.
 """
 
@@ -15,8 +15,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from chisurf.core.fio import curve_set as cs_mod
-from chisurf.core.fio.curve_set import Curve, CurveSet, CurveSetError
+from chisurf.plugins.core.formats import curve_set as cs_mod
+from chisurf.plugins.core.formats.curve_set import Curve, CurveSet, CurveSetError
 from chisurf.core.fluorescence import detector_names as dn
 
 LAYOUTS: dict[str, str] = {
@@ -49,7 +49,7 @@ def _sha256(path: pathlib.Path) -> str:
 
 
 def _footer(path: pathlib.Path) -> dict:
-    from chisurf.core.fio.vv_vh import _parse_footer_metadata
+    from chisurf.plugins.core.formats.vv_vh import _parse_footer_metadata
 
     text = path.read_text(encoding="utf-8", errors="replace")
     return _parse_footer_metadata("\n".join(ln for ln in text.splitlines() if ln.lstrip().startswith("#")))
@@ -63,7 +63,7 @@ def sniff_layout(path: str | pathlib.Path) -> str:
 
 
 def _table(path: pathlib.Path) -> np.ndarray:
-    from chisurf.core.fio.ascii import Csv
+    from chisurf.plugins.core.formats.ascii import Csv
 
     csv = Csv(filename=str(path), use_header=True)
     data = np.atleast_2d(np.asarray(csv.data, dtype=float))
@@ -88,7 +88,7 @@ def cut(path: str | pathlib.Path, layout: str = "") -> list[Slice]:
     sha = _sha256(path)
     make = lambda i, label, counts, **kw: Slice(str(path), i, label, np.asarray(counts, float), layout, sha, **kw)  # noqa: E731
     if layout == "chisurf_vv_vh":
-        from chisurf.core.fio.vv_vh import read_vv_vh
+        from chisurf.plugins.core.formats.vv_vh import read_vv_vh
 
         channels, meta = read_vv_vh(path, split=True, return_metadata=True)
         dt = float(meta["dt"]) if isinstance(meta.get("dt"), (int, float)) and meta["dt"] > 0 else None

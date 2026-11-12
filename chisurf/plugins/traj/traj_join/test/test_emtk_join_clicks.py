@@ -200,7 +200,7 @@ def test_reversing_trajectory_one_reverses_the_first_half(small_trajectory, tmp_
 def test_an_atoms_join_through_the_radio_stacks_the_two_trajectories_frame_by_frame(
     small_trajectory, tmp_path
 ):
-    from chisurf.core.fio.trajectory.dcd import read_dcd
+    from chisurf.plugins.core.formats.trajectory.dcd import read_dcd
 
     top = small_trajectory / "topol.pdb"
     a, b = (

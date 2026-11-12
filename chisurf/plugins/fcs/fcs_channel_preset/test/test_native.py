@@ -152,7 +152,7 @@ def test_library_export_import_preserves_other_setups_and_active_selection(files
 def test_real_mmfdb_db_path_is_used_for_both_load_and_save(tmp_path, monkeypatch):
     from mmfdb.repository import MFDatabase
 
-    from chisurf.core.fio import setup_store
+    from chisurf.plugins.core.formats import setup_store
     from chisurf.core.setup_channel_definition import ChannelDefinition
 
     db_path = str(tmp_path / "real.db")
@@ -269,7 +269,7 @@ assert not any(k.split('.')[0] in {'qtpy','PyQt5','PyQt6','PySide6'} for k in sy
 def test_a_library_is_imported_from_the_workspace_and_exported_through_a_save_dialog(
     files, tmp_path
 ):
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
     from chisurf.core.plugin.workspace_input import register_result
 
     app = app_for(files)

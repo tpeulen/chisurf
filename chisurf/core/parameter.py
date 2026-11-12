@@ -970,7 +970,7 @@ class Parameter(chisurf.core.base.Base):
         verbose: bool = False,
     ) -> None:
         """Restore a standalone scalar from JSON through the existing file-opening helper."""
-        from chisurf.core.fio import open_maybe_zipped
+        from chisurf.plugins.core.formats import open_maybe_zipped
 
         if json_string is not None:
             payload = json.loads(json_string)
@@ -1001,7 +1001,7 @@ class Parameter(chisurf.core.base.Base):
         """Restore the portable scalar payload from safe YAML."""
         import yaml
 
-        from chisurf.core.fio import open_maybe_zipped
+        from chisurf.plugins.core.formats import open_maybe_zipped
 
         if yaml_string is not None:
             payload = yaml.safe_load(yaml_string)

@@ -28,7 +28,7 @@ class NoMMFDB(importlib.abc.MetaPathFinder):
                 raise ImportError("Deliberate import rejection")
             raise AssertionError("Deliberate assertion rejection")
 sys.meta_path.insert(0, NoMMFDB())
-from chisurf.core.fio.mmcif import pdbx_metadata as facade
+from chisurf.plugins.core.formats.mmcif import pdbx_metadata as facade
 assert attempts == [], attempts
 if failure == "absent":
     for _ in range(3):
@@ -68,7 +68,7 @@ def test_installed_catalog_keeps_exact_authority_and_one_load(monkeypatch):
     """Repeated calls return copies of the single installed dictionary's answers."""
     from mmfdb.schema.pdbx_metadata import MmcifDictionary
 
-    from chisurf.core.fio.mmcif import pdbx_metadata
+    from chisurf.plugins.core.formats.mmcif import pdbx_metadata
 
     facade = importlib.reload(pdbx_metadata)
     dictionary = MmcifDictionary.load_bundled()
@@ -110,7 +110,7 @@ def test_installed_dictionary_failures_are_not_absence(monkeypatch, error):
     """Dictionary or transitive dependency failures remain observable and uncached."""
     from mmfdb.schema.pdbx_metadata import MmcifDictionary
 
-    from chisurf.core.fio.mmcif import pdbx_metadata
+    from chisurf.plugins.core.formats.mmcif import pdbx_metadata
 
     facade = importlib.reload(pdbx_metadata)
 

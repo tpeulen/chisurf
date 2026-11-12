@@ -41,8 +41,8 @@ def test_resolve_total_rate_returns_none_for_invalid_meta() -> None:
     assert resolve_total_mean_count_rate(None) is None
 
 
-import chisurf.core.fio.fluorescence.fcs as fcs_io
-import chisurf.core.fio.fluorescence.fcs.sin_correlator as sin_reader
+import chisurf.plugins.core.formats.fluorescence.fcs as fcs_io
+import chisurf.plugins.core.formats.fluorescence.fcs.sin_correlator as sin_reader
 
 DATA_ROOT = pathlib.Path(__file__).parent / "data" / "fcs"
 if DATA_ROOT.is_dir():

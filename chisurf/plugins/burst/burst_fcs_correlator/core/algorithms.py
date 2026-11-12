@@ -186,8 +186,8 @@ def parse_burst_container(path: pathlib.Path) -> tuple[pathlib.Path | None, list
     ranges : list of tuple of int
     """
     from chisurf.core.datastore import column_names, numeric_column
-    from chisurf.core.fio.analysis_path import split_container_path
-    from chisurf.core.fio.fluorescence.burst import _read_burst_analysis_from_container
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst import _read_burst_analysis_from_container
 
     container, _run = split_container_path(pathlib.Path(path))
     if container is None or not container.exists():
@@ -221,11 +221,11 @@ def open_tttr(path: pathlib.Path, filetype=None) -> tttrlib.TTTR | None:
     object with **zero photons**, so the ``except`` never fired, the fallback
     never ran, and the correlator silently received empty measurements.
 
-    :func:`chisurf.core.fio.staging.open_tttr` resolves the container type (or
+    :func:`chisurf.plugins.core.formats.staging.open_tttr` resolves the container type (or
     lets ``tttrlib`` detect it, which works on ``.spc``) and adds staging and
     LUT-awareness that this opener never had.
     """
-    from chisurf.core.fio.staging import open_tttr as _open
+    from chisurf.plugins.core.formats.staging import open_tttr as _open
 
     try:
         return _open(pathlib.Path(path), filetype)

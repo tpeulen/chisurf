@@ -355,8 +355,8 @@ def write_h2mm_container(
     str
         Path of the container written.
     """
-    from chisurf.core.fio.analysis_path import artifact_name
-    from chisurf.core.fio.fluorescence.burst_container import analysis_run, write_burst_artifact
+    from chisurf.plugins.core.formats.analysis_path import artifact_name
+    from chisurf.plugins.core.formats.fluorescence.burst_container import analysis_run, write_burst_artifact
 
     # A run of its own, derived from the burst table the HMM read.
     run, parent = analysis_run(source, "h2mm", parameters)
@@ -446,7 +446,7 @@ def write_burst_states(
     burst table itself has: one per measurement, one row per burst **of that
     measurement**, with zeros and ``H2MM Fitted = 0`` for a burst that was not
     analysed. A skipped burst is a row with a sentinel, never an absent row, so
-    :func:`~chisurf.core.fio.fluorescence.legacy_export.export_legacy` can turn
+    :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy` can turn
     the run into a ``bh4`` companion that cannot misalign.
 
     Parameters
@@ -510,8 +510,8 @@ def write_burst_states(
         mean_e[b] = float((occ * fret_arr).sum() / occ.sum()) if occ.sum() else np.nan
         photons[b] = float(seg.size)
 
-    from chisurf.core.fio.fluorescence.burst_container import resolve_source
-    from chisurf.core.fio.fluorescence.burst_tree import RUN_COLUMN
+    from chisurf.plugins.core.formats.fluorescence.burst_container import resolve_source
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import RUN_COLUMN
 
     files = np.asarray(burst_df["First File"]).astype(str)
     # The search each row came from, when it was read from a container: two

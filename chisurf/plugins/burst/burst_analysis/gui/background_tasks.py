@@ -163,7 +163,7 @@ def _relay(task_future, deliver) -> concurrent.futures.Future:
 def start_bva(controller) -> bool:
     """Compute the BVA step's result in a task process; ``False`` when the step cannot run (then
     nothing started). What the controller's own Run does, with the computation elsewhere."""
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
     from chisurf.plugins.burst.burst_bva.core import computation as core
 
     model = controller.model

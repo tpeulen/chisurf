@@ -20,7 +20,7 @@ import pandas as pd
 import pytest
 
 from chisurf.core.datastore import column_names, numeric_column
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.burst.burst_fcs_correlator.core.export import (
     write_fcs_container,
 )

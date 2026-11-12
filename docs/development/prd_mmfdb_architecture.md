@@ -100,7 +100,7 @@ Artifact -> Operation -> Artifact
 - Remove `FluorophoreDatabase` and `FluorescenceDatabase` from the MMFDB public
   API. If unrelated code still needs those names, keep shims outside the MMFDB
   core and mark them for deletion.
-- Remove or replace `chisurf.core.fio.mmcif.db.repository` as an MMFDB authority.
+- Remove or replace `chisurf.plugins.core.formats.mmcif.db.repository` as an MMFDB authority.
   mmCIF/FLR import-export helpers may remain there only if they call
   `chisurf.core.mmfdb.MFDatabase` and do not define a second repository class.
 
@@ -520,7 +520,7 @@ unrelated record.
 - Create canonical schema creation for `mmfdb_*` provenance tables plus accepted
   `flr_*` and PDBx/PDB-IHM domain tables.
 - Remove duplicated old repository/schema authority from
-  `chisurf.core.fio.mmcif.db`; no second `FluorescenceDatabase` or
+  `chisurf.plugins.core.formats.mmcif.db`; no second `FluorescenceDatabase` or
   `FluorophoreDatabase` class may remain as an MMFDB implementation.
 - Replace `fdb.v1.*` registrations with `mmfdb.v1.*` only.
 - Split canonical services from compatibility wrappers.
@@ -627,7 +627,7 @@ unrelated record.
 
 - There is exactly one importable canonical repository class:
   `chisurf.core.mmfdb.MFDatabase`.
-- `chisurf.core.fio.mmcif.db.repository` does not define an MMFDB repository
+- `chisurf.plugins.core.formats.mmcif.db.repository` does not define an MMFDB repository
   class.
 - No production service registration includes `fdb.v1.*`.
 - No canonical MMFDB method dual-writes legacy and canonical tables.

@@ -5,7 +5,7 @@ thing from very different files: a ``(frame, channel, y, x)`` intensity stack
 with named channels. This module is that single seam.
 
 * **Camera / TIFF images** (``.tif``, ``.tiff``) are read through
-  :mod:`chisurf.core.fio.image`, with their axis order taken from the file's
+  :mod:`chisurf.plugins.core.formats.image`, with their axis order taken from the file's
   ImageJ hyperstack metadata rather than guessed.
 * **Photon streams** (``.ptu``, ``.ht3``, …) are turned into images by filling a
   confocal-scan image from the marker records, one channel per detector routing
@@ -129,7 +129,7 @@ def is_photon_stream(path) -> bool:
 
 def _read_image_array(path: str) -> tuple[np.ndarray, str]:
     """Read an image file into ``(array, axes)``."""
-    from chisurf.core.fio.image import read_labelled
+    from chisurf.plugins.core.formats.image import read_labelled
 
     arr, axes = read_labelled(path)
     return np.asarray(arr), axes

@@ -8,7 +8,7 @@ import pytest
 pytest.importorskip("tttrlib")
 pytest.importorskip("mmfdb")
 
-from chisurf.core.fio.curve_set import Curve, CurveSet, write_curve_set  # noqa: E402
+from chisurf.plugins.core.formats.curve_set import Curve, CurveSet, write_curves_container  # noqa: E402
 from chisurf.plugins.core.formats.api import ingest  # noqa: E402
 
 INFO = "\toutput setup\tTAC cal.:\t64.00000000E-3\n\toutput setup\tgreen ch#.[0]:\t1\n\toutput setup\tgreen ch#.[1]:\t0\n"
@@ -22,7 +22,7 @@ def test_drops_are_sorted(tmp_path):
     np.savetxt(fcs, np.column_stack([lag, 1 + 1 / (1 + lag)]))
     pdb.write_text("ATOM      1  CA  ALA A   1       0.000   0.000   0.000  1.00  0.00           C\nEND\n")
     setup = {"detectors": {"G|G": {"chs": [1, 0]}}, "windows": {}}
-    ds = write_curve_set(tmp_path / "s.curves.pto", CurveSet("lab", setup, {"x": "x"},
+    ds = write_curves_container(tmp_path / "s.curves.pto", CurveSet("lab", setup, {"x": "x"},
                          [Curve(np.ones(16), "tcspc_decay", "x", "sample", dx=0.1,
                                 channels=[{"detector": "G|G", "routing_channel": 1}])]))
     items = {i.path.rsplit("/", 1)[-1]: i for i in ingest([info, paired, fcs, pdb, ds])}

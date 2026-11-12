@@ -31,7 +31,7 @@ from tttrlib import (
 import chisurf.core.base
 import chisurf.core.curve
 import chisurf.core.data
-import chisurf.core.fio.fluorescence
+import chisurf.plugins.core.formats.fluorescence
 import chisurf.core.fluorescence
 import chisurf.core.fluorescence.tcspc
 import chisurf.core.settings

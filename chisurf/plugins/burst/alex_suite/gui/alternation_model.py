@@ -126,7 +126,7 @@ def needs_conversion(path: Path) -> bool:
     step produced earlier; folding it again would overwrite a real micro-time with a phase (the one way this step
     can destroy information), so it is checked before, not after. An unreadable file is not converted either.
     """
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     try:
         micro_times = np.asarray(open_tttr(str(path)).micro_times)
@@ -151,7 +151,7 @@ def container_setup(path: Path) -> dict:
     ``detectors``, ``windows``, ``tttr_reading``), so the hub can adopt it through the conversion path
     unchanged. Plain PIE data stores no such definitions and gets ``{}``.
     """
-    from chisurf.core.fio.pto import SUFFIX, Measurement
+    from chisurf.plugins.core.formats.pto import SUFFIX, Measurement
 
     path = Path(path)
     if path.suffix.lower() != SUFFIX:

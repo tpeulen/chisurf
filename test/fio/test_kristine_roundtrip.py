@@ -16,7 +16,7 @@ import pathlib
 import numpy as np
 import pytest
 
-from chisurf.core.fio.fluorescence.fcs.kristine import read_kristine, write_kristine
+from chisurf.plugins.core.formats.fluorescence.fcs.kristine import read_kristine, write_kristine
 
 N_POINTS = 20
 
@@ -115,7 +115,7 @@ def test_a_measured_curve_survives_the_public_writer(tmp_path):
     The curve carries both uncertainties and a mask, which is the combination
     that used to raise from ``np.vstack`` before anything was written.
     """
-    import chisurf.core.fio.fluorescence.fcs as fcs
+    import chisurf.plugins.core.formats.fluorescence.fcs as fcs
 
     if not KRISTINE_COR.exists():
         pytest.skip("Test data not found")

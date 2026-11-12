@@ -56,7 +56,7 @@ def _lysozyme():
     """148L's atoms, or a skip."""
     if not _CACHE.exists():
         pytest.skip("148l is not in the local structure cache")
-    from chisurf.core.fio.structure import coordinates
+    from chisurf.plugins.core.formats.structure import coordinates
 
     return coordinates.read_coordinates(str(_CACHE))
 
@@ -234,7 +234,7 @@ def test_inter_chain_sheets_survive():
     the *bridge* search per segment as well drops it to 28 -- those strands pair
     across chains, and there is nothing in the output to say they went missing.
     """
-    from chisurf.core.fio.structure import coordinates
+    from chisurf.plugins.core.formats.structure import coordinates
 
     path = Path.home() / ".chisurf/structures/chimol/chimol_pdb_1dg3.pdb"
     if not path.exists():

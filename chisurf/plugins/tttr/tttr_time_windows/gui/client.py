@@ -99,7 +99,7 @@ class TimeWindowClient:
         try:
             import numpy as np
 
-            from chisurf.core.fio.staging import open_tttr
+            from chisurf.plugins.core.formats.staging import open_tttr
 
             tttr = open_tttr(str(path), cache=False)  # a file or a container's photon stream
             time_window_s = time_window_ms / 1000.0

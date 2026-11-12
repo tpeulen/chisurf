@@ -19,7 +19,7 @@ and take no fit model. Each reader turns an address (a file, or a member of a co
   look-up table, a kinetic scheme, an IRF or background pattern -- what a tool reads besides the
   measurement.
 
-:func:`reader_for_kind` is how the workspace's one drop (:mod:`chisurf.core.fio.classify`) finds
+:func:`reader_for_kind` is how the workspace's one drop (:mod:`chisurf.plugins.core.formats.classify`) finds
 the reader of what it sorted, and :func:`experiment_for_kind` how a restored project gives a linked
 dataset its experiment back.
 """

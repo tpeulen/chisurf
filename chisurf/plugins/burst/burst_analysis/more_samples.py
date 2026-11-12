@@ -462,7 +462,7 @@ def search_task(handle, path: str, uid: str, container_dir: str) -> str:
     it (a worker of the shared pool): the run goes into *container_dir*, the folder of the
     measurement's analysis container (given, not derived: a worker has a session of its own).
     Returns the run written."""
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
     from chisurf.plugins.burst.burst_selection.gui.model import BurstSelectionModel
 
     from .workflow_context import searched_runs
@@ -538,7 +538,7 @@ def _fuse(recipe: Recipe, run: Path) -> Path:
 
 def _stamp_args(tool: str, run: Path, settings: dict) -> tuple[str, list, dict]:
     """The fingerprint, inputs and parameters the step's own run stamps its result with."""
-    from chisurf.core.fio.fluorescence.burst_manifest import source_inputs
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import source_inputs
     from chisurf.core.runtime import analysis_cache
 
     if tool == "bva":
@@ -654,7 +654,7 @@ def write_recipe(source: str | Path, recipe: Recipe | Calibration, out_dir: str 
     """Write *recipe* (or a batch's :class:`Calibration` of it: its payload and ids as computed
     once) into the container of the measurement *source* (replacing the one written before),
     derived from its photon streams, with the runs it made; returns the container."""
-    from chisurf.core.fio.fluorescence.burst_container import open_measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
 
     if isinstance(recipe, Calibration):
         base, recipe_id, report_id = recipe.payload, recipe.recipe_id, recipe.report_id
@@ -684,7 +684,7 @@ def write_recipe(source: str | Path, recipe: Recipe | Calibration, out_dir: str 
 
 def read_recipe(container: str | Path) -> dict[str, Any]:
     """The recipe a container's runs were made with (``{}``: none written), with its ids."""
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     with Measurement.open(container) as m:
         for obj in m._f.objects():

@@ -166,7 +166,7 @@ def test_a_region_gates_the_scatter_plane_like_the_rectangle_does():
 @pytest.fixture
 def two_channel_tiff(tmp_path):
     """Write a 2-frame, 2-channel TIFF stack and return ``(path, channel_a, channel_b)``."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     signal = _blob_image()
     a = np.stack([signal, signal])
@@ -190,7 +190,7 @@ def test_load_image_stack_reads_tcyx(two_channel_tiff):
 
 def test_load_image_stack_single_plane(tmp_path):
     """A plain 2-D image becomes a one-frame, one-channel stack."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     path = tmp_path / "single.tif"
     imwrite(str(path), _blob_image().astype(np.float32))
@@ -210,7 +210,7 @@ def test_compute_colocalization_on_tiff(two_channel_tiff):
 
 def test_compute_colocalization_needs_two_channels(tmp_path):
     """A single-channel image is rejected with a clear error."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     path = tmp_path / "one.tif"
     imwrite(str(path), _blob_image().astype(np.float32))
@@ -599,7 +599,7 @@ def test_object_analysis_respects_the_roi():
 
 def test_view_model_exposes_the_object_views():
     """The object map and the distance histogram reach the tool."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
     from chisurf.plugins.microscopy.img_coloc.gui.view_model import ColocViewModel
 
     a = _puncta_image([(30, 30), (70, 70), (100, 40)])
@@ -677,7 +677,7 @@ def test_cli_exposes_every_analysis(cli_runner, tmp_path):
     """Costes, the shift profile, the 2-D plane, profiles and objects are all reachable."""
     import json
 
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
     from chisurf.plugins.microscopy.img_coloc.cli import cli
 
     a = _puncta_image([(30, 30), (70, 70), (100, 40)])
@@ -718,7 +718,7 @@ def test_cli_exposes_every_analysis(cli_runner, tmp_path):
 
 def test_cli_rejects_a_single_channel_image(cli_runner, tmp_path):
     """A one-channel file fails loudly instead of reporting nonsense."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
     from chisurf.plugins.microscopy.img_coloc.cli import cli
 
     path = tmp_path / "one.tif"

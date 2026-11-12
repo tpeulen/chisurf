@@ -33,9 +33,9 @@ def burst_run_in_workspace(root: Path, run: str = "runBursts#1"):
     """A demo measurement in the workspace as a session holds it: the photon file (a dataset), and
     a burst run of it in that dataset's analysis container of the project (its child row).
     Returns the run's dataset (``.address``, ``.unique_identifier``)."""
-    from chisurf.core.fio.classify import container_entries
-    from chisurf.core.fio.fluorescence.burst import read_bur_file
-    from chisurf.core.fio.fluorescence.burst_container import deinterleave_bursts
+    from chisurf.plugins.core.formats.classify import container_entries
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+    from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
     from chisurf.core.plugin.workspace_input import register_result
     from chisurf.core.project.analysis import container_dir
     from chisurf.plugins.burst.burst_2cde.tests.demo_folder import build
@@ -144,7 +144,7 @@ def run_columns(run_address) -> list[str]:
     table joined to it -- through ndX's own reader (``ndxplorer.io.pto_reader``), not ChiSurf's."""
     from ndxplorer.io.pto_reader import list_tables, read_container
 
-    from chisurf.core.fio.address import container_of, split_address
+    from chisurf.plugins.core.formats.address import container_of, split_address
 
     container = container_of(run_address)
     _box, run = split_address(str(run_address))

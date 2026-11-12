@@ -205,7 +205,7 @@ def make_app() -> PhotonTableApp:
 def receive_photons(app: PhotonTableApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``photons``): show the records of ``payload["file"]``,
     an address as the workspace hands it (a TTTR file or a container's photon stream)."""
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
     from chisurf.core.plugin.workspace_input import read_address
 
     address = read_address(str(payload["file"]))

@@ -1,7 +1,7 @@
 """Opening DCD trajectories through :class:`TrajectoryFile`.
 
 The coordinates come from ChiSurf's own codecs
-(:mod:`chisurf.core.fio.trajectory`), which are tested against reference files
+(:mod:`chisurf.plugins.core.formats.trajectory`), which are tested against reference files
 elsewhere. What matters here is the wiring: that the loader reaches those
 codecs, pairs them with a topology, and refuses the cases where it cannot.
 
@@ -37,7 +37,7 @@ def trajectory_file():
 
 def _reference(path, kind):
     """Return the coordinates the file itself holds, in ångströms."""
-    from chisurf.core.fio.trajectory import read_dcd
+    from chisurf.plugins.core.formats.trajectory import read_dcd
 
     xyz, _, _ = read_dcd(str(path))
     return xyz  # DCD is already angstroms
@@ -109,7 +109,7 @@ def test_a_trajectory_is_a_base_that_can_be_renamed_and_saved(trajectory_file, t
     ``file_type`` writes coordinates by suffix and ``yaml`` serialises like any
     other Base.
     """
-    from chisurf.core.fio.trajectory import read_dcd
+    from chisurf.plugins.core.formats.trajectory import read_dcd
 
     traj = trajectory_file(str(DCD), topology=str(TOPOLOGY))
     traj.name = "transition"

@@ -107,7 +107,7 @@ def test_calibration_changes_the_units_not_the_physics(movie):
 
 def test_loading_a_missing_channel_is_refused(tmp_path):
     """A channel index past the end must say so, not silently take channel 0."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     path = tmp_path / "stack.tif"
     imwrite(str(path), np.zeros((4, 32, 32), dtype=np.uint16))

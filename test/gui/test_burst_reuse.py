@@ -298,7 +298,7 @@ def test_restart_runs_what_the_gate_would_have_skipped(two_cde, burst_folder, mo
 def test_a_changed_lut_recomputes_every_photon_reading_step(two_cde):
     """The LUT is ambient, so nothing in the panel's settings mentions it."""
     np = pytest.importorskip("numpy")
-    from chisurf.core.fio import lut_context
+    from chisurf.plugins.core.formats import lut_context
 
     lut_context.clear_active_setup_lut()
     before = two_cde.model.analysis_fingerprint()

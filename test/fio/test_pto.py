@@ -21,7 +21,7 @@ import pandas as pd
 import pytest
 
 from chisurf.core.datastore import row_count
-from chisurf.core.fio.pto import (
+from chisurf.plugins.core.formats.pto import (
     PROFILE,
     PROFILE_VERSION,
     Measurement,
@@ -169,8 +169,8 @@ def test_the_reading_seam_accepts_a_container_and_a_member(tmp_path: Path, measu
     form is the part that needed care: only the container is a file, and
     staging must not try to copy the whole address.
     """
-    from chisurf.core.fio.address import split_address
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.address import split_address
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     direct = open_tttr(str(tmp_path / "m000.ptu"))
     for spec in (str(measurement), f"{measurement}/m000.ptu"):
@@ -775,7 +775,7 @@ def test_create_sidecar_raw_file_container(tmp_path: Path):
         # Reading photons directly via open_tttr and tttrlib.TTTR works
         import tttrlib
 
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         tttr_pto = open_tttr(m.source())
         tttr_raw = open_tttr(str(source))

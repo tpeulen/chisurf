@@ -20,8 +20,8 @@ def field():
 
 
 def write_field(path):
-    from chisurf.core.fio.image import imwrite
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.image import imwrite
+    from chisurf.plugins.core.formats.pto import Measurement
 
     imwrite(path, field().astype(np.uint16), axes="YX")
     with Measurement.create(path, artifact_kind="image_data"):
@@ -61,7 +61,7 @@ assert 'qtpy' not in sys.modules
 
 
 def test_background_preview_roi_export_and_failure_rows(tmp_path):
-    from chisurf.core.fio.fluorescence.region_container import list_region_sets
+    from chisurf.plugins.core.formats.fluorescence.region_container import list_region_sets
     from chisurf.core.roi import RectangleROI
     from chisurf.plugins.microscopy.spot_finder.gui.app import make_app
 
@@ -209,7 +209,7 @@ assert not app.job.thread.is_alive(),'write timed out'
 app.job.poll()
 assert not app.job.error,app.job.error
 assert app.model.run_rows[0].status=='ok',app.model.run_rows[0].reason
-from chisurf.core.fio.fluorescence.region_container import read_regions,list_region_sets
+from chisurf.plugins.core.formats.fluorescence.region_container import read_regions,list_region_sets
 assert list_region_sets(app.model.files[0])==['spots']
 assert int(read_regions(app.model.files[0]).labels.max())==4
 assert 'qtpy' not in sys.modules

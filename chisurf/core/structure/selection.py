@@ -393,7 +393,7 @@ def selection_mask(atoms: np.ndarray, expression: str) -> np.ndarray:
     ----------
     atoms : numpy.ndarray
         ChiSurf's structured atom array (see
-        :mod:`chisurf.core.fio.structure.coordinates`).
+        :mod:`chisurf.plugins.core.formats.structure.coordinates`).
     expression : str
         Selection expression.
 

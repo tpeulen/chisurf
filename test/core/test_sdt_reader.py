@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from chisurf.core.experiments.tcspc.sdt_reader import SDTReader
-from chisurf.core.fio.fluorescence.sdtfile import SdtFile
+from chisurf.plugins.core.formats.fluorescence.sdtfile import SdtFile
 
 SDT = Path(__file__).resolve().parents[1] / "data/tcspc/BH_SDT/140507p.sdt"
 DT_NS = 0.019537081674680934

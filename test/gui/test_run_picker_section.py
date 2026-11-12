@@ -9,8 +9,8 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import store_from_arrays
-from chisurf.core.fio.analysis_path import is_container_path, read_tables
-from chisurf.core.fio.fluorescence.burst_container import container_for, write_burst_artifact
+from chisurf.plugins.core.formats.analysis_path import is_container_path, read_tables
+from chisurf.plugins.core.formats.fluorescence.burst_container import container_for, write_burst_artifact
 from chisurf.plugins.core.pto_inspector.core import (
     RUN_PICKER_SECTION,
     RunPickerMixin,

@@ -16,8 +16,8 @@ from __future__ import annotations
 
 import numpy as np
 
-import chisurf.core.fio
-import chisurf.core.fio.structure.coordinates
+import chisurf.plugins.core.formats
+import chisurf.plugins.core.formats.structure.coordinates
 import chisurf.core.parameter
 import chisurf.core.structure
 from chisurf.core.parameter import ParameterGroup

@@ -142,7 +142,7 @@ def test_cli_convert_end_to_end(tmp_path: pathlib.Path):
 
     # the burst table and both MLE companions landed, de-interleaved: the stem
     # holds 6 bursts, each preceded by a zero filler row in the legacy files
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     with Measurement.open(container) as m:
         tables = {o.name: o.uid for o in m.artifacts(artifact_kind="burst_table")}

@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[1] / "chisurf"
 
 def test_a_curve_has_one_shape_wherever_it_is_written():
     """x, y and — when they carry information — ex, ey and the mask."""
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     assert Measurement.CURVE_COLUMNS == ("x", "y", "ex", "ey", "mask")
 
@@ -73,7 +73,7 @@ def test_an_absent_uncertainty_is_not_written_as_zeros(tmp_path: Path):
     make it.
     """
     from chisurf.core.data import DataCurve
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     x = np.linspace(0.0, 1.0, 32)
     curve = DataCurve(x=x, y=np.ones_like(x))
@@ -95,7 +95,7 @@ def test_a_curve_says_what_its_axes_are_in(tmp_path: Path):
     off by a factor of a million.
     """
     from chisurf.core.data import DataCurve
-    from chisurf.core.fio.pto import Measurement
+    from chisurf.plugins.core.formats.pto import Measurement
 
     curve = DataCurve(x=np.logspace(-3, 3, 64), y=np.linspace(1.4, 1.0, 64))
     curve.name = "correlation"
@@ -117,10 +117,10 @@ def test_the_readers_say_what_they_read():
     """A reader that knows the axis must record it — that is where the
     knowledge is, and the only place it exists.
     """
-    fcs = (ROOT / "core" / "fio" / "fluorescence" / "fcs" / "__init__.py").read_text()
+    fcs = (ROOT / "plugins" / "core" / "formats" / "fluorescence" / "fcs" / "__init__.py").read_text()
     assert 'curve.X_UNITS = "milliseconds"' in fcs
 
-    tcspc = (ROOT / "core" / "fio" / "fluorescence" / "tcspc.py").read_text()
+    tcspc = (ROOT / "plugins" / "core" / "formats" / "fluorescence" / "tcspc.py").read_text()
     assert 'curve.X_UNITS = "nanoseconds"' in tcspc
 
 
@@ -130,12 +130,12 @@ def test_the_readers_say_what_they_read():
 #: either a legacy format kept because another program reads it, or an export
 #: the user asks for by name — not a way for ChiSurf to save its own work.
 CURVE_EXPORT_ALLOWLIST = {
-    "core/fio/ascii.py",  # generic x/y export
-    "core/fio/vv_vh.py",  # the historic stacked decay
-    "core/fio/fluorescence/fcs/kristine.py",  # read by other groups' tools
-    "core/fio/fluorescence/fcs/fcs_yaml.py",  # multi-curve export
-    "core/fio/fluorescence/fcs/china.py",  # MATLAB export
-    "core/fio/fluorescence/fcs/__init__.py",  # dispatches the above
+    "plugins/core/formats/ascii.py",  # generic x/y export
+    "plugins/core/formats/vv_vh.py",  # the historic stacked decay
+    "plugins/core/formats/fluorescence/fcs/kristine.py",  # read by other groups' tools
+    "plugins/core/formats/fluorescence/fcs/fcs_yaml.py",  # multi-curve export
+    "plugins/core/formats/fluorescence/fcs/china.py",  # MATLAB export
+    "plugins/core/formats/fluorescence/fcs/__init__.py",  # dispatches the above
 }
 
 
@@ -179,6 +179,6 @@ def test_reading_many_formats_is_not_the_problem():
     ChiSurf reads a dozen FCS formats and should; six of them cannot write at
     all, which is exactly the right shape for an import path.
     """
-    fcs_dir = ROOT / "core" / "fio" / "fluorescence" / "fcs"
+    fcs_dir = ROOT / "plugins" / "core" / "formats" / "fluorescence" / "fcs"
     readers = [p for p in fcs_dir.glob("*.py") if re.search(r"^def read", p.read_text(), re.M)]
     assert len(readers) >= 8, "the FCS import paths should not be shrinking"

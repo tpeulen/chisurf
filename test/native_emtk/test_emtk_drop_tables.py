@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from emtk.testing import Driver
 
-from chisurf.core.fio.classify import classify
+from chisurf.plugins.core.formats.classify import classify
 from test.native_emtk.test_emtk_shell_fits import (  # noqa: F401  (the fixture and the helpers)
     _idle,
     _settle,

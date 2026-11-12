@@ -27,7 +27,7 @@ class _Tttr:
 
 
 def _patch(monkeypatch, micro):
-    import chisurf.core.fio.staging as staging
+    import chisurf.plugins.core.formats.staging as staging
 
     monkeypatch.setattr(staging, "open_tttr", lambda *_a, **_k: _Tttr(micro))
 
@@ -46,7 +46,7 @@ def test_data_that_already_has_a_micro_time_is_left_alone(monkeypatch):
 
 def test_an_unreadable_file_is_not_converted(monkeypatch):
     """Unknown is not "needs folding": refuse rather than rewrite blindly."""
-    import chisurf.core.fio.staging as staging
+    import chisurf.plugins.core.formats.staging as staging
 
     def _raise(*_a, **_k):
         raise OSError("no such file")

@@ -131,7 +131,7 @@ def test_filtering_through_the_ui_keeps_exactly_the_frames_without_a_clash(
 ):
     from scipy.spatial.distance import pdist
 
-    from chisurf.core.fio.trajectory.dcd import read_times
+    from chisurf.plugins.core.formats.trajectory.dcd import read_times
     from chisurf.core.structure import trajectory_data as md
 
     source, top = small_trajectory / "small.dcd", small_trajectory / "topol.pdb"

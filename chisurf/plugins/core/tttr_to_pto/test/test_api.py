@@ -57,7 +57,7 @@ def test_convert_keeps_source_when_verification_would_fail(tmp_path, monkeypatch
     Simulates a container that fails its own checksum check by making
     ``Measurement.verify`` report a problem; the source must survive.
     """
-    from chisurf.core.fio.pto import Measurement, PtoMfdbError
+    from chisurf.plugins.core.formats.pto import Measurement, PtoMfdbError
 
     source = tmp_path / SPC.name
     source.write_bytes(SPC.read_bytes())
@@ -79,7 +79,7 @@ def test_extract_recovers_the_original_bytes(tmp_path):
     source.unlink()  # only the container is left
 
     # disassemble() also writes the container's self-describing README object
-    # (see chisurf.core.fio.pto.Measurement) alongside the instrument file.
+    # (see chisurf.plugins.core.formats.pto.Measurement) alongside the instrument file.
     recovered = api.extract(container)
     [instrument_file] = [p for p in recovered if p.name == source.name]
 

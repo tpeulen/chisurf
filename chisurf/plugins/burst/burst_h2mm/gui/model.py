@@ -332,7 +332,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
         A run only counts while it belongs to the container the data field names,
         so pointing the field somewhere else is not undone by an earlier choice.
         """
-        from chisurf.core.fio.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
 
         if (
             self.run_path
@@ -343,7 +343,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
 
     def container_path(self) -> str:
         """The ``.pto`` behind :meth:`input_path`, or ``""`` when the input is a folder."""
-        from chisurf.core.fio.analysis_path import split_container_path
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
 
         container, _run = split_container_path(self.input_path())
         return str(container) if container is not None else ""
@@ -361,7 +361,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
     # -- actions (run on a snapshot through SnapshotJob) ------------------------------------------------------ #
     def input_files(self) -> list:
         """Everything the fit reads: the burst tables and the raw photons they name."""
-        from chisurf.core.fio.fluorescence.burst_manifest import source_inputs
+        from chisurf.plugins.core.formats.fluorescence.burst_manifest import source_inputs
 
         if not self.data_folder:
             return []

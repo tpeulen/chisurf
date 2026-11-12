@@ -21,7 +21,7 @@ SIZES = {"normal": (760, 620), "narrow": (440, 620)}
 
 def _peptide(tmp_dir: Path, n_res: int = 3, n_frames: int = 4):
     """Write a small ALA-peptide DCD + PDB; returns (dcd, pdb) paths."""
-    from chisurf.core.fio.trajectory import write_dcd
+    from chisurf.plugins.core.formats.trajectory import write_dcd
     from chisurf.core.structure import trajectory_data as md
 
     dcd = tmp_dir / "peptide.dcd"

@@ -49,7 +49,7 @@ def seed_user(db_path):
     """A fresh MMFDB has no row for the active user and the first save would be lost."""
     from mmfdb.repository import MFDatabase
 
-    from chisurf.core.fio import setup_store
+    from chisurf.plugins.core.formats import setup_store
 
     db = MFDatabase(db_path)
     db.ensure_user(setup_store.resolve_active_user_id())
@@ -60,7 +60,7 @@ def seed_user(db_path):
 def add_calibration(db_path, name):
     from mmfdb.repository import MFDatabase
 
-    from chisurf.core.fio import setup_store
+    from chisurf.plugins.core.formats import setup_store
 
     user = setup_store.resolve_active_user_id()
     db = MFDatabase(db_path)

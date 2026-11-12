@@ -22,7 +22,7 @@ def _dataset(i: int) -> dict:
 
 
 def test_write_then_read_gives_the_same_curves(tmp_path):
-    from chisurf.core.fio.fluorescence.fcs.fcs_yaml import read_yaml, write_yaml
+    from chisurf.plugins.core.formats.fluorescence.fcs.fcs_yaml import read_yaml, write_yaml
 
     path = str(tmp_path / "curves.yaml")
     written = [_dataset(0), _dataset(1)]
@@ -35,7 +35,7 @@ def test_write_then_read_gives_the_same_curves(tmp_path):
 
 
 def test_a_dataset_without_its_curve_is_refused(tmp_path):
-    from chisurf.core.fio.fluorescence.fcs.fcs_yaml import read_yaml
+    from chisurf.plugins.core.formats.fluorescence.fcs.fcs_yaml import read_yaml
 
     path = tmp_path / "broken.yaml"
     path.write_text("- measurement_id: x\n")

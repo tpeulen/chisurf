@@ -185,7 +185,7 @@ def with_source_column(table, source) -> Any:
     """
     # Through the frame boundary: the docstring accepts a frame and `as_store`
     # refuses one, so the conversion belongs here rather than in the caller.
-    from chisurf.core.fio.fluorescence.burst_container import as_table
+    from chisurf.plugins.core.formats.fluorescence.burst_container import as_table
 
     table = as_store(as_table(table))
     names = column_names(table)
@@ -414,7 +414,7 @@ def resolve_labels(settings: RegionMleSettings, shape) -> np.ndarray:
 
 def _labels_from_path(source, region_set: str) -> np.ndarray:
     """Read a label image from a container's detection, or from an image file."""
-    from chisurf.core.fio.fluorescence.region_container import (
+    from chisurf.plugins.core.formats.fluorescence.region_container import (
         list_region_sets,
         read_regions,
     )
@@ -430,7 +430,7 @@ def _labels_from_path(source, region_set: str) -> np.ndarray:
 
     path = Path(source)
     if path.suffix.lower() in (".tif", ".tiff"):
-        from chisurf.core.fio.image import imread
+        from chisurf.plugins.core.formats.image import imread
 
         return np.asarray(imread(path))
     regions = load_regions(str(path), crop=False)

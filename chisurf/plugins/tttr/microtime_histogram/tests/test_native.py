@@ -185,7 +185,7 @@ def test_native_histogram_background_snapshot_cancel_and_clear(tmp_path):
 def test_native_real_ptu_polarized_histogram_matches_installed_reader(tmp_path):
     import pytest
 
-    from chisurf.core.fio.staging import open_tttr
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     source = Path(__file__).resolve().parents[5] / "test/data/clsm/Leica_SP5.ptu"
     if not source.is_file():

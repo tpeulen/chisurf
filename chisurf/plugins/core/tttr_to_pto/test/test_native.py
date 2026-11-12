@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.core.tttr_to_pto.gui.app import TttrToPtoApp
 
 DATA = (

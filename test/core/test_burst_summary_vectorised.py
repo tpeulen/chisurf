@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import column_names
-from chisurf.core.fio.fluorescence.burst import DETECTOR_SENTINEL, generate_burst_dataframe
+from chisurf.plugins.core.formats.fluorescence.burst import DETECTOR_SENTINEL, generate_burst_dataframe
 
 
 class _Header:

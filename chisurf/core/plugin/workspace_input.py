@@ -20,7 +20,7 @@ whether the shared detector setup comes along (``with_setup``). Everything else 
   (:func:`input_section`, :class:`WorkspaceInputMixin`, :func:`with_workspace_input`);
 * what the plugin writes goes back into the workspace with :func:`register_result`.
 
-A payload value is an **address** (:mod:`chisurf.core.fio.address`): a linked dataset's file or
+A payload value is an **address** (:mod:`chisurf.plugins.core.formats.address`): a linked dataset's file or
 container member (``m000.pto/m000.spc``, ``m000.pto/<run>``), or ``@<uid>`` for a dataset that lives
 only in the session (a decay read from a text file, a fitted curve). The receive hook resolves it
 with :func:`resolve_dataset` / :func:`read_address`. This module imports no toolkit.

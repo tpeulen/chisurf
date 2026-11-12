@@ -7,7 +7,7 @@ tags: [reference, file-formats, tcspc, decay, python]
 
 # Becker & Hickl File Readers
 
-`chisurf.core.fio.fluorescence` exports two readers for files written by
+`chisurf.plugins.core.formats.fluorescence` exports two readers for files written by
 Becker & Hickl SPCM software:
 
 - `SdtFile` — `.sdt` files: TCSPC histograms (decays, or decay images) plus the
@@ -22,7 +22,7 @@ In the GUI, an `.sdt` file is opened through the TCSPC data reader
 ## Usage
 
 ```python
-from chisurf.core.fio.fluorescence import BeckerHicklSetReader, SdtFile
+from chisurf.plugins.core.formats.fluorescence import BeckerHicklSetReader, SdtFile
 
 sdt = SdtFile("test/data/tcspc/BH_SDT/140507p.sdt")
 decay = sdt.data[0]   # counts, shape (1, 1024) for this point measurement

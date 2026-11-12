@@ -97,7 +97,7 @@ core.export_burst_folder("m000.pto", "out_folder") # every file written
 core.export_alex_csvs("m000.pto/burstwise", "out_folder/m000_alex", sample="dsDNA")
 ```
 
-`export_burst_folder` is `chisurf.core.fio.fluorescence.legacy_export.export_legacy`.
+`export_burst_folder` is `chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy`.
 The PTO inspector's **Export legacy (Seidel/Margarita)** button and
 `csc csg_pto_inspect export-legacy m000.pto out_folder` call the same writer.
 `alex-csvs` takes a run inside a container (`m000.pto/<run>`) or an exported
@@ -196,7 +196,7 @@ collapsed, which a screenshot of an empty table would not have told you.
 
 ## See also
 
-- {src}`chisurf/plugins/burst/burst_h2mm/core/export.py`, `chisurf/core/fio/fluorescence/legacy_export.py`, `chisurf/plugins/core/legacy_export/`, `chisurf/plugins/burst/bid_to_analysis/`.
+- {src}`chisurf/plugins/burst/burst_h2mm/core/export.py`, `chisurf/plugins/core/formats/fluorescence/legacy_export.py`, `chisurf/plugins/core/legacy_export/`, `chisurf/plugins/burst/bid_to_analysis/`.
 - What the legacy export writes and loses: {doc}`../concepts/legacy_export`.
 - The companion contract the export keeps: `okf/subsystems/burst-companions.md`.
 - What the index ranges being exported mean: [timestamps and bursts](33_timestamps_and_bursts.md).

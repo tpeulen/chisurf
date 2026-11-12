@@ -271,7 +271,7 @@ def apply_analysis_settings_to_wizard(wizard: Any, settings: Any) -> list[str]:
     :func:`analysis_settings_from_wizard`.
 
     A burst-analysis folder records the settings it ran with
-    (:mod:`chisurf.core.fio.fluorescence.burst_manifest`), which is only half a
+    (:mod:`chisurf.plugins.core.formats.fluorescence.burst_manifest`), which is only half a
     reproducible result: reading them back into the tool is the other half.
     Accepts either an :class:`AnalysisSettings` or the plain mapping the
     manifest stores.
@@ -411,7 +411,7 @@ def apply_analysis_folder(wizard: Any, folder: Any) -> list[str]:
         manifest -- one written before manifests existed -- returns a single
         explanatory note rather than raising.
     """
-    from chisurf.core.fio.fluorescence.burst_manifest import restore_settings
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import restore_settings
 
     stored = restore_settings(folder)
     if not stored:
@@ -552,7 +552,7 @@ def burst_rows_for_display(df):
     """
     # Converted at the entry: the branches below reach for `take_where`, and the
     # store-only helpers refuse a frame. Callers still hand this one either.
-    from chisurf.core.fio.fluorescence.burst_container import as_table
+    from chisurf.plugins.core.formats.fluorescence.burst_container import as_table
 
     df = as_table(df)
     names = column_names(df)

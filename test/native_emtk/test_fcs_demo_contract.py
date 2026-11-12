@@ -125,7 +125,7 @@ def test_demo_physical_events_match_declared_generator(module_name, tmp_path):
     path = module.make_demo(tmp_path / "demo")
     expected = module.photon_stream(module.DEMO["seed"])
     if hasattr(module, "CONTAINER_NAME"):
-        from chisurf.core.fio.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr
 
         stream = open_tttr(path, None)  # the photons live inside the container
     else:

@@ -155,7 +155,7 @@ def test_a_burst_table_that_cannot_be_read_says_so_and_the_app_is_not_stuck(app,
 
 
 def test_a_burst_table_comes_from_the_workspace_not_a_dialog_or_drop(app, bursts):
-    from chisurf.core.fio.classify import classify
+    from chisurf.plugins.core.formats.classify import classify
     from chisurf.plugins.burst.accurate_fret.gui.app import receive_bursts
 
     strings = draw(app, frames=3).strings

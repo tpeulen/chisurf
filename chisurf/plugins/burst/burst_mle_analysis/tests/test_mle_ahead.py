@@ -17,7 +17,7 @@ from .test_mle_restored_inputs import fresh_session, inputs, set_window  # noqa:
 def _photons_and_table(container_run: Path):
     """The demo's photon file and the bursts of its run, as the search ahead hands them over."""
     from chisurf.core.datastore import column_names, concat_stores
-    from chisurf.core.fio.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
 
     table, container = engine.read_burst_container(container_run)
     keep = [c for c in column_names(table) if not c.startswith("_") and c != "burst_file"]

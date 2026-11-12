@@ -17,7 +17,7 @@ import pathlib
 import numpy as np
 import pytest
 
-from chisurf.core.fio.structure.coordinates import parse_pdb_native, read_coordinates
+from chisurf.plugins.core.formats.structure.coordinates import parse_pdb_native, read_coordinates
 
 PDB_DIR = (
     pathlib.Path(__file__).resolve().parents[2]

@@ -11,7 +11,7 @@ import numpy as np
 
 
 def test_vv_vh_roundtrip_split_channels():
-    module_path = Path(__file__).resolve().parents[2] / "chisurf" / "core" / "fio" / "vv_vh.py"
+    module_path = Path(__file__).resolve().parents[2] / "chisurf" / "plugins" / "core" / "formats" / "vv_vh.py"
     spec = importlib.util.spec_from_file_location("vv_vh_local", module_path)
     vv_vh = importlib.util.module_from_spec(spec)
     assert spec is not None and spec.loader is not None
@@ -68,7 +68,7 @@ def test_vv_vh_spectrum_equals_concatenated_components():
 
 
 def test_vv_vh_rebin_reshape_groups_are_stable():
-    module_path = Path(__file__).resolve().parents[2] / "chisurf" / "core" / "fio" / "vv_vh.py"
+    module_path = Path(__file__).resolve().parents[2] / "chisurf" / "plugins" / "core" / "formats" / "vv_vh.py"
     spec = importlib.util.spec_from_file_location("vv_vh_local", module_path)
     vv_vh = importlib.util.module_from_spec(spec)
     assert spec is not None and spec.loader is not None
@@ -104,7 +104,7 @@ def test_vv_vh_rebin_reshape_groups_are_stable():
 
 
 def _load_vv_vh():
-    module_path = Path(__file__).resolve().parents[2] / "chisurf" / "core" / "fio" / "vv_vh.py"
+    module_path = Path(__file__).resolve().parents[2] / "chisurf" / "plugins" / "core" / "formats" / "vv_vh.py"
     spec = importlib.util.spec_from_file_location("vv_vh_local_footer", module_path)
     vv_vh = importlib.util.module_from_spec(spec)
     assert spec is not None and spec.loader is not None

@@ -323,7 +323,7 @@ def write_2cde_container(
         it) receives every row; a burst folder is where relative ``First File``
         names are resolved from, so the container lands beside the instrument
         file rather than in the working directory. A ``…4`` companion is no
-        longer written -- :func:`~chisurf.core.fio.fluorescence.legacy_export.export_legacy`
+        longer written -- :func:`~chisurf.plugins.core.formats.fluorescence.legacy_export.export_legacy`
         produces it on request.
 
     Returns
@@ -332,7 +332,7 @@ def write_2cde_container(
         The containers written.
     """
     from chisurf.core.datastore import take_columns
-    from chisurf.core.fio.fluorescence.burst_container import (
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
         as_table,
         destination_for,
         run_column,

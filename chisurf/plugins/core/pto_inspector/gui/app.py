@@ -16,7 +16,7 @@ from emtk.view_form import draw_form
 from emtk.widgets.data_table import TableBinding, draw_table
 
 from chisurf.core.datastore import column_names, column_values, write_csv_table
-from chisurf.core.fio.pto import Measurement
+from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.emtk.node_editor.control import GraphControl, NodeContentRenderer
 from chisurf.emtk.node_editor.document import GraphDocument
@@ -698,7 +698,7 @@ def receive_containers(app: PtoInspectorApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``containers``): open what ``payload["files"]``
     names -- a photon stream or burst run of a ``.pto`` opens that container; vendor photon files
     are offered for packing into a new one."""
-    from chisurf.core.fio.address import container_of
+    from chisurf.plugins.core.formats.address import container_of
     from chisurf.core.plugin.workspace_input import read_address
 
     given = payload["files"]

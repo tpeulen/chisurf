@@ -1,6 +1,6 @@
 """Polarised reference decays with a known G, so the G-factor calculator can be learnt without user files.
 
-``make_demo(folder)`` writes four stacked VV/VH files (:func:`chisurf.core.fio.write_vv_vh`, ``dt`` in the
+``make_demo(folder)`` writes four stacked VV/VH files (:func:`chisurf.plugins.core.formats.write_vv_vh`, ``dt`` in the
 header): ``gfactor_fast.dat`` (a dye that depolarises within the pulse, rho 0.2 ns), ``gfactor_slow.dat``
 (a slow protein, rho 16 ns) and two batch decays (rho 8 ns and 30 ns). Every decay has one lifetime of
 4 ns convolved with a Gaussian pulse at 5 ns, r0 0.38, no polarisation mixing (l1 = l2 = 0), a constant
@@ -120,7 +120,7 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> dict[st
         The file paths by key (see :func:`paths`); the JSON sidecar beside them records the settings
         and the true G.
     """
-    from chisurf.core.fio import write_vv_vh
+    from chisurf.plugins.core.formats import write_vv_vh
 
     folder = demo_folder() if folder is None else Path(folder)
     files = paths(folder)

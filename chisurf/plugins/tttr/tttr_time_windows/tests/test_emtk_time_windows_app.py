@@ -45,7 +45,7 @@ def test_process_writes_windows_that_tile_the_photon_stream(app, tmp_path):
     import numpy as np
 
     from chisurf.core.datastore import row_count
-    from chisurf.core.fio.fluorescence.burst_tree import read_burst_table
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
 
     tttrlib = pytest.importorskip("tttrlib")
     if not PTU.exists():

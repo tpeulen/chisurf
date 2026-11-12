@@ -22,7 +22,7 @@ def release_process_caches() -> None:
     # The shared reader cache behind ``staging.open_tttr`` (CLSM, drift, calibration, ...):
     # up to 512 MB plus the newest file, whatever its size (2026-10-20 resource record:
     # +514 MB from one img_drift test, still resident in the next module).
-    staging = sys.modules.get("chisurf.core.fio.staging")
+    staging = sys.modules.get("chisurf.plugins.core.formats.staging")
     if staging is not None:
         staging.clear_tttr_cache()
     gc.collect()

@@ -118,7 +118,7 @@ def read_polarized(path, vh_path=None, channel_width: float | None = None) -> Po
         raise ValueError(
             f"{pathlib.Path(path).name} has one decay (time, counts); give the VH channel too"
         )
-    from chisurf.core.fio.vv_vh import read_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import read_vv_vh
 
     channels, meta = read_vv_vh(path, split=True, return_metadata=True)
     if isinstance(channels, tuple):
@@ -874,7 +874,7 @@ def write_demo(folder) -> tuple[pathlib.Path, pathlib.Path]:
     tuple of pathlib.Path
         ``(decay_file, irf_file)``.
     """
-    from chisurf.core.fio.vv_vh import write_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
     folder = pathlib.Path(folder)
     folder.mkdir(parents=True, exist_ok=True)

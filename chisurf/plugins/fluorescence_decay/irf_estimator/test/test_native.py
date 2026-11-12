@@ -48,7 +48,7 @@ def test_native_estimate_background_applied_once(tmp_path):
 
 
 def test_native_load_preserves_even_single_channel_files(tmp_path):
-    from chisurf.core.fio.vv_vh import write_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
     path = tmp_path / "single.dat"
     write_vv_vh(path, vm=np.arange(32.0) + 1, metadata={"dt": 0.2})

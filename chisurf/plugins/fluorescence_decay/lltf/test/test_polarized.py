@@ -139,7 +139,7 @@ def test_calibration_given_over_data_over_settings():
 
 def test_every_input_form_reads_the_same_pair(tmp_path):
     from chisurf.core.data import DataCurve, DataCurveGroup
-    from chisurf.core.fio.vv_vh import write_vv_vh
+    from chisurf.plugins.core.formats.vv_vh import write_vv_vh
 
     pair = P.simulate_vv_vh(IRF, DT, [4.0], None, [(0.3, 2.0)], 1.2, 0.01, 0.02, 1e5, 3)
     write_vv_vh(

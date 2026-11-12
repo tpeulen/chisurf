@@ -550,7 +550,7 @@ def write_container(
         Path of the container written.
     """
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.core.fio.fluorescence.burst_container import write_burst_artifact
+    from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
 
     columns: dict[str, np.ndarray] = {
         "Burst Index": np.arange(len(result.efficiency), dtype=np.int64),

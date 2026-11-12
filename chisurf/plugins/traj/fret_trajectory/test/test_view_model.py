@@ -21,7 +21,7 @@ def _fret_trajectory(path, n_frames: int = 5) -> str:
     longer read what it wrote. Built on ChiSurf's own writers there is nothing
     left to skip on.
     """
-    from chisurf.core.fio.trajectory import DCDWriter
+    from chisurf.plugins.core.formats.trajectory import DCDWriter
     from chisurf.core.structure.topology import Topology, element
 
     path = pathlib.Path(path)
@@ -149,7 +149,7 @@ def test_calc_without_dipoles_uses_fixed_kappa2(tmp_path):
     assert result.shape == (n_frames, 6)
     # RDA is the donor-acceptor distance in the coordinates' own unit (Å); a
     # ×10 left from the nanometre days inflated it and every rate after it.
-    from chisurf.core.fio.trajectory import read_dcd
+    from chisurf.plugins.core.formats.trajectory import read_dcd
 
     xyz, _, _ = read_dcd(str(source))
     np.testing.assert_allclose(

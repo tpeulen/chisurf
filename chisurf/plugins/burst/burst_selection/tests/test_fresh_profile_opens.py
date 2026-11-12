@@ -3,7 +3,7 @@
 A new installation has an empty MMFDB with no row for the active user. Opening the tool imports the legacy JSON
 setups into MMFDB, and that first write used to fail with ``FOREIGN KEY constraint failed`` (the setup row
 references a user that did not exist), so the tool did not open. The store now creates the user row first
-(``chisurf.core.fio.setup_store.save_setup_row``); this test drives the whole tool in a clean process, because
+(``chisurf.plugins.core.formats.setup_store.save_setup_row``); this test drives the whole tool in a clean process, because
 ``DETECTOR_SETUPS_FILE`` and the database path are resolved from the settings directory at import time.
 """
 

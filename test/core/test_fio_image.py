@@ -1,4 +1,4 @@
-"""Tests for the one image-I/O seam, :mod:`chisurf.core.fio.image`.
+"""Tests for the one image-I/O seam, :mod:`chisurf.plugins.core.formats.image`.
 
 The seam replaced ``tifffile`` and ``imageio``, so what matters is not only that
 it round-trips arrays but that it still answers the question those two were
@@ -16,7 +16,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from chisurf.core.fio import image
+from chisurf.plugins.core.formats import image
 
 
 def _stack(shape, seed=0):

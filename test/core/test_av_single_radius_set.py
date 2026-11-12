@@ -18,7 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2] / "chisurf"
 #: Radius tables that are deliberately not an AV's obstacle set.
 ALLOWED = {
     # PyMOL's element radii: what the structure viewer draws a sphere with.
-    "core/fio/structure/elements.py",
+    "plugins/core/formats/structure/elements.py",
 }
 
 #: A module-level radius table: ``VDW_RADII = {``, ``BONDI_RADII: dict = {`` ...

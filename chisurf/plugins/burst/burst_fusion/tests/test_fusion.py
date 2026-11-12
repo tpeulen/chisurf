@@ -17,7 +17,7 @@ import pytest
 from tttrlib import micro_time_windows, setup_gates
 
 from chisurf.core.datastore import column_names, numeric_column, row_count
-from chisurf.core.fio.fluorescence.burst import read_bur_file
+from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
 from chisurf.plugins.burst.burst_fusion.api.models import FusionSettings
 from chisurf.plugins.burst.burst_fusion.core.fusion import (
     FusionError,
@@ -152,7 +152,7 @@ def test_fused_bursts_span_their_fragments(folder):
 
 def test_fusion_results_land_in_the_measurement_container(folder):
     """No companion is written: the run goes into the measurement's `.pto`."""
-    from chisurf.core.fio.analysis_path import list_runs, read_tables
+    from chisurf.plugins.core.formats.analysis_path import list_runs, read_tables
 
     result = analyze(folder, FusionSettings(threshold=0.5))
     out = write_fused_analysis(result, detectors=DETECTORS, windows=WINDOWS)

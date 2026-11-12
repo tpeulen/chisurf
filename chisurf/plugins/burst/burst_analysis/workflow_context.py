@@ -120,7 +120,7 @@ class BurstWorkflowContext:
 
     def set_burst_folder(self, folder: Path) -> None:
         """Adopt *folder* (a burst-analysis folder or a ``.pto`` container) as the bursts the later steps read."""
-        from chisurf.core.fio.analysis_path import is_container_path
+        from chisurf.plugins.core.formats.analysis_path import is_container_path
 
         folder = Path(folder)
         self.burst_folder = folder
@@ -190,7 +190,7 @@ def materialize_handoff(
     if not raw_files:
         return None
 
-    from chisurf.core.fio.pto import SUFFIX
+    from chisurf.plugins.core.formats.pto import SUFFIX
 
     containers = [p for p in raw_files if p.suffix.lower() == SUFFIX]
     if containers and len(containers) == len(raw_files):
@@ -226,7 +226,7 @@ def materialize_handoff(
 
 def searched_runs(result: Any, files) -> list[Path]:
     """The container runs (``m.pto/<run>``) a burst search wrote, in the order of *files*."""
-    from chisurf.core.fio.analysis_path import is_container_path
+    from chisurf.plugins.core.formats.analysis_path import is_container_path
 
     by_file = (result or {}).get("output_paths_by_file") or {} if isinstance(result, dict) else {}
     runs = []
@@ -263,7 +263,7 @@ def burst_sources(context: BurstWorkflowContext) -> list[Path]:
     paths: a loose ``.bur``, or a container run addressed like a folder (``m000.pto/sliding_window_All 0.1500#60``),
     which every burst reader in ChiSurf understands.
     """
-    from chisurf.core.fio.fluorescence import burst_tree
+    from chisurf.plugins.core.formats.fluorescence import burst_tree
 
     def _runs(container: Path) -> list[Path]:
         """The newest usable run of *container* (the whole container when it has none)."""
@@ -309,7 +309,7 @@ def analysis_path(context: BurstWorkflowContext) -> Path | None:
     folder = context.burst_folder
     if folder is None:
         return None
-    from chisurf.core.fio.fluorescence import burst_tree
+    from chisurf.plugins.core.formats.fluorescence import burst_tree
 
     if folder.suffix.lower() != burst_tree.SUFFIX:
         return folder

@@ -682,7 +682,7 @@ class FileReplaySource(PhotonSource):
     def __init__(self, path, *, speed: float = 1.0, realtime: bool = True, batch_s: float = 0.1):
         self.path = str(path)
         try:
-            from chisurf.core.fio.staging import open_tttr
+            from chisurf.plugins.core.formats.staging import open_tttr
 
             self._tttr = open_tttr(self.path)
         except Exception:  # noqa: BLE001 - a plain file opens directly

@@ -110,7 +110,7 @@ def psf_stack() -> np.ndarray:
 
 def write_tif(path: Path, stack: np.ndarray) -> Path:
     """Write *stack* as a multi-page TIFF (the seam the tools read back through)."""
-    from chisurf.core.fio.image import imwrite
+    from chisurf.plugins.core.formats.image import imwrite
 
     path = Path(path)
     imwrite(str(path), np.asarray(stack, dtype=np.float32))

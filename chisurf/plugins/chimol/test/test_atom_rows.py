@@ -111,7 +111,7 @@ def test_there_is_one_atom_dtype_and_the_core_owns_it():
     from chimol.commands.builtin.editing import PSEUDOATOM_DTYPE
     from chimol.io import structure
 
-    from chisurf.core.fio.structure.coordinates import atom_dtype, keys
+    from chisurf.plugins.core.formats.structure.coordinates import atom_dtype, keys
 
     assert ATOM_DTYPE is atom_dtype
     assert PSEUDOATOM_DTYPE is atom_dtype

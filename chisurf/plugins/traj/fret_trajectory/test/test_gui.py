@@ -24,7 +24,7 @@ def _fret_trajectory(path, n_frames: int = 5) -> str:
     longer read what it wrote. Built on ChiSurf's own writers there is nothing
     left to skip on.
     """
-    from chisurf.core.fio.trajectory import DCDWriter
+    from chisurf.plugins.core.formats.trajectory import DCDWriter
     from chisurf.core.structure.topology import Topology, element
 
     path = pathlib.Path(path)
