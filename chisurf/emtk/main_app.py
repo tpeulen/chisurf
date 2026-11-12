@@ -2713,6 +2713,21 @@ class EmtkShellApp(ImApp):
         window.open(paths)
         self.request_frame()
 
+    def read_as(self, paths: list[str], experiment: str, reader: str, kind: str) -> None:
+        """Read workspace data (*paths*, of *kind*) with another reader -- PDA from photon
+        streams: the settings window per file, offering the readers the register says take
+        *kind*, starting at *experiment* / *reader*, its settings remembered per reader."""
+        from chisurf.core.registry.data_types import readers_for
+        from chisurf.plugins.core.formats.gui.drop_dialog import DropSettings
+
+        if self._drop_settings is None:
+            self._drop_settings = DropSettings(self.data.experiments, self.data.load)
+        window = self._drop_settings
+        window.on_loaded, window.map_channels = None, None
+        window.open(paths, choices=readers_for(kind), preset=(experiment, reader),
+                    memory_key=f"read_as:{kind}")
+        self.request_frame()
+
     def _drop_modal(self) -> bool:
         return self._drop_settings is not None and self._drop_settings.modal
 

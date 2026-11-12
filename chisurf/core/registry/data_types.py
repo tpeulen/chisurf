@@ -193,6 +193,15 @@ def experiment_models(name: str) -> list[str]:
     return []
 
 
+def readers_for(kind: str) -> list[tuple[str, str]]:
+    """``(experiment name, reader name)`` of every reader the register says takes workspace data
+    of *kind* (``photons``: the TTTR readers -- PDA, TCSPC, PCH, image correlation)."""
+    declared = json.loads(_FILE.read_text(encoding="utf-8")).get("experiments") or {}
+    return [(entry.get("name", key), str((r.get("params") or {}).get("name", "")))
+            for key, entry in declared.items() if not entry.get("hidden")
+            for r in entry.get("readers") or () if kind in (r.get("reads") or ())]
+
+
 def clear_cache() -> None:
     global _TYPES
     _TYPES = None

@@ -7,6 +7,7 @@
      "tree_key": "parent", "expanded_attr": "expanded",
      "context_menu": [
        {"label": "Open in…", "items_source": "open_in_items", "description": "Give the selected data to a tool that takes it; no tool takes this data when the item is dimmed."},
+       {"label": "Read as…", "items_source": "read_as_items", "description": "Read the selected data with another reader (PDA from photon streams, ...): its settings window opens with what was used last."},
        {"separator": true},
        {"label": "Save", "call": "save_dataset", "enabled_when": "can_save", "description": "Save the selected dataset to a pickle file."},
        {"label": "Load", "call": "load_dataset", "description": "Load a dataset saved with Save into the session."},

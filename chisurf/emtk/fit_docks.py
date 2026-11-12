@@ -533,6 +533,33 @@ class DatasetsModel:
             )
         ]
 
+    def read_as_items(self, record: Any = None) -> list:
+        """The context menu's *Read as…* entries: every reader the register says takes the
+        selected rows' kind (PDA, TCSPC, PCH, image correlation of photon streams); picking one
+        opens the settings window over the selected files."""
+        from chisurf.core.plugin.workspace_input import address_of, read_address
+        from chisurf.core.registry.data_types import readers_for
+
+        rows = self._feed_rows(record)
+        kinds = {str(r.get("kind")) for r in rows}
+        if len(kinds) != 1 or not hasattr(self.docks.shell, "read_as"):
+            return []
+        kind = kinds.pop()
+        paths = [read_address(address_of(r)) for r in rows]
+        offered = set(self.docks.experiments())
+        return [
+            {
+                "label": f"{tr(experiment)} · {tr(reader)}",
+                "call": (lambda _row, e=experiment, n=reader: self.docks.shell.read_as(paths, e, n, kind)),
+                "description": tr("Read the selected data with {reader} ({experiment}).").format(
+                    reader=tr(reader), experiment=tr(experiment)
+                ),
+                "group": tr(experiment),
+            }
+            for experiment, reader in readers_for(kind)
+            if experiment in offered
+        ]
+
     def _feed_rows(self, record: Any = None) -> list:
         """The rows a feed hands over: the selection (members included), else the row clicked."""
         chosen = [r for r in self.selection if isinstance(r, dict) and r.get("uid")]

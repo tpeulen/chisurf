@@ -131,3 +131,38 @@ def test_an_unclear_file_gets_a_modal_settings_window_that_remembers(shell, tmp_
     assert window.load()                                       # one click
     assert loads[-1] == ("TXT/CSV", str(second), 0.032, True)
     assert not window.modal
+
+
+def test_pda_from_a_photon_stream_in_the_list_is_read_as_and_remembered(shell, tmp_path, monkeypatch):
+    experiments = _real_experiments()
+    loads: list = []
+    monkeypatch.setattr(shell.data, "experiments", lambda: experiments)
+    monkeypatch.setattr(shell.data, "load", lambda reader, path: loads.append(
+        (reader.name, path, reader.minimum_number_of_photons, reader.maximum_number_of_photons)) or True)
+    driver = RealisticDriver(shell, (1300, 900), real_painter=False)
+    driver.frame(3)
+    streams = [tmp_path / "m000.ptu", tmp_path / "m001.ptu"]
+    datasets = shell.data.datasets
+
+    def read_as_pda(path):
+        datasets.selection = [{"uid": path.stem, "kind": "photons", "address": str(path)}]
+        items = datasets.read_as_items()
+        labels = [i["label"] for i in items]
+        assert "PDA · PTU/HT3/SPC" in labels and "TCSPC · TTTR-file" in labels
+        next(i for i in items if i["label"] == "PDA · PTU/HT3/SPC")["call"](None)
+        return shell._drop_settings
+
+    window = read_as_pda(streams[0])
+    assert window.modal and (window.experiment, window.reader_name) == ("PDA", "PTU/HT3/SPC")
+    assert set(window.experiment_names()) == {"PDA", "TCSPC", "PCH", "Image correlation"}
+    driver.frame(2)
+    reader = window.reader()
+    reader.minimum_number_of_photons, reader.maximum_number_of_photons = 20, 300
+    assert window.load() and not window.modal
+    reader.minimum_number_of_photons, reader.maximum_number_of_photons = 5, 500    # a fresh reader
+    window = read_as_pda(streams[1])
+    assert (window.reader().minimum_number_of_photons, window.reader().maximum_number_of_photons) == (20, 300)
+    assert window.load()
+    assert loads == [("PTU/HT3/SPC", str(streams[0]), 20, 300), ("PTU/HT3/SPC", str(streams[1]), 20, 300)]
+    datasets.selection = [{"uid": "x", "kind": "decay", "address": "@x"}]
+    assert datasets.read_as_items() == []                     # no reader takes a decay as input

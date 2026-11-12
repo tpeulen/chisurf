@@ -107,10 +107,20 @@ class DropSettings:
         self.chooser_form: Any = None
         self.status = ""
         self.rects: dict[str, tuple] = {}
+        #: ``(experiment, reader)`` pairs offered (``None``: every reader), the pair to start with,
+        #: and the memory key (default: the file's ending) -- *Read as…* of workspace data.
+        self.choices: list[tuple[str, str]] | None = None
+        self.preset: tuple[str, str] | None = None
+        self.memory_key = ""
 
     # -- queue -------------------------------------------------------------------------
-    def open(self, paths) -> None:
-        """Queue *paths*; the first opens now when no file is waiting."""
+    def open(self, paths, *, choices: list[tuple[str, str]] | None = None,
+             preset: tuple[str, str] | None = None, memory_key: str = "") -> None:
+        """Queue *paths*; the first opens now when no file is waiting. *choices* restricts the
+        readers offered, *preset* is the one to start with, *memory_key* names what is remembered
+        (default: the file's ending)."""
+        if not self.path:
+            self.choices, self.preset, self.memory_key = choices, preset, memory_key
         self.queue += [str(p) for p in paths if str(p) not in self.queue and str(p) != self.path]
         if not self.path:
             self._next()
@@ -125,10 +135,14 @@ class DropSettings:
     def _next(self) -> None:
         self.path, self.app, self.status = "", None, ""
         if not self.queue:
+            self.choices, self.preset, self.memory_key = None, None, ""
             return
         self.path = self.queue.pop(0)
-        remembered = load_memory().get(self._suffix(self.path)) or {}
+        remembered = load_memory().get(self._key()) or {}
         names = self.experiment_names()
+        if self.preset and self.preset[0] in names:
+            remembered = (remembered if (remembered.get("experiment"), remembered.get("reader")) == self.preset
+                          else {"experiment": self.preset[0], "reader": self.preset[1]})
         self._experiment = remembered.get("experiment") if remembered.get("experiment") in names else ""
         if not self._experiment:
             from chisurf.plugins.core.formats.classify import curve_reader
@@ -143,13 +157,24 @@ class DropSettings:
     def _suffix(path: str) -> str:
         return pathlib.Path(path).suffix.lower() or pathlib.Path(path).name
 
+    def _key(self) -> str:
+        if self.memory_key:
+            return self.memory_key + (f":{self.preset[0]}/{self.preset[1]}" if self.preset else "")
+        return self._suffix(self.path)
+
     # -- the chooser (experiment, reader) ---------------------------------------------------
     def experiment_names(self) -> list[str]:
-        return [n for n, e in self._experiments().items() if not getattr(e, "hidden", False)]
+        names = [n for n, e in self._experiments().items() if not getattr(e, "hidden", False)]
+        if self.choices is not None:
+            names = [n for n in names if any(c[0] == n for c in self.choices)]
+        return names
 
     def reader_names(self) -> list[str]:
         experiment = self._experiments().get(self._experiment)
-        return [str(r.name) for r in getattr(experiment, "readers", ())] if experiment else []
+        names = [str(r.name) for r in getattr(experiment, "readers", ())] if experiment else []
+        if self.choices is not None:
+            names = [n for n in names if (self._experiment, n) in self.choices]
+        return names
 
     @property
     def experiment(self) -> str:
@@ -211,7 +236,7 @@ class DropSettings:
             return False
         attrs = setting_attrs(self.app.spec) if self.app is not None else []
         memory = load_memory()
-        memory[self._suffix(self.path)] = {"experiment": self._experiment, "reader": self._reader_name,
+        memory[self._key()] = {"experiment": self._experiment, "reader": self._reader_name,
                                            "values": snapshot(reader, attrs)}
         try:
             save_memory(memory)
