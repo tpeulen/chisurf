@@ -737,6 +737,116 @@ def resolve_classified(
     return ResolvedInputs(files, burst_slices_near(files), warnings)
 
 
+def _member(name: str, members: Sequence[str]) -> str | None:
+    """The photon stream of a container a burst table's ``First File`` names (name, else stem)."""
+    name = pathlib.PurePath(str(name).replace("\\", "/")).name
+    if name in members:
+        return name
+    stem = pathlib.PurePath(name).stem
+    found = [m for m in members if pathlib.PurePath(m).stem == stem]
+    return found[0] if len(found) == 1 else None
+
+
+def burst_run_slices(container: pathlib.Path, run: str) -> dict:
+    """``{stream address: [(start, stop), ...]}`` of the burst run *run* of *container*.
+
+    A burst's stream is the container member its ``First File`` names (the only member when the
+    table has no such column); a burst spanning two files, naming no stream of the container, or
+    holding no photon is dropped. ``Last Photon`` is inclusive, ``stop`` exclusive.
+
+    Raises
+    ------
+    PdaInputError
+        When the run has no burst table or none of its bursts can be read.
+    """
+    from chisurf.core.datastore import column_names, column_values
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    table = read_burst_table(f"{container}/{run}")
+    if table is None:
+        raise PdaInputError("No burst table", f"{container.name}/{run} holds no burst table.")
+    with Measurement.open(container) as m:
+        members = list(m.photon_member_names())
+    names = [str(n) for n in column_names(table)]
+    lower = {n.strip().lower(): i for i, n in enumerate(names)}
+
+    def col(name):
+        i = lower.get(name)
+        return None if i is None else np.array(column_values(table, i))
+
+    first, last = col("first photon"), col("last photon")
+    if first is None or last is None:
+        raise PdaInputError("No photon indices", f"{container.name}/{run} has no First/Last Photon columns.")
+    n = len(first)
+    first_file, last_file = col("first file"), col("last file")
+    if first_file is None:
+        if len(members) != 1:
+            raise PdaInputError("Which stream?", f"{container.name}/{run} names no file and the container "
+                                                 f"holds {len(members)} photon streams.")
+        first_file = last_file = np.array([members[0]] * n, dtype=object)
+    elif last_file is None:
+        last_file = first_file
+    count = col("number of photons")
+    out: dict[str, list[tuple[int, int]]] = {}
+    for i in range(n):
+        ff, lf = str(first_file[i]).strip(), str(last_file[i]).strip()
+        if not ff or ff != lf or (count is not None and not float(count[i]) > 0):
+            continue
+        member = _member(ff, members)
+        start, stop = int(first[i]), int(last[i]) + 1
+        if member is None or start < 0 or stop <= start:
+            continue
+        out.setdefault(f"{container}/{member}", []).append((start, stop))
+    if not out:
+        raise PdaInputError("No bursts", f"none of the bursts of {container.name}/{run} can be read.")
+    return merge_intervals(out)
+
+
+def container_inputs(paths: Iterable[str]) -> tuple[list[str], dict, list[str]]:
+    """Split ``.pto`` addresses off *paths*: ``(streams, burst_slices, other paths)``.
+
+    A container stands for its photon streams, read whole; ``x.pto/<member>`` for that stream;
+    ``x.pto/<run>`` for the bursts of a burst run (:func:`burst_run_slices`).
+
+    Raises
+    ------
+    PdaInputError
+        For a container that does not exist, an address that is neither a stream nor a burst run,
+        or whole streams and burst runs in one read (which photons would the read take?).
+    """
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import list_runs
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    streams: list[str] = []
+    slices: dict = {}
+    rest: list[str] = []
+    for path in paths:
+        container, inner = split_container_path(path)
+        if container is None:
+            rest.append(str(path))
+            continue
+        if not container.is_file():
+            raise PdaInputError("No such container", f"No such container: {container}")
+        with Measurement.open(container) as m:
+            members = list(m.photon_member_names())
+        if not inner:
+            streams += [f"{container}/{member}" for member in members]
+        elif inner in members:
+            streams.append(f"{container}/{inner}")
+        elif inner in list_runs(container):
+            for stream, ranges in burst_run_slices(container, inner).items():
+                slices.setdefault(stream, []).extend(ranges)
+        else:
+            raise PdaInputError("Not photons or bursts",
+                                f"{container.name}/{inner} is neither a photon stream nor a burst run.")
+    if streams and slices:
+        raise PdaInputError("Whole streams and burst runs",
+                            "Read either photon streams (whole) or burst runs, not both in one read.")
+    return list(dict.fromkeys(streams)), merge_intervals(slices), rest
+
+
 def resolve_inputs(
     paths: Iterable[str],
     tttr_exts: Iterable[str] | None = None,
@@ -754,6 +864,13 @@ def resolve_inputs(
         When there is nothing to read, too many tables, or tables that name no
         existing measurement.
     """
+    streams, slices, paths = container_inputs(list(paths))
+    if streams or slices:
+        if paths:
+            raise PdaInputError("Containers and files",
+                                "Read photon streams and burst runs of containers, or files, not both in one read.")
+        files = streams or list(slices)
+        return ResolvedInputs(files, slices, [])
     exts = tttr_extensions() if tttr_exts is None else frozenset(tttr_exts)
     bur_files, tttr_files = classify_inputs(paths, exts)
     tttr_files, warnings = check_input_counts(bur_files, tttr_files, limit)
@@ -765,6 +882,8 @@ def resolve_inputs(
 
 
 __all__ = [
+    "burst_run_slices",
+    "container_inputs",
     "BURST_EXTENSIONS",
     "BUR_FOLDERS",
     "COLOUR_CHANNELS",

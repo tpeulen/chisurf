@@ -679,9 +679,8 @@ class Pda2cReader(ExperimentReader):
         """
         if filename is None:
             raise ValueError("Pda2cReader.read needs at least one file name")
-        # Burst tables, burst-analysis folders and TTTR files with a burst
-        # folder beside them all name photon intervals; resolve them unless
-        # the caller already did (the burst bridge hands its own).
+        # Inputs name photon streams and the photons to take of them (burst runs of a container,
+        # burst tables); resolve them unless the caller already did (the burst bridge hands its own).
         burst_slices = kwargs.get("burst_slices", None)
         if not burst_slices:
             resolved = self.resolve_inputs(filename)
@@ -690,169 +689,61 @@ class Pda2cReader(ExperimentReader):
         elif isinstance(filename, str):
             filename = split_filenames(filename)
 
-        try:
-            logging.info(
-                "PDA TRACE: Pda2cReader.read called with %d filename(s)",
-                len(filename) if filename is not None else -1,
-            )
-        except Exception:
-            pass
-
         filename.sort()
         from chisurf.core.registry.file_formats import FILE_FORMATS as _FILE_FORMATS
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
 
+        from .inputs import PdaInputError
+
+        def available(address: str) -> bool:
+            """A file, or a photon stream of an existing container."""
+            container, member = split_container_path(address)
+            if container is None:
+                return pathlib.Path(address).is_file()
+            if not container.is_file() or not member:
+                return False
+            from chisurf.plugins.core.formats.pto import Measurement
+
+            with Measurement.open(container) as m:
+                return member in m.photon_member_names()
+
+        streams = [str(f) for f in filename if available(str(f))]
+        missing = [str(f) for f in filename if str(f) not in streams]
+        if missing:
+            raise PdaInputError("Not found", "No photon data at: " + ", ".join(missing))
         source_filenames = [
-            {
-                "path": str(p),
-                "format": _FILE_FORMATS.get(p.suffix.lower(), {}).get("name", ""),
-            }
-            for p in (pathlib.Path(f) for f in filename)
-            if p.is_file()
+            {"path": f, "format": _FILE_FORMATS.get(pathlib.PurePath(f).suffix.lower(), {}).get("name", "")}
+            for f in streams
         ]
-        fn = (
-            pathlib.Path(source_filenames[0]["path"])
-            if source_filenames
-            else pathlib.Path(filename[0])
-        )
+        fn = pathlib.Path(streams[0])
         data_group: chisurf.core.data.ExperimentDataGroup[chisurf.core.data.DataCurve] = (
             chisurf.core.data.ExperimentDataGroup([])
         )
 
-        # Optional burst slicing: dict[str, List[Tuple[int,int]]]
-        burst_slices = kwargs.get("burst_slices", None)
-        if isinstance(burst_slices, dict) and len(burst_slices) == 0:
-            burst_slices = None
-
-        logging.debug(
-            {
-                "reader": "Pda2cReader",
-                "reading_routine": self.reading_routine,
-                "n_input_files": len(filename),
-                "first_file": str(fn),
-            }
-        )
-
+        # Optional burst slicing: {stream: [(start, stop), ...]}, stop exclusive.
+        burst_slices = kwargs.get("burst_slices", None) or None
         t = None
-        if fn.is_file():
-            if burst_slices:
-                # Build a TTTR consisting only of specified intervals using vectorized indices
-                logging.info(
-                    f"PDA.read: Applying burst_slices to TTTR data for {len(filename)} file(s) using index maps."
-                )
-                try:
-                    logging.info(
-                        "PDA TRACE: burst_slices mode enabled with %d key(s)",
-                        len(burst_slices) if burst_slices is not None else 0,
-                    )
-                except Exception:
-                    pass
-                # Prepare intervals per actually provided filenames (match keys by full path, name, or stem)
-                intervals_by_file: dict[str, Sequence[tuple[int, int]]] = {}
+        if burst_slices:
+            def intervals(address: str):
+                path = pathlib.PurePath(address)
+                return burst_slices.get(address) or burst_slices.get(path.name) or burst_slices.get(path.stem) or []
 
-                # Normalize keys in a helper for quick access
-                def _get_intervals_for_path(p: pathlib.Path):
-                    """Return burst-slice intervals for a file path.
-
-                    Tries lookups by full path, basename, and stem.
-
-                    Parameters
-                    ----------
-                    p : pathlib.Path
-                        The file path to look up.
-
-                    Returns
-                    -------
-                    list
-                        The matching burst intervals, or an empty list.
-                    """
-                    return (
-                        burst_slices.get(str(p), [])
-                        or burst_slices.get(p.name, [])
-                        or burst_slices.get(p.stem, [])
-                    )
-
-                for f in filename:
-                    pf = pathlib.Path(f)
-                    if not pf.is_file():
-                        continue
-                    ivals = _get_intervals_for_path(pf)
-                    if ivals:
-                        intervals_by_file[str(pf)] = ivals
-                try:
-                    logging.info(
-                        "PDA TRACE: intervals_by_file built for %d file(s)",
-                        len(intervals_by_file),
-                    )
-                except Exception:
-                    pass
-                if not intervals_by_file:
-                    t = None
+            for stream in streams:
+                ranges = intervals(stream)
+                if not ranges:
+                    continue
+                idxs = build_idx_map({stream: ranges}, inclusive_stop=False, dtype=np.int64)[stream]
+                selected = self._open_tttr(stream, self.reading_routine)[idxs]
+                if t is None:
+                    t = selected
                 else:
-                    # Build indices; our intervals are [start, stop) so inclusive_stop=False
-                    try:
-                        logging.info(
-                            "PDA TRACE: calling build_idx_map for %d file(s)",
-                            len(intervals_by_file),
-                        )
-                    except Exception:
-                        pass
-                    idx_map = build_idx_map(intervals_by_file, inclusive_stop=False, dtype=np.int64)
-                    try:
-                        logging.info(
-                            "PDA TRACE: build_idx_map finished; idx_map has %d key(s)",
-                            len(idx_map),
-                        )
-                    except Exception:
-                        pass
-                    t_sel = None
-                    for f in filename:
-                        pf = pathlib.Path(f)
-                        if not pf.is_file():
-                            continue
-                        key = str(pf)
-                        idxs = idx_map.get(key)
-                        if idxs is None or idxs.size == 0:
-                            continue
-                        try:
-                            try:
-                                logging.info(
-                                    "PDA TRACE: loading TTTR with burst slices: %s (n_indices=%d)",
-                                    key,
-                                    int(idxs.size),
-                                )
-                            except Exception:
-                                pass
-                            tt = self._open_tttr(pf.as_posix(), self.reading_routine)
-                            # Use vectorized selection once per file
-                            ds = tt[idxs]
-                        except Exception:
-                            continue
-                        if ds is None:
-                            continue
-                        if t_sel is None:
-                            t_sel = ds
-                        else:
-                            t_sel.append(ds)
-                    t = t_sel
-            else:
-                # Default: load entire files and append
-                try:
-                    logging.info(
-                        "PDA TRACE: loading full TTTR data for %d file(s)",
-                        len(filename),
-                    )
-                except Exception:
-                    pass
-                t = self._open_tttr(fn.as_posix(), self.reading_routine)
-                for name in filename[1:]:
-                    path = pathlib.Path(name)
-                    if path.is_file():
-                        try:
-                            logging.info("PDA TRACE: appending TTTR file %s", str(path))
-                        except Exception:
-                            pass
-                        d = self._open_tttr(path.as_posix(), self.reading_routine)
-                        t.append(d)
+                    t.append(selected)
+            if t is None:
+                raise PdaInputError("No bursts", "None of the burst intervals belongs to a stream that was read.")
+        else:
+            t = self._open_tttr(streams[0], self.reading_routine)
+            for stream in streams[1:]:
+                t.append(self._open_tttr(stream, self.reading_routine))
 
         if t is not None:
             # Passthrough TTTR metadata: extract header JSON once for reuse

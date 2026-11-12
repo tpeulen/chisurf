@@ -904,7 +904,9 @@ class Data(Base):
             if self.verbose:
                 print(f"Filename: {self._filename}")
                 print(f"File size [byte]: {file_size}")
-        except FileNotFoundError:
+        except (FileNotFoundError, NotADirectoryError):
+            # not a file of its own: a path that does not exist (yet), or an address inside a
+            # container (``m000.pto/m000.spc``) -- kept as the address
             if self.verbose:
                 cs.logging.warning(f"Filename: {v} not found")
 
