@@ -90,6 +90,14 @@ def test_workspace_hand_off_adds_files(tmp_path):
         receive_curves(app, {"curves": [str(tmp_path / "missing.dat")]})
 
 
+
+def test_a_hand_off_without_files_opens_the_curve_dock_empty():
+    """A tool that needs a curve set (UCFRET's Import curves…) opens the dock to map files there."""
+    app = create_app()
+    receive_curves(app, {"curves": []})
+    assert app.model.rows == []
+
+
 def test_dropped_setup_and_written_set_go_back(tmp_path):
     info = tmp_path / "info.txt"
     info.write_text(INFO, encoding="latin-1")

@@ -95,9 +95,10 @@ def receive_curves(app: FormatsApp, payload: dict) -> None:
     for setup in files("setups"):
         app.curves.read_info_file(setup)
     paths = files("curves")
-    if not paths:
+    if payload.get("curves") and not paths:
         raise ValueError("none of the picked curves is a file")
-    app.curves.add_paths(paths)
+    if paths:  # none given: the Curves dock opens empty (a tool asking for a curve set)
+        app.curves.add_paths(paths)
 
 
 def receive_burst_folder(app: FormatsApp, payload: dict) -> None:
