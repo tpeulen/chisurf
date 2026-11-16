@@ -24,36 +24,70 @@ analysis started here can be continued in **Burst Analysis** (2CDE, per-burst
 lifetimes, H2MM segmentation, burst fusion) and brought back, with nothing to
 convert.
 
-## The simple workflow
+## Simple mode: drop the files, read the results
 
-The left rail is a numbered pipeline you walk with **Next**; each step hands its
-result to the next one, so from your files to an E–S histogram is Next presses
-only. **>>** walks every remaining step, the status line at the bottom says what
-the open step needs, and **Guide** walks it with you on a simulated measurement.
+The ALEX Suite is [Burst Analysis](21_lifetime_from_bursts.md)'s pipeline with µs-ALEX in
+front of it, and like Burst Analysis it has a **Simple** and an **Advanced** mode (the
+*Advanced* box above the rail).
+
+**Simple** (the default) has two steps and asks for nothing:
+
+1. **Files** — drop your µs-ALEX measurements (or pick them in the **Input** section; or
+   **Load example**, a simulated stream whose answer is known). The analysis starts on arrival.
+2. **Results** — every step runs by itself with the choices the headless µs-ALEX batch makes,
+   and each choice is listed with its outcome:
+
+| step | what Simple does |
+|---|---|
+| Alternation | period, channel assignment and both laser gates measured; one `<stem>_alex.pto` for all files |
+| Burst search | CUSUM-SPRT, S/B 20, α = β = 0.05, ≥ 60 photons, dT_max 0.15 ms; background rate from the inter-photon tail (> 0.5 ms) |
+| Background | strict-selection rate of every gated stream, stored beside the run |
+| Accurate FRET | α, β, γ, δ from the donor-only, acceptor-only and FRET populations (20 bootstrap resamples), R0 52 Å unless typed |
+| SVA | windows of 2 alternation periods; the 99 % static region ([SVA](../concepts/sva.md)) |
+| Cleanup | 0.3 ≤ S ≤ 0.75 on the accurate S; Tukey fences on \|T_GX − T_RR\|, ALEX-2CDE, log photons, duration; SVA ([cleanup](../concepts/burst_cleanup.md)) |
+| PDA | 1 ms windows, 10–120 photons, 1, 2 and 3 Gaussian distance states, saved as `<stem>_pda.cs.pto` |
+
+```{figure} figures/66_alex_simple_results.png
+:name: fig-alex-suite-simple
+:width: 95%
+
+Simple mode on the demo measurement, no input but the file: the list of automatic choices
+(left), the accurate E–S map with the bursts the cleanup kept in colour and the PDA of that
+population with 1, 2 and 3 states (right).
+```
+
+The same run headless: `chisurf.plugins.burst.alex_suite.api.auto.run_auto(files)`.
+
+## Advanced mode: every step, every control
+
+**Advanced** is the full pipeline, walked with **Next** (each step hands its result to the
+next; **>>** walks the rest; **Guide** walks it with you on the demo). The steps are Burst
+Analysis's own panels, so an analysis started here is an ordinary ChiSurf burst analysis.
+After a Simple run, Advanced opens every step on what Simple produced.
 
 1. **Setup** — PIE / ns-ALEX: pick your setup. µs-ALEX: leave it (step 3 writes one).
-2. **Files** — pick the measurements in its **Input** section (the photon streams of the Datasets workspace), or **Load example** (in the *Summary* box): a simulated µs-ALEX
-   stream (100 µs alternation, donor on channel 0, acceptor on channel 1;
-   low-FRET, high-FRET, donor-only and acceptor-only molecules) whose answer is known.
-3. **Alternation (optional)** — µs-ALEX data is detected and converted *on
-   arrival*; PIE data is left alone. Next never runs an optional step.
-4. **Burst search** — Next runs the search and waits for it.
-5. **Background** — estimated on arrival.
-6. **Accurate FRET** — Next calibrates α, β, γ, δ from your bursts and stores them
-   in the measurement.
-7. **E–S histogram** — ndX opens the bursts with E against S.
+2. **Files** — the measurements.
+3. **Alternation (optional)** — µs-ALEX data is detected and converted *on arrival*; PIE data
+   is left alone. Next never runs an optional step.
+4. **Burst search** — Next runs the search and waits for it; the background is then estimated
+   by itself. Sub-steps (as in Burst Analysis): 4.1 Fusion (optional), 4.2 BVA, 4.3 2CDE,
+   4.4 **SVA** ([guide 117](117_burst_sva.md)).
+5. **Accurate FRET** — Next calibrates α, β, γ, δ (once the background is in) and stores them.
+6. **E–S histogram** — ndX opens the bursts with E against S.
+7. **Burst cleanup** — Next removes the photophysics and multi-molecule outliers of the S selection.
+8. **Burst PDA** — Next fits the cleaned population and saves the session.
 
-```{figure} figures/alex_suite_hub.png
+```{figure} figures/66_alex_advanced_rail.png
 :name: fig-alex-suite-hub
 :width: 95%
 
-The ALEX Suite after seven Next presses on the demo measurement: the E–S
-histogram shows the low- and high-FRET populations at S ≈ 0.5. The rail marks the
-steps that are done (✓) and the ones that have bursts to work on (•).
+Advanced: the eight steps and the sub-steps of the burst search; here 7. Burst cleanup, its
+fences ready to be set on the demo's bursts.
 ```
 
-The side tools below the line — burst properties, titration and BVA — read the
-same bursts and are not part of the Next walk.
+The side tools below the line — burst properties, background and titration — read the same
+bursts and are not part of the Next walk. (BVA, a side tool before, is sub-step 4.2; the
+background, a numbered step before, is estimated by itself and kept as a side tool.)
 
 ## Where each window went
 
@@ -63,12 +97,13 @@ same bursts and are not part of the Next walk.
 | *Select Directory* + file list | **2. Files** — the workspace's photon streams (Input section); `.sm` reads directly |
 | *Burst Search Settings → Microscope* | **3. Alternation** — one button, all seven numbers measured |
 | *Burst Search → APBS / DCBS* | **4. Burst search** |
-| `bkg_DD` / `bkg_DA` / `bkg_AA` fields | **5. Background** — measured from the inter-photon times |
-| *Accurate FRET* (`E_donly`, `S_aonly`, γ, β) | **6. Accurate FRET** — α, δ, γ, β from your own populations |
-| *E vs S Histogram* **and** *Dataset Viewer* | **7. E–S histogram** (ndX) |
+| `bkg_DD` / `bkg_DA` / `bkg_AA` fields | **Background** — measured from the inter-photon times, by itself |
+| *Accurate FRET* (`E_donly`, `S_aonly`, γ, β) | **5. Accurate FRET** — α, δ, γ, β from your own populations |
+| *E vs S Histogram* **and** *Dataset Viewer* | **6. E–S histogram** (ndX) |
 | *Burst Properties* | **Burst properties** |
 | *Titration* | **Titration** |
-| *BVA* | **BVA** |
+| *BVA* | **4.2 Burst BVA** |
+| — (new) | **4.4 SVA**, **7. Burst cleanup**, **8. Burst PDA** |
 
 *Export* (the five CSVs) is gone from the pipeline on purpose: the analysis
 lives in the `.pto` container, and the old files are the converter's job
@@ -180,7 +215,7 @@ afterwards**. A minimum-photon cut inside the search interacts with the threshol
 and biases which molecules you ever see — dim ones go first, and dim usually
 correlates with something you care about.
 
-## 5–6 — Background and the correction factors
+## Background and 5 — the correction factors
 
 Both used to be numbers you read off a plot and typed in. The background comes
 from the inter-photon-time distribution of the measurement itself; α, δ, γ and β
@@ -191,13 +226,17 @@ populations, iterated until the classification and the factors agree
 The check that catches most errors is the one you already use: **donor-only must
 land at $S \approx 1$, $E \approx 0$**.
 
-## 7 — E–S, and any parameter against any other
+## 6 — E–S, and any parameter against any other
 
 ndX is both of the old windows at once. Drawing a region selects those bursts
 everywhere, so a population you gate is a population the other tools see; fitting
 the map with Gaussians and giving each population its own γ are here too
 ([tutorial 28](28_selecting_fret_populations.md),
 [tutorial 26](26_2d_peak_fitting.md)).
+
+## 7–8 — Cleanup and PDA
+
+The cleaned FRET population and its PDA: [guide 117](117_burst_sva.md).
 
 ## Titration
 

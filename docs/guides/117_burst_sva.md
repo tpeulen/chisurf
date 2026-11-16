@@ -1,0 +1,118 @@
+---
+type: Guide
+title: SVA, burst cleanup and burst-wise PDA
+description: Stoichiometry variance analysis (bursts whose S changes inside the burst), the burst cleanup before a population fit (Tukey fences, the SVA static region), and the burst-wise PDA of the cleaned FRET population — as steps of Burst Analysis and the ALEX Suite, headless with csc, and from Python.
+tags: [guides, smfret, bursts, alex, pie, pda]
+---
+
+# SVA, burst cleanup and burst-wise PDA
+
+Three steps that take a stoichiometry-selected FRET population from "inside the S window" to
+"one doubly labelled molecule with working dyes", and fit it:
+
+| step | plugin | stores beside the bursts | theory |
+|---|---|---|---|
+| **SVA** — does a burst's S change inside the burst? | `burst/burst_sva` | `<run>/sva` | [SVA](../concepts/sva.md) |
+| **Burst cleanup** — photophysics and multi-molecule outliers | `burst/burst_pda` | `<run>/cleanup` | [Burst cleanup](../concepts/burst_cleanup.md) |
+| **Burst PDA** — Gaussian distance states of what is left | `burst/burst_pda` | `<stem>_pda.cs.pto` session | [PDA2c](../concepts/pda2c.md) |
+
+All three read a **burst run** of a measurement container (`m.pto/<run>`), as every burst
+step does, and need the acceptor-excitation detector (`R|R`: PIE or µs-ALEX). The cleanup
+computes 2CDE and SVA itself when the run has none; PDA needs the accurate-FRET calibration
+([Accurate FRET](41_accurate_fret.md)) stored with the run.
+
+## Where they are
+
+- **ALEX Suite** ([guide 66](66_alex_suite.md)): in *Simple* mode they run by themselves after
+  the files arrive (2. Results lists their choices); in *Advanced* they are steps 4.4 SVA,
+  7. Burst cleanup and 8. Burst PDA.
+- **Burst Analysis** (PIE): 2.4 Burst SVA runs with its defaults once the bursts are there
+  (Simple; visible in Advanced), 3.2 Burst cleanup and 3.3 Burst PDA are optional Advanced steps
+  (Accurate FRET, a side tool there, first).
+- Standalone: the SVA and Burst PDA windows open on a burst run picked in their **Input**
+  section (or *Open in…* on a run in the Datasets view).
+
+## 1. SVA
+
+```{figure} figures/117_sva_bmra.png
+:alt: SVA of BmrA C436A-L62C: S variance plot with shot-noise and phi0 curves, flagged bursts in red; flat p-value histogram
+
+SVA of a real µs-ALEX measurement (BmrA C436A-L62C, 39 356 bursts, run `cusum_All 0.1500#60`).
+Top: the SD of the window S against the burst's S; orange the shot noise, dashed φ₀ = 1.54 times
+it; red the 309 bursts of the 0.3–0.75 population above their own 99 % static bound. Bottom: the
+quasi-binomial p-values of the population — flat, with an excess near 0.
+```
+
+| setting | default | meaning |
+|---|---|---|
+| Periods per window | 2 | µs-ALEX: whole alternation periods per window (200 µs at 100 µs) |
+| Window length | 0 (= periods) | a time instead; µs-ALEX rounds it up to whole periods, PIE default 0.2 ms |
+| Min photons per window | 5 | fewer: the window is not counted |
+| S from … to | 0.3 – 0.75 | the population φ₀ is measured on |
+| Static region | 0.99 | quantile of the per-burst static simulations that flags a burst |
+| Report p below | 0.01 | also counted in the summary (reported, not used to flag) |
+
+Stored columns: **SVA chi2**, **SVA dof**, **SVA p**, **SVA p (binomial)**, **SVA bound**,
+**SVA static**, **SVA S**, **SVA S SD**, **SVA N window**, **SVA windows** — in ndX beside every
+other burst property (gate on *SVA static* = 1, plot *SVA S SD* against *SVA S*).
+
+## 2. Burst cleanup
+
+```{figure} figures/117_cleanup_bmra.png
+:alt: Burst cleanup: four histograms of the cut quantities inside the S selection with their Tukey fences
+
+The cleanup of the same run: |T_GX − T_RR|, ALEX-2CDE, log photons and duration inside
+0.3 ≤ S ≤ 0.75, each with its Tukey upper fence (red). With the SVA static region it keeps
+13 275 of 15 263 bursts.
+```
+
+Each cut can be switched off; the fence factor *k* (1.5) is shared. The keep mask goes into
+`<run>/cleanup` with the thresholds, and the PDA step reads it.
+
+## 3. Burst PDA
+
+```{figure} figures/117_pda_bmra.png
+:alt: Burst-wise PDA: proximity-ratio histogram of 1 ms windows of the cleaned population with 1, 2, 3 state fits
+
+PDA of the cleaned population: 17 373 windows of 1 ms (10–120 photons) from 13 275 bursts, 1, 2
+and 3 Gaussian distance states with the accurate-FRET corrections fixed (χ²r 10.5, 2.4, 1.1),
+R0 49.3 Å. The data and the fits are saved as `…_pda.cs.pto`.
+```
+
+R0 is the one the accurate-FRET calibration was made with unless *R0* is set. *Only the bursts
+the cleanup kept* uses `<run>/cleanup`; without it every burst of the S window is fitted.
+
+## Headless
+
+```bash
+csc burst-sva run "m_alex.pto/cusum_All 0.1500#60"          # SVA, stored as <run>/sva
+csc burst-pda cleanup "m_alex.pto/cusum_All 0.1500#60"      # fences + SVA, stored as <run>/cleanup
+csc burst-pda fit "m_alex.pto/cusum_All 0.1500#60" --r0 49.3 # PDA of the kept bursts -> m_pda.cs.pto
+```
+
+`csc alex-suite pda` is the same as `csc burst-pda fit`. On the BmrA run above:
+
+```text
+bursts      39356 (15263 in S 0.3-0.75)
+window      0.2 ms
+outside     309 of the 99 % static region (2.0 %)
+phi0        1.539
+```
+
+## Python
+
+```python
+from chisurf.core.fluorescence.burst import sva, cleanup
+from chisurf.plugins.burst.burst_pda.core import run_pda
+
+run = "m_alex.pto/cusum_All 0.1500#60"
+result = sva.compute_sva(run)                 # setup: the one the container stores
+sva.write_sva(run, result)
+kept = cleanup.compute_cleanup(run)          # reads SVA static, 2CDE (computed if missing)
+cleanup.write_cleanup(run, kept)
+pda = run_pda(run, r0=49.3)                  # selection -> windows -> 1, 2, 3 states -> session
+print([f["chi2r"] for f in pda.summaries], pda.session)
+```
+
+The ALEX Suite's Simple mode is `chisurf.plugins.burst.alex_suite.api.auto.run_auto(files)`:
+the same steps after the alternation, burst search, background and accurate FRET.

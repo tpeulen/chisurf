@@ -76,6 +76,8 @@ accurate_fret
 burst_2cde
 burst_fusion
 bva
+sva
+burst_cleanup
 recurrence
 pda2c
 pda3c

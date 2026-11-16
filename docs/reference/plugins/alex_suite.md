@@ -28,6 +28,13 @@ The classic ALEX-Suite workflow, as a linear ChiSurf pipeline: files, µs-ALEX a
 
 Editable parameters exposed by the plugin's declarative (AutoForm) interface, grouped by panel.
 
+### Measurements
+
+| Parameter | Attribute | Type | Default | Range / options | Meaning |
+| --- | --- | --- | --- | --- | --- |
+| Files | `files_text` | str |  |  | The measurement files the analysis runs on (dropped on 1. Files). |
+| R0 | `forster_radius` | float |  | 10.0 … 150.0 (step 0.5) | Förster radius of the dye pair: only the distances of the PDA states depend on it. Not required: 52 Å unless you change it, then Run again. |
+
 ### Fit
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
@@ -57,4 +64,5 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/burst/alex_suite/`
 - Manifest: {src}`chisurf/plugins/burst/alex_suite/manifest.json`
+- UI spec: {src}`chisurf/plugins/burst/alex_suite/gui/results.view.json`
 - UI spec: {src}`chisurf/plugins/burst/alex_suite/gui/titration.view.json`

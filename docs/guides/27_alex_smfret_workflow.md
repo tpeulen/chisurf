@@ -34,7 +34,14 @@ typical analysis notebook is structured — but using ChiSurf's guided
 3. **Background** — estimate the per-detector rate from the inter-photon-time tail.
 4. **Burst search** — sliding window (min photons L, window m, threshold factor F).
 5. **E–S histogram** — the 2-D map, gating out donor-only / acceptor-only.
-6. **Select** the FRET sub-population(s) and **fit** the FRET histogram.
+6. **Select** the FRET sub-population(s), **clean** it (photophysics, multi-molecule events,
+   bursts whose stoichiometry changes inside the burst — [SVA](../concepts/sva.md),
+   [burst cleanup](../concepts/burst_cleanup.md)) and **fit** the FRET histogram (burst-wise PDA).
+
+µs-ALEX data goes through the same steps with the alternation folded into the micro time in
+front: the **ALEX Suite** ([guide 66](66_alex_suite.md)) is this pipeline with that conversion,
+and its *Simple* mode runs all of it on dropped files without asking anything. SVA, the cleanup
+and the burst-wise PDA are steps of both pipelines ([guide 117](117_burst_sva.md)).
 
 ## In ChiSurf
 

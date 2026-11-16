@@ -9,6 +9,21 @@ timestamp: '2026-07-05T00:00:00Z'
 
 ## Where to pick this up
 
+**SVA, burst cleanup and burst-wise PDA (2026-11-16).** New steps of both burst pipelines:
+`2.4 Burst SVA` (background; `burst/burst_sva`, core `core/fluorescence/burst/sva.py`, stored
+`<run>/sva`), `3.2 Burst cleanup` and `3.3 Burst PDA` (Advanced, optional; `burst/burst_pda`,
+core `core/fluorescence/burst/cleanup.py` + `burst_pda/core.run_pda`, stored `<run>/cleanup` and
+`<stem>_pda.cs.pto`). Shared shape `plugins/burst/run_step.py` (RunStepModel/RunStepApp: one
+container run in, a thread, a declared form). Columns declared in `sva_columns.yaml` /
+`cleanup_columns.yaml` (terms in mmfdb 09b6d10 + follow-up), legacy companions `sv4` / `bc4`.
+The SVA keep rule is the BVA-style 99 % static region (`static_bound`), not a p-value. Measured
+on BmrA C436A-L62C: identical to the validated batch prototype (φ₀ 1.539, 309 outside, cleanup
+keeps 13 275). Also fixed: tttrlib `BVA` sliced over every photon (known-issues); chisurf now
+hands it the gated photons. Open: More samples does not replay the three steps; the ALEX Suite
+resume point (`okf/plugins/alex-suite.md`) has the rest.
+
+### Earlier resume points
+
 **Next, by measured cost (2026-11-05, after the UI-thread hot spots; [Pipeline wall
 time](#pipeline-wall-time) "UI-thread hot spots").** With the fused tttrlib really loaded (home's
 `work/t4l_vm/tttr_site` has none -- use `~/perf_bench/ui/tttr_site` or `~/bp/site_lto`), the gui
