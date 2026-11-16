@@ -684,15 +684,34 @@ def detect_alex_period(
         # ranks them -- and give the survey proper only the best few.
         step = 1
         screen_t, screen_sign = survey_t[::5], survey_sign[::5]
+
+        def coarse_to_fine(times, weights, lo, hi, points=16):
+            """Best integer in [lo, hi]: a grid of ~points, narrowed around its best, to step 1.
+
+            The folded modulation peaks over a width of about the candidate's own reach
+            (P**2 / record), so a grid finer than the interval / points cannot step over
+            the peak, and each level keeps the neighbourhood of the best grid point. A
+            candidate period near ``max_period`` has a reach of up to ~10**6 integers on a
+            300 s record; scanning every one of them was hours of detection.
+            """
+            while True:
+                grid_step = max(1, (hi - lo) // points)
+                grid = range(lo, hi + 1, grid_step)
+                score, best_c = max((_modulation(times, weights, c), c) for c in grid)
+                if grid_step == 1:
+                    return score, best_c
+                lo, hi = max(min_period, best_c - grid_step), min(max_period, best_c + grid_step)
+
         ranked = []
         for centre, reach in centres.items():
             lo = max(min_period, centre - reach)
             hi = min(max_period, centre + reach)
-            ints = range(lo, hi + 1)
-            score = max(_modulation(screen_t, screen_sign, c) for c in ints)
-            ranked.append((score, ints))
+            score, best_c = coarse_to_fine(screen_t, screen_sign, lo, hi)
+            ranked.append((score, best_c))
         ranked.sort(key=lambda item: item[0], reverse=True)
-        trials = sorted({c for _, ints in ranked[:4] for c in ints})
+        # The survey proper: the best few screened candidates, each re-centred on the
+        # thinned stream over a few integers either side.
+        trials = sorted({c for _, b in ranked[:4] for c in range(max(min_period, b - 3), min(max_period, b + 3) + 1)})
 
     best, best_score = int(round(coarse)), -np.inf
     for candidate in trials:
