@@ -71,3 +71,19 @@ def test_photons_outside_a_colours_gate_are_not_counted():
 def test_stream_from_a_setup_detector_turns_the_half_open_gate_inclusive():
     stream = bw.Stream.from_detector({"chs": [1], "micro_time_ranges": [[578, 3782]]})
     assert stream == bw.Stream((1,), (578, 3781))
+
+
+def test_a_burst_mask_further_filters_the_stoichiometry_selection():
+    table = {
+        "First Photon": np.array([0, 10, 20, 30]), "Last Photon": np.array([9, 19, 29, 39]),
+        "Number of Photons": np.array([10, 10, 10, 10]),
+        "S prompt G|G (photons) | 0:10": np.array([5, 5, 5, 9]),
+        "S prompt R|G (photons) | 0:10": np.array([5, 5, 5, 1]),
+        "S delayed R|R (photons) | 20:30": np.array([5, 5, 5, 0]),
+    }
+    population = bw.select_bursts("not/a/container", columns=table, use_accurate=False,
+                                  mask=np.array([True, False, True, True]), mask_name="|TGX-TRR|")
+    assert population.rows.tolist() == [0, 2]  # burst 3 has S = 1, burst 1 is masked
+    assert "TGX-TRR" in population.s_source
+    with pytest.raises(ValueError):
+        bw.select_bursts("x", columns=table, use_accurate=False, mask=np.ones(3, bool))
