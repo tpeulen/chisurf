@@ -27,6 +27,16 @@ tests). Alone, the layout module passes. Also red there:
 `chisurf/plugins/ndxplorer/tests/test_calibration_options.py::test_the_options_map_onto_the_bridge`
 (the bridge passes `run`, which `accurate_fret` does not accept yet).
 
+## Light-path priors count the dye quantum yields twice when they are passed (found 2026-11-16)
+
+The light-path simulator's emission matrix (dye × detector) already contains the dye quantum yields of the
+sample node (Cordes µs-ALEX path, Alexa555 QY 0.10 / Alexa647 0.33: donor channel 0.0464 = 0.10 × 0.46,
+acceptor channel 0.163 = 0.33 × 0.49). `lightpath_correction_factors(..., qy_d, qy_a)` and
+`accurate_fret.core.lightpath_prior(..., quantum_yields=...)` multiply by the yields again, so passing them
+gives γ = 11.6 instead of 3.5 (a factor (QY_A/QY_D)). Measured in ~/projects/BmrA/pipeline/cordes_beampath.py.
+Workaround: leave the yields at 1 (the defaults). Fix: decide one place for the yields (the matrix or the
+algebra) and guard it with a test; not changed here because both call sites have users.
+
 ## PDA 1-D axis "S1/(S0+S1)" plots the green fraction, its comment says red (found 2026-11-16)
 
 Measured on a real burst-wise S1S2 (rows green, columns red, the orientation
