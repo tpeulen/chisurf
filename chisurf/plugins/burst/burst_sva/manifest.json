@@ -1,0 +1,39 @@
+{
+  "id": "burst_sva",
+  "version": "1.0.0",
+  "display_name": "Spectroscopy:Single-Molecule:SVA",
+  "icon": "📏",
+  "description": "Stoichiometry variance analysis: bursts whose stoichiometry changes inside the burst (two molecules, acceptor bleaching), against a quasi-binomial null.",
+  "authors": [
+    "Thomas-Otavio Peulen"
+  ],
+  "categories": [
+    "Spectroscopy",
+    "Single-Molecule"
+  ],
+  "state_namespace": "burst_sva",
+  "statefulness": {
+    "enabled": true,
+    "window": {
+      "enabled": true,
+      "settings_key": null
+    }
+  },
+  "accepts": [
+    {
+      "name": "bursts",
+      "summary": "Run SVA on a burst run of a measurement container.",
+      "receive": "chisurf.plugins.burst.run_step:receive_run",
+      "required": ["folder"],
+      "from_workspace": {"kinds": ["bursts"], "key": "folder"}
+    }
+  ],
+  "entrypoints": {
+    "cli": "chisurf.plugins.burst.burst_sva.cli.main:cli",
+    "emtk": "chisurf.plugins.burst.burst_sva.gui.app:create_app"
+  },
+  "operation_types": [
+    "stoichiometry_variance_analysis"
+  ],
+  "menu_hidden": true
+}

@@ -1,0 +1,31 @@
+{
+  "_comment": "Guided tour of the Burst cleanup step. Targets are the real controls by name. Read by chisurf.emtk.help_guide.EmTkGuidedTour.",
+  "steps": [
+    {
+      "title": "Clean the population before fitting it",
+      "text": "A burst inside the FRET stoichiometry window can still be an acceptor that bleached, two molecules at once, or an aggregate. Each cut removes the bursts above the <b>Tukey upper fence</b> (Q3 + 1.5 IQR) of its quantity, measured inside the S selection. Four steps.",
+      "target": {}
+    },
+    {
+      "title": "The S selection",
+      "text": "The fences are measured on the doubly labelled population: the bursts inside this stoichiometry window (accurate S when the Accurate FRET step stored one).",
+      "target": {"name": "s_lo"}
+    },
+    {
+      "title": "Which cuts",
+      "text": "|T_GX − T_RR| and ALEX-2CDE catch acceptor photophysics, photons and duration the multi-molecule tail, the <b>SVA flag</b> bursts whose stoichiometry changes inside the burst. FRET-2CDE is stored, never cut.",
+      "target": {"name": "cut_sva"}
+    },
+    {
+      "title": "Clean up",
+      "text": "Every quantity is computed (2CDE and SVA when the run has none), fenced, and the keep mask stored beside the bursts (<code>&lt;run&gt;/cleanup</code>) with the thresholds. The PDA step reads it.",
+      "target": {"name": "run"},
+      "await": {"hint": "Press <b>Clean up</b>."}
+    },
+    {
+      "title": "Right of the red line",
+      "text": "One histogram per cut, inside the S selection; the red line is the fence. Check that it cuts a tail, not the middle of the population.",
+      "target": {"name": "fences"}
+    }
+  ]
+}

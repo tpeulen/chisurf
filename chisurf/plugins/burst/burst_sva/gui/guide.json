@@ -1,0 +1,58 @@
+{
+  "_comment": "Guided tour of the SVA tool. Targets are the real controls by name (the form's action names, the plots' remembered rects). Read by chisurf.emtk.help_guide.EmTkGuidedTour.",
+  "steps": [
+    {
+      "title": "Is S constant inside a burst?",
+      "text": "One doubly labelled molecule keeps its stoichiometry while it crosses the focus. A burst whose S <b>changes inside the burst</b> is something else: a donor-only and an acceptor-only molecule at once, or an acceptor that bleaches.<br/><br/>SVA is BVA with S instead of E. Five steps.",
+      "target": {}
+    },
+    {
+      "title": "The burst run",
+      "text": "SVA reads a finished burst run and adds one row per burst beside it. Inside Burst Analysis or the ALEX Suite the run comes from the burst search; on its own, pick it in the <b>Input</b> section.",
+      "target": {
+        "name": "workspace_input_rows"
+      },
+      "await": {
+        "hint": "Pick a burst run in the <b>Input</b> section."
+      }
+    },
+    {
+      "title": "Whole periods",
+      "text": "Under µs-ALEX the windows are whole alternation periods, so every window samples both lasers equally. A photon-count window would fall inside one laser half-period and S would jump by the alternation alone.<br/><br/>Two periods (200 µs) is the default.",
+      "target": {
+        "name": "periods"
+      }
+    },
+    {
+      "title": "Run it",
+      "text": "Every burst is cut, tested, and the result stored beside the bursts (<code>&lt;run&gt;/sva</code>): ndX and the burst table show <b>SVA p</b> and <b>SVA S SD</b>.",
+      "target": {
+        "name": "run"
+      },
+      "await": {
+        "hint": "Press <b>Run SVA</b>."
+      }
+    },
+    {
+      "title": "The static region",
+      "text": "A burst is flagged when its window-S scatter is above this quantile of the scatter a static molecule with the same window photon numbers would show — BVA's static confidence region, not a p-value threshold.",
+      "target": {
+        "name": "quantile"
+      }
+    },
+    {
+      "title": "Above the dashed curve",
+      "text": "Each point is a burst: the scatter of its window S against its S. The orange curve is shot noise; the dashed one is the dispersion every burst of the population shares (φ₀). Red: above the burst's <b>own static bound</b> — the 99 % quantile of static simulations with its window photon numbers and S, scaled by √φ₀. Those bursts changed their S within the burst.",
+      "target": {
+        "name": "sva_plot"
+      }
+    },
+    {
+      "title": "A flat histogram",
+      "text": "Against the quasi-binomial null the p-values of constant-S bursts are flat; the excess near 0 is the bursts that are not. The <b>Burst cleanup</b> step removes the bursts outside the static region before PDA.",
+      "target": {
+        "name": "p_plot"
+      }
+    }
+  ]
+}

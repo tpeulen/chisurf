@@ -1,0 +1,28 @@
+# The burst cleanup before PDA (`cleanup.py`): which quantities a Tukey upper fence is set on,
+# and what the stored result `<run>/cleanup` holds (one row per burst).
+#
+# `cuts`: `source` is the name `cleanup_mask` reads the per-burst values under, `scale: log`
+# sets the fence on log(value), `cut: false` computes and stores the quantity without cutting
+# on it (FRET-2CDE: under conformational dynamics it is the signal). The SVA cut is not a fence:
+# a burst outside its SVA static region (`SVA static` = 0) is removed when `use_sva`.
+# `columns`: the stored table; `term` anchors every entry in the central vocabulary
+# (`mmfdb_flr_ext.dic`, guard `test/core/test_analysis_feature_terms.py`).
+cuts:
+  - {column: "|TGX-TRR| (ms)", source: tgx_trr, scale: linear, cut: true,
+     term: _flr_analysis_feature.excitation_macro_time_offset_ms,
+     description: "Mean macro time of donor-excited minus acceptor-excited photons: acceptor bleaching and blinking."}
+  - {column: ALEX-2CDE, source: alex_2cde, scale: linear, cut: true, term: _flr_analysis_feature.alex_2cde,
+     description: "Kernel-density burst-dynamics filter of the two excitation streams: acceptor photophysics."}
+  - {column: Number of Photons, source: photons, scale: log, cut: true, term: _flr_analysis_feature.n_photons,
+     description: "Photons per burst, fenced on log N: aggregates and several molecules at once."}
+  - {column: Duration (ms), source: duration, scale: linear, cut: true, term: _flr_analysis_feature.duration_ms,
+     description: "Burst duration: the same multi-molecule tail in time."}
+  - {column: FRET-2CDE, source: fret_2cde, scale: linear, cut: false, term: _flr_analysis_feature.fret_2cde,
+     description: "Kernel-density FRET dynamics filter: computed and stored, not cut."}
+columns:
+  - {column: Cleanup keep, source: keep, term: _flr_analysis_feature.cleanup_keep, units: dimensionless,
+     description: "1 when the burst passes every cleanup cut, 0 when one removes it."}
+  - {column: Cleanup selected, source: selected, term: _flr_analysis_feature.cleanup_selected, units: dimensionless,
+     description: "1 when the burst lies inside the S window the fences were measured on."}
+  - {column: "|TGX-TRR| (ms)", source: tgx_trr, term: _flr_analysis_feature.excitation_macro_time_offset_ms, units: milliseconds,
+     description: "|T_GX - T_RR|: donor- minus acceptor-excitation mean macro time of the burst."}

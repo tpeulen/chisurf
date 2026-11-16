@@ -1,0 +1,54 @@
+{
+  "_comment": "Burst-wise PDA of the cleaned stoichiometry selection. Drawn by emtk.view_form over PdaModel (gui/pda_app.py); the proximity-ratio histogram with the state fits is hand-drawn beside it.",
+  "window": {"width": 1150, "height": 720},
+  "sections": [
+    {"type": "panel", "title": "Burst run", "description": "The burst run PDA reads; it needs the accurate-FRET calibration the Accurate FRET step stored.",
+     "sections": [
+      {"type": "value", "attr": "run_name", "label": "Run", "kind": "str", "read_only": true, "elide": "start",
+       "description": "The burst run (container / run). Inside a pipeline: the run the burst search wrote."}
+    ]},
+    {"type": "panel", "title": "Selection", "description": "Which bursts are histogrammed: the S window, restricted to the bursts the Burst cleanup kept.",
+     "sections": [
+      {"type": "panel", "n_col": 2, "sections": [
+        {"type": "value", "attr": "s_lo", "label": "S from", "kind": "float", "style": "spin",
+         "minimum": -0.5, "maximum": 1.5, "decimals": 2, "step": 0.05,
+         "description": "Lower edge of the stoichiometry window (accurate S)."},
+        {"type": "value", "attr": "s_hi", "label": "to", "kind": "float", "style": "spin",
+         "minimum": -0.5, "maximum": 1.5, "decimals": 2, "step": 0.05,
+         "description": "Upper edge of the stoichiometry window."}
+      ]},
+      {"type": "toggle", "attr": "use_cleanup", "label": "Only the bursts the cleanup kept",
+       "description": "Restrict the selection to the keep mask of the Burst cleanup step (<run>/cleanup). Without a stored cleanup every burst of the S window is used."}
+    ]},
+    {"type": "panel", "title": "Windows", "description": "Every selected burst is cut into abutting windows of exactly T from its first photon; green and red photons of the donor-excitation gate are counted in each.",
+     "sections": [
+      {"type": "value", "attr": "window_ms", "label": "Window T", "kind": "float", "style": "spin",
+       "minimum": 0.05, "maximum": 100.0, "decimals": 2, "step": 0.25, "suffix": " ms",
+       "description": "Observation time of a PDA window. Background per window is rate × T."},
+      {"type": "panel", "n_col": 2, "sections": [
+        {"type": "value", "attr": "min_photons", "label": "Photons from", "kind": "int", "style": "spin",
+         "minimum": 1, "maximum": 1000,
+         "description": "Fewest photons (green + red) a window needs."},
+        {"type": "value", "attr": "max_photons", "label": "to", "kind": "int", "style": "spin",
+         "minimum": 2, "maximum": 2000,
+         "description": "Most photons a window may have (the size of the S1S2 matrix)."}
+      ]}
+    ]},
+    {"type": "panel", "title": "Model", "description": "Gaussian distance states fitted with the stored accurate-FRET corrections fixed and a free donor-only fraction.",
+     "sections": [
+      {"type": "value", "attr": "states", "label": "States", "kind": "str",
+       "description": "Numbers of Gaussian distance states to fit, comma separated (1,2,3): one fit each, compared by reduced chi-square."},
+      {"type": "value", "attr": "r0", "label": "R0", "kind": "float", "style": "spin",
+       "minimum": 0.0, "maximum": 200.0, "decimals": 1, "step": 0.5, "suffix": " Å",
+       "description": "Förster radius. 0: the one stored with the accurate-FRET calibration."}
+    ]},
+    {"type": "button_row", "buttons": [
+      {"action": "run", "label": "Fit PDA", "icon": "📈", "role": "primary",
+       "description": "Select, cut into windows, fit every number of states and save the data and the fits as a ChiSurf session (<container>_pda.cs.pto) that ChiSurf reopens. Next does the same."}
+    ]},
+    {"type": "info", "source": "summary_text", "is_markdown": false,
+     "description": "The selection, the windows and the fitted states (R, σ, fraction) with their reduced chi-square, and where the session was saved."},
+    {"type": "info", "source": "status_text",
+     "description": "What the fit is doing, or why it cannot run."}
+  ]
+}

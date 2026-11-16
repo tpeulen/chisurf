@@ -221,78 +221,28 @@ def export_legacy(burst_table, stem, sample, buffer_, parts) -> None:
               help="Numbers of Gaussian distance states to fit, comma separated.")
 @click.option("--r0", type=float, default=None,
               help="Förster radius in Angstrom (default: the stored calibration's).")
+@click.option("--no-cleanup", is_flag=True, help="Ignore a stored burst cleanup (<run>/cleanup).")
 @click.option("--setup", "setup_file", type=click.Path(exists=True), default=None,
               help="Detector setup JSON (default: the one the container stores).")
 @click.option("--session", type=click.Path(), default=None,
               help="ChiSurf session to write (default: <container>_pda.cs.pto beside it).")
 @click.option("--as-json", is_flag=True, help="Print the fits as JSON.")
-def pda(run, s_range, window_ms, min_photons, max_photons, states, r0, setup_file, session, as_json) -> None:
-    """Fit PDA to the selected burst population of a container RUN.
+def pda(run, s_range, window_ms, min_photons, max_photons, states, r0, no_cleanup, setup_file,
+        session, as_json) -> None:
+    """Fit PDA to the selected burst population of a container RUN (``csc burst-pda fit``).
 
-    The bursts inside the stoichiometry window are cut into windows of exactly
-    T, the green and red photons of the donor-excitation gate counted in each,
-    and Gaussian distance states fitted with the accurate-FRET corrections the
-    run stores (``csc accurate-fret`` first) and the run's background rates.
-    The data and every fit go into a ChiSurf session that the GUI reopens.
+    The bursts inside the stoichiometry window -- and, when the run stores a burst cleanup
+    (``csc burst-pda cleanup``), only the ones it kept -- are cut into windows of exactly T, the
+    green and red photons of the donor-excitation gate counted in each, and Gaussian distance
+    states fitted with the accurate-FRET corrections the run stores (``csc accurate-fret`` first)
+    and the run's background rates. The data and every fit go into a ChiSurf session that the
+    GUI reopens.
     """
-    from chisurf.core.experiments.pda2c import burstwise as bw
-    from chisurf.core.project.session import capture_session
-    from chisurf.core.project.storage import save_file
-    from chisurf.plugins.burst.alex_suite.gui.alternation_model import container_setup
-    from chisurf.plugins.core.formats.address import split_address
-    from chisurf.plugins.core.formats.fluorescence.run_background import read_run_background
+    from chisurf.plugins.burst.burst_pda.cli.main import run_fit
 
-    container, member = split_address(str(run))
-    if container is None or not member:
-        raise click.ClickException("RUN must be a container run, e.g. m.pto/<run>")
-    setup = json.loads(pathlib.Path(setup_file).read_text()) if setup_file else container_setup(container)
-    detectors = setup.get("detectors") or {}
-    if "G|G" not in detectors or "R|G" not in detectors:
-        raise click.ClickException("no G|G / R|G detectors: pass --setup (the container stores none)")
-    calibration = bw.accurate_calibration(str(run))
-    missing = [k for k in ("alpha", "beta", "gamma", "delta") if k not in calibration]
-    if missing:
-        raise click.ClickException(f"the run stores no accurate-FRET calibration ({missing}); run csc accurate-fret first")
-    forster_radius = r0 if r0 is not None else calibration.get("r0")
-    if not forster_radius:
-        raise click.ClickException("no Förster radius stored; pass --r0")
-    stored = read_run_background(container, member.split("/")[0])
-    background = {name: entry["rate_khz"] for name, entry in stored.items()}
-
-    data = bw.pda_curve(
-        str(run),
-        green=bw.Stream.from_detector(detectors["G|G"]),
-        red=bw.Stream.from_detector(detectors["R|G"]),
-        window_length=window_ms * 1e-3,
-        min_photons=min_photons,
-        max_photons=max_photons,
-        s_range=tuple(s_range),
-    )
-    fits, summaries = [], []
-    for n in (int(v) for v in str(states).split(",") if v.strip()):
-        result = bw.fit_states(
-            data,
-            n_states=n,
-            corrections=calibration,
-            forster_radius=float(forster_radius),
-            background_green_khz=background.get("G|G", 0.0),
-            background_red_khz=background.get("R|G", 0.0),
-        )
-        fits.append(result.fit)
-        summaries.append(result.summary())
-    target = pathlib.Path(session) if session else container.with_name(container.stem + "_pda.cs.pto")
-    save_file(capture_session([data], fits), target)
-    payload = {"selection": data.meta_data["burst_selection"], "fits": summaries, "session": str(target)}
-    if as_json:
-        click.echo(json.dumps(payload, indent=2, default=float))
-        return
-    sel = payload["selection"]
-    click.echo(f"bursts      {sel['bursts_selected']} of {sel['bursts_in_run']} ({sel['stoichiometry_source']})")
-    click.echo(f"windows     {sel['windows']} of {window_ms:g} ms")
-    for fit in summaries:
-        states_text = ", ".join(f"R={s['R']:.1f} s={s['sigma']:.1f} x={s['x']:.2f}" for s in fit["states"])
-        click.echo(f"{fit['n_states']} state(s) chi2r {fit['chi2r']:.2f}  xD0 {fit['x_donor_only']:.2f}  {states_text}")
-    click.echo(f"session     {target}")
+    setup = json.loads(pathlib.Path(setup_file).read_text()) if setup_file else None
+    run_fit(run, s_range, window_ms, min_photons, max_photons, states, r0, not no_cleanup, setup,
+            session, as_json)
 
 
 @cli.command("titration")

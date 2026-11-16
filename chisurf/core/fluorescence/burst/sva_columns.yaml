@@ -1,0 +1,30 @@
+# What a stored stoichiometry variance analysis (SVA) holds: one row per burst of the run,
+# written as `<run>/sva` into the measurement's container by `sva.write_sva`, read back by
+# the burst table and ndX by these names.
+#
+# `column` is the header in the container, `source` the SvaResult attribute it is filled from,
+# `term` the identity in the central vocabulary (mmfdb `mmfdb_flr_ext.dic`; the general rule:
+# analysis I/O is declared in settings and every declared feature carries a term -- enforced by
+# `test/core/test_analysis_feature_terms.py`). NaN marks a burst SVA could not test (fewer than
+# two windows of `n_min` photons, or S of 0 or 1); the burst keeps its row.
+columns:
+  - {column: SVA chi2, source: chi2, term: _flr_analysis_feature.sva_chi2, units: dimensionless,
+     description: "Binomial chi-square of the donor-excitation photon fraction over the burst's windows."}
+  - {column: SVA dof, source: dof, term: _flr_analysis_feature.sva_dof, units: dimensionless,
+     description: "Degrees of freedom of SVA chi2: tested windows minus one (0: untested)."}
+  - {column: SVA p, source: p, term: _flr_analysis_feature.sva_p_value, units: dimensionless,
+     description: "p-value of SVA chi2 against the quasi-binomial null (chi2 divided by the selection's dispersion phi0). Small: the stoichiometry changes inside the burst."}
+  - {column: SVA p (binomial), source: p_binomial, term: _flr_analysis_feature.sva_p_value_binomial, units: dimensionless,
+     description: "p-value of SVA chi2 against the plain binomial (no dispersion correction); over-flags."}
+  - {column: SVA bound, source: bound, term: _flr_analysis_feature.sva_static_bound, units: dimensionless,
+     description: "The burst's static bound: 99 % quantile of the window-S SD of binomial simulations with its own window photon numbers and S, scaled by sqrt(phi0)."}
+  - {column: SVA static, source: static, term: _flr_analysis_feature.sva_static, units: dimensionless,
+     description: "1 when the burst's window-S SD is inside its static bound (or it is untested), 0 when S changed within the burst."}
+  - {column: SVA S, source: s, term: _flr_analysis_feature.sva_stoichiometry, units: dimensionless,
+     description: "Raw stoichiometry of the burst's tested windows, sum n_G / sum N."}
+  - {column: SVA S SD, source: s_sd, term: _flr_analysis_feature.sva_stoichiometry_sd, units: dimensionless,
+     description: "Standard deviation of the window stoichiometry n_G/N over the burst's tested windows."}
+  - {column: SVA N window, source: n_window, term: _flr_analysis_feature.sva_window_photons, units: dimensionless,
+     description: "Mean photon number of the burst's tested windows."}
+  - {column: SVA windows, source: windows, term: _flr_analysis_feature.sva_window_count, units: dimensionless,
+     description: "Number of tested windows (N >= n_min) of the burst."}

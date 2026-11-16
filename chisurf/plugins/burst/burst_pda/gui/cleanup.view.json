@@ -1,0 +1,46 @@
+{
+  "_comment": "Burst cleanup before PDA. Drawn by emtk.view_form over CleanupModel (gui/cleanup_app.py); the four fence histograms are hand-drawn beside it.",
+  "window": {"width": 1150, "height": 720},
+  "sections": [
+    {"type": "panel", "title": "Burst run", "description": "The burst run the cleanup reads, and writes its keep mask into (<run>/cleanup).",
+     "sections": [
+      {"type": "value", "attr": "run_name", "label": "Run", "kind": "str", "read_only": true, "elide": "start",
+       "description": "The burst run (container / run). Inside a pipeline: the run the burst search wrote."}
+    ]},
+    {"type": "panel", "title": "Selection", "description": "The stoichiometry window the fences are measured in (accurate S when the Accurate FRET step stored one, else raw S).",
+     "sections": [
+      {"type": "panel", "n_col": 2, "sections": [
+        {"type": "value", "attr": "s_lo", "label": "S from", "kind": "float", "style": "spin",
+         "minimum": -0.5, "maximum": 1.5, "decimals": 2, "step": 0.05,
+         "description": "Lower edge of the S selection: the doubly labelled population."},
+        {"type": "value", "attr": "s_hi", "label": "to", "kind": "float", "style": "spin",
+         "minimum": -0.5, "maximum": 1.5, "decimals": 2, "step": 0.05,
+         "description": "Upper edge of the S selection."}
+      ]}
+    ]},
+    {"type": "panel", "title": "Cuts", "description": "Each cut removes the bursts above the Tukey upper fence Q3 + k IQR of its quantity, measured inside the S selection.",
+     "sections": [
+      {"type": "toggle", "attr": "cut_tgx_trr", "label": "|T_GX − T_RR|",
+       "description": "Mean macro time of the donor-excited minus the acceptor-excited photons: an acceptor that bleaches or blinks during the burst shifts the two apart."},
+      {"type": "toggle", "attr": "cut_alex_2cde", "label": "ALEX-2CDE",
+       "description": "Kernel-density burst-dynamics filter of the two excitation streams (computed and stored when the run has none): acceptor photophysics."},
+      {"type": "toggle", "attr": "cut_photons", "label": "Photons per burst",
+       "description": "Fence on log N: the bright tail (aggregates, several molecules at once)."},
+      {"type": "toggle", "attr": "cut_duration", "label": "Duration",
+       "description": "Burst duration: the same multi-molecule tail in time."},
+      {"type": "toggle", "attr": "cut_sva", "label": "SVA flag",
+       "description": "Remove the bursts outside the SVA static region (their window-S SD is above the 99 % bound of static simulations with their own window photon numbers): S changed inside the burst. SVA is computed and stored when the run has none."},
+      {"type": "value", "attr": "fence_k", "label": "Fence k (× IQR)", "kind": "float", "style": "spin",
+       "minimum": 0.5, "maximum": 10.0, "decimals": 2, "step": 0.25,
+       "description": "The fence factor: Q3 + k IQR. 1.5 is Tukey's; larger keeps more."}
+    ]},
+    {"type": "button_row", "buttons": [
+      {"action": "run", "label": "Clean up", "icon": "🧹", "role": "primary",
+       "description": "Compute every cut quantity (2CDE and SVA when the run has none), set the fences, and store the keep mask beside the bursts (<run>/cleanup) with the thresholds. Next does the same; the PDA step reads the mask."}
+    ]},
+    {"type": "info", "source": "summary_text",
+     "description": "Kept bursts of the selection, the thresholds and how many each cut removed."},
+    {"type": "info", "source": "status_text",
+     "description": "What the cleanup is doing, or why it cannot run."}
+  ]
+}

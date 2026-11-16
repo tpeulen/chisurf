@@ -1,0 +1,31 @@
+{
+  "_comment": "Guided tour of the burst-wise PDA step. Targets are the real controls by name. Read by chisurf.emtk.help_guide.EmTkGuidedTour.",
+  "steps": [
+    {
+      "title": "PDA of one burst population",
+      "text": "Photon distribution analysis of the doubly labelled bursts: every selected burst is cut into windows of exactly T and the green/red photon counts of the windows are fitted with Gaussian distance states, shot noise and background included. Four steps.",
+      "target": {}
+    },
+    {
+      "title": "Only the clean bursts",
+      "text": "With this on, the selection is restricted to the bursts the <b>Burst cleanup</b> step kept (photophysics, multi-molecule events and the SVA flag removed).",
+      "target": {"name": "use_cleanup"}
+    },
+    {
+      "title": "The window T",
+      "text": "Windows of exactly T from each burst's first photon, complete windows only: the background per window is then a constant, rate × T. 1 ms is the usual choice.",
+      "target": {"name": "window_ms"}
+    },
+    {
+      "title": "Fit",
+      "text": "One fit per number of states, the accurate-FRET corrections fixed. The data and the fits are saved as a ChiSurf session beside the measurement (<code>_pda.cs.pto</code>).",
+      "target": {"name": "run"},
+      "await": {"hint": "Press <b>Fit PDA</b>."}
+    },
+    {
+      "title": "How many states",
+      "text": "The windows' proximity-ratio histogram with the model of each fit. Compare the reduced χ²: the smallest number of states that fits is the answer the data supports.",
+      "target": {"name": "pda_plot"}
+    }
+  ]
+}

@@ -58,6 +58,8 @@ COMPANIONS: dict[str, str | dict[str, str]] = {
     "kde_cde": "2c4",
     "burst_2cde": "2c4",
     "burst_variance_analysis": "bv4",
+    "stoichiometry_variance_analysis": "sv4",
+    "burst_filtering": "bc4",
     "burst_lifetime_fitting": {
         detector_names.DONOR: "bg4",
         detector_names.ACCEPTOR: "br4",
