@@ -34,10 +34,13 @@ from ..workflow_context import (
 
 HERE = Path(__file__).resolve().parent
 PLUGIN = HERE.parent
+PLUGINS = PLUGIN.parents[1]
 
 #: Steps that read the bursts: they open once Burst Selection has found them.
-NEEDS_BURSTS = frozenset({"fusion", "bva", "two_cde", "mle", "h2mm", "browser", "accurate_fret",
-                          "burst_fcs", "burst_gs"})
+NEEDS_BURSTS = frozenset({"fusion", "bva", "two_cde", "sva", "mle", "h2mm", "browser",
+                          "accurate_fret", "cleanup", "pda", "burst_fcs", "burst_gs"})
+#: Steps that read a burst run of a measurement container (``m.pto/<run>``) and store beside it.
+RUN_STEPS = ("sva", "cleanup", "pda")
 #: Steps that read the measurements: they open once Data Selection has files.
 NEEDS_FILES = frozenset({"selection", "background", "irf_bg"})
 
@@ -94,6 +97,15 @@ STEPS: list[dict[str, Any]] = [
         "description": "Burst-level feature: the FRET-2CDE / ALEX-2CDE burst-dynamics filter.",
     },
     {
+        "name": "2.4 Burst SVA",
+        "icon": "📏",
+        "role": "sva",
+        "plugin": "burst/burst_sva",
+        "background": True,
+        "description": "Burst-level feature: stoichiometry variance analysis, the bursts whose S changes inside "
+        "the burst (two molecules, acceptor bleaching). Needs the acceptor-excitation detector (PIE / ALEX).",
+    },
+    {
         "name": "3. Burst MLE",
         "icon": "🎯",
         "role": "mle",
@@ -108,6 +120,26 @@ STEPS: list[dict[str, Any]] = [
         "plugin": "burst/burst_h2mm",
         "advanced": True,
         "description": "Cut each burst into segments: photon-by-photon HMM (H2MM) assigns every photon a state.",
+    },
+    {
+        "name": "3.2 Burst cleanup (optional)",
+        "icon": "🧹",
+        "role": "cleanup",
+        "help": str(PLUGINS / "burst" / "burst_pda" / "gui" / "cleanup_help.md"),
+        "advanced": True,
+        "optional": True,
+        "description": "Before a population analysis: remove photophysics and multi-molecule outliers of the S "
+        "selection (Tukey fences on |T_GX − T_RR|, ALEX-2CDE, photons, duration; the SVA flag).",
+    },
+    {
+        "name": "3.3 Burst PDA (optional)",
+        "icon": "📈",
+        "role": "pda",
+        "plugin": "burst/burst_pda",
+        "advanced": True,
+        "optional": True,
+        "description": "Burst-wise PDA of the cleaned S selection: windows of T, Gaussian distance states with "
+        "the stored accurate-FRET corrections; saved as a ChiSurf session. Needs Accurate FRET first.",
     },
     {
         "name": "4. More samples",
@@ -231,6 +263,8 @@ class BurstAnalysisHubApp(ToolHubApp):
         threading.Thread(target=_warm_steps, name="burst-warm", daemon=True).start()
         self._fusion_source: Path | None = None
         self._fused_folder: Path | None = None
+        #: A burst run Accurate FRET was handed while busy (taken up by :meth:`_take_pending_table`).
+        self._pending_table = ""
         #: ``{(role, what): signature}`` of what each step was last handed, so an unchanged hand-off is not
         #: re-applied (it would reset what the user has since changed in that step).
         self._handed: dict[tuple[str, str], str] = {}
@@ -241,6 +275,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             "mle": lambda: self._make_mle(split_by_state=False),
             "irf_bg": self._make_irf_bg,
             "more": self._make_more,
+            "cleanup": self._make_cleanup,
         }
         panels = [
             {**p, "factory": factories[p["role"]]} if p.get("role") in factories else dict(p)
@@ -323,6 +358,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         app.on_calibrated = lambda: self._update_report(write=True)
         app.model.split_by_state = bool(split_by_state)
         return app
+
+    def _make_cleanup(self):
+        from chisurf.plugins.burst.burst_pda.gui.cleanup_app import create_app
+
+        return create_app()
 
     def _make_irf_bg(self):
         from chisurf.plugins.burst.burst_irf_bg.gui.app import create_app
@@ -724,6 +764,37 @@ class BurstAnalysisHubApp(ToolHubApp):
         if folder is not None and child.model.folder != str(folder):
             child.model.set_folder(str(folder))
 
+    def _to_run_step(self, role: str, child) -> None:
+        """SVA, cleanup and PDA read the run the burst search (or fusion) wrote, with the workflow's
+        setup; a legacy burst folder is not a run, and the step says so."""
+        from chisurf.plugins.core.formats.fluorescence import burst_tree
+
+        run = analysis_path(self.context)
+        model = getattr(child, "model", None)
+        if run is None or model is None:
+            return
+        if not burst_tree.is_container_path(Path(run)):
+            model.status_text = tr("This step reads a run of a measurement container; these bursts are a folder.")
+            return
+        setup = dict(self.context.channel_settings or {}) or None
+        new_run = self._changed(role, "run", str(run))
+        new_setup = setup is not None and self._changed(role, "setup", setup)
+        if new_run or new_setup:
+            model.set_run(str(run), setup)
+        if role == "cleanup":
+            sva = getattr(self.children.get("sva"), "model", None)
+            if sva is not None and callable(getattr(sva, "options", None)):
+                model.sva_options = sva.options()  # SVA computed here is computed as the SVA step would
+
+    def _to_sva(self, child) -> None:
+        self._to_run_step("sva", child)
+
+    def _to_cleanup(self, child) -> None:
+        self._to_run_step("cleanup", child)
+
+    def _to_pda(self, child) -> None:
+        self._to_run_step("pda", child)
+
     def _to_mle(self, child) -> None:
         role = child_role(self, child)
         bursts = [str(p) for p in self.context.bur_files or ()]
@@ -899,12 +970,27 @@ class BurstAnalysisHubApp(ToolHubApp):
         from chisurf.plugins.core.formats.fluorescence import burst_tree
 
         sources = burst_sources(self.context)
-        if not sources or getattr(child.model, "filename", None) or child.controller.running:
+        if not sources:
             return
         first = Path(sources[0])
-        readable = first.is_file() or burst_tree.is_container_path(first)
-        if readable and self._changed("accurate_fret", "table", str(first)):
+        if not (first.is_file() or burst_tree.is_container_path(first)):
+            return
+        if child.controller.running:
+            # Not dropped: the hand-off happens once per arrival, and a busy step (reading its dye
+            # catalogue) would otherwise lose the run for good. Taken up once it is idle (render).
+            self._pending_table = str(first)
+            return
+        if self._changed("accurate_fret", "table", str(first)):
             child.controller.load(str(first))
+
+    def _take_pending_table(self) -> None:
+        """Load the burst run Accurate FRET was handed while it was busy, once it is idle."""
+        child = self.children.get("accurate_fret")
+        if not self._pending_table or child is None or child.controller.running:
+            return
+        table, self._pending_table = self._pending_table, ""
+        if self._changed("accurate_fret", "table", table):
+            child.controller.load(table)
 
     def _to_background(self, child) -> None:
         controller = child.controller
@@ -976,6 +1062,8 @@ class BurstAnalysisHubApp(ToolHubApp):
             return self._fused_folder is not None
         if role in ("bva", "two_cde"):
             return getattr(model, "df", None) is not None
+        if role in RUN_STEPS:
+            return getattr(model, "result", None) is not None
         if role == "mle":
             return bool(getattr(model, "burst_results", None))
         if role == "h2mm":
@@ -994,7 +1082,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             return f"✓ ({self.children['more'].done_count()})"
         if self.step_done(role):
             return "✓"
-        if role in ("bva", "two_cde", "mle", "h2mm") and ctx.burst_folder:
+        if role in ("bva", "two_cde", "sva", "mle", "h2mm") and ctx.burst_folder:
             return "•"
         return ""
 
@@ -1016,6 +1104,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         self._estimate_background()
         if self.advanced:
             return
+        self._run_sva_in_background()
         for role in ("bva", "two_cde"):
             if self.step_done(role):
                 continue
@@ -1039,6 +1128,19 @@ class BurstAnalysisHubApp(ToolHubApp):
                     controller.run(force=True, explicit=False)
             except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
                 self.status = f"{role}: {type(exc).__name__}: {exc}"
+
+    def _run_sva_in_background(self) -> None:
+        """SVA with its defaults (Simple mode), when the setup has the acceptor-excitation detector
+        it needs; it runs in a thread of the step's own model and stores beside the bursts."""
+        try:
+            child = self.ensure_child("sva")
+            if child is None or self.step_done("sva") or child.model.running:
+                return
+            self.on_select("sva", child)
+            if child.model.can_run() is None:
+                child.model.run()
+        except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
+            self.status = f"sva: {type(exc).__name__}: {exc}"
 
     def _estimate_background(self) -> None:
         """Run the Background step on the files (it computes on arrival and writes the rates into
@@ -1121,6 +1223,12 @@ class BurstAnalysisHubApp(ToolHubApp):
             self._mle_ahead()
         except Exception as exc:  # noqa: BLE001 - the step prepares at Next as before
             self.status = f"mle ahead: {type(exc).__name__}: {exc}"
+        self._take_pending_table()
+        for role in RUN_STEPS:
+            child = self.children.get(role)
+            if child is not None and role != self.selected and getattr(child, "model", None) is not None:
+                if child.model.poll() or child.model.running:
+                    self.wants_frame = True  # its result lands while another step is on screen
         for role in [r for r in self._resync if r == self.selected]:
             child = self.children.get(role)
             if child is not None and not getattr(child, "pending", False):

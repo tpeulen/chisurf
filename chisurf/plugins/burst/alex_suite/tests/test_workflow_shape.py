@@ -7,15 +7,19 @@ behaviour is a bug that presented as the application crashing.
 
 from __future__ import annotations
 
+from chisurf.emtk.tool_hub import number_steps
 from chisurf.plugins.burst.alex_suite.gui.native import STEPS
 
-#: The hub's rail without its separators.
-ALEX_PANELS = [panel for panel in STEPS if not panel.get("separator")]
+#: The hub's rail (Advanced, numbered as the hub numbers it) without its separators.
+ALEX_PANELS = [panel for panel in number_steps([dict(p) for p in STEPS]) if not panel.get("separator")]
+#: The main steps (``4.1 ...`` sub-steps -- Fusion, BVA, 2CDE, SVA -- left out).
+MAIN = [p for p in ALEX_PANELS if p["name"][:1].isdigit() and ". " in p["name"]
+        and "." not in p["name"].split(". ", 1)[0]]
 
 
 def _numbered() -> list[str]:
-    """Return the numbered steps, in order, without their numbers."""
-    return [panel["name"].split(". ", 1)[1] for panel in ALEX_PANELS if panel["name"][:1].isdigit()]
+    """Return the numbered main steps, in order, without their numbers."""
+    return [panel["name"].split(". ", 1)[1] for panel in MAIN]
 
 
 def test_the_setup_is_the_first_step():
@@ -31,9 +35,7 @@ def test_the_setup_is_the_first_step():
 
 def test_the_numbered_steps_are_numbered_from_one_without_gaps():
     """A pipeline with a 3 and a 5 and no 4 is a renumbering someone missed."""
-    numbers = [
-        int(panel["name"].split(".", 1)[0]) for panel in ALEX_PANELS if panel["name"][:1].isdigit()
-    ]
+    numbers = [int(panel["name"].split(".", 1)[0]) for panel in MAIN]
     assert numbers == list(range(1, len(numbers) + 1))
 
 

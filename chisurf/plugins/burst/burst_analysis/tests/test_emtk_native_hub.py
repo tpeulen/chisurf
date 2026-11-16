@@ -103,20 +103,22 @@ def walk_to_bursts(hub, files) -> Driver:
 
 
 def test_the_rail_is_simple_unless_advanced(hub):
-    """Simple: the required steps (setup, data, burst selection, MLE) and the side tools; BVA and
-    2CDE run unseen, Fusion and H2MM are Advanced; one MLE step (its split by H2MM state is a
-    switch of that step, in Advanced)."""
+    """Simple: the required steps (setup, data, burst selection, MLE) and the side tools; BVA,
+    2CDE and SVA run unseen, Fusion, H2MM, the burst cleanup and PDA are Advanced; one MLE step
+    (its split by H2MM state is a switch of that step, in Advanced)."""
     from chisurf.plugins.burst.burst_analysis.gui.native import STEPS
 
     roles = [p["role"] for p in STEPS if not p.get("separator")]
     assert "segment_mle" not in roles
     pipeline = roles[: roles.index("more") + 1]
-    assert pipeline == ["setup", "data", "selection", "fusion", "bva", "two_cde", "mle", "h2mm", "more"]
+    assert pipeline == ["setup", "data", "selection", "fusion", "bva", "two_cde", "sva", "mle", "h2mm",
+                        "cleanup", "pda", "more"]
     assert hub.shown_roles()[:5] == ["setup", "data", "selection", "mle", "more"]
     hub.set_advanced(True)
     assert hub.shown_roles()[: len(pipeline)] == pipeline
     hub.set_advanced(False)
     assert "fusion" not in hub.shown_roles() and "bva" not in hub.shown_roles()
+    assert not {"sva", "cleanup", "pda"} & set(hub.shown_roles())
 
 
 def test_every_step_opens_and_draws_empty(hub):

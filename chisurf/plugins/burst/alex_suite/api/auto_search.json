@@ -1,0 +1,72 @@
+{
+ "_comment": "The burst search of the ALEX Suite's Simple mode (api/auto.py): CUSUM-SPRT, S/B 20, alpha = beta = 0.05, at least 60 photons, the dT_max filter at 0.15 ms. background_rate is filled per measurement from the inter-photon tail (auto.tail_background_cps). The same settings the headless \u00b5s-ALEX batch uses, so Simple and the batch find the same bursts.",
+ "burst_detection": {
+  "min_photons": 60,
+  "photon_window": 5,
+  "time_window": 0.00015
+ },
+ "gmm": {
+  "auto_components": false,
+  "covariance_type": "full",
+  "max_components": 10,
+  "max_iter": 300,
+  "n_init": 10,
+  "random_state": 42,
+  "reg_covar": 1e-06,
+  "tol": 0.001
+ },
+ "output_formats": [
+  "pto"
+ ],
+ "photon_filter": {
+  "bocpd_filter": {
+   "changepoint_prob": 1e-05,
+   "dt": 0.001,
+   "prior_count": 1.0,
+   "prior_duration": 0.1
+  },
+  "channels": [],
+  "count_rate_filter": {
+   "invert": false,
+   "n_ph_max": 60,
+   "time_window": 0.001
+  },
+  "cusum_filter": {
+   "alpha": 0.05,
+   "background_rate": 0,
+   "beta": 0.05,
+   "min_photons": 60,
+   "sb_ratio": 20.0
+  },
+  "delta_macro_time_filter": {
+   "dT_max": 0.15,
+   "dT_max_active": true,
+   "dT_min": 0.001,
+   "dT_min_active": false
+  },
+  "filter_active": true,
+  "invert_filter": false,
+  "kalman_filter": {
+   "dt": 0.001,
+   "merge_gap": 5,
+   "min_len": 2,
+   "q": 0.01,
+   "r_scale": 0.1,
+   "z_thresh": 3.0
+  },
+  "max_gap": 3,
+  "microtime_ranges": [],
+  "tttrlib_search": {
+   "algorithm": "sliding_window",
+   "parameters": {
+    "L": 20,
+    "T": 0.0005,
+    "m": 10
+   }
+  },
+  "use_gap_fill": true,
+  "used_filter": "cusum"
+ },
+ "remove_folder": false,
+ "zip_output": false
+}

@@ -1,0 +1,261 @@
+"""The ALEX Suite's Simple mode: µs-ALEX files in, a cleaned, PDA-fitted FRET population out.
+
+No input is asked. Every step runs with the choices the headless µs-ALEX batch makes, and every
+choice is recorded in the report (:attr:`AutoResult.choices`) so it is shown rather than asked:
+
+1. **alternation** -- period, channel assignment and both laser gates measured; the alternation
+   folded into the micro time; one ``<first stem>_alex.pto`` for all files
+   (:func:`..convert.detect_and_convert`);
+2. **burst search** -- CUSUM-SPRT inside the container, S/B 20, alpha = beta = 0.05, >= 60 photons,
+   dT_max filter 0.15 ms, the background rate from the inter-photon tail (> 0.5 ms) of the
+   measurement (:data:`SEARCH`, ``auto_search.json``);
+3. **background** -- the strict-selection rate of every gated stream, stored beside the run;
+4. **accurate FRET** -- alpha, beta, gamma, delta from the donor-only, acceptor-only and FRET
+   populations (20 bootstrap resamples), stored beside the run;
+5. **SVA** -- windows of 2 alternation periods, the 99 % static region (stored, ``<run>/sva``);
+6. **cleanup** -- 0.3 <= S <= 0.75 on the accurate S; Tukey fences on |T_GX - T_RR|, ALEX-2CDE,
+   log photons and duration; the SVA static region (stored, ``<run>/cleanup``);
+7. **PDA** -- 1 ms windows, 10-120 photons, 1, 2 and 3 Gaussian states, saved as
+   ``<stem>_pda.cs.pto`` beside the container.
+
+The Advanced mode is the same pipeline step by step with every control.
+"""
+
+from __future__ import annotations
+
+import copy
+import dataclasses
+import json
+import pathlib
+from collections.abc import Callable, Sequence
+from typing import Any
+
+import numpy as np
+
+__all__ = ["ACCURATE", "PDA", "SEARCH", "SVA", "AutoResult", "burst_search", "run_auto",
+           "tail_background_cps"]
+
+HERE = pathlib.Path(__file__).resolve().parent
+
+#: The burst search (the settings file is the full declaration; these are what the report names).
+SEARCH = {"method": "CUSUM-SPRT", "sb_ratio": 20.0, "min_photons": 60, "alpha": 0.05, "beta": 0.05,
+          "dt_max_ms": 0.15, "background": "inter-photon tail > 0.5 ms"}
+#: Accurate FRET.
+ACCURATE = {"bootstrap": 20, "forster_radius": 52.0}
+#: SVA (and the static region the cleanup keeps).
+SVA = {"periods": 2, "n_min": 5, "quantile": 0.99}
+#: The FRET selection and PDA.
+PDA = {"window_ms": 1.0, "min_photons": 10, "max_photons": 120, "s_range": (0.3, 0.75),
+       "states": (1, 2, 3)}
+#: Inter-photon times above this are background (seconds).
+TAIL_S = 5e-4
+
+
+def search_settings() -> dict:
+    """The declared burst-search settings (``auto_search.json``), without the comment."""
+    data = json.loads((HERE / "auto_search.json").read_text(encoding="utf-8"))
+    data.pop("_comment", None)
+    return data
+
+
+def tail_background_cps(tttr, tail_s: float = TAIL_S) -> float:
+    """Total background count rate from the exponential tail of the inter-photon times.
+
+    Gaps longer than *tail_s* are between bursts; for a Poisson background their excess over
+    *tail_s* is exponential with mean ``1 / rate``.
+    """
+    macro = np.asarray(tttr.macro_times, dtype=np.int64)
+    dt = np.diff(macro) * float(tttr.header.macro_time_resolution)
+    tail = dt[dt > tail_s]
+    if tail.size == 0:
+        return 0.0
+    return float(1.0 / (tail.mean() - tail_s))
+
+
+def burst_search(pto: str | pathlib.Path, setup: dict, background_cps: float | None = None) -> str:
+    """Run the Simple-mode burst search into the container; return the run address."""
+    from chisurf.core.fluorescence.burst.streams import gates_record
+    from chisurf.plugins.burst.burst_selection.api.contract import analysis_request_from_payload
+    from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
+    from chisurf.plugins.burst.burst_selection.api.serialization import settings_from_dict
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    pto = pathlib.Path(pto)
+    base = copy.deepcopy(search_settings())
+    if background_cps is None:
+        background_cps = tail_background_cps(open_tttr(str(pto)))
+    base["photon_filter"]["cusum_filter"]["background_rate"] = int(round(background_cps))
+    request = analysis_request_from_payload({
+        "files": [str(pto)],
+        "filetype": "PTO",
+        "windows": gates_record(setup["detectors"], None, setup["windows"]),
+        "detectors": setup["detectors"],
+        "settings": settings_from_dict(base),
+        "output_dir": None,
+        "legacy_output": False,
+    })
+    before = _runs(pto)
+    analyze_request(request)
+    new = {uid: name for uid, name in _runs(pto).items() if uid not in before}
+    names = sorted(set(new.values())) or sorted(set(before.values()))
+    if not names:
+        raise RuntimeError("the burst search wrote no run")
+    return f"{pto}/{names[-1]}"
+
+
+def _runs(pto: pathlib.Path) -> dict[int, str]:
+    """``{uid: run name}`` of the container's burst tables."""
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    names = {}
+    with Measurement.open(pto, writable=False) as m:
+        for a in m.artifacts():
+            p = m.provenance(a.uid)
+            if p.get("kind") == "burst_table" and "/bi4_bur/" in str(p.get("name", "")):
+                names[int(p["uid"])] = str(p["name"]).split("/bi4_bur/")[0]
+    return names
+
+
+def accurate_fret(run: str, forster_radius: float, bootstrap: int) -> dict:
+    """Calibrate accurate FRET on *run* (as ``csc accurate-fret <run> --store``); return the factors."""
+    from chisurf.plugins.burst.accurate_fret import core
+    from chisurf.plugins.ndxplorer.calibration_bridge import background_from_container
+
+    columns = core.read_burst_table(run)
+    guess = core.guess_columns(list(columns))
+
+    def column(role):
+        name = guess.get(role)
+        return None if not name or name not in columns else np.asarray(columns[name], float)
+
+    stored = background_from_container(run)
+    background = [stored.get(name, 0.0) for name, _detector in core.BACKGROUND_RATES]
+    (i_dd, i_da, i_aa), _missing = core.subtract_background(
+        [column("i_dd"), column("i_da"), column("i_aa")], background, columns
+    )
+    result = core.calibrate(i_dd, i_da, i_aa, column("tau_f"), donor_lifetime=4.0,
+                            forster_radius=float(forster_radius), linker_sigma=6.0,
+                            gamma_source="auto", n_bootstrap=int(bootstrap), lightpath=None,
+                            use_priors=True, max_fret_populations=3)
+    core.write_container(run, result, parameters={
+        "donor_lifetime": 4.0, "forster_radius": float(forster_radius), "linker_sigma": 6.0,
+        "background": [float(b) for b in background], "gamma_source": "auto",
+        "n_bootstrap": int(bootstrap), "use_priors": True, "max_fret_populations": 3,
+    })
+    return {k: float(v) for k, v in result.factors.items()}
+
+
+@dataclasses.dataclass
+class AutoResult:
+    """What Simple mode did, and every choice it made."""
+
+    container: str = ""
+    setup: dict = dataclasses.field(default_factory=dict)
+    run: str = ""
+    choices: list[tuple[str, str]] = dataclasses.field(default_factory=list)
+    numbers: dict = dataclasses.field(default_factory=dict)
+    sva: Any = None
+    cleanup: Any = None
+    pda: Any = None
+
+    def report(self) -> str:
+        """The choices and their outcome, one line each (shown in the results view)."""
+        return "\n".join(f"{step}: {text}" for step, text in self.choices)
+
+
+def run_auto(
+    files: Sequence[str | pathlib.Path],
+    *,
+    out_dir: str | pathlib.Path | None = None,
+    forster_radius: float = ACCURATE["forster_radius"],
+    progress: Callable[[str], None] | None = None,
+    result: AutoResult | None = None,
+) -> AutoResult:
+    """Run the whole µs-ALEX analysis on *files* with no input; see the module docstring.
+
+    *result* is filled as the steps finish (a window shows it while it runs).
+    """
+    from chisurf.core.experiments.pda2c import burstwise as bw
+    from chisurf.core.fluorescence.burst import cleanup, sva
+    from chisurf.plugins.burst.burst_pda.core import run_pda
+    from chisurf.plugins.core.formats.fluorescence.run_background import write_strict_background
+    from chisurf.plugins.core.formats.pto import Measurement
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    from ..gui.alternation_model import build_setup
+    from .convert import detect_and_convert
+
+    out = result if result is not None else AutoResult()
+    say = progress or (lambda _text: None)
+    files = [pathlib.Path(f) for f in files]
+
+    say("1/7 Measuring the alternation and converting...")
+    outcome = detect_and_convert(files, out_dir=out_dir)
+    setup = build_setup(outcome["windows"], outcome["donor_channels"], outcome["acceptor_channels"],
+                        outcome["period"])
+    out.container, out.setup = str(outcome["converted"][0]), setup
+    g, r = outcome["windows"]["green"], outcome["windows"]["red"]
+    out.choices.append(("Alternation", (
+        f"period {outcome['period']} macro-time units, contrast {outcome['confidence']:.0f}x; donor channel "
+        f"{list(outcome['donor_channels'])}, acceptor {list(outcome['acceptor_channels'])}; donor-excitation gate "
+        f"{g[0]:.0f}:{g[1]:.0f}, acceptor-excitation {r[0]:.0f}:{r[1]:.0f} (measured); "
+        f"{len(files)} file(s) -> {pathlib.Path(out.container).name}")))
+
+    say("2/7 Burst search (CUSUM-SPRT)...")
+    tttr = open_tttr(out.container)
+    background_cps = tail_background_cps(tttr)
+    out.run = burst_search(out.container, setup, background_cps)
+    n_bursts = int(np.asarray(bw._run_columns(out.run)["First Photon"]).size)
+    out.numbers["bursts"] = n_bursts
+    out.choices.append(("Burst search", (
+        f"CUSUM-SPRT, S/B {SEARCH['sb_ratio']:g}, alpha = beta = {SEARCH['alpha']:g}, >= {SEARCH['min_photons']} "
+        f"photons, dT_max {SEARCH['dt_max_ms']:g} ms; background {background_cps / 1e3:.2f} kHz from the "
+        f"inter-photon tail (> {TAIL_S * 1e3:g} ms): {n_bursts} bursts")))
+
+    say("3/7 Background of every stream...")
+    member = out.run.split(".pto/", 1)[1]
+    with Measurement.open(out.container, writable=True) as m:
+        rates = write_strict_background(m, tttr, setup["detectors"], run=member)
+    shown = ", ".join(f"{k} {float(v.get('rate_khz', v) if isinstance(v, dict) else v):.2f} kHz"
+                      for k, v in (rates or {}).items())
+    out.choices.append(("Background", f"strict selection around the bursts: {shown}"))
+
+    say("4/7 Accurate FRET...")
+    factors = accurate_fret(out.run, forster_radius, ACCURATE["bootstrap"])
+    out.numbers["factors"] = factors
+    out.choices.append(("Accurate FRET", (
+        "alpha {alpha:.3f}, beta {beta:.3f}, gamma {gamma:.3f}, delta {delta:.3f} from the donor-only, "
+        "acceptor-only and FRET populations ({b} bootstrap resamples); R0 {r0:g} Å".format(
+            b=ACCURATE["bootstrap"], r0=forster_radius, **{k: factors.get(k, float('nan'))
+                                                         for k in ("alpha", "beta", "gamma", "delta")}))))
+
+    say("5/7 Stoichiometry variance analysis...")
+    out.sva = sva.compute_sva(out.run, setup, periods=SVA["periods"], n_min=SVA["n_min"],
+                              s_range=PDA["s_range"], quantile=SVA["quantile"], tttr=tttr)
+    sva.write_sva(out.run, out.sva)
+    s = out.sva.summary()
+    out.choices.append(("SVA", (
+        f"windows of {SVA['periods']} alternation periods ({s['window_ms']:.3g} ms), >= {SVA['n_min']} photons; "
+        f"phi0 {s['phi0']:.2f}; {s['flagged']} of {s['tested']} FRET bursts outside the "
+        f"{100 * SVA['quantile']:g} % static region")))
+
+    say("6/7 Burst cleanup...")
+    out.cleanup = cleanup.compute_cleanup(out.run, setup, s_range=PDA["s_range"])
+    cleanup.write_cleanup(out.run, out.cleanup)
+    c = out.cleanup.summary()
+    fences = "; ".join(f"{k} > {v:.3g}" for k, v in c["thresholds"].items() if k != "SVA")
+    out.choices.append(("Cleanup", (
+        f"{PDA['s_range'][0]:g} <= S <= {PDA['s_range'][1]:g} on the accurate S: {c['selected']} bursts; "
+        f"Tukey fences (Q3 + 1.5 IQR) {fences}; SVA static region; kept {c['kept']} "
+        f"({100 * c['kept_of_selected']:.1f} %)")))
+
+    say("7/7 PDA...")
+    out.pda = run_pda(out.run, setup, s_range=PDA["s_range"], window_ms=PDA["window_ms"],
+                      min_photons=PDA["min_photons"], max_photons=PDA["max_photons"],
+                      states=PDA["states"], r0=forster_radius)
+    fits = "; ".join(f"{f['n_states']} state(s) chi2r {f['chi2r']:.2f}" for f in out.pda.summaries)
+    out.choices.append(("PDA", (
+        f"{out.pda.selection['windows']} windows of {PDA['window_ms']:g} ms, {PDA['min_photons']}-"
+        f"{PDA['max_photons']} photons: {fits}; session {pathlib.Path(out.pda.session).name}")))
+    say("Done.")
+    return out

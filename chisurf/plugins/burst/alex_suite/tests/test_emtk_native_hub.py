@@ -50,6 +50,7 @@ def hub(settings):
     from chisurf.plugins.burst.alex_suite.gui.native import create_app
 
     app = create_app()
+    app.set_advanced(True)  # the step-by-step walk (Simple: test_simple_mode.py)
     yield app
     app.close()
 
@@ -69,6 +70,15 @@ def press_next(drv) -> None:
     settle(drv)
 
 
+def walk_to(drv, role, presses=8) -> None:
+    """Press Next until *role* is open."""
+    for _ in range(presses):
+        if drv.app.selected == role:
+            return
+        press_next(drv)
+    assert drv.app.selected == role
+
+
 def wait_for(drv, condition, timeout=60.0) -> None:
     end = time.monotonic() + timeout
     while not condition() and time.monotonic() < end:
@@ -78,25 +88,35 @@ def wait_for(drv, condition, timeout=60.0) -> None:
 
 
 def test_the_rail_is_the_pipeline_then_the_side_tools():
-    """Seven numbered steps (Setup first, then Files), then the side tools.
+    """Burst Analysis's steps, picked by role, with the alternation in front of the search.
 
-    There is no ALEX-Suite CSV export step: the pipeline stores the analysis in the ``.pto``
-    container (pto end to end) and the converter command writes the old files.
+    Eight numbered steps (Setup first, then Files); BVA, 2CDE and SVA are background sub-steps of
+    the search and Fusion an optional one, as in Burst Analysis. No Burst MLE / H2MM / IRF step
+    (the µs-ALEX micro time is a phase, not a lifetime), and no ALEX-Suite CSV export step (the
+    pipeline stores the analysis in the ``.pto`` container; ``csc alex-suite export-legacy``).
     """
+    from chisurf.emtk.tool_hub import number_steps
     from chisurf.plugins.burst.alex_suite.gui.native import STEPS
+    from chisurf.plugins.burst.burst_analysis.gui import native as burst
 
     native = [p["role"] for p in STEPS if not p.get("separator")]
     assert native == [
-        "setup", "data", "alternation", "selection", "background", "accurate_fret", "es",
-        "browser", "titration", "bva",
+        "setup", "data", "results", "alternation", "selection", "fusion", "bva", "two_cde", "sva",
+        "accurate_fret", "es", "cleanup", "pda", "browser", "background", "titration",
     ]
-    assert "legacy_export" not in native
-    numbered = [p["name"] for p in STEPS if p["name"][:1].isdigit()]
-    assert [int(n.split(".")[0]) for n in numbered] == list(range(1, 8))
+    assert not {"mle", "h2mm", "irf_bg", "more", "legacy_export"} & set(native)
+    numbered = [p["name"] for p in number_steps([dict(p) for p in STEPS])
+                if p["name"][:1].isdigit() and "." not in p["name"].split()[0][:-1]]
+    assert [int(n.split(".")[0]) for n in numbered] == list(range(1, 9))
     assert numbered[0] == "1. Setup" and numbered[1] == "2. Files"
     optional = {p["role"] for p in STEPS if p.get("optional")}
-    assert optional == {"alternation", "titration"}
+    assert optional == {"alternation", "titration", "fusion"}
     assert "(optional)" in next(p["name"] for p in STEPS if p.get("role") == "alternation")
+    # the steps both pipelines share are Burst Analysis's own definitions, not copies
+    shared = {p["role"]: p for p in burst.STEPS if p.get("role")}
+    for panel in STEPS:
+        if panel.get("role") in shared and panel.get("plugin"):
+            assert panel["plugin"] == shared[panel["role"]]["plugin"]
 
 
 def test_every_step_opens_and_draws_empty(hub):
@@ -151,24 +171,24 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     assert selection.model.setup_name == "ALEX Suite (auto)"
     assert list(selection.model.detectors) == ["G|G", "R|G", "R|R"]
 
-    press_next(drv)  # Next runs the search, waits, then opens 5. Background
+    press_next(drv)  # Next runs the search, waits, then opens 4.1 Fusion (Advanced shows the sub-steps)
     assert selection.model.n_bursts > 300, selection.model.status_text
-    assert hub.selected == "background"
-    assert ctx.burst_folder is not None and ctx.burst_folder.parent.suffix == ".pto"  # the run in it
-    background = hub.children["background"]
-    assert [Path(p).name for p in background.model.files] == ["alex_demo_alex.pto"]
-    wait_for(drv, lambda: bool(background.model.diagnostics))
-    assert background.model.diagnostics, "estimated on arrival"
-
-    press_next(drv)  # -> 6. Accurate FRET, its table loaded from the container run
+    assert hub.selected == "fusion"
+    walk_to(drv, "accurate_fret")  # Fusion (optional), BVA, 2CDE, SVA: each runs on Next
+    assert hub.children["sva"].model.result is not None, hub.children["sva"].model.status_text
     assert hub.selected == "accurate_fret"
+    assert ctx.burst_folder is not None and ctx.burst_folder.parent.suffix == ".pto"  # the run in it
+    background = hub.children["background"]  # estimated by itself once the bursts are there
+    wait_for(drv, lambda: bool(background.model.diagnostics))
+    assert [Path(p).name for p in background.model.files] == ["alex_demo_alex.pto"]
+    assert background.model.diagnostics, "estimated when the bursts arrived"
     fret = hub.children["accurate_fret"]
     wait_for(drv, lambda: not fret.controller.running)
     assert "sliding_window" in fret.model.filename
     assert fret.model.column_i_dd.startswith("S prompt G|G")
     assert fret.model.column_i_aa.startswith("S delayed R|R")
 
-    press_next(drv)  # Next calibrates, then opens 7. E–S histogram
+    press_next(drv)  # Next calibrates, then opens 6. E–S histogram
     assert fret.model.result is not None, fret.controller.status
     assert hub.selected == "es"
     es = hub.children["es"]
@@ -177,7 +197,29 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     drv.draw(3)
     assert "FRET efficiency" in es.model.x.name and "Stoichiometry" in es.model.y.name
     assert es.model.source.size > 300
-    assert not hub._neighbour(1) or hub.panel["role"] == "es"
+
+    press_next(drv)  # -> 7. Burst cleanup, holding the run and the ALEX setup
+    assert hub.selected == "cleanup"
+    cleanup = hub.children["cleanup"]
+    assert cleanup.model.run_path == str(ctx.burst_folder)
+    assert cleanup.model.setup.get("setup_name") == "ALEX Suite (auto)"
+    press_next(drv)  # Next cleans up (SVA computed and stored when it did not run), opens 8. PDA
+    assert cleanup.model.result is not None, cleanup.model.status_text
+    assert 0.5 < cleanup.model.result.kept_of_selected <= 1.0
+    from chisurf.core.fluorescence.burst.cleanup import read_cleanup_mask
+    from chisurf.core.fluorescence.burst.sva import read_sva
+
+    assert read_cleanup_mask(str(ctx.burst_folder)).sum() == cleanup.model.result.keep.sum()
+    assert "SVA p" in read_sva(str(ctx.burst_folder))
+    assert hub.selected == "pda"
+    pda = hub.children["pda"]
+    pda.model.r0 = 52.0  # the demo stores no Förster radius
+    pda.model.states = "1,2"
+    press_next(drv)  # Next fits and saves the session
+    assert pda.model.result is not None, pda.model.status_text
+    assert Path(pda.model.result.session).name == "alex_demo_pda.cs.pto"
+    assert "Burst cleanup" in pda.model.result.selection["cleanup"]
+    assert hub.finish_ready()
 
     # the side tools read the same bursts; the old CSV export step is gone (pto e2e — the
     # converter command `csc alex-suite export-legacy` writes those files instead)
@@ -223,7 +265,7 @@ def test_pie_data_is_left_alone_and_searched_as_before(hub, settings):
     press_next(drv)
     press_next(drv)  # runs the search
     assert hub.children["selection"].model.n_bursts == 198
-    assert hub.selected == "background"
+    assert hub.selected == "fusion"
 
 
 def test_a_long_status_does_not_cover_back_and_next(hub):
@@ -273,7 +315,7 @@ def test_alex_controls_have_tooltips(hub):
     sys.modules.pop("test", None)
     from test.gui.emtk_port_parity import emtk_inventory
 
-    for role in ("setup", "data", "alternation", "titration"):
+    for role in ("setup", "data", "alternation", "titration", "sva", "cleanup", "pda"):
         hub.select(role)
         inventory = emtk_inventory(hub)
         assert inventory["controls_without_tooltip"] == [], role
@@ -288,6 +330,7 @@ def test_settings_round_trip(hub):
     from chisurf.plugins.burst.alex_suite.gui.native import create_app
 
     again = create_app()
+    again.set_advanced(True)
     try:
         again.restore_settings(state)
         # without its files (the hub keeps settings, not data) the workflow starts at its first step

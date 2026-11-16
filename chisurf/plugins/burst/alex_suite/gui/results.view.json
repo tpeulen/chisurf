@@ -1,0 +1,21 @@
+{
+  "_comment": "The ALEX Suite's Simple-mode results: the whole µs-ALEX analysis runs on arrival with the headless batch's choices (api/auto.py); every choice is listed, none is asked. Drawn by emtk.view_form over ResultsModel (gui/results_app.py); the E–S map and the PDA histogram are hand-drawn beside it.",
+  "sections": [
+    {"type": "panel", "title": "Measurements", "description": "The µs-ALEX files of 1. Files, analysed together as one measurement.",
+     "sections": [
+      {"type": "value", "attr": "files_text", "label": "Files", "kind": "str", "read_only": true, "elide": "start",
+       "description": "The measurement files the analysis runs on (dropped on 1. Files)."},
+      {"type": "value", "attr": "forster_radius", "label": "R0", "kind": "float", "style": "spin",
+       "minimum": 10.0, "maximum": 150.0, "decimals": 1, "step": 0.5, "suffix": " Å",
+       "description": "Förster radius of the dye pair: only the distances of the PDA states depend on it. Not required: 52 Å unless you change it, then Run again."}
+    ]},
+    {"type": "button_row", "buttons": [
+      {"action": "run", "label": "Run again", "icon": "▶", "role": "primary",
+       "description": "Run the whole analysis again on the files (it runs by itself when they arrive): alternation, burst search, background, accurate FRET, SVA, cleanup, PDA."}
+    ]},
+    {"type": "info", "source": "status_text",
+     "description": "Which step is running, or that the analysis is done (or why it stopped)."},
+    {"type": "info", "source": "report_text", "is_markdown": true,
+     "description": "Every automatic choice and its outcome, step by step: what was measured, which settings were used, how many bursts each step kept. Switch to Advanced to change any of them."}
+  ]
+}

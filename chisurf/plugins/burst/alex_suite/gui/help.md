@@ -5,7 +5,18 @@ pipeline you walk with **Next**. Same order, same vocabulary — but each step i
 one of ChiSurf's own tools underneath, so the result is a normal ChiSurf burst
 analysis that every other tool can read.
 
-## The simple workflow
+## Simple mode: drop the files, read the results
+
+In **Simple** (the default; untick *Advanced*) there are two steps. Drop your µs-ALEX
+files on **1. Files** (or **Load example**) and the whole analysis runs by itself — the
+alternation measured and folded, a CUSUM-SPRT burst search (S/B 20, ≥ 60 photons, the
+background from the inter-photon tail), the background of every stream, accurate FRET
+(α, β, γ, δ), [SVA](docs/concepts/sva.md), the [burst cleanup](docs/concepts/burst_cleanup.md)
+of 0.3 ≤ S ≤ 0.75 and a PDA with 1, 2 and 3 distance states. **2. Results** lists every choice
+and its outcome, and shows the E–S map and the PDA. Nothing is asked; *R0* (52 Å) only
+changes the PDA distances. The same choices as the headless batch.
+
+## Advanced: the workflow step by step
 
 1. **Setup** — PIE / ns-ALEX: pick your detector setup. µs-ALEX: leave it.
 2. **Files** — pick your measurements in the **Input** section (the photon streams of the
@@ -15,13 +26,18 @@ analysis that every other tool can read.
    period, the laser gates and the channel assignment are measured, the file is
    folded into one `.pto` container and the setup **ALEX Suite (auto)** is
    written and handed on. PIE data is left alone.
-4. **Burst search** — **Next** runs the search and waits for it.
-5. **Background** — estimated on arrival.
-6. **Accurate FRET** — **Next** calibrates α, β, γ, δ from your bursts and
+4. **Burst search** — **Next** runs the search and waits for it; the background is then
+   estimated by itself (side tool **Background**). Sub-steps, as in Burst Analysis: 4.1 Fusion
+   (optional), 4.2 BVA, 4.3 2CDE, 4.4 **SVA** (bursts whose S changes inside the burst).
+5. **Accurate FRET** — **Next** calibrates α, β, γ, δ from your bursts and
    stores them in the measurement.
-7. **E–S histogram** — ndX opens your bursts with E against S.
+6. **E–S histogram** — ndX opens your bursts with E against S.
+7. **Burst cleanup** — **Next** removes photophysics and multi-molecule outliers of the S
+   selection (Tukey fences) and the bursts outside the SVA static region.
+8. **Burst PDA** — **Next** fits 1, 2, 3 distance states to the cleaned population and saves
+   the session.
 
-Each step hands its result to the next one, so from files to an E–S histogram
+Each step hands its result to the next one, so from files to a PDA of the cleaned population
 is Next presses only (**>>** walks all remaining steps). The status line at the
 bottom says what the open step needs. Steps marked *(optional)* are never run by
 Next. **Guide** starts by pointing at **Load example** in Files and waits for your
@@ -36,12 +52,13 @@ click. Generated photons and their parameter sidecar live in
 | *Select Directory* + file list | **2. Files** — the workspace's photon streams (Input section); **Load example** |
 | *Burst Search Settings → Microscope* (period, shift, 4 laser edges, flip) | **3. Alternation (optional)** — measured from the data on arrival |
 | *Burst Search → APBS / DCBS* | **4. Burst search** |
-| the `bkg_DD` / `bkg_DA` / `bkg_AA` fields | **5. Background** — measured, not typed |
-| *Accurate FRET* (`E_donly`, `S_aonly`, γ, β) | **6. Accurate FRET** — α, δ, γ, β found from your own populations |
-| *E vs S Histogram* **and** *Dataset Viewer* | **7. E–S histogram** (ndX) |
+| the `bkg_DD` / `bkg_DA` / `bkg_AA` fields | **Background** — measured by itself, not typed |
+| *Accurate FRET* (`E_donly`, `S_aonly`, γ, β) | **5. Accurate FRET** — α, δ, γ, β found from your own populations |
+| *E vs S Histogram* **and** *Dataset Viewer* | **6. E–S histogram** (ndX) |
 | *Burst Properties* | **Burst properties** |
 | *Titration* | **Titration** |
-| *BVA* | **BVA** |
+| *BVA* | **4.2 Burst BVA** |
+| — | **4.4 SVA**, **7. Burst cleanup**, **8. Burst PDA** ([guide](docs/guides/117_burst_sva.md)) |
 
 *Export* (the five CSVs) has no row because it is no longer a step: the analysis
 lives in the `.pto` container, and the old files come from the converter

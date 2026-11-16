@@ -3,7 +3,7 @@
   "steps": [
     {
       "title": "Your old workflow, as one pipeline",
-      "text": "The list on the left is ALEX-Suite's workflow: setup, files, microscope settings, burst search, background, corrections, E vs S. Seven numbered steps; below them the tools that were under <i>Advanced Options</i>.<br/><br/>You walk it with <b>Next</b>: each step hands its result to the next one, so from your files to an E–S histogram is a handful of Next presses. The tour points at the buttons; you press them. About three minutes, on a simulated µs-ALEX measurement whose answer is known.",
+      "text": "In <b>Simple</b> mode (the default) there are two steps: drop your µs-ALEX files on <b>1. Files</b> and the whole analysis runs by itself — alternation, burst search, background, accurate FRET, SVA, cleanup, PDA — and <b>2. Results</b> lists every choice it made. This tour walks <b>Advanced</b>: the same pipeline step by step, every control in reach.<br/><br/>The list on the left is Burst Analysis's pipeline with µs-ALEX in front of it: setup, files, the alternation, burst search, corrections, E vs S, cleanup, PDA. Eight numbered steps; below them the side tools.<br/><br/>You walk it with <b>Next</b>: each step hands its result to the next one, so from your files to a PDA of the cleaned FRET population is a handful of Next presses. The tour points at the buttons; you press them. About three minutes, on a simulated µs-ALEX measurement whose answer is known.",
       "target": {}
     },
     {
@@ -66,47 +66,52 @@
     },
     {
       "title": "Next runs the search",
-      "text": "On the burst search, Next runs it, waits until every file is searched, and moves on. The bursts are kept inside the measurement's <code>.pto</code>, and every later step reads them from there.",
+      "text": "On the burst search, Next runs it, waits until every file is searched, and moves on. The bursts are kept inside the measurement's <code>.pto</code>, and every later step reads them from there.<br/><br/>Once they are in, the <b>background</b> is estimated by itself (the <code>bkg_DD</code> / <code>bkg_DA</code> / <code>bkg_AA</code> fields you used to type), and BVA, 2CDE and <b>SVA</b> run with their defaults: their results go beside the bursts.",
       "target": {
         "name": "next"
       },
       "await": {
-        "hint": "Press <b>Next</b>: the search runs, then 5. Background opens."
+        "hint": "Press <b>Next</b>: the search runs, then 5. Accurate FRET opens."
       }
     },
     {
-      "title": "5 — the background, measured",
-      "text": "The <code>bkg_DD</code> / <code>bkg_DA</code> / <code>bkg_AA</code> fields you used to type are estimated here on arrival, from the inter-photon times of your own measurement. Getting them wrong moves <i>E</i> for the dim bursts while the bright ones stay put, which looks exactly like a sub-population.",
+      "title": "5 — α, δ, γ and β from your own bursts",
+      "text": "The burst table is loaded. Next <b>calibrates</b> (once the background estimate is in): the step classifies donor-only, acceptor-only and FRET bursts, takes α and δ from the single-labelled ones and γ and β from the FRET populations, stores them in the measurement, and opens the E–S histogram, which picks them up.<br/><br/>The check that catches most errors: <b>donor-only must land at E ≈ 0</b>.",
       "target": {
         "name": "next"
       },
       "await": {
-        "hint": "Press <b>Next</b> to open 6. Accurate FRET."
+        "hint": "Press <b>Next</b>: the calibration runs, then 6. E–S histogram opens."
       }
     },
     {
-      "title": "6 — α, δ, γ and β from your own bursts",
-      "text": "The burst table is loaded. Next <b>calibrates</b>: the step classifies donor-only, acceptor-only and FRET bursts, takes α and δ from the single-labelled ones and γ and β from the FRET populations, stores them in the measurement, and opens the E–S histogram, which picks them up.<br/><br/>The check that catches most errors: <b>donor-only must land at E ≈ 0</b>.",
+      "title": "6 — E vs S and the Dataset Viewer, in one",
+      "text": "ndX shows FRET efficiency against stoichiometry for your bursts: the demo has a low-FRET and a high-FRET population at S ≈ 0.5, and the few donor-only (S ≈ 1) and acceptor-only (S ≈ 0) bursts. Any burst property can go on either axis — <b>SVA p</b> and <b>ALEX-2CDE</b> too — and a region drawn here selects those bursts.",
       "target": {
         "name": "next"
       },
       "await": {
-        "hint": "Press <b>Next</b>: the calibration runs, then 7. E–S histogram opens."
+        "hint": "Press <b>Next</b> to open 7. Burst cleanup."
       }
     },
     {
-      "title": "7 — E vs S and the Dataset Viewer, in one",
-      "text": "ndX shows FRET efficiency against stoichiometry for your bursts: the demo has a low-FRET and a high-FRET population at S ≈ 0.5, and the few donor-only (S ≈ 1) and acceptor-only (S ≈ 0) bursts. Any other burst property can go on either axis, and a region drawn here selects those bursts.",
-      "target": {}
+      "title": "7 — clean the FRET population",
+      "text": "Before the population is fitted, the cleanup removes the bursts above a Tukey fence of |T_GX − T_RR| and ALEX-2CDE (acceptor photophysics), of photons and duration (several molecules at once), and the bursts <b>SVA</b> flags because their stoichiometry changes inside the burst. Next cleans up and stores the mask beside the bursts.",
+      "target": {
+        "name": "next"
+      },
+      "await": {
+        "hint": "Press <b>Next</b>: the cleanup runs, then 8. Burst PDA opens."
+      }
     },
     {
-      "title": "Below the line: the Advanced Options",
-      "text": "<b>Burst properties</b> (the burst table), <b>Titration</b> (a concentration series fitted together, seeded with your bursts and the γ / β of step 6), and <b>BVA</b>. They read the same bursts and are not part of the Next walk. The old program's five CSV export is not a step any more: the analysis stays in the .pto container, and <b>csc alex-suite export-legacy</b> writes those files when a script needs them.",
+      "title": "8 — PDA of what is left",
+      "text": "The cleaned S selection is cut into 1 ms windows and fitted with 1, 2 and 3 Gaussian distance states, the accurate-FRET corrections fixed; the data and the fits are saved as a ChiSurf session beside the measurement. R0 is the one Accurate FRET calibrated with (52 Å unless you set another there or in the step).<br/><br/>Below the line: <b>Burst properties</b>, <b>Background</b> and <b>Titration</b> (a concentration series fitted together, seeded with your bursts and γ / β). The old five-CSV export is <b>csc alex-suite export-legacy</b>.",
       "target": {}
     },
     {
       "title": "Three checks, then believe it",
-      "text": "1. The phase plot of step 3 shows the donor/acceptor crossover.<br/>2. Donor-only bursts sit at E ≈ 0 after step 6.<br/>3. The FRET populations do not drift with burst size (plot E against Number of Photons in step 7).<br/><br/><b>Help</b> (top left) has the full map from the old program's windows to these steps.",
+      "text": "1. The phase plot of step 3 shows the donor/acceptor crossover.<br/>2. Donor-only bursts sit at E ≈ 0 after step 5.<br/>3. The FRET populations do not drift with burst size (plot E against Number of Photons in step 6).<br/>4. The SVA p-values of the population are flat apart from an excess near 0, and few bursts are outside the static region.<br/><br/><b>Help</b> (top left) has the full map from the old program's windows to these steps.",
       "target": {}
     }
   ]

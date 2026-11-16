@@ -1,20 +1,22 @@
-"""The native ALEX Suite: the old ALEX-Suite program's workflow as one linear pipeline, walked with Next.
+"""The native ALEX Suite: Burst Analysis's pipeline with µs-ALEX in front of it.
 
-Seven numbered steps (setup, files, µs-ALEX alternation, burst search, background, accurate FRET, E–S histogram)
-and three side tools (burst properties, titration, BVA) behind one rail, drawn with emtk.
-The hub is :class:`~chisurf.plugins.burst.burst_analysis.gui.native.BurstAnalysisHubApp` with ALEX's own steps:
-the hand-off of the setup, the files and the bursts from step to step (``BurstWorkflowContext``, ``_to_<role>``,
-``_apply_downstream``) is Burst Analysis's, so an analysis started here is the same analysis, written to the same
-``.pto`` container and companions. What this module adds is what only ALEX has:
+The hub is :class:`~chisurf.plugins.burst.burst_analysis.gui.native.BurstAnalysisHubApp` and the steps
+are Burst Analysis's own -- the same panels, the same hand-off (``BurstWorkflowContext``, ``_to_<role>``,
+``_apply_downstream``), written to the same ``.pto`` container and companions -- picked from its
+:data:`~chisurf.plugins.burst.burst_analysis.gui.native.STEPS` by role (:func:`_step`). What this module
+adds is what only µs-ALEX has, and the defaults it wants:
 
+* the alternation step in front: it converts µs-ALEX data on arrival and hands the converted container
+  and the detected setup ("ALEX Suite (auto)") to every later step (:meth:`AlexHubApp.adopt_alex_conversion`);
 * the files step offers a simulated µs-ALEX measurement (:mod:`..demo`) to walk the pipeline on;
-* the alternation step converts µs-ALEX data on arrival and hands the converted container and the detected setup
-  ("ALEX Suite (auto)") to every later step (:meth:`AlexHubApp.adopt_alex_conversion`);
-* Next on Accurate FRET calibrates (α, β, γ, δ from the bursts), and the E–S step opens the bursts in ndX with the
-  constants the measurement now stores;
-* the titration is seeded with the workflow's bursts and corrections.
+* Accurate FRET, the burst cleanup and PDA are pipeline steps (Burst Analysis keeps them Advanced):
+  Next on Accurate FRET calibrates (α, β, γ, δ from the bursts) once the background estimate is in;
+* the E–S step opens the bursts in ndX with the constants the measurement stores, and the titration is
+  seeded with the workflow's bursts and corrections.
 
-So a user gets from files to an E–S histogram with Next presses only. Nothing here imports Qt.
+No Burst MLE, H2MM or IRF step: under µs-ALEX the micro time is the alternation phase, not a lifetime.
+So a user gets from files to an E–S histogram and a PDA of the cleaned population with Next presses
+only. Nothing here imports Qt.
 """
 
 from __future__ import annotations
@@ -22,31 +24,46 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from chisurf.plugins.burst.burst_analysis.gui import native as burst
 from chisurf.plugins.burst.burst_analysis.gui.native import BurstAnalysisHubApp
 from chisurf.plugins.burst.burst_analysis.workflow_context import burst_sources
 
 HERE = Path(__file__).resolve().parent
 BURST_GUI = HERE.parents[1] / "burst_analysis" / "gui"
+#: Simple mode: drop the files, read the results; everything between runs by itself
+#: (:mod:`..api.auto`). The names the two steps carry there.
+SIMPLE = {"data": "1. Files", "results": "2. Results"}
 
-#: The rail: the legacy ``ALEX_PANELS`` order, names and roles (``alternation`` keeps its ``optional`` flag: Next
-#: does not run it, it converts by itself on arrival). ``plugin`` names a child's folder under ``chisurf/plugins``.
+
+def _step(role: str, **override: Any) -> dict[str, Any]:
+    """Burst Analysis's step *role*, with what the ALEX rail changes (name, flags, description)."""
+    panel = next(p for p in burst.STEPS if p.get("role") == role)
+    return {**panel, **override}
+
+
+#: The rail: Burst Analysis's steps by role, the alternation in front of the search. ``number_steps``
+#: renumbers: the Simple steps 1, 2, 3 ..., the background ones (BVA, 2CDE, SVA) and Fusion sub-steps.
 STEPS: list[dict[str, Any]] = [
     {"name": "Pipeline steps", "separator": True},
-    {
-        "name": "1. Setup",
-        "icon": "⚙️",
-        "role": "setup",
-        "help": str(BURST_GUI / "setup_selection_help.md"),
-        "description": "The detector setup: which routing channels are the donor and the acceptor, and which "
+    _step(
+        "setup",
+        name="1. Setup",
+        description="The detector setup: which routing channels are the donor and the acceptor, and which "
         "micro-time window is which excitation. µs-ALEX data can leave it: step 3 measures it.",
-    },
-    {
-        "name": "2. Files",
-        "icon": "📂",
-        "role": "data",
-        "help": str(BURST_GUI / "data_selection_help.md"),
-        "description": "The measurements: any format tttrlib reads, including the .sm files of the old "
+    ),
+    _step(
+        "data",
+        name="2. Files",
+        description="The measurements: any format tttrlib reads, including the .sm files of the old "
         "ALEX-Suite. No measurement at hand: Load example.",
+    ),
+    {
+        "name": "Results",
+        "icon": "📈",
+        "role": "results",
+        "help": str(HERE / "help.md"),
+        "description": "Simple mode: the whole µs-ALEX analysis runs by itself on the files — alternation, burst "
+        "search, background, accurate FRET, SVA, cleanup, PDA — with the choices listed and none asked.",
     },
     {
         "name": "3. Alternation (optional)",
@@ -58,46 +75,40 @@ STEPS: list[dict[str, Any]] = [
         "turning the measurement into ordinary PIE data; this step publishes the setup and tunes the gates. "
         "PIE / ns-ALEX: nothing to do.",
     },
-    {
-        "name": "4. Burst search",
-        "icon": "🔍",
-        "role": "selection",
-        "plugin": "burst/burst_selection",
-        "description": "Find the bursts. All-photon (APBS) or dual-channel (DCBS): the old program's two search "
-        "modes are the search settings here. Next runs the search.",
-    },
-    {
-        "name": "5. Background",
-        "icon": "🌙",
-        "role": "background",
-        "plugin": "burst/burst_background",
-        "description": "Per-channel background rate from the inter-photon times, estimated on arrival: the numbers "
-        "the old Accurate FRET panel asked you to type in.",
-    },
-    {
-        "name": "6. Accurate FRET",
-        "icon": "🎯",
-        "role": "accurate_fret",
-        "plugin": "burst/accurate_fret",
-        "description": "α, δ, γ and β from the donor-only, acceptor-only and FRET populations of your own bursts. "
+    _step(
+        "selection",
+        name="4. Burst search",
+        description="Find the bursts. All-photon (APBS) or dual-channel (DCBS): the old program's two search "
+        "modes are the search settings here. Next runs the search; the background is then estimated by itself.",
+    ),
+    _step("fusion"),
+    _step("bva"),
+    _step("two_cde"),
+    _step("sva"),
+    _step(
+        "accurate_fret",
+        name="5. Accurate FRET",
+        advanced=False,
+        description="α, δ, γ and β from the donor-only, acceptor-only and FRET populations of your own bursts. "
         "Next calibrates.",
-    },
+    ),
     {
-        "name": "7. E–S histogram",
+        "name": "6. E–S histogram",
         "icon": "📊",
         "role": "es",
         "plugin": "ndxplorer",
         "description": "The E vs S map, its projections, and any burst property against any other (ndX): the old "
         "E vs S and Dataset Viewer windows in one.",
     },
+    _step("cleanup", name="7. Burst cleanup", advanced=False, optional=False),
+    _step("pda", name="8. Burst PDA", advanced=False, optional=False),
     {"name": "Side tools", "separator": True},
-    {
-        "name": "Burst properties",
-        "icon": "📋",
-        "role": "browser",
-        "plugin": "burst/burst_browser",
-        "description": "The burst table: sizes, durations, per-channel counts.",
-    },
+    _step("browser", name="Burst properties", advanced=False,
+          description="The burst table: sizes, durations, per-channel counts, and every result stored beside "
+          "the bursts (2CDE, SVA, cleanup)."),
+    _step("background", advanced=False,
+          description="Per-channel background rate from the inter-photon times, estimated by itself once the "
+          "bursts are found: the numbers the old Accurate FRET panel asked you to type in."),
     {
         "name": "Titration",
         "icon": "🧪",
@@ -106,13 +117,6 @@ STEPS: list[dict[str, Any]] = [
         "help": str(HERE / "help.md"),
         "description": "A concentration series fitted together with shared population positions, and the binding "
         "isotherm in it.",
-    },
-    {
-        "name": "BVA",
-        "icon": "📊",
-        "role": "bva",
-        "plugin": "burst/burst_bva",
-        "description": "Burst variance analysis: is a population one state, or fast exchange between two?",
     },
 ]
 
@@ -137,11 +141,13 @@ ES_Y = (
 NEEDS = {
     "setup": "Pick your setup (PIE), or press Next (µs-ALEX: step 3 writes one).",
     "data": "Drop measurement files, or Load example; then Next.",
+    "results": "The analysis runs by itself on the files; every choice is listed.",
     "alternation": "µs-ALEX is converted on arrival; then Next.",
     "selection": "Next runs the burst search.",
-    "background": "Background is estimated on arrival; Next.",
     "accurate_fret": "Next calibrates α, β, γ, δ and opens the E–S map.",
-    "es": "The E–S histogram of your bursts.",
+    "es": "The E–S histogram of your bursts; Next opens the burst cleanup.",
+    "cleanup": "Next removes the photophysics and multi-molecule outliers of the S selection.",
+    "pda": "Next fits PDA to the cleaned population.",
 }
 
 
@@ -156,9 +162,6 @@ class AlexHubApp(BurstAnalysisHubApp):
         self._source_files: list[Path] = []
         #: Next on Accurate FRET while its table is still loading: calibrate once the load is done.
         self._pending_calibration = False
-        #: A burst run Accurate FRET was handed while it was still busy (reading its dye catalogue): taken up as
-        #: soon as it is idle, because the hand-off happens once per arrival and would otherwise be lost.
-        self._pending_table = ""
         super().__init__(title=title, steps=STEPS if steps is None else steps)
         from chisurf.emtk.help_guide import EmTkHelpWindow
 
@@ -168,10 +171,13 @@ class AlexHubApp(BurstAnalysisHubApp):
         extra = {
             "alternation": self._make_alternation,
             "titration": self._make_titration,
+            "results": self._make_results,
         }
         for panel in self.tools:
             if panel["role"] in extra:
                 panel["factory"] = extra[panel["role"]]
+        if self.panel is not None and not self.shown(self.panel):
+            self.selected = "data"  # Simple opens on the files
 
     def _load_guide(self, path: Path) -> None:
         """Point the hub's tour at the ALEX guide (the base class built it from Burst Analysis's)."""
@@ -186,7 +192,10 @@ class AlexHubApp(BurstAnalysisHubApp):
         )
 
     def _tour_step(self, index, step):
-        """Bring the real example button into view while its tour waits for the user."""
+        """Bring the real example button into view while its tour waits for the user (the tour walks
+        Advanced: its steps are the pipeline's)."""
+        if not self.advanced:
+            self.set_advanced(True)
         if (step.get("target") or {}).get("name") == "load_example":
             self.select("data", by_user=False)
         else:
@@ -206,7 +215,9 @@ class AlexHubApp(BurstAnalysisHubApp):
         from .step_apps import AlexDataSelectionApp
 
         model = BurstDataSelectionModel(on_change=self._data_changed)
-        app = AlexDataSelectionApp(model, on_proceed=lambda: self.select("alternation"))
+        app = AlexDataSelectionApp(
+            model, on_proceed=lambda: self.select("alternation" if self.advanced else "results")
+        )
         own = app.track
 
         def track(
@@ -216,6 +227,9 @@ class AlexHubApp(BurstAnalysisHubApp):
             self.tour.notify_used(name)
 
         app.track = track
+        self.children["data"] = app  # labelled for the mode before the hub adopts it
+        self._label_data_step()
+        del self.children["data"]
         return app
 
     def _make_alternation(self):
@@ -223,6 +237,66 @@ class AlexHubApp(BurstAnalysisHubApp):
         from .step_apps import AlternationStepApp
 
         return AlternationStepApp(AlexAlternationModel(on_converted=self.adopt_alex_conversion))
+
+    def _make_results(self):
+        from .results_app import ResultsApp
+
+        app = ResultsApp()
+        app.model.on_done = self.adopt_auto_result
+        return app
+
+    # -- Simple / Advanced ------------------------------------------------------------------------------ #
+    def shown(self, panel: dict) -> bool:
+        """Simple: the files and the results (the rest runs by itself); Advanced: every step but the
+        Simple results page."""
+        if self.advanced:
+            return panel.get("role") != "results"
+        if panel.get("separator"):
+            return panel.get("name") == "Pipeline steps"
+        return panel.get("role") in SIMPLE
+
+    def set_advanced(self, value: bool) -> None:
+        super().set_advanced(value)
+        self._label_data_step()
+        if self.advanced and not self.context.raw_files and self.selected == "data":
+            self.select("setup", by_user=False)  # Advanced, nothing loaded yet: its first step
+        if self.selected is not None and self.panel is not None and not self.shown(self.panel):
+            self.select("data", by_user=False)
+
+    def _label_data_step(self) -> None:
+        """The files step's Proceed names the step it goes to in this mode."""
+        data = self.children.get("data")
+        if data is None:
+            return
+        if self.advanced:
+            data.PROCEED_LABEL, data.PROCEED_TIP = "Proceed to 3. Alternation", type(data).PROCEED_TIP
+        else:
+            data.PROCEED_LABEL = "Proceed to 2. Results"
+            data.PROCEED_TIP = "Run the whole analysis on these files (it starts by itself when they arrive)."
+
+    def restore_settings(self, state):
+        super().restore_settings(state)
+        if self.panel is not None and not self.shown(self.panel):
+            self.select("data", by_user=False)
+
+    def _to_results(self, child) -> None:
+        files = self._source_files or list(self.context.raw_files)
+        if files and not self.advanced:
+            child.model.set_files(files)
+
+    def adopt_auto_result(self, result) -> None:
+        """Simple mode finished: its container, setup and run become the workflow's, so Advanced opens
+        every step on them (the alternation step finds the converted container and leaves it)."""
+        container = Path(result.container)
+        self._source_files = [container]
+        self.context.raw_files = [container]
+        self.context.channel_settings = dict(result.setup)
+        self.context.setup_name = str(result.setup.get("setup_name") or "")
+        run = Path(result.run)
+        self.context.set_burst_folder(run)
+        self.context.bur_files = [run]
+        self._apply_downstream(skip=("data", "results"))
+        self.wants_frame = True
 
     def _make_titration(self):
         from .step_apps import TitrationStepApp
@@ -275,6 +349,8 @@ class AlexHubApp(BurstAnalysisHubApp):
     def _data_changed(self) -> None:
         super()._data_changed()
         self._source_files = list(self.context.raw_files)
+        if not self.advanced and self._source_files and self.selected == "data":
+            self.select("results", by_user=False)  # Simple: the analysis starts on arrival
 
     def _to_alternation(self, child) -> None:
         files = self._source_files or list(self.context.raw_files)
@@ -289,17 +365,6 @@ class AlexHubApp(BurstAnalysisHubApp):
         settings = self._setup_payload()
         if settings.get("detectors") and self._changed("selection", "setup", settings):
             child.apply_setup(settings, self.context.setup_name)
-
-    def _to_accurate_fret(self, child) -> None:
-        sources = burst_sources(self.context)
-        if not sources:
-            return
-        if child.controller.running:
-            # Not dropped: remembering nothing here is what let a busy arrival lose the run for good.
-            self._pending_table = str(sources[0])
-            return
-        if self._changed("accurate_fret", "table", str(sources[0])):
-            child.controller.load(str(sources[0]))
 
     def _to_es(self, child) -> None:
         """Open the workflow's bursts in ndX, once per set of them; a revisit refreshes the stored constants."""
@@ -386,26 +451,28 @@ class AlexHubApp(BurstAnalysisHubApp):
         child = self.child
         if child is None:
             return False
-        if (
-            self._pending_table
-            and self.selected == "accurate_fret"
-            and not child.controller.running
-        ):
-            table, self._pending_table = self._pending_table, ""
-            if self._changed("accurate_fret", "table", table):
-                child.controller.load(table)
+        self._take_pending_table()
         if (
             self._pending_calibration
             and self.selected == "accurate_fret"
             and not child.controller.running
+            and not self._estimating_background()
         ):
             self._pending_calibration = False
             if child.model.result is None and child.model.can_run() is None:
                 child.controller.run()
+        if self._pending_calibration and self.selected == "accurate_fret":
+            return True
         for obj in (child, getattr(child, "controller", None), getattr(child, "model", None)):
             if obj is not None and getattr(obj, "running", False) is True:
                 return True
         return False
+
+    def _estimating_background(self) -> bool:
+        """The background estimate (started when the bursts arrived) is still running."""
+        child = self.children.get("background")
+        controller = getattr(child, "controller", None)
+        return bool(controller is not None and getattr(controller, "running", False))
 
     def _run_current(self) -> bool:
         """Next on Accurate FRET calibrates (when its table is loaded and nothing ran yet); else the base rule."""
@@ -418,12 +485,26 @@ class AlexHubApp(BurstAnalysisHubApp):
 
     # -- the rail and the status line ------------------------------------------------------------------------- #
     def badge(self, role: str) -> str:
-        ctx = self.context
+        if role == "results":
+            child = self.children.get("results")
+            model = getattr(child, "model", None)
+            return "✓" if getattr(model, "result", None) is not None else ("…" if getattr(model, "running", False) else "")
         if role == "es":
             return "•" if self._es_loaded else ""
-        if role in ("background", "accurate_fret"):
-            return "•" if ctx.burst_folder else ""
+        if role in ("background", "accurate_fret", "cleanup") and not self.step_done(role):
+            return "•" if self.context.burst_folder else ""
         return super().badge(role)
+
+    def finish_ready(self) -> bool:
+        """The last step (PDA) has its fits -- in Simple, the automatic run is done."""
+        results = getattr(self.children.get("results"), "model", None)
+        return self.step_done("pda") or getattr(results, "result", None) is not None
+
+    def finish_message(self) -> str:
+        return (
+            "Close the ALEX Suite? The bursts, the corrections, the cleanup and the PDA session are kept "
+            "beside the measurement."
+        )
 
     def need(self, role: str) -> str:
         """What the open step needs now (the step's state moves it on: done steps say so)."""
@@ -446,6 +527,13 @@ class AlexHubApp(BurstAnalysisHubApp):
             and getattr(getattr(child, "model", None), "result", None) is not None
         ):
             return "Calibrated; Next opens the E–S map."
+        if role == "accurate_fret" and self._estimating_background():
+            return "Estimating the background; Next calibrates once it is in."
+        if role in burst.RUN_STEPS and child is not None:
+            if child.model.running:
+                return child.model.status_text
+            if child.model.result is not None:
+                return "Done; Next." if role != "pda" else "PDA fitted and saved."
         return NEEDS.get(role, "")
 
     def summary(self, width: float = 1200.0) -> str:
@@ -457,6 +545,18 @@ class AlexHubApp(BurstAnalysisHubApp):
         return f"{need} · {context}" if need else context
 
     def render(self):
+        # The two Simple steps are numbered for Simple; Advanced keeps the full numbering.
+        for role, simple in SIMPLE.items():
+            full = getattr(self, "_full_names", {}).get(role)
+            if full is None:
+                self._full_names = {**getattr(self, "_full_names", {}), role: self._base_names[role]}
+                full = self._base_names[role]
+            self._base_names[role] = full if self.advanced else simple
+        results = self.children.get("results")
+        if results is not None and self.selected != "results" and results.model.poll():
+            self.wants_frame = True
+        if results is not None and results.model.running:
+            self.wants_frame = True
         es = self.children.get("es")
         if es is not None and self._es_axes_pending and getattr(es.model, "has_data", False):
             self._es_axes_pending = False
