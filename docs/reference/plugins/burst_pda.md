@@ -58,6 +58,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
 | Window T | `window_ms` | float |  | 0.05 … 100.0 (step 0.25) | Observation time of a PDA window. Background per window is rate × T. |
+| Fold ALEX alternation | `fold_alternation` | bool |  |  | µs-ALEX: cut the windows on the folded clock (the two laser half-periods overlaid), so every window of real length T holds the same donor-excitation time instead of two or three half-periods depending on where it starts. T stays in real time; recorded with the result. No effect on PIE data. |
 | Photons from | `min_photons` | int |  | 1 … 1000 | Fewest photons (green + red) a window needs. |
 | to | `max_photons` | int |  | 2 … 2000 | Most photons a window may have (the size of the S1S2 matrix). |
 

@@ -287,6 +287,9 @@ $\mathbf{A}$.
 
 ## See also
 
+- µs-ALEX data are fitted on the [folded clock](alternation_fold.md) by default; on the raw
+  clock the model fits the laser alternation as states.
+
 - Guides: {doc}`/guides/19_h2mm_hidden_markov` ·
   {doc}`/guides/30_h2mm_workflow_results` ·
   {doc}`/guides/31_h2mm_simulation_validation`; binned-HMM alternative

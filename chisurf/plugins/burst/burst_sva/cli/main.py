@@ -21,6 +21,8 @@ def cli():
               help="µs-ALEX: alternation periods per window.")
 @click.option("--window-ms", type=float, default=None,
               help="Window length (ms); µs-ALEX rounds it up to whole periods, PIE default 0.2 ms.")
+@click.option("--fold-alternation/--no-fold-alternation", default=True, show_default=True,
+              help="µs-ALEX: windows on the folded clock (still whole periods; no effect on PIE).")
 @click.option("--n-min", type=int, default=5, show_default=True, help="Fewest photons per window.")
 @click.option("--s-range", nargs=2, type=float, default=(0.3, 0.75), show_default=True,
               help="Population the dispersion phi0 is measured on (accurate S when stored).")
@@ -31,7 +33,7 @@ def cli():
               help="Detector setup JSON (default: the one the container stores).")
 @click.option("--no-store", is_flag=True, help="Do not write <run>/sva into the container.")
 @click.option("--as-json", is_flag=True, help="Print the summary as JSON.")
-def run_command(run, periods, window_ms, n_min, s_range, quantile, alpha, setup_file, no_store, as_json) -> None:
+def run_command(run, periods, window_ms, fold_alternation, n_min, s_range, quantile, alpha, setup_file, no_store, as_json) -> None:
     """SVA of every burst of a container RUN (``m.pto/<run>``).
 
     Every burst is cut into windows of whole alternation periods (µs-ALEX) or of a fixed time
@@ -46,7 +48,8 @@ def run_command(run, periods, window_ms, n_min, s_range, quantile, alpha, setup_
     setup = json.loads(pathlib.Path(setup_file).read_text()) if setup_file else None
     try:
         result = sva.compute_sva(str(run), setup, periods=periods, window_ms=window_ms,
-                                 n_min=n_min, s_range=tuple(s_range), quantile=quantile)
+                                 n_min=n_min, s_range=tuple(s_range), quantile=quantile,
+                                 fold_alternation=fold_alternation)
     except (ValueError, KeyError) as exc:
         raise click.ClickException(str(exc)) from exc
     written = [] if no_store else sva.write_sva(str(run), result)

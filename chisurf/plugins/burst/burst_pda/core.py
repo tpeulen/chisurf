@@ -65,6 +65,7 @@ def run_pda(
     r0: float | None = None,
     use_cleanup: bool = True,
     session: str | pathlib.Path | None = None,
+    fold_alternation: bool = True,
 ) -> PdaRun:
     """Fit PDA to the selected (and cleaned) burst population of a container *run*.
 
@@ -88,6 +89,9 @@ def run_pda(
         Restrict the selection to the bursts the stored cleanup (``<run>/cleanup``) kept.
     session : path, optional
         Session to write (default :func:`session_path`).
+    fold_alternation : bool
+        µs-ALEX: cut the windows on the folded clock (default; no effect on PIE data), so every
+        window of real length ``T`` holds the same donor-excitation time.
 
     Raises
     ------
@@ -139,6 +143,7 @@ def run_pda(
         s_range=(float(s_range[0]), float(s_range[1])),
         mask=mask,
         mask_name=mask_name,
+        fold_alternation=bool(fold_alternation),
     )
     fits, summaries = [], []
     for n in states:

@@ -29,7 +29,10 @@ every burst into abutting windows of a fixed **time**, aligned to the burst's fi
   donor and acceptor excitation equally;
 - **PIE**: any fixed time (default 0.2 ms) — both lasers fire every few ns.
 
-The trailing partial window is dropped. Per window $i$:
+The trailing partial window is dropped. Under µs-ALEX the windows are cut on the
+[folded clock](alternation_fold.md) by default: a window is a number of whole periods counted
+from the burst's first *complete* period, so the partial first and last period (cut by the burst
+search at an arbitrary phase) do not enter a window. Per window $i$:
 $n_{G,i}$ = donor-excitation photons of both detectors (DD + DA), $n_{R,i}$ = acceptor-excitation
 photons (AA), $N_i = n_{G,i} + n_{R,i}$. Windows with $N_i < n_\mathrm{min}$ (default 5) are
 dropped; a burst needs two windows to be tested.

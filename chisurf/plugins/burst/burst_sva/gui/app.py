@@ -37,12 +37,13 @@ class SvaModel(RunStepModel):
     """SVA settings, the run, and the result's plot data."""
 
     NEEDS_DETECTORS = ("G|G", "R|G", "R|R")
-    SETTINGS = ("periods", "window_ms", "n_min", "s_lo", "s_hi", "quantile", "alpha")
+    SETTINGS = ("periods", "window_ms", "fold_alternation", "n_min", "s_lo", "s_hi", "quantile", "alpha")
 
     def __init__(self) -> None:
         super().__init__()
         self.periods = 2
         self.window_ms = 0.0
+        self.fold_alternation = True
         self.n_min = 5
         self.s_lo = 0.3
         self.s_hi = 0.75
@@ -63,6 +64,7 @@ class SvaModel(RunStepModel):
             "n_min": int(self.n_min),
             "s_range": (float(self.s_lo), float(self.s_hi)),
             "quantile": float(self.quantile),
+            "fold_alternation": bool(self.fold_alternation),
         }
 
     def compute(self):

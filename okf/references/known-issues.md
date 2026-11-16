@@ -4,6 +4,25 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## H2MM adds a sub-microsecond state on simulated single-species bursts (found 2026-11-16)
+
+status: open. `burst_h2mm.core.analysis.analyze` (engine `em`, BIC, 1-4 states, 2 restarts) on
+160 simulated bursts of ONE static species selects an extra state with a dwell of 1-100 ticks
+(rates 5e5-4e7/s, tiny population, E 0 or nan) in about half of the seeds -- also on PIE-like
+streams with no alternation at all (seeds 2, 6 of 1, 2, 6, 7), so it is not the alternation fold.
+Two static species are clean (7/7). Re-derive: `test/core/test_alternation_fold.py::simulate`
+with `efficiencies=(0.5,)`, seeds 1-8. Suspect: EM converging to a degenerate state that BIC
+does not penalise enough at ~20 k photons; check ICL and more restarts before trusting a single
+fast state.
+
+## Burst FCS detector-setup click test red: "Add" is now "Add detector ..." (found 2026-11-16)
+
+status: open -- `burst_fcs_correlator/test/test_emtk_burst_fcs_clicks.py::
+test_the_detector_setup_tab_embeds_the_shared_editor_and_adds_detectors` clicks a button
+`Add` that the shared detector editor now labels `Add detector ...` (committed 4 days ago in
+`chisurf/emtk/channel_definition.py`). Unrelated to the alternation fold; left to the owner of
+the editor change.
+
 ## µs-ALEX containers converted before 2026-11-16 carry micro-time resolution 1 s (found 2026-11-16)
 
 status: open (mitigated). The ALEX conversion (`ptu_alex_creator.core.apply_alex`) folded the
@@ -14,7 +33,8 @@ header now says one macro tick, `period` channels). Existing containers (the Bmr
 macro tick when a header claims a micro channel at least as wide as it -- used by
 `tcspc.from_bursts` and the Microtime Histogram. Still wrong on them:
 `micro_time.channels_per_period` returns 1 (Burst MLE, IRF/background tools), so those
-consumers see a one-channel period. Re-derive: `open_tttr("<file>_alex.pto").header`.
+consumers see a one-channel period. The alternation fold (`alternation_fold_for`) cannot find the
+period either and leaves such containers unfolded, with a warning. Re-derive: `open_tttr("<file>_alex.pto").header`.
 Fix: re-convert, or teach `channels_per_period` the same rule (with the occupied range).
 
 ## Microtime Histogram tests red before the ndX selection change (found 2026-11-16)

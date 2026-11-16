@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from chisurf.core.fluorescence.channels import channel_mask
+from chisurf.core.fluorescence.excitation.alternation_fold import AlternationFold
 from chisurf.core.fluorescence.detector_names import ACCEPTOR, DONOR
 import tttrlib
 from tttrlib import micro_time_mask
@@ -42,8 +43,10 @@ from chisurf.core.datastore import (
 __all__ = [
     "PhotonMeta",
     "StreamDef",
+    "alternation_folds",
     "default_streams",
     "extract_burst_photons",
+    "fold_tick_scale",
     "is_sentinel_file_reference",
     "load_bur_dataframe",
     "load_tttrs_for_dataframe",
@@ -177,6 +180,50 @@ class PhotonMeta:
     burst_rows: np.ndarray | None = None
 
 
+def alternation_folds(
+    tttrs: dict[str, tttrlib.TTTR],
+    streams: Sequence[StreamDef],
+    micro_time_resolution_ps: float | None = None,
+    enabled: bool = True,
+    setup: dict | None = None,
+) -> dict:
+    """The µs-ALEX fold of every measurement, ``{First File: AlternationFold or None}``.
+
+    ``None`` for a measurement that is not ALEX-converted (TCSPC/PIE micro times) or when
+    *enabled* is off. The slots are placed around the stream gates (in the measurement's own
+    channels) and the gated detectors of *setup*, so that each excitation window lies inside
+    one slot. See :mod:`chisurf.core.fluorescence.excitation.alternation_fold`.
+    """
+    from chisurf.core.fluorescence.burst.streams import ranges_in_data
+    from chisurf.core.fluorescence.excitation.alternation_fold import alternation_fold_for
+
+    out = {}
+    for ff, tttr in tttrs.items():
+        windows = [r for s in streams
+                   for r in ranges_in_data(s.micro_time_ranges, micro_time_resolution_ps, tttr)]
+        out[ff] = alternation_fold_for(tttr, windows, setup=setup, enabled=enabled)
+    return out
+
+
+def fold_tick_scale(folds: dict | None) -> float:
+    """Real macro ticks per folded tick of *folds* (1.0 when nothing is folded).
+
+    Every rate or time an analysis reports from folded macro times is converted to seconds with
+    ``macro_time_resolution * fold_tick_scale(folds)``.
+
+    Raises
+    ------
+    ValueError
+        If the measurements were folded with different tick scales (one clock cannot serve them).
+    """
+    scales = {round(f.tick_scale, 12) for f in (folds or {}).values() if f is not None}
+    if len(scales) > 1:
+        raise ValueError(f"measurements fold to different time scales {sorted(scales)}")
+    if scales and any(f is None for f in (folds or {}).values()):
+        raise ValueError("some measurements are ALEX-converted and folded, others are not")
+    return scales.pop() if scales else 1.0
+
+
 def extract_burst_photons(
     df,
     tttrs: dict[str, tttrlib.TTTR],
@@ -186,6 +233,8 @@ def extract_burst_photons(
     with_meta: bool = False,
     with_rows: bool = False,
     micro_time_resolution_ps: float | None = None,
+    fold_alternation: bool = True,
+    folds: dict | None = None,
 ):
     """Slice bursts into per-burst ``(times, stream_index)`` arrays.
 
@@ -209,6 +258,20 @@ def extract_burst_photons(
     micro_time_resolution_ps : float or None
         Channel width of the stream gates in picoseconds; each source converts them to its own
         micro-time resolution. None leaves channel numbers unchanged.
+    fold_alternation : bool
+        Fold the µs-ALEX alternation out of the macro times (the default; nothing happens to
+        TCSPC/PIE data). The returned times are then on the folded clock -- convert them to
+        seconds with ``fold_tick_scale(alternation_folds(...))`` -- and are sorted per burst.
+        A folded burst keeps its complete alternation periods only: the partial first and last
+        period (cut by the burst search at an arbitrary phase) would show up as a short S≈0/1
+        state at every burst edge (:meth:`~chisurf.core.fluorescence.excitation.alternation_fold.AlternationFold.interior`).
+        With aligned excitation windows only the photons of the common window are kept
+        (:meth:`~chisurf.core.fluorescence.excitation.alternation_fold.AlternationFold.in_common_window`):
+        outside it one excitation is gated and the other is not, which a photon HMM fits as a
+        state visited once per period.
+    folds : dict, optional
+        Precomputed :func:`alternation_folds` (overrides *fold_alternation*), so a caller that
+        needs the tick scale computes the folds once.
     with_rows : bool
         Also return the **positions in** ``df`` **of the bursts that survived**.
         Bursts too short, too empty, or from a file that is not loaded are
@@ -221,7 +284,8 @@ def extract_burst_photons(
     Returns
     -------
     times : list of numpy.ndarray
-        Per-burst monotonically non-decreasing integer macro times.
+        Per-burst monotonically non-decreasing integer macro times (folded for ALEX data, see
+        *fold_alternation*).
     stream_idx : list of numpy.ndarray
         Per-burst photon stream indices in ``[0, len(streams))``.
     micro, channel, index : list of numpy.ndarray
@@ -238,16 +302,26 @@ def extract_burst_photons(
 
     from chisurf.core.fluorescence.burst.streams import ranges_in_data
 
+    if folds is None:
+        folds = alternation_folds(tttrs, streams, micro_time_resolution_ps, fold_alternation)
     cache: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+    cycles: dict[str, np.ndarray] = {}
     data_streams = {}
     for ff, tttr in tttrs.items():
         data_streams[ff] = [StreamDef(s.name, s.channels, ranges_in_data(
             s.micro_time_ranges, micro_time_resolution_ps, tttr)) for s in streams]
+        fold = folds.get(ff)
+        micro = np.asarray(tttr.micro_times)
         cache[ff] = (
-            np.asarray(tttr.macro_times),
+            fold.fold_tttr(tttr) if fold is not None else np.asarray(tttr.macro_times),
             np.asarray(tttr.routing_channels),
-            np.asarray(tttr.micro_times),
+            micro,
         )
+        if fold is not None:
+            # whole periods and the aligned common window only (AlternationFold.interior /
+            # in_common_window): elsewhere one excitation is gated and the other is not
+            cycles[ff] = np.where(fold.in_common_window(micro), fold.cycles(tttr.macro_times, micro),
+                                  np.iinfo(np.int64).min)
 
     times_out: list[np.ndarray] = []
     streams_out: list[np.ndarray] = []
@@ -275,6 +349,13 @@ def extract_burst_photons(
 
         s_idx = stream_index_arrays(ch, mi, data_streams[ff])
         keep = s_idx >= 0
+        if ff in cycles:
+            # folded: whole alternation periods only, the partial first/last are edge artefacts
+            cyc = cycles[ff][first : last + 1]
+            common = cyc != np.iinfo(np.int64).min
+            inner = np.zeros(cyc.size, dtype=bool)
+            inner[common] = AlternationFold.interior(cyc[common])
+            keep &= inner
         if keep.sum() < min_photons:
             continue
 
@@ -283,7 +364,7 @@ def extract_burst_photons(
             t = t // time_scale
         s = s_idx[keep].astype(np.int32)
 
-        # Enforce monotonicity (macro times are already sorted, but guard).
+        # load-bearing for folded ALEX times: a late slot-0 photon folds after an early slot-1 one
         order = np.argsort(t, kind="stable")
         times_out.append(t[order])
         streams_out.append(s[order])

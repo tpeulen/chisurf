@@ -16,7 +16,9 @@
          "description": "Use the fine (micro-time-resolved) correlation grid."},
         {"type": "value", "attr": "padding_ms", "label": "Padding ±[ms]", "kind": "float",
          "decimals": 1, "minimum": 0.0, "maximum": 1000000.0, "step": 0.1,
-         "description": "Photon time padding added around each burst before correlation."}
+         "description": "Photon time padding added around each burst before correlation."},
+        {"type": "toggle", "attr": "fold_alternation", "label": "Fold ALEX alternation",
+         "description": "\u00b5s-ALEX data: correlate on the folded clock (laser alternation overlaid); lags stay in real time. No effect on PIE/TCSPC data or the fine grid."}
       ]
     },
     {

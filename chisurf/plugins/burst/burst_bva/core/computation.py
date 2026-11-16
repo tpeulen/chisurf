@@ -210,6 +210,30 @@ def _gated_photons(tttr, donor_channels, donor_ranges, acceptor_channels, accept
     return np.flatnonzero(keep).astype(np.int64)
 
 
+def _folded_stream(stream, fold):
+    """*stream* (donor-excitation photons of an ALEX-converted measurement) on the folded clock.
+
+    Time windows then cover donor-excitation time only -- on the raw clock a window shorter than
+    the alternation period falls into the acceptor half and stays empty -- and stay real seconds:
+    the folded stream's macro-time resolution is ``tick_scale`` times the raw one. Photon slices
+    are unchanged (the donor and acceptor photons share one excitation slot, so their order is
+    kept). A stream whose photons fold out of order (gates in different slots) is left unfolded.
+    """
+    folded = fold.fold_tttr(stream)
+    if folded.size > 1 and np.any(np.diff(folded) < 0):
+        logging.warning("BVA: donor and acceptor gates lie in different alternation slots; "
+                        "the time windows stay on the raw clock")
+        return stream
+    out = tttrlib.TTTR(np.ascontiguousarray(folded, np.uint64),
+                       np.ascontiguousarray(stream.micro_times, np.uint16),
+                       np.ascontiguousarray(stream.routing_channels, np.int8),
+                       np.ascontiguousarray(stream.event_types, np.int8))
+    out.header.set_macro_time_resolution(float(stream.header.macro_time_resolution) * fold.tick_scale)
+    out.header.set_micro_time_resolution(float(stream.header.micro_time_resolution))
+    out.header.set_number_of_micro_time_channels(int(stream.header.number_of_micro_time_channels))
+    return out
+
+
 def _compute_bva_tttrlib(
     table: Any,
     tttrs: dict[str, tttrlib.TTTR],
@@ -220,10 +244,13 @@ def _compute_bva_tttrlib(
     minimum_window_length: float,
     number_of_photons_per_slice: int,
     micro_time_resolution_ps: float | None,
+    fold_alternation: bool = True,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Fast path: per-burst proximity-ratio mean/std via the tttrlib C++ BVA
     (parallel over bursts). Returns arrays aligned to ``table`` row order.
     """
+    from chisurf.core.fluorescence.excitation.alternation_fold import alternation_fold_for
+
     files = np.asarray(table["First File"])
     firsts = numeric_column(table, "First Photon")
     lasts = numeric_column(table, "Last Photon")
@@ -262,6 +289,9 @@ def _compute_bva_tttrlib(
         # photons per segment, no partial segment).
         selected = _gated_photons(tttr, donor_channels, donor, acceptor_channels, acceptor)
         stream = tttr[selected.astype(np.int32)]
+        fold = alternation_fold_for(tttr, donor + acceptor, enabled=fold_alternation)
+        if fold is not None:
+            stream = _folded_stream(stream, fold)
         pairs = np.asarray(bursts, dtype=np.int64).reshape(-1, 2)
         start = np.searchsorted(selected, pairs[:, 0], side="left")
         stop = np.searchsorted(selected, pairs[:, 1], side="right") - 1  # inclusive
@@ -299,8 +329,14 @@ def compute_bva(
     number_of_photons_per_slice: int = -1,
     progress_window=None,
     micro_time_resolution_ps: float | None = None,
+    fold_alternation: bool = True,
 ) -> Any:
     """Compute BVA: proximity ratio mean and std per burst.
+
+    Under µs-ALEX (``fold_alternation``, the default) the time windows run on the folded clock
+    (:mod:`chisurf.core.fluorescence.excitation.alternation_fold`): the laser alternation is
+    overlaid, so a window samples donor-excitation time only; its length stays in real seconds.
+    Photon-count slices are not affected. No effect on PIE/TCSPC data.
 
     Runs on tttrlib's C++ ``BVA`` engine (parallel over bursts). There is no
     second implementation: the in-tree NumPy one was deleted once it was shown
@@ -325,6 +361,7 @@ def compute_bva(
         minimum_window_length,
         number_of_photons_per_slice,
         micro_time_resolution_ps,
+        fold_alternation,
     )
     # Results are addressed by *original* row index: a ``.bur`` table is
     # interleaved (every other row is a sentinel whose ``First File`` names no

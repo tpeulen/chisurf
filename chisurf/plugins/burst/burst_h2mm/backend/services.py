@@ -106,6 +106,9 @@ def run_analysis(
 
     from ..core import photons as photons_mod
     from ..core.analysis import analyze
+    from chisurf.core.fluorescence.burst.photons import alternation_folds, fold_tick_scale
+    from chisurf.core.fluorescence.excitation.alternation_fold import fold_provenance
+
     from ..core.photons import StreamDef, bursts_from_dataframe
 
     container = None
@@ -128,12 +131,16 @@ def run_analysis(
         data_dir = pathlib.Path(bur_paths[0]).parent
         tttrs = _load_tttrs(df, data_dir, settings.file_type)
 
-    base_time_s = _macro_resolution(tttrs) * max(int(settings.time_scale), 1)
-
     stream_defs = [
         StreamDef(s.name, list(s.channels), [(int(lo), int(hi)) for lo, hi in s.micro_time_ranges])
         for s in settings.streams
     ]
+    # µs-ALEX: fit on the folded clock, report in real seconds (the folded tick is tick_scale
+    # macro ticks); on the raw clock the model fits the laser alternation as states
+    fold_on = bool(getattr(settings, "fold_alternation", True))
+    folds = alternation_folds(tttrs, stream_defs, settings.micro_time_resolution_ps, fold_on)
+    base_time_s = (_macro_resolution(tttrs) * fold_tick_scale(folds)
+                   * max(int(settings.time_scale), 1))
     data, meta = bursts_from_dataframe(
         df,
         tttrs,
@@ -143,6 +150,7 @@ def run_analysis(
         return_meta=True,
         divisors=int(getattr(settings, "divisors", 1)),
         micro_time_resolution_ps=settings.micro_time_resolution_ps,
+        folds=folds,
     )
 
     # The per-EM-map cache cost scales with the number of *unique* inter-photon
@@ -188,6 +196,8 @@ def run_analysis(
     )
 
     result = _result_from_analysis(ana, settings)
+    result.alternation_fold = fold_provenance(
+        next((f for f in folds.values() if f is not None), None), fold_on)
     if window_check:
         from chisurf.core.fluorescence.burst.streams import gates_record, stream_detectors, window_warnings
 

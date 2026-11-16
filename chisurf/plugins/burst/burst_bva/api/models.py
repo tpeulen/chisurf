@@ -26,6 +26,9 @@ class BvaSettings:
         Fixed photon count per slice (negative = use time windows).
     file_type : str
         tttrlib container name (e.g. ``"SPC-130"``).
+    fold_alternation : bool
+        µs-ALEX: time windows on the folded clock (laser alternation overlaid); default on, no
+        effect on PIE/TCSPC data or on photon-count slices.
 
     """
 
@@ -37,6 +40,7 @@ class BvaSettings:
     number_of_photons_per_slice: int = 10
     file_type: str = "SPC-130"
     micro_time_resolution_ps: float | None = None
+    fold_alternation: bool = True
 
 
 @dataclass

@@ -191,13 +191,15 @@ def sva_from_photons(
     last: np.ndarray,
     width: int,
     n_min: int = 5,
+    whole_periods: bool = False,
 ) -> dict[str, np.ndarray]:
     """Window counts and the binomial chi² of every burst.
 
     Parameters
     ----------
     macro : ndarray of int
-        Macro times of the photon stream the burst indices point into.
+        Macro times of the photon stream the burst indices point into (raw, or folded µs-ALEX
+        times; windows start at a burst's earliest photon).
     green, red : ndarray of bool
         Per photon: donor excitation (both detectors), acceptor excitation.
     first, last : ndarray of int
@@ -206,6 +208,11 @@ def sva_from_photons(
         Window length in macro-time ticks.
     n_min : int
         Fewest photons a window needs to count.
+    whole_periods : bool
+        *macro* are alternation-period indices (the folded clock, counted in periods) and
+        *width* is periods per window: windows start at a burst's first *complete* period, so
+        the partial first and last period (cut by the burst search at an arbitrary phase) are
+        not counted.
 
     Returns
     -------
@@ -230,15 +237,25 @@ def sva_from_photons(
     if n_b == 0:
         return out
     width = int(width)
-    t0 = macro[first]
-    k_all = np.maximum((macro[last] - t0) // width, 0)
     # every photon of every burst, the burst it belongs to and its window
     length = np.maximum(last - first + 1, 0)
     burst = np.repeat(np.arange(n_b), length)
     start = np.repeat(first - np.concatenate(([0], np.cumsum(length)[:-1])), length)
     photon = np.arange(burst.size) + start
-    window = (macro[photon] - t0[burst]) // width
-    inside = window < k_all[burst]
+    t = macro[photon]
+    # earliest/latest photon, not first/last: folded ALEX times are not monotonic in a period
+    t0 = np.zeros(n_b, dtype=np.int64)
+    t1 = np.zeros(n_b, dtype=np.int64)
+    filled = length > 0
+    if filled.any():
+        heads = np.concatenate(([0], np.cumsum(length)[:-1]))[filled]
+        t0[filled] = np.minimum.reduceat(t, heads)
+        t1[filled] = np.maximum.reduceat(t, heads)
+    if whole_periods:
+        t0 = t0 + 1
+    k_all = np.maximum((t1 - t0) // width, 0)
+    window = (t - t0[burst]) // width
+    inside = (window >= 0) & (window < k_all[burst])
     offset = np.concatenate(([0], np.cumsum(k_all)[:-1]))
     total = int(k_all.sum())
     if total == 0:
@@ -433,8 +450,18 @@ def compute_sva(
     seed: int = 11,
     tttr=None,
     table: Mapping | None = None,
+    fold_alternation: bool = True,
 ) -> SvaResult:
     """SVA of every burst of a container run.
+
+    Under µs-ALEX the windows are cut on the folded clock by default
+    (:mod:`chisurf.core.fluorescence.excitation.alternation_fold`): a window is ``periods`` whole
+    alternation periods counted from the burst's first *complete* period, so the partial first
+    and last period -- where the burst search cut one excitation's window -- no longer enter the
+    first and last window. Recorded in ``parameters["alternation_fold"]`` (``window_ticks`` is
+    then in folded ticks). Windows shorter than a period are not offered on either clock: the two
+    excitation gates do not fill their slots equally, so a sub-period window would see S vary
+    with its position in the period.
 
     Parameters
     ----------
@@ -457,6 +484,8 @@ def compute_sva(
         The run's photon stream, if already open.
     table : mapping, optional
         The run's burst table, if already read.
+    fold_alternation : bool
+        Fold the µs-ALEX alternation out of the clock (default; no effect on PIE data).
     """
     from chisurf.core.fluorescence.burst.table import read_burst_table
     from chisurf.plugins.core.formats.address import split_address
@@ -475,19 +504,32 @@ def compute_sva(
         from chisurf.plugins.core.formats.staging import open_tttr
 
         tttr = open_tttr(str(container))
+    from chisurf.core.fluorescence.excitation.alternation_fold import (
+        alternation_fold_for,
+        fold_provenance,
+    )
+
     ticks, seconds = window_ticks(tttr.header, periods, window_ms)
+    fold = alternation_fold_for(tttr, setup=setup, enabled=fold_alternation)
     routing = np.asarray(tttr.routing_channels)
     micro = np.asarray(tttr.micro_times)
+    macro, width = np.asarray(tttr.macro_times), ticks
+    if fold is not None:
+        # folded: a window is a number of whole periods from the first complete one
+        width = max(1, int(round(ticks / fold.period)))
+        macro = fold.cycles(macro, micro)
+        ticks = width * fold.slot_length
     green = donor.mask(routing, micro) | acceptor.mask(routing, micro)
     red = direct.mask(routing, micro)
     counts = sva_from_photons(
-        np.asarray(tttr.macro_times),
+        macro,
         green,
         red,
         np.asarray(table["First Photon"]),
         np.asarray(table["Last Photon"]),
-        ticks,
+        width,
         n_min,
+        whole_periods=fold is not None,
     )
     from scipy import stats
 
@@ -503,6 +545,7 @@ def compute_sva(
         "periods": int(periods),
         "window_ms": None if window_ms is None else float(window_ms),
         "window_ticks": int(ticks),
+        "alternation_fold": fold_provenance(fold, fold_alternation),
         "n_min": int(n_min),
         "s_range": [float(s_range[0]), float(s_range[1])],
         "phi0": float(phi0),

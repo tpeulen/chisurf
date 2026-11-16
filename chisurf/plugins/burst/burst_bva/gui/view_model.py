@@ -41,6 +41,7 @@ class BvaViewModel(WindowsPreflightMixin):
         # Parameters
         self.window_length: float = 0.01
         self.photons_per_slice: int = 10
+        self.fold_alternation: bool = True
         self.bins_x: int = 51
         self.bins_y: int = 51
         self.show_static_line: bool = True
@@ -179,6 +180,7 @@ class BvaViewModel(WindowsPreflightMixin):
             "acceptor_micro_time_ranges": self.acceptor_micro_time_ranges,
             "minimum_window_length": float(self.window_length),
             "number_of_photons_per_slice": int(self.photons_per_slice),
+            "fold_alternation": bool(self.fold_alternation),
             "file_type": self.file_type.strip(),
             "micro_time_resolution_ps": self.micro_time_resolution_ps,
         }

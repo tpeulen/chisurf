@@ -26,14 +26,15 @@ class PdaModel(RunStepModel):
     """PDA settings, the run, and the fitted states."""
 
     NEEDS_DETECTORS = ("G|G", "R|G")
-    SETTINGS = ("s_lo", "s_hi", "use_cleanup", "window_ms", "min_photons", "max_photons",
-                "states", "r0")
+    SETTINGS = ("s_lo", "s_hi", "use_cleanup", "window_ms", "fold_alternation", "min_photons",
+                "max_photons", "states", "r0")
 
     def __init__(self) -> None:
         super().__init__()
         self.s_lo, self.s_hi = 0.3, 0.75
         self.use_cleanup = True
         self.window_ms = 1.0
+        self.fold_alternation = True
         self.min_photons = 10
         self.max_photons = 120
         self.states = "1,2,3"
@@ -68,6 +69,7 @@ class PdaModel(RunStepModel):
             states=self.state_counts(),
             r0=float(self.r0) or None,
             use_cleanup=bool(self.use_cleanup),
+            fold_alternation=bool(self.fold_alternation),
         )
         return result, f"PDA saved as {Path(result.session).name} (ChiSurf reopens it)."
 

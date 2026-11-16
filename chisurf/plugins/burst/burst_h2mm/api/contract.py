@@ -70,6 +70,7 @@ def contract_descriptor() -> dict[str, Any]:
                     "max_iter": {"type": "integer", "minimum": 1},
                     "tol": {"type": "number"},
                     "time_scale": {"type": "integer", "minimum": 1},
+                    "fold_alternation": {"type": "boolean"},
                     "min_photons": {"type": "integer", "minimum": 1},
                     "file_type": {"type": "string"},
                     "seed": {"type": "integer"},

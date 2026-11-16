@@ -989,6 +989,7 @@ class Bursts:
         criterion: str = "bic",
         min_photons: int = 3,
         seed: int = 0,
+        fold_alternation: bool = True,
     ) -> H2mm:
         """Fit a photon-by-photon hidden Markov model (experimental).
 
@@ -1010,18 +1011,26 @@ class Bursts:
             Minimum stream-assigned photons for a burst to enter the fit.
         seed : int
             Random seed for reproducibility.
+        fold_alternation : bool
+            µs-ALEX: fold the laser alternation out of the arrival times (default; no effect on
+            PIE/TCSPC data), so the alternation is not fitted as states.
         """
         from chisurf.plugins.burst.burst_h2mm.core.analysis import analyze
         from chisurf.plugins.burst.burst_h2mm.core.photons import bursts_from_dataframe
 
         donor_name, acceptor_name = self.setup._pair(donor, acceptor)
         names = self.setup.names()
-        # Physical time base: seconds per macro-time tick, for real dwell/rate units.
+        from chisurf.core.fluorescence.burst.photons import alternation_folds, fold_tick_scale
+
+        # Physical time base: seconds per (folded, under µs-ALEX) tick, for real dwell/rate units.
         first_tttr = next(iter(self._tttrs.values()))
-        base_time_s = float(first_tttr.header.macro_time_resolution)
+        stream_defs = self.setup.stream_defs()
+        folds = alternation_folds(self._tttrs, stream_defs, self.setup.micro_time_resolution_ps,
+                                  fold_alternation)
+        base_time_s = float(first_tttr.header.macro_time_resolution) * fold_tick_scale(folds)
         photons = bursts_from_dataframe(
-            self.table, self._tttrs, self.setup.stream_defs(), min_photons=min_photons,
-            micro_time_resolution_ps=self.setup.micro_time_resolution_ps,
+            self.table, self._tttrs, stream_defs, min_photons=min_photons,
+            micro_time_resolution_ps=self.setup.micro_time_resolution_ps, folds=folds,
         )
         result = analyze(
             photons,

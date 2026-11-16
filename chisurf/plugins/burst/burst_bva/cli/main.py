@@ -37,6 +37,8 @@ def cli():
 @click.option("--window-length", default=0.01, type=float, help="Minimum window length (s)")
 @click.option("--photons-per-slice", default=10, type=int, help="Photons per slice")
 @click.option("--output", "-o", type=click.Path(), help="Output directory for bv4 files")
+@click.option("--fold-alternation/--no-fold-alternation", default=True, show_default=True,
+              help="µs-ALEX: time windows on the folded clock (no effect on PIE/TCSPC).")
 @click.option("--save-settings", is_flag=True, help="Save settings to bv4/bva_settings.json")
 def compute(
     analysis_folder,
@@ -53,6 +55,7 @@ def compute(
     photons_per_slice,
     output,
     save_settings,
+    fold_alternation,
 ):
     """Run BVA analysis on burst data in ANALYSIS_FOLDER."""
     try:
@@ -72,6 +75,7 @@ def compute(
         acceptor_micro_time_ranges=[(acceptor_mtr_start, acceptor_mtr_end)],
         minimum_window_length=window_length,
         number_of_photons_per_slice=photons_per_slice,
+        fold_alternation=fold_alternation,
         file_type=file_type,
         micro_time_resolution_ps=micro_time_resolution_ps,
     )
@@ -91,6 +95,7 @@ def compute(
         minimum_window_length=settings.minimum_window_length,
         number_of_photons_per_slice=settings.number_of_photons_per_slice,
         micro_time_resolution_ps=settings.micro_time_resolution_ps,
+        fold_alternation=settings.fold_alternation,
     )
 
     from chisurf.core.fluorescence.burst.streams import gates_record, stream_detectors, window_warnings

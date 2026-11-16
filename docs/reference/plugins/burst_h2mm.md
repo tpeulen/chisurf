@@ -55,6 +55,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Max iterations | `max_iter` | int |  | 10 … 5000 | Maximum EM iterations per fit. |
 | Min photons / burst | `min_photons` | int |  | 2 … 1000 | Bursts with fewer stream photons are left out. |
 | Macro-time scale | `time_scale` | int |  | 1 … 100000 | Integer down-scaling of macro times (coarser base unit); raise it when the fit is slow. |
+| Fold ALEX alternation | `fold_alternation` | bool |  |  | µs-ALEX data: overlay the two laser half-periods before the fit, as if both lasers were on together. Off, the model fits the laser alternation as states cycling at the alternation rate. Rates stay in real seconds. No effect on PIE/TCSPC data. |
 | Nanotime divisors | `divisors` | int |  | 1 … 8 | Split each stream into this many micro-time bins so states of equal E but different lifetime separate; 1 is off. |
 
 ### Output

@@ -81,6 +81,15 @@ PARAM_SECTIONS = [
         "call": "on_param_edited",
         "description": "Number of photons per slice when splitting bursts for the variance analysis.",
     },
+    {
+        "type": "toggle",
+        "attr": "fold_alternation",
+        "label": "Fold ALEX alternation",
+        "call": "on_param_edited",
+        "description": "\u00b5s-ALEX data: time windows on the folded clock, the two laser half-periods "
+        "overlaid, so a window samples donor-excitation time only (its length stays in real "
+        "time). Photon slices are unaffected; no effect on PIE/TCSPC data.",
+    },
 ]
 BINS_SECTIONS = [
     {

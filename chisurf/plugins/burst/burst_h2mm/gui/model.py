@@ -54,6 +54,7 @@ SETTING_FIELDS = (
     "max_iter",
     "min_photons",
     "time_scale",
+    "fold_alternation",
     "divisors",
     "decoder",
     "decoder_seed",
@@ -129,6 +130,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
         self.max_iter: int = 500
         self.min_photons: int = 5
         self.time_scale: int = 1
+        self.fold_alternation: bool = True
         self.divisors: int = 1
         self.decoder: str = "viterbi"
         self.decoder_seed: int = 0
@@ -258,6 +260,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
             max_iter=int(self.max_iter),
             min_photons=int(self.min_photons),
             time_scale=int(self.time_scale),
+            fold_alternation=bool(self.fold_alternation),
             divisors=int(self.divisors),
             file_type=self.file_type,
             engine=self.engine or "em",

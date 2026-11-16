@@ -60,6 +60,8 @@ def cleanup_command(run, s_range, cuts, no_sva, fence_k, setup_file, as_json) ->
               help="Stoichiometry window of the selected population (accurate S when stored).")
 @click.option("--window-ms", type=float, default=1.0, show_default=True,
               help="Observation time T of the PDA windows, cut inside each selected burst.")
+@click.option("--fold-alternation/--no-fold-alternation", default=True, show_default=True,
+              help="µs-ALEX: cut the windows on the folded clock (no effect on PIE).")
 @click.option("--min-photons", type=int, default=10, show_default=True, help="Fewest photons per window.")
 @click.option("--max-photons", type=int, default=120, show_default=True, help="Most photons per window.")
 @click.option("--states", default="1,2,3", show_default=True,
@@ -72,15 +74,15 @@ def cleanup_command(run, s_range, cuts, no_sva, fence_k, setup_file, as_json) ->
 @click.option("--session", type=click.Path(), default=None,
               help="ChiSurf session to write (default: <container>_pda.cs.pto beside it).")
 @click.option("--as-json", is_flag=True, help="Print the fits as JSON.")
-def fit_command(run, s_range, window_ms, min_photons, max_photons, states, r0, no_cleanup,
-                setup_file, session, as_json) -> None:
+def fit_command(run, s_range, window_ms, fold_alternation, min_photons, max_photons, states, r0,
+                no_cleanup, setup_file, session, as_json) -> None:
     """Fit PDA to the selected (and cleaned) burst population of a container RUN."""
     run_fit(run, s_range, window_ms, min_photons, max_photons, states, r0, not no_cleanup,
-            _setup(setup_file), session, as_json)
+            _setup(setup_file), session, as_json, fold_alternation=fold_alternation)
 
 
 def run_fit(run, s_range, window_ms, min_photons, max_photons, states, r0, use_cleanup, setup,
-            session, as_json) -> None:
+            session, as_json, fold_alternation=True) -> None:
     """The ``fit`` command's body (``csc alex-suite pda`` calls it too)."""
     from chisurf.plugins.burst.burst_pda.core import run_pda
 
@@ -90,6 +92,7 @@ def run_fit(run, s_range, window_ms, min_photons, max_photons, states, r0, use_c
             min_photons=min_photons, max_photons=max_photons,
             states=[int(v) for v in str(states).split(",") if v.strip()],
             r0=r0, use_cleanup=use_cleanup, session=session,
+            fold_alternation=fold_alternation,
         )
     except (ValueError, KeyError) as exc:
         raise click.ClickException(str(exc)) from exc

@@ -312,6 +312,8 @@ def correlate_single_burst(
     n_bins: int,
     n_casc: int,
     make_fine: bool,
+    folded=None,
+    tick_scale: float = 1.0,
 ):
     """Compute a single FCS correlation curve for one burst.
 
@@ -319,6 +321,12 @@ def correlate_single_burst(
     contain enough photons in either channel. Microtime windows are half-open
     (lower bound included, upper bound excluded), matching the detector windows
     used to produce the input burst table. An empty window list is ungated.
+
+    *folded* are the burst's macro times on the folded µs-ALEX clock
+    (:mod:`chisurf.core.fluorescence.excitation.alternation_fold`), *tick_scale* the real macro
+    ticks per folded tick: the photons are correlated in folded order and the lags converted back
+    to real milliseconds, so the curve does not oscillate with the alternation period. Not used
+    for the fine (micro-time) grid.
     """
     try:
         t = tttr.macro_times
@@ -346,6 +354,13 @@ def correlate_single_burst(
         dT_ms = tttr.header.macro_time_resolution * 1000.0
     except Exception:
         dT_ms = 1.0
+
+    if folded is not None and not make_fine:
+        # folded times are not monotonic within a period
+        order = np.argsort(np.asarray(folded), kind="stable")
+        t = np.asarray(folded)[order].astype(np.uint64)
+        m_a, m_b = m_a[order], m_b[order]
+        dT_ms *= float(tick_scale)
 
     if not make_fine:
         lags, g = correlate_masked(t, m_a, m_b, n_bins, n_casc)
@@ -497,6 +512,9 @@ class BurstFcsSettings:
     maxent_td_max: float | None = None
     tmin_fit: float | None = None
     tmax_fit: float | None = None
+    #: µs-ALEX: correlate on the folded clock (alternation overlaid; lags in real time). No effect
+    #: on PIE/TCSPC data or on the fine grid.
+    fold_alternation: bool = True
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> BurstFcsSettings:
@@ -657,6 +675,13 @@ def correlate_burst_file(
             if mt is not None and mt.size > 0:
                 pad_ticks = (pad_ms / 1000.0) / macro_res_s
 
+    from chisurf.core.fluorescence.excitation.alternation_fold import alternation_fold_for
+
+    windows = [(int(r[0]), int(r[1]) - 1) for p in pairs for r in (p.micro_a or []) + (p.micro_b or [])
+               if len(r) >= 2]
+    fold = alternation_fold_for(tttr, windows, enabled=bool(getattr(settings, "fold_alternation", True)))
+    folded_all = fold.fold_tttr(tttr) if fold is not None and not settings.make_fine else None
+
     curves: list[dict[str, Any]] = []
     for burst_index, (start, stop) in enumerate(ranges):
         if callable(cancel_check):
@@ -700,6 +725,8 @@ def correlate_burst_file(
                 n_bins=settings.n_bins,
                 n_casc=settings.n_casc,
                 make_fine=settings.make_fine,
+                folded=None if folded_all is None else folded_all[s : e + 1],
+                tick_scale=fold.tick_scale if fold is not None else 1.0,
             )
             if tau is None or g is None:
                 continue
@@ -709,6 +736,7 @@ def correlate_burst_file(
                     "file": pathlib.Path(tttr_path).name,
                     "burst_index": burst_index,
                     "pair_name": pair.pair_name,
+                    "alternation_folded": folded_all is not None,
                     "tau_raw": np.asarray(tau, dtype=float).tolist(),
                     "g_raw": np.asarray(g, dtype=float).tolist(),
                     **fit,

@@ -140,6 +140,13 @@
       "step": 0.5,
       "call": "edited",
       "description": "Photon time added before and after each burst before correlation."
+     },
+     {
+      "type": "toggle",
+      "attr": "fold_alternation",
+      "label": "Fold ALEX alternation",
+      "call": "edited",
+      "description": "\u00b5s-ALEX data: correlate on the folded clock (the two laser half-periods overlaid), so the curve does not oscillate with the alternation period; lags stay in real time. No effect on PIE/TCSPC data or the fine grid."
      }
     ]
    }

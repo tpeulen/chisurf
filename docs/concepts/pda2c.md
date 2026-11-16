@@ -288,6 +288,9 @@ the burst-size diagnostic above and, for dynamics, the characteristic valley
 
 ## See also
 
+- µs-ALEX: burst-wise windows run on the [folded clock](alternation_fold.md) by default, from the
+  first complete alternation period, so every window holds the same donor-excitation time.
+
 - Guide: {doc}`/guides/11_pda2c`.
 - Models: `chisurf/core/models/pda2c/` — discrete (`simple.py`),
   Gaussian-distance (`pdagauss.py`), dynamic two-state and N-state (`dynamic.py`,

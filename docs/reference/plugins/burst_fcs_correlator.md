@@ -36,6 +36,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | cascades | `n_casc` | int |  | 1 … 64 | Number of multi-tau cascades (n_casc). |
 | Fine grid | `make_fine` | bool |  |  | Use the fine (micro-time-resolved) correlation grid. |
 | Padding ±[ms] | `padding_ms` | float |  | 0.0 … 1000000.0 (step 0.1) | Photon time padding added around each burst before correlation. |
+| Fold ALEX alternation | `fold_alternation` | bool |  |  | µs-ALEX data: correlate on the folded clock (laser alternation overlaid); lags stay in real time. No effect on PIE/TCSPC data or the fine grid. |
 
 ### Fitting
 

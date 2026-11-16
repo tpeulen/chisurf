@@ -15,7 +15,11 @@ This module builds that histogram:
 2. **segment** every selected burst into abutting windows of exactly ``T``,
    started at the burst's own first photon, keeping complete windows only —
    so the observation time, and with it the background per window
-   (rate × ``T``), is a constant rather than a distribution;
+   (rate × ``T``), is a constant rather than a distribution. Under µs-ALEX the
+   windows run on the folded clock by default
+   (:mod:`chisurf.core.fluorescence.excitation.alternation_fold`): a window of
+   real length ``T`` then always holds the donor-excitation time ``T / tick_scale``
+   rather than two or three half-periods depending on where it starts;
 3. **count** the green and red photons of each window inside each colour's
    micro-time gate (donor excitation);
 4. return a PDA :class:`~chisurf.core.data.DataCurve` the PDA models fit, and
@@ -211,13 +215,20 @@ def window_counts(
     green: Stream,
     red: Stream,
     window_length: float,
+    fold=None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Green and red counts of every complete time window of every selected burst.
 
     A burst ``[first, last]`` is cut into windows ``[t0 + kT, t0 + (k+1)T)``
-    from its first photon ``t0``; a window that is not entirely inside the
+    from its earliest photon ``t0``; a window that is not entirely inside the
     burst (the remainder at its end) is dropped, so every kept window lasted
     exactly ``T``.
+
+    With *fold* (an :class:`~chisurf.core.fluorescence.excitation.alternation_fold.AlternationFold`)
+    the windows are cut on the folded clock, ``T`` still in real seconds (one folded tick is
+    ``tick_scale`` macro ticks), from the start of the burst's first *complete* alternation
+    period to the start of its last: the partial periods at the edges, cut by the burst search at
+    an arbitrary phase, would give the first window less donor-excitation time than the others.
 
     Returns
     -------
@@ -226,10 +237,15 @@ def window_counts(
     burst : ndarray of int
         Index into *population* of each window's burst.
     """
-    macro = np.asarray(tttr.macro_times, dtype=np.int64)
     routing = np.asarray(tttr.routing_channels)
     micro = np.asarray(tttr.micro_times)
-    resolution = float(tttr.header.macro_time_resolution)
+    if fold is not None:
+        macro = fold.fold_tttr(tttr)
+        cycles = fold.cycles(tttr.macro_times, micro)
+        starts = fold.cycle_starts(macro, micro)
+    else:
+        macro = np.asarray(tttr.macro_times, dtype=np.int64)
+    resolution = float(tttr.header.macro_time_resolution) * (fold.tick_scale if fold is not None else 1.0)
     ticks = float(window_length) / resolution
     if abs(ticks - round(ticks)) < 1e-9 * ticks:
         # 1 ms / 12.5 ns is 80000.00000000001 in floating point; a photon on the boundary
@@ -243,11 +259,19 @@ def window_counts(
         t = macro[a : b + 1]
         if t.size == 0:
             continue
-        n_windows = int((t[-1] - t[0]) // ticks)
+        if fold is None:
+            t0, t_end = t[0], t[-1]
+        else:
+            cyc = cycles[a : b + 1]
+            c_min, c_max = cyc.min(), cyc.max()
+            # cycle starts are exactly slot_length apart within a file
+            t0 = starts[a] - (cyc[0] - c_min - 1) * fold.slot_length
+            t_end = t0 + (c_max - c_min - 1) * fold.slot_length
+        n_windows = int((t_end - t0) // ticks)
         if n_windows < 1:
             continue
-        k = ((t - t[0]) / ticks).astype(np.int64)
-        inside = k < n_windows
+        k = np.floor((t - t0) / ticks).astype(np.int64)
+        inside = (k >= 0) & (k < n_windows)
         g_out.append(np.bincount(k[inside & in_g[a : b + 1]], minlength=n_windows))
         r_out.append(np.bincount(k[inside & in_r[a : b + 1]], minlength=n_windows))
         b_out.append(np.full(n_windows, index, dtype=np.int64))
@@ -268,6 +292,7 @@ def pda_curve(
     population: BurstPopulation | None = None,
     name: str | None = None,
     tttr=None,
+    fold_alternation: bool = True,
     **selection,
 ):
     """A PDA data curve of the selected bursts of *run*.
@@ -289,6 +314,10 @@ def pda_curve(
         Dataset name.
     tttr : tttrlib.TTTR, optional
         The run's photon stream, if already open.
+    fold_alternation : bool
+        µs-ALEX: cut the windows on the folded clock (default; no effect on PIE/TCSPC data), so
+        every window of real length ``T`` holds the same donor-excitation time. Recorded in
+        ``meta_data["burst_selection"]["alternation_fold"]``.
 
     Returns
     -------
@@ -311,7 +340,14 @@ def pda_curve(
     if tttr is None:
         tttr = open_tttr(str(container))
 
-    g, r, burst = window_counts(tttr, population, green, red, window_length)
+    from chisurf.core.fluorescence.excitation.alternation_fold import (
+        alternation_fold_for,
+        fold_provenance,
+    )
+
+    fold = alternation_fold_for(tttr, [green.micro_time_range, red.micro_time_range],
+                                enabled=fold_alternation)
+    g, r, burst = window_counts(tttr, population, green, red, window_length, fold=fold)
     total = g + r
     keep = (total >= int(min_photons)) & (total <= int(max_photons))
     g, r, burst = g[keep], r[keep], burst[keep]
@@ -362,6 +398,7 @@ def pda_curve(
             "stoichiometry_source": population.s_source,
             "windows": int(g.size),
             "window_length_s": float(window_length),
+            "alternation_fold": fold_provenance(fold, fold_alternation),
             "selection": {k: (list(v) if isinstance(v, tuple) else v) for k, v in selection.items()
                           if not isinstance(v, np.ndarray)},
         },

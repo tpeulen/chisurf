@@ -17,6 +17,7 @@ class _BurstFcsModel:
         self.n_casc = 20
         self.make_fine = False
         self.padding_ms = 100.0
+        self.fold_alternation = True
         self.fit_mode = "simple"
         self.maxent_log10_reg = 0.0
         self.maxent_td_min = 0.001
@@ -40,6 +41,7 @@ class _BurstFcsModel:
             n_casc=int(self.n_casc),
             make_fine=bool(self.make_fine),
             padding_ms=float(self.padding_ms),
+            fold_alternation=bool(self.fold_alternation),
             fit_mode=str(self.fit_mode),
             maxent_reg=float(10.0 ** float(self.maxent_log10_reg)),
             maxent_td_min=_opt(self.maxent_td_min),

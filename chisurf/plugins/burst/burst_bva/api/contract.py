@@ -90,6 +90,7 @@ def contract_descriptor() -> dict[str, Any]:
                     },
                     "minimum_window_length": {"type": "number"},
                     "number_of_photons_per_slice": {"type": "integer"},
+                    "fold_alternation": {"type": "boolean"},
                     "file_type": {"type": "string"},
                 },
             },

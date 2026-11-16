@@ -171,6 +171,12 @@
           "maximum": 100000
         },
         {
+          "type": "toggle",
+          "attr": "fold_alternation",
+          "label": "Fold ALEX alternation",
+          "description": "\u00b5s-ALEX data: overlay the two laser half-periods before the fit, as if both lasers were on together. Off, the model fits the laser alternation as states cycling at the alternation rate. Rates stay in real seconds. No effect on PIE/TCSPC data."
+        },
+        {
           "type": "value",
           "attr": "divisors",
           "label": "Nanotime divisors",

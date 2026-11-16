@@ -90,6 +90,8 @@ def bursts_from_dataframe(
     return_meta: bool = False,
     divisors: int = 1,
     micro_time_resolution_ps: float | None = None,
+    fold_alternation: bool = True,
+    folds: dict | None = None,
 ):
     """Return engine-ready :class:`~.h2mm.BurstPhotons` from a burst DataFrame.
 
@@ -119,6 +121,9 @@ def bursts_from_dataframe(
         Nanotime bins per base stream.
     micro_time_resolution_ps : float or None
         Channel width of the stream gates in picoseconds; None uses raw channels.
+    fold_alternation, folds :
+        µs-ALEX alternation fold, as in
+        :func:`~chisurf.core.fluorescence.burst.photons.extract_burst_photons` (default on).
 
     Returns
     -------
@@ -142,11 +147,14 @@ def bursts_from_dataframe(
             with_meta=True,
             with_rows=True,
             micro_time_resolution_ps=micro_time_resolution_ps,
+            fold_alternation=fold_alternation,
+            folds=folds,
         )
     else:
         times, stream_idx = extract_burst_photons(
             df, tttrs, streams, time_scale=time_scale, min_photons=min_photons,
-            micro_time_resolution_ps=micro_time_resolution_ps
+            micro_time_resolution_ps=micro_time_resolution_ps,
+            fold_alternation=fold_alternation, folds=folds,
         )
     if not times:
         raise ValueError("no bursts with enough stream-assigned photons")

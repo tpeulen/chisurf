@@ -57,6 +57,12 @@ class H2mmSettings:
         off; bin edges are per-stream micro-time quantiles (≈equal occupancy).
     time_scale : int
         Integer down-scaling of macro times (coarser base unit).
+    fold_alternation : bool
+        µs-ALEX data: fold the laser alternation out of the photon arrival times before the fit
+        (default on; no effect on TCSPC/PIE data). On the raw clock the model finds states
+        cycling between donor- and acceptor-excitation photons at the alternation rate -- the
+        laser, not the molecule. Rates stay in real seconds (the folded tick is
+        ``tick_scale`` macro ticks); see ``docs/concepts/alternation_fold.md``.
     min_photons : int
         Minimum stream-assigned photons for a burst to be analysed.
     file_type : str
@@ -118,6 +124,7 @@ class H2mmSettings:
     tol: float = 1e-7
     divisors: int = 1
     time_scale: int = 1
+    fold_alternation: bool = True
     min_photons: int = 5
     file_type: str = "SPC-130"
     seed: int = 0
@@ -208,6 +215,10 @@ class H2mmResult:
         Files written by the analysis.
     settings_applied : dict
         The settings that were used.
+    alternation_fold : dict
+        The clock the photons were fitted on: ``fold_alternation`` (whether the µs-ALEX
+        alternation was folded out), the period, slot starts and ``alternation_tick_scale``
+        (real macro ticks per folded tick, already contained in ``base_time_s``).
     warnings : list of str
         The excitation-window pre-flight of the streams' micro-time ranges: one line per
         measurement whose ranges do not hold its excitation pulses.
@@ -236,6 +247,7 @@ class H2mmResult:
     base_time_s: float = 1.0
     output_paths: dict = field(default_factory=dict)
     settings_applied: dict = field(default_factory=dict)
+    alternation_fold: dict = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:

@@ -18,9 +18,12 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from chisurf.core.fluorescence.burst import gopich_szabo as gs
+from chisurf.core.fluorescence.excitation.alternation_fold import fold_provenance
 from chisurf.core.fluorescence.burst.photons import (
     StreamDef,
+    alternation_folds,
     extract_burst_photons,
+    fold_tick_scale,
     is_sentinel_file_reference,
     load_bur_dataframe,
     load_tttrs_for_dataframe,
@@ -58,6 +61,7 @@ def load_photons(
     macro_time_resolution: float | None = None,
     min_photons: int = 10,
     max_bursts: int = 0,
+    fold_alternation: bool = True,
 ) -> tuple[gs.PhotonBursts, dict]:
     """Load bursts from a burst run (or ``.bur`` tables) and their TTTR files.
 
@@ -84,6 +88,10 @@ def load_photons(
         bursts too short to show a gap distribution.
     max_bursts : int
         Keep at most this many bursts (0 = all). Useful for a quick look.
+    fold_alternation : bool
+        Fold the µs-ALEX alternation out of the arrival times (default; no effect on TCSPC/PIE
+        data). The seconds are real time either way: folded ticks are converted with the
+        fold's tick scale. See :mod:`chisurf.core.fluorescence.excitation.alternation_fold`.
 
     Returns
     -------
@@ -152,8 +160,10 @@ def load_photons(
             "every fitted rate is proportional to it"
         )
 
+    folds = alternation_folds(tttrs, stream_defs, enabled=bool(fold_alternation))
     times, stream_idx, _micro, _channel, indices, rows = extract_burst_photons(
-        table, tttrs, stream_defs, min_photons=int(min_photons), with_meta=True, with_rows=True
+        table, tttrs, stream_defs, min_photons=int(min_photons), with_meta=True, with_rows=True,
+        folds=folds,
     )
     if max_bursts and len(times) > int(max_bursts):
         times = times[: int(max_bursts)]
@@ -161,7 +171,8 @@ def load_photons(
         indices = indices[: int(max_bursts)]
         rows = rows[: int(max_bursts)]
 
-    seconds = [t.astype(np.float64) * macro_time_resolution for t in times]
+    tick_s = macro_time_resolution * fold_tick_scale(folds)
+    seconds = [t.astype(np.float64) * tick_s for t in times]
     bursts = gs.PhotonBursts.from_lists(
         seconds, stream_idx, n_colors=len(stream_defs), min_photons=int(min_photons)
     )
@@ -183,6 +194,8 @@ def load_photons(
         "n_bursts": len(bursts),
         "n_photons": bursts.n_photons,
         "macro_time_resolution": macro_time_resolution,
+        **fold_provenance(next((f for f in folds.values() if f is not None), None),
+                          bool(fold_alternation)),
         "stream_names": [s.name for s in stream_defs],
         "stream_definitions": [
             {

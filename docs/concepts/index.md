@@ -72,6 +72,7 @@ smfret_bursts
 fret_check
 excitation_windows
 us_alex
+alternation_fold
 accurate_fret
 burst_2cde
 burst_fusion

@@ -179,6 +179,8 @@ window* {cite}`torella2011`. Filtered FCS {cite}`felekyan2012` and ns-FCS
 
 ## See also
 
+- µs-ALEX: time windows run on the [folded clock](alternation_fold.md) by default.
+
 - Guide: {doc}`/guides/08_burst_variance_analysis` — the ChiSurf workflow, API,
   and figures. Complementary dynamics test:
   {doc}`FRET-2CDE </guides/01_fret_2cde>`.

@@ -39,6 +39,7 @@ saving_projects
 13_burst_identification
 116_more_samples
 117_burst_sva
+118_alternation_fold
 15_background_rates
 22_binned_photon_traces
 74_intensity_traces_and_file_tools

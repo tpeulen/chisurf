@@ -184,6 +184,9 @@ baseline.
 
 ## Further reading
 
+- [Folding the alternation out of the clock](alternation_fold.md) — why time-resolved analyses
+  of ALEX photons (H2MM, BVA, SVA, PDA, FCS) run on a folded macro-time clock.
+
 - {cite}`kapanidis2004` — ALEX and the stoichiometry axis; {cite}`kapanidis2005`
   reviews it.
 - {cite}`muller2005` — pulsed interleaved excitation; {cite}`kudryavtsev2012`

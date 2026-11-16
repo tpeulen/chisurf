@@ -119,6 +119,7 @@ def sub_ensemble_decay(
         min_photons=1,
         with_meta=True,
         with_rows=True,
+        fold_alternation=False,  # only the micro times are used
     )
     chosen = [m for m, r in zip(micro, rows) if keep[int(r)]]
     pooled = np.concatenate(chosen) if chosen else np.zeros(0, dtype=np.int64)
