@@ -7,8 +7,10 @@ import pathlib
 from chisurf.plugins.core.formats.curve_set import CurveSet, write_curves_container
 from chisurf.plugins.core.formats.core.curves import LAYOUTS, Slice, cut, import_curves, read_paris_info
 from chisurf.plugins.core.formats.core.ingest import Item, ingest
+from chisurf.plugins.core.formats.pto_export import read_csv_columns, tables_to_pto
 
-__all__ = ["CURVE_LAYOUTS", "Item", "curves_to_pto", "cut", "formats", "import_curves", "ingest", "read_setup"]
+__all__ = ["CURVE_LAYOUTS", "Item", "curves_to_pto", "cut", "formats", "import_curves", "ingest", "read_csv_columns",
+           "read_setup", "tables_to_pto"]
 
 CURVE_LAYOUTS = LAYOUTS
 

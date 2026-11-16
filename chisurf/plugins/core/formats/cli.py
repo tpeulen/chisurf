@@ -85,3 +85,28 @@ from chisurf.plugins.core.formats.burst_folders.cli.main import cli as _burst_fo
 cli.add_command(_burst_folders, name="burst-folders")
 
 main = cli
+
+
+@cli.command("tables-to-pto")
+@click.argument("spec", type=click.Path(exists=True))
+@click.option("-o", "--out", required=True, type=click.Path())
+def tables_to_pto_cmd(spec, out) -> None:
+    """Write analysis tables (and their measurement) into the container OUT, as SPEC says.
+
+    SPEC is a JSON file: {"raw": [instrument files], "raw_data": "sidecar"|"embed",
+    "title": "...", "metadata": {category: {item: value}},
+    "tables": [{"name", "path" (CSV), "artifact_kind", "operation_type", "row_grain",
+    "algorithm", "parameters", "units", "items", "derived_from_previous"}]}. Relative paths
+    are taken from the SPEC's folder.
+    """
+    from pathlib import Path
+
+    from chisurf.plugins.core.formats import api
+
+    base = Path(spec).parent
+    s = json.loads(Path(spec).read_text())
+    tables = [dict(t, path=str(base / t["path"])) if "path" in t else t for t in s["tables"]]
+    raw = [str(base / r) for r in s.get("raw", [])]
+    path = api.tables_to_pto(out, tables, raw=raw, raw_data=s.get("raw_data", "sidecar"),
+                             title=s.get("title", ""), metadata=s.get("metadata"))
+    click.echo(str(path))
