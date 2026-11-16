@@ -172,21 +172,26 @@ def _run_burst_search(
         used_filter = BurstFilterMode.BURST
 
     if used_filter == BurstFilterMode.LEE:
-        from chisurf.core.fluorescence.burst.lee import lee_burst_mask
+        from chisurf.core.fluorescence.burst.lee import lee_burst_mask, tttrlib_lee_mask
 
         lee = settings.lee_filter
         detection = burst_detection or BurstDetectionSettings()
-        times_ms = np.asarray(tttr.macro_times, dtype=np.float64) * (
-            tttr.header.macro_time_resolution * 1e3
-        )
-        return lee_burst_mask(
-            times_ms,
+        kw = dict(
             m=int(lee.m),
             s0=float(lee.s0),
             threshold=float(lee.threshold),
             min_photons=int(detection.min_photons),
             plus_minus=int(lee.plus_minus),
         )
+        # tttrlib's registered 'lee' search; the numpy definition only for a
+        # tttrlib that predates it (same result, tested)
+        mask = tttrlib_lee_mask(tttr, **kw)
+        if mask is not None:
+            return mask
+        times_ms = np.asarray(tttr.macro_times, dtype=np.float64) * (
+            tttr.header.macro_time_resolution * 1e3
+        )
+        return lee_burst_mask(times_ms, **kw)
 
     if used_filter == BurstFilterMode.COUNT_RATE:
         count_rate_settings = settings.count_rate_filter

@@ -9,6 +9,10 @@ the series is edge-padded). A burst is a run of consecutive Δt' below ``thresho
 it is kept when its core holds at least ``min_photons`` photons and is then widened by
 ``plus_minus`` photons on each side.
 
+The search itself lives in tttrlib (``TTTR.burst_search_lee``, registry name ``lee``);
+:func:`tttrlib_lee_mask` runs it. The numpy functions here are its definition and the
+fallback for a tttrlib without it.
+
 Parameters follow the burstwise analysis of the legacy Paris software (Info file:
 ``Lee Filter m``, ``s0``; ``Threshold``; ``min. #``; ``+/- photons``), with times in
 milliseconds. Checked against Paris burst tables of an 8-channel HT3 MFD measurement
@@ -20,7 +24,7 @@ from __future__ import annotations
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
-__all__ = ["lee_filter", "lee_bursts", "lee_burst_mask"]
+__all__ = ["lee_filter", "lee_bursts", "lee_burst_mask", "tttrlib_has_lee", "tttrlib_lee_mask"]
 
 
 def lee_filter(dt: np.ndarray, m: int = 30, s0: float = 10.0) -> np.ndarray:
@@ -60,5 +64,29 @@ def lee_burst_mask(macro_times_ms: np.ndarray, **kw) -> np.ndarray:
     n = len(macro_times_ms)
     mask = np.zeros(n, dtype=bool)
     for a, b in lee_bursts(macro_times_ms, **kw):
+        mask[a:b + 1] = True
+    return mask
+
+
+def tttrlib_has_lee() -> bool:
+    """Whether the installed tttrlib provides the 'lee' burst search."""
+    import tttrlib
+    try:
+        return "lee" in tttrlib.TTTR.burst_search_algorithms()
+    except AttributeError:
+        return False
+
+
+def tttrlib_lee_mask(tttr, *, m: int = 30, s0: float = 10.0, threshold: float = 0.1,
+                     min_photons: int = 60, plus_minus: int = 7):
+    """Photon mask of tttrlib's 'lee' search (``s0``, ``threshold`` in ms); ``None`` when
+    the installed tttrlib does not provide it."""
+    if not tttrlib_has_lee():
+        return None
+    bursts = np.asarray(tttr.burst_search_by_name(
+        "lee", L=int(min_photons), m=int(m), threshold=float(threshold) * 1e-3,
+        s0=float(s0) * 1e-3, plus_minus=int(plus_minus)), dtype=np.int64).reshape(-1, 2)
+    mask = np.zeros(len(tttr), dtype=bool)
+    for a, b in bursts:
         mask[a:b + 1] = True
     return mask

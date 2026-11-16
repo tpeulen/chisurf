@@ -43,3 +43,20 @@ def test_mode_and_settings_round_trip():
     s = PhotonFilterSettings(used_filter=BurstFilterMode.LEE,
                              lee_filter=LeeFilterSettings(threshold=0.07))
     assert BurstFilterMode("lee") is BurstFilterMode.LEE and s.lee_filter.m == 30
+
+
+def test_tttrlib_search_equals_the_definition():
+    """With a tttrlib that has 'lee', ChiSurf's mode runs it; same bursts as the numpy definition."""
+    import pytest
+    import tttrlib
+    from chisurf.core.fluorescence.burst.lee import tttrlib_has_lee, tttrlib_lee_mask
+    if not tttrlib_has_lee():
+        pytest.skip("installed tttrlib has no 'lee' burst search")
+    t_ms = _trace()
+    ticks = np.round(t_ms * 1e-3 / 1e-9).astype(np.uint64)
+    n = ticks.size
+    tttr = tttrlib.TTTR(ticks, np.zeros(n, np.uint16), np.zeros(n, np.int8), np.zeros(n, np.int8))
+    tttr.header.set_macro_time_resolution(1e-9)
+    seen = np.asarray(tttr.macro_times, dtype=np.float64) * 1e-6        # ms
+    kw = dict(m=10, s0=10.0, threshold=0.1, min_photons=60, plus_minus=7)
+    assert np.array_equal(tttrlib_lee_mask(tttr, **kw), lee_burst_mask(seen, **kw))
