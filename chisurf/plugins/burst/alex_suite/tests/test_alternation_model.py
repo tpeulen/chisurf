@@ -185,3 +185,41 @@ def test_the_stored_setup_reader_refuses_what_is_not_its_own(tmp_path):
     plain.write_bytes(b"not a container")
     assert container_setup(plain) == {}
     assert container_setup(tmp_path / "missing.pto") == {}
+
+
+def test_the_strict_background_stores_the_setup_the_container_adopts(converted, monkeypatch):
+    """The background estimate records its detectors, so a container brings its setup back.
+
+    Burst search and strict background run headlessly (no workflow window) on the converted demo;
+    reading the container afterwards must give the same detectors -- before, the estimate stored
+    only its warning, and a container analysed outside the window came back with no setup.
+    """
+    from chisurf.core.fluorescence.burst.streams import gates_record
+    from chisurf.plugins.burst.alex_suite.gui.alternation_model import build_setup
+    from chisurf.plugins.burst.burst_selection.api.contract import analysis_request_from_payload
+    from chisurf.plugins.burst.burst_selection.api.models import AnalysisSettings
+    from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
+    from chisurf.plugins.core.formats.fluorescence.run_background import write_strict_background
+    from chisurf.plugins.core.formats.pto import Measurement
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    setup = build_setup({"green": (100, 3800), "red": (4100, 7800)}, [demo.DONOR_CHANNEL],
+                        [demo.ACCEPTOR_CHANNEL], demo.PERIOD)
+    settings = AnalysisSettings()
+    settings.burst_detection.min_photons = 20
+    analyze_request(analysis_request_from_payload({
+        "files": [str(converted)], "filetype": "PTO",
+        "windows": gates_record(setup["detectors"], None, setup["windows"]),
+        "detectors": setup["detectors"], "settings": settings,
+        "output_dir": None, "legacy_output": False,
+    }))
+    # The demo has too few bursts for a strict selection; the rate is not what is tested here,
+    # what the estimate records beside it is.
+    from chisurf.plugins.core.formats.fluorescence import run_background
+
+    monkeypatch.setattr(run_background, "strict_selection_rates", lambda tttr, mask, detectors: (
+        {name: 0.5 for name in detectors}, {"seconds": 1.0, "warning": ""}))
+    with Measurement.open(converted, writable=True) as measurement:
+        rates = write_strict_background(measurement, open_tttr(str(converted)), setup["detectors"])
+    assert rates, "the search wrote a burst run the estimate belongs to"
+    assert container_setup(converted)["detectors"] == setup["detectors"]

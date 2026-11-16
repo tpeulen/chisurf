@@ -301,6 +301,10 @@ def write_strict_background(
         return {}
     write_run_background(
         measurement, run, rates, "strict selection", seconds=info["seconds"],
-        parameters={**dict(parameters or {}), "warning": info["warning"]},
+        # The detectors (channels and gates) the rates were measured with, so the
+        # estimate can be checked -- and a container's setup read back from it
+        # (``alex_suite``'s ``container_setup``) -- without the setup that made it.
+        parameters={"detectors": {str(k): dict(v) for k, v in detectors.items()},
+                    **dict(parameters or {}), "warning": info["warning"]},
     )
     return rates

@@ -23,6 +23,20 @@ timestamp: '2026-09-08T17:01:52+02:00'
 
 ## Where to pick this up
 
+000. 2026-11-16 — **headless end to end, and what is still open there.** A full µs-ALEX
+   batch (BmrA, ~60 sample folders) now runs without the window: `detect_and_convert` →
+   burst search (`analyze_request` on the container, CUSUM-SPRT S/B 20 at the tail
+   background rate) → `write_strict_background` → `csc accurate-fret <run>` (stores) →
+   `csc alex-suite pda <run>`. Driver: `~/projects/BmrA/pipeline/{bmra,run_all}.py`.
+   Open: (a) **γ when a measurement has one FRET population** — the E–S route is not
+   identified and the factor is *retained*; pool across conditions of the same day or
+   take it from the day's standard, nothing does that automatically yet; (b) the
+   per-measurement multi-start state fit can stop in a local minimum (seen: 2 states
+   with a higher χ²r than 1) — the global, MCTS-searched PDA model is the answer
+   being built (PDA family in IMP.bff); (c) a container now carries several runs when
+   searched with different settings, and `write_container`'s `derived_from` resolves
+   by the run address — always pass the run, never the bare container.
+
 00. Measure: 2026-10-20 — **period detection on long records.** A 300 s µs-ALEX `.sm`
    aliased the period spectrum (bin 5722 > T/2), returned 20189 and the Suite
    refused the file. Now unfolded (see *period* below; known-issues "ALEX period

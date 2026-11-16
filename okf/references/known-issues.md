@@ -4,6 +4,17 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## PDA 1-D axis "S1/(S0+S1)" plots the green fraction, its comment says red (found 2026-11-16)
+
+Measured on a real burst-wise S1S2 (rows green, columns red, the orientation
+`tttrlib.Pda.get_S1S2_matrix` uses): the data's mean red fraction is 0.39, the
+`S1/(S0+S1)` axis of `get_pda_distribution` averages 0.61 for the same data, and a model
+at E ≈ 0.88 averages 0.13. Data and model use the same convention, so fits are right;
+the comment in `chisurf/core/models/pda2c/common.py` (`_PDA_HISTOGRAM_AXES`, "S0=green,
+S1=red") and the label a user reads are not. Not changed: renaming the axis changes what
+every saved PDA session plots — decide the convention first (tttrlib's `get_1dhistogram`
+passes `(ch1, ch2)`; find which is green there).
+
 ## Three Burst Background tests red at e89a1efd7 (found 2026-11-05)
 
 status: open — red on a clean worktree of `e89a1efd7` (before the native strict background

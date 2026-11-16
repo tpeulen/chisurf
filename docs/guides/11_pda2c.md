@@ -78,8 +78,10 @@ The reader (*PDA* → *PTU/HT3/SPC* in **Read data**) has five panels — **Colo
 
 - **Detector**: *Setup* picks a saved detector setup; each colour row then takes
   the setup's detector of that colour, its routing *Channels* and, with two
-  colours, its *Micro time* ranges (`start-end;start-end`). The setup's file type
-  becomes the *Routine*. Without a saved setup, type the channels.
+  colours, its *Micro time* ranges (`start-end;start-end`). Each colour counts
+  only the photons of its channels inside its micro-time range — under PIE or
+  µs-ALEX that keeps the acceptor-excitation photons out of the FRET signal. The
+  setup's file type becomes the *Routine*. Without a saved setup, type the channels.
 - **Segmentation**: burst search or fixed time bins (below).
 - **Acquisition**: *nPh min*/*nPh max*, and the time-window list. *TW [ms]* and
   **+** add an entry `nPh min @ TW`; every entry is read as a dataset of its own.
@@ -109,6 +111,48 @@ reader = Pda2cReader(channels=[[0, 8], [1, 9]], micro_time_ranges=[[0, 4095]] * 
                      reading_routine="SPC-130")
 group = reader.read("burstwise_All 0.1000#15/bi4_bur/m000.bur")   # bursts of m000.spc
 inputs = reader.resolve_inputs(["burstwise_All 0.1000#15"])        # files + photon ranges
+```
+
+## PDA of a selected burst population
+
+The reader takes *every* burst of a run. An ALEX/PIE FRET analysis needs a
+population — the doubly labelled molecules, picked by stoichiometry — and wants
+each burst cut into windows of exactly the same length, so the background per
+window (rate × T) is a constant. {src}`chisurf/core/experiments/pda2c/burstwise.py`
+does that on a container run, after the burst search, the background step and
+Accurate FRET have written their results into the container:
+
+```bash
+csc burst-selection analyze m_alex.pto ...         # bursts into the container
+csc accurate-fret "m_alex.pto/cusum_All 0.1500#60"  # alpha, beta, gamma, delta stored beside them
+csc alex-suite pda "m_alex.pto/cusum_All 0.1500#60" --s-range 0.3 0.75 --window-ms 1 --states 1,2,3
+```
+
+The last line selects the bursts with 0.3 ≤ S ≤ 0.75 (the accurate *S* when
+the calibration is stored), cuts each into complete 1 ms windows from its first
+photon, counts green and red photons in the donor-excitation gate, fits one,
+two and three Gaussian distance states with the corrections fixed and writes
+the data and the fits to `m_alex_pda.cs.pto` — **File ▸ Open Project** shows
+them in the PDA model editor.
+
+The accurate-FRET factors enter the PDA model through its detection and
+excitation terms (`apply_accurate_corrections`): `gR = γ`, `cRD = α/γ`,
+`ExAG = δ·β`, all other efficiencies and yields 1 and `cGA = 0`. Then the model
+predicts $I_{DD} \propto 1-E$ and $I_{DA} \propto \gamma E + \alpha(1-E) + \delta\beta\gamma$,
+the accurate-FRET convention. (The editor's own *alpha* and *delta* read-outs
+are a leakage fraction and $Ex_{AG}/Ex_{DG}$, not the Hellenkamp factors.)
+
+From Python:
+
+```python
+from chisurf.core.experiments.pda2c import burstwise as bw
+
+run = "m_alex.pto/cusum_All 0.1500#60"
+data = bw.pda_curve(run, green=bw.Stream((1,), (578, 3781)), red=bw.Stream((0,), (578, 3781)),
+                    window_length=1e-3, min_photons=10, max_photons=120, s_range=(0.3, 0.75))
+best = bw.fit_states(data, n_states=2, corrections=bw.accurate_calibration(run),
+                     forster_radius=49.3, background_green_khz=0.56, background_red_khz=0.35)
+print(best.summary())
 ```
 
 ## Fitting a kinetic scheme

@@ -223,13 +223,31 @@ def detect_and_convert(
             f"{acceptor_channels[0]} (the donor is {contrast:.0%} as bright "
             "under acceptor excitation)"
         )
-    windows = alex.auto_alex_windows(
-        folded.micro_times,
-        folded.routing_channels,
-        donor_channels=donor_channels,
-        acceptor_channels=acceptor_channels,
-        alex_period=period,
-    )
+    # A recording can start anywhere in the laser cycle, and a window that straddles phase
+    # zero cannot be one micro-time range. Phase zero has to fall between the two windows;
+    # where that is depends on the instrument, so the shift is searched in eighths of the
+    # period and the first that leaves both windows contiguous is used.
+    period_shift = 0
+    for eighth in range(8):
+        shift = (int(period) * eighth) // 8
+        if eighth:
+            folded = core.apply_alex(tttr, period, shift)
+        try:
+            windows = alex.auto_alex_windows(
+                folded.micro_times,
+                folded.routing_channels,
+                donor_channels=donor_channels,
+                acceptor_channels=acceptor_channels,
+                alex_period=period,
+            )
+        except ValueError as exc:
+            if "wraps past phase 0" not in str(exc) or eighth == 7:
+                raise
+            continue
+        period_shift = shift
+        break
+    if period_shift:
+        logger.info(f"ALEX: a laser window wrapped past phase 0; folded with a shift of {period_shift}")
 
     converted: list[pathlib.Path] = []
     failed: list[tuple[pathlib.Path, str]] = []
@@ -237,7 +255,9 @@ def detect_and_convert(
         if progress is not None:
             progress(0, len(paths), f"{len(paths)} file(s)")
         try:
-            converted.append(alex_to_pto(paths, alex_period=period, out_dir=out_dir))
+            converted.append(
+                alex_to_pto(paths, alex_period=period, period_shift=period_shift, out_dir=out_dir)
+            )
         except Exception as exc:
             logger.warning(f"ALEX Suite: could not convert the measurement — {exc}")
             failed.extend((path, str(exc)) for path in paths)
@@ -246,6 +266,7 @@ def detect_and_convert(
                 progress(len(paths), len(paths), converted[0].name)
     return {
         "period": period,
+        "period_shift": period_shift,
         "confidence": confidence,
         # The folded stream itself, so the caller can draw the phase plot from
         # what was just computed. Without it the panel re-opened and re-folded

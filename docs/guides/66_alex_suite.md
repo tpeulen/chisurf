@@ -254,7 +254,13 @@ csc burst-selection --help                       # the ordinary burst search
 csc alex-suite histogram bursts.bur
 csc alex-suite export-legacy bursts.bur run      # the old ALEX-Suite CSVs
 csc alex-suite titration series.csv --populations 2
+csc accurate-fret "m_alex.pto/<run>"             # calibration stored in the container (--no-store to skip)
+csc alex-suite pda "m_alex.pto/<run>" --s-range 0.3 0.75   # PDA of the FRET population -> *_pda.cs.pto
 ```
+
+A recording that starts mid-cycle puts a laser window across phase 0; the
+conversion then folds with a period shift (searched in eighths of the period)
+that leaves both windows contiguous, and reports it as `period_shift`.
 
 `series.csv` is `concentration,burst_file` rows, paths relative to the file.
 

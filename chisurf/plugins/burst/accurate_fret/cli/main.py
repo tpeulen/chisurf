@@ -7,11 +7,13 @@ import json
 import click
 import numpy as np
 
+from chisurf.core.cli.support import BurstTableParam
+
 from .. import core as _core
 
 
 @click.command("accurate-fret")
-@click.argument("burst_table", type=click.Path(exists=True), required=False)
+@click.argument("burst_table", type=BurstTableParam(exists=True), required=False)
 @click.option(
     "--i-dd",
     "column_i_dd",
@@ -84,6 +86,13 @@ from .. import core as _core
     help="Write the per-burst accurate values to this CSV file.",
 )
 @click.option(
+    "--store/--no-store",
+    "store",
+    default=None,
+    help="Record the corrected values and the calibration in the measurement's container, "
+    "beside the bursts (default: on when BURST_TABLE is a container run, as the window does).",
+)
+@click.option(
     "--simulate",
     type=click.Path(),
     default=None,
@@ -113,6 +122,7 @@ def cli(
     list_columns,
     as_json,
     output,
+    store,
     simulate,
     simulate_photons,
     simulate_seed,
@@ -212,6 +222,30 @@ def cli(
     if output:
         _core.export_csv(output, result)
         click.echo(f"wrote {output}")
+
+    if store is None:
+        from chisurf.plugins.core.formats.address import split_address
+
+        container, member = split_address(str(burst_table))
+        store = container is not None and bool(member)
+    if store:
+        # The same record the window writes after a run, keyed by the same inputs, so a
+        # re-run with them replaces it and ndX / the ALEX Suite read it back.
+        written = _core.write_container(
+            burst_table,
+            result,
+            parameters={
+                "donor_lifetime": tau_d0,
+                "forster_radius": r0,
+                "linker_sigma": linker_sigma,
+                "background": [float(b) for b in background],
+                "gamma_source": gamma_source,
+                "n_bootstrap": bootstrap,
+                "use_priors": not no_priors,
+                "max_fret_populations": max_populations,
+            },
+        )
+        click.echo(f"stored in {written}")
 
 
 def _write_simulated_table(path, n_photons, seed, tau_d0, r0, linker_sigma):

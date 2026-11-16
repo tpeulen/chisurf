@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-11-16
+
+- 2026-11-16 BmrA µs-ALEX batch (headless): (1) csc accurate-fret takes container runs (BurstTableParam) and stores 'accurate fret'/'accurate fret calibration' like the window (--store default on for a run); (2) PDA reader applies each colour's micro-time window at two colours (gate_two_colours) -- before, ALEX/PIE acceptor-excitation photons counted as FRET signal; (3) new pda2c/burstwise.py: S-selected bursts of a run cut into complete windows of T from each burst start, gated counts, Hellenkamp alpha/beta/gamma/delta mapped onto the PDA nuisance (gR=gamma, cRD=alpha/gamma, ExAG=delta*beta), multi-start Gaussian-state fits; csc alex-suite pda writes *_pda.cs.pto; (4) ALEX conversion searches a period shift when a laser window wraps past phase 0 (was a refusal on 20261102 data); (5) write_strict_background records its detectors so container_setup adopts a headlessly analysed container. Guides 11/41/66 updated.
+
 ## 2026-11-12
 
 - PRD-156 (planned): one register of data types -- data_types.json + plugin manifest data_types, a .pto profile sniff (chisurf.profile root tag), classify() through the register with unchanged results, double click on a workspace row opens it in its type's tool; first contributor ucfret's .ucfret.pto queue/result files (owner 2026-11-12: "central type register in json or similar should exist, if not chreate").

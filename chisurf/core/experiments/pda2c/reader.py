@@ -355,9 +355,9 @@ class Pda2cReader(ExperimentReader):
         """The excitation periods and detectors as a setup the excitation-window check reads.
 
         Only at three colours: there the two windows are the PIE excitation periods
-        :meth:`burst_count_table` counts photons in. At two colours the S1S2 histogram is built
-        from the routing channels alone -- its windows are recorded, not applied -- so there is
-        nothing to check (an empty setup).
+        :meth:`burst_count_table` counts photons in. At two colours the windows are the two
+        colours' detection gates (:meth:`gate_two_colours`), not excitation periods, so there is
+        no period to check (an empty setup).
         """
         if int(getattr(self, "n_colors", 2)) < 3:
             return {}
@@ -502,18 +502,7 @@ class Pda2cReader(ExperimentReader):
             ),
             dtype=np.int64,
         )
-        windows = self.detection_windows()
-        if self.micro_time_resolution_ps:
-            from chisurf.core.fluorescence.excitation import windows_in_data
-
-            source = {str(i): r for i, (_, r) in enumerate(windows)}
-            record = tttrlib.micro_time_windows(
-                windows=dict(zip(source, ranges_from_inclusive(source.values()))),
-                micro_time_resolution_ps=self.micro_time_resolution_ps,
-            )
-            converted = windows_in_data(record, tttr_data)["windows"]
-            windows = [(chs, ranges_to_inclusive([converted[str(i)]])[0])
-                       for i, (chs, _) in enumerate(windows)]
+        windows = self.windows_in_data(tttr_data)
         if ranges.size < 2:
             return np.zeros((0, len(windows)))
         ranges = ranges.reshape(-1, 2)
@@ -534,6 +523,45 @@ class Pda2cReader(ExperimentReader):
             # silently loses the last photon of every burst.)
             counts[:, index] = cumulative[stops + 1] - cumulative[starts]
         return counts
+
+    def windows_in_data(self, tttr_data) -> list:
+        """:meth:`detection_windows` with the micro-time ranges in *tttr_data*'s channels.
+
+        Windows recorded at a micro-time resolution (``micro_time_resolution_ps``) are
+        converted to the data's own channels; windows without one are already in them.
+        """
+        windows = self.detection_windows()
+        if not self.micro_time_resolution_ps:
+            return windows
+        from chisurf.core.fluorescence.excitation import windows_in_data
+
+        source = {str(i): r for i, (_, r) in enumerate(windows)}
+        record = tttrlib.micro_time_windows(
+            windows=dict(zip(source, ranges_from_inclusive(source.values()))),
+            micro_time_resolution_ps=self.micro_time_resolution_ps,
+        )
+        converted = windows_in_data(record, tttr_data)["windows"]
+        return [(chs, ranges_to_inclusive([converted[str(i)]])[0])
+                for i, (chs, _) in enumerate(windows)]
+
+    def gate_two_colours(self, tttr_data):
+        """The photons of *tttr_data* inside the green or the red detection window.
+
+        At two colours each colour is a set of routing channels *and* a micro-time
+        window, and the S1S2 histogram must count only the photons of that pair. Under
+        PIE or µs-ALEX the acceptor detector also records the acceptor-excitation
+        photons; counted as FRET signal they shift every efficiency up. Windows that
+        cover a channel's whole range select every photon, and the stream is returned
+        unchanged.
+        """
+        routing = np.asarray(tttr_data.routing_channels)
+        micro = np.asarray(tttr_data.micro_times)
+        keep = np.zeros(routing.shape, dtype=bool)
+        for channels, (low, high) in self.windows_in_data(tttr_data):
+            keep |= np.isin(routing, channels) & micro_time_mask(micro, [(low, high)], inclusive=True)
+        if keep.all():
+            return tttr_data
+        return tttr_data[np.flatnonzero(keep).astype(np.int64)]
 
     def time_binned_histograms(
         self,
@@ -756,6 +784,9 @@ class Pda2cReader(ExperimentReader):
 
             channels_1 = self.channels[0]
             channels_2 = self.channels[1]
+            if int(getattr(self, "n_colors", 2)) < 3:
+                # Each colour counts only inside its own micro-time window.
+                t = self.gate_two_colours(t)
 
             # Determine the list of (minimum_number_of_photons, minimum_time_window_length)
             # configurations to run. If no explicit list was provided, fall back to the

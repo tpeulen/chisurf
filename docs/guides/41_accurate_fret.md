@@ -456,6 +456,18 @@ csc accurate-fret bursts.csv \
 Add `--as-json` for a machine-readable reply (the same payload the
 `accurate_fret.calibrate` RPC method returns).
 
+A container run is a burst table too:
+
+```bash
+csc accurate-fret "m_alex.pto/cusum_All 0.1500#60" --r0 49.3
+```
+
+reads the run and the background rates stored beside it and, like the window,
+**stores** the corrected per-burst values (`accurate fret`) and the factors
+(`accurate fret calibration`) in the container, linked to the run — ndX shows
+`E`, `S`, `Population` and `R_DA` beside the burst columns and reloads the
+calibration. `--no-store` leaves the container untouched.
+
 ## From Python
 
 ```python

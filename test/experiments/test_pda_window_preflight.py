@@ -1,8 +1,9 @@
 """The three-colour PDA read checks its PIE excitation periods against the measurement.
 
 At three colours the reader's two micro-time windows are the excitation periods of the PIE cycle
-and :meth:`Pda2cReader.burst_count_table` counts photons in them; at two colours the S1S2
-histogram is built from the routing channels alone and the windows are only recorded. The
+and :meth:`Pda2cReader.burst_count_table` counts photons in them; at two colours the windows are
+the colours' detection gates (:meth:`Pda2cReader.gate_two_colours`), not excitation periods, so
+there is no period to check. The
 measurement is the simulated PIE demo of Excitation Windows (32 ps, 3125 channels, pulses at 2 and
 52 ns; routing 0 donor, 1 acceptor), read with blue = routing 0 and green = routing 1.
 """
@@ -54,7 +55,7 @@ def test_matching_periods_say_nothing(demo):
     assert _reader(MATCHING).windows_warning(str(demo)) is None
 
 
-def test_two_colours_apply_no_window_and_are_not_checked(demo):
+def test_two_colours_are_not_checked(demo):
     assert _reader(WRONG, n_colors=2).windows_warning(str(demo)) is None
 
 
@@ -120,3 +121,27 @@ def test_recorded_windows_convert_independently_for_each_source():
     b = Photons(16, [100, 100, 300, 300])
     assert np.array_equal(reader.burst_count_table(a, 1, 0.001),
                           reader.burst_count_table(b, 1, 0.001))
+
+
+def test_two_colours_count_only_inside_their_windows(demo):
+    """Each colour is its channels *and* its micro-time window (PIE/ALEX: no acceptor-excitation photons)."""
+    import numpy as np
+    import tttrlib
+
+    def read(windows):
+        reader = Pda2cReader(channels=[[0], [1]], micro_time_ranges=[list(w) for w in windows],
+                             reading_routine="PTU")
+        reader.n_colors = 2
+        reader.channels = [[0], [1]]
+        reader.micro_time_ranges = [list(w) for w in windows]
+        reader.maximum_number_of_photons = 200
+        return reader
+
+    full = read([[0, 3124], [0, 3124]])
+    prompt = read([MATCHING[0], MATCHING[0]])
+    data = tttrlib.TTTR(str(demo), "PTU")
+    assert full.gate_two_colours(data) is data  # whole range: nothing to gate
+    gated = prompt.gate_two_colours(data)
+    micro = np.asarray(gated.micro_times)
+    assert 0 < len(gated) < len(data)
+    assert micro.min() >= MATCHING[0][0] and micro.max() <= MATCHING[0][1]

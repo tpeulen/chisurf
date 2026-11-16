@@ -330,3 +330,33 @@ def test_a_flat_folded_intensity_is_what_makes_this_hard(folded_real):
     assert interior.min() > 0.4 * interior.max(), (
         "this file has laser-off gaps after all; pick one that does not"
     )
+
+
+def test_a_window_that_wraps_past_phase_zero_is_unwrapped_by_a_period_shift(monkeypatch):
+    """A recording that starts mid-cycle puts a laser window across phase 0.
+
+    One micro-time range cannot hold it, so the conversion searches a period
+    shift that puts phase 0 between the windows instead of refusing the
+    measurement -- and reports the shift it used.
+    """
+    from chisurf.plugins.burst.alex_suite.api.convert import detect_and_convert
+    import chisurf.plugins.tttr.ptu_alex_creator.core as core
+
+    t, routing = alternating_stream()
+    t = t + 6000  # the green window (300..3700) now straddles phase 0 of the recording
+
+    class _Stream:
+        def __init__(self, macro, micro=None):
+            self.macro_times = macro
+            self.routing_channels = routing
+            self.micro_times = micro if micro is not None else np.zeros_like(macro)
+
+    monkeypatch.setattr(core, "load", lambda *a, **k: _Stream(t))
+    monkeypatch.setattr(
+        core, "apply_alex", lambda s, period, shift: _Stream(t, (t + shift) % period)
+    )
+    result = detect_and_convert(["x.ptu"], donor_channels=[0], acceptor_channels=[1], dry_run=True)
+    assert result["period"] == PERIOD
+    assert result["period_shift"] % (PERIOD // 8) == 0 and result["period_shift"] > 0
+    for lo, hi in result["windows"].values():
+        assert 0 <= lo < hi <= PERIOD
