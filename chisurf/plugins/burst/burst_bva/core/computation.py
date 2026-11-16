@@ -193,6 +193,23 @@ def _read_strided(path: pathlib.Path, row_stride: int) -> Any:
     return store_from_arrays(columns)
 
 
+def _gated_photons(tttr, donor_channels, donor_ranges, acceptor_channels, acceptor_ranges) -> np.ndarray:
+    """Indices of the photons in the donor or the acceptor stream (channel and inclusive
+    micro-time range), sorted: the photons BVA slices."""
+    routing = np.asarray(tttr.routing_channels)
+    micro = np.asarray(tttr.micro_times)
+    keep = np.zeros(routing.size, dtype=bool)
+    for channels, ranges in ((donor_channels, donor_ranges), (acceptor_channels, acceptor_ranges)):
+        on = np.isin(routing, list(channels))
+        if ranges:
+            inside = np.zeros(routing.size, dtype=bool)
+            for lo, hi in ranges:
+                inside |= (micro >= lo) & (micro <= hi)
+            on &= inside
+        keep |= on
+    return np.flatnonzero(keep).astype(np.int64)
+
+
 def _compute_bva_tttrlib(
     table: Any,
     tttrs: dict[str, tttrlib.TTTR],
@@ -232,18 +249,42 @@ def _compute_bva_tttrlib(
     from chisurf.core.fluorescence.burst.streams import ranges_in_data
 
     for ff, (rows_idx, bursts) in per_file.items():
-        bva = tttrlib.BVA(tttrs[ff])
-        bva.set_donor(list(donor_channels), to_pairs(ranges_in_data(donor_micro_time_ranges, micro_time_resolution_ps, tttrs[ff])))
-        bva.set_acceptor(list(acceptor_channels), to_pairs(ranges_in_data(acceptor_micro_time_ranges, micro_time_resolution_ps, tttrs[ff])))
-        # tttrlib BVA.compute expects burst boundaries as an (n, 2) [start, stop]
-        # array; `bursts` is accumulated as a flat [s0, e0, s1, e1, ...] list.
-        burst_pairs = np.asarray(bursts, dtype=np.int64).reshape(-1, 2)
-        bva.compute(burst_pairs, int(number_of_photons_per_slice), float(minimum_window_length))
-        m = np.asarray(bva.get_proximity_ratio_mean())
-        s = np.asarray(bva.get_proximity_ratio_std())
+        tttr = tttrs[ff]
+        donor = to_pairs(ranges_in_data(donor_micro_time_ranges, micro_time_resolution_ps, tttr))
+        acceptor = to_pairs(ranges_in_data(acceptor_micro_time_ranges, micro_time_resolution_ps, tttr))
+        # The engine slices a burst over *all* of its photons (``n_events``), not over the donor
+        # and acceptor photons it then counts: under PIE / µs-ALEX half the photons of a burst are
+        # acceptor-excitation (or outside the gates), so a "5-photon" slice held ~2.5 FRET photons,
+        # an empty slice counted as PR = 0 (pulling the mean down) and the SD came out 1.5-3x the
+        # shot noise -- 85 % of a real µs-ALEX population looked dynamic. So the engine is handed
+        # the gated donor + acceptor photons only, and each burst's range is mapped into that
+        # stream; in photon mode trimmed to whole slices (Torella et al. 2011: n consecutive
+        # photons per segment, no partial segment).
+        selected = _gated_photons(tttr, donor_channels, donor, acceptor_channels, acceptor)
+        stream = tttr[selected.astype(np.int32)]
+        pairs = np.asarray(bursts, dtype=np.int64).reshape(-1, 2)
+        start = np.searchsorted(selected, pairs[:, 0], side="left")
+        stop = np.searchsorted(selected, pairs[:, 1], side="right") - 1  # inclusive
+        if number_of_photons_per_slice > 0:
+            n = int(number_of_photons_per_slice)
+            whole = (stop - start + 1) // n
+            stop = start + whole * n - 1
+            empty = whole < 1
+        else:
+            empty = stop < start
+        stop = np.where(empty, start, stop)  # placeholder range; the result is set to NaN below
+        bva = tttrlib.BVA(stream)
+        bva.set_donor(list(donor_channels), donor)
+        bva.set_acceptor(list(acceptor_channels), acceptor)
+        bva.compute(np.stack([start, stop], axis=1).astype(np.int64), int(number_of_photons_per_slice),
+                    float(minimum_window_length))
+        m = np.asarray(bva.get_proximity_ratio_mean(), dtype=float)
+        sd = np.asarray(bva.get_proximity_ratio_std(), dtype=float)
+        m[empty] = np.nan
+        sd[empty] = np.nan
         for k, ri in enumerate(rows_idx):
             means[ri] = m[k]
-            stds[ri] = s[k]
+            stds[ri] = sd[k]
     return means, stds
 
 

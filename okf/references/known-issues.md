@@ -8967,3 +8967,14 @@ caches switched off, so they predate it.
   when `alex_suite/tests` runs as a directory (passes as a file; reproduced on a clean HEAD worktree
   2026-11-04): burst runs left in the workspace by earlier ALEX tests are listed instead of
   `runBursts#1`. Same family as the order-dependent run-picker failures above.
+- **tttrlib `BVA` slices over every photon of a burst, not over the donor + acceptor photons**
+  (`modules/spectroscopy/burst/src/BVA.cpp`, `make_reducer`: photon mode chunks `n_events`, the
+  last partial chunk included; an empty slice counts as PR = 0). Under PIE / µs-ALEX a "5-photon"
+  slice then holds ~2.5 FRET photons and the SD is 1.5–3x shot noise (BmrA C436A-L62C: 85 % of the
+  population looked dynamic; bursts 6/7/15/16 PR 0.677/0.639/0.75/0.671 against 0.75/0.714/0.92/0.867).
+  **Worked around in chisurf** (2026-11-16): `burst_bva.core.computation._compute_bva_tttrlib` hands
+  the engine the gated donor + acceptor photons only (`tttr[selected]`) and whole slices; guard
+  `burst_bva/tests/test_bva_gated_slices.py`, agrees with a direct computation to 3e-16 on the real
+  container. The engine itself is not fixed: tttrlib's tree carries other agents' uncommitted
+  burst-module work, so it was not rebuilt from here. SD is the population SD (ddof 0), as before;
+  a direct ddof=1 reference differs by sqrt(m/(m-1)).
