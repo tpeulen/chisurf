@@ -78304,6 +78304,10 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <source>A reference dye's decay is fitted here with the IRF extracted from it, its lifetime fixed: estimate an IRF with the Reference dye source.</source>
             <translation>Hier wird der Zerfall eines Referenzfarbstoffs mit dem daraus extrahierten IRF angepasst, seine Lebensdauer fest: ein IRF mit der Quelle Referenzfarbstoff schätzen.</translation>
         </message>
+        <message>
+            <source>{n} selected bursts queued; computing.</source>
+            <translation>{n} ausgewählte Bursts eingereiht; wird berechnet.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

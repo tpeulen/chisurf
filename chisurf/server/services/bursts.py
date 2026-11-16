@@ -239,8 +239,11 @@ def from_bursts_decay(
             if index.size == 0:
                 continue
             if dt_ns is None:
-                # tttrlib reports the micro-time bin width in seconds.
-                dt_ns = float(tttr.header.micro_time_resolution) * 1e9
+                # In seconds; a folded µs-ALEX micro time counts macro ticks, whatever its
+                # header says (see micro_time_resolution).
+                from chisurf.plugins.core.formats.micro_time import micro_time_resolution
+
+                dt_ns = micro_time_resolution(tttr) * 1e9 or None
 
             sel_micro = micro[index]
             sel_routing = routing[index]

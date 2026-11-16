@@ -395,7 +395,24 @@ decides only whether its range filters.
 
 ## Where to pick this up
 
-0. Measure: **`.cs.pto` import and the status bar** (2026-10-10): `pytest
+0. **Micro-time histogram of a selection** (2026-11-16, owner: "compute microtime histograms
+   from ndx did not work"). Re-derive on the BmrA µs-ALEX containers with the shell driver in
+   `chisurf/plugins/tttr/microtime_histogram/tests/test_alex_container_bursts.py` (synthetic,
+   same layout) or by hand: ndX in the emtk shell, open `<file>.pto/<run>`, gate 0.3<S<0.75,
+   right-click the map → *Send selection to → TCSPC decay*: the Microtime Histogram dock opens
+   on the gated bursts (005: 7041 bursts, ch0 1 718 393 / ch1 1 108 737 photons, dt 12.5 ns,
+   identical to `tcspc.from_bursts`). What it was: ChiSurf set no `send_result_opener`, so the
+   decay was a text box; the BID dialog's *Compute microtime histogram* said "not available in
+   this standalone build" inside ChiSurf too; the tool's `read_burst_ranges` looked up
+   `first photon` case-sensitively (real tables: `First Photon`) and split a container into
+   its streams although burst indices count through all of them; the ALEX conversion wrote
+   micro-time resolution 1 s / one channel. Open: (a) `tcspc.from_bursts` labels ch0
+   *green*, ch1 *red* — on these files ch0 is the acceptor detector; the consumer defaults
+   should come from the run's detector setup, not `burst_consumers.json`. (b) The tool opens
+   with its own default detector (VV 0 / VH 1, polarized); handing it the run's setup would
+   make the plot read green/red. (c) `micro_time.channels_per_period` still returns 1 for
+   containers converted before the fix (known-issues).
+1. Measure: **`.cs.pto` import and the status bar** (2026-10-10): `pytest
    modules/ndxplorer/ndxplorer/tests/test_app/test_io_loading.py
    modules/ndxplorer/ndxplorer/tests/test_app/test_emtk_app.py` (17 + 38 passed), run from the
    chisurf root. The ndX test builds its `.cs.pto` with tttrlib alone (ndX must not import

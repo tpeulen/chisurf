@@ -67,8 +67,30 @@ population at τ ≈ 2 ns); after **Send selection to → PDA** the status line 
 attached)* — the table was opened from a folder, not from MMFDB.
 ```
 
-The reply is shown in a *Result from …* message and kept as `last_send` on the
-ndX app. From the menu the analysis runs with the defaults ChiSurf advertises
+The reply is kept as `last_send` on the ndX app. In ChiSurf a **TCSPC decay** is
+then opened where it is used: the {doc}`Microtime Histogram <89_microtime_histogram>`
+tool opens on the very photons that were sent (the gate's burst intervals in
+the measurement's `.pto` container), computes the histogram at once and draws
+it — VV/VH and VV + 2G·VH on the detector setup chosen there, saved or moved to
+Datasets with its own buttons; nothing is written into the data folder unasked.
+Its status line names the gate (*Bursts: 7041 of the selection S 0.3..0.75*).
+The other analyses, and a decay whose bursts are not in a `.pto` container (a
+legacy analysis folder), are shown in a *Result from …* message. **Save → Burst
+IDs**'s follow-up *Compute microtime histogram* is the same send: with ChiSurf
+attached it opens the tool, standalone it says that ChiSurf computes it.
+
+```{figure} figures/47_ndx_microtime_histogram.png
+:name: fig-47-ndx-microtime-histogram
+:width: 100%
+
+A µs-ALEX measurement converted by the ALEX Suite
+(`005_…_alex.pto`, run `cusum_All 0.1500#60`), the FRET population gated at
+0.3 < S < 0.75 (7041 of 23841 bursts) and sent with **Send selection to → TCSPC
+decay**. The micro time is the folded alternation phase, 8000 channels of
+12.5 ns, so the axis spans one 100 µs period: one laser in each half.
+```
+
+From the menu the analysis runs with the defaults ChiSurf advertises
 ({src}`chisurf/server/burst_consumers.json`: `channels: [[0], [1]]`, FCS pair
 `chs_a: [0]` × `chs_b: [1]`); PDA reads the container type the burst analysis
 recorded. Where those do not fit the measurement — other detector numbers, two
@@ -141,9 +163,15 @@ reference the correction factors need.
 
 ## Limits
 
-- **The menu result is a report, not a fit.** The returned histogram, decay or
-  curves are summarised in a message and kept as `last_send`; they are not
-  opened as a ChiSurf dataset. Use the scripted bridge above to fit them.
+- **The menu result is a report, not a fit** — except the TCSPC decay, which
+  opens in the Microtime Histogram tool (above). PDA, PCH and FCS results are
+  summarised in a message and kept as `last_send`; they are not opened as a
+  ChiSurf dataset. Use the scripted bridge above to fit them.
+- **The decay's channel names are defaults.** `tcspc.from_bursts` labels
+  routing channel 0 *green* and 1 *red*; a measurement wired the other way
+  round (the BmrA µs-ALEX files: channel 0 is the acceptor detector) is
+  labelled wrongly in the message, while the Microtime Histogram tool takes its
+  channels from the detector setup chosen there.
 - **`First File` is a leaf name.** The bridge resolves it against the folder the
   table was read from (and one or two levels above, the
   `<measurement>/burstwise_*/bi4_bur` layout); a file found nowhere is passed on

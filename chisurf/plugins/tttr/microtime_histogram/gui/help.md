@@ -19,14 +19,20 @@ column.
   (right-click a row to remove it). Headerless SPC files need their subtype in *TTTR format*.
 - **Burst selections** — pick burst runs of the workspace (`m000.pto/<run>`, a burst search's bursts in the
   measurement's provenance); photon bounds are inclusive, overlaps are counted once and bounds are clipped to the
-  stream. **Find TTTR** queues the photon streams the container embeds, else looks four folders up for the matching
-  photon files.
+  stream. **Find TTTR** queues the container that embeds the photons (one stream: a burst search counts the
+  photons of all its streams in one sequence, so the bursts' indices are the container's), else looks four folders
+  up for the matching photon files. Streams of a container queued one by one get the container's bursts shifted
+  onto them. **From ndX**: *Send selection to → TCSPC decay* (or *Save → Burst IDs → Compute microtime
+  histogram*) opens this tool on only the gated bursts and computes at once, without auto-saving; the status line
+  names the gate.
 - **Detector and channels** — the detector chooses the interleaved routing channels (parallel, perpendicular, ...) and
   the G-factor; *Parallel* / *Perpendicular* can be edited. Switching *Polarization resolved* merges or splits the current
   ordered routes and synchronizes the working detector definition, retaining the time step, G-factor and shifts.
   Without polarization resolution the export contains one selected stream, with no VH photons appended.
 - **Reading and gates** — *Excitation window* applies a half-open micro-time window `[start, stop)` (the setup's windows and gates), *Binning* groups adjacent bins.
-- **Time step, G-factor and shifts** — *dt* is read from the file header (typing a value keeps it); the shifts pad or
+- **Time step, G-factor and shifts** — *dt* is read from the file header (typing a value keeps it); a µs-ALEX
+  container whose micro time is the folded alternation phase counts macro ticks, so *dt* is the macro-time tick
+  (12.5 ns) even where its header still says 1 s; the shifts pad or
   clip the VV / VH histogram (the photon Micro-time Shifter instead wraps modulo the TAC period).
 
 ## Detector definition (tab 2)

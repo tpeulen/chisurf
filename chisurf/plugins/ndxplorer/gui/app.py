@@ -292,6 +292,60 @@ def _add_guide(app):
     return feature
 
 
+def _selection_label(selections) -> str:
+    """The gate in a few words (``S 0.3..0.75``), for the tool that shows its photons."""
+    from ndxplorer.analysis.burst_bridge import describe_selections
+
+    parts = []
+    for gate in describe_selections(selections):
+        if not gate.get("enabled", True):
+            continue
+        name = gate.get("name") or gate.get("type", "")
+        lo, hi = gate.get("lower"), gate.get("upper")
+        bounds = f" {lo:.4g}..{hi:.4g}" if isinstance(lo, float) and isinstance(hi, float) else ""
+        parts.append(f"{'not ' if gate.get('invert') else ''}{name}{bounds}")
+    return ", ".join(parts)
+
+
+def open_send_result(app, target: str, reply: dict):
+    """ndX's ``send_result_opener``: show what *Send selection to* brought back, where it is used.
+
+    A micro-time decay (the ``tcspc`` consumer) opens in the Microtime Histogram tool on the very
+    photons that were sent (``reply["burst_slices"]``), so the histogram is drawn -- with the
+    detector setup, binning, save and transfer to Datasets -- rather than summarised in a box.
+    Returns the status line, or ``None`` when ChiSurf cannot open it (no tool host, bursts not in
+    a ``.pto`` container): ndX then reports the reply in its message box.
+    """
+    from chisurf.core.plugin import handoff
+    from chisurf.plugins.core.formats.address import container_of
+
+    result = reply.get("result") if isinstance(reply, dict) else None
+    slices = reply.get("burst_slices") if isinstance(reply, dict) else None
+    if not (isinstance(result, dict) and result.get("decays") and slices):
+        return None
+    if not handoff.available("microtime_histogram", "bursts"):
+        return None
+    containers = {str(container_of(str(path))) for path in slices}
+    if not all(Path(c).suffix.lower() == ".pto" for c in containers):
+        return None
+    opened = str(getattr(app.model, "path", "") or "")
+    bursts = [opened if opened and str(container_of(opened)) == c else c for c in sorted(containers)]
+    ranges: dict = {}
+    for path, pairs in slices.items():
+        ranges.setdefault(str(container_of(str(path))), []).extend(pairs)
+    n = sum(len(r) for r in ranges.values())
+    handoff.hand_off(
+        "microtime_histogram",
+        "bursts",
+        {
+            "bursts": bursts,
+            "ranges": ranges,
+            "selection": _selection_label(app.model.gates.selections()),
+        },
+    )
+    return f"Micro-time histogram of {n} selected bursts: opened in Microtime Histogram."
+
+
 def _load_ndx_app_factory():
     """Import the bundled ndX app whether its module root is installed or vendored."""
     root = Path(__file__).resolve().parents[4] / "modules" / "ndxplorer"
@@ -333,6 +387,7 @@ def make_app(session_autosave: bool = True, chisurf_rpc=None):
 
         chisurf_rpc = make_inprocess_chisurf_client()
     app.chisurf_rpc = chisurf_rpc
+    app.send_result_opener = lambda target, reply: open_send_result(app, target, reply)
     root_split = app.docks.splits.get("root")
     if root_split is not None and not app.docks._saved:
         root_split.ratio = 0.44
@@ -510,8 +565,8 @@ def receive_path(app, payload: dict) -> None:
     its address (``m000.pto/<run>``, what *Open in…* on a run of the Datasets workspace hands over),
     which ndX reads with its burst-analysis reader.
     """
-    from chisurf.plugins.core.formats.address import container_of
     from chisurf.core.plugin.workspace_input import read_address
+    from chisurf.plugins.core.formats.address import container_of
 
     path = Path(read_address(str(payload["path"])))
     if not container_of(path).exists():

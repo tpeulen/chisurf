@@ -77,9 +77,20 @@ def load(path: str, filetype: str | None = None) -> tttrlib.TTTR:
 
 
 def apply_alex(tttr: tttrlib.TTTR, alex_period: int, period_shift: int) -> tttrlib.TTTR:
-    """Map ALEX macro-time alternation into micro-time, in place, and return it."""
+    """Map ALEX macro-time alternation into micro-time, in place, and return it.
+
+    The folded micro time counts macro ticks, ``period`` of them, so the header says so: one
+    micro-time channel is one macro tick and there are ``period`` channels. tttrlib's fold leaves
+    the header alone, and a source without TCSPC (a ``.sm``) carries the reader's default of 1 s
+    and one channel -- written as is, every micro-time histogram of the container ran in seconds.
+    """
     period = validate_alex_period(alex_period)
     tttr.alex_to_microtime(period, int(period_shift))
+    header = tttr.header
+    macro = float(getattr(header, "macro_time_resolution", 0.0) or 0.0)
+    if macro > 0.0:
+        header.set_micro_time_resolution(macro)
+    header.set_number_of_micro_time_channels(int(period))
     return tttr
 
 

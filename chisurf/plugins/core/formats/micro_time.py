@@ -14,7 +14,7 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["channels_per_period", "period_histogram"]
+__all__ = ["channels_per_period", "micro_time_resolution", "period_histogram"]
 
 
 def channels_per_period(tttr: Any) -> int:
@@ -48,6 +48,27 @@ def channels_per_period(tttr: Any) -> int:
     if effective > 0 and adc > 0:
         effective = min(effective, adc)
     return max(1, effective or adc or 1)
+
+
+def micro_time_resolution(tttr: Any) -> float:
+    """Width of one micro-time channel of *tttr*, in seconds (0.0 when the file does not say).
+
+    The header's resolution (``MeasDesc_Resolution``), unless it claims a channel at least as wide
+    as a macro-time tick. No TCSPC digitiser is coarser than the clock it subdivides, so a header
+    that says so describes a micro time that was not measured but **folded from the macro time**
+    -- a µs-ALEX measurement after ``alex_to_microtime``, written with the reader's default of
+    1 s and one channel. That micro time counts macro ticks (the alternation phase), so its
+    channel is the macro resolution. Taken from the header, the axis of a micro-time histogram of
+    such a container ran in seconds per bin.
+    """
+    header = getattr(tttr, "header", None)
+    if header is None:
+        return 0.0
+    micro = float(getattr(header, "micro_time_resolution", 0.0) or 0.0)
+    macro = float(getattr(header, "macro_time_resolution", 0.0) or 0.0)
+    if macro > 0.0 and (micro <= 0.0 or micro >= macro):
+        return macro
+    return max(0.0, micro)
 
 
 def _sync_rate(header: Any) -> float:

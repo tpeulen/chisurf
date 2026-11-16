@@ -518,6 +518,7 @@ class HistogramApp(TourTarget, ImApp):
         self.job.stop()
         self.model.files = []
         self.model.burst_files = []
+        self.model.burst_ranges, self.model.selection_label = {}, ""
         self.model.invalidate()
         self.model.message = "Inputs cleared."
 
@@ -811,10 +812,39 @@ def receive_photons(app: HistogramApp, payload: dict) -> None:
 def receive_bursts(app: HistogramApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``bursts``): restrict the photons to the burst runs
     ``payload["bursts"]`` (addresses ``m000.pto/<run>``); their photon streams are queued when
-    none are."""
+    none are.
+
+    A selection of those bursts (an ndX gate, *Send selection to*) comes as ``payload["ranges"]``:
+    ``{container: [[first, last], ...]}`` in the container's photon indices, named by
+    ``payload["selection"]``. Only those bursts count, and the histogram is computed at once --
+    not saved: the tool shows it, and *Save*/*Transfer* stay the user's.
+    """
     from chisurf.core.plugin.workspace_input import read_address
+    from chisurf.plugins.core.formats.address import container_of
 
     if app.job.running:
         raise RuntimeError(tr("the tool is busy; try again when it has finished"))
     given = payload["bursts"]
-    app.add_bursts([read_address(str(a)) for a in ([given] if isinstance(given, str) else given)])
+    addresses = [read_address(str(a)) for a in ([given] if isinstance(given, str) else given)]
+    ranges = payload.get("ranges") or {}
+    if not ranges:
+        app.add_bursts(addresses)
+        app.docks.focus("inputs")
+        return
+    model = app.model
+    model.add_paths(addresses, bursts=True)
+    model.burst_ranges = {
+        str(container_of(read_address(str(path)))): [(int(a), int(b)) for a, b in pairs]
+        for path, pairs in ranges.items()
+    }
+    model.selection_label = str(payload.get("selection") or "")
+    n = sum(len(r) for r in model.burst_ranges.values())
+    model.message = tr("{n} selected bursts queued; computing.").format(n=n)
+
+    def operation(snapshot):
+        if not snapshot.files:  # the photons the bursts were found in
+            snapshot.find_corresponding_files()
+        snapshot.compute(reader=app.reader, cancel_cb=app.job.cancelled.is_set, save=False)
+
+    app.run(operation)
+    app.docks.focus("inputs")

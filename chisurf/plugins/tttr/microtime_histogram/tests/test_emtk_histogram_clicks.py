@@ -256,13 +256,15 @@ def _moved_container(tmp_path):
     return moved
 
 
-def test_find_corresponding_tttr_queues_the_streams_the_container_embeds(ui, tmp_path):
+def test_find_corresponding_tttr_queues_the_container_that_embeds_the_photons(ui, tmp_path):
     moved = _moved_container(tmp_path)
     ui.app.model.add_paths([moved], bursts=True)
     ui.click("burst_header")
     ui.click("burst_find")
     ui.settle()
-    assert ui.app.model.files == [f"{moved}/m999.pt3"]  # the measurement travels with it
+    # The measurement travels with it, queued as the container: the burst search counted the
+    # photons of all its streams in one sequence (test_alex_container_bursts.py).
+    assert ui.app.model.files == [str(moved)]
 
 
 def test_find_corresponding_tttr_reports_what_it_could_not_find(ui, tmp_path, monkeypatch):

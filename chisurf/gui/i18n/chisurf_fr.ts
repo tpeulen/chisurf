@@ -78442,6 +78442,10 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>A reference dye's decay is fitted here with the IRF extracted from it, its lifetime fixed: estimate an IRF with the Reference dye source.</source>
             <translation>Le déclin d'un colorant de référence est ajusté ici avec l'IRF qui en est extraite, sa durée de vie fixée : estimer une IRF avec la source Colorant de référence.</translation>
         </message>
+        <message>
+            <source>{n} selected bursts queued; computing.</source>
+            <translation>{n} bursts sélectionnés en file ; calcul en cours.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

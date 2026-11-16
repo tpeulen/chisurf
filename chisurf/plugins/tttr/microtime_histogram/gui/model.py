@@ -21,6 +21,7 @@ from tttrlib import (
 
 from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
 from chisurf.plugins.core.formats.address import container_of
+from chisurf.plugins.core.formats.micro_time import micro_time_resolution
 from chisurf.plugins.core.formats.pto import SUFFIX as PTO_SUFFIX
 from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS, open_tttr
 
@@ -60,13 +61,52 @@ def read_burst_ranges(path):
         return []
     if table is None:
         return []
-    labels = {_column_label(c): _column_label(c) for c in table.columns}
+    # Matched without case: a burst search writes "First Photon", other writers "first photon".
+    labels = {_column_label(c).strip().lower(): _column_label(c) for c in table.columns}
     first, last = labels.get("first photon"), labels.get("last photon")
     if first is None or last is None:
         return []
     starts = np.asarray(table[first], dtype=np.int64)
     stops = np.asarray(table[last], dtype=np.int64)
     return [(int(s), int(e)) for s, e in zip(starts, stops) if s >= 0 and e >= s]
+
+
+def _photon_counts(container):
+    """``{member: photons}`` of the photon streams a container embeds, in the container's order.
+
+    A burst search on a container counts its photons through **all** its streams, one after
+    the other; these counts place a member's photons on that count.
+    """
+    counts = {}
+    for address in _photon_streams(container):
+        counts[Path(address).name] = len(open_tttr(Path(address), None))
+    return counts
+
+
+def ranges_for_stream(path, ranges, n_photons, counts=None):
+    """*ranges* (photon indices of the whole container *path* belongs to) as indices of *path*.
+
+    *path* is the container itself (indices unchanged) or one of its photon streams: the ranges
+    are shifted by the photons of the streams before it and clipped to its *n_photons*.
+    *counts* is :func:`_photon_counts` of the container (read when not given).
+    """
+    path = Path(path)
+    container = container_of(str(path))
+    if container == path:
+        return list(ranges)
+    counts = _photon_counts(container) if counts is None else counts
+    offset = 0
+    for name, n in counts.items():
+        if name == path.name:
+            break
+        offset += n
+    out = []
+    for first, last in ranges:
+        a, b = int(first) - offset, int(last) - offset
+        if b < 0 or a >= n_photons:
+            continue
+        out.append((max(a, 0), min(b, n_photons - 1)))
+    return out
 
 
 def burst_mask(count, ranges):
@@ -145,6 +185,11 @@ class HistogramModel:
         #: Burst containers (`.pto`): one search's bursts as provenance, not loose index files.
         self.burst_files = []
         self.burst_enabled = {}
+        #: A selection handed over with its bursts (an ndX gate): ``{container: [(first, last)]}``
+        #: in the container's photon indices, used instead of every burst of the queued runs.
+        self.burst_ranges = {}
+        #: What chose :attr:`burst_ranges` (the gate), for the message and the output name.
+        self.selection_label = ""
         self.setup = {"detectors": {}, "windows": {}, "tttr_reading": {}}
         self.detector = ""
         self.parallel = [0]
@@ -234,6 +279,8 @@ class HistogramModel:
         """Queue photon streams (or, *bursts*, burst containers and runs): files, folders, or
         addresses of a container's member (``m000.pto/m000.spc``, ``m000.pto/<run>``)."""
         target = self.burst_files if bursts else self.files
+        if bursts:  # other runs: a selection handed over with the earlier ones no longer applies
+            self.burst_ranges, self.selection_label = {}, ""
         for path in paths:
             p = Path(path)
             container = container_of(str(p))
@@ -270,9 +317,11 @@ class HistogramModel:
         found = []
         for burst in self.selected_bursts():
             container = container_of(str(burst))
-            embedded = _photon_streams(container)
-            if embedded:  # the container holds the measurement: its own photon streams
-                found.extend(embedded)
+            if _photon_streams(container):
+                # The container holds the measurement. A burst search counts its photons
+                # through all its streams at once, so the container is queued as one stream
+                # (queuing the streams split the bursts' photon indices across them).
+                found.append(str(container))
                 continue
             stem = self.base_name(burst)
             for directory in [container.parent, *list(container.parents)[1:4]]:
@@ -292,7 +341,7 @@ class HistogramModel:
         if not found:
             raise ValueError("No corresponding TTTR source files found within four parent folders.")
 
-    def compute(self, reader=None, cancel_cb=None, progress_cb=None):
+    def compute(self, reader=None, cancel_cb=None, progress_cb=None, save=True):
         files = self.selected_files()
         if not files:
             raise ValueError("Queue and select TTTR photon files first.")
@@ -300,7 +349,16 @@ class HistogramModel:
             raise ValueError("Define at least one detector routing channel.")
         if self.binning < 1:
             raise ValueError("Binning factor must be positive.")
-        bursts = {self.base_name(path): read_burst_ranges(path) for path in self.selected_bursts()}
+        if self.burst_ranges:
+            bursts = {
+                self.base_name(path): [(int(a), int(b)) for a, b in ranges]
+                for path, ranges in self.burst_ranges.items()
+            }
+        else:
+            bursts = {
+                self.base_name(path): read_burst_ranges(path) for path in self.selected_bursts()
+            }
+        counts = {}
         histograms = {}
         resolution = None
         reading = setup_lut_open_kwargs(self.setup)
@@ -342,9 +400,21 @@ class HistogramModel:
                     ),
                     None,
                 )
+                if key is None:  # a stream of a container: the container's bursts
+                    key = self.base_name(path) if container_of(str(path)) != path else None
+                    if key not in bursts:
+                        key = None
                 if key is None or not bursts[key]:
                     continue
-                mask &= burst_mask(len(micro), bursts[key])
+                ranges = bursts[key]
+                container = container_of(str(path))
+                if container != path:  # the bursts count the photons of all its streams
+                    if container not in counts:
+                        counts[container] = _photon_counts(container)
+                    ranges = ranges_for_stream(path, ranges, len(micro), counts[container])
+                if not ranges:
+                    continue
+                mask &= burst_mask(len(micro), ranges)
             gates = config.get("micro_time_ranges") or []
             if gates and None not in gates:  # a None gate holds every photon
                 mask &= micro_time_mask(micro, gates)
@@ -371,7 +441,7 @@ class HistogramModel:
             histograms[str(path)] = {"parallel": y[0], "perpendicular": y[1]}
             # the file's channel width, or the setup's when it overrides the timing or the file
             # does not say
-            dt = float(getattr(stream.header, "micro_time_resolution", 0) or 0) * 1e9 * self.binning
+            dt = micro_time_resolution(stream) * 1e9 * self.binning
             setup_s = setup_micro_time_resolution(self.setup)
             override = (self.setup.get("tttr_reading") or {}).get("override_timing")
             if setup_s and (override or dt <= 0):
@@ -386,9 +456,12 @@ class HistogramModel:
         if resolution:
             self.dt_ns = resolution
         self.update_timeshifts()
-        if self.auto_save and self.output:
+        if save and self.auto_save and self.output:
             self.save(self.output)
         self.message = f"Computed {len(histograms)} file(s)."
+        if self.burst_ranges:
+            n = sum(len(r) for r in self.burst_ranges.values())
+            self.message += f" Bursts: {n} of the selection {self.selection_label}".rstrip() + "."
 
     def update_timeshifts(self):
         if not self.original_histograms:

@@ -87,14 +87,13 @@ Parameters:
 - `--setup-name`: (Optional) Name of the setup to use. If not provided, the plugin will try to read it from photon_selection_parameters.json in the Info folder
 - `--auto-transfer`: (Optional) If specified, automatically transfer the histogram to ChiSurf
 
-### Direct Export from NDXplorer
+### From ndX
 
-The plugin now supports direct export from NDXplorer:
-
-1. When saving burst IDs in NDXplorer, the microtime histogram plugin is automatically launched
-2. The plugin reads the selected setup from photon_selection_parameters.json in the Info folder
-3. The microtime histogram is automatically generated and transferred to ChiSurf
-4. This streamlines the workflow from burst selection to decay analysis in ChiSurf
+A gated burst population goes to this tool from ndX: **Send selection to → TCSPC decay** on the
+2-D map or the selection table (or **Save → Burst IDs → Compute microtime histogram**). ChiSurf
+opens the tool with the measurement's `.pto` container and only the gated bursts' photon ranges,
+and computes the histogram at once (not auto-saved). See
+`docs/guides/47_ndxplorer_bridges.md`.
 
 ## Applications
 

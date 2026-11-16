@@ -4,6 +4,29 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## µs-ALEX containers converted before 2026-11-16 carry micro-time resolution 1 s (found 2026-11-16)
+
+status: open (mitigated). The ALEX conversion (`ptu_alex_creator.core.apply_alex`) folded the
+alternation into the micro time but left the source header: a `.sm` gives
+`MeasDesc_Resolution 1.0`, `MeasDesc_NumberMicrotimes 1`. Fixed for new conversions (the
+header now says one macro tick, `period` channels). Existing containers (the BmrA
+`*_alex.pto`) are read through `formats.micro_time.micro_time_resolution`, which takes the
+macro tick when a header claims a micro channel at least as wide as it -- used by
+`tcspc.from_bursts` and the Microtime Histogram. Still wrong on them:
+`micro_time.channels_per_period` returns 1 (Burst MLE, IRF/background tools), so those
+consumers see a one-channel period. Re-derive: `open_tttr("<file>_alex.pto").header`.
+Fix: re-convert, or teach `channels_per_period` the same rule (with the occupied range).
+
+## Microtime Histogram tests red before the ndX selection change (found 2026-11-16)
+
+status: open -- red on a clean worktree of `d2fd02d52`: `test_emtk_histogram_clicks.py::
+test_picked_streams_and_their_setup_row_are_used` (detectors `['B|B']`, expected `['blue']`)
+and, when the clicks module runs first, the three `test_emtk_histogram_layout.py` layout
+tests (`detector_setup.json` overlaps the Input hint: workspace rows left by the clicks
+tests). Alone, the layout module passes. Also red there:
+`chisurf/plugins/ndxplorer/tests/test_calibration_options.py::test_the_options_map_onto_the_bridge`
+(the bridge passes `run`, which `accurate_fret` does not accept yet).
+
 ## PDA 1-D axis "S1/(S0+S1)" plots the green fraction, its comment says red (found 2026-11-16)
 
 Measured on a real burst-wise S1S2 (rows green, columns red, the orientation

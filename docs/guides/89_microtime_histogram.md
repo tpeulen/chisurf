@@ -67,8 +67,16 @@ intact, and does not start computation. Press **Compute** yourself; the
 **Files…**, **Folder…** (recursive) and **Database…** (the MMFDB object store) fill the *Photon files* list; you can
 also drop files on the window. Untick a file to leave it out; **All**, **None**, **Remove** (the selected row) and
 **Clear** act on the list, and a right-click on a row removes it. Headerless SPC files need their subtype in **TTTR
-format** (e.g. SPC-130), otherwise Compute says so. The *Burst selections* header unfolds the list of `.bst`/`.bur`
-photon-index files; **Find TTTR** looks up to four folders above for the photon files they were made on.
+format** (e.g. SPC-130), otherwise Compute says so. The *Burst selections* header unfolds the list of burst runs
+(`m000.pto/<run>`); **Find TTTR** queues the container that embeds their photons -- as one stream, because a burst
+search counts the photons of all the container's streams in one sequence -- else looks up to four folders above for
+the photon files they were made on.
+
+**From ndX.** A gated population (say the FRET bursts at 0.3 < S < 0.75) comes here with **Send selection to →
+TCSPC decay** in ndX: the tool opens on the container with only the gated bursts and computes at once, without
+auto-saving. See {doc}`47_ndxplorer_bridges` (figure there). A µs-ALEX container's micro time is the folded
+alternation phase, counted in macro ticks, so **dt** is the macro tick (12.5 ns), also for containers whose header
+still carries the 1 s default the ALEX conversion wrote before 2026-11-16.
 
 ## 3. Detector, channels and gates
 
