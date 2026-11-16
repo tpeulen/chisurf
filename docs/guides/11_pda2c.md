@@ -155,6 +155,73 @@ best = bw.fit_states(data, n_states=2, corrections=bw.accurate_calibration(run),
 print(best.summary())
 ```
 
+## Global PDA with model search
+
+One PDA dataset is one labelling construct (one donor-acceptor distance per
+conformational state) in one condition (one population per state). Many such
+datasets of one protein -- several single-cysteine constructs, each measured
+apo, with ATP, with ATP/vanadate, ... -- are fitted **together** by the BFF
+family `pda_global`, so the states and their populations live in one global
+representation and the model search decides how many states there are:
+
+- `n` structural states, the search axis (moves *add a state*, *remove a state*, *stop*);
+- per construct and state a distance `R.c.s`, per construct a width `sigma.c`;
+- per condition and state a population `x.k.s`, **shared by every construct**
+  measured in that condition (the ensemble depends on the condition, not on
+  where the dyes sit);
+- per dataset fixed backgrounds and accurate-FRET factors, and a free
+  donor-only fraction `x_donly.c.k`.
+
+The objective is the joint Poisson deviance of every dataset's 1D fit
+histogram (the default `S1/(S0+S1)` axis, 81 bins, as a single-dataset PDA
+fit); selection is BIC. The forward model is BFF's `PDAHistogram` node, which
+feeds TTTRLib's `Pda` engine exactly the species `Pda2cGaussianDistanceModel`
+builds (`test/core/test_global_pda.py` pins the S1S2 matrices equal).
+
+```python
+from chisurf.core.experiments.pda2c import burstwise, global_pda
+
+green = burstwise.Stream((0, 2), (0, 2047))   # donor detectors, donor-excitation gate
+red = burstwise.Stream((1, 3), (0, 2047))     # acceptor detectors, same gate
+items = []
+for construct, condition, run, cal, (bg_g, bg_r) in measured:
+    curve = burstwise.pda_curve(run, green=green, red=red, window_length=1e-3,
+                                min_photons=10, max_photons=120, s_range=(0.3, 0.75))
+    items.append(global_pda.PdaDataset(
+        curve, construct, condition,
+        alpha=cal["alpha"], beta=cal["beta"], gamma=cal["gamma"], delta=cal["delta"],
+        background_green_khz=bg_g, background_red_khz=bg_r))
+
+study = global_pda.build(items, forster_radius=51.0, max_states=4,
+                         # per-construct starts: states carry no label (see below)
+                         distance_starts={"S234C": [45, 60, 70, 80], "L62C": [60, 40, 50, 70]})
+outcome = global_pda.search(study, simulations=60)     # BFF MCTS, the winner applied
+print(outcome["n_states"], study.summary()["states"])  # R per construct, x per condition
+global_pda.save(study, "bmra_global_pda.cs.pto")       # reopens in ChiSurf
+```
+
+- **Give per-construct starting distances.** States carry no label. From one
+  guess shared by every construct, a local fit pairs the states of a construct
+  whose distance changes the other way round with the wrong partner; no
+  population then fits both, and the search over-counts states (synthetic
+  2x2: chi2 15681 at the wrong pairing, 330 at the truth). AV `<R_DA>_E` of
+  the reference structures, or single-dataset `burstwise.fit_states`, are the
+  starts to give (`distance_starts`).
+- `build` numbers constructs and conditions in order of first appearance, so
+  the first dataset is construct 0 in condition 0 and is the fit's own curve.
+  A combination nobody measured is simply left out.
+- The fixed values are locked parameters of the model (`gR = γ`, `cRD = α/γ`,
+  `ExAG = δβ`, `bg_ch1/bg_ch2 = rate × T`, `forster_radius`); unlock one in the
+  editor to fit it.
+- `search` is the fit dock's *Model search* (`prepare_model_search` on the
+  fit's live BFF problem); `study.fit.run()` refines the active topology.
+- The saved session holds the fit histograms as datasets and the other
+  datasets' histograms and P(N) in the model's state.
+
+Not yet: tying a state's distances to a structure prediction (AV `<R_DA>_E`
+per construct), un-sharing a population for one construct, per-state widths.
+See IMP.bff `okf/pda-global.md` ("Where to pick this up").
+
 ## Fitting a kinetic scheme
 
 The dynamic N-state model exposes the whole transition-rate matrix. Set the

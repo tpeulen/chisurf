@@ -664,6 +664,12 @@ class DescriptionModel(ModelCurve):
         if y is None or len(y) == 0:
             return
         ey = getattr(data, "ey", None)
+        # A slot the description declares as counts (``"noise": "poisson"``, a
+        # PDA histogram) is scored by its Poisson deviance, never by the curve's
+        # stored errors, which a count histogram only carries as a display aid.
+        slot_info = self.presentation.get("datasets", {}).get(self.primary_dataset, {})
+        if slot_info.get("noise") == "poisson":
+            ey = None
         x = _coordinates_of(data)
         window = np.zeros(len(y))
         xmin = int(getattr(fit, "xmin", 0) or 0)
