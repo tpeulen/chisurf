@@ -53,3 +53,12 @@ def test_spec_validation(tmp_path):
     with pytest.raises(ValueError, match="exactly one"):
         api.tables_to_pto(tmp_path / "x.pto", [{"name": "t", "artifact_kind": "burst_table",
                                                 "operation_type": "analysis", "row_grain": "burst"}])
+
+
+def test_readme_sidecar_says_raw_is_external():
+    from chisurf.plugins.core.formats.pto import readme_text
+    embedded, sidecar = readme_text(False), readme_text(True)
+    assert "No external references" in embedded
+    assert "No external references" not in sidecar
+    assert "NOT embedded" in sidecar and "Full specification:" in sidecar
+    assert sidecar.isascii()
