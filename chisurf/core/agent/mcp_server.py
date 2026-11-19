@@ -20,6 +20,32 @@ SERVER_INFO = {"name": "chisurf", "version": "1.0.0"}
 PROTOCOL_VERSION = "2024-11-05"
 
 
+def _resource_text(uri: str) -> str:
+    """Return the text of the static resource *uri*.
+
+    ``chisurf://agent-md`` is the repo-root ``AGENT.md``; ``chisurf://examples``
+    is the example-prompt catalogue rendered as text. Both are read at call time
+    so a source change is picked up without a server restart.
+    """
+    from pathlib import Path
+
+    import chisurf
+
+    if uri == "chisurf://agent-md":
+        agent_md = Path(chisurf.__file__).parent.parent / "AGENT.md"
+        if agent_md.is_file():
+            return agent_md.read_text(encoding="utf-8")
+        return (
+            "# ChiSurf agent guide\n\nAGENT.md is not present in this install; "
+            "see https://github.com/Fluorescence-Tools/chisurf for the full text.\n"
+        )
+    if uri == "chisurf://examples":
+        from chisurf.core.agent.example_prompts import describe_examples
+
+        return describe_examples() + "\n"
+    raise ValueError(f"unknown resource {uri!r}")
+
+
 class McpServer:
     """Answer MCP requests against the agent tool registry."""
 
@@ -54,6 +80,10 @@ class McpServer:
                 result = {"tools": self._tool_list()}
             elif method == "tools/call":
                 result = self._call(params)
+            elif method == "resources/list":
+                result = {"resources": self._resource_list()}
+            elif method == "resources/read":
+                result = self._resource_read(params)
             elif request_id is None:
                 return None  # a notification we do not need to answer
             else:
@@ -92,9 +122,58 @@ class McpServer:
     def _initialize(self, params: dict[str, Any]) -> dict[str, Any]:
         return {
             "protocolVersion": params.get("protocolVersion") or PROTOCOL_VERSION,
-            "capabilities": {"tools": {}},
+            "capabilities": {
+                "tools": {},
+                "resources": {},
+            },
             "serverInfo": SERVER_INFO,
+            "instructions": (
+                "ChiSurf analysis tools. Start with list_files/describe_session to see "
+                "what exists, then load_data and the fit/burst tools. Read the resource "
+                "chisurf://agent-md for the full agent guide and chisurf://examples for "
+                "tested example requests. Analysis choices that change the result "
+                "(R0, donor-only lifetime, component count, species gates, correction "
+                "factors) must go through ask_user, never a guess; every fit result "
+                "carries stated_assumptions."
+            ),
         }
+
+    # ── resources: the agent-readable guide and example catalogue ─────────
+
+    #: URI → short description of the served static resources.
+    RESOURCES: dict[str, str] = {
+        "chisurf://agent-md": (
+            "AGENT.md — how an AI agent operates ChiSurf: the three entry points "
+            "(in-app panel, csc agent CLI, this MCP server), the Claude Desktop "
+            "config, safety tiers, file→reader table."
+        ),
+        "chisurf://examples": (
+            "The example-prompt catalogue: tested plain-language requests with the "
+            "data and tools each one needs (same as `csc agent --list-examples`)."
+        ),
+    }
+
+    def _resource_list(self) -> list[dict[str, Any]]:
+        return [
+            {
+                "uri": uri,
+                "name": uri.split("://", 1)[-1],
+                "description": description,
+                "mimeType": "text/markdown",
+            }
+            for uri, description in self.RESOURCES.items()
+        ]
+
+    def _resource_read(self, params: dict[str, Any]) -> dict[str, Any]:
+        from chisurf.core.agent.spec import ToolError
+
+        uri = str(params.get("uri", ""))
+        if uri not in self.RESOURCES:
+            raise ToolError(
+                f"unknown resource {uri!r}; served: {sorted(self.RESOURCES)}"
+            )
+        return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": _resource_text(uri)}]}
+
 
     def _tool_list(self) -> list[dict[str, Any]]:
         return [

@@ -149,8 +149,28 @@ def resolve_model_name(requested: str) -> str:
         When nothing matches, or when the name is ambiguous.
     """
     known = _model_names()
+    if not known:
+        from chisurf.core.experiments.bootstrap import ensure_experiments_registered
+
+        ensure_experiments_registered()
+        known = _model_names()
     everything = [name for names in known.values() for name in names]
     wanted = str(requested).strip().lower()
+
+    aliases = {
+        "fcs": "FCS (general: diffusion + bunching/anticorr)",
+        "fcs diffusion": "FCS (general: diffusion + bunching/anticorr)",
+        "fcs_diffusion": "FCS (general: diffusion + bunching/anticorr)",
+        "diffusion": "FCS (general: diffusion + bunching/anticorr)",
+        "fcs general": "FCS (general: diffusion + bunching/anticorr)",
+        "fcs_general": "FCS (general: diffusion + bunching/anticorr)",
+        "gauss": "FCS (general: diffusion + bunching/anticorr)",
+        "fcs kinetics": "FCS (kinetics)",
+        "fcs mdf": "FCS MDF (Gauss-Lorentz)",
+        "lifetime": "Lifetime",
+    }
+    if wanted in aliases and aliases[wanted] in everything:
+        return aliases[wanted]
 
     exact = [name for name in everything if name == requested]
     if exact:
@@ -459,6 +479,12 @@ def run_fit(
             f"Fits {poor} did not converge to an acceptable reduced chi2. "
             f"Follow the 'next_step' in each assessment before reporting these "
             f"numbers as a result."
+        )
+    else:
+        result["next"] = (
+            "fit_report for the full parameter table with uncertainties, "
+            "plot_fit to see the fit and residuals, export_fit_results to "
+            "write a CSV, save_project to keep the session."
         )
     return result
 

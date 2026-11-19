@@ -26,12 +26,28 @@ from chisurf.core.agent.runtime import AgentConfig, AgentSession, build_session
 from chisurf.core.agent.spec import SAFETY_DANGEROUS, SAFETY_READ, SAFETY_WRITE
 from chisurf.core.agent.tools import build_default_registry
 
+_EPILOG = """\
+examples:
+  csc agent "fit the decay in ./data and tell me the lifetime"
+  csc agent --example burstwise-distance-distribution -C ./measurements
+  csc agent --interactive -C ~/measurements
+
+connect a chat client (Claude Desktop and any MCP client) — put this in the
+client's MCP config under "mcpServers":
+  {"chisurf": {"command": "python",
+               "args": ["-m", "chisurf.core.agent.mcp_server"]}}
+The server exposes the read/write tools over stdio; see AGENT.md in the repo
+root and the resource chisurf://agent-md for the full setup.
+"""
+
 
 def build_parser() -> argparse.ArgumentParser:
     """Return the argument parser for ``python -m chisurf.core.agent``."""
     parser = argparse.ArgumentParser(
         prog="chisurf-agent",
         description="Operate ChiSurf in plain language.",
+        epilog=_EPILOG,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("request", nargs="*", help="What you want done.")
     parser.add_argument(
@@ -47,8 +63,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--safety",
         choices=[SAFETY_READ, SAFETY_WRITE, SAFETY_DANGEROUS],
-        default=SAFETY_DANGEROUS,
-        help="Highest tool tier the model may use (default: all tools).",
+        default=SAFETY_WRITE,
+        help="Highest tool tier the model may use. Default: write — the agent "
+        "loads data, fits and exports without asking. 'dangerous' additionally "
+        "allows run_python and shell commands, each confirmed on the terminal "
+        "unless --yes is given.",
     )
     parser.add_argument("--max-steps", type=int, default=24, help="Model turns per request.")
     parser.add_argument(
@@ -58,6 +77,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--json", action="store_true", help="Print the result as JSON.")
     parser.add_argument(
         "--list-tools", action="store_true", help="Print the tool catalogue and exit."
+    )
+    parser.add_argument(
+        "--list-providers",
+        action="store_true",
+        help="Print the configured AI providers and exit.",
     )
     parser.add_argument(
         "--list-skills", action="store_true", help="Print the skill catalogue and exit."
@@ -114,6 +138,30 @@ def _confirm(tool: str, arguments: dict[str, Any]) -> bool:
     except EOFError:
         return False
     return answer in ("y", "yes")
+
+
+def _describe_providers() -> str:
+    """Render the configured AI providers as a text table for ``--list-providers``."""
+    from chisurf.core.settings import ai_settings
+
+    selected = ai_settings.normalize_provider_key(
+        ai_settings.get_api_settings().get("provider", ai_settings.DEFAULT_PROVIDER)
+    )
+    lines = ["Configured AI providers (selected one marked with *):"]
+    for key in sorted(ai_settings.DEFAULT_PROVIDER_SETTINGS):
+        settings = ai_settings.get_api_settings(key)
+        has_key = bool(ai_settings.get_provider_api_key(key))
+        model = str(settings.get("text_model") or settings.get("model") or "—")
+        base_url = str(settings.get("base_url") or "—")
+        mark = "*" if key == selected else " "
+        lines.append(
+            f" {mark} {key:<12} model={model:<28} base_url={base_url}"
+            f"{'  api_key: set' if has_key else ''}"
+        )
+    lines.append("")
+    lines.append("The agent picks the selected provider unless --provider is given;")
+    lines.append("the local provider runs the on-device model with no key needed.")
+    return "\n".join(lines)
 
 
 def build_cli_session(arguments: argparse.Namespace) -> AgentSession:
@@ -178,6 +226,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if arguments.list_tools:
         print(build_default_registry().describe(arguments.safety))
+        return 0
+
+    if arguments.list_providers:
+        print(_describe_providers())
         return 0
 
     if arguments.list_skills:

@@ -56,6 +56,11 @@ def guess_experiment(path: pathlib.Path) -> tuple[str, str] | None:
     -------
     tuple of str or None
     """
+    lower_name = path.name.lower()
+    if lower_name.endswith(".csv") and (
+        "_alex" in lower_name or "_apbs" in lower_name or "burst" in lower_name
+    ):
+        return None
     return EXTENSION_READERS.get(path.suffix.lower())
 
 
@@ -155,6 +160,85 @@ def list_files(
 
 
 @registry.add(
+    name="open_photons",
+    description=(
+        "Open raw single-photon TTTR files (.sm, .ptu, .ht3, .spc) into the workspace as photon streams (kind='photons').\n"
+        "Accepts explicit file paths or a directory (pattern='*.sm' by default).\n"
+        "Use this for single-molecule ALEX, smFRET, or pulsed interleaved excitation photon data."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "paths": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Photon stream file paths to load.",
+            },
+            "directory": {
+                "type": "string",
+                "description": "Directory to load photon files from.",
+            },
+            "pattern": {
+                "type": "string",
+                "description": "Glob pattern (e.g. '*.sm', '*.ptu'). Default '*'.",
+            },
+        },
+    },
+    safety=SAFETY_WRITE,
+)
+def open_photons(
+    context: AgentContext,
+    paths: list[str] | None = None,
+    directory: str | None = None,
+    pattern: str = "*",
+) -> dict[str, Any]:
+    """Open photon streams into the workspace as datasets of kind 'photons'."""
+    from chisurf.core.plugin.workspace_input import register_result
+
+    candidates: list[pathlib.Path] = []
+    for raw in list(paths or []) + ([directory] if directory else []):
+        resolved = context.resolve_path(raw)
+        if resolved.is_dir():
+            candidates.extend(
+                sorted(
+                    entry
+                    for entry in resolved.glob(pattern)
+                    if entry.is_file()
+                    and not entry.name.startswith(".")
+                    and entry.suffix.lower() in (".sm", ".ptu", ".ht3", ".spc", ".spc132", ".pt3")
+                )
+            )
+        elif resolved.exists():
+            candidates.append(resolved)
+        else:
+            raise ToolError(f"path does not exist: {resolved}")
+
+    if not candidates:
+        raise ToolError("no photon stream files found (.sm, .ptu, .ht3, .spc)")
+
+    loaded: list[dict[str, Any]] = []
+    failures: list[dict[str, str]] = []
+    for p in candidates:
+        try:
+            ds = register_result(str(p), kind="photons")
+            loaded.append({
+                "name": getattr(ds, "name", p.name),
+                "kind": "photons",
+                "path": str(p),
+                "uid": str(getattr(ds, "unique_identifier", "")),
+            })
+        except Exception as exc:
+            failures.append({"file": p.name, "error": str(exc)})
+
+    return {
+        "ok": True,
+        "n_loaded": len(loaded),
+        "photon_streams": loaded,
+        "failures": failures,
+    }
+
+
+@registry.add(
     name="list_experiments",
     description=(
         "List the ChiSurf experiment types with their file readers and their "
@@ -230,6 +314,12 @@ def _resolve_reader(
 
     guess = guess_experiment(path)
     if guess is None:
+        lower_name = path.name.lower()
+        if "_alex" in lower_name or "_apbs" in lower_name or "burst" in lower_name:
+            raise ToolError(
+                f"'{path.name}' is a single-molecule burst table (ALEX / smFRET), not an ensemble decay. "
+                f"Use open_in_ndxplorer('{path}') to open and visualize burst data in NDXplorer."
+            )
         raise ToolError(
             f"cannot tell which reader to use for '{path.name}' "
             f"(unknown extension '{path.suffix}'). Call list_experiments and "
@@ -299,6 +389,14 @@ def load_data(
     for raw in list(paths or []) + ([directory] if directory else []):
         resolved = context.resolve_path(raw)
         if resolved.is_dir():
+            from chisurf.plugins.core.formats.classify import is_burst_folder
+
+            if is_burst_folder(resolved) and not experiment:
+                raise ToolError(
+                    f"'{resolved.name}' is a burst analysis folder containing ALEX/smFRET data, "
+                    f"not an ensemble decay dataset. Use open_in_ndxplorer('{resolved}') "
+                    f"to open and view the bursts in NDXplorer (ndX)."
+                )
             candidates.extend(
                 sorted(
                     entry
@@ -327,6 +425,41 @@ def load_data(
     loaded: list[dict[str, Any]] = []
     failures: list[dict[str, str]] = []
     for path in candidates:
+        suffix = path.suffix.lower()
+        lower_name = path.name.lower()
+
+        # Photon stream files (.sm, .ptu, etc.) are single-photon counting streams, not decay curves
+        if suffix in (".sm", ".ptu", ".ht3", ".spc", ".spc132", ".pt3") and not experiment:
+            try:
+                from chisurf.core.plugin.workspace_input import register_result
+                ds = register_result(str(path), kind="photons")
+                loaded.append({
+                    "index": len(context.datasets),
+                    "name": getattr(ds, "name", path.name),
+                    "kind": "photons",
+                    "path": str(path),
+                })
+            except Exception as error:
+                failures.append({"file": path.name, "error": str(error)})
+            continue
+
+        # Burst tables (ALEX / APBS / burstwise) are tables of bursts, not ensemble decay curves
+        if suffix in (".csv", ".tsv", ".txt", ".bur") and (
+            "_alex" in lower_name or "_apbs" in lower_name or "burst" in lower_name
+        ) and not experiment:
+            try:
+                from chisurf.core.plugin.workspace_input import register_result
+                ds = register_result(str(path), kind="bursts")
+                loaded.append({
+                    "index": len(context.datasets),
+                    "name": getattr(ds, "name", path.name),
+                    "kind": "bursts",
+                    "path": str(path),
+                })
+            except Exception as error:
+                failures.append({"file": path.name, "error": str(error)})
+            continue
+
         before = len(context.datasets)
         try:
             experiment_reader = _resolve_reader(context, path, experiment, reader)
@@ -363,6 +496,13 @@ def load_data(
         "n_loaded": len(loaded),
         "datasets": loaded,
         "dataset_indices": [entry["index"] for entry in loaded],
+        "next": (
+            "describe_session to see everything loaded, then list_experiments "
+            "to get the model names for these datasets' experiment types and "
+            "create_fit(model_name=..., datasets=<indices>) to set up a fit "
+            "(run_fit optimises it). For a TTTR photon stream meant for "
+            "smFRET bursts use detect_smfret instead."
+        ),
     }
     if failures:
         result["failures"] = failures
@@ -377,6 +517,85 @@ def load_data(
             f"decay fit with set_irf instead."
         )
     return result
+
+
+@registry.add(
+    name="open_photons",
+    description=(
+        "Open raw single-photon TTTR files (.sm, .ptu, .ht3, .spc) into the workspace as photon streams (kind='photons').\n"
+        "Accepts explicit file paths or a directory (pattern='*.sm' by default).\n"
+        "Use this for single-molecule ALEX, smFRET, or pulsed interleaved excitation photon data."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "paths": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "Photon stream file paths to load.",
+            },
+            "directory": {
+                "type": "string",
+                "description": "Directory to load photon files from.",
+            },
+            "pattern": {
+                "type": "string",
+                "description": "Glob pattern (e.g. '*.sm', '*.ptu'). Default '*'.",
+            },
+        },
+    },
+    safety=SAFETY_WRITE,
+)
+def open_photons(
+    context: AgentContext,
+    paths: list[str] | None = None,
+    directory: str | None = None,
+    pattern: str = "*",
+) -> dict[str, Any]:
+    """Open photon streams into the workspace as datasets of kind 'photons'."""
+    from chisurf.core.plugin.workspace_input import register_result
+
+    candidates: list[pathlib.Path] = []
+    for raw in list(paths or []) + ([directory] if directory else []):
+        resolved = context.resolve_path(raw)
+        if resolved.is_dir():
+            candidates.extend(
+                sorted(
+                    entry
+                    for entry in resolved.glob(pattern)
+                    if entry.is_file()
+                    and not entry.name.startswith(".")
+                    and entry.suffix.lower() in (".sm", ".ptu", ".ht3", ".spc", ".spc132", ".pt3")
+                )
+            )
+        elif resolved.exists():
+            candidates.append(resolved)
+        else:
+            raise ToolError(f"path does not exist: {resolved}")
+
+    if not candidates:
+        raise ToolError("no photon stream files found (.sm, .ptu, .ht3, .spc)")
+
+    loaded: list[dict[str, Any]] = []
+    failures: list[dict[str, str]] = []
+    for p in candidates:
+        try:
+            ds = register_result(str(p), kind="photons")
+            loaded.append({
+                "name": getattr(ds, "name", p.name),
+                "kind": "photons",
+                "path": str(p),
+                "uid": str(getattr(ds, "unique_identifier", "")),
+            })
+        except Exception as exc:
+            failures.append({"file": p.name, "error": str(exc)})
+
+    return {
+        "ok": True,
+        "n_loaded": len(loaded),
+        "photon_streams": loaded,
+        "failures": failures,
+    }
 
 
 def _looks_like_irf_name(name: str) -> bool:
@@ -452,4 +671,136 @@ def get_curve(
         "y": [round(float(v), 6) for v in y[::step]],
         "y_max": round(float(np.nanmax(y)), 3) if y.size else None,
         "y_sum": round(float(np.nansum(y)), 3) if y.size else None,
+    }
+
+
+@registry.add(
+    name="simulate_tttr_and_correlate",
+    description=(
+        "Simulate a single-molecule confocal TTTR photon stream of diffusing species, "
+        "correlate it into an FCS curve using tttrlib, and register the correlation curve "
+        "directly into the ChiSurf session as an FCS dataset ready for fitting.\n"
+        "Returns the dataset index, photon count, and correlation points."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "diffusion_coefficients": {
+                "type": "array",
+                "items": {"type": "number"},
+                "description": "Translational diffusion coefficients (um^2/ms) for each species. Default is [50.0].",
+            },
+            "lifetimes": {
+                "type": "array",
+                "items": {"type": "number"},
+                "description": "Fluorescence lifetimes (ns) for each species. Default is [3.5].",
+            },
+            "n_photons": {
+                "type": "integer",
+                "description": "Number of simulated photons to generate before stopping. Default is 50,000.",
+            },
+            "dataset_name": {
+                "type": "string",
+                "description": "Name for the registered FCS dataset. Default is 'simulated_fcs'.",
+            },
+            "seed": {
+                "type": "integer",
+                "description": "Random seed for reproducible simulation. Default is 42.",
+            },
+        },
+    },
+    safety=SAFETY_WRITE,
+)
+def simulate_tttr_and_correlate(
+    context: AgentContext,
+    diffusion_coefficients: list[float] | None = None,
+    lifetimes: list[float] | None = None,
+    n_photons: int = 50_000,
+    dataset_name: str = "simulated_fcs",
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Simulate diffusing TTTR photon stream, correlate into an FCS curve, and add to session."""
+    import pathlib
+    import numpy as np
+    import tttrlib
+    from chisurf.core.fluorescence.fcs.simulate import simulate_lifetime_fcs
+
+    context.ensure_experiments()
+    d_vals = [float(v) for v in (diffusion_coefficients or [50.0])]
+    tau_vals = [float(v) for v in (lifetimes or [3.5])]
+    n_phot = max(1000, min(1_000_000, int(n_photons)))
+
+    try:
+        sim = simulate_lifetime_fcs(
+            lifetimes_ns=tau_vals,
+            diffusion_um2_ms=d_vals,
+            n_photons=n_phot,
+            seed=int(seed),
+        )
+    except Exception as error:
+        raise ToolError(f"TTTR simulation failed: {error}") from error
+
+    try:
+        correlator = tttrlib.Correlator(n_bins=8, n_casc=16)
+        correlator.set_macrotimes(sim.macro_times, sim.macro_times)
+        w = np.ones(len(sim.macro_times), dtype=np.float64)
+        correlator.set_weights(w, w)
+        x = correlator.x_axis * sim.macro_time_resolution_s
+        y = correlator.correlation
+        valid = x > 0
+        x, y = x[valid], y[valid]
+    except Exception as error:
+        raise ToolError(f"correlation failed: {error}") from error
+
+    name = str(dataset_name or "simulated_fcs").strip()
+    if not name.endswith(".csv"):
+        name_clean = f"{name}.csv"
+    else:
+        name_clean = name
+
+    csv_path = pathlib.Path(context.working_directory) / name_clean
+    try:
+        with open(csv_path, "w", encoding="utf-8") as f:
+            f.write("# Lag_s,Correlation,Error\n")
+            for xi, yi in zip(x, y):
+                f.write(f"{xi:.8e},{yi:.8e},0.01\n")
+    except Exception as error:
+        raise ToolError(f"failed to write correlation curve to {csv_path}: {error}") from error
+
+    before = len(context.datasets)
+    fcs_exp = cs.experiment.get("FCS")
+    reader = None
+    if fcs_exp and getattr(fcs_exp, "readers", None):
+        reader = next((r for r in fcs_exp.readers if getattr(r, "name", "") == "FCS-CSV"), fcs_exp.readers[0])
+
+    cs.core.actions.dispatch(name="experiment.set", payload={"name": "FCS"})
+    cs.core.actions.dispatch(name="setup.select", payload={"name": "FCS-CSV"})
+    cs.core.actions.dispatch(
+        name="dataset.add",
+        payload={"filename": str(csv_path), "experiment_reader": reader},
+    )
+
+    datasets = context.datasets
+    if len(datasets) <= before:
+        raise ToolError("simulated correlation curve was saved but could not be added as a dataset")
+
+    ds_idx = len(datasets) - 1
+    ds_summary = dataset_summary(datasets[ds_idx], ds_idx)
+    try:
+        from chisurf.core.agent.tools.fitting import refresh_gui
+
+        refresh_gui()
+    except Exception:
+        pass
+
+    return {
+        "ok": True,
+        "dataset_index": ds_idx,
+        "dataset": ds_summary,
+        "path": str(csv_path),
+        "n_photons": len(sim.macro_times),
+        "n_points": int(len(x)),
+        "diffusion_coefficients": d_vals,
+        "lifetimes": tau_vals,
+        "next": f"create_fit(model_name='fcs') on dataset {ds_idx}, then run_fit, then plot_fit to see the fit.",
     }

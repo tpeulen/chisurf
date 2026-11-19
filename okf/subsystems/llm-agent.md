@@ -576,6 +576,32 @@ host the tools are not registered, so a headless agent (CLI, MCP, tests) is
 never offered a window. Only an in-process agent can drive the window, which is
 why the agent panel starts on the configured provider rather than on ACP.
 
+# The three doors, and the agent-facing front door (2026-11-19)
+
+Every surface runs the same tool registry, so an agent picks whichever fits:
+
+- **In-app panel** — the `agent` plugin (`chisurf/plugins/core/agent/`), Tools
+  menu; drives the live window (section above).
+- **CLI** — `csc agent …`, `python -m chisurf.core.agent …`, installed console
+  script `chisurf-agent`. Default `--safety` is `write` (load/fit/export
+  unattended; `dangerous` — `run_python`, shell — stays opt-in and confirmed per
+  call unless `-y`). Catalogue flags: `--list-tools`, `--list-skills`,
+  `--list-examples`, `--list-providers`; `--help` shows the MCP config snippet.
+- **MCP server** — `python -m chisurf.core.agent.mcp_server`, newline-delimited
+  JSON-RPC over stdio, stdlib only; serves the read/write tiers plus two
+  resources: `chisurf://agent-md` (the repo-root `AGENT.md`) and
+  `chisurf://examples` (the prompt catalogue). `initialize` returns
+  `instructions` directing a foreign model to `list_files`/`describe_session`
+  first and to route spectroscopic choices through `ask_user`.
+
+`AGENT.md` at the repo root is the machine-readable front door all three point
+at: the Claude Desktop `mcpServers` config block, the CLI spellings, the
+safety tiers, the file→reader table, and the ask-don't-guess rule. New
+built-in skills for this lane: `noob-first-analysis` (cold-start chain) and
+`connect-from-chat-client` (MCP registration). Tool results that end a
+workflow step carry a `next` hint (`load_data`, `run_fit`, the burst chain);
+keep adding them when a tool's result leaves the next call unstated.
+
 Two shell-only failures found by driving the real shell offscreen with LFM3
 (measured 2026-11-03), both fixed:
 

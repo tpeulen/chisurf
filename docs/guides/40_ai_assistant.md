@@ -254,8 +254,29 @@ window truncates the decay). Both are in
 
 ## From another chat client (MCP)
 
-If you already work in a chat client that speaks the Model Context Protocol,
-point it at ChiSurf instead of using the panel:
+If you already work in a chat client that speaks the Model Context Protocol —
+Claude Desktop, Cursor, Hermes, … — point it at ChiSurf instead of using the
+panel. Add this block to the client's MCP config (Claude Desktop:
+`claude_desktop_config.json`, key `mcpServers`):
+
+```json
+{
+  "mcpServers": {
+    "chisurf": {
+      "command": "python",
+      "args": ["-m", "chisurf.core.agent.mcp_server"]
+    }
+  }
+}
+```
+
+Use the python of the environment where ChiSurf is installed (pixi/conda), so
+no `PYTHONPATH` is needed; from a source checkout add
+`"env": {"PYTHONPATH": "<repo>/modules/mmfdb/src:<repo>/modules/imp-tricks/src:<repo>"}`.
+In Hermes: `hermes mcp add chisurf --command <env-python> --args -m
+chisurf.core.agent.mcp_server`. Then ask the client in plain words, e.g.
+*"use the chisurf tools: list the files in ./measurements, load the decay and
+its IRF, fit it, and tell me the lifetimes and chi-square."*
 
 ```bash
 python -m chisurf.core.agent.mcp_server
@@ -267,21 +288,34 @@ tool of the client's own model; code execution and other dangerous tools are
 not served. Editors that speak the Agent Client Protocol use
 `python -m chisurf.core.agent --acp` instead.
 
+Besides tools, the server serves two **resources** the client's model can read:
+`chisurf://agent-md` (the repo-root `AGENT.md` — the agent's front door: entry
+points, the config above, safety tiers, the file→reader table) and
+`chisurf://examples` (the tested example prompts below). The `initialize`
+answer carries `instructions` that tell a foreign model to start with
+`list_files`/`describe_session` and to route the spectroscopic choices
+(R0, donor-only lifetime, component count, gates, correction factors)
+through `ask_user` instead of guessing.
+
 ## Using it from a terminal
 
 ```bash
+csc agent "fit every decay in ./data and export a csv"   # same as below
 python -m chisurf.core.agent "fit every decay in ./data and export a csv"
 python -m chisurf.core.agent --interactive -C ~/measurements
 python -m chisurf.core.agent --list-tools
 python -m chisurf.core.agent --list-skills
 python -m chisurf.core.agent --list-examples
+python -m chisurf.core.agent --list-providers
 python -m chisurf.core.agent --example fit-one-decay -C ./data
 ```
 
 Useful flags: `-C/--directory` sets what relative paths mean, `--safety
-read|write|dangerous` caps what it may do (default `dangerous`, each such call
-confirmed on the terminal), `-y/--yes` approves dangerous actions
-without prompting, `--provider`/`--model` override the configured ones, and
+read|write|dangerous` caps what it may do (default `write` — the agent loads
+data, fits and exports without asking; `dangerous` adds `run_python`/shell
+and confirms each such call on the terminal), `-y/--yes` approves dangerous
+actions without prompting, `--provider`/`--model` override the configured
+ones, and
 `--json` prints a machine-readable result.
 
 ## Skills: how it knows *how*
@@ -312,6 +346,8 @@ even sees it, so the right method is in play from the first turn.
 | `estimate-uncertainty` | confidence intervals, error bars, whether a component is justified |
 | `program-chisurf` | writing plugins, models or patches to ChiSurf itself |
 | `answer-from-docs` | "what is", "how do I", "which tool" — answered from the documentation, with the page cited |
+| `noob-first-analysis` | a new user's first result: list → ask → load → fit → report |
+| `connect-from-chat-client` | registering the MCP server in Claude Desktop or another agent |
 
 `python -m chisurf.core.agent --list-skills` prints them with the phrases that
 trigger each one.

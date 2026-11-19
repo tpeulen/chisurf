@@ -156,6 +156,24 @@ examples:
     expect_skills: [fit-correlation]
     safety: write
 
+  - id: smfret-efficiency-quick
+    title: Quick FRET efficiency from a burst measurement
+    prompt: >-
+      Here is a single-molecule FRET measurement (.ht3). Find the bursts, tell
+      me the FRET efficiency of the main population, and report how many
+      molecules you saw.
+    explanation: >-
+      The shortest useful smFRET chain: detects the measurement, runs the
+      burst search, reports the E distribution of all bursts (and the
+      corrected E if the user gives factors or asks for auto-calibration) and
+      the burst count — no distance fit, no gate, nothing the user did not
+      ask for.
+    data: burst/simulated-smfret
+    must_call: [detect_smfret, run_burst_analysis, inspect_bursts]
+    should_call: [select_species]
+    expect_skills: [burst-search]
+    safety: write
+
   - id: global-analysis
     title: Share a parameter between measurements
     prompt: >-

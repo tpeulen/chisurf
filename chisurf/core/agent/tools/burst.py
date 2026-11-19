@@ -206,6 +206,10 @@ def detect_smfret(context: AgentContext, path: str) -> dict[str, Any]:
         "channel_counts": {
             str(ch): int(count) for ch, count in (detected.get("channel_counts") or {}).items()
         },
+        "next": (
+            "run_burst_analysis(path=...) to find the bursts and compute E/S; "
+            "inspect_bursts then shows the distributions select_species gates on."
+        ),
     }
 
 
@@ -653,3 +657,260 @@ def fit_distance_distribution(
             "and plot the fit with plot_fit."
         ),
     }
+
+
+@registry.add(
+    name="open_in_ndxplorer",
+    description=(
+        "Open single-molecule burst data, ALEX/smFRET burst tables, a burst analysis "
+        "folder, or a .pto container in NDXplorer (ndX). This launches the interactive "
+        "multidimensional visualization tool showing E vs S (stoichiometry vs FRET), "
+        "burst durations, photon counts, and 2D/1D projections for gating populations.\n"
+        "Use whenever the user asks to 'open in ndx', 'open in ndxplorer', 'show bursts in ndx', "
+        "or inspect ALEX/smFRET data interactively."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "path": {
+                "type": "string",
+                "description": "Path to a burst file (.csv, .bur, .pto) or directory containing burst data.",
+            },
+        },
+        "required": ["path"],
+    },
+    safety=SAFETY_WRITE,
+)
+def open_in_ndxplorer(context: AgentContext, path: str) -> dict[str, Any]:
+    """Open single-molecule burst data or a burst folder in NDXplorer."""
+    resolved = context.resolve_path(str(path))
+    if not resolved.exists():
+        raise ToolError(f"no such file or directory: {resolved}. The {context.describe_working_directory()}")
+
+    from chisurf.core.plugin import handoff
+    from chisurf.plugins.ndxplorer.gui.app import open_in_ndx
+
+    opened_gui = False
+    if handoff.available("ndxplorer", "open_path"):
+        try:
+            open_in_ndx(str(resolved))
+            opened_gui = True
+        except Exception:
+            pass
+
+    # Read the data source to verify and report statistics
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[4] / "modules" / "ndxplorer"
+    if root.is_dir() and str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from ndxplorer.io.loading import read
+
+    try:
+        source = read(str(resolved))
+    except Exception as exc:
+        raise ToolError(f"failed to load burst data from {resolved.name}: {exc}") from exc
+
+    if source is None or len(source) == 0:
+        raise ToolError(f"no burst data found in {resolved.name}")
+
+    if not opened_gui:
+        try:
+            open_in_ndx(str(resolved))
+            opened_gui = True
+        except Exception:
+            pass
+
+    cols = list(getattr(source, "parameter_names", []))
+    n_bursts = len(source)
+
+    return {
+        "ok": True,
+        "path": str(resolved),
+        "tool": "ndxplorer",
+        "opened_in_gui": opened_gui,
+        "n_bursts": n_bursts,
+        "columns": cols,
+        "message": f"Opened {resolved.name} ({n_bursts} bursts) in NDXplorer (ndX).",
+    }
+
+
+@registry.add(
+    name="process_alex_data",
+    description=(
+        "Process single-molecule ALEX (Alternating Laser Excitation / µsALEX / PIE) smFRET data.\n"
+        "Opens all .sm (and TTTR) photon streams into the workspace as photon streams (kind='photons'), "
+        "links existing burst analyses (*_apbs_alex.csv, *_alex.csv, .bur, .pto) under their respective "
+        "parent photon streams following ChiSurf's burst-wise analysis provenance (result_of=photon_stream_uid), "
+        "and launches NDXplorer (ndX) to interactively inspect and gate the burst populations (E vs S).\n"
+        "Use whenever the user asks to 'process ALEX data', 'process alex data and open in ndx', "
+        "or load single-molecule smFRET data folders."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "path": {
+                "type": "string",
+                "description": "Path to a directory containing ALEX .sm and burst files, or a specific file.",
+            },
+            "open_ndx": {
+                "type": "boolean",
+                "description": "Whether to open the burst data in NDXplorer after loading. Default true.",
+            },
+        },
+        "required": ["path"],
+    },
+    safety=SAFETY_WRITE,
+)
+def process_alex_data(
+    context: AgentContext,
+    path: str,
+    open_ndx: bool = True,
+) -> dict[str, Any]:
+    """Load ALEX photon streams (.sm) and burst runs with provenance, and open NDXplorer."""
+    resolved = context.resolve_path(str(path))
+    if not resolved.exists():
+        raise ToolError(f"no such file or directory: {resolved}. The {context.describe_working_directory()}")
+
+    from chisurf.core.plugin.workspace_input import register_result
+
+    target_dir = resolved if resolved.is_dir() else resolved.parent
+
+    # 1. Discover photon streams (.sm, .ptu, .ht3, .spc, .pt3)
+    photon_extensions = (".sm", ".ptu", ".ht3", ".spc", ".spc132", ".pt3")
+    if resolved.is_file() and resolved.suffix.lower() in photon_extensions:
+        photon_files = [resolved]
+    else:
+        photon_files = sorted(
+            f for f in target_dir.iterdir()
+            if f.is_file() and f.suffix.lower() in photon_extensions and not f.name.startswith(".")
+        )
+
+    # 2. Discover burst files (*_alex.csv, *_apbs*.csv, .bur, .pto)
+    burst_extensions = (".csv", ".tsv", ".txt", ".bur", ".pto")
+    if resolved.is_file() and (resolved.suffix.lower() in burst_extensions or resolved.suffix.lower() in (".csv", ".pto")):
+        burst_files = [resolved] if (
+            "_alex" in resolved.name.lower() or "_apbs" in resolved.name.lower() or resolved.suffix.lower() in (".bur", ".pto")
+        ) else []
+    else:
+        burst_files = sorted(
+            f for f in target_dir.iterdir()
+            if f.is_file() and not f.name.startswith(".") and (
+                ("_alex" in f.name.lower() or "_apbs" in f.name.lower() or f.suffix.lower() in (".bur", ".pto"))
+            )
+        )
+
+    # Register photon streams
+    # All .sm files in the directory define a SINGLE combined photon dataset
+    folder_name = target_dir.name
+    registered_photons: list[dict[str, Any]] = []
+    parent_photon_uid = ""
+
+    if photon_files:
+        from chisurf.core.data import PhotonStreamDataset
+        if resolved.is_dir() or len(photon_files) > 1:
+            try:
+                photon_ds = PhotonStreamDataset.from_address(
+                    str(photon_files[0]),
+                    name=folder_name,
+                )
+            except Exception:
+                photon_ds = PhotonStreamDataset(
+                    str(photon_files[0]),
+                    name=folder_name,
+                )
+            photon_ds.meta_data["files"] = [str(f) for f in photon_files]
+            photon_ds.meta_data["all_files"] = [str(f) for f in photon_files]
+            ds = register_result(photon_ds, kind="photons")
+            parent_photon_uid = str(getattr(ds, "unique_identifier", "") or "")
+            registered_photons.append({
+                "name": folder_name,
+                "uid": parent_photon_uid,
+                "path": str(target_dir),
+                "n_files": len(photon_files),
+                "files": [str(f) for f in photon_files],
+            })
+        else:
+            p_file = photon_files[0]
+            try:
+                ds = register_result(str(p_file), kind="photons")
+            except Exception:
+                from chisurf.core.data import LinkedDataset
+                ds = register_result(LinkedDataset(str(p_file), data_kind="photons"), kind="photons")
+            parent_photon_uid = str(getattr(ds, "unique_identifier", "") or "")
+            registered_photons.append({
+                "name": getattr(ds, "name", p_file.name),
+                "uid": parent_photon_uid,
+                "path": str(p_file),
+            })
+
+    # Register burst tables with provenance (result_of = parent photon stream UID)
+    # All burst files define a SINGLE combined burst dataset
+    registered_bursts: list[dict[str, Any]] = []
+    if burst_files:
+        from chisurf.core.data import LinkedDataset
+        if resolved.is_dir() or len(burst_files) > 1:
+            burst_ds = LinkedDataset(
+                str(burst_files[0]),
+                data_kind="bursts",
+                result_of=parent_photon_uid,
+                name=folder_name,
+            )
+            burst_ds.meta_data["files"] = [str(f) for f in burst_files]
+            burst_ds.meta_data["all_files"] = [str(f) for f in burst_files]
+            burst_ds.meta_data["excitation_mode"] = "alex"
+            burst_ds.meta_data["experiment"] = "ALEX"
+            burst_ds.meta_data["provenance"] = {
+                "excitation_mode": "alex",
+                "experiment": "ALEX",
+                "sources": [{"kind": "alex_photon_stream", "name": f.name} for f in photon_files],
+            }
+            ds = register_result(burst_ds, kind="bursts", result_of=parent_photon_uid)
+            registered_bursts.append({
+                "name": folder_name,
+                "uid": str(getattr(ds, "unique_identifier", "") or ""),
+                "result_of": parent_photon_uid,
+                "path": str(target_dir),
+                "n_files": len(burst_files),
+                "files": [str(f) for f in burst_files],
+            })
+        else:
+            b_file = burst_files[0]
+            ds = register_result(str(b_file), kind="bursts", result_of=parent_photon_uid)
+            registered_bursts.append({
+                "name": getattr(ds, "name", b_file.name),
+                "uid": str(getattr(ds, "unique_identifier", "") or ""),
+                "result_of": parent_photon_uid,
+                "path": str(b_file),
+            })
+
+    # Open NDXplorer if requested
+    ndx_result = None
+    if open_ndx:
+        ndx_target = str(resolved if resolved.is_dir() else (burst_files[0] if burst_files else resolved))
+        try:
+            ndx_result = open_in_ndxplorer(context, ndx_target)
+        except Exception as exc:
+            logger.warning("could not open in NDXplorer: %s", exc)
+
+    n_bursts = ndx_result.get("n_bursts", 0) if ndx_result else 0
+    msg = (
+        f"Loaded single combined photon dataset '{folder_name}' ({len(photon_files)} .sm files) and "
+        f"single combined burst dataset '{folder_name}' ({len(burst_files)} burst runs) "
+        f"with parent-child provenance. "
+    )
+    if ndx_result:
+        msg += f"Opened in NDXplorer ({n_bursts} bursts)."
+
+    return {
+        "ok": True,
+        "directory": str(target_dir),
+        "n_photon_streams": len(registered_photons),
+        "n_burst_runs": len(registered_bursts),
+        "photons": registered_photons,
+        "bursts": registered_bursts,
+        "ndxplorer": ndx_result,
+        "message": msg,
+    }
+
+

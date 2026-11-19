@@ -85,6 +85,46 @@ def test_a_tool_error_comes_back_as_iserror_not_a_crash(tmp_path):
     assert result["error"]["code"] == -32603 or result["result"]["isError"]
 
 
+def test_initialize_advertises_resources_and_instructions(tmp_path):
+    server = McpServer(context=_context(tmp_path))
+    result = server.handle_message(make_request("initialize", {}, 7))["result"]
+    assert "resources" in result["capabilities"]
+    # The instructions tell a foreign model how to start and when to ask.
+    assert "ask_user" in result["instructions"]
+    assert "chisurf://agent-md" in result["instructions"]
+
+
+def test_resources_list_and_read(tmp_path):
+    server = McpServer(context=_context(tmp_path))
+    resources = server.handle_message(make_request("resources/list", {}, 8))["result"]["resources"]
+    uris = {resource["uri"] for resource in resources}
+    assert "chisurf://agent-md" in uris
+    assert "chisurf://examples" in uris
+    assert all(resource["mimeType"] == "text/markdown" for resource in resources)
+
+    read = server.handle_message(
+        make_request("resources/read", {"uri": "chisurf://agent-md"}, 9)
+    )["result"]["contents"][0]
+    assert read["mimeType"] == "text/markdown"
+    # The shipped AGENT.md is served when present (repo checkout), with a
+    # fallback text otherwise — either way it must be non-empty guidance.
+    assert "ChiSurf" in read["text"]
+
+    examples = server.handle_message(
+        make_request("resources/read", {"uri": "chisurf://examples"}, 10)
+    )["result"]["contents"][0]["text"]
+    assert "burstwise-distance-distribution" in examples
+
+
+def test_an_unknown_resource_is_a_clean_error(tmp_path):
+    server = McpServer(context=_context(tmp_path))
+    result = server.handle_message(
+        make_request("resources/read", {"uri": "chisurf://nope"}, 11)
+    )
+    assert result["error"]["code"] == -32603
+    assert "chisurf://agent-md" in result["error"]["message"]
+
+
 def _context(directory):
     from chisurf.core.agent.context import AgentContext
 

@@ -42,11 +42,37 @@ def cli() -> None:
       csc lltf --help
       csc burst-background --help
       csc count-rate analyze --help
+      csc agent --list-tools
     """
     # Ensure plugin-provided CLIs are registered the first time the
     # top-level CLI group is invoked, without doing any plugin discovery
     # at import time.
     _register_plugin_clis()
+
+
+@cli.command(
+    context_settings={
+        "ignore_unknown_options": True,
+        "allow_extra_args": True,
+        "help_option_names": ["-h", "--help"],
+    }
+)
+@click.argument("agent_args", nargs=-1, type=click.UNPROCESSED)
+@click.pass_context
+def agent(ctx: click.Context, agent_args: tuple[str, ...]) -> None:
+    """Run the ChiSurf AI agent from the terminal (plain-language analysis).
+
+    All arguments are forwarded to ``python -m chisurf.core.agent``:
+
+    \b
+      csc agent "fit the decay in ./data and tell me the lifetime"
+      csc agent --list-tools
+      csc agent --interactive -C ~/measurements
+    """
+    from chisurf.core.agent.cli import main as agent_main
+
+    raise SystemExit(agent_main(list(agent_args)))
+
 
 
 _LOG = logging.getLogger(__name__)

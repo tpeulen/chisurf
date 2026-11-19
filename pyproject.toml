@@ -131,6 +131,7 @@ Repository = "https://github.com/Fluorescence-Tools/chisurf"
 
 [project.scripts]
 csc = "chisurf.core.cli:cli"
+chisurf-agent = "chisurf.core.agent.cli:main"
 chimol-cli = "chimol.cli:main"
 
 # Six of these named a plugin's pre-reorganisation location and had done so for
