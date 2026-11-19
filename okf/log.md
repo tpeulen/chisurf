@@ -1,14 +1,31 @@
 # Update Log
 
+## 2026-11-19
+
+- 2026-11-19 — agent-facing front door (19cd89ed5): repo-root AGENT.md (three doors, Claude Desktop mcpServers block, safety tiers, file→reader table); `csc agent`/`chisurf-agent` CLI; MCP server now serves resources chisurf://agent-md + chisurf://examples and initialize instructions (start with list_files/describe_session, route R0/component/gate choices through ask_user); CLI default --safety write + --list-providers; next-hints on load_data/run_fit/detect_smfret; skills noob-first-analysis, connect-from-chat-client; example prompt smfret-efficiency-quick; docs guide 40 rewritten for the MCP path.
+
+## 2026-11-18
+
+- Initialize tail windows after the peak and IRF width, retain Advanced overrides, and use the per-file start in burst fitting.
+- Expose detector-scoped burst searches in Simple mode, add PIE-aware dual-color coincidence, default to 60 photons, and streamline workflow navigation.
+- Replace burst-search detector dropdown with multi-detector checkboxes, preserving each selected PIE gate and DCBS coincidence groups.
+- Fix Burst MLE replacement of a speculative raw-photon preview with its stored PTO burst run.
+
+## 2026-11-17
+
+- Fix pooled tail-fit window and convergence reporting, and allow multiple independent ndX views.
+- Fix ndX scalar-fit displays: inactive NaN anisotropy no longer masks valid lifetime and proximity values.
+
 ## 2026-11-16
 
-- 2026-11-16: µs-ALEX alternation folded out by default (owner instruction): tttrlib AlternationFold + TTTR.get_folded_macro_times; chisurf core/fluorescence/excitation/alternation_fold.py used by H2MM, Gopich-Szabo, BVA, SVA, burst PDA and burst FCS (setting fold_alternation, default on, recorded with results; burst search/durations/count rates stay real time). Partial edge periods dropped and unequal gates aligned on a common window (both measured as H2MM artefacts). Concept docs/concepts/alternation_fold.md, guide 118, resume point in plugins/burst.md.
-- 2026-11-16 ALEX period detection: the aliased-candidate screen scanned every integer within each candidate's reach (P^2/record), up to 1.5e6 integers for trial periods near max_period on a 300 s .sm (BmrA Q519C 2022 data: >20 min, batch workers stalled). Now coarse-to-fine (grid of ~16 narrowed to step 1, same scoring): 3.7-4.5 s, same period/gates/shift on Q519C, D469C, S234C, C436A-L62C.
-- 2026-11-16 pda2c/burstwise: select_bursts takes a per-burst mask (photophysics cleanup: |TGX-TRR|, ALEX-2CDE), recorded with the selection; fit_dynamic fits one two-state exchange model (R1, R2, widths, x1, k_ex linked) jointly to several window lengths of the same selection. On BmrA C436A-L62C (6 measurements) dynamic chi2r 10-16 vs static 3-state 1.3-2.4 -- broadening is not sub-ms two-state exchange.
-- **Global PDA with model search** (`chisurf/core/experiments/pda2c/global_pda.py`, guide 11 "Global PDA with model search"). Many burst-wise PDA datasets (constructs x conditions) fitted as one BFF described model, IMP.bff family `pda_global` (imp.bff 73b1a6659: `PDAHistogram` node + family): states with distances per construct, populations per condition shared by every construct, fixed accurate-FRET terms/backgrounds, joint Poisson deviance; `build(items, distance_starts=...)`, `search(study)` (= fit dock's model search), `save(study, path)` -> `*.cs.pto` that restores. `DescriptionModel._bind_primary` honours `presentation.datasets.<slot>.noise == "poisson"` (a count histogram is scored by deviance, not its display errors). Trap: states carry no label -- constructs whose distances move oppositely need per-construct starts or the search over-counts states. Tests: `test/core/test_global_pda.py` (node S1S2 = Pda2cGaussianDistanceModel's to 1e-9; 2x2 synthetic search -> 2 states, R +-1.5 A, x +-0.04, session round trip); `test/fitting/test_description_model.py` 32 green. Resume: imp.bff `okf/pda-global.md` "Where to pick this up" (tie-to-structure move, un-shared populations, per-state widths, cost).
+- Add dictionary-validated detector calibration CIF companions with calculation-time snapshots, and inspect CIF artifacts in Table Viewer.
 - 2026-11-16 BmrA µs-ALEX batch (headless): (1) csc accurate-fret takes container runs (BurstTableParam) and stores 'accurate fret'/'accurate fret calibration' like the window (--store default on for a run); (2) PDA reader applies each colour's micro-time window at two colours (gate_two_colours) -- before, ALEX/PIE acceptor-excitation photons counted as FRET signal; (3) new pda2c/burstwise.py: S-selected bursts of a run cut into complete windows of T from each burst start, gated counts, Hellenkamp alpha/beta/gamma/delta mapped onto the PDA nuisance (gR=gamma, cRD=alpha/gamma, ExAG=delta*beta), multi-start Gaussian-state fits; csc alex-suite pda writes *_pda.cs.pto; (4) ALEX conversion searches a period shift when a laser window wraps past phase 0 (was a refusal on 20261102 data); (5) write_strict_background records its detectors so container_setup adopts a headlessly analysed container. Guides 11/41/66 updated.
+- **Global PDA with model search** (`chisurf/core/experiments/pda2c/global_pda.py`, guide 11 "Global PDA with model search"). Many burst-wise PDA datasets (constructs x conditions) fitted as one BFF described model, IMP.bff family `pda_global` (imp.bff 73b1a6659: `PDAHistogram` node + family): states with distances per construct, populations per condition shared by every construct, fixed accurate-FRET terms/backgrounds, joint Poisson deviance; `build(items, distance_starts=...)`, `search(study)` (= fit dock's model search), `save(study, path)` -> `*.cs.pto` that restores. `DescriptionModel._bind_primary` honours `presentation.datasets.<slot>.noise == "poisson"` (a count histogram is scored by deviance, not its display errors). Trap: states carry no label -- constructs whose distances move oppositely need per-construct starts or the search over-counts states. Tests: `test/core/test_global_pda.py` (node S1S2 = Pda2cGaussianDistanceModel's to 1e-9; 2x2 synthetic search -> 2 states, R +-1.5 A, x +-0.04, session round trip); `test/fitting/test_description_model.py` 32 green. Resume: imp.bff `okf/pda-global.md` "Where to pick this up" (tie-to-structure move, un-shared populations, per-state widths, cost).
 - 2026-11-16 — ndX → micro-time histogram of a selection works (owner: 'compute microtime histograms from ndx did not work'). ChiSurf's ndX sets a send_result_opener: Send selection to → TCSPC decay opens the Microtime Histogram tool on the gated bursts' photon ranges (bridge reply now carries burst_slices); Save → Burst IDs → Compute microtime histogram is the same send. Microtime Histogram: burst columns matched without case (real runs spell 'First Photon'), a container is one stream (burst indices count through all its streams; queued streams get shifted ranges), explicit selection ranges via the bursts hand-off. ALEX conversion writes micro-time resolution = macro tick and period channels; formats.micro_time.micro_time_resolution reads old containers (1 s default) as the macro tick. See okf/plugins/ndxplorer.md 'Where to pick this up' item 0, known-issues.
+- 2026-11-16 pda2c/burstwise: select_bursts takes a per-burst mask (photophysics cleanup: |TGX-TRR|, ALEX-2CDE), recorded with the selection; fit_dynamic fits one two-state exchange model (R1, R2, widths, x1, k_ex linked) jointly to several window lengths of the same selection. On BmrA C436A-L62C (6 measurements) dynamic chi2r 10-16 vs static 3-state 1.3-2.4 -- broadening is not sub-ms two-state exchange.
+- 2026-11-16 ALEX period detection: the aliased-candidate screen scanned every integer within each candidate's reach (P^2/record), up to 1.5e6 integers for trial periods near max_period on a 300 s .sm (BmrA Q519C 2022 data: >20 min, batch workers stalled). Now coarse-to-fine (grid of ~16 narrowed to step 1, same scoring): 3.7-4.5 s, same period/gates/shift on Q519C, D469C, S234C, C436A-L62C.
 - SVA (stoichiometry variance analysis: fixed-time windows of whole alternation periods, quasi-binomial null, BVA-style 99 % static region), burst cleanup (Tukey fences on |T_GX-T_RR|, ALEX-2CDE, log photons, duration + SVA) and burst-wise PDA are steps of Burst Analysis and the ALEX Suite (burst_sva, burst_pda, core/fluorescence/burst/{sva,cleanup}.py, stored <run>/sva, <run>/cleanup, *_pda.cs.pto; csc burst-sva run, csc burst-pda cleanup|fit). The ALEX Suite is rebuilt on Burst Analysis's STEPS with a Simple mode (Files -> Results, api/auto.run_auto with the headless batch's choices) and an Advanced mode (full pipeline); before/after control inventory in okf/plugins/alex-suite.md. tttrlib BVA slicing over every photon worked around in burst_bva (known-issues).
+- 2026-11-16: µs-ALEX alternation folded out by default (owner instruction): tttrlib AlternationFold + TTTR.get_folded_macro_times; chisurf core/fluorescence/excitation/alternation_fold.py used by H2MM, Gopich-Szabo, BVA, SVA, burst PDA and burst FCS (setting fold_alternation, default on, recorded with results; burst search/durations/count rates stay real time). Partial edge periods dropped and unequal gates aligned on a common window (both measured as H2MM artefacts). Concept docs/concepts/alternation_fold.md, guide 118, resume point in plugins/burst.md.
 
 ## 2026-11-12
 
@@ -16,6 +33,24 @@
 - PRD-156 steps 2-3: the data-type register (chisurf/core/registry/data_types.json + data_types.py; plugins add types under data_types in manifest.json). classify() asks it first: a .pto naming a registered profile in its root tag chisurf.profile is of that type whatever its name, otherwise the longest registered suffix decides; ChiSurf's own types sort every suffix as the chain alone did (test/core/test_data_types.py). default_tool(path) gives the plugin a double click opens a file in; wiring it into the workspace double click waits for the uncommitted inspect_dataset work.
 - PRD-157 (in progress): MaxEnt with anisotropy -- VV and VH fitted jointly over a lifetime x rotational-correlation grid, columns from imp.bff bayesian_polarized_basis (owner 2026-11-12: "enhance MEM to MEM with aniso").
 - PRD-157 step 1: solve_anisotropy_mem (maxent_decay core/solver.py) -- VV and VH jointly over a lifetime x rotation grid, scatter column per channel, NNLS shift fit; synthetic tests pass; on CBM56 chi2r 1.4-2.6, misfit at the rise and ~9.6 ns (the IRF cut), not regularisation.
+
+## 2026-11-11
+
+- Avoid redundant setup fitting during Burst MLE ahead-of-time preparation and report each preparation stage.
+
+## 2026-11-07
+
+- 2026-11-07: Installed and verified local tttrlib PhotonMLE burst-duration likelihood and calibrated streaming burst support. Live acquisition automatically enables configured detector fits, reports missing calibration or rejected fits, validates calibration before opening shutters, and keeps recording independent of the bounded analysis worker. The duration count model remains experimental; no physical hardware was accessed.
+- Burst analysis: reconcile restored reference G; keep detector-gated VV/VH background rates and capture effective MLE provenance; extend background support beyond PIE gate; improve slider performance, parallel sample progress and dataset table inspection.
+- Burst MLE handoff skips a redundant decay fit before preparing the new calibration and reports read, calibration and pooled-fit stages.
+- Table Viewer opens stored JSON calibration artifacts as searchable field/value rows.
+- Route photon dataset double-clicks to Photon Table; preserve non-finite calibration values as null in strict JSON.
+- Move theme choices into a Settings submenu and show only the active theme as checked.
+- Refresh the ChiSurf logo colors to a blue confocal volume with cyan and magenta dyes, and regenerate splash and platform icons.
+
+## 2026-11-06
+
+- 2026-11-06: Added locally configured PhotonMLE streaming burst fits with explicit IRF/background requirements and bounded per-burst retention; simulated recording preserves raw events. Duration-aware background likelihood remains experimental and is not validated for real burst-search selection.
 
 ## 2026-11-05
 
