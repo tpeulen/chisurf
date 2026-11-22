@@ -73,7 +73,7 @@ photon counts per detector).
 
 Bursts can be sliced into time bins (the basis of [BVA](08_burst_variance_analysis.md)),
 fused if separated by short gaps, or filtered by size/duration/background. The
-`burst_selection` plugin and tttrlib's burst-feature engines (`tttrlib.BVA`,
+`burst_selection` plugin and tttrlib's burst-feature engines (`tttrlib.BurstVariance`,
 `tttrlib.TwoCDE`) all consume exactly this index-range representation.
 
 ## Result

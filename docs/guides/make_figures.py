@@ -254,13 +254,13 @@ def fig_bva():
     fig, ax = plt.subplots(figsize=(5.2, 4.0))
     for bursts, color, label in [(static, "#1f77b4", "static"), (dynamic, "#d62728", "dynamic")]:
         d, bounds = build(bursts)
-        bva = tttrlib.BVA(d)
-        bva.set_donor([0]); bva.set_acceptor([1])
-        bva.compute(bounds, n_slice, 0.01)
-        ax.scatter(bva.proximity_ratio_mean, bva.proximity_ratio_std,
+        bva = tttrlib.BurstVariance(d)
+        bva.set_stream_a([1]); bva.set_stream_b([0])  # acceptor, donor
+        bva.compute(bounds, bva.PHOTONS, n_slice, 0.0, 0.0, 0.0, 1, 2, 0)
+        ax.scatter(bva.mean, bva.sd,
                    s=12, alpha=0.5, color=color, label=label)
     grid = np.linspace(0.01, 0.99, 200)
-    _, sd = tttrlib.BVA.compute_static_bva_line(grid, n_slice)
+    sd = tttrlib.BurstVariance.shot_noise_sd(grid, [float(n_slice)])
     ax.plot(grid, sd, "k-", lw=2, label="shot-noise limit")
     ax.set_xlabel("proximity ratio (mean)"); ax.set_ylabel("proximity ratio (std)")
     ax.set_title("Burst Variance Analysis"); ax.set_xlim(0, 1); ax.set_ylim(0, 0.6)
