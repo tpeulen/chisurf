@@ -49,14 +49,18 @@
           "label": "Axis",
           "options": [
             "S1/(S0+S1)",
-            "S0/S1"
+            "S0/S1",
+            "P",
+            "r"
           ],
           "labels": [
-            "Channel fraction S1/(S0+S1)",
-            "Channel ratio S0/S1 (log)"
+            "Channel fraction S_par/(S_par+S_perp)",
+            "Channel ratio S_par/S_perp (log)",
+            "Polarization P (G-corrected)",
+            "Anisotropy r (G, l1, l2-corrected)"
           ],
           "rebuild_on_change": true,
-          "description": "Corrected axes (E, R) bin through the model's \u03b3 and R0, so they move with the correction factors; the raw ratios do not."
+          "description": "Switch the fitted histogram between the raw channel fraction or ratio and the polarization / anisotropy axes. Changing the axis resets the range to that axis' defaults."
         },
         {
           "type": "choice",

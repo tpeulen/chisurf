@@ -250,11 +250,13 @@ _PDA_HISTOGRAM_AXES = {
     "S0/S1": lambda ch1, ch2: ch2 / max(1, ch1),
 }
 
-#: Axis names selectable for the fitted 1D histogram, in menu order. The first
-#: two are raw (uncorrected) count ratios computed by ``_PDA_HISTOGRAM_AXES``;
-#: ``E``/``R`` are gamma-corrected and need the model, so they are built by
+#: Axis names selectable for the fitted 1D histogram. The FRET models offer the
+#: first four; the anisotropy model offers the two raw ratios plus ``P`` / ``r``.
+#: ``S1/(S0+S1)`` and ``S0/S1`` are raw (uncorrected) count ratios from
+#: ``_PDA_HISTOGRAM_AXES``; ``E``/``R`` (gamma-corrected) and ``P``/``r``
+#: (G, l1, l2-corrected) need the model, so they are built by
 #: :func:`build_pda_histogram_function`.
-PDA_AXES = ("S1/(S0+S1)", "E", "S0/S1", "R")
+PDA_AXES = ("S1/(S0+S1)", "E", "S0/S1", "R", "P", "r")
 
 #: Per-axis default binning ``(x_min, x_max, log_x)``. Selecting an axis on
 #: :class:`Pda2cFitSettings` resets the range to these, because a range that is

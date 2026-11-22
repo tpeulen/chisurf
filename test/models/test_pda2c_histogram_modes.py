@@ -54,3 +54,25 @@ def test_polarization_axes_invert_the_kalinin_mapping():
     assert build_pda_histogram_function(model, "r")(par, perp) == pytest.approx(r0, abs=1e-6)
     pol = build_pda_histogram_function(model, "P")(par, perp)
     assert -1.0 <= pol <= 1.0
+
+
+def test_fit_axis_switch_of_the_anisotropy_model_offers_p_and_r():
+    """The fit-axis choice switches between fraction/ratio and P/r, and the state accepts them."""
+    from chisurf.core.models.pda2c.common import PDA_AXES, Pda2cFitSettings
+
+    spec = json.load(open(os.path.join(_DIR, "anisotropy.view.json")))
+
+    def find(x):
+        if isinstance(x, dict):
+            if x.get("attr") == "axis" and x.get("target") == "fit_settings":
+                yield x
+            for v in x.values():
+                yield from find(v)
+        elif isinstance(x, list):
+            for v in x:
+                yield from find(v)
+
+    (axis,) = list(find(spec))
+    assert {"P", "r"} <= set(axis["options"]) <= set(PDA_AXES)
+    s = Pda2cFitSettings(axis="r")
+    assert (s.x_min, s.x_max) == (-0.4, 0.4)
