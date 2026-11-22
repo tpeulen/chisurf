@@ -71,6 +71,12 @@ COMPANIONS: dict[str, str | dict[str, str]] = {
     "burst_fusion": "bf4",
 }
 
+#: Column names a legacy companion keeps under its historical header: the burst-folder tools that
+#: read a ``.bv4`` look for ``Proximity Ratio Std``, which containers now call ``SD(Proximity Ratio)``.
+LEGACY_COLUMN_NAMES: dict[str, dict[str, str]] = {
+    "bv4": {"SD(Proximity Ratio)": "Proximity Ratio Std"},
+}
+
 #: Every ending the export can write.
 COMPANION_ENDINGS: tuple[str, ...] = tuple(
     sorted(
@@ -428,8 +434,9 @@ def export_legacy(
             )
         sizes[slot] = n_bursts
         merged = grouped.setdefault(slot, {})
+        legacy = LEGACY_COLUMN_NAMES.get(ending, {})
         for j, column in enumerate(columns):
-            merged[column] = matrix[:, j]
+            merged[legacy.get(column, column)] = matrix[:, j]
 
     for (out_run, ending, stem), merged in grouped.items():
         names = list(merged)

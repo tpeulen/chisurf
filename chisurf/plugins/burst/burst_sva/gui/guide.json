@@ -25,7 +25,7 @@
     },
     {
       "title": "Run it",
-      "text": "Every burst is cut, tested, and the result stored beside the bursts (<code>&lt;run&gt;/sva</code>): ndX and the burst table show <b>SVA p</b> and <b>SVA S SD</b>.",
+      "text": "Every burst is cut, tested, and the result stored beside the bursts (<code>&lt;run&gt;/sva</code>): ndX and the burst table show <b>SD(Sapp)</b> and <b>SVA Class</b> (1 static, 0 dynamic, -1 untested).",
       "target": {
         "name": "run"
       },
@@ -42,7 +42,7 @@
     },
     {
       "title": "Above the dashed curve",
-      "text": "Each point is a burst: the scatter of its window S against its S. The orange curve is shot noise; the dashed one is the dispersion every burst of the population shares (φ₀). Red: above the burst's <b>own static bound</b> — the 99 % quantile of static simulations with its window photon numbers and S, scaled by √φ₀. Those bursts changed their S within the burst.",
+      "text": "Each point is a burst: the scatter of its window S against its S. The orange curve is shot noise; the dashed one is the dispersion every burst of the population shares (φ₀). Red: above the burst's <b>own static bound</b> — the 95 % quantile of static simulations with its window photon numbers and S, scaled by √φ₀. Those bursts changed their S within the burst.",
       "target": {
         "name": "sva_plot"
       }

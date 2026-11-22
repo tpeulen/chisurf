@@ -104,7 +104,7 @@ def test_bva_of_the_older_search_is_derived_from_it(box: Path):
     for run, n in ((OLD, N_OLD), (NEW, N_NEW)):
         df, _ = _read_burst_analysis_from_container(Path(run_path(box, run)))
         df["Proximity Ratio Mean"] = np.linspace(0.1, 0.9, n)
-        df["Proximity Ratio Std"] = np.full(n, 0.05)
+        df["SD(Proximity Ratio)"] = np.full(n, 0.05)
         # The analysis folder names the container only: the rows carry the run.
         write_bva_container(df, analysis_folder=box, parameters={"window": 5})
 

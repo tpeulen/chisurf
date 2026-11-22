@@ -39,6 +39,7 @@ saving_projects
 13_burst_identification
 116_more_samples
 117_burst_sva
+119_burst_variance
 118_alternation_fold
 15_background_rates
 22_binned_photon_traces
@@ -208,7 +209,7 @@ irf_estimation
 | [Enderlein MDF & two-focus FCS](05_enderlein_mdf_two_focus_fcs.md) | `core.fluorescence.fcs.enderlein` |
 | [ns-FCS second-order correlation](06_nsfcs_second_order.md) | `core.fluorescence.fcs.correlate.second_order_correlation` |
 | [RCM detection calibration](07_rcm_calibration.md) | `tttrlib.rcm_from_dye_solutions` |
-| [Burst Variance Analysis (BVA)](08_burst_variance_analysis.md) | `tttrlib.BVA`, `burst_bva` plugin |
+| [Burst Variance Analysis (BVA)](08_burst_variance_analysis.md) | `tttrlib.BurstVariance`, `burst_bva` plugin |
 | [Diffusion FCS](09_diffusion_fcs.md) | FCS models + `fcs_correlator` plugin |
 | [Lifetime & anisotropy decay fitting](10_lifetime_anisotropy_fitting.md) | `core.fluorescence.tcspc`, TCSPC models |
 | [Two-colour PDA (PDA2c)](11_pda2c.md) | `tttrlib.Pda`, `core.models.pda2c` |
@@ -217,6 +218,7 @@ irf_estimation
 | [Photon burst identification](13_burst_identification.md) | `TTTR.burst_search`, `burst_selection` |
 | [More samples, processed the same way](116_more_samples.md) | Burst Analysis step 4 (`burst_analysis.more_samples`), `BurstWorkflow.process_more` |
 | [SVA, burst cleanup and burst-wise PDA](117_burst_sva.md) | `burst_sva`, `burst_pda`, `core.fluorescence.burst.{sva,cleanup}` |
+| [Burst variance (BVA and SVA in one tool)](119_burst_variance.md) | `tttrlib.BurstVariance`, `core.fluorescence.burst.variance`, `burst_variance` |
 | [Multi-parameter E–S & correction factors](14_multiparameter_es.md) | `tttrlib.corrected_es`, `fret/calibration.py` |
 | [Background rates](15_background_rates.md) | `burst/background.py`, `burst_background` |
 | [FRET-FCS](16_fret_fcs.md) | FRET-FCCS models + correlator |

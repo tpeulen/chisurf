@@ -1,0 +1,87 @@
+"""The burst variance tool on a real burst run of the simulated µs-ALEX demo: run, store, draw."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from chisurf.plugins.emtk_test_input import Driver
+
+GUI = Path(__file__).parents[1] / "gui"
+
+
+@pytest.fixture(scope="module")
+def run(tmp_path_factory):
+    from chisurf.plugins.burst.burst_sva.tests.demo_run import demo_run
+
+    return demo_run(tmp_path_factory.mktemp("variance"))
+
+
+def test_run_stores_both_analyses_beside_the_bursts(run):
+    from chisurf.core.fluorescence.burst import variance
+    from chisurf.core.fluorescence.burst.table import read_burst_table
+    from chisurf.plugins.burst.burst_variance.gui.app import create_app
+
+    address, setup = run
+    app = create_app()
+    app.model.set_run(address, setup)
+    drv = Driver(app, (1200, 780))
+    drv.draw(2)
+    drv.click(app.item_rects["run"])
+    app.model.wait(600)
+    drv.draw(3)
+    assert app.model.result is not None, app.model.status_text
+    table = read_burst_table(address)
+    n = np.asarray(table["First Photon"]).size
+    for c in variance.COLUMNS:
+        assert c["column"] in table, c["column"]
+        assert np.asarray(table[c["column"]]).size == n, "one row per burst, untested included"
+    for name in (variance.BVA_CLASS, variance.SVA_CLASS):
+        classes = set(np.unique(np.asarray(table[name], float)).tolist())
+        assert classes <= {-1.0, 0.0, 1.0} and (classes & {0.0, 1.0}), name
+    # the legacy and duplicate columns are gone
+    for gone in ("Proximity Ratio Std", "SD(Proximity)", "VA(Proximity)", "SVA p", "SVA chi2"):
+        assert gone not in table, gone
+    # static demo molecules: most tested bursts are inside their 95 % bounds
+    s = app.model.result.summary()
+    assert s["bva"]["tested"] > 20 and s["bva"]["dynamic_fraction"] < 0.3, s
+    assert s["sva"]["tested"] > 20, s
+    assert "BVA:" in app.model.summary_text and "SVA:" in app.model.summary_text
+    for tab in range(3):
+        app.model.tab = tab
+        drv.draw(2)
+    assert app.model.bva_points() and app.model.sva_points() and app.model.joint_points()
+
+
+def test_controls_have_tooltips_and_the_tour_points_at_them(run):
+    sys.modules.pop("test", None)
+    from test.gui.emtk_port_parity import emtk_inventory
+
+    from chisurf.plugins.burst.burst_variance.gui.app import create_app
+
+    app = create_app()
+    app.model.set_run(*run)
+    Driver(app, (1200, 780)).draw(3)
+    assert emtk_inventory(app, (1200, 780))["controls_without_tooltip"] == []
+    for step in json.loads((GUI / "guide.json").read_text())["steps"]:
+        name = (step.get("target") or {}).get("name")
+        if name and name != "workspace_input_rows":
+            assert name in app.item_rects, name
+
+
+def test_cli_prints_and_stores(run, tmp_path):
+    from click.testing import CliRunner
+
+    from chisurf.plugins.burst.burst_variance.cli.main import cli
+
+    address, setup = run
+    setup_file = tmp_path / "setup.json"
+    setup_file.write_text(json.dumps(setup))
+    out = CliRunner().invoke(cli, ["run", address, "--setup", str(setup_file), "--as-json"])
+    assert out.exit_code == 0, out.output
+    summary = json.loads(out.output[out.output.index("{"):])
+    assert summary["bva"]["tested"] > 0 and summary["sva"]["tested"] > 0

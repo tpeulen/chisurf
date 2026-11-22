@@ -59,7 +59,7 @@ $$
 \qquad p = \chi^2_\mathrm{sf}\!\left(\chi^2/\varphi_0,\ \mathrm{dof}\right),
 $$
 
-measured on the bursts of the S selection (default 0.3 ≤ S ≤ 0.75, on the accurate S when
+measured on the bursts of the S selection (default every burst, −0.2 ≤ S ≤ 1.2, on the accurate S when
 [Accurate FRET](accurate_fret.md) stored one). The p-value histogram of the population is then
 flat, with an excess near 0.
 
@@ -68,14 +68,21 @@ flat, with an excess near 0.
 Which bursts are removed is decided as in BVA — by a **static confidence region**, not a
 p-value threshold. Every tested burst is simulated 300 times as a static molecule with its own
 window photon numbers $N_i$ and its own $S$ (binomial), the window-$S$ standard deviation of the
-simulations scaled by $\sqrt{\varphi_0}$, and its 99 % quantile is the burst's **bound**. A burst
+simulations scaled by $\sqrt{\varphi_0}$, and its 95 % quantile (the default) is the burst's **bound**. A burst
 whose window-$S$ SD is above its bound changed its stoichiometry within the burst. The bound
 takes the burst's own window photon numbers into account, which a single shot-noise curve
 $\sqrt{S(1-S)/\langle N\rangle}$ (drawn in the plot for orientation) cannot.
 
+## What is stored
+
+`SD(Sapp)`, the window-$S$ SD, and `SVA Class`: 1 inside the bound, 0 above it, −1 untested
+(fewer than two windows). The windows, the counts and the bound come from the engine BVA uses
+too ([burst variance](burst_variance.md)). $\varphi_0$ and the settings are stored with the
+operation.
+
 ## What it finds
 
-BmrA C436A-L62C, µs-ALEX, 0.3 ≤ S ≤ 0.75 (15 263 bursts): $\varphi_0 = 1.54$, 2.0 % of the
+BmrA C436A-L62C, µs-ALEX, φ₀ population 0.3 ≤ S ≤ 0.75, 99 % region (15 263 bursts): $\varphi_0 = 1.54$, 2.0 % of the
 tested bursts are outside the 99 % static region (309; 2.5 % have $p < 0.01$). The flagged
 bursts have a low median E (0.15 against 0.50 for the rest): FRET bursts with a donor-only
 partner, not a different conformation — which is why the [burst cleanup](burst_cleanup.md)

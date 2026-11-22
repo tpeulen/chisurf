@@ -42,17 +42,21 @@ Static region (the keep rule)
     what the burst cleanup removes. Unlike a p-value threshold it takes the burst's own window
     photon numbers into account, which is what a BVA static line does.
 
-The per-burst columns are declared in ``sva_columns.yaml`` beside this module; the theory page is
-``docs/concepts/sva.md``.
+The windowing, the counts and the static bound are the shared burst-variance engine
+(:mod:`chisurf.core.fluorescence.burst.variance`, ``tttrlib.BurstVariance``) with A = donor
+excitation, B = acceptor excitation. Stored per burst are ``SD(Sapp)`` and ``SVA Class`` (declared
+in ``variance_columns.yaml``). The diagnostics (phi0, flagged fraction, window settings) are the
+operation's parameters. The theory page is ``docs/concepts/sva.md``.
 """
 
 from __future__ import annotations
 
 import dataclasses
-import pathlib
 from collections.abc import Mapping, Sequence
 
 import numpy as np
+
+from chisurf.core.fluorescence.burst import variance
 
 __all__ = [
     "SvaResult",
@@ -79,15 +83,9 @@ ALTERNATION_MIN_PERIOD_S = 1e-6
 PIE_WINDOW_S = 2e-4
 
 
-def _declared_columns() -> list[dict]:
-    import yaml
-
-    path = pathlib.Path(__file__).with_name("sva_columns.yaml")
-    return list(yaml.safe_load(path.read_text(encoding="utf-8"))["columns"])
-
-
-#: ``[{column, source, term, units, description}]`` -- what a stored SVA result holds.
-COLUMNS: list[dict] = _declared_columns()
+#: ``[{column, source, term, units, description}]`` -- what a stored SVA result holds: its two
+#: entries of the unified ``variance_columns.yaml`` (``SD(Sapp)``, ``SVA Class``).
+COLUMNS: list[dict] = variance.columns_of("sva")
 
 
 @dataclasses.dataclass
@@ -123,6 +121,15 @@ class SvaResult:
     def static(self) -> np.ndarray:
         """1 inside the static region (or untested: kept), 0 above the burst's bound."""
         return (~self.outside).astype(float)
+
+    @property
+    def sva_class(self) -> np.ndarray:
+        """Burst classifier: 1 = static burst, 0 = dynamic / flagged burst, -1 = untested."""
+        cls = np.full(self.p.shape, -1.0, dtype=float)
+        tested = self.tested
+        cls[tested & (~self.outside)] = 1.0
+        cls[tested & self.outside] = 0.0
+        return cls
 
     @property
     def outside(self) -> np.ndarray:
@@ -192,6 +199,7 @@ def sva_from_photons(
     width: int,
     n_min: int = 5,
     whole_periods: bool = False,
+    tttr=None,
 ) -> dict[str, np.ndarray]:
     """Window counts and the binomial chi² of every burst.
 
@@ -213,6 +221,12 @@ def sva_from_photons(
         *width* is periods per window: windows start at a burst's first *complete* period, so
         the partial first and last period (cut by the burst search at an arbitrary phase) are
         not counted.
+    tttr : tttrlib.TTTR, optional
+        The stream the indices point into: the windows are cut by ``tttrlib.BurstVariance``.
+        Without it the NumPy implementation of the same windowing runs.
+
+    Windows span the burst's earliest to latest *counted* photon (donor or acceptor
+    excitation); photons in neither stream do not move the window grid.
 
     Returns
     -------
@@ -220,75 +234,24 @@ def sva_from_photons(
         ``chi2``, ``dof``, ``s``, ``s_sd``, ``n_window`` and ``windows`` per burst; NaN (``dof``
         0) where a burst has fewer than two windows of ``n_min`` photons, or ``S`` is 0 or 1.
     """
-    macro = np.asarray(macro, dtype=np.int64)
-    first = np.asarray(first, dtype=np.int64)
-    last = np.asarray(last, dtype=np.int64)
-    n_b = first.size
+    res = variance.burst_variance(
+        first, last, np.asarray(green, bool), np.asarray(red, bool),
+        time_axis=np.asarray(macro, dtype=np.int64), tttr=tttr, mode="time",
+        window_ticks=float(width), align_ticks=1.0 if whole_periods else 0.0,
+        min_photons=int(n_min), min_slices=2, ddof=1,
+    )
+    tested = res.tested
     out = {
-        "chi2": np.full(n_b, np.nan),
-        "dof": np.zeros(n_b, dtype=np.int64),
-        "s": np.full(n_b, np.nan),
-        "s_sd": np.full(n_b, np.nan),
-        "n_window": np.full(n_b, np.nan),
-        "windows": np.zeros(n_b, dtype=np.int64),
-        "window_n": np.zeros(0, dtype=np.int64),
-        "window_owner": np.zeros(0, dtype=np.int64),
+        "chi2": res.chi2,
+        "dof": res.dof,
+        "s": res.ratio,
+        "s_sd": np.where(tested, res.sd, np.nan),
+        "n_window": res.mean_slice_photons,
+        "windows": res.n_slices.astype(np.int64),
+        "window_n": res.slice_photons.astype(np.int64),
+        "window_owner": res.slice_owner.astype(np.int64),
+        "variance": res,
     }
-    if n_b == 0:
-        return out
-    width = int(width)
-    # every photon of every burst, the burst it belongs to and its window
-    length = np.maximum(last - first + 1, 0)
-    burst = np.repeat(np.arange(n_b), length)
-    start = np.repeat(first - np.concatenate(([0], np.cumsum(length)[:-1])), length)
-    photon = np.arange(burst.size) + start
-    t = macro[photon]
-    # earliest/latest photon, not first/last: folded ALEX times are not monotonic in a period
-    t0 = np.zeros(n_b, dtype=np.int64)
-    t1 = np.zeros(n_b, dtype=np.int64)
-    filled = length > 0
-    if filled.any():
-        heads = np.concatenate(([0], np.cumsum(length)[:-1]))[filled]
-        t0[filled] = np.minimum.reduceat(t, heads)
-        t1[filled] = np.maximum.reduceat(t, heads)
-    if whole_periods:
-        t0 = t0 + 1
-    k_all = np.maximum((t1 - t0) // width, 0)
-    window = (t - t0[burst]) // width
-    inside = (window >= 0) & (window < k_all[burst])
-    offset = np.concatenate(([0], np.cumsum(k_all)[:-1]))
-    total = int(k_all.sum())
-    if total == 0:
-        return out
-    key = offset[burst] + window
-    g = np.bincount(key[inside & green[photon]], minlength=total).astype(float)
-    r = np.bincount(key[inside & red[photon]], minlength=total).astype(float)
-    n = g + r
-    owner = np.repeat(np.arange(n_b), k_all)
-    ok = n >= n_min
-    k = np.bincount(owner[ok], minlength=n_b)
-    sum_g = np.bincount(owner[ok], weights=g[ok], minlength=n_b)
-    sum_n = np.bincount(owner[ok], weights=n[ok], minlength=n_b)
-    tested = k >= 2
-    with np.errstate(invalid="ignore", divide="ignore"):
-        p = np.where(tested, sum_g / sum_n, np.nan)
-        s_i = np.where(ok, g / np.where(n > 0, n, 1.0), 0.0)
-        sum_s = np.bincount(owner[ok], weights=s_i[ok], minlength=n_b)
-        sum_s2 = np.bincount(owner[ok], weights=s_i[ok] ** 2, minlength=n_b)
-        var = (sum_s2 - sum_s**2 / np.maximum(k, 1)) / np.maximum(k - 1, 1)
-        pw = p[owner]
-        term = np.where(ok, (g - n * pw) ** 2 / (n * pw * (1.0 - pw)), 0.0)
-    chi2 = np.bincount(owner, weights=np.nan_to_num(term, nan=0.0, posinf=0.0), minlength=n_b)
-    binomial = tested & (p > 0) & (p < 1)
-    out["s"] = p
-    out["s_sd"] = np.where(tested, np.sqrt(np.maximum(var, 0.0)), np.nan)
-    out["n_window"] = np.where(tested, sum_n / np.maximum(k, 1), np.nan)
-    out["windows"] = k.astype(np.int64)
-    out["chi2"] = np.where(binomial, chi2, np.nan)
-    out["dof"] = np.where(binomial, k - 1, 0).astype(np.int64)
-    counted = ok & tested[owner]
-    out["window_n"] = n[counted].astype(np.int64)
-    out["window_owner"] = owner[counted].astype(np.int64)
     return out
 
 
@@ -301,12 +264,14 @@ def static_bound(
     q: float = 0.99,
     n_mc: int = 300,
     seed: int = 11,
+    result: "variance.VarianceResult | None" = None,
 ) -> np.ndarray:
     """Per-burst upper bound (quantile *q*) of the window-S SD of a static molecule.
 
-    Each tested burst is simulated *n_mc* times with its own window photon numbers and its own S
-    (binomial), in burst order from one generator seeded *seed*; the SD (ddof 1) is scaled by
-    ``sqrt(phi0)``, the dispersion every molecule of the population shares.
+    :func:`chisurf.core.fluorescence.burst.variance.static_bound` with the windows of SVA: each
+    tested burst is simulated *n_mc* times with its own window photon numbers and its own S
+    (binomial), the SD (ddof 1) is scaled by ``sqrt(phi0)``, the dispersion every molecule of the
+    population shares.
 
     Parameters
     ----------
@@ -316,28 +281,25 @@ def static_bound(
         Per-burst S (NaN: untested).
     phi0 : float
         Shared dispersion (:func:`quasi_binomial_p`).
+    result : VarianceResult, optional
+        The engine result the windows came from (``sva_from_photons(...)["variance"]``): the
+        bound is then simulated by the same engine (tttrlib when it cut the windows).
 
     Returns
     -------
     ndarray
         The bound per burst (NaN where untested).
     """
-    s = np.asarray(s, dtype=float)
-    bound = np.full(s.size, np.nan)
-    rng = np.random.default_rng(seed)
-    owner = np.asarray(window_owner, dtype=np.int64)
-    n = np.asarray(window_n, dtype=np.int64)
-    if owner.size == 0:
-        return bound
-    starts = np.searchsorted(owner, np.arange(s.size), side="left")
-    stops = np.searchsorted(owner, np.arange(s.size), side="right")
-    scale = np.sqrt(max(float(phi0), 0.0))
-    for b in np.flatnonzero((stops > starts) & np.isfinite(s)):
-        windows = n[starts[b]:stops[b]]
-        g = rng.binomial(np.broadcast_to(windows, (n_mc, windows.size)), s[b])
-        sd = (g / windows).std(axis=1, ddof=1)
-        bound[b] = np.quantile(sd, q) * scale
-    return bound
+    if result is None:
+        s = np.asarray(s, dtype=float)
+        empty = np.full(s.size, np.nan)
+        result = variance.VarianceResult(
+            mean=empty, sd=empty, ratio=s, chi2=empty, n_slices=np.zeros(s.size, np.int64),
+            mean_slice_photons=empty, slice_photons=np.asarray(window_n, np.int64),
+            slice_a=np.zeros(np.size(window_n), np.int64),
+            slice_owner=np.asarray(window_owner, np.int64), ddof=1, engine="numpy",
+        )
+    return variance.static_bound(result, quantile=q, n_mc=n_mc, seed=seed, dispersion=phi0)
 
 
 def quasi_binomial_p(
@@ -442,10 +404,10 @@ def compute_sva(
     setup: Mapping | None = None,
     *,
     periods: int = 2,
-    window_ms: float | None = None,
+    window_ms: float | None = 1.0,
     n_min: int = 5,
-    s_range: Sequence[float] = (0.3, 0.75),
-    quantile: float = 0.99,
+    s_range: Sequence[float] = (-0.2, 1.2),
+    quantile: float = 0.95,
     n_mc: int = 300,
     seed: int = 11,
     tttr=None,
@@ -530,6 +492,7 @@ def compute_sva(
         width,
         n_min,
         whole_periods=fold is not None,
+        tttr=tttr,
     )
     from scipy import stats
 
@@ -540,7 +503,7 @@ def compute_sva(
         )
     p, phi0 = quasi_binomial_p(counts["chi2"], counts["dof"], selected)
     bound = static_bound(counts["window_n"], counts["window_owner"], counts["s"], phi0,
-                         q=quantile, n_mc=n_mc, seed=seed)
+                         q=quantile, n_mc=n_mc, seed=seed, result=counts["variance"])
     parameters = {
         "periods": int(periods),
         "window_ms": None if window_ms is None else float(window_ms),
@@ -553,6 +516,7 @@ def compute_sva(
         "n_mc": int(n_mc),
         "seed": int(seed),
         "keep_rule": "window-S SD inside the static region (quantile of binomial simulations x sqrt(phi0))",
+        "engine": counts["variance"].engine,
         "statistic": "binomial chi2 of donor-excitation photons over windows; quasi-binomial p",
     }
     return SvaResult(

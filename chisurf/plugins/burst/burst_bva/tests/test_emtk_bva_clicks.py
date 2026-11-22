@@ -333,7 +333,7 @@ def test_a_burst_run_picked_in_the_input_section_runs_and_its_result_goes_back(
     assert not [d for d in dataset_objects() if getattr(d, "result_of", "") == burst_run.unique_identifier]
     from test.gui.burst_workspace import run_columns
 
-    assert {"Proximity Ratio Mean", "Proximity Ratio Std"} <= set(run_columns(burst_run.address))
+    assert {"Proximity Ratio Mean", "SD(Proximity Ratio)"} <= set(run_columns(burst_run.address))
 
 
 def test_open_in_hands_the_run_over_as_the_input_section_does(app, burst_run):

@@ -120,7 +120,7 @@ def test_actual_worker_rows_static_line_and_photons_survive_host_views(tmp_path,
         app.controller.poll()
         assert app.model.df is not None, app.model.status_text
         mean = numeric_column(app.model.df, "Proximity Ratio Mean").copy()
-        sd = numeric_column(app.model.df, "Proximity Ratio Std").copy()
+        sd = numeric_column(app.model.df, "SD(Proximity Ratio)").copy()
         settings = copy.deepcopy(app.model.bva_settings())
         raw = app.model.tttrs["m000.spc"]
         micro = np.asarray(raw.micro_times).copy()
@@ -134,7 +134,7 @@ def test_actual_worker_rows_static_line_and_photons_survive_host_views(tmp_path,
             np.testing.assert_array_equal(
                 numeric_column(app.model.df, "Proximity Ratio Mean"), mean
             )
-            np.testing.assert_array_equal(numeric_column(app.model.df, "Proximity Ratio Std"), sd)
+            np.testing.assert_array_equal(numeric_column(app.model.df, "SD(Proximity Ratio)"), sd)
             np.testing.assert_array_equal(raw.micro_times, micro)
             np.testing.assert_array_equal(raw.routing_channels, channels)
             assert app.model.bva_settings() == settings

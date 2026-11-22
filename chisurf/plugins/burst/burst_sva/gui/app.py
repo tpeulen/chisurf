@@ -42,12 +42,12 @@ class SvaModel(RunStepModel):
     def __init__(self) -> None:
         super().__init__()
         self.periods = 2
-        self.window_ms = 0.0
+        self.window_ms = 1.0
         self.fold_alternation = True
         self.n_min = 5
-        self.s_lo = 0.3
-        self.s_hi = 0.75
-        self.quantile = 0.99
+        self.s_lo = -0.2
+        self.s_hi = 1.2
+        self.quantile = 0.95
         self.alpha = 0.01
         self.summary_text = ""
         #: Whether :meth:`compute` stores the result beside the bursts.

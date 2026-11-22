@@ -78,6 +78,7 @@ burst_2cde
 burst_fusion
 bva
 sva
+burst_variance
 burst_cleanup
 recurrence
 pda2c

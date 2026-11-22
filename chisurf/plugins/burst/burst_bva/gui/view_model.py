@@ -282,7 +282,7 @@ class BvaViewModel(WindowsPreflightMixin):
 
     @staticmethod
     def valid_bursts(table: Any) -> tuple[np.ndarray, np.ndarray]:
-        std = numeric_column(table, "Proximity Ratio Std")
+        std = numeric_column(table, "SD(Proximity Ratio)")
         keep = std > 0.0
         return numeric_column(table, "Proximity Ratio Mean")[keep], std[keep]
 

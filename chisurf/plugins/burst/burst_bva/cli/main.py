@@ -109,7 +109,7 @@ def compute(
     for line in window_warnings(tttrs, gates_record(detectors, settings.micro_time_resolution_ps), detectors):
         click.echo(f"warning: {line}", err=True)
 
-    n_valid = int((numeric_column(df_v, "Proximity Ratio Std") > 0.0).sum())
+    n_valid = int((numeric_column(df_v, "SD(Proximity Ratio)") > 0.0).sum())
     click.echo(f"Valid bursts (Std > 0): {n_valid} / {row_count(df_v)} total")
 
     click.echo(

@@ -33,14 +33,14 @@
       ]},
       {"type": "value", "attr": "quantile", "label": "Static region", "kind": "float", "style": "spin",
        "minimum": 0.5, "maximum": 0.9999, "decimals": 4, "step": 0.005,
-       "description": "The static region: a burst is flagged (red; removed by the Burst cleanup step) when its window-S SD is above this quantile of static simulations with its own window photon numbers and S, scaled by sqrt(phi0). 0.99 = the 99 % region."},
+       "description": "The static region: a burst is flagged (red; removed by the Burst cleanup step) when its window-S SD is above this quantile of static simulations with its own window photon numbers and S, scaled by sqrt(phi0). 0.95 = the 95 % region."},
       {"type": "value", "attr": "alpha", "label": "Report p below", "kind": "float", "style": "spin",
        "minimum": 0.0001, "maximum": 0.5, "decimals": 4, "step": 0.005,
        "description": "The summary also counts the bursts whose quasi-binomial p-value is below this (reported, not used to flag)."}
     ]},
     {"type": "button_row", "buttons": [
       {"action": "run", "label": "Run SVA", "icon": "▶", "role": "primary",
-       "description": "Cut every burst into windows, compute its chi-square and p-value, and store the result beside the bursts (<run>/sva): the burst table and ndX show SVA chi2, SVA p, SVA S SD. Next does the same."}
+       "description": "Cut every burst into windows, compute its chi-square and p-value, and store the result beside the bursts (<run>/sva): the burst table and ndX show SD(Sapp) and SVA Class (1 static, 0 dynamic, -1 untested). Next does the same."}
     ]},
     {"type": "info", "source": "summary_text",
      "description": "Tested and flagged bursts of the population, the dispersion phi0 and the window length the run used."},

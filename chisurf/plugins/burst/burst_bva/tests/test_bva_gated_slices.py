@@ -53,7 +53,7 @@ def test_bva_agrees_with_slices_of_the_gated_photons():
     out = compute_bva(table, {"m": stream}, [0], [(0, 99)], [1], [(0, 99)],
                       minimum_window_length=0.0, number_of_photons_per_slice=5)
     mean = np.asarray(out["Proximity Ratio Mean"], dtype=float)
-    sd = np.asarray(out["Proximity Ratio Std"], dtype=float)
+    sd = np.asarray(out["SD(Proximity Ratio)"], dtype=float)
     micro, routing = np.asarray(stream.micro_times), np.asarray(stream.routing_channels)
     gated = micro <= 99
     for b in range(first.size):

@@ -46,15 +46,18 @@ quasi-binomial p-values of the population — flat, with an excess near 0.
 | setting | default | meaning |
 |---|---|---|
 | Periods per window | 2 | µs-ALEX: whole alternation periods per window (200 µs at 100 µs) |
-| Window length | 0 (= periods) | a time instead; µs-ALEX rounds it up to whole periods, PIE default 0.2 ms |
+| Window length | 1 ms | a time; µs-ALEX rounds it up to whole periods (0 = use the periods; PIE then 0.2 ms) |
 | Min photons per window | 5 | fewer: the window is not counted |
-| S from … to | 0.3 – 0.75 | the population φ₀ is measured on |
-| Static region | 0.99 | quantile of the per-burst static simulations that flags a burst |
+| S from … to | −0.2 – 1.2 (every burst) | the population φ₀ is measured on |
+| Static region | 0.95 | quantile of the per-burst static simulations that flags a burst |
 | Report p below | 0.01 | also counted in the summary (reported, not used to flag) |
 
-Stored columns: **SVA chi2**, **SVA dof**, **SVA p**, **SVA p (binomial)**, **SVA bound**,
-**SVA static**, **SVA S**, **SVA S SD**, **SVA N window**, **SVA windows** — in ndX beside every
-other burst property (gate on *SVA static* = 1, plot *SVA S SD* against *SVA S*).
+Stored columns: **SD(Sapp)** (the scatter of the window S) and **SVA Class** (1 static, 0
+dynamic, −1 untested). ndX shows them beside every other burst property; its *SVA Static* cut
+template gates on *SVA Class* = 1. φ₀, the quantile and the window settings are stored with the
+operation. The figure above was made with the earlier defaults (population 0.3–0.75, 99 %
+region). The [burst variance](119_burst_variance.md) tool runs SVA together with BVA on the same
+engine ([theory](../concepts/burst_variance.md)).
 
 ## 2. Burst cleanup
 
@@ -108,7 +111,7 @@ from chisurf.plugins.burst.burst_pda.core import run_pda
 run = "m_alex.pto/cusum_All 0.1500#60"
 result = sva.compute_sva(run)                 # setup: the one the container stores
 sva.write_sva(run, result)
-kept = cleanup.compute_cleanup(run)          # reads SVA static, 2CDE (computed if missing)
+kept = cleanup.compute_cleanup(run)          # reads SVA Class, 2CDE (computed if missing)
 cleanup.write_cleanup(run, kept)
 pda = run_pda(run, r0=49.3)                  # selection -> windows -> 1, 2, 3 states -> session
 print([f["chi2r"] for f in pda.summaries], pda.session)

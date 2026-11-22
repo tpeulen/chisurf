@@ -120,7 +120,7 @@ def test_bva_computes_over_the_container(analysed):
     )
 
     assert row_count(out) == n_bursts
-    std = np.asarray(out["Proximity Ratio Std"], dtype=float)
+    std = np.asarray(out["SD(Proximity Ratio)"], dtype=float)
     assert int(np.sum(std > 0)) > n_bursts // 2
 
 

@@ -119,7 +119,7 @@ def test_bva_reports_a_sensible_proximity_ratio(workflow):
     bursts = workflow.select_bursts(handles, min_photons=20)
 
     bva = bursts.bva()
-    assert {"Proximity Ratio Mean", "Proximity Ratio Std"} <= set(column_names(bva.table))
+    assert {"Proximity Ratio Mean", "SD(Proximity Ratio)"} <= set(column_names(bva.table))
     assert 0.0 < bva.mean_proximity_ratio < 1.0
     assert 0.0 <= bva.dynamic_fraction <= 1.0
 

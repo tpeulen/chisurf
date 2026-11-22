@@ -30,16 +30,16 @@ def test_compute_bva_twice_on_the_same_table(tmp_path):
     first = compute_bva(table, tttrs, **kwargs)
     assert list(column_names(table)) == before  # the input is untouched
     second = compute_bva(table, tttrs, **{**kwargs, "number_of_photons_per_slice": 12})
-    assert "Proximity Ratio Std" in column_names(second)
+    assert "SD(Proximity Ratio)" in column_names(second)
     assert not np.allclose(
-        np.asarray(first["Proximity Ratio Std"], float),
-        np.asarray(second["Proximity Ratio Std"], float),
+        np.asarray(first["SD(Proximity Ratio)"], float),
+        np.asarray(second["SD(Proximity Ratio)"], float),
         equal_nan=True,
     )
     again = compute_bva(first, tttrs, **kwargs)  # a table that already has the columns
-    assert list(column_names(again)).count("Proximity Ratio Std") == 1
+    assert list(column_names(again)).count("SD(Proximity Ratio)") == 1
     assert np.allclose(
-        np.asarray(again["Proximity Ratio Std"], float),
-        np.asarray(first["Proximity Ratio Std"], float),
+        np.asarray(again["SD(Proximity Ratio)"], float),
+        np.asarray(first["SD(Proximity Ratio)"], float),
         equal_nan=True,
     )

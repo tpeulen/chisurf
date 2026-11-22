@@ -31,7 +31,7 @@ the population shares, `φ₀ = median(chi2/dof) / median(chi2_dof)/dof` over th
 As in BVA, a burst is held against a **static confidence region** rather than a p-value
 threshold: it is simulated 300 times as a static molecule with its *own* window photon
 numbers `N_i` and its *own* S (binomial), the window-S SD of the simulations is scaled by
-`sqrt(φ₀)`, and its 99 % quantile (*Static region*) is the burst's bound. Above it, the
+`sqrt(φ₀)`, and its *Static region* quantile (default 95 %) is the burst's bound. Above it, the
 stoichiometry changed inside the burst: flagged (red), and removed by the **Burst cleanup**.
 The p-value is still computed and reported (*Report p below*).
 
@@ -43,19 +43,22 @@ The p-value is still computed and reported (*Report p below*).
 - **p-values**: flat for a population of constant-S molecules; the excess at small p is the
   bursts that are not.
 
-On a real µs-ALEX measurement (BmrA C436A-L62C, 0.3 ≤ S ≤ 0.75) 2.0 % of the population is
+On a real µs-ALEX measurement (BmrA C436A-L62C, φ₀ population 0.3 ≤ S ≤ 0.75, 99 % region) 2.0 % of the population is
 outside the static region (309 of 15 256; 2.5 % have p < 0.01), and the flagged bursts have a
 low median E (0.15 against 0.50): FRET bursts with a donor-only partner, not a different
 conformation.
 
 ## Where the result goes
 
-`<run>/sva` beside the bursts, one row per burst: **SVA chi2**, **SVA dof**, **SVA p**,
-**SVA p (binomial)**, **SVA bound**, **SVA static** (1 inside the region), **SVA S**, **SVA S SD**, **SVA N window**, **SVA windows** (NaN where a
-burst could not be tested). The burst table and ndX show them; the **Burst cleanup** step
-removes the flagged bursts before PDA.
+`<run>/sva` beside the bursts, one row per burst: **SD(Sapp)** (the scatter of the window
+stoichiometry) and **SVA Class** (1 static, 0 dynamic: above the burst's static bound, -1
+untested: fewer than two windows). The diagnostics (φ₀, the window settings, the quantile) are
+stored with the operation, not as columns. The burst table and ndX show the two columns; ndX's
+*static SVA* cut selects `SVA Class == 1`, and the **Burst cleanup** step removes the dynamic
+bursts before PDA. The [Burst variance](docs/concepts/burst_variance.md) tool runs SVA together
+with BVA on the same engine.
 
-Headless: `csc burst-sva run m.pto/<run>`.
+Headless: `csc sva run m.pto/<run>` (SVA only) or `csc variance run m.pto/<run>` (BVA and SVA).
 
 ## Further reading
 

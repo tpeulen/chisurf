@@ -46,6 +46,7 @@ from wsgiref.simple_server import WSGIRequestHandler, WSGIServer, make_server
 import numpy as np
 
 from chisurf.core.datastore import (
+    column_names,
     numeric_column,
     row_count,
 )
@@ -242,7 +243,7 @@ class Bva:
     Attributes
     ----------
     table : tttrlib.DataStore
-        Per-burst table with ``Proximity Ratio Mean`` / ``Proximity Ratio Std``.
+        Per-burst table with ``Proximity Ratio Mean`` / ``SD(Proximity Ratio)``.
     photons_per_slice : int
         Photons per sub-burst slice used for the shot-noise static line.
     warnings : list of str
@@ -261,20 +262,18 @@ class Bva:
 
     @property
     def dynamic_fraction(self) -> float:
-        """Fraction of bursts above the shot-noise static line (dynamics)."""
-        from chisurf.plugins.burst.burst_bva.core.computation import (
-            compute_static_bva_line,
-        )
+        """Fraction of the tested bursts that are dynamic (``BVA Class`` 0).
 
-        grid = np.linspace(0.001, 0.999, 200)
-        _, static_std = compute_static_bva_line(grid, self.photons_per_slice)
-        means = numeric_column(self.table, "Proximity Ratio Mean")
-        stds = numeric_column(self.table, "Proximity Ratio Std")
-        expected = np.interp(means, grid, static_std)
-        valid = ~np.isnan(means) & ~np.isnan(stds)
-        if not valid.any():
+        A burst is dynamic when its SD is above its own static bound (the 95 % quantile of
+        binomial simulations with its slice photon numbers), not merely above the mean
+        shot-noise line, which half of all static bursts exceed.
+        """
+        from chisurf.core.fluorescence.burst import variance
+
+        if variance.BVA_CLASS not in column_names(self.table):
             return 0.0
-        return float(np.mean(stds[valid] > expected[valid]))
+        fraction = variance.summary(numeric_column(self.table, variance.BVA_CLASS))["dynamic_fraction"]
+        return 0.0 if not np.isfinite(fraction) else float(fraction)
 
     def plot(self, ax: Any = None) -> Any:
         """Draw the BVA scatter with the shot-noise static line.
@@ -288,7 +287,7 @@ class Bva:
         ax = _panel(ax, (600, 500))
         ax.scatter(
             numeric_column(self.table, "Proximity Ratio Mean"),
-            numeric_column(self.table, "Proximity Ratio Std"),
+            numeric_column(self.table, "SD(Proximity Ratio)"),
             size=2.5,
             alpha=0.35,
             color="#1f77b4",

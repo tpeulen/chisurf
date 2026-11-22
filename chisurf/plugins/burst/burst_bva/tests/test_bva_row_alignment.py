@@ -78,7 +78,7 @@ def test_results_keep_their_own_row(photons, interleaved_table):
     )
 
     means = numeric_column(result, "Proximity Ratio Mean")
-    stds = numeric_column(result, "Proximity Ratio Std")
+    stds = numeric_column(result, "SD(Proximity Ratio)")
 
     assert len(means) == row_count(interleaved_table)
     assert np.isnan(means[1]) and np.isnan(means[3])
@@ -115,28 +115,17 @@ def test_the_whole_burst_is_used(photons, interleaved_table):
 
 def test_bva_converts_gate_for_each_measurement(monkeypatch):
     """A gate recorded at 8 ps selects the same interval in 8 and 32 ps data."""
+    from chisurf.plugins.burst.burst_bva.core import computation
+
     seen = []
+    real = computation._stream_mask
 
-    class Engine:
-        def __init__(self, tttr):
-            self.tttr = tttr
+    def spy(tttr, channels, ranges):
+        if list(channels) == [0, 8]:  # the donor stream
+            seen.append((tttr.header.micro_time_resolution, ranges))
+        return real(tttr, channels, ranges)
 
-        def set_donor(self, channels, ranges):
-            seen.append((self.tttr.header.micro_time_resolution, ranges))
-
-        def set_acceptor(self, channels, ranges):
-            pass
-
-        def compute(self, bursts, count, window):
-            pass
-
-        def get_proximity_ratio_mean(self):
-            return [0.5]
-
-        def get_proximity_ratio_std(self):
-            return [0.1]
-
-    monkeypatch.setattr(tttrlib, "BVA", Engine)
+    monkeypatch.setattr(computation, "_stream_mask", spy)
     tttrs = {}
     for name, resolution in (("fine", 8e-12), ("coarse", 32e-12)):
         tttr = tttrlib.TTTR()
@@ -148,5 +137,6 @@ def test_bva_converts_gate_for_each_measurement(monkeypatch):
         "Last Photon": np.array([1, 1]),
     })
     compute_bva(table, tttrs, donor_micro_time_ranges=[(40, 79)],
-                acceptor_micro_time_ranges=[(40, 79)], micro_time_resolution_ps=8)
+                acceptor_micro_time_ranges=[(40, 79)], micro_time_resolution_ps=8,
+                number_of_photons_per_slice=5)
     assert [ranges for _, ranges in seen] == [[(40, 79)], [(10, 19)]]

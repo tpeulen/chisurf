@@ -60,7 +60,11 @@ BURST_COLUMN_UNITS: dict[str, str] = {
     "Fused Bursts": "counts",
     "Fusion Group Size": "counts",
     "Proximity Ratio Mean": "dimensionless",
-    "Proximity Ratio Std": "dimensionless",
+    "Proximity Ratio Std": "dimensionless",  # containers written before SD(Proximity Ratio)
+    "SD(Proximity Ratio)": "dimensionless",
+    "BVA Class": "dimensionless",
+    "SD(Sapp)": "dimensionless",
+    "SVA Class": "dimensionless",
     "Confidence (sigma)": "dimensionless",
     # A 2CDE value is a score on a fixed scale (~10 for a static burst), not a
     # measurement in anything -- which is `dimensionless`, and is a different

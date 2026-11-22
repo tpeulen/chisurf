@@ -9,6 +9,15 @@ timestamp: '2026-07-05T00:00:00Z'
 
 ## Where to pick this up
 
+**Burst variance: BVA and SVA on one engine (2026-11-22).** `tttrlib.BurstVariance` slices and
+bounds both; `core/fluorescence/burst/variance.py` drives it (NumPy twin until the arm64 env has
+the build); BVA (`burst_bva/core/computation.py`) and SVA (`core/fluorescence/burst/sva.py`) store
+two columns each (`SD(Proximity Ratio)` + `BVA Class`, `SD(Sapp)` + `SVA Class`, declared in
+`variance_columns.yaml`); the `burst_variance` plugin runs both. Next: the hub step replacing
+2.2 BVA / 2.4 SVA, install of the tttrlib build, the SVA default window, a background-aware BVA
+bound — ordered, with measurements and the blocked sites, in
+[PRD-162](../prds/prd-162.md) "Where to pick this up".
+
 **µs-ALEX alternation folded out by default (2026-11-16).** Owner: "folding out the alternation
 should always be done, should be the default way of processing ALEX data, in tttrlib as well as
 chisurf." Kernel: tttrlib `AlternationFold` (header-only `modules/core/include/AlternationFold.h`)

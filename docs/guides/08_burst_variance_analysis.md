@@ -32,8 +32,13 @@ line.
 BVA reads the `.bur` tables of a burst folder together with the companion
 directories whose names end in `4`, or a `.pto` container.
 
-The engine is the `tttrlib.BVA` burst feature (parallel over bursts); the
-`burst_bva` plugin wraps it. Open it as step **4. Burst BVA** of
+The engine is `tttrlib.BurstVariance`, the slicing engine BVA shares with SVA (parallel over
+bursts; see [burst variance](../concepts/burst_variance.md)); the `burst_bva` plugin wraps it.
+Per burst it stores `Proximity Ratio Mean`, `SD(Proximity Ratio)` and `BVA Class` (1 static: SD
+within the burst's own 95 % static bound, 0 dynamic, −1 untested: fewer than two slices). Photon
+slices are cut from the gated donor and acceptor photons, without the trailing partial slice; time
+slices are a fixed grid from the burst's first photon. The
+[Burst Variance](119_burst_variance.md) tool runs BVA and SVA together. Open it as step **4. Burst BVA** of
 **Spectroscopy → Single-Molecule → Burst Analysis** — the burst folder and detector setup of step
 2 carry over. It has no menu entry of its own; `python -m chisurf.emtk --plugin burst_bva`
 opens it alone.
@@ -110,8 +115,10 @@ deviation 0.161; the static line at $p = 0.5$, $n = 5$ is 0.2236
 ($\sqrt{0.25/5}$).
 
 From the guided workflow: `bursts.bva("G|G", "R|G", photons_per_slice=5)`
-returns a `Bva` result with `.dynamic_fraction` and `.plot()` (0.423 for
-`m000`–`m002.spc` searched with `min_photons=20`). `.plot()` returns a figure
+returns a `Bva` result with `.dynamic_fraction` and `.plot()`. The dynamic fraction is the
+share of tested bursts with `BVA Class` 0: 0.060 for the static dsDNA of `m000`–`m002.spc`
+searched with `min_photons=20` (480 bursts), close to the 5 % a 95 % bound gives for static
+molecules; 31 % of the same bursts lie above the *mean* shot-noise line. `.plot()` returns a figure
 panel that needs no GUI: `bursts.bva(...).plot().figure.save("bva.png")` writes
 the PNG, and a notebook shows it inline.
 
@@ -130,7 +137,10 @@ Burst Variance Analysis.
 
 ## See also
 
-- Engine `tttrlib.BVA` (base class `tttrlib.BurstFeature`); plugin `chisurf/plugins/burst/burst_bva/`.
+- Engine `tttrlib.BurstVariance` (base class `tttrlib.BurstFeature`); `tttrlib.BVA` remains the
+  standalone feature below. Plugin `chisurf/plugins/burst/burst_bva/`.
+- [Burst variance analysis](../concepts/burst_variance.md): the shared engine, the per-burst
+  bound and the classes.
 - The kernel-density dynamics test: [FRET-2CDE](01_fret_2cde.md).
 
 ## Known defects

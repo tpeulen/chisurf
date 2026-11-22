@@ -177,6 +177,15 @@ window* {cite}`torella2011`. Filtered FCS {cite}`felekyan2012` and ns-FCS
 {cite}`nettels2007` cover the faster decades; recurrence analysis
 {cite}`hoffmann2011` and binned-trace HMMs cover the slower ones.
 
+## Per-burst classification
+
+The static line is the *mean* scatter of a static molecule, so about half of all static bursts
+lie above it, and the fewer slices a burst has the further. ChiSurf therefore classifies each
+burst against its own **static bound**: the 95 % quantile of the SD of binomial simulations with
+the burst's slice photon numbers and proximity ratio. `BVA Class` is 1 (static), 0 (dynamic) or
+−1 (untested), stored beside `SD(Proximity Ratio)`; see
+[burst variance](burst_variance.md) for the engine BVA shares with [SVA](sva.md).
+
 ## See also
 
 - µs-ALEX: time windows run on the [folded clock](alternation_fold.md) by default.

@@ -288,7 +288,11 @@ def compute_cleanup(
         "duration": np.asarray(table["Duration (ms)"], dtype=float),
     }
     if use_sva:
-        if "SVA static" in table:
+        if "SVA Class" in table:
+            # SVA Class: 1 = static, 0 = dynamic / outside, -1 = untested (kept)
+            cls = np.asarray(table["SVA Class"], dtype=float)
+            values["sva_static"] = (cls != 0.0).astype(float)
+        elif "SVA static" in table:
             values["sva_static"] = np.asarray(table["SVA static"], dtype=float)
         else:
             from . import sva

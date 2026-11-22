@@ -93,7 +93,7 @@ def test_native_bva_runs_backend_and_updates_plot(tmp_path, monkeypatch):
     model.auto_update = False
     model.set_folder(tmp_path)
     ctrl = BvaController(model)
-    table = pd.DataFrame({"Proximity Ratio Mean": [0.5], "Proximity Ratio Std": [0.1]})
+    table = pd.DataFrame({"Proximity Ratio Mean": [0.5], "SD(Proximity Ratio)": [0.1]})
     monkeypatch.setattr(core, "read_burst_analysis", lambda *a, **k: (table, {}))
     settings = []
     monkeypatch.setattr(core, "compute_bva", lambda df, tttrs, **kw: settings.append(kw) or df)

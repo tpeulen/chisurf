@@ -76,8 +76,8 @@ def _std(df):
     from chisurf.core.datastore import column_names
 
     return (
-        np.asarray(df["Proximity Ratio Std"], float)
-        if "Proximity Ratio Std" in column_names(df)
+        np.asarray(df["SD(Proximity Ratio)"], float)
+        if "SD(Proximity Ratio)" in column_names(df)
         else None
     )
 

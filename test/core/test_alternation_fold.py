@@ -204,19 +204,28 @@ def test_cross_correlation_of_the_two_excitations_on_the_folded_clock():
     assert np.nanmean(g_r[short_r]) < 0.2 * np.nanmean(g_f[short_f])
 
 
-def test_bva_time_windows_run_on_the_folded_clock():
-    from chisurf.plugins.burst.burst_bva.core.computation import _folded_stream
+def test_bva_time_windows_run_on_the_folded_clock(monkeypatch):
+    """BVA cuts its time windows on the folded clock, in folded ticks of real seconds."""
+    from chisurf.core.fluorescence.burst import variance
+    from chisurf.plugins.burst.burst_bva.core.computation import compute_bva
 
-    stream, _ = simulate(n_bursts=10, efficiencies=(0.5,))
-    donor_only = stream[np.flatnonzero((np.asarray(stream.micro_times) >= PROMPT[0])
-                                       & (np.asarray(stream.micro_times) <= PROMPT[1])).astype(np.int32)]
+    stream, table = simulate(n_bursts=10, efficiencies=(0.5,))
+    seen = {}
+    real = variance.burst_variance
+
+    def spy(*args, **kwargs):
+        seen.update(kwargs)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(variance, "burst_variance", spy)
+    window_s = 0.2 * P * TICK  # a fifth of the period: empty on the raw clock half the time
+    out = compute_bva(table, {"m": stream}, donor_channels=[1], donor_micro_time_ranges=[PROMPT],
+                      acceptor_channels=[0], acceptor_micro_time_ranges=[PROMPT],
+                      minimum_window_length=window_s, number_of_photons_per_slice=-1)
     fold = AlternationFold.from_windows(P, [PROMPT])
-    out = _folded_stream(donor_only, fold)
-    assert out.header.macro_time_resolution == pytest.approx(TICK * fold.tick_scale)
-    assert np.all(np.diff(np.asarray(out.macro_times).astype(np.int64)) >= 0)
-    span_raw = int(donor_only.macro_times[-1]) - int(donor_only.macro_times[0])
-    span_f = int(out.macro_times[-1]) - int(out.macro_times[0])
-    assert abs(span_f * fold.tick_scale - span_raw) < 3 * P
+    np.testing.assert_array_equal(seen["time_axis"], fold.fold_tttr(stream))
+    assert seen["window_ticks"] == pytest.approx(window_s / (TICK * fold.tick_scale))
+    assert np.isfinite(np.asarray(out["SD(Proximity Ratio)"], float)).any()
 
 
 # -- guardrail: no alternation states by default ------------------------------------------------ #

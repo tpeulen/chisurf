@@ -558,7 +558,7 @@ def test_three_analyses_land_in_one_container(measurement: Path, tmp_path: Path)
             {
                 "First File": [source] * 20,
                 "Proximity Ratio Mean": np.linspace(0, 1, 20),
-                "Proximity Ratio Std": np.linspace(0, 0.1, 20),
+                "SD(Proximity Ratio)": np.linspace(0, 0.1, 20),
             }
         ),
         parameters={"window": 5},

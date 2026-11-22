@@ -24,9 +24,9 @@ def cli():
 @click.option("--fold-alternation/--no-fold-alternation", default=True, show_default=True,
               help="µs-ALEX: windows on the folded clock (still whole periods; no effect on PIE).")
 @click.option("--n-min", type=int, default=5, show_default=True, help="Fewest photons per window.")
-@click.option("--s-range", nargs=2, type=float, default=(0.3, 0.75), show_default=True,
+@click.option("--s-range", nargs=2, type=float, default=(-0.2, 1.2), show_default=True,
               help="Population the dispersion phi0 is measured on (accurate S when stored).")
-@click.option("--quantile", type=float, default=0.99, show_default=True,
+@click.option("--quantile", type=float, default=0.95, show_default=True,
               help="Static region: quantile of the per-burst static simulations (flags a burst above it).")
 @click.option("--alpha", type=float, default=0.01, show_default=True, help="Also count bursts with p below it.")
 @click.option("--setup", "setup_file", type=click.Path(exists=True), default=None,
@@ -41,7 +41,8 @@ def run_command(run, periods, window_ms, fold_alternation, n_min, s_range, quant
     tested against a binomial with the burst's own S (p-value against the dispersion the
     population shares, quasi-binomial), and held against the burst's static bound (the
     quantile of static simulations with its own window photon numbers). The result goes beside the bursts as
-    ``<run>/sva`` (columns SVA chi2, SVA dof, SVA p, SVA S SD, ...), which ndX shows.
+    ``<run>/sva`` (columns SD(Sapp) and SVA Class), which ndX shows; the diagnostics (phi0, the
+    window settings) are the operation's parameters.
     """
     from chisurf.core.fluorescence.burst import sva
 

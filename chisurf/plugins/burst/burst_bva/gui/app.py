@@ -773,11 +773,6 @@ class BurstBvaGui:
             implot.setup_axis_limits(implot.AXIS_X1, -0.05, 1.05)
             implot.setup_axis_limits(implot.AXIS_Y1, -0.01, 0.44)
 
-            # Static line
-            if self.model.show_static_line and "static_x" in plot_data:
-                implot.set_next_line_style((255, 107, 107, 255), 2.5)
-                implot.plot_line("Static line", plot_data["static_x"], plot_data["static_y"])
-
             # Data
             if plot_data.get("has_data"):
                 # The bursts as a 2D histogram: thousands of circles were unreadable (overlapping)
@@ -791,6 +786,12 @@ class BurstBvaGui:
                         "Bursts", grid, rows, cols, 0.0, 0.0, None, bounds[0], bounds[1]
                     )
 
+            # Static line (drawn after the heatmap so the tiles don't occlude the line)
+            if self.model.show_static_line and "static_x" in plot_data:
+                implot.set_next_line_style((255, 107, 107, 255), 2.5)
+                implot.plot_line("Static line", plot_data["static_x"], plot_data["static_y"])
+
+            if plot_data.get("has_data"):
                 # Profile mean
                 prof_x = plot_data.get("profile_x")
                 prof_y = plot_data.get("profile_mean")

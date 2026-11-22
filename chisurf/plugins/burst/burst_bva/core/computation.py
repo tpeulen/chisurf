@@ -26,9 +26,11 @@ except ImportError:
 
 import tttrlib
 
-# The shot-noise static line has one home: the core burst package. It is
-# re-exported here because callers (the GUI tool, the burst-analysis workflow)
-# reach for it next to ``compute_bva``.
+# The mean shot-noise line (the plotted static line) has one home: the core
+# burst package. It is re-exported here because callers (the GUI tool, the
+# burst-analysis workflow) reach for it next to ``compute_bva``. The per-burst
+# static *bound* the BVA class is read against is
+# :func:`chisurf.core.fluorescence.burst.variance.static_bound`.
 from chisurf.core.fluorescence.burst.bva import compute_static_bva_line
 
 __all__ = [
@@ -193,48 +195,20 @@ def _read_strided(path: pathlib.Path, row_stride: int) -> Any:
     return store_from_arrays(columns)
 
 
-def _gated_photons(tttr, donor_channels, donor_ranges, acceptor_channels, acceptor_ranges) -> np.ndarray:
-    """Indices of the photons in the donor or the acceptor stream (channel and inclusive
-    micro-time range), sorted: the photons BVA slices."""
+def _stream_mask(tttr, channels, ranges) -> np.ndarray:
+    """Per photon: in *channels* and inside one of the inclusive micro-time *ranges* (none: all)."""
     routing = np.asarray(tttr.routing_channels)
-    micro = np.asarray(tttr.micro_times)
-    keep = np.zeros(routing.size, dtype=bool)
-    for channels, ranges in ((donor_channels, donor_ranges), (acceptor_channels, acceptor_ranges)):
-        on = np.isin(routing, list(channels))
-        if ranges:
-            inside = np.zeros(routing.size, dtype=bool)
-            for lo, hi in ranges:
-                inside |= (micro >= lo) & (micro <= hi)
-            on &= inside
-        keep |= on
-    return np.flatnonzero(keep).astype(np.int64)
+    on = np.isin(routing, list(channels))
+    if ranges:
+        micro = np.asarray(tttr.micro_times)
+        inside = np.zeros(routing.size, dtype=bool)
+        for lo, hi in ranges:
+            inside |= (micro >= lo) & (micro <= hi)
+        on &= inside
+    return on
 
 
-def _folded_stream(stream, fold):
-    """*stream* (donor-excitation photons of an ALEX-converted measurement) on the folded clock.
-
-    Time windows then cover donor-excitation time only -- on the raw clock a window shorter than
-    the alternation period falls into the acceptor half and stays empty -- and stay real seconds:
-    the folded stream's macro-time resolution is ``tick_scale`` times the raw one. Photon slices
-    are unchanged (the donor and acceptor photons share one excitation slot, so their order is
-    kept). A stream whose photons fold out of order (gates in different slots) is left unfolded.
-    """
-    folded = fold.fold_tttr(stream)
-    if folded.size > 1 and np.any(np.diff(folded) < 0):
-        logging.warning("BVA: donor and acceptor gates lie in different alternation slots; "
-                        "the time windows stay on the raw clock")
-        return stream
-    out = tttrlib.TTTR(np.ascontiguousarray(folded, np.uint64),
-                       np.ascontiguousarray(stream.micro_times, np.uint16),
-                       np.ascontiguousarray(stream.routing_channels, np.int8),
-                       np.ascontiguousarray(stream.event_types, np.int8))
-    out.header.set_macro_time_resolution(float(stream.header.macro_time_resolution) * fold.tick_scale)
-    out.header.set_micro_time_resolution(float(stream.header.micro_time_resolution))
-    out.header.set_number_of_micro_time_channels(int(stream.header.number_of_micro_time_channels))
-    return out
-
-
-def _compute_bva_tttrlib(
+def _compute_bva_variance(
     table: Any,
     tttrs: dict[str, tttrlib.TTTR],
     donor_channels,
@@ -245,10 +219,23 @@ def _compute_bva_tttrlib(
     number_of_photons_per_slice: int,
     micro_time_resolution_ps: float | None,
     fold_alternation: bool = True,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Fast path: per-burst proximity-ratio mean/std via the tttrlib C++ BVA
-    (parallel over bursts). Returns arrays aligned to ``table`` row order.
+    quantile: float = 0.95,
+    n_mc: int = 300,
+    seed: int = 11,
+    min_photons_per_slice: int = 1,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
+    """Per-burst slice proximity-ratio mean, SD and BVA class, on the burst-variance engine.
+
+    Results are aligned to ``table`` row order. The slices are cut from the gated donor and
+    acceptor photons only: under PIE / µs-ALEX half the photons of a burst are acceptor
+    excitation (or outside the gates), and slicing over all of them made a "5-photon" slice hold
+    ~2.5 FRET photons and an SD 1.5-3x the shot noise. Photon slices drop the trailing partial
+    slice (Torella et al. 2011: n consecutive photons per segment); SDs are population SDs
+    (ddof 0), as BVA has always reported them. Time windows are a fixed grid from the burst's
+    first gated photon, on the folded clock under µs-ALEX.
     """
+    from chisurf.core.fluorescence.burst import variance
+    from chisurf.core.fluorescence.burst.streams import ranges_in_data
     from chisurf.core.fluorescence.excitation.alternation_fold import alternation_fold_for
 
     files = np.asarray(table["First File"])
@@ -258,64 +245,58 @@ def _compute_bva_tttrlib(
     n = row_count(table)
     means = np.full(n, np.nan)
     stds = np.full(n, np.nan)
+    classes = np.full(n, -1.0)
+    by_photons = int(number_of_photons_per_slice) > 0
 
-    # Group burst rows by their source file, preserving original row indices.
-    per_file: dict[str, tuple[list[int], list[int]]] = {}
+    per_file: dict[str, list[int]] = {}
     for i in range(n):
-        ff = files[i]
-        if ff not in tttrs:
-            continue
-        rows_idx, bursts = per_file.setdefault(ff, ([], []))
-        rows_idx.append(i)
-        bursts.append(int(firsts[i]))
-        bursts.append(int(lasts[i]))
+        if files[i] in tttrs:
+            per_file.setdefault(files[i], []).append(i)
 
     def to_pairs(rs):
         return [(int(a), int(b)) for a, b in rs]
 
-    from chisurf.core.fluorescence.burst.streams import ranges_in_data
-
-    for ff, (rows_idx, bursts) in per_file.items():
+    engines = set()
+    for ff, rows_idx in per_file.items():
         tttr = tttrs[ff]
         donor = to_pairs(ranges_in_data(donor_micro_time_ranges, micro_time_resolution_ps, tttr))
         acceptor = to_pairs(ranges_in_data(acceptor_micro_time_ranges, micro_time_resolution_ps, tttr))
-        # The engine slices a burst over *all* of its photons (``n_events``), not over the donor
-        # and acceptor photons it then counts: under PIE / µs-ALEX half the photons of a burst are
-        # acceptor-excitation (or outside the gates), so a "5-photon" slice held ~2.5 FRET photons,
-        # an empty slice counted as PR = 0 (pulling the mean down) and the SD came out 1.5-3x the
-        # shot noise -- 85 % of a real µs-ALEX population looked dynamic. So the engine is handed
-        # the gated donor + acceptor photons only, and each burst's range is mapped into that
-        # stream; in photon mode trimmed to whole slices (Torella et al. 2011: n consecutive
-        # photons per segment, no partial segment).
-        selected = _gated_photons(tttr, donor_channels, donor, acceptor_channels, acceptor)
-        stream = tttr[selected.astype(np.int32)]
-        fold = alternation_fold_for(tttr, donor + acceptor, enabled=fold_alternation)
-        if fold is not None:
-            stream = _folded_stream(stream, fold)
-        pairs = np.asarray(bursts, dtype=np.int64).reshape(-1, 2)
-        start = np.searchsorted(selected, pairs[:, 0], side="left")
-        stop = np.searchsorted(selected, pairs[:, 1], side="right") - 1  # inclusive
-        if number_of_photons_per_slice > 0:
-            n = int(number_of_photons_per_slice)
-            whole = (stop - start + 1) // n
-            stop = start + whole * n - 1
-            empty = whole < 1
+        mask_a = _stream_mask(tttr, acceptor_channels, acceptor)
+        mask_b = _stream_mask(tttr, donor_channels, donor)
+        rows = np.asarray(rows_idx, dtype=np.int64)
+        kwargs: dict[str, Any] = {}
+        if by_photons:
+            kwargs = {"mode": "photons", "photons_per_slice": int(number_of_photons_per_slice)}
         else:
-            empty = stop < start
-        stop = np.where(empty, start, stop)  # placeholder range; the result is set to NaN below
-        bva = tttrlib.BVA(stream)
-        bva.set_donor(list(donor_channels), donor)
-        bva.set_acceptor(list(acceptor_channels), acceptor)
-        bva.compute(np.stack([start, stop], axis=1).astype(np.int64), int(number_of_photons_per_slice),
-                    float(minimum_window_length))
-        m = np.asarray(bva.get_proximity_ratio_mean(), dtype=float)
-        sd = np.asarray(bva.get_proximity_ratio_std(), dtype=float)
-        m[empty] = np.nan
-        sd[empty] = np.nan
-        for k, ri in enumerate(rows_idx):
-            means[ri] = m[k]
-            stds[ri] = sd[k]
-    return means, stds
+            resolution = float(tttr.header.macro_time_resolution)
+            axis = np.asarray(tttr.macro_times, dtype=np.int64)
+            fold = alternation_fold_for(tttr, donor + acceptor, enabled=fold_alternation)
+            if fold is not None:
+                # windows of donor-excitation time only, still real seconds
+                axis = fold.fold_tttr(tttr)
+                resolution *= fold.tick_scale
+            kwargs = {"mode": "time", "time_axis": axis,
+                      "window_ticks": float(minimum_window_length) / resolution}
+        res = variance.burst_variance(
+            firsts[rows].astype(np.int64), lasts[rows].astype(np.int64), mask_a, mask_b,
+            tttr=tttr if variance.native_engine() is not None else None,
+            min_photons=int(min_photons_per_slice), min_slices=2, ddof=0, **kwargs,
+        )
+        engines.add(res.engine)
+        bound = variance.static_bound(res, quantile=quantile, n_mc=n_mc, seed=seed)
+        means[rows] = res.mean
+        stds[rows] = res.sd
+        classes[rows] = variance.classify(res.sd, bound)
+    diagnostics = {
+        "quantile": float(quantile),
+        "n_mc": int(n_mc),
+        "seed": int(seed),
+        "min_photons_per_slice": int(min_photons_per_slice),
+        "ddof": 0,
+        "engine": ",".join(sorted(engines)) or "none",
+        **{f"class_{k}": v for k, v in variance.summary(classes).items()},
+    }
+    return means, stds, classes, diagnostics
 
 
 def compute_bva(
@@ -330,28 +311,31 @@ def compute_bva(
     progress_window=None,
     micro_time_resolution_ps: float | None = None,
     fold_alternation: bool = True,
+    quantile: float = 0.95,
+    n_mc: int = 300,
+    seed: int = 11,
 ) -> Any:
-    """Compute BVA: proximity ratio mean and std per burst.
+    """Compute BVA: per burst the slice proximity-ratio mean, its SD and the BVA class.
+
+    The columns are the BVA entries of ``variance_columns.yaml``: ``Proximity Ratio Mean``,
+    ``SD(Proximity Ratio)`` and ``BVA Class`` (1 static, 0 dynamic, -1 untested: fewer than two
+    slices). A burst is static when its SD is within its own static bound, the *quantile* of the
+    SD of *n_mc* simulated static bursts with its slice photon numbers and proximity ratio
+    (:func:`chisurf.core.fluorescence.burst.variance.static_bound`). The run's diagnostics
+    (dynamic fraction, quantile, engine) are in ``out.bva_diagnostics`` (not columns).
 
     Under µs-ALEX (``fold_alternation``, the default) the time windows run on the folded clock
     (:mod:`chisurf.core.fluorescence.excitation.alternation_fold`): the laser alternation is
     overlaid, so a window samples donor-excitation time only; its length stays in real seconds.
     Photon-count slices are not affected. No effect on PIE/TCSPC data.
 
-    Runs on tttrlib's C++ ``BVA`` engine (parallel over bursts). There is no
-    second implementation: the in-tree NumPy one was deleted once it was shown
-    to agree with this to 3e-16 *after* its off-by-one was corrected -- it
-    sliced ``[first:last]`` and so dropped the last photon of every burst.
+    Runs on the burst-variance engine shared with SVA (``tttrlib.BurstVariance``, parallel over
+    bursts; a NumPy implementation of the same definitions when the installed tttrlib predates
+    it).
     """
-    if not hasattr(tttrlib, "BVA"):
-        raise RuntimeError(
-            "BVA needs tttrlib's BVA engine, which this build does not have. "
-            "The in-tree NumPy path that used to stand in for it was removed: "
-            "it sliced each burst as [first:last], dropping the last photon of "
-            "every one, and returned all-zero ratios when the micro-time ranges "
-            "were empty. Rebuild tttrlib."
-        )
-    means, stds = _compute_bva_tttrlib(
+    from chisurf.core.fluorescence.burst import variance
+
+    means, stds, classes, diagnostics = _compute_bva_variance(
         df,
         tttrs,
         donor_channels,
@@ -362,6 +346,9 @@ def compute_bva(
         number_of_photons_per_slice,
         micro_time_resolution_ps,
         fold_alternation,
+        quantile,
+        n_mc,
+        seed,
     )
     # Results are addressed by *original* row index: a ``.bur`` table is
     # interleaved (every other row is a sentinel whose ``First File`` names no
@@ -372,18 +359,17 @@ def compute_bva(
     # recompute on it when a parameter changes, and appending in place made the
     # second run fail ("both stores have a column 'Proximity Ratio Mean'").
     out = as_store(df).copy()
-    for name in ("Proximity Ratio Mean", "Proximity Ratio Std"):
+    values = {"mean": means, "sd": stds, "classes": classes}
+    declared = variance.columns_of("bva")
+    for name in [c["column"] for c in declared] + [variance.BVA_SD_LEGACY]:
         names = list(column_names(out))
         if name in names:
             out.remove_column(names.index(name))
-    out.append_columns(
-        store_from_arrays(
-            {
-                "Proximity Ratio Mean": means,
-                "Proximity Ratio Std": stds,
-            }
-        )
-    )
+    out.append_columns(store_from_arrays({c["column"]: values[c["source"]] for c in declared}))
+    try:
+        out.bva_diagnostics = diagnostics
+    except AttributeError:  # a store type without instance attributes
+        pass
     if progress_window:
         progress_window.set_value(row_count(out))
     return out
@@ -431,12 +417,16 @@ def write_bva_container(
         write_per_source,
     )
 
+    from chisurf.core.fluorescence.burst import variance
+
     container, search_from = destination_for(analysis_folder)
+    parameters = dict(parameters or {})
+    parameters.update(getattr(df, "bva_diagnostics", None) or {})
 
     written = write_per_source(
         take_columns(
             as_table(df),
-            ["First File", *run_column(df), "Proximity Ratio Mean", "Proximity Ratio Std"],
+            ["First File", *run_column(df), *(c["column"] for c in variance.columns_of("bva"))],
         ),
         name="bva",
         artifact_kind="burst_table",

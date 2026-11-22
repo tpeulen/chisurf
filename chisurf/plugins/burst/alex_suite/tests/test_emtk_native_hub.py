@@ -210,7 +210,7 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     from chisurf.core.fluorescence.burst.sva import read_sva
 
     assert read_cleanup_mask(str(ctx.burst_folder)).sum() == cleanup.model.result.keep.sum()
-    assert "SVA p" in read_sva(str(ctx.burst_folder))
+    assert "SVA Class" in read_sva(str(ctx.burst_folder))
     assert hub.selected == "pda"
     pda = hub.children["pda"]
     pda.model.r0 = 52.0  # the demo stores no Förster radius

@@ -111,7 +111,7 @@ def compute_bva_handler(
             )
             output_paths["containers"] = ", ".join(containers)
 
-        valid = int((numeric_column(df_v, "Proximity Ratio Std") > 0).sum())
+        valid = int((numeric_column(df_v, "SD(Proximity Ratio)") > 0).sum())
         result = BvaResult(
             files=sorted(str(path) for path in tttrs.keys()),
             n_bursts_total=row_count(df_v),

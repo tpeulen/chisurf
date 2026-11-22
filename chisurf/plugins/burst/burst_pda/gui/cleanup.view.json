@@ -29,7 +29,7 @@
       {"type": "toggle", "attr": "cut_duration", "label": "Duration",
        "description": "Burst duration: the same multi-molecule tail in time."},
       {"type": "toggle", "attr": "cut_sva", "label": "SVA flag",
-       "description": "Remove the bursts outside the SVA static region (their window-S SD is above the 99 % bound of static simulations with their own window photon numbers): S changed inside the burst. SVA is computed and stored when the run has none."},
+       "description": "Remove the bursts outside the SVA static region (their window-S SD is above the static bound (default 95 % quantile) of static simulations with their own window photon numbers): S changed inside the burst. SVA is computed and stored when the run has none."},
       {"type": "value", "attr": "fence_k", "label": "Fence k (× IQR)", "kind": "float", "style": "spin",
        "minimum": 0.5, "maximum": 10.0, "decimals": 2, "step": 0.25,
        "description": "The fence factor: Q3 + k IQR. 1.5 is Tukey's; larger keeps more."}

@@ -11,7 +11,7 @@ brightness sets them apart from the population — each by a **Tukey upper fence
 | **ALEX-2CDE** (τ = 100 µs) | acceptor photophysics on the burst timescale |
 | **Photons per burst** — fence on log N | aggregates and several molecules at once (the bright tail is 7–20× the median) |
 | **Duration** | the same multi-molecule tail in time |
-| **SVA flag** — outside the SVA static region | bursts whose stoichiometry changes inside the burst (window-S SD above the burst's own 99 % static bound) |
+| **SVA flag** — outside the SVA static region | bursts whose stoichiometry changes inside the burst (window-S SD above the burst's own static bound; SVA Class 0) |
 
 FRET-2CDE is computed and stored, **not cut**: under conformational dynamics it is the
 signal. A quantity the run does not have yet (2CDE, SVA) is computed and stored beside the
