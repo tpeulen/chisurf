@@ -1,7 +1,7 @@
 """The photon streams the burst engines apply, as a detector setup -- and their window pre-flight.
 
 BVA, 2CDE, H2MM, the MFD preparation and the burst workflow split each burst's photons into
-streams by routing channel *and* micro-time range. The engines (``tttrlib.BVA`` /
+streams by routing channel *and* micro-time range. The engines (``tttrlib.BurstVariance`` /
 ``tttrlib.TwoCDE`` / ``BurstFeature``, :class:`~chisurf.core.fluorescence.burst.photons.StreamDef`)
 keep a photon when ``start <= micro_time <= stop`` -- their ranges are **inclusive**. A setup's
 detector gates (``detectors.*.micro_time_ranges``) are ``[start, stop)``. The two meet here, once:

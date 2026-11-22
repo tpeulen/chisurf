@@ -139,15 +139,10 @@ def column(name: str, source: str, detector: str = "") -> str:
 
 
 def stored(table: Mapping, name: str, source: str, detector: str = "") -> np.ndarray | None:
-    """The stored *source* column of analysis *name* in *table* (its legacy names as fallback)."""
+    """The stored *source* column of analysis *name* in *table* (``None``: not there)."""
     keys = list(table.keys()) if hasattr(table, "keys") else list(table)
-    for c in columns_of(name, detector):
-        if c["source"] != source:
-            continue
-        for candidate in [c["column"], *(c.get("legacy") or [])]:
-            if candidate in keys:
-                return np.asarray(table[candidate], dtype=float)
-    return None
+    column_name = column(name, source, detector)
+    return np.asarray(table[column_name], dtype=float) if column_name in keys else None
 
 
 @dataclasses.dataclass

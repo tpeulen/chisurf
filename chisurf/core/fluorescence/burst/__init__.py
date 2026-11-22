@@ -1,5 +1,3 @@
-# BVA module -- the shot-noise reference line only; the analysis itself is
-# tttrlib.BVA, driven from the burst_bva plugin one batched call per measurement.
 import chisurf.core.fluorescence.burst.bocpd
 
 # Import with module prefix to avoid name conflict
@@ -26,7 +24,6 @@ from chisurf.core.fluorescence.burst.bocpd import (
 
 # Burst module
 from chisurf.core.fluorescence.burst.burst import burst_filter
-from chisurf.core.fluorescence.burst.bva import compute_static_bva_line
 
 # Count rate module
 from chisurf.core.fluorescence.burst.count_rate import count_rate_filter

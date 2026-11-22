@@ -67,12 +67,15 @@ def test_kalman_has_no_python_fallback():
     assert not hasattr(burstmod.kalman, "engine_is_available")
 
 
-def test_bva_module_is_only_the_static_line():
-    """BVA itself is ``tttrlib.BVA``; the core module keeps the reference line."""
-    from chisurf.core.fluorescence.burst import bva
+def test_no_variance_analysis_has_a_module_of_its_own():
+    """The burst variance analyses are declared (``variance_analyses.yaml``) and computed by one
+    generic runner: an analysis-specific module (``bva.py``, ``sva.py``) must not come back."""
+    import importlib.util
 
-    assert not hasattr(bva, "compute_bva")
-    assert callable(bva.compute_static_bva_line)
+    from chisurf.core.fluorescence.burst import variance
+
+    for name in variance.ANALYSES:
+        assert importlib.util.find_spec(f"chisurf.core.fluorescence.burst.{name}") is None, name
 
 
 def test_kalman_filter_returns_a_photon_mask():

@@ -94,25 +94,27 @@ import tttrlib
 tttr = tttrlib.TTTR("m000.spc", "SPC-130")
 burst_bounds = tttr.burst_search(L=20, m=10, T=0.5e-3).reshape(-1, 2)  # (start, stop) rows
 
-bva = tttrlib.BVA(tttr)
-bva.set_donor([0, 8])              # donor routing channels
-bva.set_acceptor([1, 9])           # acceptor routing channels
-bva.compute(burst_bounds, 5, 0.01) # photons per slice, min window length (s)
+bv = tttrlib.BurstVariance(tttr)
+bv.set_stream_a([1, 9])            # acceptor routing channels: the ratio is n_A / (n_A + n_D)
+bv.set_stream_b([0, 8])            # donor routing channels
+# photon slices of 5, alignment 0, offset 0, >= 1 photon per slice, >= 2 slices, ddof 0
+bv.compute(burst_bounds, bv.PHOTONS, 5, 0.0, 0.0, 0.0, 1, 2, 0)
 
-mean = np.asarray(bva.proximity_ratio_mean)    # per burst
-std  = np.asarray(bva.proximity_ratio_std)
+mean, sd = bv.mean, bv.sd          # per burst (NaN: fewer than two slices)
+bound = bv.static_bound(0.95, 300, 11, 1.0, 0)
+classes = tttrlib.BurstVariance.classify(sd, bound)   # 1 static, 0 dynamic, -1 untested
 
-# the analytic shot-noise line to overlay
+# the mean shot-noise line to overlay
 grid = np.linspace(0.01, 0.99, 200)
-_, shot_noise_std = tttrlib.BVA.compute_static_bva_line(grid, number_of_photons_per_slice=5)
+shot_noise_sd = tttrlib.BurstVariance.shot_noise_sd(grid, [5.0])
 ```
 
 `compute` takes the bounds as an `(n, 2)` array and its arguments
 **positionally** — a flat `burst_search` result raises *"Array must have 2
 dimensions"*, and keywords raise *"unexpected keyword argument"*. On `m000.spc`
-this gives 223 bursts, mean proximity ratio 0.280 and mean slice standard
-deviation 0.161; the static line at $p = 0.5$, $n = 5$ is 0.2236
-($\sqrt{0.25/5}$).
+this gives 223 bursts, all tested, mean proximity ratio 0.277, mean slice standard
+deviation 0.147 and 16 dynamic bursts at the 95 % bound; the shot-noise line at $p = 0.5$,
+$n = 5$ is 0.2236 ($\sqrt{0.25/5}$).
 
 From the guided workflow: `bursts.bva("G|G", "R|G", photons_per_slice=5)`
 returns a `Bva` result with `.dynamic_fraction` and `.plot()`. The dynamic fraction is the
@@ -137,8 +139,9 @@ Burst Variance Analysis.
 
 ## See also
 
-- Engine `tttrlib.BurstVariance` (base class `tttrlib.BurstFeature`); `tttrlib.BVA` remains the
-  standalone feature below. Plugin `chisurf/plugins/burst/burst_bva/`.
+- Engine `tttrlib.BurstVariance` (base class `tttrlib.BurstFeature`); BVA is the `bva` entry of
+  `chisurf/core/fluorescence/burst/variance_analyses.yaml`. Plugins `chisurf/plugins/burst/burst_bva/`
+  and `chisurf/plugins/burst/burst_variance/`.
 - [Burst variance analysis](../concepts/burst_variance.md): the shared engine, the per-burst
   bound and the classes.
 - The kernel-density dynamics test: [FRET-2CDE](01_fret_2cde.md).

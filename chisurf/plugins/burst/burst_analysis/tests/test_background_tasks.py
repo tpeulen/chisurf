@@ -45,23 +45,11 @@ def _same(a, b) -> None:
             assert x.tolist() == y.tolist(), name
 
 
-def test_bva_and_2cde_tasks_match_the_steps_own_computation(tmp_path):
+def test_the_2cde_task_matches_the_steps_own_computation(tmp_path):
     from chisurf.plugins.burst.burst_2cde.core import computation as cde
     from chisurf.plugins.burst.burst_2cde.gui.view_model import TwoCdeViewModel
-    from chisurf.plugins.burst.burst_bva.core import computation as bva
-    from chisurf.plugins.burst.burst_bva.gui.view_model import BvaViewModel
 
     run = _run(tmp_path)
-
-    bm = BvaViewModel()
-    bm.set_folder(run)
-    settings = bm.bva_settings()
-    columns, note = bt.bva_task(str(run), dict(settings), False, "fp", [], {})
-    assert note == ""
-    kw = dict(settings)
-    file_type = kw.pop("file_type")
-    df, tttrs = bva.read_burst_analysis(run, file_type, pattern="bi4_bur")
-    _same(bt._store(columns), bva.compute_bva(df, tttrs, **kw))
 
     cm = TwoCdeViewModel()
     cm.set_folder(run)

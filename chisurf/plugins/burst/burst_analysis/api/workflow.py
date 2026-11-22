@@ -281,9 +281,7 @@ class Bva:
 
         Returns the :mod:`emtk.figure` panel; ``.figure.save("bva.png")`` writes it.
         """
-        from chisurf.plugins.burst.burst_bva.core.computation import (
-            compute_static_bva_line,
-        )
+        from chisurf.core.fluorescence.burst import variance
 
         ax = _panel(ax, (600, 500))
         ax.scatter(
@@ -294,8 +292,8 @@ class Bva:
             color="#1f77b4",
             label="bursts",
         )
-        grid = np.linspace(0.01, 0.99, 100)
-        static_mean, static_std = compute_static_bva_line(grid, self.photons_per_slice)
+        static_mean = np.linspace(0.01, 0.99, 100)
+        static_std = variance.shot_noise_sd(static_mean, float(self.photons_per_slice))
         ax.line(static_mean, static_std, color="crimson", width=2, label="shot-noise limit")
         ax.set_labels(x="Proximity ratio (apparent FRET)", y="Proximity ratio (std)")
         ax.set_xlim(0, 1)

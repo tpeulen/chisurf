@@ -79,14 +79,14 @@ Plotted against $E$ this is a **semicircle-like curve** — zero at $E=0$ and $E
 narrows as the slice size $n$ grows. It is the **static line** (also "BVA line"):
 the scatter you *must* observe from shot noise alone, with no dynamics
 whatsoever. ChiSurf evaluates the static line in closed form
-(`tttrlib.BVA.compute_static_bva_line`) — the same engine that produces the
-per-burst points, so line and points agree on what "static" means.
+(`chisurf.core.fluorescence.burst.variance.shot_noise_sd`). It is the *mean* scatter: a burst is
+classified against its own static bound instead (see [burst variance](burst_variance.md)).
 
 ```{figure} figures/bva_static_line.png
 :name: fig-bva-static-line
 :width: 100%
 
-**The floor a static molecule cannot go below.** Static lines from {src}`chisurf/core/fluorescence/burst/bva.py#compute_static_bva_line` for slice sizes $n$ = 5, 10 and 20 photons — the scatter shot noise alone produces, largest at $E = 0.5$ and shrinking as $\sqrt{n}$. The grey points are bursts carrying sub-burst exchange: they sit *above* the line for their own slice size, which is the whole of the BVA test.
+**The floor a static molecule cannot go below.** Static lines from {src}`chisurf/core/fluorescence/burst/variance.py#shot_noise_sd` for slice sizes $n$ = 5, 10 and 20 photons — the scatter shot noise alone produces, largest at $E = 0.5$ and shrinking as $\sqrt{n}$. The grey points are bursts carrying sub-burst exchange: they sit *above* the line for their own slice size, which is the whole of the BVA test.
 ```
 
 ## Reading the 2-D (E, s_E) plot
@@ -193,10 +193,9 @@ the burst's slice photon numbers and proximity ratio. `BVA Class` is 1 (static),
 - Guide: {doc}`/guides/08_burst_variance_analysis` — the ChiSurf workflow, API,
   and figures. Complementary dynamics test:
   {doc}`FRET-2CDE </guides/01_fret_2cde>`.
-- ChiSurf source: the `burst_bva` plugin
-  (`chisurf/plugins/burst/burst_bva/`); the static-line wrapper
-  {src}`chisurf/core/fluorescence/burst/bva.py`; the per-burst engine
-  `tttrlib.BVA` (base class `tttrlib.BurstFeature`), whose
-  `compute_static_bva_line` evaluates the line.
+- ChiSurf source: BVA is the `bva` entry of
+  `chisurf/core/fluorescence/burst/variance_analyses.yaml`, computed by the generic engine
+  {src}`chisurf/core/fluorescence/burst/variance.py` on `tttrlib.BurstVariance`; the tools are
+  `burst_variance` and `burst_bva` (`chisurf/plugins/burst/`).
 - Primary literature: {cite}`torella2011` is burst variance analysis itself —
   the statistic, the static line, and the false positives it warns about.

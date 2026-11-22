@@ -86,15 +86,13 @@ columns:
      units: dimensionless,
      description: "Mean of the slice proximity ratio n_A/(n_A+n_D) over the burst's slices: the BVA plot's x axis (NaN: untested)."}
   - {analysis: bva, column: SD(Proximity Ratio), source: sd, term: _flr_analysis_feature.bva_proximity_ratio_sd,
-     units: dimensionless, legacy: [Proximity Ratio Std],
+     units: dimensionless,
      description: "Standard deviation of the slice proximity ratio over the burst's slices (Burst Variance Analysis; NaN: untested)."}
   - {analysis: bva, column: BVA Class, source: classes, term: _flr_analysis_feature.bva_class, units: dimensionless,
      description: "BVA burst classifier: 1 = static (SD within the static bound), 0 = dynamic (SD above it), -1 = untested (too few slices)."}
   - {analysis: sva, column: SD(Sapp), source: sd, term: _flr_analysis_feature.sva_stoichiometry_sd, units: dimensionless,
-     legacy: [SVA S SD],
      description: "Standard deviation of the window stoichiometry n_G/N over the burst's tested windows (Stoichiometry Variance Analysis; NaN: untested)."}
   - {analysis: sva, column: SVA Class, source: classes, term: _flr_analysis_feature.sva_class, units: dimensionless,
-     legacy: [SVA static],
      description: "SVA burst classifier: 1 = static (window-S SD within the static bound), 0 = dynamic / bleaching (above it), -1 = untested (fewer than 2 windows)."}
   - {analysis: ava, column: "SD(r {detector})", source: sd, term: _flr_analysis_feature.ava_anisotropy_sd,
      units: dimensionless,

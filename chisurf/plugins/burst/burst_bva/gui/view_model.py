@@ -296,20 +296,19 @@ class BvaViewModel(WindowsPreflightMixin):
 
         if table is None:
             return {}
-        wanted = {name for c in variance.columns_of("bva") for name in [c["column"], *c.get("legacy", [])]}
+        wanted = {c["column"] for c in variance.columns_of("bva")}
         return {n: numeric_column(table, n) for n in column_names(table) if n in wanted}
 
     @classmethod
     def valid_bursts(cls, table: Any) -> tuple[np.ndarray, np.ndarray]:
-        """Mean and SD of the tested bursts (class >= 0; SD > 0 for tables without the class)."""
+        """Mean and SD of the tested bursts (class >= 0)."""
         from chisurf.core.fluorescence.burst import variance
 
         columns = cls._table(table)
         mean, sd = variance.stored(columns, "bva", "mean"), variance.stored(columns, "bva", "sd")
         if mean is None or sd is None:
             return np.zeros(0), np.zeros(0)
-        classes = variance.stored(columns, "bva", "classes")
-        keep = classes >= 0 if classes is not None else sd > 0.0
+        keep = variance.stored(columns, "bva", "classes") >= 0
         return mean[keep], sd[keep]
 
     @classmethod
@@ -348,11 +347,10 @@ class BvaViewModel(WindowsPreflightMixin):
         n_photons = self.photons_per_slice
         if n_photons < 0:
             n_photons = 100
-        x_axis = np.linspace(0, 1, 131)
-        mean_sim, std_sim = core.compute_static_bva_line(
-            x_axis,
-            number_of_photons_per_slice=n_photons,
-        )
+        from chisurf.core.fluorescence.burst import variance
+
+        mean_sim = np.linspace(0, 1, 131)
+        std_sim = variance.shot_noise_sd(mean_sim, float(n_photons))
 
         res: dict[str, Any] = {
             "static_x": mean_sim,

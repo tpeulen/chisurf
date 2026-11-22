@@ -106,7 +106,7 @@ def test_bursts_bva_and_2cde_export_to_companions_equal_to_the_run_tables(
     assert is_companion_dir(bva.parent.name) and is_companion_dir(two.parent.name)
 
     columns, rows = read_companion(bva)
-    assert columns == ["Proximity Ratio Mean", "Proximity Ratio Std"]  # the historical .bv4 header
+    assert columns == ["Proximity Ratio Mean", "SD(Proximity Ratio)"]
     assert rows.shape == (N, 2)  # one row per burst
     np.testing.assert_allclose(rows[:, 0], mean, atol=1e-6)
     np.testing.assert_allclose(rows[:, 1], std, atol=1e-6)

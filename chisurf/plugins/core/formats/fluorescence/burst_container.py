@@ -60,7 +60,6 @@ BURST_COLUMN_UNITS: dict[str, str] = {
     "Fused Bursts": "counts",
     "Fusion Group Size": "counts",
     "Proximity Ratio Mean": "dimensionless",
-    "Proximity Ratio Std": "dimensionless",  # containers written before SD(Proximity Ratio)
     "SD(Proximity Ratio)": "dimensionless",
     "BVA Class": "dimensionless",
     "SD(Sapp)": "dimensionless",

@@ -48,10 +48,9 @@ RECIPE_NAME = "burst_recipe"
 #: What a sample can be: waiting, being processed, processed, or failed (its tooltip says why).
 STATUSES = ("queued", "running", "done", "failed")
 #: The optional steps a recipe can carry, in the order a sample goes through them.
-OPTIONAL_STEPS = ("fusion", "variance", "bva", "two_cde", "h2mm")
+OPTIONAL_STEPS = ("fusion", "variance", "two_cde", "h2mm")
 #: Their names, as the rail shows them.
-STEP_LABELS = {"fusion": "Fusion", "variance": "burst variance", "bva": "BVA", "two_cde": "2CDE",
-               "h2mm": "H2MM"}
+STEP_LABELS = {"fusion": "Fusion", "variance": "burst variance", "two_cde": "2CDE", "h2mm": "H2MM"}
 
 #: What the workflow payload keeps of the first data: not its files, bursts or MMFDB records.
 _WORKFLOW_KEYS = ("channel_settings", "setup_name", "samples", "calibration", "estimated",
@@ -124,7 +123,7 @@ class Recipe:
     ) -> Recipe:
         """The recipe of a workflow: its *context* (a :class:`.workflow_context.BurstWorkflowContext`),
         Burst Selection's model *selection*, Burst MLE's session *mle_session* and the settings of
-        the *optional* steps that ran (``{"bva": {...}, ...}``).
+        the *optional* steps that ran (``{"variance": {...}, "two_cde": {...}}``).
 
         Only the calibration files of the context are kept (not its measurements).
         """
@@ -542,12 +541,9 @@ def _stamp_args(tool: str, run: Path, settings: dict) -> tuple[str, list, dict]:
     from chisurf.plugins.core.formats.fluorescence.burst_manifest import source_inputs
     from chisurf.core.runtime import analysis_cache
 
-    if tool == "bva":
-        from chisurf.plugins.burst.burst_bva.gui.view_model import ALGORITHM_VERSION
-        tag = "bva"
-    else:
-        from chisurf.plugins.burst.burst_2cde.gui.view_model import ALGORITHM_VERSION
-        tag = "2cde"
+    from chisurf.plugins.burst.burst_2cde.gui.view_model import ALGORITHM_VERSION
+
+    tag = "2cde"
     inputs = [f for d in sorted(run.glob("bi4_bur")) for f in sorted(d.glob("*")) if f.is_file()]
     inputs += list(source_inputs(run))
     params = {**settings, "_read_context": analysis_cache.photon_read_context()}
@@ -555,17 +551,6 @@ def _stamp_args(tool: str, run: Path, settings: dict) -> tuple[str, list, dict]:
         inputs, params, extra=analysis_cache.algorithm_tag(tag, ALGORITHM_VERSION, "tttrlib")
     )
     return fingerprint, inputs, params
-
-
-def _bva(recipe: Recipe, run: Path, pool=None, should_stop=None) -> None:
-    from .gui.background_tasks import bva_task
-
-    settings = dict(recipe.optional["bva"])
-    fingerprint, inputs, params = _stamp_args("bva", run, settings)
-    _columns, note = _call(pool, should_stop, bva_task, str(run), settings, True, fingerprint,
-                           inputs, params)
-    if note:
-        raise RuntimeError(note.strip(" ()"))
 
 
 def _two_cde(recipe: Recipe, run: Path, pool=None, should_stop=None) -> None:
@@ -583,11 +568,7 @@ def _variance(recipe: Recipe, run: Path, pool=None, should_stop=None) -> None:
     """The burst variance analyses with the recipe's settings (the step's ``recipe_settings``)."""
     from chisurf.core.fluorescence.burst import variance
 
-    settings = dict(recipe.optional.get("variance") or {})
-    if "analyses" not in settings:  # a recipe of the first burst variance step: do_<name> + <name>
-        settings = {"analyses": {n: settings.get(n) or {} for n in variance.ANALYSES
-                                 if settings.get(f"do_{n}", True)},
-                    "use_background": settings.get("use_background", True)}
+    settings = dict(recipe.optional["variance"])
     variance.analyse_run(str(run), recipe.setup or None, settings["analyses"],
                          use_background=bool(settings.get("use_background", True)))
 
@@ -790,8 +771,7 @@ def _analyse(calibration: Calibration, run: Path, path: Path, folder: Path, *, p
         stage("fusing bursts")
         run = _fuse(recipe, run)
         _check(should_stop)
-    # "bva": recipes written before the burst variance step ran BVA, SVA and AVA together
-    for step, work in (("variance", _variance), ("bva", _bva), ("two_cde", _two_cde)):
+    for step, work in (("variance", _variance), ("two_cde", _two_cde)):
         if step in recipe.optional:
             stage(f"computing {STEP_LABELS[step]}")
             work(recipe, run, pool, should_stop)

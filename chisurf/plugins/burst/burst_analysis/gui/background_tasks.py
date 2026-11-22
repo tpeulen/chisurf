@@ -1,8 +1,8 @@
-"""BVA and 2CDE of the pipeline, computed in worker processes while the user works on.
+"""2CDE of the pipeline, computed in a worker process while the user works on.
 
-In Simple mode the pipeline computes BVA and 2CDE with their defaults as soon as the bursts are
-there. On their own worker threads they took the interpreter from Burst MLE (which prepares in
-the same moment) and from the window; here each is a task of its own process: it reads the run,
+In Simple mode the pipeline computes 2CDE with its defaults as soon as the bursts are there. On
+its own worker thread it took the interpreter from Burst MLE (which prepares in the same moment)
+and from the window; here it is a task of its own process: it reads the run,
 computes, writes the result into the analysis container and stamps it current -- exactly what
 the step's own computation does -- and the step's controller then receives the result as if its
 thread had made it (its panel, check mark and "unchanged" logic work as before).
@@ -52,7 +52,6 @@ def warm() -> None:
 
 def _warm_worker() -> None:
     from chisurf.plugins.burst.burst_2cde.core import computation  # noqa: F401
-    from chisurf.plugins.burst.burst_bva.core import computation as _bva  # noqa: F401
 
 
 def _columns(store) -> dict[str, np.ndarray]:
@@ -68,44 +67,6 @@ def _store(columns: dict[str, np.ndarray]):
 
 
 # -- the tasks (worker side) -------------------------------------------------------------------- #
-def bva_task(folder, settings, write_output, fingerprint, inputs, params):
-    """BVA of the run *folder*: computed, written, stamped; the result's columns and a note."""
-    from chisurf.plugins.core.formats.pto import queue_writers
-
-    with queue_writers(120.0):  # beside the burst variance and the background in the same container
-        return _bva_task(folder, settings, write_output, fingerprint, inputs, params)
-
-
-def _bva_task(folder, settings, write_output, fingerprint, inputs, params):
-    """:func:`bva_task` without the writer queue."""
-    from chisurf.core.runtime import analysis_cache
-    from chisurf.plugins.burst.burst_bva.core import computation as core
-
-    saved_settings = dict(settings)
-    settings = dict(settings)
-    file_type = settings.pop("file_type")
-    burst_df, tttrs = core.read_burst_analysis(Path(folder), file_type, pattern="bi4_bur")
-    result = core.compute_bva(burst_df, tttrs, **settings)
-    note = ""
-    if write_output:
-        written = []
-        try:
-            written = core.write_bva_container(
-                result, parameters=saved_settings, analysis_folder=Path(folder)
-            )
-        except Exception as exc:  # noqa: BLE001 - the result stands, as in the step itself
-            note = f" (could not write the BVA result: {exc})"
-        analysis_cache.write_stamp(
-            analysis_cache.stamp_path(Path(folder), "bva"),
-            fingerprint,
-            params=params,
-            inputs=inputs,
-            outputs=[Path(p) for p in written],
-            tool="bva",
-        )
-    return _columns(result), note
-
-
 def two_cde_task(folder, settings, fingerprint, inputs, params):
     """2CDE of the run *folder*: computed, written, stamped; the result's columns, variant, note."""
     from chisurf.plugins.core.formats.pto import queue_writers
@@ -176,46 +137,6 @@ def _relay(task_future, deliver) -> concurrent.futures.Future:
     return out
 
 
-def start_bva(controller) -> bool:
-    """Compute the BVA step's result in a task process; ``False`` when the step cannot run (then
-    nothing started). What the controller's own Run does, with the computation elsewhere."""
-    from chisurf.plugins.core.formats.address import container_of
-    from chisurf.plugins.burst.burst_bva.core import computation as core
-
-    model = controller.model
-    folder = model.analysis_folder
-    if model.is_running or folder is None or not container_of(folder).exists():
-        return False
-    folder = Path(folder)
-    settings = model.bva_settings()
-    controller._fingerprint = model.analysis_fingerprint(settings)
-    controller._cache.allow()
-    controller._cancel.clear()
-    controller.model.restart_attention = False
-    model.is_running = True
-    model.status_text = "Computing BVA (in the background) …"
-    task = pool().submit(
-        bva_task,
-        str(folder),
-        dict(settings),
-        True,
-        controller._fingerprint,
-        model.input_files(),
-        model.fingerprint_params(settings),
-    )
-    file_type = settings.get("file_type")
-
-    def deliver(out):
-        columns, note = out
-        # the bursts and photons the panel shows: the run's table, the photons from the shared read
-        burst_df, tttrs = core.read_burst_analysis(folder, file_type, pattern="bi4_bur")
-        checked = model.check_windows(tttrs)
-        return burst_df, tttrs, _store(columns), note, checked
-
-    controller._future = _relay(task, deliver)
-    return True
-
-
 def start_two_cde(controller) -> bool:
     """Compute the 2CDE step's result in a task process; ``False`` when the step cannot run."""
     from chisurf.plugins.burst.workspace_io import is_burst_source
@@ -250,4 +171,4 @@ def start_two_cde(controller) -> bool:
     return True
 
 
-__all__ = ["bva_task", "pool", "start_bva", "start_two_cde", "two_cde_task", "warm"]
+__all__ = ["pool", "start_two_cde", "two_cde_task", "warm"]

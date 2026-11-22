@@ -541,6 +541,19 @@ def _follow_link(folder: Path, link: Path) -> Path:
         candidates.append((base / link).resolve())
     return next((c for c in candidates if c.exists()), candidates[0])
 
+def _holder_pid(message: str) -> int | None:
+    """The pid a ``PtoLockedError`` names as the container's writer (``None``: none named)."""
+    match = re.search(r"pid (\d+)", message)
+    return int(match.group(1)) if match else None
+
+
+def _own_pids() -> set[int]:
+    """This process and its child processes (the analyses' worker pool)."""
+    import multiprocessing
+
+    return {os.getpid(), *(p.pid for p in multiprocessing.active_children())}
+
+
 #: Per thread: how long a writable open waits for another writer (:func:`queue_writers`).
 _WRITER_QUEUE = threading.local()
 
@@ -768,7 +781,12 @@ class Measurement:
                 try:
                     lock.acquire()
                 except _tttrlib().PtoLockedError as exc:
-                    raise PtoMfdbError(str(exc)) from None
+                    # This application is writing (another thread, or a worker process of its
+                    # own): take turns. A writer of any other process is refused at once (it may
+                    # be a script that hung).
+                    if _holder_pid(str(exc)) not in _own_pids():
+                        raise PtoMfdbError(str(exc)) from None
+                    cls._acquire_waiting(lock, 120.0)
         handle = _tttrlib().PtoFile()
         if not handle.open(str(path), writable):
             if lock is not None:

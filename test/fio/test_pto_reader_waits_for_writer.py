@@ -89,3 +89,32 @@ def test_writers_queue_only_inside_queue_writers(monkeypatch):
     with pto.queue_writers(5.0):
         m = pto.Measurement.open("x.pto", writable=True)
     assert m is not None and time.monotonic() - start >= 0.25
+
+
+def test_a_writer_of_this_process_is_waited_for_another_is_refused(monkeypatch):
+    """Two threads of one process take turns on a container; a writer of another process is
+    refused at once (test_container_writer_lock)."""
+    import os
+
+    holder = {"pid": os.getpid()}
+
+    class _Locked(_Lock):
+        def acquire(self):
+            if _Lock.held.is_set():
+                raise _Fake.PtoLockedError(f"x.pto is open for writing by pid {holder['pid']}.")
+
+    opened: list = []
+    fake = _fake(0, opened)
+    fake.PtoWriteLock = _Locked
+    monkeypatch.setattr(pto, "_tttrlib", lambda: fake)
+    monkeypatch.setattr(pto, "_primary_uid", lambda handle: 0)
+    _Lock.held.set()
+    threading.Timer(0.3, _Lock.held.clear).start()
+    assert pto.Measurement.open("x.pto", writable=True) is not None  # waited for this process
+    holder["pid"] = os.getpid() + 1
+    _Lock.held.set()
+    try:
+        with pytest.raises(pto.PtoMfdbError):
+            pto.Measurement.open("x.pto", writable=True)
+    finally:
+        _Lock.held.clear()

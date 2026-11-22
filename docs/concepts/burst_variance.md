@@ -143,10 +143,7 @@ included, so the results stay aligned with the burst table):
 | `AVA Class G\|G`, `AVA Class R\|G`, `AVA Class R\|R` | `<run>/ava` | 1 / 0 / −1 per detector |
 
 The diagnostics ($\chi^2$, $\varphi_0$, the quantile, the slice settings, the dynamic fraction,
-which engine ran) are parameters of the stored operation, not per-burst columns. Containers
-written before the columns were unified carry `Proximity Ratio Std` (BVA) and `SVA chi2` …
-`SVA windows` (SVA). Readers fall back to `Proximity Ratio Std`, and a legacy `.bv4` export
-keeps that header.
+which engine ran) are parameters of the stored operation, not per-burst columns.
 
 ## Reading them together
 

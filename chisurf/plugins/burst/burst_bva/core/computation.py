@@ -26,15 +26,11 @@ except ImportError:
 
 import tttrlib
 
-# The mean shot-noise line (the plotted static line) has one home: the core
-# burst package. It is re-exported here because callers (the GUI tool, the
-# burst-analysis workflow) reach for it next to ``compute_bva``. BVA itself is the
-# declared ``bva`` analysis of :mod:`chisurf.core.fluorescence.burst.variance`.
-from chisurf.core.fluorescence.burst.bva import compute_static_bva_line
+# BVA is the declared ``bva`` analysis of :mod:`chisurf.core.fluorescence.burst.variance`; its
+# plotted mean shot-noise line is :func:`chisurf.core.fluorescence.burst.variance.shot_noise_sd`.
 
 __all__ = [
     "read_burst_analysis",
-    "compute_static_bva_line",
     "compute_bva",
     "write_bva_container",
 ]
@@ -253,7 +249,7 @@ def compute_bva(
     # the input is left as it was: the GUIs recompute on the table they read.
     out = as_store(df).copy()
     declared = variance.columns_of("bva")
-    for name in [c["column"] for c in declared] + [legacy for c in declared for legacy in c.get("legacy", [])]:
+    for name in [c["column"] for c in declared]:
         names = list(column_names(out))
         if name in names:
             out.remove_column(names.index(name))
