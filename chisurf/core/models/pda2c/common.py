@@ -628,6 +628,14 @@ def get_pda_distribution(fit, kw_hist: dict | None = None) -> list:
     except Exception:
         return []
 
+    # The PDA engine returns a normalised probability distribution (sum ~ 1) for the model,
+    # whereas experimental data are in photon counts. Scale the model curve to match total
+    # data counts so they plot on the same y-axis.
+    total_data = float(np.sum(data_y))
+    total_model = float(np.sum(model_y))
+    if total_data > 0.0 and total_model > 0.0:
+        model_y = model_y * (total_data / total_model)
+
     curves = [[data_y, data_x], [model_y, model_x]]
     try:
         # Same statistic the fit minimises, so the plotted residual panel and

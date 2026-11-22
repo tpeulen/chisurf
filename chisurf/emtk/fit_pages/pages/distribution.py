@@ -381,7 +381,7 @@ class DistributionPlot(plotbase.Plot):
         self.distribution_curve.set_fill(color)
 
     def distribution_types(self) -> list[str]:
-        """The distributions the model actually serves."""
+        """The distributions the model (or fit) actually serves."""
         model = self.fit.model
         items = []
         for distribution_type, d in self.distribution_options.items():
@@ -389,8 +389,11 @@ class DistributionPlot(plotbase.Plot):
             # its distributions from ``__getattr__``, which ``__getattribute__``
             # never reaches -- every lifetime fit's Distribution tab found no
             # distribution and failed with ``KeyError: ''``.
+            # The attribute "fit" names the fit itself (PDA's fit-level accessor).
+            attr = d.get("attribute", "")
+            target = self.fit if attr == "fit" else model
             try:
-                getattr(model, d["attribute"])
+                getattr(target, attr)
                 items.append(distribution_type)
             except AttributeError:
                 pass
@@ -510,8 +513,10 @@ class DistributionPlot(plotbase.Plot):
         self.distribution_plot.set_log(x=log_x, y=log_y)
         if self.residual_plot is not None:
             self.residual_plot.set_log(x=log_x, y=False)
+        attr = ds.get("attribute", "")
+        target = self.fit if attr == "fit" else self.fit.model
         r = ds["accessor"](
-            getattr(self.fit.model, ds["attribute"]), **ds.get("accessor_kwargs", {})
+            getattr(target, attr), **ds.get("accessor_kwargs", {})
         )
 
         # Helper to drop curves with no finite support: an all-NaN or empty

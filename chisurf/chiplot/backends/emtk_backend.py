@@ -52,6 +52,51 @@ def _theme_style():
     return style
 
 
+def _step_points(xs: np.ndarray, ys: np.ndarray, step_mode: bool | str) -> tuple[np.ndarray, np.ndarray]:
+    """Expand sample points into a stepped polyline for histogram rendering."""
+    xs = np.asarray(xs, dtype=float)
+    ys = np.asarray(ys, dtype=float)
+    if not step_mode or xs.size < 2:
+        return xs, ys
+    if step_mode in (True, "center"):
+        if xs.size == ys.size + 1:
+            x_step = np.empty(2 * ys.size, dtype=float)
+            y_step = np.empty(2 * ys.size, dtype=float)
+            x_step[0::2] = xs[:-1]
+            x_step[1::2] = xs[1:]
+            y_step[0::2] = ys
+            y_step[1::2] = ys
+            return x_step, y_step
+        elif xs.size == ys.size:
+            mid = 0.5 * (xs[:-1] + xs[1:])
+            d_left = xs[1] - xs[0]
+            d_right = xs[-1] - xs[-2]
+            edges = np.empty(xs.size + 1, dtype=float)
+            edges[0] = xs[0] - 0.5 * d_left
+            edges[1:-1] = mid
+            edges[-1] = xs[-1] + 0.5 * d_right
+            return _step_points(edges, ys, "center")
+    elif step_mode == "right":
+        n = min(xs.size, ys.size)
+        x_step = np.empty(2 * n - 1, dtype=float)
+        y_step = np.empty(2 * n - 1, dtype=float)
+        x_step[0::2] = xs[:n]
+        x_step[1::2] = xs[1:n]
+        y_step[0::2] = ys[:n]
+        y_step[1::2] = ys[:n - 1]
+        return x_step, y_step
+    elif step_mode == "left":
+        n = min(xs.size, ys.size)
+        x_step = np.empty(2 * n - 1, dtype=float)
+        y_step = np.empty(2 * n - 1, dtype=float)
+        x_step[0::2] = xs[:n]
+        x_step[1::2] = xs[1:n]
+        y_step[0::2] = ys[:n]
+        y_step[1::2] = ys[1:n]
+        return x_step, y_step
+    return xs, ys
+
+
 def _rgb(color: Any, default: tuple[int, int, int] = (200, 200, 200)) -> tuple[int, int, int]:
     """Return ``color`` as an ``(r, g, b)`` triple emtk understands."""
     if color is None:
@@ -1179,11 +1224,16 @@ class EmtkCanvas(base.Canvas):
         opacity = float(state.get("opacity", 1.0))
         if entry.kind == "curve":
             xs, ys = self._scaled(state["x"], state["y"], gaps=state.get("gaps", False))
+            step_mode = state.get("step", False)
             if xs.size and state.get("line", True):
+                if step_mode and xs.size >= 2:
+                    xs_line, ys_line = _step_points(xs, ys, step_mode)
+                else:
+                    xs_line, ys_line = xs, ys
                 plot.line(
                     label,
-                    xs,
-                    ys,
+                    xs_line,
+                    ys_line,
                     colour=_faded(state.get("color"), opacity),
                     width=state.get("width", 1.5),
                 )

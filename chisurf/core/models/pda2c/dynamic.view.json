@@ -244,6 +244,36 @@
               ]
             }
           },
+          "S0/S1": {
+            "attribute": "fit",
+            "accessor": "chisurf.core.models.pda2c.common:get_pda_distribution",
+            "accessor_kwargs": {
+              "kw_hist": {
+                "x_max": 500.0,
+                "x_min": 0.01,
+                "log_x": true,
+                "n_bins": 81,
+                "n_min": 10,
+                "histogram": "S0/S1"
+              }
+            },
+            "scale_x": "log",
+            "curve_options": {
+              "stepMode": false,
+              "connect": "all",
+              "multi_curve": true,
+              "symbol": [
+                "None",
+                "None",
+                "None"
+              ],
+              "pen": [
+                "b",
+                "r",
+                "k"
+              ]
+            }
+          },
           "R [\u00c5]": {
             "attribute": "fit",
             "accessor": "chisurf.core.models.pda2c.common:get_pda_distribution",
