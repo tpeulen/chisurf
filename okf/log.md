@@ -9,6 +9,7 @@
 - tttrlib.BVA retired (tttrlib 2990be45b, owner): BurstVariance is the burst variance everywhere; the arm64 env has the build; docs/guides/make_figures.py and guide 33 use it, figures/bva.png regenerated.
 - Burst variance follow-up: ndX AVA Static / Variance Static templates (ndxplorer e9052ce); docs/concepts static-line figure on variance.shot_noise_sd (bva.py was gone); stale tests fixed (2CDE is the run's child row since the analysis graph, gate ranges are start:end, Burst MLE lifetimes are members of their run); ALEX E-S axes matched parameter_options pairs instead of names; restore_workspace now starts empty; tttrlib benchmark venvs on uv-managed Python (tttrlib 9adfe8c63).
 - PRD-163 phase 1: PDA distribution tab resolves fit-level accessors, every 2-channel PDA view spec offers S1/(S0+S1), E, S0/S1 and R, histograms draw as steps, model curve rescaled to data counts; guard test_pda2c_histogram_modes. Phase 2 (retire chiplot from fit pages) open.
+- PRD-163: anisotropy PDA offers polarization P and anisotropy r histograms (G, l1, l2 aware; inverts the Kalinin mapping; test_pda2c_histogram_modes).
 
 ## 2026-11-19
 

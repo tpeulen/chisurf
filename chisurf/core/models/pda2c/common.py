@@ -265,6 +265,8 @@ PDA_AXIS_RANGES = {
     "E": (0.0, 1.0, False),
     "S0/S1": (0.01, 500.0, True),
     "R": (20.0, 100.0, False),
+    "P": (-1.0, 1.0, False),
+    "r": (-0.4, 0.4, False),
 }
 
 #: Statistics available for the 1D residual, in menu order. See
@@ -315,6 +317,22 @@ def _corrected_axis_constants(model) -> tuple:
     return gamma, R0
 
 
+def _polarization_constants(model) -> tuple:
+    """``(G, l1, l2)`` of a polarisation model, sanitised (G > 0, defaults 1, 0, 0)."""
+    nuisance = getattr(model, "nuisance", None)
+
+    def value(name, default):
+        v = getattr(getattr(nuisance, name, None), "value", default)
+        try:
+            v = float(v)
+        except (TypeError, ValueError):
+            return default
+        return v if np.isfinite(v) else default
+
+    G = value("G", 1.0)
+    return (G if G > 0.0 else 1.0), value("l1", 0.0), value("l2", 0.0)
+
+
 def assign_pda_histogram_function(pda_obj, model, axis: str) -> None:
     """Assign the axis-projection callback only when it would change.
 
@@ -334,7 +352,13 @@ def assign_pda_histogram_function(pda_obj, model, axis: str) -> None:
     honestly rebuilt (the cache must not serve bins projected with the old
     gamma); when they are fixed, the assignment happens once per fit.
     """
-    key = (axis,) + (_corrected_axis_constants(model) if axis in ("E", "R") else ())
+    if axis in ("E", "R"):
+        constants = _corrected_axis_constants(model)
+    elif axis in ("P", "r"):
+        constants = _polarization_constants(model)
+    else:
+        constants = ()
+    key = (axis,) + constants
     if getattr(pda_obj, "_chisurf_histogram_key", None) == key:
         return
     pda_obj.histogram_function = build_pda_histogram_function(model, axis)
@@ -359,7 +383,8 @@ def build_pda_histogram_function(model, axis: str):
         ``fret_parameters.forster_radius`` for the corrected axes. Only read
         for ``E`` / ``R``; may be ``None`` otherwise.
     axis : str
-        One of :data:`PDA_AXES`. Unknown names fall back to ``S1/(S0+S1)``.
+        One of :data:`PDA_AXES`, or ``"P"`` / ``"r"`` (polarisation and
+        anisotropy of a parallel/perpendicular model). Unknown names fall back to ``S1/(S0+S1)``.
 
     Returns
     -------
@@ -382,6 +407,27 @@ def build_pda_histogram_function(model, axis: str):
             return _r0 * (1.0 / e - 1.0) ** (1.0 / 6.0)
 
         return histogram_function
+
+    if axis in ("P", "r"):
+        G, l1, l2 = _polarization_constants(model)
+        a, b = 2.0 - 3.0 * l1, 1.0 - 3.0 * l2
+
+        def polarization_function(ch1, ch2, _g=G, _a=a, _b=b, _axis=axis):
+            """Polarisation P or anisotropy r of (parallel, perpendicular) counts.
+
+            The perpendicular channel is divided by G first; ``r`` then inverts
+            Kalinin et al. 2007 eq. (4) with the mixing factors l1, l2.
+            """
+            par, perp = float(ch1), float(ch2) / _g
+            total = par + perp
+            if total <= 0.0:
+                return 0.0
+            if _axis == "P":
+                return (par - perp) / total
+            den = _b * par + _a * perp
+            return (par - perp) / den if den > 0.0 else 0.0
+
+        return polarization_function
 
     inner = _PDA_HISTOGRAM_AXES.get(axis, _PDA_HISTOGRAM_AXES["S1/(S0+S1)"])
 

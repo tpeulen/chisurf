@@ -197,6 +197,66 @@
                 "k"
               ]
             }
+          },
+          "Polarization P": {
+            "attribute": "fit",
+            "accessor": "chisurf.core.models.pda2c.common:get_pda_distribution",
+            "accessor_kwargs": {
+              "kw_hist": {
+                "x_max": 1.0,
+                "x_min": -1.0,
+                "log_x": false,
+                "n_bins": 81,
+                "n_min": 10,
+                "histogram": "P"
+              }
+            },
+            "scale_x": "lin",
+            "curve_options": {
+              "stepMode": false,
+              "connect": "all",
+              "multi_curve": true,
+              "symbol": [
+                "None",
+                "None",
+                "None"
+              ],
+              "pen": [
+                "b",
+                "r",
+                "k"
+              ]
+            }
+          },
+          "Anisotropy r": {
+            "attribute": "fit",
+            "accessor": "chisurf.core.models.pda2c.common:get_pda_distribution",
+            "accessor_kwargs": {
+              "kw_hist": {
+                "x_max": 0.4,
+                "x_min": -0.4,
+                "log_x": false,
+                "n_bins": 81,
+                "n_min": 10,
+                "histogram": "r"
+              }
+            },
+            "scale_x": "lin",
+            "curve_options": {
+              "stepMode": false,
+              "connect": "all",
+              "multi_curve": true,
+              "symbol": [
+                "None",
+                "None",
+                "None"
+              ],
+              "pen": [
+                "b",
+                "r",
+                "k"
+              ]
+            }
           }
         }
       }

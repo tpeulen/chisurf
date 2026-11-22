@@ -27,3 +27,30 @@ def test_view_spec_offers_every_histogram_axis(path):
         if "kw_hist" in m.get("accessor_kwargs", {})
     }
     assert _FULL <= axes
+
+
+def test_anisotropy_spec_offers_polarization_and_anisotropy():
+    """The anisotropy model's combo lists P and r beside the raw fraction."""
+    spec = json.load(open(os.path.join(_DIR, "anisotropy.view.json")))
+    plot = next(p for p in spec["plots"] if p["key"] == "distribution")
+    axes = {
+        m["accessor_kwargs"]["kw_hist"]["histogram"]
+        for m in plot["options"]["distribution_options"].values()
+    }
+    assert {"P", "r"} <= axes
+
+
+def test_polarization_axes_invert_the_kalinin_mapping():
+    """r from the counts equals the r that produced p_parallel (G, l1, l2 included)."""
+    from types import SimpleNamespace as NS
+
+    from chisurf.core.models.pda2c.anisotropy import anisotropy_to_p_parallel
+    from chisurf.core.models.pda2c.common import build_pda_histogram_function
+
+    G, l1, l2, r0 = 1.3, 0.02, 0.03, 0.25
+    model = NS(nuisance=NS(G=NS(value=G), l1=NS(value=l1), l2=NS(value=l2)))
+    p = anisotropy_to_p_parallel(r0, G, l1, l2)
+    par, perp = 1e6 * p, 1e6 * (1.0 - p)
+    assert build_pda_histogram_function(model, "r")(par, perp) == pytest.approx(r0, abs=1e-6)
+    pol = build_pda_histogram_function(model, "P")(par, perp)
+    assert -1.0 <= pol <= 1.0
