@@ -70,9 +70,9 @@ csc variance run m.pto/<run> --setup setup.json --as-json
 ```
 
 ```python
-from chisurf.plugins.burst.burst_variance.core import compute_variance
-result = compute_variance("m.pto/<run>")          # stores <run>/bva and <run>/sva
-result.summary()                                    # tested / static / dynamic per analysis
+from chisurf.core.fluorescence.burst import variance
+results, notes = variance.analyse_run("m.pto/<run>")   # every declared analysis; stored
+results["sva"][""].summary()                             # tested / static / dynamic
 ```
 
 ## Further reading

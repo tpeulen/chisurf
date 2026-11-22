@@ -279,7 +279,7 @@ class BvaViewModel(WindowsPreflightMixin):
         from chisurf.core.fluorescence.burst import variance
 
         total = row_count(df_v)
-        s = variance.summary(numeric_column(df_v, variance.BVA_CLASS))
+        s = variance.summary(variance.stored(self._table(df_v), "bva", "classes"))
         self.status_text = (
             f"Done – {s['tested']} of {total} bursts tested, {s['dynamic']} dynamic "
             f"({100 * (s['dynamic_fraction'] if s['tested'] else 0.0):.1f} %) at the "
@@ -290,33 +290,39 @@ class BvaViewModel(WindowsPreflightMixin):
         self.notify("result")
 
     @staticmethod
-    def valid_bursts(table: Any) -> tuple[np.ndarray, np.ndarray]:
-        """Mean and SD of the tested bursts (``BVA Class`` >= 0; SD > 0 for older tables)."""
+    def _table(table: Any) -> dict:
         from chisurf.core.datastore import column_names
         from chisurf.core.fluorescence.burst import variance
 
-        names = list(column_names(table))
-        name = next((n for n in (variance.BVA_SD, variance.BVA_SD_LEGACY) if n in names), None)
-        if name is None:
-            return np.zeros(0), np.zeros(0)
-        std = numeric_column(table, name)
-        if variance.BVA_CLASS in names:
-            keep = numeric_column(table, variance.BVA_CLASS) >= 0
-        else:
-            keep = std > 0.0
-        return numeric_column(table, variance.BVA_MEAN)[keep], std[keep]
+        if table is None:
+            return {}
+        wanted = {name for c in variance.columns_of("bva") for name in [c["column"], *c.get("legacy", [])]}
+        return {n: numeric_column(table, n) for n in column_names(table) if n in wanted}
 
-    @staticmethod
-    def dynamic_bursts(table: Any) -> tuple[np.ndarray, np.ndarray]:
-        """Mean and SD of the bursts above their static bound (``BVA Class`` 0)."""
-        from chisurf.core.datastore import column_names
+    @classmethod
+    def valid_bursts(cls, table: Any) -> tuple[np.ndarray, np.ndarray]:
+        """Mean and SD of the tested bursts (class >= 0; SD > 0 for tables without the class)."""
         from chisurf.core.fluorescence.burst import variance
 
-        if table is None or variance.BVA_CLASS not in column_names(table):
+        columns = cls._table(table)
+        mean, sd = variance.stored(columns, "bva", "mean"), variance.stored(columns, "bva", "sd")
+        if mean is None or sd is None:
             return np.zeros(0), np.zeros(0)
-        dyn = numeric_column(table, variance.BVA_CLASS) == 0
-        return (numeric_column(table, variance.BVA_MEAN)[dyn],
-                numeric_column(table, variance.BVA_SD)[dyn])
+        classes = variance.stored(columns, "bva", "classes")
+        keep = classes >= 0 if classes is not None else sd > 0.0
+        return mean[keep], sd[keep]
+
+    @classmethod
+    def dynamic_bursts(cls, table: Any) -> tuple[np.ndarray, np.ndarray]:
+        """Mean and SD of the bursts above their static bound (class 0)."""
+        from chisurf.core.fluorescence.burst import variance
+
+        columns = cls._table(table)
+        classes = variance.stored(columns, "bva", "classes")
+        if classes is None:
+            return np.zeros(0), np.zeros(0)
+        dyn = classes == 0
+        return variance.stored(columns, "bva", "mean")[dyn], variance.stored(columns, "bva", "sd")[dyn]
 
     @staticmethod
     def average_histogram(

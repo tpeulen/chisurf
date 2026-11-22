@@ -270,9 +270,10 @@ class Bva:
         """
         from chisurf.core.fluorescence.burst import variance
 
-        if variance.BVA_CLASS not in column_names(self.table):
+        name = variance.column("bva", "classes")
+        if name not in column_names(self.table):
             return 0.0
-        fraction = variance.summary(numeric_column(self.table, variance.BVA_CLASS))["dynamic_fraction"]
+        fraction = variance.summary(numeric_column(self.table, name))["dynamic_fraction"]
         return 0.0 if not np.isfinite(fraction) else float(fraction)
 
     def plot(self, ax: Any = None) -> Any:

@@ -1,0 +1,104 @@
+# Burst variance analyses: what each one slices, how it reduces and bounds the slices, and the
+# columns it stores beside the bursts. Read by `chisurf.core.fluorescence.burst.variance`, whose
+# one generic runner computes any entry of `analyses`; nothing in the code names an analysis.
+#
+# An analysis compares the scatter of a two-stream statistic over each burst's slices with the
+# scatter a static molecule gives (per-burst Monte-Carlo bound, `docs/concepts/burst_variance.md`)
+# and stores two quantities per burst: the SD and a class (1 static, 0 dynamic, -1 untested).
+# The diagnostics (chi2, dispersion, quantile, slice settings, counts) are operation parameters.
+#
+# analyses.<name>:
+#   label        what the tool's tab and the summary call it
+#   statistic    ratio (n_A / N) | anisotropy ((n_A - G n_B) / ((1 - 3 l2) n_A + (2 - 3 l1) G n_B),
+#                with the detector's g_factor, l1, l2)
+#   a, b         the two streams: a list of setup detectors (their channels and gates; `role`
+#                donor / acceptor finds a detector under another name), or `parallel` /
+#                `perpendicular` of one detector (with per_detector)
+#   per_detector the detectors the analysis runs for, one result each (its columns use {detector})
+#   slices       mode photons | time; photons_per_slice; window_ms; min_photons; min_slices;
+#                clock macro (raw) | folded (µs-ALEX laser alternation overlaid, real seconds)
+#                | periods (whole alternation periods; window_ms rounded up; PIE: macro)
+#   ddof         of the slice SD (0: population, as BVA has always reported)
+#   quantile     of the static simulations a burst is classified against
+#   dispersion   none | {model: quasi_binomial, population: [lo, hi], column: <table column>}:
+#                the dispersion phi0 a population shares scales the bound by sqrt(phi0) (focus
+#                mismatch, background, fast blinking); population on `column` of the burst table
+#                when it has it, else on the analysis's own pooled statistic
+#   axis         the plot's x axis: the result `source` and its label and range; y label and range
+#   needs        what the setup must have for the analysis to run (says why in the summary)
+#   run, operation  stored as <run>/<run> under the mmfdb operation type
+analyses:
+  bva:
+    label: FRET variance (BVA)
+    statistic: ratio
+    a: {detectors: ["R|G"], role: acceptor}
+    b: {detectors: ["G|G"], role: donor}
+    slices: {mode: photons, photons_per_slice: 5, window_ms: 1.0, min_photons: 1, min_slices: 2, clock: folded}
+    ddof: 0
+    quantile: 0.95
+    dispersion: none
+    axis: {x: mean, x_label: "Proximity ratio (mean of the slices)", x_range: [-0.02, 1.02],
+           y_label: "SD(Proximity Ratio)", y_range: [0.0, 0.5], line: shot_noise}
+    needs: "a donor and an acceptor detector under donor excitation (G|G, R|G)"
+    run: bva
+    operation: burst_variance_analysis
+  sva:
+    label: Stoichiometry variance (SVA)
+    statistic: ratio
+    a: {detectors: ["G|G", "R|G"]}
+    b: {detectors: ["R|R"]}
+    slices: {mode: time, photons_per_slice: 10, window_ms: 1.0, min_photons: 5, min_slices: 2, clock: periods}
+    ddof: 1
+    quantile: 0.95
+    dispersion: {model: quasi_binomial, population: [-0.2, 1.2], column: S}
+    axis: {x: pooled, x_label: "Stoichiometry S (raw, of the burst)", x_range: [-0.02, 1.02],
+           y_label: "SD(Sapp)", y_range: [0.0, 0.5], line: shot_noise}
+    needs: "the donor, the acceptor and the acceptor-excitation detector (G|G, R|G, R|R: PIE / ALEX)"
+    run: sva
+    operation: stoichiometry_variance_analysis
+  ava:
+    label: Anisotropy variance (AVA)
+    statistic: anisotropy
+    per_detector: ["G|G", "R|G", "R|R"]
+    a: parallel
+    b: perpendicular
+    slices: {mode: photons, photons_per_slice: 10, window_ms: 1.0, min_photons: 1, min_slices: 2, clock: macro}
+    ddof: 1
+    quantile: 0.95
+    dispersion: none
+    axis: {x: pooled, x_label: "Anisotropy r (pooled, of the burst)", x_range: [-0.25, 0.65],
+           y_label: "SD(r)", y_range: [0.0, 0.8]}
+    needs: "a detector with separate parallel and perpendicular channels"
+    run: ava
+    operation: anisotropy_variance_analysis
+
+#: The tool's map of one analysis's SD against another's (bursts both tested, coloured by class).
+maps:
+  combined:
+    {label: Combined map, x: bva, y: sva,
+     classes: {"1,1": static, "0,1": "FRET dynamics (E only)", "1,0": "photophysics (S only)", "0,0": both}}
+
+#: The stored columns. `source` is the attribute of the generic result; `{detector}` is filled
+#: per detector. Every column carries a `term` of the mmfdb/flrCIF vocabulary
+#: (guard: `test/core/test_analysis_feature_terms.py`).
+columns:
+  - {analysis: bva, column: Proximity Ratio Mean, source: mean, term: _flr_analysis_feature.bva_proximity_ratio_mean,
+     units: dimensionless,
+     description: "Mean of the slice proximity ratio n_A/(n_A+n_D) over the burst's slices: the BVA plot's x axis (NaN: untested)."}
+  - {analysis: bva, column: SD(Proximity Ratio), source: sd, term: _flr_analysis_feature.bva_proximity_ratio_sd,
+     units: dimensionless, legacy: [Proximity Ratio Std],
+     description: "Standard deviation of the slice proximity ratio over the burst's slices (Burst Variance Analysis; NaN: untested)."}
+  - {analysis: bva, column: BVA Class, source: classes, term: _flr_analysis_feature.bva_class, units: dimensionless,
+     description: "BVA burst classifier: 1 = static (SD within the static bound), 0 = dynamic (SD above it), -1 = untested (too few slices)."}
+  - {analysis: sva, column: SD(Sapp), source: sd, term: _flr_analysis_feature.sva_stoichiometry_sd, units: dimensionless,
+     legacy: [SVA S SD],
+     description: "Standard deviation of the window stoichiometry n_G/N over the burst's tested windows (Stoichiometry Variance Analysis; NaN: untested)."}
+  - {analysis: sva, column: SVA Class, source: classes, term: _flr_analysis_feature.sva_class, units: dimensionless,
+     legacy: [SVA static],
+     description: "SVA burst classifier: 1 = static (window-S SD within the static bound), 0 = dynamic / bleaching (above it), -1 = untested (fewer than 2 windows)."}
+  - {analysis: ava, column: "SD(r {detector})", source: sd, term: _flr_analysis_feature.ava_anisotropy_sd,
+     units: dimensionless,
+     description: "Standard deviation of the slice anisotropy of the detector over the burst's slices (Anisotropy Variance Analysis; NaN: untested)."}
+  - {analysis: ava, column: "AVA Class {detector}", source: classes, term: _flr_analysis_feature.ava_class,
+     units: dimensionless,
+     description: "Anisotropy variance classifier of the detector: 1 static, 0 dynamic (above the burst's static bound), -1 untested."}

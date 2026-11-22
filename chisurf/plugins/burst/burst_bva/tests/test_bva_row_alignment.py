@@ -115,17 +115,17 @@ def test_the_whole_burst_is_used(photons, interleaved_table):
 
 def test_bva_converts_gate_for_each_measurement(monkeypatch):
     """A gate recorded at 8 ps selects the same interval in 8 and 32 ps data."""
-    from chisurf.plugins.burst.burst_bva.core import computation
+    from chisurf.core.fluorescence.burst import streams
 
     seen = []
-    real = computation._stream_mask
+    real = streams.ranges_in_data
 
-    def spy(tttr, channels, ranges):
-        if list(channels) == [0, 8]:  # the donor stream
-            seen.append((tttr.header.micro_time_resolution, ranges))
-        return real(tttr, channels, ranges)
+    def spy(ranges, micro_time_resolution_ps, tttr):
+        out = real(ranges, micro_time_resolution_ps, tttr)
+        seen.append((tttr.header.micro_time_resolution, out))
+        return out
 
-    monkeypatch.setattr(computation, "_stream_mask", spy)
+    monkeypatch.setattr(streams, "ranges_in_data", spy)
     tttrs = {}
     for name, resolution in (("fine", 8e-12), ("coarse", 32e-12)):
         tttr = tttrlib.TTTR()
@@ -139,4 +139,5 @@ def test_bva_converts_gate_for_each_measurement(monkeypatch):
     compute_bva(table, tttrs, donor_micro_time_ranges=[(40, 79)],
                 acceptor_micro_time_ranges=[(40, 79)], micro_time_resolution_ps=8,
                 number_of_photons_per_slice=5)
-    assert [ranges for _, ranges in seen] == [[(40, 79)], [(10, 19)]]
+    by_data = {resolution: ranges for resolution, ranges in seen}  # donor and acceptor: one gate
+    assert by_data == {8e-12: [(40, 79)], 32e-12: [(10, 19)]}

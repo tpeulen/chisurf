@@ -16,7 +16,7 @@ population, each by a **Tukey upper fence** (Q3 + 1.5 IQR, measured inside the s
 ``duration``
     Burst duration, the same tail in time.
 ``SVA``
-    Stoichiometry variance analysis (:mod:`.sva`): bursts whose window-S SD is above their
+    Stoichiometry variance analysis (the declared ``sva`` analysis, :mod:`.variance`): bursts whose window-S SD is above their
     static bound (the BVA-style 99 % static region, scaled by the population's dispersion): S
     changed inside the burst. Untested bursts are kept.
 
@@ -236,6 +236,31 @@ def _two_cde(run: str, setup: Mapping, table: Mapping, tau: float) -> dict[str, 
     return out
 
 
+def population_s(table: Mapping, fallback: np.ndarray | None = None) -> tuple[np.ndarray, str]:
+    """The stoichiometry a population is selected on: the accurate ``S`` the Accurate-FRET step
+    stored beside the bursts, else the raw ``S`` of the gated photon counts of the table, else
+    *fallback*.
+
+    Returns
+    -------
+    tuple of (ndarray, str)
+        Per-burst S and which one it is.
+    """
+    if "S" in table:
+        return np.asarray(table["S"], dtype=float), "accurate S (stored calibration)"
+    try:
+        from chisurf.plugins.burst.accurate_fret.core import guess_columns
+
+        guess = guess_columns(list(table))
+        dd, da, aa = (np.asarray(table[guess[k]], dtype=float) for k in ("i_dd", "i_da", "i_aa"))
+    except Exception:  # noqa: BLE001 - a table without gated streams: the caller's own S
+        if fallback is None:
+            raise
+        return np.asarray(fallback, dtype=float), "raw S (fallback)"
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return (dd + da) / (dd + da + aa), "raw S (no stored calibration)"
+
+
 def compute_cleanup(
     run: str,
     setup: Mapping | None = None,
@@ -266,7 +291,8 @@ def compute_cleanup(
     k : float
         Fence factor.
     sva_options : mapping, optional
-        Passed to :func:`.sva.compute_sva` when SVA has to be computed.
+        Overrides of the declared ``sva`` analysis when it has to be computed
+        (:func:`.variance.analyse_run`).
     """
     from chisurf.core.fluorescence.burst.table import read_burst_table
     from chisurf.plugins.core.formats.address import split_address
@@ -288,22 +314,20 @@ def compute_cleanup(
         "duration": np.asarray(table["Duration (ms)"], dtype=float),
     }
     if use_sva:
-        if "SVA Class" in table:
-            # SVA Class: 1 = static, 0 = dynamic / outside, -1 = untested (kept)
-            cls = np.asarray(table["SVA Class"], dtype=float)
-            values["sva_static"] = (cls != 0.0).astype(float)
-        elif "SVA static" in table:
-            values["sva_static"] = np.asarray(table["SVA static"], dtype=float)
-        else:
-            from . import sva
+        from . import variance
 
-            result = sva.compute_sva(str(run), setup, s_range=s_range, table=table,
-                                     **dict(sva_options or {}))
-            sva.write_sva(str(run), result)
-            values["sva_static"] = result.static
+        classes = variance.stored(table, "sva", "classes")
+        if classes is None:  # the run has no SVA yet: computed (and stored) as the step would
+            results, _notes = variance.analyse_run(
+                str(run), setup, {"sva": {"population": list(s_range), **dict(sva_options or {})}})
+            if "sva" not in results:
+                raise ValueError("the SVA the cleanup cuts on cannot run on this setup: "
+                                 + str(variance.runnable("sva", setup or {})))
+            result = results["sva"][""]
+            classes = result.classes
             values["sva_quantile"] = result.parameters["quantile"]
-    from .sva import population_s
-
+        # class 0: S changed inside the burst; static (1) and untested (-1) bursts are kept
+        values["sva_static"] = (np.asarray(classes, dtype=float) != 0.0).astype(float)
     s, source = population_s(table)
     lo, hi = float(s_range[0]), float(s_range[1])
     with np.errstate(invalid="ignore"):

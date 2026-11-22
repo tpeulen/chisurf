@@ -84,12 +84,14 @@ csc sva run m.pto/<run>                            # SVA only
 ```
 
 ```python
-from chisurf.plugins.burst.burst_variance.core import compute_variance
+from chisurf.core.fluorescence.burst import variance
 
-result = compute_variance("m.pto/<run>")   # setup: the one the container stores
-result.summary()        # {"bva": {...}, "sva": {..., "phi0"}, "ava G|G": {...}, ...}
-result.ava["G|G"]["classes"]               # per burst: 1 static, 0 dynamic, -1 untested
-sd_e, sd_s, cls_e, cls_s = result.joint()  # the bursts both analyses tested
+# every declared analysis the setup allows (setup: the one the container stores), stored
+results, notes = variance.analyse_run("m.pto/<run>")
+results["bva"][""].summary()               # tested / static / dynamic / dynamic_fraction
+results["ava"]["G|G"].classes              # per burst: 1 static, 0 dynamic, -1 untested
+# one analysis, other settings
+variance.analyse_run("m.pto/<run>", analyses={"sva": {"window_ms": 0.5, "quantile": 0.99}})
 ```
 
 The engine on its own, for any two photon streams:

@@ -17,7 +17,7 @@ GUI = Path(__file__).parents[1] / "gui"
 @pytest.fixture(scope="module")
 def run(tmp_path_factory):
     from chisurf.plugins.burst.alex_suite.api.auto import accurate_fret
-    from chisurf.plugins.burst.burst_sva.tests.demo_run import demo_run
+    from chisurf.plugins.burst.burst_variance.tests.demo_run import demo_run
 
     address, setup = demo_run(tmp_path_factory.mktemp("pda"))
     accurate_fret(address, 52.0, 0)

@@ -12,7 +12,7 @@ Three steps that take a stoichiometry-selected FRET population from "inside the 
 
 | step | plugin | stores beside the bursts | theory |
 |---|---|---|---|
-| **SVA** — does a burst's S change inside the burst? | `burst/burst_sva` | `<run>/sva` | [SVA](../concepts/sva.md) |
+| **SVA** — does a burst's S change inside the burst? | `burst/burst_variance` (the declared `sva` analysis) | `<run>/sva` | [SVA](../concepts/sva.md) |
 | **Burst cleanup** — photophysics and multi-molecule outliers | `burst/burst_pda` | `<run>/cleanup` | [Burst cleanup](../concepts/burst_cleanup.md) |
 | **Burst PDA** — Gaussian distance states of what is left | `burst/burst_pda` | `<stem>_pda.cs.pto` session | [PDA2c](../concepts/pda2c.md) |
 
@@ -88,29 +88,26 @@ the cleanup kept* uses `<run>/cleanup`; without it every burst of the S window i
 ## Headless
 
 ```bash
-csc burst-sva run "m_alex.pto/cusum_All 0.1500#60"          # SVA, stored as <run>/sva
+csc variance run "m_alex.pto/cusum_All 0.1500#60" --analysis sva   # stored as <run>/sva
 csc burst-pda cleanup "m_alex.pto/cusum_All 0.1500#60"      # fences + SVA, stored as <run>/cleanup
 csc burst-pda fit "m_alex.pto/cusum_All 0.1500#60" --r0 49.3 # PDA of the kept bursts -> m_pda.cs.pto
 ```
 
-`csc alex-suite pda` is the same as `csc burst-pda fit`. On the BmrA run above:
-
-```text
-bursts      39356 (15263 in S 0.3-0.75)
-window      0.2 ms
-outside     309 of the 99 % static region (2.0 %)
-phi0        1.539
-```
+`csc alex-suite pda` is the same as `csc burst-pda fit`. `csc variance run` prints, per analysis,
+the tested and dynamic bursts (`--as-json` adds the dispersion φ₀); its settings are those of
+`variance_analyses.yaml`, changed with `--set sva.window_ms=0.2 --set sva.quantile=0.99`. With
+those settings, the old defaults, the BmrA run above had 309 of the 15 263 bursts of
+0.3 ≤ S ≤ 0.75 outside the 99 % region (2.0 %), φ₀ = 1.54.
 
 ## Python
 
 ```python
-from chisurf.core.fluorescence.burst import sva, cleanup
+from chisurf.core.fluorescence.burst import cleanup, variance
 from chisurf.plugins.burst.burst_pda.core import run_pda
 
 run = "m_alex.pto/cusum_All 0.1500#60"
-result = sva.compute_sva(run)                 # setup: the one the container stores
-sva.write_sva(run, result)
+results, notes = variance.analyse_run(run, analyses={"sva": None})   # stores <run>/sva
+sva = results["sva"][""]                      # sva.sd, sva.classes, sva.p, sva.dispersion (phi0)
 kept = cleanup.compute_cleanup(run)          # reads SVA Class, 2CDE (computed if missing)
 cleanup.write_cleanup(run, kept)
 pda = run_pda(run, r0=49.3)                  # selection -> windows -> 1, 2, 3 states -> session

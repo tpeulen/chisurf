@@ -63,7 +63,7 @@ STEPS: list[dict[str, Any]] = [
         "role": "results",
         "help": str(HERE / "help.md"),
         "description": "Simple mode: the whole µs-ALEX analysis runs by itself on the files — alternation, burst "
-        "search, background, accurate FRET, SVA, cleanup, PDA — with the choices listed and none asked.",
+        "search, background, accurate FRET, burst variance, cleanup, PDA — with the choices listed and none asked.",
     },
     {
         "name": "3. Alternation (optional)",

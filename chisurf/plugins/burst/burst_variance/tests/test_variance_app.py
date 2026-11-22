@@ -16,7 +16,7 @@ GUI = Path(__file__).parents[1] / "gui"
 
 @pytest.fixture(scope="module")
 def run(tmp_path_factory):
-    from chisurf.plugins.burst.burst_sva.tests.demo_run import demo_run
+    from chisurf.plugins.burst.burst_variance.tests.demo_run import demo_run
 
     return demo_run(tmp_path_factory.mktemp("variance"))
 
@@ -37,27 +37,32 @@ def test_run_stores_both_analyses_beside_the_bursts(run):
     assert app.model.result is not None, app.model.status_text
     table = read_burst_table(address)
     n = np.asarray(table["First Photon"]).size
-    for c in variance.columns_of("bva") + variance.columns_of("sva"):
+    for c in variance.columns_of("bva") + variance.columns_of("sva"):  # the demo's analyses
         assert c["column"] in table, c["column"]
         assert np.asarray(table[c["column"]]).size == n, "one row per burst, untested included"
     # the demo's detectors are one channel each: AVA says so instead of storing anything
-    assert not any(c["column"] in table for c in variance.columns_of("ava"))
-    assert any("not polarisation resolved" in note for note in app.model.result.notes)
-    for name in (variance.BVA_CLASS, variance.SVA_CLASS):
+    assert not any(c["column"] in table for d in variance.detectors_of("ava") for c in variance.columns_of("ava", d))
+    assert any("not polarisation resolved" in note for note in app.model.notes)
+    for name in (variance.column("bva", "classes"), variance.column("sva", "classes")):
         classes = set(np.unique(np.asarray(table[name], float)).tolist())
         assert classes <= {-1.0, 0.0, 1.0} and (classes & {0.0, 1.0}), name
     # the legacy and duplicate columns are gone
     for gone in ("Proximity Ratio Std", "SD(Proximity)", "VA(Proximity)", "SVA p", "SVA chi2"):
         assert gone not in table, gone
     # static demo molecules: most tested bursts are inside their 95 % bounds
-    s = app.model.result.summary()
-    assert s["bva"]["tested"] > 20 and s["bva"]["dynamic_fraction"] < 0.3, s
-    assert s["sva"]["tested"] > 20, s
-    assert "BVA:" in app.model.summary_text and "SVA:" in app.model.summary_text
-    for tab in range(3):
+    bva = app.model.result["bva"][""].summary()
+    sva = app.model.result["sva"][""].summary()
+    assert bva["tested"] > 20 and bva["dynamic_fraction"] < 0.3, bva
+    assert sva["tested"] > 20, sva
+    for name in ("bva", "sva"):
+        assert variance.analysis(name)["label"] in app.model.summary_text
+    for tab in range(len(app.plot_tabs)):
         app.model.tab = tab
         drv.draw(2)
-    assert app.model.bva_points() and app.model.sva_points() and app.model.joint_points()
+    assert app.model.points("bva") and app.model.points("sva") and app.model.map_points("combined")
+    # the settings tabs are the declared analyses, one each
+    tabs = next(s for s in app.spec["sections"] if s.get("type") == "tabs")["sections"]
+    assert [t["title"] for t in tabs] == [a["label"] for a in variance.ANALYSES.values()]
 
 
 def test_controls_have_tooltips_and_the_tour_points_at_them(run):
@@ -88,3 +93,8 @@ def test_cli_prints_and_stores(run, tmp_path):
     assert out.exit_code == 0, out.output
     summary = json.loads(out.output[out.output.index("{"):])
     assert summary["bva"]["tested"] > 0 and summary["sva"]["tested"] > 0
+    out = CliRunner().invoke(cli, ["run", address, "--setup", str(setup_file), "--analysis", "bva",
+                                   "--set", "bva.photons_per_slice=10", "--no-store", "--as-json"])
+    assert out.exit_code == 0, out.output
+    only = json.loads(out.output[out.output.index("{"):])
+    assert "bva" in only and "sva" not in only

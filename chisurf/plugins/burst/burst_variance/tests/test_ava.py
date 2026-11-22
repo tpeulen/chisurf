@@ -1,4 +1,4 @@
-"""Anisotropy variance (AVA) on simulated polarisation-resolved data, read the ordinary way.
+"""The declared ``ava`` analysis on simulated polarisation-resolved data, read the ordinary way.
 
 Static molecules (one rotational correlation time) must land inside their 95 % bound at the
 expected rate for the donor (G|G) and the FRET-sensitised acceptor (R|G); a burst whose
@@ -23,18 +23,18 @@ def mfd_folder(tmp_path_factory):
 
 
 def test_static_anisotropy_is_inside_its_bound(mfd_folder):
-    from chisurf.plugins.burst.burst_variance.core import ava_of_run
-
     folder, setup = mfd_folder
-    out, notes = ava_of_run(folder, setup, detectors=("G|G", "R|G", "R|R"), store=False)
+    results, notes = variance.analyse_run(folder, setup, {"ava": None}, store_results=False,
+                                          use_background=False)
+    out = results["ava"]
     assert set(out) == {"G|G", "R|G"}
     assert any("R|R" in n for n in notes)  # not in this single-laser setup
-    for det, values in out.items():
-        cls = values["classes"]
+    for det, result in out.items():
+        cls = result.classes
         tested = cls >= 0
         assert tested.sum() > 500, det
         assert np.mean(cls[tested] == 0) < 0.08, det  # 95 % bound: ~5 % of static bursts
-        r = np.nanmedian(values["r"])
+        r = np.nanmedian(result.pooled)
         assert 0.0 < r < 0.25, (det, r)  # rho 1 ns, tau 4 ns: r = 0.38 / 5 ~ 0.08
 
 
@@ -58,9 +58,8 @@ def test_a_switching_anisotropy_is_dynamic():
 
 
 def test_one_channel_is_not_polarisation_resolved(mfd_folder):
-    from chisurf.plugins.burst.burst_variance.core import ava_of_run
-
     folder, setup = mfd_folder
     one = {**setup, "detectors": {"G|G": {"chs": [0], "micro_time_ranges": []}}}
-    out, notes = ava_of_run(folder, one, detectors=("G|G",), store=False)
-    assert out == {} and "not polarisation resolved" in notes[0]
+    results, notes = variance.analyse_run(folder, one, {"ava": {"detectors": ["G|G"]}},
+                                          store_results=False, use_background=False)
+    assert "ava" not in results and any("not polarisation resolved" in n for n in notes)

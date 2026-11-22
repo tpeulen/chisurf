@@ -20,7 +20,7 @@
       "title": "BVA slices",
       "text": "BVA cuts each burst into slices of a few photons and computes the proximity ratio of every slice. Five photons per slice is a common choice: more photons, less shot noise, fewer slices.",
       "target": {
-        "name": "photons_per_slice"
+        "name": "bva__photons_per_slice"
       }
     },
     {

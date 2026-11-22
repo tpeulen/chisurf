@@ -26,7 +26,7 @@ timestamp: '2026-09-08T17:01:52+02:00'
 0000. 2026-11-16 — **The ALEX Suite is Burst Analysis's pipeline with µs-ALEX in front, with a
    Simple and an Advanced mode.** Measure: `pytest chisurf/plugins/burst/alex_suite/tests`
    (83 pass; `test_step_apps::test_titration_takes_burst_runs_from_the_workspace` is the known
-   order-dependent run-picker failure below) and `chisurf/plugins/burst/{burst_sva,burst_pda}/tests`.
+   order-dependent run-picker failure below) and `chisurf/plugins/burst/{burst_variance,burst_pda}/tests`.
    - **Simple** (default): rail `1. Files`, `2. Results`. Files arriving start
      `api/auto.run_auto` (alternation → CUSUM-SPRT search from `api/auto_search.json` with the
      inter-photon-tail background → strict background → accurate FRET (20 bootstrap, R0 52 Å
@@ -210,7 +210,7 @@ Simple: `1. Files`, `2. Results` (everything between runs by itself, `api/auto.p
 | 1. Setup | `DetectorWizardPage` | the channel table in *Burst Search Settings* |
 | 2. Files | `BurstDataSelectionWidget` (no drop guard) | *Select Directory* + file list |
 | 3. Alternation (µs-ALEX) | **ALEX only** | *Burst Search Settings → Microscope* |
-| 4. Burst search (+4.1 Fusion, 4.2 BVA, 4.3 2CDE, 4.4 SVA) | `burst_selection`, … `burst_sva` | *Burst Search → APBS / DCBS*; *BVA* |
+| 4. Burst search (+4.1 Fusion, 4.2 Burst variance, 4.3 2CDE) | `burst_selection`, … `burst_variance` | *Burst Search → APBS / DCBS*; *BVA* |
 | 5. Accurate FRET | `accurate_fret` | *Accurate FRET* |
 | 6. E–S histogram | ndX (ALEX only) | *E vs S Histogram* **and** *Dataset Viewer* |
 | 7. Burst cleanup | `burst_pda` cleanup app | — (the headless batch's photophysics filter) |

@@ -178,14 +178,14 @@ def test_pda_windows_hold_constant_donor_time_on_the_folded_clock():
     assert n_raw.var() / n_raw.mean() > 1.3
 
 
-def test_sva_whole_period_windows_skip_the_partial_edges():
-    from chisurf.core.fluorescence.burst.sva import sva_from_photons
+def test_whole_period_windows_skip_the_partial_edges():
+    from chisurf.core.fluorescence.burst import variance
 
     cycles = np.array([10, 11, 11, 12, 12, 13, 13, 14])
     green = np.array([1, 1, 0, 1, 0, 1, 0, 1], bool)
-    out = sva_from_photons(cycles, green, ~green, np.array([0]), np.array([7]), 1, n_min=1,
-                           whole_periods=True)
-    assert out["windows"][0] == 3  # periods 11, 12, 13; 10 and 14 are partial
+    out = variance.burst_variance([0], [7], green, ~green, time_axis=cycles, mode="time",
+                                  window_ticks=1.0, align_ticks=1.0, min_photons=1, native=False)
+    assert out.n_slices[0] == 3  # periods 11, 12, 13; 10 and 14 are partial
 
 
 def test_cross_correlation_of_the_two_excitations_on_the_folded_clock():

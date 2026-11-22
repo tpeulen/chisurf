@@ -1,8 +1,8 @@
 """The ALEX Suite's Simple mode: drop the files, read the results -- no other input.
 
 Simple shows two steps, 1. Files and 2. Results; the files arriving start the whole analysis
-(:func:`..api.auto.run_auto`: alternation, CUSUM-SPRT search, background, accurate FRET, SVA,
-cleanup, PDA) with the headless batch's choices, and every choice is listed in the results. Its
+(:func:`..api.auto.run_auto`: alternation, CUSUM-SPRT search, background, accurate FRET, burst
+variance, cleanup, PDA) with the headless batch's choices, and every choice is listed in the results. Its
 container, setup and run then feed Advanced, which has every step.
 """
 
@@ -59,8 +59,15 @@ def test_dropping_the_demo_runs_everything_with_no_input(hub):
     drv.draw(3)
     assert model.result is not None, model.status_text
     steps = [step for step, _text in model.result.choices]
-    assert steps == ["Alternation", "Burst search", "Background", "Accurate FRET", "SVA", "Cleanup", "PDA"]
-    assert "S/B 20" in model.result.report() and "static region" in model.result.report()
+    # one choice per declared burst variance analysis the demo's setup allows (BVA, SVA), and a
+    # note for the ones it does not (AVA: the demo's detectors are not polarisation resolved)
+    from chisurf.core.fluorescence.burst import variance
+
+    labels = [variance.analysis(n)["label"] for n in ("bva", "sva")]
+    assert steps[:4] == ["Alternation", "Burst search", "Background", "Accurate FRET"]
+    assert steps[4:6] == labels and "Burst variance" in steps
+    assert steps[-2:] == ["Cleanup", "PDA"]
+    assert "S/B 20" in model.result.report() and "static bound" in model.result.report()
     assert Path(model.result.pda.session).is_file()
     assert hub.finish_ready()
     # the defaults are the headless batch's

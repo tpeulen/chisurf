@@ -28,9 +28,8 @@ import tttrlib
 
 # The mean shot-noise line (the plotted static line) has one home: the core
 # burst package. It is re-exported here because callers (the GUI tool, the
-# burst-analysis workflow) reach for it next to ``compute_bva``. The per-burst
-# static *bound* the BVA class is read against is
-# :func:`chisurf.core.fluorescence.burst.variance.static_bound`.
+# burst-analysis workflow) reach for it next to ``compute_bva``. BVA itself is the
+# declared ``bva`` analysis of :mod:`chisurf.core.fluorescence.burst.variance`.
 from chisurf.core.fluorescence.burst.bva import compute_static_bva_line
 
 __all__ = [
@@ -195,116 +194,18 @@ def _read_strided(path: pathlib.Path, row_stride: int) -> Any:
     return store_from_arrays(columns)
 
 
-def _stream_mask(tttr, channels, ranges) -> np.ndarray:
-    """Per photon: in *channels* and inside one of the inclusive micro-time *ranges* (none: all)."""
-    routing = np.asarray(tttr.routing_channels)
-    on = np.isin(routing, list(channels))
-    if ranges:
-        micro = np.asarray(tttr.micro_times)
-        inside = np.zeros(routing.size, dtype=bool)
-        for lo, hi in ranges:
-            inside |= (micro >= lo) & (micro <= hi)
-        on &= inside
-    return on
+def _setup_of(donor_channels, donor_micro_time_ranges, acceptor_channels, acceptor_micro_time_ranges,
+              micro_time_resolution_ps):
+    """The tool's donor / acceptor channels and inclusive gates as a detector setup (``G|G``, ``R|G``)."""
+    def detector(channels, ranges):
+        gates = [[int(lo), int(hi) + 1] for lo, hi in (ranges or [])]
+        return {"chs": [int(c) for c in channels], "micro_time_ranges": gates}
 
-
-def _compute_bva_variance(
-    table: Any,
-    tttrs: dict[str, tttrlib.TTTR],
-    donor_channels,
-    donor_micro_time_ranges,
-    acceptor_channels,
-    acceptor_micro_time_ranges,
-    minimum_window_length: float,
-    number_of_photons_per_slice: int,
-    micro_time_resolution_ps: float | None,
-    fold_alternation: bool = True,
-    quantile: float = 0.95,
-    n_mc: int = 300,
-    seed: int = 11,
-    min_photons_per_slice: int = 1,
-    background_khz: tuple[float, float] | None = None,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
-    """Per-burst slice proximity-ratio mean, SD and BVA class, on the burst-variance engine.
-
-    Results are aligned to ``table`` row order. The slices are cut from the gated donor and
-    acceptor photons only: under PIE / µs-ALEX half the photons of a burst are acceptor
-    excitation (or outside the gates), and slicing over all of them made a "5-photon" slice hold
-    ~2.5 FRET photons and an SD 1.5-3x the shot noise. Photon slices drop the trailing partial
-    slice (Torella et al. 2011: n consecutive photons per segment); SDs are population SDs
-    (ddof 0), as BVA has always reported them. Time windows are a fixed grid from the burst's
-    first gated photon, on the folded clock under µs-ALEX. With *background_khz* (acceptor,
-    donor) the static bound mixes that background into the simulated slices.
-    """
-    from chisurf.core.fluorescence.burst import variance
-    from chisurf.core.fluorescence.burst.streams import ranges_in_data
-    from chisurf.core.fluorescence.excitation.alternation_fold import alternation_fold_for
-
-    files = np.asarray(table["First File"])
-    firsts = numeric_column(table, "First Photon")
-    lasts = numeric_column(table, "Last Photon")
-
-    n = row_count(table)
-    means = np.full(n, np.nan)
-    stds = np.full(n, np.nan)
-    classes = np.full(n, -1.0)
-    by_photons = int(number_of_photons_per_slice) > 0
-
-    per_file: dict[str, list[int]] = {}
-    for i in range(n):
-        if files[i] in tttrs:
-            per_file.setdefault(files[i], []).append(i)
-
-    def to_pairs(rs):
-        return [(int(a), int(b)) for a, b in rs]
-
-    engines = set()
-    for ff, rows_idx in per_file.items():
-        tttr = tttrs[ff]
-        donor = to_pairs(ranges_in_data(donor_micro_time_ranges, micro_time_resolution_ps, tttr))
-        acceptor = to_pairs(ranges_in_data(acceptor_micro_time_ranges, micro_time_resolution_ps, tttr))
-        mask_a = _stream_mask(tttr, acceptor_channels, acceptor)
-        mask_b = _stream_mask(tttr, donor_channels, donor)
-        rows = np.asarray(rows_idx, dtype=np.int64)
-        resolution = float(tttr.header.macro_time_resolution)
-        axis = np.asarray(tttr.macro_times, dtype=np.int64)
-        kwargs: dict[str, Any] = {"time_axis": axis}
-        if by_photons:
-            kwargs.update(mode="photons", photons_per_slice=int(number_of_photons_per_slice))
-        else:
-            fold = alternation_fold_for(tttr, donor + acceptor, enabled=fold_alternation)
-            if fold is not None:
-                # windows of donor-excitation time only, still real seconds
-                axis = fold.fold_tttr(tttr)
-                resolution *= fold.tick_scale
-            kwargs.update(mode="time", time_axis=axis,
-                          window_ticks=float(minimum_window_length) / resolution)
-        res = variance.burst_variance(
-            firsts[rows].astype(np.int64), lasts[rows].astype(np.int64), mask_a, mask_b,
-            tttr=tttr if variance.native_engine() is not None else None,
-            min_photons=int(min_photons_per_slice), min_slices=2, ddof=0, **kwargs,
-        )
-        engines.add(res.engine)
-        background = None
-        if background_khz:
-            # kHz -> photons per tick of the axis the slices were cut on
-            background = tuple(float(v) * 1e3 * resolution for v in background_khz)
-        bound = variance.static_bound(res, quantile=quantile, n_mc=n_mc, seed=seed,
-                                      background=background)
-        means[rows] = res.mean
-        stds[rows] = res.sd
-        classes[rows] = variance.classify(res.sd, bound)
-    diagnostics = {
-        "quantile": float(quantile),
-        "n_mc": int(n_mc),
-        "seed": int(seed),
-        "min_photons_per_slice": int(min_photons_per_slice),
-        "ddof": 0,
-        "background_khz": None if not background_khz else [float(v) for v in background_khz],
-        "engine": ",".join(sorted(engines)) or "none",
-        **{f"class_{k}": v for k, v in variance.summary(classes).items()},
-    }
-    return means, stds, classes, diagnostics
+    setup = {"detectors": {"G|G": detector(donor_channels, donor_micro_time_ranges),
+                           "R|G": detector(acceptor_channels, acceptor_micro_time_ranges)}}
+    if micro_time_resolution_ps:
+        setup["tttr_reading"] = {"micro_time_resolution": float(micro_time_resolution_ps)}
+    return setup
 
 
 def compute_bva(
@@ -324,61 +225,41 @@ def compute_bva(
     seed: int = 11,
     background_khz: tuple[float, float] | None = None,
 ) -> Any:
-    """Compute BVA: per burst the slice proximity-ratio mean, its SD and the BVA class.
+    """BVA of every burst of *df*: the declared ``bva`` analysis
+    (:func:`chisurf.core.fluorescence.burst.variance.analyse`) with this tool's settings.
 
-    The columns are the BVA entries of ``variance_columns.yaml``: ``Proximity Ratio Mean``,
-    ``SD(Proximity Ratio)`` and ``BVA Class`` (1 static, 0 dynamic, -1 untested: fewer than two
-    slices). A burst is static when its SD is within its own static bound, the *quantile* of the
-    SD of *n_mc* simulated static bursts with its slice photon numbers and proximity ratio
-    (:func:`chisurf.core.fluorescence.burst.variance.static_bound`), with the measured
-    *background_khz* (acceptor, donor) mixed in when given. The run's diagnostics
-    (dynamic fraction, quantile, engine) are in ``out.bva_diagnostics`` (not columns).
-
-    Under µs-ALEX (``fold_alternation``, the default) the time windows run on the folded clock
-    (:mod:`chisurf.core.fluorescence.excitation.alternation_fold`): the laser alternation is
-    overlaid, so a window samples donor-excitation time only; its length stays in real seconds.
-    Photon-count slices are not affected. No effect on PIE/TCSPC data.
-
-    Runs on the burst-variance engine shared with SVA (``tttrlib.BurstVariance``, parallel over
-    bursts; a NumPy implementation of the same definitions when the installed tttrlib predates
-    it).
+    The donor and acceptor are the tool's channels and inclusive micro-time ranges (in channels
+    of *micro_time_resolution_ps*, else of the data); ``number_of_photons_per_slice`` > 0 slices
+    by photons, else by *minimum_window_length* seconds (folded clock under µs-ALEX). The result
+    is *df* with the declared columns (``Proximity Ratio Mean``, ``SD(Proximity Ratio)``,
+    ``BVA Class``) appended; the input is left as it was. The run's diagnostics are in
+    ``out.bva_diagnostics`` (not columns). *background_khz* is (acceptor, donor).
     """
     from chisurf.core.fluorescence.burst import variance
 
-    means, stds, classes, diagnostics = _compute_bva_variance(
-        df,
-        tttrs,
-        donor_channels,
-        donor_micro_time_ranges,
-        acceptor_channels,
-        acceptor_micro_time_ranges,
-        minimum_window_length,
-        number_of_photons_per_slice,
-        micro_time_resolution_ps,
-        fold_alternation,
-        quantile,
-        n_mc,
-        seed,
-        background_khz=background_khz,
-    )
-    # Results are addressed by *original* row index: a ``.bur`` table is
-    # interleaved (every other row is a sentinel whose ``First File`` names no
-    # measurement), so a column shorter than the table would silently shift
-    # every result onto the wrong burst.
-    #
-    # The input is left as it was: the GUIs keep the burst table they read and
-    # recompute on it when a parameter changes, and appending in place made the
-    # second run fail ("both stores have a column 'Proximity Ratio Mean'").
+    setup = _setup_of(donor_channels, donor_micro_time_ranges, acceptor_channels,
+                      acceptor_micro_time_ranges, micro_time_resolution_ps)
+    by_photons = int(number_of_photons_per_slice) > 0
+    overrides = {"mode": "photons" if by_photons else "time",
+                 "photons_per_slice": max(int(number_of_photons_per_slice), 1),
+                 "window_ms": float(minimum_window_length) * 1e3,
+                 "fold_alternation": bool(fold_alternation), "quantile": float(quantile)}
+    rates = None
+    if background_khz:
+        rates = {"R|G": float(background_khz[0]), "G|G": float(background_khz[1])}
+    result = variance.analyse("bva", as_store(df), tttrs, setup, overrides, background_khz=rates,
+                              n_mc=n_mc, seed=seed)[""]
+    # Results are addressed by *original* row index (a .bur table interleaves sentinel rows), and
+    # the input is left as it was: the GUIs recompute on the table they read.
     out = as_store(df).copy()
-    values = {"mean": means, "sd": stds, "classes": classes}
     declared = variance.columns_of("bva")
-    for name in [c["column"] for c in declared] + [variance.BVA_SD_LEGACY]:
+    for name in [c["column"] for c in declared] + [legacy for c in declared for legacy in c.get("legacy", [])]:
         names = list(column_names(out))
         if name in names:
             out.remove_column(names.index(name))
-    out.append_columns(store_from_arrays({c["column"]: values[c["source"]] for c in declared}))
+    out.append_columns(store_from_arrays({c["column"]: result.source(c["source"]) for c in declared}))
     try:
-        out.bva_diagnostics = diagnostics
+        out.bva_diagnostics = result.parameters
     except AttributeError:  # a store type without instance attributes
         pass
     if progress_window:

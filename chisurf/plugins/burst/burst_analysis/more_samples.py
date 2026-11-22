@@ -580,11 +580,16 @@ def _two_cde(recipe: Recipe, run: Path, pool=None, should_stop=None) -> None:
 
 
 def _variance(recipe: Recipe, run: Path, pool=None, should_stop=None) -> None:
-    """BVA and SVA with the recipe's settings (the burst variance step's ``recipe_settings``)."""
-    from chisurf.plugins.burst.burst_variance.core import compute_variance
+    """The burst variance analyses with the recipe's settings (the step's ``recipe_settings``)."""
+    from chisurf.core.fluorescence.burst import variance
 
     settings = dict(recipe.optional.get("variance") or {})
-    compute_variance(str(run), recipe.setup or None, **settings)
+    if "analyses" not in settings:  # a recipe of the first burst variance step: do_<name> + <name>
+        settings = {"analyses": {n: settings.get(n) or {} for n in variance.ANALYSES
+                                 if settings.get(f"do_{n}", True)},
+                    "use_background": settings.get("use_background", True)}
+    variance.analyse_run(str(run), recipe.setup or None, settings["analyses"],
+                         use_background=bool(settings.get("use_background", True)))
 
 
 def _h2mm(recipe: Recipe, run: Path) -> None:

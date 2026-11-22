@@ -176,7 +176,7 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     assert hub.selected == "fusion"
     walk_to(drv, "accurate_fret")  # Fusion (optional), burst variance, 2CDE: each runs on Next
     variance = hub.children["variance"].model
-    assert variance.result is not None and variance.result.sva is not None, variance.status_text
+    assert variance.result is not None and "sva" in variance.result, variance.status_text
     assert hub.selected == "accurate_fret"
     assert ctx.burst_folder is not None and ctx.burst_folder.parent.suffix == ".pto"  # the run in it
     background = hub.children["background"]  # estimated by itself once the bursts are there
@@ -208,10 +208,10 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     assert cleanup.model.result is not None, cleanup.model.status_text
     assert 0.5 < cleanup.model.result.kept_of_selected <= 1.0
     from chisurf.core.fluorescence.burst.cleanup import read_cleanup_mask
-    from chisurf.core.fluorescence.burst.sva import read_sva
+    from chisurf.core.fluorescence.burst import variance as burst_variance
 
     assert read_cleanup_mask(str(ctx.burst_folder)).sum() == cleanup.model.result.keep.sum()
-    assert "SVA Class" in read_sva(str(ctx.burst_folder))
+    assert burst_variance.column("sva", "classes") in burst_variance.read("sva", str(ctx.burst_folder))
     assert hub.selected == "pda"
     pda = hub.children["pda"]
     pda.model.r0 = 52.0  # the demo stores no Förster radius

@@ -70,8 +70,8 @@ After a Simple run, Advanced opens every step on what Simple produced.
 3. **Alternation (optional)** — µs-ALEX data is detected and converted *on arrival*; PIE data
    is left alone. Next never runs an optional step.
 4. **Burst search** — Next runs the search and waits for it; the background is then estimated
-   by itself. Sub-steps (as in Burst Analysis): 4.1 Fusion (optional), 4.2 BVA, 4.3 2CDE,
-   4.4 **SVA** ([guide 117](117_burst_sva.md)).
+   by itself. Sub-steps (as in Burst Analysis): 4.1 Fusion (optional), 4.2 **Burst variance**
+   (BVA, SVA, anisotropy; [guide 119](119_burst_variance.md)), 4.3 2CDE.
 5. **Accurate FRET** — Next calibrates α, β, γ, δ (once the background is in) and stores them.
 6. **E–S histogram** — ndX opens the bursts with E against S.
 7. **Burst cleanup** — Next removes the photophysics and multi-molecule outliers of the S selection.

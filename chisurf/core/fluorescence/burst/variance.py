@@ -41,10 +41,12 @@ Static bound
 Classifier
     ``1`` static (SD within the bound), ``0`` dynamic (above it), ``-1`` untested.
 
-The computation is ``tttrlib.BurstVariance`` (C++, parallel over bursts). While the installed
-tttrlib lacks that class, a NumPy implementation of the same definitions runs instead and logs
-a warning once. The per-burst columns are declared in ``variance_columns.yaml``. The theory page
-is ``docs/concepts/burst_variance.md``.
+The analyses themselves are declared, not coded: ``variance_analyses.yaml`` names each one's
+streams, statistic, slicing, clock, dispersion and stored columns, and :func:`analyse` /
+:func:`analyse_run` compute any of them. The slicing and the bound are ``tttrlib.BurstVariance``
+(C++, parallel over bursts); while the installed tttrlib lacks it, a NumPy implementation of the
+same definitions runs instead and logs a warning once. The theory page is
+``docs/concepts/burst_variance.md``.
 """
 
 from __future__ import annotations
@@ -61,60 +63,90 @@ except ImportError:  # pragma: no cover - standalone use
     import logging
 
 __all__ = [
+    "ANALYSES",
+    "AnalysisResult",
     "COLUMNS",
+    "MAPS",
     "VarianceResult",
+    "analyse",
+    "analyse_run",
+    "analysis",
     "burst_variance",
     "classify",
+    "column",
     "columns_of",
+    "detectors_of",
     "native_engine",
+    "read",
+    "runnable",
     "shot_noise_sd",
     "static_bound",
     "statistic",
-    "stored_sd",
+    "store",
+    "stored",
     "summary",
 ]
 
 #: The BVA SD column, and its name in containers written before the variance columns were unified.
-#: The variance analyses (the ``analysis`` key of ``variance_columns.yaml``).
-ANALYSES = ("bva", "sva", "ava")
-#: The detectors anisotropy variance is computed for: green, FRET-sensitised, red.
-AVA_DETECTORS = ("G|G", "R|G", "R|R")
-BVA_SD = "SD(Proximity Ratio)"
-BVA_SD_LEGACY = "Proximity Ratio Std"
-BVA_MEAN = "Proximity Ratio Mean"
-BVA_CLASS = "BVA Class"
-SVA_SD = "SD(Sapp)"
-SVA_CLASS = "SVA Class"
-
-
-def _declared_columns() -> list[dict]:
+def _declaration() -> dict:
     import yaml
 
-    path = pathlib.Path(__file__).with_name("variance_columns.yaml")
-    return list(yaml.safe_load(path.read_text(encoding="utf-8"))["columns"])
+    path = pathlib.Path(__file__).with_name("variance_analyses.yaml")
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
-#: ``[{analysis, column, source, term, units, description}]`` -- what the variance runs store.
-COLUMNS: list[dict] = _declared_columns()
+_DECLARED = _declaration()
+#: ``{name: spec}`` -- the declared analyses (``variance_analyses.yaml``), in order.
+ANALYSES: dict[str, dict] = dict(_DECLARED["analyses"])
+#: ``{name: spec}`` -- maps of one analysis's SD against another's.
+MAPS: dict[str, dict] = dict(_DECLARED.get("maps") or {})
+#: ``[{analysis, column, source, term, units, description}]`` -- the stored columns
+#: (``{detector}`` filled per detector).
+COLUMNS: list[dict] = list(_DECLARED["columns"])
 
 
-def columns_of(analysis: str) -> list[dict]:
-    """The declared columns of one analysis (``"bva"``, ``"sva"`` or ``"ava"``)."""
-    return [c for c in COLUMNS if c["analysis"] == analysis]
+def analysis(name: str) -> dict:
+    """The declared analysis *name*."""
+    try:
+        return ANALYSES[name]
+    except KeyError:
+        raise ValueError(f"no burst variance analysis {name!r}; declared: {sorted(ANALYSES)}") from None
 
 
-def ava_columns(detector: str) -> list[dict]:
-    """The declared AVA columns of *detector* (``SD(r G|G)``, ``AVA Class G|G``)."""
-    return [c for c in columns_of("ava") if c.get("detector") == detector]
+def detectors_of(name: str) -> tuple[str, ...]:
+    """The detectors an analysis runs for one result each (``("",)``: one result)."""
+    return tuple(analysis(name).get("per_detector") or ("",))
 
 
-def stored_sd(table: Mapping, analysis: str = "bva") -> np.ndarray | None:
-    """The stored SD column of *analysis* in *table* (the legacy BVA name as fallback), or None."""
-    names = [BVA_SD, BVA_SD_LEGACY] if analysis == "bva" else [SVA_SD, "SVA S SD"]
+def columns_of(name: str, detector: str = "") -> list[dict]:
+    """The declared columns of analysis *name* (``{detector}`` filled with *detector*)."""
+    out = []
+    for c in COLUMNS:
+        if c["analysis"] != name:
+            continue
+        entry = dict(c)
+        entry["column"] = c["column"].format(detector=detector) if "{detector}" in c["column"] else c["column"]
+        out.append(entry)
+    return out
+
+
+def column(name: str, source: str, detector: str = "") -> str:
+    """The stored column of analysis *name* that holds *source* (``sd``, ``classes``, ...)."""
+    for c in columns_of(name, detector):
+        if c["source"] == source:
+            return c["column"]
+    raise KeyError(f"{name} stores no {source!r} column")
+
+
+def stored(table: Mapping, name: str, source: str, detector: str = "") -> np.ndarray | None:
+    """The stored *source* column of analysis *name* in *table* (its legacy names as fallback)."""
     keys = list(table.keys()) if hasattr(table, "keys") else list(table)
-    for name in names:
-        if name in keys:
-            return np.asarray(table[name], dtype=float)
+    for c in columns_of(name, detector):
+        if c["source"] != source:
+            continue
+        for candidate in [c["column"], *(c.get("legacy") or [])]:
+            if candidate in keys:
+                return np.asarray(table[candidate], dtype=float)
     return None
 
 
@@ -515,3 +547,477 @@ def summary(classes: np.ndarray) -> dict:
         "dynamic": dynamic,
         "dynamic_fraction": float(dynamic / tested) if tested else float("nan"),
     }
+
+
+# -- the generic analysis: any declared entry of variance_analyses.yaml ------------------------- #
+@dataclasses.dataclass
+class AnalysisResult:
+    """One declared analysis of one burst table (for one detector of a per-detector analysis).
+
+    Every per-burst array has one entry per row of the burst table it was computed on (NaN / -1
+    where a burst was not tested or names no measurement).
+    """
+
+    analysis: str
+    detector: str
+    mean: np.ndarray
+    sd: np.ndarray
+    pooled: np.ndarray
+    ratio: np.ndarray
+    chi2: np.ndarray
+    dof: np.ndarray
+    p: np.ndarray
+    bound: np.ndarray
+    classes: np.ndarray
+    n_slices: np.ndarray
+    mean_slice_photons: np.ndarray
+    selected: np.ndarray
+    dispersion: float = 1.0
+    parameters: dict = dataclasses.field(default_factory=dict)
+
+    @property
+    def tested(self) -> np.ndarray:
+        return self.classes >= 0
+
+    def source(self, name: str) -> np.ndarray:
+        """The array a declared column's ``source`` names."""
+        return np.asarray(getattr(self, name), dtype=float)
+
+    def summary(self, alpha: float = 0.01) -> dict:
+        """Counts: bursts, tested, static, dynamic, dynamic fraction; the population the
+        dispersion was measured on, and how many of it fall below *alpha* (quasi-binomial)."""
+        out = summary(self.classes)
+        sel = self.selected & self.tested
+        out.update(
+            selected=int(self.selected.sum()),
+            selected_tested=int(sel.sum()),
+            selected_dynamic=int((sel & (self.classes == 0)).sum()),
+            below_alpha=int((sel & (self.p < alpha)).sum()) if np.isfinite(self.p).any() else 0,
+            dispersion=float(self.dispersion),
+            quantile=float(self.parameters.get("quantile", 0.95)),
+        )
+        return out
+
+
+def _settings(name: str, overrides: Mapping | None) -> dict:
+    """The analysis's declared slicing and bound settings with *overrides* applied (flat keys:
+    ``photons_per_slice``, ``window_ms``, ``mode``, ``clock``, ``min_photons``, ``min_slices``,
+    ``quantile``, ``ddof``, ``fold_alternation``, ``population``, ``detectors``)."""
+    spec = analysis(name)
+    out = {**dict(spec.get("slices") or {}), "quantile": float(spec.get("quantile", 0.95)),
+           "ddof": int(spec.get("ddof", 1)), "fold_alternation": True,
+           "detectors": list(spec.get("per_detector") or ())}
+    disp = spec.get("dispersion")
+    if isinstance(disp, Mapping) and disp.get("population") is not None:
+        out["population"] = list(disp["population"])
+    for key, value in dict(overrides or {}).items():
+        if value is not None:
+            out[key] = value
+    return out
+
+
+def _detector(setup: Mapping, name: str, role: str | None = None) -> dict | None:
+    """The setup detector *name*, else the one of *role* (donor / acceptor under another name)."""
+    detectors = dict((setup or {}).get("detectors") or {})
+    if name in detectors:
+        return dict(detectors[name])
+    if role:
+        from chisurf.core.fluorescence.burst.table import fret_detectors
+
+        return fret_detectors(dict(setup or {})).get(role)
+    return None
+
+
+def _gate_mask(tttr, channels, gates, setup: Mapping) -> np.ndarray:
+    """Per photon of *tttr*: in *channels* and inside a gate (setup channels, ``[start, stop)``;
+    converted to the data's micro-time channels)."""
+    import tttrlib
+
+    from chisurf.core.fluorescence.burst.streams import FULL_MICRO_TIME, ranges_in_data, ranges_to_inclusive
+
+    width = tttrlib.setup_micro_time_resolution(dict(setup or {}))
+    routing = np.asarray(tttr.routing_channels)
+    on = np.isin(routing, [int(c) for c in channels])
+    ranges = ranges_to_inclusive(gates) or [FULL_MICRO_TIME]
+    if ranges == [FULL_MICRO_TIME]:
+        return on
+    micro = np.asarray(tttr.micro_times)
+    inside = np.zeros(routing.size, dtype=bool)
+    for lo, hi in ranges_in_data(ranges, width * 1e12 if width else None, tttr):
+        inside |= (micro >= lo) & (micro <= hi)
+    return on & inside
+
+
+def streams(name: str, setup: Mapping, detector: str = "") -> tuple[dict, dict] | str:
+    """The two streams of analysis *name* in *setup*: ``({channel: gates}, {channel: gates})``, or
+    why the setup cannot give them (a string)."""
+    import tttrlib
+
+    spec = analysis(name)
+    sides = []
+    for key in ("a", "b"):
+        side = spec[key]
+        if isinstance(side, str):  # parallel / perpendicular of one detector
+            det = _detector(setup, detector)
+            if not det:
+                return f"no {detector} detector"
+            ch_p, ch_s = tttrlib.polarization_channels(det)
+            if not ch_p or not ch_s or set(ch_p) & set(ch_s):
+                return f"{detector} is not polarisation resolved (no separate parallel and perpendicular channels)"
+            chs = ch_p if side == "parallel" else ch_s
+            sides.append({int(c): list(det.get("micro_time_ranges") or []) for c in chs})
+            continue
+        stream: dict = {}
+        for det_name in side["detectors"]:
+            det = _detector(setup, det_name, side.get("role"))
+            if not det:
+                return f"no {det_name} detector"
+            for c in det.get("chs") or []:
+                stream.setdefault(int(c), []).extend(list(det.get("micro_time_ranges") or []) or [None])
+        sides.append(stream)
+    return sides[0], sides[1]
+
+
+def runnable(name: str, setup: Mapping) -> str | None:
+    """Why analysis *name* cannot run on *setup* (``None``: it can, for at least one detector)."""
+    reasons = []
+    for det in detectors_of(name):
+        got = streams(name, setup, det)
+        if not isinstance(got, str):
+            return None
+        reasons.append(got)
+    return f"needs {analysis(name).get('needs', 'other detectors')} ({'; '.join(reasons)})"
+
+
+def _masks(tttr, sides, setup) -> tuple[np.ndarray, np.ndarray]:
+    out = []
+    for side in sides:
+        mask = np.zeros(len(tttr), dtype=bool)
+        for channel, gates in side.items():
+            gates = [g for g in gates if g is not None]
+            mask |= _gate_mask(tttr, [channel], gates, setup)
+        out.append(mask)
+    return out[0], out[1]
+
+
+def _gates_in_data(tttr, sides, setup) -> list[tuple[int, int]]:
+    """The inclusive gates of both streams in *tttr*'s micro-time channels (the excitation
+    windows the alternation fold places its slots for)."""
+    import tttrlib
+
+    from chisurf.core.fluorescence.burst.streams import ranges_in_data, ranges_to_inclusive
+
+    width = tttrlib.setup_micro_time_resolution(dict(setup or {}))
+    out: list[tuple[int, int]] = []
+    for side in sides:
+        for gates in side.values():
+            gates = [g for g in gates if g is not None]
+            for r in ranges_in_data(ranges_to_inclusive(gates), width * 1e12 if width else None, tttr):
+                if r not in out:
+                    out.append(r)
+    return out
+
+
+def _clock(tttr, setup, settings: dict, sides=()) -> tuple[dict, float, dict]:
+    """The slicing keywords of :func:`burst_variance` on the clock the settings ask for, the
+    seconds per unit of its time axis, and the provenance of the clock."""
+    from chisurf.core.fluorescence.excitation.alternation_fold import alternation_fold_for, fold_provenance
+
+    resolution = float(tttr.header.macro_time_resolution)
+    macro = np.asarray(tttr.macro_times, dtype=np.int64)
+    clock = settings.get("clock", "macro")
+    fold = None
+    if clock in ("folded", "periods"):
+        windows = _gates_in_data(tttr, sides, setup)
+        fold = alternation_fold_for(tttr, windows or None, setup=None if windows else setup,
+                                    enabled=bool(settings.get("fold_alternation", True)))
+    window_ms = settings.get("window_ms")
+    if settings.get("mode", "photons") == "photons":
+        return ({"mode": "photons", "photons_per_slice": int(settings["photons_per_slice"]),
+                 "time_axis": macro}, resolution, fold_provenance(None, False))
+    kwargs: dict = {"mode": "time"}
+    if clock == "periods" and fold is not None:
+        # whole alternation periods from the burst's first complete one
+        period_s = float(fold.period) * resolution
+        n = max(1, int(np.ceil(float(window_ms or 0.0) * 1e-3 / period_s - 1e-9))) if window_ms else \
+            max(1, int(settings.get("periods", 2)))
+        axis = fold.cycles(macro, np.asarray(tttr.micro_times))
+        kwargs.update(time_axis=axis, window_ticks=float(n), align_ticks=1.0)
+        return kwargs, period_s, {**fold_provenance(fold, True), "window_periods": n}
+    seconds = float(window_ms) * 1e-3 if window_ms else 2e-4
+    if clock == "folded" and fold is not None:
+        axis = fold.fold_tttr(tttr)
+        resolution *= fold.tick_scale  # windows of one excitation's time, still real seconds
+        kwargs.update(time_axis=np.asarray(axis, np.int64), window_ticks=seconds / resolution)
+        return kwargs, resolution, fold_provenance(fold, True)
+    kwargs.update(time_axis=macro, window_ticks=seconds / resolution)
+    return kwargs, resolution, fold_provenance(None, clock != "macro")
+
+
+def quasi_binomial(chi2: np.ndarray, dof: np.ndarray, selection: np.ndarray | None = None
+                   ) -> tuple[np.ndarray, float]:
+    """p-values against the dispersion ``phi0`` the *selection* shares.
+
+    ``phi0 = median(chi2/dof) / median_d(chi2.median(d) / d)`` over the selected bursts with
+    ``dof >= 2``; ``p = chi2.sf(chi2 / phi0, dof)``: a burst is flagged only when it is more
+    heterogeneous than the typical burst of its population.
+    """
+    from scipy import stats
+
+    chi2 = np.asarray(chi2, dtype=float)
+    dof = np.asarray(dof)
+    sel = np.ones(chi2.shape, bool) if selection is None else np.asarray(selection, bool)
+    ok = sel & (dof >= 2) & np.isfinite(chi2)
+    phi0 = 1.0
+    if ok.any():
+        ratio = float(np.median(stats.chi2.median(dof[ok]) / dof[ok]))
+        phi0 = float(np.median(chi2[ok] / dof[ok]) / ratio)
+    phi0 = phi0 if np.isfinite(phi0) and phi0 > 0 else 1.0
+    with np.errstate(invalid="ignore"):
+        p = np.where(dof > 0, stats.chi2.sf(chi2 / phi0, np.maximum(dof, 1)), np.nan)
+    return p, phi0
+
+
+def analyse(
+    name: str,
+    table: Mapping,
+    tttrs: Mapping,
+    setup: Mapping,
+    overrides: Mapping | None = None,
+    *,
+    background_khz: Mapping[str, float] | None = None,
+    n_mc: int = 300,
+    seed: int = 11,
+) -> dict[str, AnalysisResult]:
+    """Analysis *name* of every burst of *table* (``First File``, ``First Photon``, ``Last Photon``).
+
+    Parameters
+    ----------
+    table, tttrs
+        The burst table and the photon streams its ``First File`` names.
+    setup
+        The detector setup the streams are taken from.
+    overrides
+        Settings over the declared ones (:func:`_settings`).
+    background_khz
+        Background rate per detector (kHz): mixed into the static simulations.
+
+    Returns
+    -------
+    dict
+        ``{detector: AnalysisResult}`` (``""`` for an analysis that is not per detector);
+        detectors the setup cannot give are left out.
+    """
+    spec = analysis(name)
+    settings = _settings(name, overrides)
+    files = np.asarray(table["First File"])
+    firsts = np.asarray(table["First Photon"]).astype(np.int64)
+    lasts = np.asarray(table["Last Photon"]).astype(np.int64)
+    n_rows = files.size
+    kind = spec.get("statistic", "ratio")
+    detectors = [d for d in (settings.get("detectors") or [""])] or [""]
+    out: dict[str, AnalysisResult] = {}
+    for det in detectors:
+        sides = streams(name, setup, det)
+        if isinstance(sides, str):
+            continue
+        det_spec = _detector(setup, det) if det else {}
+        stat = {"kind": kind}
+        if kind == "anisotropy":
+            stat.update(g_factor=float(det_spec.get("g_factor", 1.0) or 1.0),
+                        l1=float(det_spec.get("l1", 0.0) or 0.0), l2=float(det_spec.get("l2", 0.0) or 0.0))
+        arrays = {k: np.full(n_rows, np.nan) for k in
+                  ("mean", "sd", "pooled", "ratio", "chi2", "bound", "mean_slice_photons")}
+        arrays["n_slices"] = np.zeros(n_rows)
+        arrays["dof"] = np.zeros(n_rows)
+        per_file = []
+        clock_info: dict = {}
+        for ff in dict.fromkeys(files.tolist()):
+            tttr = tttrs.get(ff)
+            if tttr is None:
+                continue
+            rows = np.flatnonzero(files == ff)
+            mask_a, mask_b = _masks(tttr, sides, setup)
+            kwargs, axis_seconds, clock_info = _clock(tttr, setup, settings, sides)
+            res = burst_variance(
+                firsts[rows], lasts[rows], mask_a, mask_b,
+                tttr=tttr if native_engine() is not None else None,
+                min_photons=int(settings.get("min_photons", 1)),
+                min_slices=int(settings.get("min_slices", 2)), ddof=int(settings["ddof"]),
+                **stat, **kwargs,
+            )
+            for key in ("mean", "sd", "pooled", "ratio", "chi2", "mean_slice_photons"):
+                arrays[key][rows] = getattr(res, key)
+            arrays["n_slices"][rows] = res.n_slices
+            arrays["dof"][rows] = res.dof
+            per_file.append((rows, res, axis_seconds))
+        # the population a shared dispersion is measured on, then the bound
+        disp = spec.get("dispersion")
+        selected = np.isfinite(arrays["ratio"])
+        p = np.full(n_rows, np.nan)
+        phi0 = 1.0
+        if isinstance(disp, Mapping) and disp.get("model") == "quasi_binomial":
+            column_name = disp.get("column")
+            values = (np.asarray(table[column_name], dtype=float)
+                      if column_name and column_name in table else arrays["pooled"])
+            lo, hi = (float(v) for v in settings.get("population", (-np.inf, np.inf)))
+            with np.errstate(invalid="ignore"):
+                selected = np.isfinite(values) & (values >= lo) & (values <= hi)
+            p, phi0 = quasi_binomial(arrays["chi2"], arrays["dof"], selected)
+        for rows, res, axis_seconds in per_file:
+            background = None
+            rates = dict(background_khz or {})
+            if rates:
+                if isinstance(spec["a"], str):  # unpolarised background, half in each channel
+                    half = 0.5 * float(rates.get(det, 0.0)) * 1e3 * axis_seconds
+                    background = (half, half)
+                else:
+                    background = tuple(
+                        sum(float(rates.get(d, 0.0)) for d in spec[k]["detectors"]) * 1e3 * axis_seconds
+                        for k in ("a", "b"))
+                if not any(background):
+                    background = None
+            arrays["bound"][rows] = static_bound(res, quantile=float(settings["quantile"]), n_mc=n_mc,
+                                                 seed=seed, dispersion=phi0, background=background)
+        classes = classify(arrays["sd"], arrays["bound"])
+        parameters = {
+            "analysis": name, "detector": det, "statistic": stat,
+            **{k: v for k, v in settings.items() if k != "detectors"},
+            "n_mc": int(n_mc), "seed": int(seed), "dispersion": float(phi0),
+            "background_khz": dict(background_khz or {}) or None, "clock": clock_info,
+            "engine": "tttrlib" if native_engine() is not None else "numpy",
+            **{f"class_{k}": v for k, v in summary(classes).items()},
+        }
+        out[det] = AnalysisResult(
+            analysis=name, detector=det, p=p, classes=classes, selected=selected,
+            dispersion=float(phi0), parameters=parameters, **arrays,
+        )
+    return out
+
+
+def store(name: str, results: Mapping[str, AnalysisResult], table, run) -> list[str]:
+    """``<run>/<run name>``: the declared columns of every detector of *results*, one row per
+    burst of *table*, under the analysis's operation type."""
+    from chisurf.core.datastore import as_store, store_from_arrays, take_columns
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
+        as_table,
+        destination_for,
+        run_column,
+        write_per_source,
+    )
+
+    spec = analysis(name)
+    columns, units = {}, {}
+    parameters: dict = {}
+    for det, result in results.items():
+        for entry in columns_of(name, det):
+            columns[entry["column"]] = result.source(entry["source"])
+            units[entry["column"]] = entry.get("units", "dimensionless")
+        parameters[det or name] = result.parameters
+    if not columns:
+        return []
+    base = as_store(table).copy()
+    out = take_columns(as_table(base), ["First File", *run_column(base)])
+    out.append_columns(store_from_arrays(columns))
+    container, search_from = destination_for(run)
+    return write_per_source(
+        out, name=spec.get("run", name), artifact_kind="burst_table",
+        operation_type=spec.get("operation", name), row_grain="burst",
+        parameters=parameters if len(parameters) > 1 else next(iter(parameters.values())),
+        derived_from="bursts", container=container, search_from=search_from, units=units,
+    )
+
+
+def read(name: str, run) -> dict[str, np.ndarray]:
+    """The stored columns of analysis *name* in *run* (``{}`` when it has none), by column name."""
+    from chisurf.core.fluorescence.burst.table import read_burst_table
+
+    table = read_burst_table(str(run))
+    out = {}
+    for det in detectors_of(name):
+        for entry in columns_of(name, det):
+            if entry["column"] in table:
+                out[entry["column"]] = np.asarray(table[entry["column"]], dtype=float)
+    return out
+
+
+def stored_background_khz(run) -> dict[str, float]:
+    """The background the pipeline stored for *run* (``{detector: kHz}``; ``{}``: none or a folder)
+    -- the rates ndX reads (:func:`ndxplorer.analysis.fret_background.stored_rates`)."""
+    from chisurf.plugins.core.formats.address import split_address
+
+    container, member = split_address(str(run))
+    if container is None:
+        return {}
+    try:
+        from ndxplorer.analysis.fret_background import stored_rates
+
+        return {str(k): float(v) for k, v in stored_rates(str(container), member or "").items()
+                if np.isfinite(v) and v > 0}
+    except Exception:  # noqa: BLE001 - no stored background: the plain binomial bound
+        return {}
+
+
+def analyse_run(
+    run,
+    setup: Mapping | None = None,
+    analyses: Mapping[str, Mapping | None] | None = None,
+    *,
+    store_results: bool = True,
+    use_background: bool = True,
+    file_type: str | None = None,
+) -> tuple[dict[str, dict[str, AnalysisResult]], list[str]]:
+    """The declared analyses of a burst *run* (a container run, or a legacy burst folder).
+
+    Parameters
+    ----------
+    analyses
+        ``{name: overrides}`` of the analyses to run (default: every declared one).
+    store_results
+        Store each beside the bursts (:func:`store`).
+    use_background
+        Mix the run's stored background into the static bounds.
+
+    Returns
+    -------
+    tuple
+        ``{name: {detector: AnalysisResult}}`` and notes (what did not run, and why).
+    """
+    from pathlib import Path
+
+    from chisurf.plugins.burst.burst_bva.core.computation import read_burst_analysis
+    from chisurf.plugins.core.formats.pto import queue_writers
+
+    if not setup:
+        from chisurf.plugins.burst.alex_suite.gui.alternation_model import container_setup
+        from chisurf.plugins.core.formats.address import split_address
+
+        container, _member = split_address(str(run))
+        setup = container_setup(container) if container is not None else {}
+    setup = dict(setup or {})
+    file_type = file_type or (setup.get("tttr_reading") or {}).get("file_type") or "PTO"
+    table, tttrs = read_burst_analysis(Path(str(run)), file_type, pattern="bi4_bur")
+    background = stored_background_khz(run) if use_background else {}
+    notes = []
+    if use_background and not background:
+        notes.append("No stored background: the static bounds are shot noise only.")
+    results: dict[str, dict[str, AnalysisResult]] = {}
+    wanted = dict(analyses) if analyses is not None else {k: None for k in ANALYSES}
+    # the results go into containers other background analyses write too: wait for them
+    with queue_writers(120.0):
+        for name, overrides in wanted.items():
+            reason = runnable(name, setup)
+            if reason is not None:
+                notes.append(f"{analysis(name).get('label', name)} skipped: {reason}.")
+                continue
+            got = analyse(name, table, tttrs, setup, overrides, background_khz=background or None)
+            for det in detectors_of(name):
+                if det and det not in got and det in (dict(overrides or {}).get("detectors") or detectors_of(name)):
+                    why = streams(name, setup, det)
+                    notes.append(f"{analysis(name).get('label', name)} {det}: {why}.")
+            if not got:
+                continue
+            results[name] = got
+            if store_results:
+                store(name, got, table, run)
+    return results, notes

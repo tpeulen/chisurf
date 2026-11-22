@@ -33,6 +33,17 @@ share one static simulation: binomial slices, transformed.
 ChiSurf computes all three with one engine, `tttrlib.BurstVariance`
 (`chisurf.core.fluorescence.burst.variance` drives it).
 
+## Declaring an analysis
+
+The analyses are data, not code. `chisurf/core/fluorescence/burst/variance_analyses.yaml`
+declares each one: its two streams (setup detectors, or the parallel and perpendicular channels
+of one detector), the statistic (`ratio` or `anisotropy`), the slicing and clock, the ddof, the
+quantile, the dispersion model, the plot axis, the stored run and operation type, and its columns.
+One generic runner (`chisurf.core.fluorescence.burst.variance.analyse_run`) computes any entry;
+the Burst variance tool builds its settings tabs and plots from the same file, and
+`csc variance run --analysis <name>` runs one. A new analysis of two photon streams, a FRET
+variance of a second dye pair for instance, is a new entry and its columns' vocabulary terms.
+
 ## Slices
 
 The photons of A ∪ B inside a burst are cut into slices. Photons in neither stream (outside the

@@ -2,7 +2,7 @@
 
 The demo stream is converted (alternation folded into the micro time), searched with the default
 burst search into its container, and returned as the run address with its detector setup -- the
-input every SVA / cleanup / PDA test needs, without the window.
+input every burst variance / cleanup / PDA test needs, without the window.
 """
 
 from __future__ import annotations

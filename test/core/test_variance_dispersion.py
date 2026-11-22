@@ -1,4 +1,5 @@
-"""Stoichiometry variance analysis (``chisurf.core.fluorescence.burst.sva``) and the burst cleanup.
+"""A ratio's dispersion over time windows (what the declared ``sva`` analysis computes, on the
+generic engine of ``chisurf.core.fluorescence.burst.variance``) and the burst cleanup.
 
 Synthetic µs-ALEX bursts: photons arrive at a constant rate, the alternation (period P) decides
 whether a photon is donor- or acceptor-excited, and the molecule's brightness under each laser
@@ -11,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from chisurf.core.fluorescence.burst import cleanup, sva
+from chisurf.core.fluorescence.burst import cleanup, variance
 
 PERIOD = 8000  # macro-time ticks of the alternation (100 µs at 12.5 ns)
 
@@ -51,11 +52,17 @@ def _bursts(rng, n_bursts, s=0.5, switch_every=0, duration=40 * PERIOD, total=40
     return np.concatenate(times), np.concatenate(green), np.asarray(first), np.asarray(last)
 
 
+def _windows(macro, green, first, last, width=2 * PERIOD, n_min=5):
+    """Windows of *width* ticks, the donor-excitation fraction per window (the NumPy engine)."""
+    return variance.burst_variance(first, last, green, ~green, time_axis=macro, mode="time",
+                                   window_ticks=float(width), min_photons=n_min, ddof=1, native=False)
+
+
 def test_constant_stoichiometry_gives_a_flat_p_value_histogram():
     rng = np.random.default_rng(7)
     macro, green, first, last = _bursts(rng, 3000)
-    counts = sva.sva_from_photons(macro, green, ~green, first, last, 2 * PERIOD, n_min=5)
-    p, phi0 = sva.quasi_binomial_p(counts["chi2"], counts["dof"])
+    r = _windows(macro, green, first, last)
+    p, phi0 = variance.quasi_binomial(r.chi2, r.dof)
     tested = np.isfinite(p)
     assert tested.mean() > 0.95
     assert phi0 == pytest.approx(1.0, abs=0.1), "a pure binomial population has no excess dispersion"
@@ -63,17 +70,17 @@ def test_constant_stoichiometry_gives_a_flat_p_value_histogram():
     expected = tested.sum() / 10
     assert np.all(np.abs(hist - expected) < 5 * np.sqrt(expected)), hist
     assert np.mean(p[tested] < 0.01) < 0.025
-    assert np.nanmedian(counts["s"]) == pytest.approx(0.5, abs=0.02)
+    assert np.nanmedian(r.ratio) == pytest.approx(0.5, abs=0.02)
     # the window-S scatter is the shot noise of the window photon number
-    expected_sd = sva.shot_noise_sd(0.5, np.nanmedian(counts["n_window"]))
-    assert np.nanmedian(counts["s_sd"]) == pytest.approx(float(expected_sd), rel=0.15)
+    expected_sd = variance.shot_noise_sd(0.5, np.nanmedian(r.mean_slice_photons))
+    assert np.nanmedian(r.sd) == pytest.approx(float(expected_sd), rel=0.15)
 
 
 def test_a_burst_that_turns_from_donor_only_into_acceptor_only_is_flagged():
     rng = np.random.default_rng(11)
     macro, green, first, last = _bursts(rng, 1000, switch_every=50)
-    counts = sva.sva_from_photons(macro, green, ~green, first, last, 2 * PERIOD, n_min=5)
-    p, _phi0 = sva.quasi_binomial_p(counts["chi2"], counts["dof"])
+    r = _windows(macro, green, first, last)
+    p, _phi0 = variance.quasi_binomial(r.chi2, r.dof)
     switched = np.arange(first.size) % 50 == 0
     assert np.all(p[switched] < 1e-6), p[switched]
     assert np.mean(p[~switched] < 0.01) < 0.03
@@ -87,7 +94,7 @@ def test_quasi_binomial_null_absorbs_the_dispersion_the_population_shares():
     dof = rng.integers(3, 30, 5000)
     chi2 = 1.6 * rng.chisquare(dof)
     plain = stats.chi2.sf(chi2, dof)
-    p, phi0 = sva.quasi_binomial_p(chi2, dof)
+    p, phi0 = variance.quasi_binomial(chi2, dof)
     assert phi0 == pytest.approx(1.6, rel=0.05)
     assert np.mean(plain < 0.01) > 0.1
     assert np.mean(p < 0.01) == pytest.approx(0.01, abs=0.006)
@@ -98,29 +105,21 @@ def test_untestable_bursts_keep_their_row():
     green = np.ones(macro.size, bool)
     green[::2] = False
     first, last = np.array([0, 5]), np.array([4, macro.size - 1])  # the first is shorter than 2 windows
-    counts = sva.sva_from_photons(macro, green, ~green, first, last, 2 * PERIOD, n_min=5)
-    assert counts["chi2"].shape == (2,)
-    assert np.isnan(counts["chi2"][0]) and counts["dof"][0] == 0
-    assert counts["dof"][1] >= 1
+    r = _windows(macro, green, first, last)
+    assert r.chi2.shape == (2,)
+    assert np.isnan(r.chi2[0]) and r.dof[0] == 0
+    assert r.dof[1] >= 1
 
 
-def test_window_is_whole_periods_under_alex_and_a_time_under_pie():
-    class Header:
-        macro_time_resolution = 12.5e-9
-        micro_time_resolution = 12.5e-9
-        number_of_micro_time_channels = PERIOD
-
-    assert sva.window_ticks(Header(), periods=2) == (2 * PERIOD, pytest.approx(200e-6))
-    assert sva.window_ticks(Header(), window_ms=0.25)[0] == 3 * PERIOD  # rounded up to whole periods
-
-    class Pie:
-        macro_time_resolution = 25e-9
-        micro_time_resolution = 6.1e-12
-        number_of_micro_time_channels = 4096
-
-    ticks, seconds = sva.window_ticks(Pie())
-    assert seconds == pytest.approx(sva.PIE_WINDOW_S)
-    assert sva.window_ticks(Pie(), window_ms=0.5)[1] == pytest.approx(0.5e-3)
+def test_the_declared_analyses_are_complete():
+    """Every declared analysis names its streams, statistic, slicing and run; its settings carry
+    the declared defaults (overrides win)."""
+    for name, spec in variance.ANALYSES.items():
+        assert {"label", "statistic", "a", "b", "slices", "run", "operation"} <= set(spec), name
+        assert spec["statistic"] in ("ratio", "anisotropy"), name
+        settings = variance._settings(name, {"quantile": 0.9})
+        assert settings["quantile"] == 0.9 and settings["mode"] in ("photons", "time"), name
+        assert variance.columns_of(name, variance.detectors_of(name)[0]), name
 
 
 def test_tukey_fences_remove_the_bright_tail_and_the_sva_flags():
@@ -147,7 +146,8 @@ def test_tukey_fences_remove_the_bright_tail_and_the_sva_flags():
 
 
 def test_declared_columns_match_the_result_attributes():
-    assert all(hasattr(sva.SvaResult, c["source"]) or c["source"] in sva.SvaResult.__dataclass_fields__ for c in sva.COLUMNS)
+    fields = variance.AnalysisResult.__dataclass_fields__
+    assert all(c["source"] in fields for c in variance.COLUMNS)
     assert {c["column"] for c in cleanup.COLUMNS} >= {"Cleanup keep", "Cleanup selected"}
 
 
@@ -155,10 +155,10 @@ def test_static_region_flags_the_switching_burst_and_keeps_static_ones():
     """The keep rule: window-S SD above the burst's simulated 99 % static bound."""
     rng = np.random.default_rng(11)
     macro, green, first, last = _bursts(rng, 1000, switch_every=50)
-    counts = sva.sva_from_photons(macro, green, ~green, first, last, 2 * PERIOD, n_min=5)
-    _p, phi0 = sva.quasi_binomial_p(counts["chi2"], counts["dof"])
-    bound = sva.static_bound(counts["window_n"], counts["window_owner"], counts["s"], phi0)
-    outside = np.isfinite(bound) & (counts["s_sd"] > bound)
+    r = _windows(macro, green, first, last)
+    _p, phi0 = variance.quasi_binomial(r.chi2, r.dof)
+    bound = variance.static_bound(r, quantile=0.99, dispersion=phi0)
+    outside = np.isfinite(bound) & (r.sd > bound)
     switched = np.arange(first.size) % 50 == 0
     assert outside[switched].all()
     assert outside[~switched].mean() < 0.03

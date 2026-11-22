@@ -117,7 +117,8 @@ def test_declared_columns_cover_both_analyses():
     assert [c["column"] for c in variance.columns_of("bva")] == [
         "Proximity Ratio Mean", "SD(Proximity Ratio)", "BVA Class"]
     assert [c["column"] for c in variance.columns_of("sva")] == ["SD(Sapp)", "SVA Class"]
-    assert variance.stored_sd({"Proximity Ratio Std": [0.1]}, "bva").tolist() == [0.1]
+    assert variance.stored({"Proximity Ratio Std": [0.1]}, "bva", "sd").tolist() == [0.1]  # legacy name
+    assert variance.column("ava", "classes", "R|G") == "AVA Class R|G"
 
 
 def test_background_aware_bound_reduces_false_dynamics():

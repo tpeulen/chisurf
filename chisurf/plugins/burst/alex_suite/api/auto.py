@@ -12,9 +12,10 @@ choice is recorded in the report (:attr:`AutoResult.choices`) so it is shown rat
 3. **background** -- the strict-selection rate of every gated stream, stored beside the run;
 4. **accurate FRET** -- alpha, beta, gamma, delta from the donor-only, acceptor-only and FRET
    populations (20 bootstrap resamples), stored beside the run;
-5. **SVA** -- windows of 2 alternation periods, the 99 % static region (stored, ``<run>/sva``);
+5. **burst variance** -- every analysis of ``variance_analyses.yaml`` the setup allows, with its
+   declared settings (BVA, SVA, AVA; stored beside the bursts);
 6. **cleanup** -- 0.3 <= S <= 0.75 on the accurate S; Tukey fences on |T_GX - T_RR|, ALEX-2CDE,
-   log photons and duration; the SVA static region (stored, ``<run>/cleanup``);
+   log photons and duration; the bursts with SVA class 0 (stored, ``<run>/cleanup``);
 7. **PDA** -- 1 ms windows, 10-120 photons, 1, 2 and 3 Gaussian states, saved as
    ``<stem>_pda.cs.pto`` beside the container.
 
@@ -32,7 +33,7 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["ACCURATE", "PDA", "SEARCH", "SVA", "AutoResult", "burst_search", "run_auto",
+__all__ = ["ACCURATE", "PDA", "SEARCH", "AutoResult", "burst_search", "run_auto",
            "tail_background_cps"]
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -42,8 +43,6 @@ SEARCH = {"method": "CUSUM-SPRT", "sb_ratio": 20.0, "min_photons": 60, "alpha": 
           "dt_max_ms": 0.15, "background": "inter-photon tail > 0.5 ms"}
 #: Accurate FRET.
 ACCURATE = {"bootstrap": 20, "forster_radius": 52.0}
-#: SVA (and the static region the cleanup keeps).
-SVA = {"periods": 2, "n_min": 5, "quantile": 0.99}
 #: The FRET selection and PDA.
 PDA = {"window_ms": 1.0, "min_photons": 10, "max_photons": 120, "s_range": (0.3, 0.75),
        "states": (1, 2, 3)}
@@ -154,7 +153,8 @@ class AutoResult:
     run: str = ""
     choices: list[tuple[str, str]] = dataclasses.field(default_factory=list)
     numbers: dict = dataclasses.field(default_factory=dict)
-    sva: Any = None
+    #: ``{analysis: {detector: AnalysisResult}}`` of the burst variance analyses.
+    variance: Any = None
     cleanup: Any = None
     pda: Any = None
 
@@ -176,7 +176,7 @@ def run_auto(
     *result* is filled as the steps finish (a window shows it while it runs).
     """
     from chisurf.core.experiments.pda2c import burstwise as bw
-    from chisurf.core.fluorescence.burst import cleanup, sva
+    from chisurf.core.fluorescence.burst import cleanup, variance
     from chisurf.plugins.burst.burst_pda.core import run_pda
     from chisurf.plugins.core.formats.fluorescence.run_background import write_strict_background
     from chisurf.plugins.core.formats.pto import Measurement
@@ -229,15 +229,18 @@ def run_auto(
             b=ACCURATE["bootstrap"], r0=forster_radius, **{k: factors.get(k, float('nan'))
                                                          for k in ("alpha", "beta", "gamma", "delta")}))))
 
-    say("5/7 Stoichiometry variance analysis...")
-    out.sva = sva.compute_sva(out.run, setup, periods=SVA["periods"], n_min=SVA["n_min"],
-                              s_range=PDA["s_range"], quantile=SVA["quantile"], tttr=tttr)
-    sva.write_sva(out.run, out.sva)
-    s = out.sva.summary()
-    out.choices.append(("SVA", (
-        f"windows of {SVA['periods']} alternation periods ({s['window_ms']:.3g} ms), >= {SVA['n_min']} photons; "
-        f"phi0 {s['phi0']:.2f}; {s['flagged']} of {s['tested']} FRET bursts outside the "
-        f"{100 * SVA['quantile']:g} % static region")))
+    say("5/7 Burst variance...")
+    out.variance, notes = variance.analyse_run(out.run, setup)
+    for name, per_det in out.variance.items():
+        for det, r in per_det.items():
+            v = r.summary()
+            label = variance.analysis(name).get("label", name) + (f" {det}" if det else "")
+            out.choices.append((label, (
+                f"{v['dynamic']} of {v['tested']} tested bursts dynamic at the "
+                f"{100 * v['quantile']:g} % static bound" + (f"; phi0 {v['dispersion']:.2f}"
+                                                              if abs(v['dispersion'] - 1) > 1e-12 else ""))))
+    for note in notes:
+        out.choices.append(("Burst variance", note))
 
     say("6/7 Burst cleanup...")
     out.cleanup = cleanup.compute_cleanup(out.run, setup, s_range=PDA["s_range"])
@@ -246,7 +249,7 @@ def run_auto(
     fences = "; ".join(f"{k} > {v:.3g}" for k, v in c["thresholds"].items() if k != "SVA")
     out.choices.append(("Cleanup", (
         f"{PDA['s_range'][0]:g} <= S <= {PDA['s_range'][1]:g} on the accurate S: {c['selected']} bursts; "
-        f"Tukey fences (Q3 + 1.5 IQR) {fences}; SVA static region; kept {c['kept']} "
+        f"Tukey fences (Q3 + 1.5 IQR) {fences}; SVA class 0 removed; kept {c['kept']} "
         f"({100 * c['kept_of_selected']:.1f} %)")))
 
     say("7/7 PDA...")

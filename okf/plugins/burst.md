@@ -9,10 +9,12 @@ timestamp: '2026-07-05T00:00:00Z'
 
 ## Where to pick this up
 
-**Burst variance: BVA, SVA and AVA on one engine (2026-11-22, done).** `tttrlib.BurstVariance`
-slices and bounds all three; `core/fluorescence/burst/variance.py` drives it. Two columns per
-analysis are declared in `variance_columns.yaml`. The hubs have one step, 2.2 Burst variance
-(`burst_variance` plugin). Bounds are background-aware. Open front (the demo's donor-only excess,
+**Burst variance: declared analyses on one engine (2026-11-22, done).** The analyses are data:
+`core/fluorescence/burst/variance_analyses.yaml` declares each one (streams, statistic, slicing,
+clock, dispersion, axis, columns: BVA, SVA, AVA today), and one generic runner
+(`variance.analyse_run`, on `tttrlib.BurstVariance`) computes any entry. The `burst_variance`
+tool generates its tabs and plots from the file; the hubs have one step, 2.2 Burst variance; the
+`burst_sva` plugin and `sva.py` are gone (SVA is the `sva` entry). Bounds are background-aware. Open front (the demo's donor-only excess,
 the dormant hub rewrite, ndX AVA templates) in [PRD-162](../prds/prd-162.md) "Where to pick this up".
 
 **µs-ALEX alternation folded out by default (2026-11-16).** Owner: "folding out the alternation
@@ -52,11 +54,11 @@ path: `core/fluorescence/burst/photons.extract_burst_photons` (`alternation_fold
    degenerate state in about half the seeds with or without alternation (known-issues).
 
 **SVA, burst cleanup and burst-wise PDA (2026-11-16).** New steps of both burst pipelines:
-`2.4 Burst SVA` (background; `burst/burst_sva`, core `core/fluorescence/burst/sva.py`, stored
-`<run>/sva`), `3.2 Burst cleanup` and `3.3 Burst PDA` (Advanced, optional; `burst/burst_pda`,
+`2.4 Burst SVA` (since 2026-11-22 the `sva` entry of `variance_analyses.yaml`, step 2.2 Burst
+variance; stored `<run>/sva`), `3.2 Burst cleanup` and `3.3 Burst PDA` (Advanced, optional; `burst/burst_pda`,
 core `core/fluorescence/burst/cleanup.py` + `burst_pda/core.run_pda`, stored `<run>/cleanup` and
 `<stem>_pda.cs.pto`). Shared shape `plugins/burst/run_step.py` (RunStepModel/RunStepApp: one
-container run in, a thread, a declared form). Columns declared in `sva_columns.yaml` /
+container run in, a thread, a declared form). Columns declared in `variance_analyses.yaml` /
 `cleanup_columns.yaml` (terms in mmfdb 09b6d10 + follow-up), legacy companions `sv4` / `bc4`.
 The SVA keep rule is the BVA-style 99 % static region (`static_bound`), not a p-value. Measured
 on BmrA C436A-L62C: identical to the validated batch prototype (φ₀ 1.539, 309 outside, cleanup
