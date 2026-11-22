@@ -198,7 +198,7 @@ class BvaController:
         config = configparser.ConfigParser()
         config.read(self.settings_path)
         values = config["General"] if config.has_section("General") else {}
-        for name in ("window_length", "photons_per_slice", "bins_x", "bins_y"):
+        for name in ("window_length", "photons_per_slice", "quantile", "bins_x", "bins_y"):
             if name in values:
                 try:
                     value = type(getattr(self.model, name))(values[name])
@@ -218,7 +218,7 @@ class BvaController:
         config = configparser.ConfigParser()
         config["General"] = {
             name: str(getattr(self.model, name))
-            for name in ("window_length", "photons_per_slice", "bins_x", "bins_y")
+            for name in ("window_length", "photons_per_slice", "quantile", "bins_x", "bins_y")
         }
         config["General"]["fold_alternation"] = str(bool(self.model.fold_alternation))
         if self.model.analysis_folder:

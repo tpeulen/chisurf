@@ -265,6 +265,7 @@ def static_bound(
     n_mc: int = 300,
     seed: int = 11,
     result: "variance.VarianceResult | None" = None,
+    background: tuple[float, float] | None = None,
 ) -> np.ndarray:
     """Per-burst upper bound (quantile *q*) of the window-S SD of a static molecule.
 
@@ -299,7 +300,8 @@ def static_bound(
             slice_a=np.zeros(np.size(window_n), np.int64),
             slice_owner=np.asarray(window_owner, np.int64), ddof=1, engine="numpy",
         )
-    return variance.static_bound(result, quantile=q, n_mc=n_mc, seed=seed, dispersion=phi0)
+    return variance.static_bound(result, quantile=q, n_mc=n_mc, seed=seed, dispersion=phi0,
+                                 background=background)
 
 
 def quasi_binomial_p(
@@ -366,6 +368,27 @@ def _streams(setup: Mapping):
     )
 
 
+def _in_data_channels(streams, setup: Mapping, tttr):
+    """*streams* with their gates converted from the setup's micro-time channels to *tttr*'s.
+
+    A setup recorded at 32 ps applied to 8 ps data would otherwise gate a quarter of the window.
+    Without a known setup resolution the gates are taken as data channels (unchanged).
+    """
+    from tttrlib import setup_micro_time_resolution
+
+    from chisurf.core.experiments.pda2c.burstwise import Stream
+    from chisurf.core.fluorescence.burst.streams import ranges_in_data
+
+    width = setup_micro_time_resolution(dict(setup or {}))
+    if not width:
+        return tuple(streams)
+    out = []
+    for stream in streams:
+        ranges = ranges_in_data([stream.micro_time_range], width * 1e12, tttr)
+        out.append(Stream(stream.channels, tuple(ranges[0])) if ranges else stream)
+    return tuple(out)
+
+
 def population_s(table: Mapping, fallback: np.ndarray | None = None) -> tuple[np.ndarray, str]:
     """The stoichiometry a population is selected on: the accurate ``S`` the Accurate-FRET step
     stored beside the bursts, else the raw ``S`` of the gated photon counts of the table, else
@@ -413,6 +436,7 @@ def compute_sva(
     tttr=None,
     table: Mapping | None = None,
     fold_alternation: bool = True,
+    background_khz: Mapping[str, float] | None = None,
 ) -> SvaResult:
     """SVA of every burst of a container run.
 
@@ -448,6 +472,9 @@ def compute_sva(
         The run's burst table, if already read.
     fold_alternation : bool
         Fold the µs-ALEX alternation out of the clock (default; no effect on PIE data).
+    background_khz : mapping, optional
+        Background rate per detector (``G|G``, ``R|G``, ``R|R``; kHz), mixed into the static
+        simulations (:func:`chisurf.core.fluorescence.burst.variance.static_bound`).
     """
     from chisurf.core.fluorescence.burst.table import read_burst_table
     from chisurf.plugins.core.formats.address import split_address
@@ -471,12 +498,15 @@ def compute_sva(
         fold_provenance,
     )
 
+    donor, acceptor, direct = _in_data_channels((donor, acceptor, direct), setup, tttr)
     ticks, seconds = window_ticks(tttr.header, periods, window_ms)
     fold = alternation_fold_for(tttr, setup=setup, enabled=fold_alternation)
     routing = np.asarray(tttr.routing_channels)
     micro = np.asarray(tttr.micro_times)
     macro, width = np.asarray(tttr.macro_times), ticks
+    axis_seconds = float(tttr.header.macro_time_resolution)  # seconds per unit of the window axis
     if fold is not None:
+        axis_seconds *= float(fold.period)  # the folded axis counts whole periods
         # folded: a window is a number of whole periods from the first complete one
         width = max(1, int(round(ticks / fold.period)))
         macro = fold.cycles(macro, micro)
@@ -502,8 +532,17 @@ def compute_sva(
             counts["dof"] > 0, stats.chi2.sf(counts["chi2"], np.maximum(counts["dof"], 1)), np.nan
         )
     p, phi0 = quasi_binomial_p(counts["chi2"], counts["dof"], selected)
+    from chisurf.core.fluorescence import detector_names as names
+
+    background = None
+    if background_khz:
+        rates = {k: float(v) for k, v in background_khz.items()}
+        a_khz = rates.get(names.DONOR, 0.0) + rates.get(names.ACCEPTOR, 0.0)
+        b_khz = rates.get(names.ACCEPTOR_DIRECT, 0.0)
+        background = (a_khz * 1e3 * axis_seconds, b_khz * 1e3 * axis_seconds)
     bound = static_bound(counts["window_n"], counts["window_owner"], counts["s"], phi0,
-                         q=quantile, n_mc=n_mc, seed=seed, result=counts["variance"])
+                         q=quantile, n_mc=n_mc, seed=seed, result=counts["variance"],
+                         background=background)
     parameters = {
         "periods": int(periods),
         "window_ms": None if window_ms is None else float(window_ms),
@@ -517,6 +556,9 @@ def compute_sva(
         "seed": int(seed),
         "keep_rule": "window-S SD inside the static region (quantile of binomial simulations x sqrt(phi0))",
         "engine": counts["variance"].engine,
+        "background_khz": None if not background_khz else {k: float(v) for k, v in background_khz.items()},
+        "tested": int(np.isfinite(p).sum()),
+        "dynamic": int((np.isfinite(bound) & (counts["s_sd"] > bound)).sum()),
         "statistic": "binomial chi2 of donor-excitation photons over windows; quasi-binomial p",
     }
     return SvaResult(

@@ -1,19 +1,23 @@
 ---
 type: Guide
-title: Burst variance (BVA and SVA in one tool)
-description: Run BVA and SVA on a burst run with one tool and one slicing engine — the FRET and stoichiometry variance tabs, the combined SD(Sapp)–SD(Proximity Ratio) map, the stored classifier columns, ndX cuts, headless csc and the Python API.
-tags: [guides, smfret, bursts, bva, sva, alex, pie]
+title: Burst variance (BVA, SVA and AVA in one tool)
+description: Run BVA, SVA and anisotropy variance (green, FRET-sensitised, red) on a burst run with one tool and one slicing engine — as step 2.2 of Burst Analysis and the ALEX Suite or on its own; the variance tabs, the background-aware bound, the combined SD(Sapp)–SD(Proximity Ratio) map, the stored classifier columns, ndX cuts, headless csc and the Python API.
+tags: [guides, smfret, bursts, bva, sva, ava, anisotropy, alex, pie]
 ---
 
-# Burst variance: BVA and SVA in one tool
+# Burst variance: BVA, SVA and AVA in one tool
 
-**Spectroscopy → Single-Molecule → Burst Variance** runs both variance analyses on a burst run
-of a measurement container (`m.pto/<run>`) and stores two columns per analysis beside the bursts:
+**Spectroscopy → Single-Molecule → Burst Variance** runs the variance analyses on a burst run of
+a measurement container (`m.pto/<run>`) and stores two columns per analysis beside the bursts.
+In **Burst Analysis** and the **ALEX Suite** it is step **2.2 Burst variance** (4.2 in the ALEX
+rail), replacing the former BVA and SVA steps. In Simple mode it runs with its defaults on every
+burst run as soon as the bursts are there.
 
 | analysis | stored in | columns |
 |---|---|---|
 | FRET variance ([BVA](../concepts/bva.md)) | `<run>/bva` | `Proximity Ratio Mean`, `SD(Proximity Ratio)`, `BVA Class` |
 | Stoichiometry variance ([SVA](../concepts/sva.md)) | `<run>/sva` | `SD(Sapp)`, `SVA Class` |
+| Anisotropy variance (AVA), per detector | `<run>/ava` | `SD(r G\|G)`, `AVA Class G\|G`, … `R\|G`, `R\|R` |
 
 A class is 1 for a static burst (its SD within its own static bound), 0 for a dynamic one and
 −1 for an untested one (fewer than two slices). The theory, including why the bound is per burst
@@ -28,7 +32,14 @@ and not the shot-noise line, is in [burst variance](../concepts/burst_variance.m
    alternation periods under µs-ALEX), `Min photons per window` (5), the φ₀ population
    (default every burst) and `Static bound` (0.95). SVA needs the acceptor-excitation detector
    (`R|R`). Without it SVA is skipped with a note and BVA still runs.
-4. **Run variance analysis**. The summary line gives the tested and dynamic bursts of each.
+4. **Anisotropy variance (AVA)** tab: tick `G|G` (donor), `R|G` (FRET-sensitised acceptor) and
+   `R|R` (acceptor, PIE / ALEX); `Photons per slice` (default 10: the anisotropy of a few photons
+   is noisy), `Static bound`. A detector without separate parallel and perpendicular channels is
+   skipped with a note. The detector's `g_factor`, `l1` and `l2` from the setup are used.
+5. **Background-aware bounds** (on by default): the run's stored background rates are mixed into
+   every static simulation ([theory](../concepts/burst_variance.md)). Without a stored background
+   the summary says the bounds are shot noise only.
+6. **Run variance analysis**. The summary line gives the tested and dynamic bursts of each.
 
 ```{figure} figures/119_burst_variance_bva.png
 :alt: Burst variance tool: BVA settings, and SD(Proximity Ratio) against the mean proximity ratio with static bursts in blue and dynamic in red under the shot-noise line
@@ -45,7 +56,19 @@ The combined map on the same run, with the SVA settings on the left. Green: dyna
 purple: dynamic in S only; red: both.
 ```
 
+```{figure} figures/119_burst_variance_ava.png
+:alt: Anisotropy variance tab: SD(r) against the burst anisotropy for G|G (green) and R|G (orange), dynamic bursts in red; the settings and summary on the left
+
+Anisotropy variance of simulated polarisation-resolved data (static molecules, ρ = 1 ns, 2 105
+bursts): 4.2 % (G|G) and 5.2 % (R|G) of the tested bursts are above their 95 % bound, the rate
+a static population gives; BVA on the same bursts 3.9 %.
+```
+
 The **Guide** button walks through the controls on a real run.
+
+The standalone **BVA** tool shows the same classes: its scatter marks the bursts above their own
+static bound in red, its status line gives the dynamic fraction, and its *Static bound* setting
+is the quantile.
 
 ## In ndX
 
@@ -55,7 +78,7 @@ The columns appear beside every other burst property. **Templates → BVA Static
 ## Headless
 
 ```bash
-csc variance run m.pto/<run> --as-json            # both, stored
+csc variance run m.pto/<run> --as-json            # BVA, SVA, AVA; stored
 csc variance run m.pto/<run> --no-sva --photons-per-slice 10
 csc sva run m.pto/<run>                            # SVA only
 ```
@@ -64,7 +87,8 @@ csc sva run m.pto/<run>                            # SVA only
 from chisurf.plugins.burst.burst_variance.core import compute_variance
 
 result = compute_variance("m.pto/<run>")   # setup: the one the container stores
-result.summary()        # {"bva": {"tested", "static", "dynamic", "dynamic_fraction", ...}, "sva": {..., "phi0"}}
+result.summary()        # {"bva": {...}, "sva": {..., "phi0"}, "ava G|G": {...}, ...}
+result.ava["G|G"]["classes"]               # per burst: 1 static, 0 dynamic, -1 untested
 sd_e, sd_s, cls_e, cls_s = result.joint()  # the bursts both analyses tested
 ```
 
@@ -85,7 +109,10 @@ classes = tttrlib.BurstVariance.classify(bv.sd, bound)   # 1 static, 0 dynamic, 
 `compute` takes its arguments positionally: slice mode, photons per slice, window, alignment,
 alignment offset (all in time-axis ticks), min photons per slice, min slices and ddof.
 `set_masks` takes per-photon 0/1 masks instead of channels, and `set_time_axis` a per-photon
-time axis (a folded µs-ALEX clock, or period indices with alignment 1).
+time axis (a folded µs-ALEX clock, or period indices with alignment 1). For an anisotropy,
+`bv.set_statistic(bv.ANISOTROPY, g_factor, l1, l2)` before `compute`, with A = parallel and
+B = perpendicular. `static_bound(q, n_mc, seed, dispersion, ddof, background_a, background_b)`
+takes background rates in photons per time-axis tick.
 
 ## See also
 

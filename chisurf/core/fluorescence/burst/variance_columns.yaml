@@ -1,4 +1,4 @@
-# The per-burst columns a burst variance analysis stores beside the bursts
+# The per-burst columns the burst variance analyses (BVA, SVA, AVA) store beside the bursts
 # (`chisurf.core.fluorescence.burst.variance`). Each analysis stores exactly two
 # quantities per burst: the standard deviation of its ratio over the burst's
 # slices, and an integer classifier (1 static, 0 dynamic, -1 untested). The
@@ -22,3 +22,22 @@ columns:
      description: "Standard deviation of the window stoichiometry n_G/N over the burst's tested windows (Stoichiometry Variance Analysis; NaN: untested)."}
   - {analysis: sva, column: SVA Class, source: sva_class, term: _flr_analysis_feature.sva_class, units: dimensionless,
      description: "SVA burst classifier: 1 = static (window-S SD within the static bound), 0 = dynamic / bleaching (above it), -1 = untested (fewer than 2 windows)."}
+  # Anisotropy variance (AVA), per polarisation-resolved detector: green, FRET-sensitised, red.
+  - {analysis: ava, detector: "G|G", column: "SD(r G|G)", source: sd, term: _flr_analysis_feature.ava_anisotropy_sd,
+     units: dimensionless,
+     description: "Standard deviation of the slice anisotropy of the donor (G|G) over the burst's slices (NaN: untested)."}
+  - {analysis: ava, detector: "G|G", column: "AVA Class G|G", source: classes, term: _flr_analysis_feature.ava_class,
+     units: dimensionless,
+     description: "Donor anisotropy variance classifier: 1 static, 0 dynamic (above the burst's static bound), -1 untested."}
+  - {analysis: ava, detector: "R|G", column: "SD(r R|G)", source: sd, term: _flr_analysis_feature.ava_anisotropy_sd,
+     units: dimensionless,
+     description: "Standard deviation of the slice anisotropy of the FRET-sensitised acceptor (R|G) over the burst's slices (NaN: untested)."}
+  - {analysis: ava, detector: "R|G", column: "AVA Class R|G", source: classes, term: _flr_analysis_feature.ava_class,
+     units: dimensionless,
+     description: "FRET-sensitised acceptor anisotropy variance classifier: 1 static, 0 dynamic, -1 untested."}
+  - {analysis: ava, detector: "R|R", column: "SD(r R|R)", source: sd, term: _flr_analysis_feature.ava_anisotropy_sd,
+     units: dimensionless,
+     description: "Standard deviation of the slice anisotropy of the directly excited acceptor (R|R) over the burst's slices (NaN: untested)."}
+  - {analysis: ava, detector: "R|R", column: "AVA Class R|R", source: classes, term: _flr_analysis_feature.ava_class,
+     units: dimensionless,
+     description: "Directly excited acceptor anisotropy variance classifier: 1 static, 0 dynamic, -1 untested."}

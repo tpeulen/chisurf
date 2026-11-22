@@ -82,6 +82,21 @@ PARAM_SECTIONS = [
         "description": "Number of photons per slice when splitting bursts for the variance analysis.",
     },
     {
+        "type": "value",
+        "attr": "quantile",
+        "label": "Static bound:",
+        "kind": "float",
+        "style": "spin",
+        "minimum": 0.5,
+        "maximum": 0.9999,
+        "decimals": 4,
+        "step": 0.005,
+        "call": "on_param_edited",
+        "description": "A burst is dynamic (BVA Class 0, red) when its SD is above this quantile of "
+        "static simulations with its own slice photon numbers and proximity ratio. The red line "
+        "is the mean scatter of a static molecule, which about half of all static bursts exceed.",
+    },
+    {
         "type": "toggle",
         "attr": "fold_alternation",
         "label": "Fold ALEX alternation",
@@ -769,7 +784,7 @@ class BurstBvaGui:
         plot_data = self.model.get_plot_data() or {}
 
         if implot.begin_plot("Burst Variance Analysis##bva_plot", (w, h)):
-            implot.setup_axes("Mean Proximity Ratio", "Std Proximity Ratio")
+            implot.setup_axes("Proximity Ratio Mean", "SD(Proximity Ratio)")
             implot.setup_axis_limits(implot.AXIS_X1, -0.05, 1.05)
             implot.setup_axis_limits(implot.AXIS_Y1, -0.01, 0.44)
 
@@ -789,7 +804,15 @@ class BurstBvaGui:
             # Static line (drawn after the heatmap so the tiles don't occlude the line)
             if self.model.show_static_line and "static_x" in plot_data:
                 implot.set_next_line_style((255, 107, 107, 255), 2.5)
-                implot.plot_line("Static line", plot_data["static_x"], plot_data["static_y"])
+                implot.plot_line("Shot noise (mean)", plot_data["static_x"], plot_data["static_y"])
+
+            dyn_x, dyn_y = plot_data.get("dynamic", (np.zeros(0), np.zeros(0)))
+            if len(dyn_x):
+                # the bursts above their own static bound (BVA Class 0)
+                step = max(1, int(np.ceil(len(dyn_x) / 4000)))
+                implot.set_next_marker_style(implot.MARKER_CIRCLE, 2.5, (214, 39, 40, 230), 0.0,
+                                             (214, 39, 40, 230))
+                implot.plot_scatter("Dynamic (BVA Class 0)", dyn_x[::step], dyn_y[::step])
 
             if plot_data.get("has_data"):
                 # Profile mean

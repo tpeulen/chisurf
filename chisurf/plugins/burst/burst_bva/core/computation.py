@@ -223,6 +223,7 @@ def _compute_bva_variance(
     n_mc: int = 300,
     seed: int = 11,
     min_photons_per_slice: int = 1,
+    background_khz: tuple[float, float] | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
     """Per-burst slice proximity-ratio mean, SD and BVA class, on the burst-variance engine.
 
@@ -232,7 +233,8 @@ def _compute_bva_variance(
     ~2.5 FRET photons and an SD 1.5-3x the shot noise. Photon slices drop the trailing partial
     slice (Torella et al. 2011: n consecutive photons per segment); SDs are population SDs
     (ddof 0), as BVA has always reported them. Time windows are a fixed grid from the burst's
-    first gated photon, on the folded clock under µs-ALEX.
+    first gated photon, on the folded clock under µs-ALEX. With *background_khz* (acceptor,
+    donor) the static bound mixes that background into the simulated slices.
     """
     from chisurf.core.fluorescence.burst import variance
     from chisurf.core.fluorescence.burst.streams import ranges_in_data
@@ -264,26 +266,31 @@ def _compute_bva_variance(
         mask_a = _stream_mask(tttr, acceptor_channels, acceptor)
         mask_b = _stream_mask(tttr, donor_channels, donor)
         rows = np.asarray(rows_idx, dtype=np.int64)
-        kwargs: dict[str, Any] = {}
+        resolution = float(tttr.header.macro_time_resolution)
+        axis = np.asarray(tttr.macro_times, dtype=np.int64)
+        kwargs: dict[str, Any] = {"time_axis": axis}
         if by_photons:
-            kwargs = {"mode": "photons", "photons_per_slice": int(number_of_photons_per_slice)}
+            kwargs.update(mode="photons", photons_per_slice=int(number_of_photons_per_slice))
         else:
-            resolution = float(tttr.header.macro_time_resolution)
-            axis = np.asarray(tttr.macro_times, dtype=np.int64)
             fold = alternation_fold_for(tttr, donor + acceptor, enabled=fold_alternation)
             if fold is not None:
                 # windows of donor-excitation time only, still real seconds
                 axis = fold.fold_tttr(tttr)
                 resolution *= fold.tick_scale
-            kwargs = {"mode": "time", "time_axis": axis,
-                      "window_ticks": float(minimum_window_length) / resolution}
+            kwargs.update(mode="time", time_axis=axis,
+                          window_ticks=float(minimum_window_length) / resolution)
         res = variance.burst_variance(
             firsts[rows].astype(np.int64), lasts[rows].astype(np.int64), mask_a, mask_b,
             tttr=tttr if variance.native_engine() is not None else None,
             min_photons=int(min_photons_per_slice), min_slices=2, ddof=0, **kwargs,
         )
         engines.add(res.engine)
-        bound = variance.static_bound(res, quantile=quantile, n_mc=n_mc, seed=seed)
+        background = None
+        if background_khz:
+            # kHz -> photons per tick of the axis the slices were cut on
+            background = tuple(float(v) * 1e3 * resolution for v in background_khz)
+        bound = variance.static_bound(res, quantile=quantile, n_mc=n_mc, seed=seed,
+                                      background=background)
         means[rows] = res.mean
         stds[rows] = res.sd
         classes[rows] = variance.classify(res.sd, bound)
@@ -293,6 +300,7 @@ def _compute_bva_variance(
         "seed": int(seed),
         "min_photons_per_slice": int(min_photons_per_slice),
         "ddof": 0,
+        "background_khz": None if not background_khz else [float(v) for v in background_khz],
         "engine": ",".join(sorted(engines)) or "none",
         **{f"class_{k}": v for k, v in variance.summary(classes).items()},
     }
@@ -314,6 +322,7 @@ def compute_bva(
     quantile: float = 0.95,
     n_mc: int = 300,
     seed: int = 11,
+    background_khz: tuple[float, float] | None = None,
 ) -> Any:
     """Compute BVA: per burst the slice proximity-ratio mean, its SD and the BVA class.
 
@@ -321,7 +330,8 @@ def compute_bva(
     ``SD(Proximity Ratio)`` and ``BVA Class`` (1 static, 0 dynamic, -1 untested: fewer than two
     slices). A burst is static when its SD is within its own static bound, the *quantile* of the
     SD of *n_mc* simulated static bursts with its slice photon numbers and proximity ratio
-    (:func:`chisurf.core.fluorescence.burst.variance.static_bound`). The run's diagnostics
+    (:func:`chisurf.core.fluorescence.burst.variance.static_bound`), with the measured
+    *background_khz* (acceptor, donor) mixed in when given. The run's diagnostics
     (dynamic fraction, quantile, engine) are in ``out.bva_diagnostics`` (not columns).
 
     Under µs-ALEX (``fold_alternation``, the default) the time windows run on the folded clock
@@ -349,6 +359,7 @@ def compute_bva(
         quantile,
         n_mc,
         seed,
+        background_khz=background_khz,
     )
     # Results are addressed by *original* row index: a ``.bur`` table is
     # interleaved (every other row is a sentinel whose ``First File`` names no

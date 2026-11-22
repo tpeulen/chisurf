@@ -41,9 +41,11 @@ The order is not a suggestion. Each step consumes what the one before it wrote:
      molecule produced on a quick return to the focus. It is the only later
      step that changes what a burst *is*, which is why it sits before
      everything that measures one.
-   - **2.2 BVA, 2.3 2CDE** (Advanced) — burst-level checks of whether the FRET
-     efficiency stays steady while a burst crosses. In Simple they are not
-     shown but run with their defaults as soon as the bursts are there.
+   - **2.2 Burst variance, 2.3 2CDE** (Advanced) — burst-level checks of whether
+     the FRET efficiency (BVA), the stoichiometry (SVA, PIE / ALEX) and the
+     anisotropies stay steady while a burst crosses; each burst gets a class (1
+     static, 0 dynamic, −1 untested). In Simple they are not shown but run with
+     their defaults as soon as the bursts are there.
 3. **Burst MLE** — one lifetime per burst and detector. In Advanced, a checkbox
    also fits one per burst *and* H2MM state.
    - **3.1 Segmentation (H2MM)** (Advanced) — cuts each burst into segments and
@@ -81,7 +83,7 @@ was it doing in each part of the crossing". A burst that visited two states has
 one blurred lifetime per burst and two sharp ones per state.
 
 A step opens once its input is there: Burst Selection when 1. Data Selection has
-files, and everything that reads bursts (MLE, BVA, 2CDE, Fusion, H2MM and the
+files, and everything that reads bursts (MLE, burst variance, 2CDE, Fusion, H2MM and the
 burst side tools) once Burst Selection has found them, and 4. More samples once
 Burst MLE has fitted the first data. Until then its row is grey
 and its tooltip says what is missing.
@@ -142,7 +144,7 @@ reading and is not comparable with anyone else's.
 - [Single-molecule FRET: bursts, E, S and the corrections](docs/concepts/smfret_bursts.md)
 - [Accurate FRET — the correction factors](docs/concepts/accurate_fret.md)
 - [Burst fusion — when two bursts are one molecule](docs/concepts/burst_fusion.md)
-- [Burst variance analysis](docs/concepts/bva.md)
+- [Burst variance analysis](docs/concepts/burst_variance.md)
 - [Photon-by-photon kinetics (H2MM)](docs/concepts/h2mm.md)
 - [Finding bursts, step by step](docs/guides/13_burst_identification.md)
 - [Background rates](docs/guides/15_background_rates.md)

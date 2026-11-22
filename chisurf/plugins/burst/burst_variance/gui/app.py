@@ -34,12 +34,26 @@ GRAY = (150, 150, 150, 90)
 ORANGE = (255, 127, 14, 255)
 #: Points drawn at most per series.
 MAX_POINTS = 6000
-TABS = ("FRET variance (BVA)", "Stoichiometry variance (SVA)", "Combined map")
+TABS = ("FRET variance (BVA)", "Stoichiometry variance (SVA)", "Anisotropy variance (AVA)",
+        "Combined map")
 TAB_TIPS = (
     "Burst variance analysis: the scatter of the proximity ratio inside each burst.",
     "Stoichiometry variance analysis: the scatter of S inside each burst.",
+    "Anisotropy variance analysis: the scatter of the donor, FRET-sensitised and acceptor "
+    "anisotropy inside each burst.",
     "SD(Sapp) against SD(Proximity Ratio): photophysics apart from FRET dynamics.",
 )
+#: AVA plot colours per detector (green, FRET-sensitised, red).
+AVA_COLOURS = {"G|G": (44, 160, 44, 170), "R|G": (255, 127, 14, 170), "R|R": (214, 39, 40, 170)}
+
+
+def _density(x: np.ndarray, y: np.ndarray, xr: tuple[float, float], yr: tuple[float, float],
+             bins: tuple[int, int] = (60, 50)):
+    """Bursts binned on the plot plane for a heatmap: ``(grid, rows, cols)`` with row zero at the
+    top, log-scaled (a few dense cells would otherwise leave every other burst near black)."""
+    ok = np.isfinite(x) & np.isfinite(y)
+    counts, _, _ = np.histogram2d(y[ok], x[ok], bins=(bins[1], bins[0]), range=(yr, xr))
+    return np.log1p(np.flipud(counts)).astype(np.float64).ravel(), bins[1], bins[0]
 
 
 def _thin(rows: np.ndarray) -> np.ndarray:
@@ -49,16 +63,16 @@ def _thin(rows: np.ndarray) -> np.ndarray:
 class VarianceModel(RunStepModel):
     """Settings of both analyses, the run, and the plot data of the result."""
 
-    NEEDS_DETECTORS = ("G|G", "R|G")
     SETTINGS = (
         "do_bva", "by_photons", "photons_per_slice", "bva_window_ms", "bva_quantile",
         "do_sva", "periods", "sva_window_ms", "fold_alternation", "n_min", "s_lo", "s_hi",
-        "sva_quantile",
+        "sva_quantile", "do_ava", "ava_photons_per_slice", "ava_quantile", "ava_green",
+        "ava_fret", "ava_red", "use_background",
     )
 
     def __init__(self) -> None:
         super().__init__()
-        from chisurf.plugins.burst.burst_variance.core import BVA_DEFAULTS, SVA_DEFAULTS
+        from chisurf.plugins.burst.burst_variance.core import AVA_DEFAULTS, BVA_DEFAULTS, SVA_DEFAULTS
 
         self.do_bva = True
         self.by_photons = bool(BVA_DEFAULTS["by_photons"])
@@ -72,6 +86,12 @@ class VarianceModel(RunStepModel):
         self.n_min = int(SVA_DEFAULTS["n_min"])
         self.s_lo, self.s_hi = (float(v) for v in SVA_DEFAULTS["s_range"])
         self.sva_quantile = float(SVA_DEFAULTS["quantile"])
+        self.do_ava = True
+        self.ava_photons_per_slice = int(AVA_DEFAULTS["photons_per_slice"])
+        self.ava_quantile = float(AVA_DEFAULTS["quantile"])
+        self.ava_green = self.ava_fret = self.ava_red = True
+        #: Mix the run's stored background into every static bound.
+        self.use_background = True
         self.summary_text = ""
         self.tab = 0
         #: Whether :meth:`compute` stores the results beside the bursts.
@@ -79,6 +99,19 @@ class VarianceModel(RunStepModel):
 
     def ready_text(self) -> str:
         return "Press Run variance analysis (or Next): BVA and SVA of every burst."
+
+    def can_run(self) -> str | None:
+        """A run, and a setup at least one of the ticked analyses can work with."""
+        from chisurf.plugins.burst.burst_variance.core import runnable
+
+        if not self.run_path:
+            return self.IDLE
+        if not runnable(self.setup or {}, do_bva=self.do_bva, do_sva=self.do_sva,
+                        do_ava=self.do_ava, ava_detectors=self.ava_options()["detectors"]):
+            return ("The detector setup allows none of the analyses ticked: BVA needs a donor and "
+                    "an acceptor detector (G|G, R|G), SVA also R|R, AVA a detector with parallel "
+                    "and perpendicular channels.")
+        return None
 
     def enabled(self, name: str) -> bool:
         if name in ("photons_per_slice",):
@@ -90,6 +123,8 @@ class VarianceModel(RunStepModel):
         if name in ("periods", "sva_window_ms", "fold_alternation", "n_min", "s_lo", "s_hi",
                     "sva_quantile"):
             return self.do_sva
+        if name in ("ava_photons_per_slice", "ava_quantile", "ava_green", "ava_fret", "ava_red"):
+            return self.do_ava
         return super().enabled(name)
 
     def bva_options(self) -> dict:
@@ -114,15 +149,35 @@ class VarianceModel(RunStepModel):
 
     options = sva_options  # the hubs' SVA hand-off reads ``options()``
 
+    def ava_options(self) -> dict:
+        """The :func:`ava_of_run` keywords of the settings."""
+        detectors = [d for d, on in (("G|G", self.ava_green), ("R|G", self.ava_fret),
+                                     ("R|R", self.ava_red)) if on]
+        return {"photons_per_slice": int(self.ava_photons_per_slice),
+                "quantile": float(self.ava_quantile), "detectors": detectors}
+
+    def recipe_settings(self) -> dict:
+        """What a workflow recipe keeps to run the same analysis on more samples
+        (:func:`chisurf.plugins.burst.burst_variance.core.compute_variance` keywords)."""
+        sva = dict(self.sva_options())
+        sva["s_range"] = list(sva["s_range"])
+        return {"do_bva": bool(self.do_bva), "do_sva": bool(self.do_sva),
+                "do_ava": bool(self.do_ava), "use_background": bool(self.use_background),
+                "bva": dict(self.bva_options()), "sva": sva, "ava": dict(self.ava_options())}
+
     def compute(self):
         from chisurf.plugins.burst.burst_variance.core import compute_variance
 
         result = compute_variance(
             self.run_path, self.setup or None, bva=self.bva_options(), sva=self.sva_options(),
-            do_bva=self.do_bva, do_sva=self.do_sva, store=self.store,
+            ava=self.ava_options(), do_bva=self.do_bva, do_sva=self.do_sva, do_ava=self.do_ava,
+            use_background=self.use_background, store=self.store,
         )
-        where = " Stored beside the bursts (<run>/bva, <run>/sva)." if self.store else ""
-        return result, "Variance analysis done." + where + "".join(" " + n for n in result.notes)
+        stored = [f"<run>/{name}" for name, done in (("bva", result.bva is not None),
+                                                     ("sva", result.sva is not None),
+                                                     ("ava", bool(result.ava))) if done]
+        where = f" Stored beside the bursts ({', '.join(stored)})." if self.store and stored else ""
+        return result, "Variance analysis done." + where  # the notes are in the summary
 
     def on_result(self, result) -> None:
         s = result.summary()
@@ -135,6 +190,10 @@ class VarianceModel(RunStepModel):
             v = s["sva"]
             parts.append(f"SVA: {v['dynamic']} of {v['tested']} tested bursts dynamic "
                          f"({100 * v['dynamic_fraction']:.1f} %), φ₀ = {v['phi0']:.2f}.")
+        for det, a in ((k[4:], v) for k, v in s.items() if k.startswith("ava ")):
+            if a["tested"]:
+                parts.append(f"AVA {det}: {a['dynamic']} of {a['tested']} dynamic "
+                             f"({100 * a['dynamic_fraction']:.1f} %).")
         self.summary_text = " ".join(parts + list(result.notes))
 
     def on_run_changed(self) -> None:
@@ -152,6 +211,17 @@ class VarianceModel(RunStepModel):
         mean, sd, cls = cols[variance.BVA_MEAN], cols[variance.BVA_SD], cols[variance.BVA_CLASS]
         return {name: (mean[_thin(np.flatnonzero(cls == c))], sd[_thin(np.flatnonzero(cls == c))])
                 for name, c in (("static", 1.0), ("dynamic", 0.0))}
+
+    def bva_all(self) -> tuple[np.ndarray, np.ndarray]:
+        """Mean and SD of every tested burst (the heatmap of a large run)."""
+        from chisurf.core.fluorescence.burst import variance
+
+        r = self.result
+        cols = r.bva_columns() if r is not None else {}
+        if not cols:
+            return np.zeros(0), np.zeros(0)
+        keep = cols[variance.BVA_CLASS] >= 0
+        return cols[variance.BVA_MEAN][keep], cols[variance.BVA_SD][keep]
 
     def bva_line(self) -> tuple[np.ndarray, np.ndarray] | None:
         """The mean shot-noise line for the photons per slice (photon slices only)."""
@@ -195,6 +265,24 @@ class VarianceModel(RunStepModel):
             f"φ₀ = {v.phi0:.2f} × shot noise": (s, shot_noise_sd(s, n_window, v.phi0)),
         }
 
+    def ava_points(self) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+        """``{series: (r, SD(r))}`` per detector (static) and the dynamic bursts of all detectors."""
+        r = self.result
+        if r is None or not r.ava:
+            return {}
+        out = {}
+        dyn_x, dyn_y = [], []
+        for det, values in r.ava.items():
+            cls = values["classes"]
+            rows = _thin(np.flatnonzero(cls == 1))
+            out[f"{det} static"] = (values["r"][rows], values["sd"][rows])
+            rows = _thin(np.flatnonzero(cls == 0))
+            dyn_x.append(values["r"][rows])
+            dyn_y.append(values["sd"][rows])
+        if dyn_x:
+            out["dynamic"] = (np.concatenate(dyn_x), np.concatenate(dyn_y))
+        return out
+
     def joint_points(self) -> dict[str, tuple[np.ndarray, np.ndarray]]:
         """``{series: (SD(PR), SD(Sapp))}`` of the bursts both analyses tested, by class."""
         if self.result is None:
@@ -234,7 +322,7 @@ class VarianceApp(RunStepApp):
             im.end_tab_bar()
         _w, avail_h = im.get_content_region_avail()[:2]
         height = max(160.0, avail_h - 4.0)
-        (self._bva_plot, self._sva_plot, self._joint_plot)[model.tab](height)
+        (self._bva_plot, self._sva_plot, self._ava_plot, self._joint_plot)[model.tab](height)
 
     def _scatter(self, points: dict, styles: dict) -> None:
         for name, (colour, size) in styles.items():
@@ -251,7 +339,15 @@ class VarianceApp(RunStepApp):
             points = model.bva_points()
             if not points:
                 implot.plot_dummy(tr("run the analysis to see the bursts"))
-            self._scatter(points, {"static": (BLUE, 2.5), "dynamic": (RED, 3.0)})
+            x_all, y_all = model.bva_all()
+            if x_all.size > MAX_POINTS:
+                # a large run: the bursts as a density, the dynamic ones as points on top
+                grid, rows, cols = _density(x_all, y_all, (-0.02, 1.02), (0.0, 0.5))
+                implot.plot_heatmap(tr("bursts (density)"), grid, rows, cols, 0.0, 0.0, None,
+                                    (-0.02, 0.0), (1.02, 0.5))
+                self._scatter(points, {"dynamic": (RED, 3.0)})
+            else:
+                self._scatter(points, {"static": (BLUE, 2.5), "dynamic": (RED, 3.0)})
             line = model.bva_line()
             if line is not None:
                 implot.set_next_line_style(ORANGE, 2.0)
@@ -287,6 +383,27 @@ class VarianceApp(RunStepApp):
             "own static bound: S changed inside the burst (bleaching, blinking, two molecules)."
         ))
         self.remember("sva_plot")
+
+    def _ava_plot(self, height: float) -> None:
+        model = self.model
+        if implot.begin_plot("Anisotropy variance##variance_ava", (-1.0, height)):
+            implot.setup_axes(tr("Anisotropy r (pooled, of the burst)"), tr("SD(r)"))
+            implot.setup_axes_limits(-0.25, 0.65, 0.0, 0.8, implot.COND_ALWAYS)
+            implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            points = model.ava_points()
+            if not points:
+                implot.plot_dummy(tr("AVA needs polarisation-resolved detectors (parallel and perpendicular)"))
+            styles = {f"{det} static": (colour, 2.5) for det, colour in AVA_COLOURS.items()}
+            styles["dynamic"] = (RED[:3] + (255,), 3.5)
+            self._scatter(points, styles)
+            implot.end_plot()
+        im.set_item_tooltip(tr(
+            "Per burst and detector: the scatter of the slice anisotropy against the burst's "
+            "anisotropy (green: donor G|G; orange: FRET-sensitised acceptor R|G; red: acceptor R|R). "
+            "Highlighted: above the burst's own static bound: the rotational mobility or the dye's "
+            "environment changed inside the burst."
+        ))
+        self.remember("ava_plot")
 
     def _joint_plot(self, height: float) -> None:
         model = self.model

@@ -82,7 +82,7 @@ def _std(df):
     )
 
 
-STATUS = "Done \u2013 60 bursts with Std > 0 on 60 total"
+STATUS = "Done \u2013 60 of 60 bursts tested, 17 dynamic (28.3 %) at the 95 % static bound"  # 15 planted + 2 of 45 static
 
 
 def assert_planted_bva(std, photons_per_slice=10):
@@ -98,6 +98,15 @@ def assert_planted_bva(std, photons_per_slice=10):
     assert np.median(std[~static]) > 2 * np.median(std[static])
 
 
+def assert_planted_classes(df):
+    """BVA Class: every planted dynamic burst (each fourth) is 0, the static ones 1 (the 95 %
+    bound lets about one in twenty static bursts through as dynamic; the demo is seeded)."""
+    cls = np.asarray(df["BVA Class"], float)
+    index = np.arange(cls.size)
+    assert np.all(cls[index % 4 == 3] == 0)
+    assert np.mean(cls[index % 4 != 3] == 1) >= 0.9
+
+
 # 1. the planted answer; the companion written beside the measurement
 def test_a_run_gives_the_planted_bva_and_writes_one_companion(tmp_path):
     ours_a = build(tmp_path / "a")
@@ -106,6 +115,7 @@ def test_a_run_gives_the_planted_bva_and_writes_one_companion(tmp_path):
         app.controller.run()
         _settle(app)
         assert_planted_bva(_std(app.model.df), app.model.photons_per_slice)
+        assert_planted_classes(app.model.df)
         assert sorted(p.name for p in ours_a.parent.glob("*.pto")) == ["m000.pto"]
         assert not (ours_a / "bv4").exists()
         assert app.model.status_text == STATUS
@@ -279,8 +289,8 @@ def test_draws_empty_and_populated(folder, size):
         app.controller.run()
         _settle(app)
         strings = _draw(app, size).strings
-        assert "Done – 60 bursts with Std > 0 on 60 total" in " ".join(strings)
-        assert {"Static line", "Bursts", "Profile mean"} <= set(strings)
+        assert "Done – 60 of 60 bursts tested" in " ".join(strings)
+        assert {"Shot noise (mean)", "Bursts", "Profile mean"} <= set(strings)
     finally:
         app.close()
 

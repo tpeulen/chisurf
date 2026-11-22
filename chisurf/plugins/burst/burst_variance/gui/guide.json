@@ -3,36 +3,59 @@
   "steps": [
     {
       "title": "Does a burst change while it is observed?",
-      "text": "A static molecule keeps its FRET efficiency and its stoichiometry while it crosses the focus. This tool asks both questions of every burst:<br/>• <b>BVA</b>: does the proximity ratio scatter inside the burst more than shot noise allows (FRET dynamics)?<br/>• <b>SVA</b>: does the stoichiometry (bleaching, blinking, two molecules)?",
+      "text": "A static molecule keeps its FRET efficiency and its stoichiometry while it crosses the focus. This tool asks both questions of every burst:<br/>• <b>BVA</b>: does the proximity ratio scatter inside the burst more than shot noise allows (FRET dynamics)?<br/>• <b>SVA</b>: does the stoichiometry (bleaching, blinking, two molecules)?<br/>• <b>AVA</b>: does the anisotropy of the donor, the FRET-sensitised acceptor or the acceptor (a dye that sticks, unsticks or changes its environment)?",
       "target": {}
     },
     {
       "title": "The burst run",
-      "text": "Both analyses read a finished burst run and add one row per burst beside it. Inside Burst Analysis or the ALEX Suite the run comes from the burst search; on its own, pick it in the <b>Input</b> section.",
-      "target": {"name": "workspace_input_rows"},
-      "await": {"hint": "Pick a burst run in the <b>Input</b> section."}
+      "text": "The analyses read a finished burst run and add one row per burst beside it. Inside Burst Analysis or the ALEX Suite the run comes from the burst search; on its own, pick it in the <b>Input</b> section.",
+      "target": {
+        "name": "workspace_input_rows"
+      },
+      "await": {
+        "hint": "Pick a burst run in the <b>Input</b> section."
+      }
     },
     {
       "title": "BVA slices",
       "text": "BVA cuts each burst into slices of a few photons and computes the proximity ratio of every slice. Five photons per slice is a common choice: more photons, less shot noise, fewer slices.",
-      "target": {"name": "photons_per_slice"}
+      "target": {
+        "name": "photons_per_slice"
+      }
     },
     {
       "title": "Run it",
-      "text": "Both analyses run and are stored beside the bursts: <b>SD(Proximity Ratio)</b>, <b>BVA Class</b>, <b>SD(Sapp)</b> and <b>SVA Class</b> (1 static, 0 dynamic, -1 untested). ndX can then cut on the classes.",
-      "target": {"name": "run"},
-      "await": {"hint": "Press <b>Run variance analysis</b>."}
+      "text": "The analyses run and are stored beside the bursts: <b>SD(Proximity Ratio)</b>, <b>BVA Class</b>, <b>SD(Sapp)</b>, <b>SVA Class</b> and per detector <b>SD(r G|G)</b>, <b>AVA Class G|G</b> (1 static, 0 dynamic, -1 untested). ndX can then cut on the classes.",
+      "target": {
+        "name": "run"
+      },
+      "await": {
+        "hint": "Press <b>Run variance analysis</b>."
+      }
     },
     {
       "title": "Above the shot-noise line",
       "text": "Each point is a burst: the scatter of its slice proximity ratio against its mean. Orange is the scatter a static molecule shows on average. Red: above the burst's <b>own</b> 95 % static bound, which takes its slice count into account. Those bursts changed their FRET efficiency inside the burst.",
-      "target": {"name": "bva_plot"}
+      "target": {
+        "name": "bva_plot"
+      }
+    },
+    {
+      "title": "Anisotropy inside a burst",
+      "text": "With polarisation-resolved detectors the <b>Anisotropy variance</b> tab does the same for the anisotropy of each detector: G|G (donor), R|G (FRET-sensitised acceptor) and R|R (acceptor). A dye that sticks to the protein for part of a burst scatters above its bound.",
+      "target": {
+        "name": "tab_2"
+      }
     },
     {
       "title": "Photophysics apart from FRET dynamics",
       "text": "The <b>Combined map</b> tab plots SD(Sapp) against SD(Proximity Ratio). Bursts dynamic in E only are conformational dynamics. Bursts dynamic in S are bleaching, blinking or two molecules, which a FRET analysis should leave out.",
-      "target": {"name": "tab_2"},
-      "await": {"hint": "Open the <b>Combined map</b> tab."}
+      "target": {
+        "name": "tab_3"
+      },
+      "await": {
+        "hint": "Open the <b>Combined map</b> tab."
+      }
     }
   ]
 }

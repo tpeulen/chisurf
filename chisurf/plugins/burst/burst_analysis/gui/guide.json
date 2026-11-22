@@ -58,7 +58,7 @@
     },
     {
       "title": "Advanced",
-      "text": "<b>Advanced</b> shows every step and every setting: Burst Fusion (merging the bursts of one molecule that left and came back), BVA and 2CDE with their plots, H2MM (a state for every photon) and the split of the MLE by H2MM state, and each tool's detector setup and tables.",
+      "text": "<b>Advanced</b> shows every step and every setting: Burst Fusion (merging the bursts of one molecule that left and came back), burst variance (BVA, SVA, anisotropy) and 2CDE with their plots, H2MM (a state for every photon) and the split of the MLE by H2MM state, and each tool's detector setup and tables.",
       "target": {
         "name": "mode"
       }

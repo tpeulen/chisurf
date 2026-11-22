@@ -41,6 +41,8 @@ class BvaViewModel(WindowsPreflightMixin):
         # Parameters
         self.window_length: float = 0.01
         self.photons_per_slice: int = 10
+        #: The static bound a burst is classified against (quantile of its static simulations).
+        self.quantile: float = 0.95
         self.fold_alternation: bool = True
         self.bins_x: int = 51
         self.bins_y: int = 51
@@ -181,6 +183,7 @@ class BvaViewModel(WindowsPreflightMixin):
             "minimum_window_length": float(self.window_length),
             "number_of_photons_per_slice": int(self.photons_per_slice),
             "fold_alternation": bool(self.fold_alternation),
+            "quantile": float(self.quantile),
             "file_type": self.file_type.strip(),
             "micro_time_resolution_ps": self.micro_time_resolution_ps,
         }
@@ -273,18 +276,47 @@ class BvaViewModel(WindowsPreflightMixin):
         self.burst_df = burst_df
         self.tttrs = tttrs
         self.df = df_v
-        x, _ = self.valid_bursts(df_v)
+        from chisurf.core.fluorescence.burst import variance
+
         total = row_count(df_v)
-        self.status_text = f"Done – {x.size} bursts with Std > 0 on {total} total"
+        s = variance.summary(numeric_column(df_v, variance.BVA_CLASS))
+        self.status_text = (
+            f"Done – {s['tested']} of {total} bursts tested, {s['dynamic']} dynamic "
+            f"({100 * (s['dynamic_fraction'] if s['tested'] else 0.0):.1f} %) at the "
+            f"{100 * self.quantile:g} % static bound"
+        )
         if self.windows_warnings:
             self.status_text += " – see the excitation-window check above"
         self.notify("result")
 
     @staticmethod
     def valid_bursts(table: Any) -> tuple[np.ndarray, np.ndarray]:
-        std = numeric_column(table, "SD(Proximity Ratio)")
-        keep = std > 0.0
-        return numeric_column(table, "Proximity Ratio Mean")[keep], std[keep]
+        """Mean and SD of the tested bursts (``BVA Class`` >= 0; SD > 0 for older tables)."""
+        from chisurf.core.datastore import column_names
+        from chisurf.core.fluorescence.burst import variance
+
+        names = list(column_names(table))
+        name = next((n for n in (variance.BVA_SD, variance.BVA_SD_LEGACY) if n in names), None)
+        if name is None:
+            return np.zeros(0), np.zeros(0)
+        std = numeric_column(table, name)
+        if variance.BVA_CLASS in names:
+            keep = numeric_column(table, variance.BVA_CLASS) >= 0
+        else:
+            keep = std > 0.0
+        return numeric_column(table, variance.BVA_MEAN)[keep], std[keep]
+
+    @staticmethod
+    def dynamic_bursts(table: Any) -> tuple[np.ndarray, np.ndarray]:
+        """Mean and SD of the bursts above their static bound (``BVA Class`` 0)."""
+        from chisurf.core.datastore import column_names
+        from chisurf.core.fluorescence.burst import variance
+
+        if table is None or variance.BVA_CLASS not in column_names(table):
+            return np.zeros(0), np.zeros(0)
+        dyn = numeric_column(table, variance.BVA_CLASS) == 0
+        return (numeric_column(table, variance.BVA_MEAN)[dyn],
+                numeric_column(table, variance.BVA_SD)[dyn])
 
     @staticmethod
     def average_histogram(
@@ -353,6 +385,7 @@ class BvaViewModel(WindowsPreflightMixin):
                 "profile_sd": sd[valid_prof],
                 "n_valid": x.size,
                 "n_total": row_count(self.df),
+                "dynamic": self.dynamic_bursts(self.df),
             }
         )
         return res

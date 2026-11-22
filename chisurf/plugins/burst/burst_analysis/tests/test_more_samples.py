@@ -58,7 +58,7 @@ def first(tmp_path_factory):
         drv.draw(2)
         drv.click(hub.item_rects["fast_forward"])
         end = time.monotonic() + 240
-        while time.monotonic() < end and not all(hub.step_done(r) for r in ("mle", "bva", "two_cde")):
+        while time.monotonic() < end and not all(hub.step_done(r) for r in ("mle", "variance", "two_cde")):
             drv.draw(1)
             time.sleep(0.02)
         settle(drv)
@@ -84,7 +84,9 @@ def test_the_recipe_is_the_tuned_pipeline_and_round_trips(first):
 
     hub = first["hub"]
     recipe = hub.capture_recipe()
-    assert recipe.ready and recipe.steps() == ["bva", "two_cde"]  # what ran on the first data
+    variance = getattr(hub.children.get("variance"), "model", None)
+    assert recipe.ready and recipe.steps() == ["variance", "two_cde"], (  # what ran on the first data
+        recipe.steps(), getattr(variance, "status_text", "no variance step"))
     assert {Path(p).name: row for p, row in recipe.workflow["samples"].items()} == {
         "buffer.ptu": "buffer", "water_irf.ptu": "irf", "Rh110_ref.ptu": "reference"
     }

@@ -1,24 +1,36 @@
 ---
 type: Concept
-title: Burst variance analysis (BVA and SVA on one engine)
-description: The computation BVA and SVA share — slicing a burst, the scatter of a two-stream photon ratio over its slices, a per-burst static bound from binomial simulations of the burst's own slices, and the integer classifier (1 static, 0 dynamic, -1 untested) stored beside the bursts.
-tags: [concepts, bursts, bva, sva, variance-analysis, smfret]
+title: Burst variance analysis (BVA, SVA and AVA on one engine)
+description: The computation BVA, SVA and anisotropy variance (AVA) share — slicing a burst, the scatter of a two-stream photon statistic over its slices, a per-burst static bound from binomial simulations of the burst's own slices (optionally with the measured background), and the integer classifier (1 static, 0 dynamic, -1 untested) stored beside the bursts.
+tags: [concepts, bursts, bva, sva, ava, anisotropy, variance-analysis, smfret]
 anchor: concept-burst-variance
 ---
 
 (concept-burst-variance)=
-# Burst variance analysis: one engine for BVA and SVA
+# Burst variance analysis: one engine for BVA, SVA and AVA
 
-[BVA](bva.md) {cite}`torella2011` and [SVA](sva.md) ask the same question of a burst: does a
-photon ratio scatter over the burst's slices more than shot noise allows? They differ only in the
-ratio.
+[BVA](bva.md) {cite}`torella2011`, [SVA](sva.md) and anisotropy variance analysis (AVA) ask the
+same question of a burst: does a statistic of two photon streams scatter over the burst's slices
+more than shot noise allows? They differ only in the streams and the statistic.
 
-| | stream A | stream B | ratio $r = n_A/(n_A+n_B)$ | excess scatter means |
+| | stream A | stream B | statistic | excess scatter means |
 |---|---|---|---|---|
-| BVA | acceptor, donor excitation | donor, donor excitation | proximity ratio $E_\mathrm{PR}$ | FRET dynamics inside the burst |
-| SVA | donor excitation (both detectors) | acceptor excitation | stoichiometry $S$ | bleaching, blinking, two molecules |
+| BVA | acceptor, donor excitation | donor, donor excitation | proximity ratio $n_A/N$ | FRET dynamics inside the burst |
+| SVA | donor excitation (both detectors) | acceptor excitation | stoichiometry $n_A/N$ | bleaching, blinking, two molecules |
+| AVA | parallel channel of one detector | its perpendicular channel | anisotropy $r$ (below) | the dye's rotational freedom or environment changed |
 
-ChiSurf computes both with one engine, `tttrlib.BurstVariance`
+AVA runs per polarisation-resolved detector: `G|G` (the donor), `R|G` (the FRET-sensitised
+acceptor) and `R|R` (the directly excited acceptor, PIE / ALEX). Its slice statistic is
+
+$$
+r = \frac{n_\parallel - G\,n_\perp}{(1 - 3l_2)\,n_\parallel + (2 - 3l_1)\,G\,n_\perp},
+$$
+
+with the detector's $G$ factor and the $l_1$, $l_2$ mixing of a high-NA objective
+{cite}`koshioka1995`. Every statistic is a function of the slice fraction $n_A/N$, so all three
+share one static simulation: binomial slices, transformed.
+
+ChiSurf computes all three with one engine, `tttrlib.BurstVariance`
 (`chisurf.core.fluorescence.burst.variance` drives it).
 
 ## Slices
@@ -73,9 +85,30 @@ quasi-binomial $\varphi_0$ (focus mismatch of the two lasers, background and fas
 every molecule's S scatter, see [SVA](sva.md)). Whatever its size, a static burst is then inside
 its bound with probability $q$.
 
+For AVA each simulated slice is transformed into an anisotropy before its SD is taken, and
+$\varphi = 1$.
+
 The simulations draw from tttrlib's counter-based generator, so the bound is the same for any
 thread count. Without that engine, the NumPy implementation of the same definitions draws from
 NumPy's generator instead.
+
+### With the measured background
+
+Background photons do not follow the molecule's ratio. With the run's background rates $b_A$
+and $b_B$ (the ones ndX shows as `Bg_<detector>`), a fraction
+
+$$
+f_i = \frac{(b_A + b_B)\,d_i}{N_i}
+$$
+
+of slice $i$ (duration $d_i$; a photon slice spans $N_i - 1$ intervals, so $d_i$ is scaled by
+$N_i/(N_i - 1)$) is background, in A with probability $q = b_A/(b_A + b_B)$. The rest is signal at
+the ratio $p_s$ that keeps the burst's pooled ratio $p$. Each simulated slice is then binomial with
+$p_i = f_i q + (1 - f_i)\,p_s$. Slices of different duration carry different background
+fractions and scatter more, as they do in data. On a simulated static population with background
+only in B, the plain binomial bound flags more bursts than 5 %. The background-aware bound brings
+the rate back to 5 % (`test/core/test_burst_variance.py`). AVA takes the background as
+unpolarised, half in each channel.
 
 ## The classifier
 
@@ -95,6 +128,8 @@ included, so the results stay aligned with the burst table):
 | `BVA Class` | `<run>/bva` | 1 / 0 / −1 |
 | `SD(Sapp)` | `<run>/sva` | $\mathrm{SD}(S)$ |
 | `SVA Class` | `<run>/sva` | 1 / 0 / −1 |
+| `SD(r G\|G)`, `SD(r R\|G)`, `SD(r R\|R)` | `<run>/ava` | $\mathrm{SD}(r)$ per detector |
+| `AVA Class G\|G`, `AVA Class R\|G`, `AVA Class R\|R` | `<run>/ava` | 1 / 0 / −1 per detector |
 
 The diagnostics ($\chi^2$, $\varphi_0$, the quantile, the slice settings, the dynamic fraction,
 which engine ran) are parameters of the stored operation, not per-burst columns. Containers
@@ -102,25 +137,35 @@ written before the columns were unified carry `Proximity Ratio Std` (BVA) and `S
 `SVA windows` (SVA). Readers fall back to `Proximity Ratio Std`, and a legacy `.bv4` export
 keeps that header.
 
-## Reading both together
+## Reading them together
 
 Plotted against each other, $\mathrm{SD}(S)$ and $\mathrm{SD}(E_\mathrm{PR})$ separate the
 causes of excess scatter. A burst dynamic in $E$ only is conformational dynamics. A burst dynamic
 in $S$ had a photophysical change or a second molecule, which a FRET population fit should leave
 out. In ndX the *BVA Static* and *SVA Static* cut templates select `BVA Class == 1` and
-`SVA Class == 1`.
+`SVA Class == 1`. A dye whose anisotropy changes inside a burst (AVA) sticks to the molecule for
+part of the transit, which changes its $\kappa^2$ and quantum yield too. The burst's apparent FRET
+change is then photophysics, not distance.
 
 ## Assumptions and limits
 
-- The bound models shot noise (with SVA's shared $\varphi_0$). Background photons, detector dead
-  time and a gate that cuts a lifetime tail add scatter that BVA's bound does not model. On the
-  simulated µs-ALEX demo (static molecules), 10.7 % of BVA-tested bursts lie above their 95 %
-  bound, against the 5 % shot noise alone would give.
+- The bound models shot noise (with SVA's shared $\varphi_0$, and the measured background when
+  given). Detector dead time and a gate that cuts a lifetime tail add scatter it does not model.
+- Measured on the simulated µs-ALEX demo (static molecules, 275 bursts): the doubly labelled
+  population ($0.2 \le S \le 0.8$) is inside the 95 % BVA bound at the expected rate (5 of 96
+  dynamic). The excess of the whole run (27 of 272) sits in the donor-only bursts (6 of 20) and
+  in short bursts SVA cannot test. The demo's background (0.73 kHz per gated detector, about
+  0.04 photons per 5-photon slice) does not explain it: the background-aware bound leaves the
+  count unchanged. On the static dsDNA of the bundled SPC files, 6.0 % of 480 bursts are dynamic.
+- AVA with polarisation-resolved simulated data (static molecules, $\rho$ = 1 ns): 4.2 % (G|G) and
+  4.8 % (R|G) dynamic at the 95 % bound. An anisotropy of a few photons is noisy, so AVA slices
+  default to 10 photons.
 - Slices are counted after gating: a slice of $n$ photons has $n$ photons of A ∪ B, not $n$
   photons of the raw stream.
 - Time windows drop the partial last window, so a burst shorter than two windows is untested.
-  At the SVA default of 1 ms, short bursts are untested: on the demo, SVA tests 117 of 275
-  bursts where BVA's 5-photon slices test 272.
+  On the demo, SVA's default 1 ms windows test 117 of 275 bursts; two alternation periods
+  (0.2 ms) test only 52, because short windows rarely hold 5 photons. BVA's 5-photon slices
+  test 272.
 
 ## See also
 

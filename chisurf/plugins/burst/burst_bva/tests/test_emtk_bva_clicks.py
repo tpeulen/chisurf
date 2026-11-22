@@ -181,7 +181,8 @@ def test_run_click_computes_the_planted_bva_and_writes_the_companion(app, measur
     settle(app)
     assert_planted_bva(_std(app.model.df), app.model.photons_per_slice)
     assert app.model.status_text == STATUS
-    assert STATUS in draw(app).strings
+    # the status wraps in the panel: its words are drawn in order
+    assert " ".join(STATUS.split()) in " ".join(" ".join(draw(app).strings).split())
     assert sorted(p.name for p in measurement.parent.glob("*.pto")) == ["m000.pto"]
 
 
@@ -203,7 +204,7 @@ def test_a_second_run_is_unchanged_and_points_at_restart_whose_click_recomputes(
     assert app.model.is_running
     settle(app)
     assert app.model.df is not first and not app.model.restart_attention
-    assert app.model.status_text.startswith("Done – 60 bursts")
+    assert app.model.status_text.startswith("Done – 60 of 60 bursts tested")
 
 
 def test_stop_click_cancels_the_running_computation_and_run_then_computes(
@@ -266,7 +267,7 @@ def test_clear_click_removes_the_result_and_the_scatter(app, measurement):
     press(app, "clear")
     assert app.model.df is None and app.model.status_text == "Plot cleared"
     strings = draw(app).strings
-    assert "Plot cleared" in strings and "Bursts" not in strings and "Static line" in strings
+    assert "Plot cleared" in strings and "Bursts" not in strings and "Shot noise (mean)" in strings
     press(app, "run")  # the cache was invalidated: a Run recomputes
     settle(app)
     assert app.model.df is not None
@@ -440,11 +441,11 @@ def test_a_bins_drag_redraws_the_profile_without_a_recompute(app, measurement):
 
 
 def test_show_static_line_checkbox_toggles_the_line_in_the_plot(app):
-    assert "Static line" in draw(app).strings
+    assert "Shot noise (mean)" in draw(app).strings
     press(app, "show_static_line")
-    assert app.model.show_static_line is False and "Static line" not in draw(app).strings
+    assert app.model.show_static_line is False and "Shot noise (mean)" not in draw(app).strings
     press(app, "show_static_line")
-    assert app.model.show_static_line is True and "Static line" in draw(app).strings
+    assert app.model.show_static_line is True and "Shot noise (mean)" in draw(app).strings
 
 
 def test_auto_update_checkbox_and_a_parameter_drag_recompute_without_writing(app, measurement):
@@ -579,7 +580,7 @@ def test_the_wheel_zooms_the_plot(app):
 
 def test_the_plot_tab_is_clickable_and_the_plot_stays_drawn(app):
     tab(app, "Plot")
-    assert "Mean Proximity Ratio" in draw(app).strings
+    assert "Proximity Ratio Mean" in draw(app).strings
 
 
 # -- Guide and Help ------------------------------------------------------------------------------------------------- #
@@ -664,7 +665,7 @@ def test_the_flow_works_in_the_small_window_too(app, measurement):
     settle(app, SMALL)
     assert (
         app.model.df is not None
-        and "Done – 60 bursts with Std > 0 on 60 total" in draw(app, SMALL).strings
+        and "Done – 60 of 60 bursts tested" in " ".join(draw(app, SMALL).strings)
     )
     type_number(app, "bins_x", 90, SMALL)
     assert app.model.bins_x > 51

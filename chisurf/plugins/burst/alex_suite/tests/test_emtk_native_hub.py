@@ -101,7 +101,7 @@ def test_the_rail_is_the_pipeline_then_the_side_tools():
 
     native = [p["role"] for p in STEPS if not p.get("separator")]
     assert native == [
-        "setup", "data", "results", "alternation", "selection", "fusion", "bva", "two_cde", "sva",
+        "setup", "data", "results", "alternation", "selection", "fusion", "variance", "two_cde",
         "accurate_fret", "es", "cleanup", "pda", "browser", "background", "titration",
     ]
     assert not {"mle", "h2mm", "irf_bg", "more", "legacy_export"} & set(native)
@@ -174,8 +174,9 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     press_next(drv)  # Next runs the search, waits, then opens 4.1 Fusion (Advanced shows the sub-steps)
     assert selection.model.n_bursts > 300, selection.model.status_text
     assert hub.selected == "fusion"
-    walk_to(drv, "accurate_fret")  # Fusion (optional), BVA, 2CDE, SVA: each runs on Next
-    assert hub.children["sva"].model.result is not None, hub.children["sva"].model.status_text
+    walk_to(drv, "accurate_fret")  # Fusion (optional), burst variance, 2CDE: each runs on Next
+    variance = hub.children["variance"].model
+    assert variance.result is not None and variance.result.sva is not None, variance.status_text
     assert hub.selected == "accurate_fret"
     assert ctx.burst_folder is not None and ctx.burst_folder.parent.suffix == ".pto"  # the run in it
     background = hub.children["background"]  # estimated by itself once the bursts are there
@@ -232,9 +233,9 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     hub.select("browser")
     settle(drv)
     assert hub.children["browser"].model.table is not None
-    hub.select("bva")
+    hub.select("variance")
     settle(drv)
-    assert hub.errors.get("bva") is None
+    assert hub.errors.get("variance") is None
 
 
 def test_pie_data_is_left_alone_and_searched_as_before(hub, settings):
@@ -315,7 +316,7 @@ def test_alex_controls_have_tooltips(hub):
     sys.modules.pop("test", None)
     from test.gui.emtk_port_parity import emtk_inventory
 
-    for role in ("setup", "data", "alternation", "titration", "sva", "cleanup", "pda"):
+    for role in ("setup", "data", "alternation", "titration", "variance", "cleanup", "pda"):
         hub.select(role)
         inventory = emtk_inventory(hub)
         assert inventory["controls_without_tooltip"] == [], role

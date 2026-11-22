@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "display_name": "Spectroscopy:Single-Molecule:Burst Variance",
   "icon": "📏",
-  "description": "Burst variance analysis: FRET (BVA) and stoichiometry (SVA) variance of every burst on one slicing engine, with SD(Proximity Ratio), BVA Class, SD(Sapp) and SVA Class stored beside the bursts.",
+  "description": "Burst variance analysis: FRET (BVA), stoichiometry (SVA) and anisotropy (AVA: green, FRET-sensitised, red) variance of every burst on one slicing engine, with SD and an integer class (1 static, 0 dynamic, -1 untested) per analysis stored beside the bursts.",
   "authors": [
     "Thomas-Otavio Peulen"
   ],
@@ -22,10 +22,17 @@
   "accepts": [
     {
       "name": "bursts",
-      "summary": "Run BVA and SVA on a burst run of a measurement container.",
+      "summary": "Run BVA, SVA and AVA on a burst run of a measurement container.",
       "receive": "chisurf.plugins.burst.run_step:receive_run",
-      "required": ["folder"],
-      "from_workspace": {"kinds": ["bursts"], "key": "folder"}
+      "required": [
+        "folder"
+      ],
+      "from_workspace": {
+        "kinds": [
+          "bursts"
+        ],
+        "key": "folder"
+      }
     }
   ],
   "entrypoints": {
@@ -34,6 +41,7 @@
   },
   "operation_types": [
     "burst_variance_analysis",
-    "stoichiometry_variance_analysis"
+    "stoichiometry_variance_analysis",
+    "anisotropy_variance_analysis"
   ]
 }

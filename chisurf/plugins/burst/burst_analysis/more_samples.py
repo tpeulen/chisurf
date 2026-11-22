@@ -48,9 +48,10 @@ RECIPE_NAME = "burst_recipe"
 #: What a sample can be: waiting, being processed, processed, or failed (its tooltip says why).
 STATUSES = ("queued", "running", "done", "failed")
 #: The optional steps a recipe can carry, in the order a sample goes through them.
-OPTIONAL_STEPS = ("fusion", "bva", "two_cde", "h2mm")
+OPTIONAL_STEPS = ("fusion", "variance", "bva", "two_cde", "h2mm")
 #: Their names, as the rail shows them.
-STEP_LABELS = {"fusion": "Fusion", "bva": "BVA", "two_cde": "2CDE", "h2mm": "H2MM"}
+STEP_LABELS = {"fusion": "Fusion", "variance": "burst variance", "bva": "BVA", "two_cde": "2CDE",
+               "h2mm": "H2MM"}
 
 #: What the workflow payload keeps of the first data: not its files, bursts or MMFDB records.
 _WORKFLOW_KEYS = ("channel_settings", "setup_name", "samples", "calibration", "estimated",
@@ -578,6 +579,14 @@ def _two_cde(recipe: Recipe, run: Path, pool=None, should_stop=None) -> None:
         raise RuntimeError(note.strip(" ()"))
 
 
+def _variance(recipe: Recipe, run: Path, pool=None, should_stop=None) -> None:
+    """BVA and SVA with the recipe's settings (the burst variance step's ``recipe_settings``)."""
+    from chisurf.plugins.burst.burst_variance.core import compute_variance
+
+    settings = dict(recipe.optional.get("variance") or {})
+    compute_variance(str(run), recipe.setup or None, **settings)
+
+
 def _h2mm(recipe: Recipe, run: Path) -> None:
     from chisurf.plugins.burst.burst_h2mm.gui.model import SETTING_FIELDS, H2mmViewModel
 
@@ -776,7 +785,8 @@ def _analyse(calibration: Calibration, run: Path, path: Path, folder: Path, *, p
         stage("fusing bursts")
         run = _fuse(recipe, run)
         _check(should_stop)
-    for step, work in (("bva", _bva), ("two_cde", _two_cde)):
+    # "bva": recipes written before the burst variance step ran BVA, SVA and AVA together
+    for step, work in (("variance", _variance), ("bva", _bva), ("two_cde", _two_cde)):
         if step in recipe.optional:
             stage(f"computing {STEP_LABELS[step]}")
             work(recipe, run, pool, should_stop)

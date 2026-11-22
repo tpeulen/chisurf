@@ -37,10 +37,10 @@ PLUGIN = HERE.parent
 PLUGINS = PLUGIN.parents[1]
 
 #: Steps that read the bursts: they open once Burst Selection has found them.
-NEEDS_BURSTS = frozenset({"fusion", "bva", "two_cde", "sva", "mle", "h2mm", "browser",
+NEEDS_BURSTS = frozenset({"fusion", "variance", "two_cde", "mle", "h2mm", "browser",
                           "accurate_fret", "cleanup", "pda", "burst_fcs", "burst_gs"})
 #: Steps that read a burst run of a measurement container (``m.pto/<run>``) and store beside it.
-RUN_STEPS = ("sva", "cleanup", "pda")
+RUN_STEPS = ("variance", "cleanup", "pda")
 #: Steps that read the measurements: they open once Data Selection has files.
 NEEDS_FILES = frozenset({"selection", "background", "irf_bg"})
 
@@ -80,13 +80,15 @@ STEPS: list[dict[str, Any]] = [
         "folder the later steps then use.",
     },
     {
-        "name": "2.2 Burst BVA",
-        "icon": "📊",
-        "role": "bva",
-        "plugin": "burst/burst_bva",
+        "name": "2.2 Burst variance",
+        "icon": "📏",
+        "role": "variance",
+        "plugin": "burst/burst_variance",
         # Simple: not shown, run with its defaults once the bursts are there
         "background": True,
-        "description": "Burst-level feature: burst variance analysis of the selected bursts.",
+        "description": "Burst-level feature: are FRET (BVA), the stoichiometry (SVA, PIE / ALEX) and the "
+        "anisotropies (AVA, polarisation-resolved detectors) constant inside each burst? Stores the SDs "
+        "and a class per analysis (1 static, 0 dynamic, -1 untested) beside the bursts.",
     },
     {
         "name": "2.3 Burst 2CDE",
@@ -95,15 +97,6 @@ STEPS: list[dict[str, Any]] = [
         "plugin": "burst/burst_2cde",
         "background": True,
         "description": "Burst-level feature: the FRET-2CDE / ALEX-2CDE burst-dynamics filter.",
-    },
-    {
-        "name": "2.4 Burst SVA",
-        "icon": "📏",
-        "role": "sva",
-        "plugin": "burst/burst_sva",
-        "background": True,
-        "description": "Burst-level feature: stoichiometry variance analysis, the bursts whose S changes inside "
-        "the burst (two molecules, acceptor bleaching). Needs the acceptor-excitation detector (PIE / ALEX).",
     },
     {
         "name": "3. Burst MLE",
@@ -284,7 +277,6 @@ class BurstAnalysisHubApp(ToolHubApp):
         for panel in panels:
             if panel.get("role") in {
                 "selection",
-                "bva",
                 "mle",
                 "segment_mle",
                 "background",
@@ -392,7 +384,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             settings = getattr(fusion, "settings", None)
             if settings is not None:
                 optional["fusion"] = settings.to_dict()
-        for role, read in (("bva", "bva_settings"), ("two_cde", "settings"), ("h2mm", "settings_dict")):
+        for role, read in (("variance", "recipe_settings"), ("two_cde", "settings"), ("h2mm", "settings_dict")):
             model = getattr(self.children.get(role), "model", None)
             if self.step_done(role) and callable(getattr(model, read, None)):
                 optional[role] = getattr(model, read)()
@@ -744,18 +736,6 @@ class BurstAnalysisHubApp(ToolHubApp):
             if self._changed("fusion", "folder", str(folder)):
                 child.set_folder(str(folder))
 
-    def _to_bva(self, child) -> None:
-        settings = self.context.channel_settings
-        if settings and self._changed("bva", "setup", settings):
-            child.model.apply_channel_settings(settings)
-        folder = analysis_path(self.context)
-        if (
-            folder is not None
-            and child.controller is not None
-            and child.model.analysis_folder != folder
-        ):
-            child.controller.set_folder(folder)
-
     def _to_two_cde(self, child) -> None:
         settings = self.context.channel_settings
         if settings and self._changed("two_cde", "setup", settings):
@@ -782,12 +762,26 @@ class BurstAnalysisHubApp(ToolHubApp):
         if new_run or new_setup:
             model.set_run(str(run), setup)
         if role == "cleanup":
-            sva = getattr(self.children.get("sva"), "model", None)
+            sva = getattr(self.children.get("variance"), "model", None)
             if sva is not None and callable(getattr(sva, "options", None)):
                 model.sva_options = sva.options()  # SVA computed here is computed as the SVA step would
 
-    def _to_sva(self, child) -> None:
-        self._to_run_step("sva", child)
+    def _to_variance(self, child) -> None:
+        """BVA and SVA read the run the burst search (or fusion) wrote, with the workflow's setup. A
+        legacy burst folder is taken too: BVA reads it, SVA says it needs a container run."""
+        run = analysis_path(self.context)
+        model = getattr(child, "model", None)
+        if run is None or model is None:
+            return
+        setup = dict(self.context.channel_settings or {}) or None
+        new_run = self._changed("variance", "run", str(run))
+        new_setup = setup is not None and self._changed("variance", "setup", setup)
+        if new_run or new_setup:
+            model.set_run(str(run), setup)
+            # computed on arrival, as BVA and 2CDE always were: its classes are there for the
+            # browser, ndX and the recipe without a click
+            if model.can_run() is None and not model.running:
+                model.run()
 
     def _to_cleanup(self, child) -> None:
         self._to_run_step("cleanup", child)
@@ -1060,7 +1054,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             return ctx.burst_folder is not None or bool(ctx.bur_files)
         if role == "fusion":
             return self._fused_folder is not None
-        if role in ("bva", "two_cde"):
+        if role == "two_cde":
             return getattr(model, "df", None) is not None
         if role in RUN_STEPS:
             return getattr(model, "result", None) is not None
@@ -1082,7 +1076,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             return f"✓ ({self.children['more'].done_count()})"
         if self.step_done(role):
             return "✓"
-        if role in ("bva", "two_cde", "sva", "mle", "h2mm") and ctx.burst_folder:
+        if role in ("variance", "two_cde", "mle", "h2mm") and ctx.burst_folder:
             return "•"
         return ""
 
@@ -1099,48 +1093,47 @@ class BurstAnalysisHubApp(ToolHubApp):
     def _run_in_background(self) -> None:
         """Once the bursts are there: the background is estimated (in either mode) and stored in
         each measurement's container, so ndX and the accurate-FRET correction open with measured
-        Bg_G|G / Bg_R|G / Bg_R|R; in Simple mode the steps not shown (BVA, 2CDE) run with their
-        defaults too, so their results exist for the browser and the export."""
+        Bg_G|G / Bg_R|G / Bg_R|R; in Simple mode the steps not shown (burst variance, 2CDE) run with
+        their defaults too, so their results exist for the browser and the export."""
         self._estimate_background()
         if self.advanced:
             return
-        self._run_sva_in_background()
-        for role in ("bva", "two_cde"):
-            if self.step_done(role):
-                continue
-            try:
-                child = self.ensure_child(role)
-                if child is None:
-                    continue
-                self.on_select(role, child)
-                controller = getattr(child, "controller", None)
-                if controller is None or getattr(controller, "running", False):
-                    continue
-                from . import background_tasks
-
-                start = background_tasks.start_bva if role == "bva" else background_tasks.start_two_cde
-                try:
-                    started = start(controller)
-                except Exception:  # noqa: BLE001 - computed by the step itself instead
-                    logging.getLogger(__name__).exception("%s: no background task", role)
-                    started = False
-                if not started:
-                    controller.run(force=True, explicit=False)
-            except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
-                self.status = f"{role}: {type(exc).__name__}: {exc}"
-
-    def _run_sva_in_background(self) -> None:
-        """SVA with its defaults (Simple mode), when the setup has the acceptor-excitation detector
-        it needs; it runs in a thread of the step's own model and stores beside the bursts."""
+        self._run_variance_in_background()
+        role = "two_cde"
+        if self.step_done(role):
+            return
         try:
-            child = self.ensure_child("sva")
-            if child is None or self.step_done("sva") or child.model.running:
+            child = self.ensure_child(role)
+            if child is None:
                 return
-            self.on_select("sva", child)
-            if child.model.can_run() is None:
+            self.on_select(role, child)
+            controller = getattr(child, "controller", None)
+            if controller is None or getattr(controller, "running", False):
+                return
+            from . import background_tasks
+
+            try:
+                started = background_tasks.start_two_cde(controller)
+            except Exception:  # noqa: BLE001 - computed by the step itself instead
+                logging.getLogger(__name__).exception("%s: no background task", role)
+                started = False
+            if not started:
+                controller.run(force=True, explicit=False)
+        except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
+            self.status = f"{role}: {type(exc).__name__}: {exc}"
+
+    def _run_variance_in_background(self) -> None:
+        """BVA, SVA and AVA with their defaults (Simple mode): the step's own model computes in its
+        thread and stores beside the bursts."""
+        try:
+            child = self.ensure_child("variance")
+            if child is None or self.step_done("variance") or child.model.running:
+                return
+            self.on_select("variance", child)
+            if child.model.can_run() is None and not child.model.running:
                 child.model.run()
         except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
-            self.status = f"sva: {type(exc).__name__}: {exc}"
+            self.status = f"variance: {type(exc).__name__}: {exc}"
 
     def _estimate_background(self) -> None:
         """Run the Background step on the files (it computes on arrival and writes the rates into

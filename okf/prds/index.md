@@ -171,4 +171,4 @@ Status: ✅ done · 🚧 in-progress · ✏️ draft · 🌱 stub · 📋 planne
 * 🚧 [PRD-137: imp.bff as an independent core, with a connection layer to IMP](prd-137.md)
 * ✏️ [PRD-139: Should the IMP build of imp.bff leave IMP's in-tree tooling?](prd-139.md)
 * 🚧 [PRD-140: The diffusion solver's step count: a Krylov exponential instead of four thousand sweeps](prd-140.md)
-* 🚧 [PRD-162: Consolidated Burst Variance Analysis (BVA & SVA unified tool & engine)](prd-162.md) — one slicing engine (tttrlib.BurstVariance) and one tool for BVA and SVA; two columns per analysis (SD + Class).
+* ✅ [PRD-162: Consolidated Burst Variance Analysis (BVA & SVA unified tool & engine)](prd-162.md) — one slicing engine (tttrlib.BurstVariance) and one tool for BVA, SVA and anisotropy variance; two columns per analysis (SD + Class); one hub step.

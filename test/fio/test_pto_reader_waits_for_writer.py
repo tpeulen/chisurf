@@ -1,0 +1,91 @@
+"""A read-only open that meets a writer half way through a commit waits for it, then reads.
+
+Readers take no lock, so a reader in one thread (or process) opening a container another is
+committing to read it as damaged ("an element at ... could not be read") -- Burst Analysis's
+background steps did exactly that on a second measurement. ``Measurement.open`` now waits for the
+writer's lock and opens again under it; a file that still cannot be opened raises as before.
+"""
+
+from __future__ import annotations
+
+import threading
+import time
+import types
+
+import pytest
+
+from chisurf.plugins.core.formats import pto
+
+
+class _Lock:
+    held = threading.Event()
+
+    def __init__(self, path):
+        self.path = path
+
+    def acquire(self):
+        if _Lock.held.is_set():
+            raise _Fake.PtoLockedError("locked")
+
+    def release(self):
+        pass
+
+
+class _Fake(types.SimpleNamespace):
+    class PtoLockedError(RuntimeError):
+        pass
+
+
+def _fake(fail_first: int, opened: list):
+    class _File:
+        calls = 0
+
+        def open(self, path, writable):
+            _File.calls += 1
+            opened.append(time.monotonic())
+            return _File.calls > fail_first
+
+        def error(self):
+            return "damaged: an element at 20622 could not be read"
+
+    return _Fake(PtoFile=_File, PtoWriteLock=_Lock, PtoLockedError=_Fake.PtoLockedError)
+
+
+def test_a_reader_waits_for_the_writer_and_opens(monkeypatch):
+    opened: list = []
+    fake = _fake(1, opened)
+    monkeypatch.setattr(pto, "_tttrlib", lambda: fake)
+    monkeypatch.setattr(pto, "_primary_uid", lambda handle: 0)
+    _Lock.held.set()
+    release_at = time.monotonic() + 0.3
+    threading.Timer(0.3, _Lock.held.clear).start()
+    m = pto.Measurement.open("x.pto")
+    assert m is not None and len(opened) == 2
+    assert opened[1] >= release_at - 0.01  # the second open came after the writer let go
+
+
+def test_a_damaged_file_still_raises(monkeypatch):
+    opened: list = []
+    fake = _fake(10, opened)
+    monkeypatch.setattr(pto, "_tttrlib", lambda: fake)
+    _Lock.held.clear()
+    with pytest.raises(pto.PtoMfdbError, match="damaged"):
+        pto.Measurement.open("x.pto")
+    assert len(opened) == 2  # once, and once more under the lock
+
+
+def test_writers_queue_only_inside_queue_writers(monkeypatch):
+    """A second writer is refused at once (test_container_writer_lock); inside
+    ``queue_writers`` it waits for the first one instead."""
+    opened: list = []
+    fake = _fake(0, opened)
+    monkeypatch.setattr(pto, "_tttrlib", lambda: fake)
+    monkeypatch.setattr(pto, "_primary_uid", lambda handle: 0)
+    _Lock.held.set()
+    with pytest.raises(pto.PtoMfdbError):
+        pto.Measurement.open("x.pto", writable=True)
+    threading.Timer(0.3, _Lock.held.clear).start()
+    start = time.monotonic()
+    with pto.queue_writers(5.0):
+        m = pto.Measurement.open("x.pto", writable=True)
+    assert m is not None and time.monotonic() - start >= 0.25

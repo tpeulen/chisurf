@@ -85,8 +85,9 @@ class SvaModel(RunStepModel):
         s = result.summary(self.alpha)
         self.summary_text = (
             f"Population {self.s_lo:g} ≤ S ≤ {self.s_hi:g}: {s['selected']} bursts, "
-            f"{s['tested']} tested, {s['flagged']} outside the {100 * s['quantile']:g} % static region "
-            f"({100 * s['flagged_fraction']:.1f} %); {s['below_alpha']} with p < {self.alpha:g}. "
+            f"{s['tested']} tested, {s['flagged']} dynamic (SVA Class 0: outside the "
+            f"{100 * s['quantile']:g} % static region, {100 * s['flagged_fraction']:.1f} %); "
+            f"{s['below_alpha']} with p < {self.alpha:g}. "
             f"Dispersion φ₀ = {s['phi0']:.2f}; window {s['window_ms']:.3g} ms."
         )
 
@@ -104,7 +105,7 @@ class SvaModel(RunStepModel):
         groups = {
             "other bursts": ok & ~r.selected,
             "population": ok & r.selected & ~flagged,
-            "flagged": flagged,
+            "dynamic (SVA Class 0)": flagged,
         }
         out = {}
         for name, mask in groups.items():
@@ -165,7 +166,7 @@ class SvaApp(RunStepApp):
             if not points:
                 implot.plot_dummy(tr("run SVA to see the bursts"))
             for name, colour, size in (("other bursts", GRAY, 2.0), ("population", BLUE, 2.5),
-                                       ("flagged", RED, 3.0)):
+                                       ("dynamic (SVA Class 0)", RED, 3.0)):
                 if name in points and points[name][0].size:
                     implot.set_next_marker_style(implot.MARKER_CIRCLE, size, colour, 0.0, colour)
                     implot.plot_scatter(name, *points[name])

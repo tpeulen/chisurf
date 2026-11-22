@@ -28,12 +28,13 @@ changes the PDA distances. The same choices as the headless batch.
    written and handed on. PIE data is left alone.
 4. **Burst search** — **Next** runs the search and waits for it; the background is then
    estimated by itself (side tool **Background**). Sub-steps, as in Burst Analysis: 4.1 Fusion
-   (optional), 4.2 BVA, 4.3 2CDE, 4.4 **SVA** (bursts whose S changes inside the burst).
+   (optional), 4.2 **Burst variance** (BVA, SVA: bursts whose E or S changes inside the burst;
+   anisotropy), 4.3 2CDE.
 5. **Accurate FRET** — **Next** calibrates α, β, γ, δ from your bursts and
    stores them in the measurement.
 6. **E–S histogram** — ndX opens your bursts with E against S.
 7. **Burst cleanup** — **Next** removes photophysics and multi-molecule outliers of the S
-   selection (Tukey fences) and the bursts outside the SVA static region.
+   selection (Tukey fences) and the bursts with SVA Class 0 (S changed inside the burst).
 8. **Burst PDA** — **Next** fits 1, 2, 3 distance states to the cleaned population and saves
    the session.
 
@@ -57,8 +58,8 @@ click. Generated photons and their parameter sidecar live in
 | *E vs S Histogram* **and** *Dataset Viewer* | **6. E–S histogram** (ndX) |
 | *Burst Properties* | **Burst properties** |
 | *Titration* | **Titration** |
-| *BVA* | **4.2 Burst BVA** |
-| — | **4.4 SVA**, **7. Burst cleanup**, **8. Burst PDA** ([guide](docs/guides/117_burst_sva.md)) |
+| *BVA* | **4.2 Burst variance** (BVA with SVA and anisotropy) |
+| — | **7. Burst cleanup**, **8. Burst PDA** ([guide](docs/guides/117_burst_sva.md)); burst variance [guide](docs/guides/119_burst_variance.md) |
 
 *Export* (the five CSVs) has no row because it is no longer a step: the analysis
 lives in the `.pto` container, and the old files come from the converter
@@ -75,7 +76,7 @@ change).
 
 **Step 1.** The setup says which routing channels are the donor and the acceptor
 and which micro-time window is which excitation, and every later step reads it —
-the burst search, Accurate FRET and BVA each show the same setup, already
+the burst search, Accurate FRET and burst variance each show the same setup, already
 filled in.
 
 * **Already PIE / ns-ALEX:** pick or edit your setup here and skip step 3
@@ -157,6 +158,6 @@ csc alex-suite titration series.csv --populations 2
 - [Finding bursts, step by step](docs/guides/13_burst_identification.md)
 - [Accurate FRET](docs/guides/41_accurate_fret.md)
 - [Selecting FRET populations](docs/guides/28_selecting_fret_populations.md)
-- [Burst variance analysis](docs/guides/08_burst_variance_analysis.md)
+- [Burst variance analysis](docs/guides/119_burst_variance.md)
 - {cite}`kapanidis2004`
 - {cite}`hellenkamp2018`

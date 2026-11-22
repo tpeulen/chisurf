@@ -38,11 +38,13 @@ never have to be encoded in a file name.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import logging
 import os
 import re
+import threading
 import uuid
 import warnings
 from collections.abc import Iterator, Mapping, Sequence
@@ -54,6 +56,7 @@ logger = logging.getLogger(__name__)
 __all__ = [
     "CONTAINER_FORMAT",
     "Measurement",
+    "queue_writers",
     "PROFILE",
     "PROFILE_READ_VERSION",
     "PROFILE_VERSION",
@@ -538,6 +541,27 @@ def _follow_link(folder: Path, link: Path) -> Path:
         candidates.append((base / link).resolve())
     return next((c for c in candidates if c.exists()), candidates[0])
 
+#: Per thread: how long a writable open waits for another writer (:func:`queue_writers`).
+_WRITER_QUEUE = threading.local()
+
+
+@contextlib.contextmanager
+def queue_writers(timeout: float = 60.0):
+    """Within this block, a writable open of this thread waits for another writer of the same
+    container (thread or process) for up to *timeout* seconds instead of being refused.
+
+    For background analyses that write into the containers of one burst run at the same time
+    (Burst Analysis runs the burst variance, 2CDE and the background estimate in the background):
+    refused outright, the later one lost its result.
+    """
+    previous = getattr(_WRITER_QUEUE, "timeout", 0.0)
+    _WRITER_QUEUE.timeout = float(timeout)
+    try:
+        yield
+    finally:
+        _WRITER_QUEUE.timeout = previous
+
+
 class Measurement:
     """One measurement: the instrument data, and everything computed from it.
 
@@ -737,19 +761,82 @@ class Measurement:
         """
         lock = _tttrlib().PtoWriteLock(str(path)) if writable else None
         if lock is not None:
-            try:
-                lock.acquire()
-            except _tttrlib().PtoLockedError as exc:
-                raise PtoMfdbError(str(exc)) from None
+            wait = float(getattr(_WRITER_QUEUE, "timeout", 0.0) or 0.0)
+            if wait > 0.0:
+                cls._acquire_waiting(lock, wait)
+            else:
+                try:
+                    lock.acquire()
+                except _tttrlib().PtoLockedError as exc:
+                    raise PtoMfdbError(str(exc)) from None
         handle = _tttrlib().PtoFile()
         if not handle.open(str(path), writable):
             if lock is not None:
                 lock.release()
-            raise PtoMfdbError(f"could not open {path}: {handle.error()}")
+                raise PtoMfdbError(f"could not open {path}: {handle.error()}")
+            # A reader takes no lock, so it can meet a writer of another thread or process half
+            # way through a commit and read the file as damaged. Wait for that writer (its lock)
+            # and read again; a file that still cannot be opened is what the error says it is.
+            handle = cls._open_after_writer(path)
         self = cls(handle, Path(path), writable=writable)
         self._lock = lock
         self._instrument_uid = _primary_uid(handle)
         return self
+
+    @staticmethod
+    def _acquire_waiting(lock, timeout: float = 60.0) -> None:
+        """Take a container's writer lock, waiting for a writer of another thread or process.
+
+        Only inside :func:`queue_writers`: everywhere else a second writer is refused at once (a
+        writer that waits looks like one that hung).
+
+        Raises
+        ------
+        PtoMfdbError
+            If another writer still holds the container after *timeout* seconds.
+        """
+        import time
+
+        tt = _tttrlib()
+        deadline = time.monotonic() + timeout
+        while True:
+            try:
+                lock.acquire()
+                return
+            except tt.PtoLockedError as exc:
+                if time.monotonic() > deadline:
+                    raise PtoMfdbError(str(exc)) from None
+                time.sleep(0.05)
+
+    @staticmethod
+    def _open_after_writer(path: str | Path, timeout: float = 30.0):
+        """A read-only handle of *path*, opened once no writer holds the container's lock.
+
+        Raises
+        ------
+        PtoMfdbError
+            If the file still cannot be opened, or a writer holds it past *timeout* seconds.
+        """
+        import time
+
+        tt = _tttrlib()
+        deadline = time.monotonic() + timeout
+        while True:
+            lock = tt.PtoWriteLock(str(path))
+            try:
+                lock.acquire()
+            except tt.PtoLockedError:
+                if time.monotonic() > deadline:
+                    raise PtoMfdbError(f"could not open {path}: a writer held it for {timeout:g} s") from None
+                time.sleep(0.05)
+                continue
+            try:  # opened under the lock: no writer can start a commit half way through the open
+                handle = tt.PtoFile()
+                if handle.open(str(path), False):
+                    return handle
+            finally:
+                lock.release()
+            raise PtoMfdbError(f"could not open {path}: {handle.error()}")
 
     def __enter__(self) -> Measurement:
         return self

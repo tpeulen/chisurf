@@ -111,14 +111,14 @@ def test_the_rail_is_simple_unless_advanced(hub):
     roles = [p["role"] for p in STEPS if not p.get("separator")]
     assert "segment_mle" not in roles
     pipeline = roles[: roles.index("more") + 1]
-    assert pipeline == ["setup", "data", "selection", "fusion", "bva", "two_cde", "sva", "mle", "h2mm",
+    assert pipeline == ["setup", "data", "selection", "fusion", "variance", "two_cde", "mle", "h2mm",
                         "cleanup", "pda", "more"]
     assert hub.shown_roles()[:5] == ["setup", "data", "selection", "mle", "more"]
     hub.set_advanced(True)
     assert hub.shown_roles()[: len(pipeline)] == pipeline
     hub.set_advanced(False)
-    assert "fusion" not in hub.shown_roles() and "bva" not in hub.shown_roles()
-    assert not {"sva", "cleanup", "pda"} & set(hub.shown_roles())
+    assert "fusion" not in hub.shown_roles() and "variance" not in hub.shown_roles()
+    assert not {"cleanup", "pda"} & set(hub.shown_roles())
 
 
 def test_every_step_opens_and_draws_empty(hub):
@@ -146,7 +146,7 @@ def test_the_workflow_hands_every_step_its_input(hub, files):
     assert "2. Burst Selection ✓" in [p["name"] for p in hub.tools]  # the rail checks the step
 
     for role in (
-        "bva",
+        "variance",
         "two_cde",
         "mle",
         "h2mm",
@@ -165,11 +165,9 @@ def test_the_workflow_hands_every_step_its_input(hub, files):
     assert ctx.legacy_burst_folder is None
     run = analysis_path(ctx)  # the search's run, named as the search names it
     assert run.parent.name == "m000.pto" and run.name.startswith("sliding_window_All 0.1500#60")
-    assert str(c["bva"].model.analysis_folder) == str(run)
-    assert (c["bva"].model.donor_channels_text, c["bva"].model.acceptor_channels_text) == (
-        "0,1",
-        "8,9",
-    )
+    assert c["variance"].model.run_path == str(run)
+    assert {d: v["chs"] for d, v in c["variance"].model.setup["detectors"].items()
+            if d in ("G|G", "R|G")} == {"G|G": [0, 1], "R|G": [8, 9]}
     assert c["two_cde"].model.folder == str(run)
     assert (c["two_cde"].model.donor_channels_text, c["two_cde"].model.file_type) == (
         "0,1",
@@ -208,7 +206,7 @@ def test_the_workflow_hands_every_step_its_input(hub, files):
 
 def test_a_fused_run_redirects_the_later_steps(hub, files):
     drv = walk_to_bursts(hub, files)
-    hub.select("bva")
+    hub.select("variance")
     settle(drv)
     from chisurf.plugins.core.formats.fluorescence import burst_tree
 
@@ -222,7 +220,7 @@ def test_a_fused_run_redirects_the_later_steps(hub, files):
     fusion.model.folder_written(str(fused))  # what the step's Fuse button announces
     assert hub.context.burst_folder == fused and hub.context.legacy_burst_folder is None
     assert hub.context.bur_files == [fused]  # the MLE steps read the fused run too
-    assert str(hub.children["bva"].model.analysis_folder) == str(fused)  # an open step follows
+    assert hub.children["variance"].model.run_path == str(fused)  # an open step follows
     # a new search supersedes the fusion
     hub._selection_done(hub.children["selection"].model)
     assert hub.context.burst_folder.parent.name == "m000.pto" and hub.context.burst_folder != fused
@@ -368,7 +366,7 @@ def test_the_steps_open_in_order(hub, files):
     drv = Driver(hub, (1200, 800))
     drv.draw(2)
     assert hub.panel_enabled("setup") and hub.panel_enabled("data")
-    for role in ("selection", "mle", "bva", "h2mm", "browser", "background"):
+    for role in ("selection", "mle", "variance", "h2mm", "browser", "background"):
         assert not hub.panel_enabled(role), role
     hub.select("mle")
     assert hub.selected != "mle" and "Burst Selection" in hub.status
@@ -376,7 +374,7 @@ def test_the_steps_open_in_order(hub, files):
     assert hub.panel_enabled("selection") and hub.panel_enabled("background")
     assert not hub.panel_enabled("mle")
     walk_to_bursts(hub, files)
-    for role in ("mle", "bva", "two_cde", "h2mm", "browser", "accurate_fret"):
+    for role in ("mle", "variance", "two_cde", "h2mm", "browser", "accurate_fret"):
         assert hub.panel_enabled(role), role
 
 
@@ -393,13 +391,13 @@ def test_fast_forward_runs_the_simple_pipeline_to_fitted_lifetimes(hub, files):
     drv.draw(2)
     drv.click(hub.item_rects["fast_forward"])
     end = time.monotonic() + 240
-    roles = ("mle", "bva", "two_cde")  # BVA and 2CDE: task processes of their own, meanwhile
+    roles = ("mle", "variance", "two_cde")  # burst variance and 2CDE run meanwhile
     while time.monotonic() < end and not all(hub.step_done(r) for r in roles):
         drv.draw(1)
         time.sleep(0.02)
     settle(drv)
     mle = hub.children["mle"]
-    for role in ("bva", "two_cde"):
+    for role in ("variance", "two_cde"):
         child = hub.children[role]
         assert hub.step_done(role), (role, child.model.status_text)
         assert "background" in child.model.status_text or "failed" not in child.model.status_text

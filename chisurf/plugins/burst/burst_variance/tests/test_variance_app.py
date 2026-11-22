@@ -37,9 +37,12 @@ def test_run_stores_both_analyses_beside_the_bursts(run):
     assert app.model.result is not None, app.model.status_text
     table = read_burst_table(address)
     n = np.asarray(table["First Photon"]).size
-    for c in variance.COLUMNS:
+    for c in variance.columns_of("bva") + variance.columns_of("sva"):
         assert c["column"] in table, c["column"]
         assert np.asarray(table[c["column"]]).size == n, "one row per burst, untested included"
+    # the demo's detectors are one channel each: AVA says so instead of storing anything
+    assert not any(c["column"] in table for c in variance.columns_of("ava"))
+    assert any("not polarisation resolved" in note for note in app.model.result.notes)
     for name in (variance.BVA_CLASS, variance.SVA_CLASS):
         classes = set(np.unique(np.asarray(table[name], float)).tolist())
         assert classes <= {-1.0, 0.0, 1.0} and (classes & {0.0, 1.0}), name

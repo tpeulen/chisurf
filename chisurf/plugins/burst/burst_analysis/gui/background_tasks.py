@@ -70,6 +70,14 @@ def _store(columns: dict[str, np.ndarray]):
 # -- the tasks (worker side) -------------------------------------------------------------------- #
 def bva_task(folder, settings, write_output, fingerprint, inputs, params):
     """BVA of the run *folder*: computed, written, stamped; the result's columns and a note."""
+    from chisurf.plugins.core.formats.pto import queue_writers
+
+    with queue_writers(120.0):  # beside the burst variance and the background in the same container
+        return _bva_task(folder, settings, write_output, fingerprint, inputs, params)
+
+
+def _bva_task(folder, settings, write_output, fingerprint, inputs, params):
+    """:func:`bva_task` without the writer queue."""
     from chisurf.core.runtime import analysis_cache
     from chisurf.plugins.burst.burst_bva.core import computation as core
 
@@ -100,6 +108,14 @@ def bva_task(folder, settings, write_output, fingerprint, inputs, params):
 
 def two_cde_task(folder, settings, fingerprint, inputs, params):
     """2CDE of the run *folder*: computed, written, stamped; the result's columns, variant, note."""
+    from chisurf.plugins.core.formats.pto import queue_writers
+
+    with queue_writers(120.0):  # beside the burst variance and the background in the same container
+        return _two_cde_task(folder, settings, fingerprint, inputs, params)
+
+
+def _two_cde_task(folder, settings, fingerprint, inputs, params):
+    """:func:`two_cde_task` without the writer queue."""
     from chisurf.core.runtime import analysis_cache
     from chisurf.plugins.burst.burst_2cde.core import computation as core
 

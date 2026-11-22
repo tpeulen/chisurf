@@ -1,64 +1,265 @@
 {
-  "_comment": "Burst variance analysis (BVA + SVA). Drawn by emtk.view_form over VarianceModel (gui/app.py); the three plots are hand-drawn beside it.",
-  "window": {"width": 1200, "height": 760},
+  "_comment": "Burst variance analysis (BVA, SVA, AVA). Drawn by emtk.view_form over VarianceModel (gui/app.py); the four plots are hand-drawn beside it.",
+  "window": {
+    "width": 1200,
+    "height": 760
+  },
   "sections": [
-    {"type": "panel", "title": "Burst run", "description": "The burst run both analyses read: a run of a measurement container. Inside Burst Analysis or the ALEX Suite it is the run the burst search wrote.",
-     "sections": [
-      {"type": "value", "attr": "run_name", "label": "Run", "kind": "str", "read_only": true, "elide": "start",
-       "description": "The burst run (container / run) the analyses read and store their results into (<run>/bva, <run>/sva)."}
-    ]},
-    {"type": "tabs", "sections": [
-      {"type": "tab", "title": "FRET variance (BVA)", "description": "Burst variance analysis: is the proximity ratio constant inside each burst?",
-       "sections": [
-        {"type": "toggle", "attr": "do_bva", "label": "Run BVA",
-         "description": "Compute the FRET variance (SD(Proximity Ratio), BVA Class) of every burst."},
-        {"type": "toggle", "attr": "by_photons", "label": "Slice by photons",
-         "description": "On: slices of a fixed number of donor-excitation photons (Torella et al. 2011). Off: slices of a fixed time (folded clock under µs-ALEX)."},
-        {"type": "value", "attr": "photons_per_slice", "label": "Photons per slice", "kind": "int", "style": "spin",
-         "minimum": 2, "maximum": 200,
-         "description": "Donor + acceptor photons (donor excitation) per slice; the trailing partial slice is dropped. 5 is a common choice."},
-        {"type": "value", "attr": "bva_window_ms", "label": "Slice length", "kind": "float", "style": "spin",
-         "minimum": 0.001, "maximum": 100.0, "decimals": 3, "step": 0.05, "suffix": " ms",
-         "description": "Time slices: the window length (donor-excitation time under µs-ALEX)."},
-        {"type": "value", "attr": "bva_quantile", "label": "Static bound", "kind": "float", "style": "spin",
-         "minimum": 0.5, "maximum": 0.9999, "decimals": 4, "step": 0.005,
-         "description": "A burst is dynamic (BVA Class 0) when its SD is above this quantile of static simulations with its own slice photon numbers and proximity ratio. 0.95 = the 95 % bound."}
-      ]},
-      {"type": "tab", "title": "Stoichiometry variance (SVA)", "description": "Stoichiometry variance analysis: is S constant inside each burst? Needs PIE or ALEX (the R|R detector).",
-       "sections": [
-        {"type": "toggle", "attr": "do_sva", "label": "Run SVA",
-         "description": "Compute the stoichiometry variance (SD(Sapp), SVA Class) of every burst. Skipped without an acceptor-excitation detector."},
-        {"type": "value", "attr": "periods", "label": "Periods per window", "kind": "int", "style": "spin",
-         "minimum": 1, "maximum": 100,
-         "description": "µs-ALEX: alternation periods per window when no window length is set. Whole periods make every window sample both lasers equally."},
-        {"type": "value", "attr": "sva_window_ms", "label": "Window length", "kind": "float", "style": "spin",
-         "minimum": 0.0, "maximum": 100.0, "decimals": 3, "step": 0.05, "suffix": " ms",
-         "description": "Window length (0 = use the periods; PIE: 0 = 0.2 ms). Under µs-ALEX it is rounded up to whole alternation periods."},
-        {"type": "toggle", "attr": "fold_alternation", "label": "Fold ALEX alternation",
-         "description": "µs-ALEX: cut the windows on the folded clock (the laser half-periods overlaid). No effect on PIE data."},
-        {"type": "value", "attr": "n_min", "label": "Min photons per window", "kind": "int", "style": "spin",
-         "minimum": 1, "maximum": 1000,
-         "description": "Windows with fewer photons are not counted; a burst needs two counted windows (SVA Class -1 otherwise)."},
-        {"type": "panel", "n_col": 2, "sections": [
-          {"type": "value", "attr": "s_lo", "label": "φ₀ from S", "kind": "float", "style": "spin",
-           "minimum": -0.5, "maximum": 1.5, "decimals": 2, "step": 0.05,
-           "description": "Lower edge of the population the shared dispersion φ₀ is measured on (accurate S when stored, else raw S). Default: every burst."},
-          {"type": "value", "attr": "s_hi", "label": "to", "kind": "float", "style": "spin",
-           "minimum": -0.5, "maximum": 1.5, "decimals": 2, "step": 0.05,
-           "description": "Upper edge of the φ₀ population."}
-        ]},
-        {"type": "value", "attr": "sva_quantile", "label": "Static bound", "kind": "float", "style": "spin",
-         "minimum": 0.5, "maximum": 0.9999, "decimals": 4, "step": 0.005,
-         "description": "A burst is dynamic (SVA Class 0) when its window-S SD is above this quantile of static simulations with its own window photon numbers and S, scaled by sqrt(φ₀)."}
-      ]}
-    ]},
-    {"type": "button_row", "buttons": [
-      {"action": "run", "label": "Run variance analysis", "icon": "▶", "role": "primary",
-       "description": "Run BVA and SVA on every burst and store SD(Proximity Ratio), BVA Class, SD(Sapp) and SVA Class beside the bursts (<run>/bva, <run>/sva). Next does the same."}
-    ]},
-    {"type": "info", "source": "summary_text",
-     "description": "Tested and dynamic bursts of each analysis, and the dispersion φ₀ of SVA."},
-    {"type": "info", "source": "status_text",
-     "description": "What the analysis is doing, or why it cannot run."}
+    {
+      "type": "panel",
+      "title": "Burst run",
+      "description": "The burst run both analyses read: a run of a measurement container. Inside Burst Analysis or the ALEX Suite it is the run the burst search wrote.",
+      "sections": [
+        {
+          "type": "value",
+          "attr": "run_name",
+          "label": "Run",
+          "kind": "str",
+          "read_only": true,
+          "elide": "start",
+          "description": "The burst run (container / run) the analyses read and store their results into (<run>/bva, <run>/sva)."
+        }
+      ]
+    },
+    {
+      "type": "tabs",
+      "sections": [
+        {
+          "type": "tab",
+          "title": "FRET variance (BVA)",
+          "description": "Burst variance analysis: is the proximity ratio constant inside each burst?",
+          "sections": [
+            {
+              "type": "toggle",
+              "attr": "do_bva",
+              "label": "Run BVA",
+              "description": "Compute the FRET variance (SD(Proximity Ratio), BVA Class) of every burst."
+            },
+            {
+              "type": "toggle",
+              "attr": "by_photons",
+              "label": "Slice by photons",
+              "description": "On: slices of a fixed number of donor-excitation photons (Torella et al. 2011). Off: slices of a fixed time (folded clock under µs-ALEX)."
+            },
+            {
+              "type": "value",
+              "attr": "photons_per_slice",
+              "label": "Photons per slice",
+              "kind": "int",
+              "style": "spin",
+              "minimum": 2,
+              "maximum": 200,
+              "description": "Donor + acceptor photons (donor excitation) per slice; the trailing partial slice is dropped. 5 is a common choice."
+            },
+            {
+              "type": "value",
+              "attr": "bva_window_ms",
+              "label": "Slice length",
+              "kind": "float",
+              "style": "spin",
+              "minimum": 0.001,
+              "maximum": 100.0,
+              "decimals": 3,
+              "step": 0.05,
+              "suffix": " ms",
+              "description": "Time slices: the window length (donor-excitation time under µs-ALEX)."
+            },
+            {
+              "type": "value",
+              "attr": "bva_quantile",
+              "label": "Static bound",
+              "kind": "float",
+              "style": "spin",
+              "minimum": 0.5,
+              "maximum": 0.9999,
+              "decimals": 4,
+              "step": 0.005,
+              "description": "A burst is dynamic (BVA Class 0) when its SD is above this quantile of static simulations with its own slice photon numbers and proximity ratio. 0.95 = the 95 % bound."
+            }
+          ]
+        },
+        {
+          "type": "tab",
+          "title": "Stoichiometry variance (SVA)",
+          "description": "Stoichiometry variance analysis: is S constant inside each burst? Needs PIE or ALEX (the R|R detector).",
+          "sections": [
+            {
+              "type": "toggle",
+              "attr": "do_sva",
+              "label": "Run SVA",
+              "description": "Compute the stoichiometry variance (SD(Sapp), SVA Class) of every burst. Skipped without an acceptor-excitation detector."
+            },
+            {
+              "type": "value",
+              "attr": "periods",
+              "label": "Periods per window",
+              "kind": "int",
+              "style": "spin",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "µs-ALEX: alternation periods per window when no window length is set. Whole periods make every window sample both lasers equally."
+            },
+            {
+              "type": "value",
+              "attr": "sva_window_ms",
+              "label": "Window length",
+              "kind": "float",
+              "style": "spin",
+              "minimum": 0.0,
+              "maximum": 100.0,
+              "decimals": 3,
+              "step": 0.05,
+              "suffix": " ms",
+              "description": "Window length (0 = use the periods; PIE: 0 = 0.2 ms). Under µs-ALEX it is rounded up to whole alternation periods."
+            },
+            {
+              "type": "toggle",
+              "attr": "fold_alternation",
+              "label": "Fold ALEX alternation",
+              "description": "µs-ALEX: cut the windows on the folded clock (the laser half-periods overlaid). No effect on PIE data."
+            },
+            {
+              "type": "value",
+              "attr": "n_min",
+              "label": "Min photons per window",
+              "kind": "int",
+              "style": "spin",
+              "minimum": 1,
+              "maximum": 1000,
+              "description": "Windows with fewer photons are not counted; a burst needs two counted windows (SVA Class -1 otherwise)."
+            },
+            {
+              "type": "panel",
+              "n_col": 2,
+              "sections": [
+                {
+                  "type": "value",
+                  "attr": "s_lo",
+                  "label": "φ₀ from S",
+                  "kind": "float",
+                  "style": "spin",
+                  "minimum": -0.5,
+                  "maximum": 1.5,
+                  "decimals": 2,
+                  "step": 0.05,
+                  "description": "Lower edge of the population the shared dispersion φ₀ is measured on (accurate S when stored, else raw S). Default: every burst."
+                },
+                {
+                  "type": "value",
+                  "attr": "s_hi",
+                  "label": "to",
+                  "kind": "float",
+                  "style": "spin",
+                  "minimum": -0.5,
+                  "maximum": 1.5,
+                  "decimals": 2,
+                  "step": 0.05,
+                  "description": "Upper edge of the φ₀ population."
+                }
+              ]
+            },
+            {
+              "type": "value",
+              "attr": "sva_quantile",
+              "label": "Static bound",
+              "kind": "float",
+              "style": "spin",
+              "minimum": 0.5,
+              "maximum": 0.9999,
+              "decimals": 4,
+              "step": 0.005,
+              "description": "A burst is dynamic (SVA Class 0) when its window-S SD is above this quantile of static simulations with its own window photon numbers and S, scaled by sqrt(φ₀)."
+            }
+          ]
+        },
+        {
+          "type": "tab",
+          "title": "Anisotropy variance (AVA)",
+          "description": "Anisotropy variance analysis: is the anisotropy of the donor, the FRET-sensitised acceptor and the directly excited acceptor constant inside each burst? Needs polarisation-resolved detectors.",
+          "sections": [
+            {
+              "type": "toggle",
+              "attr": "do_ava",
+              "label": "Run AVA",
+              "description": "Compute SD(r <detector>) and AVA Class <detector> of every burst for the detectors ticked below that have a parallel and a perpendicular channel."
+            },
+            {
+              "type": "panel",
+              "n_col": 3,
+              "sections": [
+                {
+                  "type": "toggle",
+                  "attr": "ava_green",
+                  "label": "G|G",
+                  "description": "Donor anisotropy (green detectors under donor excitation)."
+                },
+                {
+                  "type": "toggle",
+                  "attr": "ava_fret",
+                  "label": "R|G",
+                  "description": "FRET-sensitised acceptor anisotropy (red detectors under donor excitation)."
+                },
+                {
+                  "type": "toggle",
+                  "attr": "ava_red",
+                  "label": "R|R",
+                  "description": "Directly excited acceptor anisotropy (red detectors under acceptor excitation; PIE / ALEX)."
+                }
+              ]
+            },
+            {
+              "type": "value",
+              "attr": "ava_photons_per_slice",
+              "label": "Photons per slice",
+              "kind": "int",
+              "style": "spin",
+              "minimum": 4,
+              "maximum": 500,
+              "description": "Parallel + perpendicular photons per slice; the trailing partial slice is dropped. The anisotropy of a few photons is noisy, so the default (10) is larger than BVA's."
+            },
+            {
+              "type": "value",
+              "attr": "ava_quantile",
+              "label": "Static bound",
+              "kind": "float",
+              "style": "spin",
+              "minimum": 0.5,
+              "maximum": 0.9999,
+              "decimals": 4,
+              "step": 0.005,
+              "description": "A burst is dynamic (AVA Class 0) when its anisotropy SD is above this quantile of static simulations with its slice photon numbers, polarisation ratio, G factor and l1, l2."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "toggle",
+      "attr": "use_background",
+      "label": "Background-aware bounds",
+      "description": "Mix the run's stored background rates (the ones ndX shows as Bg_<detector>) into every static simulation: slices of different length then carry different background fractions, as in the data. Off: shot noise only."
+    },
+    {
+      "type": "button_row",
+      "buttons": [
+        {
+          "action": "run",
+          "label": "Run variance analysis",
+          "icon": "▶",
+          "role": "primary",
+          "description": "Run BVA and SVA on every burst and store SD(Proximity Ratio), BVA Class, SD(Sapp) and SVA Class beside the bursts (<run>/bva, <run>/sva). Next does the same."
+        }
+      ]
+    },
+    {
+      "type": "info",
+      "source": "summary_text",
+      "description": "Tested and dynamic bursts of each analysis, and the dispersion φ₀ of SVA."
+    },
+    {
+      "type": "info",
+      "source": "status_text",
+      "description": "What the analysis is doing, or why it cannot run."
+    }
   ]
 }

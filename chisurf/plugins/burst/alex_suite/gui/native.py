@@ -42,7 +42,7 @@ def _step(role: str, **override: Any) -> dict[str, Any]:
 
 
 #: The rail: Burst Analysis's steps by role, the alternation in front of the search. ``number_steps``
-#: renumbers: the Simple steps 1, 2, 3 ..., the background ones (BVA, 2CDE, SVA) and Fusion sub-steps.
+#: renumbers: the Simple steps 1, 2, 3 ..., the background ones (burst variance, 2CDE) and Fusion sub-steps.
 STEPS: list[dict[str, Any]] = [
     {"name": "Pipeline steps", "separator": True},
     _step(
@@ -82,9 +82,8 @@ STEPS: list[dict[str, Any]] = [
         "modes are the search settings here. Next runs the search; the background is then estimated by itself.",
     ),
     _step("fusion"),
-    _step("bva"),
+    _step("variance"),
     _step("two_cde"),
-    _step("sva"),
     _step(
         "accurate_fret",
         name="5. Accurate FRET",
@@ -105,7 +104,7 @@ STEPS: list[dict[str, Any]] = [
     {"name": "Side tools", "separator": True},
     _step("browser", name="Burst properties", advanced=False,
           description="The burst table: sizes, durations, per-channel counts, and every result stored beside "
-          "the bursts (2CDE, SVA, cleanup)."),
+          "the bursts (burst variance, 2CDE, cleanup)."),
     _step("background", advanced=False,
           description="Per-channel background rate from the inter-photon times, estimated by itself once the "
           "bursts are found: the numbers the old Accurate FRET panel asked you to type in."),
