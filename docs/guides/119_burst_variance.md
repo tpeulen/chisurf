@@ -72,8 +72,9 @@ is the quantile.
 
 ## In ndX
 
-The columns appear beside every other burst property. **Templates → BVA Static (== 1)** and
-**SVA Static (== 1)** gate on the classes, and *Clean FRET (Combined)* includes the SVA cut.
+The columns appear beside every other burst property. **Templates → BVA Static (== 1)**,
+**SVA Static (== 1)** and **AVA Static (== 1)** (every detector's `AVA Class`) gate on the classes,
+**Variance Static (all == 1)** on all of them at once (a gate whose column the run lacks is skipped), and *Clean FRET (Combined)* includes the SVA cut.
 
 ## Headless
 

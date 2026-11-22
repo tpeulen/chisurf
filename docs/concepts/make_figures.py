@@ -308,15 +308,12 @@ def fig_av_distances():
 
 def fig_bva_static_line():
     """The static line for three slice sizes, with a dynamic population above."""
-    from chisurf.core.fluorescence.burst.bva import compute_static_bva_line
+    from chisurf.core.fluorescence.burst.variance import shot_noise_sd
 
     fig, ax = plt.subplots(figsize=(5.4, 3.2))
     bins = np.linspace(0.02, 0.98, 49)
     for photons, colour in ((5, "#2b6cb0"), (10, "#b7791f"), (20, "#9b2c2c")):
-        centres, sigma = compute_static_bva_line(
-            bins, number_of_photons_per_slice=photons, n_samples=4000
-        )
-        ax.plot(centres, sigma, color=colour, lw=1.8, label=f"$n$ = {photons}")
+        ax.plot(bins, shot_noise_sd(bins, photons), color=colour, lw=1.8, label=f"$n$ = {photons}")
 
     rng = np.random.default_rng(3)
     e = np.clip(rng.normal(0.5, 0.13, 260), 0.05, 0.95)

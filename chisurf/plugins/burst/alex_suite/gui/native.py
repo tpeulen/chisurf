@@ -383,7 +383,7 @@ class AlexHubApp(BurstAnalysisHubApp):
 
     def _es_axes(self, child) -> tuple[str, str]:
         """Show E against S once the bursts are in (ndX would open on its last-used pair of columns)."""
-        options = set(child.model.parameter_options())
+        options = set(child.model.parameter_names)  # the column names (parameter_options are (name, label))
         x = next((name for name in ES_X if name in options), "")
         y = next((name for name in ES_Y if name in options), "")
         for axis, name in (("x", x), ("y", y)):

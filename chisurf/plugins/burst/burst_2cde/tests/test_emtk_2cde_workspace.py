@@ -49,9 +49,11 @@ def test_a_burst_run_picked_in_the_input_section_runs_and_registers_its_table(
         assert app.source_uid == run.unique_identifier
         settle(app)
         assert app.model.df is not None, app.model.status_text
-        # the 2CDE table is a companion of the run in its container, read with the run by ndX's
-        # reader -- not a workspace row of its own
-        assert not [d for d in dataset_objects() if getattr(d, "result_of", "") == run.unique_identifier]
+        # the 2CDE table is an analysis of the run in its container: listed as the run's child (the
+        # workspace nests every analysis under what it was computed from), and read with the run
+        # by ndX's reader
+        children = [d for d in dataset_objects() if getattr(d, "result_of", "") == run.unique_identifier]
+        assert [str(d.address).rpartition("/")[2] for d in children] == ["2cde fret"], children
         from chisurf.plugins.burst.burst_2cde.core.computation import COLUMN_FRET_2CDE
         from test.gui.burst_workspace import run_columns
 

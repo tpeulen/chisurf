@@ -212,7 +212,9 @@ def test_the_companion_values_read_back_from_the_container(measurement: Path, tm
 def test_mle_h2mm_fcs_are_runs_of_their_own_derived_from_the_burst_table(
     measurement: Path, tmp_path: Path
 ):
-    """Each analysis is its own picker row, traces to the photons through the search, and exports."""
+    """H2MM and FCS are picker rows of their own; Burst MLE's lifetimes are members of the burst run
+    they were fitted from (``<run>/mle G|G``). Each traces to the photons through the search and
+    exports."""
     from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.burst.burst_fcs_correlator.core.export import write_fcs_container
     from chisurf.plugins.burst.burst_h2mm.core.export import write_h2mm_container
@@ -235,7 +237,10 @@ def test_mle_h2mm_fcs_are_runs_of_their_own_derived_from_the_burst_table(
     )
 
     rows = run_rows_for(box, operation="")
-    assert len(rows) == 4 and all(r["run_name"] for r in rows), rows
+    assert len(rows) == 3 and all(r["run_name"] for r in rows), rows
+    assert sorted(r["operation"] for r in rows) == ["burst_correlation", "burst_selection", "photon_hmm"], rows
+    with Measurement.open(box, writable=False) as m:
+        assert f"{RUN}/mle G|G" in [obj.name for obj in m.artifacts()]
     with Measurement.open(box, writable=False) as m:
         for obj in m.artifacts():
             if obj.kind in ("readme", "tttr_photon_stream"):

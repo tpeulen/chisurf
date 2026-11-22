@@ -150,8 +150,9 @@ which engine ran) are parameters of the stored operation, not per-burst columns.
 Plotted against each other, $\mathrm{SD}(S)$ and $\mathrm{SD}(E_\mathrm{PR})$ separate the
 causes of excess scatter. A burst dynamic in $E$ only is conformational dynamics. A burst dynamic
 in $S$ had a photophysical change or a second molecule, which a FRET population fit should leave
-out. In ndX the *BVA Static* and *SVA Static* cut templates select `BVA Class == 1` and
-`SVA Class == 1`. A dye whose anisotropy changes inside a burst (AVA) sticks to the molecule for
+out. In ndX the *BVA Static*, *SVA Static* and *AVA Static* cut templates select `BVA Class == 1`,
+`SVA Class == 1` and `AVA Class <detector> == 1` for every detector the run has; *Variance Static*
+selects all of them at once. A dye whose anisotropy changes inside a burst (AVA) sticks to the molecule for
 part of the transit, which changes its $\kappa^2$ and quantum yield too. The burst's apparent FRET
 change is then photophysics, not distance.
 

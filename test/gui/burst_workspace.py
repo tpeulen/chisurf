@@ -58,7 +58,9 @@ def burst_run_in_workspace(root: Path, run: str = "runBursts#1"):
 
 
 def restore_workspace():
-    """Context for a test: the session's dataset list is process-wide, so put it back afterwards."""
+    """Context for a test: the session's dataset list is process-wide, so the test starts with an
+    empty one (datasets other tests registered would crowd the Input list) and the list is put
+    back afterwards."""
     from contextlib import contextmanager
 
     from chisurf.core.api import dataset_container
@@ -67,6 +69,7 @@ def restore_workspace():
     def _restore():
         held = dataset_container()
         before = list(held)
+        held[:] = []
         try:
             yield held
         finally:

@@ -99,7 +99,7 @@ def test_the_tables_show_the_backends_values(prepared):
         assert f"{backend['count_agreement'][name]:.4f}" in texts
         assert str(summary["n_empty"][name]) in texts
     assert (
-        "0-2047" in texts and "2048-4094" in texts and "all" in texts
+        "0:2047" in texts and "2048:4094" in texts and "all" in texts
     )  # the micro-time windows of red / yellow / green
     assert str(summary["photons"]["m000.spc"]) in texts
     assert "sibling" in texts and "m000.spc" in texts
