@@ -40,7 +40,8 @@ structural heterogeneity — this is the point of Antonik et al. 2006.
    In chisurf this is `fit.data.pda['ps']` (aka `pF`), passed to
    `tttrlib.Pda(pF=...)`; the photon-number window is
    `minimum/maximum_number_of_photons` → `hist2d_nmin`/`hist2d_nmax` and the
-   `Pda2cPhotonRange` group (`nPh_min`, `nPh_max`).
+   `Pda2cFitSettings` photon range (`n_min`, `n_max`), which gates the data, the model and
+   the plotted histograms alike.
 
 2. **Per-photon green probability $p_G(E)$** — the ideal binomial parameter $E$
    is replaced by a realistic detection probability that folds in all
