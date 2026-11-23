@@ -272,7 +272,7 @@ def test_poisson_deviance_is_less_biased_than_chi_square_at_low_counts():
 @pytest.mark.parametrize("spec_name", PDA_VIEW_SPECS)
 def test_view_specs_expose_the_fit_histogram_panel(spec_name):
     spec = json.loads((pathlib.Path("chisurf/core/models/pda2c") / spec_name).read_text())
-    panels = [s for s in spec["sections"] if s.get("title") == "Fit histogram / statistic"]
+    panels = [s for s in spec["sections"] if s.get("title") == "Fit histogram and range"]
     assert panels, f"{spec_name} has no fit-histogram panel"
     inner = panels[0]["sections"]
 

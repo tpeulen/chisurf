@@ -59,104 +59,9 @@
     },
     {
       "type": "panel",
-      "title": "Background (input)",
+      "title": "Fit histogram and range",
       "collapsible": true,
       "collapsed": false,
-      "sections": [
-        {
-          "type": "parameter_group_table",
-          "target": "nuisance",
-          "parameters_source": "background_parameters",
-          "collapsible": false
-        }
-      ],
-      "description": "Input: background count rates of the green and red channels."
-    },
-    {
-      "type": "panel",
-      "title": "Dyes and setup (input)",
-      "collapsible": true,
-      "collapsed": false,
-      "sections": [
-        {
-          "type": "parameter_group_table",
-          "target": "nuisance",
-          "parameters_source": "physical_parameters",
-          "collapsible": false
-        }
-      ],
-      "description": "Input, physical parameters: quantum yields QYD/QYA, detection efficiencies gG/gR, excitation probabilities ExDG/ExAG and the emission/detection matrix cGD, cGA, cRD, cRA. \u03b3 is computed from them."
-    },
-    {
-      "type": "panel",
-      "title": "Correction factors (output)",
-      "collapsible": true,
-      "collapsed": false,
-      "sections": [
-        {
-          "type": "parameter_group_table",
-          "target": "nuisance",
-          "parameters_source": "correction_outputs",
-          "collapsible": false
-        }
-      ],
-      "description": "Output, not inputs and never fitted: crosstalk \u03b1 (donor into red) and \u03b1_A (acceptor into green), detection ratio \u03b3 = (gR\u00b7cRA\u00b7QYA)/(gG\u00b7cGD\u00b7QYD) and direct excitation \u03b4 = ExAG/ExDG, all computed from the dyes and setup above. The E and R histogram axes use \u03b3."
-    },
-    {
-      "type": "panel",
-      "title": "Diagnostics",
-      "collapsible": true,
-      "collapsed": true,
-      "sections": [
-        {
-          "type": "button_row",
-          "buttons": [
-            {
-              "label": "\ud83d\udd17 Apply light path",
-              "action": "apply_light_path",
-              "description": "Fill leakage, direct excitation and gamma from a simulated optical setup instead of leaving them as guesses. Uses the light-path graph below, or the light-path simulator's last session when that is empty."
-            },
-            {
-              "label": "\ud83c\udfb2 Consistency check",
-              "action": "run_consistency_check",
-              "description": "Resample synthetic datasets from the fitted scheme and report where the measurement falls among them. A good chi2 says the model can be made to fit; this says whether the data could plausibly have come from it. Run it on a converged fit."
-            }
-          ]
-        },
-        {
-          "type": "value",
-          "attr": "lightpath_graph",
-          "label": "Light path",
-          "kind": "str",
-          "description": "Path to a light-path graph or easy-mode config JSON. Empty uses the light-path simulator's last session."
-        },
-        {
-          "type": "value",
-          "attr": "consistency_resamples",
-          "label": "Resamples",
-          "kind": "int",
-          "minimum": 20,
-          "maximum": 100000,
-          "description": "Bootstrap size. The p-value cannot resolve anything finer than 1/(n+1), so 200 is the practical floor for a 0.05 verdict."
-        },
-        {
-          "type": "info",
-          "source": "lightpath_html",
-          "max_height": 90
-        },
-        {
-          "type": "info",
-          "source": "consistency_html",
-          "max_height": 90
-        }
-      ],
-      "description": "Fit diagnostics and helpers: fill leakage, direct excitation and gamma from a simulated light path, and check the fit against the burst data."
-    },
-    {
-      "type": "panel",
-      "title": "Fit histogram / statistic",
-      "collapsible": true,
-      "collapsed": true,
       "description": "Which 1D projection of the S1S2 count matrix the fit runs on, how it is binned, and how bins are weighted. Changing the axis resets the range to that axis' defaults.",
       "sections": [
         {
@@ -236,6 +141,110 @@
           "description": "What the fit compares, and what the histogram plot shows: number of bins, the x range of the fitted axis, and the photon-number range of the bursts (never narrower than the dataset's own). The data, the model and the plotted histograms all use these."
         }
       ]
+    },
+    {
+      "type": "panel",
+      "title": "Detection and dyes",
+      "collapsible": true,
+      "collapsed": true,
+      "description": "Background, dye and detection constants, and the correction factors computed from them. Usually left as they are: the inputs are physical constants of the setup, the outputs (\u03b1, \u03b3, \u03b4) are computed and never fitted.",
+      "sections": [
+        {
+          "type": "panel",
+          "title": "Background",
+          "collapsible": true,
+          "collapsed": false,
+          "sections": [
+            {
+              "type": "parameter_group_table",
+              "target": "nuisance",
+              "parameters_source": "background_parameters",
+              "collapsible": false
+            }
+          ],
+          "description": "Input: background count rates of the green and red channels."
+        },
+        {
+          "type": "panel",
+          "title": "Dyes and setup (inputs)",
+          "collapsible": true,
+          "collapsed": false,
+          "sections": [
+            {
+              "type": "parameter_group_table",
+              "target": "nuisance",
+              "parameters_source": "physical_parameters",
+              "collapsible": false
+            }
+          ],
+          "description": "Input, physical parameters: quantum yields QYD/QYA, detection efficiencies gG/gR, excitation probabilities ExDG/ExAG and the emission/detection matrix cGD, cGA, cRD, cRA. \u03b3 is computed from them."
+        },
+        {
+          "type": "panel",
+          "title": "Correction factors (outputs, computed)",
+          "collapsible": true,
+          "collapsed": false,
+          "sections": [
+            {
+              "type": "parameter_group_table",
+              "target": "nuisance",
+              "parameters_source": "correction_outputs",
+              "collapsible": false
+            }
+          ],
+          "description": "Output, not inputs and never fitted: crosstalk \u03b1 (donor into red) and \u03b1_A (acceptor into green), detection ratio \u03b3 = (gR\u00b7cRA\u00b7QYA)/(gG\u00b7cGD\u00b7QYD) and direct excitation \u03b4 = ExAG/ExDG, all computed from the dyes and setup above. The E and R histogram axes use \u03b3."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "title": "Diagnostics",
+      "collapsible": true,
+      "collapsed": true,
+      "sections": [
+        {
+          "type": "button_row",
+          "buttons": [
+            {
+              "label": "\ud83d\udd17 Apply light path",
+              "action": "apply_light_path",
+              "description": "Fill leakage, direct excitation and gamma from a simulated optical setup instead of leaving them as guesses. Uses the light-path graph below, or the light-path simulator's last session when that is empty."
+            },
+            {
+              "label": "\ud83c\udfb2 Consistency check",
+              "action": "run_consistency_check",
+              "description": "Resample synthetic datasets from the fitted scheme and report where the measurement falls among them. A good chi2 says the model can be made to fit; this says whether the data could plausibly have come from it. Run it on a converged fit."
+            }
+          ]
+        },
+        {
+          "type": "value",
+          "attr": "lightpath_graph",
+          "label": "Light path",
+          "kind": "str",
+          "description": "Path to a light-path graph or easy-mode config JSON. Empty uses the light-path simulator's last session."
+        },
+        {
+          "type": "value",
+          "attr": "consistency_resamples",
+          "label": "Resamples",
+          "kind": "int",
+          "minimum": 20,
+          "maximum": 100000,
+          "description": "Bootstrap size. The p-value cannot resolve anything finer than 1/(n+1), so 200 is the practical floor for a 0.05 verdict."
+        },
+        {
+          "type": "info",
+          "source": "lightpath_html",
+          "max_height": 90
+        },
+        {
+          "type": "info",
+          "source": "consistency_html",
+          "max_height": 90
+        }
+      ],
+      "description": "Fit diagnostics and helpers: fill leakage, direct excitation and gamma from a simulated light path, and check the fit against the burst data."
     }
   ],
   "plots": [

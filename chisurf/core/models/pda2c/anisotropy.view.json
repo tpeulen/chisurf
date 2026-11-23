@@ -3,20 +3,6 @@
   "sections": [
     {
       "type": "panel",
-      "title": "Calibration / background",
-      "collapsible": true,
-      "collapsed": true,
-      "sections": [
-        {
-          "type": "parameter_group_table",
-          "target": "nuisance",
-          "collapsible": false
-        }
-      ],
-      "description": "Calibration of the detection: background rates, G factor and crosstalk."
-    },
-    {
-      "type": "panel",
       "title": "Anisotropy species",
       "collapsible": true,
       "collapsed": false,
@@ -37,9 +23,9 @@
     },
     {
       "type": "panel",
-      "title": "Fit histogram / statistic",
+      "title": "Fit histogram and range",
       "collapsible": true,
-      "collapsed": true,
+      "collapsed": false,
       "description": "Which 1D projection of the S1S2 count matrix the fit runs on, how it is binned, and how bins are weighted. Changing the axis resets the range to that axis' defaults.",
       "sections": [
         {
@@ -119,6 +105,20 @@
           "description": "What the fit compares, and what the histogram plot shows: number of bins, the x range of the fitted axis, and the photon-number range of the bursts (never narrower than the dataset's own). The data, the model and the plotted histograms all use these."
         }
       ]
+    },
+    {
+      "type": "panel",
+      "title": "Calibration / background",
+      "collapsible": true,
+      "collapsed": true,
+      "sections": [
+        {
+          "type": "parameter_group_table",
+          "target": "nuisance",
+          "collapsible": false
+        }
+      ],
+      "description": "Calibration of the detection: background rates, G factor and crosstalk."
     },
     {
       "type": "panel",
