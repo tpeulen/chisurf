@@ -262,26 +262,33 @@ class Pda2cFretNuisance(FittingParameterGroup):
         """Inputs: the green and red background rates."""
         return [self._bgG, self._bgR]
 
-    def matrix_parameters(self) -> list:
-        """Inputs: the excitation (ExDG, ExAG) and emission/detection matrix (cGD, cGA, cRD, cRA).
+    def physical_parameters(self) -> list:
+        """Inputs: the physical description of dyes and setup.
 
-        This is the relevant setup description. :meth:`update_correction_factors`
-        derives alpha, alpha_A, gamma and delta from it (listed by
-        :meth:`correction_outputs`).
+        Quantum yields (QYD, QYA), detection efficiencies (gG, gR), excitation
+        probabilities (ExDG, ExAG) and the emission/detection matrix (cGD, cGA,
+        cRD, cRA). :meth:`update_correction_factors` derives gamma from them.
         """
-        return [self._ExDG, self._ExAG, self._cGD, self._cGA, self._cRD, self._cRA]
-
-    def calibration_parameters(self) -> list:
-        """Quantum yields and detector efficiencies, which only scale gamma.
-
-        They are redundant with the emission matrix for everything but gamma, so
-        they are kept apart from :meth:`matrix_parameters`.
-        """
-        return [self._QYD, self._QYA, self._gG, self._gR]
+        return [
+            self._QYD,
+            self._QYA,
+            self._gG,
+            self._gR,
+            self._ExDG,
+            self._ExAG,
+            self._cGD,
+            self._cGA,
+            self._cRD,
+            self._cRA,
+        ]
 
     def correction_outputs(self) -> list:
-        """Outputs: alpha, alpha_A, gamma and delta, computed from :meth:`setup_parameters`."""
-        return [self._alpha, self._alpha_A, self._gamma, self._delta]
+        """Output: gamma, the only derived factor the FRET fit uses (E and R axes).
+
+        alpha, alpha_A and delta are still computed (the diagnostics read them)
+        but are not listed.
+        """
+        return [self._gamma]
 
     def photon_range_parameters(self) -> list:
         """Inputs: the photon-number gate of the bursts entering the fit."""

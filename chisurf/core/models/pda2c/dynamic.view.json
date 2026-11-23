@@ -35,7 +35,7 @@
     },
     {
       "type": "panel",
-      "title": "Background",
+      "title": "Background (input)",
       "collapsible": true,
       "collapsed": false,
       "sections": [
@@ -50,22 +50,22 @@
     },
     {
       "type": "panel",
-      "title": "Excitation and emission matrix",
+      "title": "Dyes and setup (input)",
       "collapsible": true,
       "collapsed": false,
       "sections": [
         {
           "type": "parameter_group_table",
           "target": "nuisance",
-          "parameters_source": "matrix_parameters",
+          "parameters_source": "physical_parameters",
           "collapsible": false
         }
       ],
-      "description": "Input: excitation probabilities of donor and acceptor (ExDG, ExAG) and the emission/detection matrix (cGD, cGA, cRD, cRA). The correction factors below are derived from it."
+      "description": "Input, physical parameters: quantum yields QYD/QYA, detection efficiencies gG/gR, excitation probabilities ExDG/ExAG and the emission/detection matrix cGD, cGA, cRD, cRA. \u03b3 is computed from them."
     },
     {
       "type": "panel",
-      "title": "Derived factors (output)",
+      "title": "Correction factor (output)",
       "collapsible": true,
       "collapsed": false,
       "sections": [
@@ -76,26 +76,11 @@
           "collapsible": false
         }
       ],
-      "description": "Output, never fitted: \u03b1, \u03b1_A, \u03b3 and \u03b4 are computed from the matrix and the calibration. The E and R axes use \u03b3. Edit the inputs, not these."
+      "description": "Output, not an input and never fitted: \u03b3 = (gR\u00b7cRA\u00b7QYA)/(gG\u00b7cGD\u00b7QYD), computed from the dyes and setup above. The E and R histogram axes use it."
     },
     {
       "type": "panel",
-      "title": "Calibration: quantum yields, detector efficiencies",
-      "collapsible": true,
-      "collapsed": true,
-      "sections": [
-        {
-          "type": "parameter_group_table",
-          "target": "nuisance",
-          "parameters_source": "calibration_parameters",
-          "collapsible": false
-        }
-      ],
-      "description": "Only scale \u03b3 (acceptor/donor detection ratio); the matrix already carries the rest."
-    },
-    {
-      "type": "panel",
-      "title": "Photon-number gate",
+      "title": "Photon-number gate (input)",
       "collapsible": true,
       "collapsed": true,
       "sections": [
