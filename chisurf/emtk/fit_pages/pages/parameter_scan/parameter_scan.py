@@ -1,3 +1,5 @@
+"""χ² against one parameter, drawn in immediate mode with ``emtk.implot`` (:mod:`..native`)."""
+
 from __future__ import annotations
 
 import re
@@ -11,16 +13,15 @@ import chisurf.core.models
 import chisurf.core.parameter
 import chisurf.core.settings
 import chisurf.core.support.decorators
-from chisurf import chiplot as cp
 from chisurf import typing
 from chisurf.core.api.fitting_client import get_fitting_client
 from chisurf.core.plotting import appearance
-from chisurf.emtk.fit_pages.pages import plotbase
+from chisurf.emtk.fit_pages.pages import native, plotbase
 
 color_scheme = cs.core.settings.colors
 
-OVERLAY_PEN = cp.to_pen((255, 128, 0), width=1.5, style="dash")
-CROSSING_PEN = cp.to_pen((0, 180, 0), width=1.5, style="dash_dot")
+#: The p-value thresholds (horizontal) and where the curve crosses them (vertical).
+OVERLAY_COLOUR, CROSSING_COLOUR = (255, 128, 0), (0, 180, 0)
 P_VALUE_LEVELS = (0.68, 0.95, 0.99)
 
 
@@ -80,20 +81,17 @@ class ParameterScanPlot(plotbase.Plot):
         self._next_poll = 0.0
 
         # One panel; its title is what the single-tab dock around it used to say.
-        p2 = cp.Panel(title="Chi2-Surface")
-        from chisurf.emtk.fit_pages.pages.emtk_page import PanelItem
-
-        self.panel_items = [PanelItem(p2, p2.control())]
-        self.distribution_plot = p2
-        self.distribution_curve = p2.line(
-            [0.0],
-            [0.0],
-            pen=appearance.curve_color("data"),
-            width=appearance.line_width(),
-            name="Data",
+        self.distribution_curve = native.Trace(
+            "Data", colour=appearance.curve_color("data"), width=appearance.line_width()
         )
-
-        self._overlay_items: list[cp.handles.Handle] = []
+        #: The thresholds and their crossings of the last smart scan.
+        self.overlays: list[native.Trace] = []
+        self.distribution_plot = native.Panel(
+            self._render,
+            lambda: native.trace_series([self.distribution_curve]),
+        )
+        self.panel_items = [self.distribution_plot]
+        self._fit_axes = False
         self.refresh_parameters()
         self._update_range()
 
@@ -101,10 +99,21 @@ class ParameterScanPlot(plotbase.Plot):
 
     def emtk_draw(self, box) -> None:
         """The χ² surface; a running server scan is polled first."""
-        from emtk import im
-
         self._poll_job()
-        im.host_control("##chi2-surface", self.panel_items[0])
+        self.distribution_plot.draw()
+
+    def _render(self, size) -> None:
+        """The scan curve under the p-value thresholds and their crossings."""
+        from emtk import implot
+
+        if self._fit_axes:
+            self._fit_axes = False  # a new scan: show all of it
+            implot.set_next_axes_to_fit()
+        with native.plot(
+            "Chi2-Surface##chi2-surface", size, x_label=self._parameter_name, y_label="χ²ᵣ"
+        ) as shown:
+            if shown:
+                native.draw([self.distribution_curve, *self.overlays])
 
     # -- settings -----------------------------------------------------------
 
@@ -310,15 +319,6 @@ class ParameterScanPlot(plotbase.Plot):
 
     # -- drawing ------------------------------------------------------------
 
-    def _clear_overlays(self):
-        for item in self._overlay_items:
-            self.distribution_plot.remove(item)
-        self._overlay_items = []
-
-    def _add_overlay(self, handle):
-        # The handle is already attached (created via hline/vline); just track it.
-        self._overlay_items.append(handle)
-
     @staticmethod
     def _format_interval_label(interval) -> str:
         """Return a compact label for a p-value interval overlay.
@@ -341,9 +341,9 @@ class ParameterScanPlot(plotbase.Plot):
 
     def restyle(self, name: str = "") -> None:
         """Re-read the plot settings into the scan curve."""
-        self.distribution_curve.set_pen(
-            appearance.curve_color("data"), width=appearance.line_width()
-        )
+        self.distribution_curve.colour = appearance.curve_color("data")
+        self.distribution_curve.width = appearance.line_width()
+        self.request_redraw()
 
     def update(self, *args, **kwargs) -> None:
         super().update(*args, **kwargs)
@@ -367,9 +367,10 @@ class ParameterScanPlot(plotbase.Plot):
                 return
 
             self.distribution_curve.set_data(x, y)
+            self._fit_axes = True
 
             # Draw overlays from smart-scan result
-            self._clear_overlays()
+            self.overlays = []
             result = getattr(p, "scan_result", None)
             if result is not None:
                 intervals = result.get("confidence_intervals")
@@ -385,21 +386,28 @@ class ParameterScanPlot(plotbase.Plot):
                     threshold = interval.get("threshold")
                     if threshold is None:
                         continue
-                    thr_line = self.distribution_plot.hline(
-                        threshold,
-                        pen=OVERLAY_PEN,
-                        label=self._format_interval_label(interval),
+                    # The legend names each threshold with its interval; the crossings it
+                    # brackets are its vertical lines.
+                    level = native.Trace(
+                        self._format_interval_label(interval),
+                        colour=OVERLAY_COLOUR,
+                        width=1.5,
+                        kind="hline",
+                        dash="dash",
                     )
-                    self._add_overlay(thr_line)
-
-                    crossings = interval.get("crossings", (None, None))
-                    for cr in crossings:
-                        if cr is not None:
-                            vline = self.distribution_plot.vline(
-                                cr,
-                                pen=CROSSING_PEN,
-                                label=f"{cr:.4g}",
-                            )
-                            self._add_overlay(vline)
+                    level.set_data([threshold], [threshold])
+                    self.overlays.append(level)
+                    crossings = [c for c in interval.get("crossings", (None, None)) if c is not None]
+                    if crossings:
+                        edges = native.Trace(
+                            f"##crossings {interval.get('p_value')}",
+                            colour=CROSSING_COLOUR,
+                            width=1.5,
+                            kind="vline",
+                            dash="dashdot",
+                        )
+                        edges.set_data(crossings, crossings)
+                        self.overlays.append(edges)
+            self.request_redraw()
         except Exception as e:
             cs.logging.warning(f"ParameterScanPlot: update failed: {e}")
