@@ -54,7 +54,12 @@ fixed time before the peak: a broad IRF starts the decay well over a nanosecond 
 maximum. The ratio of the sums, not the mean of the per-bin ratios: where the tail nears the
 background a bin's VH holds a few photons and its ratio scatters widely, which biases a mean
 high. Both errors together turned an Rh110 reference with $G = 1.61$ into 2.30, and every
-burst's scatter-corrected anisotropy (*r Scatter*) fell by about 0.1, to negative values.
+burst's scatter-corrected anisotropy (*r Scatter*) fell by about 0.1, to negative values. The background window
+also never ends later than 1 ns before the peak, and the tail end is judged on the decay smoothed
+over 0.5 ns, so a sparse reference keeps a sensible window. The reported error (*sem*) is the
+Poisson error of $G$ from the tail and background counts, not the spread of per-bin ratios: a
+sparse or background-dominated reference (Rh110 with 1500 background counts per bin under a
+3500-count peak) shows up as a large error instead of a confident wrong value.
 This is the tail matching of the VV/VH
 G-factor tool (`calculate_g_factor_core`), with the same convention as the setup's G-Factor
 column ($G$ multiplies $VH$). Detectors on the same channels (``R|G`` and ``R|R``: one red pair,

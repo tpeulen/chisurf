@@ -55,3 +55,27 @@ def test_noisy_tail_bins_do_not_bias_the_g_factor():
     vv = rng.poisson(np.full(400, 3.0 * G)).astype(float)
     result = calculate_g_factor_core(vv, vh, [0, 399])
     assert abs(result["g_factor"] - G) < 0.1, result["g_factor"]
+
+
+def test_a_sparse_reference_keeps_its_background_before_the_peak_and_reports_its_error():
+    # 1 % of the photons: the rise test alone passed bins up to the peak, the tail ended after
+    # five bins at the first noisy low bin, and G came out 12 with no warning
+    vv, vh = _reference()
+    rng = np.random.default_rng(2)
+    full = samples._g_poisson_error(vv, vh, *samples._tail_region(vv, (0, N), DT, 1.5, vh))
+    values, errors = [], []
+    for _ in range(30):
+        a = rng.binomial(vv.astype(int), 0.01).astype(float)
+        b = rng.binomial(vh.astype(int), 0.01).astype(float)
+        region, background = samples._tail_region(a, (0, N), DT, 1.5, b)
+        peak = int(np.argmax(a))
+        assert background is None or background[1] < peak - 1.0 / DT
+        assert region[1] - region[0] > 10
+        g = calculate_g_factor_core(a, b, region, use_bg=background is not None,
+                                    bg_region_bounds=background)["g_factor"]
+        values.append(g if g is not None else np.nan)
+        errors.append(samples._g_poisson_error(a, b, region, background))
+    assert abs(np.nanmedian(values) - G) < 0.15, np.nanmedian(values)
+    # the reported error grows with the sparser data and covers the scatter of the estimates
+    assert np.median(errors) > 5 * full
+    assert np.nanstd(values) < 3 * np.median(errors)

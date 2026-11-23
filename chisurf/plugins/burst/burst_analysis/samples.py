@@ -556,14 +556,19 @@ def _tail_region(
     background = None
     floor = 0.0
     total = vv if vh is None else vv + vh[: vv.size]
-    pre_end = _rise_start(total, lo, peak) - 2
+    # never later than 1 ns before the peak: on a noisy, background-dominated reference the rise
+    # test can pass bins up to the peak itself
+    pre_end = min(_rise_start(total, lo, peak), peak - int(math.ceil(1.0 / max(dt_ns, 1e-9)))) - 2
     if pre_end - lo >= 10:
         background = [float(lo), float(pre_end)]
         floor = float(np.mean(vv[lo:pre_end]))
     start = min(peak + step, hi - 2)
-    # the tail ends where the decay above the floor fell to 2 % of its peak (the rest is noise)
-    above = vv[start:hi] - floor
-    level = 0.02 * max(float(vv[peak]) - floor, 1.0)
+    # the tail ends where the decay above the floor fell to 2 % of its peak (the rest is noise),
+    # judged on the decay smoothed over ~0.5 ns: one low bin of a sparse decay is not its end
+    width = max(1, int(round(0.5 / max(dt_ns, 1e-9))))
+    smooth = np.convolve(vv[lo:hi], np.ones(width) / width, mode="same")
+    above = smooth[start - lo:] - floor
+    level = 0.02 * max(float(smooth[peak - lo]) - floor, 1.0)
     low = np.nonzero(above < level)[0]
     stop = start + int(low[0]) if low.size else hi - 1
     stop = max(stop, min(start + 5, hi - 1))
@@ -625,6 +630,33 @@ def reference_g_factors(
     return out
 
 
+def _g_poisson_error(vv, vh, region, background) -> float:
+    """The standard error of the tail-ratio G from the photon counts.
+
+    ``G = P / S`` with ``P`` and ``S`` the background-subtracted VV and VH sums over *region*;
+    each sum's variance is its counts plus the variance of the subtracted background
+    (``n_tail**2 * mean / n_background``). A background-dominated or sparse reference gives a
+    large error here, where the spread of the per-bin ratios does not say how far G can be off.
+    """
+    a, b = int(region[0]), int(region[1])
+    n = max(1, b - a)
+    parts = []
+    for counts in (vv, vh):
+        tail = float(np.sum(counts[a:b]))
+        var = tail
+        if background is not None:
+            c, d = int(background[0]), int(background[1])
+            nb = max(1, d - c)
+            level = float(np.mean(counts[c:d]))
+            tail -= n * level
+            var += n * n * level / nb
+        parts.append((tail, var))
+    (p, vp), (q, vq) = parts
+    if p <= 0 or q <= 0:
+        return float("inf")
+    return float(p / q * math.sqrt(vp / p ** 2 + vq / q ** 2))
+
+
 def _g_of(vv, vh, dt_ns, info, setup, tail_offset_ns, calculate_g_factor_core) -> dict | None:
     """The tail-ratio G of one detector's VV / VH decays (``None``: none could be estimated)."""
     gate = _gate(info, _binning(setup), vv.size)
@@ -640,7 +672,7 @@ def _g_of(vv, vh, dt_ns, info, setup, tail_offset_ns, calculate_g_factor_core) -
     std = result.get(
         "g_factor_stddev_corrected" if background is not None else "g_factor_stddev_uncorrected"
     )
-    n = max(1, int(region[1] - region[0]))
+    sem = _g_poisson_error(vv, vh, region, background)
     from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import reference_anisotropy
 
     return {
@@ -648,9 +680,9 @@ def _g_of(vv, vh, dt_ns, info, setup, tail_offset_ns, calculate_g_factor_core) -
         # and VH channels are swapped in the setup (a free dye starts positive)
         "r_peak": float(reference_anisotropy(vv, vh, float(value), window=gate)),
         "g": float(value),
-        # the spread of the per-bin ratios over the tail, and the error of their mean
+        # the spread of the per-bin ratios over the tail, and the Poisson error of G itself
         "std": float(std) if std is not None else float("nan"),
-        "sem": float(std) / math.sqrt(n) if std is not None else float("nan"),
+        "sem": sem,
         "region": region,
         "background_region": background,
         "counts": float(vv.sum() + vh.sum()),
