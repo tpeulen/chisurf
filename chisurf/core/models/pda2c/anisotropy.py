@@ -451,7 +451,6 @@ class Pda2cAnisotropyModel(Pda2cModelMixin, ModelCurve):
         wres = pda_1d_residuals_from_s1s2(
             fit=fit,
             pda_obj=self.pda,
-            nuisance=getattr(self, "nuisance", None),
             settings=self.fit_settings,
         )
         return wres

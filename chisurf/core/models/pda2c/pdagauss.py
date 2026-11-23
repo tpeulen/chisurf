@@ -489,7 +489,6 @@ class Pda2cGaussianDistanceModel(Pda2cModelMixin, ModelCurve):
         wres = pda_1d_residuals_from_s1s2(
             fit=fit,
             pda_obj=self.pda,
-            nuisance=getattr(self, "nuisance", None),
             settings=self.fit_settings,
         )
         return wres
@@ -500,8 +499,8 @@ class Pda2cGaussianDistanceModel(Pda2cModelMixin, ModelCurve):
     ) -> np.ndarray | None:
         """Return a cached photon-number mask for 2D PDA residuals.
 
-        The mask encodes the nPh_min/nPh_max gating derived from the
-        nuisance group and PDA metadata. It is computed once per
+        The mask encodes the photon-number range of the fit settings
+        (``fit_settings.photon_range``) and the PDA metadata. It is computed once per
         dataset/gating combination and reused across residual
         evaluations, since these parameters usually do not change
         during a fit.
@@ -517,34 +516,11 @@ class Pda2cGaussianDistanceModel(Pda2cModelMixin, ModelCurve):
             if not row_indices.size or not col_indices.size:
                 return None
 
-            pda_nmin = int(pda_meta.get("minimum_number_of_photons", 0) or 0)
-            pda_nmax = int(pda_meta.get("maximum_number_of_photons", 0) or 0)
-
-            # Fallback if dataset does not specify an upper bound.
-            if pda_nmax <= 0:
+            nmin, nmax = self.fit_settings.photon_range(pda_meta)
+            if nmax <= 0:
                 N_full = row_indices + col_indices
-                pda_nmax = int(N_full.max()) if N_full.size > 0 else 0
+                nmax = int(N_full.max()) if N_full.size > 0 else 0
 
-            try:
-                nmin_param = int(round(float(self.nuisance.nPh_min)))
-            except Exception:
-                nmin_param = 0
-            try:
-                nmax_param = int(round(float(self.nuisance.nPh_max)))
-            except Exception:
-                nmax_param = 0
-
-            if nmin_param == 0 and nmax_param == 0:
-                # Gating disabled: no photon-number mask needed.
-                try:
-                    self._cached_n_mask = None
-                    self._cached_n_mask_meta = None
-                except Exception:
-                    pass
-                return None
-
-            nmin = nmin_param if nmin_param > 0 else pda_nmin
-            nmax = nmax_param if nmax_param > 0 else pda_nmax
             if nmax < nmin:
                 try:
                     self._cached_n_mask = None

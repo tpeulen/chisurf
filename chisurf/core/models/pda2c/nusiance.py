@@ -2,8 +2,7 @@
 
 This module defines small :class:`FittingParameterGroup` subclasses used by
 PDA models to keep track of background count rates and experiment-specific
-"nuisance" parameters (crosstalk, detection efficiencies, quantum yields,
-and photon-number selection).
+"nuisance" parameters (crosstalk, detection efficiencies, quantum yields).
 
 The classes are lightweight wrappers around
 ``chisurf.core.fitting.parameter.FittingParameterGroup`` and are safe to
@@ -121,13 +120,9 @@ class Pda2cFretNuisance(FittingParameterGroup):
     This parameter group collects experimental factors that influence the
     shape of the 2D PDA histogram but are not part of the distance
     distribution itself. The main parameters are background count rates,
-    quantum yields, an optional excitation/emission description, and the
-    photon-number range used for PDA scoring.
-
-    When a ``fit`` object with PDA metadata is attached, the constructor
-    attempts to initialize ``nPh_min`` and ``nPh_max`` from the dataset's
-    ``minimum_number_of_photons`` and ``maximum_number_of_photons``
-    entries. Without such metadata the defaults are both zero.
+    quantum yields and the excitation/emission description. The photon-number
+    range of the fit lives in the model's fit settings
+    (:class:`~chisurf.core.models.pda2c.common.Pda2cFitSettings`), not here.
     """
 
     @property
@@ -292,10 +287,6 @@ class Pda2cFretNuisance(FittingParameterGroup):
         """
         return [self._alpha, self._alpha_A, self._gamma, self._delta]
 
-    def photon_range_parameters(self) -> list:
-        """Inputs: the photon-number gate of the bursts entering the fit."""
-        return [self._nPh_min, self._nPh_max]
-
     # --- Derived legacy-style crosstalk parameters (read-only) -----------
 
     @property
@@ -367,26 +358,6 @@ class Pda2cFretNuisance(FittingParameterGroup):
             return float(self._delta.value)
         except Exception:
             return float("nan")
-
-    @property
-    def nPh_min(self) -> float:
-        """Minimum photon number for PDA gating."""
-        return self._nPh_min.value
-
-    @nPh_min.setter
-    def nPh_min(self, v: float):
-        """Set minimum photon number for PDA gating."""
-        self._nPh_min.value = v
-
-    @property
-    def nPh_max(self) -> float:
-        """Maximum photon number for PDA gating."""
-        return self._nPh_max.value
-
-    @nPh_max.setter
-    def nPh_max(self, v: float):
-        """Set maximum photon number for PDA gating."""
-        self._nPh_max.value = v
 
     def update_correction_factors(self) -> None:
         """Recompute the read-only alpha / gamma / delta correction factors.
@@ -613,95 +584,4 @@ class Pda2cFretNuisance(FittingParameterGroup):
             fixed=True,
             is_output=True,
             description="Output: delta correction factor (direct acceptor excitation fraction).",
-        )
-        # Photon-number range for PDA scoring (nPh_min, nPh_max).
-        # Defaults are taken from the attached dataset's PDA metadata if
-        # available; otherwise they fall back to zero.
-        default_nmin = 30.0
-        default_nmax = 0.0
-        try:
-            fit = getattr(self, "fit", None)
-            data = getattr(fit, "data", None) if fit is not None else None
-            pda_meta = getattr(data, "pda", None)
-            if isinstance(pda_meta, dict):
-                default_nmin = float(pda_meta.get("minimum_number_of_photons", default_nmin))
-                default_nmax = float(pda_meta.get("maximum_number_of_photons", default_nmax))
-        except Exception:
-            default_nmin = 30.0
-            default_nmax = 0.0
-        self._nPh_min = FittingParameter(
-            value=default_nmin,
-            name="nPh_min",
-            label_text="N<sub>Ph,min</sub>",
-            fixed=True,
-            description="Minimum photon number for PDA burst selection.",
-        )
-        self._nPh_max = FittingParameter(
-            value=default_nmax,
-            name="nPh_max",
-            label_text="N<sub>Ph,max</sub>",
-            fixed=True,
-            description="Maximum photon number for PDA burst selection.",
-        )
-
-
-class Pda2cPhotonRange(FittingParameterGroup):
-    """Parameter group holding the photon-number range for PDA gating."""
-
-    @property
-    def nPh_min(self) -> float:
-        """Minimum photon number for PDA gating."""
-        return self._nPh_min.value
-
-    @nPh_min.setter
-    def nPh_min(self, v: float):
-        """Set minimum photon number for PDA gating."""
-        self._nPh_min.value = v
-
-    @property
-    def nPh_max(self) -> float:
-        """Maximum photon number for PDA gating."""
-        return self._nPh_max.value
-
-    @nPh_max.setter
-    def nPh_max(self, v: float):
-        """Set maximum photon number for PDA gating."""
-        self._nPh_max.value = v
-
-    def __init__(self, name: str = "PDA-photon-range", **kwargs):
-        """Initialize the photon-number range parameter group.
-
-        Parameters
-        ----------
-        name : str
-            Name of the parameter group.
-        **kwargs
-            Forwarded to the parent constructor.
-        """
-        super().__init__(name=name, **kwargs)
-        default_nmin = 30.0
-        default_nmax = 0.0
-        try:
-            fit = getattr(self, "fit", None)
-            data = getattr(fit, "data", None) if fit is not None else None
-            pda_meta = getattr(data, "pda", None)
-            if isinstance(pda_meta, dict):
-                default_nmin = float(pda_meta.get("minimum_number_of_photons", default_nmin))
-                default_nmax = float(pda_meta.get("maximum_number_of_photons", default_nmax))
-        except Exception:
-            default_nmin = 30.0
-            default_nmax = 0.0
-        self._nPh_min = FittingParameter(
-            value=default_nmin,
-            name="nPh_min",
-            label_text="N<sub>Ph,min</sub>",
-            fixed=True,
-            description="Minimum photon number for PDA burst selection.",
-        )
-        self._nPh_max = FittingParameter(
-            value=default_nmax,
-            name="nPh_max",
-            label_text="N<sub>Ph,max</sub>",
-            fixed=True,
-            description="Maximum photon number for PDA burst selection.",
         )

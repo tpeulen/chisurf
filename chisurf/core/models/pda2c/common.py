@@ -531,6 +531,7 @@ class Pda2cFitSettings:
         axis: str = "S1/(S0+S1)",
         n_bins: int = 81,
         n_min: int = 10,
+        n_max: int = 0,
         statistic: str = "poisson",
         x_min: float | None = None,
         x_max: float | None = None,
@@ -545,7 +546,10 @@ class Pda2cFitSettings:
         n_bins : int
             Number of histogram bins.
         n_min : int
-            Minimum number of photons a burst must have to enter the histogram.
+            Minimum number of photons a burst must have to enter the fit; never
+            below the dataset's own minimum.
+        n_max : int
+            Maximum number of photons, 0 for the dataset's own maximum.
         statistic : str
             One of :data:`PDA_STATISTICS`.
         x_min, x_max, log_x : optional
@@ -559,6 +563,7 @@ class Pda2cFitSettings:
         self.log_x = log if log_x is None else bool(log_x)
         self.n_bins = int(n_bins)
         self.n_min = int(n_min)
+        self.n_max = int(n_max)
         self.statistic = statistic if statistic in PDA_STATISTICS else "poisson"
 
     @property
@@ -586,9 +591,27 @@ class Pda2cFitSettings:
             "n_min": int(self.n_min),
         }
 
+    def photon_range(self, pda_meta: dict | None = None) -> tuple[int, int]:
+        """The photon-number range of the fit, ``(n_min, n_max)``.
+
+        The one place the range is decided: it narrows the dataset's own range
+        (``minimum_number_of_photons`` .. ``maximum_number_of_photons``) and
+        gates the data, the model histogram and the plotted histograms alike.
+        ``n_max`` of 0 means the dataset's maximum (0 when the data states none).
+        """
+        meta = pda_meta or {}
+        data_min = int(meta.get("minimum_number_of_photons", 0) or 0)
+        data_max = int(meta.get("maximum_number_of_photons", 0) or 0)
+        nmin = max(int(self.n_min), data_min)
+        nmax = int(self.n_max) if int(self.n_max) > 0 else data_max
+        if data_max > 0 and nmax > 0:
+            nmax = min(nmax, data_max)
+        return nmin, nmax
+
     def to_dict(self) -> dict:
         """Return the settings as a plain dict (for saving / round-tripping)."""
         d = self.kw_hist
+        d["n_max"] = int(self.n_max)
         d["axis"] = self.axis
         d["statistic"] = self.statistic
         return d
@@ -619,7 +642,11 @@ def resolve_fit_settings(model, kw_hist: dict | None = None) -> Pda2cFitSettings
     axis = kw.pop("histogram", "S1/(S0+S1)")
     return Pda2cFitSettings(
         axis=axis,
-        **{k: v for k, v in kw.items() if k in ("n_bins", "n_min", "x_min", "x_max", "log_x")},
+        **{
+            k: v
+            for k, v in kw.items()
+            if k in ("n_bins", "n_min", "n_max", "x_min", "x_max", "log_x")
+        },
     )
 
 
@@ -662,6 +689,13 @@ def get_pda_distribution(fit, kw_hist: dict | None = None) -> list:
     if s1s2_experimental is None:
         return []
 
+    # The plotted histogram is the fitted one: the bins, the photon range and, for the fitted
+    # axis, the x range come from the model's fit settings, not from the plot's own copy.
+    settings = resolve_fit_settings(model)
+    kw["n_bins"] = int(settings.n_bins)
+    if axis == settings.axis:
+        kw.update(x_min=settings.x_min, x_max=settings.x_max, log_x=settings.log_x)
+
     try:
         s1s2_model = np.asarray(pda.get_S1S2_matrix(), dtype=float)
         s1s2_data = np.asarray(s1s2_experimental, dtype=float)
@@ -670,6 +704,11 @@ def get_pda_distribution(fit, kw_hist: dict | None = None) -> list:
             ny, nx = int(shp[0]), int(shp[1])
             s1s2_model = s1s2_model[:ny, :nx]
             s1s2_data = s1s2_data[:ny, :nx]
+        mask2d, nmin, _nmax = _photon_gate(fit, pda_meta, settings, s1s2_data.shape)
+        kw["n_min"] = settings.photon_range(pda_meta)[0]
+        if mask2d is not None:
+            s1s2_model = np.where(mask2d, s1s2_model, 0.0)
+            s1s2_data = np.where(mask2d, s1s2_data, 0.0)
 
         model_x, model_y = pda.get_1dhistogram(s1s2=s1s2_model.flatten(), **kw)
         data_x, data_y = pda.get_1dhistogram(s1s2=s1s2_data.flatten(), **kw)
@@ -697,39 +736,26 @@ def get_pda_distribution(fit, kw_hist: dict | None = None) -> list:
     return curves
 
 
-def _photon_gate(fit, pda_meta, nuisance, shape):
-    """The photon-number gate (``nPh_min`` / ``nPh_max``) of the 1D projection.
-
-    Mirrors the logic of the PDA distance model so that 1D projections respect the same N-range as the
-    2D residuals.
+def _photon_gate(fit, pda_meta, settings, shape):
+    """The photon-number gate of the 1D projection: ``settings.photon_range``.
 
     Returns
     -------
     tuple
-        ``(mask2d, nmin, nmax)``: the boolean S1S2 mask of the gated bins (``None`` when the gate is
-        off) and the effective bounds (``0, 0`` when it is off).
+        ``(mask2d, nmin, nmax)``: the boolean S1S2 mask of the gated bins (``None`` when the gate
+        keeps every bin) and the effective bounds (``0, 0`` when it keeps every bin).
     """
-    if nuisance is None:
-        return None, 0, 0
     row_indices = np.asarray(pda_meta.get("row_indices"), dtype=np.int64)
     col_indices = np.asarray(pda_meta.get("col_indices"), dtype=np.int64)
     if not (row_indices.size and col_indices.size and row_indices.size == col_indices.size):
         return None, 0, 0
-    pda_nmin = int(pda_meta.get("minimum_number_of_photons", 0) or 0)
-    pda_nmax = int(pda_meta.get("maximum_number_of_photons", 0) or 0)
-    try:
-        nmin_param = int(round(float(nuisance.nPh_min)))
-    except Exception:
-        nmin_param = 0
-    try:
-        nmax_param = int(round(float(nuisance.nPh_max)))
-    except Exception:
-        nmax_param = 0
-    if nmin_param == 0 and nmax_param == 0:
-        return None, 0, 0
-    nmin = nmin_param if nmin_param > 0 else pda_nmin
-    nmax = nmax_param if nmax_param > 0 else pda_nmax
+    nmin, nmax = settings.photon_range(pda_meta)
+    n_all = row_indices + col_indices
+    if nmax <= 0:
+        nmax = int(n_all.max())
     if nmax < nmin or shape is None or len(shape) != 2:
+        return None, 0, 0
+    if nmin <= int(n_all.min()) and nmax >= int(n_all.max()):
         return None, 0, 0
     ny2, nx2 = int(shape[0]), int(shape[1])
     data_obj = getattr(fit, "data", None)
@@ -742,7 +768,7 @@ def _photon_gate(fit, pda_meta, nuisance, shape):
     if cache_mask is not None and cache_key == key:
         return cache_mask, nmin, nmax
     mask2d = np.zeros((ny2, nx2), dtype=bool)
-    sel = ((row_indices + col_indices) >= nmin) & ((row_indices + col_indices) <= nmax)
+    sel = (n_all >= nmin) & (n_all <= nmax)
     if np.any(sel):
         mask2d[row_indices[sel], col_indices[sel]] = True
     try:
@@ -753,14 +779,14 @@ def _photon_gate(fit, pda_meta, nuisance, shape):
     return mask2d, nmin, nmax
 
 
-def _experimental_s1s2(fit, pda_meta, nuisance):
+def _experimental_s1s2(fit, pda_meta, settings):
     """The experimental S1S2 matrix, cut to its shape and photon-gated, with the gate's bounds."""
     s1s2_data = np.asarray(pda_meta.get("s1s2"), dtype=float)
     shp = pda_meta.get("shape")
     if shp is not None and len(shp) == 2:
         s1s2_data = s1s2_data[: int(shp[0]), : int(shp[1])]
     try:
-        mask2d, nmin, nmax = _photon_gate(fit, pda_meta, nuisance, s1s2_data.shape)
+        mask2d, nmin, nmax = _photon_gate(fit, pda_meta, settings, s1s2_data.shape)
     except Exception:  # a malformed gate leaves the histogram ungated, as it always did
         mask2d, nmin, nmax = None, 0, 0
     if mask2d is not None:
@@ -775,6 +801,7 @@ def _data_histogram(fit, pda_obj, pda_meta, s1s2_data, settings, nmin, nmax):
     so it is cached on the data object and not recomputed on every model evaluation.
     """
     kw_hist = settings.kw_hist
+    kw_hist["n_min"] = settings.photon_range(pda_meta)[0]
     data_obj = getattr(fit, "data", None)
     try:
         hist_cache_key = getattr(data_obj, "_pda_1d_hist_key", None)
@@ -822,9 +849,7 @@ def _data_histogram(fit, pda_obj, pda_meta, s1s2_data, settings, nmin, nmax):
     return value
 
 
-def pda_1d_residual_size(
-    fit, pda_obj, nuisance=None, settings: Pda2cFitSettings | None = None
-) -> int:
+def pda_1d_residual_size(fit, pda_obj, settings: Pda2cFitSettings | None = None) -> int:
     """Number of bins of the 1D histogram the fit compares: the ``n_points`` of a 1D PDA fit.
 
     It is a function of the data and the settings alone (the binning and the photon gate), so it reads the
@@ -843,7 +868,7 @@ def pda_1d_residual_size(
         settings = resolve_fit_settings(getattr(fit, "model", None), None)
     try:
         assign_pda_histogram_function(pda_obj, getattr(fit, "model", None), settings.axis)
-        s1s2_data, _mask, nmin, nmax = _experimental_s1s2(fit, pda_meta, nuisance)
+        s1s2_data, _mask, nmin, nmax = _experimental_s1s2(fit, pda_meta, settings)
         return int(_data_histogram(fit, pda_obj, pda_meta, s1s2_data, settings, nmin, nmax)[1].size)
     except Exception:
         return 0
@@ -852,7 +877,6 @@ def pda_1d_residual_size(
 def pda_1d_residuals_from_s1s2(
     fit,
     pda_obj,
-    nuisance=None,
     kw_hist: dict | None = None,
     settings: Pda2cFitSettings | None = None,
 ) -> np.ndarray:
@@ -869,8 +893,6 @@ def pda_1d_residuals_from_s1s2(
         Fit carrying the experimental ``data.pda`` metadata.
     pda_obj : tttrlib.Pda
         Engine holding the current model S1S2 matrix.
-    nuisance : optional
-        Group supplying the ``nPh_min`` / ``nPh_max`` photon-number gating.
     kw_hist : dict, optional
         Legacy histogram-settings dict, used when ``settings`` is ``None``
         and the model carries no ``fit_settings``.
@@ -892,6 +914,7 @@ def pda_1d_residuals_from_s1s2(
     if settings is None:
         settings = resolve_fit_settings(getattr(fit, "model", None), kw_hist)
     kw_hist = settings.kw_hist
+    kw_hist["n_min"] = settings.photon_range(pda_meta)[0]
     assign_pda_histogram_function(pda_obj, getattr(fit, "model", None), settings.axis)
 
     try:
@@ -899,7 +922,7 @@ def pda_1d_residuals_from_s1s2(
         shp = pda_meta.get("shape")
         if shp is not None and len(shp) == 2:
             s1s2_model = s1s2_model[: int(shp[0]), : int(shp[1])]
-        s1s2_data, mask2d, nmin, nmax = _experimental_s1s2(fit, pda_meta, nuisance)
+        s1s2_data, mask2d, nmin, nmax = _experimental_s1s2(fit, pda_meta, settings)
         if mask2d is not None:
             s1s2_model = np.where(mask2d, s1s2_model, 0.0)
         data_x, data_y = _data_histogram(fit, pda_obj, pda_meta, s1s2_data, settings, nmin, nmax)
@@ -962,9 +985,7 @@ class Pda2cModelMixin(_Host):
             fit = getattr(self, "fit", None)
             pda = getattr(self, "pda", None)
             if fit is not None and pda is not None:
-                n = pda_1d_residual_size(
-                    fit, pda, getattr(self, "nuisance", None), getattr(self, "fit_settings", None)
-                )
+                n = pda_1d_residual_size(fit, pda, getattr(self, "fit_settings", None))
                 if n > 0:
                     return n
         return super().n_points
@@ -994,6 +1015,8 @@ class Pda2cModelMixin(_Host):
             or settings["n_bins"] < 1
             or type(settings.get("n_min")) is not int
             or settings["n_min"] < 0
+            or type(settings.get("n_max", 0)) is not int
+            or settings.get("n_max", 0) < 0
             or type(settings.get("log_x")) is not bool
             or not np.isfinite(settings["x_min"])
             or not np.isfinite(settings["x_max"])

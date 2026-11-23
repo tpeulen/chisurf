@@ -83,7 +83,7 @@ def test_nuisance_tables_separate_inputs_from_the_gamma_output():
     from chisurf.core.models.pda2c.nusiance import Pda2cFretNuisance
 
     g = Pda2cFretNuisance()
-    inputs = g.background_parameters() + g.physical_parameters() + g.photon_range_parameters()
+    inputs = g.background_parameters() + g.physical_parameters()
     outputs = g.correction_outputs()
     assert [p.name for p in outputs] == ["alpha", "alpha_A", "gamma", "delta"]
     assert all(p.is_output for p in outputs)
@@ -91,3 +91,20 @@ def test_nuisance_tables_separate_inputs_from_the_gamma_output():
     names = [p.name for p in inputs + outputs]
     assert len(names) == len(set(names))
     assert {"QYD", "QYA", "gG", "gR", "ExDG", "ExAG", "cGD", "cGA", "cRD", "cRA"} <= set(names)
+
+
+def test_the_photon_range_has_one_source_the_fit_settings():
+    """The fit settings decide the photon range; no nuisance parameter competes with them."""
+    from chisurf.core.models.pda2c.common import Pda2cFitSettings
+    from chisurf.core.models.pda2c.nusiance import Pda2cFretNuisance
+
+    meta = {"minimum_number_of_photons": 20, "maximum_number_of_photons": 200}
+    s = Pda2cFitSettings(n_min=10, n_max=0)
+    assert s.photon_range(meta) == (20, 200)  # never wider than the dataset
+    s.n_min, s.n_max = 40, 120
+    assert s.photon_range(meta) == (40, 120)
+    s.n_max = 500
+    assert s.photon_range(meta) == (40, 200)
+    assert s.to_dict()["n_max"] == 500
+    g = Pda2cFretNuisance()
+    assert not hasattr(g, "nPh_min") and not hasattr(g, "nPh_max")

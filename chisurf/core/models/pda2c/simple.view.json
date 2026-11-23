@@ -3,20 +3,6 @@
   "sections": [
     {
       "type": "panel",
-      "title": "Photon-number range",
-      "collapsible": true,
-      "collapsed": false,
-      "sections": [
-        {
-          "type": "parameter_group_table",
-          "target": "nuisance",
-          "collapsible": false
-        }
-      ],
-      "description": "Photon-number range of the bursts included in the fit: minimum and maximum total counts per burst."
-    },
-    {
-      "type": "panel",
       "title": "Background",
       "collapsible": true,
       "collapsed": true,
@@ -116,7 +102,7 @@
           "key": "scalar_table",
           "target": "fit_settings",
           "options": {
-            "title": "Binning",
+            "title": "Fit range",
             "rows": [
               {
                 "attr": "n_bins",
@@ -140,10 +126,15 @@
                 "attr": "n_min",
                 "label": "N<sub>min</sub> photons",
                 "kind": "int"
+              },
+              {
+                "attr": "n_max",
+                "label": "N<sub>max</sub> photons (0: all)",
+                "kind": "int"
               }
             ]
           },
-          "description": "Histogram binning of the burst data: number of bins, range of the axis and minimum photons per burst."
+          "description": "What the fit compares, and what the histogram plot shows: number of bins, the x range of the fitted axis, and the photon-number range of the bursts (never narrower than the dataset's own). The data, the model and the plotted histograms all use these."
         }
       ]
     },

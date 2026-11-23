@@ -30,7 +30,7 @@ from chisurf.core.models.pda2c.common import (
     pda_1d_residuals_from_s1s2,
     resolve_fit_settings,
 )
-from chisurf.core.models.pda2c.nusiance import Background, Pda2cPhotonRange
+from chisurf.core.models.pda2c.nusiance import Background
 
 
 class ProbCh0(FittingParameterGroup):
@@ -351,7 +351,6 @@ class Pda2cSimpleModel(Pda2cModelMixin, ModelCurve):
         fit: cs.core.fitting.fit.Fit,
         background: Background | None = None,
         pch0: ProbCh0 | None = None,
-        nuisance: Pda2cPhotonRange | None = None,
         kw_hist: dict | None = None,
         **kwargs,
     ):
@@ -365,8 +364,6 @@ class Pda2cSimpleModel(Pda2cModelMixin, ModelCurve):
             Background parameter group.
         pch0 : ProbCh0, optional
             Probability-and-channel-0 species group.
-        nuisance : Pda2cPhotonRange, optional
-            Photon-number range (nPh_min/nPh_max) gating group.
         kw_hist : dict, optional
             Histogram settings for 1D residuals.
         **kwargs
@@ -378,11 +375,8 @@ class Pda2cSimpleModel(Pda2cModelMixin, ModelCurve):
             background = Background(name="background", fit=fit, **kwargs)
         if pch0 is None:
             pch0 = ProbCh0(name="pCh0", fit=fit, **kwargs)
-        if nuisance is None:
-            nuisance = Pda2cPhotonRange(name="pda_photon_range", fit=fit, **kwargs)
         self.background = background
         self.pch0 = pch0
-        self.nuisance = nuisance
 
         # Bootstrap one species so the editor and model have something to show
         # even before the user adds components (previously done by the widget).
@@ -459,7 +453,6 @@ class Pda2cSimpleModel(Pda2cModelMixin, ModelCurve):
         wres = pda_1d_residuals_from_s1s2(
             fit=fit,
             pda_obj=self.pda,
-            nuisance=getattr(self, "nuisance", None),
             settings=self.fit_settings,
         )
         return wres

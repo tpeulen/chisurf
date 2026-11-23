@@ -6,6 +6,7 @@
 - PRD-163: PDA FRET models list nuisance parameters once, in tables by role: background, excitation/emission matrix (inputs), derived alpha/alpha_A/gamma/delta (outputs), calibration (QY, detector efficiency), photon gate.
 - PRD-163: PDA nuisance editor: physical parameters (QY, detection efficiency, excitation, emission matrix) are inputs; gamma is the single listed output, panels titled input/output.
 - PRD-163: PDA editor output table lists all correction factors (alpha, alpha_A, gamma, delta); beta not listed (single excitation, ExAG = delta*beta).
+- PRD-163: one photon range for PDA: Pda2cFitSettings n_min/n_max (+ photon_range) gate data, model and plotted histograms; nPh_min/nPh_max nuisance parameters and Pda2cPhotonRange removed; plot binning and fitted-axis x range follow the fit settings; editor panel 'Fit range'.
 
 ## 2026-11-22
 
