@@ -9,6 +9,8 @@
 - PRD-163: one photon range for PDA: Pda2cFitSettings n_min/n_max (+ photon_range) gate data, model and plotted histograms; nPh_min/nPh_max nuisance parameters and Pda2cPhotonRange removed; plot binning and fitted-axis x range follow the fit settings; editor panel 'Fit range'.
 - PRD-163: PDA model editor reorganised: model parameters, kinetics/distances, 'Fit histogram and range' (open), then one collapsed 'Detection and dyes' group (background, dyes and setup inputs, computed correction factors); shorter kinetics note. Checked by headless render before/after.
 - PRD-163 phase 2 started: DeerPrCIPlot drawn natively with emtk.implot (no chiplot); resume list in okf/prds/prd-163.md
+- PDA histograms plugin (pda_histogram): the PDA reader form as a tool taking photon streams and exported Burst IDs into S1S2 datasets of the PDA experiment; ndX Send selection to PDA routes there; Pda2cReader accepts a bare .pto container
+- PRD-163 gets OKF frontmatter (in-progress, phase-2) and an index entry; phase 1 marked done
 
 ## 2026-11-22
 
