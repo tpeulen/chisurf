@@ -102,22 +102,21 @@ def test_count_rate_page_draws_the_rate_and_a_mean_line_on_request(monkeypatch, 
             time.sleep(0.05)
         ds.refresh()
         page = CountRatePage(ds.fit)
-        lines = []
-        monkeypatch.setattr(page.panel, "hline", lambda y, **kw: lines.append((y, kw["label"])))
         page.update()
+        lines = page.mean_lines
         assert page.state == "ok" and not lines
         assert ds.live.series["rate"] and len(ds.live.series["rate"][0][1]) > 1
         ds.live.set_mean_0()
         page.update()
+        lines = page.mean_lines
         assert [label for _y, label in lines] == [f"mean {ds.live._rate_label(0)}"]
         # the page draws count rates in kHz; the series stay in counts/s
         assert lines[0][0] == pytest.approx(float(ds.live.series["rate"][0][2].mean()) / 1e3)
         ds.live.rate_log_y = True
         assert page.is_log(ds.live) == (False, True)
         ds.live.clear_mean_lines()
-        lines.clear()
         page.update()
-        assert not lines
+        assert not page.mean_lines
     finally:
         ds.close()
         api.clear_fits()

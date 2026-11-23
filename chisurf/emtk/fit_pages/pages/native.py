@@ -47,8 +47,9 @@ def rgba(colour: Any) -> tuple[int, int, int, int] | None:
 class Trace:
     """One item of a plot: a line, a scatter, stairs or a band.
 
-    ``kind`` is ``"line"``, ``"scatter"``, ``"stairs"`` or ``"shaded"`` (between ``y`` and
-    ``y2``). ``marker`` is an ``implot.MARKER_*`` name (``"circle"``, ``"cross"``...) or ``None``;
+    ``kind`` is ``"line"``, ``"scatter"``, ``"stairs"``, ``"shaded"`` (between ``y`` and
+    ``y2``), or ``"hline"`` / ``"vline"``: lines across the whole plot at the values in ``y`` /
+    ``x``. ``marker`` is an ``implot.MARKER_*`` name (``"circle"``, ``"cross"``...) or ``None``;
     ``edge`` is a marker's outline colour (default: ``colour``). ``dash`` is a :data:`DASHES`
     name or ``(on, off)`` pixels. A label starting ``##`` is not listed in the legend.
     """
@@ -87,15 +88,27 @@ def _marker(name: str | None) -> int:
     return getattr(implot, f"MARKER_{name.upper()}", implot.MARKER_CIRCLE)
 
 
+def _dash(dash: Any) -> tuple[float, float] | None:
+    """A :data:`DASHES` name or ``(on, off)`` pixels as ``(on, off)``; ``None`` is solid."""
+    return DASHES.get(dash) if isinstance(dash, str) else dash
+
+
 def draw(traces: Iterable[Trace]) -> None:
     """Draw *traces* into the current plot (between ``begin_plot`` and ``end_plot``)."""
     from emtk import implot
 
     for trace in traces:
         x, y = trace.get_data()
+        colour = rgba(trace.colour)
+        if trace.kind in ("hline", "vline"):
+            values = y if trace.kind == "hline" else x
+            if trace.visible and values.size:
+                implot.set_next_line_style(colour, trace.width, _dash(trace.dash))
+                flags = implot.INF_LINES_FLAGS_HORIZONTAL if trace.kind == "hline" else 0
+                implot.plot_inf_lines(trace.label, values, flags=flags)
+            continue
         if not trace.visible or x.size == 0 or x.size != y.size:
             continue
-        colour = rgba(trace.colour)
         if trace.kind == "shaded":
             y2 = np.asarray(trace.y2 if trace.y2 is not None else np.zeros_like(y), dtype=float)
             implot.set_next_fill_style(colour, trace.alpha)
@@ -108,8 +121,7 @@ def draw(traces: Iterable[Trace]) -> None:
             )
             implot.plot_scatter(trace.label, x, y)
             continue
-        dash = DASHES.get(trace.dash, trace.dash) if isinstance(trace.dash, str) else trace.dash
-        implot.set_next_line_style(colour, trace.width, dash)
+        implot.set_next_line_style(colour, trace.width, _dash(trace.dash))
         if trace.marker:
             implot.set_next_marker_style(
                 _marker(trace.marker), trace.marker_size, colour, 1.0, colour
