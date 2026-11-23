@@ -168,6 +168,7 @@ Status: ✅ done · 🚧 in-progress · ✏️ draft · 🌱 stub · 📋 planne
 
 # Unsorted (added by okf_lint)
 
+* ✏️ [PRD-164: Per-file averaged correlation as the default -- FCS, fFCS and full FCS of a split acquisition](prd-164.md) — The owner 2026-11-23: "the per file averaged fcs should become standard in chisurf". per_file becomes the default of the FCS correlator and of the core API (stacked stream by name), with a defined mean, standard error, per-segment curves, a recorded file selection and provenance; evidence and the open long-lag residual from the T4L filtered-FCS reproduction.
 * 🚧 [PRD-137: imp.bff as an independent core, with a connection layer to IMP](prd-137.md)
 * ✏️ [PRD-139: Should the IMP build of imp.bff leave IMP's in-tree tooling?](prd-139.md)
 * 🚧 [PRD-140: The diffusion solver's step count: a Krylov exponential instead of four thousand sweeps](prd-140.md)

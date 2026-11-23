@@ -17,6 +17,7 @@ class BurstFilterMode(str, Enum):
     KALMAN = "kalman"
     CUSUM = "cusum"
     TTTRLIB = "tttrlib"
+    LEE = "lee"
 
 
 @dataclass
@@ -72,6 +73,21 @@ class DeltaMacroTimeFilterSettings:
 
 
 @dataclass
+class LeeFilterSettings:
+    """Lee-filtered inter-photon-time burst search (the legacy Paris burstwise search).
+
+    ``m`` photons on each side of the filter window, ``s0`` and ``threshold`` in ms,
+    ``plus_minus`` photons added on each side of a burst. The minimum number of
+    photons (``BurstDetectionSettings.min_photons``) applies to the burst core.
+    """
+
+    m: int = 30
+    s0: float = 10.0
+    threshold: float = 0.1
+    plus_minus: int = 7
+
+
+@dataclass
 class TttrlibSearchSettings:
     """Settings for a burst search selected from tttrlib's registry.
 
@@ -101,6 +117,7 @@ class PhotonFilterSettings:
     kalman_filter: KalmanFilterSettings = field(default_factory=KalmanFilterSettings)
     cusum_filter: CusumFilterSettings = field(default_factory=CusumFilterSettings)
     tttrlib_search: TttrlibSearchSettings = field(default_factory=TttrlibSearchSettings)
+    lee_filter: LeeFilterSettings = field(default_factory=LeeFilterSettings)
     delta_macro_time_filter: DeltaMacroTimeFilterSettings = field(
         default_factory=DeltaMacroTimeFilterSettings
     )

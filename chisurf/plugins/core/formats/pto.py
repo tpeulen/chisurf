@@ -197,6 +197,37 @@ Full specification: doc/formats/pto.rst (container) and the PTO.MFDB profile
 (this layer) in the ChiSurf knowledge bundle, okf/specs/pto-mfdb.md.
 """
 
+#: The readme sections of a container whose instrument files are external sidecars.
+README_SIDECAR = """\
+RAW DATA: EXTERNAL FILES
+  The instrument files of this measurement are NOT embedded. They lie next to
+  this container (paths relative to it): each tttr_photon_stream object
+  records the file's relative path (_mmfdb_artifact.file_path, is_sidecar
+  'true'), size and SHA-256 (_mmfdb_artifact.checksum); verify a file against
+  that checksum before reading it. Calibration folders the analysis used are
+  linked the same way.
+
+WHAT IS NOT HERE
+  No compression. No encryption. The instrument files themselves (see above).
+
+"""
+
+def readme_text(sidecar: bool = False) -> str:
+    """The plain-text preamble of a container; *sidecar*: the instrument files are external,
+    and the readme says so instead of promising them inside."""
+    readme = README
+    if sidecar:
+        head, _, rest = readme.partition("RECOVERING THE ORIGINAL DATA")
+        _, _, tail = rest.partition("Full specification:")
+        readme = head + README_SIDECAR + "Full specification:" + tail
+    return readme.format(
+        profile=PROFILE,
+        profile_version=PROFILE_VERSION,
+        container=CONTAINER_FORMAT,
+        container_version=CONTAINER_FORMAT_VERSION,
+    )
+
+
 #: Instrument container suffix -> ``_mmfdb_artifact.data_format`` term. A
 #: suffix this does not know is carried as ``unknown`` rather than guessed at:
 #: the bytes round-trip either way, and a wrong term is worse than no term.
@@ -705,8 +736,8 @@ class Measurement:
 
         self = cls(handle, target)
         self._stamp_versions()
-        self._add_readme()
         use_sidecar = (raw_data == "sidecar") or bool(as_sidecar)
+        self._add_readme(sidecar=use_sidecar)
         if use_sidecar:
             self._record_sidecar_raw(raw_paths, artifact_kind)
         self._instrument_uid = self._add_instrument(first, artifact_kind, as_sidecar=use_sidecar)
@@ -2085,7 +2116,7 @@ class Measurement:
         self._text(0, _CONTAINER_DICTIONARY_VERSION, extension_dictionary_version())
         self._text(0, _CONTAINER_DICTIONARY_HASH, extension_dictionary_hash())
 
-    def _add_readme(self) -> int:
+    def _add_readme(self, sidecar: bool = False) -> int:
         """Write the plain-text preamble, before anything else.
 
         First on purpose. A container outlives the software that wrote it, and
@@ -2103,12 +2134,7 @@ class Measurement:
         int
             The object UID.
         """
-        text = README.format(
-            profile=PROFILE,
-            profile_version=PROFILE_VERSION,
-            container=CONTAINER_FORMAT,
-            container_version=CONTAINER_FORMAT_VERSION,
-        ).encode("ascii", "replace")
+        text = readme_text(sidecar).encode("ascii", "replace")
         uid = self._f.add("readme", "text", "README", text)
         if not uid:
             raise PtoMfdbError(f"could not write the preamble: {self._f.error()}")
