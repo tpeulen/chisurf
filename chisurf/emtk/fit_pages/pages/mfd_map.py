@@ -4,7 +4,7 @@ The map belongs with the other plots, not in the analysis dock beside the
 parameters: it is what you look at while fitting, it wants the room a plot tab
 gives it, and the dock is for controls.
 
-It is one chiplot panel showing the model's ``target`` array on the real axes
+It is one ``emtk.implot`` heatmap showing the model's ``target`` array on the real axes
 (``extent_source``: proximity ratio and ⟨t⟩, never bin indices), with two
 selectors drawn above it by emtk: the **channel** -- measured, model, residual,
 difference on the *same* axes and colour scale, which compares better than two
@@ -20,10 +20,9 @@ import inspect
 
 import numpy as np
 
-from chisurf import chiplot as cp
 from chisurf import logging
 from chisurf.core.support.i18n import tr
-from chisurf.emtk.fit_pages.pages import plotbase
+from chisurf.emtk.fit_pages.pages import native, plotbase
 
 #: The colormaps offered; the spec's default is added when it is not among them.
 COLORMAPS = ("inferno", "magma", "viridis", "plasma", "cividis", "gray", "RdBu_r")
@@ -55,13 +54,11 @@ class MfdMapPlot(plotbase.Plot):
         default = str(options.get("default_colormap", "inferno"))
         self.colormaps = list(COLORMAPS) if default in COLORMAPS else [default, *COLORMAPS]
         self.colormap = self._read_attr(options.get("colormap_attr"), default)
-        self.panel = cp.Panel()
-        self.panel.set_labels(bottom=options.get("x_label", "x"), left=options.get("y_label", "y"))
-        from chisurf.emtk.fit_pages.pages.emtk_page import PanelItem
-
-        self.panel_items = [PanelItem(self.panel, self.panel._canvas)]
-        self._image: cp.handles.Image | None = None
-        self._extent = None
+        #: The map (rows along y), its colour levels and its real-world ``(x0, x1, y0, y1)``.
+        self._image: np.ndarray | None = None
+        self.levels: tuple[float, float] = (0.0, 1.0)
+        self.extent: tuple[float, float, float, float] | None = None
+        self._reset_view = False
         self.update_all()
 
     # -- model binding --------------------------------------------------- #
@@ -106,8 +103,7 @@ class MfdMapPlot(plotbase.Plot):
         attr = self.options.get("colormap_attr")
         if attr and self.model is not None:
             setattr(self.model, attr, self.colormap)
-        if self._image is not None:
-            self._image.set_colormap(cp.to_colormap(self.colormap))
+        self.request_redraw()
 
     # -- drawing ---------------------------------------------------------- #
     def update_all(self, *args, **kwargs) -> None:
@@ -124,21 +120,16 @@ class MfdMapPlot(plotbase.Plot):
         extent = self._call(self.options.get("extent_source"))
         if extent is None:
             extent = (0.0, float(data.shape[1]), 0.0, float(data.shape[0]))
-        x0, x1, y0, y1 = (float(v) for v in extent)
-        rect = (x0, y0, x1 - x0, y1 - y0)
+        extent = tuple(float(v) for v in extent)
         finite = data[np.isfinite(data)]
         levels = (float(finite.min()), float(finite.max())) if finite.size else (0.0, 1.0)
         if levels[1] <= levels[0]:
             levels = (levels[0], levels[0] + 1.0)
-        if self._image is None:
-            self._image = self.panel.image(data, colormap=self.colormap, levels=levels, rect=rect)
-        else:
-            self._image.set_image(data)
-            self._image.set_levels(*levels)
-            self._image.set_rect(*rect)
-        if extent != self._extent:
-            self.panel.set_range(x=(x0, x1), y=(y0, y1), padding=0.0)
-            self._extent = extent
+        self._image, self.levels = data, levels
+        if extent != self.extent:
+            self.extent = extent
+            self._reset_view = True
+        self.request_redraw()
 
     def update(self, *args, **kwargs) -> None:
         """Redraw, then run the base-class update."""
@@ -146,8 +137,8 @@ class MfdMapPlot(plotbase.Plot):
         super().update(*args, **kwargs)
 
     def emtk_draw(self, box) -> None:
-        """The selectors above the map, then the map (inside an emtk frame)."""
-        from emtk import im
+        """The selectors above the map, then the map."""
+        from emtk import im, implot
 
         channels = self.channels()
         if channels:
@@ -173,4 +164,20 @@ class MfdMapPlot(plotbase.Plot):
         im.set_item_tooltip(tr("Colour scale of the map; the counts are unchanged."))
         if changed:
             self.set_colormap(self.colormaps[picked])
-        im.host_control("##mfd-map", self.panel_items[0])
+        if self._image is None or self.extent is None:
+            return
+        x0, x1, y0, y1 = self.extent
+        reset, self._reset_view = self._reset_view, False
+        with native.plot(
+            "##mfd-map",
+            x_label=self.options.get("x_label", "x"),
+            y_label=self.options.get("y_label", "y"),
+            flags=implot.FLAGS_NO_LEGEND,
+            x_limits=(x0, x1),
+            y_limits=(y0, y1),
+            reset_limits=reset,
+        ) as shown:
+            if shown:
+                native.heatmap(
+                    "##map", self._image, self.extent, levels=self.levels, colormap=self.colormap
+                )

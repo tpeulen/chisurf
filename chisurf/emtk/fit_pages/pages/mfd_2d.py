@@ -14,16 +14,14 @@ How many bursts survived the cut, and why the fractions are not populations, is
 three-line paragraph under the axes costs the curves the room they were given the
 tab for. It lives in the Info tab with the rest of the fit's provenance.
 
-Everything goes through :mod:`chisurf.chiplot`; nothing reaches past it to
-the renderer.
+Both are drawn in immediate mode with ``emtk.implot`` (:mod:`.native`).
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-from chisurf import chiplot as cp
-from chisurf.emtk.fit_pages.pages import plotbase
+from chisurf.emtk.fit_pages.pages import native, plotbase
 
 #: Measurement and model, in the two colours the rest of the application uses for
 #: "what was seen" and "what is claimed".
@@ -72,31 +70,14 @@ class MfdMarginalPlot(plotbase.Plot):
         """
         super().__init__(fit, parent=parent, **kwargs)
 
-        self.ratio_plot = self.add_panel()
-        self.micro_plot = self.add_panel()
-        self.ratio_plot.set_title("proximity ratio")
-        self.micro_plot.set_title("mean micro time")
-        self.ratio_plot.set_labels(bottom="N_R / (N_G + N_R)", left="bursts")
-        self.micro_plot.set_labels(bottom="⟨t⟩ / ns", left="bursts")
-        for plot in (self.ratio_plot, self.micro_plot):
-            # A ratio and a nanosecond have no unit to prefix, so an automatic SI
-            # prefix relabels the axis "(x0.001)" with ticks running to 400.
-            plot.set_si_prefix(x=False)
-            plot.grid(x=True, y=True, alpha=0.15)
-
-        self.ratio_data = self.ratio_plot.line(
-            [], [], pen=cp.to_pen(DATA_PEN, width=2), name="measured"
-        )
-        self.ratio_model = self.ratio_plot.line(
-            [], [], pen=cp.to_pen(MODEL_PEN, width=2), name="model"
-        )
-        self.micro_data = self.micro_plot.line(
-            [], [], pen=cp.to_pen(DATA_PEN, width=2), name="measured"
-        )
-        self.micro_model = self.micro_plot.line(
-            [], [], pen=cp.to_pen(MODEL_PEN, width=2), name="model"
-        )
-        self.ratio_plot.legend()
+        self.ratio_data = native.Trace("measured", colour=DATA_PEN, width=2.0)
+        self.ratio_model = native.Trace("model", colour=MODEL_PEN, width=2.0)
+        self.micro_data = native.Trace("measured", colour=DATA_PEN, width=2.0)
+        self.micro_model = native.Trace("model", colour=MODEL_PEN, width=2.0)
+        #: The x range of each marginal: the histogram's bin edges, not the curves' extent.
+        self.ratio_range: tuple[float, float] | None = None
+        self.micro_range: tuple[float, float] | None = None
+        self._reset_ranges = False
 
     def update_all(self, *args, **kwargs) -> None:
         """Redraw both marginals from the fit's current data and model."""
@@ -121,15 +102,41 @@ class MfdMarginalPlot(plotbase.Plot):
         self.micro_data.set_data(micro, observed.sum(axis=0))
         self.micro_model.set_data(micro, predicted.sum(axis=0))
 
-        # Ranges last: every ``set_data`` re-triggers the renderer's auto-range, so
-        # a range set earlier is replaced by whichever curve was drawn last.
-        self.ratio_plot.set_range(
-            x=(float(axes.ratio_edges[0]), float(axes.ratio_edges[-1])), padding=0.0
+        ranges = (
+            (float(axes.ratio_edges[0]), float(axes.ratio_edges[-1])),
+            (float(axes.micro_time_edges[0]), float(axes.micro_time_edges[-1])),
         )
-        self.micro_plot.set_range(
-            x=(float(axes.micro_time_edges[0]), float(axes.micro_time_edges[-1])),
-            padding=0.0,
-        )
+        if ranges != (self.ratio_range, self.micro_range):
+            self.ratio_range, self.micro_range = ranges
+            self._reset_ranges = True
+        self.request_redraw()
+
+    def emtk_draw(self, box) -> None:
+        """The proximity-ratio marginal above the mean-micro-time marginal."""
+        from emtk import im, implot
+
+        width, height = im.get_content_region_avail()
+        half = max((height - 8.0) / 2.0, 60.0)
+        reset, self._reset_ranges = self._reset_ranges, False
+        for plot_id, x_label, x_range, traces, legend in (
+            ("proximity ratio##mfd-ratio", "N_R / (N_G + N_R)", self.ratio_range,
+             (self.ratio_data, self.ratio_model), True),
+            ("mean micro time##mfd-micro", "⟨t⟩ / ns", self.micro_range,
+             (self.micro_data, self.micro_model), False),
+        ):
+            if reset:
+                implot.set_next_axis_to_fit(implot.AXIS_Y1)  # new data: its own count range
+            with native.plot(
+                plot_id,
+                (width, half),
+                x_label=x_label,
+                y_label="bursts",
+                flags=0 if legend else implot.FLAGS_NO_LEGEND,
+                x_limits=x_range,
+                reset_limits=reset,
+            ) as shown:
+                if shown:
+                    native.draw(traces)
 
     def update(self, *args, **kwargs) -> None:
         """Redraw, then run the base-class update."""

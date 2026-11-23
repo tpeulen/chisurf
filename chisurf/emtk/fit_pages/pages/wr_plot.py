@@ -3,8 +3,7 @@ from __future__ import annotations
 import numpy as np
 
 import chisurf.core.fitting
-from chisurf import chiplot as cp
-from chisurf.emtk.fit_pages.pages import plotbase
+from chisurf.emtk.fit_pages.pages import native, plotbase
 
 color_scheme = chisurf.core.settings.colors
 
@@ -31,32 +30,25 @@ class ResidualPlot(plotbase.Plot):
         super().__init__(fit, *args, **kwargs)
         self.data_x, self.data_y = None, None
 
-        curves = list()
         from chisurf.core.plotting import appearance
 
         lw = appearance.line_width()
-        self._colors: list[str] = []
-
-        p = self.add_panel()
-
-        try:
-            p.set_labels(left="w.res.")
-        except Exception:
-            pass
-
-        for i, f in enumerate(_member_fits(fit)):
-            color = chisurf.core.settings.colors[i % len(chisurf.core.settings.colors)]["hex"]
-            self._colors.append(color)
-            c = p.line([], [], pen=cp.to_pen(color, width=lw), name=f.data.name)
-            curves.append(c)
-        self.curves = curves
+        #: One residual trace per member fit, stacked by a constant offset (see update).
+        self.curves = [
+            native.Trace(
+                f.data.name,
+                colour=chisurf.core.settings.colors[i % len(chisurf.core.settings.colors)]["hex"],
+                width=lw,
+            )
+            for i, f in enumerate(_member_fits(fit))
+        ]
 
     def restyle(self, name: str = "") -> None:
         """Re-read the plot line width into every residual trace."""
         from chisurf.core.plotting import appearance
 
-        for curve, color in zip(self.curves, self._colors):
-            curve.set_pen(cp.to_pen(color, width=appearance.line_width()))
+        for curve in self.curves:
+            curve.width = appearance.line_width()
 
     def update(self, *args, **kwargs) -> None:
         super().update(*args, **kwargs)
@@ -68,3 +60,10 @@ class ResidualPlot(plotbase.Plot):
             w_res = fi.model.weighted_residuals
             x = np.arange(len(w_res))
             ci.set_data(x, w_res + i * 6)
+        self.request_redraw()
+
+    def emtk_draw(self, box) -> None:
+        """Draw the stacked residual traces."""
+        with native.plot("##weighted-residuals", y_label="w.res.") as shown:
+            if shown:
+                native.draw(self.curves)

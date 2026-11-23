@@ -169,7 +169,7 @@ def test_the_residual_page_restyles_too(model):
     plot = ResidualPlot(_simulated_fit())
     try:
         model.line_width = 6.0
-        assert all(curve.state["width"] == 6.0 for curve in plot.curves)
+        assert all(curve.width == 6.0 for curve in plot.curves)
     finally:
         plot.close()
 

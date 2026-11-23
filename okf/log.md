@@ -11,6 +11,8 @@
 - PRD-163 phase 2 started: DeerPrCIPlot drawn natively with emtk.implot (no chiplot); resume list in okf/prds/prd-163.md
 - PDA histograms plugin (pda_histogram): the PDA reader form as a tool taking photon streams and exported Burst IDs into S1S2 datasets of the PDA experiment; ndX Send selection to PDA routes there; Pda2cReader accepts a bare .pto container
 - PRD-163 gets OKF frontmatter (in-progress, phase-2) and an index entry; phase 1 marked done
+- Retired burst_pda: burst-wise PDA (window, run_pda, csc burst-pda fit, Burst Analysis 3.3, ALEX Suite step 8 and auto PDA, csc alex-suite pda) removed; cleanup moved to plugins/burst/burst_cleanup; Pda2cReader removed from the PDA experiment's Read data readers; pda_histogram gains Inputs, Help and a guided tour; guide 120 written, guides 11/66/117/118 and concepts updated
+- PRD-163 phase 2: wr_plot, lcurve, mfd_2d marginals and mfd_map drawn natively with emtk.implot through a shared pages/native.py helper (Trace, plot, heatmap); renders checked
 
 ## 2026-11-22
 

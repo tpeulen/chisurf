@@ -11,8 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from chisurf import chiplot as cp
-from chisurf.emtk.fit_pages.pages import plotbase
+from chisurf.emtk.fit_pages.pages import native, plotbase
 
 
 class LCurvePlot(plotbase.Plot):
@@ -23,20 +22,22 @@ class LCurvePlot(plotbase.Plot):
     def __init__(self, fit, **kwargs):
         """Build the log-log L-curve plot with a highlighted corner marker."""
         super().__init__(fit=fit, **kwargs)
-        self._pw = self.add_panel()
-        self._pw.set_log(x=True, y=True)
-        self._pw.grid(x=True, y=True, alpha=0.3)
-        self._pw.set_labels(bottom="residual ||K P - F||", left="roughness ||L P||")
-        self._curve = self._pw.line(
-            [],
-            [],
-            pen=cp.to_pen("#2f80ed", width=2),
-            symbol="o",
-            symbol_size=6,
-            symbol_brush="#2f80ed",
-            symbol_pen="w",
+        self._curve = native.Trace("L-curve", colour="#2f80ed", width=2.0, marker="circle")
+        self._corner = native.Trace(
+            "corner", colour="#ffd166", kind="scatter", marker="cross", marker_size=8.0, width=2.0
         )
-        self._corner = self._pw.scatter([], [], symbol="x", size=16, brush="#ffd166", pen="#ffd166")
+
+    def emtk_draw(self, box) -> None:
+        """Draw the L-curve in log-log space with its corner."""
+        with native.plot(
+            "##lcurve",
+            x_label="residual ||K P - F||",
+            y_label="roughness ||L P||",
+            log_x=True,
+            log_y=True,
+        ) as shown:
+            if shown:
+                native.draw((self._curve, self._corner))
 
     def _model(self):
         """Return the selected fit's model, or ``None``."""
@@ -56,6 +57,7 @@ class LCurvePlot(plotbase.Plot):
         if not data:
             self._curve.set_data([], [])
             self._corner.set_data([], [])
+            self.request_redraw()
             return
         rho = np.asarray(data.get("rho"), dtype=float)
         eta = np.asarray(data.get("eta"), dtype=float)
@@ -66,3 +68,4 @@ class LCurvePlot(plotbase.Plot):
             self._corner.set_data([rho[int(c)]], [eta[int(c)]])
         else:
             self._corner.set_data([], [])
+        self.request_redraw()

@@ -462,10 +462,10 @@ def test_the_marginal_plot_spans_the_axes_the_histogram_was_binned_on(fit):
     plot = MfdMarginalPlot(fit)
     plot.update_all()
 
-    ratio_range = plot.ratio_plot.get_range()[0]
+    ratio_range = plot.ratio_range
     assert ratio_range[0] == pytest.approx(0.0, abs=1e-6)
     assert ratio_range[1] == pytest.approx(1.0, abs=1e-6)
-    micro_range = plot.micro_plot.get_range()[0]
+    micro_range = plot.micro_range
     assert micro_range[1] > micro_range[0]
 
 
@@ -533,7 +533,7 @@ def test_no_module_here_imports_pyqtgraph_directly():
 def test_the_map_is_a_plot_not_a_form_section(fit):
     """The map belongs with the plots; the analysis dock is for controls.
 
-    It is a chiplot panel on the fit window's emtk surface, with the channel
+    It is an emtk.implot heatmap on the fit window's emtk surface, with the channel
     and colormap selectors above it and the real-world axes under it.
     """
     from chisurf.emtk.fit_pages.plots import resolve_plot_specs
@@ -578,7 +578,7 @@ def test_every_map_channel_stays_on_the_real_axes(fit):
             image = fit.model.mfd_image()
             # Row-major for this dock: (⟨t⟩, proximity ratio).
             assert image.shape == (41, 41)
-            (x0, x1), (y0, y1) = plot.panel._canvas._range["x"], plot.panel._canvas._range["y"]
+            x0, x1, y0, y1 = plot.extent
             assert x1 - x0 < 2.0, f"{channel}: view fell back to pixel coordinates"
             assert y1 - y0 < 20.0, f"{channel}: view fell back to pixel coordinates"
         return
