@@ -26,11 +26,19 @@ class LCurvePlot(plotbase.Plot):
         self._corner = native.Trace(
             "corner", colour="#ffd166", kind="scatter", marker="cross", marker_size=8.0, width=2.0
         )
+        self.panel = native.Panel(
+            self._render, lambda: native.trace_series((self._curve, self._corner))
+        )
+        self.panel_items = [self.panel]
 
     def emtk_draw(self, box) -> None:
         """Draw the L-curve in log-log space with its corner."""
+        self.panel.draw()
+
+    def _render(self, size) -> None:
         with native.plot(
             "##lcurve",
+            size,
             x_label="residual ||K P - F||",
             y_label="roughness ||L P||",
             log_x=True,

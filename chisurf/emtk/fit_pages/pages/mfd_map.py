@@ -59,6 +59,19 @@ class MfdMapPlot(plotbase.Plot):
         self.levels: tuple[float, float] = (0.0, 1.0)
         self.extent: tuple[float, float, float, float] | None = None
         self._reset_view = False
+        self.panel = native.Panel(
+            self._render,
+            lambda: (
+                native.heatmap_cells(
+                    self._image,
+                    self.extent,
+                    (self.options.get("x_label", "x"), self.options.get("y_label", "y")),
+                )
+                if self._image is not None and self.extent is not None
+                else []
+            ),
+        )
+        self.panel_items = [self.panel]
         self.update_all()
 
     # -- model binding --------------------------------------------------- #
@@ -164,12 +177,19 @@ class MfdMapPlot(plotbase.Plot):
         im.set_item_tooltip(tr("Colour scale of the map; the counts are unchanged."))
         if changed:
             self.set_colormap(self.colormaps[picked])
+        self.panel.draw()
+
+    def _render(self, size) -> None:
+        """The heatmap on the map's real axes."""
+        from emtk import implot
+
         if self._image is None or self.extent is None:
             return
         x0, x1, y0, y1 = self.extent
         reset, self._reset_view = self._reset_view, False
         with native.plot(
             "##mfd-map",
+            size,
             x_label=self.options.get("x_label", "x"),
             y_label=self.options.get("y_label", "y"),
             flags=implot.FLAGS_NO_LEGEND,

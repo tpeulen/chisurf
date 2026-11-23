@@ -156,6 +156,15 @@ class Residual2DPlot(plotbase.Plot):
         #: as the fit-range region does in LinePlot: ``[x0, y0, x1, y1]``, set on the first image.
         self._roi: list[float] | None = None
         self._reset_view = False
+        self.panel = native.Panel(
+            self._render,
+            lambda: (
+                native.heatmap_cells(self._image.T, self._extent)
+                if self._image is not None and self._extent is not None
+                else []
+            ),
+        )
+        self.panel_items = [self.panel]
 
         # The frame axis may be named by the caller: an image stack indexes
         # frames, a correlation carpet frame lags ("Frame lag Δ").
@@ -495,6 +504,9 @@ class Residual2DPlot(plotbase.Plot):
 
     def emtk_draw(self, box) -> None:
         """The image, the draggable selection and the fit-quality label."""
+        self.panel.draw()
+
+    def _render(self, size) -> None:
         from emtk import im, implot
 
         if self._image is None or self._extent is None:
@@ -503,6 +515,7 @@ class Residual2DPlot(plotbase.Plot):
         reset, self._reset_view = self._reset_view, False
         with native.plot(
             "##residual-2d",
+            size,
             flags=implot.FLAGS_NO_LEGEND,
             x_limits=(view[0], view[1]),
             y_limits=(view[2], view[3]),

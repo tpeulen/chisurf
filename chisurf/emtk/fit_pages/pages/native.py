@@ -10,6 +10,9 @@ Example::
         with native.plot("##lcurve", x_label="rho", y_label="eta", log_x=True) as shown:
             if shown:
                 native.draw(self.traces)
+
+A plot the fit window's right-click menu should offer (export as CSV or image, auto-range, the
+page's own entries) is drawn through a :class:`Panel`, listed in the page's ``panel_items``.
 """
 
 from __future__ import annotations
@@ -20,7 +23,7 @@ from typing import Any, Iterable, Iterator
 
 import numpy as np
 
-__all__ = ["Trace", "colormap_colours", "draw", "heatmap", "plot", "rgba"]
+__all__ = ["Panel", "Trace", "colormap_colours", "draw", "heatmap", "plot", "rgba"]
 
 
 def rgba(colour: Any) -> tuple[int, int, int, int] | None:
@@ -122,19 +125,29 @@ def plot(
     x_limits: tuple[float, float] | None = None,
     y_limits: tuple[float, float] | None = None,
     reset_limits: bool = False,
+    panel: Panel | None = None,
 ) -> Iterator[bool]:
     """One ``implot`` plot filling *size* (default: the space left); yields whether it is shown.
 
     *x_limits* / *y_limits* are applied the first time the plot is drawn, after which the user's
     zoom wins; *reset_limits* applies them again this frame (new data with a new extent).
+    *panel* (default: the :class:`Panel` being drawn, if any) learns where the plot is and
+    carries out an *Auto-range* asked for from its menu.
     """
     from emtk import im, implot
 
+    panel = panel if panel is not None else _drawing
     if size is None:
         size = im.get_content_region_avail()
+    if panel is not None and panel._fit_next:
+        panel._fit_next = False
+        reset_limits = False
+        implot.set_next_axes_to_fit()
     shown = implot.begin_plot(plot_id, (float(size[0]), float(size[1])), int(flags))
     try:
         if shown:
+            if panel is not None:
+                panel.box = (*implot.get_plot_pos(), *implot.get_plot_size())
             implot.setup_axes(x_label or None, y_label or None)
             if log_x:
                 implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
@@ -148,6 +161,163 @@ def plot(
     finally:
         if shown:
             implot.end_plot()
+
+
+#: The :class:`Panel` whose :meth:`Panel.draw` is running (what :func:`plot` reports to).
+_drawing: Panel | None = None
+
+
+class Panel:
+    """One plot as the fit window's right-click menu sees it.
+
+    The menu (:mod:`chisurf.emtk.fit_pages.surface`) finds the panel under the pointer through
+    the page's ``panel_items`` and offers *Export data as CSV*, *Export image*, *Auto-range* and
+    the panel's ``menu`` entries -- the contract of a chiplot panel's ``PanelItem``.
+
+    Parameters
+    ----------
+    render : callable
+        ``render(size)`` draws the plot (one :func:`plot` block) into the current window.
+    series : callable, optional
+        ``series()`` -> iterable of ``(name, x, y)`` (two columns) or ``(name, values)``
+        (one) for the CSV; default: no columns.
+    menu : sequence of (str, callable), optional
+        The page's own menu entries.
+    """
+
+    canvas = None
+
+    def __init__(self, render, series=None, menu=()) -> None:
+        self.render = render
+        self.series = series
+        self._extra_menu_actions = list(menu)
+        #: Where the plot area was drawn last frame, ``(x, y, w, h)``; ``None``: not shown.
+        self.box: tuple[float, float, float, float] | None = None
+        #: The size the whole plot (axes and title included) was last drawn at.
+        self.frame_size: tuple[float, float] | None = None
+        self._fit_next = False
+
+    @property
+    def plot(self) -> Panel:
+        """What the menu acts on: the panel itself."""
+        return self
+
+    def draw(self, size: tuple[float, float] | None = None) -> None:
+        """Draw the plot at *size* (default: the space left)."""
+        global _drawing
+        from emtk import im
+
+        if size is None:
+            size = im.get_content_region_avail()
+        previous, _drawing = _drawing, self
+        self.box = None
+        self.frame_size = (float(size[0]), float(size[1]))
+        try:
+            self.render((float(size[0]), float(size[1])))
+        finally:
+            _drawing = previous
+
+    def contains(self, px: float, py: float) -> bool:
+        """Whether a point is inside the plot as last drawn."""
+        if self.box is None:
+            return False
+        x, y, w, h = self.box
+        return x <= px < x + w and y <= py < y + h
+
+    def autoscale(self, **_kwargs) -> Panel:
+        """Fit the axes to the data on the next frame."""
+        self._fit_next = True
+        return self
+
+    def add_menu_action(self, label: str, callback) -> None:
+        """Offer *callback* as *label* in the right-click menu."""
+        self._extra_menu_actions.append((label, callback))
+
+    def export_csv(self, path: str) -> None:
+        """Write every series as ``<name> x`` / ``<name> y`` columns, padded with blanks."""
+        import csv
+
+        columns: list[tuple[str, np.ndarray]] = []
+        for item in self.series() if self.series is not None else ():
+            if len(item) == 2:
+                columns.append((str(item[0]), np.asarray(item[1]).ravel()))
+                continue
+            name, x, y = item
+            columns.append((f"{name} x", np.asarray(x).ravel()))
+            columns.append((f"{name} y", np.asarray(y).ravel()))
+        rows = max((c.size for _, c in columns), default=0)
+        with open(path, "w", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow([header for header, _ in columns])
+            for i in range(rows):
+                writer.writerow([c[i] if i < c.size else "" for _, c in columns])
+
+    def export_size(self) -> tuple[int, int]:
+        """The size the plot is shown at (a default when it has not been drawn)."""
+        if self.frame_size is None:
+            return 700, 420
+        return max(int(self.frame_size[0]), 200), max(int(self.frame_size[1]), 120)
+
+    def export_image(self, path: str, *, width: int | None = None) -> None:
+        """Save the plot as an image drawn on emtk's CPU rasteriser; the suffix picks the format.
+
+        Raises
+        ------
+        OSError
+            When the file could not be written.
+        """
+        from emtk import im
+        from emtk.app import ImApp
+        from emtk.pil_painter import PilPainter
+        from emtk.scaled_painter import ScaledPainter
+
+        from emtk.flags import StyleVar, WindowFlags
+
+        w, h = self.export_size()
+        box, frame_size = self.box, self.frame_size
+
+        def gui() -> None:
+            im.push_style_var(StyleVar.WINDOW_PADDING, (0.0, 0.0))
+            im.push_style_var(StyleVar.WINDOW_BORDER_SIZE, 0.0)
+            im.begin("##export", (0.0, 0.0, float(w), float(h)), WindowFlags.NO_DECORATION)
+            self.draw((float(w), float(h)))
+            im.end()
+            im.pop_style_var(2)
+
+        app = ImApp(gui)
+        scale = float(width) / max(w, 1) if width else 1.0
+        painter = None
+        try:
+            for _ in range(3):  # the first frames settle the layout and the axes' fit
+                painter = PilPainter(max(int(w * scale), 1), max(int(h * scale), 1))
+                target = painter if scale == 1.0 else ScaledPainter(painter, scale)
+                app.draw(target, 0.0, 0.0, float(w), float(h))
+        finally:
+            self.box, self.frame_size = box, frame_size
+        frame = painter.frame
+        if str(path).lower().endswith((".jpg", ".jpeg", ".bmp")):
+            frame = frame.convert("RGB")
+        frame.save(str(path))
+
+
+def trace_series(traces: Iterable[Trace]):
+    """``(name, x, y)`` of every trace with data, for :class:`Panel` ``series``."""
+    return [
+        (t.label.split("##")[0] or t.label, *t.get_data()) for t in traces if t.get_data()[0].size
+    ]
+
+
+def heatmap_cells(data: Any, extent: tuple[float, float, float, float], names=("x", "y")):
+    """One row per cell of *data* (rows along y): its centre and value, for the CSV."""
+    values = np.asarray(data, dtype=float)
+    if values.ndim != 2 or not values.size:
+        return []
+    rows, cols = values.shape
+    x0, x1, y0, y1 = extent
+    xs = x0 + (np.arange(cols) + 0.5) * (x1 - x0) / cols
+    ys = y0 + (np.arange(rows) + 0.5) * (y1 - y0) / rows
+    gx, gy = np.meshgrid(xs, ys)
+    return [(names[0], gx), (names[1], gy), ("value", values)]
 
 
 def colormap_colours(name: str, n: int = 32) -> list[tuple[int, int, int]]:

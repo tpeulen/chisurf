@@ -42,6 +42,8 @@ class ResidualPlot(plotbase.Plot):
             )
             for i, f in enumerate(_member_fits(fit))
         ]
+        self.panel = native.Panel(self._render, lambda: native.trace_series(self.curves))
+        self.panel_items = [self.panel]
 
     def restyle(self, name: str = "") -> None:
         """Re-read the plot line width into every residual trace."""
@@ -64,6 +66,9 @@ class ResidualPlot(plotbase.Plot):
 
     def emtk_draw(self, box) -> None:
         """Draw the stacked residual traces."""
-        with native.plot("##weighted-residuals", y_label="w.res.") as shown:
+        self.panel.draw()
+
+    def _render(self, size) -> None:
+        with native.plot("##weighted-residuals", size, y_label="w.res.") as shown:
             if shown:
                 native.draw(self.curves)

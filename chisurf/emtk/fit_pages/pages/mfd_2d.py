@@ -78,6 +78,16 @@ class MfdMarginalPlot(plotbase.Plot):
         self.ratio_range: tuple[float, float] | None = None
         self.micro_range: tuple[float, float] | None = None
         self._reset_ranges = False
+        self._reset = {"ratio": False, "micro": False}
+        self.ratio_panel = native.Panel(
+            lambda size: self._render_marginal("ratio", size),
+            lambda: native.trace_series((self.ratio_data, self.ratio_model)),
+        )
+        self.micro_panel = native.Panel(
+            lambda size: self._render_marginal("micro", size),
+            lambda: native.trace_series((self.micro_data, self.micro_model)),
+        )
+        self.panel_items = [self.ratio_panel, self.micro_panel]
 
     def update_all(self, *args, **kwargs) -> None:
         """Redraw both marginals from the fit's current data and model."""
@@ -117,26 +127,40 @@ class MfdMarginalPlot(plotbase.Plot):
 
         width, height = im.get_content_region_avail()
         half = max((height - 8.0) / 2.0, 60.0)
-        reset, self._reset_ranges = self._reset_ranges, False
-        for plot_id, x_label, x_range, traces, legend in (
-            ("proximity ratio##mfd-ratio", "N_R / (N_G + N_R)", self.ratio_range,
-             (self.ratio_data, self.ratio_model), True),
-            ("mean micro time##mfd-micro", "⟨t⟩ / ns", self.micro_range,
-             (self.micro_data, self.micro_model), False),
-        ):
-            if reset:
-                implot.set_next_axis_to_fit(implot.AXIS_Y1)  # new data: its own count range
-            with native.plot(
-                plot_id,
-                (width, half),
-                x_label=x_label,
-                y_label="bursts",
-                flags=0 if legend else implot.FLAGS_NO_LEGEND,
-                x_limits=x_range,
-                reset_limits=reset,
-            ) as shown:
-                if shown:
-                    native.draw(traces)
+        if self._reset_ranges:
+            self._reset_ranges = False
+            self._reset = {"ratio": True, "micro": True}
+        self.ratio_panel.draw((width, half))
+        self.micro_panel.draw((width, half))
+
+    def _render_marginal(self, which: str, size) -> None:
+        """One marginal: measured and model on the histogram's x range."""
+        from emtk import implot
+
+        if which == "ratio":
+            plot_id, x_label, x_range = (
+                "proximity ratio##mfd-ratio",
+                "N_R / (N_G + N_R)",
+                self.ratio_range,
+            )
+            traces, flags = (self.ratio_data, self.ratio_model), 0
+        else:
+            plot_id, x_label, x_range = "mean micro time##mfd-micro", "⟨t⟩ / ns", self.micro_range
+            traces, flags = (self.micro_data, self.micro_model), implot.FLAGS_NO_LEGEND
+        reset, self._reset[which] = self._reset[which], False
+        if reset:
+            implot.set_next_axis_to_fit(implot.AXIS_Y1)  # new data: its own count range
+        with native.plot(
+            plot_id,
+            size,
+            x_label=x_label,
+            y_label="bursts",
+            flags=flags,
+            x_limits=x_range,
+            reset_limits=reset,
+        ) as shown:
+            if shown:
+                native.draw(traces)
 
     def update(self, *args, **kwargs) -> None:
         """Redraw, then run the base-class update."""

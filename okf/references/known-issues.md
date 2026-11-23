@@ -4,6 +4,18 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## The all-models fit-window page sweep cannot run: its GUI probe was deleted (found 2026-11-23)
+
+status: open. `test/gui/test_fit_window_pages_all_models.py` (slow, `--run-slow`) runs
+`python -m test.gui.fit_window_page_probe` per catalogued model, but that module was removed in
+`a38b9c5df` ("retire the Qt widget tests under test/gui"). Every case dies with
+`FileNotFoundError: .../<case>.json` (the child exits "No module named ..."), so the sweep has
+silently checked nothing since. Re-derive: `pytest test/gui/test_fit_window_pages_all_models.py
+--run-slow -k "case0"`. Fix: an emtk-only probe that loads `science-<case>.cs.pto` (the producer
+`test.project.scientific_catalogue_probe` still works), builds each plot spec's page and checks
+`emtk_page.page_body(page)` draws and lists `panel_items` -- no Qt main window needed now. Until
+then the per-page guards are `test/gui/test_native_fit_pages.py` and the page tests per model.
+
 ## Red reference G from Alexa647 ~6 % high: the tail starts before the dye depolarised (found 2026-11-23)
 
 status: open. `burst_analysis.samples._tail_region` starts the tail a fixed 1.5 ns after the

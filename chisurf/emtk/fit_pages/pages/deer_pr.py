@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from chisurf.emtk.fit_pages.pages import plotbase
+from chisurf.emtk.fit_pages.pages import native, plotbase
 
 
 class DeerPrCIPlot(plotbase.Plot):
@@ -24,6 +24,19 @@ class DeerPrCIPlot(plotbase.Plot):
         empty = np.empty(0)
         #: The distance grid and the best, lower and upper P(r), in the order they are drawn.
         self.r = self.best = self.lo = self.hi = empty
+        self.panel = native.Panel(
+            self._render,
+            lambda: (
+                [
+                    ("P(r)", self.r, self.best),
+                    ("lower", self.r, self.lo),
+                    ("upper", self.r, self.hi),
+                ]
+                if self.r.size
+                else []
+            ),
+        )
+        self.panel_items = [self.panel]
 
     def _model(self):
         """Return the selected fit's model, or ``None``."""
@@ -42,20 +55,19 @@ class DeerPrCIPlot(plotbase.Plot):
 
     def emtk_draw(self, box) -> None:
         """Bring the band up to date if the fit changed, then draw the plot."""
-        from emtk import im, implot
-
         if getattr(self, "_stale", True):
             self.recompute()
-        width, height = im.get_content_region_avail()
-        if not implot.begin_plot("##deer-pr-ci", (width, height)):
-            return
-        implot.setup_axes("r (Å)", "P(r)")
-        if self.r.size:
-            implot.set_next_fill_style((47, 128, 237, 255), 0.27)
-            implot.plot_shaded("95% CI", self.r, self.lo, self.hi)
-            implot.set_next_line_style((47, 128, 237, 255), 2.0)
-            implot.plot_line("P(r)", self.r, self.best)
-        implot.end_plot()
+        self.panel.draw()
+
+    def _render(self, size) -> None:
+        from emtk import implot
+
+        with native.plot("##deer-pr-ci", size, x_label="r (Å)", y_label="P(r)") as shown:
+            if shown and self.r.size:
+                implot.set_next_fill_style((47, 128, 237, 255), 0.27)
+                implot.plot_shaded("95% CI", self.r, self.lo, self.hi)
+                implot.set_next_line_style((47, 128, 237, 255), 2.0)
+                implot.plot_line("P(r)", self.r, self.best)
 
     def recompute(self) -> None:
         """Run the bootstrap and set the band."""
