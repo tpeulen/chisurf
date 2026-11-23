@@ -524,18 +524,39 @@ def _vv_vh(paths: Iterable[str | Path], setup: Mapping, info: Mapping) -> tuple[
     return vv, vh, dt_ns
 
 
+def _rise_start(total: np.ndarray, lo: int, peak: int) -> int:
+    """The first bin of the rise of a decay (*total*: VV + VH) in ``[lo, peak]``.
+
+    The level before the pulse is the median of the first quarter of ``[lo, peak)``; walking
+    back from the peak, the rise starts after the last bin within five Poisson deviations of it.
+    Not a fixed time before the peak: a broad IRF or a slow rise starts the decay well over a
+    nanosecond before its maximum, and a background window reaching into it takes fluorescence
+    for background (Rh110 on a 80 ps grid: 3270 instead of 160 counts per bin).
+    """
+    if peak - lo < 4:
+        return lo
+    base = float(np.median(total[lo:lo + max(3, (peak - lo) // 4)]))
+    threshold = base + 5.0 * math.sqrt(max(base, 1.0))
+    below = np.nonzero(total[lo:peak] <= threshold)[0]
+    return lo + int(below[-1]) + 1 if below.size else lo
+
+
 def _tail_region(
-    vv: np.ndarray, gate: tuple[int, int], dt_ns: float, tail_offset_ns: float
+    vv: np.ndarray, gate: tuple[int, int], dt_ns: float, tail_offset_ns: float,
+    vh: np.ndarray | None = None,
 ) -> tuple[list[float], list[float] | None]:
     """The tail-matching region (bins) of a reference decay and the background region before
-    its rise (``None`` when the gate leaves too little room before the pulse)."""
+    its rise (``None`` when the gate leaves too little room before the pulse).
+
+    The rise is found in VV + VH (*vh* when given): the VH channel may start rising first."""
     lo, hi = gate
     part = vv[lo:hi]
     peak = lo + int(np.argmax(part))
     step = max(1, int(math.ceil(tail_offset_ns / max(dt_ns, 1e-9))))
     background = None
     floor = 0.0
-    pre_end = peak - max(2, int(math.ceil(1.0 / max(dt_ns, 1e-9))))
+    total = vv if vh is None else vv + vh[: vv.size]
+    pre_end = _rise_start(total, lo, peak) - 2
     if pre_end - lo >= 10:
         background = [float(lo), float(pre_end)]
         floor = float(np.mean(vv[lo:pre_end]))
@@ -609,7 +630,7 @@ def _g_of(vv, vh, dt_ns, info, setup, tail_offset_ns, calculate_g_factor_core) -
     gate = _gate(info, _binning(setup), vv.size)
     if vv[gate[0]:gate[1]].sum() <= 0:
         return None
-    region, background = _tail_region(vv, gate, dt_ns, tail_offset_ns)
+    region, background = _tail_region(vv, gate, dt_ns, tail_offset_ns, vh)
     result = calculate_g_factor_core(
         vv, vh, region, use_bg=background is not None, bg_region_bounds=background
     )

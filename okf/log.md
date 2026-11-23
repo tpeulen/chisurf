@@ -15,6 +15,7 @@
 - PRD-163 phase 2: wr_plot, lcurve, mfd_2d marginals and mfd_map drawn natively with emtk.implot through a shared pages/native.py helper (Trace, plot, heatmap); renders checked
 - Burst IDs datasets: the Datasets tooltip summarises the selection (source run, bursts selected of the table, gates, operation, software; selection_provenance.burst_selection_tooltip, cached per container mtime) and double-click opens the Table Viewer with burst_selection_details (selection, display filter, PTO provenance and lineage, one row per burst); Save > Burst IDs exports are named after their gates
 - PRD-163 phase 2: Residual2DPlot (residual_image) drawn natively: heatmap, drag_rect selection drawn as outline (DragRect's 25% fill tinted the colour scale), chi2/DW label; ROI pixel-vs-axis mapping bug recorded in prd-163
+- Reference G factor: the background window ends before the rise of VV+VH (not 1 ns before the peak) and G is the ratio of the summed tail counts (not the mean of per-bin ratios). On TP_20261120_HBDNA_AP Rh110 the old path gave G=2.30+-1.43 (background 3270 instead of 160 counts/bin) instead of 1.61+-0.04, which pushed every burst's r Scatter about 0.1 low, to negative values; tttrlib's fit23 r_scatter itself matches the fit2x reference exactly. Red Alexa647 G stays ~6 % high (tail starts too early) - known issue ([reference dye calibration](../docs/concepts/reference_dye_calibration.md), [known issues](references/known-issues.md)).
 
 ## 2026-11-22
 

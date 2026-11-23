@@ -258,7 +258,8 @@ PLANTED_G, PLANTED_BACKGROUND = 1.2, 3.0
 
 
 def tail_g(vv, vh, region, background_region=None):
-    """G by tail matching (no shift): the mean valid VV/VH ratio over ``region``, background-corrected if asked."""
+    """G by tail matching (no shift): the summed VV over the summed VH counts of ``region``,
+    background-subtracted if asked (the mean of per-bin ratios runs high on a noisy tail)."""
     full_vv, full_vh = np.asarray(vv, float), np.asarray(vh, float)
     lo, hi = (int(round(v)) for v in region)
     vv, vh = full_vv[lo:hi], full_vh[lo:hi]
@@ -266,11 +267,8 @@ def tail_g(vv, vh, region, background_region=None):
     if background_region is not None:
         b0, b1 = (int(round(v)) for v in background_region)
         bg = (float(np.mean(full_vv[b0:b1])), float(np.mean(full_vh[b0:b1])))
-        vv, vh = np.maximum(vv - bg[0], 0.0), np.maximum(vh - bg[1], 0.0)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        ratio = vv / vh
-    ratio = ratio[np.isfinite(ratio) & (ratio > 0)]
-    return float(np.mean(ratio)), bg
+        vv, vh = vv - bg[0], vh - bg[1]
+    return float(np.sum(vv) / np.sum(vh)), bg
 
 
 def model_with(files, **settings):
@@ -353,7 +351,7 @@ def test_batch_rows_use_the_calibration_and_rank_the_planted_rotations(files):
     assert first["r_ss"] < second["r_ss"] and first["r_inf"] < second["r_inf"]
     for row, result in zip(native.batch_rows(), native.batch_results):
         assert row["file"] == Path(result["file"]).name
-        assert list(map(float, row["region"].split("-"))) == native.region
+        assert list(map(float, row["region"].split(":"))) == native.region
         assert float(row["r_inf"]) == pytest.approx(result["r_inf"], abs=1e-4)
         assert float(row["g_factor"]) == pytest.approx(result["g_factor"], abs=5e-5)
     snapshot = native.batch_snapshot()
@@ -624,10 +622,11 @@ def test_vv_vh_ratio_plot_and_g_baseline(ui, files, tmp_path):
     assert len(series) > 0
     label, data = series[0]
     assert "ratio_raw" in data and "ratio_corrected" in data
-    # In the tail region, corrected ratio plateau equals calibrated G factor
+    # In the tail region, the corrected ratio's plateau is the calibrated G factor (the summed
+    # counts' ratio; the per-bin ratios scatter about it)
     tail_start, tail_stop = int(m.region[0]), int(m.region[1])
     tail_ratios = data["ratio_corrected"][tail_start:tail_stop]
-    assert np.nanmean(tail_ratios) == pytest.approx(m.g_factor, rel=1e-3)
+    assert np.nanmedian(tail_ratios) == pytest.approx(m.g_factor, rel=0.03)
 
     # Test toggles
     assert ui.app.show_ratio_raw is True

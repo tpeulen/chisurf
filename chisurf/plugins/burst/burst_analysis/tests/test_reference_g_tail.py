@@ -1,0 +1,57 @@
+"""The G factor of a fast-rotating reference dye on a slow-rising decay.
+
+A measured Rh110 reference (80 ps bins) rose from bin 14 and peaked at bin 36. The background
+window ended 1 ns before the peak, so it took the rise for background (3270 instead of 160
+counts per bin); the mean of the per-bin VV/VH ratios over the over-subtracted tail then gave
+G = 2.30 instead of the 1.61 of the summed counts, and every burst's scatter-corrected
+anisotropy fell by about 0.1, to negative values.
+"""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from chisurf.plugins.burst.burst_analysis import samples
+from chisurf.plugins.vv_vh_g_factor.core.calculations import calculate_g_factor_core
+
+G, N, DT = 1.6, 250, 0.08
+
+
+def _reference(seed=0):
+    """Poisson VV / VH decays of a depolarised dye (tau 4 ns) behind a broad, slow IRF that
+    starts rising ~1.7 ns before the decay's maximum, on a flat background."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(N) * DT
+    irf = np.exp(-0.5 * ((t - 3.0) / 0.45) ** 2)
+    decay = np.convolve(irf, np.exp(-t / 4.0))[:N]
+    decay *= 6e4 / decay.max()
+    vh = rng.poisson(decay / (1 + G) + 80).astype(float)
+    vv = rng.poisson(decay * G / (1 + G) + 150).astype(float)
+    return vv, vh
+
+
+def test_the_background_window_ends_before_the_rise():
+    vv, vh = _reference()
+    _region, background = samples._tail_region(vv, (0, N), DT, 1.5, vh)
+    assert background is not None
+    stop = int(background[1])
+    # no fluorescence in the background: its mean is the flat floor, not the rise
+    assert np.mean(vv[:stop]) < 150 + 5 * math.sqrt(150), np.mean(vv[:stop])
+
+
+def test_the_reference_g_is_the_ratio_of_the_tail_counts():
+    vv, vh = _reference()
+    region, background = samples._tail_region(vv, (0, N), DT, 1.5, vh)
+    result = calculate_g_factor_core(vv, vh, region, use_bg=True, bg_region_bounds=background)
+    assert abs(result["g_factor"] - G) < 0.03, result["g_factor"]
+
+
+def test_noisy_tail_bins_do_not_bias_the_g_factor():
+    # deep in the tail VH holds a few photons per bin: the mean of per-bin ratios runs high
+    rng = np.random.default_rng(1)
+    vh = rng.poisson(np.full(400, 3.0)).astype(float)
+    vv = rng.poisson(np.full(400, 3.0 * G)).astype(float)
+    result = calculate_g_factor_core(vv, vh, [0, 399])
+    assert abs(result["g_factor"] - G) < 0.1, result["g_factor"]

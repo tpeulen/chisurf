@@ -70,6 +70,8 @@ on a signal-free stretch when the pre-pulse level matters: the table then shows 
 background of each channel. **VH shift** moves the VH axis by fractional bins; **Flip VV/VH** swaps the
 channels of a file written the other way round. **Manual G** replaces the calculated value by one you type.
 
+$G$ is the ratio of the summed VV and VH counts in the selected tail (background-subtracted when
+ticked), not the mean of the per-bin ratios, which runs high where the tail nears the background.
 The **G SD** and **G corrected SD** rows retain the spread of the valid
 per-bin ratios in the selected tail. Background levels for VV and VH are
 reported separately. **Fast reference**, **Slow reference**, **Raw**,

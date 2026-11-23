@@ -146,6 +146,30 @@ def compute_background_levels(
     return bg_parallel_avg, bg_perpendicular_avg
 
 
+def _ratio_of_sums(parallel: np.ndarray, perpendicular: np.ndarray) -> float | None:
+    """The G factor of a tail region: the ratio of its summed VV and VH counts.
+
+    Not the mean of the per-bin ratios: where the tail approaches the background a bin's VH
+    count is a few photons, its ratio scatters by a factor of several, and the mean of such
+    ratios is biased high (a reference dye whose summed ratio is 1.6 averaged to 2.3).
+
+    Parameters
+    ----------
+    parallel, perpendicular : np.ndarray
+        The VV and VH counts of the tail region, background-subtracted where requested.
+
+    Returns
+    -------
+    float or None
+        ``sum(parallel) / sum(perpendicular)``; ``None`` when the VH sum is not positive.
+    """
+    den = float(np.sum(perpendicular))
+    if not np.isfinite(den) or den <= 0:
+        return None
+    value = float(np.sum(parallel)) / den
+    return value if np.isfinite(value) and value > 0 else None
+
+
 def calculate_g_factor_core(
     parallel_data: list[float] | np.ndarray,
     perpendicular_data: list[float] | np.ndarray,
@@ -252,7 +276,7 @@ def calculate_g_factor_core(
     valid_g_factors_uncorrected = g_factors_uncorrected[valid_indices_uncorrected]
 
     if len(valid_g_factors_uncorrected) > 0:
-        g_factor_uncorrected = float(np.mean(valid_g_factors_uncorrected))
+        g_factor_uncorrected = _ratio_of_sums(parallel_region, perpendicular_region)
         g_factor_stddev_uncorrected = float(np.std(valid_g_factors_uncorrected))
     else:
         g_factor_uncorrected = None
@@ -317,7 +341,11 @@ def calculate_g_factor_core(
         valid_g_factors_corrected = g_factors_corrected[valid_indices_corrected]
 
         if len(valid_g_factors_corrected) > 0:
-            g_factor_corrected = float(np.mean(valid_g_factors_corrected))
+            # the unclipped background-subtracted counts: clipping the noisy tail bins at zero
+            # biases the sums up, and the bins that went negative count as much as the others
+            g_factor_corrected = _ratio_of_sums(
+                parallel_region - bg_parallel_avg, perpendicular_region - bg_perpendicular_avg
+            )
             g_factor_stddev_corrected = float(np.std(valid_g_factors_corrected))
 
         logger.debug(

@@ -4,6 +4,24 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## Red reference G from Alexa647 ~6 % high: the tail starts before the dye depolarised (found 2026-11-23)
+
+status: open. `burst_analysis.samples._tail_region` starts the tail a fixed 1.5 ns after the
+peak. Alexa647 (TP_20261120_HBDNA_AP, `Alexa647_2.ptu`, chs 2/1, gate 250:500) still carries
+polarisation there: background-subtracted VV/VH sums are 2.67 (bins 300-313), 2.19 (313-330),
+then a plateau 2.02 / 2.01 (330-358, 358-400); the calibration's region 313:358 gives 2.14.
+Re-derive: `samples._vv_vh` on that file, ratio of sums per window. Fix direction: start the tail
+where the per-window ratio stops falling (a plateau test), not at a fixed offset; Rh110 (green)
+is unaffected (flat 1.61 from 1 ns on).
+
+## VV/VH G-factor batch test expects no "add" button on the batch list (found 2026-11-23)
+
+status: open, predates the G-estimator change (red on a clean HEAD worktree).
+`vv_vh_g_factor/test/test_emtk_vv_vh_g_factor.py::test_batch_input_queues_and_selected_remove_and_clear_are_real_actions`
+asserts `batch_files.add` is absent ("the batch comes from the workspace"), but the GUI draws
+it. Either the `path_list` section now always shows add, or the view spec gained it; left to the
+owner of the batch-input design.
+
 ## H2MM adds a sub-microsecond state on simulated single-species bursts (found 2026-11-16)
 
 status: open. `burst_h2mm.core.analysis.analyze` (engine `em`, BIC, 1-4 states, 2 restarts) on

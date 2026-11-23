@@ -44,11 +44,18 @@ $r(t) = r_0 e^{-t/\rho}$ has vanished in the tail of the decay ($t \gg \rho$, Rh
 $\rho \approx 0.2$ ns against $\tau \approx 4$ ns), where the emitted intensities are equal and
 the detected ones differ only by the efficiencies:
 
-$$G = \frac{\langle VV(t) - b_{VV}\rangle_\mathrm{tail}}{\langle VH(t) - b_{VH}\rangle_\mathrm{tail}}.$$
+$$G = \frac{\sum_\mathrm{tail} \left(VV(t) - b_{VV}\right)}{\sum_\mathrm{tail} \left(VH(t) - b_{VH}\right)}.$$
 
 ChiSurf takes the tail from 1.5 ns after the peak to where the decay fell to 2 % of the peak
 (the rest is noise), subtracts the background level $b$ of the bins before the rise when the
-gate leaves room for it, and averages the per-bin ratio — the tail matching of the VV/VH
+gate leaves room for it, and divides the summed counts. The background bins end two bins before
+the rise of VV + VH (the last bin within five Poisson deviations of the pre-pulse level), not a
+fixed time before the peak: a broad IRF starts the decay well over a nanosecond before its
+maximum. The ratio of the sums, not the mean of the per-bin ratios: where the tail nears the
+background a bin's VH holds a few photons and its ratio scatters widely, which biases a mean
+high. Both errors together turned an Rh110 reference with $G = 1.61$ into 2.30, and every
+burst's scatter-corrected anisotropy (*r Scatter*) fell by about 0.1, to negative values.
+This is the tail matching of the VV/VH
 G-factor tool (`calculate_g_factor_core`), with the same convention as the setup's G-Factor
 column ($G$ multiplies $VH$). Detectors on the same channels (``R|G`` and ``R|R``: one red pair,
 two PIE windows) share one value, taken in the window that saw the dye best. The value is shown
