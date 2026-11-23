@@ -4,7 +4,8 @@ Pages are Qt-free (:class:`~chisurf.emtk.fit_pages.pages.plotbase.Plot`): the fi
 emtk surface draws them, and their settings are AutoForm specs beside this
 module (``proteinmc_*_settings.view.json``) drawn in the *Plot settings* dock.
 Playback is driven by the frames that draw the page or its settings
-(:meth:`_FramePlayback.tick`), not by a timer.
+(:meth:`_FramePlayback.tick`), not by a timer. The trajectory and network plots are drawn in
+immediate mode with ``emtk.implot`` (:mod:`.native`).
 """
 
 import json
@@ -17,9 +18,9 @@ from emtk import style as _style
 import chisurf as cs
 import chisurf.core.plotting.appearance as appearance
 import chisurf.core.settings
-from chisurf import chiplot as cp
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.chimol_view import ChimolView
+from chisurf.emtk.fit_pages.pages import native
 from chisurf.emtk.fit_pages.pages.plotbase import Plot
 
 color_scheme = cs.core.settings.colors
@@ -47,42 +48,33 @@ class ProteinMCPlot(Plot):
         self.trajectory = fit.model
         self.source = fit.model
 
-        p1, p2, p3, p4 = (cp.Panel() for _ in range(4))
-        self.rmsd_plot = p1
-        self.drmsd_plot = p2
-        self.energy_plot = p3
-        self.fret_plot = p4
-        #: Panel -> shown, in grid order (the settings' toggles).
-        self._shown = {id(p): True for p in (p1, p2, p3, p4)}
-        self._grid_key = None
-        self._grid_body = None
-        from chisurf.emtk.fit_pages.pages.emtk_page import PanelItem
-
-        self.panel_items = [PanelItem(p, p.control()) for p in (p1, p2, p3, p4)]
-
-        self.rmsd_plot.set_title("RMSD")
-        self.drmsd_plot.set_title("dRMSD")
-        self.energy_plot.set_title("Energy")
-        self.fret_plot.set_title("FRET")
-
         lw = appearance.line_width()
-        self.rmsd_curve = self.rmsd_plot.line(
-            [0.0], [0.0], pen=appearance.curve_color("irf"), width=lw, name="rmsd"
+        self.rmsd_curve = native.Trace("rmsd", colour=appearance.curve_color("irf"), width=lw)
+        self.drmsd_curve = native.Trace("drmsd", colour=appearance.curve_color("data"), width=lw)
+        self.energy_curve = native.Trace(
+            "energy", colour=appearance.curve_color("model"), width=lw
         )
-        self.drmsd_curve = self.drmsd_plot.line(
-            [0.0], [0.0], pen=appearance.curve_color("data"), width=lw, name="drmsd"
-        )
-        self.energy_curve = self.energy_plot.line(
-            [0.0], [0.0], pen=appearance.curve_color("model"), width=lw, name="energy"
-        )
-        self.fret_curve = self.fret_plot.line(
-            [0.0], [0.0], pen=appearance.curve_color("model"), width=lw, name="fret"
-        )
-        # A movable=False "current frame" cursor on each panel.
-        self.frame_lines = []
-        for plot_item in (self.rmsd_plot, self.drmsd_plot, self.energy_plot, self.fret_plot):
-            line = plot_item.vline(0, movable=False, pen=cp.to_pen(FRAME_CURSOR, width=1))
-            self.frame_lines.append(line)
+        self.fret_curve = native.Trace("fret", colour=appearance.curve_color("model"), width=lw)
+        #: The current frame, marked on every panel.
+        self.frame_line = native.Trace("##frame", colour=FRAME_CURSOR, width=1.0, kind="vline")
+        self.frame_line.set_data([0.0], [0.0])
+
+        def panel(title: str, curve: native.Trace) -> native.Panel:
+            return native.Panel(
+                lambda size: self._render(title, curve, size),
+                lambda: native.trace_series([curve]),
+            )
+
+        self.rmsd_plot = panel("RMSD", self.rmsd_curve)
+        self.drmsd_plot = panel("dRMSD", self.drmsd_curve)
+        self.energy_plot = panel("Energy", self.energy_curve)
+        self.fret_plot = panel("FRET", self.fret_curve)
+        self.panel_items = [self.rmsd_plot, self.drmsd_plot, self.energy_plot, self.fret_plot]
+        #: Panel -> shown, in grid order (the settings' toggles).
+        self._shown = {id(p): True for p in self.panel_items}
+        self._grid_key = None
+        #: Where the user left the grid's dividers (:func:`native.grid`).
+        self._split: dict = {}
 
         try:
             cs.logging.info(
@@ -124,11 +116,8 @@ class ProteinMCPlot(Plot):
 
     def autoscale(self) -> None:
         """Fit every panel's axes to its curve."""
-        for panel in (self.rmsd_plot, self.drmsd_plot, self.energy_plot, self.fret_plot):
-            try:
-                panel.autoscale()
-            except Exception:
-                pass
+        for panel in self.panel_items:
+            panel.autoscale()
         self.request_redraw()
 
     def get_settings_state(self) -> dict:
@@ -149,35 +138,33 @@ class ProteinMCPlot(Plot):
                 setattr(self, key, bool(state[key]))
 
     # -- page --------------------------------------------------------------
-    def _grid(self):
-        """The shown series panels, two to a row; rebuilt when the shown set changes."""
-        shown = [item for item in self.panel_items if self._is_shown(item.plot)]
-        for item in self.panel_items:
-            if item not in shown:
-                item.box = None  # a hidden panel must not answer a right click
-        key = tuple(id(item) for item in shown)
+    def _grid(self) -> list | None:
+        """The shown series panels in grid order, or ``None`` when none is shown."""
+        shown = [panel for panel in self.panel_items if self._is_shown(panel)]
+        for panel in self.panel_items:
+            if panel not in shown:
+                panel.box = None  # a hidden panel must not answer a right click
+        key = tuple(id(panel) for panel in shown)
         if key != self._grid_key:
             self._grid_key = key
-            self._grid_body = None
-            if shown:
-                from emtk.flags import Axis
-                from emtk.widgets.pane_stack import PaneStack
-
-                rows = [shown[k : k + 2] for k in range(0, len(shown), 2)]
-                stacks = [r[0] if len(r) == 1 else PaneStack(r, axis=Axis.X) for r in rows]
-                self._grid_body = stacks[0] if len(stacks) == 1 else PaneStack(stacks, axis=Axis.Y)
-        return self._grid_body
+            self._split = {}  # another set of panels: start from even shares
+        return shown or None
 
     def emtk_draw(self, box) -> None:
         """The shown series panels filling the page, or a line saying none is shown."""
         from emtk import im
 
-        grid = self._grid()
-        if grid is None:
+        shown = self._grid()
+        if shown is None:
             im.text_disabled(tr("No trajectory curve is shown; tick one in Plot settings."))
             return
-        width, height = im.get_content_region_avail()
-        im.host_control("##proteinmc-traces", grid, (width, height))
+        native.grid("proteinmc-traces", shown, self._split)
+
+    def _render(self, title: str, curve: native.Trace, size) -> None:
+        """One trajectory curve with the current-frame line."""
+        with native.plot(f"{title}##proteinmc-{title}", size, flags=_no_legend()) as shown:
+            if shown:
+                native.draw([curve, self.frame_line])
 
     def restyle(self, name: str = "") -> None:
         """Re-read the plot settings into the four trajectory curves."""
@@ -188,7 +175,8 @@ class ProteinMCPlot(Plot):
             (self.energy_curve, "model"),
             (self.fret_curve, "model"),
         ):
-            curve.set_pen(appearance.curve_color(role), width=lw)
+            curve.colour, curve.width = appearance.curve_color(role), lw
+        self.request_redraw()
 
     def update_all(self, *args, **kwargs):
 
@@ -207,9 +195,9 @@ class ProteinMCPlot(Plot):
         self.drmsd_curve.set_data(x, drmsd)
         self.energy_curve.set_data(x, energy)
         self.fret_curve.set_data(x, energy_fret)
-        frame_index = int(getattr(self.trajectory, "current_frame_index", 0))
-        for line in self.frame_lines:
-            line.set_value(frame_index)
+        frame_index = float(getattr(self.trajectory, "current_frame_index", 0))
+        self.frame_line.set_data([frame_index], [frame_index])
+        self.request_redraw()
 
         try:
             cs.logging.info(
@@ -532,18 +520,24 @@ class ProteinMCDistanceNetworkPlot(_FramePlayback, Plot):
     def __init__(self, fit, *args, **kwargs):
         """Create a circular distance-agreement plot."""
         super().__init__(fit=fit, *args, **kwargs)
-        from chisurf.emtk.fit_pages.pages.emtk_page import PanelItem
-
         self.model = fit.model
         self._network_cache_key = None
         self._network_edges = []
-        self._network_edge_items = []
+        #: One trace per edge, coloured by agreement at the current frame.
+        self._network_edge_items: list[native.Trace] = []
         self._network_node_positions = {}
-        self._network_static_items = []
-        self.plot_widget = cp.Panel()
-        self.plot_widget.set_aspect_locked(True)  # the theme's plot background (emtk.theme)
-        self.plot_widget.set_axis_visible(left=False, bottom=False)
-        self.panel_items = [PanelItem(self.plot_widget, self.plot_widget.control())]
+        #: The nodes (a scatter trace) and their labels ``(text, x, y)``.
+        self._network_static_items: list[native.Trace] = []
+        self._network_labels: list[tuple[str, float, float]] = []
+        #: A line shown instead of the network, or ``""``.
+        self._message = ""
+        self._limits = (-1.25, 1.25)
+        self._reset = True
+        self.plot_widget = native.Panel(
+            self._render,
+            lambda: native.trace_series(self._network_static_items),
+        )
+        self.panel_items = [self.plot_widget]
         self.update_all()
 
     def _frame_changed(self, value: int) -> None:
@@ -560,11 +554,42 @@ class ProteinMCDistanceNetworkPlot(_FramePlayback, Plot):
 
     def emtk_draw(self, box) -> None:
         """The network panel, filling the page; playback steps here too."""
-        from emtk import im
-
         self.tick()
-        width, height = im.get_content_region_avail()
-        im.host_control("##proteinmc-network", self.panel_items[0], (width, height))
+        self.plot_widget.draw()
+
+    def _render(self, size) -> None:
+        """Edges under nodes under labels, on equal axes with nothing to read off them."""
+        from emtk import implot
+
+        # Equal axes that show the whole circle: the panel's long side gets the extra range.
+        # (implot's FLAGS_EQUAL keeps x and crops y on a wide panel, losing the top and
+        # bottom nodes.) Applied again whenever the panel changes shape.
+        size = (float(size[0]), float(size[1]))
+        reset, self._reset = self._reset or size != getattr(self, "_shape", None), False
+        self._shape = size
+        aspect = max(size[0], 1.0) / max(size[1], 1.0)
+        lo, hi = self._limits
+        x_limits = (lo * max(aspect, 1.0), hi * max(aspect, 1.0))
+        y_limits = (lo / min(aspect, 1.0), hi / min(aspect, 1.0))
+        with native.plot(
+            "##proteinmc-network",
+            size,
+            x_limits=x_limits,
+            y_limits=y_limits,
+            reset_limits=reset,
+            axes=False,
+            flags=implot.FLAGS_NO_LEGEND,
+        ) as shown:
+            if not shown:
+                return
+            colour = tuple(_style.PLOT_LABEL_TEXT[:3])
+            if self._message:
+                native.text(self._message, 0.0, 0.0, colour)
+                return
+            native.draw(self._network_edge_items)
+            native.draw(self._network_static_items)
+            for text, x, y in self._network_labels:
+                native.text(text, x, y, colour)
 
     def update_all(self, *args, **kwargs):
         """Redraw network agreement for the shared current frame."""
@@ -591,7 +616,8 @@ class ProteinMCDistanceNetworkPlot(_FramePlayback, Plot):
             except Exception:
                 pass
         if structure is None or not frames or not labeling_file:
-            self.plot_widget.clear()
+            self._network_edges, self._network_edge_items = [], []
+            self._network_static_items, self._network_labels = [], []
             self._network_cache_key = None
             self._draw_message("No FPS network data")
             return
@@ -612,16 +638,19 @@ class ProteinMCDistanceNetworkPlot(_FramePlayback, Plot):
                 float(edge["error_neg"] if model_distance < target else edge["error_pos"]), 1e-12
             )
             wres = (model_distance - target) / error
-            item.set_pen(cp.to_pen(_agreement_color(wres), width=1.0 + min(abs(wres), 3.0) * 0.8))
+            item.colour = _agreement_color(wres)
+            item.width = 1.0 + min(abs(wres), 3.0) * 0.8
+        self.request_redraw()
 
     def _build_network_cache(self, structure, labeling_file: str, cache_key) -> None:
         """Build static network graphics once for responsive playback."""
-        self.plot_widget.clear()
         self._network_cache_key = cache_key
         self._network_edges = []
         self._network_edge_items = []
         self._network_node_positions = {}
         self._network_static_items = []
+        self._network_labels = []
+        self._message = ""
         try:
             payload = self._labeling_payload(labeling_file)
             nodes, edges = _network_from_labeling(structure, payload)
@@ -637,30 +666,28 @@ class ProteinMCDistanceNetworkPlot(_FramePlayback, Plot):
             p2 = self._network_node_positions.get(edge["p2"])
             if p1 is None or p2 is None:
                 continue
-            item = self.plot_widget.line(
-                [p1[0], p2[0]], [p1[1], p2[1]], pen=NETWORK_EDGE, width=1.0
-            )
+            item = native.Trace(f"##{edge['p1']}-{edge['p2']}", colour=NETWORK_EDGE, width=1.0)
+            item.set_data([p1[0], p2[0]], [p1[1], p2[1]])
             self._network_edges.append(edge)
             self._network_edge_items.append(item)
-        scatter = self.plot_widget.scatter(
+        scatter = native.Trace(
+            "nodes",
+            colour=NETWORK_NODE,
+            kind="scatter",
+            marker_size=4.0,  # radius: the 8 px node of before
+            width=1.0,
+            edge=tuple(_style.BORDER[:3]),
+        )
+        scatter.set_data(
             [self._network_node_positions[name][0] for name in nodes],
             [self._network_node_positions[name][1] for name in nodes],
-            size=8,
-            brush=NETWORK_NODE,
-            pen=tuple(_style.BORDER[:3]),
         )
         self._network_static_items.append(scatter)
         for name in nodes:
             pos = self._network_node_positions[name]
-            label = self.plot_widget.text(
-                str(name),
-                (float(pos[0] * 1.12), float(pos[1] * 1.12)),
-                color=tuple(_style.PLOT_LABEL_TEXT[:3]),
-                anchor=(0.5, 0.5),
-            )
-            self._network_static_items.append(label)
-        self.plot_widget.set_xlim(-1.25, 1.25, padding=0.02)
-        self.plot_widget.set_ylim(-1.25, 1.25, padding=0.02)
+            self._network_labels.append((str(name), float(pos[0] * 1.12), float(pos[1] * 1.12)))
+        self._limits, self._reset = (-1.25, 1.25), True
+        self.request_redraw()
 
     def _labeling_payload(self, labeling_file: str) -> dict:
         """The model's labelling definition; the file only when it has none.
@@ -676,19 +703,22 @@ class ProteinMCDistanceNetworkPlot(_FramePlayback, Plot):
         return _load_labeling_payload(labeling_file)
 
     def _draw_message(self, message: str) -> None:
-        self.plot_widget.text(
-            str(message),
-            (0.0, 0.0),
-            color=tuple(_style.PLOT_LABEL_TEXT[:3]),
-            anchor=(0.5, 0.5),
-        )
-        self.plot_widget.set_xlim(-1, 1, padding=0.02)
-        self.plot_widget.set_ylim(-1, 1, padding=0.02)
+        """Show *message* in place of the network."""
+        self._message = str(message)
+        self._limits, self._reset = (-1.0, 1.0), True
+        self.request_redraw()
 
     def update(self, *args, **kwargs):
         """Refresh the circular network plot."""
         super().update(*args, **kwargs)
         self.update_all(*args, **kwargs)
+
+
+def _no_legend() -> int:
+    """implot's no-legend flag (a one-curve panel needs no key)."""
+    from emtk import implot
+
+    return implot.FLAGS_NO_LEGEND
 
 
 def _load_labeling_payload(filename: str) -> dict:

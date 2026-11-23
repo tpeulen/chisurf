@@ -119,3 +119,30 @@ def test_limits_a_page_sets_are_kept(tmp_path):
     last = seen[-1]
     assert (last.x_min, last.x_max, last.y_min, last.y_max) == (0.0, 1.0, 0.0, 56.0)
     assert panel.box is not None
+
+
+def test_a_grid_page_draws_every_shown_panel_and_only_those():
+    """The ProteinMC trajectory grid: four panels two by two; a hidden one answers no click."""
+    from types import SimpleNamespace
+
+    from chisurf.emtk.fit_pages.pages.proteinMC import ProteinMCPlot
+
+    model = SimpleNamespace(
+        rmsd=[1.0, 2.0, 3.0],
+        drmsd=[0.5, 0.4, 0.3],
+        energy=[3.0, 2.0, 1.0],
+        chi2r=[1.0, 0.9, 0.8],
+        current_frame_index=1,
+    )
+    page = ProteinMCPlot(SimpleNamespace(model=model, name="fit"))
+    page.update()
+    _draw(page)
+    boxes = [panel.box for panel in page.panel_items]
+    assert all(box is not None for box in boxes)
+    # Two by two: the second panel sits right of the first, the third below it.
+    assert boxes[1][0] > boxes[0][0] and boxes[2][1] > boxes[0][1]
+    page.show_fret = False
+    _draw(page)
+    assert page.fret_plot.box is None and page.energy_plot.box is not None
+    # The row left with one panel spans the page.
+    assert page.energy_plot.box[2] > 1.5 * page.rmsd_plot.box[2]

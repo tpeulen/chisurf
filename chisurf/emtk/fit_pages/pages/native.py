@@ -23,7 +23,7 @@ from typing import Any, Iterable, Iterator
 
 import numpy as np
 
-__all__ = ["Panel", "Trace", "colormap_colours", "draw", "heatmap", "plot", "rgba", "text"]
+__all__ = ["Panel", "Trace", "colormap_colours", "draw", "grid", "heatmap", "plot", "rgba", "text"]
 
 #: Dash patterns by name, as ``(on, off)`` pixels.
 DASHES = {"dash": (6.0, 4.0), "dot": (1.5, 3.0), "dashdot": (6.0, 3.0)}
@@ -351,6 +351,50 @@ class Panel:
         if str(path).lower().endswith((".jpg", ".jpeg", ".bmp")):
             frame = frame.convert("RGB")
         frame.save(str(path))
+
+
+def grid(key: str, panels: list[Panel], split: dict, gap: float = 8.0) -> None:
+    """Draw *panels* two to a row, filling the space left, with draggable dividers.
+
+    *split* is page state the dividers write into (``"rows"``: the rows' weights, ``"col<r>"``: the
+    left panel's share of row *r*), so a divider the user moved stays where it was.
+    """
+    from emtk import im
+    from emtk.flags import Axis
+
+    if not panels:
+        return
+    width, height = im.get_content_region_avail()
+    rows = [panels[k : k + 2] for k in range(0, len(panels), 2)]
+    weights = split.get("rows")
+    if not weights or len(weights) != len(rows):
+        weights = split["rows"] = [1.0] * len(rows)
+    usable_h = max(height - gap * (len(rows) - 1), 60.0 * len(rows))
+    total = sum(weights)
+    heights = [usable_h * w / total for w in weights]
+    for r, row in enumerate(rows):
+        h = heights[r]
+        if len(row) == 1:
+            row[0].draw((width, h))
+        else:
+            usable_w = max(width - gap, 160.0)
+            w0 = usable_w * float(split.get(f"col{r}", 0.5))
+            row[0].draw((w0, h))
+            im.same_line(0.0, 0.0)
+            moved, w0, w1 = im.splitter(
+                f"##{key}-col{r}", Axis.X, gap, h, w0, usable_w - w0, 80.0, 80.0
+            )
+            if moved:
+                split[f"col{r}"] = w0 / usable_w
+            im.same_line(0.0, 0.0)
+            row[1].draw((w1, h))
+        if r < len(rows) - 1:
+            moved, a, b = im.splitter(
+                f"##{key}-row{r}", Axis.Y, gap, width, heights[r], heights[r + 1], 60.0, 60.0
+            )
+            if moved:
+                weights[r], weights[r + 1] = a / usable_h * total, b / usable_h * total
+                heights[r + 1] = b
 
 
 def trace_series(traces: Iterable[Trace]):

@@ -22,6 +22,7 @@
 - PRD-163 Phase 2: the three diagnostics pages (chain diagnostics, posterior graph, what-if) draw with emtk.implot through native.Panel; emtk_notes.panel_and_notes hosts a native panel. Fixed native.plot dropping axis limits (get_plot_pos before setup_axis_limits ended setup; axes then followed the data). emtk 4717b9d: PixelPainter marker sprites no longer stamp an opaque square. Fixed sample_fit chain saving (stale cs.core.fio attribute path after the formats-plugin move) with a guard test.
 - PRD-163 Phase 2: the five Acquisition live pages draw with emtk.implot (native.Panel; mean lines as implot inf-lines; log-axis points dropped so implot's fit does not stretch the axis).
 - PRD-163 Phase 2: the parameter-scan page draws with emtk.implot (thresholds named in the legend with their intervals, crossings as vertical lines).
+- PRD-163 Phase 2: ProteinMC trajectory grid (native.grid with im.splitter dividers) and distance network drawn with emtk.implot; 12 of 16 fit-window pages native, distribution and lineplot left.
 
 ## 2026-11-22
 
