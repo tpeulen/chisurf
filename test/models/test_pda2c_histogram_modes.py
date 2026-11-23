@@ -76,3 +76,21 @@ def test_fit_axis_switch_of_the_anisotropy_model_offers_p_and_r():
     assert {"P", "r"} <= set(axis["options"]) <= set(PDA_AXES)
     s = Pda2cFitSettings(axis="r")
     assert (s.x_min, s.x_max) == (-0.4, 0.4)
+
+
+def test_nuisance_tables_separate_inputs_from_derived_factors():
+    """Every nuisance parameter is listed once; alpha, alpha_A, gamma, delta are outputs only."""
+    from chisurf.core.models.pda2c.nusiance import Pda2cFretNuisance
+
+    g = Pda2cFretNuisance()
+    lists = [
+        g.background_parameters(),
+        g.matrix_parameters(),
+        g.calibration_parameters(),
+        g.correction_outputs(),
+        g.photon_range_parameters(),
+    ]
+    listed = [p.name for part in lists for p in part]
+    assert len(listed) == len(set(listed)) == len(g.parameters_all)
+    assert all(p.is_output for p in g.correction_outputs())
+    assert {p.name for p in g.matrix_parameters()} == {"ExDG", "ExAG", "cGD", "cGA", "cRD", "cRA"}

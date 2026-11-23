@@ -59,17 +59,78 @@
     },
     {
       "type": "panel",
-      "title": "Corrections / nuisance",
+      "title": "Background",
+      "collapsible": true,
+      "collapsed": false,
+      "sections": [
+        {
+          "type": "parameter_group_table",
+          "target": "nuisance",
+          "parameters_source": "background_parameters",
+          "collapsible": false
+        }
+      ],
+      "description": "Input: background count rates of the green and red channels."
+    },
+    {
+      "type": "panel",
+      "title": "Excitation and emission matrix",
+      "collapsible": true,
+      "collapsed": false,
+      "sections": [
+        {
+          "type": "parameter_group_table",
+          "target": "nuisance",
+          "parameters_source": "matrix_parameters",
+          "collapsible": false
+        }
+      ],
+      "description": "Input: excitation probabilities of donor and acceptor (ExDG, ExAG) and the emission/detection matrix (cGD, cGA, cRD, cRA). The correction factors below are derived from it."
+    },
+    {
+      "type": "panel",
+      "title": "Derived factors (output)",
+      "collapsible": true,
+      "collapsed": false,
+      "sections": [
+        {
+          "type": "parameter_group_table",
+          "target": "nuisance",
+          "parameters_source": "correction_outputs",
+          "collapsible": false
+        }
+      ],
+      "description": "Output, never fitted: \u03b1, \u03b1_A, \u03b3 and \u03b4 are computed from the matrix and the calibration. The E and R axes use \u03b3. Edit the inputs, not these."
+    },
+    {
+      "type": "panel",
+      "title": "Calibration: quantum yields, detector efficiencies",
       "collapsible": true,
       "collapsed": true,
       "sections": [
         {
           "type": "parameter_group_table",
           "target": "nuisance",
+          "parameters_source": "calibration_parameters",
           "collapsible": false
         }
       ],
-      "description": "Nuisance parameters of the burst data: background rates, crosstalk/direct-excitation and detection-efficiency corrections."
+      "description": "Only scale \u03b3 (acceptor/donor detection ratio); the matrix already carries the rest."
+    },
+    {
+      "type": "panel",
+      "title": "Photon-number gate",
+      "collapsible": true,
+      "collapsed": true,
+      "sections": [
+        {
+          "type": "parameter_group_table",
+          "target": "nuisance",
+          "parameters_source": "photon_range_parameters",
+          "collapsible": false
+        }
+      ],
+      "description": "Input: minimum and maximum total counts of the bursts included in the fit."
     },
     {
       "type": "panel",

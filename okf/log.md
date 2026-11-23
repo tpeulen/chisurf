@@ -1,5 +1,10 @@
 # Update Log
 
+## 2026-11-23
+
+- ndX burst export: Send selection to / Save Burst IDs file the IDs as burst_ids datasets in a Burst IDs folder under the burst run; PDA, FCS correlator and microtime histogram open on them (burst_ids hand-off) and no longer compute with default settings
+- PRD-163: PDA FRET models list nuisance parameters once, in tables by role: background, excitation/emission matrix (inputs), derived alpha/alpha_A/gamma/delta (outputs), calibration (QY, detector efficiency), photon gate.
+
 ## 2026-11-22
 
 - PRD-162 burst variance: BVA and SVA on one engine. tttrlib e84787c13 adds BurstVariance (two streams or per-photon masks; photon slices or period-aligned time windows; per-burst Monte-Carlo static bound; classify 1/0/-1); chisurf core.fluorescence.burst.variance drives it with a NumPy twin (1e-12 agreement). BVA and SVA store two columns each (SD(Proximity Ratio)+BVA Class, SD(Sapp)+SVA Class; variance_columns.yaml replaces sva_columns.yaml; diagnostics in the operation parameters); BVA Class uses the per-burst 95 % bound, not the mean shot-noise line (static dsDNA m000-m002: 6.0 % dynamic vs 31 % above the line). New burst_variance plugin (FRET/SVA/Combined-map tabs, guide, help, csc variance); ndX BVA/SVA Static templates (ndxplorer 1e786e5); mmfdb c3744fe terms; docs concepts/burst_variance.md + guides/119. Open: hub step (blocked on another lane's native.py rewrite), arm64 tttrlib install, SVA 1 ms default tests 117/275 demo bursts. Resume: okf/prds/prd-162.md.

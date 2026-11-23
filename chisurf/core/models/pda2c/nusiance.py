@@ -256,6 +256,37 @@ class Pda2cFretNuisance(FittingParameterGroup):
         """Set red detection of acceptor emission."""
         self._cRA.value = v
 
+    # --- What the editor tables list -------------------------------------
+
+    def background_parameters(self) -> list:
+        """Inputs: the green and red background rates."""
+        return [self._bgG, self._bgR]
+
+    def matrix_parameters(self) -> list:
+        """Inputs: the excitation (ExDG, ExAG) and emission/detection matrix (cGD, cGA, cRD, cRA).
+
+        This is the relevant setup description. :meth:`update_correction_factors`
+        derives alpha, alpha_A, gamma and delta from it (listed by
+        :meth:`correction_outputs`).
+        """
+        return [self._ExDG, self._ExAG, self._cGD, self._cGA, self._cRD, self._cRA]
+
+    def calibration_parameters(self) -> list:
+        """Quantum yields and detector efficiencies, which only scale gamma.
+
+        They are redundant with the emission matrix for everything but gamma, so
+        they are kept apart from :meth:`matrix_parameters`.
+        """
+        return [self._QYD, self._QYA, self._gG, self._gR]
+
+    def correction_outputs(self) -> list:
+        """Outputs: alpha, alpha_A, gamma and delta, computed from :meth:`setup_parameters`."""
+        return [self._alpha, self._alpha_A, self._gamma, self._delta]
+
+    def photon_range_parameters(self) -> list:
+        """Inputs: the photon-number gate of the bursts entering the fit."""
+        return [self._nPh_min, self._nPh_max]
+
     # --- Derived legacy-style crosstalk parameters (read-only) -----------
 
     @property
