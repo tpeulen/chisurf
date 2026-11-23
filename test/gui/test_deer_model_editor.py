@@ -146,9 +146,9 @@ def test_deer_pr_confidence_band(model_path):
     assert any(cls is DeerPrCIPlot for cls, _ in model_plot_specs(model))
     plot = DeerPrCIPlot(fit=fit, n_boot=20)
     plot.update()
-    assert len(plot._best.get_data()[0]) == 0
+    assert plot.best.size == 0
     plot.recompute()
-    assert plot._best.get_data()[0] is not None and len(plot._best.get_data()[0]) > 0
+    assert plot.best.size > 0 and plot.lo.size == plot.hi.size == plot.r.size
 
 
 def test_deer_gaussian_fit_recovers_distance():

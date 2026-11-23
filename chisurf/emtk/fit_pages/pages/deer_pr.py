@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import numpy as np
 
-from chisurf import chiplot as cp
 from chisurf.emtk.fit_pages.pages import plotbase
 
 
@@ -22,13 +21,9 @@ class DeerPrCIPlot(plotbase.Plot):
         """Build the P(r) plot with a fill-between confidence band."""
         super().__init__(fit=fit, **kwargs)
         self._n_boot = int(n_boot)
-        self._pw = self.add_panel()
-        self._pw.set_labels(bottom="r (Å)", left="P(r)")
-        self._pw.grid(x=True, y=True, alpha=0.3)
-        self._lo = self._pw.line([], [], pen=(47, 128, 237, 90))
-        self._hi = self._pw.line([], [], pen=(47, 128, 237, 90))
-        self._band = self._pw.fill_between(self._lo, self._hi, brush=(47, 128, 237, 70))
-        self._best = self._pw.line([], [], pen=cp.to_pen("#2f80ed", width=2))
+        empty = np.empty(0)
+        #: The distance grid and the best, lower and upper P(r), in the order they are drawn.
+        self.r = self.best = self.lo = self.hi = empty
 
     def _model(self):
         """Return the selected fit's model, or ``None``."""
@@ -46,17 +41,21 @@ class DeerPrCIPlot(plotbase.Plot):
         self.request_redraw()
 
     def emtk_draw(self, box) -> None:
-        """Bring the band up to date if the fit changed, then draw the panel."""
-        from emtk import im
-
-        from chisurf.emtk.fit_pages.pages.emtk_page import PanelItem
+        """Bring the band up to date if the fit changed, then draw the plot."""
+        from emtk import im, implot
 
         if getattr(self, "_stale", True):
             self.recompute()
-        if not getattr(self, "panel_items", None):
-            self.panel_items = [PanelItem(self._pw, self._pw.control())]
         width, height = im.get_content_region_avail()
-        im.host_control("##deer-pr-ci", self.panel_items[0], (width, height))
+        if not implot.begin_plot("##deer-pr-ci", (width, height)):
+            return
+        implot.setup_axes("r (Å)", "P(r)")
+        if self.r.size:
+            implot.set_next_fill_style((47, 128, 237, 255), 0.27)
+            implot.plot_shaded("95% CI", self.r, self.lo, self.hi)
+            implot.set_next_line_style((47, 128, 237, 255), 2.0)
+            implot.plot_line("P(r)", self.r, self.best)
+        implot.end_plot()
 
     def recompute(self) -> None:
         """Run the bootstrap and set the band."""
@@ -70,11 +69,6 @@ class DeerPrCIPlot(plotbase.Plot):
         except Exception:
             out = None
         if not out:
-            self._best.set_data([], [])
-            self._lo.set_data([], [])
-            self._hi.set_data([], [])
+            self.r = self.best = self.lo = self.hi = np.empty(0)
             return
-        r, best, lo, hi = (np.asarray(a, dtype=float) for a in out)
-        self._best.set_data(r, best)
-        self._lo.set_data(r, lo)
-        self._hi.set_data(r, hi)
+        self.r, self.best, self.lo, self.hi = (np.asarray(a, dtype=float) for a in out)

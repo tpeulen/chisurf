@@ -8,6 +8,7 @@
 - PRD-163: PDA editor output table lists all correction factors (alpha, alpha_A, gamma, delta); beta not listed (single excitation, ExAG = delta*beta).
 - PRD-163: one photon range for PDA: Pda2cFitSettings n_min/n_max (+ photon_range) gate data, model and plotted histograms; nPh_min/nPh_max nuisance parameters and Pda2cPhotonRange removed; plot binning and fitted-axis x range follow the fit settings; editor panel 'Fit range'.
 - PRD-163: PDA model editor reorganised: model parameters, kinetics/distances, 'Fit histogram and range' (open), then one collapsed 'Detection and dyes' group (background, dyes and setup inputs, computed correction factors); shorter kinetics note. Checked by headless render before/after.
+- PRD-163 phase 2 started: DeerPrCIPlot drawn natively with emtk.implot (no chiplot); resume list in okf/prds/prd-163.md
 
 ## 2026-11-22
 
