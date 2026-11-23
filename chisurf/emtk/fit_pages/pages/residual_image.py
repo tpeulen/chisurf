@@ -9,9 +9,8 @@ import numpy as np
 
 import chisurf as cs
 import chisurf.core.fitting
-from chisurf import chiplot as cp
 from chisurf.core.roi import RectangleROI
-from chisurf.emtk.fit_pages.pages import plotbase
+from chisurf.emtk.fit_pages.pages import native, plotbase
 
 #: Colormaps offered for the image; a diverging map first, for signed residuals.
 COLORMAPS = ("RdBu", "bwr", "viridis", "plasma", "inferno", "magma", "cividis")
@@ -149,35 +148,14 @@ class Residual2DPlot(plotbase.Plot):
         self._x: np.ndarray | None = None
         self._y: np.ndarray | None = None
 
-        self._plot_widget = self.add_panel()
-        self._plot_widget.set_aspect_locked(False)
-
-        # The image handle is created on the first computed frame: chiplot's
-        # ``image`` verb draws data, it does not reserve an empty item.
-        self._image_item: cp.handles.Image | None = None
-
-        try:
-            self._quality_text = self._plot_widget.text(
-                "",
-                (0, 0),
-                color="#FF0",
-                border="w",
-                fill=(0, 0, 255, 100),
-                anchor=(0, 0),
-                draggable=True,
-                anchored=True,
-            )
-        except Exception:
-            self._quality_text = None
-
-        self._quality_text_initialized = False
-
-        # Optional rectangular ROI used to define a 2D selection that can be
-        # mapped back to a 1D fit-range (flattened lag index), analogous to
-        # the LinearRegionItem in LinePlot. Created lazily on first image.
-        self._roi = None
-        self._roi_sync_in_progress = False
-        self._roi_initialized = False
+        #: Where the image is drawn, ``(x0, x1, y0, y1)`` in axis units (bin edges).
+        self._extent: tuple[float, float, float, float] | None = None
+        #: The fit-quality label (chi2r, Durbin-Watson) drawn in the top-right of the image.
+        self._quality = ""
+        #: Rectangular selection mapped back to a 1D fit range (flattened lag index),
+        #: as the fit-range region does in LinePlot: ``[x0, y0, x1, y1]``, set on the first image.
+        self._roi: list[float] | None = None
+        self._reset_view = False
 
         # The frame axis may be named by the caller: an image stack indexes
         # frames, a correlation carpet frame lags ("Frame lag Δ").
@@ -369,67 +347,31 @@ class Residual2DPlot(plotbase.Plot):
         self._x = np.asarray(x) if x is not None else np.arange(arr.shape[1], dtype=float)
         self._y = np.asarray(y) if y is not None else np.arange(arr.shape[0], dtype=float)
 
-        if self._image_item is None:
-            # ``col-major`` keeps the pre-chiplot orientation: this plot drew on
-            # a bare pyqtgraph ImageItem, whose default axis order is col-major.
-            self._image_item = self._plot_widget.image(self._image, axis_order="col-major")
+        # The accessor's array is indexed [x, y] (its first axis runs along x), and the
+        # vectors are bin *centres*: the image spans half a bin more on each side, or the
+        # outer bins are drawn half outside the view.
+        if self._x.size > 1 and self._y.size > 1:
+            x0, x1 = float(self._x.min()), float(self._x.max())
+            y0, y1 = float(self._y.min()), float(self._y.max())
+            dx = (x1 - x0) / max(self._x.size - 1, 1)
+            dy = (y1 - y0) / max(self._y.size - 1, 1)
+            extent = (x0 - 0.5 * dx, x1 + 0.5 * dx, y0 - 0.5 * dy, y1 + 0.5 * dy)
         else:
-            self._image_item.set_image(self._image)
-
-        # Place the image in *axis* coordinates. The accessor returns two axis
-        # vectors and the view is ranged to them, but the image itself stayed at
-        # pixel indices — so an accessor reporting real units (a proximity ratio
-        # from 0 to 1, nanoseconds from 0 to 7) drew its 41x41 pixels off the side
-        # of a view showing 0..1, and the panel came out blank. Every model that
-        # supplies axis vectors was affected, not just one.
-        try:
-            if (
-                self._x is not None
-                and self._x.size > 1
-                and self._y is not None
-                and self._y.size > 1
-            ):
-                x0, x1 = float(self._x.min()), float(self._x.max())
-                y0, y1 = float(self._y.min()), float(self._y.max())
-                # The vectors are bin *centres*, so the image spans half a bin more
-                # on each side; without that the outer bins are drawn half outside.
-                dx = (x1 - x0) / max(self._x.size - 1, 1)
-                dy = (y1 - y0) / max(self._y.size - 1, 1)
-                self._image_item.set_rect(
-                    x0 - 0.5 * dx,
-                    y0 - 0.5 * dy,
-                    (x1 - x0) + dx,
-                    (y1 - y0) + dy,
-                )
-        except Exception:
-            pass
+            extent = (0.0, float(arr.shape[0]), 0.0, float(arr.shape[1]))
+        if extent != self._extent:
+            self._extent = extent
+            self._reset_view = True
 
         # The levels the image is drawn with are settled below, once the
         # controller has been given this frame's data-driven defaults.
 
-        # Initialize ROI once to cover the full image in axis coordinates.
-        if not getattr(self, "_roi_initialized", False):
-            roi = self._ensure_roi()
-            if roi is not None:
-                try:
-                    self._roi_sync_in_progress = True
-                    xmin = float(self._x.min()) if self._x is not None and self._x.size > 0 else 0.0
-                    xmax = (
-                        float(self._x.max())
-                        if self._x is not None and self._x.size > 0
-                        else float(self._image.shape[1] - 1)
-                    )
-                    ymin = float(self._y.min()) if self._y is not None and self._y.size > 0 else 0.0
-                    ymax = (
-                        float(self._y.max())
-                        if self._y is not None and self._y.size > 0
-                        else float(self._image.shape[0] - 1)
-                    )
-                    roi.set_pos(xmin, ymin)
-                    roi.set_size(xmax - xmin, ymax - ymin)
-                finally:
-                    self._roi_sync_in_progress = False
-                self._roi_initialized = True
+        # The selection starts as the whole image, in axis coordinates.
+        if self._roi is None:
+            xmin = float(self._x.min()) if self._x.size > 0 else 0.0
+            xmax = float(self._x.max()) if self._x.size > 0 else float(self._image.shape[1] - 1)
+            ymin = float(self._y.min()) if self._y.size > 0 else 0.0
+            ymax = float(self._y.max()) if self._y.size > 0 else float(self._image.shape[0] - 1)
+            self._roi = [xmin, ymin, xmax, ymax]
 
         finite = np.isfinite(self._image)
         if np.any(finite):
@@ -452,37 +394,13 @@ class Residual2DPlot(plotbase.Plot):
         self.apply_ranges_from_controller()
         self.apply_cmap_from_controller()
 
-        try:
-            fit_obj = getattr(self.fit, "selected_fit", self.fit)
-            chi2r = float(getattr(fit_obj, "chi2r", float("nan")))
-            dw = float(getattr(fit_obj, "durbin_watson", float("nan")))
-            if self._quality_text is not None and np.isfinite(chi2r) and np.isfinite(dw):
-                if not getattr(self, "_quality_text_initialized", False):
-                    try:
-                        if self._x is not None and self._x.size > 0:
-                            xmin = float(self._x.min())
-                            xmax = float(self._x.max())
-                        else:
-                            xmin = 0.0
-                            xmax = float(self._image.shape[1] - 1)
-                        if self._y is not None and self._y.size > 0:
-                            ymin = float(self._y.min())
-                            ymax = float(self._y.max())
-                        else:
-                            ymin = 0.0
-                            ymax = float(self._image.shape[0] - 1)
-                        x_pos = xmin + 0.7 * (xmax - xmin)
-                        y_pos = ymin + 0.9 * (ymax - ymin)
-                        self._quality_text.set_position(x_pos, y_pos)
-                    except Exception:
-                        pass
-                    else:
-                        self._quality_text_initialized = True
-                # The label was created yellow; setting the text keeps that
-                # colour, so the metrics no longer carry their own markup.
-                self._quality_text.text = f"Χ²={chi2r:.4f}\nDW={dw:.4f}"
-        except Exception:
-            pass
+        fit_obj = getattr(self.fit, "selected_fit", self.fit)
+        chi2r = float(getattr(fit_obj, "chi2r", float("nan")) or float("nan"))
+        dw = float(getattr(fit_obj, "durbin_watson", float("nan")) or float("nan"))
+        self._quality = (
+            f"Χ²={chi2r:.4f}\nDW={dw:.4f}" if np.isfinite(chi2r) and np.isfinite(dw) else ""
+        )
+        self.request_redraw()
 
     def _set_initial_ranges(self, vmin: float, vmax: float) -> None:
         """This frame's data-driven levels and the full axis ranges (and their limits)."""
@@ -541,17 +459,22 @@ class Residual2DPlot(plotbase.Plot):
         self._vmin, self._vmax = vmin, vmax
         self.apply_levels_from_controller()
 
-    def apply_levels_from_controller(self) -> None:
-        if self._image is None or self._image_item is None:
-            return
+    def levels(self) -> tuple[float, float] | None:
+        """The colour levels the image is drawn with: the settings', else the data's range."""
+        if self._image is None:
+            return None
         vmin, vmax = self._vmin, self._vmax
         if not np.isfinite(vmin) or not np.isfinite(vmax) or vmax <= vmin:
             finite = np.isfinite(self._image)
             if not np.any(finite):
-                return
+                return None
             vmin = float(self._image[finite].min())
             vmax = float(self._image[finite].max())
-        self._image_item.set_levels(vmin, vmax)
+        return float(vmin), float(vmax)
+
+    def apply_levels_from_controller(self) -> None:
+        """The levels changed: draw again."""
+        self.request_redraw()
 
     def apply_ranges_from_controller(self) -> None:
         if self._x is None or self._y is None:
@@ -562,43 +485,73 @@ class Residual2DPlot(plotbase.Plot):
             xmin, xmax = float(self._x.min()), float(self._x.max())
         if ymax <= ymin:
             ymin, ymax = float(self._y.min()), float(self._y.max())
-        self._plot_widget.set_xlim(xmin, xmax, padding=0.0)
-        self._plot_widget.set_ylim(ymin, ymax, padding=0.0)
+        self._view = (xmin, xmax, ymin, ymax)
+        self._reset_view = True
+        self.request_redraw()
 
     def apply_cmap_from_controller(self) -> None:
-        if self._image_item is None:
+        """The colormap changed (an unknown name draws the grey ramp): draw again."""
+        self.request_redraw()
+
+    def emtk_draw(self, box) -> None:
+        """The image, the draggable selection and the fit-quality label."""
+        from emtk import im, implot
+
+        if self._image is None or self._extent is None:
             return
-        # An unresolvable name yields no lookup table, which is the grayscale
-        # ramp the plot fell back to before.
-        self._image_item.set_colormap(self._colormap)
+        view = getattr(self, "_view", None) or self._extent
+        reset, self._reset_view = self._reset_view, False
+        with native.plot(
+            "##residual-2d",
+            flags=implot.FLAGS_NO_LEGEND,
+            x_limits=(view[0], view[1]),
+            y_limits=(view[2], view[3]),
+            reset_limits=reset,
+        ) as shown:
+            if not shown:
+                return
+            native.heatmap(
+                "##image",
+                self._image.T,
+                self._extent,
+                levels=self.levels(),
+                colormap=self._colormap,
+            )
+            draw_list = implot.get_plot_draw_list()
+            if self._roi is not None:
+                x0, y0, x1, y1 = self._roi
+                # DragRect fills its rectangle (a quarter of its colour's alpha), which would
+                # tint the whole colour scale: it gets a transparent colour and handles the
+                # dragging, and the selection is drawn as an outline only.
+                result = implot.drag_rect(0, x0, y0, x1, y1, (255, 255, 0, 0))
+                if result[0]:
+                    self._roi = [float(v) for v in result[1:5]]
+                    self._on_roi_changed()
+                x0, y0, x1, y1 = self._roi
+                corner_a = implot.plot_to_pixels(min(x0, x1), max(y0, y1))
+                corner_b = implot.plot_to_pixels(max(x0, x1), min(y0, y1))
+                draw_list.add_rect(corner_a, corner_b, (255, 255, 0, 255), 0.0, 0, 1.5)
+            if self._quality:
+                left, top = implot.get_plot_pos()
+                width, _height = implot.get_plot_size()
+                lines = self._quality.split("\n")
+                sizes = [im.calc_text_size(line) for line in lines]
+                text_w = max(size[0] for size in sizes)
+                line_h = max(size[1] for size in sizes) + 2.0
+                origin = (left + width - text_w - 16.0, top + 8.0)
+                draw_list.add_rect_filled(
+                    origin,
+                    (origin[0] + text_w + 8.0, origin[1] + line_h * len(lines) + 4.0),
+                    (0, 0, 255, 100),
+                )
+                for row, line in enumerate(lines):
+                    draw_list.add_text(
+                        (origin[0] + 4.0, origin[1] + 2.0 + line_h * row), (255, 255, 0, 255), line
+                    )
 
     # ------------------------------------------------------------------
     # ROI → 1D fit-range mapping
     # ------------------------------------------------------------------
-
-    def _ensure_roi(self):
-        """Create the rectangular ROI on first use and attach callbacks."""
-        if self._roi is not None:
-            return self._roi
-        try:
-            roi = self._plot_widget.add_roi(
-                kind="rect",
-                pos=(0.0, 0.0),
-                size=(1.0, 1.0),
-                pen=cp.to_pen("y", width=1),
-                rotatable=False,
-            )
-        except Exception:
-            return None
-
-        try:
-            roi.z = 10
-            roi.on_change(self._on_roi_changed, final=False)
-        except Exception:
-            pass
-
-        self._roi = roi
-        return self._roi
 
     def _on_roi_changed(self) -> None:
         """Update 1D fit range when the 2D ROI is moved or resized.
@@ -609,20 +562,12 @@ class Residual2DPlot(plotbase.Plot):
         integer (y, x) bounds to a contiguous [xmin, xmax] index interval
         covering the selected rectangle and propagate it to cs.current_fit.
         """
-        if getattr(self, "_roi_sync_in_progress", False):
+        if self._image is None or self._roi is None:
             return
-        if self._image is None:
-            return
-
-        roi = getattr(self, "_roi", None)
-        if roi is None:
-            return
-
-        try:
-            x0, y0 = roi.pos
-            w, h = roi.size
-        except Exception:
-            return
+        x0, y0, x1, y1 = self._roi
+        x0, x1 = sorted((x0, x1))
+        y0, y1 = sorted((y0, y1))
+        w, h = x1 - x0, y1 - y0
 
         ny, nx = int(self._image.shape[0]), int(self._image.shape[1])
         if ny <= 0 or nx <= 0:
@@ -661,13 +606,8 @@ class Residual2DPlot(plotbase.Plot):
         if y1_sym <= y0_sym:
             y1_sym = min(float(ny - 1), y0_sym + 1.0)
 
-        # Snap ROI geometry back to the symmetric bounds.
-        try:
-            self._roi_sync_in_progress = True
-            roi.set_pos(x0_sym, y0_sym)
-            roi.set_size(x1_sym - x0_sym, y1_sym - y0_sym)
-        finally:
-            self._roi_sync_in_progress = False
+        # Snap the selection back to the symmetric bounds.
+        self._roi = [x0_sym, y0_sym, x1_sym, y1_sym]
 
         try:
             ix0 = int(np.floor(x0_sym))

@@ -493,7 +493,7 @@ def test_the_2d_residual_is_placed_in_axis_coordinates(fit):
         assert plot._image is not None, "the accessor produced no image"
         assert plot._image.shape == (41, 41)
         # Placed where the axes are, so it is actually inside the view.
-        view_x = plot._plot_widget.get_range()[0]
+        view_x = plot._extent[:2]
         assert view_x[0] < 0.5 < view_x[1]
         return
     raise AssertionError("no Residual2DPlot in the view spec")

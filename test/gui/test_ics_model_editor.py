@@ -195,18 +195,17 @@ def test_residual_2d_plot_draws_and_maps_the_roi():
         frame_kw="frame_index",
     )
     plot.update()
-    image = plot._image_item
-    assert image is not None, "no image drawn"
-    assert np.array_equal(image.get_image(), plot._image)
+    assert plot._image is not None and plot._extent is not None, "no image to draw"
     for name in ("RdBu", "bwr", "viridis"):
         plot.colormap = name  # recolours without raising, as the settings form writes it
     plot.vmin = -2.0
     plot.vmax = 3.0
-    assert image.get_levels() == pytest.approx((-2.0, 3.0))
+    assert plot.levels() == pytest.approx((-2.0, 3.0))
     seen = []
     plot.regionChanged.connect(lambda lo, hi: seen.append((lo, hi)))
     ny, nx = plot._image.shape
-    plot._roi.set_size(0.5 * (nx - 1), 0.5 * (ny - 1))
+    x0, y0 = plot._roi[:2]
+    plot._roi = [x0, y0, x0 + 0.5 * (nx - 1), y0 + 0.5 * (ny - 1)]
     # What a drag ends in; whether a programmatic resize also notifies is up to
     # the backend, and the mapping to a range is what is under test.
     plot._on_roi_changed()

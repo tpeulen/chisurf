@@ -151,10 +151,16 @@ def plot(
 
 
 def colormap_colours(name: str, n: int = 32) -> list[tuple[int, int, int]]:
-    """*n* RGB colours sampled from the emtk colormap *name* (matplotlib names: inferno, RdBu_r...)."""
+    """*n* RGB colours sampled from the emtk colormap *name* (matplotlib names: inferno, RdBu_r...).
+
+    An unknown name gives the grey ramp rather than nothing drawn.
+    """
     from emtk import colormaps
 
-    table = np.asarray(colormaps.lookup_table(str(name), n), dtype=int)
+    try:
+        table = np.asarray(colormaps.lookup_table(str(name), n), dtype=int)
+    except (KeyError, ValueError):
+        table = np.asarray(colormaps.lookup_table("gray", n), dtype=int)
     return [tuple(int(v) for v in row[:3]) for row in table]
 
 

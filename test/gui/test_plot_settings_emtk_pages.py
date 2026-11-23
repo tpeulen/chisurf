@@ -163,7 +163,7 @@ def test_the_residual_2d_settings_follow_the_image():
     assert {"vmin", "vmax", "auto_contrast", "xmin", "xmax", "ymin", "ymax", "colormap"} <= fields
     assert "image_source" not in fields  # one source: no selector
     page.vmin, page.vmax = -2.0, 3.0
-    assert page._image_item.get_levels() == pytest.approx((-2.0, 3.0))
+    assert page.levels() == pytest.approx((-2.0, 3.0))
     page.auto_contrast()
     assert page.vmin == -page.vmax
     page.colormap = "viridis"

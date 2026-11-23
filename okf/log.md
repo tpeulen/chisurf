@@ -13,6 +13,8 @@
 - PRD-163 gets OKF frontmatter (in-progress, phase-2) and an index entry; phase 1 marked done
 - Retired burst_pda: burst-wise PDA (window, run_pda, csc burst-pda fit, Burst Analysis 3.3, ALEX Suite step 8 and auto PDA, csc alex-suite pda) removed; cleanup moved to plugins/burst/burst_cleanup; Pda2cReader removed from the PDA experiment's Read data readers; pda_histogram gains Inputs, Help and a guided tour; guide 120 written, guides 11/66/117/118 and concepts updated
 - PRD-163 phase 2: wr_plot, lcurve, mfd_2d marginals and mfd_map drawn natively with emtk.implot through a shared pages/native.py helper (Trace, plot, heatmap); renders checked
+- Burst IDs datasets: the Datasets tooltip summarises the selection (source run, bursts selected of the table, gates, operation, software; selection_provenance.burst_selection_tooltip, cached per container mtime) and double-click opens the Table Viewer with burst_selection_details (selection, display filter, PTO provenance and lineage, one row per burst); Save > Burst IDs exports are named after their gates
+- PRD-163 phase 2: Residual2DPlot (residual_image) drawn natively: heatmap, drag_rect selection drawn as outline (DragRect's 25% fill tinted the colour scale), chi2/DW label; ROI pixel-vs-axis mapping bug recorded in prd-163
 
 ## 2026-11-22
 
