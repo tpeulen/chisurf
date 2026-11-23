@@ -61,7 +61,7 @@
     },
     {
       "type": "panel",
-      "title": "Correction factor (output)",
+      "title": "Correction factors (output)",
       "collapsible": true,
       "collapsed": false,
       "sections": [
@@ -72,7 +72,7 @@
           "collapsible": false
         }
       ],
-      "description": "Output, not an input and never fitted: \u03b3 = (gR\u00b7cRA\u00b7QYA)/(gG\u00b7cGD\u00b7QYD), computed from the dyes and setup above. The E and R histogram axes use it."
+      "description": "Output, not inputs and never fitted: crosstalk \u03b1 (donor into red) and \u03b1_A (acceptor into green), detection ratio \u03b3 = (gR\u00b7cRA\u00b7QYA)/(gG\u00b7cGD\u00b7QYD) and direct excitation \u03b4 = ExAG/ExDG, all computed from the dyes and setup above. The E and R histogram axes use \u03b3."
     },
     {
       "type": "panel",

@@ -5,6 +5,7 @@
 - ndX burst export: Send selection to / Save Burst IDs file the IDs as burst_ids datasets in a Burst IDs folder under the burst run; PDA, FCS correlator and microtime histogram open on them (burst_ids hand-off) and no longer compute with default settings
 - PRD-163: PDA FRET models list nuisance parameters once, in tables by role: background, excitation/emission matrix (inputs), derived alpha/alpha_A/gamma/delta (outputs), calibration (QY, detector efficiency), photon gate.
 - PRD-163: PDA nuisance editor: physical parameters (QY, detection efficiency, excitation, emission matrix) are inputs; gamma is the single listed output, panels titled input/output.
+- PRD-163: PDA editor output table lists all correction factors (alpha, alpha_A, gamma, delta); beta not listed (single excitation, ExAG = delta*beta).
 
 ## 2026-11-22
 

@@ -283,12 +283,14 @@ class Pda2cFretNuisance(FittingParameterGroup):
         ]
 
     def correction_outputs(self) -> list:
-        """Output: gamma, the only derived factor the FRET fit uses (E and R axes).
+        """Outputs: the correction factors computed from :meth:`physical_parameters`.
 
-        alpha, alpha_A and delta are still computed (the diagnostics read them)
-        but are not listed.
+        alpha (donor crosstalk into red), alpha_A (acceptor crosstalk into green),
+        gamma (detection ratio, used by the E and R axes) and delta (direct
+        acceptor excitation). beta is not listed: with a single excitation
+        colour it only rescales ExAG (``ExAG = delta * beta``) and is 1 here.
         """
-        return [self._gamma]
+        return [self._alpha, self._alpha_A, self._gamma, self._delta]
 
     def photon_range_parameters(self) -> list:
         """Inputs: the photon-number gate of the bursts entering the fit."""

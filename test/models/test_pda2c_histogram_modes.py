@@ -79,13 +79,13 @@ def test_fit_axis_switch_of_the_anisotropy_model_offers_p_and_r():
 
 
 def test_nuisance_tables_separate_inputs_from_the_gamma_output():
-    """Physical parameters are inputs; gamma is the one listed output; nothing is listed twice."""
+    """Physical parameters are inputs; gamma is the derived outputs; nothing is listed twice."""
     from chisurf.core.models.pda2c.nusiance import Pda2cFretNuisance
 
     g = Pda2cFretNuisance()
     inputs = g.background_parameters() + g.physical_parameters() + g.photon_range_parameters()
     outputs = g.correction_outputs()
-    assert [p.name for p in outputs] == ["gamma"]
+    assert [p.name for p in outputs] == ["alpha", "alpha_A", "gamma", "delta"]
     assert all(p.is_output for p in outputs)
     assert not any(p.is_output for p in inputs)
     names = [p.name for p in inputs + outputs]
