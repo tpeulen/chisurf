@@ -11,6 +11,8 @@ that show *how* a chain failed, which a threshold cannot.
 - **ESS evolution** — effective sample size against draws taken. Converged, it
   grows linearly: twice the effort buys twice the information. Flattening means
   the extra draws are telling you nothing new.
+
+Both are drawn in immediate mode with ``emtk.implot`` (:mod:`.native`).
 """
 
 from __future__ import annotations
@@ -18,11 +20,10 @@ from __future__ import annotations
 import numpy as np
 
 import chisurf.core.fitting
-from chisurf import chiplot as cp
-from chisurf.chiplot import style as S
 from chisurf.core.fitting import diagnostics as dg
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.fit_pages.pages import emtk_notes as N
+from chisurf.emtk.fit_pages.pages import native
 from chisurf.emtk.fit_pages.pages.plotbase import Plot
 
 #: One colour per chain, distinguishable and stable across both tabs.
@@ -56,28 +57,33 @@ class SamplingDiagnosticsPlot(Plot):
 
     def __init__(self, fit: chisurf.core.fitting.fit.Fit, **kwargs):
         """The rank and ESS panels with their notes, and the parameter choice."""
-        from chisurf.emtk.fit_pages.pages.emtk_page import PanelItem
-
         super().__init__(fit)
         self.fit = fit
         self.tabs = N.Tabs(("Rank", "ESS growth"))
         #: Index into :attr:`parameters` of the parameter the rank tab shows.
         self.parameter = 0
 
-        self.rank_plot = cp.Panel()
-        self.rank_plot.set_labels(bottom="rank (pooled over chains)", left="draws")
+        #: What the rank tab draws: a title, per-chain stairs or one heatmap, the y range.
+        self.rank_title = ""
+        self.rank_traces: list[native.Trace] = []
+        #: ``(deviation, limit)`` when there are too many chains to overlay.
+        self.rank_heat: tuple[np.ndarray, float] | None = None
+        self.rank_y = (0.0, 1.0)
         self.rank_notes: list[N.Line] = []
-        self.ess_plot = cp.Panel()
-        self.ess_plot.set_labels(bottom="draws per chain", left="effective sample size")
+        self.ess_title = ""
+        self.ess_traces: list[native.Trace] = []
         self.ess_notes: list[N.Line] = []
-        self.panel_items = [
-            PanelItem(self.rank_plot, self.rank_plot.control()),
-            PanelItem(self.ess_plot, self.ess_plot.control()),
-        ]
+        self._reset = {"rank": False, "ess": False}
+
         # The fit window's right-click menu offers a panel's own entries.
         self._extra_menu_actions = [(tr("Open in ndX"), self._open_in_ndx)]
-        for plot in (self.rank_plot, self.ess_plot):
-            plot.add_menu_action(*self._extra_menu_actions[0])
+        self.rank_plot = native.Panel(self._render_rank, self._rank_series, self._extra_menu_actions)
+        self.ess_plot = native.Panel(
+            self._render_ess,
+            lambda: native.trace_series(self.ess_traces),
+            self._extra_menu_actions,
+        )
+        self.panel_items = [self.rank_plot, self.ess_plot]
 
         #: (chains, draws, parameters) of the last loaded run.
         self._chains: np.ndarray | None = None
@@ -95,6 +101,7 @@ class SamplingDiagnosticsPlot(Plot):
         """Show parameter *index* on the rank tab."""
         self.parameter = int(index)
         self._draw_rank()
+        self.request_redraw()
 
     def emtk_draw(self, box) -> None:
         """The tab bar; the rank tab carries the parameter choice above its plot."""
@@ -186,8 +193,8 @@ class SamplingDiagnosticsPlot(Plot):
         self.state = self._load()
         if self.state != "ok":
             message = [N.Line(self.reason(self.state), N.MUTED)]
-            for plot in (self.rank_plot, self.ess_plot):
-                plot.clear()
+            self.rank_title = self.ess_title = ""
+            self.rank_traces, self.rank_heat, self.ess_traces = [], None, []
             self.rank_notes, self.ess_notes = list(message), list(message)
             self.parameter = 0
             return
@@ -196,6 +203,7 @@ class SamplingDiagnosticsPlot(Plot):
         self.parameter = self._names.index(previous) if previous in self._names else 0
         self._draw_rank()
         self._draw_ess()
+        self.request_redraw()
 
     # -- ndX ------------------------------------------------------------------
 
@@ -226,30 +234,23 @@ class SamplingDiagnosticsPlot(Plot):
             return
         per_chain = counts[index]
 
-        plot = self.rank_plot
-        plot.clear()
-        plot.set_title(f"Rank plot — {self._names[index]}")
+        self.rank_title = f"Rank plot — {self._names[index]}"
+        self._reset["rank"] = True
         n_chains = per_chain.shape[0]
+        self.rank_traces, self.rank_heat = [], None
 
         if n_chains <= MAX_OVERLAID_CHAINS:
             # Few enough chains to overlay as step outlines, which is the
             # familiar form and reads exactly.
             for c in range(n_chains):
-                xs, ys = [], []
-                for i in range(per_chain.shape[1]):
-                    xs.extend([edges[i], edges[i + 1]])
-                    ys.extend([per_chain[c, i], per_chain[c, i]])
-                plot.line(xs, ys, pen=S.to_pen(_chain_colour(c), width=1.6), name=f"chain {c + 1}")
-            plot.line(
-                [0.0, 1.0],
-                [expected, expected],
-                pen=S.to_pen("#909090", width=1.2, style="dash"),
-                name="expected",
-            )
-            top = max(float(per_chain.max()), expected) * 1.15
-            plot.set_range(x=(0.0, 1.0), y=(0.0, top), padding=0.0)
-            plot.set_labels(left="draws")
-            plot.grid(x=False, y=True, alpha=0.15)
+                trace = native.Trace(f"chain {c + 1}", colour=_chain_colour(c), width=1.6)
+                trace.kind = "stairs"
+                trace.set_data(edges, np.append(per_chain[c], per_chain[c, -1]))
+                self.rank_traces.append(trace)
+            expected_line = native.Trace("expected", colour="#909090", width=1.2, dash="dash")
+            expected_line.set_data([0.0, 1.0], [expected, expected])
+            self.rank_traces.append(expected_line)
+            self.rank_y = (0.0, max(float(per_chain.max()), expected) * 1.15)
         else:
             # Differential evolution runs a *population* -- ten or twenty chains
             # routinely -- and twenty overlaid histograms are a solid block of
@@ -259,15 +260,8 @@ class SamplingDiagnosticsPlot(Plot):
             # band and convergence is an even field.
             deviation = (per_chain - expected) / max(expected, 1e-12)
             limit = max(0.35, float(np.abs(deviation).max()))
-            plot.image(
-                deviation,
-                colormap="coolwarm",
-                levels=(-limit, limit),
-                rect=(0.0, 0.5, 1.0, float(n_chains)),
-            )
-            plot.set_range(x=(0.0, 1.0), y=(0.5, n_chains + 0.5), padding=0.0)
-            plot.set_labels(left="chain")
-            plot.grid(x=False, y=False)
+            self.rank_heat = (deviation, limit)
+            self.rank_y = (0.5, n_chains + 0.5)
 
         # The picture shows *where* a chain is over-represented; this says
         # whether it means anything. Measured against what noise alone produces
@@ -297,32 +291,25 @@ class SamplingDiagnosticsPlot(Plot):
         if self._chains is None:
             return
         draws, ess = dg.ess_evolution(self._chains, points=12)
-        plot = self.ess_plot
-        plot.clear()
-        plot.set_title("Effective sample size vs draws")
-        # The legend has to exist before the curves it describes, or it is
-        # created empty and the parameters cannot be told apart.
-        plot.legend()
+        self.ess_title = "Effective sample size vs draws"
+        self.ess_traces = []
+        self._reset["ess"] = True
         if draws.size == 0:
             self.ess_notes = [N.Line("too few draws to estimate", N.MUTED)]
             return
 
         for k in range(ess.shape[1]):
-            plot.line(
-                draws, ess[:, k], pen=S.to_pen(_chain_colour(k), width=1.6), name=self._names[k]
-            )
+            trace = native.Trace(self._names[k], colour=_chain_colour(k), width=1.6)
+            trace.set_data(draws, ess[:, k])
+            self.ess_traces.append(trace)
         # Linear growth is what a converged sampler does; the reference makes
         # "flattening" a comparison rather than a judgement call.
         final = float(np.nanmax(ess[-1])) if ess.size else 0.0
         if final > 0:
             slope = final / float(draws[-1])
-            plot.line(
-                draws,
-                slope * draws,
-                pen=S.to_pen("#909090", width=1.2, style="dash"),
-                name="linear growth",
-            )
-        plot.grid(x=True, y=True, alpha=0.15)
+            trace = native.Trace("linear growth", colour="#909090", width=1.2, dash="dash")
+            trace.set_data(draws, slope * draws)
+            self.ess_traces.append(trace)
 
         worst = float(np.nanmin(ess[-1]))
         ratio = worst / float(draws[-1] * self._chains.shape[0])
@@ -343,6 +330,59 @@ class SamplingDiagnosticsPlot(Plot):
                 )
             ),
         ]
+
+    def _rank_series(self):
+        """The rank tab's columns for the CSV: the stairs, or the heatmap's cells."""
+        if self.rank_heat is not None:
+            deviation = self.rank_heat[0]
+            return native.heatmap_cells(
+                deviation, (0.0, 1.0, *self.rank_y), ("rank", "chain")
+            )
+        return native.trace_series(self.rank_traces)
+
+    def _render_rank(self, size) -> None:
+        """The rank tab's plot: overlaid stairs, or one heatmap row per chain."""
+        reset, self._reset["rank"] = self._reset["rank"], False
+        heat = self.rank_heat
+        with native.plot(
+            f"{self.rank_title}##chain-rank",
+            size,
+            x_label="rank (pooled over chains)",
+            y_label="chain" if heat is not None else "draws",
+            x_limits=(0.0, 1.0),
+            y_limits=self.rank_y,
+            reset_limits=reset,
+            grid=heat is None,
+        ) as shown:
+            if not shown:
+                return
+            if heat is not None:
+                deviation, limit = heat
+                native.heatmap(
+                    "##rank",
+                    deviation,
+                    (0.0, 1.0, *self.rank_y),
+                    levels=(-limit, limit),
+                    colormap="coolwarm",
+                )
+            else:
+                native.draw(self.rank_traces)
+
+    def _render_ess(self, size) -> None:
+        """The ESS tab's plot: one curve per parameter and the linear-growth reference."""
+        reset, self._reset["ess"] = self._reset["ess"], False
+        if reset:
+            from emtk import implot
+
+            implot.set_next_axes_to_fit()
+        with native.plot(
+            f"{self.ess_title}##chain-ess",
+            size,
+            x_label="draws per chain",
+            y_label="effective sample size",
+        ) as shown:
+            if shown:
+                native.draw(self.ess_traces)
 
 
 def project_path_for_ndx() -> str:

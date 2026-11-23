@@ -50,7 +50,26 @@ def _image_page():
     return page
 
 
-@pytest.mark.parametrize("make", [_residual_page, _image_page], ids=["lines", "heatmap"])
+def _tabbed_page():
+    import types
+
+    from chisurf.emtk.fit_pages.pages.sampling_diagnostics import SamplingDiagnosticsPlot
+
+    chains = np.random.default_rng(0).normal(size=(3, 60, 2))
+    fit = types.SimpleNamespace(
+        name="f",
+        model=None,
+        sampling_diagnostics=None,
+        sampling_chain={"chains": chains, "parameter_names": ["m:a", "m:b"]},
+    )
+    page = SamplingDiagnosticsPlot(fit)
+    page.update()
+    return page
+
+
+@pytest.mark.parametrize(
+    "make", [_residual_page, _image_page, _tabbed_page], ids=["lines", "heatmap", "tabs+notes"]
+)
 def test_the_menu_finds_the_plot_and_exports_it(make, tmp_path):
     page = make()
     _draw(page)
@@ -72,3 +91,31 @@ def test_the_menu_finds_the_plot_and_exports_it(make, tmp_path):
     panel.plot.autoscale()
     _draw(page, frames=1)
     assert panel._fit_next is False, "auto-range was not carried out on the next frame"
+
+
+def test_limits_a_page_sets_are_kept(tmp_path):
+    """A page's axis limits hold frame after frame instead of giving way to the data's extent.
+
+    Asking implot where the plot is ends the plot's setup; limits set after that were ignored
+    and the axes followed the data from the fourth frame on, cutting off a rank histogram's
+    headroom.
+    """
+    from emtk import implot
+
+    from chisurf.emtk.fit_pages.pages import native
+
+    panel = native.Panel(lambda size: None)
+    seen = []
+
+    def render(size):
+        with native.plot("##limits", size, x_limits=(0.0, 1.0), y_limits=(0.0, 56.0)) as shown:
+            if shown:
+                implot.plot_line("a", np.array([0.2, 0.8]), np.array([3.0, 49.0]))
+                seen.append(implot.get_plot_limits())
+
+    panel.render = render
+    page = type("Page", (), {"emtk_draw": lambda self, box: panel.draw()})()
+    _draw(page, frames=6)
+    last = seen[-1]
+    assert (last.x_min, last.x_max, last.y_min, last.y_max) == (0.0, 1.0, 0.0, 56.0)
+    assert panel.box is not None

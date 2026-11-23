@@ -13,27 +13,41 @@ the vocabulary probabilistic-graphical-model tools settled on:
   is drawn warm rather than not at all.
 - **Junction tree** — the cliques an elimination order produces, and what they
   share.
+
+Each view is drawn in immediate mode with ``emtk.implot`` (:mod:`.native`).
 """
 
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass, field
 
 import chisurf.core.fitting
-from chisurf import chiplot as cp
-from chisurf.chiplot import style as S
 from chisurf.core.fitting import graphview as gv
 from chisurf.emtk.fit_pages.pages import emtk_notes as N
+from chisurf.emtk.fit_pages.pages import native
 from chisurf.emtk.fit_pages.pages.plotbase import Plot
 
-#: Node fill by kind. Parameters are shaded by uncertainty on top of this, so
+#: Node marker by kind. Parameters are shaded by uncertainty on top of this, so
 #: the entry for ``parameter`` is only the well-determined end of the ramp.
 KIND_SYMBOL = {
-    "parameter": "o",
-    "dataset": "s",
-    "clique": "d",
-    "separator": "t",
+    "parameter": "circle",
+    "dataset": "square",
+    "clique": "diamond",
+    "separator": "down",
 }
+
+
+@dataclass
+class Drawing:
+    """One view as drawn: edges and nodes as traces, labels, and the frame around them."""
+
+    title: str = ""
+    traces: list = field(default_factory=list)
+    #: ``(text, x, y, colour, anchor)``.
+    labels: list = field(default_factory=list)
+    x_limits: tuple | None = None
+    y_limits: tuple | None = None
 
 
 def _uncertainty_colour(value) -> str:
@@ -64,21 +78,23 @@ class PosteriorGraphPlot(Plot):
 
     def __init__(self, fit: chisurf.core.fitting.fit.Fit, **kwargs):
         """One panel and its notes per tab; they are filled on :meth:`update`."""
-        from chisurf.emtk.fit_pages.pages.emtk_page import PanelItem
-
         super().__init__(fit)
         self.fit = fit
         self.tabs = N.Tabs(("Structure", "Dependence", "Junction tree"))
-        self.panels = []
-        self.notes: list[list[N.Line]] = []
-        for _title in self.tabs.titles:
-            panel = cp.Panel()
-            panel.set_aspect_locked(False)
-            panel.set_axis_visible(left=False, bottom=False)
-            panel.set_interactive(menu=True)
-            self.panels.append(panel)
-            self.notes.append([])
-        self.panel_items = [PanelItem(panel, panel.control()) for panel in self.panels]
+        #: What each tab draws, rebuilt on :meth:`update`.
+        self.drawings: list[Drawing] = [Drawing() for _ in self.tabs.titles]
+        self.notes: list[list[N.Line]] = [[] for _ in self.tabs.titles]
+        self._reset = [False] * len(self.tabs.titles)
+        self.panels = [
+            native.Panel(
+                lambda size, i=index: self._render(i, size),
+                lambda i=index: native.trace_series(
+                    t for t in self.drawings[i].traces if t.kind == "scatter"
+                ),
+            )
+            for index in range(len(self.tabs.titles))
+        ]
+        self.panel_items = list(self.panels)
 
     def update(self, *args, **kwargs) -> None:
         """Rebuild all three views from the current fit."""
@@ -88,11 +104,13 @@ class PosteriorGraphPlot(Plot):
             try:
                 view = build(self.fit)
             except Exception as e:
-                self.panels[index].clear()
+                self.drawings[index] = Drawing()
                 self.notes[index] = [N.Line(f"could not build this view: {e}", N.MUTED)]
                 continue
-            self._draw(self.panels[index], view)
+            self.drawings[index] = self._draw(view)
+            self._reset[index] = True
             self.notes[index] = self._notes(view)
+        self.request_redraw()
 
     def emtk_draw(self, box) -> None:
         """The tab bar, then the current view over its legend and findings."""
@@ -104,16 +122,33 @@ class PosteriorGraphPlot(Plot):
 
         self.tabs.draw("posterior-tabs", body)
 
+    def _render(self, index: int, size) -> None:
+        """Draw tab *index*: edges under nodes, labels on top, no axes."""
+        drawing = self.drawings[index]
+        reset, self._reset[index] = self._reset[index], False
+        with native.plot(
+            f"{drawing.title}##posterior-{index}",
+            size,
+            x_limits=drawing.x_limits,
+            y_limits=drawing.y_limits,
+            reset_limits=reset,
+            axes=False,
+        ) as shown:
+            if not shown:
+                return
+            native.draw(drawing.traces)
+            for text, x, y, colour, anchor in drawing.labels:
+                native.text(text, x, y, colour, anchor)
+
     @staticmethod
     def _notes(view: gv.GraphView) -> list:
         """The legend and any findings, to go under the plot."""
         return [N.Line(view.legend, N.MUTED)] + [N.Line(f"\u26a0 {note}") for note in view.notes]
 
     @staticmethod
-    def _draw(plot, view: gv.GraphView) -> None:
-        """Paint one :class:`~chisurf.core.fitting.graphview.GraphView`."""
-        plot.clear()
-        plot.set_title(view.title)
+    def _draw(view: gv.GraphView) -> Drawing:
+        """Lay one :class:`~chisurf.core.fitting.graphview.GraphView` out as a :class:`Drawing`."""
+        drawing = Drawing(title=view.title)
         positions = {n.key: (n.x, n.y) for n in view.nodes}
 
         # Fit the frame to the content rather than assuming the full [-1, 1]
@@ -156,7 +191,9 @@ class PosteriorGraphPlot(Plot):
                 width, colour = 2.0, "#7f9fbf"
             else:
                 width, colour = 1.4, "#9a9a9a"
-            plot.line([x0, x1], [y0, y1], pen=S.to_pen(colour, width=width))
+            edge_trace = native.Trace("##edge", colour=colour, width=width)
+            edge_trace.set_data([x0, x1], [y0, y1])
+            drawing.traces.append(edge_trace)
             if edge.label:
                 # Offset perpendicular to the edge, or the text sits on the line
                 # it describes and neither can be read.
@@ -187,37 +224,41 @@ class PosteriorGraphPlot(Plot):
                     anchor = (0.0, 0.5) if nx_ > 0.0 else (1.0, 0.5)
                 else:
                     anchor = (0.5, 0.5)
-                plot.text(
-                    edge.label,
-                    (x0 + t * dx + 0.4 * label_drop * nx_, y0 + t * dy + label_drop * ny_),
-                    color="#b0b0b0",
-                    anchor=anchor,
+                drawing.labels.append(
+                    (
+                        edge.label,
+                        x0 + t * dx + 0.4 * label_drop * nx_,
+                        y0 + t * dy + label_drop * ny_,
+                        "#b0b0b0",
+                        anchor,
+                    )
                 )
 
         # Nodes, grouped by (symbol, colour) so each marker style is one call.
         grouped: dict = {}
         for node in view.nodes:
-            symbol = KIND_SYMBOL.get(node.kind, "o")
+            symbol = KIND_SYMBOL.get(node.kind, "circle")
             colour = _uncertainty_colour(node.value) if node.kind == "parameter" else "#5a7fa8"
             grouped.setdefault((symbol, colour, node.size), []).append(node)
         for (symbol, colour, size), members in grouped.items():
-            plot.scatter(
-                [n.x for n in members],
-                [n.y for n in members],
-                size=16.0 * float(size),
-                brush=colour,
-                pen=S.to_pen("#202020", width=1.0),
-                symbol=symbol,
+            # A node's size is its diameter; an implot marker's is its radius.
+            nodes = native.Trace(
+                "##nodes",
+                colour=colour,
+                kind="scatter",
+                marker=symbol,
+                marker_size=8.0 * float(size),
+                width=1.0,
+                edge="#202020",
             )
+            nodes.set_data([n.x for n in members], [n.y for n in members])
+            drawing.traces.append(nodes)
 
         for node in view.nodes:
             # Below the marker, so a label never sits on the node it names.
-            plot.text(node.label, (node.x, node.y - label_drop), color="#e8e8e8", anchor=(0.5, 0.0))
+            drawing.labels.append((node.label, node.x, node.y - label_drop, "#e8e8e8", (0.5, 0.0)))
 
         x_span = max(max(xs) - min(xs), 0.5)
-        plot.set_range(
-            x=(min(xs) - 0.14 * x_span, max(xs) + 0.14 * x_span),
-            y=(y_lo, y_hi),
-            padding=0.0,
-        )
-        plot.grid(x=False, y=False)
+        drawing.x_limits = (min(xs) - 0.14 * x_span, max(xs) + 0.14 * x_span)
+        drawing.y_limits = (y_lo, y_hi)
+        return drawing

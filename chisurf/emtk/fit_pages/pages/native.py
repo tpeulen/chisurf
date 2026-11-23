@@ -23,7 +23,10 @@ from typing import Any, Iterable, Iterator
 
 import numpy as np
 
-__all__ = ["Panel", "Trace", "colormap_colours", "draw", "heatmap", "plot", "rgba"]
+__all__ = ["Panel", "Trace", "colormap_colours", "draw", "heatmap", "plot", "rgba", "text"]
+
+#: Dash patterns by name, as ``(on, off)`` pixels.
+DASHES = {"dash": (6.0, 4.0), "dot": (1.5, 3.0), "dashdot": (6.0, 3.0)}
 
 
 def rgba(colour: Any) -> tuple[int, int, int, int] | None:
@@ -45,8 +48,9 @@ class Trace:
     """One item of a plot: a line, a scatter, stairs or a band.
 
     ``kind`` is ``"line"``, ``"scatter"``, ``"stairs"`` or ``"shaded"`` (between ``y`` and
-    ``y2``). ``marker`` is an ``implot.MARKER_*`` name (``"circle"``, ``"cross"``...) or ``None``.
-    A label starting ``##`` is not listed in the legend.
+    ``y2``). ``marker`` is an ``implot.MARKER_*`` name (``"circle"``, ``"cross"``...) or ``None``;
+    ``edge`` is a marker's outline colour (default: ``colour``). ``dash`` is a :data:`DASHES`
+    name or ``(on, off)`` pixels. A label starting ``##`` is not listed in the legend.
     """
 
     label: str
@@ -60,6 +64,8 @@ class Trace:
     y2: Any = None
     alpha: float = 0.25
     visible: bool = True
+    dash: Any = None
+    edge: Any = None
 
     def set_data(self, x: Any, y: Any, y2: Any = None) -> None:
         """Replace the data (arrays of equal length)."""
@@ -96,12 +102,14 @@ def draw(traces: Iterable[Trace]) -> None:
             implot.plot_shaded(trace.label, x, y, y2)
             continue
         if trace.kind == "scatter":
+            edge = rgba(trace.edge) if trace.edge is not None else colour
             implot.set_next_marker_style(
-                _marker(trace.marker or "circle"), trace.marker_size, colour, trace.width, colour
+                _marker(trace.marker or "circle"), trace.marker_size, colour, trace.width, edge
             )
             implot.plot_scatter(trace.label, x, y)
             continue
-        implot.set_next_line_style(colour, trace.width)
+        dash = DASHES.get(trace.dash, trace.dash) if isinstance(trace.dash, str) else trace.dash
+        implot.set_next_line_style(colour, trace.width, dash)
         if trace.marker:
             implot.set_next_marker_style(
                 _marker(trace.marker), trace.marker_size, colour, 1.0, colour
@@ -125,9 +133,14 @@ def plot(
     x_limits: tuple[float, float] | None = None,
     y_limits: tuple[float, float] | None = None,
     reset_limits: bool = False,
+    axes: bool = True,
+    grid: bool = True,
     panel: Panel | None = None,
 ) -> Iterator[bool]:
     """One ``implot`` plot filling *size* (default: the space left); yields whether it is shown.
+
+    The part of *plot_id* before ``##`` is the title. ``axes=False`` hides the axes (ticks,
+    labels and grid: a diagram, not a graph); ``grid=False`` keeps the axes but drops the grid.
 
     *x_limits* / *y_limits* are applied the first time the plot is drawn, after which the user's
     zoom wins; *reset_limits* applies them again this frame (new data with a new extent).
@@ -146,9 +159,10 @@ def plot(
     shown = implot.begin_plot(plot_id, (float(size[0]), float(size[1])), int(flags))
     try:
         if shown:
-            if panel is not None:
-                panel.box = (*implot.get_plot_pos(), *implot.get_plot_size())
-            implot.setup_axes(x_label or None, y_label or None)
+            axis_flags = 0 if grid else implot.AXIS_FLAGS_NO_GRID_LINES
+            if not axes:
+                axis_flags |= implot.AXIS_FLAGS_NO_DECORATIONS
+            implot.setup_axes(x_label or None, y_label or None, axis_flags, axis_flags)
             if log_x:
                 implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             if log_y:
@@ -157,10 +171,37 @@ def plot(
             for axis, limits in ((implot.AXIS_X1, x_limits), (implot.AXIS_Y1, y_limits)):
                 if limits is not None and limits[1] > limits[0]:
                     implot.setup_axis_limits(axis, float(limits[0]), float(limits[1]), cond)
+            if panel is not None:
+                # Last: asking where the plot is ends its setup, and a limit set after that
+                # is ignored -- the axes would follow the data instead.
+                panel.box = (*implot.get_plot_pos(), *implot.get_plot_size())
         yield shown
     finally:
         if shown:
             implot.end_plot()
+
+
+def text(
+    label: str,
+    x: float,
+    y: float,
+    colour: Any = None,
+    anchor: tuple[float, float] = (0.5, 0.5),
+) -> None:
+    """Write *label* at the plot point ``(x, y)``; *anchor* is the point of the text placed
+    there, ``(0, 0)`` its top left and ``(1, 1)`` its bottom right."""
+    from emtk import im, implot
+
+    w, h = im.calc_text_size(label)
+    offset = ((0.5 - anchor[0]) * w, (0.5 - anchor[1]) * h)
+    colour = rgba(colour)
+    if colour is not None:
+        implot.push_style_color(implot.COL_INLAY_TEXT, colour)
+    try:
+        implot.plot_text(label, float(x), float(y), offset)
+    finally:
+        if colour is not None:
+            implot.pop_style_color()
 
 
 #: The :class:`Panel` whose :meth:`Panel.draw` is running (what :func:`plot` reports to).

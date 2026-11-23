@@ -809,8 +809,8 @@ class ProteinCentroid(Structure):
         atoms = np.empty(
             n_atoms,
             dtype={
-                "names": cs.core.fio.structure.coordinates.keys,
-                "formats": cs.core.fio.structure.coordinates.formats,
+                "names": chisurf.plugins.core.formats.structure.coordinates.keys,
+                "formats": chisurf.plugins.core.formats.structure.coordinates.formats,
             },
         )
 

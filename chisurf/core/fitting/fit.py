@@ -2740,8 +2740,10 @@ def sample_fit(
         fn_target : str
             Target file path.
         """
+        from chisurf.plugins.core.formats import ascii as ascii_format
+
         names, rows = chain_frame(r)
-        cs.core.fio.ascii.Csv().save(
+        ascii_format.Csv().save(
             rows.T, fn_target, delimiter="\t", file_type="txt", header="\t".join(names)
         )
 

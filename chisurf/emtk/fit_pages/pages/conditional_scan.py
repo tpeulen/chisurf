@@ -11,6 +11,9 @@ Gaussian posterior each line is straight and **its slope is the correlation**.
 A line at 45° means the two parameters move together one-for-one and the data
 cannot tell them apart; a flat line means fixing this one tells you nothing about
 that one. The numbers in real units are underneath.
+
+The plot is drawn in immediate mode with ``emtk.implot`` (:mod:`.native`); the held
+value is a vertical line that can be dragged as well as set by the slider.
 """
 
 from __future__ import annotations
@@ -20,11 +23,10 @@ import typing
 import numpy as np
 
 import chisurf.core.fitting
-from chisurf import chiplot as cp
-from chisurf.chiplot import style as S
 from chisurf.core.fitting import engine as E
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.fit_pages.pages import emtk_notes as N
+from chisurf.emtk.fit_pages.pages import native
 from chisurf.emtk.fit_pages.pages.plotbase import Plot
 
 #: Line colours, reused per target parameter.
@@ -50,8 +52,6 @@ class ConditionalScanPlot(Plot):
 
     def __init__(self, fit: chisurf.core.fitting.fit.Fit, **kwargs):
         """The parameter choice, the held value, the plot and the readout."""
-        from chisurf.emtk.fit_pages.pages.emtk_page import PanelItem
-
         super().__init__(fit)
         self.fit = fit
         self._scan: dict[str, typing.Any] | None = None
@@ -68,14 +68,12 @@ class ConditionalScanPlot(Plot):
         # Frames until the requested re-fit check runs: one to show it started.
         self._check_pending = 0
 
-        self.plot = cp.Panel()
-        self.plot.set_labels(
-            bottom="held value (standard deviations from the optimum)",
-            left="shift in the other parameters (their own sd)",
-        )
-        self.panel_items = [PanelItem(self.plot, self.plot.control())]
+        #: The plot's title and what it draws (:meth:`_draw` fills them).
+        self.title = ""
+        self.traces: list[native.Trace] = []
+        self.plot = native.Panel(self._render, lambda: native.trace_series(self.traces))
+        self.panel_items = [self.plot]
 
-        self._marker: cp.handles.Marker | None = None
         self._exact: dict[str, typing.Any] | None = None
         self._validity: dict[str, typing.Any] | None = None
 
@@ -93,6 +91,28 @@ class ConditionalScanPlot(Plot):
         """Hold the parameter *z* standard deviations from its optimum."""
         self.held_z = float(np.clip(z, -SCAN_SPAN, SCAN_SPAN))
         self._draw_marker()
+        self.request_redraw()
+
+    def _render(self, size) -> None:
+        """The sweep, the held-value line (draggable) and, after a check, the re-fitted dots."""
+        from emtk import implot
+
+        limits = (-SCAN_SPAN * 1.05, SCAN_SPAN * 1.05)
+        with native.plot(
+            f"{self.title}##what-if",
+            size,
+            x_label="held value (standard deviations from the optimum)",
+            y_label="shift in the other parameters (their own sd)",
+            x_limits=(-SCAN_SPAN, SCAN_SPAN),
+            y_limits=limits,
+        ) as shown:
+            if not shown:
+                return
+            native.draw(self.traces)
+            if self._scan is not None:
+                moved = implot.drag_line_x(0, self.held_z, native.rgba("#e0e0e0"), 1.0)
+                if moved.modified:
+                    self.set_held(moved.value)
 
     def emtk_draw(self, box) -> None:
         """The controls row, then the plot over the readout."""
@@ -139,11 +159,11 @@ class ConditionalScanPlot(Plot):
         """Run a requested check one frame after the button said it started."""
         if self._check_pending == 2:
             self._check_pending = 1
-            self.plot.control().refresh()
+            self.request_redraw()
         elif self._check_pending == 1:
             self._check_pending = 0
             self._check_exact()
-            self.plot.control().refresh()
+            self.request_redraw()
 
     def _degrade(self, message: str) -> None:
         """Drop every trace of the previous update and say why there is nothing.
@@ -159,13 +179,12 @@ class ConditionalScanPlot(Plot):
         self._full_names = []
         self._exact = None
         self._validity = None
-        self._marker = None
         self.parameter = 0
         self.held_text = ""
-        self.plot.clear()
-        # ``clear()`` drops the curves but keeps the title, which would go on
-        # naming the parameter that is no longer being fixed.
-        self.plot.set_title(None)
+        # The title goes with the curves: it would go on naming the parameter that is no
+        # longer being fixed.
+        self.title = ""
+        self.traces = []
         self.readout = [N.Line(message, N.MUTED)]
 
     def update(self, *args, **kwargs) -> None:
@@ -204,34 +223,30 @@ class ConditionalScanPlot(Plot):
         self._exact = None
         self._validity = None
         self._draw()
+        self.request_redraw()
 
     # -- drawing ------------------------------------------------------------
 
     def _draw(self) -> None:
         """Draw every target's standardised response to the held value."""
-        plot = self.plot
-        plot.clear()
-        self._marker = None
+        self.traces = traces = []
         scan = self._scan
         if scan is None or not scan["targets"]:
+            self.title = ""
             self.readout = [N.Line("nothing left to condition on", N.MUTED)]
             return
 
         short = str(scan["name"]).split(":")[-1]
-        plot.set_title(f"Fixing {short} — what the rest become")
-        plot.legend()
+        self.title = f"Fixing {short} — what the rest become"
         for k, target in enumerate(scan["targets"]):
             colour = TARGET_COLOURS[k % len(TARGET_COLOURS)]
-            plot.line(
-                scan["held_z"],
-                target["z"],
-                pen=S.to_pen(colour, width=1.8),
-                name=str(target["name"]).split(":")[-1],
-            )
+            trace = native.Trace(str(target["name"]).split(":")[-1], colour=colour, width=1.8)
+            trace.set_data(scan["held_z"], target["z"])
+            traces.append(trace)
         # The optimum, so "no change" has somewhere to be read off.
-        plot.line(
-            [-SCAN_SPAN, SCAN_SPAN], [0.0, 0.0], pen=S.to_pen("#808080", width=1.0, style="dash")
-        )
+        optimum = native.Trace("##optimum", colour="#808080", width=1.0, dash="dash")
+        optimum.set_data([-SCAN_SPAN, SCAN_SPAN], [0.0, 0.0])
+        traces.append(optimum)
 
         if self._exact is not None:
             exact_by_name = {t["name"]: t for t in self._exact["targets"]}
@@ -244,26 +259,23 @@ class ConditionalScanPlot(Plot):
                 finite = np.isfinite(z)
                 if not finite.any():
                     continue
-                plot.scatter(
-                    np.asarray(self._exact["held_z"])[finite],
-                    z[finite],
-                    size=8.0,
-                    brush=colour,
-                    pen=S.to_pen("#101010", width=1.0),
+                dots = native.Trace(
+                    f"##re-fitted {target['name']}",
+                    colour=colour,
+                    kind="scatter",
+                    marker_size=4.0,
+                    width=1.0,
+                    edge="#101010",
                 )
+                dots.set_data(np.asarray(self._exact["held_z"])[finite], z[finite])
+                traces.append(dots)
             # The range the straight lines can actually be trusted over.
             valid = self._validity.get("valid_to") if self._validity else None
             if valid is not None and np.isfinite(valid) and valid < SCAN_SPAN:
                 for sign in (-1.0, 1.0):
-                    plot.line(
-                        [sign * valid, sign * valid],
-                        [-SCAN_SPAN * 1.05, SCAN_SPAN * 1.05],
-                        pen=S.to_pen("#c05050", width=1.2, style="dash"),
-                    )
-        plot.set_range(
-            x=(-SCAN_SPAN, SCAN_SPAN), y=(-SCAN_SPAN * 1.05, SCAN_SPAN * 1.05), padding=0.0
-        )
-        plot.grid(x=True, y=True, alpha=0.15)
+                    bound = native.Trace("##valid", colour="#c05050", width=1.2, dash="dash")
+                    bound.set_data([sign * valid] * 2, [-SCAN_SPAN * 1.05, SCAN_SPAN * 1.05])
+                    traces.append(bound)
         self._draw_marker()
 
     def _check_exact(self) -> None:
@@ -291,7 +303,7 @@ class ConditionalScanPlot(Plot):
             self._draw()
 
     def _draw_marker(self, *args) -> None:
-        """Move the held-value marker and refresh the numbers underneath."""
+        """Refresh the numbers underneath for the held value (the line is drawn by :meth:`_render`)."""
         scan = self._scan
         if scan is None:
             return
@@ -299,15 +311,6 @@ class ConditionalScanPlot(Plot):
         held = scan["centre"] + z * scan["sd"]
         short = str(scan["name"]).split(":")[-1]
         self.held_text = f"{short} = {held:.6g}"
-
-        if self._marker is None:
-            self._marker = self.plot.vline(z, pen="#e0e0e0")
-        else:
-            try:
-                self._marker.set_value(z)
-            except Exception:
-                self.plot.remove(self._marker)
-                self._marker = self.plot.vline(z, pen="#e0e0e0")
 
         notes: list[N.Line | N.Table] = []
         if self._validity is not None:

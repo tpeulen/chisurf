@@ -102,7 +102,7 @@ def draw(notes: list, key: str = "notes") -> None:
 
 
 def panel_and_notes(key: str, item, notes: list) -> None:
-    """Host *item* (a :class:`~chisurf.emtk.fit_pages.pages.emtk_page.PanelItem`) over *notes*.
+    """Draw *item* (a :class:`~chisurf.emtk.fit_pages.pages.native.Panel`) over *notes*.
 
     The panel takes what the notes leave, so the notes are never pushed off the
     bottom of the page.
@@ -111,7 +111,7 @@ def panel_and_notes(key: str, item, notes: list) -> None:
 
     width, available = im.get_content_region_avail()
     reserve = height(notes, width) + 6.0 if notes else 0.0
-    im.host_control(f"##{key}", item, (width, max(available - reserve, 60.0)))
+    item.draw((width, max(available - reserve, 60.0)))
     draw(notes, key)
 
 

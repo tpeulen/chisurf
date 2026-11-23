@@ -19,6 +19,7 @@
 - Guide 66 figures re-grabbed from the ALEX Suite demo without the retired PDA plot and step 8
 - PRD-163 phase 2: native fit pages keep the fit window's right-click menu (export CSV/image, auto-range, page entries) via native.Panel in panel_items; guard test_native_fit_pages.py. Known issue: the slow all-models page sweep has been dead since its probe was deleted (a38b9c5df)
 - Reference G factor hardened for sparse references: background never ends later than 1 ns before the peak, tail end found on a 0.5 ns-smoothed decay, sem is the Poisson error of G. Benchmark on 7 Rh110 references (old -> new; 1 % of counts: median +- sd): 20261120 2.30 -> 1.613+-0.002 (1 %: 1.61+-0.01, old 2.26+-0.58); 20261113 3.42 -> 1.573 (1 %: 1.57+-0.01, old 4.2+-2.4); 20261111 Lipo 22-130 k-photon references 1.73-2.59 -> 1.61-1.72 (1 %: 1.6-1.8, sem 0.3-1.0); background-dominated Rh1104 6.12 -> 2.06+-0.17. Tail-offset sensitivity (1-2.5 ns) 0.1-0.65 -> 0.002-0.05 ([reference dye calibration](../docs/concepts/reference_dye_calibration.md)).
+- PRD-163 Phase 2: the three diagnostics pages (chain diagnostics, posterior graph, what-if) draw with emtk.implot through native.Panel; emtk_notes.panel_and_notes hosts a native panel. Fixed native.plot dropping axis limits (get_plot_pos before setup_axis_limits ended setup; axes then followed the data). emtk 4717b9d: PixelPainter marker sprites no longer stamp an opaque square. Fixed sample_fit chain saving (stale cs.core.fio attribute path after the formats-plugin move) with a guard test.
 
 ## 2026-11-22
 
