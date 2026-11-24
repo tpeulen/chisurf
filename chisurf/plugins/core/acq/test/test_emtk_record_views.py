@@ -530,7 +530,11 @@ def test_a_failed_transfer_keeps_everything_and_reports_it(app, tmp_path, monkey
     assert m.saved_path.exists(), "a failed transfer must not lose the recording"
     assert "drive gone" in m.transfer_status and "stay" in m.transfer_status
     log = Path(m.output_dir) / "transfer_log.jsonl"
-    assert log.exists() and "failed" in log.read_text() and str(m.saved_path) in log.read_text()
+    # the log is JSON lines: compare the parsed path (a Windows path's backslashes are escaped)
+    import json
+
+    entry = json.loads(log.read_text().splitlines()[-1])
+    assert entry["status"] == "failed" and str(m.saved_path) in entry["files"]
 
 
 def test_closing_hands_the_recordings_to_the_hook(app, tmp_path, monkeypatch):
