@@ -7,6 +7,26 @@ tags: [core, fluorescence, tcspc, mle, decay_mle, imaging, burst, anisotropy]
 timestamp: '2026-07-22T00:00:00Z'
 ---
 
+# Where to pick this up
+
+1. **Background count prior on HBDNA (2026-11-24; uncommitted, in the Burst MLE work).** Burst MLE holds a free gamma at rate x
+   burst duration (setting `background_prior`, on by default; PhotonMLE `background_count_prior`,
+   fit23 soft BIFL with per-burst `background_counts`; the tttrlib side in
+   `okf/design/photon-mle.md` and `modules/spectroscopy/decay/README.md` there). Measured so far
+   on simulations only: free-dye background of the signal's lifetime, gamma 0.15, 80 photons:
+   free gamma p10-p90 0-0.56, with the prior 0.12-0.15 (tttrlib `test_soft_bifl.py`); fused
+   fit23 on `test_fused_fit_chunks`' stream follows rate/N (0.03 -> median 0.02, 0.07 -> 0.05,
+   0.29 -> 0.19). Open: the HBDNA re-run (~/projects/hbdna-male/analysis/smfret_20261120/mle.py
+   through MleViewModel; before, G|G gamma 0.38 vs 0.26 expected, r Scatter p90 0.53). Trap: the
+   prior only runs on the native fused path; the state-split (non-fused) fit has no per-burst
+   count, so gamma stays free there. The burst MLE work is still uncommitted with 3 red tests
+   (okf/references/known-issues.md).
+2. **Not yet done from the owner's list:** refuse an out-of-burst IRF/scatter pattern wider than
+   about 0.6 ns, and warn in the GUI when the fitted gamma is far above the rate's.
+3. **One entry builder (uncommitted, in the Burst MLE work).** `DecayMLE.from_batch_config` (was `_mp_worker._build_fitter`) and
+   `DecayMLE.pipeline_entry` feed `fused_pipeline._fit_entry`, which is the only place a
+   ``BurstPipeline`` entry is built (PhotonMLE's config included, `_photon_mle_config`).
+
 # Scope
 
 `chisurf/core/fluorescence/mle/` (`decay_mle.py`, `parallel.py`) is the Qt-free

@@ -11,14 +11,19 @@ The shared tree's other-session work was split into tested units and committed o
 stay uncommitted because they fail their own tests or depend on something that does; each was
 checked on a HEAD export plus only its files:
 
-1. **Burst MLE** (`burst_mle_analysis/**`, `core/fluorescence/mle/fit2x.py`, `burst/irf_bg.py`,
+1. **Burst MLE** (`burst_mle_analysis/**`, `core/fluorescence/mle/decay_mle.py`, `burst/irf_bg.py`,
    `fused_pipeline.py` except the search-detector hunk, `formats/fluorescence/run_background.py`):
    3 red — `test_emtk_mle_models` (×2) still expect fit23 as default (code: PhotonMLE), and
    `test_fused_photon_duration::test_scalar_photon_fit_reaches_native_without_anisotropy`
-   (`KeyError 'r0 (G|G)'`: the scalar export drops r0, the test wants NaN). It blocks **Burst
+   (`KeyError 'r0 (G|G)'`: the scalar export drops r0, the test wants NaN).
+   Riding on it since 2026-11-24, also uncommitted: the background count prior (setting
+   `background_prior`, `fused_pipeline.background_prior_rate`, `_photon_mle_config`, the
+   *Expected background* columns, guide 21 "Background from the rate") and the single entry
+   builder (`DecayMLE.from_batch_config` / `pipeline_entry`); tttrlib's PhotonMLE
+   `background_count_prior` is likewise in the uncommitted PhotonMLE code. It blocks **Burst
    Analysis** (`burst_analysis/gui/*`, `more_samples.py`, `emtk/tool_hub.py`; 55 green on top of
    it; its `more_samples.view.json` fix also clears the HEAD `test_ui_schemas` failure) and
-   **Pixel MLE** (`img_pixel_mle/**`, needs fit2x's `polarization_resolved`).
+   **Pixel MLE** (`img_pixel_mle/**`, needs `decay_mle.py`'s `polarization_resolved`).
 2. **PCH on selected bursts** (`plugins/pch/**`): `test_selected_burst_handoff…` red —
    `container_of("sample.pto/run")` of a missing path does not reduce to `sample.pto`.
 3. **Burst FCS diffusion-time dock** (`burst_fcs_correlator/gui/app.py` layout/dock/draw hunks):
@@ -193,7 +198,7 @@ takes more iterations.
 `perf_bench/mlefm/equiv_real.py` with thread count, burst shuffling and un-shuffling) and
 `~/bp/compare2.py A B`. The identity column `First File` must be left out of the comparison: it
 names each run's own work directory. The guard is tttrlib's
-`test/python/decayfit/test_fit2x_order_independence.py`.
+`test/python/decayfit/test_mle_order_independence.py`.
 
 ## tttrlib fit24's soft-BIFL term is never applied (found 2026-11-05)
 
