@@ -752,7 +752,7 @@ class LaserSettingsMixin:
         """Where loading settings onto the hardware is (shown under the settings choice)."""
         self.connect_fraction, self.connect_text = fraction, text
 
-    def settings_chosen(self) -> bool:
+    def settings_chosen(self, _value=None) -> bool:
         """A settings file or profile picked in the list: load it onto the hardware at once,
         in a worker thread (opening a device takes seconds), with the progress shown."""
         import threading
