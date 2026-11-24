@@ -33,7 +33,7 @@ def test_file_chooser_background_cannot_open_help(tmp_path,monkeypatch):
         ui=Driver(app,(1500,950));ui.draw(3)
         ui.click('request_settings_file');ui.draw(2)
         assert app.settings_open_dialog.open
-        ui.click_text('❓ Help');ui.draw(2)
+        ui.click_text('❓');ui.draw(2)
         assert not app.help_window.open
         assert app.settings_open_dialog.open
         ui.click_text('Cancel');ui.draw(2)

@@ -1,5 +1,5 @@
 """SymPhoTime's count display: the sync and each detector the setup uses, always in view
-under the run bar -- not the unused inputs."""
+in the run bar (no row of its own) -- not the unused inputs."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def test_the_strip_shows_the_sync_and_only_the_used_detectors(tmp_path, monkeypa
         ui.draw(2)
         strings = ui.strings()
         assert "count_strip" in app.form.rects
-        assert "Sync" in strings and "25.00 MHz" in strings and "GVV (4)" in strings
+        assert "Sync" in strings and "25.0M" in strings and "GVH" in strings
         assert "Ch. 5" not in strings                          # unused inputs stay out
     finally:
         app.close()

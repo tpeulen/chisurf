@@ -12,7 +12,7 @@ def test_help_button_opens_visible_help(size,tmp_path,monkeypatch):
     app=RecordApp(RecordModel(output_dir=tmp_path))
     try:
         ui=Driver(app,size);ui.draw(3)
-        ui.click_text('❓ Help');ui.draw(3)
+        ui.click_text('❓');ui.draw(3)
         assert 'Record help' in ui.strings()
         assert any(len(lines)>5 for _,lines in app.help_window.sections)
         ui.key(KEY_ESCAPE);ui.draw(2)

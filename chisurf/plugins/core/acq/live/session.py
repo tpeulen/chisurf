@@ -205,6 +205,8 @@ class RecordSession:
         self._pending_burst = None
         #: when (s of received photons) the live analysis restarted on a changed burst search
         self.analysis_restarts: list[float] = []
+        #: PIE: the per-input lifetime/anisotropy histograms beside the run's (live.lifetime)
+        self.lifetimes = self._make_lifetimes()
         self._analysis = None
         self._last_snapshot = self.analyzer.snapshot()
         self._stop = threading.Event()
@@ -281,11 +283,18 @@ class RecordSession:
         with self._trace_config_lock:
             self._pending_burst = _replace(self.experiment, burst=burst)
 
+    def _make_lifetimes(self):
+        """The lifetime histograms' analyzer for this run (``None``: nothing to add)."""
+        from .lifetime import LiveLifetimes
+
+        return LiveLifetimes.for_session(self.experiment, self.source.info)
+
     def _restart_analysis(self, experiment) -> None:
         """Under the lock: a fresh analyzer of *experiment* for the photons from now on."""
         self.analyzer.flush()
         self.experiment = experiment
         self.analyzer = self._make_analyzer()
+        self.lifetimes = self._make_lifetimes()
         count, first, last = self._received
         clock = float(self.source.info.macro_clock_s)
         elapsed = (int(last) - int(first)) * clock if first is not None and last is not None else 0.0
@@ -295,6 +304,8 @@ class RecordSession:
         """Feed one batch to the live analysis (called under the lock): photons only."""
         photons = batch.photons()
         self.analyzer.push_np(photons.macro, photons.micro, photons.channel.astype(np.int32))
+        if getattr(self, "lifetimes", None) is not None:
+            self.lifetimes.push(photons.macro, photons.micro, photons.channel)
         if self.trace is not None:
             self.trace.push(photons.macro, photons.micro, photons.channel)
         self._count_seconds(photons.macro, self.source.info.macro_clock_s)
@@ -804,6 +815,10 @@ class RecordSession:
                 snap["channel_rate_hists"], snap["channel_rate_span_s"] = rate_hists, span
                 if self.analysis_restarts:
                     snap["analysis_restarted_s"] = self.analysis_restarts[-1]
+                if getattr(self, "lifetimes", None) is not None:
+                    # PR / anisotropy vs the bursts' mean arrival time, beside the run's own
+                    snap["histograms"] = {**(snap.get("histograms") or {}),
+                                          **self.lifetimes.histograms()}
                 self._last_snapshot = snap
             finally:
                 self._lock.release()

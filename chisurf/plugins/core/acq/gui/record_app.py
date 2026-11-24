@@ -2237,6 +2237,16 @@ def overall_mean_khz(snap: dict | None) -> float | None:
     return total / (n * width) / 1e3
 
 
+def _compact_rate(hz: float) -> str:
+    """A count rate in few characters for the run bar: 650, 1.2k, 25.0M."""
+    a = abs(float(hz))
+    if a >= 0.995e6:
+        return f"{hz / 1e6:.1f}M"
+    if a >= 0.995e3:
+        return f"{hz / 1e3:.1f}k"
+    return f"{hz:.0f}"
+
+
 def _rate_text(hz: float) -> str:
     """A count rate for the dock's big digits: the unit that keeps them readable."""
     hz = float(hz)
@@ -2521,8 +2531,6 @@ DOCKS = (
 )
 #: Height of the run bar above the docks.
 RUN_BAR_H = 30.0
-#: Height of the count strip under the run bar (the sync and every used detector, always shown).
-STRIP_H = 24.0
 
 _DOCK_ACCENTS = {
     'acquisition': _style.Accent('#235e85'),
@@ -3360,32 +3368,40 @@ class RecordApp(ImApp):
         return super().key(key, text, modifiers)
 
     # -- the count strip ---------------------------------------------------------------------------
-    def _count_strip(self, box) -> float:
-        """SymPhoTime's count display: the sync and each detector the setup uses, one cell
-        each, always in view above the docks. Returns its height (0 without a device)."""
+    def _count_strip(self, right: float) -> None:
+        """SymPhoTime's count display, in the run bar: the sync and each detector the setup
+        uses, right-aligned before the mode indicator *right* (px); the cells that do not fit
+        are left out from the end. No row of its own: it takes no height from the docks."""
         rates = self.model.strip_rates()
         if not rates:
-            return 0.0
-        im.set_next_window_pos((box[0], box[1] + RUN_BAR_H), im.Cond.ALWAYS)
-        im.set_next_window_size((box[2], STRIP_H), im.Cond.ALWAYS)
-        flags = (im.WindowFlags.NO_DECORATION | im.WindowFlags.NO_MOVE
-                 | im.WindowFlags.NO_SCROLLBAR | im.WindowFlags.NO_SAVED_SETTINGS)
-        if im.begin("##record_count_strip", None, flags):
-            grey = (0.62, 0.62, 0.62, 1.0)
-            for k, (name, hz) in enumerate(rates):
-                if k:
-                    im.same_line(0.0, 18.0)
-                im.text_colored(grey, name)
-                im.same_line(0.0, 6.0)
-                # a detector in its colour (G green, R red; VH the darker), the rest neutral
-                head = name.split(" ", 1)[0]
-                colour = (_channel_colour(head, k) if head[:1].upper() in _CHANNEL_COLOURS
-                          and name != "Sync" and not name.startswith("Ch.")
-                          else (0.92, 0.92, 0.92, 1.0))
-                im.text_colored(colour, _rate_text(hz))
-            self.form.rects["count_strip"] = im.get_current_context().get_item_rect()
-        im.end()
-        return STRIP_H
+            return
+        grey = (0.62, 0.62, 0.62, 1.0)
+        cells = []
+        for k, (name, hz) in enumerate(rates):
+            head = name.split(" ", 1)[0]
+            colour = (_channel_colour(head, k) if head[:1].upper() in _CHANNEL_COLOURS
+                      and name != "Sync" and not name.startswith("Ch.")
+                      else (0.92, 0.92, 0.92, 1.0))
+            short = name.split(" (", 1)[0]          # "GVH (1)" -> "GVH"; the tooltip has both
+            value = _compact_rate(hz)
+            cells.append((short, value, colour,
+                          im.calc_text_size(short)[0] + 4.0 + im.calc_text_size(value)[0] + 12.0,
+                          f"{name}: {_rate_text(hz)}"))
+        im.same_line()   # after the bar's last item, on its line
+        start = im.get_cursor_pos_x() + 12.0
+        while cells and start + sum(c[3] for c in cells) > right:
+            cells.pop()
+        if not cells:
+            return
+        im.set_cursor_pos_x(max(start, right - sum(c[3] for c in cells)))
+        for k, (name, value, colour, _w, tip) in enumerate(cells):
+            if k:
+                im.same_line(0.0, 12.0)
+            im.text_colored(grey, name)
+            im.same_line(0.0, 4.0)
+            im.text_colored(colour, value)
+            im.set_item_tooltip(tip)
+        self.form.rects["count_strip"] = im.get_current_context().get_item_rect()
 
     # -- the run bar -------------------------------------------------------------------------------
     def _run_bar(self, box) -> None:
@@ -3480,25 +3496,27 @@ class RecordApp(ImApp):
             im.set_item_tooltip(tr("Settings: the device, the lasers, sync and inputs, timing, "
                                    "profiles -- in any user mode."))
             im.same_line()
-            if im.small_button(f"📖 {tr('Guide')}"):
+            # icons only: the bar keeps its width for the count rates (tooltips name them)
+            if im.small_button("📖##bar_guide"):
                 self.tour.start()
-            im.set_item_tooltip(tr("A guided tour: it points at each control in turn."))
+            im.set_item_tooltip(tr("Guide: a tour that points at each control in turn."))
             im.same_line()
-            if im.small_button(f"❓ {tr('Help')}"):
+            if im.small_button("❓##bar_help"):
                 self.help_window.show()
-            im.set_item_tooltip(tr("What every window and control does."))
-            im.same_line()
-            if im.small_button(tr("Reset layout")):
-                self.reset_layout()
-                self.tour.notify_used("reset_layout")
-            self.form.rects["reset_layout"] = im.get_item_rect()
-            im.set_item_tooltip(tr("Put every window back where the Record tool puts it."))
+            im.set_item_tooltip(tr("Help: what every window and control does."))
             im.same_line()
             if im.small_button(f"🪟 {tr('Docks ▾')}"):
                 im.open_popup("##docks_selection_popup")
             self.form.rects["bar_docks"] = im.get_item_rect()
-            im.set_item_tooltip(tr("Enable or disable docks in the current experiment mode."))
+            self.form.rects["reset_layout"] = self.form.rects["bar_docks"]
+            im.set_item_tooltip(tr("Show or hide docks; Reset layout puts every window back."))
             if im.begin_popup("##docks_selection_popup"):
+                if im.selectable(tr("Reset layout")):
+                    self.reset_layout()
+                    self.tour.notify_used("reset_layout")
+                    im.close_current_popup()
+                im.set_item_tooltip(tr("Put every window back where the Record tool puts it."))
+                im.separator()
                 im.text_disabled(tr("Visible docks"))
                 im.separator()
                 for key, title, region in DOCKS:
@@ -3543,6 +3561,7 @@ class RecordApp(ImApp):
                 im.set_item_tooltip(tr("Count rate exceeded 1 MHz/channel. Excitation shutter was closed to protect detectors. Click to override protection and reopen excitation shutter."))
                 self.form.rects["overcount_override"] = im.get_item_rect()
 
+            self._count_strip(box[2] - 130.0)
             im.same_line()
             im.set_cursor_pos_x(max(im.get_cursor_pos_x(), box[2] - 120.0))
             if not model.running and getattr(model, "test_mode", False):
@@ -4467,9 +4486,8 @@ class RecordApp(ImApp):
         self._sync_docks_to_video()
         self._follow_tour()
         self._run_bar(box)
-        top = RUN_BAR_H + self._count_strip(box)
         self._sync_alignment_display(box)
-        self.docks.draw((box[0], box[1] + top, box[2], max(100.0, box[3] - top)))
+        self.docks.draw((box[0], box[1] + RUN_BAR_H, box[2], max(100.0, box[3] - RUN_BAR_H)))
         self._draw_save_dialog(box)
         self._draw_windows_review(box)
         self.setup_editor.draw(box)

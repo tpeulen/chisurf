@@ -41,7 +41,7 @@ def test_click_on_background_toolbar_does_not_open_another_window(tmp_path, monk
     try:
         app.model.ui_mode='guided';app.model.ui_mode_changed()
         ui=Driver(app,(1500,950));ui.draw(3)
-        ui.click_text('❓ Help')
+        ui.click_text('❓')
         assert not calls
         assert app.wizard.window.open
     finally:app.close()

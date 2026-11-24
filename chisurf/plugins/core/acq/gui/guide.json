@@ -94,7 +94,7 @@
     },
     {
       "title": "Arrange the windows",
-      "text": "Drag a window's title to float it or dock it elsewhere (several in one place become tabs), resize it from any edge, double-click a title to fold it. <b>Reset layout</b> puts everything back.",
+      "text": "Drag a window's title to float it or dock it elsewhere (several in one place become tabs), resize it from any edge, double-click a title to fold it. <b>Docks ▾ → Reset layout</b> puts everything back.",
       "target": {
         "name": "reset_layout"
       }
