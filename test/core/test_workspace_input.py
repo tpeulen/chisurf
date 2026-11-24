@@ -181,3 +181,16 @@ def test_a_group_is_one_folded_row_and_hands_over_its_members(monkeypatch):
     taker.model.workspace_input_use()
     taker.model.workspace_input_drag(shown[0], 10.0, 400.0, True)
     assert taker.handed == [["p0", "p1", "p2"]] * 3
+
+
+def test_a_same_named_file_in_another_folder_is_not_the_dataset(tmp_path, monkeypatch):
+    """resolve_dataset matches m.ptu to its m.pto beside it, never a same-named file elsewhere."""
+    from types import SimpleNamespace
+
+    from chisurf.core.plugin import workspace_input as wi
+
+    old = SimpleNamespace(address=str(tmp_path / "demos" / "fcs_demo.spc"), filename="")
+    beside = SimpleNamespace(address=str(tmp_path / "data" / "m.pto"), filename="")
+    monkeypatch.setattr("chisurf.core.api.dataset_objects", lambda: [old, beside])
+    assert wi.resolve_dataset(str(tmp_path / "data" / "fcs_demo.spc")) is None
+    assert wi.resolve_dataset(str(tmp_path / "data" / "m.ptu")) is beside

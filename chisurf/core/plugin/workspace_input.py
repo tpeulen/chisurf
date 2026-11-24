@@ -361,7 +361,10 @@ def resolve_dataset(address: str) -> Any:
                         d_cont = container_of(d_addr)
                         if d_cont is not None and Path(d_cont).resolve() == cont_res:
                             return d
-                        if Path(str(d_addr)).stem == cont_res.stem:
+                        # m.ptu and its m.pto: the same stem in the same folder. A file of
+                        # the same name in another folder is another measurement.
+                        d_path = Path(str(d_addr)).resolve()
+                        if d_path.stem == cont_res.stem and d_path.parent == cont_res.parent:
                             return d
                     except Exception:
                         pass
