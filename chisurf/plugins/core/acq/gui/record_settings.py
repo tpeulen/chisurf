@@ -19,6 +19,8 @@ settings document (``live.settings_file``):
 
 from __future__ import annotations
 
+import numpy as np
+
 import time
 from pathlib import Path
 from typing import Any
@@ -708,6 +710,60 @@ class LaserSettingsMixin:
         except (TypeError, ValueError):
             return
         self.update_device_parameter(name, value)
+
+    def strip_rates(self) -> list[tuple[str, float]]:
+        """The count strip: the sync, then each input the setup in use reads -- named
+        (``GVH (1)``) -- at the device's current rate; nothing without a device's rates."""
+        from chisurf.plugins.core.acq.live.setups import channel_names, unwrap
+
+        rates = list(getattr(self, "device_rates_hz", None) or [])
+        if not rates:
+            return []
+        try:
+            setup = (self.session.experiment.setup if self.session is not None
+                     else self.setup_editor_setup())
+        except Exception:  # noqa: BLE001 - no setup: every input
+            setup = None
+        names = channel_names(setup)
+        inputs = rates[1:]
+        used = sorted({int(c) for d in (unwrap(setup or {}).get("detectors") or {}).values()
+                       for c in (d or {}).get("chs") or [] if 0 <= int(c) < len(inputs)})
+        out = [("Sync", float(rates[0]))]
+        for c in used or range(len(inputs)):
+            name = names.get(c)
+            out.append((f"{name} ({c + 1})" if name else f"Ch. {c + 1}", float(inputs[c])))
+        return out
+
+    # -- alignment: count rates against a pinned mean (Test mode) ---------------------------------
+    #: the span the mean is taken over (s): long enough to average the bursts out
+    ALIGN_MEAN_S = 10.0
+
+    def rate_means_khz(self, span_s: float | None = None) -> dict[str, float]:
+        """Each stream's mean count rate (kHz) over the last *span_s* seconds of the run's trace."""
+        trace = (getattr(self, "snapshot", None) or {}).get("trace") or {}
+        width = float(trace.get("bin_width_s", 0.0) or 0.0)
+        if width <= 0:
+            return {}
+        n = max(1, int(round(float(span_s or self.ALIGN_MEAN_S) / width)))
+        out = {}
+        for name, counts in (trace.get("counts") or {}).items():
+            c = np.asarray(counts, dtype=float)
+            if c.size > 1:
+                c = c[:-1]            # the last bin is still filling
+            if c.size:
+                out[str(name)] = float(c[-n:].mean() / width / 1e3)
+        return out
+
+    def set_rates_to_mean(self) -> bool:
+        """Pin each stream's current mean rate as its reference line (alignment)."""
+        means = self.rate_means_khz()
+        if not means:
+            return False
+        self.rate_reference_khz = means
+        return True
+
+    def clear_rate_reference(self) -> None:
+        self.rate_reference_khz = {}
 
     @property
     def measurement_buttons_hidden(self) -> bool:

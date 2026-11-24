@@ -2261,7 +2261,8 @@ def _view_limit(lo: float, hi: float, data_lo: float, data_hi: float) -> tuple[f
 
 
 def _plot_rates(snap: dict, exp: Experiment | None, size,
-                view: tuple[float, float, float] = (0.0, 0.0, 0.0)) -> None:
+                view: tuple[float, float, float] = (0.0, 0.0, 0.0),
+                reference: dict | None = None) -> None:
     """The count rates per stream over the run (image mode and runs without a mirrored trace).
 
     *view* is the user's viewing range (x min/max in s, y max in kHz; 0 = auto)."""
@@ -2275,6 +2276,7 @@ def _plot_rates(snap: dict, exp: Experiment | None, size,
         t_max = 0.0
         for k, name in enumerate(_shown_streams(snap, exp)):
             counts = np.asarray((trace.get("counts") or {}).get(name, ()), dtype=float)
+            counts = counts[:-1] if counts.size > 1 else counts   # the last bin is still filling
             if counts.size == 0 or width <= 0:
                 continue
             t = (trace["first_bin"] + np.arange(counts.size)) * width
@@ -2291,6 +2293,10 @@ def _plot_rates(snap: dict, exp: Experiment | None, size,
         for name, t, y, colour in series:
             implot.set_next_line_style(colour)
             implot.plot_line(name, t, y)
+            if reference and name in reference:   # "Set to mean": the pinned level, dashed
+                implot.set_next_line_style(colour)
+                implot.plot_inf_lines(f"##mean {name}", np.asarray([reference[name]]),
+                                      flags=implot.INF_LINES_HORIZONTAL, dash=(6.0, 4.0))
         implot.end_plot()
 
 
@@ -2515,6 +2521,8 @@ DOCKS = (
 )
 #: Height of the run bar above the docks.
 RUN_BAR_H = 30.0
+#: Height of the count strip under the run bar (the sync and every used detector, always shown).
+STRIP_H = 24.0
 
 _DOCK_ACCENTS = {
     'acquisition': _style.Accent('#235e85'),
@@ -3351,6 +3359,34 @@ class RecordApp(ImApp):
             return True
         return super().key(key, text, modifiers)
 
+    # -- the count strip ---------------------------------------------------------------------------
+    def _count_strip(self, box) -> float:
+        """SymPhoTime's count display: the sync and each detector the setup uses, one cell
+        each, always in view above the docks. Returns its height (0 without a device)."""
+        rates = self.model.strip_rates()
+        if not rates:
+            return 0.0
+        im.set_next_window_pos((box[0], box[1] + RUN_BAR_H), im.Cond.ALWAYS)
+        im.set_next_window_size((box[2], STRIP_H), im.Cond.ALWAYS)
+        flags = (im.WindowFlags.NO_DECORATION | im.WindowFlags.NO_MOVE
+                 | im.WindowFlags.NO_SCROLLBAR | im.WindowFlags.NO_SAVED_SETTINGS)
+        if im.begin("##record_count_strip", None, flags):
+            grey = (0.62, 0.62, 0.62, 1.0)
+            for k, (name, hz) in enumerate(rates):
+                if k:
+                    im.same_line(0.0, 18.0)
+                im.text_colored(grey, name)
+                im.same_line(0.0, 6.0)
+                # a detector in its colour (G green, R red; VH the darker), the rest neutral
+                head = name.split(" ", 1)[0]
+                colour = (_channel_colour(head, k) if head[:1].upper() in _CHANNEL_COLOURS
+                          and name != "Sync" and not name.startswith("Ch.")
+                          else (0.92, 0.92, 0.92, 1.0))
+                im.text_colored(colour, _rate_text(hz))
+            self.form.rects["count_strip"] = im.get_current_context().get_item_rect()
+        im.end()
+        return STRIP_H
+
     # -- the run bar -------------------------------------------------------------------------------
     def _run_bar(self, box) -> None:
         model = self.model
@@ -4119,6 +4155,11 @@ class RecordApp(ImApp):
                               width)
             return
         exp = model.session.experiment if model.session is not None else None
+        if model.test_mode:   # alignment: the count rates against a pinned mean
+            self._draw_alignment_rates(model, snap, exp)
+            bottom = im.get_cursor_screen_pos()
+            state.rects["live_trace"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
+            return
         if snap.get("live_trace") is not None:
             trace = snap["live_trace"]
             _short_line(
@@ -4130,9 +4171,33 @@ class RecordApp(ImApp):
             )
             _plot_mirrored_trace(trace, self._avail())
         else:
-            _plot_rates(snap, exp, self._avail())
+            _plot_rates(snap, exp, self._avail(),
+                        reference=getattr(model, "rate_reference_khz", None))
         bottom = im.get_cursor_screen_pos()
         state.rects["live_trace"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
+
+    def _draw_alignment_rates(self, model, snap, exp) -> None:
+        """Test mode's trace: each stream's count rate over time; Set to mean pins its current
+        mean as a dashed line and the line above says how far each rate is from it."""
+        if im.small_button(tr("Set to mean") + "##align_set", role="primary"):
+            model.set_rates_to_mean()
+        self.form.rects["set_rates_to_mean"] = im.get_current_context().get_item_rect()
+        im.set_item_tooltip(tr("Pin each rate's mean of the last {s:g} s as a dashed line: align "
+                               "the setup to raise every rate above its line.").format(
+                                   s=model.ALIGN_MEAN_S))
+        reference = getattr(model, "rate_reference_khz", None) or {}
+        if reference:
+            im.same_line()
+            if im.small_button(tr("Clear") + "##align_clear"):
+                model.clear_rate_reference()
+            im.same_line()
+            now = model.rate_means_khz(1.0)
+            parts = []
+            for name, ref in reference.items():
+                if name in now and ref > 0:
+                    parts.append(f"{name} {now[name]:.1f} kHz ({(now[name] / ref - 1) * 100:+.0f} %)")
+            im.text(" · ".join(parts) if parts else tr("waiting for rates"))
+        _plot_rates(snap, exp, self._avail(), reference=reference)
 
     def _draw_decays(self, section, model: RecordModel, state: FormState, width: float) -> None:
         snap = model.snapshot
@@ -4402,8 +4467,9 @@ class RecordApp(ImApp):
         self._sync_docks_to_video()
         self._follow_tour()
         self._run_bar(box)
+        top = RUN_BAR_H + self._count_strip(box)
         self._sync_alignment_display(box)
-        self.docks.draw((box[0], box[1] + RUN_BAR_H, box[2], max(100.0, box[3] - RUN_BAR_H)))
+        self.docks.draw((box[0], box[1] + top, box[2], max(100.0, box[3] - top)))
         self._draw_save_dialog(box)
         self._draw_windows_review(box)
         self.setup_editor.draw(box)

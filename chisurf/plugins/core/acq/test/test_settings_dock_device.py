@@ -39,7 +39,8 @@ def test_the_settings_dock_draws_the_device_s_own_settings(tmp_path, monkeypatch
         ui.draw(3)
         strings = ui.strings()
         assert "Timing" in strings and any("ps per micro-time bin" in s for s in strings)
-        assert "Sync" not in strings                      # another category's group
+        # another category's group (the count strip's own "Sync" cell aside)
+        assert strings.count("Sync") == (1 if model.strip_rates() else 0)
         panel.category = "sync_inputs"
         ui.draw(3)
         strings = ui.strings()

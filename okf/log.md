@@ -1,6 +1,7 @@
 # Update Log
 
 - 2026-11-25 acq: trigger table -- the sync's and every used input's level, edge (Falling/Rising) and offset in one editable table (Settings > Sync & Inputs, and the device panel in Test mode), instead of one fold per input.
+- 2026-11-25 acq: count strip under the run bar (sync and every used detector, SymPhoTime's count display); Test mode's trace is the count rates over time with Set to mean (pinned dashed level, +/- % readout) for alignment.
 ## 2026-11-24
 
 - PRD-163 Phase 2: the Distribution page draws with emtk.implot (PDA residual pair via ResidualPlot; quality box via emtk's new implot.drag_text, 9069079). Also committed a dormant fix: PDA fit-level distributions were never listed (getattr(fit, 'fit')).

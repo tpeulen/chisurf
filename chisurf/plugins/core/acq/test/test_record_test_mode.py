@@ -157,3 +157,34 @@ def test_test_mode_hides_photon_saving(tmp_path, monkeypatch):
         assert "Store photons" not in ui.strings()
     finally:
         app.close()
+
+
+def test_alignment_in_test_mode_pins_the_rates_mean(tmp_path, monkeypatch):
+    """Test mode's trace is the count rates over time; Set to mean pins each stream's mean as
+    a dashed line and says how far each rate is from it -- for aligning the setup."""
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    try:
+        ui = Driver(app, SIZE)
+        ui.click("load_example")
+        model.ui_mode = "test"
+        assert model.ui_mode_changed()
+        assert model.start(), model.status_detail
+        _pump(ui, lambda: model.poll(force=True)
+              or ((model.snapshot or {}).get("trace") or {}).get("counts"))
+        _pump(ui, lambda: len(model.rate_means_khz()) > 0)
+        app.focus_dock("plot_trace")
+        ui.draw(2)
+        assert "set_rates_to_mean" in app.form.rects
+        ui.click("set_rates_to_mean")
+        ref = model.rate_reference_khz
+        assert ref and all(v >= 0 for v in ref.values())
+        ui.draw(2)
+        assert any("%)" in s for s in ui.strings())
+        model.clear_rate_reference()
+        assert model.rate_reference_khz == {}
+        model.stop()
+        _pump(ui, lambda: not model.running)
+    finally:
+        app.close()
