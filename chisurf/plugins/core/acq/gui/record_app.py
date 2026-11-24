@@ -3599,6 +3599,9 @@ class RecordApp(ImApp):
         state.rects[key] = (*top, width, im.get_cursor_screen_pos()[1] - top[1])
 
     def _draw_device_settings(self, section, model: RecordModel, state: FormState, width: float):
+        from chisurf.plugins.core.acq.gui.record_settings import draw_trigger_table
+
+        draw_trigger_table(model, state, width)   # level, edge, offset of every used input
         self._draw_generated("device_settings", model.device_form, state, width,
                              tr("Connect a device: all its settings appear here."))
 

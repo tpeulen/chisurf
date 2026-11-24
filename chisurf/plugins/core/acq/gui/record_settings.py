@@ -42,6 +42,49 @@ def _short(problems: list[str], n: int = 3) -> str:
 
 from .refreshed import holds_hardware
 
+#: The trigger of the sync and of each input, as the trigger table edits it: column key ->
+#: the device setting it is (``{ch}`` an input's index); a device without one shows no column.
+TRIGGER_KEYS = {
+    "level_mv": ("sync_level_mv", "input_level_mv[{ch}]"),
+    "edge": ("sync_edge", "input_edge[{ch}]"),
+    "offset_ps": ("sync_offset_ps", "input_offset_ps[{ch}]"),
+}
+EDGE_CHOICES = ((0, "Falling"), (1, "Rising"))
+
+
+def trigger_columns(values: dict) -> list[dict]:
+    """The trigger table's columns for a device holding *values*: only what it has."""
+    columns = [{"key": "input", "title": "Input", "width": 120}]
+    if any(k.startswith("sync_level_mv") or k.startswith("input_level_mv") for k in values):
+        columns.append({"key": "level_mv", "title": "Level (mV)", "format": "%.0f", "width": 80,
+                        "editable": True})
+    if any(k.startswith("sync_edge") or k.startswith("input_edge") for k in values):
+        columns.append({"key": "edge", "title": "Edge", "width": 75, "editable": True,
+                        "choices": [{"value": v, "label": t} for v, t in EDGE_CHOICES]})
+    if any(k.startswith("sync_offset_ps") or k.startswith("input_offset_ps") for k in values):
+        columns.append({"key": "offset_ps", "title": "Offset (ps)", "format": "%.0f", "width": 85,
+                        "editable": True})
+    return columns
+
+
+def draw_trigger_table(model, state, width: float, key: str = "trigger_rows") -> None:
+    """The sync's and every used input's trigger -- level, edge, offset -- in one table (each
+    input's own fold keeps the rest). Nothing without a connected device that has triggers."""
+    from emtk.widgets.data_table import TableBinding, draw_table
+
+    values = getattr(model, "device_values", None) or {}
+    if getattr(model, "device", None) is None or len(trigger_columns(values)) < 2:
+        return
+    spec = {"type": "custom", "key": "data_table", "options": {
+        "source": "trigger_rows", "fit_rows": True, "editable": True,
+        "edited_call": "edit_trigger", "selection_note": False,
+        "columns": trigger_columns(values)}}
+    binding = state.tables.get(key)
+    if binding is None or binding.section != spec:
+        binding = state.tables[key] = TableBinding(spec, model)
+    draw_table(binding, key, width=width)
+
+
 class LaserSettingsMixin:
     """Laser control and acquisition settings files for the Record model."""
 
@@ -620,6 +663,51 @@ class LaserSettingsMixin:
             ]
             self._settings_rows = rows
         return self._settings_rows
+
+    # -- the trigger table (sync and the inputs a setup uses) -------------------------------------
+    def trigger_rows(self) -> list[dict]:
+        """Sync, then the inputs the setup in use reads (all inputs without a setup), each with
+        its level, edge and offset as the device holds them; inputs named from the setup."""
+        from chisurf.plugins.core.acq.live.setups import channel_names, unwrap
+
+        values = getattr(self, "device_values", None) or {}
+        n = sum(1 for k in values if k.startswith("input_level_mv[") or k.startswith("input_edge["))
+        n = n or sum(1 for k in values if k.startswith("input_offset_ps["))
+        setup = None
+        try:
+            setup = (self.session.experiment.setup if self.session is not None
+                     else self.setup_editor_setup())
+        except Exception:  # noqa: BLE001 - no setup: every input
+            setup = None
+        names = channel_names(setup)
+        used = sorted({int(c) for d in (unwrap(setup or {}).get("detectors") or {}).values()
+                       for c in (d or {}).get("chs") or []})
+        chans = [c for c in (used or range(n)) if any(
+            f"{k}".replace("{ch}", str(c)) in values for _s, k in TRIGGER_KEYS.values())]
+        rows = []
+        for label, ch in [("Sync", None)] + [(f"Input {c + 1}" + (f" ({names[c]})" if c in names
+                                                                  else ""), c) for c in chans]:
+            row = {"input": label, "_ch": ch}
+            for col, (sync_key, input_key) in TRIGGER_KEYS.items():
+                name = sync_key if ch is None else input_key.format(ch=ch)
+                if name in values:
+                    row[col] = values[name]
+            if len(row) > 2:   # a device without a sync trigger has no Sync row
+                rows.append(row)
+        return rows
+
+    def edit_trigger(self, record: dict, key: str, value) -> None:
+        """A trigger cell edited: send it to the device (a test run restarts with it)."""
+        keys = TRIGGER_KEYS.get(key)
+        if keys is None:
+            return
+        ch = record.get("_ch")
+        name = keys[0] if ch is None else keys[1].format(ch=int(ch))
+        try:
+            value = int(round(float(value)))
+        except (TypeError, ValueError):
+            return
+        self.update_device_parameter(name, value)
 
     @property
     def measurement_buttons_hidden(self) -> bool:

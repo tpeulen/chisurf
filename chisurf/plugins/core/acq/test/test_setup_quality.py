@@ -1,5 +1,4 @@
 """Setup-reference QC must not be confused with burst/acquisition QC."""
-from datetime import date
 import pytest
 
 
@@ -31,7 +30,9 @@ def test_reference_fits_are_stored_and_compared_only_at_matching_conditions(tmp_
     assert len(rows)==3
     assert all(r['status'] not in ('pass','within reference') for r in rows)
     assert any(r['metric']=='Diffusion time' and r['value']==pytest.approx(.4) for r in rows)
-    assert date.today().isoformat() in records[0]['timestamp_utc']
+    # the stamp is UTC: compare with the UTC date (the local one differs around midnight)
+    from datetime import datetime, timezone  # noqa: PLC0415
+    assert datetime.now(timezone.utc).date().isoformat() in records[0]['timestamp_utc']
     m.close()
 
 
@@ -84,7 +85,7 @@ def test_quality_rows_cache_and_external_change_invalidation(tmp_path, monkeypat
 
 
 def test_verified_bounds_produce_per_metric_verdicts_only(tmp_path):
-    from datetime import datetime, timezone
+    from datetime import datetime, timezone  # noqa: PLC0415
     from chisurf.plugins.core.acq.gui.record_app import RecordModel
     from chisurf.plugins.core.acq.gui.setup_quality import SetupQualityModel
     m = RecordModel(output_dir=tmp_path)

@@ -644,6 +644,12 @@ class SettingsPanel:
         form = getattr(m, "device_form", None)
         if form is None or app is None or self.category not in self.DEVICE_GROUPS:
             return False
+        if self.category in ("sync_inputs", "all", "tcspc"):
+            # every used input's level, edge and offset side by side (SymPhoTime's channel
+            # block), not one fold per input
+            from chisurf.plugins.core.acq.gui.record_settings import draw_trigger_table
+
+            draw_trigger_table(m, app.form, width, key="trigger_rows_settings")
         groups = self.DEVICE_GROUPS[self.category]
         if getattr(self, "_device_spec", (None,))[0] is not form:
             from chisurf.emtk.reader_settings import native_reader_spec
