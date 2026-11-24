@@ -138,3 +138,22 @@ def test_simple_and_advanced_switch_while_a_run_goes_on(tmp_path, monkeypatch):
         _pump(ui, lambda: not model.running)
     finally:
         app.close()
+
+
+def test_test_mode_hides_photon_saving(tmp_path, monkeypatch):
+    """Test (instrument setup) stores nothing: no recording name, no Store photons, no Saved."""
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    try:
+        ui = Driver(app, SIZE)
+        ui.draw(2)
+        assert {"run_name", "recording_store"} <= set(app.form.rects)
+        model.ui_mode = "test"
+        assert model.ui_mode_changed() and model.test_mode
+        app.form.rects.clear()
+        ui.draw(2)
+        assert "run_name" not in app.form.rects and "recording_store" not in app.form.rects
+        assert "Store photons" not in ui.strings()
+    finally:
+        app.close()

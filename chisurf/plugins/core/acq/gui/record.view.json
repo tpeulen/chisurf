@@ -1340,6 +1340,10 @@
         {
           "type": "value",
           "attr": "run_name",
+          "hidden_when": {
+            "attr": "test_mode",
+            "equals": true
+          },
           "label": "Name",
           "kind": "str",
           "description": "The recording's name: its file in the project's recordings folder and its row in Datasets."
@@ -1347,6 +1351,10 @@
         {
           "type": "choice",
           "attr": "recording_store",
+          "hidden_when": {
+            "attr": "test_mode",
+            "equals": true
+          },
           "label": "Store photons",
           "options_source": "store_options",
           "description": "Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.ptu when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk."

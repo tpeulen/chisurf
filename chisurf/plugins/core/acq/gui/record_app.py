@@ -396,6 +396,12 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
     def attached(self) -> list:
         """The attached devices, enumerated at most every two seconds (not on every frame)."""
         if self.device is not None:  # never enumerate (open) units while one is driven
+            if not self._found or self.device_index not in {e.key for e in self._found}:
+                # connected before any listing (a settings file on start): the unit is attached
+                driver, _, serial = str(self.device_index).partition(":")
+                info = self.device.information()
+                self._found = list(self._found) + [devices.DeviceEntry(
+                    driver, serial or str(info.serial_number), str(info.vendor), str(info.model))]
             return self._found
         now = time.monotonic()
         if now - self._found_at > 2.0:
@@ -3453,7 +3459,7 @@ class RecordApp(ImApp):
     def _draw_run_status(self, section, model: RecordModel, state: FormState, width: float) -> None:
         top = im.get_cursor_screen_pos()
         _short_line(model.status_text, model.status_detail)
-        if model.saved_path is not None:
+        if model.saved_path is not None and not model.test_mode:  # Test mode stores nothing
             _short_line(tr("Saved: {name}").format(name=model.saved_path.name), str(model.saved_path),
                         (0.7, 0.7, 0.7, 1.0))  # fmt: skip
             im.same_line()

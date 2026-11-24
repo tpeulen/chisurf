@@ -61,3 +61,19 @@ def test_the_settings_dock_draws_the_device_s_own_settings(tmp_path, monkeypatch
     finally:
         model.device = None
         app.close()
+
+
+def test_a_device_connected_before_any_listing_is_listed(tmp_path, monkeypatch):
+    """Connected on start (a settings file) before the chooser listed anything: the chooser
+    names the connected unit, not "No TCSPC device found"."""
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    try:
+        dev = phacq.DriverRegistry.instance().driver("fake").open("FAKE-0001")
+        dev.initialize(phacq.MeasurementMode.T3, phacq.ReferenceClock.Internal)
+        model.device, model.device_index = dev, "fake:FAKE-0001"
+        rows = model.device_options()
+        assert rows[0][0] == "fake:FAKE-0001" and "FAKE-0001" in rows[0][1]
+    finally:
+        model.device = None
+        model.close()
