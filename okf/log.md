@@ -12,6 +12,7 @@
 - PRD-161: PDA histograms tool commits -- photon streams and ndX Burst IDs become S1S2 datasets there; the PDA experiment reads burst tables and simulations only; a bare .pto opens its default stream; the reader-count test follows (PDA >= 2).
 - Table Viewer shows Burst IDs through a read-only TableModel (BurstIdsModel); burst details now return arrays. emtk 82a72b7 adds TableModel sources and a cached, narrowing filter to DataTable: 10-40 ms per keystroke at 500k rows, down from 0.5-0.7 s.
 - Burst IDs export path at 1M bursts: the ndX slice builder takes 0.94 -> ~0.15 s (ndX 8fa281d), persist 1.0 -> 0.62 s, the hand-off payload 0.6 -> 0.1 s, and selections are read once (cache keyed on the content-addressed name). ndX test_burst_bridge: 10 stale failures fixed.
+- 2026-11-24 — acq on the timeharp PC: phacq reaches the MultiHarp 150 through MHLib on Windows (libphacq phacq.mhlib); settings_chosen takes the chosen value (emtk commits choices with fn(value)); new profile timeharp_mh150_25mhz.json (MultiHarp 150 edge trigger -50 mV, Sepia SLM 200 externally triggered by the SOM at 50 MHz/2 = 25 MHz, SOM programme recorded). The MT200 profiles name the HH400 1032692 and set CFD-style +350 mV sync levels, which give no sync on a MultiHarp: use the timeharp profile there.
 
 ## 2026-11-23
 

@@ -1,0 +1,53 @@
+{
+  "schema": "chisurf.acquisition/1",
+  "name": "TimeHarp PC: MultiHarp 150 + Sepia (25 MHz)",
+  "source": "Measured on the timeharp PC (2026-11-24). MultiHarp 150 8N (phacq picoquant, through MHLib on Windows) on the edge trigger: sync -50 mV falling reads the Sepia's 25.03 MHz sync at divider 1; detectors on inputs 1-4 (phacq inputs 0-3), -50 mV falling. 80 ps bins (binning 0: 500 bins over the 40 ns period). Laser: Sepia II 1027040, SLM 828 in slot 200 on its external trigger (falling) from the SOM 828 in slot 100 (internal oscillator C 50 MHz / divider 2 = 25 MHz). phacq does not drive the SOM yet: its programme is the unit's own, recorded below.",
+  "device": {
+    "backend": "phacq",
+    "driver": "picoquant",
+    "model": "MultiHarp 150",
+    "serial": "0000000",
+    "mode": "T3",
+    "sync": {
+      "divider": 1,
+      "level_mv": -50,
+      "edge": "falling",
+      "offset_ps": 0
+    },
+    "inputs": [
+      {"channel": 0, "level_mv": -50, "edge": "falling", "enabled": true},
+      {"channel": 1, "level_mv": -50, "edge": "falling", "enabled": true},
+      {"channel": 2, "level_mv": -50, "edge": "falling", "enabled": true},
+      {"channel": 3, "level_mv": -50, "edge": "falling", "enabled": true}
+    ],
+    "binning": 0
+  },
+  "laser": {
+    "backend": "sepia",
+    "heads": [
+      {
+        "slot": 200,
+        "name": "SLM 200",
+        "enabled": true,
+        "intensity_pct": 95.0,
+        "pulsed": true,
+        "trigger_index": 7
+      }
+    ],
+    "repetition_rate_hz": 25000000.0,
+    "som_recorded": {
+      "note": "The SOM 828 (slot 100) programme read from the unit on 2026-11-24 (Sepia2_Lib). Kept for reference; applied once phacq drives the SOM.",
+      "slot": 100,
+      "freq_trig_mode": 4,
+      "freq_trig_mode_label": "50.00 MHz (int. C)",
+      "divider": 2,
+      "presync": 0,
+      "masksync": 1,
+      "burst_lengths": [1, 0, 0, 0, 0, 0, 0, 0],
+      "output_enable_mask": 1,
+      "sync_enable_mask": 1,
+      "sync_inverse": 1,
+      "measured_sync_hz": 25028680
+    }
+  }
+}
