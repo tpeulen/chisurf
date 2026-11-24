@@ -135,6 +135,6 @@
     "description": "PicoQuant FLIM / FCS result file",
     "tttrlib_container": null,
     "reading_routine": null,
-    "experiments": ["tcspc"]
+    "experiments": ["tcspc", "fcs"]
   }
 }

@@ -409,6 +409,21 @@ def curve_reader(path: str | Path) -> tuple[str, str, dict] | None:
     first 64 KiB and the last 4 KiB, never raises; ``None`` when the file says nothing.
     """
     path = Path(path)
+    if _suffix(path) == ".pqres":
+        try:
+            from chisurf.plugins.core.formats.fluorescence.pqres import (
+                PQResReader,
+                _is_correlation_curve,
+            )
+
+            curves = PQResReader(str(path)).get_curves()
+            if any(_is_correlation_curve(name, curves) for name in curves):
+                return "FCS", "PicoQuant PQRES", {}
+            if curves:
+                return "TCSPC", "TXT/CSV", {}
+        except (OSError, ValueError, struct.error):
+            return None
+        return None
     known = CURVE_READERS_BY_EXTENSION.get(_suffix(path))
     if known:
         return (*known, {})

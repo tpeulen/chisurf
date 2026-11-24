@@ -99,6 +99,13 @@
         {
           "class": "chisurf.core.experiments.fcs.FCS",
           "params": {
+            "name": "PicoQuant PQRES",
+            "experiment_reader": "pqres"
+          }
+        },
+        {
+          "class": "chisurf.core.experiments.fcs.FCS",
+          "params": {
             "name": "Zeiss Confocor3",
             "experiment_reader": "confocor3"
           }

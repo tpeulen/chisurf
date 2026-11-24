@@ -44,6 +44,13 @@ def test_read_fcs_pqres():
         assert np.all(curve.ey > 0)
 
 
+def test_pqres_drop_recognizes_fcs_and_tcspc_from_content():
+    from chisurf.plugins.core.formats.classify import curve_reader
+
+    assert curve_reader(FCS_FILE) == ("FCS", "PicoQuant PQRES", {})
+    assert curve_reader(TCSPC_FILE) == ("TCSPC", "TXT/CSV", {})
+
+
 def test_pqres_fcs_keeps_the_measured_amplitudes():
     """The correlation amplitudes are read, not recomputed or rescaled."""
     from chisurf.plugins.core.formats.fluorescence.pqres import PQResReader, read_pqres_fcs
@@ -67,3 +74,18 @@ def test_read_tcspc_pqres():
         assert len(curve.x) > 1
         assert np.all(np.diff(curve.x) > 0)
         assert np.all(curve.y >= 0)
+
+
+def test_each_pqres_curve_can_be_opened_in_the_table_viewer(monkeypatch):
+    from chisurf.core.plugin.workspace_input import resolve_dataset
+    from chisurf.plugins.core.table_viewer.gui.app import columns_for_dataset
+    import chisurf.core.api
+
+    group = chisurf.core.experiments.tcspc.TCSPCReader().read(filename=TCSPC_FILE)
+    monkeypatch.setattr(chisurf.core.api, "dataset_objects", lambda: [group])
+    for curve in group:
+        uid = str(curve.unique_identifier)
+        assert resolve_dataset("@" + uid) is curve
+        columns = columns_for_dataset("@" + uid, uid)
+        np.testing.assert_array_equal(columns["x"], curve.x)
+        np.testing.assert_array_equal(columns["y"], curve.y)

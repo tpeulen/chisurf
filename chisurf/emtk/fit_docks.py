@@ -2068,6 +2068,7 @@ class DataDocks:
         found = curve_reader(path)
         if found is None or found[0] not in self.experiments() or (
             chosen is not None and self.read.experiment != found[0]
+            and Path(path).suffix.lower() != ".pqres"
         ):
             if chosen is None:
                 self.status = tr("Which experiment is {name}? Choose it in Read data.").format(
