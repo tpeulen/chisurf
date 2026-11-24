@@ -36,7 +36,7 @@
     },
     {
       "key": "tcspc",
-      "title": "TCSPC decay",
+      "title": "TCSPC",
       "summary": "Micro-time decay of the gated photons, one per detector group.",
       "rpc": "tcspc.from_bursts",
       "per_file": false,
