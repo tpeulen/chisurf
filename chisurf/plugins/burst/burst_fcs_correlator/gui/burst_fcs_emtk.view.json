@@ -313,6 +313,11 @@
       "action": "export_curves",
       "label": "Export curves...",
       "description": "Save the calculated data, fits and diffusion distributions as JSON."
+     },
+     {
+      "action": "export_to_workspace",
+      "label": "Export dataset to Workspace",
+      "description": "Add the correlation curves to ChiSurf Workspace Datasets panel as FCS datasets ready for fitting."
      }
     ]
    }

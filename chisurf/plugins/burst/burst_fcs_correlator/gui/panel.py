@@ -68,7 +68,7 @@ class BurstFcsPanel:
             return self.app.selected_file is not None
         if name == "remove_pair":
             return self.app.selected_pair is not None
-        if name == "export_curves":
+        if name in ("export_curves", "export_to_workspace"):
             return bool(c._curves)
         if name in ("clear",):
             return bool(c.files or c._curves)
@@ -338,6 +338,9 @@ class BurstFcsPanel:
 
     def export_curves(self):
         self.app.choose("export_curves")
+
+    def export_to_workspace(self):
+        self.c.export_to_workspace()
 
     def load_example(self):
         self.app.load_example()

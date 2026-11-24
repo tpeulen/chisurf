@@ -97,6 +97,10 @@ def write_fcs_container(
 
     # A run of its own, derived from the burst table it correlated.
     run, parent = analysis_run(source, "burst fcs", parameters, out_dir=out_dir)
+    selection = (parameters or {}).get("selection_artifact") or {}
+    derived_from = [parent or "bursts"]
+    if isinstance(selection, dict) and selection.get("name"):
+        derived_from.append(str(selection["name"]))
     return write_burst_artifact(
         source,
         table,
@@ -105,7 +109,7 @@ def write_fcs_container(
         operation_type="burst_correlation",
         row_grain="burst",
         parameters=parameters,
-        derived_from=parent or "bursts",
+        derived_from=derived_from,
         # The join the legacy format did by counting. Declaring it is the whole
         # difference: a burst the correlator skipped is an absent row rather
         # than a one-row shift in everything after it.

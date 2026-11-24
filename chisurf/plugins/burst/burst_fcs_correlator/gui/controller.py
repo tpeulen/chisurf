@@ -79,6 +79,9 @@ class BurstFcsController(RunPickerMixin):
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="burst-fcs")
         self._future = None
         self._cancel = Event()
+        self.selection_ranges: dict[str, list[tuple[int, int]]] = {}
+        self.selection_label = ""
+        self.selection_artifact = None
 
     def add_files(self, paths):
         for path in map(str, paths):
@@ -101,11 +104,15 @@ class BurstFcsController(RunPickerMixin):
             if path in self.files:
                 self.files.remove(path)
             self.unchecked.discard(path)
+            self.selection_ranges.pop(str(path), None)
 
     def clear(self):
         """Forget the inputs and every curve."""
         self.files, self._curves, self._model._selected = [], [], None
         self.unchecked = set()
+        self.selection_ranges.clear()
+        self.selection_label = ""
+        self.selection_artifact = None
         self.status = "Inputs and results cleared."
 
     def pairs_from_setup(self, setup_name, detectors):
@@ -228,6 +235,8 @@ class BurstFcsController(RunPickerMixin):
     def resolve_files(self):
         results = []
         self._resolved_roots = []
+        self._resolved_indices = []
+        self._resolved_counts = []
         from chisurf.plugins.core.formats.analysis_path import is_container_path, resolve_run, run_path
         from chisurf.plugins.core.formats.fluorescence.burst_tree import OPERATION
 
@@ -237,7 +246,12 @@ class BurstFcsController(RunPickerMixin):
             if is_container_path(path):
                 raw, ranges = core.parse_burst_container(path)
                 if raw is not None and ranges:
+                    ranges, indices, count = self._selected_ranges(str(path), ranges)
+                    if not ranges:
+                        continue
                     results.append((raw, ranges))
+                    self._resolved_indices.append(indices)
+                    self._resolved_counts.append(count)
                     # The search read is the "burst folder": the rows carry it,
                     # so the result is derived from it and not from whichever
                     # search of the container is newest when it is written.
@@ -256,24 +270,46 @@ class BurstFcsController(RunPickerMixin):
                     continue
                 raw, ranges = core.parse_burst_container(candidate)
                 if raw is not None and ranges:
+                    ranges, indices, count = self._selected_ranges(str(candidate), ranges)
+                    if not ranges:
+                        continue
                     results.append((raw, ranges))
+                    self._resolved_indices.append(indices)
+                    self._resolved_counts.append(count)
                     self._resolved_roots.append(Path(candidate))
         return results
+
+    def _selected_ranges(self, path, ranges):
+        """Retain the original row index when correlating a gated subset."""
+        selected = self.selection_ranges.get(str(path))
+        count = len(ranges)
+        if selected is None:
+            return ranges, list(range(count)), count
+        from collections import Counter
+
+        available, wanted = Counter(map(tuple, ranges)), Counter(map(tuple, selected))
+        if any(n > available[pair] or (available[pair] > 1 and n != available[pair])
+               for pair, n in wanted.items()):
+            raise ValueError("Selected burst ranges do not uniquely match the source burst run.")
+        indices = [i for i, pair in enumerate(ranges) if tuple(pair) in wanted]
+        return [ranges[i] for i in indices], indices, count
 
     def check_cancel(self):
         if self._cancel.is_set():
             raise CancelledError()
 
-    def _compute(self, files, pairs, settings, roots, parameters):
+    def _compute(self, files, pairs, settings, roots, parameters, indices, total_counts):
         curves, rows, counts = [], [], {}
-        for done, ((raw, ranges), root) in enumerate(zip(files, roots)):
+        for done, ((raw, ranges), root, source_indices, count) in enumerate(zip(files, roots, indices, total_counts)):
             self.check_cancel()
             self.progress = done / max(len(files), 1)
             produced = core.correlate_burst_file(
                 raw, ranges, pairs, settings, cancel_check=self.check_cancel
             )
+            for curve in produced:
+                curve["burst_index"] = source_indices[int(curve["burst_index"])]
             curves.extend(produced)
-            counts[(str(root), Path(raw).stem)] = len(ranges)
+            counts[(str(root), Path(raw).stem)] = count
             from ..core.export import RESULT_COLUMNS
 
             for curve in produced:
@@ -310,7 +346,11 @@ class BurstFcsController(RunPickerMixin):
         if not pairs:
             self.status = "Select at least one channel pair."
             return
-        files = self.resolve_files()
+        try:
+            files = self.resolve_files()
+        except ValueError as exc:
+            self.status = f"Invalid selection: {exc}"
+            return
         if not files:
             self.status = "No usable BUR/BST photon ranges were found in the selected inputs."
             return
@@ -333,6 +373,12 @@ class BurstFcsController(RunPickerMixin):
         self.running = True
         self.status = "Computing burst FCS …"
         self._run_parameters = settings.to_dict()
+        if self.selection_ranges:
+            self._run_parameters["selection"] = self.selection_label
+            self._run_parameters["selection_artifact"] = copy.deepcopy(self.selection_artifact)
+            self._run_parameters["selected_burst_indices"] = {
+                str(root): ids for root, ids in zip(self._resolved_roots, self._resolved_indices)
+            }
         self._run_parameters["pairs"] = [
             {
                 "name": p.pair_name,
@@ -353,6 +399,8 @@ class BurstFcsController(RunPickerMixin):
             settings,
             list(self._resolved_roots),
             copy.deepcopy(self._run_parameters),
+            copy.deepcopy(self._resolved_indices),
+            list(self._resolved_counts),
         )
 
     def poll(self):
@@ -412,6 +460,60 @@ class BurstFcsController(RunPickerMixin):
     def export_curves(self, path):
         Path(path).write_text(json.dumps(self._curves, indent=2))
         self.status = f"Correlation curves exported: {path}"
+
+    def export_to_workspace(self):
+        """Export computed FCS correlation curves to the ChiSurf Workspace Datasets panel."""
+        if not self._curves:
+            self.status = "No correlation curves to export: run correlation first."
+            return
+        from chisurf.core.data import DataCurve, DataGroup
+        from chisurf.core.plugin.workspace_input import register_result, resolve_dataset
+        import chisurf as cs
+        from chisurf.core.experiments.bootstrap import ensure_experiments_registered
+        from chisurf.core.experiments import types as experiment_types
+
+        try:
+            ensure_experiments_registered()
+            fcs_exp = cs.experiment.get("FCS") or experiment_types.get("fcs")
+        except Exception:
+            fcs_exp = experiment_types.get("fcs")
+
+        # Resolve parent source dataset if available
+        first_file = self.files[0] if self.files else ""
+        source_ds = resolve_dataset(str(first_file)) if first_file else None
+        parent_uid = str(getattr(source_ds, "unique_identifier", "") or "")
+
+        curves = []
+        for c in self._curves:
+            tau = np.asarray(c.get("tau_raw") or c.get("tau") or [], dtype=float)
+            g = np.asarray(c.get("g_raw") or c.get("g") or [], dtype=float)
+            if len(tau) == 0 or len(g) == 0:
+                continue
+            pair_name = c.get("pair_name") or f"pair_{c.get('pair_index', 0)}"
+            file_stem = Path(c.get("file", "")).stem or "bursts"
+            burst_idx = c.get("burst_index")
+            suffix = f"b{burst_idx}" if burst_idx is not None else ""
+            name = f"FCS {file_stem} {pair_name} {suffix}".strip()
+            dc = DataCurve(x=tau, y=g, ey=np.ones_like(g), name=name)
+            dc.data_kind = "correlation"
+            dc.experiment = fcs_exp
+            dc.result_of = parent_uid
+            curves.append(dc)
+
+        if not curves:
+            self.status = "No valid correlation points to export."
+            return
+
+        ds = DataGroup(curves, name="FCS (bursts)") if len(curves) > 1 else curves[0]
+        ds.data_kind = "correlation"
+        ds.experiment = fcs_exp
+        ds.result_of = parent_uid
+        registered = register_result(ds, kind="correlation", result_of=parent_uid, name=ds.name)
+        if registered is not None:
+            registered.data_kind = "correlation"
+            registered.experiment = fcs_exp
+            registered.result_of = parent_uid
+        self.status = f"Exported {len(curves)} correlation curve(s) to Workspace Datasets."
 
     def close(self):
         self.stop()

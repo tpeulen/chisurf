@@ -100,6 +100,39 @@ def test_picking_a_run_correlates_that_run_and_writes_into_the_container(contain
         ctrl.close()
 
 
+def test_selected_burst_ranges_keep_original_source_row_indices(container):
+    ctrl = BurstFcsController()
+    try:
+        run = f"{container}/{FULL}"
+        _raw, ranges = core.parse_burst_container(run)
+        ctrl.add_files([run])
+        ctrl.selection_ranges[run] = [ranges[1], ranges[4]]
+        ctrl.selection_label = "population"
+        ctrl.apply_pairs(__import__("json").dumps(PAIRS))
+        ctrl._on_run()
+        wait(ctrl)
+        assert ctrl._curves, ctrl.status
+        assert {curve["burst_index"] for curve in ctrl._curves} == {1, 4}
+        assert ctrl._run_parameters["selected_burst_indices"][run] == [1, 4]
+        with Measurement.open(container, writable=False) as m:
+            table = m.get_store("burst fcs")
+        assert set(numeric_column(table, "Burst Index")) == {1.0, 4.0}
+    finally:
+        ctrl.close()
+
+
+def test_ambiguous_or_missing_selected_ranges_are_rejected():
+    ctrl = BurstFcsController()
+    try:
+        ctrl.selection_ranges["a"] = [(1, 2)]
+        with pytest.raises(ValueError, match="uniquely"):
+            ctrl._selected_ranges("a", [(1, 2), (1, 2)])
+        with pytest.raises(ValueError, match="uniquely"):
+            ctrl._selected_ranges("a", [(3, 4)])
+    finally:
+        ctrl.close()
+
+
 def test_the_view_spec_has_no_run_picker_of_its_own():
     """The runs are rows of the Datasets workspace (the Input section lists them)."""
     from chisurf.plugins.burst.burst_fcs_correlator.gui import app

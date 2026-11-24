@@ -416,11 +416,36 @@ def receive_bursts(app, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``bursts``): list the burst runs ``payload["files"]``
     (runs of measurement containers, ``m000.pto/<run>``) from the Datasets workspace."""
     from chisurf.core.plugin.workspace_input import read_address
+    from chisurf.plugins.burst.workspace_io import recorded_setup_for_runs
+    from chisurf.plugins.core.formats.address import container_of
 
     files = payload.get("files") or []
     files = [read_address(str(f)) for f in (files if isinstance(files, list) else [files])]
+    setup = recorded_setup_for_runs(files)
+    if setup:
+        app.setup.load_definition(setup)
+    selected = payload.get("ranges")
+    if selected is not None:
+        ranges = {str(Path(container_of(read_address(str(k)))).resolve()):
+                  [(int(a), int(b)) for a, b in value] for k, value in selected.items()}
+        by_file = {}
+        for path in files:
+            container = str(Path(container_of(path)).resolve())
+            if container not in ranges:
+                raise ValueError(f"No selected burst ranges supplied for {path}")
+            by_file[str(path)] = ranges[container]
+        app.controller.selection_ranges.update(by_file)
+        app.controller.selection_label = str(payload.get("selection") or "")
+        app.controller.selection_artifact = payload.get("selection_artifact")
+        if not setup:
+            # Do not use the standalone demonstration's hard-coded channels.
+            app.controller._pair_presets = []
+            app.controller.enabled_pairs = set()
+            app.controller.pairs_text = "[]"
     app.controller.add_files(files)
-    app.controller.status = f"{len(app.controller.files)} input(s) listed."
+    app.controller.status = (f"{len(app.controller.files)} input(s) listed."
+                             if setup or selected is None else
+                             "No recorded detector setup; choose channel pairs before running FCS.")
 
 
 def receive_settings(app, payload: dict) -> None:
@@ -440,3 +465,14 @@ def receive_pairs(app, payload: dict) -> None:
     from chisurf.core.plugin.workspace_input import read_address
 
     app.controller.apply_pairs(Path(read_address(str(payload["file"]))).read_text())
+
+
+def receive_burst_ids(app, payload: dict) -> None:
+    """Hand-off receiver (``burst_ids``): list the runs of the exported Burst IDs with their
+    intervals; the correlation is set up by the user."""
+    from chisurf.plugins.burst.burst_ids_input import selection_payload
+
+    given = selection_payload(payload["ids"])
+    receive_bursts(app, {"files": given["runs"], "ranges": given["ranges"],
+                         "selection": given["selection"],
+                         "selection_artifact": given["selection_artifact"]})

@@ -79,7 +79,8 @@
         "many": false,
         "key": "settings"
       }
-    }
+    },
+    {"name": "burst_ids", "summary": "Set up the FCS analysis on exported Burst IDs (a burst run's Burst IDs folder).", "receive": "chisurf.plugins.burst.burst_fcs_correlator.gui.app:receive_burst_ids", "required": ["ids"], "from_workspace": {"kinds": ["burst_ids"], "many": true, "key": "ids"}}
   ],
   "entrypoints": {
     "cli": null,
