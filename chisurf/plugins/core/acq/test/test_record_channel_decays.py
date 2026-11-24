@@ -78,3 +78,47 @@ def test_a_run_keeps_every_input_s_decay_and_draws_it_in_ns(tmp_path, monkeypatc
             testing.png_encode(painter.width, painter.height, painter.px))
     finally:
         app.close()
+
+
+def test_split_rates_give_every_split_of_the_photons():
+    from chisurf.plugins.core.acq.live.setups import split_rates
+
+    n = 500
+    hists = {}
+    for ch, (prompt, delayed) in {3: (300, 0), 0: (100, 0), 2: (60, 40), 1: (20, 20), 5: (7, 0)}.items():
+        h = np.zeros(n)
+        h[100], h[400] = prompt, delayed        # bin 100: prompt window, 400: delayed
+        hists[ch] = h
+    rows = dict(split_rates(hists, 2.0, _timeharp_setup()))
+    assert rows["G"] == 200 and rows["GVV"] == 150 and rows["GVH"] == 50
+    assert rows["R"] == 70 and rows["RVV"] == 50 and rows["RVH"] == 20
+    assert rows["GG"] == 200 and rows["GG VV"] == 150 and rows["GG VH"] == 50
+    assert rows["GR"] == 40 and rows["GR VV"] == 30 and rows["GR VH"] == 10
+    assert rows["RG"] == 0 and rows["RR"] == 30 and rows["RR VV"] == 20 and rows["RR VH"] == 10
+    assert rows["input 5"] == 3.5
+    names = [k for k, _ in split_rates(hists, 2.0, _timeharp_setup())]
+    assert names[:6] == ["G", "GVV", "GVH", "R", "RVV", "RVH"]
+    assert split_rates(hists, 0.0, _timeharp_setup()) == []
+
+
+def test_a_run_s_count_rates_split_the_photons(tmp_path, monkeypatch):
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    try:
+        ui = Driver(app, SIZE)
+        ui.click("load_example")
+        assert model.start(), model.status_detail
+        end = time.monotonic() + 120
+        while not (model.snapshot or {}).get("channel_rate_hists"):
+            ui.draw(1)
+            assert time.monotonic() < end
+        names = [r["channel"] for r in model.count_rate_rows()]
+        # the simulator's PIE setup: G on 0, R on 1, prompt and delayed
+        for name in ("G", "R", "GG", "GR", "RG", "RR"):
+            assert name in names, names
+        model.stop()
+        while model.running and time.monotonic() < end:
+            ui.draw(1)
+    finally:
+        app.close()

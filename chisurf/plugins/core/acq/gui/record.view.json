@@ -730,6 +730,14 @@
               "description": "The laser's heads: on/off, drive intensity and pulsed/CW, edited into the program (Apply sends it)."
             },
             {
+              "type": "choice",
+              "attr": "laser_base",
+              "label": "Base oscillator",
+              "options_source": "laser_base_options",
+              "call": "laser_base_edited",
+              "description": "The oscillator's base frequency (the laser's own list: the Sepia II's SOM 828 offers internal oscillators, and external triggers in its settings below). Divided by the Divider it gives the repetition rate."
+            },
+            {
               "type": "value",
               "attr": "laser_divider",
               "label": "Divider",

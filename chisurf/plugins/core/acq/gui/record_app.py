@@ -1547,7 +1547,19 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         if 'received_photons' not in snap and mean is None and snap.get('photons') is not None and float(snap.get('elapsed_s',0))>0:
             mean=float(snap['photons'])/float(snap['elapsed_s'])
         detected = detector_rates(self.snapshot)
-        if detected:
+        split = []
+        if snap.get("channel_rate_hists") and self.session is not None:
+            from chisurf.plugins.core.acq.live.setups import split_rates
+
+            split = split_rates(snap["channel_rate_hists"],
+                                float(snap.get("channel_rate_span_s") or 0.0),
+                                self.session.experiment.setup)
+        if split:
+            # every split of the photons, the last second: detectors whole and per input
+            # (VV, VH), then the PIE channels (GG, GR, RG, RR) whole and per polarisation
+            rates = [(tr('Sync'), self.device_rates_hz[0])] if self.device_rates_hz else []
+            rates.extend(split)
+        elif detected:
             rates = []
             if self.device_rates_hz:
                 rates.append((tr('Sync'), self.device_rates_hz[0]))

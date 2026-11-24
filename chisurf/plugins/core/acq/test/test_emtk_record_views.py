@@ -186,7 +186,7 @@ def test_the_count_rate_dock_shows_the_rates_during_a_run(app, tmp_path, monkeyp
     app.focus_dock("rates")
     ui.draw(3)
     strings = ui.strings()
-    assert "G|G" in strings and "R|G" in strings  # one row per detector
+    assert "G" in strings and "R" in strings and "GG" in strings  # detectors, PIE channels
     assert any("kHz" in s for s in strings)
     assert "Mean recorded" in strings  # the mean rate row
     assert app.form.rects.get("live_rates")

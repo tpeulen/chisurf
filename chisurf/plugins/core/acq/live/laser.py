@@ -258,6 +258,11 @@ class LaserBackend(ABC):
             )
         )
 
+    def oscillator_modes(self) -> list[tuple[float, str]]:
+        """The base frequencies the oscillator offers ``(Hz, label)`` (Hz 0: an external
+        trigger); empty when the backend has no choice of them."""
+        return []
+
     def apply(self, laser: dict) -> LaserState:
         """Apply the ``laser`` section of an acquisition settings file (emission stays blocked)."""
         self._require_open()
@@ -459,8 +464,14 @@ class SepiaBackend(LaserBackend):
     phacq drives the main board (soft lock) and the laser driver modules (SLM: repetition rate or
     external trigger, pulsed / CW, intensity); every setting it has is reachable through
     :attr:`device` (``device.schema()`` / ``device.settings()`` / ``device.apply()``), which the
-    Record tool renders as a whole. An oscillator module (SOM 828 sequencer) is not driven by
-    phacq yet: :attr:`LaserState.oscillator` stays ``None`` and setting one raises.
+    Record tool renders as a whole. The oscillator module (SOM 828: base frequency, divider, the
+    sequencer) is driven where phacq has it -- on Windows through PicoQuant's Sepia2_Lib
+    (``phacq.sepia2lib``, its ``som_*`` settings); :attr:`LaserState.oscillator` is then the unit's
+    and :meth:`set_oscillator` programs it. Without them (the native driver alone) it stays
+    ``None`` and setting one raises.
+
+    Sequencer output *k* triggers the *k*-th laser driver (slot order) when that driver runs on
+    the external trigger.
     """
 
     kind = "sepia"
@@ -499,20 +510,54 @@ class SepiaBackend(LaserBackend):
         except ValueError:
             raise LaserError(f"no laser driver in slot {slot} (slots {self._slots})") from None
 
+    def _has_oscillator(self, settings: dict | None = None) -> bool:
+        return "som_divider" in (settings if settings is not None else self.device.settings())
+
+    def oscillator_modes(self) -> list[tuple[float, str]]:
+        """The oscillator's base frequencies and triggers ``(Hz, label)``; Hz 0 = a trigger."""
+        labels = getattr(self.device, "mode_labels", None)
+        if labels is None:
+            return []
+        from phacq.sepia2lib import mhz_of
+
+        return [(mhz_of(t) * 1e6, t) for t in labels()]
+
     def _read_state(self) -> LaserState:
         s = self.device.settings()
         info = self.device.information()
+        osc = None
+        if self._has_oscillator(s):
+            modes = self.oscillator_modes()
+            mode = int(s.get("som_freq_trig_mode") or 0)
+            base_hz, label = modes[mode] if 0 <= mode < len(modes) else (0.0, "")
+            bits = lambda name: [bool(int(s.get(name) or 0) >> k & 1)  # noqa: E731
+                                 for k in range(SEQUENCER_OUTPUTS)]
+            osc = OscillatorState(
+                slot=int(s.get("som_slot") or -1),
+                base_hz=float(base_hz),
+                divider=int(s.get("som_divider") or 1),
+                pre_sync=int(s.get("som_presync") or 0),
+                sync_mask=int(s.get("som_masksync") or 0),
+                burst_lengths=[int(s.get(f"som_burst_length_{k + 1}") or 0)
+                               for k in range(SEQUENCER_OUTPUTS)],
+                output_enabled=bits("som_output_enable"),
+                sync_enabled=bits("som_sync_enable"),
+                sync_inverse=bool(s.get("som_sync_inverse")),
+                trigger_mode=label or "internal",
+            )
         heads = []
         for c, slot in enumerate(self._slots):
+            trigger = int(s.get(f"frequency_index[{c}]") or 0)
+            triggered = trigger in (SLM_TRIGGER_RISING, SLM_TRIGGER_FALLING)
             heads.append(
                 HeadState(
                     slot=slot,
                     name=f"SLM {slot}",
                     kind="laser",
-                    output=-1,
+                    output=c if (osc is not None and triggered and c < SEQUENCER_OUTPUTS) else -1,
                     pulsed=bool(s.get(f"pulse_mode[{c}]", 1)),
                     intensity_pct=float(s.get(f"intensity_permille[{c}]") or 0) / 10.0,
-                    trigger_index=int(s.get(f"frequency_index[{c}]") or 0),
+                    trigger_index=trigger,
                 )
             )
         return LaserState(
@@ -520,7 +565,7 @@ class SepiaBackend(LaserBackend):
             serial=str(info.serial_number),
             library="libphacq",
             heads=heads,
-            oscillator=None,
+            oscillator=osc,
             emission_blocked=bool(s.get("soft_lock", True)),
             warnings=list(self._state.warnings),
         )
@@ -537,22 +582,52 @@ class SepiaBackend(LaserBackend):
             values[f"pulse_mode[{c}]"] = int(bool(pulsed))
         if trigger_index is not None:
             values[f"frequency_index[{c}]"] = int(trigger_index)
-        if enabled is not None and not enabled:
-            # A head is switched by its oscillator output; without an oscillator module the soft
-            # lock is the switch (all heads).
-            note = f"slot {slot}: no oscillator output to disable it; the soft lock switches all"
-            if note not in self._state.warnings:
-                self._state.warnings.append(note)
         if values:
             self.device.apply(values)
+        if enabled is not None:
+            s = self.device.settings()
+            trigger = int(s.get(f"frequency_index[{c}]") or 0)
+            if self._has_oscillator(s) and c < SEQUENCER_OUTPUTS and trigger in (
+                    SLM_TRIGGER_RISING, SLM_TRIGGER_FALLING):
+                mask = int(s.get("som_output_enable") or 0)
+                mask = mask | (1 << c) if enabled else mask & ~(1 << c)
+                self.device.apply({"som_output_enable": mask})
+            elif not enabled:
+                # without an oscillator output on it, the soft lock is the switch (all heads)
+                note = f"slot {slot}: no oscillator output to disable it; the soft lock switches all"
+                if note not in self._state.warnings:
+                    self._state.warnings.append(note)
 
     def _set_oscillator(
         self, base_hz, divider, burst_lengths, output_enabled, sync_enabled, sync_inverse, delays_ns
     ) -> None:
-        raise LaserError(
-            "phacq does not drive a Sepia II oscillator module (SOM 828) yet; "
-            "the laser drivers run on their own oscillator or an external trigger"
-        )
+        if not self._has_oscillator():
+            raise LaserError(
+                "this Sepia II has no oscillator module phacq drives (on Windows it needs "
+                "PicoQuant's Sepia2_Lib, installed with SymPhoTime or the Sepia II software)")
+        if delays_ns is not None and any(float(d) for d in delays_ns):
+            raise LaserError("per-output delays need a SOM 828-D; this oscillator has none")
+        values: dict = {}
+        if base_hz is not None:
+            modes = self.oscillator_modes()
+            match = [i for i, (hz, _t) in enumerate(modes)
+                     if hz > 0 and abs(hz - float(base_hz)) <= 1e-6 * float(base_hz)]
+            if not match:
+                offered = ", ".join(t for hz, t in modes if hz > 0)
+                raise LaserError(f"no base oscillator of {float(base_hz) / 1e6:g} MHz ({offered})")
+            values["som_freq_trig_mode"] = match[0]
+        if divider is not None:
+            values["som_divider"] = int(divider)
+        if burst_lengths is not None:
+            values.update({f"som_burst_length_{k + 1}": int(n) for k, n in enumerate(burst_lengths)})
+        if output_enabled is not None:
+            values["som_output_enable"] = sum(1 << k for k, on in enumerate(output_enabled) if on)
+        if sync_enabled is not None:
+            values["som_sync_enable"] = sum(1 << k for k, on in enumerate(sync_enabled) if on)
+        if sync_inverse is not None:
+            values["som_sync_inverse"] = int(bool(sync_inverse))
+        if values:
+            self.device.apply(values)
 
 
 # ---------------------------------------------------------------------------------------

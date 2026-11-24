@@ -118,6 +118,9 @@ def quality_record(qc: dict) -> dict:
     }
 
 
+#: The span the per-input count rates are taken over (s): the last second, as a rate meter.
+RATE_WINDOW_S = 1.0
+
 class RecordSession:
     """A source, a live burst analysis and a recording, run in one worker thread.
 
@@ -187,7 +190,9 @@ class RecordSession:
         #: show the channel decays of the last this many seconds only (0: the whole run) -- the
         #: test mode's integration time; the slices are ``(end macro tick, {ch: histogram})``
         self.decay_window_s = 0.0
-        self._decay_slices: list[tuple[int, dict[int, np.ndarray]]] = []
+        #: per-batch histograms ``(first tick, last tick, {ch: histogram})`` of the last
+        #: max(decay window, RATE_WINDOW_S): the windowed decays and the per-input count rates
+        self._decay_slices: list[tuple[int, int, dict[int, np.ndarray]]] = []
         self._lock = threading.Lock()
         self._trace_config_lock = threading.Lock()
         self._pending_trace = None
@@ -280,15 +285,31 @@ class RecordSession:
             part[int(ch)] = h
             acc = self._channel_decays.get(int(ch))
             self._channel_decays[int(ch)] = h if acc is None else acc + h
-        window = float(self.decay_window_s or 0.0)
-        if window > 0 and macro is not None and len(macro):
-            end = int(np.asarray(macro)[-1])
-            self._decay_slices.append((end, part))
-            keep = end - window / max(self.source.info.macro_clock_s, 1e-15)
-            while self._decay_slices and self._decay_slices[0][0] < keep:
-                self._decay_slices.pop(0)
-        else:
-            self._decay_slices.clear()
+        if macro is None or not len(macro):
+            return
+        macro = np.asarray(macro)
+        start, end = int(macro[0]), int(macro[-1])
+        self._decay_slices.append((start, end, part))
+        keep_s = max(float(self.decay_window_s or 0.0), RATE_WINDOW_S)
+        keep = end - keep_s / max(self.source.info.macro_clock_s, 1e-15)
+        while self._decay_slices and self._decay_slices[0][1] < keep:
+            self._decay_slices.pop(0)
+
+    def _recent(self, seconds: float) -> tuple[dict[int, np.ndarray], float]:
+        """The channel histograms of the last *seconds* of slices, and the time they span."""
+        if not self._decay_slices:
+            return {}, 0.0
+        end = self._decay_slices[-1][1]
+        since = end - seconds / max(self.source.info.macro_clock_s, 1e-15)
+        out: dict[int, np.ndarray] = {}
+        first = end
+        for s0, s1, part in self._decay_slices:
+            if s1 < since:
+                continue
+            first = min(first, s0)
+            for ch, h in part.items():
+                out[ch] = h.copy() if ch not in out else out[ch] + h
+        return out, max(0.0, (end - first) * self.source.info.macro_clock_s)
 
     def analysis_snapshot(self) -> dict:
         """The live analysis' accumulators for the view (an FCS test run holds its last interval)."""
@@ -298,11 +319,7 @@ class RecordSession:
         """The channel decays the view shows: the last :attr:`decay_window_s` (or the run)."""
         if not (self.decay_window_s and self._decay_slices):
             return {ch: h.copy() for ch, h in self._channel_decays.items()}
-        out: dict[int, np.ndarray] = {}
-        for _end, part in self._decay_slices:
-            for ch, h in part.items():
-                out[ch] = h.copy() if ch not in out else out[ch] + h
-        return out
+        return self._recent(float(self.decay_window_s))[0]
 
     def _capture_batch(self, batch) -> None:
         """Capture-path safety hook, independent of optional analysis."""
@@ -711,6 +728,8 @@ class RecordSession:
                     snap["live_trace"] = self.trace.snapshot()
                 snap["channel_decays"] = self._windowed_channel_decays()
                 snap["channel_decays_window_s"] = float(self.decay_window_s or 0.0)
+                rate_hists, span = self._recent(RATE_WINDOW_S)
+                snap["channel_rate_hists"], snap["channel_rate_span_s"] = rate_hists, span
                 self._last_snapshot = snap
             finally:
                 self._lock.release()

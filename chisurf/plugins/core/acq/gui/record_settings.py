@@ -481,6 +481,33 @@ class LaserSettingsMixin:
         self._osc()["divider"] = max(1, int(self.laser_divider))
         self._edited()
 
+    def laser_base_options(self) -> list:
+        """The oscillator's base frequencies (the connected laser's; the program's own when
+        the laser offers no choice)."""
+        modes = []
+        if self.laser_connected:
+            try:
+                modes = [(hz, t) for hz, t in self.laser.oscillator_modes() if hz > 0]
+            except Exception:  # noqa: BLE001 - a backend without the list
+                modes = []
+        if not modes:
+            hz = float(self._osc().get("base_hz") or 0.0)
+            modes = [(hz, f"{hz / 1e6:g} MHz")] if hz else []
+        return [(f"{hz:.6g}", t) for hz, t in modes] or [("", tr("No choice of base frequency"))]
+
+    @property
+    def laser_base(self) -> str:
+        hz = float((self.laser_program.get("oscillator") or {}).get("base_hz") or 0.0)
+        return f"{hz:.6g}" if hz else ""
+
+    @laser_base.setter
+    def laser_base(self, value: str) -> None:
+        if value:
+            self._osc()["base_hz"] = float(value)
+
+    def laser_base_edited(self, _value=None) -> None:
+        self._edited()
+
     def laser_outputs(self) -> list[dict]:
         if not self.laser_program:
             return []
