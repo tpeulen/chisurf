@@ -19,6 +19,23 @@ must add. Where CMC's bundle documents something, this page links it instead of 
 
 ## Where to pick this up (acquisition journeys, 2026-10-27)
 
+**2026-11-24, timeharp PC (MultiHarp 150 8N serial 0000000 + Sepia II): measuring.**
+Open front, in order:
+1. **PIE windows are RVZMT150's, not re-measured.** The profile
+   `timeharp_mh150_25mhz.json` carries RVZMT150's channels (G = inputs 3+0, R = 2+1;
+   prompt 10-250, delayed 250-500 bins of 80 ps). Re-derive from a laser-on PTU:
+   per-input micro-time histograms (tttrlib `routing_channels`/`micro_times`). Trap: with
+   emission *blocked* inputs 2 still shows two peaks at 14.4 and 28.8 ns (not the Sepia's
+   pulses: the cable-delayed second laser or pickup), so take windows only from a run with
+   emission on, compared against a dark run.
+2. **Emission is the run bar's button: green "Laser on" means emission is OFF.** Loading a
+   profile connects the Sepia with emission blocked; all dark-count runs of 2026-11-24 before
+   15:17 looked like data. A recorded run should say whether emission was on.
+3. **phacq does not drive the SOM 828** (its 50 MHz / 2 = 25 MHz programme is the unit's own,
+   recorded in the profile's `som_recorded`); chisurf's `SepiaBackend._set_oscillator` raises.
+4. **HH400 (`phacq.pqusb`) may lose the tail after the CTC timer** as MHLib did (~150 ms,
+   fixed in `phacq.mhlib` with `TAIL_S`); unverified on the MT200.
+
 **2026-10-29 MT200 and video handoff:** After the experiment stopped the PC was
 rebooted; a fresh direct `HH_OpenDevice(0)` still returned -2 (device busy).
 Windows device restart did not clear it either. The prior log showed USB command
