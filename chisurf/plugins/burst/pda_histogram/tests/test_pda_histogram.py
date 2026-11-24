@@ -85,7 +85,58 @@ def test_burst_ids_of_a_real_container_give_s1s2_histograms(tmp_path, monkeypatc
         assert curve.data_kind == "histogram"
 
 
-def test_the_tour_points_at_real_controls_and_every_control_has_a_tooltip():
+def _handed_burst_ids(tmp_path):
+    """A tool opened on Burst IDs of the demo run, as ndX's Send selection to -> PDA opens it."""
+    from chisurf.plugins.burst.burst_variance.tests.demo_run import demo_run
+    from chisurf.plugins.core.formats.address import split_address
+
+    address, _ = demo_run(tmp_path)
+    container, run = split_address(address)
+    app = pda_app.create_app()
+    pda_app.receive_burst_ids(app, {"ids": [_export_burst_ids(str(container), run, 50)]})
+    return app
+
+
+def test_the_tool_has_no_input_list_and_compute_is_the_first_action(tmp_path):
+    """Opened empty it says where data comes from and Compute is off; the file list is advanced."""
+    from chisurf.emtk.advanced import set_advanced_mode
+    from chisurf.plugins.emtk_test_input import Driver
+
+    app = pda_app.create_app()
+    Driver(app, (480, 1000)).draw(3)
+    assert "Open in" in app.data_hint and not app.has_data
+    assert not app.enabled("compute_histograms")
+    assert "file_rows" not in app.item_rects and "bursts" not in app.item_rects
+    app = _handed_burst_ids(tmp_path)
+    Driver(app, (480, 1000)).draw(3)
+    assert app.enabled("compute_histograms")
+    assert app.item_rects["bursts"][1] < app.item_rects["compute_histograms"][1] \
+        < app.item_rects["n_colors"][1]
+    try:
+        set_advanced_mode(True)
+        Driver(app, (480, 1400)).draw(3)
+        assert "file_rows" in app.item_rects
+    finally:
+        set_advanced_mode(False)
+
+
+def test_pressing_compute_adds_the_histograms(tmp_path, monkeypatch):
+    from chisurf.plugins.emtk_test_input import Driver
+
+    registered = []
+    monkeypatch.setattr("chisurf.core.plugin.workspace_input.register_result",
+                        lambda ds, **kw: registered.append(ds))
+    app = _handed_burst_ids(tmp_path)
+    drv = Driver(app, (480, 1000))
+    drv.draw(3)
+    drv.click(app.item_rects["compute_histograms"])
+    _wait(app)
+    drv.draw(2)
+    assert len(registered) == 3
+    assert "added to the Datasets" in app.status_text
+
+
+def test_the_tour_points_at_real_controls_and_every_control_has_a_tooltip(tmp_path):
     import json
     import sys
     from pathlib import Path
@@ -95,7 +146,7 @@ def test_the_tour_points_at_real_controls_and_every_control_has_a_tooltip():
     sys.modules.pop("test", None)
     from test.gui.emtk_port_parity import emtk_inventory
 
-    app = pda_app.create_app()
+    app = _handed_burst_ids(tmp_path)
     Driver(app, (480, 1000)).draw(3)
     steps = json.loads((Path(pda_app.__file__).parent / "guide.json").read_text())["steps"]
     for step in steps:
@@ -111,7 +162,7 @@ def test_a_pressed_button_moves_an_awaiting_tour_on():
     app = pda_app.create_app()
     drv = Driver(app, (480, 1000))
     drv.draw(3)
-    app.tour.start(7)                      # "Time windows": waits for +
+    app.tour.start(6)                      # "Time windows": waits for +
     drv.draw(2)
     assert app.tour.awaiting
     drv.click(app.item_rects["add_tw"])

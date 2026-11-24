@@ -1,0 +1,27 @@
+{
+  "sections": [
+    {
+      "type": "info",
+      "source": "data_hint",
+      "hidden_when": {"attr": "has_data", "equals": true},
+      "description": "Where the photons come from: this tool takes what it is handed, it has no input list of its own."
+    },
+    {
+      "type": "button_row",
+      "description": "Build the S1S2 histograms of the bursts named above.",
+      "buttons": [
+        {
+          "label": "Compute S1S2 histograms",
+          "action": "compute_histograms",
+          "description": "Count the green and red photons of every observation of the chosen bursts with the settings below: one dataset of the PDA experiment per time window, added to the Datasets workspace."
+        }
+      ]
+    },
+    {
+      "type": "info",
+      "source": "status_text",
+      "hidden_when": {"attr": "status_text", "equals": ""},
+      "description": "What the last computation did."
+    }
+  ]
+}

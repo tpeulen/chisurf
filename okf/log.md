@@ -24,6 +24,7 @@
 - 2026-11-24 acq: user modes Simple, Advanced, Test (instrument setup), Guided -- Test replaces the run-bar test toggle (every expert control, nothing written, integration-time decays, device edits applied at once); Simple <-> Advanced switch during a run, Test and Guided only between runs.
 - 2026-11-24 acq: correlations in every point run from the setup (G, R, G x R, GVV x GVH, RVV x RVH; per integration time in Test); polarization per PIE channel (GG GR RG RR) and detector from the per-input decays at the device's bin width; Settings in any user mode (run-bar gear); count rates through the table's own filter box, named from the setup between runs too.
 - 2026-11-24 acq: Test mode hides photon saving (Name, Store photons, Saved); the device chooser lists a unit connected before any listing (no more 'No TCSPC device found' beside a connected MultiHarp).
+- PDA histograms tool simplified (owner: 'make pda hist calculator simpler'): the photons input table is gone (the tool is opened on data from the Datasets context menu or ndX), Compute S1S2 histograms sits under the Bursts line with its status, the reader's file list is Advanced-only; guide, help, guide 120 and its figure follow (okf/plugins/burst.md).
 
 ## 2026-11-23
 

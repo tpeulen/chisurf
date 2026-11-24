@@ -99,8 +99,8 @@ The viewer shows a burst's ID and photon range, not its properties (E, S, durati
 those, open the burst run itself in ndX or the Table Viewer.
 
 **File → Save → Burst IDs…** exports the same identifiers without opening the tool. Burst IDs
-exported earlier are found later through their photons: choose the stream in **Input: photons**,
-and **Bursts** lists every selection its measurement holds.
+exported earlier are found later through their photons: open the stream with **Open in… → PDA
+histograms**, and **Bursts** lists every selection its measurement holds.
 
 ## 2. Set up the histograms
 
@@ -108,9 +108,9 @@ and **Bursts** lists every selection its measurement holds.
 :name: fig-120-pda-histograms
 :width: 60%
 
-The PDA histograms tool given the photon streams of two simulated µs-ALEX demo measurements:
-one has Burst IDs exported from ndX, the other only a burst run. **Bursts** reads *Newest bursts of
-2 measurements*, and *Files* holds both streams (315 bursts).
+The PDA histograms tool opened by ndX's *Send selection to → PDA* on 120 Burst IDs of a simulated
+µs-ALEX demo run. It has no input list: **Bursts** names what was handed over and **Compute S1S2
+histograms** sits right under it, above the settings.
 ```
 
 - **Colours** — 2 builds S1S2 histograms; 3 builds the per-burst photon table three-colour PDA
@@ -124,12 +124,14 @@ one has Burst IDs exported from ndX, the other only a burst run. **Bursts** read
   model needs (see {doc}`11_pda2c`, *Measuring an exchange rate*).
 - **Acquisition** — *nPh min*/*nPh max* bound the photons per observation. *TW [ms]* and **+** add
   a time window `nPh min @ TW`; each one becomes a dataset of its own.
-- **Bursts** — the Burst IDs or burst run (or the whole streams) the histograms are built from;
-  changing it re-queues *Files*.
-- **Files** — the ticked entries are read. You can drop TTTR files, `.bur` tables or analysis
-  folders here as well. Adding photon streams replaces Burst IDs taken earlier.
+- **Bursts** — the Burst IDs or burst run (or the whole streams) the histograms are built from.
+- **Advanced** — shows the reader's file list as well: tick entries, or drop TTTR files, `.bur`
+  tables or analysis folders onto it. Not needed when the tool was opened on data.
 
-Press **Compute S1S2 histograms**. The status line says how many datasets were added.
+The tool has no input list. Open it on data: right-click photons, a burst run or Burst IDs in the
+Datasets and choose **Open in… → PDA histograms**, or use ndX's **Send selection to → PDA**.
+
+Press **Compute S1S2 histograms**. The line under it says how many datasets were added.
 
 ## 3. Fit
 
@@ -159,7 +161,7 @@ for curve in group:
 
 ## Guided tour
 
-**Guide** in the tool points at each control in turn — the photons Input, the Bursts chooser, the detector setup,
+**Guide** in the tool points at each control in turn — the Bursts chooser, the detector setup,
 segmentation, the photon window, a time window and *Compute* — and waits for you to press the
 ones it names.
 

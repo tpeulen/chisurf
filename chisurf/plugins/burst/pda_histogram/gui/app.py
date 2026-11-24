@@ -1,9 +1,12 @@
 """PDA histograms: photon streams (with their recorded bursts) in, S1S2 histograms for fitting out.
 
-The window is the PDA reader's own settings form (colours, detector rows, segmentation, photon-number
-window, time windows, file list) over a :class:`~chisurf.core.experiments.pda2c.Pda2cReader`; nothing is
-computed until the user presses *Load* (the file list's button). Every time window becomes a dataset of
-the PDA experiment in the Datasets workspace, which the *Analysis* tab fits.
+The tool has no input list: it is opened on data, from a dataset's *Open in…* (photon streams, burst
+runs, Burst IDs) or from ndX's *Send selection to → PDA*. Under the *Bursts* line and *Compute S1S2
+histograms* sits the PDA reader's settings form (colours, detector rows, segmentation, photon-number
+window, time windows) over a :class:`~chisurf.core.experiments.pda2c.Pda2cReader`; its file list (drop
+files, tick entries) is shown in advanced mode only. Nothing is computed until the user presses
+*Compute S1S2 histograms*. Every time window becomes a dataset of the PDA experiment in the Datasets
+workspace, which the *Analysis* tab fits.
 
 Photons already in the workspace come with what was done to them: their measurement container
 records the burst runs searched on them and the Burst IDs exported from those runs (ndX), each with
@@ -43,13 +46,13 @@ def _new_reader() -> Any:
         record_provenance=False,
     )
     reader.experiment = experiment
-    # Nothing is read before the user has set the analysis up and presses Load.
+    # Nothing is read before the user has set the analysis up and presses Compute.
     reader.auto_load = False
     return reader
 
 
 class PdaHistogramApp(ReaderSettingsApp):
-    """The PDA reader's form as a tool: its *Load* computes the histograms into the workspace."""
+    """The PDA reader's form as a tool: *Compute S1S2 histograms* puts them into the workspace."""
 
     def __init__(self, reader: Any = None) -> None:
         super().__init__(reader if reader is not None else _new_reader())
@@ -68,28 +71,26 @@ class PdaHistogramApp(ReaderSettingsApp):
         self._make_inputs_help_and_tour()
 
     def _make_inputs_help_and_tour(self) -> None:
-        """The Input sections of the two hand-offs, the ``?`` help and the guided tour."""
+        """The Compute row, the ``?`` help and the guided tour.
+
+        The tool has no input list: it is opened on data, from a dataset's *Open in…* (photon
+        streams, burst runs, Burst IDs) or from ndX's *Send selection to → PDA*. The reader's
+        file list (drop files, tick entries) is an advanced control.
+        """
+        import json
         from pathlib import Path
 
         from emtk.view_form import FormState
 
         from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-        from chisurf.plugins.burst.workspace_io import NamedWorkspaceInput, input_spec
 
-        plugin = Path(__file__).resolve().parents[1]
-        gui = plugin / "gui"
+        gui = Path(__file__).resolve().parent
         self._rects: dict = {}
-        # Photons are the one input: their bursts come from the processing recorded with them.
-        titles = {"photons": "Input: photons"}
-        self.inputs = {key: NamedWorkspaceInput("pda_histogram", key, app=self) for key in titles}
-        self.input_specs = {key: input_spec(plugin / "manifest.json", key, title=title)
-                            for key, title in titles.items()}
-        for spec in self.input_specs.values():
-            for section in spec.get("sections", []):
-                for part in section.get("sections", []):
-                    if (part.get("options") or {}).get("source") == "workspace_input_rows":
-                        part["options"]["height"] = 80
-        self.input_forms = {key: FormState() for key in titles}
+        self.action_spec = json.loads((gui / "pda_histogram.view.json").read_text(encoding="utf-8"))
+        self.action_form = FormState()
+        # The reader's spec without its file list: shown only in advanced mode.
+        self.simple_spec = {**self.spec, "sections": [
+            s for s in self.spec.get("sections", []) if s.get("title") != "Files"]}
         self.help_window = EmTkHelpWindow(title="PDA histograms — Help", resource=gui / "help.md",
                                           owner=self, on_start_guide=lambda: self.tour.start())
         self.tour = EmTkGuidedTour(steps=gui / "guide.json", owner=self, wait_for_controls=True,
@@ -102,8 +103,7 @@ class PdaHistogramApp(ReaderSettingsApp):
             self.tour.notify_used(name)
 
         self.form.on_used = used
-        for key, form in self.input_forms.items():
-            form.on_used = lambda name, key=key: self.tour.notify_used(f"{key}.{name}")
+        self.action_form.on_used = self.tour.notify_used
         # The reader's sections (detector rows, time windows, file list) draw on forms of their own.
         sections = next((h.__self__ for h in self.drop_handlers if hasattr(h, "__self__")), None)
         for form in getattr(sections, "forms", {}).values():
@@ -137,8 +137,9 @@ class PdaHistogramApp(ReaderSettingsApp):
         self.burst_slices = dict(burst_slices) if burst_slices else None
         self.selection_label = label
         n = sum(len(v) for v in (burst_slices or {}).values())
-        self.say(f"{n} bursts of {label} ready: set up the PDA, then Load." if burst_slices
-                 else f"{len(files)} photon stream(s) ready: set up the PDA, then Load.")
+        self.say(f"{n} bursts of {label} ready: check the settings, then Compute S1S2 histograms."
+                 if burst_slices else f"{len(files)} photon stream(s) ready: check the settings, then "
+                 "Compute S1S2 histograms.")
 
     @property
     def bursts_options(self) -> list[str]:
@@ -227,7 +228,8 @@ class PdaHistogramApp(ReaderSettingsApp):
         else:
             run = choice["address"].rsplit("/", 1)[-1]
             self.take_files([choice["address"]], None, run)
-            self.say(f"The bursts of the burst run {run} are ready: set up the PDA, then Load.")
+            self.say(f"The bursts of the burst run {run} are ready: check the settings, then Compute "
+                     "S1S2 histograms.")
 
     def _draw_bursts_choice(self) -> None:
         """The *Bursts* chooser: whole streams, or the burst processing recorded for them."""
@@ -240,7 +242,7 @@ class PdaHistogramApp(ReaderSettingsApp):
                    "and the burst runs recorded in the measurement container of the chosen photons, "
                    "newest first; the whole streams only when nothing was processed.")
         if not self.sources:
-            tooltip += "\n\nNo photons chosen yet: use an Input above."
+            tooltip += "\n\n" + self.data_hint
         elif 0 < self.choice <= len(self.choices):
             tooltip += "\n\n" + self.choices[self.choice - 1]["tooltip"]
         im.set_item_tooltip(tooltip)
@@ -248,6 +250,37 @@ class PdaHistogramApp(ReaderSettingsApp):
         if changed and index != self.choice:
             self.choice = index
             self.apply_choice()
+
+    # -- the Compute row ------------------------------------------------------------------ #
+    @property
+    def has_data(self) -> bool:
+        """Whether photons were handed over (or, in advanced mode, dropped on the file list)."""
+        return bool(self.sources or self.model.files)
+
+    @property
+    def data_hint(self) -> str:
+        """Where the data comes from, shown while nothing was handed over."""
+        return ("Open this tool on data: right-click photons, a burst run or Burst IDs in the "
+                "Datasets and choose Open in… → PDA histograms, or in ndX use Send selection to → PDA.")
+
+    @property
+    def status_text(self) -> str:
+        """The line under the Compute button."""
+        model = self._sections_model()
+        return str(getattr(model, "status", "") or "")
+
+    def enabled(self, name: str) -> bool:
+        """*Compute* needs ticked photons and no computation running."""
+        if name == "compute_histograms":
+            model = self._sections_model()
+            return not self._busy and bool(model is not None and model.checked_paths())
+        return True
+
+    def compute_histograms(self) -> None:
+        """Compute the S1S2 histograms of the chosen bursts (the file list's own *Load*)."""
+        model = self._sections_model()
+        if model is not None:
+            model.load()
 
     # -- computing ---------------------------------------------------------------------- #
     def compute(self, filename: str) -> None:
@@ -293,9 +326,7 @@ class PdaHistogramApp(ReaderSettingsApp):
     @property
     def item_rects(self) -> dict:
         """Every named control of the window (the guided tour points at them)."""
-        rects = {}
-        for key, form in self.input_forms.items():  # ``burst_ids.workspace_input_rows``, ...
-            rects.update({f"{key}.{name}": rect for name, rect in form.rects.items()})
+        rects = dict(self.action_form.rects)
         rects.update(self.form.rects)
         for key, rect in self.form.rects.items():  # the reader's sections: ``pda_files.load`` -> ``load``
             rects.setdefault(key.split(".", 1)[-1], rect)
@@ -310,10 +341,11 @@ class PdaHistogramApp(ReaderSettingsApp):
             self._rects[name] = tuple(rect)
 
     def _render(self) -> None:
-        """Help and Guide, the photons Input, the Bursts chooser, then the reader's form."""
+        """Help, Guide and Advanced, the Bursts chooser, Compute, then the reader's settings."""
         from emtk import im
         from emtk.view_form import draw_form
 
+        from chisurf.emtk.advanced import advanced_mode, draw_toggle
         from chisurf.plugins.emtk_layout import action_button
 
         self._deliver()
@@ -330,15 +362,16 @@ class PdaHistogramApp(ReaderSettingsApp):
         if action_button("guide"):
             self.tour.start()
         self._remember("guide")
+        im.same_line()
+        draw_toggle()
+        self._remember("advanced")
         im.separator()
-        for key, spec in self.input_specs.items():
-            form = self.input_forms[key]
-            form.rects.clear()
-            im.push_id(key)
-            draw_form(spec, self.inputs[key], form)
-            im.pop_id()
-        self._draw_bursts_choice()
-        draw_form(self.spec, self.model, self.form)
+        if self.sources:
+            self._draw_bursts_choice()
+        self.action_form.rects.clear()
+        draw_form(self.action_spec, self, self.action_form)
+        im.separator()
+        draw_form(self.spec if advanced_mode() else self.simple_spec, self.model, self.form)
         im.end_child()
         im.end()
         self.help_window.draw(box)

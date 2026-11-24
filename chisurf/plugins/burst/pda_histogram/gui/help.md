@@ -8,20 +8,25 @@ model (discrete distances, Gaussian distance distributions, dynamic models). The
 
 Nothing is computed until you press **Compute S1S2 histograms**.
 
-## Inputs
+## Where the data comes from
 
-- **Input: photons** — the one input: photon streams already in the Datasets workspace. A stream of a
-  `.pto` measurement brings its processing: the burst runs searched on it and the Burst IDs exported
-  from them in ndX, each recorded in the container with its provenance. You never enter Burst IDs by
-  hand; ndX's *Send selection to → PDA* hands its selection over directly.
-- **Bursts** — which photons are read: the Burst IDs and burst runs recorded for the chosen photons,
-  newest first, or *Whole photon streams*. The newest Burst IDs are chosen, else the newest burst run;
-  a stream nobody processed is read whole. With streams of several measurements, *Newest bursts of N
-  measurements* reads each one's newest processing together. A burst table names the raw file its
-  bursts were searched in; that file is matched to the measurement's photon stream by file name.
-  Hover it for the selection's gates and source run.
-- **Files** — what will be read: tick the entries to include. You can also drop TTTR files, `.bur` burst
-  tables or burst-analysis folders onto it. Adding photon streams replaces Burst IDs taken before.
+The tool has no input list: open it on data.
+
+- **From the Datasets** — right-click photon streams, a burst run or Burst IDs and choose *Open in… →
+  PDA histograms*. A stream of a `.pto` measurement brings its processing: the burst runs searched on
+  it and the Burst IDs exported from them in ndX, each recorded in the container with its provenance.
+- **From ndX** — *Send selection to → PDA* hands the gated bursts over as Burst IDs.
+
+**Bursts** names which photons are read: the Burst IDs and burst runs recorded for the photons, newest
+first, or *Whole photon streams*. The newest Burst IDs are chosen, else the newest burst run; a stream
+nobody processed is read whole. With streams of several measurements, *Newest bursts of N measurements*
+reads each one's newest processing together. Hover it for the selection's gates and source run.
+
+**Compute S1S2 histograms** builds the histograms with the settings below; the line under it says what
+was added.
+
+**Advanced** shows the reader's file list as well: tick entries, or drop TTTR files, `.bur` burst tables
+or burst-analysis folders onto it.
 
 ## Settings
 

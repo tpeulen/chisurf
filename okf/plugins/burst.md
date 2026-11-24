@@ -59,7 +59,10 @@ variance; stored `<run>/sva`), `3.2 Burst cleanup` (Advanced, optional; `burst/b
 `core/fluorescence/burst/cleanup.py`, stored `<run>/cleanup`). The burst-wise PDA step (`3.3 Burst PDA`,
 `burst_pda`, `run_pda`, `csc burst-pda fit`, ALEX Suite step 8 / `csc alex-suite pda`) was retired
 2026-11-23 (owner: "retire burst_pda"): PDA data is made by the `pda_histogram` tool from ndX Burst IDs
-or photon streams and fitted in Analysis. Shared shape `plugins/burst/run_step.py` (RunStepModel/RunStepApp: one
+or photon streams and fitted in Analysis. Since 2026-11-24 (owner: "make pda hist calculator simpler")
+the tool has no input list: it is opened on data (Datasets *Open in…* with photons, burst runs or
+Burst IDs; ndX *Send selection to → PDA*), *Compute S1S2 histograms* sits under the *Bursts* line
+(`gui/pda_histogram.view.json`), and the reader's file list shows only with *Advanced*. Shared shape `plugins/burst/run_step.py` (RunStepModel/RunStepApp: one
 container run in, a thread, a declared form). Columns declared in `variance_analyses.yaml` /
 `cleanup_columns.yaml` (terms in mmfdb 09b6d10 + follow-up), legacy companions `sv4` / `bc4`.
 The SVA keep rule is the BVA-style 99 % static region (`static_bound`), not a p-value. Measured

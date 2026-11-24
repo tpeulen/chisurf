@@ -1,5 +1,5 @@
 {
-  "_comment": "Guided tour of the PDA histograms tool. Targets: Help/Guide, the photons Input (photons.*), the Bursts chooser (bursts) and the PDA reader's section controls (setup, segmentation, minimum_number_of_photons, tw_ms, add_tw, file_rows, load). Read by chisurf.emtk.help_guide.",
+  "_comment": "Guided tour of the PDA histograms tool. Targets: Help/Guide, the Bursts chooser (bursts, drawn once data was handed over), Compute (compute_histograms) and the PDA reader's section controls (setup, segmentation, minimum_number_of_photons, add_tw). Read by chisurf.emtk.help_guide.",
   "steps": [
     {
       "title": "From bursts to S1S2 histograms",
@@ -7,24 +7,15 @@
       "target": {}
     },
     {
-      "title": "Choose the photons",
-      "text": "Photon streams of the workspace bring what was done to them: the burst runs searched on them and the Burst IDs exported from ndX (<b>Send selection to → PDA</b>), all recorded with their provenance in the measurement container. You never pick Burst IDs by hand. Select one or more streams here and press <b>Use selected</b>.",
-      "target": {
-        "name": "photons.workspace_input_rows"
-      }
+      "title": "Open it on your data",
+      "text": "This tool has no input list. Open it on the data: right-click photons, a burst run or Burst IDs in the <b>Datasets</b> and choose <b>Open in… → PDA histograms</b>, or in ndX use <b>Send selection to → PDA</b>. Photons bring what was done to them: the burst runs searched on them and the Burst IDs exported from ndX, recorded with their provenance.",
+      "target": {}
     },
     {
       "title": "Which bursts",
       "text": "<b>Bursts</b> lists that processing, newest first, and takes the newest Burst IDs (else the newest burst run). Pick another entry, or <b>Whole photon streams</b> to ignore the bursts. Hover it for the selection's gates and source run.",
       "target": {
         "name": "bursts"
-      }
-    },
-    {
-      "title": "What will be read",
-      "text": "The ticked entries of this list are read. Untick one to leave it out; you can also drop TTTR files, .bur tables or analysis folders here.",
-      "target": {
-        "name": "file_rows"
       }
     },
     {
@@ -63,9 +54,9 @@
     },
     {
       "title": "Compute",
-      "text": "Press <b>Compute S1S2 histograms</b>. The status line below says how many datasets were added; open <b>Analysis</b> and choose a PDA model to fit them.",
+      "text": "Press <b>Compute S1S2 histograms</b>. The line under it says how many datasets were added; open <b>Analysis</b> and choose a PDA model to fit them.",
       "target": {
-        "name": "load"
+        "name": "compute_histograms"
       },
       "await": {
         "hint": "Press <b>Compute S1S2 histograms</b>."
