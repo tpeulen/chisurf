@@ -5,6 +5,7 @@ from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 def make(tmp_path):
     m=RecordModel(output_dir=tmp_path);assert m.connect_instrument_simulator()
+    m.ui_mode='advanced'  # Pulsed, Calibrate, Full pwr: Advanced (Simple: power and On)
     app=RecordApp(m);app.focus_dock('laser');return app,Driver(app,(1500,950))
 
 

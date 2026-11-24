@@ -152,31 +152,37 @@ def draw_laser_cards(app,model,state,width):
                 if not any(h.intensity_pct>0 for h in remaining):model.laser_off()
                 model.laser_program=model.laser.capture()
             model.power_poll(force=True)
-        im.set_item_tooltip('Per-head optical switch. On uses this head’s entered calibrated target; Off sets its drive to zero. Global Laser off remains available while recording.')
-        im.same_line()
-        changed,pulsed=im.checkbox('Pulsed',head.pulsed)
-        state.rects[f'laser_pulsed_{slot}']=im.get_item_rect()
-        if changed:
-            _confirm_or_apply(app,model,lambda slot=slot,pulsed=pulsed:_set_pulsed(model,slot,pulsed))
-        im.set_item_tooltip('Checked: pulsed. Unchecked: CW. Switching blocks emission; previous timing calibrations cannot be reused at a different pulse mode.')
-        im.same_line()
-        if im.small_button('Calibrate'):
-            model.power_selected_slot=slot
-            app.power_panel.model.laser_name=name
-            app.focus_dock('power_calibration')
-        state.rects[f'laser_calibrate_{slot}']=im.get_item_rect()
-        im.set_item_tooltip('Open the manual average-power calibration panel for this laser.')
-        im.same_line()
-        if im.small_button('Full pwr'):
-            max_target = points[-1][1] if points else 1000.0
-            if points:
-                app._head_targets[slot] = max_target
-                _confirm_or_apply(app, model, lambda slot=slot, max_target=max_target: _request(model, slot, max_target))
-            else:
-                _confirm_or_apply(app, model, lambda slot=slot: _set_drive(model, slot, 100.0))
-        state.rects[f'laser_full_{slot}']=im.get_item_rect()
-        im.set_item_tooltip('Set laser to maximum power (1000 µW / 1 mW when calibrated, or 100% drive). Changing power may change pulse shape and invalidate timing calibrations.')
-        if busy:im.end_disabled()
+        # the last power message (a refused On, a calibration note) is the switch's tooltip,
+        # not a paragraph under the cards
+        im.set_item_tooltip('Per-head optical switch. On uses this head’s entered calibrated target; Off sets its drive to zero. Global Laser off remains available while recording.'
+                            + (f'\n\n{model.power_message}' if model.power_message else ''))
+        simple = getattr(model, 'ui_mode', '') == 'simple'   # Simple: the power and On only
+        if busy and simple:im.end_disabled()
+        if not simple:
+            im.same_line()
+            changed,pulsed=im.checkbox('Pulsed',head.pulsed)
+            state.rects[f'laser_pulsed_{slot}']=im.get_item_rect()
+            if changed:
+                _confirm_or_apply(app,model,lambda slot=slot,pulsed=pulsed:_set_pulsed(model,slot,pulsed))
+            im.set_item_tooltip('Checked: pulsed. Unchecked: CW. Switching blocks emission; previous timing calibrations cannot be reused at a different pulse mode.')
+            im.same_line()
+            if im.small_button('Calibrate'):
+                model.power_selected_slot=slot
+                app.power_panel.model.laser_name=name
+                app.focus_dock('power_calibration')
+            state.rects[f'laser_calibrate_{slot}']=im.get_item_rect()
+            im.set_item_tooltip('Open the manual average-power calibration panel for this laser.')
+            im.same_line()
+            if im.small_button('Full pwr'):
+                max_target = points[-1][1] if points else 1000.0
+                if points:
+                    app._head_targets[slot] = max_target
+                    _confirm_or_apply(app, model, lambda slot=slot, max_target=max_target: _request(model, slot, max_target))
+                else:
+                    _confirm_or_apply(app, model, lambda slot=slot: _set_drive(model, slot, 100.0))
+            state.rects[f'laser_full_{slot}']=im.get_item_rect()
+            im.set_item_tooltip('Set laser to maximum power (1000 µW / 1 mW when calibrated, or 100% drive). Changing power may change pulse shape and invalidate timing calibrations.')
+            if busy:im.end_disabled()
         drive_pct = float(head.intensity_pct)
         th = laser_diode_threshold(head)
         near_threshold = (0.0 < drive_pct <= th + 2.0)
@@ -206,6 +212,7 @@ def draw_laser_cards(app,model,state,width):
                 im.set_item_tooltip(f"Laser diode drive: {drive_pct:.1f}%.")
             state.rects[f'laser_drive_pct_{slot}']=im.get_item_rect()
         if slot==model.power_selected_slot:
+            im.same_line(0.0, 10.0)   # the calibrated µW beside the drive %
             reading = model.power_reading()
             offset = getattr(model, 'calculate_diode_offset', lambda s: 0.0)(slot)
             raw = float(model.shutters.get_parameter('diode_raw', -1)) if getattr(model, 'shutters', None) else (
@@ -230,4 +237,4 @@ def draw_laser_cards(app,model,state,width):
                 im.set_item_tooltip('Power reading unavailable (laser off, shutter closed, or uncalibrated).')
             state.rects[f'laser_info_{slot}']=im.get_item_rect()
         im.pop_id()
-    if model.power_message:im.text_wrapped(model.power_message)
+

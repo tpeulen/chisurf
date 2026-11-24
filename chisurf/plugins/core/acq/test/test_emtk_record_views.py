@@ -83,7 +83,7 @@ def test_an_unchecked_run_is_truly_indefinite(model, tmp_path, monkeypatch):
     model.duration_s = 1.0
     model.stop_after = False
     ui = Driver(RecordApp(model), SIZE)
-    ui.click("load_example")
+    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
     assert model.start(), model.status_detail
     _pump(ui, model, lambda m: float((m.snapshot or {}).get("elapsed_s", 0.0)) > 1.5)
     assert model.running, "the run stopped by itself despite Stop after being off"
@@ -99,7 +99,7 @@ def test_a_checked_run_stops_on_time(model, tmp_path, monkeypatch):
     model.stop_after = True
     model.duration_s = 1.0
     ui = Driver(RecordApp(model), SIZE)
-    ui.click("load_example")
+    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
     assert model.start(), model.status_detail
     _run_to_end(ui, model)
     result = model.session.result
@@ -125,7 +125,7 @@ def test_recordings_default_to_a_separate_ptu_file(model, tmp_path, monkeypatch)
     assert model.recording_store == "link"
     model.stop_after, model.duration_s = True, 1.0
     ui = Driver(RecordApp(model), SIZE)
-    ui.click("load_example")
+    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
     assert model.start(), model.status_detail
     _run_to_end(ui, model)
     assert model.session.embed is False
@@ -180,7 +180,7 @@ def test_the_count_rate_dock_shows_the_rates_during_a_run(app, tmp_path, monkeyp
     hermetic_env(tmp_path, monkeypatch)
     app.model.output_dir = tmp_path / "rec"
     ui = Driver(app, SIZE)
-    ui.click("load_example")
+    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
     assert app.model.start(), app.model.status_detail
     _pump(ui, app.model, lambda m: int((m.snapshot or {}).get("photons", 0)) > 0)
     app.focus_dock("rates")
@@ -359,7 +359,7 @@ def test_the_plots_take_their_ranges_from_their_own_axes(app, tmp_path, monkeypa
     model.ui_mode = "advanced"
     model.ui_mode_changed()
     ui = Driver(app, SIZE)
-    ui.click("load_example")
+    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
     model.stop_after, model.duration_s = True, 60.0
     assert model.start(), model.status_detail
     _pump(ui, model, lambda m: int((m.snapshot or {}).get("photons", 0)) > 0)
@@ -485,7 +485,7 @@ def _one_recording(app, tmp_path, monkeypatch):
     hermetic_env(tmp_path, monkeypatch)
     app.model.output_dir = tmp_path / "rec"
     ui = Driver(app, SIZE)
-    ui.click("load_example")
+    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
     app.model.stop_after, app.model.duration_s = True, 1.0
     assert app.model.start(), app.model.status_detail
     _run_to_end(ui, app.model)

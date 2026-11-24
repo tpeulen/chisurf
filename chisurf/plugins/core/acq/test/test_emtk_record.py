@@ -37,7 +37,7 @@ def test_the_example_runs_and_lands_in_the_workspace(app):
     model = app.model
     ui = Driver(app, SIZE)
     ui.draw(3)
-    ui.click("load_example")
+    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
     model.duration_s = 10.0
     model.stop_after = True
     ui.draw(2)
@@ -63,7 +63,7 @@ def test_a_two_colour_run_shows_the_proximity_ratio_and_no_stoichiometry(app):
     model = app.model
     ui = Driver(app, SIZE)
     ui.draw(3)
-    ui.click("load_example")
+    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
     model.sim_scheme, model.duration_s = "two_color", 12.0
     model.stop_after = True
     ui.draw(2)

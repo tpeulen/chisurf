@@ -765,6 +765,22 @@ class LaserSettingsMixin:
     def clear_rate_reference(self) -> None:
         self.rate_reference_khz = {}
 
+    # -- Simple mode: no instrument detail (the run bar's indicators say what matters) -----------
+    @property
+    def simple_ui(self) -> bool:
+        return getattr(self, "ui_mode", "") == "simple"
+
+    @property
+    def load_example_hidden(self) -> bool:
+        """Simple with a device: no Load example (without one it is how to see data at all)."""
+        return self.simple_ui and getattr(self, "source_kind", "") == "device"
+
+    @property
+    def device_panel_hidden(self) -> bool:
+        """The TCSPC device panel: Advanced/Test with a device source only (Simple connects
+        on its own; the run bar's dot says whether it is)."""
+        return self.simple_ui or getattr(self, "source_kind", "") != "device"
+
     @property
     def measurement_buttons_hidden(self) -> bool:
         """"Use settings of this measurement" only for a measurement picked under From."""

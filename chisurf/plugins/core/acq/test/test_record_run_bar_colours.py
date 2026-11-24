@@ -32,7 +32,7 @@ def test_the_run_bar_colours_start_pause_stop_and_the_laser(tmp_path, monkeypatc
     try:
         roles = _roles(monkeypatch)
         ui = Driver(app, (1500, 950))
-        ui.click("load_example")
+        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
         ui.draw(2)
         assert roles["bar_start_pause"] == "success"
         assert roles["bar_stop"] is None                     # disabled: no colour

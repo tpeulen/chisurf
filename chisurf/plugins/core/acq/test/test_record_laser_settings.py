@@ -123,8 +123,10 @@ SIM_SHUTTERS = {
 def test_a_run_end_closes_the_excitation_shutter_and_leaves_the_laser_alone(model):
     """The shutter keeps the light off the sample after a run: Start opens the shutters the
     settings name, the end closes the excitation shutter, and the laser is not touched (still
-    connected, still emitting); closing the window closes the laser and the shutter."""
+    connected, still emitting); closing the window closes the laser and the shutter. That is
+    Advanced; in Simple the run's end also switches the laser off (test_record_simple_laser)."""
     _need_shutters_driver()
+    model.ui_mode = "advanced"
     model.connect_laser()
     laser = model.laser
     _pie_program(model)
@@ -263,6 +265,7 @@ def test_the_laser_program_shows_in_simple_mode(model):
 def test_the_laser_section_renders(tmp_path):
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     model.laser_kind = "simulated"
+    model.ui_mode = "advanced"   # Connect/Disconnect: Advanced (Simple connects on its own)
     app = RecordApp(model)
     try:
         app.focus_dock("laser")  # the Laser window is a tab beside Acquisition by default

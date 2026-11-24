@@ -54,7 +54,7 @@ def test_a_run_keeps_every_input_s_decay_and_draws_it_in_ns(tmp_path, monkeypatc
     app = RecordApp(model)
     try:
         ui = Driver(app, SIZE)
-        ui.click("load_example")
+        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
         assert model.start(), model.status_detail
         end = time.monotonic() + 120
         while sum(int(np.sum(h)) for h in ((model.snapshot or {}).get("channel_decays") or {}).values()) < 2000:
@@ -109,7 +109,7 @@ def test_a_run_s_count_rates_split_the_photons(tmp_path, monkeypatch):
     app = RecordApp(model)
     try:
         ui = Driver(app, SIZE)
-        ui.click("load_example")
+        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
         assert model.start(), model.status_detail
         end = time.monotonic() + 120
         while not (model.snapshot or {}).get("channel_rate_hists"):
@@ -161,7 +161,7 @@ def test_a_smfret_run_has_correlations_and_settings_open_in_simple_mode(tmp_path
     app = RecordApp(model)
     try:
         ui = Driver(app, SIZE)
-        ui.click("load_example")
+        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
         assert model.mode == "point" and model.start()
         end = time.monotonic() + 120
         while len(((model.snapshot or {}).get("correlations") or {}).get("G", {}).get("g", [])) == 0:

@@ -1053,8 +1053,23 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
             return
         if start:
             self._shutters_at_start()
+            self._run_laser(True)
         else:
+            self._run_laser(False)
             self._shutters_at_end()
+
+    def _run_laser(self, start: bool) -> None:
+        """Simple mode: Start switches the laser's emission on (its program applied first) and
+        the run's end switches it off -- one button for the measurement; no light between runs.
+        Advanced and Test leave the laser to its own controls."""
+        if not (self.simple_ui and self.laser_connected):
+            return
+        if not start:
+            self.laser_off()
+        elif not self._emission_on:
+            if not self.laser_applied:
+                self.apply_laser_program()
+            self.laser_emission_on()
 
     def enabled(self, action: str) -> bool:
         if action == 'source_kind':
@@ -3471,7 +3486,9 @@ class RecordApp(ImApp):
                     model.mode = mode_keys[new_idx]
                     model.mode_changed()
                     self._sync_docks_to_mode()
-                self.form.rects["bar_mode"] = im.get_item_rect()
+                    self.tour.notify_used("mode")
+                # the one Experiment choice (the panel has none): the tour's "mode" too
+                self.form.rects["bar_mode"] = self.form.rects["mode"] = im.get_item_rect()
                 im.set_item_tooltip(tr("Experiment type: smFRET (point bursts & E-S), FCS (correlation & diffusion), Polarization (single-molecule anisotropy & lifetime), or Image (fast-FLIM scan)."))
 
                 im.same_line()
@@ -3561,22 +3578,30 @@ class RecordApp(ImApp):
                 im.set_item_tooltip(tr("Count rate exceeded 1 MHz/channel. Excitation shutter was closed to protect detectors. Click to override protection and reopen excitation shutter."))
                 self.form.rects["overcount_override"] = im.get_item_rect()
 
-            self._count_strip(box[2] - 130.0)
+            self._count_strip(box[2] - 205.0)
+            # the global indicators, top right: the device dot and the run state badge
             im.same_line()
-            im.set_cursor_pos_x(max(im.get_cursor_pos_x(), box[2] - 120.0))
-            if not model.running and getattr(model, "test_mode", False):
-                im.text_colored((1.0, 0.65, 0.1, 1.0), "○ TEST")
-                im.set_item_tooltip(tr("Test mode (instrument set-up): a run writes nothing to disk."))
+            im.set_cursor_pos_x(max(im.get_cursor_pos_x(), box[2] - 195.0))
+            connected = model.device is not None or model.source_kind != "device"
+            im.text_colored(_LIGHT_COLOURS["green" if connected else "red"], "●")
+            im.set_item_tooltip((model.device_text if model.source_kind == "device"
+                                 else tr("Simulated source")) or tr("No device connected."))
+            self.form.rects["device_dot"] = im.get_item_rect()
+            im.same_line()
+            if model.running and getattr(model, "test_mode", False):
+                badge, role, tip = "● TEST", "warning", tr(
+                    "Test acquisition in progress: live analysis active, disk writing disabled.")
             elif model.running:
-                if getattr(model, "test_mode", False):
-                    im.text_colored((1.0, 0.65, 0.1, 1.0), "● TEST")
-                    im.set_item_tooltip(tr("Test acquisition in progress: live analysis active, disk writing disabled."))
-                else:
-                    im.text_colored((1.0, 0.25, 0.25, 1.0), "● REC")
-                    im.set_item_tooltip(tr("Recording active: saving measurement data to disk.") + (f"\n{model.saved_path}" if model.saved_path else ""))
+                badge, role, tip = "● REC", "danger", tr(
+                    "Recording active: saving measurement data to disk.") + (
+                        f"\n{model.saved_path}" if model.saved_path else "")
+            elif getattr(model, "test_mode", False):
+                badge, role, tip = "○ TEST", "warning", tr(
+                    "Test mode (instrument set-up): a run writes nothing to disk.")
             else:
-                im.text_colored((0.5, 0.5, 0.5, 1.0), "○ IDLE")
-                im.set_item_tooltip(tr("Acquisition idle: no measurement in progress."))
+                badge, role, tip = "○ IDLE", None, tr("Acquisition idle: no measurement in progress.")
+            im.small_button(f"{badge}##acq_indicator", role=role)
+            im.set_item_tooltip(tip)
             self.form.rects["acq_indicator"] = im.get_item_rect()
         im.end()
 
@@ -3661,6 +3686,8 @@ class RecordApp(ImApp):
                              tr("Connect a device: all its settings appear here."))
 
     def _draw_shutter_settings(self, section, model: RecordModel, state: FormState, width: float):
+        if model.shutter_form is None and model.simple_ui:
+            return   # Simple: no "load settings with a shutters section" note
         self._draw_generated("shutter_settings", model.shutter_form, state, width,
                              tr("Load settings with a shutters section: its shutters appear here."))
 

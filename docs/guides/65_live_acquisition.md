@@ -400,6 +400,12 @@ The run bar's colours say what a button does: **Start** green, **Pause** amber,
 text next to them is red while photons are recorded and amber during a test run
 or an analysis pause.
 
+**Simple mode** shows no instrument detail: the device and the laser connect on their own
+(a green or red dot at the top right says whether the device is connected, next to the
+IDLE / TEST / REC badge), the Experiment is chosen once, in the run bar, and **Start**
+also switches the laser on, the run's end switches it off. The run-length limit of the
+device is the Duration field's tooltip.
+
 Plot ranges are the plots' own, as in every ChiSurf plot: right-click an axis for
 its minimum, maximum, auto-fit and log scale; drag to pan, scroll to zoom, and the
 **A** button (or a double-click) hands the view back to the data.

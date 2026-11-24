@@ -53,6 +53,7 @@ def test_full_power_button_calibrated(tmp_path):
     """Clicking 'Full pwr' on a calibrated laser requests max power (1000 µW)."""
     model = RecordModel(output_dir=tmp_path)
     assert model.connect_instrument_simulator()
+    model.ui_mode = "advanced"  # Full pwr is Advanced (Simple: power and On)
     app = RecordApp(model)
     try:
         app.focus_dock("laser")
@@ -77,6 +78,7 @@ def test_full_power_button_uncalibrated(tmp_path):
     model = RecordModel(output_dir=tmp_path)
     assert model.connect_instrument_simulator()
     model.power_book.records.clear()  # uncalibrated
+    model.ui_mode = "advanced"  # Full pwr is Advanced (Simple: power and On)
     app = RecordApp(model)
     try:
         app.focus_dock("laser")
@@ -96,6 +98,7 @@ def test_drive_percentage_shown_and_threshold_warning(tmp_path):
     """Calibrated laser displays drive percentage and warns when near threshold (<=45%)."""
     model = RecordModel(output_dir=tmp_path)
     assert model.connect_instrument_simulator()
+    model.ui_mode = "advanced"  # Full pwr is Advanced (Simple: power and On)
     app = RecordApp(model)
     try:
         app.focus_dock("laser")
@@ -123,6 +126,7 @@ def test_combined_laser_and_shutter_dock(tmp_path):
     """Laser and shutters are combined into 'Laser & Shutter' dock."""
     model = RecordModel(output_dir=tmp_path)
     assert model.connect_instrument_simulator()
+    model.ui_mode = "advanced"  # Full pwr is Advanced (Simple: power and On)
     app = RecordApp(model)
     try:
         laser_win = app.docks.window("laser")
@@ -150,6 +154,7 @@ def test_foldable_settings_present(tmp_path):
     """Session, Running trace, and Shutters & Diode expose foldable sections."""
     model = RecordModel(output_dir=tmp_path)
     assert model.connect_instrument_simulator()
+    model.ui_mode = "advanced"  # Full pwr is Advanced (Simple: power and On)
     app = RecordApp(model)
     try:
         app.focus_dock("laser")

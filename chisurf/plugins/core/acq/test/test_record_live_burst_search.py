@@ -25,7 +25,7 @@ def test_a_burst_search_edit_during_a_run_restarts_the_live_analysis(tmp_path, m
     app = RecordApp(model)
     try:
         ui = Driver(app, (1500, 950))
-        ui.click("load_example")
+        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
         assert model.start(), model.status_detail
         session = model.session
         _pump(ui, lambda: session._received[0] > 0)

@@ -155,7 +155,7 @@ def test_the_survey_on_screen(tmp_path):
         model.mode = "image"
         model.mode_changed()
         ui.draw(2)
-        ui.click("load_example")
+        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
         if model.laser is not None:
             model.laser.set_head(200, intensity_pct=100)
             model.laser.set_emission(True)

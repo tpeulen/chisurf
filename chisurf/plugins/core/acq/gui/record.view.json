@@ -90,16 +90,9 @@
     },
     {
       "type": "panel",
-      "title": "Source",
+      "title": "Source", "hidden_when": {"attr": "simple_ui", "equals": true},
       "sections": [
-        {
-          "type": "choice",
-          "attr": "mode",
-          "label": "Experiment",
-          "options_source": "mode_options",
-          "call": "mode_changed",
-          "description": "Experiment type: smFRET (point bursts & E-S), FCS (fluorescence correlation & diffusion), Polarization (single-molecule anisotropy & lifetime), or Image (fast-FLIM scan)."
-        },
+        
         {
           "type": "choice",
           "attr": "source_kind",
@@ -622,10 +615,7 @@
           "description": "Every setting of the connected device, as its driver describes it: sync, each input on its own panel, timing, markers. An edit is sent to the device at once (between runs); a value the device refuses is named here and the panel shows the device's values again."
         }
       ],
-      "hidden_when": {
-        "attr": "source_kind",
-        "not_equals": "device"
-      },
+      "hidden_when": {"attr": "device_panel_hidden", "equals": true},
       "dock": "acquisition",
       "description": "The connected TCSPC unit through libphacq: choose, connect, its count rates and every setting its driver describes."
     },
@@ -636,7 +626,7 @@
       "sections": [
         {
           "type": "choice",
-          "attr": "laser_kind",
+          "attr": "laser_kind", "hidden_when": {"attr": "simple_ui", "equals": true},
           "label": "Laser",
           "options_source": "laser_options",
           "description": "Auto uses the Sepia II driver when its library is installed, else the simulated laser. Why Sepia II is not available is shown on the status line."
@@ -645,12 +635,12 @@
           "type": "button_row",
           "buttons": [
             {
-              "action": "connect_laser",
+              "action": "connect_laser", "hidden_when": {"attr": "simple_ui", "equals": true},
               "label": "Connect",
               "description": "Open the laser. All outputs are switched off."
             },
             {
-              "action": "disconnect_laser",
+              "action": "disconnect_laser", "hidden_when": {"attr": "simple_ui", "equals": true},
               "label": "Disconnect",
               "description": "Switch the outputs off and release the laser."
             },
@@ -841,7 +831,7 @@
       "sections": [
         {
           "type": "info",
-          "source": "shutter_text"
+          "source": "shutter_text", "hidden_when": {"attr": "simple_ui", "equals": true}
         },
         {
           "type": "custom",
@@ -1304,7 +1294,7 @@
         },
         {
           "type": "value",
-          "attr": "duration_s",
+          "attr": "duration_s", "tooltip_source": "device_limit_text",
           "label": "Duration (s)",
           "kind": "float",
           "minimum": 0.0,
@@ -1329,15 +1319,6 @@
             "equals": false
           },
           "description": "Test mode (user mode Test, for setting up the instrument; nothing is written): the decays show the photons of the last this many seconds, as SymPhoTime's test integration time; 0 shows the whole test run. A device setting edited during a test run (a threshold, an edge, a channel offset, the binning) restarts the run with it at once."
-        },
-        {
-          "type": "info",
-          "source": "device_limit_text",
-          "hidden_when": {
-            "attr": "source_kind",
-            "not_equals": "device"
-          },
-          "description": "The connected backend's single-acquisition time limit. Read from its capability when available; old drivers may still have a one-hour fallback."
         },
         {
           "type": "value",
@@ -1365,7 +1346,7 @@
           "type": "button_row",
           "buttons": [
             {
-              "action": "load_example",
+              "action": "load_example", "hidden_when": {"attr": "load_example_hidden", "equals": true},
               "label": "Load example",
               "icon": "🧪",
               "description": "Choose the simulator with two populations of known E (0.2 and 0.8, S 0.5) and the default PIE setup, ready to Start."

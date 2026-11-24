@@ -366,7 +366,7 @@ def test_picking_on_the_image_and_the_screens(tmp_path):
         model.mode_changed()
         ui.draw(2)
         assert app.docks.windows["points"].visible
-        ui.click("load_example")
+        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
         if model.laser is not None:
             model.laser.set_head(200, intensity_pct=100)
             model.laser.set_emission(True)

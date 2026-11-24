@@ -78,7 +78,7 @@ def test_every_tour_target_is_drawn_when_its_step_is_shown(app):
     steps = json.loads((HERE / "guide.json").read_text(encoding="utf-8"))["steps"]
     ui = Driver(app, SIZE)
     model = app.model
-    ui.click("load_example")
+    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
     model.duration_s = 3.0
     model.stop_after = True  # the duration cap must be asked for; a run measures until Stop
     ui.click("start")  # plots and the quality panel have content
@@ -111,7 +111,7 @@ def test_point_and_image_swap_the_plot_docks(app):
 def test_the_running_trace_is_mirrored_and_keeps_its_window(app):
     ui = Driver(app, SIZE)
     model = app.model
-    ui.click("load_example")
+    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
     model.duration_s = 4.0
     model.trace_window_s, model.trace_bin_ms = 0.5, 2.0
     model.stop_after = True  # the duration cap must be asked for; a run measures until Stop
@@ -137,7 +137,7 @@ def test_an_image_scan_lands_in_datasets_and_opens_in_an_imaging_tool(app, tmp_p
     model = app.model
     model.mode = "image"
     model.mode_changed()
-    ui.click("load_example")
+    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
     model.scan_pixels_x = model.scan_pixels_y = 32
     model.scan_frames = 2
     ui.click("start")

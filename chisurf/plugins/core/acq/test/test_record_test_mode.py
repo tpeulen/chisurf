@@ -34,7 +34,7 @@ def test_a_test_run_writes_nothing_and_shows_the_last_integration_time(tmp_path,
     app = RecordApp(model)
     try:
         ui = Driver(app, SIZE)
-        ui.click("load_example")
+        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
         model.test_mode = True
         model.test_window_s = 0.2
         ui.draw(2)
@@ -61,7 +61,7 @@ def test_an_edit_during_a_test_run_restarts_it(tmp_path, monkeypatch):
     app = RecordApp(model)
     try:
         ui = Driver(app, SIZE)
-        ui.click("load_example")
+        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
         model.test_mode = True
         assert model.start()
         first = model.session
@@ -117,7 +117,7 @@ def test_simple_and_advanced_switch_while_a_run_goes_on(tmp_path, monkeypatch):
     app = RecordApp(model)
     try:
         ui = Driver(app, SIZE)
-        ui.click("load_example")
+        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
         model.test_mode = True
         assert model.start()
         session = model.session
@@ -167,7 +167,7 @@ def test_alignment_in_test_mode_pins_the_rates_mean(tmp_path, monkeypatch):
     app = RecordApp(model)
     try:
         ui = Driver(app, SIZE)
-        ui.click("load_example")
+        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
         model.ui_mode = "test"
         assert model.ui_mode_changed()
         assert model.start(), model.status_detail
