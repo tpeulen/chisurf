@@ -20,9 +20,11 @@ workflow) and measures them one by one (``record_points``).
 
 from __future__ import annotations
 
+import importlib
 import json
 import math
 import sys
+import threading
 import time
 from dataclasses import fields as _fields
 from dataclasses import replace as _replace
@@ -88,6 +90,15 @@ AUTO_PRESET = "auto"
 #: millisecond, so the plots follow the measurement at display rate (at most 30 times a second)
 #: instead of jumping every 200 ms.
 SNAPSHOT_INTERVAL_S = 1.0 / 30.0
+#: How often the window draws on its own (no input) while a run goes on. Not every display frame:
+#: on a PC without a graphics card (the lab's, software OpenGL) one frame costs 30-90 ms over two
+#: to three cores, and drawing them back to back took the CPU the acquisition needs -- the UI
+#: stuttered and the run competed with it. Input (a click, a pointer move) still draws at once.
+LIVE_FRAME_INTERVAL_S = 0.1
+#: Between runs: the count rates, laser state and camera status still move, slowly.
+IDLE_FRAME_INTERVAL_S = 0.25
+#: A camera preview on screen follows its frames.
+VIDEO_FRAME_INTERVAL_S = 1.0 / 30.0
 _COLOURS = [
     (0.17, 0.63, 0.17, 1.0),
     (0.84, 0.15, 0.16, 1.0),
@@ -1968,6 +1979,24 @@ def _estimate_diffusion_time_s(tau, g) -> float | None:
     return None
 
 
+def _warm_up() -> None:
+    """What the first frame of a run would otherwise load inside it (0.3-1 s on the lab PC, a
+    visible hitch at Start): the pictogram atlas, the live FCS fit's optimiser, the anisotropy and
+    quality-check modules. Loaded once from a thread as the window opens; never raises."""
+    try:
+        from emtk import icons
+
+        icons.preload()
+    except Exception:  # noqa: BLE001 - a warm-up that fails leaves the lazy path
+        pass
+    for name in ("scipy.optimize", "chisurf.core.fluorescence.anisotropy.rt",
+                 "chisurf.plugins.burst.fret_check.report"):
+        try:
+            importlib.import_module(name)
+        except Exception:  # noqa: BLE001
+            pass
+
+
 def _fit_fcs_curve(tau: np.ndarray, g: np.ndarray, s_kappa: float, bunching_mdl: int) -> dict:
     """Fit 3D Gaussian diffusion + 0, 1, or 2 bunching components to G(tau)-1."""
     from scipy.optimize import curve_fit
@@ -2906,7 +2935,22 @@ class RecordApp(ImApp):
         #: of a tab in the back brings that tab forward
         self.control_dock = self._map_controls()
         self._tour_focus: tuple | None = None
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render, continuous=False)   # paced by next_frame_in
+        threading.Thread(target=_warm_up, daemon=True, name="record-warm-up").start()
+
+    def next_frame_in(self) -> float | None:
+        """When the window draws next without input: at the live rate while a run goes on, at
+        the camera's while its preview is on screen, else a few times a second."""
+        if self.model.running:
+            own = LIVE_FRAME_INTERVAL_S
+        elif self.video.preview_visible and getattr(self.video, "_connected", False):
+            own = VIDEO_FRAME_INTERVAL_S
+        else:
+            own = IDLE_FRAME_INTERVAL_S
+        # counted from the start of the last frame, so the rate holds whatever a frame costs
+        own = max(0.0, own - (time.monotonic() - getattr(self, "_frame_started", 0.0)))
+        ui = super().next_frame_in()
+        return own if ui is None else min(own, ui)
 
     def _map_controls(self) -> dict[str, str]:
         out: dict[str, str] = {}
@@ -4235,6 +4279,7 @@ class RecordApp(ImApp):
 
     # -- one frame ---------------------------------------------------------------------------------
     def render(self) -> None:
+        self._frame_started = time.monotonic()
         self.video.preview_visible = (self.model.ui_mode != "guided" and self.docks.is_shown("video"))
         if self._video_auto_connect_pending:
             self._video_auto_connect_pending = False

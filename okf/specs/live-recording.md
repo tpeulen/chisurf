@@ -21,6 +21,20 @@ must add. Where CMC's bundle documents something, this page links it instead of 
 
 **2026-11-24, timeharp PC (MultiHarp 150 8N serial 0000000 + Sepia II): measuring.**
 Open front, in order:
+0. **UI stutter on the timeharp PC = the Record window's own CPU.** The PC has 4 logical cores
+   and no graphics card (Mesa llvmpipe, `Acquisition.cmd`); a frame costs 30-60 ms idle and
+   50-120 ms during a run over 2-3 cores. The old window redrew continuously: an *idle* PhAcq
+   held 2.2 cores (measured on the running process, 2026-11-24). Now `RecordApp` is paced
+   (`next_frame_in`: 10 frames/s in a run, 4/s idle, 30/s with a camera preview; input draws at
+   once) -- offscreen on timeharp, idle 1.23 -> 0.28 cores. Measure: emtk `NativeHost(app,
+   backend="offscreen")` + `draw_frame()` on timeharp with the Acquisition.cmd env (llvmpipe),
+   CPU from `time.process_time()`; trap: a PhAcq running in the console session competes, close
+   it or the numbers double. Also landed: emtk `QuadPainter.polylines` (r(t) over sparse bins
+   was ~390 polylines, 24 ms/frame) and a warm-up thread (scipy.optimize, icon atlas, rt,
+   fret_check: the first frame of an FCS run took 0.7-1.2 s). Open: llvmpipe raster is about
+   half of a frame (wgpu `proxy_func`); image mode's colour bar fills one rect per pixel row
+   (`implot.render_color_bar`); the live FCS fit (`_fit_fcs_curve`, ~3 ms) still runs on the UI
+   thread once a second.
 1. **The profile's TCSPC set-up is SymPhoTime's, not yet run through PhAcq on the unit.**
    `timeharp_mh150_25mhz.json` now carries PIE.pus (sync div 2, -250 mV falling, +5000 ps;
    inputs -350/-350/-500/-350 mV *rising*, offsets -2900/-3100/+300/-1000 ps). The edges are not
@@ -36,7 +50,7 @@ Open front, in order:
    anisotropy check read r = -0.12 on that pair (+0.14 swapped). Check before trusting RVV/RVH.
 4. **Emission is the run bar's button: green "Laser on" means emission is OFF.** Loading a
    profile connects the Sepia with emission blocked.
-5. **The SOM 828 is driven through `phacq.sepia2lib` (Sepia2_Lib), not yet checked on the unit.**
+5. **The SOM 828 is driven through `phacq.sepia2lib` (Sepia2_Lib): reads verified on the unit, writes not.**
    libphacq 96cbf65 + chisurf b1dfcfbc3: base oscillator, divider, sequencer, sync as `som_*`
    settings; tested against a fake Sepia2_Lib only. On 2026-11-24 the running PhAcq held the
    Sepia through the native driver, so Sepia2_Lib listed nothing. Measure with PhAcq closed:
