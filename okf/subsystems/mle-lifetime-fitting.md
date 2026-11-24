@@ -16,8 +16,12 @@ timestamp: '2026-07-22T00:00:00Z'
    on simulations only: free-dye background of the signal's lifetime, gamma 0.15, 80 photons:
    free gamma p10-p90 0-0.56, with the prior 0.12-0.15 (tttrlib `test_soft_bifl.py`); fused
    fit23 on `test_fused_fit_chunks`' stream follows rate/N (0.03 -> median 0.02, 0.07 -> 0.05,
-   0.29 -> 0.19). Open: the HBDNA re-run (~/projects/hbdna-male/analysis/smfret_20261120/mle.py
-   through MleViewModel; before, G|G gamma 0.38 vs 0.26 expected, r Scatter p90 0.53). Trap: the
+   0.29 -> 0.19). HBDNA (six files, reference-dye IRF, Buffer_1, same bursts on both sides):
+   fitted gamma median vs Expected background / N median, G|G 0.13-0.37 vs 0.13-0.35 (within
+   0.03), R|R 0.01-0.07 vs 0.01-0.06; E26_2 G|G r Scatter p90 0.53 -> 0.40. Trap in comparing:
+   take both over the same bursts (FRET bursts vs all bursts looked like a 0.08 excess). Left: an
+   r Scatter tail above r0 = 0.38 in low-count files (E28_3 p90 0.47, E26_1 0.51, 92 bursts) --
+   the 1/(1 - gamma) amplification on few photons. Trap: the
    prior only runs on the native fused path; the state-split (non-fused) fit has no per-burst
    count, so gamma stays free there. The burst MLE work is still uncommitted with 3 red tests
    (okf/references/known-issues.md).
