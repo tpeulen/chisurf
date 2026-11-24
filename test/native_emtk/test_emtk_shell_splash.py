@@ -234,7 +234,7 @@ def test_the_splash_draws_the_art_transparent_around_it_with_the_stage(device, s
     assert image.shape[:2] == (int(ART_SIZE[1] * scale), int(ART_SIZE[0] * scale))
     assert image[1, 1, 3] == 0, "the art's transparent corner shows the desktop"
     # The left panel of the art (grey) is drawn, not a blank rectangle the atlas declined.
-    panel = image[int(140 * scale), int(60 * scale)]
+    panel = image[int(100 * scale), int(70 * scale)]  # clear of the logo's blue glow
     assert panel[3] == 255 and 60 < int(panel[0]) < 140 and abs(int(panel[0]) - int(panel[2])) < 8
     # The bar is filled to the stage's progress: green inside, the track after it.
     bar_y = int((211 + 2) * scale)
