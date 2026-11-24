@@ -25,7 +25,7 @@ from emtk.i18n import tr
 #: document (``settings_file.load``), a PTU measurement or a PTO container
 #: (``settings_file.from_address``).
 FILTERS = (
-    (tr("Settings & measurements"), ("*.json", "*.ptu", "*.pto")),
+    (tr("Settings & measurements"), ("*.json", "*.ptu", "*.pto", "*.pus")),
 )
 
 

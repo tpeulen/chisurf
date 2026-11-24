@@ -2063,6 +2063,12 @@
           "description": "Off: live decay from all recorded photons. On: decay accumulated from photons in all accepted bursts, using tttrlib's burst-decay accumulator. This is not the last individual burst. Changing this view does not change the PTU or burst search."
         },
         {
+          "type": "toggle",
+          "attr": "decay_per_channel",
+          "label": "Every detector input (off: per detector)",
+          "description": "On: the decay of every detector input as it is, named from the setup (a polarisation-resolved setup gives GVV, GVH, RVV, RVH: per colour the parallel and the perpendicular channel). Off: one decay per detector of the setup, the sum of its inputs. The excitation windows (GG, GR, RG, RR are detector x window) are the vertical lines either way. Burst photons only always shows the detectors."
+        },
+        {
           "type": "panel",
           "title": "Decay range",
           "hidden_when": {"attr": "advanced", "equals": false},
@@ -2073,26 +2079,26 @@
             {
               "type": "value",
               "attr": "decays_x_min",
-              "label": "x min (ch)",
+              "label": "x min (ns)",
               "kind": "float",
               "minimum": 0.0,
               "maximum": 1000000.0,
               "step": 1.0,
               "decimals": 1,
               "style": "spin",
-              "description": "The decay's first channel shown; 0 shows the data's full range."
+              "description": "The first time after the sync shown, in ns; 0 shows the data's full range."
             },
             {
               "type": "value",
               "attr": "decays_x_max",
-              "label": "x max (ch)",
+              "label": "x max (ns)",
               "kind": "float",
               "minimum": 0.0,
               "maximum": 1000000.0,
               "step": 1.0,
               "decimals": 1,
               "style": "spin",
-              "description": "The decay's last channel shown; 0 shows the data's full range."
+              "description": "The last time after the sync shown, in ns; 0 shows the data's full range."
             },
             {
               "type": "value",
@@ -2112,7 +2118,7 @@
         {
           "type": "custom",
           "key": "live_decays",
-          "description": "Micro-time histograms per detector, with the windows of the setup."
+          "description": "Micro-time histograms over the time after the sync (ns), per detector input or per detector, with the windows of the setup."
         }
       ],
       "description": "The micro-time decays per detector, with the excitation windows marked."

@@ -1,7 +1,7 @@
 {
   "schema": "chisurf.acquisition/1",
   "name": "TimeHarp PC: MultiHarp 150 + Sepia (25 MHz)",
-  "source": "Measured on the timeharp PC (2026-11-24). MultiHarp 150 8N (phacq picoquant, through MHLib on Windows) on the edge trigger: sync -50 mV falling reads the Sepia's 25.03 MHz sync at divider 1; detectors on inputs 1-4 (phacq inputs 0-3), -50 mV falling. 80 ps bins (binning 0: 500 bins over the 40 ns period). Laser: Sepia II 1027040, SLM 828 in slot 200 on its external trigger (falling) from the SOM 828 in slot 100 (internal oscillator C 50 MHz / divider 2 = 25 MHz). phacq does not drive the SOM yet: its programme is the unit's own, recorded below.",
+  "source": "TimeHarp PC (2026-11-24). TCSPC set-up from SymPhoTime's own configuration on this PC (C:\\Users\\FRED\\Documents\\PIE.pus, SymPhoTime 64 2.11): MultiHarp 150 8N sync divider 2 (the unit compensates it in T3: one macro step stays one 40 ns laser period), sync -250 mV falling, offset 5000 ps; inputs 1-4 (phacq 0-3) at -350/-350/-500/-350 mV with offsets -2900/-3100/+300/-1000 ps. The edges are SymPhoTime's (sync falling, inputs rising, as its MultiHarp PTU headers record; a .pus does not keep them). 80 ps bins (binning 0: 500 bins per 40 ns period). Laser: Sepia II 1027040, SLM 828 in slot 200 on its external trigger (falling) from the SOM 828 in slot 100 (internal oscillator C 50 MHz / divider 2 = 25 MHz); phacq does not drive the SOM yet: its programme is the unit's own, recorded below.",
   "device": {
     "backend": "phacq",
     "driver": "picoquant",
@@ -9,16 +9,40 @@
     "serial": "0000000",
     "mode": "T3",
     "sync": {
-      "divider": 1,
-      "level_mv": -50,
+      "divider": 2,
+      "level_mv": -250,
       "edge": "falling",
-      "offset_ps": 0
+      "offset_ps": 5000
     },
     "inputs": [
-      {"channel": 0, "level_mv": -50, "edge": "falling", "enabled": true},
-      {"channel": 1, "level_mv": -50, "edge": "falling", "enabled": true},
-      {"channel": 2, "level_mv": -50, "edge": "falling", "enabled": true},
-      {"channel": 3, "level_mv": -50, "edge": "falling", "enabled": true}
+      {
+        "channel": 0,
+        "level_mv": -350,
+        "edge": "rising",
+        "offset_ps": -2900,
+        "enabled": true
+      },
+      {
+        "channel": 1,
+        "level_mv": -350,
+        "edge": "rising",
+        "offset_ps": -3100,
+        "enabled": true
+      },
+      {
+        "channel": 2,
+        "level_mv": -500,
+        "edge": "rising",
+        "offset_ps": 300,
+        "enabled": true
+      },
+      {
+        "channel": 3,
+        "level_mv": -350,
+        "edge": "rising",
+        "offset_ps": -1000,
+        "enabled": true
+      }
     ],
     "binning": 0
   },
@@ -43,7 +67,16 @@
       "divider": 2,
       "presync": 0,
       "masksync": 1,
-      "burst_lengths": [1, 0, 0, 0, 0, 0, 0, 0],
+      "burst_lengths": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
       "output_enable_mask": 1,
       "sync_enable_mask": 1,
       "sync_inverse": 1,
@@ -54,17 +87,34 @@
     "preset": "pie",
     "setup": {
       "detectors": {
-        "G|G": {"chs": [3, 0]},
-        "R|G": {"chs": [2, 1]}
+        "G|G": {
+          "chs": [
+            3,
+            0
+          ]
+        },
+        "R|G": {
+          "chs": [
+            2,
+            1
+          ]
+        }
       },
+      "polarization_resolved": true,
       "windows": {
-        "prompt": [10, 250],
-        "delayed": [250, 500]
+        "prompt": [
+          10,
+          250
+        ],
+        "delayed": [
+          250,
+          500
+        ]
       },
       "tttr_reading": {
         "micro_time_resolution": 80
       }
     },
-    "note": "The channel definition of the RVZMT150 detector setup (chisurf's detector-setup library, from TP_20261031_DNA_KHM DNA13bp_3.ptu on this rig): green detectors on phacq inputs 3 and 0, red on 2 and 1 (polarisation pairs), prompt and delayed windows in 80 ps micro-time bins of the 40 ns period. The PIE preset makes GG (prompt G|G), GR (prompt R|G), RG (delayed G|G) and RR (delayed R|G)."
+    "note": "The channel definition of the RVZMT150 detector setup (chisurf's detector-setup library, from TP_20261031_DNA_KHM DNA13bp_3.ptu on this rig): green detectors on phacq inputs 3 and 0, red on 2 and 1 (polarisation pairs, [parallel, perpendicular]: GVV 3, GVH 0, RVV 2, RVH 1), prompt and delayed windows in 80 ps micro-time bins of the 40 ns period. The PIE preset makes GG (prompt G|G), GR (prompt R|G), RG (delayed G|G) and RR (delayed R|G)."
   }
 }

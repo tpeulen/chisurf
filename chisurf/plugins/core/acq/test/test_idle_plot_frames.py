@@ -17,6 +17,6 @@ def test_idle_plot_frames_have_the_same_useful_area_without_fabricated_data(tmp_
             if key == 'live_trace':
                 assert 'time (s)' in text and 'count rate (kHz)' in text
             elif key == 'live_decays':
-                assert 'micro-time channel' in text and 'photons' in text
+                assert 'time (ns)' in text and 'photons' in text
         assert app.model.snapshot is None and app.model.session is None
     finally:app.close()

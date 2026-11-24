@@ -742,10 +742,10 @@ def read_ptu_tags(path: str | Path) -> dict:
         return _parse_ptu_header(f, str(path))
 
 
-def _parse_ptu_header(f, source: str = "") -> dict:
+def _parse_ptu_header(f, source: str = "", magic: bytes = b"PQTTTR") -> dict:
     tags: dict = {}
-    if f.read(8).rstrip(b"\0") != b"PQTTTR":
-        raise SettingsError(["not a PicoQuant PTU file"], source)
+    if f.read(8).rstrip(b"\0") != magic:
+        raise SettingsError([f"not a PicoQuant {magic.decode()} file"], source)
     f.read(8)
     while True:
         head = f.read(48)
@@ -776,6 +776,99 @@ def _parse_ptu_header(f, source: str = "") -> dict:
         tags[key] = value
         if name == "Header_End":
             return tags
+
+
+# -- SymPhoTime configurations (.pus) ------------------------------------------------------------
+# A .pus ("PQDEFLT") is PicoQuant's tagged header -- the PTU tag layout -- holding SymPhoTime's
+# defaults under its own names (``MultiHarp_Ch1_TrgLevel``, 1-based channels) rather than the
+# names a measurement records (``HWInpChan_TrgLevel(0)``). They are renamed to those and read
+# as a measurement header is.
+
+#: SymPhoTime's sync names (after the ``<family>_`` prefix) -> the recorded header names.
+_PUS_SYNC = {
+    "SyncDivider": "HWSync_Divider", "Sync_TrgLevel": "HWSync_TrgLevel",
+    "Sync_TrgEdge": "HWSync_TrgEdge", "Sync_Offset": "HWSync_Offset",
+    "Sync_CFDLevel": "HWSync_CFDLevel", "Sync_CFDZeroCross": "HWSync_CFDZeroCross",
+}
+#: per-input names (``<family>_Ch<n>_<name>``), recorded as ``HWInpChan_<name>(n-1)``
+_PUS_INPUT = ("TrgLevel", "TrgEdge", "Offset", "CFDLevel", "CFDZeroCross", "Enabled")
+#: The edges SymPhoTime times a unit on, which a .pus does not store: (sync, inputs) as its own
+#: headers record them (MultiHarp 150 PTU, SymPhoTime 64 2.11: sync falling, inputs rising).
+PUS_EDGES = {"MultiHarp": (0, 1)}
+
+
+def read_pus_tags(path: str | Path) -> dict:
+    """The tags of a SymPhoTime configuration (``.pus``), as :func:`read_ptu_tags` reads a PTU.
+
+    tttrlib reads a .pus as a PTU header of zero records (from its 0.27 development line);
+    with an older tttrlib the header is parsed here, the same tag layout.
+    """
+    try:
+        import tttrlib
+
+        tttr = tttrlib.TTTR(str(path), "PTU")
+        tags = _tags_from_list(json.loads(tttr.header.json).get("tags") or [])
+        if len(tttr) == 0 and any(str(k).endswith("_SyncDivider") for k in tags):
+            return tags
+    except Exception:  # noqa: BLE001 - an older tttrlib refuses the PQDEFLT magic
+        pass
+    with open(path, "rb") as f:
+        return _parse_ptu_header(f, str(path), magic=b"PQDEFLT")
+
+
+def pus_tags_as_ptu(tags: dict) -> dict:
+    """SymPhoTime's configuration tags under the names a PTU header records them."""
+    out: dict = {}
+    family = ""
+    for key, value in tags.items():
+        m = re.fullmatch(r"([A-Za-z]+)_(SyncDivider|Sync_[A-Za-z]+)", str(key))
+        if m and m.group(2) in _PUS_SYNC:
+            family = family or m.group(1)
+            out[_PUS_SYNC[m.group(2)]] = value
+            continue
+        m = re.fullmatch(r"([A-Za-z]+)_Ch(\d+)_([A-Za-z]+)", str(key))
+        if m and m.group(3) in _PUS_INPUT and int(m.group(2)) >= 1:
+            family = family or m.group(1)
+            out[f"HWInpChan_{m.group(3)}({int(m.group(2)) - 1})"] = value
+    if not family:
+        return out
+    out["HW_Type"] = family
+    out["Measurement_Mode"] = 3  # SymPhoTime measures time-tagged T3
+    if tags.get("TCSPC_LastUsed_SN"):
+        out["HW_SerialNo"] = str(tags["TCSPC_LastUsed_SN"])
+    if isinstance(tags.get("Default_TCSPC_ResIdx"), int):
+        out["MeasDesc_BinningFactor"] = 1 << max(0, int(tags["Default_TCSPC_ResIdx"]))
+    edges = PUS_EDGES.get(family)
+    if edges is not None:
+        out.setdefault("HWSync_TrgEdge", edges[0])
+        for c in _indexed(out, "HWInpChan_TrgLevel"):
+            out.setdefault(f"HWInpChan_TrgEdge({c})", edges[1])
+    return out
+
+
+def from_pus(path: str | Path) -> tuple[dict, list[str]]:
+    """A settings document from a SymPhoTime configuration (``.pus``), and what it lacks.
+
+    The device section is SymPhoTime's TCSPC set-up (sync divider, levels, offsets per input,
+    resolution index, the unit's serial); the trigger edges, which a .pus does not keep, are
+    the ones SymPhoTime uses (:data:`PUS_EDGES`). The laser and the experiment are not in it.
+    """
+    tags = read_pus_tags(path)
+    doc, missing = from_ptu_tags(pus_tags_as_ptu(tags))
+    doc["name"] = f"SymPhoTime {Path(path).name}"
+    family = str((doc.get("device") or {}).get("model") or "")
+    doc["source"] = (
+        f"SymPhoTime configuration {Path(path).name}"
+        + (f" ({tags['CreatorSW_Name']} {tags.get('CreatorSW_Version', '')})".rstrip()
+           if tags.get("CreatorSW_Name") else "")
+        + (f"; trigger edges are SymPhoTime's for a {family} (a .pus does not keep them)"
+           if family in PUS_EDGES else "")
+    )
+    missing = [m for m in missing if m not in ("device.mode",)]
+    if tags.get("Default_SyncRate") and "laser" in missing:
+        missing[missing.index("laser")] = (
+            f"laser (SymPhoTime's pulse rate {float(tags['Default_SyncRate']):g} MHz)")
+    return doc, missing
 
 
 def from_ptu(path: str | Path) -> tuple[dict, list[str]]:
@@ -817,6 +910,8 @@ def from_address(address: str) -> tuple[dict, list[str]]:
     path = Path(address)
     if path.suffix.lower() == ".ptu" and path.is_file():
         return from_ptu(path)
+    if path.suffix.lower() == ".pus" and path.is_file():
+        return from_pus(path)
     from chisurf.plugins.core.formats.address import split_address
 
     container, member = split_address(address)

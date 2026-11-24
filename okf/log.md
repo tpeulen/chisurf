@@ -17,6 +17,7 @@
 - 2026-11-24 acq: the timeharp profile carries the RVZMT150 channel definition (PIE preset; green detectors on inputs 3+0, red on 2+1; prompt 10-250, delayed 250-500 bins of 80 ps), so the live views show GG, GR, RG and RR on the MultiHarp 150.
 - 2026-11-24 acq: PhAcq gets a Detector setup window (button beside Save as… and under Experiment setup, Simple mode too): ChiSurf's detector-setup editor on the setup the run reads (detectors, polarisation pairs, PIE windows -> GG GR RG RR); edits apply to the next run and Save as…, the editor's Save keeps it in the library.
 - PDA histograms: photons of the workspace bring their burst processing -- the Bursts chooser lists the Burst IDs and burst runs their .pto records (newest Burst IDs chosen, whole stream only when nothing was processed); burst runs are a hand-off too.
+- 2026-11-24 acq: SymPhoTime .pus configurations load as acquisition settings (tttrlib reads them as PTU headers; chisurf maps MultiHarp_* defaults to the device section, SymPhoTime's edges added); the timeharp profile takes SymPhoTime's PIE.pus TCSPC set-up (sync div 2, -250 mV, +5000 ps; inputs -350/-350/-500/-350 mV rising, offsets -2900/-3100/+300/-1000 ps) instead of UniHarp's -50 mV defaults that counted noise; the Decays dock draws the time in ns and every detector input as it is (GVV GVH RVV RVH from a polarisation-resolved setup).
 
 ## 2026-11-23
 

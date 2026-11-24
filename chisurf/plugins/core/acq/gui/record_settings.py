@@ -1266,10 +1266,11 @@ class LaserSettingsMixin:
 
     def _adopt_settings_path(self, path: Path) -> bool:
         """(unguarded body of :meth:`load_settings_path`): read, validate, adopt."""
-        if path.suffix.lower() not in (".json", ".ptu", ".pto"):
+        if path.suffix.lower() not in (".json", ".ptu", ".pto", ".pus"):
             self.settings_text = tr("Unsupported file type")
-            self.settings_detail = (f"{path.name}: choose a .json settings file or a "
-                                    ".ptu/.pto measurement. Other files are not opened.")
+            self.settings_detail = (f"{path.name}: choose a .json settings file, a "
+                                    ".ptu/.pto measurement or a SymPhoTime .pus configuration. "
+                                    "Other files are not opened.")
             return False
         try:
             missing: list[str] = []

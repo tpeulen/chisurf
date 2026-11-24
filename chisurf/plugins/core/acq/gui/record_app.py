@@ -182,6 +182,8 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         self.rates_x_min = self.rates_x_max = self.rates_y_max = 0.0
         self.decays_x_min = self.decays_x_max = self.decays_y_max = 0.0
         self.decay_bursts_only = False
+        #: the Decays dock: every detector input as it is (GVV, GVH, ...), else per detector
+        self.decay_per_channel = True
         self.hist_x_min = self.hist_x_max = self.hist_y_max = 0.0
         self.hist_scale = 1  # 0 linear, 1 log10(1 + counts)
         self.hist_colormap = 0
@@ -2214,47 +2216,90 @@ def _to_pixels(x: np.ndarray, y: np.ndarray, columns: float, how: str = "max"):
 _DETECTED_EDGE = (1.0, 0.55, 0.1, 1.0)
 
 
+#: Per-input decay colours: the detector's colour, parallel bright, perpendicular dark.
+_CHANNEL_COLOURS = {
+    "G": ((0.30, 0.85, 0.35, 1.0), (0.10, 0.50, 0.20, 1.0)),
+    "R": ((0.95, 0.30, 0.25, 1.0), (0.60, 0.15, 0.12, 1.0)),
+    "B": ((0.35, 0.55, 1.00, 1.0), (0.18, 0.30, 0.65, 1.0)),
+    "Y": ((0.95, 0.80, 0.20, 1.0), (0.60, 0.50, 0.10, 1.0)),
+}
+
+
+def _channel_colour(name: str, k: int):
+    pair = _CHANNEL_COLOURS.get(name[:1].upper())
+    if pair is None:
+        return _COLOURS[k % len(_COLOURS)]
+    return pair[1] if name.endswith("VH") else pair[0]
+
+
+def decay_curves(snap: dict, exp: Experiment | None, *, per_channel: bool = True,
+                 bursts_only: bool = False) -> list[tuple[str, np.ndarray, tuple]]:
+    """The decays the Decays dock draws: ``(name, counts, colour)``.
+
+    *per_channel*: every routing channel as it is, named from the setup (``GVV``, ``GVH``,
+    ``RVV``, ``RVH`` for a polarisation-resolved PIE setup; ``input n`` for one no detector
+    takes). Otherwise the analyzer's detectors (each the sum of its channels). Burst photons
+    exist per detector only, so *bursts_only* always gives the detectors.
+    """
+    from chisurf.plugins.core.acq.live.setups import channel_names
+
+    channels = snap.get("channel_decays") or {}
+    if per_channel and channels and not bursts_only:
+        names = channel_names(exp.setup if exp is not None else None)
+        out = []
+        for k, ch in enumerate(sorted(channels, key=lambda c: (c not in names, names.get(c, ""), c))):
+            name = names.get(ch, f"input {ch}")
+            out.append((name, np.asarray(channels[ch], dtype=float), _channel_colour(name, k)))
+        return out
+    decays = snap.get("burst_decays" if bursts_only else "decays") or {}
+    detectors = [n for n in decays if " " not in n]  # all micro times, per detector
+    return [(n, np.asarray(decays[n], dtype=float), _COLOURS[k % len(_COLOURS)])
+            for k, n in enumerate(detectors)]
+
+
 def _plot_decays(snap: dict, exp: Experiment | None, size, n_micro: int = 0,
                  detected: dict | None = None,
                  view: tuple[float, float, float] = (0.0, 0.0, 0.0),
-                 *, bursts_only: bool = False) -> None:
-    """The live decays per detector over the micro-time channels, with the run's window edges
-    and -- when they do not match -- the detected ones.
+                 *, bursts_only: bool = False, micro_res_ns: float = 0.0,
+                 per_channel: bool = True) -> None:
+    """The live decays over the micro time, with the run's window edges and -- when they do not
+    match -- the detected ones.
 
-    The analyzer histograms the micro times in ``len(decay)`` bins over the device's *n_micro*
-    channels, so a bin is ``n_micro / len(decay)`` channels wide: the x axis is in channels, the
-    unit the windows are in, or a window edge lands that factor away from its pulse. *view* is
-    the user's viewing range (x min/max in channels, y max in photons; 0 = auto).
+    The x axis is the time after the sync in ns (*micro_res_ns*, the device's channel width;
+    without it, channels). A curve of ``len(decay)`` bins spans the *n_micro* channels, so a
+    bin is ``n_micro / len(decay)`` channels wide; the windows are in channels and are drawn at
+    their time. *view* is the user's viewing range (x min/max in the axis' unit, y max in
+    photons; 0 = auto). *per_channel*: see :func:`decay_curves`.
     """
     from emtk import implot
 
-    decays = snap.get("burst_decays" if bursts_only else "decays") or {}
+    to_x = float(micro_res_ns) if micro_res_ns > 0 else 1.0
     if implot.begin_plot("##decays", size, implot.FLAGS_NO_TITLE):
-        implot.setup_axes(tr("micro-time channel"), tr("photons"))
+        implot.setup_axes(tr("time (ns)") if micro_res_ns > 0 else tr("micro-time channel"),
+                          tr("photons"))
         implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
         if view[0] or view[1]:
             implot.setup_axis_limits(
                 implot.AXIS_X1, float(view[0]) or 0.0,
-                float(view[1]) or float(n_micro or 1), implot.COND_ALWAYS
+                float(view[1]) or float(n_micro or 1) * to_x, implot.COND_ALWAYS
             )
         if view[2]:
             implot.setup_axis_limits(
                 implot.AXIS_Y1, 0.5, float(view[2]), implot.COND_ALWAYS)
-        detectors = [n for n in decays if " " not in n]  # all micro times, per detector
-        for k, name in enumerate(detectors):
-            y = np.asarray(decays[name], dtype=float)
+        for name, y, colour in decay_curves(snap, exp, per_channel=per_channel,
+                                            bursts_only=bursts_only):
             if y.size == 0:
                 continue
             width = float(n_micro) / y.size if n_micro else 1.0
-            implot.set_next_line_style(_COLOURS[k % len(_COLOURS)])
-            xs, ys = _to_pixels((np.arange(y.size) + 0.5) * width, y, size[0] / 2, "mean")
+            implot.set_next_line_style(colour)
+            xs, ys = _to_pixels((np.arange(y.size) + 0.5) * width * to_x, y, size[0] / 2, "mean")
             implot.plot_line(name, xs, np.maximum(ys, 0.5))
         windows = (exp.setup.get("windows") or {}) if exp is not None else {}
         if windows:
-            edges = sorted({float(v) for r in windows.values() for v in r})
+            edges = sorted({float(v) * to_x for r in windows.values() for v in r})
             implot.plot_inf_lines(tr("windows"), np.asarray(edges, dtype=float))
         if detected:
-            edges = sorted({float(v) for r in detected.values() for v in r})
+            edges = sorted({float(v) * to_x for r in detected.values() for v in r})
             implot.set_next_line_style(_DETECTED_EDGE)
             implot.plot_inf_lines(tr("detected"), np.asarray(edges, dtype=float))
         implot.end_plot()
@@ -3445,7 +3490,7 @@ class RecordApp(ImApp):
             'live_correlation': ('lag time τ (s)', 'G(τ) − 1'),
             'live_polarization': ('micro-time (ns)', 'anisotropy r(t)'),
             'live_trace': ('time (s)', 'count rate (kHz)'),
-            'live_decays': ('micro-time channel', 'photons'),
+            'live_decays': ('time (ns)', 'photons'),
             'live_image': ('x (pixel)', 'y (pixel)'),
         }
         axes = labels.get(key, ('', ''))
@@ -3917,9 +3962,11 @@ class RecordApp(ImApp):
         n_micro = model.session.source.info.n_micro if model.session is not None else 0
         check = model.live_windows.check
         detected = check.proposal if (check is not None and check.mismatch) else None
+        res_ns = model.session.source.info.micro_res_s * 1e9 if model.session is not None else 0.0
         _plot_decays(snap, exp, self._avail(), n_micro, detected,
                      view=(model.decays_x_min, model.decays_x_max, model.decays_y_max),
-                     bursts_only=model.decay_bursts_only)
+                     bursts_only=model.decay_bursts_only, micro_res_ns=res_ns,
+                     per_channel=model.decay_per_channel)
         bottom = im.get_cursor_screen_pos()
         state.rects["live_decays"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
 
@@ -4220,6 +4267,7 @@ class RecordApp(ImApp):
             "trace_window_s",
             "trace_bin_ms",
             "decay_bursts_only",
+            "decay_per_channel",
             "img_beads",
             "img_tau_1_ns",
             "img_tau_2_ns",

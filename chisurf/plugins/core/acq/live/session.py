@@ -181,6 +181,9 @@ class RecordSession:
         #: alternation is in the macro time, which the analyzer's decays do not carry)
         self._alex_parts: list[tuple[np.ndarray, np.ndarray]] = []
         self._alex_count = 0
+        #: the decay of every routing channel as it is (micro-time histogram over one period):
+        #: the detectors' own decays, which the analyzer's per-detector, per-window streams sum
+        self._channel_decays: dict[int, np.ndarray] = {}
         self._lock = threading.Lock()
         self._trace_config_lock = threading.Lock()
         self._pending_trace = None
@@ -253,10 +256,23 @@ class RecordSession:
         if self.trace is not None:
             self.trace.push(photons.macro, photons.micro, photons.channel)
         self._count_seconds(photons.macro, self.source.info.macro_clock_s)
+        self._count_channel_decays(photons.channel, photons.micro)
         if self.experiment.preset == "alex" and self._alex_count < ALEX_SAMPLE_PHOTONS:
             self._alex_parts.append((np.array(photons.macro, copy=True),
                                      np.array(photons.channel, copy=True)))
             self._alex_count += len(photons.macro)
+
+    def _count_channel_decays(self, channel, micro) -> None:
+        """Add a batch's micro times to the decay of each routing channel."""
+        n = max(1, int(self.source.info.n_micro))
+        channel, micro = np.asarray(channel), np.asarray(micro)
+        if channel.size == 0:
+            return
+        for ch in np.unique(channel):
+            m = micro[channel == ch]
+            h = np.bincount(m[m < n].astype(np.int64), minlength=n)
+            acc = self._channel_decays.get(int(ch))
+            self._channel_decays[int(ch)] = h if acc is None else acc + h
 
     def _capture_batch(self, batch) -> None:
         """Capture-path safety hook, independent of optional analysis."""
@@ -663,6 +679,7 @@ class RecordSession:
                 snap = self.analyzer.snapshot()
                 if self.trace is not None:
                     snap["live_trace"] = self.trace.snapshot()
+                snap["channel_decays"] = {ch: h.copy() for ch, h in self._channel_decays.items()}
                 self._last_snapshot = snap
             finally:
                 self._lock.release()

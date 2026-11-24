@@ -283,7 +283,7 @@ def test_choosing_a_pto_container_loads_its_measurement(model):
 def test_open_runs_off_the_frame_and_reports_unsupported_types(model, chooser_dir, tmp_path, monkeypatch):
     from chisurf.plugins.core.acq.gui.settings_file_dialog import FILTERS
 
-    assert [patterns for _, patterns in FILTERS] == [("*.json", "*.ptu", "*.pto")], (
+    assert [patterns for _, patterns in FILTERS] == [("*.json", "*.ptu", "*.pto", "*.pus")], (
         "no catch-all or extra filter invites arbitrary files")
     (chooser_dir / "pie.json").write_text(
         settings_file.dumps(_json_doc()), encoding="utf-8"

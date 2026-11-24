@@ -70,6 +70,28 @@ def infer_preset(setup: dict) -> str:
     return "single_color"
 
 
+def channel_names(setup: dict | None) -> dict[int, str]:
+    """A name for every routing channel a setup assigns: its detector's colour, and with a
+    polarisation-resolved setup the polarisation (``[parallel, perpendicular]`` per detector,
+    as ChiSurf's channel definition orders a pair): ``G|G`` on channels [3, 0] gives
+    ``{3: "GVV", 0: "GVH"}``. Without polarisation, a detector's channels are numbered.
+    """
+    setup = unwrap(setup or {})
+    polarised = bool(setup.get("polarization_resolved"))
+    out: dict[int, str] = {}
+    for name, det in (setup.get("detectors") or {}).items():
+        chs = [int(c) for c in (det or {}).get("chs") or []]
+        colour = str(name).split("|", 1)[0] or str(name)
+        for k, ch in enumerate(chs):
+            if ch in out:
+                continue
+            if polarised and len(chs) == 2:
+                out[ch] = f"{colour}{'VV' if k == 0 else 'VH'}"
+            else:
+                out[ch] = colour if len(chs) == 1 else f"{colour}{k + 1}"
+    return out
+
+
 def default_setup(preset: str, n_micro: int) -> dict:
     """The simulator's (and a first measurement's) setup: routing channel 0 the donor (``G|G``)
     detector, 1 the acceptor (``R|G``); PIE splits the laser period into prompt and delay halves."""
