@@ -24,6 +24,24 @@ import typing
 import chisurf.core.fitting
 
 
+def set_fit_range(fit, xmin: int, xmax: int) -> None:
+    """Set *fit*'s range: through the ``fit.range.set`` action when the fit is one of the
+    session's (undoable, replayed, seen by every view), directly when it is not -- the action
+    looks the fit up by its index in the session and cannot reach a fit outside it.
+    """
+    import chisurf as cs
+
+    index = getattr(fit, "fit_idx", None)
+    if index is None:
+        fit.fit_range = (int(xmin), int(xmax))
+        fit.update()
+        return
+    cs.core.actions.dispatch(
+        name="fit.range.set",
+        payload={"xmin": int(xmin), "xmax": int(xmax), "fit_index": int(index)},
+    )
+
+
 class Hook:
     """A callback list with the ``connect``/``emit`` spelling of a Qt signal."""
 

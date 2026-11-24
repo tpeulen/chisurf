@@ -127,6 +127,10 @@ class Trace:
     dash: Any = None
     edge: Any = None
     fill: Any = None
+    #: Scales the colour's alpha (a dimmed curve of a fit group).
+    opacity: float = 1.0
+    #: A marker's fill when it differs from ``colour``.
+    marker_fill: Any = None
 
     def set_data(self, x: Any, y: Any, y2: Any = None) -> None:
         """Replace the data (arrays of equal length)."""
@@ -160,6 +164,8 @@ def draw(traces: Iterable[Trace]) -> None:
     for trace in traces:
         x, y = trace.get_data()
         colour = rgba(trace.colour)
+        if colour is not None and trace.opacity < 1.0:
+            colour = (*colour[:3], int(round(colour[3] * max(0.0, float(trace.opacity)))))
         if trace.kind in ("hline", "vline"):
             values = y if trace.kind == "hline" else x
             if trace.visible and values.size:
@@ -174,10 +180,11 @@ def draw(traces: Iterable[Trace]) -> None:
             implot.set_next_fill_style(colour, trace.alpha)
             implot.plot_shaded(trace.label, x, y, y2)
             continue
+        marker_fill = rgba(trace.marker_fill) if trace.marker_fill is not None else colour
         if trace.kind == "scatter":
             edge = rgba(trace.edge) if trace.edge is not None else colour
             implot.set_next_marker_style(
-                _marker(trace.marker or "circle"), trace.marker_size, colour, trace.width, edge
+                _marker(trace.marker or "circle"), trace.marker_size, marker_fill, trace.width, edge
             )
             implot.plot_scatter(trace.label, x, y)
             continue
@@ -192,7 +199,7 @@ def draw(traces: Iterable[Trace]) -> None:
         implot.set_next_line_style(colour, trace.width, _dash(trace.dash))
         if trace.marker:
             implot.set_next_marker_style(
-                _marker(trace.marker), trace.marker_size, colour, 1.0, colour
+                _marker(trace.marker), trace.marker_size, marker_fill, 1.0, colour
             )
         if trace.kind == "stairs":
             implot.plot_stairs(trace.label, x, y)
@@ -217,12 +224,19 @@ def plot(
     reset_limits: bool = False,
     axes: bool = True,
     grid: bool = True,
+    x_link: list | None = None,
+    x_ticks: bool = True,
+    grid_alpha: float | None = None,
     panel: Panel | None = None,
 ) -> Iterator[bool]:
     """One ``implot`` plot filling *size* (default: the space left); yields whether it is shown.
 
     The part of *plot_id* before ``##`` is the title. ``axes=False`` hides the axes (ticks,
     labels and grid: a diagram, not a graph); ``grid=False`` keeps the axes but drops the grid.
+    *x_link* (a ``[lo, hi]`` list shared by several plots) ties their x axes together: zooming
+    one zooms all, and writing the list moves them all. ``x_ticks=False`` drops the x tick
+    labels (a strip above a plot that carries them). *grid_alpha* (0..1, the plot settings'
+    grid opacity) scales the theme's gridlines: ``0.3`` is the theme, ``1`` solid.
 
     *x_limits* / *y_limits* are applied the first time the plot is drawn, after which the user's
     zoom wins; *reset_limits* applies them again this frame (new data with a new extent).
@@ -238,13 +252,29 @@ def plot(
         panel._fit_next = False
         reset_limits = False
         implot.set_next_axes_to_fit()
+    scale = text_scale()
+    if scale != 1.0:
+        im.push_font_scale(scale)
+    pushed = 0
+    if grid_alpha is not None and grid:
+        from chisurf.core.plotting import appearance
+
+        base = implot.get_style_color_u32(implot.COL_AXIS_GRID)
+        strength = appearance.grid_strength(grid_alpha)
+        implot.push_style_color(
+            implot.COL_AXIS_GRID, (*base[:3], int(min(255.0, base[3] * strength)))
+        )
+        pushed = 1
     shown = implot.begin_plot(plot_id, (float(size[0]), float(size[1])), int(flags))
     try:
         if shown:
             axis_flags = 0 if grid else implot.AXIS_FLAGS_NO_GRID_LINES
             if not axes:
                 axis_flags |= implot.AXIS_FLAGS_NO_DECORATIONS
-            implot.setup_axes(x_label or None, y_label or None, axis_flags, axis_flags)
+            x_flags = axis_flags if x_ticks else axis_flags | implot.AXIS_FLAGS_NO_TICK_LABELS
+            implot.setup_axes(x_label or None, y_label or None, x_flags, axis_flags)
+            if x_link is not None:
+                implot.setup_axis_links(implot.AXIS_X1, x_link)
             if log_x:
                 implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             if log_y:
@@ -261,6 +291,10 @@ def plot(
     finally:
         if shown:
             implot.end_plot()
+        if pushed:
+            implot.pop_style_color(pushed)
+        if scale != 1.0:
+            im.pop_font_scale()
 
 
 def text(
@@ -286,21 +320,55 @@ def text(
             implot.pop_style_color()
 
 
-def quality_box(text: str, state: dict, key: int = 0) -> None:
-    """The fit-quality box (chi2, Durbin-Watson): yellow on translucent blue, pinned to the plot
-    area's top-right corner until dragged; *state* (page state) remembers where it was put.
+def quality_box(
+    text: str,
+    state: dict,
+    key: int = 0,
+    *,
+    corner: tuple[float, float] = (-8.0, 8.0),
+    themed: bool = False,
+) -> None:
+    """The fit-quality box (chi2, Durbin-Watson), pinned to a corner of the plot area until
+    dragged; *state* (page state) remembers where it was put.
 
+    Yellow on translucent blue, or with ``themed`` in the legend's colours. *corner* is where
+    it starts (:func:`emtk.implot.drag_text` offsets: negative counts from the right/bottom).
     Call between ``begin_plot`` and ``end_plot``.
     """
     from emtk import implot
 
     if not text:
         return
-    moved = implot.drag_text(
-        key, text, state.get("offset", (-8.0, 8.0)), (0, 0, 255, 100), (255, 255, 0, 255)
-    )
+    if themed:
+        colours = (
+            implot.get_style_color_u32(implot.COL_LEGEND_BG),
+            implot.get_style_color_u32(implot.COL_LEGEND_TEXT),
+        )
+    else:
+        colours = ((0, 0, 255, 100), (255, 255, 0, 255))
+    moved = implot.drag_text(key, text, state.get("offset", corner), *colours)
     if moved.modified:
         state["offset"] = moved.offset
+
+
+def text_scale() -> float:
+    """Factor on a plot's text: the plot font size (*Settings ▸ Plots*) over the interface's.
+
+    ``1.0`` while the setting is ``0`` (follow the interface font) or cannot be read. Read
+    every frame, so a change reaches the open plots.
+    """
+    try:
+        from emtk import fonts
+
+        from chisurf.core.plotting.appearance import font_size
+
+        size = font_size()
+        if size <= 0:
+            return 1.0
+        base = float(fonts.role_size_pt("ui"))
+        return size / base if base > 0.0 else 1.0
+    except Exception:  # noqa: BLE001 - an unreadable setting draws at the interface size
+        return 1.0
 
 
 #: The :class:`Panel` whose :meth:`Panel.draw` is running (what :func:`plot` reports to).
@@ -481,6 +549,65 @@ def grid(key: str, panels: list[Panel], split: dict, gap: float = 8.0) -> None:
             if moved:
                 weights[r], weights[r + 1] = a / usable_h * total, b / usable_h * total
                 heights[r + 1] = b
+
+
+def stack(key: str, panels: list, weights: list, state: dict, gap: float = 8.0) -> None:
+    """Draw *panels* top to bottom, sharing the space left by *weights*, with draggable bars.
+
+    *state* is page state: ``"weights"`` (as dragged) and ``"user_sized"`` (once a bar was
+    moved). A panel dragged below :data:`COLLAPSED` pixels is folded away -- its bar stays, so
+    it can be dragged back.
+    """
+    from emtk import im
+    from emtk.flags import Axis
+
+    weights_now = state.get("weights")
+    if not weights_now or len(weights_now) != len(panels):
+        weights_now = state["weights"] = [float(w) for w in weights]
+    width, height = im.get_content_region_avail()
+    usable = max(height - gap * (len(panels) - 1), 1.0)
+    total = sum(weights_now) or 1.0
+    heights = [usable * w / total for w in weights_now]
+    for index, panel in enumerate(panels):
+        h = heights[index]
+        if h >= COLLAPSED:
+            panel.draw((width, h))
+        else:
+            panel.box = None  # folded away: it answers no click
+            im.dummy((width, max(h, 0.0)))
+        if index < len(panels) - 1:
+            moved, a, b = im.splitter(
+                f"##{key}-bar{index}", Axis.Y, gap, width, h, heights[index + 1], 0.0, 0.0
+            )
+            if moved:
+                weights_now[index] = a / usable * total
+                weights_now[index + 1] = b / usable * total
+                heights[index + 1] = b
+                state["user_sized"] = True
+
+
+#: A stacked panel shorter than this (pixels) is folded away.
+COLLAPSED = 24.0
+
+
+def view() -> dict:
+    """The current plot's ``{"x": [lo, hi] | None, "y": ...}``: ``None`` for an axis still
+    following its data, the limits for one the user zoomed or panned.
+
+    Call between ``begin_plot`` and ``end_plot``.
+    """
+    from emtk import implot
+
+    limits = implot.get_plot_limits()
+    plot = implot.gp.current_plot
+    out: dict = {}
+    for name, axis, lo, hi in (
+        ("x", implot.AXIS_X1, limits.x_min, limits.x_max),
+        ("y", implot.AXIS_Y1, limits.y_min, limits.y_max),
+    ):
+        follows = bool(getattr(plot.axes[axis], "follow", True)) if plot is not None else True
+        out[name] = None if follows else [float(lo), float(hi)]
+    return out
 
 
 def trace_series(traces: Iterable[Trace]):

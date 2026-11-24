@@ -3,6 +3,7 @@
 ## 2026-11-24
 
 - PRD-163 Phase 2: the Distribution page draws with emtk.implot (PDA residual pair via ResidualPlot; quality box via emtk's new implot.drag_text, 9069079). Also committed a dormant fix: PDA fit-level distributions were never listed (getattr(fit, 'fit')).
+- PRD-163 Phase 2: the fit window's line plot draws with emtk.implot (stacked linked panels, draggable fit-range band, themed quality box); every fit-window page is native. native.plot gains grid opacity and the plot font size. Fixed: a fit outside the session got no fit range from a band or ROI drag (plotbase.set_fit_range).
 
 ## 2026-11-23
 

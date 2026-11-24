@@ -16,10 +16,9 @@ import chisurf.core.plotting.appearance as appearance
 import chisurf.core.plotting.transforms as plot_transforms
 import chisurf.core.settings
 import chisurf.core.support.decorators
-from chisurf import chiplot as cp
 from chisurf import typing
 from chisurf.core.support.i18n import tr
-from chisurf.emtk.fit_pages.pages import plotbase
+from chisurf.emtk.fit_pages.pages import native, plotbase
 from chisurf.emtk.residual_plot import ZERO_LINE_WIDTH, symmetric_limit, zero_line_colour
 
 _BUILTIN_PRESETS_PATH = Path(__file__).parent / "reference_presets.json"
@@ -512,28 +511,69 @@ class LinePlotSettings:
         self.changed()
 
 
+class _Region:
+    """The fit range drawn on the data panel: a band whose edges and body can be dragged.
+
+    ``bounds`` and ``limits`` are in data units (a log axis included). ``brush`` is the band's
+    RGBA colour (the *Plot settings*), ``visible`` whether the selector is switched on.
+    Callbacks registered with :meth:`on_change` run when a drag ends.
+    """
+
+    def __init__(self, brush) -> None:
+        self.bounds: tuple[float, float] = (0.0, 1.0)
+        self.limits: tuple[float, float] | None = None
+        self.brush = tuple(brush)
+        self.visible = True
+        self._callbacks: list = []
+
+    def on_change(self, callback, final: bool = True) -> None:
+        """Call *callback* ``(lo, hi)`` when a drag of the band ends."""
+        self._callbacks.append(callback)
+
+    def set_bounds(self, lo: float, hi: float) -> None:
+        """Move the band (no callback: this is the program, not the user)."""
+        lo, hi = sorted((float(lo), float(hi)))
+        if self.limits is not None:
+            lo = min(max(lo, self.limits[0]), self.limits[1])
+            hi = min(max(hi, self.limits[0]), self.limits[1])
+        self.bounds = (lo, hi)
+
+    def set_limits(self, lo: float, hi: float) -> None:
+        """The band cannot leave ``lo .. hi``."""
+        self.limits = (float(lo), float(hi))
+
+    def finish(self) -> None:
+        """A drag ended: tell the listeners."""
+        for callback in list(self._callbacks):
+            callback(*self.bounds)
+
+
 class LinePlot(plotbase.Plot):
+    """The fit's curves: data, model and IRF over the weighted residuals and their
+    autocorrelation, on one x axis, with the fit range as a draggable band.
+
+    Drawn in immediate mode with ``emtk.implot`` (:mod:`..native`): three stacked panels
+    (a.corr., w.res., data) whose x axes are linked, the strips symmetric about a thick zero line
+    (the rule of :mod:`chisurf.emtk.residual_plot`).
+    """
+
     name = "Fit"
     settings_view = "lineplot_settings.view.json"
 
-    def get_bounds(
-        self, fit: cs.core.fitting.fit.Fit, region_selector: cp.handles.Region
-    ) -> typing.Tuple[int, int]:
-        lb, ub = region_selector.bounds
+    #: Panel keys, top to bottom, and the curve each strip shows (a curve key contains it).
+    PANEL_KEYS = ("top_right_plot", "top_left_plot", "main_plot")
+    STRIP_CURVES = {"top_left_plot": "weighted residuals", "top_right_plot": "autocorrelation"}
+    STRIP_LABELS = {"top_left_plot": "w.res.", "top_right_plot": "a.corr."}
 
-        x_shift = self.settings.x_shift
-        lb -= x_shift
-        ub -= x_shift
-
+    def get_bounds(self, fit: cs.core.fitting.fit.Fit, region: _Region) -> typing.Tuple[int, int]:
+        """The data indices of *region*'s bounds (data units, the x shift taken off)."""
+        lb, ub = region.bounds
+        lb -= self.settings.x_shift
+        ub -= self.settings.x_shift
         data_x = fit.data.x
         x_len = len(data_x) - 1
-
-        if self.settings.data_is_log_x:
-            lb, ub = 10.0**lb, 10.0**ub
-
         lb_i = int(np.searchsorted(data_x, lb, side="right"))
         ub_i = int(np.searchsorted(data_x, ub, side="left"))
-
         return min(max(lb_i - 1, 0), x_len), min(max(ub_i, 0), x_len)
 
     def __init__(
@@ -547,10 +587,8 @@ class LinePlot(plotbase.Plot):
         curve_styles: typing.Dict | None = None,
         **kwargs,
     ):
-        # Internal state of region selector
         self.lb_i: int = 0
         self.ub_i: int = 0
-
         self.curve_styles = curve_styles or {}
         #: How each curve was styled (``id(line) -> (line, look)``), so a settings change can
         #: restyle it: the director entry, whether it is a secondary curve, a fixed colour (the
@@ -558,6 +596,7 @@ class LinePlot(plotbase.Plot):
         self._looks: dict[int, tuple] = {}
         self._selected_group_index = 0
         self._base_y_label = y_label
+        self._reference_y_label_override: str | None = None
 
         kwargs["fit"] = fit
         super().__init__(**kwargs)
@@ -568,154 +607,102 @@ class LinePlot(plotbase.Plot):
         #: ``(lb_i, ub_i)`` after the fit range was dragged on the plot.
         self.regionChanged = plotbase.Hook()
 
-        # If the plot is associated with a FitGroup containing multiple local fits,
-        # default to displaying the full group. Do this once and avoid overriding
-        # user intent later.
         self._auto_display_group_applied = False
         try:
             self._auto_enable_display_group_if_grouped()
         except Exception:
             pass
-        # chiplot panels, stacked a.corr. residuals / residuals / data with a
-        # shared x-axis. The fit window draws its pages on one emtk surface, so
-        # the stack is an emtk PaneStack of the panels' canvases (emtk_body):
-        # weighted, so data : (a.corr + w.res) stays the golden ratio through
-        # every resize until the user drags a bar, and collapsible, so a strip
-        # can be folded away and dragged back.
-        p1 = cp.Panel()
-        p2 = cp.Panel()
-        p3 = cp.Panel()
-        p1.link_x(p3)
-        p2.link_x(p3)
 
-        plots = {"top_left_plot": p1, "top_right_plot": p2, "main_plot": p3}
-        plots["top_left_plot"].set_axis_visible(bottom=False)
-        plots["top_right_plot"].set_axis_visible(bottom=False)
-        # The residual strips follow the one rule of chisurf.emtk.residual_plot: above the
-        # data, on its x-axis, symmetric about a thick zero line (set in update()).
-        zero_pen = cp.to_pen(zero_line_colour(), width=ZERO_LINE_WIDTH)
-        self._zero_lines = tuple(panel.hline(0.0, pen=zero_pen) for panel in (p1, p2))
-        # Panels, not widgets: the fit window's surface draws their canvases.
-        self._panels = (p2, p1, p3)  # A.corr. residuals, residuals, data
-        self.plot_stack = None
+        self._x_label = x_label
+        #: The x range all three panels are linked to (data units).
+        self._x_link: list = [0.0, 1.0]
+        self._x_key: object = None
+        #: Per panel: ``{"x": .., "y": ..}`` to apply once (a restored zoom), and the last view.
+        self._pending_views: dict = {}
+        self._views: dict = {key: {"x": None, "y": None} for key in self.PANEL_KEYS}
+        #: Per panel, y limits held every frame (strips, a manual range) ...
+        self._y_ranges: dict = {}
+        #: ... and y limits applied when they change, the user's zoom standing in between (a log
+        #: axis framed on the data).
+        self._y_frame: dict = {}
+        #: Divider positions (:func:`native.stack`).
+        self._split: dict = {}
+        #: The fit-quality box: text, and where the user left it.
+        self.quality = ""
+        self._quality_state: dict = {}
 
-        # Labels - draggable text box for the fit-quality metrics overlay: a box in
-        # the theme's legend colours with a quiet border, pinned to the top of the
-        # data panel, clear of the axis.
-        self.text = plots["main_plot"].text(
-            "",
-            (100, 6),
-            anchor=(0, 0),
-            draggable=True,
-            anchored=True,
-            themed=True,
-        )
-
-        # Fitting-region selector
-        #: The draggable fit-range band; hidden while the selector is switched off.
-        self.region = None
         band = appearance.region_rgba()
-        region = plots["main_plot"].region(
-            (0.0, 1.0), brush=band or (*appearance.hex_rgb(appearance.curve_color("data")), 0)
-        )
-        self.region = region
+        self.region = _Region(band or (*appearance.hex_rgb(appearance.curve_color("data")), 0))
+        self.region.visible = band is not None
+        self._region_dragging = False
 
-        def onRegionUpdate(*_):
-            # Get the currently selected fit for region update
-            if hasattr(fit, "selected_fit"):
-                current_fit = fit.selected_fit
-            else:
-                current_fit = fit
-
-            self.lb_i, self.ub_i = self.get_bounds(current_fit, region)
-            lb, ub = current_fit.data.x[self.lb_i], current_fit.data.x[self.ub_i]
-            x_shift = self.settings.x_shift
-            lb += x_shift
-            ub += x_shift
-            if self.settings.data_is_log_x:
-                lb = np.log10(lb)
-                ub = np.log10(ub)
+        def on_region(*_):
+            current_fit = getattr(fit, "selected_fit", fit)
+            self.lb_i, self.ub_i = self.get_bounds(current_fit, self.region)
+            lb = current_fit.data.x[self.lb_i] + self.settings.x_shift
+            ub = current_fit.data.x[self.ub_i] + self.settings.x_shift
             self.region.set_bounds(lb, ub)
-            cs.core.actions.dispatch(
-                name="fit.range.set",
-                payload={
-                    "xmin": int(self.lb_i),
-                    "xmax": int(self.ub_i),
-                    "fit_index": getattr(self.fit, "fit_idx", 0),
-                },
-            )
+            plotbase.set_fit_range(self.fit, self.lb_i, self.ub_i)
             try:
                 self.regionChanged.emit(self.lb_i, self.ub_i)
             except Exception:
                 pass
             self.update(only_fit_range=True)
 
-        region.on_change(onRegionUpdate, final=True)
-        if band is None:
-            region.hide()
+        self.region.on_change(on_region, final=True)
 
-        self._x_label = x_label
-        self._panel_plots = plots
+        self.panels = {
+            key: native.Panel(
+                lambda size, k=key: self._render(k, size),
+                lambda k=key: self._series(k),
+            )
+            for key in self.PANEL_KEYS
+        }
+        #: Panel by key, as the drawing code names them.
+        self.plots = self.panels
+        self._panels = tuple(self.panels[key] for key in self.PANEL_KEYS)
+        self.panel_items = list(self._panels)
+        #: Per panel, the grid's opacity (0..1), ``None`` while it shows no grid.
+        self.grid: dict = {key: 0.3 for key in self.PANEL_KEYS}
+        self.show_legend = True
+        self.label_axes = True
+        self._zero_lines = {
+            key: native.Trace(
+                "##zero", colour=zero_line_colour(), width=ZERO_LINE_WIDTH, kind="hline"
+            )
+            for key in self.STRIP_CURVES
+        }
+        for line in self._zero_lines.values():
+            line.set_data([0.0], [0.0])
         self._apply_panel_appearance()
 
         lines = OrderedDict()
         curves = self.fit.get_curves()
-        curves_keys = list(curves.keys())[::-1]
-        for i, curve_key in enumerate(curves_keys):
-            lines[curve_key] = self.add_plot(
-                curves=curves, curve_key=curve_key, plot_dict=plots, index=i
-            )
+        for i, curve_key in enumerate(list(curves.keys())[::-1]):
+            lines[curve_key] = self.add_plot(curves=curves, curve_key=curve_key, index=i)
         self.lines = lines
-        self.plots = plots
         self.settings.fill_line_widget()
 
-    def _apply_panel_appearance(self) -> None:
-        """Grid, legend, axis names and the fit-range band, from the live plot settings.
+    # -- appearance ------------------------------------------------------------
 
-        Idempotent: it runs when the plot is built and again on every settings change.
-        """
-        plots = self._panel_plots
-        # Grid: set on every panel, on or off. A panel's grid is on until told
-        # otherwise, so switching it on only where wanted left "Enable grid" and
-        # the per-panel switches unable to turn a grid off.
+    def _apply_panel_appearance(self) -> None:
+        """Grid, legend, axis names and the fit-range band, from the live plot settings."""
         for panel, key in (
             ("data", "main_plot"),
             ("residuals", "top_left_plot"),
             ("acorr", "top_right_plot"),
         ):
-            alpha = appearance.grid_alpha(panel)
-            shown = alpha is not None
-            plots[key].grid(x=shown, y=shown, alpha=alpha if shown else 0.0)
-        # Same story as "Label axes" below: a settings checkbox that no plot
-        # read, so a legend could be asked for and never appear — and one that
-        # never appears is one that cannot be dragged either. The curves are
-        # already named, which is all a legend needs.
-        if appearance.show_legend():
-            # Top-right: the fit-quality box holds the top-left.
-            plots["main_plot"].legend(offset=(-10, 10))
-        else:
-            plots["main_plot"].hide_legend()
-
-        # "Label axes" was a settings checkbox nothing read, so turning it off
-        # did nothing at all. Honour it: axis names cost horizontal space that
-        # a narrow docked panel may prefer to give the data.
-        if appearance.label_axes():
-            plots["top_left_plot"].set_labels(left="w.res.")
-            plots["top_right_plot"].set_labels(left="a.corr.")
-            plots["main_plot"].set_labels(
-                left=getattr(self, "_reference_y_label_override", None) or self._base_y_label,
-                bottom=self._x_label,
-            )
-        else:
-            for panel_plot in plots.values():
-                panel_plot.set_labels(left="", bottom="")
+            self.grid[key] = appearance.grid_alpha(panel)
+        self.show_legend = bool(appearance.show_legend())
+        # "Label axes": axis names cost horizontal space a narrow docked panel may prefer
+        # to give the data.
+        self.label_axes = bool(appearance.label_axes())
         band = appearance.region_rgba()
-        if self.region is not None:
-            if band is None:
-                self.region.hide()
-            else:
-                self.region.set_brush(band)
-                self.region.show()
+        if band is None:
+            self.region.visible = False
+        else:
+            self.region.brush = tuple(band)
+            self.region.visible = True
 
     def restyle(self, name: str = "") -> None:
         """Re-read the plot settings into every curve and panel (no data, no re-plot)."""
@@ -728,15 +715,13 @@ class LinePlot(plotbase.Plot):
             if look["secondary"]:
                 width *= 0.5
                 color = "#4D" + color.split("#")[1]
-            try:
-                line.set_pen(color, width=width)
-            except Exception:  # noqa: BLE001 - a handle without a pen keeps its look
-                continue
+            line.colour, line.width = _argb(color), width
             self._apply_curve_style(look["curve_key"], line)
             if look["group_index"] is not None:
-                line.set_opacity(
-                    appearance.fit_opacity(look["group_index"] == self._selected_group_index)
+                line.opacity = appearance.fit_opacity(
+                    look["group_index"] == self._selected_group_index
                 )
+        self.request_redraw()
 
     def settings_model(self):
         """The settings spec edits :attr:`settings`."""
@@ -763,47 +748,133 @@ class LinePlot(plotbase.Plot):
         strip = (1.0 - self.GOLDEN_DATA_FRACTION) / 2.0
         return (strip, strip, self.GOLDEN_DATA_FRACTION)
 
-    def emtk_body(self):
-        """The panel stack as one emtk control (built once, then kept)."""
-        if self.plot_stack is None:
-            from emtk.flags import Axis
-            from emtk.widgets.pane_stack import PaneStack
+    # -- drawing ---------------------------------------------------------------
 
-            from chisurf.emtk.fit_pages.pages.emtk_page import PanelItem
+    def emtk_draw(self, box) -> None:
+        """The three panels, stacked, a strip folded away when dragged shut."""
+        native.stack("lineplot", list(self._panels), list(self.golden_weights()), self._split)
 
-            self.panel_items = [PanelItem(panel, panel.control()) for panel in self._panels]
-            self.plot_stack = PaneStack(
-                self.panel_items, self.golden_weights(), axis=Axis.Y, collapsible=True
+    def _series(self, key: str):
+        """The curves a panel shows, for the CSV."""
+        return native.trace_series(
+            line
+            for name, line in self.lines.items()
+            if line is not None and line.visible and self._target(name) == key
+        )
+
+    def _target(self, curve_key: str) -> str:
+        """The panel a curve is drawn on."""
+        director = self.settings.director
+        for name, options in director.items():
+            if name != "default" and name in str(curve_key):
+                return options.get("target", "main_plot")
+        return director["default"].get("target", "main_plot")
+
+    def _render(self, key: str, size) -> None:
+        """One panel: its curves, and the band and quality box on the data panel."""
+        from emtk import implot
+
+        strip = key in self.STRIP_CURVES
+        log_x = self.settings.data_is_log_x
+        log_y = self.settings.data_is_log_y and not strip
+        pending = self._pending_views.pop(key, None) or {}
+        if not strip and pending.get("x") is not None:
+            self._x_link[0], self._x_link[1] = (float(v) for v in pending["x"])
+        y_limits, reset_y = self._y_ranges.get(key), True
+        framed = self._y_frame.get(key)
+        if pending.get("y") is not None:
+            y_limits = tuple(float(v) for v in pending["y"])
+        elif y_limits is None and framed is not None:
+            y_limits, reset_y = framed, False
+        elif y_limits is None:
+            reset_y = False
+        label_y = (
+            self.STRIP_LABELS.get(key)
+            if strip
+            else (self._reference_y_label_override or self._base_y_label)
+        )
+        flags = 0 if (not strip and self.show_legend) else implot.FLAGS_NO_LEGEND
+        with native.plot(
+            f"##lineplot-{key}",
+            size,
+            x_label=None if strip or not self.label_axes else self._x_label,
+            y_label=label_y if self.label_axes else None,
+            log_x=log_x,
+            log_y=log_y,
+            y_limits=y_limits,
+            reset_limits=reset_y,
+            grid=self.grid.get(key) is not None,
+            grid_alpha=self.grid.get(key),
+            x_link=self._x_link,
+            x_ticks=not strip,
+            flags=flags,
+        ) as shown:
+            if not shown:
+                return
+            if not strip and self.show_legend:
+                implot.setup_legend(implot.LOCATION_NORTH_EAST)
+            if not strip and self.region.visible:
+                self._draw_region()
+            native.draw(
+                line
+                for name, line in self.lines.items()
+                if line is not None and self._target(name) == key
             )
-        return self.plot_stack
+            if strip:
+                native.draw([self._zero_lines[key]])
+            else:
+                native.quality_box(
+                    self.quality, self._quality_state, corner=(8.0, 8.0), themed=True
+                )
+            self._views[key] = native.view()
+
+    def _draw_region(self) -> None:
+        """The fit range: a band over the plot's height whose body and edges drag."""
+        from emtk import implot
+
+        lo, hi = self.region.bounds
+        limits = implot.get_plot_limits()
+        y0, y1 = limits.y_min, limits.y_max
+        draw_list = implot.get_plot_draw_list()
+        brush = native.rgba(self.region.brush)
+        top_left = implot.plot_to_pixels(lo, y1)
+        bottom_right = implot.plot_to_pixels(hi, y0)
+        draw_list.add_rect_filled(top_left, bottom_right, brush)
+        edge = (*brush[:3], 255)
+        draw_list.add_rect(top_left, bottom_right, edge, 0.0, 0, 1.5)
+        # The drag tool is invisible (its own fill tints at 25 % of its colour's alpha); the band
+        # above is what shows. Its y edges sit on the plot's border and are put back each frame.
+        result = implot.drag_rect(7, lo, y0, hi, y1, (0, 0, 0, 0), implot.DRAG_TOOL_FLAGS_NO_FIT)
+        if result[0]:
+            self.region.set_bounds(result[1], result[3])
+        held = bool(result[-1])
+        if self._region_dragging and not held:
+            self._region_dragging = False
+            self.region.finish()
+        elif held:
+            self._region_dragging = True
+
+    def autoscale(self) -> None:
+        """Fit every panel to its curves on the next frame."""
+        self._x_key = None
+        for panel in self._panels:
+            panel.autoscale()
+        self.request_redraw()
+
+    # -- persistence -----------------------------------------------------------
 
     def get_state(self) -> dict:
         """The panel split and any zoomed view, once the user chose them (project persistence).
 
-        ``views`` holds one ``{"x": [lo, hi] | None, "y": ...}`` per panel, in
-        :attr:`_panels` order; ``None`` is an axis still following its data, so a
-        restored plot zooms exactly where the user had zoomed and autoscales
-        everywhere else.
+        ``views`` holds one ``{"x": [lo, hi] | None, "y": ...}`` per panel, in :attr:`_panels`
+        order; ``None`` is an axis still following its data, so a restored plot zooms exactly
+        where the user had zoomed and follows the data everywhere else.
         """
         state: dict = {}
-        stack = self.plot_stack
-        if stack is not None and stack.user_sized:
-            state["split"] = [round(float(w), 6) for w in stack.weights]
-        views: list[dict[str, list[float] | None]] = []
-        for panel in self._panels:
-            try:
-                auto_x, auto_y = panel.is_auto_range()
-                (x0, x1), (y0, y1) = panel.get_range()
-            except Exception:
-                views.append({"x": None, "y": None})
-                continue
-            views.append(
-                {
-                    "x": None if auto_x else [float(x0), float(x1)],
-                    "y": None if auto_y else [float(y0), float(y1)],
-                }
-            )
-        if any(view["x"] is not None or view["y"] is not None for view in views):
+        if self._split.get("user_sized"):
+            state["split"] = [round(float(w), 6) for w in self._split["weights"]]
+        views = [dict(self._views.get(key, {"x": None, "y": None})) for key in self.PANEL_KEYS]
+        if any(view.get("x") is not None or view.get("y") is not None for view in views):
             state["views"] = views
         return state
 
@@ -813,21 +884,15 @@ class LinePlot(plotbase.Plot):
             return
         split = state.get("split")
         if isinstance(split, (list, tuple)) and len(split) == len(self._panels):
-            stack = self.emtk_body()
-            stack.set_weights([float(w) for w in split])
-            stack.user_sized = True
+            self._split["weights"] = [float(w) for w in split]
+            self._split["user_sized"] = True
         views = state.get("views")
         if isinstance(views, (list, tuple)) and len(views) == len(self._panels):
-            for panel, view in zip(self._panels, views):
-                if not isinstance(view, dict):
-                    continue
-                x, y = view.get("x"), view.get("y")
-                if x is not None or y is not None:
-                    panel.set_range(
-                        x=tuple(float(v) for v in x) if x is not None else None,
-                        y=tuple(float(v) for v in y) if y is not None else None,
-                        padding=0.0,
-                    )
+            for key, view in zip(self.PANEL_KEYS, views):
+                if isinstance(view, dict) and (view.get("x") or view.get("y")):
+                    self._pending_views[key] = dict(view)
+                    self._views[key] = dict(view)
+        self.request_redraw()
 
     def _auto_enable_display_group_if_grouped(self) -> None:
         """Enable "display group" by default for multi-fit FitGroups.
@@ -867,90 +932,32 @@ class LinePlot(plotbase.Plot):
             },
         )
 
-    @staticmethod
-    def _make_line(target_plot, pen_color, lw, name, auto_downsample, clip_to_view):
-        """Draw an empty chiplot curve with optional render-perf hints.
-
-        The line/scatter data is filled in later by :meth:`update`. Long traces
-        ask chiplot to thin them to the pixels they cover
-        (``set_downsampling``) and to lay out only the visible part
-        (``set_clip_to_view``).
-
-        Parameters
-        ----------
-        target_plot : cp.Panel
-            Panel to draw on.
-        pen_color : str
-            Line color (hex, possibly with a leading ``#RRGGBBAA`` alpha).
-        lw : float
-            Line width.
-        name : str
-            Legend label.
-        auto_downsample, clip_to_view : bool
-            chiplot's render-cost hints for long traces.
-
-        Returns
-        -------
-        cp.handles.Curve
-        """
-        line = target_plot.line([0.0], [0.0], pen=pen_color, width=lw, name=name)
-        if auto_downsample or clip_to_view:
-            line.set_downsampling(auto=auto_downsample)
-            line.set_clip_to_view(clip_to_view)
-        return line
-
-    def add_plot(self, curves: typing.Dict, curve_key: str, plot_dict: typing.Dict, index: int = 1):
+    def add_plot(self, curves: typing.Dict, curve_key: str, plot_dict=None, index: int = 1):
+        """The curve *curve_key* of *curves*, styled by the director (``None``: not drawn)."""
         color_idx = index % len(cs.core.settings.colors)
         pen_color = cs.core.settings.colors[color_idx]["hex"]
         lw = appearance.line_width()
-
         director = self.settings.director
-
-        if curve_key in director.keys():
-            for ik in director.keys():
-                # if the curve name matches the template
+        if curve_key in director:
+            for ik in director:
                 if ik in curve_key:
-                    curve_options = director[ik]
-                    target_plot = plot_dict[curve_options.get("target", "main_plot")]
-                    lw = curve_options.get("lw", lw)
-                    pen_color = curve_options.get("color", pen_color)
-                    label = curve_options.get("label", curve_key)
-                    auto_downsample = curve_options.get("auto_downsample", False)
-                    clip_to_view = curve_options.get("clip_to_view", auto_downsample)
+                    options = director[ik]
+                    lw = options.get("lw", lw)
+                    pen_color = options.get("color", pen_color)
+                    label = options.get("label", curve_key)
                     if curve_key != ik:
-                        # make the line half as wide, and transparent (30%)
+                        # a secondary curve: half as wide, and transparent (30%)
                         lw *= 0.5
                         pen_color = "#4D" + pen_color.split("#")[1]
-                    line = self._make_line(
-                        target_plot,
-                        pen_color,
-                        lw,
-                        label,
-                        auto_downsample,
-                        clip_to_view,
-                    )
+                    line = native.Trace(str(label), colour=_argb(pen_color), width=lw)
                     self._apply_curve_style(curve_key, line)
                     self._remember_look(line, ik, curve_key, secondary=curve_key != ik)
                     return line
-        else:
-            curve = curves[curve_key]
-            if isinstance(curve, cs.core.data.DataCurve):
-                curve_options = director["default"]
-                target_plot = plot_dict[curve_options.get("target", "main_plot")]
-                auto_downsample = curve_options.get("auto_downsample", False)
-                clip_to_view = curve_options.get("clip_to_view", auto_downsample)
-                line = self._make_line(
-                    target_plot,
-                    pen_color,
-                    lw,
-                    curve_key,
-                    auto_downsample,
-                    clip_to_view,
-                )
-                self._apply_curve_style(curve_key, line)
-                self._remember_look(line, "default", curve_key, fixed_color=pen_color)
-                return line
-
+        elif isinstance(curves[curve_key], cs.core.data.DataCurve):
+            line = native.Trace(str(curve_key), colour=_argb(pen_color), width=lw)
+            self._apply_curve_style(curve_key, line)
+            self._remember_look(line, "default", curve_key, fixed_color=pen_color)
+            return line
         return None
 
     def _get_curve_style(self, curve_key: str) -> typing.Optional[typing.Dict]:
@@ -965,38 +972,22 @@ class LinePlot(plotbase.Plot):
                 return styles[base]
         return None
 
-    def _apply_curve_style(self, curve_key: str, line: cp.handles.Curve) -> None:
+    def _apply_curve_style(self, curve_key: str, line: native.Trace) -> None:
+        """A model's ``curve_styles`` entry: pen, markers (symbol, size, fill) or markers only."""
         style = self._get_curve_style(curve_key)
         if not style:
             return
-        try:
-            if "pen" in style:
-                line.set_pen(style.get("pen"))
-        except Exception:
-            pass
-        try:
-            symbol = style.get("symbol")
-            if symbol is not None:
-                line.set_symbol(symbol)
-        except Exception:
-            pass
-        try:
-            size = style.get("symbol_size")
-            if size is not None:
-                line.set_symbol_size(size)
-        except Exception:
-            pass
-        try:
-            brush = style.get("symbol_brush")
-            if brush is not None:
-                line.set_symbol_brush(brush)
-        except Exception:
-            pass
-        try:
-            if style.get("no_line"):
-                line.set_pen(None)
-        except Exception:
-            pass
+        if style.get("pen") is not None:
+            line.colour = _argb(style["pen"]) if isinstance(style["pen"], str) else style["pen"]
+        if style.get("symbol") is not None:
+            line.marker = native.marker(style["symbol"])
+        if style.get("symbol_size") is not None:
+            line.marker_size = float(style["symbol_size"]) / 2.0  # a diameter; implot's is a radius
+        if style.get("symbol_brush") is not None:
+            line.marker_fill = style["symbol_brush"]
+        if style.get("no_line"):
+            line.kind = "scatter"
+            line.marker = line.marker or "circle"
 
     _MERGED_PRESETS: typing.ClassVar[dict | None] = None
 
@@ -1068,24 +1059,6 @@ class LinePlot(plotbase.Plot):
         modes = self._reference_modes_for_model(model)
         self.settings.set_reference_modes(modes)
 
-    def _metrics_text_alive(self) -> bool:
-        """Return True when the overlay text handle can still be drawn to.
-
-        This used to reach through ``.native`` for pyqtgraph's ``textItem`` and
-        ask sip whether it had been deleted, which answers "dead" on any other
-        renderer — so the fit-quality overlay was created and then never
-        written on the native backend. ``Handle.is_alive`` is the chiplot query
-        that both backends answer.
-        """
-        text_handle = getattr(self, "text", None)
-        if text_handle is None:
-            return False
-        try:
-            return bool(text_handle.is_alive())
-        except Exception:
-            # A handle predating the query, or one whose backend cannot say.
-            return True
-
     def _build_metrics_overlay_text(self, current_fit) -> str:
         """Build a plain-text variant of the metrics overlay.
 
@@ -1131,23 +1104,17 @@ class LinePlot(plotbase.Plot):
         """Return a finite axis range in data units, or ``None`` if invalid."""
         if min_value is None and max_value is None:
             return None
-
         try:
             values = np.asarray(values)
             if values.size == 0:
                 return None
-            a_min = values[0] if min_value is None else min_value
-            a_max = values[-1] if max_value is None else max_value
-            a_min = float(a_min)
-            a_max = float(a_max)
+            a_min = float(values[0] if min_value is None else min_value)
+            a_max = float(values[-1] if max_value is None else max_value)
         except (TypeError, ValueError, IndexError):
             return None
-
         if not np.isfinite(a_min) or not np.isfinite(a_max):
             return None
-        # Data units on a log axis too (chiplot's set_range contract); a log
-        # axis only refuses what it cannot show. Taking log10 here as well made
-        # the backend take it a second time.
+        # Data units on a log axis too; a log axis only refuses what it cannot show.
         if log_mode and (a_min <= 0.0 or a_max <= 0.0):
             return None
         if a_min > a_max:
@@ -1157,9 +1124,6 @@ class LinePlot(plotbase.Plot):
     def update(self, only_fit_range: bool = False, *args, **kwargs) -> None:
         """Redraw the curves from the current fit."""
         super().update(*args, **kwargs)
-
-        # Auto-enable group display once for multi-fit groups (do not override
-        # user toggles after initial application).
         try:
             self._auto_enable_display_group_if_grouped()
         except Exception:
@@ -1169,17 +1133,11 @@ class LinePlot(plotbase.Plot):
         data_log_y = self.settings.data_is_log_y
         data_log_x = self.settings.data_is_log_x
         director = self.settings.director
-
         curves = fit.get_curves()
         data = curves["data"]
-
         y_shift = self.settings.y_shift
         x_shift = self.settings.x_shift
 
-        # update region selector (set_limits/set_bounds each block the region's
-        # signals internally, so no manual blockSignals dance is needed)
-
-        # Get the currently selected fit for region selector bounds
         if hasattr(self.fit, "selected_fit"):
             current_fit = self.fit.selected_fit
             current_data = current_fit.data
@@ -1187,115 +1145,106 @@ class LinePlot(plotbase.Plot):
             current_fit = self.fit
             current_data = data
 
-        self._reference_y_label_override: str | None = None
+        self._reference_y_label_override = None
         self._update_reference_modes(current_fit)
 
         x_last = max(0, len(current_data.x) - 1)
         xmin_i = int(np.clip(getattr(current_fit, "xmin", 0), 0, x_last))
         xmax_i = int(np.clip(getattr(current_fit, "xmax", x_last), 0, x_last))
-        lb_min, ub_max = current_data.x[0], current_data.x[-1]
-        lb, ub = current_data.x[xmin_i], current_data.x[xmax_i]
-
-        lb_min += x_shift
-        ub_max += x_shift
-        lb += x_shift
-        ub += x_shift
-
+        shifted = np.asarray(current_data.x, dtype=float) + x_shift
+        lb_min, ub_max = float(shifted[0]), float(shifted[-1])
+        lb, ub = float(shifted[xmin_i]), float(shifted[xmax_i])
         if data_log_x:
-            # A correlation curve starts at lag 0, which a log axis cannot show:
-            # a bound there sits on the first positive point, not at log10(0) = −∞.
-            shifted = np.asarray(current_data.x, dtype=float) + x_shift
+            # A correlation curve starts at lag 0, which a log axis cannot show: a bound there
+            # sits on the first positive point.
             positive = shifted[shifted > 0]
             floor = float(positive.min()) if positive.size else 1.0
-            lb_min, ub_max, lb, ub = (
-                float(np.log10(max(float(v), floor))) for v in (lb_min, ub_max, lb, ub)
-            )
+            lb_min, ub_max, lb, ub = (max(v, floor) for v in (lb_min, ub_max, lb, ub))
+        self.region.set_limits(lb_min, ub_max)
+        self.region.set_bounds(lb, ub)
 
-        if self.region is not None:
-            self.region.set_limits(lb_min, ub_max)
-            self.region.set_bounds(lb, ub)
-
-        # Handle group display mode
         if self.settings.display_group and hasattr(self.fit, "grouped_fits"):
-            # Display all fits in the group
             self._plot_group_curves(fit, data_log_x, data_log_y, director, x_shift, y_shift)
         elif hasattr(self.fit, "grouped_fits"):
-            # FitGroup but display group disabled: only show active fit
             self._plot_active_fit_only(fit, data_log_x, data_log_y, director, x_shift, y_shift)
         else:
-            # Normal single fit display
             self._plot_single_fit_curves(
                 fit, curves, data_log_x, data_log_y, director, x_shift, y_shift
             )
 
         self._symmetric_strips()
 
-        # Set log-scales
-        self.plots["main_plot"].set_log(x=data_log_x, y=data_log_y)
-        self.plots["top_left_plot"].set_log(x=data_log_x)
-        self.plots["top_right_plot"].set_log(x=data_log_x)
-        self.plots["main_plot"].set_labels(
-            left=self._reference_y_label_override or self._base_y_label
-        )
-
-        # Set manual scale
-        xRange = self._axis_range(
-            self.settings.xmin,
-            self.settings.xmax,
-            data.x,
-            data_log_x,
-        )
-        yRange = self._axis_range(
-            self.settings.ymin,
-            self.settings.ymax,
-            data.y,
-            data_log_y,
-        )
-        # Apply reference-mode axis presets if user hasn't manually overridden
+        # The manual range of the settings, else the reference mode's preset.
+        x_range = self._axis_range(self.settings.xmin, self.settings.xmax, data.x, data_log_x)
+        y_range = self._axis_range(self.settings.ymin, self.settings.ymax, data.y, data_log_y)
         try:
-            model = getattr(current_fit, "model", None)
-            ref_mode = self._selected_reference_mode_for_model(model)
+            ref_mode = self._selected_reference_mode_for_model(getattr(current_fit, "model", None))
             if ref_mode is not None:
-                # Y-axis preset
                 if (
                     ref_mode.y_range is not None
                     and not self.settings.ymin_enabled
                     and not self.settings.ymax_enabled
                 ):
                     y_lo, y_hi = ref_mode.y_range
-                    span = y_hi - y_lo
-                    pad = ref_mode.y_padding or 0.0
+                    span, pad = y_hi - y_lo, ref_mode.y_padding or 0.0
                     if span > 0:
-                        yRange = [y_lo - span * pad, y_hi + span * pad]
-                # X-axis preset
+                        y_range = [y_lo - span * pad, y_hi + span * pad]
                 if (
                     ref_mode.x_range is not None
                     and not self.settings.xmin_enabled
                     and not self.settings.xmax_enabled
                 ):
                     x_lo, x_hi = ref_mode.x_range
-                    span = x_hi - x_lo
-                    pad = ref_mode.x_padding or 0.0
+                    span, pad = x_hi - x_lo, ref_mode.x_padding or 0.0
                     if span > 0:
-                        xRange = [x_lo - span * pad, x_hi + span * pad]
+                        x_range = [x_lo - span * pad, x_hi + span * pad]
         except Exception:
             pass
-        if xRange is not None or yRange is not None:
-            self.plots["main_plot"].set_range(x=xRange, y=yRange)
+        if y_range is not None:
+            self._y_ranges["main_plot"] = tuple(y_range)
+        else:
+            self._y_ranges.pop("main_plot", None)
+            self._y_frame.pop("main_plot", None)
+            if data_log_y:
+                # A log axis fitted to every positive value spans hundreds of decades once an
+                # IRF's tail underflows: frame it on the data and the model instead.
+                framed = self._log_frame()
+                if framed is not None:
+                    self._y_frame["main_plot"] = framed
+        # x: a manual range wins; otherwise the data's extent whenever the data change (new
+        # length, new scale, a new x shift), and the user's zoom in between.
+        x_key = (len(data.x), bool(data_log_x), float(x_shift))
+        if x_range is not None:
+            self._x_link[0], self._x_link[1] = float(x_range[0]), float(x_range[1])
+        elif x_key != self._x_key:
+            extent = (lb_min, ub_max) if ub_max > lb_min else (lb_min - 0.5, ub_max + 0.5)
+            self._x_link[0], self._x_link[1] = extent
+        self._x_key = x_key
 
-        if self._metrics_text_alive() and not bool(
-            getattr(cs, "_suspend_plot_metrics_overlay", False)
-        ):
+        if not bool(getattr(cs, "_suspend_plot_metrics_overlay", False)):
             try:
-                metrics_text = self._build_metrics_overlay_text(current_fit=current_fit)
-                # The text property setter keeps the overlay's colour and box
-                # while replacing the content.
-                self.text.text = metrics_text
+                self.quality = self._build_metrics_overlay_text(current_fit=current_fit)
             except Exception:
                 pass
+        self.request_redraw()
 
-    #: The curves of each residual strip, by panel key (a curve key contains the name).
-    STRIP_CURVES = {"top_left_plot": "weighted residuals", "top_right_plot": "autocorrelation"}
+    def _log_frame(self) -> tuple[float, float] | None:
+        """A log y range around the shown data and model curves (half a decade of margin)."""
+        values = []
+        for name, line in self.lines.items():
+            if line is None or not line.visible or self._target(name) != "main_plot":
+                continue
+            if not ("data" in str(name) or "model" in str(name)):
+                continue
+            y = np.asarray(line.get_data()[1], dtype=float)
+            y = y[np.isfinite(y) & (y > 0)]
+            if y.size:
+                values.append(y)
+        if not values:
+            return None
+        lo = float(min(v.min() for v in values))
+        hi = float(max(v.max() for v in values))
+        return lo / 10**0.5, hi * 10**0.5
 
     def _symmetric_strips(self) -> None:
         """Give each residual strip the range ``-r .. r`` of what it shows, every update.
@@ -1308,80 +1257,10 @@ class LinePlot(plotbase.Plot):
             for line_key, line in self.lines.items():
                 if line is None or name not in str(line_key) or not line.visible:
                     continue
-                try:
-                    shown.append(np.asarray(line.get_data()[1], dtype=float))
-                except Exception:  # noqa: BLE001 - a handle without data shows nothing
-                    continue
+                shown.append(np.asarray(line.get_data()[1], dtype=float))
             if shown:
                 reach = symmetric_limit(shown)
-                self.plots[panel_key].set_ylim(-reach, reach, padding=0.0)
-
-    def _build_metrics_overlay_html(self, current_fit) -> str:
-        """Build the metrics overlay HTML.
-
-        For FitGroups with multiple local fits shown, present a compact table of
-        chi2r and Durbin-Watson, with the current fit highlighted.
-        """
-        font_pt = 8
-        try:
-            # Keep it compact; allow user override if present.
-            font_pt = int(cs.core.settings.gui.get("plot", {}).get("metrics_font_pt", font_pt))
-        except Exception:
-            font_pt = 8
-
-        # Determine whether this is a multi-fit group display.
-        grouped_fits = getattr(self.fit, "grouped_fits", None) or []
-        show_group = (
-            bool(self.settings.display_group)
-            and isinstance(grouped_fits, (list, tuple))
-            and len(grouped_fits) > 1
-        )
-        current_idx = getattr(self.fit, "selected_fit_index", None)
-        if not isinstance(current_idx, int):
-            try:
-                current_idx = grouped_fits.index(current_fit) if show_group else 0
-            except Exception:
-                current_idx = 0
-
-        if show_group:
-            rows = []
-            for idx, f in enumerate(grouped_fits):
-                chi2r = _fmt_metric(getattr(f, "chi2r", None), nd=4)
-                dw = _fmt_metric(getattr(f, "durbin_watson", None), nd=4)
-                if idx == current_idx:
-                    row_style = "font-weight: 700; background-color: #2a2a2a;"
-                else:
-                    row_style = "color: #cccccc;"
-                rows.append(
-                    f"<tr style='{row_style}'>"
-                    f"<td style='padding: 0px 6px 0px 0px; text-align:right;'>" + chi2r + "</td>"
-                    "<td style='padding: 0px 0px 0px 6px; text-align:right;'>" + dw + "</td>"
-                    "</tr>"
-                )
-
-            return (
-                "<div style='name-align:center;'>"
-                f"<div style='color:#FF0; font-size:{font_pt}pt;'>"
-                + f"<div>Range {int(getattr(current_fit, 'xmin', 0))}, {int(getattr(current_fit, 'xmax', 0))}</div>"
-                + "<table style='margin-top:3px; border-collapse:collapse;'>"
-                + f"<tr style='color:#aaaaaa; font-size:{max(7, font_pt - 1)}pt;'>"
-                + "<th style='text-align:right; padding: 0px 6px 1px 0px;'>chi2r</th>"
-                + "<th style='text-align:right; padding: 0px 0px 1px 6px;'>DW</th>"
-                + "</tr>"
-                + "".join(rows)
-                + "</table>"
-                + "</div></div>"
-            )
-
-        # Single-fit overlay (compact)
-        return (
-            "<div style='name-align: center'>"
-            f"<span style='color: #FF0; font-size: {font_pt}pt;'>"
-            f"Range {int(getattr(current_fit, 'xmin', 0))}, {int(getattr(current_fit, 'xmax', 0))}<br/>"
-            f"&Chi;<sup>2</sup>={_fmt_metric(getattr(current_fit, 'chi2r', None), nd=4)}<br/>"
-            f"DW={_fmt_metric(getattr(current_fit, 'durbin_watson', None), nd=4)}"
-            "</span></div>"
-        )
+                self._y_ranges[panel_key] = (-reach, reach)
 
     def _selected_reference_mode_for_model(self, model) -> plot_transforms.PlotReferenceMode | None:
         """Return the selected reference mode for ``model``.
@@ -1503,18 +1382,17 @@ class LinePlot(plotbase.Plot):
         for i, curve_key in enumerate(curves_keys):
             curve_settings = director.get(curve_key, director["default"])
             curve = curves[curve_key]
-
             y = np.copy(curve.y)
             x = np.copy(curve.x)
 
-            line: cp.handles.Curve | None = self.lines.get(curve_key)
+            line = self.lines.get(curve_key)
             if line is None:
                 # A curve the fit did not have when the page was built (an IRF or a
                 # background attached afterwards) gets its line now.
-                line = self.add_plot(
-                    curves=curves, curve_key=curve_key, plot_dict=self.plots, index=i
-                )
+                line = self.add_plot(curves=curves, curve_key=curve_key, index=i)
                 self.lines[curve_key] = line
+                if line is None:
+                    continue
 
             if curve_settings.get("allow_reference_transform", False):
                 result = self._apply_reference_mode_to_curve(
@@ -1527,7 +1405,7 @@ class LinePlot(plotbase.Plot):
                 )
                 if not result.visible:
                     line.set_data([], [])
-                    line.hide()
+                    line.visible = False
                     continue
                 x = np.asarray(result.x, dtype=float)
                 y = np.asarray(result.y, dtype=float)
@@ -1535,29 +1413,21 @@ class LinePlot(plotbase.Plot):
             if curve_settings["allow_shift"]:
                 y += y_shift
                 x += x_shift
-
             if self.settings.is_density and curve_settings["allow_density"]:
                 y[1:] = y[1:] / np.diff(x)
 
             # Base data for plotting: either full curve or fit-range only
             if curve_settings["plot_only_region"] and len(x) == len(curve.x):
-                x_plot = x[fit.xmin : fit.xmax]
-                y_plot = y[fit.xmin : fit.xmax]
+                x_plot, y_plot = x[fit.xmin : fit.xmax], y[fit.xmin : fit.xmax]
             else:
-                x_plot = x
-                y_plot = y
-
+                x_plot, y_plot = x, y
             line.set_data(x_plot, y_plot)
-            if not self.settings.getCheckState(curve_key):
-                line.hide()
-            else:
-                line.show()
+            line.visible = bool(self.settings.getCheckState(curve_key))
 
     def _plot_group_curves(self, fit, data_log_x, data_log_y, director, x_shift, y_shift):
         """Plot curves for all fits in the group with highlighting"""
         grouped_fits = getattr(fit, "grouped_fits", [])
         if not grouped_fits:
-            # Fallback to single fit if no group
             self._plot_single_fit_curves(
                 fit, fit.get_curves(), data_log_x, data_log_y, director, x_shift, y_shift
             )
@@ -1572,21 +1442,18 @@ class LinePlot(plotbase.Plot):
             grouped_fits, current_fit_index, curve_name="autocorrelation"
         )
 
-        # Create line names for group fits
         group_line_names = {}
         for i, group_fit in enumerate(grouped_fits):
-            group_curves = group_fit.get_curves()
-            for curve_key in group_curves:
+            for curve_key in group_fit.get_curves():
                 group_line_names[f"{curve_key}_{i}"] = (group_fit, curve_key)
 
-        # Plot all curves from all fits
         for line_name, (group_fit, curve_key) in group_line_names.items():
             group_curves = group_fit.get_curves()
             curve = group_curves[curve_key]
             curve_settings = director.get(curve_key, director["default"])
-
             y = np.copy(curve.y)
             x = np.copy(curve.x)
+            fit_index = grouped_fits.index(group_fit)
 
             if curve_settings.get("allow_reference_transform", False):
                 result = self._apply_reference_mode_to_curve(
@@ -1597,13 +1464,13 @@ class LinePlot(plotbase.Plot):
                     y=y,
                     curves=group_curves,
                     group_fits=grouped_fits,
-                    group_index=grouped_fits.index(group_fit),
+                    group_index=fit_index,
                     selected_group_index=current_fit_index,
                 )
                 if not result.visible:
                     if line_name in self.lines:
                         self.lines[line_name].set_data([], [])
-                        self.lines[line_name].hide()
+                        self.lines[line_name].visible = False
                     continue
                 x = np.asarray(result.x, dtype=float)
                 y = np.asarray(result.y, dtype=float)
@@ -1611,110 +1478,74 @@ class LinePlot(plotbase.Plot):
             if curve_settings["allow_shift"]:
                 y += y_shift
                 x += x_shift
-
             if self.settings.is_density and curve_settings["allow_density"]:
                 y[1:] = y[1:] / np.diff(x)
 
             # In grouped display mode, vertically separate weighted residuals so
             # each local-fit residual trace remains readable.
             if "weighted residuals" in curve_key:
-                fit_index = grouped_fits.index(group_fit)
                 y = y + wres_offsets.get(fit_index, 0.0)
             elif "autocorrelation" in curve_key:
-                fit_index = grouped_fits.index(group_fit)
                 y = y + acor_offsets.get(fit_index, 0.0)
 
-            # Get or create the line for this group curve
             if line_name not in self.lines:
-                # Create a new line for this group curve using the same logic as original lines
-                curve_options = director.get(curve_key, director["default"])
-                target_plot = self.plots[curve_settings["target"]]
-
-                # Get color and width using the same logic as original line creation
-                lw = curve_options.get("lw", 2)
-                pen_color = curve_options.get("color", "#FFFFFF")
-                label = curve_options.get("label", curve_key)
+                options = director.get(curve_key, director["default"])
+                lw = options.get("lw", 2)
+                pen_color = options.get("color", "#FFFFFF")
+                label = options.get("label", curve_key)
                 if len(grouped_fits) > 1:
                     # Numbered like the rows of the fit-quality box, so a legend
                     # entry and a chi2 row name the same dataset.
-                    label = f"{label} {grouped_fits.index(group_fit) + 1}"
-                auto_downsample = curve_options.get("auto_downsample", False)
-                clip_to_view = curve_options.get("clip_to_view", auto_downsample)
-
-                # Apply the same transparency logic for non-primary curves
-                if curve_key != curve_options.get("name", curve_key):
-                    # make the line half as wide, and transparent (30%)
-                    lw *= 0.5
-                    pen_color = "#4D" + pen_color.split("#")[1]
-
-                line = self._make_line(
-                    target_plot,
-                    pen_color,
-                    lw,
-                    label,
-                    auto_downsample,
-                    clip_to_view,
-                )
+                    label = f"{label} {fit_index + 1}"
+                line = native.Trace(str(label), colour=_argb(pen_color), width=lw)
                 self._apply_curve_style(curve_key, line)
                 self._remember_look(
                     line,
                     curve_key if curve_key in director else "default",
                     curve_key,
-                    group_index=grouped_fits.index(group_fit),
+                    group_index=fit_index,
                 )
                 self.lines[line_name] = line
             else:
                 line = self.lines[line_name]
 
-            # Base data for plotting: either full curve or fit-range only
             if curve_settings["plot_only_region"] and len(x) == len(curve.x):
-                x_plot = x[group_fit.xmin : group_fit.xmax]
-                y_plot = y[group_fit.xmin : group_fit.xmax]
+                x_plot, y_plot = (
+                    x[group_fit.xmin : group_fit.xmax],
+                    y[group_fit.xmin : group_fit.xmax],
+                )
             else:
-                x_plot = x
-                y_plot = y
+                x_plot, y_plot = x, y
 
-            # Apply transparency and highlighting: the active fit is solid, the
-            # other grouped fits are dimmed. chiplot's Curve.set_opacity gives
-            # this in one call (replacing the former four-method fallback stack).
-            fit_index = grouped_fits.index(group_fit)
+            # The active fit is solid, the other grouped fits are dimmed (the plot settings'
+            # opacities).
             alpha = appearance.fit_opacity(fit_index == current_fit_index)
-            try:
-                line.set_opacity(alpha)
-            except Exception:
-                pass  # If opacity is unsupported, continue without transparency
-
+            line.opacity = alpha
             line.set_data(x_plot, y_plot)
+            line.visible = bool(self.settings.getCheckState(curve_key))
 
-            # Show/hide based on checkbox state
-            if not self.settings.getCheckState(curve_key):
-                line.hide()
-            else:
-                line.show()
-
-        # Hide original single-fit lines when in group mode
+        # The single-fit lines are not drawn in group mode.
         for curve_key in fit.get_curves():
-            if curve_key in self.lines:
-                self.lines[curve_key].hide()
+            if self.lines.get(curve_key) is not None:
+                self.lines[curve_key].visible = False
 
     def _plot_active_fit_only(self, fit, data_log_x, data_log_y, director, x_shift, y_shift):
         """Plot only the currently selected fit from a FitGroup"""
-        # Get the currently selected fit
         current_fit = getattr(fit, "selected_fit", fit)
-        current_curves = current_fit.get_curves()
-
-        # Hide all group lines first
         grouped_fits = getattr(fit, "grouped_fits", [])
         for i, group_fit in enumerate(grouped_fits):
-            group_curves = group_fit.get_curves()
-            for curve_key in group_curves:
-                line_name = f"{curve_key}_{i}"
-                if line_name in self.lines:
-                    self.lines[line_name].hide()
-
-        # Plot only the current fit using the single fit logic
+            for curve_key in group_fit.get_curves():
+                line = self.lines.get(f"{curve_key}_{i}")
+                if line is not None:
+                    line.visible = False
         self._plot_single_fit_curves(
-            current_fit, current_curves, data_log_x, data_log_y, director, x_shift, y_shift
+            current_fit,
+            current_fit.get_curves(),
+            data_log_x,
+            data_log_y,
+            director,
+            x_shift,
+            y_shift,
         )
 
     def _compute_group_curve_offsets(
@@ -1763,3 +1594,11 @@ class LinePlot(plotbase.Plot):
         spacing = max(1.0, 2.5 * typical_amp)
 
         return {idx: (idx - int(current_fit_index)) * spacing for idx in range(len(grouped_fits))}
+
+
+def _argb(colour: str):
+    """A ``#AARRGGBB`` colour (the dimmed secondary curves) as RGBA; other colours unchanged."""
+    if isinstance(colour, str) and colour.startswith("#") and len(colour) == 9:
+        a, r, g, b = (int(colour[i : i + 2], 16) for i in (1, 3, 5, 7))
+        return (r, g, b, a)
+    return colour

@@ -57,41 +57,37 @@ def _rgb(hex_color):
     return appearance.hex_rgb(hex_color)
 
 
-def _canvas(page, key):
-    return page.plots[key]._canvas
+def _colour(page, key):
+    from chisurf.emtk.fit_pages.pages import native
+
+    return native.rgba(_line(page, key).colour)[:3]
 
 
 #: Per field: (new value, what the open plot must show afterwards -> hashable observation).
-#: ``seen(page)`` reads the drawn state straight from the chiplot handles.
+#: ``seen(page)`` reads what the page draws from (its traces, band, grid and flags).
 OBSERVE = {
-    "color_data": ("#112233", lambda p: tuple(_line(p, "data").state["color"])),
-    "color_model": ("#223344", lambda p: tuple(_line(p, "model").state["color"])),
-    "color_irf": ("#334455", lambda p: tuple(_line(p, "IRF").state["color"])),
-    "color_residuals": (
-        "#445566",
-        lambda p: tuple(_line(p, "weighted residuals").state["color"]),
-    ),
-    "color_auto_corr": (
-        "#556677",
-        lambda p: tuple(_line(p, "autocorrelation").state["color"]),
-    ),
-    "line_width": (5.0, lambda p: _line(p, "model").state["width"]),
+    "color_data": ("#112233", lambda p: _colour(p, "data")),
+    "color_model": ("#223344", lambda p: _colour(p, "model")),
+    "color_irf": ("#334455", lambda p: _colour(p, "IRF")),
+    "color_residuals": ("#445566", lambda p: _colour(p, "weighted residuals")),
+    "color_auto_corr": ("#556677", lambda p: _colour(p, "autocorrelation")),
+    "line_width": (5.0, lambda p: _line(p, "model").width),
     "enable_region_selector": (False, lambda p: p.region.visible),
-    "color_region_selector": ("#778899", lambda p: tuple(p.region.state["brush"][:3])),
-    "region_alpha": (200, lambda p: p.region.state["brush"][3]),
-    "label_axis": (False, lambda p: _canvas(p, "main_plot")._labels.get("left", "")),
-    "show_legend": (False, lambda p: _canvas(p, "main_plot")._legend),
+    "color_region_selector": ("#778899", lambda p: tuple(p.region.brush[:3])),
+    "region_alpha": (200, lambda p: p.region.brush[3]),
+    "label_axis": (False, lambda p: p.label_axes),
+    "show_legend": (False, lambda p: p.show_legend),
     "font_size": (
         17,
         lambda p: __import__(
             "chisurf.core.plotting.appearance"
         ).core.plotting.appearance.font_size(),
     ),
-    "enable_grid": (False, lambda p: _canvas(p, "main_plot")._grid),
-    "grid_alpha_pct": (90, lambda p: _canvas(p, "main_plot")._grid_strength),
-    "show_data_grid": (False, lambda p: _canvas(p, "main_plot")._grid),
-    "show_residual_grid": (False, lambda p: _canvas(p, "top_left_plot")._grid),
-    "show_acorr_grid": (False, lambda p: _canvas(p, "top_right_plot")._grid),
+    "enable_grid": (False, lambda p: p.grid["main_plot"]),
+    "grid_alpha_pct": (90, lambda p: p.grid["main_plot"]),
+    "show_data_grid": (False, lambda p: p.grid["main_plot"]),
+    "show_residual_grid": (False, lambda p: p.grid["top_left_plot"]),
+    "show_acorr_grid": (False, lambda p: p.grid["top_right_plot"]),
 }
 
 
@@ -115,7 +111,7 @@ def test_changing_a_setting_restyles_the_open_plot_without_a_replot(model, page,
 
 def test_the_colour_is_the_one_that_was_set(model, page):
     model.color_model = "#00ff00"
-    assert tuple(_line(page, "model").state["color"]) == (0, 255, 0)
+    assert _colour(page, "model") == (0, 255, 0)
 
 
 def test_the_selected_fit_opacity_reaches_the_open_group_plot(model, page):
@@ -130,20 +126,20 @@ def test_the_selected_fit_opacity_reaches_the_open_group_plot(model, page):
         page.update()
         line = next(line for line, look in page._looks.values() if look["group_index"] is not None)
     model.active_transparency = 0.25
-    assert line.state["opacity"] == pytest.approx(0.25)
+    assert line.opacity == pytest.approx(0.25)
 
 
 def test_reset_to_defaults_restyles_the_open_plot_too(model, page):
     model.line_width = 7.0
-    assert _line(page, "model").state["width"] == 7.0
+    assert _line(page, "model").width == 7.0
     model.reset_defaults()
-    assert _line(page, "model").state["width"] == 2.0
+    assert _line(page, "model").width == 2.0
 
 
 def test_a_closed_plot_is_no_longer_restyled(model, page):
     page.close()
     model.line_width = 3.5
-    assert _line(page, "model").state["width"] != 3.5
+    assert _line(page, "model").width != 3.5
 
 
 def test_a_dropped_plot_does_not_keep_the_subscriber_list_alive(model):

@@ -34,10 +34,8 @@ def test_group_display_methods_exist():
 
 def test_group_display_alpha_and_setalpha_contract():
     src = _lineplot_source()
-    # The former four-method pyqtgraph transparency fallback (setGraphicsEffect /
-    # setOpacity / setAlpha / pen-alpha) collapsed to chiplot's Curve.set_opacity
-    # when lineplot migrated off pyqtgraph.
-    assert "line.set_opacity(alpha)" in src
+    # Each grouped fit's curve carries its opacity; the dimmed ones are drawn translucent.
+    assert "line.opacity = alpha" in src
     # The opacities are the plot settings' (selected / other fits), not constants.
     assert "alpha = appearance.fit_opacity(fit_index == current_fit_index)" in src
 
@@ -365,11 +363,19 @@ def test_the_data_panel_takes_the_golden_share():
         assert acorr == pytest.approx(wres, abs=1e-6)
 
 
-def test_the_panel_stack_is_collapsible_and_remembers_a_dragged_split():
-    """A strip can be folded away, and a split the user dragged is saved."""
-    src = _lineplot_source()
-    assert "collapsible=True" in src
-    assert "stack.user_sized" in src
+def test_the_panel_stack_remembers_a_dragged_split():
+    """A split the user dragged is saved with the project and restored."""
+    from test.gui.tcspc_fixtures import _simulated_fit
+
+    plot = LinePlot(_simulated_fit())
+    plot.update()
+    assert plot.get_state() == {}, "nothing to save before the user changed anything"
+    plot._split.update(weights=[0.1, 0.3, 0.6], user_sized=True)
+    state = plot.get_state()
+    assert state["split"] == [0.1, 0.3, 0.6]
+    other = LinePlot(_simulated_fit())
+    other.set_state(state)
+    assert other._split["weights"] == [0.1, 0.3, 0.6]
 
 
 def test_the_legend_is_shown_when_the_setting_asks_for_it():
@@ -380,9 +386,21 @@ def test_the_legend_is_shown_when_the_setting_asks_for_it():
     dragged either, which is how "the legend drag is broken" was really "there
     is no legend".
     """
-    src = _lineplot_source()
-    assert "show_legend" in src
-    assert 'plots["main_plot"].legend(' in src
+    import chisurf.core.settings as css
+    from test.gui.tcspc_fixtures import _simulated_fit
+
+    plot_settings = css.cs_settings.setdefault("gui", {}).setdefault("plot", {})
+    saved = plot_settings.get("show_legend")
+    try:
+        plot_settings["show_legend"] = True
+        assert LinePlot(_simulated_fit()).show_legend is True
+        plot_settings["show_legend"] = False
+        assert LinePlot(_simulated_fit()).show_legend is False
+    finally:
+        if saved is None:
+            plot_settings.pop("show_legend", None)
+        else:
+            plot_settings["show_legend"] = saved
 
 
 def test_a_huge_chi2_is_printed_short():
@@ -413,13 +431,8 @@ def test_residual_strips_are_symmetric_about_a_thick_zero_line():
         def get_data(self):
             return np.arange(self.y.size), self.y
 
-    class _Panel:
-        ylim = None
-
-        def set_ylim(self, lo, hi, *, padding=None):
-            self.ylim = (lo, hi)
-
     plot = LinePlot.__new__(LinePlot)
+    plot._y_ranges = {}
     wres = [0.5, -6.0, 2.0, np.nan]
     hidden = _Line([100.0])
     hidden.visible = False
@@ -429,12 +442,65 @@ def test_residual_strips_are_symmetric_about_a_thick_zero_line():
         "autocorrelation": _Line([0.2, 0.9]),
         "data": _Line([1e4, 1e5]),
     }
-    plot.plots = {"top_left_plot": _Panel(), "top_right_plot": _Panel(), "main_plot": _Panel()}
     plot._symmetric_strips()
-    lo, hi = plot.plots["top_left_plot"].ylim
+    lo, hi = plot._y_ranges["top_left_plot"]
     assert hi == pytest.approx(symmetric_limit([wres])) and lo == -hi
-    lo, hi = plot.plots["top_right_plot"].ylim
+    lo, hi = plot._y_ranges["top_right_plot"]
     assert hi == pytest.approx(symmetric_limit([[0.2, 0.9]])) and lo == -hi
-    assert plot.plots["main_plot"].ylim is None
+    assert "main_plot" not in plot._y_ranges
     src = _lineplot_source()
-    assert "panel.hline(0.0, pen=zero_pen)" in src and ZERO_LINE_WIDTH >= 2.0
+    assert "width=ZERO_LINE_WIDTH" in src and ZERO_LINE_WIDTH >= 2.0
+
+
+def test_dragging_the_fit_range_band_moves_the_fit_range():
+    """Press inside the band, move, release: the fit range follows, reported once on release."""
+    import emtk
+    from emtk.testing import RecordingPainter
+
+    from test.gui.tcspc_fixtures import _simulated_fit
+
+    fit = _simulated_fit()
+    fit.fit_range = 40, 160
+    plot = LinePlot(fit)
+    plot.update()
+    assert plot.region.visible
+    reported = []
+    plot.regionChanged.connect(lambda lo, hi: reported.append((lo, hi)))
+
+    io = emtk.IO()
+    io.wall_clock = False
+    storage: dict = {}
+
+    def frame():
+        with emtk.frame(RecordingPainter(), (0, 0, 800, 600), io=io, storage=storage):
+            emtk.begin("w")
+            plot.emtk_draw(None)
+            emtk.end()
+        io.mouse_clicked[0] = io.mouse_released[0] = False
+
+    def move(x, y):
+        io.mouse_pos = (float(x), float(y))
+        frame()
+
+    move(-10, -10)
+    move(-10, -10)
+    x, y, w, h = plot.panels["main_plot"].box
+    lo, hi = plot.region.bounds
+    lo_px = x + w * (lo - plot._x_link[0]) / (plot._x_link[1] - plot._x_link[0])
+    hi_px = x + w * (hi - plot._x_link[0]) / (plot._x_link[1] - plot._x_link[0])
+    start = ((lo_px + hi_px) / 2.0, y + h / 2.0)
+    move(*start)
+    io.mouse_down[0] = io.mouse_clicked[0] = True
+    io.mouse_clicked_pos[0] = start
+    frame()
+    move(start[0] + 60.0, start[1])
+    move(start[0] + 60.0, start[1])
+    assert not reported, "the range is reported when the drag ends, not while it moves"
+    io.mouse_down[0], io.mouse_released[0] = False, True
+    io.mouse_pos = (start[0] + 60.0, start[1])
+    frame()
+    frame()
+    assert reported, "releasing the band did not report a new range"
+    new_lo, new_hi = reported[-1]
+    assert new_lo > 40 and new_hi > 160, reported
+    assert new_hi - new_lo == pytest.approx(120, abs=3), "a body drag keeps the width"

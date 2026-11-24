@@ -645,17 +645,7 @@ class Residual2DPlot(plotbase.Plot):
 
         # Propagate to the current fit's range using the same mechanism as
         # LinePlot so downstream widgets and macros stay in sync.
-        try:
-            cs.core.actions.dispatch(
-                name="fit.range.set",
-                payload={
-                    "xmin": int(xmin_idx),
-                    "xmax": int(xmax_idx),
-                    "fit_index": getattr(self.fit, "fit_idx", 0),
-                },
-            )
-        except Exception:
-            pass
+        plotbase.set_fit_range(self.fit, xmin_idx, xmax_idx)
 
         # Notify listeners (e.g. FittingControllerWidget) so their range
         # spinboxes can mirror the ROI-selected fit range.
