@@ -541,17 +541,21 @@ class ChannelDefinition:
             micro_time_resolution=float(header.micro_time_resolution) * 1e12,
             override_timing=False,
         )
-        self.raw_preview = {
-            int(ch): np.asarray(tttr.get_microtime_histogram(1, [int(ch)])[0], dtype=float)
-            for ch in tttr.get_used_routing_channels()
-        }
+        from chisurf.plugins.core.formats.micro_time import (
+            channels_per_period,
+            clip_to_excitation_period,
+        )
         from chisurf.plugins.core.formats.staging import apply_setup_lut
 
+        period = channels_per_period(tttr)
+
+        def decay(stream, channel):
+            counts = np.asarray(stream.get_microtime_histogram(1, [int(channel)])[0], dtype=float)
+            return clip_to_excitation_period(counts, period)
+
+        self.raw_preview = {int(ch): decay(tttr, ch) for ch in tttr.get_used_routing_channels()}
         apply_setup_lut(tttr, **setup_lut_open_kwargs(self.data))
-        self.preview = {
-            int(ch): np.asarray(tttr.get_microtime_histogram(1, [int(ch)])[0], dtype=float)
-            for ch in tttr.get_used_routing_channels()
-        }
+        self.preview = {int(ch): decay(tttr, ch) for ch in tttr.get_used_routing_channels()}
         self.preview_path = str(path)
         if not self.data.get("detectors"):
             self.propose_from_tttr(tttr)
