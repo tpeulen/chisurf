@@ -12,6 +12,12 @@ import chisurf.core.fitting
 from chisurf.core.roi import RectangleROI
 from chisurf.emtk.fit_pages.pages import native, plotbase
 
+#: The selection's rim (a data colour: the gate on the image), and its drag tool's colour --
+#: transparent, because ``DragRect`` fills its rectangle at a quarter of its colour's alpha and
+#: would tint the whole colour scale.
+SELECTION_RIM = (255, 255, 0, 255)
+SELECTION_DRAG = (255, 255, 0, 0)
+
 #: Colormaps offered for the image; a diverging map first, for signed residuals.
 COLORMAPS = ("RdBu", "bwr", "viridis", "plasma", "inferno", "magma", "cividis")
 
@@ -152,6 +158,7 @@ class Residual2DPlot(plotbase.Plot):
         self._extent: tuple[float, float, float, float] | None = None
         #: The fit-quality label (chi2r, Durbin-Watson) drawn in the top-right of the image.
         self._quality = ""
+        self._quality_state: dict = {}
         #: Rectangular selection mapped back to a 1D fit range (flattened lag index),
         #: as the fit-range region does in LinePlot: ``[x0, y0, x1, y1]``, set on the first image.
         self._roi: list[float] | None = None
@@ -533,34 +540,17 @@ class Residual2DPlot(plotbase.Plot):
             draw_list = implot.get_plot_draw_list()
             if self._roi is not None:
                 x0, y0, x1, y1 = self._roi
-                # DragRect fills its rectangle (a quarter of its colour's alpha), which would
-                # tint the whole colour scale: it gets a transparent colour and handles the
-                # dragging, and the selection is drawn as an outline only.
-                result = implot.drag_rect(0, x0, y0, x1, y1, (255, 255, 0, 0))
+                # The drag tool handles the dragging; the selection is drawn as an outline.
+                result = implot.drag_rect(0, x0, y0, x1, y1, SELECTION_DRAG)
                 if result[0]:
                     self._roi = [float(v) for v in result[1:5]]
                     self._on_roi_changed()
                 x0, y0, x1, y1 = self._roi
                 corner_a = implot.plot_to_pixels(min(x0, x1), max(y0, y1))
                 corner_b = implot.plot_to_pixels(max(x0, x1), min(y0, y1))
-                draw_list.add_rect(corner_a, corner_b, (255, 255, 0, 255), 0.0, 0, 1.5)
-            if self._quality:
-                left, top = implot.get_plot_pos()
-                width, _height = implot.get_plot_size()
-                lines = self._quality.split("\n")
-                sizes = [im.calc_text_size(line) for line in lines]
-                text_w = max(size[0] for size in sizes)
-                line_h = max(size[1] for size in sizes) + 2.0
-                origin = (left + width - text_w - 16.0, top + 8.0)
-                draw_list.add_rect_filled(
-                    origin,
-                    (origin[0] + text_w + 8.0, origin[1] + line_h * len(lines) + 4.0),
-                    (0, 0, 255, 100),
-                )
-                for row, line in enumerate(lines):
-                    draw_list.add_text(
-                        (origin[0] + 4.0, origin[1] + 2.0 + line_h * row), (255, 255, 0, 255), line
-                    )
+                draw_list.add_rect(corner_a, corner_b, SELECTION_RIM, 0.0, 0, 1.5)
+            # Pinned to the top-right corner, draggable off the image.
+            native.quality_box(self._quality, self._quality_state)
 
     # ------------------------------------------------------------------
     # ROI → 1D fit-range mapping

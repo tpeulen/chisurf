@@ -9,8 +9,8 @@ zero is a **thick line**, so which way the model misses is visible at a glance.
 
 Two drawing paths share the rule:
 
-* immediate-mode tools (``emtk.implot``) draw the pair with :class:`ResidualPlot`;
-* the fit windows' retained chiplot panels (``LinePlot``) take :func:`symmetric_limit`,
+* tools draw the pair with :class:`ResidualPlot`;
+* the fit window's line plot (``LinePlot``, three linked panels) takes :func:`symmetric_limit`,
   :data:`ZERO_LINE_WIDTH` and :func:`zero_line_colour` from here.
 
 Residuals of concatenated data (``VV | VH``) are passed on the data's own x (the residual of
@@ -65,7 +65,7 @@ def zero_line_colour() -> tuple:
         if max(rgb) > 1.0:  # the style's colours are 0..255
             rgb = [c / 255.0 for c in rgb]
         return (rgb[0], rgb[1], rgb[2], 0.9)
-    except Exception:  # noqa: BLE001 - no context yet (tests, the chiplot path)
+    except Exception:  # noqa: BLE001 - no context yet (tests, a page built before a frame)
         return (0.92, 0.92, 0.92, 0.9)
 
 

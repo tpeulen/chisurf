@@ -638,25 +638,9 @@ def implot_clipped(plot):
     return out
 
 
-def chiplot_clipped(canvas):
-    """The chiplot equivalent of :func:`implot_clipped`: drawn axis ranges against the data extent."""
-    out = []
-    drawn = getattr(canvas, "_drawn", None)
-    if not drawn:
-        return out
-    for axis, name in ((0, "x"), (1, "y")):
-        data, _placed = canvas._extent(axis)
-        if data is None or name not in drawn:
-            continue
-        lo, hi = sorted(drawn[name])
-        if data[0] < lo - 1e-9 or data[1] > hi + 1e-9:
-            out.append(f"{name}: data {data[0]:g}..{data[1]:g} outside {lo:g}..{hi:g}")
-    return out
-
-
 @contextmanager
 def recorded_plots():
-    """Record every plot a frame draws: implot plots and chiplot panels, in host coordinates.
+    """Record every plot a frame draws (every plot is an implot plot), in host coordinates.
 
     Yields a list the caller clears before a frame; each entry is a dict with ``key`` (stable
     across frames), ``area`` (the plot area), ``button`` (where the "A" auto-range button is or
@@ -666,10 +650,8 @@ def recorded_plots():
     from emtk import im, implot
     from emtk.widgets import auto_range
 
-    from chisurf.chiplot.backends.emtk_backend import EmtkCanvas
-
     plots: list = []
-    original_end, original_draw = implot.end_plot, EmtkCanvas.draw
+    original_end = implot.end_plot
 
     def end_plot():
         plot = implot.gp.current_plot
@@ -703,22 +685,7 @@ def recorded_plots():
             }
         )
 
-    def draw(canvas, painter, x, y, w, h):
-        original_draw(canvas, painter, x, y, w, h)
-        rect = canvas._auto_button_rect
-        plots.append(
-            {
-                "key": ("chiplot", id(canvas)),
-                "kind": "chiplot",
-                "area": painter_rectangle(painter, (x, y, w, h)),
-                "button": painter_rectangle(painter, rect) if rect else None,
-                "shown": canvas._auto_button_shown(),
-                "opted_out": not (canvas._auto_button and canvas._interactive),
-                "clipped": chiplot_clipped(canvas) if all(canvas.is_auto_range()) else [],
-            }
-        )
-
-    with patch.object(implot, "end_plot", end_plot), patch.object(EmtkCanvas, "draw", draw):
+    with patch.object(implot, "end_plot", end_plot):
         yield plots
 
 
@@ -1770,16 +1737,14 @@ def recorded_views():
     """Every view a wheel can move, drawn while active, with a reader for its current state.
 
     Yields a dict ``{key: {"kind", "area", "read"}}`` filled as frames draw: implot plots (axis
-    ranges), chiplot panels (view range) and emtk scroll regions that overflow (scroll offset).
+    ranges) and emtk scroll regions that overflow (scroll offset).
     ``read()`` returns the view's state now; the settle phase compares it frame to frame.
     """
     from emtk import im, implot
     from emtk.im_core import Context
 
-    from chisurf.chiplot.backends.emtk_backend import EmtkCanvas
-
     views: dict = {}
-    original_end, original_draw = implot.end_plot, EmtkCanvas.draw
+    original_end = implot.end_plot
     original_child = Context.begin_child
 
     def end_plot():
@@ -1796,15 +1761,6 @@ def recorded_views():
                 (round(a.range_min, 9), round(a.range_max, 9)) for a in plot.axes if a.enabled
             ),
         }
-
-    def draw(canvas, painter, x, y, w, h):
-        original_draw(canvas, painter, x, y, w, h)
-        if getattr(canvas, "_interactive", True):
-            views[("chiplot", id(canvas))] = {
-                "kind": "plot",
-                "area": painter_rectangle(painter, (x, y, w, h)),
-                "read": lambda canvas=canvas: repr(canvas.get_range()),
-            }
 
     def begin_child(ctx, box, clip=True, child_id=None, scrollable=True):
         # The child's key and resolved box, as Context.begin_child derives them.
@@ -1828,7 +1784,6 @@ def recorded_views():
 
     with ExitStack() as stack:
         stack.enter_context(patch.object(implot, "end_plot", end_plot))
-        stack.enter_context(patch.object(EmtkCanvas, "draw", draw))
         stack.enter_context(patch.object(Context, "begin_child", begin_child))
         yield views
 

@@ -133,8 +133,8 @@ def decay_ylim(data, *, fallback=(0.1, 1.0e5)):
     auto-ranged log axis will happily show 1e-277 to 1e27 and reduce the decay
     to a flat line at the top.
 
-    **Counts, not log10.** ``chiplot``'s ``set_ylim`` takes data units on every
-    axis and does the log conversion itself, so handing it log10 values logs
+    **Counts, not log10.** A plot's y limits are data units on every axis, a log
+    axis included, and the axis does the log conversion itself, so handing it log10 values logs
     them twice and produces a view a few counts high — which is what the burst
     tool was doing, and why the decay sat off the top of its own panel.
 

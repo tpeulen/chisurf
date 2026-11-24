@@ -46,7 +46,7 @@ api/       transport-agnostic dataclasses (settings, fit, scan)
 core/      Qt-free analysis — the seam other plugins call
 backend/   ZMQ/JSON-RPC handlers
 cli/       csc hmm entrypoint
-gui/       AutoForm view-model + hmm.view.json (plots via chiplot)
+gui/       AutoForm view-model + hmm.view.json (plots via emtk.implot)
 ```
 
 The estimator itself is `chisurf.core.math.hmm.GaussianHMM`; its performance is

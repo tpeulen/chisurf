@@ -2,12 +2,12 @@
 
 A page is what the fit window's emtk surface draws for one tab, plus the
 settings the main window's *Plot settings* dock shows while that tab is current.
-Neither is a widget. The page says what to draw in one of three ways (see
+Neither is a widget. The page says what to draw in one of two ways (see
 :func:`chisurf.emtk.fit_pages.pages.emtk_page.page_body`):
 
-* :meth:`Plot.add_panel` -- chiplot panels stacked top to bottom;
-* ``emtk_body()`` -- one retained emtk control;
-* ``emtk_draw(box)`` -- immediate-mode drawing into the page's box.
+* ``emtk_draw(box)`` -- immediate-mode drawing into the page's box (plots with
+  ``emtk.implot``, through :mod:`chisurf.emtk.fit_pages.pages.native`);
+* ``emtk_body()`` -- one retained emtk control.
 
 Its settings are an AutoForm ``view.json`` (:attr:`Plot.settings_view`) over a
 plain model object (:meth:`Plot.settings_model`), drawn in place by
@@ -86,9 +86,6 @@ class Plot:
         self.parent = parent
         self.fit = fit
         self.widgets: list = []
-        #: ``(chiplot.Panel, stretch)`` in order: what the fit window's emtk
-        #: surface draws for this page, stacked top to bottom (see add_panel).
-        self.emtk_panels: list = []
         self._settings_form = None
         self._settings_spec: dict | None = None
         self._refresh: typing.Callable[[], None] | None = None
@@ -118,20 +115,6 @@ class Plot:
         """
 
     # -- page body -----------------------------------------------------------
-
-    def add_panel(self, panel=None, stretch: float = 1.0):
-        """Declare a chiplot panel of this page, below the ones before it.
-
-        A :class:`chisurf.chiplot.Panel` is not a widget: the fit window
-        draws its canvas on its emtk surface, sharing the height by *stretch*.
-        Called without a panel, a new one is made. Returns the panel.
-        """
-        if panel is None:
-            from chisurf import chiplot as cp
-
-            panel = cp.Panel()
-        self.emtk_panels.append((panel, float(stretch)))
-        return panel
 
     def update(self, *args, **kwargs) -> None:
         """Redraw from the current fit (pages override)."""

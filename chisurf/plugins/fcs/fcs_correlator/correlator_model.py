@@ -134,15 +134,22 @@ class CorrelatorSettingsModel:
         }
 
     def correlation_series(self):
-        from chisurf import chiplot as cp
+        """One curve per correlation, each in its own hue (evenly spaced, at least six)."""
+        import colorsys
 
         n = len(self._correlations)
+        count = max(n, 6)
+
+        def colour(index: int) -> tuple[int, int, int, int]:
+            rgb = colorsys.hsv_to_rgb((index % count) / count, 1.0, 1.0)
+            return (*(int(round(255 * c)) for c in rgb), 255)
+
         return [
             {
                 "x": c["x"],
                 "y": c["y"],
                 "name": c.get("name", f"chunk {i}"),
-                "color": cp.int_color(i, count=max(n, 6)).as_tuple(),
+                "color": colour(i),
             }
             for i, c in enumerate(self._correlations)
         ]

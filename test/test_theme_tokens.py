@@ -279,21 +279,6 @@ def test_the_theme_choice_is_applied_and_kept(settings_dir):
         stored_theme.choose("sepia")
 
 
-def test_the_plot_background_follows_the_theme_unless_set(settings_dir):
-    from emtk import style, theme
-
-    from chisurf.chiplot.backends.emtk_backend import EmtkCanvas
-
-    canvas = EmtkCanvas()
-    assert canvas._background == tuple(style.PLOT_BG[:3])
-    theme.apply_theme("light")
-    assert canvas._background == tuple(theme.LIGHT["PLOT_BG"][:3])
-    canvas.set_background((1, 2, 3))
-    assert canvas._background == (1, 2, 3)
-    canvas.set_background(None)
-    assert canvas._background == tuple(theme.LIGHT["PLOT_BG"][:3])
-
-
 def test_the_shell_settings_menu_switches_the_theme(settings_dir):
     from emtk import theme
 

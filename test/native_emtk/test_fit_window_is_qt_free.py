@@ -86,7 +86,6 @@ def test_every_shipped_page_class_resolves_without_qt():
         from chisurf.emtk.fit_pages.plots import PLOT_CLASSES, get_plot_class
         for key in PLOT_CLASSES:
             get_plot_class(key)
-        import chisurf.chiplot
         print(len(PLOT_CLASSES), sorted(m for m in ("qtpy", "PyQt5") if m in sys.modules))
         """
     )

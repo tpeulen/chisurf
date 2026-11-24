@@ -1,11 +1,38 @@
 ---
 type: Subsystem
-title: Plotting (chiplot)
-description: The single renderer-neutral 2-D plotting API every call site draws through, its backend contract, and the guard that keeps the rendering library behind it.
-resource: chisurf/chiplot/
-tags: [gui, plotting, chiplot, seam]
-timestamp: '2026-10-13T12:00:00Z'
+title: Plotting (emtk.implot; chiplot retired)
+description: How ChiSurf draws plots -- immediate mode with emtk.implot, fit-window pages through native.py -- the rules every plot follows (residual strips), and the record of the chiplot layer that was retired.
+resource: chisurf/emtk/fit_pages/pages/native.py
+tags: [gui, plotting, implot, emtk, chiplot, seam]
+timestamp: '2026-11-24T12:00:00+01:00'
 ---
+
+# Current state (2026-11-24): emtk only
+
+**chiplot and pyqtgraph are retired.** `chisurf/chiplot/` was deleted (PRD-163, phase 2) once
+the last 16 fit-window pages drew natively. Every plot is drawn in immediate mode with
+`emtk.implot`:
+
+- **Fit-window pages** use `chisurf/emtk/fit_pages/pages/native.py`: `Trace` (arrays and a style:
+  line, scatter, stairs, stems, shaded, h/v lines, fill, dash, opacity, markers), `plot(...)` (one
+  implot plot: labels, log axes, limits applied once or every frame, x links, grid opacity and the
+  plot font size from *Settings ▸ Plots*), `Panel` (what the fit window's right-click menu acts on:
+  CSV and image export, auto-range, the page's own entries), `stack` / `grid` (stacked or 2-up
+  panels with `im.splitter` dividers), `heatmap`, `text`, `quality_box` (emtk's `implot.drag_text`).
+- **A data plot with its weighted residuals** uses `chisurf.emtk.residual_plot.ResidualPlot`; the
+  fit window's `LinePlot` follows the same rule with three linked panels.
+- **Guard:** `test/test_pyqtgraph_seam.py` fails on an importer of pyqtgraph or `chisurf.chiplot`
+  (in `chisurf/` and `test/`) and on the package's return. No allow-list.
+- **If emtk cannot draw it, add it to emtk** with a test (`implot.drag_text`, emtk `9069079`).
+
+Traps met while porting, each with its fix and guard, are in [PRD-163](../prds/prd-163.md)
+("Where to pick this up"): implot drops limits set after `get_plot_pos`; `DragRect` tints the
+plot at 25 % of its colour's alpha; `FLAGS_EQUAL` crops y; a log axis fitted to an underflowing
+tail spans ~300 decades; a linked axis does not initial-fit; emtk's axis follows its data again
+after a one-off `COND_ALWAYS` (use `COND_ONCE`, reapplied only when the value changes).
+
+Everything below is the history of the chiplot layer, kept for its rules (residual strips, the
+plot settings reaching open plots) and its record; its API descriptions no longer apply.
 
 # What it is
 

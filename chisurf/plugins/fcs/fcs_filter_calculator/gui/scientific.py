@@ -310,7 +310,7 @@ class ScientificOperations:
         """Blank residuals outside the fit range (NaN → not drawn).
 
         Residuals are only meaningful inside the fit window, so bins outside
-        ``[start, stop]`` are set to NaN; chiplot breaks a line at non-finite
+        ``[start, stop]`` are set to NaN; implot breaks a line at non-finite
         samples, so the excluded region is simply not drawn. When a ``detector``
         is given its per-detector range override (if any) is used.
         """

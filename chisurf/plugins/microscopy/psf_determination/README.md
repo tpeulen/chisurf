@@ -27,7 +27,7 @@ GUI layers:
 
 - **3D Stack Visualization**
   - Load TIFF image stacks (single-channel or multi-channel).
-  - Browse z-slices with the chiplot image view (frame slider, colour ramp).
+  - Browse z-slices with the emtk image view (frame slider, colour ramp).
   - Histogram-based intensity adjustment.
 
 - **Manual Bead Selection**

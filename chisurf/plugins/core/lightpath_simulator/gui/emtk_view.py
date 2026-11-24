@@ -1,7 +1,7 @@
 """The beam path, drawn by emtk: nodes with their spectra inside them.
 
 This replaces the `QGraphicsProxyWidget` node bodies in ``node_types.py``. The
-old arrangement put a real ``QWidget`` -- a combo, a line edit, a chiplot plot
+old arrangement put a real ``QWidget`` -- a combo, a line edit, a plot
 -- inside every node, which is why that module contains a function that patches
 ``QComboBox.showPopup`` to force an opaque background, another that walks up
 from a proxy through the scene to a view to a parent to find something with a

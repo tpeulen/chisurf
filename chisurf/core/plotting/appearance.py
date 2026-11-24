@@ -6,7 +6,7 @@ is a snapshot: *Settings ▸ Plots* replaces that dictionary when it applies an
 edit, so the snapshot kept the old palette until the next start and every
 colour, the line width and the fit-range band looked as if they were ignored.
 
-Qt-free: the plot windows (through chiplot), the settings panel's preview and
+Qt-free: the plot windows (``emtk.implot``), the settings panel's preview and
 the tests read the same functions, so the preview cannot drift from the plots.
 """
 
@@ -58,7 +58,7 @@ GRID_PANELS = {
 #: full width the noise thickens into a band that hides the model running through it.
 DATA_WIDTH_FACTOR = 0.5
 
-#: chiplot's ``grid(alpha=...)`` at which a plot shows the theme's own grid; the
+#: The grid opacity (0..1) at which a plot shows the theme's own grid; the
 #: grid-opacity setting is drawn relative to it.
 GRID_REFERENCE_ALPHA = 0.3
 
@@ -198,7 +198,7 @@ def grid_alpha(panel: str, settings: dict | None = None) -> float | None:
 
 
 def grid_strength(alpha: float) -> float:
-    """A chiplot grid alpha as a factor on the theme's gridlines.
+    """A grid opacity (the plot settings', 0..1) as a factor on the theme's gridlines.
 
     ``0`` draws none, :data:`GRID_REFERENCE_ALPHA` the theme's grid and ``1`` solid
     lines, linear in between on either side. The theme's grid is faint, so a scale

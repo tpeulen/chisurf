@@ -380,7 +380,7 @@ class Panel:
 
     The menu (:mod:`chisurf.emtk.fit_pages.surface`) finds the panel under the pointer through
     the page's ``panel_items`` and offers *Export data as CSV*, *Export image*, *Auto-range* and
-    the panel's ``menu`` entries -- the contract of a chiplot panel's ``PanelItem``.
+    the panel's ``menu`` entries.
 
     Parameters
     ----------

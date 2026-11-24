@@ -173,4 +173,4 @@ Status: ✅ done · 🚧 in-progress · ✏️ draft · 🌱 stub · 📋 planne
 * ✏️ [PRD-139: Should the IMP build of imp.bff leave IMP's in-tree tooling?](prd-139.md)
 * 🚧 [PRD-140: The diffusion solver's step count: a Krylov exponential instead of four thousand sweeps](prd-140.md)
 * ✅ [PRD-162: Consolidated Burst Variance Analysis (BVA & SVA unified tool & engine)](prd-162.md) — one slicing engine (tttrlib.BurstVariance) and one tool for BVA, SVA and anisotropy variance; two columns per analysis (SD + Class); one hub step.
-* 🚧 [PRD-163: Retire chiplot in favor of native emtk](prd-163.md) — phase 1 done (PDA histogram modes E/R/P/r, stepped histograms, one fit range, clearer PDA editor); phase 2 migrates fit pages to emtk.implot, then deletes chisurf/chiplot/.
+* ✅ [PRD-163: Retire chiplot in favor of native emtk](prd-163.md) — done: PDA histogram modes E/R/P/r, stepped histograms, one fit range, clearer PDA editor; every fit page draws with emtk.implot and chisurf/chiplot/ is deleted (with pyqtgraph gone too, only emtk plots remain).

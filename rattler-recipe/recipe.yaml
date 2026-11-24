@@ -135,7 +135,7 @@ requirements:
     - wgpu-py
     - rendercanvas
     - glfw
-    # pyqtgraph removed: chiplot draws with emtk and nothing imports it.
+    # pyqtgraph and chiplot removed: every plot is drawn with emtk.implot.
     # matplotlib removed: emtk.colormaps / emtk.figure / emtk.tex replace it.
     # scikit-image was dropped: regionprops lives in chisurf.core.roi.props and
     # the five segmentation primitives the imaging tools used (gaussian,
@@ -154,7 +154,7 @@ requirements:
     # ipython and nbformat removed: the console is chinsole, and .ipynb files
     # are read and written by code_editor/ipynb.py.
     # guidata/guiqwt removed: guiqwt's users (global_tcspc, surfaceplot) were
-    # ported to chiplot, and guidata's DataFrameEditor was replaced by the
+    # ported to emtk, and guidata's DataFrameEditor was replaced by the
     # in-tree chitable widget family. No third-party GUI toolkit remains.
     - python-docx
     - ihm

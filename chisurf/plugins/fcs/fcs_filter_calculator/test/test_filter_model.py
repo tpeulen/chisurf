@@ -350,13 +350,20 @@ def test_residuals_are_masked_to_the_fit_range():
 
 
 def test_a_masked_residual_range_is_not_drawn_across():
-    """Residuals outside the fit window are NaN and must read as a gap (chiplot breaks lines at them)."""
-    from chisurf import chiplot as cp
+    """Residuals outside the fit window are NaN and must read as a gap: the plotted line keeps
+    the NaN (implot breaks a line there) rather than joining its neighbours."""
+    from emtk import im, implot
+    from emtk.testing import RecordingPainter
 
-    plot = cp.Panel()
     y = np.array([1.0, 2.0, np.nan, 4.0])
-    handle = plot.line(np.arange(y.size), y)
-    _, drawn = handle.get_data()
+    with im.frame(RecordingPainter(), (0, 0, 400, 300)):
+        im.begin("w")
+        implot.begin_plot("##gap", (380, 280))
+        implot.plot_line("w.res.", np.arange(y.size, dtype=float), y)
+        records = list(implot.gp.current_plot.records)
+        implot.end_plot()
+        im.end()
+    drawn = np.array([point[1] for point in records[0]["pts"]])
     assert np.isnan(drawn[2]) and np.isfinite(drawn[[0, 1, 3]]).all()
 
 

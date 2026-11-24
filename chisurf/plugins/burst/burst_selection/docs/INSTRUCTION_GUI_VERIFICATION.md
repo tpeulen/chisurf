@@ -15,7 +15,7 @@ the retained modern Qt surface; native controls have their own measured receipt.
 Visual verification complements the bounded source/binding tests. Several
 classes of issue need actual rendered states:
 
-- Plot rendering (chiplot)
+- Plot rendering (emtk.implot)
 - Layout overflow / clipping
 - Missing signal connections
 - Button/text visibility

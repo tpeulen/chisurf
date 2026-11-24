@@ -1,10 +1,9 @@
 """A fit window's right-click *Export image…* / *Export data as CSV…* write the panel, without Qt.
 
-The menu called the Qt wrapper's ``_on_export_image`` / ``_on_export_csv`` (a Qt file
-dialog), which a toolkit-free :class:`chisurf.chiplot.Panel` does not have: since the
-pages moved onto the chiplot core the two entries raised ``AttributeError``. They now ask
-with emtk's save dialog and write through the panel's own exporters (the image on emtk's
-CPU rasteriser). Run in a fresh interpreter, so Qt staying unloaded is measured.
+The menu once called a Qt wrapper's file dialog, which a toolkit-free plot does not have, and
+the two entries raised ``AttributeError``. They ask with emtk's save dialog and write through
+the plot's own exporters (:class:`chisurf.emtk.fit_pages.pages.native.Panel`; the image on
+emtk's CPU rasteriser). Run in a fresh interpreter, so Qt staying unloaded is measured.
 """
 
 from __future__ import annotations
@@ -23,11 +22,18 @@ def test_the_panel_menu_exports_write_files_without_qt(tmp_path):
         import sys
         import numpy as np
         from emtk.export import grab
-        from chisurf import chiplot as cp
+        from chisurf.emtk.fit_pages.pages import native
         from chisurf.emtk.fit_pages.surface import make_surface
 
-        panel = cp.Panel(title="decay")
-        panel.line(np.arange(40.0), np.exp(-np.arange(40.0) / 7.0) * 1e3, pen="orange", name="d")
+        trace = native.Trace("d", colour="#ffa500")
+        trace.set_data(np.arange(40.0), np.exp(-np.arange(40.0) / 7.0) * 1e3)
+
+        def render(size):
+            with native.plot("decay##decay", size) as shown:
+                if shown:
+                    native.draw([trace])
+
+        panel = native.Panel(render, lambda: native.trace_series([trace]))
         surface = make_surface()
         surface.add_page("decay", "Decay", lambda: None)
         for kind, name in (("image", "panel.png"), ("csv", "panel.csv")):

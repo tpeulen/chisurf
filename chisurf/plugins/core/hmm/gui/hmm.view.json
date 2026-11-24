@@ -1,5 +1,5 @@
 {
-  "_comment": "Generic hidden-Markov-model tool. AutoForm over HmmViewModel: a settings dock (trace files, state count, covariance type, EM controls) and a result dock with the trace + decoded path, the intensity histogram with the fitted emissions, dwell-time histograms, the state table, the transition matrix and the state-count scan. All plots go through the AutoForm plot section, which renders with chiplot.",
+  "_comment": "Generic hidden-Markov-model tool. AutoForm over HmmViewModel: a settings dock (trace files, state count, covariance type, EM controls) and a result dock with the trace + decoded path, the intensity histogram with the fitted emissions, dwell-time histograms, the state table, the transition matrix and the state-count scan. All plots go through the AutoForm plot section, which renders with emtk.implot.",
   "sections": [
     {
       "description": "Hidden Markov model analysis of binned traces: set up the model, fit it and inspect the trace and the states.",

@@ -9,8 +9,8 @@ the first time its tab is drawn and re-read from the fit when the server says
 the fit changed (:meth:`FitWindow.refresh`).
 
 Qt-free throughout: the surface, the page registry, the Code face and the page classes
-(:mod:`chisurf.emtk.fit_pages`, pages in :mod:`chisurf.emtk.fit_pages.pages`) draw through
-the toolkit-free chiplot core (:mod:`chisurf.chiplot`). The guard is
+(:mod:`chisurf.emtk.fit_pages`, pages in :mod:`chisurf.emtk.fit_pages.pages`) draw with
+``emtk.implot`` (:mod:`chisurf.emtk.fit_pages.pages.native`). The guard is
 ``test/native_emtk/test_fit_window_is_qt_free.py``.
 """
 

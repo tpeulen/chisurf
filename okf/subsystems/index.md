@@ -19,7 +19,7 @@
 * [Qt retirement (shell)](qt-retirement.md) - Parity ledger for moving the main window from Qt to one emtk surface: every Qt capability the shell uses, its emtk equivalent or gap, the allow-list by area, and the ordered slices.
 * [Fit window](fit-window.md) - A fit window's content (plot pages, tabs and regions, data table, report, Code face) is one emtk surface in the Qt MDI frame.
 * [Columnar store](columnar-store.md) - The typed, masked, dictionary-encoded table container underneath ChiSurf's tables, and the seam that converts to and from a data frame without pretending the two mean the same thing by "missing".
-* [Plotting (chiplot)](chiplot.md) - The single renderer-neutral 2-D plotting API every call site draws through, its backend contract, and the guard that keeps the rendering library behind it.
+* [Plotting (emtk.implot; chiplot retired)](chiplot.md) - How ChiSurf draws plots -- immediate mode with emtk.implot, fit-window pages through native.py -- the rules every plot follows, and the record of the retired chiplot layer.
 * [Tables (chitable)](gui-tables.md) - The shared model/view table family: sources, vectorised filtering, value colouring, column hiding and export.
 * [Porting a widget into chimol's chrome](chimol-ui-ports.md) - How the in-viewport control families were transcribed from Dear ImGui, ImGuiColorTextEdit and imgui_club, the scaffolder that makes the data half of the next port mechanical, and the Qt host that puts any of them in a form.
 * [Game engine (chigame)](chigame.md) - The shared 2-D game engine on WebGPU: scene, orthographic camera, instanced sprite/SDF batcher, a nine-action abstract controller, synthesised audio, and the AssetPack seam that makes the whole look and soundtrack swappable.

@@ -9,9 +9,9 @@ The surface is :class:`FitWindowSurface`, an :class:`emtk.app.ImApp`. Its pages
 are windows of an :class:`emtk.docking.DockManager`: tabs in one region by
 default, and a tab dragged onto a region's edge splits the window. Each page is
 a plot object; what it shows is read once by
-:func:`chisurf.emtk.fit_pages.pages.emtk_page.page_body` and drawn here with
-:func:`emtk.im.host_control`. A right click on a chiplot panel offers that
-panel's menu (export data or image, auto-range, the plot's own entries).
+:func:`chisurf.emtk.fit_pages.pages.emtk_page.page_body` and drawn here (in immediate mode, or a retained control through
+:func:`emtk.im.host_control`). A right click on a plot offers that plot's menu
+(export data or image, auto-range, the plot's own entries).
 
 Qt-free: importing this module imports neither Qt nor emtk.
 """
@@ -195,7 +195,7 @@ def _surface_class():
             self._draw_panel_menu(page)
 
         def _draw_panel_menu(self, page) -> None:
-            """The right-click menu of the chiplot panel that was clicked."""
+            """The right-click menu of the plot that was clicked."""
             if not im.begin_popup_context_item(f"##plot-menu-{page.key}"):
                 return
             panel = self._menu_panel
