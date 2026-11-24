@@ -391,12 +391,15 @@ class DistributionPlot(plotbase.Plot):
             # distribution and failed with ``KeyError: ''``.
             # The attribute "fit" names the fit itself (PDA's fit-level accessor).
             attr = d.get("attribute", "")
-            target = self.fit if attr == "fit" else model
-            try:
-                getattr(target, attr)
-                items.append(distribution_type)
-            except AttributeError:
-                pass
+            if attr == "fit":
+                if self.fit is not None:
+                    items.append(distribution_type)
+            else:
+                try:
+                    getattr(model, attr)
+                    items.append(distribution_type)
+                except AttributeError:
+                    pass
         return items
 
     @property
@@ -514,9 +517,9 @@ class DistributionPlot(plotbase.Plot):
         if self.residual_plot is not None:
             self.residual_plot.set_log(x=log_x, y=False)
         attr = ds.get("attribute", "")
-        target = self.fit if attr == "fit" else self.fit.model
+        target = self.fit if attr == "fit" else getattr(self.fit.model, attr)
         r = ds["accessor"](
-            getattr(target, attr), **ds.get("accessor_kwargs", {})
+            target, **ds.get("accessor_kwargs", {})
         )
 
         # Helper to drop curves with no finite support: an all-NaN or empty
