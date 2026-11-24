@@ -175,7 +175,7 @@ def library_version(module_name: str) -> str:
     """Identify the installed version of a library that does the computing.
 
     Used by :func:`algorithm_tag` for the compiled dependencies that hold the
-    estimator itself — a rebuilt ``fit2x`` or ``tttrlib`` changes the answer
+    estimator itself — a rebuilt ``decay_mle`` or ``tttrlib`` changes the answer
     without changing one line of chisurf.
 
     A module without a ``__version__`` falls back to the size and modification
@@ -229,7 +229,7 @@ def algorithm_tag(tool: str, version: int, *libraries: str) -> str:
     Returns
     -------
     str
-        e.g. ``"burst_mle/v1|fit2x=0.9.4|tttrlib=0.25.3"``.
+        e.g. ``"burst_mle/v1|decay_mle=0.9.4|tttrlib=0.25.3"``.
     """
     parts = [f"{tool}/v{int(version)}"]
     parts.extend(library_version(name) for name in libraries)

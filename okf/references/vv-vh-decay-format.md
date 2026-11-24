@@ -21,7 +21,7 @@ polarization-resolved TCSPC decay channels **concatenated into a single column**
 the parallel (VV) channel followed by the perpendicular (VH) channel, optionally a
 magic-angle (VM) channel. An optional `#`-prefixed footer carries key/value
 metadata (`format_version`, `channels`, `g_factor`, …). The two-channel VV/VH stack
-is the layout every `fit2x` maximum-likelihood estimator expects (see
+is the layout every MLE decay model expects (see
 [the fitting subsystem](/subsystems/fitting.md) and
 [data I/O](/subsystems/data-io.md)).
 

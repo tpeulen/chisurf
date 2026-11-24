@@ -1,6 +1,6 @@
-"""Tests for the shared tttrlib fit2x maximum-likelihood harness.
+"""Tests for the shared tttrlib MLE decay-model harness.
 
-See :mod:`chisurf.core.fluorescence.mle.fit2x`.
+See :mod:`chisurf.core.fluorescence.mle.decay_mle`.
 """
 
 import pathlib
@@ -14,12 +14,12 @@ import numpy as np
 import pytest
 
 from chisurf.core.fluorescence.mle import (
-    Fit2x,
-    Fit2xModel,
-    Fit2xSettings,
+    DecayMLE,
+    DecayMLEModel,
+    DecayMLESettings,
     assemble_vv_vh,
 )
-from chisurf.core.fluorescence.mle.fit2x import HAVE_TTTRLIB, parameter_names_of
+from chisurf.core.fluorescence.mle.decay_mle import HAVE_TTTRLIB, parameter_names_of
 
 
 def test_assemble_vv_vh_stacks_channels():
@@ -38,16 +38,16 @@ def test_assemble_vv_vh_length_mismatch_raises():
 
 def test_settings_validates_irf_and_defaults_background():
     irf = assemble_vv_vh(np.zeros(8), np.zeros(8))
-    s = Fit2xSettings(dt=0.032, period=32.0, irf=irf)
+    s = DecayMLESettings(dt=0.032, period=32.0, irf=irf)
     assert s.n_channels == 8
     assert s.background.shape == irf.shape
     assert np.all(s.background == 0.0)
     with pytest.raises(ValueError):  # odd-length (non-VV/VH) IRF
-        Fit2xSettings(dt=0.032, period=32.0, irf=np.zeros(7))
+        DecayMLESettings(dt=0.032, period=32.0, irf=np.zeros(7))
 
 
 # The detector-setup parser is shared by every MLE consumer, not just the
-# deprecated fit2x harness; its tests live in test_mle_setup.py.
+# deprecated MLE harness; its tests live in test_mle_setup.py.
 
 
 def test_settings_area_normalises_the_background():
@@ -58,19 +58,19 @@ def test_settings_area_normalises_the_background():
     # is protected in one place.
     irf = assemble_vv_vh(np.zeros(8), np.zeros(8))
     raw_bg = assemble_vv_vh(np.arange(1.0, 9.0), np.arange(1.0, 9.0))  # sums to 72
-    s = Fit2xSettings(dt=0.032, period=32.0, irf=irf, background=raw_bg)
+    s = DecayMLESettings(dt=0.032, period=32.0, irf=irf, background=raw_bg)
     assert s.background.sum() == pytest.approx(1.0)
     # shape preserved, relative pattern preserved
     np.testing.assert_allclose(s.background, raw_bg / raw_bg.sum())
     # an already-normalised background is left effectively unchanged
-    s2 = Fit2xSettings(dt=0.032, period=32.0, irf=irf, background=raw_bg / raw_bg.sum())
+    s2 = DecayMLESettings(dt=0.032, period=32.0, irf=irf, background=raw_bg / raw_bg.sum())
     assert s2.background.sum() == pytest.approx(1.0)
 
 
 def test_parameter_name_tables():
-    assert parameter_names_of(Fit2xModel.FIT23) == ("tau", "gamma", "r0", "rho")
-    assert parameter_names_of(Fit2xModel.FIT24)[0] == "tau1"
-    assert parameter_names_of(Fit2xModel.FIT25)[-1] == "gamma"
+    assert parameter_names_of(DecayMLEModel.FIT23) == ("tau", "gamma", "r0", "rho")
+    assert parameter_names_of(DecayMLEModel.FIT24)[0] == "tau1"
+    assert parameter_names_of(DecayMLEModel.FIT25)[-1] == "gamma"
 
 
 def _simulate_anisotropy_decay(n, dt, tau, rho, r0, n_photons, seed):
@@ -95,8 +95,8 @@ def test_fit23_recovers_lifetime():
     data, irf = _simulate_anisotropy_decay(
         n, dt, tau=3.2, rho=1.5, r0=0.38, n_photons=30000, seed=1
     )
-    settings = Fit2xSettings(dt=dt, period=32.0, irf=irf, g_factor=1.0)
-    fitter = Fit2x(settings, model=Fit2xModel.FIT23)
+    settings = DecayMLESettings(dt=dt, period=32.0, irf=irf, g_factor=1.0)
+    fitter = DecayMLE(settings, model=DecayMLEModel.FIT23)
     assert fitter.n_channels == n
     assert fitter.parameter_names == ("tau", "gamma", "r0", "rho")
 
@@ -124,10 +124,10 @@ def test_fit_many_is_general_and_matches_scalar_fits():
         n, dt, tau=3.0, rho=1.2, r0=0.38, n_photons=25000, seed=7
     )
     rows = np.vstack([data, data, data])  # 3 identical rows → identical fits
-    settings = Fit2xSettings(dt=dt, period=32.0, irf=irf, g_factor=1.0)
+    settings = DecayMLESettings(dt=dt, period=32.0, irf=irf, g_factor=1.0)
 
     # fit23: shape (n_rows, 4 params + 2I*)
-    f23 = Fit2x(settings, model=Fit2xModel.FIT23)
+    f23 = DecayMLE(settings, model=DecayMLEModel.FIT23)
     batch23 = f23.fit_many(rows, [2.0, 0.0, 0.38, 1.0], fixed=[0, 1, 1, 0])
     b23 = batch23.stacked
     assert b23.shape == (3, 5)
@@ -145,7 +145,7 @@ def test_fit_many_is_general_and_matches_scalar_fits():
     # kernel and returns 5 params + 2I*. (Convergence quality depends on the
     # data being bi-exponential; here we only pin that the batch path works and
     # is row-consistent — parity with the scalar fit is covered in tttrlib.)
-    f24 = Fit2x(settings, model=Fit2xModel.FIT24)
+    f24 = DecayMLE(settings, model=DecayMLEModel.FIT24)
     b24 = f24.fit_many(rows, [1.0, 0.0, 3.0, 0.5, 0.0], fixed=[0, 1, 0, 0, 1]).stacked
     assert b24.shape == (3, 6)
     assert np.allclose(b24[0], b24[1], equal_nan=True)
@@ -158,20 +158,20 @@ def test_fitter_is_reusable_across_calls():
     data, irf = _simulate_anisotropy_decay(
         n, dt, tau=2.0, rho=1.0, r0=0.38, n_photons=20000, seed=2
     )
-    settings = Fit2xSettings(dt=dt, period=32.0, irf=irf)
-    fitter = Fit2x(settings, model=Fit2xModel.FIT23)
+    settings = DecayMLESettings(dt=dt, period=32.0, irf=irf)
+    fitter = DecayMLE(settings, model=DecayMLEModel.FIT23)
     r1 = fitter.fit(data, initial_values=[1.5, 0.0, 0.38, 1.0], fixed=[0, 1, 1, 0])
     r2 = fitter.fit(data, initial_values=[3.0, 0.0, 0.38, 1.0], fixed=[0, 1, 1, 0])
     # Same fitter object, consistent estimate regardless of the start value.
     assert abs(r1.tau - r2.tau) < 0.2
 
 
-def _flat_irf_settings(n: int = 64, dt: float = 0.032) -> Fit2xSettings:
+def _flat_irf_settings(n: int = 64, dt: float = 0.032) -> DecayMLESettings:
     """Instrument settings with a narrow Gaussian IRF, for parity fixtures."""
     t = np.arange(n) * dt
     pulse = np.exp(-0.5 * ((t - 0.4) / 0.08) ** 2)
     pulse = pulse / pulse.sum()
-    return Fit2xSettings(dt=dt, period=n * dt, irf=assemble_vv_vh(pulse, pulse), g_factor=1.0)
+    return DecayMLESettings(dt=dt, period=n * dt, irf=assemble_vv_vh(pulse, pulse), g_factor=1.0)
 
 
 @pytest.mark.skipif(not HAVE_TTTRLIB, reason="tttrlib not available")
@@ -188,7 +188,7 @@ def test_batch_is_row_identical_to_the_per_row_loop_including_failures():
     """
     n, dt = 64, 0.032
     t = np.arange(n) * dt
-    fitter = Fit2x(_flat_irf_settings(n, dt), model=Fit2xModel.FIT23)
+    fitter = DecayMLE(_flat_irf_settings(n, dt), model=DecayMLEModel.FIT23)
     x0, fixed = [2.0, 0.01, 0.38, 1.0], [0, 0, 1, 1]
 
     decay = np.exp(-t / 3.0)
@@ -244,7 +244,7 @@ def test_batch_accepts_one_start_vector_per_row():
     """
     n, dt = 64, 0.032
     t = np.arange(n) * dt
-    fitter = Fit2x(_flat_irf_settings(n, dt), model=Fit2xModel.FIT23)
+    fitter = DecayMLE(_flat_irf_settings(n, dt), model=DecayMLEModel.FIT23)
     fixed = [0, 0, 1, 1]
 
     rows, starts = [], []
@@ -272,18 +272,20 @@ def _periodic_polarised_decay(n, dt, tau, rho, photons, seed):
     irf = assemble_vv_vh(pulse / pulse.sum(), pulse / pulse.sum())
     import tttrlib
 
-    model = np.zeros(2 * n)
-    tttrlib.DecayFit23.modelf(
-        np.array([tau, 0.0, 0.38, rho]), irf, np.zeros(2 * n), dt,
-        np.array([n * dt, 1.0, 0.0, 0.0, n - 1.0]), model,
-    )
+    setup = tttrlib.setup_vector("fit23", dt=dt, period=n * dt, g_factor=1.0, l1=0.0, l2=0.0,
+                                 convolution_stop=n - 1)
+    problem = tttrlib.DecayFitProblem(2, n, dt)
+    problem.irf = tttrlib.VectorDouble(irf.tolist())
+    problem.background = tttrlib.VectorDouble([0.0] * (2 * n))
+    model = np.asarray(tttrlib.DecayFit2("fit23", setup, irf.tolist()).model_curve(
+        [tau, 0.0, 0.38, rho], problem), dtype=float)
     model *= photons / model.sum()
     return np.random.default_rng(seed).poisson(model).astype(float), irf
 
 
 @pytest.mark.skipif(not HAVE_TTTRLIB, reason="tttrlib not available")
 def test_the_fit_window_is_a_window_not_zeros():
-    """fit2x normalises its model over every bin it is given: data merely zeroed past the window
+    """The MLE decay models normalise their model over every bin it is given: data merely zeroed past the window
     read as observed zeros, the model's tail is pushed into the window and the fit bends. With
     ``fit_window`` the model and the data share the window (a 4 ns decay cut at 18 ns of a 40 ns
     period: tau and a flat residual, chi2_r ~ 1)."""
@@ -295,8 +297,8 @@ def test_the_fit_window_is_a_window_not_zeros():
     x0, fixed = [3.0, 0.0, 0.38, 0.2], [0, 1, 1, 1]
 
     def fitted(window):
-        settings = Fit2xSettings(dt=dt, period=n * dt, irf=irf, fit_window=window)
-        res = Fit2x(settings, model=Fit2xModel.FIT23).fit(cut, x0, fixed, include_model=True)
+        settings = DecayMLESettings(dt=dt, period=n * dt, irf=irf, fit_window=window)
+        res = DecayMLE(settings, model=DecayMLEModel.FIT23).fit(cut, x0, fixed, include_model=True)
         assert res.model_curve.shape == (2 * n,)
         inside = np.zeros(2 * n, dtype=bool)
         inside[lo:hi] = inside[n + lo : n + hi] = True

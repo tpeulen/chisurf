@@ -149,7 +149,7 @@
             "Bi-exponential (fit24)",
             "Lifetime selection (fit25)"
           ],
-          "description": "Per-pixel fit2x estimator. fit23 = one lifetime + anisotropy; fit24 = bi-exponential; fit25 = pick the best of four fixed lifetimes. The tau map is x[0] for every model."
+          "description": "Per-pixel MLE decay model. fit23 = one lifetime + anisotropy; fit24 = bi-exponential; fit25 = pick the best of four fixed lifetimes. The tau map is x[0] for every model."
         },
         {
           "type": "panel",

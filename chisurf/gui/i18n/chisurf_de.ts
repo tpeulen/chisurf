@@ -78312,6 +78312,10 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <source>Quit {app}?</source>
             <translation>{app} beenden?</translation>
         </message>
+        <message>
+            <source>Per-pixel MLE decay model. fit23 = one lifetime + anisotropy; fit24 = bi-exponential; fit25 = pick the best of four fixed lifetimes. The tau map is x[0] for every model.</source>
+            <translation>Pixelweises MLE-Zerfallsmodell. fit23 = eine Lebensdauer + Anisotropie; fit24 = biexponentiell; fit25 = die beste von vier festen Lebensdauern wählen. Die tau-Karte ist für jedes Modell x[0].</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

@@ -4,7 +4,7 @@ See :mod:`chisurf.core.fluorescence.mle.setup`. This is the one place that turns
 a detector-definition payload into fit inputs, so the polarisation split and the
 correction handling are pinned here rather than in any single consumer.
 
-(Split out of ``test_mle_fit2x.py``: that suite covers the deprecated fit2x
+(Split out of ``test_decay_mle.py``: that suite covers the deprecated MLE
 harness, whereas the parser is shared by every MLE consumer.)
 """
 

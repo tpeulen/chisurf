@@ -86,19 +86,19 @@ def _build_fitter(cfg):
     """Build the estimator for this detector's configuration.
 
     The batch worker and the interactive preview build through the same
-    ``Fit2x`` facade, so batch results match the live preview by construction
+    ``DecayMLE`` facade, so batch results match the live preview by construction
     rather than by both of them independently reproducing the same setup. The
     facade also area-normalises the background, so gamma is a true 0..1 fraction
     (see okf/subsystems/mle-lifetime-fitting.md); it is no longer done here.
     """
-    from chisurf.core.fluorescence.mle.fit2x import (
-        Fit2x,
-        Fit2xModel,
-        Fit2xSettings,
+    from chisurf.core.fluorescence.mle.decay_mle import (
+        DecayMLE,
+        DecayMLEModel,
+        DecayMLESettings,
     )
 
-    return Fit2x(
-        Fit2xSettings(
+    return DecayMLE(
+        DecayMLESettings(
             dt=float(cfg["dt"]),
             irf=np.asarray(cfg["irf"], dtype=np.float64),
             background=np.asarray(cfg["bg"], dtype=np.float64),
@@ -110,7 +110,7 @@ def _build_fitter(cfg):
             soft_bifl_scatter=bool(cfg["BIFL_scatter"]),
             fit_window=cfg.get("fit_window"),
         ),
-        model=Fit2xModel(cfg.get("model", "fit23")),
+        model=DecayMLEModel(cfg.get("model", "fit23")),
     )
 
 
@@ -289,7 +289,7 @@ def _record(fname, det, color, cfg, x, two_istar, cp_sum, cs_sum, state=None, ex
 
 
 
-# -- the fit of every burst: Fit2x.fit_many on threads ---------------------------------------- #
+# -- the fit of every burst: DecayMLE.fit_many on threads ---------------------------------------- #
 #: Bursts per ``fit_many`` call. Under tttrlib's 1024 rows its batch runs on the calling thread,
 #: so the threads of :func:`fit_jobs` are the only ones (as many as ``fit_workers()``), and a
 #: chunk is about 0.8 s of fit23 at 3 ms a fit: Stop and the progress bar answer within that.
@@ -441,7 +441,7 @@ def fit_jobs(jobs: list[BurstJob], threads: int = 1, *, should_stop=None, progre
     """Fit every burst of every job and detector: one row per ``(burst, detector)``, in job and
     burst order, a state split's columns in the same row.
 
-    The fits are ``Fit2x.fit_many`` calls of :data:`CHUNK_ROWS` bursts on *threads* threads (the
+    The fits are ``DecayMLE.fit_many`` calls of :data:`CHUNK_ROWS` bursts on *threads* threads (the
     call releases the GIL, so the threads fit in parallel in one process: no worker processes,
     shared memory or pickling). *should_stop()* is read as each chunk finishes (then
     :class:`InterruptedError`); *progress(done, total)* counts bursts. A chunk that raises is
@@ -599,4 +599,4 @@ def pool_states_worker(args):
 
 def warm() -> None:
     """Load the fit's imports in a fresh worker, so the first real chunk does not pay for them."""
-    from chisurf.core.fluorescence.mle.fit2x import Fit2x  # noqa: F401
+    from chisurf.core.fluorescence.mle.decay_mle import DecayMLE  # noqa: F401

@@ -460,7 +460,7 @@ def _poll(call, pipe, should_stop=None, progress=None, every: float = 0.05):
 
 def _fit_entry(det: str, cfg: dict, n: int, shift: int, timing) -> tuple[dict, typing.Any]:
     """The pipeline's fit entry of *det* (``batch_config`` + ``half_len`` etc.), and the facade
-    ``Fit2x`` it reproduces (``None`` for the tail fit)."""
+    ``DecayMLE`` it reproduces (``None`` for the tail fit)."""
     import tttrlib
 
     from chisurf.plugins.burst.burst_mle_analysis._mp_worker import _build_fitter

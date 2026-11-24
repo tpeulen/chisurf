@@ -328,7 +328,7 @@ def stages(out: Path, settings: Path, data: Path, recipe_path: Path, batch: int 
         raise SystemExit("bench invalid: run_batch fitted no burst")
     with stage("mle: export_results"):
         session.export_results()
-    # raw fit2x on the same decays: one C++ call for many bursts vs the per-burst Python loop
+    # raw decay MLE on the same decays: one C++ call for many bursts vs the per-burst Python loop
     det = next(iter(session.detectors))
     cfg = session.batch_config(det)
     half = max(1, cfg["irf"].size // 2)
@@ -352,10 +352,10 @@ def stages(out: Path, settings: Path, data: Path, recipe_path: Path, batch: int 
     cfg["dt"], cfg["period"] = session.timing_ns(photons, binning)
     fitter = worker._build_fitter(cfg)
     rows_fit = decays[decays.sum(1) >= int(cfg["min_photons"])][:5000]
-    with stage(f"raw: fit2x per-burst loop ({len(rows_fit)} decays, 1 core)", profile=False):
+    with stage(f"raw: decay MLE per-burst loop ({len(rows_fit)} decays, 1 core)", profile=False):
         for row in rows_fit:
             fitter(data=row, initial_values=cfg["x0"], fixed=cfg["fixed"])
-    with stage(f"raw: fit2x fit_many ({len(rows_fit)} decays, one call)", profile=False):
+    with stage(f"raw: decay MLE fit_many ({len(rows_fit)} decays, one call)", profile=False):
         fitter.fit_many(rows_fit, cfg["x0"], fixed=cfg["fixed"])
     with stage("write the recipe and report"):
         ms.write_recipe(ptu, calibration, folder, runs=[run])

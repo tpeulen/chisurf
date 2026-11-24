@@ -31,7 +31,7 @@ class PixelMleSettings:
     irf_shift: int = 0
 
     # Fit model + initial / fixed
-    #: fit2x estimator to run per pixel: "fit23" | "fit24" | "fit25".
+    #: MLE decay model to run per pixel: "fit23" | "fit24" | "fit25".
     fit_model: str = "fit23"
     #: Model-generic start vector / fixed mask (ordered as the estimator's free
     #: parameters). When None the fit23 tau/gamma/r0/rho fields are used.

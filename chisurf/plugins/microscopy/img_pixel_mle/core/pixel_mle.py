@@ -3,7 +3,7 @@
 Reads a confocal TTTR image (`tttrlib.CLSMImage`), builds a per-pixel
 polarisation-resolved micro-time histogram in the "VV/VH" layout, and fits a
 single fluorescence lifetime + anisotropy per pixel by Poisson maximum
-likelihood through the shared :class:`chisurf.core.fluorescence.mle.Fit2x`
+likelihood through the shared :class:`chisurf.core.fluorescence.mle.DecayMLE`
 harness (tttrlib `Fit23`, the Maus-2001 ``2I*`` estimator).
 
 Two throughput optimisations over the naive per-pixel Python loop:
@@ -34,8 +34,8 @@ from typing import Any
 import numpy as np
 
 from chisurf.core.datastore import store_from_arrays
-from chisurf.core.fluorescence.mle import Fit2xModel, Fit2xSettings
-from chisurf.core.fluorescence.mle.fit2x import parameter_names_of
+from chisurf.core.fluorescence.mle import DecayMLEModel, DecayMLESettings
+from chisurf.core.fluorescence.mle.decay_mle import parameter_names_of
 from chisurf.core.fluorescence.mle.parallel import fit_matrix_threaded
 
 logger = logging.getLogger(__name__)
@@ -62,7 +62,7 @@ def result_column_schemas() -> dict:
     Returns
     -------
     dict
-        Model key (``Fit2xModel.name.lower()``) -> ``{"columns": [...]}``.
+        Model key (``DecayMLEModel.name.lower()``) -> ``{"columns": [...]}``.
     """
     global _RESULT_SCHEMAS
     if _RESULT_SCHEMAS is None:
@@ -145,7 +145,7 @@ class PixelMleSettings:
     micro_time_stop: int | None = None
     min_photons: int = 20
     stack_frames: bool = False
-    #: Which fit2x estimator to run per pixel (``"fit23"``/``"fit24"``/``"fit25"``).
+    #: Which MLE decay model to run per pixel (``"fit23"``/``"fit24"``/``"fit25"``).
     fit_model: str = "fit23"
     #: Model-generic start vector / fixed mask, ordered as the estimator's free
     #: parameters (:func:`parameter_names_of`). When ``None`` the fit23 ``tau``/``gamma``/
@@ -210,8 +210,8 @@ class PixelMleResult:
     n_pixels_fit: int
 
 
-def _fit2x_settings_kwargs(s: PixelMleSettings, dt: float) -> dict:
-    """Picklable kwargs to reconstruct the :class:`Fit2xSettings` in a worker."""
+def _decay_mle_settings_kwargs(s: PixelMleSettings, dt: float) -> dict:
+    """Picklable kwargs to reconstruct the :class:`DecayMLESettings` in a worker."""
     return dict(
         dt=float(dt),
         period=float(s.period),
@@ -235,7 +235,7 @@ def _initial_and_fixed(s: PixelMleSettings) -> tuple[np.ndarray, np.ndarray]:
     otherwise falls back to the fit23 ``tau``/``gamma``/``r0``/``rho`` fields so
     existing fit23 callers keep working unchanged.
     """
-    names = parameter_names_of(Fit2xModel(s.fit_model))
+    names = parameter_names_of(DecayMLEModel(s.fit_model))
     if s.initial_values is not None:
         x0 = np.asarray(s.initial_values, dtype=np.float64)
         fixed = (
@@ -306,9 +306,9 @@ def _extract_vv_vh_loop(clsm_p, clsm_s, tttr, binning, start, stop, n_channels):
 
 
 def _fit_rows(vv_vh, rows, settings, dt, n_workers):
-    """Fit the selected pixel rows using the threaded batch fit2x path."""
+    """Fit the selected pixel rows using the threaded batch MLE path."""
     x0, fixed = _initial_and_fixed(settings)
-    fit_settings = Fit2xSettings(**_fit2x_settings_kwargs(settings, dt))
+    fit_settings = DecayMLESettings(**_decay_mle_settings_kwargs(settings, dt))
     return fit_matrix_threaded(
         vv_vh,
         rows,
@@ -316,7 +316,7 @@ def _fit_rows(vv_vh, rows, settings, dt, n_workers):
         x0,
         fixed,
         n_workers,
-        model=Fit2xModel(settings.fit_model),
+        model=DecayMLEModel(settings.fit_model),
     )
 
 
@@ -409,7 +409,7 @@ def fit_pixel_lifetimes(
         fit_rows = fit_rows[np.tile(inside, n_frames)[fit_rows]]
 
     # Run the fits (serial or across processes).
-    model = Fit2xModel(settings.fit_model)
+    model = DecayMLEModel(settings.fit_model)
     names = parameter_names_of(model)
     n_workers = _resolve_workers(settings.n_workers)
     if len(fit_rows) < _MIN_ROWS_FOR_THREADS:
@@ -428,7 +428,7 @@ def fit_pixel_lifetimes(
     flat_rho = rho_map.reshape(-1)
     if len(fit_rows):
         flat_tau[fit_rows] = params[:, 0]
-        if model is Fit2xModel.FIT23:
+        if model is DecayMLEModel.FIT23:
             flat_rho[fit_rows] = params[:, 3]
 
     coords = np.indices((n_frames, n_lines, n_pixel)).reshape(3, -1)

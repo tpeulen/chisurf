@@ -27,7 +27,7 @@ from typing import NamedTuple
 import numpy as np
 
 from chisurf.core.datastore import numeric_column, row_count, write_csv_table
-from chisurf.core.fluorescence.mle.fit2x import Fit2xModel, parameter_names_of
+from chisurf.core.fluorescence.mle.decay_mle import DecayMLEModel, parameter_names_of
 from chisurf.core.roi import ROI
 from chisurf.plugins.microscopy.mle_common.base import MleObserverMixin, scalar
 
@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 
 _VIEW_JSON = pathlib.Path(__file__).parent / "pixel_mle.view.json"
 
-#: Selectable fit2x estimators and their combo labels.
+#: Selectable MLE decay models and their combo labels.
 _FIT_MODELS = ("fit23", "fit24", "fit25")
 _FIT_MODEL_LABELS = (
     "Single lifetime + anisotropy (fit23)",
@@ -47,7 +47,7 @@ _FIT_MODEL_LABELS = (
 
 
 class _ParamMeta(NamedTuple):
-    """Label, start value and bounds of one fit2x parameter."""
+    """Label, start value and bounds of one MLE decay-model parameter."""
 
     label: str
     default: float
@@ -98,7 +98,7 @@ class PixelMleViewModel(MleObserverMixin):
         self.files: list[str] = []
         self.irf_files: list[str] = []
         self.settings = ApiSettings()
-        #: Selected fit2x estimator and per-model (start-vector, fixed-mask) state.
+        #: Selected MLE decay model and per-model (start-vector, fixed-mask) state.
         self._fit_model: str = "fit23"
         self._model_params: dict[str, tuple[list[float], list[int]]] = {}
         self.status_text: str = ""
@@ -178,7 +178,7 @@ class PixelMleViewModel(MleObserverMixin):
             "label": "Fit model",
             "options": list(_FIT_MODELS),
             "labels": list(_FIT_MODEL_LABELS),
-            "description": "Per-pixel fit2x estimator. fit23 = one lifetime + "
+            "description": "Per-pixel MLE decay model. fit23 = one lifetime + "
             "anisotropy; fit24 = bi-exponential; fit25 = pick the "
             "best of four fixed lifetimes. The τ map is x[0] for "
             "every model.",
@@ -186,7 +186,7 @@ class PixelMleViewModel(MleObserverMixin):
 
     def _fit_param_panel_dict(self) -> dict:
         """Build a value/fix row per free parameter of the selected model."""
-        names = parameter_names_of(Fit2xModel(self._fit_model))
+        names = parameter_names_of(DecayMLEModel(self._fit_model))
         sections = []
         for i, nm in enumerate(names):
             meta = _param_meta(nm)
@@ -221,7 +221,7 @@ class PixelMleViewModel(MleObserverMixin):
     # ── fit-model selection ──
     @property
     def fit_model(self) -> str:
-        """The selected fit2x estimator (``"fit23"``/``"fit24"``/``"fit25"``)."""
+        """The selected MLE decay model (``"fit23"``/``"fit24"``/``"fit25"``)."""
         return self._fit_model
 
     @fit_model.setter
@@ -237,7 +237,7 @@ class PixelMleViewModel(MleObserverMixin):
     def _ensure_model_params(self, model: str) -> tuple[list[float], list[int]]:
         """Return the (start-vector, fixed-mask) lists for *model*, seeded on first use."""
         if model not in self._model_params:
-            names = parameter_names_of(Fit2xModel(model))
+            names = parameter_names_of(DecayMLEModel(model))
             x0 = [_param_meta(n).default for n in names]
             fx = list(_MODEL_FIXED_DEFAULT.get(model, [0] * len(names)))
             if len(fx) != len(names):

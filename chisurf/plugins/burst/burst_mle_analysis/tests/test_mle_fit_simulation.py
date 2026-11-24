@@ -18,17 +18,17 @@ import numpy as np
 import pytest
 import tttrlib
 
-from chisurf.core.fluorescence.mle.fit2x import (
-    Fit2x,
-    Fit2xModel,
-    Fit2xSettings,
+from chisurf.core.fluorescence.mle.decay_mle import (
+    DecayMLE,
+    DecayMLEModel,
+    DecayMLESettings,
 )
 
 
 def _fitter(irf, bg, dt, period):
     """The estimator under test, built through the same seam chisurf uses."""
-    return Fit2x(
-        Fit2xSettings(
+    return DecayMLE(
+        DecayMLESettings(
             dt=dt,
             period=period,
             irf=irf,
@@ -38,7 +38,7 @@ def _fitter(irf, bg, dt, period):
             l2=0.0,
             soft_bifl_scatter=False,
         ),
-        model=Fit2xModel.FIT23,
+        model=DecayMLEModel.FIT23,
     )
 
 

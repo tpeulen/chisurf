@@ -83,7 +83,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Micro-time binning | `micro_time_binning` | int |  | 1 … 100000 | Integer down-binning of the micro-time axis before fitting. |
 | Min photons | `min_photons` | int |  | 1 … 10000000 | Pixels with fewer photons in the fit window are not fitted. |
 | Region | `roi_path` | str |  |  | Optional region confining the fit to part of the frame — regions saved in CLSM Draw (.json), a Cellpose segmentation (_seg.npy), a label image or a binary mask. Leave empty to fit the whole frame. |
-| Fit model | `fit_model` | choice |  | choices: fit23, fit24, fit25 | Per-pixel fit2x estimator. fit23 = one lifetime + anisotropy; fit24 = bi-exponential; fit25 = pick the best of four fixed lifetimes. The tau map is x[0] for every model. |
+| Fit model | `fit_model` | choice |  | choices: fit23, fit24, fit25 | Per-pixel MLE decay model. fit23 = one lifetime + anisotropy; fit24 = bi-exponential; fit25 = pick the best of four fixed lifetimes. The tau map is x[0] for every model. |
 
 ### Fit parameters (fit23)
 

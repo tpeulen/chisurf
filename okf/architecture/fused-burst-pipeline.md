@@ -149,7 +149,7 @@ histogram has a fixed size (no 12 M float array to partition).
 tail estimate per decay group, for every burst over the photon floor, on `n_threads` threads. Each
 worker densifies one CSR row into its private `DecayFitProblem` (the VV gate, the VH gate rolled by
 the shift, cut at the fit window's stop and zeroed before its start, as `decay_rows` and
-`Fit2xSettings.to_fitted` do), so the dense `(n_bursts, 2n)` matrix never exists. A per-burst
+`DecayMLESettings.to_fitted` do), so the dense `(n_bursts, 2n)` matrix never exists. A per-burst
 background (one pattern per burst) and per-burst start values are accepted. The results are
 columns: parameters, 2I*, the model's result vector, and the rejection code of
 `_mp_worker.reject_reason` (1 too few photons, 2 not converged, 3 not finite, 4 tau under half a

@@ -68,22 +68,22 @@ def test_the_spot_finder_reproduces_the_old_segmentation_exactly():
 
 def test_the_estimator_returns_the_same_parameters_for_the_same_histograms():
     """The other half: the fit itself is untouched, and this is what says so."""
-    from chisurf.core.fluorescence.mle import Fit2x, Fit2xModel, Fit2xSettings
+    from chisurf.core.fluorescence.mle import DecayMLE, DecayMLEModel, DecayMLESettings
 
     irf = _column(_read_csv("irf.csv"), "irf")
     histograms = _read_csv("vv_vh.csv")
     acquisition = _read_csv("acquisition.csv")
     expected = _read_csv("molecules.csv")
 
-    fit2x = Fit2x(
-        Fit2xSettings(
+    fitter = DecayMLE(
+        DecayMLESettings(
             dt=float(_column(acquisition, "dt")[0]),
             period=float(_column(acquisition, "period")[0]),
             irf=np.ascontiguousarray(irf, dtype=np.float64),
             g_factor=1.0,
             p2s_twoIstar=True,
         ),
-        model=Fit2xModel.FIT23,
+        model=DecayMLEModel.FIT23,
     )
     x0 = np.array([2.0, 0.0, 0.38, 1.0])
     fixed = np.array([0, 0, 1, 1], dtype=np.int16)
@@ -91,7 +91,7 @@ def test_the_estimator_returns_the_same_parameters_for_the_same_histograms():
     taus = _column(expected, "tau")
     for index, name in enumerate(column_names(histograms)):
         vv_vh = np.asarray(column_values(histograms, index), dtype=float)
-        result = fit2x.fit(vv_vh, initial_values=x0, fixed=fixed)
+        result = fitter.fit(vv_vh, initial_values=x0, fixed=fixed)
         # The tolerance guards the *estimator*, not the build: a changed model,
         # a changed objective or a changed start vector moves tau by percent.
         # ``rel=1e-9`` instead pinned the last bits of a nonlinear optimiser's

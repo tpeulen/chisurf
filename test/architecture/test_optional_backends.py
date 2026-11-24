@@ -33,7 +33,7 @@ tttrlib = pytest.importorskip("tttrlib")
 #: silently selects a slow path, so each one is a place this can happen again.
 TTTRLIB_BACKENDS = [
     ("chisurf.plugins.burst.burst_h2mm.core.h2mm_tttrlib", "HAVE_TTTRLIB", "HMM"),
-    ("chisurf.core.fluorescence.mle.fit2x", "HAVE_TTTRLIB", "TTTR"),
+    ("chisurf.core.fluorescence.mle.decay_mle", "HAVE_TTTRLIB", "TTTR"),
 ]
 
 

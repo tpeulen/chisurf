@@ -636,7 +636,7 @@ def _fit(calibration: Calibration, run: Path, should_stop, progress, workers=Non
                 session.bg_np[det] = np.asarray(pattern["bg"], dtype=float)
         session.select_background()
     _check(should_stop)
-    # the fit's threads (Fit2x.fit_many, in this process): all of the batch's cores for a sample
+    # the fit's threads (DecayMLE.fit_many, in this process): all of the batch's cores for a sample
     # analysed here, one inside a pool worker (analyse_task)
     session.run_batch(progress=progress, should_stop=should_stop, max_workers=workers)
     _check(should_stop)

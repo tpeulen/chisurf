@@ -9,7 +9,7 @@ import threading
 import numpy as np
 import pytest
 
-from chisurf.core.fluorescence.mle.fit2x import parameter_names_of
+from chisurf.core.fluorescence.mle.decay_mle import parameter_names_of
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.burst.burst_mle_analysis import engine, state_split
 from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel

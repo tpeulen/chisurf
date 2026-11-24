@@ -78450,6 +78450,10 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>Quit {app}?</source>
             <translation>Quitter {app} ?</translation>
         </message>
+        <message>
+            <source>Per-pixel MLE decay model. fit23 = one lifetime + anisotropy; fit24 = bi-exponential; fit25 = pick the best of four fixed lifetimes. The tau map is x[0] for every model.</source>
+            <translation>Modèle de déclin MLE par pixel. fit23 = une durée de vie + anisotropie ; fit24 = bi-exponentielle ; fit25 = choisit la meilleure parmi quatre durées de vie fixes. La carte de tau est x[0] pour chaque modèle.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

@@ -12,7 +12,7 @@ The plugin follows the client-server / Qt-free-core standard:
   `segment_molecules` (watershed segmentation), `build_irf_vv_vh` /
   `compute_g_factor` (IRF preparation), and `fit_regions` /
   `fit_regions_from_files` build a per-molecule VV/VH histogram and fit it
-  through the shared `chisurf.core.fluorescence.mle.Fit2x` harness. Returns a
+  through the shared `chisurf.core.fluorescence.mle.DecayMLE` harness. Returns a
   `RegionMleResult` (per-molecule `DataFrame`, label + intensity images,
   centroids) — no Qt, no plotting, no subprocess.
 - **`api/`** — transport dataclasses (`RegionMleSettings`/`Request`/`Result`)

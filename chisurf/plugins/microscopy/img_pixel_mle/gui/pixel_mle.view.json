@@ -1,5 +1,5 @@
 {
-  "_comment": "Pixel-wise FLIM MLE tool. AutoForm over PixelMleViewModel: an Analysis dock (CLSM + IRF file lists, VV/VH channels, fit window, IRF prep, background, engine + worker threads, Run button) plus a result dock showing the fitted lifetime (tau) map. The fit-model combo + per-model parameter rows are injected by PixelMleViewModel.view_spec (fit23/24/25); each pixel is fitted by Poisson MLE through the shared fit2x harness.",
+  "_comment": "Pixel-wise FLIM MLE tool. AutoForm over PixelMleViewModel: an Analysis dock (CLSM + IRF file lists, VV/VH channels, fit window, IRF prep, background, engine + worker threads, Run button) plus a result dock showing the fitted lifetime (tau) map. The fit-model combo + per-model parameter rows are injected by PixelMleViewModel.view_spec (fit23/24/25); each pixel is fitted by Poisson MLE through the shared DecayMLE harness.",
   "sections": [
     {
       "type": "dock_area",

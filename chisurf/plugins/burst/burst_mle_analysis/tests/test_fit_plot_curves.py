@@ -4,9 +4,9 @@
 wherever the BH smFRET DNA files are absent. That gap let a real regression
 ship: the plot read ``self.fit.data`` and
 ``self.fit.model``, attributes the *old* per-estimator tttrlib fitter carried.
-The migrated ``Fit2x`` facade is reusable and holds no per-fit state, so those
+The migrated ``DecayMLE`` facade is reusable and holds no per-fit state, so those
 attributes no longer exist and the tool raised
-``AttributeError: 'Fit2x' object has no attribute 'data'`` the moment anyone hit
+``AttributeError: 'DecayMLE' object has no attribute 'data'`` the moment anyone hit
 auto-optimise.
 
 These tests need no files: they pin the contract the plot depends on — that a
@@ -21,11 +21,11 @@ import pathlib
 import numpy as np
 import pytest
 
-from chisurf.core.fluorescence.mle.fit2x import (
+from chisurf.core.fluorescence.mle.decay_mle import (
     HAVE_TTTRLIB,
-    Fit2x,
-    Fit2xModel,
-    Fit2xSettings,
+    DecayMLE,
+    DecayMLEModel,
+    DecayMLESettings,
 )
 
 pytestmark = pytest.mark.skipif(not HAVE_TTTRLIB, reason="tttrlib is required")
@@ -35,11 +35,11 @@ DT = 0.032
 PERIOD = 32.0
 
 
-def _settings() -> Fit2xSettings:
+def _settings() -> DecayMLESettings:
     t = np.arange(N) * DT
     irf = np.exp(-0.5 * ((t - 0.3) / 0.05) ** 2)
     irf = irf / irf.sum()
-    return Fit2xSettings(
+    return DecayMLESettings(
         dt=DT,
         period=PERIOD,
         irf=np.concatenate([irf, irf]),
@@ -49,7 +49,7 @@ def _settings() -> Fit2xSettings:
     )
 
 
-def _decay(settings: Fit2xSettings, total: int = 40000) -> np.ndarray:
+def _decay(settings: DecayMLESettings, total: int = 40000) -> np.ndarray:
     """A decay drawn from the model itself, so the fit has something to find."""
     t = np.arange(N) * DT
     half = np.convolve(np.exp(-t / 2.0), settings.irf[:N])[:N]
@@ -61,7 +61,7 @@ def _decay(settings: Fit2xSettings, total: int = 40000) -> np.ndarray:
 def test_a_fit_returns_the_model_curve_it_computed():
     """What the tool plots comes from the *result*, not from the fitter."""
     settings = _settings()
-    fitter = Fit2x(settings, model=Fit2xModel.FIT23)
+    fitter = DecayMLE(settings, model=DecayMLEModel.FIT23)
     data = _decay(settings)
 
     result = fitter.fit(
@@ -80,7 +80,7 @@ def test_a_fit_returns_the_model_curve_it_computed():
 def test_the_fitter_exposes_no_per_fit_state():
     """Pins *why* the plot must read the result — and a trap in doing so.
 
-    ``Fit2x`` is built once and reused for many decays, so it deliberately
+    ``DecayMLE`` is built once and reused for many decays, so it deliberately
     carries neither the data nor the curve of the last fit. Reading them off the
     fitter is reading state that does not exist, and would be reading the
     *previous* decay's curves if it did.
@@ -91,16 +91,16 @@ def test_the_fitter_exposes_no_per_fit_state():
     fixes the loud half and is left with an enum where a curve should be, which
     surfaces much further downstream.
     """
-    fitter = Fit2x(_settings(), model=Fit2xModel.FIT23)
+    fitter = DecayMLE(_settings(), model=DecayMLEModel.FIT23)
     assert not hasattr(fitter, "data")
-    assert fitter.model is Fit2xModel.FIT23  # a model *kind*, never a curve
+    assert fitter.model is DecayMLEModel.FIT23  # a model *kind*, never a curve
     assert not isinstance(fitter.model, np.ndarray)
 
 
 def test_the_model_curve_is_omitted_unless_asked_for():
     """It costs a copy per fit, so a batch does not pay for it."""
     settings = _settings()
-    fitter = Fit2x(settings, model=Fit2xModel.FIT23)
+    fitter = DecayMLE(settings, model=DecayMLEModel.FIT23)
     result = fitter.fit(
         _decay(settings), initial_values=[2.0, 0.0, 0.38, 1.2], fixed=[0, -1, -1, -1]
     )
@@ -110,7 +110,7 @@ def test_the_model_curve_is_omitted_unless_asked_for():
 def test_residuals_can_be_formed_from_data_and_model():
     """The arithmetic of the residual panel, on aligned arrays."""
     settings = _settings()
-    fitter = Fit2x(settings, model=Fit2xModel.FIT23)
+    fitter = DecayMLE(settings, model=DecayMLEModel.FIT23)
     data = _decay(settings)
     result = fitter.fit(
         data,
@@ -160,8 +160,8 @@ def _sources():
 def test_no_burst_mle_code_reads_curves_off_the_fitter():
     """A guard for the whole class of bug, not one call site.
 
-    This was fixed twice and missed twice, because ``Fit2x.data`` raises while
-    ``Fit2x.model`` silently returns the estimator *kind* — so a grep for the
+    This was fixed twice and missed twice, because ``DecayMLE.data`` raises while
+    ``DecayMLE.model`` silently returns the estimator *kind* — so a grep for the
     crash finds one site and leaves the other, and ``getattr(self.fit, "model",
     [])`` is worse still: the default never fires and numpy is handed an enum.
 
@@ -189,8 +189,8 @@ def test_a_result_is_read_by_name_and_not_subscripted():
 
     ``update_fit_ui`` subscripted ``res`` — ``res['x']``, ``'twoIstar' in
     res`` — which the estimators stopped returning when the typed
-    :class:`Fit2xResult` replaced the dict. Every fit therefore raised
-    ``'Fit2xResult' object is not subscriptable`` on the line *after* the plot
+    :class:`DecayMLEResult` replaced the dict. Every fit therefore raised
+    ``'DecayMLEResult' object is not subscriptable`` on the line *after* the plot
     was drawn, so the curves updated and the numbers beside them did not.
 
     It also read the anisotropies from ``x[6]``/``x[7]``. Those slots do not
@@ -199,7 +199,7 @@ def test_a_result_is_read_by_name_and_not_subscripted():
     them positionally is what the split was meant to stop.
     """
     settings = _settings()
-    fitter = Fit2x(settings, model=Fit2xModel.FIT23)
+    fitter = DecayMLE(settings, model=DecayMLEModel.FIT23)
     result = fitter.fit(
         _decay(settings),
         initial_values=[2.0, 0.0, 0.38, 1.2],
@@ -235,6 +235,6 @@ def test_burst_mle_code_does_not_subscript_a_fit_result():
                 offenders.append(f"{name}:{n}: {line.strip()}")
 
     assert not offenders, (
-        "a Fit2xResult is read by attribute (res.x, res.twoIstar, "
+        "a DecayMLEResult is read by attribute (res.x, res.twoIstar, "
         "res.as_dict(), res.result(name)), never subscripted:\n" + "\n".join(offenders)
     )

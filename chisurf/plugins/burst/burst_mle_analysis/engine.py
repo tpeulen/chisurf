@@ -192,9 +192,9 @@ ALL_BINS = 1 << 30
 
 
 def fit_window(ranges: tuple[int, int, int, int], n: int) -> tuple[int, int] | None:
-    """The ``(start, stop)`` the estimator fits (``Fit2xSettings.fit_window``) from the
+    """The ``(start, stop)`` the estimator fits (``DecayMLESettings.fit_window``) from the
     per-polarisation windows :func:`window_bins` gives: the bins both halves cover, ``None``
-    when that is every bin. Fit2x normalises its model over the bins it is given, so zeroing the
+    when that is every bin. DecayMLE normalises its model over the bins it is given, so zeroing the
     data outside the window is not a window -- it scores those zeros."""
     start = max(0, min(int(ranges[0]), int(ranges[2])))
     stop = min(int(n), max(int(ranges[1]), int(ranges[3])))
@@ -441,7 +441,7 @@ def burst_result_columns(color: str, model: str, param_names) -> list:
     """Per-detector export columns for ``model`` (matches the worker rows).
 
     ``fit23`` keeps its historical column order so the ``.b?4`` export is
-    unchanged; other fit2x models write ``Tau`` (the best lifetime) followed
+    unchanged; other MLE decay models write ``Tau`` (the best lifetime) followed
     by one column per registry free parameter, then the flags.
     """
     if model == "fit23":
@@ -755,7 +755,7 @@ def read_burst_analysis(
 # --------------------------------------------------------------------------------------------------------------------
 # the session
 # --------------------------------------------------------------------------------------------------------------------
-#: Name of the multi-exponential tail fit: a different estimator family (``tttrlib.DecayFitNExp``), not a fit2x model.
+#: Name of the multi-exponential tail fit: a different estimator family (``tttrlib.DecayFitNExp``), not a MLE decay model.
 #: Bump in the same change that alters what a batch fit computes: it is part of the reuse fingerprint, so a
 #: corrected estimator makes every held result stale instead of "unchanged".
 ALGORITHM_VERSION = 2
@@ -802,10 +802,10 @@ TAIL_SCHEMA: dict = {
 
 def fit_model_specs() -> dict[str, dict]:
     """Return registry models supported by the existing acquisition-input facade, plus the tail fit."""
-    from chisurf.core.fluorescence.mle.fit2x import Fit2xModel
+    from chisurf.core.fluorescence.mle.decay_mle import DecayMLEModel
     from chisurf.core.fluorescence.mle.registry import fit_models
 
-    supported = {model.value for model in Fit2xModel}
+    supported = {model.value for model in DecayMLEModel}
     specs = {name: spec for name, spec in fit_models().items() if name in supported}
     specs[TAIL_MODEL] = {
         "label": "Tail fit (multi-exp)",
@@ -1117,7 +1117,7 @@ class MleSettings:
 
     def parameter_state(self) -> tuple[list[str], np.ndarray, np.ndarray]:
         """Return free facade names, starts and fixed flags for this selected model."""
-        from chisurf.core.fluorescence.mle.fit2x import parameter_names_of
+        from chisurf.core.fluorescence.mle.decay_mle import parameter_names_of
 
         name = validate_fit_model(self.model)
         names = (
@@ -2847,8 +2847,8 @@ class MleSession:
         return values, fixed
 
     def create_fit(self):
-        """The ``Fit2x`` of the current detector, IRF and background."""
-        from chisurf.core.fluorescence.mle.fit2x import Fit2x, Fit2xModel, Fit2xSettings
+        """The ``DecayMLE`` of the current detector, IRF and background."""
+        from chisurf.core.fluorescence.mle.decay_mle import DecayMLE, DecayMLEModel, DecayMLESettings
 
         tttr = self.current_tttr()
         dt, period = self.timing_ns(tttr, self.settings.micro_time_binning)
@@ -2858,7 +2858,7 @@ class MleSession:
         total = float(bg.sum())
         if total > 0.0:
             bg = bg / total
-        settings = Fit2xSettings(
+        settings = DecayMLESettings(
             dt=dt,
             period=period,
             irf=irf,
@@ -2870,7 +2870,7 @@ class MleSession:
             soft_bifl_scatter=self.settings.BIFL_scatter,
             fit_window=fit_window(self.window_ranges(), irf.size // 2),
         )
-        return Fit2x(settings, model=Fit2xModel(self.settings.model))
+        return DecayMLE(settings, model=DecayMLEModel(self.settings.model))
 
     def _irf_missing(self) -> str | None:
         """Why the current detector cannot be fitted for want of an IRF (``None``: it has one,
@@ -2963,7 +2963,7 @@ class MleSession:
     def fitted_background(self, d: np.ndarray, res: Any, names: list[str]) -> np.ndarray:
         """The background the fit put into its model, in counts of the decay *d*: the pattern
         (shaped as :meth:`background`), its share of the window's photons the fitted ``gamma``
-        -- what Fit2x adds -- so the line drawn is the model's own background, not the expected
+        -- what DecayMLE adds -- so the line drawn is the model's own background, not the expected
         one beside it (that was drawn at the floor while the model's ran under it). Without a
         ``gamma`` the expected background (:meth:`background_in_bursts`)."""
         expected = self.background_in_bursts()
@@ -3117,7 +3117,7 @@ class MleSession:
         return analysis_cache.fingerprint(
             list(self.bur_files),
             params,
-            extra=analysis_cache.algorithm_tag("burst_mle", ALGORITHM_VERSION, "fit2x", "tttrlib"),
+            extra=analysis_cache.algorithm_tag("burst_mle", ALGORITHM_VERSION, "decay_mle", "tttrlib"),
         )
 
     def run_batch(
@@ -3125,7 +3125,7 @@ class MleSession:
     ) -> list[dict]:
         """Fit every burst of every loaded file and detector, in this process.
 
-        One ``Fit2x.fit_many`` call per chunk of bursts (:func:`._mp_worker.fit_jobs`) on
+        One ``DecayMLE.fit_many`` call per chunk of bursts (:func:`._mp_worker.fit_jobs`) on
         *max_workers* threads (``fit_workers()`` by default): the call releases the GIL and fits
         in C++, so threads give the throughput worker processes gave, without their memory, the
         photons' shared-memory copies or pickling. Each burst gives one row per detector

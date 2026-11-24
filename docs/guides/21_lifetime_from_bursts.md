@@ -109,13 +109,13 @@ detector using tttrlib's C++ maximum-likelihood estimator (the Maus-2001 `2I*`
 `Fit23`, and `Fit24`/`Fit25` variants), wrapped by one Qt-free harness:
 
 ```python
-from chisurf.core.fluorescence.mle import Fit2x, Fit2xSettings, assemble_vv_vh
+from chisurf.core.fluorescence.mle import DecayMLE, DecayMLESettings, assemble_vv_vh
 
 # the IRF and background belong to the *settings* — they are properties of the
 # setup, reused across every burst
-settings = Fit2xSettings(dt=micro_resolution_ns, period=laser_period_ns,
+settings = DecayMLESettings(dt=micro_resolution_ns, period=laser_period_ns,
                          irf=irf_vv_vh, background=background_vv_vh)
-fit = Fit2x(settings)                              # Fit23 by default
+fit = DecayMLE(settings)                              # Fit23 by default
 
 # one burst: stack the parallel/perpendicular micro-time histograms
 data = assemble_vv_vh(burst_vv, burst_vh)
@@ -134,8 +134,8 @@ quantities are named result columns: `res.r_scatter`, `res.r_experimental`,
 The estimator variants differ in what they solve for: **Fit23** (`tau`, `gamma`,
 `r0`, `rho`) is the single-lifetime + anisotropy workhorse, **Fit24** fits a
 two-exponential decay (`tau1`, `gamma`, `tau2`, `A2`, `offset`), and **Fit25**
-selects among four fixed lifetimes. Pass `Fit2xModel.FIT24` / `FIT25` as the
-second argument to `Fit2x` to switch; `fit.parameter_names` always reports the
+selects among four fixed lifetimes. Pass `DecayMLEModel.FIT24` / `FIT25` as the
+second argument to `DecayMLE` to switch; `fit.parameter_names` always reports the
 matching parameter order, and `fixed=` pins individual parameters.
 
 The IRF and background can come directly from the non-burst photons (see
@@ -165,7 +165,7 @@ convolves with is not zero, inside the IRF clip (**IRF start** / **IRF stop**).
 Every edge is a line you can drag, in either half. Letting go of a line writes
 its field and fits again. Changing a field moves its line, so the plot always
 shows what is fitted. The window is a window for the fit too: the model is
-normalised over its bins (`Fit2xSettings.fit_window`). The `fit2x` estimators
+normalised over its bins (`DecayMLESettings.fit_window`). The MLE decay models
 normalise over every bin they are given, and with the bins outside the window
 merely zeroed they read them as observed zeros, pushed the model's tail (1.5 %
 of a 4 ns decay cut at 18 ns) into the window and bent the fit: a reference dye
@@ -384,7 +384,7 @@ Select **Fit model** before running the preview or batch:
 | Tail fit (multi-exp) | `tail_start`, `tau1`, `tau2` | Sum of exponentials fitted to the tail of the VV+VH decay from channel `tail_start`; no IRF is deconvolved, so it needs only a background. A preview of the current decay: it is not offered for **Fit bursts**. |
 
 **Fit bursts** fits each detector's bursts in chunks of 256 with one
-`Fit2x.fit_many` call per chunk, on as many threads as there are cores but one
+`DecayMLE.fit_many` call per chunk, on as many threads as there are cores but one
 (fewer when memory is short; `CHISURF_FIT_WORKERS` sets the count). The call
 fits in C++ with the Python interpreter released, so the threads run in
 parallel inside ChiSurf: no worker processes are started and the photons are

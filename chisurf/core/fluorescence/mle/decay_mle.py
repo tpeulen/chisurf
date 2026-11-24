@@ -1,4 +1,4 @@
-"""Typed harness around tttrlib's ``fit2x`` maximum-likelihood estimators.
+"""Typed harness around tttrlib's MLE decay models (fit23/24/25, PhotonMLE).
 
 tttrlib ships the canonical single-molecule / burst lifetime estimators
 ``Fit23``/``Fit24``/``Fit25``/``Fit26``.  They minimise the Poisson maximum-
@@ -9,15 +9,15 @@ regime of burst-wise and pixel-wise fluorescence analysis.
 Historically every ChiSurf consumer (the burst-MLE wizard, its multiprocessing
 worker, and the pixel/molecule image-MLE plugins) constructed and called the
 raw tttrlib fitter itself, duplicating the same construction and result-parsing
-boilerplate.  This module is the single, tested seam around ``fit2x``:
+boilerplate.  This module is the single, tested seam around them:
 
-* :class:`Fit2xSettings` -- the acquisition/instrument description shared by a
+* :class:`DecayMLESettings` -- the acquisition/instrument description shared by a
   batch of fits (channel width, IRF, background, polarisation corrections).
-* :class:`Fit2x` -- a reusable fitter that builds the underlying tttrlib object
-  once and fits many decays through :meth:`Fit2x.fit`.
-* :class:`Fit2xResult` -- a typed result with named parameter accessors.
+* :class:`DecayMLE` -- a reusable fitter that builds the underlying tttrlib object
+  once and fits many decays through :meth:`DecayMLE.fit`.
+* :class:`DecayMLEResult` -- a typed result with named parameter accessors.
 * :func:`assemble_vv_vh` -- stack parallel/perpendicular histograms into the
-  "VV/VH" layout every ``fit2x`` estimator expects.
+  "VV/VH" layout every MLE decay model expects.
 
 The module imports tttrlib lazily so that importing ChiSurf without a working
 tttrlib build does not fail; :data:`HAVE_TTTRLIB` reports availability.
@@ -41,8 +41,8 @@ except Exception:  # pragma: no cover - exercised only without tttrlib
     HAVE_TTTRLIB = False
 
 
-class Fit2xModel(str, enum.Enum):
-    """The ``fit2x`` estimator family.
+class DecayMLEModel(str, enum.Enum):
+    """The MLE decay models ChiSurf fits with.
 
     Attributes
     ----------
@@ -67,12 +67,12 @@ class Fit2xModel(str, enum.Enum):
 #: them.  ``fit25``'s ``r0`` is an instrument constant rather than something to
 #: fit; the *value* is not restated here, it is read from the registry.
 _SUPPLIED_BY_FACADE: dict[str, tuple[str, ...]] = {
-    Fit2xModel.FIT25.value: ("r0",),
+    DecayMLEModel.FIT25.value: ("r0",),
 }
 
 
 @functools.cache
-def registry_defaults_of(model: Fit2xModel | str) -> tuple[float, ...]:
+def registry_defaults_of(model: DecayMLEModel | str) -> tuple[float, ...]:
     """Default value of every parameter, in slot order, from the registry.
 
     tttrlib's registry already states each parameter's default, range, unit and
@@ -82,7 +82,7 @@ def registry_defaults_of(model: Fit2xModel | str) -> tuple[float, ...]:
 
     Parameters
     ----------
-    model : Fit2xModel or str
+    model : DecayMLEModel or str
         Registry name of the estimator.
 
     Returns
@@ -90,7 +90,7 @@ def registry_defaults_of(model: Fit2xModel | str) -> tuple[float, ...]:
     tuple of float
         One default per parameter slot, in declaration order.
     """
-    name = Fit2xModel(model).value
+    name = DecayMLEModel(model).value
     properties = tttrlib.registry("fit")[name]["params_schema"]["properties"]
     return tuple(
         float(properties[p].get("default", 0.0)) for p in tttrlib.decay_fit_parameter_names(name)
@@ -98,7 +98,7 @@ def registry_defaults_of(model: Fit2xModel | str) -> tuple[float, ...]:
 
 
 @functools.cache
-def parameter_names_of(model: Fit2xModel | str) -> tuple[str, ...]:
+def parameter_names_of(model: DecayMLEModel | str) -> tuple[str, ...]:
     """Ordered names of the *free* input parameters a caller supplies.
 
     Read from tttrlib's registry rather than restated here, minus whatever
@@ -109,7 +109,7 @@ def parameter_names_of(model: Fit2xModel | str) -> tuple[str, ...]:
 
     Parameters
     ----------
-    model : Fit2xModel or str
+    model : DecayMLEModel or str
         Registry name of the estimator.
 
     Returns
@@ -117,7 +117,7 @@ def parameter_names_of(model: Fit2xModel | str) -> tuple[str, ...]:
     tuple of str
         Parameter names, in the order the flat vectors use.
     """
-    name = Fit2xModel(model).value
+    name = DecayMLEModel(model).value
     names = tuple(tttrlib.decay_fit_parameter_names(name))
     supplied = _SUPPLIED_BY_FACADE.get(name, ())
     return tuple(n for n in names if n not in supplied)
@@ -132,9 +132,9 @@ def parameter_names_of(model: Fit2xModel | str) -> tuple[str, ...]:
 
 
 def assemble_vv_vh(parallel: np.ndarray, perpendicular: np.ndarray) -> np.ndarray:
-    """Stack two detection channels into the ``fit2x`` "VV/VH" layout.
+    """Stack two detection channels into the "VV/VH" layout of the MLE decay models.
 
-    Every ``fit2x`` estimator expects a single 1-D counting histogram in which
+    Every MLE decay model expects a single 1-D counting histogram in which
     the parallel (VV) channel is directly followed by the perpendicular (VH)
     channel.  Both channels must have the same number of micro-time bins.
 
@@ -162,8 +162,8 @@ def assemble_vv_vh(parallel: np.ndarray, perpendicular: np.ndarray) -> np.ndarra
 
 
 @dataclasses.dataclass
-class Fit2xSettings:
-    """Instrument/acquisition description shared by a batch of ``fit2x`` fits.
+class DecayMLESettings:
+    """Instrument/acquisition description shared by a batch of decay MLE fits.
 
     Parameters
     ----------
@@ -188,8 +188,8 @@ class Fit2xSettings:
     soft_bifl_scatter : bool, optional
         Reduce ``Istar`` by the background contribution ("soft" BIFL scatter).
     fit_window : tuple of int, optional
-        ``(start, stop)`` bins of each polarisation that are fitted. The ``fit2x``
-        estimators normalise their model over every bin they are given and score
+        ``(start, stop)`` bins of each polarisation that are fitted. The MLE decay
+        models normalise their model over every bin they are given and score
         every bin, so a decay whose bins outside the window are merely zeroed reads
         as *observed zeros* there: the model's tail past the window (1.5 % of a
         4 ns decay cut at 18 ns) is pushed into the window and the fit bends (a
@@ -229,7 +229,7 @@ class Fit2xSettings:
                 )
             # Area-normalise the background so gamma is a true 0..1 fraction.
             #
-            # The fit2x models add the background as ``bg[i] * gamma`` — gamma is
+            # The MLE decay models add the background as ``bg[i] * gamma`` — gamma is
             # the *fraction* of the model that is background, which only holds if
             # the background pattern has unit area. Callers hand us extracted
             # photon histograms summing to thousands of counts; a raw pattern
@@ -283,12 +283,12 @@ class Fit2xSettings:
 
 
 @dataclasses.dataclass
-class Fit2xResult:
-    """Typed result of a single ``fit2x`` maximum-likelihood fit.
+class DecayMLEResult:
+    """Typed result of a single decay maximum-likelihood fit.
 
     Attributes
     ----------
-    model_kind : Fit2xModel
+    model_kind : DecayMLEModel
         Which estimator produced this result.
     x : numpy.ndarray
         The optimised parameters, and only those, ordered as
@@ -311,7 +311,7 @@ class Fit2xResult:
         The realised model histogram when ``include_model=True`` was requested.
     """
 
-    model_kind: Fit2xModel
+    model_kind: DecayMLEModel
     x: np.ndarray
     twoIstar: float
     fixed: np.ndarray
@@ -378,8 +378,8 @@ class Fit2xResult:
 
 
 @dataclasses.dataclass
-class Fit2xBatch:
-    """What one GIL-released batch of ``fit2x`` fits produced, row by row.
+class DecayMLEBatch:
+    """What one GIL-released batch of decay MLE fits produced, row by row.
 
     The batch kernel harvests the *same* outputs per row as the scalar fit — the
     fitted parameters, the objective, and the estimator's derived result columns
@@ -391,7 +391,7 @@ class Fit2xBatch:
 
     Attributes
     ----------
-    model_kind : Fit2xModel
+    model_kind : DecayMLEModel
         Which estimator produced the batch.
     x : numpy.ndarray
         ``(n_rows, n_free)`` fitted parameters, columns ordered as
@@ -406,7 +406,7 @@ class Fit2xBatch:
         The fix mask that was applied to every row.
     """
 
-    model_kind: Fit2xModel
+    model_kind: DecayMLEModel
     x: np.ndarray
     twoIstar: np.ndarray
     results: np.ndarray
@@ -433,8 +433,8 @@ class Fit2xBatch:
         except (ValueError, IndexError):
             return np.full(self.x.shape[0], default, dtype=float)
 
-    def row(self, i: int) -> Fit2xResult:
-        """Return row *i* as the very :class:`Fit2xResult` a scalar fit returns.
+    def row(self, i: int) -> DecayMLEResult:
+        """Return row *i* as the very :class:`DecayMLEResult` a scalar fit returns.
 
         This is what makes a batch drop-in: a caller keeps the result-handling it
         already had rather than re-deriving each column from a bare matrix, so
@@ -447,11 +447,11 @@ class Fit2xBatch:
 
         Returns
         -------
-        Fit2xResult
-            The row's result. :attr:`Fit2xResult.model_curve` is ``None`` — the
+        DecayMLEResult
+            The row's result. :attr:`DecayMLEResult.model_curve` is ``None`` — the
             batch kernel does not keep per-row model histograms.
         """
-        return Fit2xResult(
+        return DecayMLEResult(
             model_kind=self.model_kind,
             x=np.asarray(self.x[i], dtype=np.float64),
             results=np.asarray(self.results[i], dtype=np.float64),
@@ -473,19 +473,19 @@ class Fit2xBatch:
         return int(self.x.shape[0])
 
 
-class Fit2x:
-    """A reusable ``fit2x`` maximum-likelihood lifetime estimator.
+class DecayMLE:
+    """A reusable maximum-likelihood lifetime estimator (an MLE decay model).
 
-    The underlying tttrlib fitter is built once from :class:`Fit2xSettings`
+    The underlying tttrlib fitter is built once from :class:`DecayMLESettings`
     and reused for every :meth:`fit` call, which is the performance-critical
     path when fitting thousands of bursts or image pixels.
 
     Parameters
     ----------
-    settings : Fit2xSettings
+    settings : DecayMLESettings
         Instrument/acquisition description.
-    model : Fit2xModel, optional
-        Estimator to use (default :attr:`Fit2xModel.FIT23`).
+    model : DecayMLEModel, optional
+        Estimator to use (default :attr:`DecayMLEModel.FIT23`).
 
     Raises
     ------
@@ -495,16 +495,16 @@ class Fit2x:
 
     def __init__(
         self,
-        settings: Fit2xSettings,
-        model: Fit2xModel = Fit2xModel.FIT23,
+        settings: DecayMLESettings,
+        model: DecayMLEModel = DecayMLEModel.FIT23,
     ) -> None:
         if not HAVE_TTTRLIB:
             raise RuntimeError(
-                "tttrlib is required for maximum-likelihood (fit2x) fitting but "
+                "tttrlib is required for maximum-likelihood decay fitting but "
                 "could not be imported."
             )
         self.settings = settings
-        self.model = Fit2xModel(model)
+        self.model = DecayMLEModel(model)
 
         name = self.model.value
         setup_kwargs = dict(
@@ -553,7 +553,7 @@ class Fit2x:
         initial_values: Sequence[float],
         fixed: Sequence[int] | None = None,
         include_model: bool = False,
-    ) -> Fit2xResult:
+    ) -> DecayMLEResult:
         """Fit one VV/VH-format decay histogram by maximum likelihood.
 
         Parameters
@@ -569,11 +569,11 @@ class Fit2x:
             length as ``initial_values``.  Defaults to all-free.
         include_model : bool, optional
             When *True*, the realised model histogram is returned in
-            :attr:`Fit2xResult.model_curve`.
+            :attr:`DecayMLEResult.model_curve`.
 
         Returns
         -------
-        Fit2xResult
+        DecayMLEResult
             The optimised parameters and ``2I*`` goodness of fit.
         """
         x0 = np.ascontiguousarray(initial_values, dtype=np.float64)
@@ -589,7 +589,7 @@ class Fit2x:
 
         out = self._fit.fit(self._parameters(x0), self._constraints(fixed_arr), self._problem)
 
-        return Fit2xResult(
+        return DecayMLEResult(
             model_kind=self.model,
             x=np.asarray(out.parameters, dtype=np.float64),
             results=np.asarray(out.results, dtype=np.float64),
@@ -637,7 +637,7 @@ class Fit2x:
         data: np.ndarray,
         initial_values: Sequence[float] | np.ndarray,
         fixed: Sequence[int] | None = None,
-    ) -> Fit2xBatch:
+    ) -> DecayMLEBatch:
         """Fit a whole matrix of decays in one GIL-released C++ call.
 
         Every row of ``data`` is fitted, looping in C++ with the Python GIL
@@ -666,10 +666,10 @@ class Fit2x:
 
         Returns
         -------
-        Fit2xBatch
+        DecayMLEBatch
             Fitted parameters, ``2I*`` and the estimator's derived result columns
-            per row. :meth:`Fit2xBatch.row` hands back the same
-            :class:`Fit2xResult` a scalar :meth:`fit` would have produced.
+            per row. :meth:`DecayMLEBatch.row` hands back the same
+            :class:`DecayMLEResult` a scalar :meth:`fit` would have produced.
         """
         data_arr = np.ascontiguousarray(data, dtype=np.float64)
         if data_arr.ndim != 2:
@@ -717,7 +717,7 @@ class Fit2x:
             if n_results and results.size
             else np.empty((n_rows, 0), dtype=np.float64)
         )
-        return Fit2xBatch(
+        return DecayMLEBatch(
             model_kind=self.model,
             x=np.ascontiguousarray(parameters[:, :n_named]),
             twoIstar=np.asarray(batch.objective, dtype=np.float64),

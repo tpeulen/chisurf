@@ -34,7 +34,7 @@ Before running, a step fingerprints four things:
   change every micro-time an analysis sees while every step reported its old
   result as current.
 * **the code that does the computing** — each step's own version number plus the
-  build of the library that holds the estimator (`fit2x`, `tttrlib`). A
+  build of the library that holds the estimator (`decay_mle`, `tttrlib`). A
   correction to a fit is a reason to refit, and it is the one reason you cannot
   see by looking at your own files.
 

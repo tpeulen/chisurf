@@ -138,7 +138,7 @@ def test_a_region_confines_the_fit_to_part_of_the_frame():
     ],
 )
 def test_core_fits_non_fit23_models(model, init, fixed, extra_cols):
-    # The pixel core runs every fit2x model through the threaded batch kernel,
+    # The pixel core runs every MLE decay model through the threaded batch kernel,
     # not just fit23. Each non-fit23 model yields a tau map (x[0]) plus its own
     # registry parameter columns and drops the fit23-only anisotropy columns.
     settings = _settings(fit_model=model, initial_values=init, fixed_flags=fixed)

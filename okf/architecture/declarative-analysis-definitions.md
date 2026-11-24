@@ -108,7 +108,7 @@ analysis code
   (`"S {window} {detector} (kHz)"`); the instances come from the
   measurement configuration that already exists (`detector_setups.json`).
   The setup declares how many; the features file declares what.
-- **A registry can be the declaration.** `mle/fit2x.py` needs no file:
+- **A registry can be the declaration.** `mle/decay_mle.py` needs no file:
   its columns come from `tttrlib.decay_fit_parameter_names` /
   `result_names`, and adding an engine result column reaches chisurf with
   no edit. A file is for layouts *history* fixed (fit23's export), not

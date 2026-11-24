@@ -174,9 +174,9 @@ fit-info panel; the heading says *posterior (MAP)* only when an informative prio
 is attached, since with bounds alone the interval is an ordinary confidence
 interval rather than a credible one.
 
-The dedicated single-molecule / image MLE path (tttrlib `fit2x`:
+The dedicated single-molecule / image MLE path (tttrlib's MLE decay models:
 `Fit23`/`Fit24`/`Fit25`) is wrapped by the Qt-free harness
-`chisurf/core/fluorescence/mle/` (`Fit2x`, `Fit2xSettings`, `Fit2xResult`,
+`chisurf/core/fluorescence/mle/` (`DecayMLE`, `DecayMLESettings`, `DecayMLEResult`,
 `assemble_vv_vh`), the single seam consumed by the burst-MLE and image-MLE
 plugins in place of duplicated raw-tttrlib boilerplate.
 

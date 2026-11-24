@@ -21,7 +21,7 @@ decay, and how the fitted amplitudes and lifetimes turn into physical numbers.
 
 It complements — does not duplicate — the engine-level subsystem concept
 [/subsystems/mle-lifetime-fitting.md](/subsystems/mle-lifetime-fitting.md),
-which documents the shared fit2x Poisson-MLE estimator and its input contract.
+which documents the shared Poisson-MLE decay models (`DecayMLE`) and its input contract.
 This concept explains the model those estimators (and the least-squares path)
 are fitting.
 
@@ -50,7 +50,7 @@ The histogram is Poisson-distributed: channel $i$ holds an integer count whose
 variance equals its mean. This is why the correct weighting for least-squares
 fitting is $\sigma_i=\sqrt{y_i}$ (chisurf's `counting_noise`), and why a proper
 maximum-likelihood treatment uses the Poisson likelihood rather than Gaussian
-$\chi^2$ (the fit2x path below).
+$\chi^2$ (the decay MLE path below).
 
 ## The multi-exponential decay model
 

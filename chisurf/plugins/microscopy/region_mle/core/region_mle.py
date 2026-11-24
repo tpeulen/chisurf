@@ -3,7 +3,7 @@
 Segments individual molecules from a confocal (CLSM) intensity image, builds a
 polarisation-resolved micro-time histogram ("VV/VH" layout) per molecule, and
 fits a single fluorescence lifetime + anisotropy per molecule by Poisson maximum
-likelihood through the shared :class:`chisurf.core.fluorescence.mle.Fit2x`
+likelihood through the shared :class:`chisurf.core.fluorescence.mle.DecayMLE`
 harness (tttrlib ``Fit23``, the Maus-2001 ``2I*`` estimator).
 
 This module contains no Qt and no ``click``: it is the single computational core
@@ -34,9 +34,9 @@ from chisurf.core.datastore import (
     take_columns,
 )
 from chisurf.core.fluorescence.mle import (
-    Fit2x,
-    Fit2xModel,
-    Fit2xSettings,
+    DecayMLE,
+    DecayMLEModel,
+    DecayMLESettings,
     assemble_vv_vh,
     interpolate_shift,
 )
@@ -50,7 +50,7 @@ class RegionMleSettings:
     """Settings for a molecule-wise MLE lifetime fit.
 
     The detector channels are split even/odd into the parallel (VV) and
-    perpendicular (VH) detection channels of the VV/VH layout every ``fit2x``
+    perpendicular (VH) detection channels of the VV/VH layout every MLE decay model
     estimator expects (``detector_chs[0::2]`` = parallel, ``detector_chs[1::2]``
     = perpendicular); a single channel is used for both.
 
@@ -654,7 +654,7 @@ def build_irf_vv_vh(
     irf_full : numpy.ndarray
         Thresholded, area-normalised IRF in VV/VH layout (used as the IRF).
     raw_irf : numpy.ndarray
-        Un-thresholded IRF in VV/VH layout (used as the ``fit2x`` background).
+        Un-thresholded IRF in VV/VH layout (used as the decay MLE's background).
     """
     chs = list(detector_chs)
     sp_chs, ss_chs = (chs[0::2], chs[1::2]) if len(chs) >= 2 else (chs, chs)
@@ -744,7 +744,7 @@ def _molecule_vv_vh(
 
 
 def _initial_and_fixed(s: RegionMleSettings) -> tuple[list[float], list[int]]:
-    """Start values and fixed flags of (tau, gamma, r0, rho), as fit2x takes them."""
+    """Start values and fixed flags of (tau, gamma, r0, rho), as the MLE decay models take them."""
     x0 = [float(s.tau), float(s.gamma), float(s.r0), float(s.rho)]
     fixed = [int(s.fix_tau), int(s.fix_gamma), int(s.fix_r0), int(s.fix_rho)]
     return x0, fixed
@@ -807,8 +807,8 @@ def fit_regions(
     if period is None:
         period = float(dt) * settings.window
 
-    fit2x = Fit2x(
-        Fit2xSettings(
+    fitter = DecayMLE(
+        DecayMLESettings(
             dt=float(dt),
             period=float(period),
             irf=irf,
@@ -819,7 +819,7 @@ def fit_regions(
             p2s_twoIstar=bool(settings.p2s_twoIstar),
             soft_bifl_scatter=bool(settings.soft_bifl_scatter),
         ),
-        model=Fit2xModel.FIT23,
+        model=DecayMLEModel.FIT23,
     )
     x0, fixed = _initial_and_fixed(settings)
 
@@ -857,14 +857,14 @@ def fit_regions(
     # realised model histogram can be returned for plotting — the batch kernel
     # keeps parameters and results, not per-row model histograms.
     #
-    # Either way the row below is a ``Fit2xResult`` read the same way, so the two
+    # Either way the row below is a ``DecayMLEResult`` read the same way, so the two
     # paths cannot drift in what they report: the batch used to be unpacked as a
     # bare 5-tuple and hard-code ``r_scatter``/``r_experimental`` to NaN, which
     # silently blanked two columns of the region table for every batch run.
     batch = None
     if kept and not keep_curves:
         matrix = np.vstack([k[1] for k in kept])
-        batch = fit2x.fit_many(matrix, initial_values=x0, fixed=fixed)
+        batch = fitter.fit_many(matrix, initial_values=x0, fixed=fixed)
 
     rows: list[dict] = []
     centroids: list[tuple[float, float]] = []
@@ -874,7 +874,7 @@ def fit_regions(
         if batch is not None:
             res = batch.row(j)
         else:
-            res = fit2x.fit(vv_vh, initial_values=x0, fixed=fixed, include_model=keep_curves)
+            res = fitter.fit(vv_vh, initial_values=x0, fixed=fixed, include_model=keep_curves)
         tau, gamma, r0, rho = (float(res.x[k]) for k in range(4))
         twoistar = float(res.twoIstar)
         r_scatter, r_experimental = res.r_scatter, res.r_experimental

@@ -63,7 +63,7 @@ A batch is scheduled, not looped (`more_samples.SampleQueue`):
 - **One pool, all stages.** A single pool of `core_budget()` worker processes — the physical
   cores but one (the window's), never more than Burst MLE's own fit limit (`fit_workers()`) —
   runs every sample's burst search, BVA and 2CDE. A sample's lifetime fit runs on threads
-  (`Fit2x.fit_many`, see [Lifetimes from bursts](21_lifetime_from_bursts.md)): on that many
+  (`DecayMLE.fit_many`, see [Lifetimes from bursts](21_lifetime_from_bursts.md)): on that many
   threads in the window's process, on one inside a pool worker. No pool is started per sample or
   per stage, so the batch never runs more workers than that, and the stages of different samples
   overlap: sample 2 searches while sample 1 fits.

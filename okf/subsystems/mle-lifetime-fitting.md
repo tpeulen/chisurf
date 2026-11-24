@@ -1,15 +1,15 @@
 ---
 type: Subsystem
-title: MLE Lifetime Fitting (fit2x)
+title: MLE Lifetime Fitting (decay MLE)
 description: The tttrlib Fit23/24/25/26 Poisson-MLE lifetime engine and the input contract every consumer (burst, pixel, molecule) must honour to get correct, stable fits.
 resource: chisurf/core/fluorescence/mle/
-tags: [core, fluorescence, tcspc, mle, fit2x, imaging, burst, anisotropy]
+tags: [core, fluorescence, tcspc, mle, decay_mle, imaging, burst, anisotropy]
 timestamp: '2026-07-22T00:00:00Z'
 ---
 
 # Scope
 
-`chisurf/core/fluorescence/mle/` (`fit2x.py`, `parallel.py`) is the Qt-free
+`chisurf/core/fluorescence/mle/` (`decay_mle.py`, `parallel.py`) is the Qt-free
 facade over tttrlib's `Fit23`/`Fit24`/`Fit25`/`Fit26` Poisson maximum-likelihood
 lifetime estimators (the Maus-2001 `2I*` objective). Every per-observation
 lifetime fit in chisurf funnels through the same engine:
@@ -17,9 +17,9 @@ lifetime fit in chisurf funnels through the same engine:
 | Consumer | Path |
 | --- | --- |
 | Burst-MLE (interactive preview) | `burst_mle_analysis/wizard.py` → `tttrlib.Fit23` directly |
-| Burst-MLE (batch run / replay) | `burst_mle_analysis` → `Fit2xSettings` → `fit_matrix` |
-| Pixel-wise FLIM | `img_pixel_mle` → `Fit2xSettings` → `fit_map`/`fit_matrix` |
-| Region-wise imaging | `region_mle` → `Fit2xSettings`, fitting the regions `spot_finder` found |
+| Burst-MLE (batch run / replay) | `burst_mle_analysis` → `DecayMLESettings` → `fit_matrix` |
+| Pixel-wise FLIM | `img_pixel_mle` → `DecayMLESettings` → `fit_map`/`fit_matrix` |
+| Region-wise imaging | `region_mle` → `DecayMLESettings`, fitting the regions `spot_finder` found |
 
 Because they share one engine, **a fitting bug found in one consumer is a bug in
 all of them.** The problems below were first diagnosed in the burst-MLE wizard
@@ -28,8 +28,8 @@ here as a contract every consumer must honour.
 
 ## Shared modules (reuse, don't re-copy)
 
-`chisurf/core/fluorescence/mle/` is the common floor. Beyond `Fit2xSettings`,
-`Fit2x`, `assemble_vv_vh` and `fit_matrix_threaded`, two small helpers exist so
+`chisurf/core/fluorescence/mle/` is the common floor. Beyond `DecayMLESettings`,
+`DecayMLE`, `assemble_vv_vh` and `fit_matrix_threaded`, two small helpers exist so
 the consumers stop re-implementing them:
 
 - `parse_detector_setup(payload)` → `DetectorSetup` (`setup.py`): extracts
@@ -74,7 +74,7 @@ of the two imaging tools is still largely duplicated; a shared `AutoFormMleTool`
 
 # Model selection is registry-driven, not hardcoded
 
-The burst wizard offers **every fit2x model tttrlib advertises** rather than a
+The burst wizard offers **every MLE decay model tttrlib advertises** rather than a
 fixed fit23. The model combo is populated from `tttrlib.registry("fit")` (via
 `chisurf.core.tttrlib_registry`, category `FIT_MODEL`); each entry carries a
 `method` (the estimator class name), a `label`, and a `params_schema` (JSON
@@ -88,7 +88,7 @@ layout). The wizard:
   appears automatically without a code change.
 
 Only models whose constructor takes the acquisition inputs (`dt`, `irf`,
-`background`, …) are offered — `_is_fit2x_constructible` inspects the class
+`background`, …) are offered — `_is_decay_mle_constructible` inspects the class
 signature and **skips** reference-decay models like fit26 (`pattern_1`/
 `pattern_2`). fit23 keeps its authored rows (with the anisotropy extras); every
 other model uses the generic schema-driven editor, the two panels swapping
@@ -97,13 +97,13 @@ visibility.
 ## Batch Run export is model-generic (not fit23-only)
 
 The per-burst batch export (the **Run** button → `process_bursts` → the
-multiprocessing `_mp_worker.process_one_file_worker`) runs **every fit2x model**
+multiprocessing `_mp_worker.process_one_file_worker`) runs **every MLE decay model**
 (fit23/24/25), not just fit23. Three things are wired model-aware:
 
 - the worker builds the **raw tttrlib estimator named by the registry**
   (`cfg['method']`, e.g. `Fit24`), exactly as `wizard.create_fit_instance` does
   for the live preview — so batch and preview use the same estimator and free-
-  parameter layout (fit25 keeps its trailing `r0` input; the `Fit2x` facade's
+  parameter layout (fit25 keeps its trailing `r0` input; the `DecayMLE` facade's
   batch layout drops it, so the worker deliberately bypasses the facade). The
   background is area-normalised in `_build_fitter`, the same rule the facade
   applies (see "background must be area-normalised" below);
@@ -126,7 +126,7 @@ and returns for it.
 
 The pixel-wise FLIM tool (`img_pixel_mle`) offers the same **fit23/24/25**
 selector, driven through the shared **facade** batch kernel
-(`fit_matrix_threaded` → `Fit2x.fit_many`) rather than the raw estimator — that
+(`fit_matrix_threaded` → `DecayMLE.fit_many`) rather than the raw estimator — that
 is the whole point of the fast pixel path (a GIL-released `fit_matrix` per thread
 over pixel chunks). Consequences of routing through the facade:
 
@@ -139,7 +139,7 @@ over pixel chunks). Consequences of routing through the facade:
   burst wizard, which uses the raw estimator and shows the registry's 6th `r0`
   row. The two tools deliberately differ: pixel MLE is bound to the batch kernel.
 - The **tail fit is not offered** for pixels (no `fit_matrix` kernel, and a
-  per-pixel multi-exponential tail fit is under-determined) — fit2x only.
+  per-pixel multi-exponential tail fit is under-determined) — MLE decay models only.
 
 The GUI is AutoForm-driven: `PixelMleViewModel.view_spec()` is model-aware — it
 loads the JSON as a dict and **injects** a `fit_model` combo plus one value/fix
@@ -156,16 +156,16 @@ parameter + `2I*`.
 
 ## Tail fit (a different estimator family)
 
-The combo also offers a **Tail fit (multi-exp)** entry that is *not* a fit2x
+The combo also offers a **Tail fit (multi-exp)** entry that is *not* an MLE decay model
 model: it routes to `tttrlib.DecayFitNExp` with `DecayFitNExpOptions.tail_start`
 set. Each component is a pure exponential from `tail_start` with **no IRF
 deconvolution** (the prompt/rise is excluded from the likelihood) — the standard
 treatment for FRET sensitised-emission decays whose rise is not a simple
 instrument response. Its parameters (a `tail_start` channel + N `tauN` lifetimes)
-come from a **local** `_tail_schema()` rather than the fit2x registry, but flow
+come from a **local** `_tail_schema()` rather than the MLE decay-model registry, but flow
 through the same schema-driven editor. `_run_tail_fit` builds the options from
 the header `dt`/`period`, calls `DecayFitNExp.fit` (IRF ignored, background is the
-detector's), and exposes the result through the fit2x plotting interface
+detector's), and exposes the result through the decay MLE plotting interface
 (`SimpleNamespace(data, model)`), so `plot_fit_result`/`update_fit_ui` are
 unchanged; the IRF overlay and the IRF-required guard are skipped in tail mode.
 
@@ -202,7 +202,7 @@ so a raw pattern makes gamma a multiplier of ~`sum(bg)`: for **any gamma > 0** t
 model amplitude blows up by that factor, the Poisson objective goes negative, and
 a free-gamma fit diverges to `gamma ≈ 1` ("all background"), with the plot
 exploding to ~1e6. Fix: **area-normalise the background before the fit**
-(`bg /= bg.sum()`). This is centralised in `Fit2xSettings.__post_init__`, so every
+(`bg /= bg.sum()`). This is centralised in `DecayMLESettings.__post_init__`, so every
 facade consumer is covered at once; the burst wizard's direct-`Fit23` preview
 path normalises in `create_fit_instance`.
 

@@ -17,7 +17,7 @@ class TailFitResult:
     """What the tail fit hands back: the free parameters in schema order and its quality, read by attribute.
 
     ``x`` is ``[tail_start, tau1, tau2, ...]``; ``twoIstar`` is the negative log-likelihood. The same two names a
-    ``Fit2xResult`` carries, so ``update_fit_ui`` and ``_fit_diverged`` treat both alike.
+    ``DecayMLEResult`` carries, so ``update_fit_ui`` and ``_fit_diverged`` treat both alike.
     """
 
     x: list

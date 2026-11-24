@@ -1,5 +1,5 @@
-"""The burst fit through ``Fit2x.fit_many`` on threads gives, burst for burst, what one
-``Fit2x.fit`` per burst gave: every number of the row (tau, gamma, rho, 2I*, the anisotropies),
+"""The burst fit through ``DecayMLE.fit_many`` on threads gives, burst for burst, what one
+``DecayMLE.fit`` per burst gave: every number of the row (tau, gamma, rho, 2I*, the anisotropies),
 the rejected flag of the outlier rules, for each objective (2I*: P+2S, BIFL scatter), model,
 background pattern, fit window, VH shift and one-channel detector.
 

@@ -134,7 +134,7 @@ def test_tail_fit_recovers_a_plausible_lifetime(fitted):
     decay, give or take what the tail alone sees.
 
     The tail model (``DecayFitNExp`` with ``tail_start``) is a different estimator family from the
-    fit2x models: it fits pure exponentials from a start channel with no IRF deconvolution -- the
+    MLE decay models: it fits pure exponentials from a start channel with no IRF deconvolution -- the
     standard treatment for FRET sensitised-emission decays.
     """
     reconvolved = float(fitted.outcome.x[0])

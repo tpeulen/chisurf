@@ -177,7 +177,7 @@ are somehow overheads" and "after processing the ui is super slow". Measurement 
    the console's ZMQ poll under home's load. Re-derive: `burst_pipeline_bench gui` (its
    `selection` frame); the numbers above are the hub driven to the Selection step only (setup,
    DNA13bp_3 + references, headless `client.analyze_files`, Next), 30 frames, on home.
-4. *Done (2026-11-05): the burst fit is `Fit2x.fit_many` on threads.* `run_batch` builds each
+4. *Done (2026-11-05): the burst fit is `DecayMLE.fit_many` on threads.* `run_batch` builds each
    chunk's decays in one `bincount` (`_mp_worker.burst_counts`, `CHUNK_ROWS` 256 bursts) and fits
    them with one `fit_many` per chunk on `fit_workers()` threads (`fit_jobs`; under tttrlib's
    1024-row threshold its batch is serial, so the threads are the cap): no processes, shared
@@ -419,7 +419,7 @@ bursts, mean tau 2.984289746440577 ns, IRF arrays identical (`test_more_samples.
 **Batch scheduler (owner: "when processing multiple datasets, in batch, max out parallelization").**
 One pool of `core_budget()` processes (physical cores - 1, capped by `engine.fit_workers()`;
 `engine.fit_pool`, `batch_pool`) runs every sample's `search_task`, `bva_task` and `two_cde_task`;
-the burst fit is not in it (since 2026-11-05 `run_batch` fits on threads, `Fit2x.fit_many`).
+the burst fit is not in it (since 2026-11-05 `run_batch` fits on threads, `DecayMLE.fit_many`).
 `SampleQueue._work` admits samples (threads) up to the budget and while
 `sample_memory` (37 B per file byte + 100 MB) of those in flight fits 60 % of free memory;
 `share()` = budget - in flight + 1: 1 -> everything after the search is one pool task
@@ -449,7 +449,7 @@ refit + decay build + `recalibrate_shifts`, 0.14-0.31 s), the outside photons' I
 (`irf_from_prompt`), the buffer read, recipe hashing: ~0.2 s (demo) / 0.45 s (2 M) of window CPU per
 sample. Wall-clock before/after is inside the noise (other agents' load; and see the next point).
 Left per sample, sample-dependent: search (incl. its gate check of the file), outside photons + strict
-selection, BVA/2CDE/H2MM, fits, writing the report/recipe into its container. Not shared: Fit2x
+selection, BVA/2CDE/H2MM, fits, writing the report/recipe into its container. Not shared: DecayMLE
 objects (2.3 ms per detector and chunk; their background is the sample's). Guard: spy test in
 `test_more_samples.py` (3 samples make no calibration call more than 1).
 **Fixed 2026-11-04 (see okf/specs/data-workspace.md "The workspace view"):** every container write called `project.analysis.container_changed`
@@ -494,9 +494,9 @@ decay** (`MleSession.background_of`; `core/fluorescence/burst/irf_bg.py`:
 Root causes found, each with Fit23 on Rh110 (tau 4.0 fixed) / on the summed bursts: (1) the setup's
 G was 1.000, Data Selection computes 1.436 from Rh110 (`reference_g_factors`) -- not applied in the
 harness (it sets `context.samples` directly; in the owner's session it is applied when Data
-Selection computes it): Rh110 269 -> 6.1, bursts 27.7 -> 14.6; (2) **Fit2x scored the bins outside
+Selection computes it): Rh110 269 -> 6.1, bursts 27.7 -> 14.6; (2) **DecayMLE scored the bins outside
 the fit window as observed zeros** (the model is normalised over every bin it gets): Rh110 6.1 ->
-3.6, bursts 14.6 -> 5.9; fixed by `Fit2xSettings.fit_window` (histograms cut at the stop, data
+3.6, bursts 14.6 -> 5.9; fixed by `DecayMLESettings.fit_window` (histograms cut at the stop, data
 before the start not scored, the window's background), `engine.fit_window`, `ALGORITHM_VERSION` 2;
 (3) the IRF thresholds 0.02 cut the deconvolved IRF's tail at 2 % of its peak: Rh110 3.6 -> 1.49,
 default now 0; (4) the decay-shaped background (gamma 0.21) had been the second lifetime: with the
@@ -965,7 +965,7 @@ The `burst/` group covers the confocal single-molecule FRET (smFRET) burst workf
 | `burst_h2mm` | H2MM | Photon-by-photon Hidden Markov Model — resolves sub-burst FRET-state dynamics on the microsecond scale via a self-contained numba engine, with BIC/ICL state selection and Viterbi dwell/transition analysis. |
 | `burst_gs` | Photon-by-photon kinetics | Gopich-Szabo continuous-time maximum likelihood — fits a **rate matrix** (s^-1) and per-state FRET efficiencies directly to photon arrival times and colours, with no tick convention. Any number of colours (so genuine 3-colour FRET), a transition-state scan that bounds the transition-path time, Viterbi decoding, and an on-request cross-check against the discrete-time `burst_h2mm` engine. |
 | `burst_ebfret` | ebFRET | A plain port of the original ebFRET GUI and analysis (emtk window, declared controls, backend-run empirical-Bayes Gaussian HMM for **binned** donor/acceptor FRET traces; session/raw/SF-Tracer/SMD formats, summary/trace/SMD export). The complement to the photon-by-photon `burst_h2mm`. See [burst-ebfret](burst-ebfret.md). |
-| `burst_mle_analysis` | Burst MLE | Maximum-likelihood (2I*) fluorescence-lifetime analysis of single-molecule bursts, via the shared tttrlib `fit2x` harness (`chisurf/core/fluorescence/mle/`). |
+| `burst_mle_analysis` | Burst MLE | Maximum-likelihood (2I*) fluorescence-lifetime analysis of single-molecule bursts, via the shared tttrlib MLE decay-model harness (`chisurf/core/fluorescence/mle/`). |
 | `burst_fcs_correlator` | Burst-wise FCS | Computes correlation functions per burst from Burst-ID (`.bst`)/BUR files. |
 | `burst_browser` | Burst Browser | Inspects burstwise analysis tables and plots. |
 | `bid_to_analysis` | BID→Analysis | Converts Seidel-style BID (Burst ID) files into a burstwise analysis folder (BUR/Info/MTI, optional HDF5/SL5) that ChiSurf and companion tools consume. |
@@ -1057,7 +1057,7 @@ cannot contain the answer.
 
 `accurate_fret` is the user-facing face of the [FRET-calibration reference](/references/fret-calibration.md). Its algorithms (population finding, the self-consistent factor iteration, the optics-prior posterior, error propagation, species-specific gamma) are tttrlib's `auto_calibrate`/`accurate_fret` since 2026-09-23; its Qt-free ChiSurf layers are `chisurf/core/fluorescence/fret/accurate.py` (the `CalibrationParameters` plumbing around `tttrlib.auto_calibrate`) and `chisurf/core/fluorescence/fret/lines.py` (analytic static/dynamic FRET lines, model-free so calibration does not need a fit object). The plugin adds the AutoForm view, a burst-table reader with column auto-mapping, a live bridge to an open ndX window in both directions, `csc accurate-fret`, and the `accurate_fret.calibrate{,_file}` RPC methods. **Which route determines γ is itself a diagnostic**: the E-S population fit and the FRET line are independent, so their disagreement means either sub-burst dynamics or a wrong τ_D(0) — the tool reports both numbers rather than one.
 
-`burst_mle_analysis` offers registered Fit23/24/25 models per burst per detector by Poisson maximum likelihood. The estimator itself is tttrlib's C++ `Fit23` (the Maus-2001 `2I*` MLE); ChiSurf wraps it through one Qt-free seam, `chisurf/core/fluorescence/mle/` (`Fit2x`, `Fit2xSettings`, `Fit2xResult`, `assemble_vv_vh`), rather than reconstructing the raw `tttrlib.Fit23` in every consumer. The batch worker (`_mp_worker.py`), the wizard's batch pass, and the image-MLE plugins (`microscopy/img_pixel_mle`, `microscopy/sm_image_mle`) all fit through this harness. See the [fitting subsystem](/subsystems/fitting.md) for the harness and the complementary in-core `noise_model="poisson"` (`2I*`) objective now available to the ordinary TCSPC decay fits.
+`burst_mle_analysis` offers registered Fit23/24/25 models per burst per detector by Poisson maximum likelihood. The estimator itself is tttrlib's C++ `Fit23` (the Maus-2001 `2I*` MLE); ChiSurf wraps it through one Qt-free seam, `chisurf/core/fluorescence/mle/` (`DecayMLE`, `DecayMLESettings`, `DecayMLEResult`, `assemble_vv_vh`), rather than reconstructing the raw `tttrlib.Fit23` in every consumer. The batch worker (`_mp_worker.py`), the wizard's batch pass, and the image-MLE plugins (`microscopy/img_pixel_mle`, `microscopy/sm_image_mle`) all fit through this harness. See the [fitting subsystem](/subsystems/fitting.md) for the harness and the complementary in-core `noise_model="poisson"` (`2I*`) objective now available to the ordinary TCSPC decay fits.
 
 The native and embedded emtk panels expose the same validated model selector and editable AutoForm parameter table. Fit25 candidate lifetimes remain fixed inputs, with a separate winning index; each model's starts/fixed flags survive save/load. Fit26/reference-pattern and array-input models are explicitly unavailable in this workflow. Completed native batch results retain their original schema after selection changes. Both readers carry the full portable definition to the canonical LUT/shift seam; explicit clock overrides are ps/ns, applied once. The generated Demo writes real PTU/BUR inputs (seed20261008,16×1000photons,2ns input) into the settings cache and waits for the user's Auto/Fit actions. Model/source acceptance preserves measured Fit23 hashes and reviewed before/after inventory.
 
