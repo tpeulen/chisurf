@@ -31,6 +31,7 @@ sorted here by what it holds, not by which reader happens to be selected:
 
 from __future__ import annotations
 
+import struct
 from pathlib import Path
 
 __all__ = [
@@ -103,10 +104,8 @@ _HEADER_PROBE_BYTES = 1 << 20
 def is_photon_image(path: str | Path) -> bool:
     """Whether the photon file at *path* records an image (a scanning confocal recording).
 
-    Pure Python and header only, so probing a file can never take the process down: a PicoQuant
-    tagged file names its image in ``ImgHdr_*`` tags inside its header, which is searched as bytes
-    (the start of the file, :data:`_HEADER_PROBE_BYTES`). Any other format, or a file that cannot be
-    read, is not an image.
+    Probe the PicoQuant header without reading photon records. A point measurement can carry
+    ``ImgHdr_*`` position metadata, so those tag names alone do not establish image geometry.
     """
     path = Path(path)
     if _suffix(path) not in PHOTON_IMAGE_EXTENSIONS:
@@ -116,7 +115,25 @@ def is_photon_image(path: str | Path) -> bool:
             head = fh.read(_HEADER_PROBE_BYTES)
     except OSError:
         return False
-    return head[:6] in (b"PQTTTR", b"PQHIST") and b"ImgHdr_" in head
+    if head[:6] not in (b"PQTTTR", b"PQHIST"):
+        return False
+    offset, geometry = 16, {}
+    variable_types = {0x2001FFFF, 0x4001FFFF, 0x4002FFFF, 0xFFFFFFFF}
+    while offset + 48 <= len(head):
+        name, _index, kind, value = struct.unpack_from("<32siIq", head, offset)
+        offset += 48
+        name = name.split(b"\0", 1)[0].decode("ascii", errors="replace")
+        if name == "Header_End":
+            break
+        if kind == 0x10000008 and name in ("ImgHdr_Dimensions", "ImgHdr_PixX", "ImgHdr_PixY"):
+            geometry[name] = value
+        if kind in variable_types:
+            if value < 0 or offset + value > len(head):
+                return False
+            offset += value
+    return geometry.get("ImgHdr_Dimensions", 0) >= 2 or (
+        geometry.get("ImgHdr_PixX", 0) > 1 and geometry.get("ImgHdr_PixY", 0) > 1
+    )
 
 
 def _is_setup_json(path: Path) -> bool:
