@@ -259,6 +259,9 @@ class LLMSettings:
         if str(stored.get("provider", "")) == "local":
             from chisurf.core.agent import local_model
 
+            if settings.base_url in local_model._REDIRECTS:
+                settings.base_url = local_model._REDIRECTS[settings.base_url]
+
             # A local server has no per-request cost, so the window is the
             # model's own; the first request after a cold start also pays
             # the model load.
@@ -415,10 +418,14 @@ class LLMClient:
         for entry in entries:
             function = entry.get("function") or {}
             raw_arguments = function.get("arguments") or "{}"
-            try:
-                arguments = json.loads(raw_arguments) if raw_arguments.strip() else {}
-            except (TypeError, ValueError, AttributeError):
-                arguments = {}
+            if isinstance(raw_arguments, dict):
+                arguments = raw_arguments
+                raw_arguments = json.dumps(raw_arguments)
+            else:
+                try:
+                    arguments = json.loads(raw_arguments) if str(raw_arguments).strip() else {}
+                except (TypeError, ValueError, AttributeError):
+                    arguments = {}
             if not isinstance(arguments, dict):
                 arguments = {}
             name = str(function.get("name") or "")
@@ -488,11 +495,11 @@ class LLMClient:
         """
         self.settings.validate()
         payload = self.build_payload(messages, tools)
-        url = f"{self.settings.base_url}/chat/completions"
 
         last_error: str | None = None
         server_started = False
         for attempt in range(self.settings.max_retries + 1):
+            url = f"{self.settings.base_url}/chat/completions"
             try:
                 response = self._post(url, payload)
             except Exception as error:  # network-level failure
@@ -534,14 +541,12 @@ class LLMClient:
         """Start the on-device model server, raising :class:`LLMError` on failure."""
         from chisurf.core.agent import local_model
 
-        model = self.settings.model
-        if model.startswith("hf.co/"):
-            model = model[len("hf.co/") :]
-        if "/" not in model and not model.lower().endswith(".gguf"):
-            # A bare alias (``lfm3``) names no file llama-server could fetch.
-            model = local_model.LFM3_MODEL
+        model = local_model.canonical_model_name(self.settings.model)
         try:
-            local_model.ensure_server(self.settings.base_url, model=model)
+            ready, actual_url = local_model.ensure_server(self.settings.base_url, model=model)
+            if ready and actual_url != self.settings.base_url:
+                logger.info("local server is at %s (was %s)", actual_url, self.settings.base_url)
+                self.settings.base_url = actual_url
         except local_model.LocalModelError as error:
             raise LLMError(f"the local model could not be started: {error}") from error
 

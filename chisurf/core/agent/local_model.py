@@ -59,6 +59,88 @@ DEFAULT_CONTEXT = 32768
 #: Liquid AI's sampling for "chat, tool use, agents, coding".
 LFM3_SAMPLING = {"temperature": 0.1, "top_k": 50, "repeat_penalty": 1.1}
 
+#: Aliases that name the LFM3 1.7B text model, normalised to lower-case.
+_LFM3_ALIASES = {
+    "lfm3",
+    "lfm3 2b",
+    "lfm3-2b",
+    "lfm 2b",
+    "lfm-2b",
+    "lfm2b",
+    "lfm3-1.7b",
+    "lfm3 1.7b",
+    "lfm-1.7b",
+    "default",
+    "liquidai/lfm3-2b",
+    "liquidai/lfm3-2b-gguf",
+    "liquidai/lfm3-1.7b",
+    "liquidai/lfm3-1.7b-gguf",
+}
+
+
+def canonical_model_name(model: str) -> str:
+    """Resolve informal model aliases to the GGUF reference.
+
+    >>> canonical_model_name("lfm3 2b")
+    'LiquidAI/LFM3-1.7B-GGUF:Q4_K_M'
+    >>> canonical_model_name("/path/to/custom.gguf")
+    '/path/to/custom.gguf'
+    """
+    cleaned = str(model or "").strip()
+    if not cleaned:
+        return LFM3_MODEL
+    if cleaned.startswith("hf.co/"):
+        cleaned = cleaned[len("hf.co/") :]
+    # Already a full quant reference or a local path → keep it.
+    if ":" in cleaned and "/" in cleaned:
+        return cleaned
+    if cleaned.lower().endswith(".gguf"):
+        return cleaned
+    norm = cleaned.lower().replace("_", "-").replace(".", "-")
+    norm_space = cleaned.lower()
+    if norm in _LFM3_ALIASES or norm_space in _LFM3_ALIASES:
+        return LFM3_MODEL
+    # Bare repo without quant (e.g. "LiquidAI/LFM3-1.7B-GGUF") → add default quant.
+    if "/" in cleaned and ":" not in cleaned:
+        return f"{cleaned}:{LFM3_QUANT}"
+    # A bare name with no slash that isn't an alias → assume LFM3.
+    if "/" not in cleaned:
+        return LFM3_MODEL
+    return cleaned
+
+
+def is_port_in_use(port: int, host: str = "127.0.0.1") -> bool:
+    """Return whether *port* is already bound on *host*."""
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        try:
+            sock.bind((host, port))
+        except OSError:
+            return True
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(0.2)
+        if sock.connect_ex((host, port)) == 0:
+            return True
+
+    return False
+
+
+def find_available_port(
+    start: int = DEFAULT_PORT, host: str = "127.0.0.1", max_tries: int = 50
+) -> int:
+    """Return the first free port starting from *start*."""
+    port = start
+    for _ in range(max_tries):
+        if not is_port_in_use(port, host):
+            return port
+        port += 1
+    raise LocalModelError(
+        f"no free port found in {start}–{start + max_tries - 1}; "
+        f"set CHISURF_LLAMA_PORT to override"
+    )
+
 #: Oldest llama.cpp build that loads LFM3 GGUFs.
 MIN_LLAMA_CPP_BUILD = 11960
 
@@ -67,6 +149,9 @@ _LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1", "[::1]"}
 
 #: Servers this process started, stopped when ChiSurf exits.
 _STARTED: dict[str, subprocess.Popen] = {}
+
+#: Port/URL redirects when the default port was in use.
+_REDIRECTS: dict[str, str] = {}
 
 
 class LocalModelError(RuntimeError):
@@ -143,6 +228,7 @@ def server_command(
     LocalModelError
         When no ``llama-server`` is installed.
     """
+    model = canonical_model_name(model)
     binary = binary or find_llama_server()
     if not binary:
         raise LocalModelError(
@@ -237,7 +323,7 @@ def ensure_server(
     context: int = DEFAULT_CONTEXT,
     timeout_s: float = 900.0,
     progress=None,
-) -> bool:
+) -> tuple[bool, str]:
     """Make sure a model server answers at *base_url*, starting one if needed.
 
     Nothing is started for a remote address or when a server already
@@ -259,23 +345,44 @@ def ensure_server(
 
     Returns
     -------
-    bool
-        ``True`` once the server is ready; ``False`` for a remote address.
+    tuple of (bool, str)
+        ``(True, actual_base_url)`` once the server is ready; ``(False, base_url)`` for a remote address.
 
     Raises
     ------
     LocalModelError
         When the server cannot be started or does not become ready in time.
     """
+    model = canonical_model_name(model)
     if not is_local_url(base_url):
-        return False
-    state = server_health(base_url)
-    if state == "ready":
-        return True
+        return False, base_url
 
-    process = _STARTED.get(base_url)
+    effective_url = _REDIRECTS.get(base_url, base_url)
+    state = server_health(effective_url)
+    if state == "ready":
+        return True, effective_url
+
+    actual_url = effective_url
+    process = _STARTED.get(effective_url) or _STARTED.get(base_url)
     if state == "down" and (process is None or process.poll() is not None):
-        port = urllib.parse.urlsplit(base_url).port or DEFAULT_PORT
+        port = urllib.parse.urlsplit(effective_url).port or DEFAULT_PORT
+        env_port = os.environ.get("CHISURF_LLAMA_PORT")
+        if env_port:
+            port = int(env_port)
+        elif is_port_in_use(port):
+            old = port
+            port = find_available_port(port + 1)
+            logger.warning(
+                "port %d is in use by another process; starting llama-server on port %d instead",
+                old,
+                port,
+            )
+        actual_url = f"http://127.0.0.1:{port}/v1"
+        if actual_url != base_url:
+            _REDIRECTS[base_url] = actual_url
+        if actual_url != effective_url and server_health(actual_url) == "ready":
+            return True, actual_url
+
         command = server_command(model, port=port, context=context)
         log = _log_path()
         logger.info("starting local model server: %s (log: %s)", " ".join(command), log)
@@ -287,7 +394,10 @@ def ensure_server(
             stdin=subprocess.DEVNULL,
             start_new_session=sys.platform != "win32",
         )
-        _STARTED[base_url] = process
+        _STARTED[actual_url] = process
+        if actual_url != base_url:
+            _STARTED[base_url] = process
+            _REDIRECTS[base_url] = actual_url
 
     deadline = time.monotonic() + timeout_s
     while time.monotonic() < deadline:
@@ -295,16 +405,16 @@ def ensure_server(
             raise LocalModelError(
                 f"llama-server exited with code {process.returncode}; see {_log_path()}"
             )
-        state = server_health(base_url)
+        state = server_health(actual_url)
         if state == "ready":
-            return True
+            return True, actual_url
         if progress is not None:
             progress(
                 "loading the local model" if state == "loading" else "starting the local model"
             )
         time.sleep(1.0)
     raise LocalModelError(
-        f"the local model at {base_url} was not ready after {timeout_s:.0f} s; see {_log_path()}"
+        f"the local model at {actual_url} was not ready after {timeout_s:.0f} s; see {_log_path()}"
     )
 
 
@@ -318,6 +428,7 @@ def stop_servers() -> None:
             except subprocess.TimeoutExpired:
                 process.kill()
         _STARTED.pop(base_url, None)
+    _REDIRECTS.clear()
 
 
 atexit.register(stop_servers)

@@ -160,6 +160,7 @@ _SHIPPED_ONLY = {
 #: Runtime packages a wheel cannot or need not declare, with the reason.
 _NOT_ON_PYPI = {
     "micromamba": "a conda package manager, not a Python distribution",
+    "llama.cpp": "the on-device local model runner (llama-server), distributed as a conda package",
 }
 
 #: Distribution spellings that differ between conda and PyPI.

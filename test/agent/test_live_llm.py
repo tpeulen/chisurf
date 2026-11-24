@@ -86,7 +86,19 @@ def live_session(context):
         settings.extra_body["chat_template_kwargs"] = {"enable_thinking": False}
     if PROVIDER in KEYLESS_PROVIDERS:
         if not local_endpoint_reachable(settings.base_url):
-            pytest.skip(f"no local model server answering at {settings.base_url}")
+            if settings.managed_server:
+                from chisurf.core.agent import local_model
+
+                try:
+                    ready, actual_url = local_model.ensure_server(
+                        settings.base_url, model=settings.model, timeout_s=120.0
+                    )
+                    if ready:
+                        settings.base_url = actual_url
+                except Exception as exc:
+                    pytest.skip(f"could not start managed local model server: {exc}")
+            if not local_endpoint_reachable(settings.base_url):
+                pytest.skip(f"no local model server answering at {settings.base_url}")
     elif not settings.api_key:
         pytest.skip(
             f"no API key for provider {PROVIDER!r} (looked in {provider_key_env_names(PROVIDER)})"
