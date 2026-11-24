@@ -64,6 +64,7 @@ class ChimolHostApp(ImApp):
         self._starter = BackgroundBuild(wake=self.request_frame)
         self._frame: np.ndarray | None = None
         self._surface = size
+        self._pixel_ratio = 1.0
         self._viewport_h = float(size[1])
         self._objects_seen: int | None = None
         self._drag_from: tuple[float, float] | None = None
@@ -211,6 +212,11 @@ class ChimolHostApp(ImApp):
             max(760, int(w)),
             max(420, int(h - self.STATUS_H)),
         )
+        scale = getattr(painter, "_scale", getattr(painter, "scale", 1.0))
+        try:
+            self._pixel_ratio = max(1.0, float(scale))
+        except (TypeError, ValueError):
+            self._pixel_ratio = 1.0
         self._adopt_start()
         if self._chimol_app is None and not self._error and not self.starting:
             surface = self._surface
@@ -218,11 +224,26 @@ class ChimolHostApp(ImApp):
                 {"chimol": lambda: self._start(surface)}, name="chisurf-chimol-start"
             )
         elif self._chimol_app is not None:
+            self._set_pixel_ratio(self._chimol_app, self._pixel_ratio)
             self._resize(self._chimol_app, *self._surface)
             frame = self._chimol_app.renderer.draw_frame()
             if frame is not None:
                 self._frame = frame
         super().draw(painter, x, y, w, h)
+
+    @staticmethod
+    def _set_pixel_ratio(chimol, ratio: float) -> None:
+        """Render the offscreen canvas at the host's physical-pixel density."""
+        renderer = chimol.renderer
+        canvas = getattr(renderer, "_canvas", None)
+        get_ratio = getattr(canvas, "get_pixel_ratio", None)
+        set_ratio = getattr(canvas, "set_pixel_ratio", None)
+        if not callable(get_ratio) or not callable(set_ratio):
+            return
+        if abs(float(get_ratio()) - ratio) > 1e-6:
+            set_ratio(ratio)
+            width, height = canvas.get_logical_size()
+            renderer.on_resize(int(width), int(height), ratio)
 
     def _resize_chimol(self, w, h) -> None:
         if self._chimol_app is not None:
