@@ -504,3 +504,24 @@ def test_dragging_the_fit_range_band_moves_the_fit_range():
     new_lo, new_hi = reported[-1]
     assert new_lo > 40 and new_hi > 160, reported
     assert new_hi - new_lo == pytest.approx(120, abs=3), "a body drag keeps the width"
+
+
+def test_a_log_axis_is_framed_on_the_data_not_a_vanishing_tail():
+    """Log y is framed on data and model, at most six decades below the peak.
+
+    An IRF tail that underflows, or a simulation whose early channels are 1e-120, would
+    otherwise stretch the axis over a hundred decades and flatten the decay into a line.
+    """
+    from chisurf.emtk.fit_pages.pages import native
+    from chisurf.emtk.fit_pages.pages.lineplot.lineplot import LOG_FRAME_DECADES_FLOOR
+
+    plot = LinePlot.__new__(LinePlot)
+    plot.settings = LinePlotSettings()
+    data = native.Trace("data")
+    data.set_data(np.arange(4.0), [1e-120, 2.0, 1e3, 40.0])
+    irf = native.Trace("IRF")
+    irf.set_data(np.arange(4.0), [1e-300, 1.0, 5e4, 1e-200])
+    plot.lines = {"data": data, "IRF": irf}
+    lo, hi = plot._log_frame()
+    assert hi == pytest.approx(1e3 * 10**0.5), "the IRF does not set the frame"
+    assert lo == pytest.approx(1e3 * LOG_FRAME_DECADES_FLOOR / 10**0.5)

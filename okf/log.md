@@ -6,6 +6,7 @@
 - PRD-163 Phase 2: the fit window's line plot draws with emtk.implot (stacked linked panels, draggable fit-range band, themed quality box); every fit-window page is native. native.plot gains grid opacity and the plot font size. Fixed: a fit outside the session got no fit range from a band or ROI drag (plotbase.set_fit_range).
 - PRD-163 done: chisurf/chiplot/ deleted (7,097 lines, 13 test files), with plotbase.add_panel and emtk_page.PanelItem; every plot is emtk.implot. test_pyqtgraph_seam now also fails on any chiplot importer. The 2D residual page names its colours and uses the draggable quality box; okf/subsystems/chiplot.md is now the plotting concept.
 - PRD-163: the 2D residual selection maps to the bins under it (index_accessor: each pixel's place in the fitted vector) in axis units; ICS maps show their lag axes (from the recorded coordinates) and snap about zero lag; every residual2d accessor returns [y, x]; PDA's S0/S1 selection no longer sets a fit range it does not describe.
+- PRD-163 closed: the all-models fit-window sweep runs again (emtk-only probe, 43/43 models pass) and caught a log axis stretched over 120 decades by a simulated decay (log frame floored six decades below the peak); pixi.toml and web/__init__.py no longer name chiplot.
 
 ## 2026-11-23
 

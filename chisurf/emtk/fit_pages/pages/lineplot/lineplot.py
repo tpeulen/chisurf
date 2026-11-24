@@ -68,6 +68,10 @@ def _load_reference_presets() -> dict:
     return merged
 
 
+#: A log y axis framed on the data shows at most this far below the peak (six decades).
+LOG_FRAME_DECADES_FLOOR = 1e-6
+
+
 def _fmt_metric(value, nd: int = 3) -> str:
     """A fit metric for the overlay: fixed-point when ordinary, scientific when not.
 
@@ -1244,6 +1248,9 @@ class LinePlot(plotbase.Plot):
             return None
         lo = float(min(v.min() for v in values))
         hi = float(max(v.max() for v in values))
+        # No deeper than six decades below the peak: a measured count is at least one, so this
+        # only cuts a model's or a simulation's vanishing tail, which would flatten the rest.
+        lo = max(lo, hi * LOG_FRAME_DECADES_FLOOR)
         return lo / 10**0.5, hi * 10**0.5
 
     def _symmetric_strips(self) -> None:

@@ -6,7 +6,7 @@ description: Open, resolved and withdrawn defects with their measurement, owner 
 
 ## The all-models fit-window page sweep cannot run: its GUI probe was deleted (found 2026-11-23)
 
-status: open. `test/gui/test_fit_window_pages_all_models.py` (slow, `--run-slow`) runs
+status: resolved 2026-11-24 -- the probe is rewritten emtk-only (no Qt main window) and all 43 models pass; see PRD-163. Was: `test/gui/test_fit_window_pages_all_models.py` (slow, `--run-slow`) runs
 `python -m test.gui.fit_window_page_probe` per catalogued model, but that module was removed in
 `a38b9c5df` ("retire the Qt widget tests under test/gui"). Every case dies with
 `FileNotFoundError: .../<case>.json` (the child exits "No module named ..."), so the sweep has

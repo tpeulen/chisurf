@@ -139,7 +139,7 @@ PYODIDE_PACKAGES = (
 #: page replaces, and the cookiecutter template (no plugin). Everything else
 #: ships -- ``emtk``, ``plugins``, ``core``, ``settings``, ``startup``,
 #: ``server`` (its state and event bus; its sockets are never touched here),
-#: ``macros``, ``history``, ``chiplot``.
+#: ``macros``, ``history``.
 CHISURF_EXCLUDE = ("gui",)
 
 #: Plugin directories that stay behind.

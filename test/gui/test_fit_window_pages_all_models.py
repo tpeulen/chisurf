@@ -1,10 +1,11 @@
 """Every fit-window page of every catalogued model is emtk, and so are its settings.
 
-A fit window is one emtk surface and its pages are not widgets; the main
-window's *Plot settings* dock is one emtk surface showing the current page's
-settings. This sweep opens the real science of all 43 catalogued models in a
-real Main, visits every page, and fails on a page object that is a Qt widget, a
-page that declares nothing to draw, or settings that raise while drawn.
+A fit window is one emtk surface and its pages are not widgets; the *Plot settings*
+dock shows the current page's settings. This sweep restores the real science of all
+catalogued models, builds each fit's emtk fit window (no Qt), visits every page, and fails
+on a page object that is a Qt widget, a page that declares nothing to draw, a page that
+raises while reading the fit or drawing, settings that raise while drawn, a page whose
+plots never reach the right-click menu, and Qt being imported at all.
 
 Slow (a producer and a GUI child per model): runs with ``--run-slow``.
 """
@@ -71,11 +72,19 @@ def test_every_page_draws_in_emtk(case, tmp_path):
         environment,
         180,
     )
-    report = json.loads((tmp_path / f"{case}.json").read_text())
+    report_path = tmp_path / f"{case}.json"
+    assert report_path.exists(), probed.stdout[-2000:] + probed.stderr[-4000:]
+    report = json.loads(report_path.read_text())
     assert not report["errors"], report["errors"][0] + probed.stderr[-2000:]
     assert report["pages"], "no fit-window pages were opened"
+    assert report.get("qt_loaded") == [], f"Qt was imported: {report.get('qt_loaded')}"
     for page in report["pages"]:
+        title = f"{page.get('title')} ({page.get('plot_class')})"
         assert "error" not in page, page["error"]
-        assert not page["is_widget"], f"{page['title']} ({page['plot_class']}) is a Qt widget"
-        assert page["settings_error"] is None, f"{page['title']}: {page['settings_error']}"
-        assert page["missing"] == [], f"{page['title']} ({page['plot_class']}): {page['missing']}"
+        assert not page["is_widget"], f"{title} is a Qt widget"
+        assert page["missing"] == [], f"{title}: {page['missing']}"
+        assert "update_error" not in page, f"{title}: {page['update_error']}"
+        assert "draw_error" not in page, f"{title}: {page['draw_error']}"
+        assert page["settings_error"] is None, f"{title}: {page['settings_error']}"
+        if page["menu_plots"]:
+            assert page["menu_plots_drawn"], f"{title}: no plot reached the right-click menu"

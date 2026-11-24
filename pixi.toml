@@ -43,7 +43,7 @@ click = "*"
 jsonschema = "*"
 # qtpy / pyqt were dropped (W9 S6): the window is the emtk shell and nothing imports Qt
 # (test/test_no_qt_imports.py).
-# pyqtgraph was dropped (W8): chiplot draws with emtk, and nothing imports it
+# pyqtgraph and chiplot were dropped: every plot is drawn with emtk.implot
 # (test/test_pyqtgraph_seam.py).
 # matplotlib was dropped: colour tables are emtk.colormaps, static figures
 # emtk.figure (PNG/SVG/PDF), formulas emtk.tex. It stays a test oracle
