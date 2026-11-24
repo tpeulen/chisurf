@@ -227,6 +227,8 @@ def classify(path: str | Path) -> str:
         return "project"
     if suffix == ".pto":
         return "container"
+    if suffix == ".bcif":
+        return "table" if is_burst_bcif(path) else "structure"
     if suffix in SIDECAR_ONLY_EXTENSIONS:
         return "companion"
     if suffix in VENDOR_EXTENSIONS:
@@ -250,6 +252,37 @@ def classify(path: str | Path) -> str:
 TABLE_MIN_COLUMNS = 5
 #: Text files a table of named columns can be (a burst table, a result table).
 TABLE_TEXT_EXTENSIONS: tuple[str, ...] = (".csv", ".tsv", ".txt", ".bur", ".dat")
+
+
+def is_burst_bcif(path: str | Path) -> bool:
+    """Check BinaryCIF category names without reading burst arrays into Python."""
+    import msgpack
+
+    try:
+        with Path(path).open("rb") as stream:
+            unpacker = msgpack.Unpacker(stream, raw=False)
+            for _ in range(unpacker.read_map_header()):
+                key = unpacker.unpack()
+                if key != "dataBlocks":
+                    unpacker.skip()
+                    continue
+                for _ in range(unpacker.read_array_header()):
+                    for _ in range(unpacker.read_map_header()):
+                        key = unpacker.unpack()
+                        if key != "categories":
+                            unpacker.skip()
+                            continue
+                        for _ in range(unpacker.read_array_header()):
+                            for _ in range(unpacker.read_map_header()):
+                                key = unpacker.unpack()
+                                if key == "name":
+                                    if unpacker.unpack() == "_mmfdb_burst":
+                                        return True
+                                else:
+                                    unpacker.skip()
+    except (OSError, ValueError, TypeError, StopIteration, msgpack.UnpackException):
+        return False
+    return False
 
 
 def is_table(path: str | Path) -> bool:
