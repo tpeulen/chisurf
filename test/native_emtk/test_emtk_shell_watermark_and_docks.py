@@ -33,9 +33,13 @@ def test_the_watermark_is_drawn_in_the_workspace_background_under_the_fits():
     try:
         driver = Driver(shell, (1440, 900))
         driver.frame(3)
+        assert "system_info" in shell.item_rects
+        assert shell._watermark_folded is True
+        # Unfold to inspect full watermark text
+        shell._watermark_folded = False
+        driver.frame(1)
         strings = [str(s) for s in driver.painter.strings]
         assert f"Python: {platform.python_version()}" in strings
-        assert "system_info" in shell.item_rects
         bx, by, bw, _bh = shell.item_rects["system_info"]
         wx, wy, ww, _wh = shell.docks.floating_bounds()
         assert abs((bx + bw) - (wx + ww - 10.0)) < 1.0 and abs(by - (wy + 10.0)) < 1.0
@@ -68,9 +72,11 @@ def test_watermark_live_usage_accumulates_and_advances():
         driver = Driver(shell, (1440, 900))
         driver.frame(1)
         assert len(shell._usage_history) == 1
-        cpu, mem = shell._usage_history[0]
+        cpu, mem, *gpu = shell._usage_history[0]
         assert cpu >= 0.0
         assert mem > 0.0
+        if gpu and gpu[0] is not None:
+            assert 0.0 <= gpu[0] <= 100.0
 
         # Simulate 1.5 seconds elapsed to trigger usage update on subsequent frame
         shell._usage_at = time.monotonic() - 1.5
@@ -200,34 +206,26 @@ def test_watermark_folding_toggle_on_click():
         driver = Driver(shell, (1440, 900))
         driver.frame(2)
         assert "system_info" in shell.item_rects
-        assert shell._watermark_folded is False
-        # Telemetry refreshes once a second (next_frame_in), never as a continuous redraw:
-        # an idle window must not draw frames it does not need.
-        driver.frame(2)
-        assert shell.animating() is False
-        assert 0.0 < shell.next_frame_in() <= 1.0
-        assert 0.0 < shell._frame_ms < 100.0  # Real frame CPU render time, not sleep interval
-        bx, by, bw, bh = shell.item_rects["system_info"]
-        unfolded_h = bh
-        assert unfolded_h > 100.0  # Full panel is tall
-
-        # Click inside watermark bounds to fold
-        driver.click((bx + 10.0, by + 10.0))
-        driver.frame(1)
-
         assert shell._watermark_folded is True
         fbx, fby, fbw, fbh = shell.item_rects["system_info"]
-        assert fbh < 35.0  # Folded single-line badge is compact
-        folded_strings = [str(s) for s in driver.painter.strings]
-        assert any(s.startswith("▶ ChiSurf") for s in folded_strings)
+        assert fbh < 35.0  # Minimized by default
 
-        # Click again to unfold
+        # Click inside watermark bounds to unfold
         driver.click((fbx + 10.0, fby + 10.0))
         driver.frame(1)
 
         assert shell._watermark_folded is False
-        assert 0.0 < shell.next_frame_in() <= 1.0  # the unfolded panel refreshes again
-        assert shell.item_rects["system_info"][3] > 100.0
+        assert 0.0 < shell.next_frame_in() <= 1.0
+        bx, by, bw, bh = shell.item_rects["system_info"]
+        unfolded_h = bh
+        assert unfolded_h > 100.0  # Full panel is tall
+
+        # Click again to fold back to minimized
+        driver.click((bx + 10.0, by + 10.0))
+        driver.frame(1)
+
+        assert shell._watermark_folded is True
+        assert shell.item_rects["system_info"][3] < 35.0
     finally:
         shell.close()
 

@@ -13,6 +13,10 @@ import datetime
 import logging
 import os
 import platform
+import re
+import shutil
+import subprocess
+import time
 from importlib import metadata
 from typing import Any
 
@@ -61,6 +65,9 @@ def system_info_lines() -> list[str]:
     ram = _ram()
     if ram:
         lines.append(f"RAM: {ram}")
+    gpu = gpu_device_name()
+    if gpu:
+        lines.append(f"GPU: {gpu}")
     lines.append(f"Python: {platform.python_version()}")
     lines.append(f"Date: {datetime.date.today():%Y-%m-%d}")
     lines.append(f"ChiSurf: {getattr(chisurf, '__version__', '?')}")
@@ -107,17 +114,124 @@ def machine_info() -> str:
     return " · ".join(parts)
 
 
+_GPU_CACHE: dict[str, Any] = {"ts": 0.0, "usage": None, "model": None}
+
+
+def gpu_device_name() -> str | None:
+    """Return the GPU model name, or None if unavailable."""
+    if _GPU_CACHE["model"] is not None:
+        return _GPU_CACHE["model"]
+    system = platform.system()
+    if system == "Darwin":
+        try:
+            res = subprocess.run(
+                ["ioreg", "-r", "-d", "1", "-w", "0", "-c", "IOAccelerator"],
+                capture_output=True,
+                text=True,
+                timeout=0.3,
+                check=False,
+            )
+            m = re.search(r'"model"\s*=\s*"([^"]+)"', res.stdout)
+            if m:
+                _GPU_CACHE["model"] = m.group(1).strip()
+                return _GPU_CACHE["model"]
+        except Exception:
+            pass
+    elif system in ("Linux", "Windows"):
+        if shutil.which("nvidia-smi"):
+            try:
+                res = subprocess.run(
+                    ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+                    capture_output=True,
+                    text=True,
+                    timeout=0.3,
+                    check=False,
+                )
+                lines = [line.strip() for line in res.stdout.strip().splitlines() if line.strip()]
+                if lines:
+                    _GPU_CACHE["model"] = lines[0]
+                    return _GPU_CACHE["model"]
+            except Exception:
+                pass
+    return None
+
+
+def gpu_usage() -> float | None:
+    """Return current system GPU utilization percentage (0.0 to 100.0), or None."""
+    now = time.monotonic()
+    if now - _GPU_CACHE["ts"] < 0.8:
+        return _GPU_CACHE["usage"]
+    _GPU_CACHE["ts"] = now
+    system = platform.system()
+    if system == "Darwin":
+        try:
+            res = subprocess.run(
+                ["ioreg", "-r", "-d", "1", "-w", "0", "-c", "IOAccelerator"],
+                capture_output=True,
+                text=True,
+                timeout=0.3,
+                check=False,
+            )
+            m = re.search(r'"Device Utilization %"\s*=\s*(\d+)', res.stdout)
+            if m:
+                _GPU_CACHE["usage"] = float(m.group(1))
+                return _GPU_CACHE["usage"]
+        except Exception:
+            pass
+    elif system in ("Linux", "Windows"):
+        if shutil.which("nvidia-smi"):
+            try:
+                res = subprocess.run(
+                    ["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"],
+                    capture_output=True,
+                    text=True,
+                    timeout=0.3,
+                    check=False,
+                )
+                lines = [line.strip() for line in res.stdout.strip().splitlines() if line.strip()]
+                if lines:
+                    _GPU_CACHE["usage"] = float(lines[0])
+                    return _GPU_CACHE["usage"]
+            except Exception:
+                pass
+    _GPU_CACHE["usage"] = None
+    return None
+
+
+class ProcessUsage(tuple):
+    """(cpu percent, resident memory in MB, optional gpu percent).
+
+    Behaves as a 3-element tuple (cpu, mem, gpu), with named attributes .cpu, .mem, .gpu.
+    """
+
+    def __new__(cls, cpu: float, mem: float, gpu: float | None = None):
+        return super().__new__(cls, (cpu, mem, gpu))
+
+    @property
+    def cpu(self) -> float:
+        return self[0]
+
+    @property
+    def mem(self) -> float:
+        return self[1]
+
+    @property
+    def gpu(self) -> float | None:
+        return self[2]
+
+
 _PROCESS_CACHE: dict[int, Any] = {}
 
 
-def process_usage() -> tuple[float, float] | None:
-    """``(cpu percent, resident memory in MB)`` of this process and its children.
+def process_usage() -> ProcessUsage | None:
+    """``(cpu percent, resident memory in MB, gpu percent)`` of this process and system.
 
     Returns
     -------
-    tuple of float or None
+    ProcessUsage or None
         ``None`` when ``psutil`` is not installed. The CPU figure is psutil's
         non-blocking reading (the share since the previous call; 0 on the first).
+        GPU figure is system GPU utilization percentage if available, or None.
     """
     try:
         import psutil
@@ -154,9 +268,17 @@ def process_usage() -> tuple[float, float] | None:
             except Exception:  # noqa: BLE001
                 pass
 
-        return cpu, mem
+        gpu = gpu_usage()
+        return ProcessUsage(cpu, mem, gpu)
     except Exception:  # noqa: BLE001 - psutil is optional
         return None
 
 
-__all__ = ["machine_info", "process_usage", "system_info_lines"]
+__all__ = [
+    "ProcessUsage",
+    "gpu_device_name",
+    "gpu_usage",
+    "machine_info",
+    "process_usage",
+    "system_info_lines",
+]

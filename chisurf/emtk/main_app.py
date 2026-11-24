@@ -721,7 +721,7 @@ class EmtkShellApp(ImApp):
         self.docks.focus("console")
         self._focus = "console"
         self.docks.focus("workspace")
-        self._watermark_folded = False
+        self._watermark_folded = True
         try:
             from chisurf.core.system_info import process_usage
 
@@ -2260,28 +2260,53 @@ class EmtkShellApp(ImApp):
         colours = (
             (100, 180, 220, 245),  # CPU: bright cyan/blue
             (100, 200, 100, 245),  # Mem: bright green
+            (240, 150, 60, 245),   # GPU: bright amber/orange
         )
         im.push_font_scale(0.85)
         try:
             line_h = max(im.get_text_line_height(), 13.0)
             pad = 6.0
             spark_w = 80.0
-            folded = getattr(self, "_watermark_folded", False)
+            folded = getattr(self, "_watermark_folded", True)
 
             if folded:
-                cpu_s = f"CPU {self._usage[0]:.0f}%" if self._usage is not None else "CPU --"
-                mem_s = f"Mem {self._usage[1]:.0f} MB" if self._usage is not None else "Mem --"
-                fps_s = f"{fps:.0f} fps" if fps > 0.0 else "-- fps"
-                badge_text = f"▶ ChiSurf {cs_ver} · {fps_s} · {cpu_s} · {mem_s}"
-                text_w = im.calc_text_size(badge_text)[0]
-                box_w = text_w + 2 * pad
-                box_h = line_h + 2 * pad
+                spark_indices = [0, 1]
+                if self._usage is not None and len(self._usage) > 2 and self._usage[2] is not None:
+                    spark_indices.append(2)
+
+                pad_x = 4.0
+                pad_y = 3.0
+                gap = 2.0
+                gh = 8.0
+                box_w = spark_w + 2 * pad_x
+                box_h = 2 * pad_y + len(spark_indices) * gh + (len(spark_indices) - 1) * gap
                 if box_w > w - 20.0 or box_h > h - 20.0:
                     return
                 bx, by = x + w - box_w - 10.0, y + 10.0
                 draw = im.get_window_draw_list()
                 draw.add_rect_filled((bx, by), (bx + box_w, by + box_h), panel, 3.0)
-                draw.add_text((bx + pad, by + pad), ink, badge_text)
+
+                for idx, spark in enumerate(spark_indices):
+                    gy = by + pad_y + idx * (gh + gap)
+                    gx = bx + pad_x
+                    self._draw_watermark_sparkline(
+                        draw, gx, gy, spark_w, gh, spark, track_fill, track_border, colours[spark]
+                    )
+
+                mx, my = im.get_mouse_pos()
+                if bx <= mx <= bx + box_w and by <= my <= by + box_h:
+                    cpu_s = f"CPU: {self._usage[0]:.0f}%" if self._usage is not None else "CPU: --"
+                    mem_s = f"Mem: {self._usage[1]:.0f} MB" if self._usage is not None else "Mem: --"
+                    gpu_s = (
+                        f" · GPU: {self._usage[2]:.0f}%"
+                        if self._usage is not None and len(self._usage) > 2 and self._usage[2] is not None
+                        else ""
+                    )
+                    fps_s = f"{fps:.0f} fps" if fps > 0.0 else "-- fps"
+                    im.set_tooltip(
+                        f"ChiSurf {cs_ver} ({fps_s})\n{cpu_s} · {mem_s}{gpu_s}\n(Click to expand)"
+                    )
+
                 self.item_rects["system_info"] = (bx, by, box_w, box_h)
                 self._watermark_pressed((bx, by, box_w, box_h))
                 return
@@ -2290,9 +2315,12 @@ class EmtkShellApp(ImApp):
             fps_hdr = f" ({fps:.1f} fps · {frame_ms:.1f} ms)" if fps > 0.0 else ""
             rows.append((f"▼ ChiSurf {cs_ver}{fps_hdr}", -1))
             if self._usage is not None:
-                cpu, mem = self._usage
+                cpu, mem = self._usage[0], self._usage[1]
                 rows.append((tr("CPU: {cpu:.0f}%").format(cpu=cpu), 0))
                 rows.append((tr("Mem: {mem:.0f} MB").format(mem=mem), 1))
+                if len(self._usage) > 2 and self._usage[2] is not None:
+                    gpu = self._usage[2]
+                    rows.append((tr("GPU: {gpu:.0f}%").format(gpu=gpu), 2))
             mach = machine_info()
             if mach:
                 rows.append((f"Machine: {mach}", -1))
@@ -2310,35 +2338,46 @@ class EmtkShellApp(ImApp):
                 tx = bx + pad + (spark_w + pad if spark >= 0 else 0.0)
                 draw.add_text((tx, ty), ink, text)
                 if spark >= 0:
-                    history = [sample[spark] for sample in getattr(self, "_usage_history", [])]
                     gx = bx + pad
                     gy = ty + 1.0
                     gh = max(4.0, line_h - 3.0)
-                    draw.add_rect_filled((gx, gy), (gx + spark_w, gy + gh), track_fill, 2.0)
-                    draw.add_rect((gx, gy), (gx + spark_w, gy + gh), track_border, 2.0)
-                    if history:
-                        top = (
-                            max(100.0, max(history))
-                            if spark == 0
-                            else max(max(history) * 1.15, 50.0)
-                        )
-                        step = spark_w / max(self.WATERMARK_SAMPLES - 1, 1)
-                        if len(history) < 2:
-                            y_val = gy + gh - 1.0 - (history[0] / top) * (gh - 2.0)
-                            points = [(gx + 1.0, y_val), (gx + spark_w - 1.0, y_val)]
-                        else:
-                            x0 = gx + spark_w - step * (len(history) - 1)
-                            points = [
-                                (x0 + i * step, gy + gh - 1.0 - (v / top) * (gh - 2.0))
-                                for i, v in enumerate(history)
-                            ]
-                            if x0 > gx + 1.0:
-                                points.insert(0, (gx + 1.0, points[0][1]))
-                        draw.add_polyline(points, colours[spark], 0, 1.5)
+                    self._draw_watermark_sparkline(
+                        draw, gx, gy, spark_w, gh, spark, track_fill, track_border, colours[spark]
+                    )
             self.item_rects["system_info"] = (bx, by, box_w, box_h)
             self._watermark_pressed((bx, by, box_w, box_h))
         finally:
             im.pop_font_scale()
+
+    def _draw_watermark_sparkline(
+        self, draw, gx: float, gy: float, spark_w: float, gh: float, spark: int, track_fill, track_border, colour
+    ) -> None:
+        draw.add_rect_filled((gx, gy), (gx + spark_w, gy + gh), track_fill, 2.0)
+        draw.add_rect((gx, gy), (gx + spark_w, gy + gh), track_border, 2.0)
+        history = [
+            sample[spark]
+            for sample in getattr(self, "_usage_history", [])
+            if len(sample) > spark and sample[spark] is not None
+        ]
+        if history:
+            top = (
+                max(100.0, max(history))
+                if spark in (0, 2)
+                else max(max(history) * 1.15, 50.0)
+            )
+            step = spark_w / max(self.WATERMARK_SAMPLES - 1, 1)
+            if len(history) < 2:
+                y_val = gy + gh - 1.0 - (history[0] / top) * (gh - 2.0)
+                points = [(gx + 1.0, y_val), (gx + spark_w - 1.0, y_val)]
+            else:
+                x0 = gx + spark_w - step * (len(history) - 1)
+                points = [
+                    (x0 + i * step, gy + gh - 1.0 - (v / top) * (gh - 2.0))
+                    for i, v in enumerate(history)
+                ]
+                if x0 > gx + 1.0:
+                    points.insert(0, (gx + 1.0, points[0][1]))
+            draw.add_polyline(points, colour, 0, 1.5)
 
     def _watermark_pressed(self, rect) -> None:
         """Fold or unfold the watermark when a press lands on it, and on nothing drawn over it.
@@ -2357,7 +2396,7 @@ class EmtkShellApp(ImApp):
         wx, wy, ww, wh = rect
         mx, my = im.get_mouse_pos()
         if wx <= mx <= wx + ww and wy <= my <= wy + wh:
-            self._watermark_folded = not getattr(self, "_watermark_folded", False)
+            self._watermark_folded = not getattr(self, "_watermark_folded", True)
             self.request_frame()
 
     def _draw_console(self, box) -> None:
