@@ -492,7 +492,7 @@ class SettingsPanel:
         # Draw active mode
         if self.source_mode or self.category == "json":
             self._draw_json_editor(avail_w)
-        else:
+        elif not self._draw_device_settings(avail_w):
             self._draw_grouped_settings(avail_w)
 
         im.end_child()
@@ -623,6 +623,50 @@ class SettingsPanel:
                 im.text_disabled(f"○ {tr('Camera Disconnected')}")
 
     # -- Mode 1: Grouped Settings View (ChiSurf Settings Architecture) ---------------------------
+    #: The device groups each TCSPC category shows (title prefixes of the groups the driver's
+    #: schema declares; ``None`` = all of them).
+    DEVICE_GROUPS = {
+        "all": None, "tcspc": None, "driver": None,
+        "sync_inputs": ("sync", "input"), "timing": ("timing",), "scanner": ("marker", "raster"),
+    }
+
+    def _draw_device_settings(self, width: float) -> bool:
+        """The connected device's own settings for a TCSPC category: generated from the
+        driver's schema (``live.devices.settings_form``), so they are the unit's -- its inputs,
+        its edges or CFDs, its binning with the resolution each step gives. Edits go to the
+        device (between runs, or at once in a test run). False when no device is connected or
+        the category is not the device's: the panel's own fields are drawn instead."""
+        m, app = self.model, self.app
+        form = getattr(m, "device_form", None)
+        if form is None or app is None or self.category not in self.DEVICE_GROUPS:
+            return False
+        groups = self.DEVICE_GROUPS[self.category]
+        if getattr(self, "_device_spec", (None,))[0] is not form:
+            from chisurf.emtk.reader_settings import native_reader_spec
+
+            spec = native_reader_spec(form.view_spec())
+            from emtk.view_form import FormState
+
+            kept = getattr(self, "_device_spec", (None, None, FormState()))[2]
+            # a category is a page of its own: its groups open (the form state keeps a fold)
+            self._device_spec = (form, [{**p, "collapsed": False} for p in spec["sections"]
+                                        if p.get("sections")], kept)
+        _, sections, state = self._device_spec
+        shown = [p for p in sections if groups is None
+                 or str(p.get("title", "")).lower().startswith(groups)]
+        if not shown:
+            return False
+        info = m.device.information() if getattr(m, "device", None) is not None else None
+        if info is not None:
+            im.text_disabled(tr("{model} {serial}: {res:g} ps per micro-time bin now").format(
+                model=info.model, serial=info.serial_number, res=float(info.base_resolution_ps)))
+        from emtk.view_form import draw_sections
+
+        state.on_used = getattr(getattr(app, "form", None), "on_used", None)
+        draw_sections(shown, form._params_group, state)
+        app.form.rects.update(state.rects)
+        return True
+
     def _draw_grouped_settings(self, width: float) -> None:
         data = self._build_grouped_data()
         indent = 12.0

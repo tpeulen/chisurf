@@ -18,6 +18,7 @@
 - 2026-11-24 acq: PhAcq gets a Detector setup window (button beside Save as… and under Experiment setup, Simple mode too): ChiSurf's detector-setup editor on the setup the run reads (detectors, polarisation pairs, PIE windows -> GG GR RG RR); edits apply to the next run and Save as…, the editor's Save keeps it in the library.
 - PDA histograms: photons of the workspace bring their burst processing -- the Bursts chooser lists the Burst IDs and burst runs their .pto records (newest Burst IDs chosen, whole stream only when nothing was processed); burst runs are a hand-off too.
 - 2026-11-24 acq: SymPhoTime .pus configurations load as acquisition settings (tttrlib reads them as PTU headers; chisurf maps MultiHarp_* defaults to the device section, SymPhoTime's edges added); the timeharp profile takes SymPhoTime's PIE.pus TCSPC set-up (sync div 2, -250 mV, +5000 ps; inputs -350/-350/-500/-350 mV rising, offsets -2900/-3100/+300/-1000 ps) instead of UniHarp's -50 mV defaults that counted noise; the Decays dock draws the time in ns and every detector input as it is (GVV GVH RVV RVH from a polarisation-resolved setup).
+- 2026-11-24 acq: test mode for adjusting the instrument (SymPhoTime's Test): nothing written, decays over the last integration time, FCS correlated per integration time; a device edit during a test run restarts it with the edit. The Settings dock (Advanced) draws the connected unit's own settings per category, generated from its driver (binning with its resolutions).
 
 ## 2026-11-23
 

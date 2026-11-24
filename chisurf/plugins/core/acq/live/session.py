@@ -184,6 +184,10 @@ class RecordSession:
         #: the decay of every routing channel as it is (micro-time histogram over one period):
         #: the detectors' own decays, which the analyzer's per-detector, per-window streams sum
         self._channel_decays: dict[int, np.ndarray] = {}
+        #: show the channel decays of the last this many seconds only (0: the whole run) -- the
+        #: test mode's integration time; the slices are ``(end macro tick, {ch: histogram})``
+        self.decay_window_s = 0.0
+        self._decay_slices: list[tuple[int, dict[int, np.ndarray]]] = []
         self._lock = threading.Lock()
         self._trace_config_lock = threading.Lock()
         self._pending_trace = None
@@ -256,23 +260,49 @@ class RecordSession:
         if self.trace is not None:
             self.trace.push(photons.macro, photons.micro, photons.channel)
         self._count_seconds(photons.macro, self.source.info.macro_clock_s)
-        self._count_channel_decays(photons.channel, photons.micro)
+        self._count_channel_decays(photons.channel, photons.micro, photons.macro)
         if self.experiment.preset == "alex" and self._alex_count < ALEX_SAMPLE_PHOTONS:
             self._alex_parts.append((np.array(photons.macro, copy=True),
                                      np.array(photons.channel, copy=True)))
             self._alex_count += len(photons.macro)
 
-    def _count_channel_decays(self, channel, micro) -> None:
-        """Add a batch's micro times to the decay of each routing channel."""
+    def _count_channel_decays(self, channel, micro, macro=None) -> None:
+        """Add a batch's micro times to the decay of each routing channel (and, for a windowed
+        view, keep the batch's histograms as one time slice)."""
         n = max(1, int(self.source.info.n_micro))
         channel, micro = np.asarray(channel), np.asarray(micro)
         if channel.size == 0:
             return
+        part: dict[int, np.ndarray] = {}
         for ch in np.unique(channel):
             m = micro[channel == ch]
             h = np.bincount(m[m < n].astype(np.int64), minlength=n)
+            part[int(ch)] = h
             acc = self._channel_decays.get(int(ch))
             self._channel_decays[int(ch)] = h if acc is None else acc + h
+        window = float(self.decay_window_s or 0.0)
+        if window > 0 and macro is not None and len(macro):
+            end = int(np.asarray(macro)[-1])
+            self._decay_slices.append((end, part))
+            keep = end - window / max(self.source.info.macro_clock_s, 1e-15)
+            while self._decay_slices and self._decay_slices[0][0] < keep:
+                self._decay_slices.pop(0)
+        else:
+            self._decay_slices.clear()
+
+    def analysis_snapshot(self) -> dict:
+        """The live analysis' accumulators for the view (an FCS test run holds its last interval)."""
+        return self.analyzer.snapshot()
+
+    def _windowed_channel_decays(self) -> dict[int, np.ndarray]:
+        """The channel decays the view shows: the last :attr:`decay_window_s` (or the run)."""
+        if not (self.decay_window_s and self._decay_slices):
+            return {ch: h.copy() for ch, h in self._channel_decays.items()}
+        out: dict[int, np.ndarray] = {}
+        for _end, part in self._decay_slices:
+            for ch, h in part.items():
+                out[ch] = h.copy() if ch not in out else out[ch] + h
+        return out
 
     def _capture_batch(self, batch) -> None:
         """Capture-path safety hook, independent of optional analysis."""
@@ -676,10 +706,11 @@ class RecordSession:
         """The accumulators and health, copied under the lock (no photons)."""
         if self._lock.acquire(blocking=False):
             try:
-                snap = self.analyzer.snapshot()
+                snap = self.analysis_snapshot()
                 if self.trace is not None:
                     snap["live_trace"] = self.trace.snapshot()
-                snap["channel_decays"] = {ch: h.copy() for ch, h in self._channel_decays.items()}
+                snap["channel_decays"] = self._windowed_channel_decays()
+                snap["channel_decays_window_s"] = float(self.decay_window_s or 0.0)
                 self._last_snapshot = snap
             finally:
                 self._lock.release()

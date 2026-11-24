@@ -367,6 +367,10 @@ class FcsRecordSession(RecordSession):
         self._channels = channels
         #: the simulated sample's known answer (``fcs_truth``), kept with the recording
         self.truth = dict(truth or {})
+        #: test mode's integration time: the last completed interval's correlation is shown
+        #: while the next one builds (:attr:`decay_window_s` > 0), as SymPhoTime's test does
+        self._held: dict | None = None
+        self._interval_start: int | None = None
         super().__init__(source, experiment, **kwargs)
 
     def _make_analyzer(self):
@@ -374,10 +378,32 @@ class FcsRecordSession(RecordSession):
 
     def _push(self, batch) -> None:
         photons = batch.photons()
+        self._next_interval(photons.macro)
         self.analyzer.push_np(photons.macro, photons.micro, photons.channel)
         if self.trace is not None:
             self.trace.push(photons.macro, photons.micro, photons.channel)
         self._count_seconds(photons.macro, self.source.info.macro_clock_s)
+
+    def _next_interval(self, macro) -> None:
+        """Test mode: at the end of each integration time keep the interval's correlation for
+        the view and start the next one from nothing."""
+        window = float(getattr(self, "decay_window_s", 0.0) or 0.0)
+        if window <= 0 or not len(macro):
+            self._held, self._interval_start = None, None
+            return
+        first, last = int(macro[0]), int(macro[-1])
+        if self._interval_start is None:
+            self._interval_start = first
+        elif (last - self._interval_start) * self.source.info.macro_clock_s >= window:
+            self.analyzer.flush()
+            self._held = self.analyzer.snapshot()
+            self.analyzer.clear()
+            self._interval_start = first
+
+    def analysis_snapshot(self) -> dict:
+        if self._held is not None and getattr(self, "decay_window_s", 0.0):
+            return dict(self._held)
+        return self.analyzer.snapshot()
 
     def table(self) -> dict:
         return {}

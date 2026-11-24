@@ -39,6 +39,7 @@ from emtk.view_form import FormState, draw_sections
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.plugins.core.acq.gui.record_points import ScanPointsMixin
 from chisurf.plugins.core.acq.gui.record_settings import SETTINGS_SETUP, LaserSettingsMixin
+from chisurf.plugins.core.acq.gui.record_test_mode import TestModeMixin
 from chisurf.plugins.core.acq.gui.refreshed import holds_hardware
 from chisurf.plugins.core.acq.gui.record_survey import SurveyMixin, draw_survey_map
 from chisurf.plugins.core.acq.gui.record_windows import WindowCheckMixin
@@ -101,7 +102,8 @@ def _workspace(kind: str) -> list[Any]:
     return workspace_datasets(kind)
 
 
-class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, SurveyMixin, WindowCheckMixin):
+class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, SurveyMixin, WindowCheckMixin,
+                  TestModeMixin):
     """The state behind ``record.view.json``.
 
     Parameters
@@ -476,6 +478,8 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         values = self.device_form.params()
         changed = {k: v for k, v in values.items() if self._device_sent.get(k) != v}
         self.device_values.update(values)
+        if changed and self.running:
+            self.test_live_edit()  # a test run restarts with it; a recording takes it next run
         if not changed or self.running:
             return
         notes = devices.apply_settings(self.device, changed)
@@ -513,6 +517,8 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
     def update_device_parameter(self, key: str, value: Any) -> None:
         """Update a phacq device setting: applies to connected hardware or records in device_values."""
         self.device_values[key] = value
+        if self.device is not None and self.running:
+            self.test_live_edit()
         if self.device is not None and not self.running:
             try:
                 notes = devices.apply_settings(self.device, {key: value})
@@ -1718,6 +1724,7 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         survey."""
         self.power_poll(force)
         self._poll_runs(force)
+        self.test_mode_poll()
         self.window_check_poll()
         self.survey_step()
 

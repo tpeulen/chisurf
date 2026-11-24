@@ -1305,6 +1305,22 @@
           "description": "The run's length with Stop after ticked (s); 0 with the tick means no limit. Without the tick nothing stops the run but your Stop."
         },
         {
+          "type": "value",
+          "attr": "test_window_s",
+          "label": "Integration time (s)",
+          "kind": "float",
+          "minimum": 0.0,
+          "maximum": 3600.0,
+          "step": 0.5,
+          "decimals": 1,
+          "style": "spin",
+          "hidden_when": {
+            "attr": "test_mode",
+            "equals": false
+          },
+          "description": "Test mode (nothing is written): the decays show the photons of the last this many seconds, as SymPhoTime's test integration time; 0 shows the whole test run. While a test run is on, a device setting edited in Advanced (a threshold, an edge, a channel offset, the binning) restarts the run with it at once."
+        },
+        {
           "type": "info",
           "source": "device_limit_text",
           "hidden_when": {

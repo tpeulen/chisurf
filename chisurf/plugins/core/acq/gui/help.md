@@ -296,6 +296,26 @@ unit is attached, else the shipped profile written for the unit that is. A setti
 another unit (another serial or model) loads without its device section -- the note says which
 unit it was for -- so its thresholds never silence the unit that is attached.
 
+## Test mode: adjust the instrument
+
+**🧪 Test mode** (run bar) analyses the photons as they come and writes nothing, as SymPhoTime's
+*Test*. The decays then show the last **Integration time** (Run section; 0 = the whole test
+run), and in FCS the correlation is computed per integration time, the last completed one shown
+while the next builds. In **Advanced**, a device setting edited during a test run -- a threshold,
+an edge, a channel offset, the binning -- restarts the run with it at once, so the decays and the
+count rates show the new setting from a clean slate. A recording never takes an edit while it
+runs; it is sent at the next Start.
+
+The **Decays** dock draws the time after the sync in ns. **Every detector input** (on by default)
+shows each input as it is, named from the setup: a polarisation-resolved setup gives GVV, GVH,
+RVV, RVH (per colour the parallel and the perpendicular channel); off, one decay per detector.
+The PIE windows (GG, GR, RG, RR are detector x window) are the vertical lines.
+
+**Settings** (Advanced) gathers the connected unit's own settings, generated from its driver:
+*Sync & Inputs*, *Timing & Delays* (the binning, each step with the resolution it gives),
+*Scanner & Markers*, or all of them under *TCSPC Hardware*. A SymPhoTime configuration (`.pus`)
+loads through **…** like a settings file: its TCSPC set-up for the unit.
+
 ## Detector setup
 
 **Detector setup…** (next to **Save as…**, and under **Experiment setup**) opens the detector-setup
