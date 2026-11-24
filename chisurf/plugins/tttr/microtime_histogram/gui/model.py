@@ -190,6 +190,7 @@ class HistogramModel:
         self.burst_ranges = {}
         #: What chose :attr:`burst_ranges` (the gate), for the message and the output name.
         self.selection_label = ""
+        self.selection_artifact = None
         self.setup = {"detectors": {}, "windows": {}, "tttr_reading": {}}
         self.detector = ""
         self.parallel = [0]
@@ -280,7 +281,7 @@ class HistogramModel:
         addresses of a container's member (``m000.pto/m000.spc``, ``m000.pto/<run>``)."""
         target = self.burst_files if bursts else self.files
         if bursts:  # other runs: a selection handed over with the earlier ones no longer applies
-            self.burst_ranges, self.selection_label = {}, ""
+            self.burst_ranges, self.selection_label, self.selection_artifact = {}, "", None
         for path in paths:
             p = Path(path)
             container = container_of(str(p))
@@ -351,12 +352,12 @@ class HistogramModel:
             raise ValueError("Binning factor must be positive.")
         if self.burst_ranges:
             bursts = {
-                self.base_name(path): [(int(a), int(b)) for a, b in ranges]
+                str(container_of(str(path)).resolve()): [(int(a), int(b)) for a, b in ranges]
                 for path, ranges in self.burst_ranges.items()
             }
         else:
             bursts = {
-                self.base_name(path): read_burst_ranges(path) for path in self.selected_bursts()
+                str(container_of(str(path)).resolve()): read_burst_ranges(path) for path in self.selected_bursts()
             }
         counts = {}
         histograms = {}
@@ -392,18 +393,16 @@ class HistogramModel:
             macro = np.asarray(stream.macro_times, dtype=np.int64) if self.gap_filter else None
             mask = np.ones(len(micro), dtype=bool)
             if bursts:
-                key = next(
-                    (
-                        name
-                        for name in (path.stem, re.sub(r"_\d+$", "", path.stem), path.name)
-                        if name in bursts
-                    ),
-                    None,
-                )
-                if key is None:  # a stream of a container: the container's bursts
-                    key = self.base_name(path) if container_of(str(path)) != path else None
-                    if key not in bursts:
-                        key = None
+                key = str(container_of(str(path)).resolve())
+                if key not in bursts:
+                    # External source streams can be beside the analysis container rather
+                    # than inside it. Never match a repeated basename across folders.
+                    matches = [name for name in bursts if self.base_name(name) == self.base_name(path)]
+                    local = [name for name in matches if Path(name).parent == path.resolve().parent]
+                    matches = local or matches
+                    if len(matches) > 1:
+                        raise ValueError(f"Ambiguous burst source for {path}; select its exact container.")
+                    key = matches[0] if matches else None
                 if key is None or not bursts[key]:
                     continue
                 ranges = bursts[key]
@@ -509,6 +508,9 @@ class HistogramModel:
                 "enabled",
                 "burst_files",
                 "burst_enabled",
+                "burst_ranges",
+                "selection_label",
+                "selection_artifact",
                 "setup",
                 "detector",
                 "parallel",

@@ -39,6 +39,11 @@
               "action": "save_as",
               "label": "Save as\u2026",
               "description": "Choose another decay filename."
+            },
+            {
+              "action": "export_to_workspace",
+              "label": "Export dataset to Workspace",
+              "description": "Send the computed TCSPC decay directly to ChiSurf Workspace Datasets panel ready for fitting."
             }
           ]
         },

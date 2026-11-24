@@ -155,26 +155,50 @@ def test_the_tcspc_service_axis_is_in_nanoseconds(container):
     np.testing.assert_array_equal(_period(counts), _expected())
 
 
-def test_a_selection_handed_to_the_tool_is_computed_and_drawn(container):
-    """ndX's *Send selection to* lands here: computed at once, not saved into the data folder."""
+def test_a_selection_handed_to_the_tool_waits_for_the_users_setup(container, monkeypatch):
+    """ndX's *Send selection to* lands here: queued, computed only when the user computes it."""
     from emtk.testing import PixelPainter
 
     from chisurf.plugins.tttr.microtime_histogram.gui.app import create_app, receive_bursts
 
     app = create_app()
+    monkeypatch.setattr("chisurf.plugins.burst.workspace_io.recorded_setup_for_runs", lambda _: {
+        "detectors": {"G|G": {"chs": [0, 1]}}, "windows": {}, "tttr_reading": {}})
     receive_bursts(
         app,
         {"bursts": [f"{container}/search"], "ranges": {str(container): [[390, 409]]},
          "selection": "S 0.3..0.75"},
     )
+    app.draw(PixelPainter(1100, 720), 0.0, 0.0, 1100.0, 720.0)
+    assert app.model.cumulative_parallel is None and not app.job.running  # nothing ran yet
+    def compute(snapshot):  # the user's Compute
+        if not snapshot.files:
+            snapshot.find_corresponding_files()
+        snapshot.compute(reader=app.reader, cancel_cb=app.job.cancelled.is_set, save=False)
+
+    app.run(compute)
     deadline = time.time() + 60
     while time.time() < deadline:
         app.draw(PixelPainter(1100, 720), 0.0, 0.0, 1100.0, 720.0)
         if not app.job.running and app.model.cumulative_parallel is not None:
             break
         time.sleep(0.02)
-    model = app.model  # the tool's default detector: VV channel 0, VH channel 1
+    model = app.model  # the explicitly supplied detector: VV channel 0, VH channel 1
     both = _period(model.cumulative_parallel) + _period(model.cumulative_perpendicular)
     np.testing.assert_array_equal(both, _expected([(390, 409)]))
     assert "S 0.3..0.75" in model.message
     assert not list(container.parent.glob("*.dat"))
+
+
+def test_selection_without_recorded_setup_waits_for_explicit_channels(container):
+    from chisurf.plugins.tttr.microtime_histogram.gui.app import create_app, receive_bursts
+
+    app = create_app()
+    try:
+        app.set_setup({"detectors": {"old": {"chs": [2, 3]}}, "windows": {}, "tttr_reading": {}})
+        receive_bursts(app, {"bursts": [f"{container}/search"],
+                             "ranges": {str(container): [[390, 409]]}})
+        assert "No detector setup was recorded" in app.model.message
+        assert app.model.burst_ranges[str(container)] == [(390, 409)]
+    finally:
+        app.close()

@@ -162,9 +162,7 @@ class HistogramFields:
             return not app.job.running and app.editor._future is None
         if name in ("compute",):
             return bool(model.selected_files()) and not app.job.running
-        if name == "save":
-            return model.cumulative_ps is not None and not app.job.running
-        if name == "save_as":
+        if name in ("save", "save_as", "export_to_workspace"):
             return model.cumulative_ps is not None and not app.job.running
         if name == "detector":
             return bool(model.setup.get("detectors"))
@@ -478,7 +476,22 @@ class HistogramApp(TourTarget, ImApp):
             x, counts, name=name, kind="decay", result_of=uids[0] if uids else "",
             experiment="TCSPC", ey=np.sqrt(np.maximum(counts, 1.0)),
         )  # fmt: skip
+        if added is not None and model.selection_artifact:
+            added.meta_data["burst_selection"] = {"artifact": deepcopy(model.selection_artifact),
+                                                  "label": model.selection_label,
+                                                  "ranges": deepcopy(model.burst_ranges)}
         return name if added is not None else ""
+
+    def export_to_workspace(self):
+        """Action for the view's 'Export dataset to Workspace' button."""
+        if self.model.cumulative_ps is None:
+            self.model.message = "Compute a histogram before exporting to Workspace."
+            return
+        name = self.to_workspace()
+        if name:
+            self.model.message = f"Added decay to Workspace Datasets: {name}."
+        else:
+            self.model.message = "Could not export decay to Workspace Datasets."
 
     def transfer_loaded(self):
         """Hand the saved decay on: to the injected *add_dataset*, else into Datasets, else
@@ -816,8 +829,8 @@ def receive_bursts(app: HistogramApp, payload: dict) -> None:
 
     A selection of those bursts (an ndX gate, *Send selection to*) comes as ``payload["ranges"]``:
     ``{container: [[first, last], ...]}`` in the container's photon indices, named by
-    ``payload["selection"]``. Only those bursts count, and the histogram is computed at once --
-    not saved: the tool shows it, and *Save*/*Transfer* stay the user's.
+    ``payload["selection"]``. Only those bursts count, and the tool waits for the user to set up
+    the histogram and compute it; *Save*/*Transfer* stay the user's.
     """
     from chisurf.core.plugin.workspace_input import read_address
     from chisurf.plugins.core.formats.address import container_of
@@ -826,6 +839,14 @@ def receive_bursts(app: HistogramApp, payload: dict) -> None:
         raise RuntimeError(tr("the tool is busy; try again when it has finished"))
     given = payload["bursts"]
     addresses = [read_address(str(a)) for a in ([given] if isinstance(given, str) else given)]
+    from chisurf.plugins.burst.workspace_io import recorded_setup_for_runs
+
+    setup = recorded_setup_for_runs(addresses)
+    if setup:
+        app.set_setup(setup)
+    else:
+        # A previously opened dataset's channels must not leak into this selection.
+        app.set_setup({"detectors": {}, "windows": {}, "tttr_reading": {}})
     ranges = payload.get("ranges") or {}
     if not ranges:
         app.add_bursts(addresses)
@@ -838,13 +859,26 @@ def receive_bursts(app: HistogramApp, payload: dict) -> None:
         for path, pairs in ranges.items()
     }
     model.selection_label = str(payload.get("selection") or "")
+    model.selection_artifact = deepcopy(payload.get("selection_artifact"))
     n = sum(len(r) for r in model.burst_ranges.values())
-    model.message = tr("{n} selected bursts queued; computing.").format(n=n)
-
-    def operation(snapshot):
-        if not snapshot.files:  # the photons the bursts were found in
-            snapshot.find_corresponding_files()
-        snapshot.compute(reader=app.reader, cancel_cb=app.job.cancelled.is_set, save=False)
-
-    app.run(operation)
+    if not model.setup.get("detectors"):
+        model.message = tr(
+            "No detector setup was recorded for these bursts. Choose a detector setup before computing."
+        )
+        if not model.files:
+            app.find_sources()
+        app.docks.focus("inputs")
+        return
+    model.message = tr("{n} selected bursts queued: set up the histogram, then compute.").format(n=n)
     app.docks.focus("inputs")
+
+
+def receive_burst_ids(app: HistogramApp, payload: dict) -> None:
+    """Hand-off receiver (``burst_ids``): restrict the histogram to the exported Burst IDs; the
+    histogram is set up by the user."""
+    from chisurf.plugins.burst.burst_ids_input import selection_payload
+
+    given = selection_payload(payload["ids"])
+    receive_bursts(app, {"bursts": given["runs"], "ranges": given["ranges"],
+                         "selection": given["selection"],
+                         "selection_artifact": given["selection_artifact"]})

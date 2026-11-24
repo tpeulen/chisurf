@@ -23,8 +23,8 @@ column.
   photons of all its streams in one sequence, so the bursts' indices are the container's), else looks four folders
   up for the matching photon files. Streams of a container queued one by one get the container's bursts shifted
   onto them. **From ndX**: *Send selection to → TCSPC decay* (or *Save → Burst IDs → Compute microtime
-  histogram*) opens this tool on only the gated bursts and computes at once, without auto-saving; the status line
-  names the gate.
+  histogram*) opens this tool on only the gated bursts and waits: set up the histogram, then **Compute**; the status
+  line names the gate.
 - **Detector and channels** — the detector chooses the interleaved routing channels (parallel, perpendicular, ...) and
   the G-factor; *Parallel* / *Perpendicular* can be edited. Switching *Polarization resolved* merges or splits the current
   ordered routes and synchronizes the working detector definition, retaining the time step, G-factor and shifts.
