@@ -167,6 +167,11 @@ class AgentContext:
         """The datasets currently loaded in the ChiSurf session."""
         import chisurf as cs
 
+        server = getattr(cs, "__chisurf_rpc_server__", None)
+        state = getattr(server, "state", None)
+        datasets = getattr(state, "datasets", None)
+        if isinstance(datasets, list) and datasets:
+            return list(datasets)
         return list(getattr(cs, "imported_datasets", []) or [])
 
     @property
@@ -174,6 +179,11 @@ class AgentContext:
         """The fits currently present in the ChiSurf session."""
         import chisurf as cs
 
+        server = getattr(cs, "__chisurf_rpc_server__", None)
+        state = getattr(server, "state", None)
+        fits = getattr(state, "fits", None)
+        if isinstance(fits, list) and fits:
+            return list(fits)
         return list(getattr(cs, "fits", []) or [])
 
     # ── reference resolution ──────────────────────────────────────────

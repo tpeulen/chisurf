@@ -96,6 +96,11 @@ def _global_datasets() -> list[Any]:
     list
         The ``chisurf.imported_datasets`` list itself, never a copy.
     """
+    server = getattr(cs, "__chisurf_rpc_server__", None)
+    state = getattr(server, "state", None)
+    server_datasets = getattr(state, "datasets", None)
+    if isinstance(server_datasets, list):
+        return server_datasets
     datasets = getattr(cs, "imported_datasets", None)
     if datasets is None:
         datasets = []
@@ -114,6 +119,11 @@ def _global_fits() -> list[Any]:
     list
         The ``chisurf.fits`` list itself, never a copy.
     """
+    server = getattr(cs, "__chisurf_rpc_server__", None)
+    state = getattr(server, "state", None)
+    server_fits = getattr(state, "fits", None)
+    if isinstance(server_fits, list):
+        return server_fits
     fits = getattr(cs, "fits", None)
     if fits is None:
         fits = []

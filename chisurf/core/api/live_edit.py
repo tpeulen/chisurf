@@ -88,7 +88,16 @@ def add_dataset(dataset: Any) -> None:
     """Append *dataset* to the session's imported datasets."""
     from chisurf.core.api import dataset_container
 
-    dataset_container().append(dataset)
+    container = dataset_container()
+    if dataset in container:
+        return
+    uid = str(getattr(dataset, "unique_identifier", ""))
+    if uid and any(str(getattr(d, "unique_identifier", "")) == uid for d in container):
+        return
+    addr = str(getattr(dataset, "address", ""))
+    if addr and any(str(getattr(d, "address", "")) == addr for d in container):
+        return
+    container.append(dataset)
 
 
 def move_dataset(dataset: Any, new_index: int) -> None:
