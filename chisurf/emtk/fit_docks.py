@@ -559,7 +559,8 @@ class DatasetsModel:
         return [
             {
                 "label": tr(label),
-                "call": (lambda _row, pid=plugin_id: shell.feed_from_workspace(pid, rows)),
+                "call": (lambda _row, pid=plugin_id: shell.feed_from_workspace(pid, rows, new=True)
+                         if pid == "ndxplorer" else shell.feed_from_workspace(pid, rows)),
                 "description": tr("Give the selected data to {tool}.").format(tool=tr(label)),
                 "group": tr(shell.tool_group(plugin_id)) if hasattr(shell, "tool_group") else "",
             }

@@ -67,3 +67,26 @@ def test_a_hand_off_reuses_the_open_window_unless_it_asks_for_a_new_one(new, win
         assert (RECEIVED[0][0] != RECEIVED[1][0]) == new
     finally:
         shell.close()
+
+
+def test_workspace_open_in_ndx_creates_independent_views():
+    import copy
+    from chisurf.emtk.fit_docks import DatasetsModel
+
+    catalog = copy.deepcopy(CATALOG)
+    catalog["ndxplorer"]["accepts"][0]["from_workspace"] = {"kinds": ["bursts"], "key": "path"}
+    shell = EmtkShellApp(catalog, loader=lambda pid: ImApp(lambda: None))
+    driver = RealisticDriver(shell, (1200, 800), real_painter=False)
+    model = DatasetsModel(type("Docks", (), {"shell": shell})())
+    try:
+        driver.frame(3)
+        for uid, address in (("a", "a.pto/run"), ("b", "b.pto/run")):
+            row = {"uid": uid, "kind": "bursts", "address": address}
+            action = next(item for item in model.open_in_items(row) if item["label"] == "ndX")
+            action["call"](row)
+            _settle(shell, driver)
+        assert len(shell.instances("ndxplorer")) == 2
+        assert [value for _, value in RECEIVED] == ["a.pto/run", "b.pto/run"]
+        assert RECEIVED[0][0] != RECEIVED[1][0]
+    finally:
+        shell.close()

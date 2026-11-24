@@ -878,6 +878,8 @@ class EmtkShellApp(ImApp):
                 raise HandoffError(f"{plugin_id} is not a tool of this window")
             raise HandoffError(f"{plugin_id} does not accept a {kind} payload")
         check_payload(spec, payload)
+        if plugin_id == "ndxplorer" and not new and self._ndx_already_showing():
+            new = True
         hosted = self.open_plugin(plugin_id, new=new)
         assert hosted is not None  # accepts() refused command plugins
 
@@ -929,7 +931,15 @@ class EmtkShellApp(ImApp):
         hosted = next((h for h in self.hosted.values() if h.key == key), None)
         return hosted.entry.plugin_id if hosted is not None else None
 
-    def feed_from_workspace(self, plugin_id: str, rows: list[dict]) -> HostedPlugin | None:
+    def _ndx_already_showing(self) -> bool:
+        """True when an open ndX window already holds a table."""
+        for hosted in self.instances("ndxplorer"):
+            model = getattr(getattr(hosted, "app", None), "model", None)
+            if model is not None and getattr(model, "has_data", False):
+                return True
+        return False
+
+    def feed_from_workspace(self, plugin_id: str, rows: list[dict], *, new: bool = False) -> HostedPlugin | None:
         """Give *plugin_id* the workspace *rows* (Open in…, or rows dragged onto the tool).
 
         The plugin's manifest says what it takes (``accepts[].from_workspace``); the payload carries
@@ -956,7 +966,7 @@ class EmtkShellApp(ImApp):
         handoff, inputs = found
         try:
             payload = build_payload(inputs, rows)
-            return self.hand_off(plugin_id, handoff.name, payload)
+            return self.hand_off(plugin_id, handoff.name, payload, new=new)
         except (HandoffError, ValueError) as exc:
             self.status = str(exc)
             return None
