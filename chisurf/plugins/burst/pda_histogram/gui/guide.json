@@ -1,5 +1,5 @@
 {
-  "_comment": "Guided tour of the PDA histograms tool. Targets: Help/Guide, the two Input sections (burst_ids.*, photons.*) and the PDA reader's section controls (setup, segmentation, minimum_number_of_photons, tw_ms, add_tw, file_rows, load). Read by chisurf.emtk.help_guide.",
+  "_comment": "Guided tour of the PDA histograms tool. Targets: Help/Guide, the Input sections (photons.*, burst_ids.*, bursts.*), the Bursts chooser (bursts) and the PDA reader's section controls (setup, segmentation, minimum_number_of_photons, tw_ms, add_tw, file_rows, load). Read by chisurf.emtk.help_guide.",
   "steps": [
     {
       "title": "From bursts to S1S2 histograms",
@@ -9,45 +9,74 @@
     {
       "title": "Pick the bursts",
       "text": "Gate a population in ndX and choose <b>Send selection to → PDA</b>: its Burst IDs are exported into the <b>Burst IDs</b> folder under the burst run and arrive here. Burst IDs exported earlier are listed in this table: select them and press <b>Use selected</b>.",
-      "target": {"name": "burst_ids.workspace_input_rows"}
+      "target": {
+        "name": "burst_ids.workspace_input_rows"
+      }
     },
     {
-      "title": "Or whole photon streams",
-      "text": "Photon streams of the workspace are read whole (or burst-wise from a burst-analysis folder beside the file). Select them here and press <b>Use selected</b>.",
-      "target": {"name": "photons.workspace_input_rows"}
+      "title": "Or the photons themselves",
+      "text": "Photon streams of the workspace bring what was done to them: the burst runs searched on them and the Burst IDs exported from ndX, all recorded in their measurement container. Select a stream here and press <b>Use selected</b>.",
+      "target": {
+        "name": "photons.workspace_input_rows"
+      }
+    },
+    {
+      "title": "Which bursts",
+      "text": "<b>Bursts</b> lists that processing, newest first, and takes the newest Burst IDs (else the newest burst run). Pick another entry, or <b>Whole photon streams</b> to ignore the bursts. Hover it for the selection's gates and source run.",
+      "target": {
+        "name": "bursts"
+      }
     },
     {
       "title": "What will be read",
       "text": "The ticked entries of this list are read. Untick one to leave it out; you can also drop TTTR files, .bur tables or analysis folders here.",
-      "target": {"name": "file_rows"}
+      "target": {
+        "name": "file_rows"
+      }
     },
     {
       "title": "Donor and acceptor",
       "text": "Choose your saved detector setup: each colour row takes its detector's routing channels. Under PIE or µs-ALEX set the micro-time window to the donor-excitation gate.",
-      "target": {"name": "setup"},
-      "await": {"hint": "Choose a <b>Setup</b>."}
+      "target": {
+        "name": "setup"
+      },
+      "await": {
+        "hint": "Choose a <b>Setup</b>."
+      }
     },
     {
       "title": "Bursts or fixed time bins",
       "text": "A burst search gives observations of variable duration. A dynamic PDA model needs a known observation time: choose <b>Fixed time bins</b>.",
-      "target": {"name": "segmentation"}
+      "target": {
+        "name": "segmentation"
+      }
     },
     {
       "title": "Photons per observation",
       "text": "<b>nPh min</b> and <b>nPh max</b> bound the photons of an observation. Too few photons and shot noise dominates; too many and only the brightest bursts are kept.",
-      "target": {"name": "minimum_number_of_photons"}
+      "target": {
+        "name": "minimum_number_of_photons"
+      }
     },
     {
       "title": "Time windows",
       "text": "Type a time window in <b>TW [ms]</b> and press <b>+</b>: every entry of the list becomes its own dataset. Several windows fitted together turn a dynamic model's exchange into an absolute rate.",
-      "target": {"name": "add_tw"},
-      "await": {"hint": "Press <b>+</b> to add a time window."}
+      "target": {
+        "name": "add_tw"
+      },
+      "await": {
+        "hint": "Press <b>+</b> to add a time window."
+      }
     },
     {
       "title": "Compute",
       "text": "Press <b>Compute S1S2 histograms</b>. The status line below says how many datasets were added; open <b>Analysis</b> and choose a PDA model to fit them.",
-      "target": {"name": "load"},
-      "await": {"hint": "Press <b>Compute S1S2 histograms</b>."}
+      "target": {
+        "name": "load"
+      },
+      "await": {
+        "hint": "Press <b>Compute S1S2 histograms</b>."
+      }
     }
   ]
 }

@@ -16,6 +16,7 @@
 - 2026-11-24 acq: PhAcq checks which TCSPC unit is attached. A settings file for another unit no longer points the device chooser at it nor sends its levels to the attached unit (MT200 HH400 profile on the timeharp MultiHarp gave 'not attached' on Connect and no sync); on start the shipped profile for the attached unit replaces a remembered one for another (timeharp opens on its MultiHarp profile: only Start to press); the chooser shows a chosen unit that is gone as '(not attached)'.
 - 2026-11-24 acq: the timeharp profile carries the RVZMT150 channel definition (PIE preset; green detectors on inputs 3+0, red on 2+1; prompt 10-250, delayed 250-500 bins of 80 ps), so the live views show GG, GR, RG and RR on the MultiHarp 150.
 - 2026-11-24 acq: PhAcq gets a Detector setup window (button beside Save as… and under Experiment setup, Simple mode too): ChiSurf's detector-setup editor on the setup the run reads (detectors, polarisation pairs, PIE windows -> GG GR RG RR); edits apply to the next run and Save as…, the editor's Save keeps it in the library.
+- PDA histograms: photons of the workspace bring their burst processing -- the Bursts chooser lists the Burst IDs and burst runs their .pto records (newest Burst IDs chosen, whole stream only when nothing was processed); burst runs are a hand-off too.
 
 ## 2026-11-23
 

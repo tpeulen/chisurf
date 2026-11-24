@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 import numpy as np
 
@@ -20,7 +21,7 @@ def test_manifest_declares_burst_ids_and_photons():
     from pathlib import Path
 
     manifest = json.loads((Path(pda_app.__file__).parents[1] / "manifest.json").read_text())
-    assert {a["name"] for a in manifest["accepts"]} == {"photons", "burst_ids"}
+    assert {a["name"] for a in manifest["accepts"]} == {"photons", "burst_ids", "bursts"}
     assert "emtk" in manifest["entrypoints"]
 
 
@@ -110,9 +111,93 @@ def test_a_pressed_button_moves_an_awaiting_tour_on():
     app = pda_app.create_app()
     drv = Driver(app, (480, 1000))
     drv.draw(3)
-    app.tour.start(7)                      # "Time windows": waits for +
+    app.tour.start(8)                      # "Time windows": waits for +
     drv.draw(2)
     assert app.tour.awaiting
     drv.click(app.item_rects["add_tw"])
     drv.draw(2)
     assert not app.tour.awaiting
+
+
+def _counts(app, monkeypatch):
+    """Compute with the queued input; the total S1S2 counts per time window."""
+    registered = []
+    monkeypatch.setattr("chisurf.core.plugin.workspace_input.register_result",
+                        lambda ds, **kw: registered.append(ds))
+    app.compute(app.model.filename)
+    _wait(app)
+    assert not app._busy
+    return [int(np.asarray(c.pda["s1s2"]).sum()) for c in registered]
+
+
+def _export_burst_ids(container, run, n):
+    """Store the first *n* bursts of *run* as Burst IDs, as ndX's export writes them."""
+    import hashlib
+    import json
+
+    from chisurf.core.experiments.pda2c.inputs import burst_run_slices
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    slices = burst_run_slices(container, run)
+    stream, pairs = next(iter(slices.items()))
+    doc = {"format": "ndx.burst_selection", "schema_version": 1, "source": f"{container}/{run}",
+           "gates": [{"kind": "Interval", "column": "S", "lower": 0.3, "upper": 0.75}],
+           "mask": [True] * n, "burst_slices": {stream: [list(p) for p in pairs[:n]]}}
+    data = json.dumps(doc, sort_keys=True).encode()
+    name = f"ndx_selection/{hashlib.sha256(data).hexdigest()}"
+    with Measurement.open(container, writable=True) as m:
+        m.put_blob(name, data, artifact_kind="selection_mask", data_format="json",
+                   operation_type="analysis", mime_type="application/json")
+    return f"{container}/{name}"
+
+
+def test_photons_of_the_workspace_come_with_their_burst_processing(tmp_path, monkeypatch):
+    """A photon stream handed over offers the burst runs and Burst IDs its container records and
+    takes the newest: the bursts the user already chose, not the whole stream."""
+    from chisurf.plugins.core.formats.address import split_address
+    from chisurf.plugins.core.formats.pto import Measurement
+    from chisurf.plugins.burst.burst_variance.tests.demo_run import demo_run
+
+    run_address, _setup = demo_run(tmp_path)
+    container, run = split_address(run_address)
+    container = Path(str(container))
+    with Measurement.open(container) as m:
+        stream = f"{container}/{m.photon_member_names()[0]}"
+
+    # A burst run only: it is chosen, and reads exactly that run's bursts.
+    app = pda_app.create_app()
+    pda_app.receive_photons(app, {"files": [stream]})
+    assert [c["kind"] for c in app.choices] == ["run"]
+    assert app.choice == 1 and app.model.filename == run_address
+    run_counts = _counts(app, monkeypatch)
+
+    # The whole stream is still one pick away, and holds more photons than the bursts.
+    app.choice = 0
+    app.apply_choice()
+    assert app.model.filename == stream and app.burst_slices is None
+    whole_counts = _counts(app, monkeypatch)
+    assert sum(whole_counts) > sum(run_counts) > 0
+
+    # Burst IDs exported from that run: the newest processing, chosen first, fewer bursts.
+    ids = _export_burst_ids(container, str(run), 40)
+    app = pda_app.create_app()
+    pda_app.receive_photons(app, {"files": [stream]})
+    assert [c["kind"] for c in app.choices] == ["burst_ids", "run"]
+    assert app.choice == 1 and app.burst_slices and app.choices[0]["address"] == ids
+    assert "40 bursts" in app.bursts_options[1]
+    id_counts = _counts(app, monkeypatch)
+    assert 0 < sum(id_counts) < sum(run_counts)
+
+    # A burst run handed over directly is chosen as given, with the Burst IDs still listed.
+    app = pda_app.create_app()
+    pda_app.receive_bursts(app, {"runs": [run_address]})
+    assert app.choices[app.choice - 1]["address"] == run_address
+
+
+def test_a_stream_without_burst_processing_is_read_whole(tmp_path):
+    app = pda_app.create_app()
+    plain = tmp_path / "m.ptu"
+    plain.write_bytes(b"")
+    pda_app.receive_photons(app, {"files": [str(plain)]})
+    assert app.choices == [] and app.choice == 0
+    assert app.model.filename == str(plain)

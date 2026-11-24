@@ -10,11 +10,16 @@ Nothing is computed until you press **Compute S1S2 histograms**.
 
 ## Inputs
 
+- **Input: photons** — photon streams already in the Datasets workspace. A stream of a `.pto`
+  measurement brings its processing: the burst runs searched on it and the Burst IDs exported from them,
+  each recorded in the container with its provenance.
 - **Input: Burst IDs** — exported burst identifiers: the bursts you gated in ndX (*Send selection to →
   PDA*, or *Save → Burst IDs*). They are in the **Burst IDs** folder under their burst run in the
   Datasets workspace. Only the photons of those bursts enter the histograms.
-- **Input: photon streams** — TTTR files or the streams of a `.pto` container, read whole (or burst-wise
-  when a burst analysis folder sits beside the file).
+- **Input: burst runs** — every burst of a burst run.
+- **Bursts** — which photons are read: the Burst IDs and burst runs recorded for the chosen photons,
+  newest first, or *Whole photon streams*. The newest Burst IDs are chosen, else the newest burst run;
+  a stream nobody processed is read whole. Hover it for the selection's gates and source run.
 - **Files** — what will be read: tick the entries to include. You can also drop TTTR files, `.bur` burst
   tables or burst-analysis folders onto it. Adding photon streams replaces Burst IDs taken before.
 
@@ -35,6 +40,9 @@ Nothing is computed until you press **Compute S1S2 histograms**.
 
 ```python
 from chisurf.core.experiments.pda2c import Pda2cReader
+from chisurf.plugins.burst.burst_ids_input import associated_bursts, selection_payload
+
+print(associated_bursts("m000.pto"))  # the Burst IDs and burst runs the container records
 
 reader = Pda2cReader(channels=[[0, 3], [1, 2]], micro_time_ranges=[[0, 249], [0, 249]])
 reader.tw_configs = [(10, 1e-3), (20, 2e-3)]

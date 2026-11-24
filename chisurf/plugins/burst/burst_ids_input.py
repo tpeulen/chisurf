@@ -52,3 +52,57 @@ def selection_payload(ids: Any) -> dict:
         "selection": f"Burst IDs {label}",
         "selection_artifact": artifacts[0] if len(artifacts) == 1 else {"artifacts": artifacts},
     }
+
+
+#: Object name prefix of the Burst IDs ndX stores in a measurement container.
+SELECTION_PREFIX = "ndx_selection/"
+
+
+def associated_bursts(address: Any) -> list[dict]:
+    """The burst processing a photon stream's measurement container records, newest first.
+
+    A photon stream already in the workspace is a member of a ``.pto`` container; the burst runs
+    searched on it and the Burst IDs exported from those runs (ndX) are stored beside it, each with
+    a provenance edge to what it was made from. This lists them so a burst processor can take the
+    bursts the user already chose instead of the whole stream.
+
+    Parameters
+    ----------
+    address : str
+        A photon stream (``m.pto/<member>``), a burst run or a Burst IDs address, or the container.
+
+    Returns
+    -------
+    list of dict
+        ``{"kind": "burst_ids" | "run", "address", "label", "tooltip"}``; Burst IDs first, then burst
+        runs, each newest first. Empty for a plain file, or a container with neither.
+    """
+    from chisurf.plugins.core.formats.address import container_of
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import list_runs
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    container = container_of(str(address))
+    if container is None or not Path(str(container)).is_file():
+        return []
+    container = Path(str(container))
+    choices: list[dict] = []
+    try:
+        with Measurement.open(container, writable=False) as m:
+            names = [str(obj.name) for obj in m.artifacts()]
+    except Exception:  # noqa: BLE001 - an unreadable container offers no processing
+        return []
+    for name in reversed([n for n in names if n.startswith(SELECTION_PREFIX)]):
+        choice = f"{container}/{name}"
+        try:
+            from chisurf.plugins.ndxplorer.selection_provenance import burst_selection_tooltip
+
+            tooltip = burst_selection_tooltip(choice)
+        except Exception:  # noqa: BLE001 - listed without its summary
+            tooltip = choice
+        choices.append({"kind": "burst_ids", "address": choice,
+                        "label": f"Burst IDs: {tooltip.splitlines()[0]}", "tooltip": tooltip})
+    for run in reversed(list_runs(container) or []):
+        choices.append({"kind": "run", "address": f"{container}/{run}",
+                        "label": f"Burst run: {run}",
+                        "tooltip": f"Every burst of the burst run {run} in {container.name}."})
+    return choices

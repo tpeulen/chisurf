@@ -5,8 +5,11 @@ window, time windows, file list) over a :class:`~chisurf.core.experiments.pda2c.
 computed until the user presses *Load* (the file list's button). Every time window becomes a dataset of
 the PDA experiment in the Datasets workspace, which the *Analysis* tab fits.
 
-Burst IDs (``burst_ids`` hand-off) restrict the reader to the exported bursts' photon intervals; photon
-streams (``photons``) are read whole, or burst-wise when a burst analysis sits beside them.
+Photons already in the workspace come with what was done to them: their measurement container
+records the burst runs searched on them and the Burst IDs exported from those runs (ndX), each with
+its provenance. The *Bursts* chooser lists that processing (:func:`~chisurf.plugins.burst.burst_ids_input.associated_bursts`)
+and takes the newest Burst IDs, else the newest burst run; only a stream with no burst processing is
+read whole. Burst IDs (``burst_ids``) and burst runs (``bursts``) handed over directly are chosen as given.
 """
 
 from __future__ import annotations
@@ -53,6 +56,12 @@ class PdaHistogramApp(ReaderSettingsApp):
         #: ``{stream: [(first, stop), ...]}`` from Burst IDs, ``None`` when whole streams are read.
         self.burst_slices: dict | None = None
         self.selection_label = ""
+        #: The photon streams (or burst runs, Burst IDs) handed over, and the burst processing their
+        #: containers record (``associated_bursts``); ``choice`` indexes :attr:`bursts_options`.
+        self.sources: list[str] = []
+        self.choices: list[dict] = []
+        self.choice = 0
+        self._queued: list[str] = []
         self._results: queue.Queue = queue.Queue()
         self._busy = False
         self.load_files = self.compute
@@ -70,7 +79,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         plugin = Path(__file__).resolve().parents[1]
         gui = plugin / "gui"
         self._rects: dict = {}
-        titles = {"burst_ids": "Input: Burst IDs", "photons": "Input: photon streams"}
+        titles = {"photons": "Input: photons", "burst_ids": "Input: Burst IDs", "bursts": "Input: burst runs"}
         self.inputs = {key: NamedWorkspaceInput("pda_histogram", key, app=self) for key in titles}
         self.input_specs = {key: input_spec(plugin / "manifest.json", key, title=title)
                             for key, title in titles.items()}
@@ -113,17 +122,88 @@ class PdaHistogramApp(ReaderSettingsApp):
         self.request_frame()
 
     def take_files(self, files, burst_slices=None, label: str = "") -> None:
-        """Queue *files* (ticked) and, with Burst IDs, the photon intervals that count."""
+        """Queue *files* (ticked) and, with Burst IDs, the photon intervals that count.
+
+        What this tool queued before is replaced; entries the user dropped on the list stay.
+        """
         reader = self.model
+        reader.files[:] = [row for row in reader.files if row["path"] not in self._queued]
         known = {row["path"] for row in reader.files}
         for path in files:
             if str(path) not in known:
                 reader.files.append({"use": True, "path": str(path)})
+        self._queued = [str(path) for path in files]
         self.burst_slices = dict(burst_slices) if burst_slices else None
         self.selection_label = label
         n = sum(len(v) for v in (burst_slices or {}).values())
         self.say(f"{n} bursts of {label} ready: set up the PDA, then Load." if burst_slices
                  else f"{len(files)} photon stream(s) ready: set up the PDA, then Load.")
+
+    @property
+    def bursts_options(self) -> list[str]:
+        """The *Bursts* chooser's entries: the whole streams, then :attr:`choices`."""
+        return ["Whole photon streams (no burst selection)"] + [c["label"] for c in self.choices]
+
+    def offer(self, addresses, prefer: str | None = None) -> None:
+        """Take *addresses* (photon streams, burst runs or Burst IDs) with the burst processing their
+        containers record, and choose *prefer*, else the newest Burst IDs, else the newest burst run."""
+        from chisurf.plugins.burst.burst_ids_input import associated_bursts
+        from chisurf.plugins.core.formats.address import container_of
+
+        self.sources = [str(a) for a in addresses]
+        choices, seen = [], set()
+        for address in self.sources:
+            for choice in associated_bursts(address):
+                if choice["address"] not in seen:
+                    seen.add(choice["address"])
+                    choices.append(choice)
+        self.choices = choices
+        wanted = [i for i, c in enumerate(choices) if prefer and c["address"] == str(prefer)]
+        self.choice = (wanted[0] + 1) if wanted else (1 if choices else 0)
+        if not choices or (prefer and not wanted):
+            # A plain file (no container), or something handed over the container does not list.
+            self.choice = 0
+        # Whole streams of a container are its photon members, not a burst run or a selection.
+        self._streams = [a for a in self.sources
+                         if not any(str(a) == c["address"] for c in choices)] or \
+                        [str(container_of(a) or a) for a in self.sources]
+        self.apply_choice()
+
+    def apply_choice(self) -> None:
+        """Queue what the *Bursts* chooser names."""
+        from chisurf.plugins.burst.burst_ids_input import selection_payload
+
+        if self.choice <= 0 or self.choice > len(self.choices):
+            self.take_files(getattr(self, "_streams", self.sources))
+            return
+        choice = self.choices[self.choice - 1]
+        if choice["kind"] == "burst_ids":
+            given = selection_payload([choice["address"]])
+            self.take_files(list(given["burst_slices"]), given["burst_slices"], given["selection"])
+        else:
+            run = choice["address"].rsplit("/", 1)[-1]
+            self.take_files([choice["address"]], None, run)
+            self.say(f"The bursts of the burst run {run} are ready: set up the PDA, then Load.")
+
+    def _draw_bursts_choice(self) -> None:
+        """The *Bursts* chooser: whole streams, or the burst processing recorded for them."""
+        from emtk import im
+
+        im.text("Bursts")
+        im.same_line()
+        changed, index = im.combo("##bursts", self.choice, self.bursts_options)
+        tooltip = ("Which photons enter the histograms. Listed are the Burst IDs exported from ndX "
+                   "and the burst runs recorded in the measurement container of the chosen photons, "
+                   "newest first; the whole streams only when nothing was processed.")
+        if not self.sources:
+            tooltip += "\n\nNo photons chosen yet: use an Input above."
+        elif 0 < self.choice <= len(self.choices):
+            tooltip += "\n\n" + self.choices[self.choice - 1]["tooltip"]
+        im.set_item_tooltip(tooltip)
+        self._remember("bursts")
+        if changed and index != self.choice:
+            self.choice = index
+            self.apply_choice()
 
     # -- computing ---------------------------------------------------------------------- #
     def compute(self, filename: str) -> None:
@@ -213,6 +293,7 @@ class PdaHistogramApp(ReaderSettingsApp):
             im.push_id(key)
             draw_form(spec, self.inputs[key], form)
             im.pop_id()
+        self._draw_bursts_choice()
         draw_form(self.spec, self.model, self.form)
         im.end_child()
         im.end()
@@ -235,21 +316,40 @@ def create_app(**_kwargs) -> PdaHistogramApp:
 make_app = create_app
 
 
-def receive_photons(app: PdaHistogramApp, payload: dict) -> None:
-    """Hand-off receiver (``photons``): queue the photon streams ``payload["files"]``."""
+def _addresses(value) -> list[str]:
+    """The read addresses of a hand-off field (one address or a list)."""
     from chisurf.core.plugin.workspace_input import read_address
 
-    files = payload.get("files") or []
-    files = [read_address(str(f)) for f in (files if isinstance(files, list) else [files])]
-    app.take_files(files)
+    values = value if isinstance(value, list) else ([value] if value else [])
+    return [read_address(str(v)) for v in values]
+
+
+def receive_photons(app: PdaHistogramApp, payload: dict) -> None:
+    """Hand-off receiver (``photons``): the photon streams ``payload["files"]`` with the burst runs and
+    Burst IDs their containers record; the newest of those is chosen."""
+    app.offer(_addresses(payload.get("files")))
+
+
+def receive_bursts(app: PdaHistogramApp, payload: dict) -> None:
+    """Hand-off receiver (``bursts``): the bursts of the burst run ``payload["runs"]``."""
+    runs = _addresses(payload.get("runs"))
+    app.offer(runs, prefer=runs[0] if runs else None)
 
 
 def receive_burst_ids(app: PdaHistogramApp, payload: dict) -> None:
     """Hand-off receiver (``burst_ids``): only the exported bursts' photons enter the histograms."""
     from chisurf.plugins.burst.burst_ids_input import selection_payload
 
-    given = selection_payload(payload["ids"])
+    ids = _addresses(payload["ids"])
+    if len(ids) == 1:
+        app.offer(ids, prefer=ids[0])
+        return
+    # Several selections at once are read together; the chooser lists their container's processing.
+    app.offer(ids)
+    given = selection_payload(ids)
+    app.choice = 0
     app.take_files(list(given["burst_slices"]), given["burst_slices"], given["selection"])
 
 
-__all__ = ["PdaHistogramApp", "create_app", "make_app", "receive_burst_ids", "receive_photons"]
+__all__ = ["PdaHistogramApp", "create_app", "make_app", "receive_burst_ids", "receive_bursts",
+           "receive_photons"]

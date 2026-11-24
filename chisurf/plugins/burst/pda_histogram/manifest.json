@@ -20,8 +20,9 @@
     }
   },
   "accepts": [
-    {"name": "photons", "summary": "Photon streams (TTTR files or a container's streams) to cut into PDA histograms.", "receive": "chisurf.plugins.burst.pda_histogram.gui.app:receive_photons", "required": ["files"], "from_workspace": {"kinds": ["photons"], "many": true, "key": "files"}},
-    {"name": "burst_ids", "summary": "Exported Burst IDs: only those bursts of their photon streams enter the PDA histograms.", "receive": "chisurf.plugins.burst.pda_histogram.gui.app:receive_burst_ids", "required": ["ids"], "from_workspace": {"kinds": ["burst_ids"], "many": true, "key": "ids"}}
+    {"name": "photons", "summary": "Photon streams of the workspace; the burst runs and Burst IDs their container records are offered as the bursts to read (the newest is chosen).", "receive": "chisurf.plugins.burst.pda_histogram.gui.app:receive_photons", "required": ["files"], "from_workspace": {"kinds": ["photons"], "many": true, "key": "files"}},
+    {"name": "burst_ids", "summary": "Exported Burst IDs: only those bursts of their photon streams enter the PDA histograms.", "receive": "chisurf.plugins.burst.pda_histogram.gui.app:receive_burst_ids", "required": ["ids"], "from_workspace": {"kinds": ["burst_ids"], "many": true, "key": "ids"}},
+    {"name": "bursts", "summary": "Burst runs (m.pto/<run>): the photons of their bursts enter the PDA histograms.", "receive": "chisurf.plugins.burst.pda_histogram.gui.app:receive_bursts", "required": ["runs"], "from_workspace": {"kinds": ["bursts"], "many": true, "key": "runs"}}
   ],
   "entrypoints": {
     "emtk": "chisurf.plugins.burst.pda_histogram.gui.app:create_app"

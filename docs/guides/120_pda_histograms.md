@@ -19,12 +19,20 @@ and red photons; the 2-D histogram of those counts (S1S2) is one dataset of the 
 experiment. You choose every setting before anything is computed; the fit happens afterwards in
 *Analysis*, with any PDA model.
 
-The tool reads two kinds of input:
+The tool takes the photons already in the Datasets workspace, together with what was done to
+them:
 
 | Input | What enters the histograms |
 |---|---|
+| **Photons** (a stream of a `.pto` measurement) | the bursts its container records: the newest Burst IDs, else the newest burst run; the whole stream only when nothing was processed |
 | **Burst IDs** (the bursts you gated in ndX) | only the photons of those bursts |
-| **Photon streams** (TTTR files, streams of a `.pto` container) | the whole stream, or burst-wise from a burst-analysis folder beside the file |
+| **Burst runs** | every burst of the run |
+
+A `.pto` measurement keeps its processing beside its photons: each burst search is a burst run
+whose table is derived from the stream, and each ndX export is a Burst IDs object derived from
+that table. Choosing the photons is therefore enough; the **Bursts** chooser lists the Burst IDs
+and burst runs of their container, newest first, and the tooltip of an entry shows its gates and
+source run. Pick *Whole photon streams* to ignore the bursts.
 
 ## 1. Export the bursts from ndX
 
@@ -97,9 +105,10 @@ in the workspace can be used later: select them in the tool's **Input: Burst IDs
 :name: fig-120-pda-histograms
 :width: 60%
 
-The PDA histograms tool after *Compute S1S2 histograms* on 200 burst IDs of the simulated
-µs-ALEX demo container: the two Inputs on top, the reader's settings below, the queued container
-in *Files* and the status line *3 PDA histogram(s) added to the Datasets* (one per time window).
+The PDA histograms tool given a photon stream of the simulated µs-ALEX demo container. The
+**Bursts** chooser is open: the Burst IDs exported from ndX (chosen, newest first), the burst run
+they were cut from, and *Whole photon streams*. *Files* holds the stream the chosen bursts are
+read from; the reader's settings sit in between.
 ```
 
 - **Colours** — 2 builds S1S2 histograms; 3 builds the per-burst photon table three-colour PDA
@@ -113,6 +122,8 @@ in *Files* and the status line *3 PDA histogram(s) added to the Datasets* (one p
   model needs (see {doc}`11_pda2c`, *Measuring an exchange rate*).
 - **Acquisition** — *nPh min*/*nPh max* bound the photons per observation. *TW [ms]* and **+** add
   a time window `nPh min @ TW`; each one becomes a dataset of its own.
+- **Bursts** — the Burst IDs or burst run (or the whole streams) the histograms are built from;
+  changing it re-queues *Files*.
 - **Files** — the ticked entries are read. You can drop TTTR files, `.bur` tables or analysis
   folders here as well. Adding photon streams replaces Burst IDs taken earlier.
 
@@ -133,7 +144,10 @@ as `burst_slices`:
 from chisurf.core.experiments.pda2c import Pda2cReader
 from chisurf.plugins.burst.burst_ids_input import selection_payload
 
-ids = selection_payload("m000.pto/ndx_selection/<sha256>")      # a Burst IDs dataset's address
+from chisurf.plugins.burst.burst_ids_input import associated_bursts
+
+newest = associated_bursts("m000.pto")[0]       # Burst IDs first, then burst runs, newest first
+ids = selection_payload(newest["address"])      # "m000.pto/ndx_selection/<sha256>"
 reader = Pda2cReader(channels=[[0, 3], [1, 2]], micro_time_ranges=[[0, 249], [0, 249]])
 reader.tw_configs = [(10, 1e-3), (20, 2e-3)]
 group = reader.get_data(filename="|".join(ids["burst_slices"]), burst_slices=ids["burst_slices"])
