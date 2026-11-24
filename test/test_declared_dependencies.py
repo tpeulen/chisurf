@@ -151,8 +151,6 @@ _NOT_SHIPPED = {
 
 #: In the released package but not the dev env, with the reason.
 _SHIPPED_ONLY = {
-    "micromamba": "the updater drives it as an executable in an installed app; "
-    "developers already have a solver",
     "emtk": "a sibling checkout installed editable in the dev environment, the "
     "way tttrlib is; the shipped app gets the built package",
 }

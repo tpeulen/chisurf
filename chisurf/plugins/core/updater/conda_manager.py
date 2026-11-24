@@ -58,11 +58,20 @@ class CondaManager:
             self.conda_exe = ChiSurfUpdater(update_url=None)._get_pkg_executable()
         # Discover micromamba
         micromamba_exe = self._discover_micromamba()
-        # Enforce micromamba-only operation: if no micromamba, fail early (no conda/mamba fallback)
         if not micromamba_exe:
-            raise CondaCommandError(
-                "Micromamba executable not found. Please install micromamba and ensure it is on PATH. Fallback to conda/mamba is disabled."
-            )
+            # Fallback to conda/mamba if available so operations can still function
+            which_solver = None
+            if self.conda_exe and os.path.isabs(self.conda_exe) and os.path.isfile(self.conda_exe):
+                which_solver = self.conda_exe
+            else:
+                which_solver = shutil.which("mamba") or shutil.which("conda")
+            if which_solver:
+                logging.warning(f"Micromamba executable not found; falling back to '{which_solver}'.")
+                micromamba_exe = which_solver
+            else:
+                raise CondaCommandError(
+                    "Micromamba executable not found. Please install micromamba and ensure it is on PATH."
+                )
         self.micromamba_exe: str = micromamba_exe
         # Allow toggling preference if needed (kept for API compatibility, but must be True)
         self.prefer_mamba: bool = True
@@ -128,27 +137,79 @@ class CondaManager:
         return cmd
 
     def _discover_micromamba(self) -> str | None:
-        """Find the `micromamba` executable if available on PATH or near conda.
+        """Find the `micromamba` executable if available on PATH, in environments or near conda.
         Returns the absolute path or None if not found.
         """
+        ext = ".exe" if self._system == "windows" else ""
+        exe_names = [f"micromamba{ext}", "micromamba"]
+
         # Try PATH first
-        for exe_name in ["micromamba", "micromamba.exe"]:
+        for exe_name in exe_names:
             path = shutil.which(exe_name)
-            if path:
+            if path and os.path.isfile(path):
                 return path
-        # Try alongside conda executable (same directory)
+
+        # Try alongside conda executable
         try:
-            conda_dir = os.path.dirname(self.conda_exe)
-            candidates = [
-                os.path.join(conda_dir, "micromamba"),
-                os.path.join(conda_dir, "micromamba.exe"),
-            ]
-            for c in candidates:
-                if os.path.isfile(c):
-                    return c
+            if self.conda_exe and os.path.isabs(self.conda_exe):
+                conda_dir = os.path.dirname(self.conda_exe)
+                for exe_name in exe_names:
+                    c = os.path.join(conda_dir, exe_name)
+                    if os.path.isfile(c):
+                        return c
         except Exception:
             pass
+
+        # Try sys.prefix, CONDA_PREFIX, and root conda directories
+        prefixes = [sys.prefix, os.environ.get("CONDA_PREFIX", "")]
+        for p in list(prefixes):
+            if p and "envs" in p:
+                base = p.split("envs")[0].rstrip("/\\")
+                if base and base not in prefixes:
+                    prefixes.append(base)
+
+        subdirs = ["Scripts", "bin", "condabin", ""]
+        for p in prefixes:
+            if not p or not os.path.isdir(p):
+                continue
+            for sub in subdirs:
+                for exe_name in exe_names:
+                    c = os.path.join(p, sub, exe_name) if sub else os.path.join(p, exe_name)
+                    if os.path.isfile(c) and (self._system == "windows" or os.access(c, os.X_OK)):
+                        return c
+
+        # Try common user/system dirs
+        home = os.path.expanduser("~")
+        for d in [
+            os.path.join(home, ".local", "bin"),
+            os.path.join(home, ".micromamba"),
+            os.path.join(home, "micromamba"),
+            os.path.join(home, "bin"),
+            "/opt/homebrew/bin",
+            "/usr/local/bin",
+        ]:
+            for exe_name in exe_names:
+                c = os.path.join(d, exe_name)
+                if os.path.isfile(c) and (self._system == "windows" or os.access(c, os.X_OK)):
+                    return c
+
         return None
+
+    def install_micromamba(self, prefix: str | None = None) -> bool:
+        """Install micromamba into the target prefix using conda/mamba if available."""
+        target_prefix = prefix or sys.prefix
+        solver = shutil.which("mamba") or shutil.which("conda")
+        if not solver and self.conda_exe and os.path.isabs(self.conda_exe) and os.path.isfile(self.conda_exe):
+            solver = self.conda_exe
+        if solver and os.path.isfile(solver) and "micromamba" not in os.path.basename(solver).lower():
+            cmd = [solver, "install", "-y", "-p", target_prefix, "-c", "conda-forge", "micromamba"]
+            res = subprocess.run(cmd, capture_output=True, text=True)
+            if res.returncode == 0:
+                discovered = self._discover_micromamba()
+                if discovered:
+                    self.micromamba_exe = discovered
+                    return True
+        return False
 
     def _needs_elevation(self) -> bool:
         """

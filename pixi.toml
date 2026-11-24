@@ -19,6 +19,8 @@ docs = ["docs"]
 # pyproject.toml [project.dependencies], and the conda-package deps in
 # rattler-recipe/recipe.yaml (run:). numpy is unpinned here and resolves to 2.x.
 [dependencies]
+# The package manager / solver used by ChiSurf's updater and package manager.
+micromamba = "*"
 python = "3.12.*"
 # The build-extensions tasks run in the default environment and shell out to
 # `python -m pip` (build_tools/build_tttrlib.py, the editable installs), so pip

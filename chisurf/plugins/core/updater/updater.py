@@ -39,6 +39,7 @@ import os
 import pathlib
 import platform
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -951,7 +952,8 @@ class ChiSurfUpdater:
         if self.pkg_manager:
             return self.pkg_manager.pkg_exe()
 
-        return "micromamba"
+        pm = PackageManager(self)
+        return pm.pkg_exe()
 
     def _run_command(self, cmd: list[str]) -> tuple[bool, str | None]:
         """
@@ -1500,6 +1502,38 @@ def normalize_search_results(data: Any) -> list[dict[str, str]]:
     )
 
 
+def normalize_list_results(data: Any) -> list[dict[str, Any]]:
+    """Normalize the JSON output of `list --json` from micromamba or conda.
+
+    micromamba returns `{"packages": [...], "log_history": [...]}`.
+    conda returns a list `[...]`.
+    """
+    if isinstance(data, dict):
+        if "packages" in data and isinstance(data["packages"], list):
+            records = data["packages"]
+        elif "result" in data and isinstance(data["result"], list):
+            records = data["result"]
+        elif "pkgs" in data and isinstance(data["pkgs"], list):
+            records = data["pkgs"]
+        else:
+            records = [r for v in data.values() if isinstance(v, list) for r in v]
+    elif isinstance(data, list):
+        records = data
+    else:
+        records = []
+
+    clean: list[dict[str, Any]] = []
+    for rec in records:
+        if isinstance(rec, dict) and rec.get("name"):
+            clean.append({
+                "name": str(rec.get("name", "")),
+                "version": str(rec.get("version", "")),
+                "channel": _channel_name(rec.get("channel", "")),
+                "build": str(rec.get("build_string") or rec.get("build") or ""),
+            })
+    return clean
+
+
 class PackageManager:
     """
     Lightweight package/environment/channels manager used by ChiSurf.
@@ -1519,52 +1553,84 @@ class PackageManager:
     # ---------- Detection ----------
     def pkg_exe(self) -> str:
         if self._pkg_exe_cache:
-            return self._pkg_exe_cache
-        candidates: list[str] = []
+            if os.path.isabs(self._pkg_exe_cache):
+                if os.path.isfile(self._pkg_exe_cache) and (
+                    self.system == "windows" or os.access(self._pkg_exe_cache, os.X_OK)
+                ):
+                    return self._pkg_exe_cache
+            elif shutil.which(self._pkg_exe_cache):
+                return self._pkg_exe_cache
+
+        solvers = ["micromamba", "mamba", "conda"]
+        ext = ".exe" if self.system == "windows" else ""
+        bin_dir = "Scripts" if self.system == "windows" else "bin"
+
         sys_prefix = sys.prefix
         pkg_prefix = os.environ.get("CONDA_PREFIX", "")
         app_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
-        if self.system == "windows":
-            # micromamba/mamba common locations
-            candidates += [
-                os.path.join(app_dir, "Scripts", "micromamba.exe"),
-                os.path.join(sys_prefix, "Scripts", "micromamba.exe"),
-                os.path.join(pkg_prefix, "Scripts", "micromamba.exe"),
-                os.path.join(app_dir, "Scripts", "mamba.exe"),
-                os.path.join(sys_prefix, "Scripts", "mamba.exe"),
-                os.path.join(pkg_prefix, "Scripts", "mamba.exe"),
-                os.path.join(app_dir, "Scripts", "conda.exe"),
-                os.path.join(sys_prefix, "Scripts", "conda.exe"),
-                os.path.join(pkg_prefix, "Scripts", "conda.exe"),
-            ]
-        else:
-            candidates += [
-                os.path.join(app_dir, "bin", "micromamba"),
-                os.path.join(sys_prefix, "bin", "micromamba"),
-                os.path.join(pkg_prefix, "bin", "micromamba"),
-                os.path.join(app_dir, "bin", "mamba"),
-                os.path.join(sys_prefix, "bin", "mamba"),
-                os.path.join(pkg_prefix, "bin", "mamba"),
-                os.path.join(app_dir, "bin", "conda"),
-                os.path.join(sys_prefix, "bin", "conda"),
-                os.path.join(pkg_prefix, "bin", "conda"),
-            ]
-        # Finally, rely on PATH
-        candidates += ["micromamba", "mamba", "conda"]
-        for c in candidates:
-            if os.path.exists(c) or c in ["micromamba", "mamba", "conda"]:
-                self._pkg_exe_cache = c
-                # Remember preference order by tool name
-                name = os.path.basename(c).lower()
-                if "micro" in name:
+        # Prefix roots to search:
+        search_roots = [sys_prefix, pkg_prefix, app_dir]
+        for prefix in (sys_prefix, pkg_prefix):
+            if prefix and "envs" in prefix:
+                base = prefix.split("envs")[0].rstrip("/\\")
+                if base and base not in search_roots:
+                    search_roots.append(base)
+
+        home = os.path.expanduser("~")
+        search_dirs = [
+            os.path.join(home, ".local", "bin"),
+            os.path.join(home, ".micromamba"),
+            os.path.join(home, "micromamba"),
+            os.path.join(home, "bin"),
+            "/opt/homebrew/bin",
+            "/usr/local/bin",
+        ]
+
+        found: dict[str, str] = {}
+        for s in solvers:
+            exe_name = s + ext
+            # 1. Search root prefixes (in bin_dir, condabin, or root directory directly)
+            for r in search_roots:
+                if not r or not os.path.isdir(r):
+                    continue
+                for sub in [bin_dir, "condabin", ""]:
+                    candidate = os.path.join(r, sub, exe_name) if sub else os.path.join(r, exe_name)
+                    if os.path.isfile(candidate) and (self.system == "windows" or os.access(candidate, os.X_OK)):
+                        found[s] = candidate
+                        break
+                if s in found:
+                    break
+
+            # 2. Search PATH
+            if s not in found:
+                which = shutil.which(exe_name) or shutil.which(s)
+                if which and os.path.isfile(which):
+                    found[s] = which
+
+            # 3. Search common user/system dirs
+            if s not in found:
+                for d in search_dirs:
+                    candidate = os.path.join(d, exe_name)
+                    if os.path.isfile(candidate) and (self.system == "windows" or os.access(candidate, os.X_OK)):
+                        found[s] = candidate
+                        break
+
+        # Pick the preferred solver in order
+        for s in solvers:
+            if s in found:
+                self._pkg_exe_cache = found[s]
+                if s == "micromamba":
                     self._preferred = ["micromamba", "mamba", "conda"]
-                elif "mamba" in name:
+                elif s == "mamba":
                     self._preferred = ["mamba", "conda"]
                 else:
                     self._preferred = ["conda"]
-                break
-        return self._pkg_exe_cache or "micromamba"
+                return self._pkg_exe_cache
+
+        # If none found on disk or PATH, fallback to default solver name
+        self._pkg_exe_cache = "micromamba"
+        return self._pkg_exe_cache
 
     def preferred_solver(self) -> str:
         """Return the name of the preferred solver (micromamba, mamba, or conda)."""
@@ -1634,7 +1700,7 @@ class PackageManager:
         data = None
         if ok:
             try:
-                data = json.loads(out)
+                data = normalize_list_results(json.loads(out))
             except Exception:
                 ok = False
                 err = err or "Failed to parse list JSON"
@@ -1801,7 +1867,45 @@ class PackageManager:
             except Exception:
                 ok = False
                 err = err or "Failed to parse config JSON"
+        if not ok or not channels:
+            # Fallback for micromamba 2.x which uses config list --json
+            args_list = [self.pkg_exe(), "config", "list", "--json"]
+            ok2, out2, err2, _ = self._popen(args_list)
+            if ok2:
+                try:
+                    data2 = json.loads(out2)
+                    channels2 = data2.get("channels", [])
+                    if channels2:
+                        return True, channels2, ""
+                except Exception:
+                    pass
         return ok, channels, err
+
+    def ensure_micromamba(self, prefix: str | None = None) -> tuple[bool, str]:
+        """Ensure micromamba is present in the target environment prefix.
+
+        If missing, attempts installation into prefix via existing conda or mamba.
+        """
+        target = prefix or sys.prefix
+        ext = ".exe" if self.system == "windows" else ""
+        sub = "Scripts" if self.system == "windows" else "bin"
+        local_binary = os.path.join(target, sub, f"micromamba{ext}")
+        if os.path.isfile(local_binary):
+            self._pkg_exe_cache = local_binary
+            return True, f"Micromamba is present at {local_binary}"
+
+        solver = shutil.which("mamba") or shutil.which("conda")
+        if not solver and self._pkg_exe_cache and os.path.isabs(self._pkg_exe_cache):
+            solver = self._pkg_exe_cache
+        if not solver or not os.path.isfile(solver) or "micromamba" in os.path.basename(solver).lower():
+            return False, "No conda/mamba solver available to bootstrap micromamba"
+
+        ok, out, err, _ = self._popen([solver, "install", "-y", "-p", target, "-c", "conda-forge", "micromamba"])
+        if ok:
+            self._pkg_exe_cache = None
+            exe = self.pkg_exe()
+            return True, f"Successfully installed micromamba: {exe}"
+        return False, err or out
 
     def add_channel(self, channel: str) -> tuple[bool, str]:
         args = [self.pkg_exe(), "config", "--add", "channels", channel]
