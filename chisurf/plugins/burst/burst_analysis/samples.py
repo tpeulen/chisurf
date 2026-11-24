@@ -955,7 +955,14 @@ def calibrate(
         could not be computed is said in ``errors``. *progress* is told what is being computed.
     """
     with _one_read_per_file():
-        return _calibrate(rows, setup, dyes=dyes, progress=progress)
+        result = _calibrate(rows, setup, dyes=dyes, progress=progress)
+    from datetime import datetime, timezone
+
+    result["calibrated_at"] = datetime.now(timezone.utc).isoformat()
+    from .calibration_cif import detector_calibration_categories
+
+    result.update(detector_calibration_categories(result, setup))
+    return result
 
 
 def _calibrate(rows, setup, *, dyes=None, progress=None) -> dict[str, Any]:

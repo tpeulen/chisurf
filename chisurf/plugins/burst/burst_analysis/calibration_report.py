@@ -7,6 +7,9 @@ estimated from the measurement for want of a file -- is :func:`build_report`. It
 context's ``calibration_report`` and is written into each measurement's analysis container as a
 ``calibration`` JSON object (:func:`write_report`, read back with :func:`read_report`), derived
 from the measurement's photon streams, so it is found with the bursts it belongs to.
+New detector calibrations also carry a dictionary-validated CIF companion using
+``_mmfdb_setup`` and ``_mmfdb_setup_calibration``. The JSON report retains other
+quantities whose full dictionary projection is not yet implemented.
 """
 
 from __future__ import annotations
@@ -29,6 +32,23 @@ _FIT_KEYS = (
     "detector", "D_um2_s", "N", "tau_d_ms", "s", "offset", "w0_um", "z0_um", "veff_fl",
     "concentration_nM", "count_rate_khz", "brightness_khz", "chi2r", "fit_range_ms",
 )
+
+
+def _json_safe(value):
+    """Preserve the report while representing unavailable non-finite numbers as null."""
+    if isinstance(value, Mapping):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, np.ndarray):
+        return _json_safe(value.tolist())
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    if isinstance(value, np.bool_):
+        return bool(value)
+    if isinstance(value, (float, np.floating)):
+        return float(value) if np.isfinite(value) else None
+    if isinstance(value, np.integer):
+        return int(value)
+    return value
 
 
 def file_entry(path: str | Path) -> dict[str, Any]:
@@ -99,6 +119,8 @@ def build_report(
         "colours": {},
         "estimated": dict(estimated or {}),
         "errors": list(calibration.get("errors") or []),
+        **{key: calibration[key] for key in ("mmfdb_setup", "mmfdb_setup_calibration")
+           if key in calibration},
     }
     for colour, entry in (calibration.get("colours") or {}).items():
         dye = dict(entry.get("dye") or {})
@@ -149,7 +171,7 @@ def build_report(
         }
         for det, entry in (irf_shift or {}).items()
     }
-    return json.loads(json.dumps(report, default=float))
+    return json.loads(json.dumps(_json_safe(report), allow_nan=False))
 
 
 def write_report(
@@ -166,11 +188,16 @@ def write_report(
     from chisurf.plugins.core.formats.fluorescence.burst_container import burst_table_name, open_measurement
 
     name = artifact_name(run, REPORT_NAME)
-    payload = json.dumps(report, indent=1, sort_keys=True).encode("utf-8")
+    from .calibration_cif import calibration_cif
+
+    categories = {key: report[key] for key in ("mmfdb_setup", "mmfdb_setup_calibration") if key in report}
+    cif = calibration_cif(categories)
+    cif_name = artifact_name(run, REPORT_NAME + ".cif")
+    payload = json.dumps(_json_safe(report), indent=1, sort_keys=True, allow_nan=False).encode("utf-8")
     with open_measurement(source, out_dir, raw_data="sidecar") as m:
         # one report per run; a container-level one is superseded by the run's
         for obj in list(m._f.objects()):
-            if getattr(obj, "name", "") in (name, REPORT_NAME):
+            if getattr(obj, "name", "") in (name, REPORT_NAME, cif_name, REPORT_NAME + ".cif"):
                 m._f.remove(obj.uid)
         table = burst_table_name(m, run) if run else ""
         parent = m._f.find(table) if table else 0
@@ -184,6 +211,12 @@ def write_report(
             derived_from=parent or m.instrument_uids or m.instrument_uid,
             mime_type="application/json",
         )
+        if cif:
+            m.put_blob(cif_name, cif.encode("utf-8"), artifact_kind="calibration_data",
+                       data_format="cif", operation_type="calibration",
+                       parameters={"categories": list(categories)},
+                       derived_from=parent or m.instrument_uids or m.instrument_uid,
+                       mime_type="chemical/x-cif")
         return str(m.path)
 
 
