@@ -97,7 +97,8 @@ def test_an_fcs_test_run_shows_the_last_integration_interval(tmp_path, monkeypat
         model.test_window_s = 0.5
         assert model.start(), model.status_detail
         _pump(ui, lambda: model.session._held is not None and model.session._received[0] > 0)
-        model.poll(force=True)
+        # the snapshot is taken without waiting on the analysis lock: wait for a filled one
+        _pump(ui, lambda: model.poll(force=True) or int((model.snapshot or {}).get("photons", 0)) > 0)
         held = int(model.snapshot.get("photons", 0))
         assert 0 < held < model.session._received[0]
         assert len((model.snapshot.get("correlations") or {}).get("all", {}).get("g", [])) > 0
