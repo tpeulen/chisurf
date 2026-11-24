@@ -19,10 +19,14 @@ triggers:
   - codiffusion
   - confocor
   - bound fraction
+  - simulate tttr
+  - simulate and correlate
+  - simulate fcs
 experiments: [FCS, PCF]
 tools:
   - list_files
   - load_data
+  - simulate_tttr_and_correlate
   - list_experiments
   - create_fit
   - run_fit
@@ -37,6 +41,14 @@ tools:
 An FCS curve is the temporal autocorrelation of the fluorescence signal. Its
 amplitude carries the number of molecules in the observation volume and its
 decay carries how fast they move through it.
+
+## Simulating and fitting FCS data
+
+When asked to simulate TTTR data, correlate, and fit:
+1. Call `simulate_tttr_and_correlate()` to generate simulated diffusing photons and compute the multi-tau autocorrelation curve with tttrlib. This automatically registers the resulting curve into ChiSurf as an FCS dataset.
+2. Call `create_fit(model_name="fcs")` to create a standard 3D diffusion fit (`FCS (general: diffusion + bunching/anticorr)`).
+3. Call `run_fit()` to optimize the parameters (diffusion coefficient `D`, particle number `N`).
+4. Call `plot_fit(path="fcs_fit.png")` to render the curve, model and residuals, and report the fitted values and reduced chi2.
 
 ## How these models differ from decay models
 

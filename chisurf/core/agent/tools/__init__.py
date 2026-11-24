@@ -45,6 +45,7 @@ from chisurf.core.agent.tools import (
     data,
     decay,
     documentation,
+    file_search,
     fitting,
     linking,
     scripting,
@@ -60,6 +61,7 @@ __all__ = [
     "data",
     "decay",
     "documentation",
+    "file_search",
     "fitting",
     "linking",
     "scripting",
@@ -94,6 +96,7 @@ def build_default_registry() -> ToolRegistry:
         decay.registry,
         linking.registry,
         scripting.registry,
+        file_search.registry,
         skills.registry,
         system.registry,
     ):

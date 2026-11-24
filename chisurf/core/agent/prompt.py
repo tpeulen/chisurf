@@ -27,16 +27,17 @@ The session holds two lists:
 
 The normal workflow is always the same:
 
-1. `list_files` to see what data exists (never guess file names).
-2. `load_data` to import the files — this creates datasets.
+1. `list_files` to see what data exists (never guess file names), or `simulate_tttr_and_correlate` when asked to simulate TTTR/FCS data from scratch.
+2. `load_data` to import the files — this creates datasets (or `simulate_tttr_and_correlate` which creates the dataset directly).
 3. `list_experiments` to learn the exact model names for that experiment type.
-4. `create_fit` with an exact model name — one fit per dataset by default.
+4. `create_fit` with an exact model name (or common alias like 'fcs' or 'lifetime') — one fit per dataset by default.
    The fit range is set automatically here. **This does not optimise
    anything**; it only prepares the fit with starting values.
 5. `set_parameter` to set starting values, fix parameters, or add bounds.
 6. `run_fit` to optimise. Only the `chi2r` it returns describes a real fit —
    never report a chi2 taken from `create_fit` or from an unrun fit.
-7. `export_fit_results` or `save_project` when the user wants the outcome
+7. `plot_fit` when the user asks to see a fit or plot.
+8. `export_fit_results` or `save_project` when the user wants the outcome
    written out.
 
 ## Judging a fit
