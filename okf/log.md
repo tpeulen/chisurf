@@ -22,6 +22,7 @@
 - 2026-11-24 — PDA histograms: Burst IDs come from provenance, never typed in. The tool's only Input table is photons. Streams of several measurements read each one's newest Burst IDs or run together (*Newest bursts of N measurements*), and so do several Burst IDs sent together. A selection's raw-file name is matched to its container's stream by file name (`burst_ids_input.match_streams`). PRD-161, guide 120.
 - 2026-11-24 acq: full Sepia II control -- the laser backend reads and programs the SOM 828 oscillator (base frequency, divider, sequencer, sync) through phacq.sepia2lib (PicoQuant's Sepia2_Lib), the laser program gets a Base oscillator choice; Count rates split the photons: detectors whole and per input (GVV GVH RVV RVH), PIE channels GG GR RG RR whole and per polarisation, over the last second.
 - 2026-11-24 acq: user modes Simple, Advanced, Test (instrument setup), Guided -- Test replaces the run-bar test toggle (every expert control, nothing written, integration-time decays, device edits applied at once); Simple <-> Advanced switch during a run, Test and Guided only between runs.
+- 2026-11-24 acq: correlations in every point run from the setup (G, R, G x R, GVV x GVH, RVV x RVH; per integration time in Test); polarization per PIE channel (GG GR RG RR) and detector from the per-input decays at the device's bin width; Settings in any user mode (run-bar gear); count rates through the table's own filter box, named from the setup between runs too.
 
 ## 2026-11-23
 

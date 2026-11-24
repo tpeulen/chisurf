@@ -136,6 +136,33 @@ def split_rates(hists: dict, span_s: float, setup: dict | None) -> list[tuple[st
     return rows
 
 
+def polarisation_pairs(hists: dict, setup: dict | None) -> list[tuple[str, np.ndarray, np.ndarray]]:
+    """``(name, VV, VH)`` decays for every polarisation pair a setup has: the PIE channels (window
+    x detector: ``GG``, ``GR``, ``RG``, ``RR``) first, each pair's decays zero outside its
+    window, then each detector whole (``G``, ``R``). A pair is a detector's two inputs,
+    ``[parallel, perpendicular]`` (:func:`channel_names`); detectors with another number of
+    inputs give none.
+    """
+    setup = unwrap(setup or {})
+    pairs = [(str(n).split("|", 1)[0] or str(n), [int(c) for c in (d or {}).get("chs") or []])
+             for n, d in (setup.get("detectors") or {}).items()]
+    pairs = [(colour, chs) for colour, chs in pairs if len(chs) == 2
+             and all(c in hists for c in chs)]
+    out: list[tuple[str, np.ndarray, np.ndarray]] = []
+    for win, rng in (setup.get("windows") or {}).items():
+        lo, hi = int(rng[0]), int(rng[1])
+        exc = WINDOW_EXCITATION.get(str(win).lower(), str(win))
+        for colour, (vv, vh) in pairs:
+            a = np.zeros(len(hists[vv]))
+            b = np.zeros(len(hists[vh]))
+            a[lo:hi] = np.asarray(hists[vv], float)[lo:hi]
+            b[lo:hi] = np.asarray(hists[vh], float)[lo:hi]
+            out.append((f"{exc}{colour}", a, b))
+    for colour, (vv, vh) in pairs:
+        out.append((colour, np.asarray(hists[vv], float), np.asarray(hists[vh], float)))
+    return out
+
+
 def default_setup(preset: str, n_micro: int) -> dict:
     """The simulator's (and a first measurement's) setup: routing channel 0 the donor (``G|G``)
     detector, 1 the acceptor (``R|G``); PIE splits the laser period into prompt and delay halves."""

@@ -193,6 +193,11 @@ class RecordSession:
         #: per-batch histograms ``(first tick, last tick, {ch: histogram})`` of the last
         #: max(decay window, RATE_WINDOW_S): the windowed decays and the per-input count rates
         self._decay_slices: list[tuple[int, int, dict[int, np.ndarray]]] = []
+        #: the setup's correlations (detectors, their cross, polarisation pairs), built live;
+        #: in a windowed (test) run the last completed integration interval is held for the view
+        self._correlations = None
+        self._corr_held: dict | None = None
+        self._corr_start: int | None = None
         self._lock = threading.Lock()
         self._trace_config_lock = threading.Lock()
         self._pending_trace = None
@@ -266,6 +271,7 @@ class RecordSession:
             self.trace.push(photons.macro, photons.micro, photons.channel)
         self._count_seconds(photons.macro, self.source.info.macro_clock_s)
         self._count_channel_decays(photons.channel, photons.micro, photons.macro)
+        self._correlate(photons.macro, photons.channel)
         if self.experiment.preset == "alex" and self._alex_count < ALEX_SAMPLE_PHOTONS:
             self._alex_parts.append((np.array(photons.macro, copy=True),
                                      np.array(photons.channel, copy=True)))
@@ -310,6 +316,37 @@ class RecordSession:
             for ch, h in part.items():
                 out[ch] = h.copy() if ch not in out else out[ch] + h
         return out, max(0.0, (end - first) * self.source.info.macro_clock_s)
+
+    def _correlate(self, macro, channel) -> None:
+        """Feed the setup's live correlations (made on the first batch)."""
+        macro = np.asarray(macro)
+        if not len(macro):
+            return
+        if self._correlations is None:
+            from .fcs import LiveCorrelations
+
+            setup = getattr(getattr(self, "experiment", None), "setup", None)
+            self._correlations = LiveCorrelations(self.source.info.macro_clock_s, setup)
+        window = float(self.decay_window_s or 0.0)
+        if window > 0:
+            first, last = int(macro[0]), int(macro[-1])
+            if self._corr_start is None:
+                self._corr_start = first
+            elif (last - self._corr_start) * self.source.info.macro_clock_s >= window:
+                self._correlations.flush()
+                self._corr_held = self._correlations.snapshot()
+                self._correlations.clear()
+                self._corr_start = first
+        else:
+            self._corr_held, self._corr_start = None, None
+        self._correlations.push_np(macro, channel)
+
+    def _correlation_snapshot(self) -> dict:
+        if self._correlations is None:
+            return {}
+        if self._corr_held is not None and self.decay_window_s:
+            return dict(self._corr_held)
+        return self._correlations.snapshot()
 
     def analysis_snapshot(self) -> dict:
         """The live analysis' accumulators for the view (an FCS test run holds its last interval)."""
@@ -728,6 +765,10 @@ class RecordSession:
                     snap["live_trace"] = self.trace.snapshot()
                 snap["channel_decays"] = self._windowed_channel_decays()
                 snap["channel_decays_window_s"] = float(self.decay_window_s or 0.0)
+                corr = self._correlation_snapshot()
+                if corr:
+                    # the setup's correlations beside any the analysis has (an FCS run's)
+                    snap["correlations"] = {**corr, **(snap.get("correlations") or {})}
                 rate_hists, span = self._recent(RATE_WINDOW_S)
                 snap["channel_rate_hists"], snap["channel_rate_span_s"] = rate_hists, span
                 self._last_snapshot = snap

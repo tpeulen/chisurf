@@ -122,3 +122,124 @@ def test_a_run_s_count_rates_split_the_photons(tmp_path, monkeypatch):
             ui.draw(1)
     finally:
         app.close()
+
+
+def test_polarisation_pairs_per_pie_channel_and_detector():
+    from chisurf.plugins.core.acq.live.setups import polarisation_pairs
+
+    hists = {c: np.arange(500, dtype=float) + c for c in (0, 1, 2, 3)}
+    pairs = {n: (vv, vh) for n, vv, vh in polarisation_pairs(hists, _timeharp_setup())}
+    assert list(pairs) == ["GG", "GR", "RG", "RR", "G", "R"]
+    vv, vh = pairs["GG"]                                   # G: VV = input 3, VH = input 0
+    assert vv[100] == 103 and vh[100] == 100 and vv[300] == 0 and vv[5] == 0
+    vv, vh = pairs["RR"]                                   # R: VV = input 2, VH = input 1
+    assert vv[400] == 402 and vh[400] == 401 and vv[100] == 0
+    assert pairs["G"][0][5] == 8
+    assert polarisation_pairs(hists, {"detectors": {"G|G": {"chs": [0]}}}) == []
+
+
+def test_live_correlations_follow_the_setup():
+    from chisurf.plugins.core.acq.live.fcs import LiveCorrelations
+
+    rng = np.random.default_rng(1)
+    macro = np.sort(rng.integers(0, 2_000_000, 40_000)).astype(np.uint64)
+    channel = rng.choice([0, 1, 2, 3], macro.size)
+    corr = LiveCorrelations(25e-9, _timeharp_setup())
+    assert list(corr.defs) == ["all", "G", "R", "G × R", "GVV × GVH", "RVV × RVH"]
+    corr.push_np(macro, channel)
+    corr.flush()
+    snap = corr.snapshot()
+    assert snap["G"]["photons"] == int(np.isin(channel, [3, 0]).sum())
+    assert all(len(v["g"]) > 0 for v in snap.values())
+
+
+def test_a_smfret_run_has_correlations_and_settings_open_in_simple_mode(tmp_path, monkeypatch):
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    try:
+        ui = Driver(app, SIZE)
+        ui.click("load_example")
+        assert model.mode == "point" and model.start()
+        end = time.monotonic() + 120
+        while len(((model.snapshot or {}).get("correlations") or {}).get("G", {}).get("g", [])) == 0:
+            ui.draw(1)
+            assert time.monotonic() < end, "no correlation in an smFRET run"
+        assert {"all", "G", "R", "G × R"} <= set(model.snapshot["correlations"])
+        # Simple mode: the Settings button opens the Settings, closing it hides it again
+        assert not model.advanced
+        ui.click("bar_settings")
+        ui.draw(3)
+        assert app.docks.windows["settings"].visible
+        assert any("TCSPC Hardware" in t for t in ui.strings())
+        app.docks.hide("settings")
+        ui.draw(3)
+        assert not app.docks.windows["settings"].visible and not app._settings_wanted
+        model.stop()
+        while model.running and time.monotonic() < end:
+            ui.draw(1)
+    finally:
+        app.close()
+
+
+def test_the_count_rates_list_every_gated_channel_and_filter(tmp_path, monkeypatch):
+    """The timeharp setup: detectors whole and per input, PIE channels whole and per
+    polarisation, all listed (the table fills the dock); the filter line narrows them."""
+    from types import SimpleNamespace
+
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    try:
+        hists = {}
+        for ch, (prompt, delayed) in {3: (300, 0), 0: (100, 0), 2: (60, 40), 1: (20, 20)}.items():
+            h = np.zeros(500)
+            h[100], h[400] = prompt, delayed
+            hists[ch] = h
+        snap = {"channel_rate_hists": hists, "channel_rate_span_s": 1.0}
+        model.snapshot = snap
+        model.session = SimpleNamespace(experiment=Experiment(_timeharp_setup(), "pie"),
+                                        running=False, result=None, paused=False,
+                                        snapshot=lambda: snap, source=SimpleNamespace(
+                                            info=SimpleNamespace(n_micro=500, micro_res_s=80e-12,
+                                                                 macro_clock_s=40e-9),
+                                            status=lambda: {}))
+        model._registered = True
+        model.device_rates_hz = [25e6, 0, 0, 0, 0]
+        names = [r["channel"] for r in model.count_rate_rows()]
+        for name in ("Sync", "G", "GVV", "GVH", "R", "RVV", "RVH", "GG", "GG VV", "GG VH",
+                     "GR", "GR VV", "GR VH", "RG", "RG VV", "RG VH", "RR", "RR VV", "RR VH"):
+            assert name in names, (name, names)
+        app.focus_dock("rates")
+        ui = Driver(app, SIZE)
+        ui.draw(3)
+        strings = ui.strings()
+        assert "RR VH" in strings                       # the last row is drawn, not cut off
+        assert app.form.tables["count_rate_rows"].options["filter"]   # the table's own box
+        SHOTS.mkdir(parents=True, exist_ok=True)
+        from emtk import testing
+
+        painter = testing.PixelPainter(*SIZE)
+        app.draw(painter, 0, 0, *SIZE)
+        (SHOTS / "record_count_rates_split.png").write_bytes(
+            testing.png_encode(painter.width, painter.height, painter.px))
+    finally:
+        model.session = None
+        app.close()
+
+
+def test_between_runs_the_unit_s_rates_are_named_from_the_setup(tmp_path):
+    """No run: the device's own input rates, named by the setup in use (detectors whole and per
+    input); an input no detector takes keeps its number."""
+    from chisurf.plugins.core.acq.gui.record_settings import SETTINGS_SETUP
+
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    try:
+        model.settings_setup, model.setup_address = dict(_timeharp_setup()), SETTINGS_SETUP
+        model.device_rates_hz = [25e6, 100.0, 200.0, 300.0, 400.0, 7.0]
+        rows = {r["channel"]: (r["value"], r["unit"]) for r in model.count_rate_rows()}
+        assert rows["G"] == (500.0, "Hz") and rows["GVV"] == (400.0, "Hz") and rows["GVH"] == (100.0, "Hz")
+        assert rows["R"] == (500.0, "Hz") and rows["RVV"] == (300.0, "Hz") and rows["RVH"] == (200.0, "Hz")
+        assert rows["Detector 4"] == (7.0, "Hz") and rows["Sync"] == (25.0, "MHz")
+    finally:
+        model.close()

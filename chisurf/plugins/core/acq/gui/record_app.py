@@ -1581,8 +1581,7 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
                 mean_khz = overall_mean_khz(self.snapshot)
                 mean = mean_khz * 1e3 if mean_khz is not None else None
         elif self.device_rates_hz:
-            rates = [(tr('Sync') if i == 0 else tr('Detector {n}').format(n=i-1), hz)
-                     for i, hz in enumerate(self.device_rates_hz)]
+            rates = self._named_device_rates()
         if mean is not None:
             rates.append((tr('Mean recorded'), mean))
         rows = []
@@ -1595,6 +1594,39 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
                              (1e3, 'kHz') if hz >= 1e3 else (1., 'Hz'))
             rows.append({'channel': channel, 'value': hz / divisor, 'unit': unit})
         return rows or [{'channel': tr('Not connected'), 'value': '—', 'unit': ''}]
+
+    def _named_device_rates(self) -> list[tuple[str, float]]:
+        """The unit's own input rates (between runs too), named from the setup in use: each
+        detector whole (``G``) and per input (``GVV``, ``GVH``); an input no detector takes is
+        ``Detector n``. The gated channels (GG, GR, ...) need micro times: they come with a run."""
+        from chisurf.plugins.core.acq.live.setups import channel_names, unwrap
+
+        sync, inputs = self.device_rates_hz[0], list(self.device_rates_hz[1:])
+        setup = (self.session.experiment.setup if self.session is not None
+                 else self.setup_editor_setup())
+        names = channel_names(setup)
+        rows: list[tuple[str, float]] = [(tr('Sync'), sync)]
+        taken = set()
+        for name, det in (unwrap(setup or {}).get("detectors") or {}).items():
+            chs = [int(c) for c in (det or {}).get("chs") or [] if 0 <= int(c) < len(inputs)]
+            if not chs:
+                continue
+            rows.append((str(name).split("|", 1)[0] or str(name), sum(inputs[c] for c in chs)))
+            if len(chs) > 1:
+                rows += [(names.get(c, f"input {c}"), inputs[c]) for c in chs]
+            taken.update(chs)
+        rows += [(tr('Detector {n}').format(n=c), hz) for c, hz in enumerate(inputs)
+                 if c not in taken]
+        return rows
+
+    def setup_editor_setup(self) -> dict | None:
+        """The setup a run would read now (the loaded settings' or the library row chosen)."""
+        if self.setup_address == SETTINGS_SETUP and self.settings_setup:
+            return dict(self.settings_setup)
+        if str(self.setup_address).startswith(self.LIBRARY_PREFIX):
+            return dict(self.library_setups().get(
+                str(self.setup_address)[len(self.LIBRARY_PREFIX):]) or {}) or None
+        return None
 
     def align_count_rate(self, row) -> bool:
         """Request the read-only alignment monitor for the activated rate row."""
@@ -2943,7 +2975,7 @@ class RecordApp(ImApp):
     def _dock_drawer(self, dock: str):
         def draw(box) -> None:
             if dock in ("settings", "phacq"):
-                if not self.model.advanced:
+                if not (self.model.advanced or getattr(self, "_settings_wanted", False)):
                     return
                 self.settings_panel.draw(width=box[2])
                 return
@@ -3315,6 +3347,13 @@ class RecordApp(ImApp):
                 self.form.rects["bar_ui_mode"] = im.get_item_rect()
                 im.set_item_tooltip(tr("User mode: Simple (routine controls), Advanced (full hardware & settings), Guided (workflow wizard)."))
             im.same_line()
+            # the Settings menu in any mode: Simple keeps it away until it is asked for
+            if im.small_button("⚙##bar_settings"):
+                self.open_settings()
+            self.form.rects["bar_settings"] = im.get_item_rect()
+            im.set_item_tooltip(tr("Settings: the device, the lasers, sync and inputs, timing, "
+                                   "profiles -- in any user mode."))
+            im.same_line()
             if im.small_button(f"📖 {tr('Guide')}"):
                 self.tour.start()
             im.set_item_tooltip(tr("A guided tour: it points at each control in turn."))
@@ -3591,16 +3630,18 @@ class RecordApp(ImApp):
         im.text(tr("FCS Correlation"))
 
         # User setup: correlation channel choice, refresh rate, bunching model, structure parameter s (kappa)
-        corr_opts = [
-            ("all", tr("All (combined)")),
-            ("ch0", tr("Auto Ch 0")),
-            ("ch1", tr("Auto Ch 1")),
-            ("cross_01", tr("Cross 0 × 1")),
-        ]
+        # the correlations the run has: the setup's (detectors G, R, their cross G × R, each
+        # polarisation pair's cross GVV × GVH) and an FCS run's routing-channel ones
+        fixed = {"all": tr("All (combined)"), "ch0": tr("Auto Ch 0"), "ch1": tr("Auto Ch 1"),
+                 "cross_01": tr("Cross 0 × 1")}
+        have = list((snap.get("correlations") or {}).keys()) or ["all"]
+        corr_opts = [(k, fixed.get(k, k)) for k in have]
         corr_keys = [k for k, _ in corr_opts]
         corr_lbls = [l for _, l in corr_opts]
         cur_key = getattr(self, '_fcs_corr_key', 'all')
-        cur_idx = corr_keys.index(cur_key) if cur_key in corr_keys else 0
+        if cur_key not in corr_keys:
+            cur_key = corr_keys[0]
+        cur_idx = corr_keys.index(cur_key)
 
         im.set_next_item_width(120.0)
         ch_c, new_c = im.combo("##fcs_channel_select", cur_idx, corr_lbls)
@@ -3741,18 +3782,39 @@ class RecordApp(ImApp):
         top = im.get_cursor_screen_pos()
         im.text(tr("Polarization"))
 
-        decays = snap.get("burst_decays" if model.decay_bursts_only else "decays") or {}
-        detectors = [n for n in decays if " " not in n]
+        # VV and VH: a polarisation pair of the setup, per PIE channel (GG, GR, RG, RR: the
+        # pair's inputs inside the window) or per detector (G, R); without pairs in the setup,
+        # the routing channels set in the calibration helper below
+        from chisurf.plugins.core.acq.live.setups import polarisation_pairs
 
-        par_key = str(model.pol_par_channel)
-        perp_key = str(model.pol_perp_channel)
-        if par_key not in decays and len(detectors) > 0:
-            par_key = detectors[0]
-        if perp_key not in decays and len(detectors) > 1:
-            perp_key = detectors[1]
-
-        decay_par = np.asarray(decays.get(par_key, ()), dtype=float)
-        decay_perp = np.asarray(decays.get(perp_key, ()), dtype=float)
+        session = model.session
+        setup = session.experiment.setup if session is not None else None
+        hists = snap.get("channel_decays") or {}
+        pairs = polarisation_pairs(hists, setup) if hists else []
+        res_ns = (session.source.info.micro_res_s * 1e9 if session is not None else 0.0) or 0.016
+        if pairs:
+            names = [n for n, _, _ in pairs]
+            cur = getattr(self, "_pol_pair", names[0])
+            cur = cur if cur in names else names[0]
+            im.same_line()
+            im.set_next_item_width(90.0)
+            changed, idx = im.combo("##pol_pair", names.index(cur), names)
+            if changed:
+                cur = names[idx]
+            self._pol_pair = cur
+            self.form.rects["pol_pair"] = im.get_item_rect()
+            im.set_item_tooltip(tr(
+                "The polarisation pair shown: a PIE channel (excitation then detection: GG, GR, "
+                "RG, RR -- the detector's parallel and perpendicular inputs inside that window) "
+                "or a detector whole (G, R)."))
+            _, decay_par, decay_perp = pairs[names.index(cur)]
+        else:
+            # no pairs in the setup: the routing channels the calibration helper names (the
+            # per-input decays, or the analysis' decays of that name)
+            decays = snap.get("burst_decays" if model.decay_bursts_only else "decays") or {}
+            par, perp = int(model.pol_par_channel), int(model.pol_perp_channel)
+            decay_par = np.asarray(hists.get(par, decays.get(str(par), ())), dtype=float)
+            decay_perp = np.asarray(hists.get(perp, decays.get(str(perp), ())), dtype=float)
 
         i_par = float(np.sum(decay_par)) if decay_par.size > 0 else 0.0
         i_perp = float(np.sum(decay_perp)) if decay_perp.size > 0 else 0.0
@@ -3768,7 +3830,6 @@ class RecordApp(ImApp):
         r_cor = (i_par - g * i_perp) / den_cor if den_cor > 0 else float("nan")
 
         total_decay = (decay_par + decay_perp) if (decay_par.size > 0 and decay_par.size == decay_perp.size) else (decay_par if decay_par.size > 0 else decay_perp)
-        res_ns = 0.016
         tau_life, life_detail = (None, "")
         if total_decay.size > 10 and np.sum(total_decay) > 50:
             from chisurf.plugins.core.acq.live.calibration.measurements import tail_lifetime_ns
@@ -4016,9 +4077,11 @@ class RecordApp(ImApp):
         from emtk.widgets.data_table import TableBinding, draw_table
 
         spec = {"type": "custom", "key": "data_table", "options": {
-            "source": "count_rate_rows", "fit_rows": True,
+            # as tall as its rows: compact for a few, every split for a PIE setup (no cut-off);
+            # the table's own filter box ("GG", "VH") narrows them
+            "source": "count_rate_rows", "fit_rows": True, "filter": True,
             "activated_call": "align_count_rate",
-            "height": 150, "selection_note": False,
+            "selection_note": False,
             "columns": [
                 {"key": "channel", "title": "Channel", "width": 120},
                 {"key": "value", "title": "Rate", "format": "%.2f", "width": 95},
@@ -4227,9 +4290,12 @@ class RecordApp(ImApp):
                 self.docks.hide('setup_quality')
                 self.docks.hide('settings')
             self._setup_quality_advanced = advanced
+        if getattr(self, "_settings_wanted", False) and not self.docks.windows["settings"].visible:
+            self._settings_wanted = False  # closed again: Simple hides it until asked for
         if not advanced:
             self.docks.hide('setup_quality')
-            self.docks.hide('settings')
+            if not getattr(self, "_settings_wanted", False):
+                self.docks.hide('settings')
         self._sync_docks_to_mode()
         self._sync_docks_to_video()
         self._follow_tour()
@@ -4241,6 +4307,12 @@ class RecordApp(ImApp):
         self.setup_editor.draw(box)
         self.help_window.draw(box)
         self.tour.draw(*vp.size)
+
+    def open_settings(self) -> None:
+        """Show the Settings dock (in Simple mode too, until it is closed)."""
+        self._settings_wanted = True
+        self.docks.show("settings")
+        self.docks.focus("settings")
 
     def _persist_loaded_settings(self) -> None:
         """Save the tool's state as soon as settings were loaded onto the hardware: it is

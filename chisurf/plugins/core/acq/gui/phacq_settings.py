@@ -383,7 +383,7 @@ class SettingsPanel:
     # -- drawing ---------------------------------------------------------------------------------
     def draw(self, width: float = 300.0) -> None:
         m = self.model
-        if not getattr(m, "advanced", False):
+        if not (getattr(m, "advanced", False) or getattr(self.app, "_settings_wanted", False)):
             return
 
         avail = im.get_content_region_avail()

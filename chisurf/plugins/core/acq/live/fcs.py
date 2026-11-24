@@ -252,6 +252,87 @@ class LiveFcs:
         }
 
 
+class LiveCorrelations:
+    """The correlations a setup defines, built up live: every detector of the setup (its inputs
+    together), the cross-correlation of two detectors, and -- per polarisation pair -- the cross-
+    correlation of its two inputs (an autocorrelation free of the detectors' afterpulsing).
+
+    Keys: ``all``, the detector colours (``G``, ``R``), ``G × R``, ``GVV × GVH`` ...; each value
+    as :meth:`LiveFcs.snapshot` gives them (``tau_s``, ``g`` = G(tau) - 1, count rate, photons).
+    """
+
+    def __init__(self, macro_clock_s: float, setup: dict | None, *, n_bins: int = 8,
+                 n_casc: int = 25):
+        from .setups import channel_names, unwrap
+
+        self.macro_clock_s = float(macro_clock_s)
+        self._n_bins, self._n_casc = int(n_bins), int(n_casc)
+        setup = unwrap(setup or {})
+        names = channel_names(setup)
+        dets = [(str(n).split("|", 1)[0] or str(n), [int(c) for c in (d or {}).get("chs") or []])
+                for n, d in (setup.get("detectors") or {}).items()]
+        #: key -> (channels of A, channels of B or None for an autocorrelation)
+        self.defs: dict[str, tuple[list[int], list[int] | None]] = {"all": ([], None)}
+        for colour, chs in dets:
+            if chs:
+                self.defs[colour] = (chs, None)
+        if len(dets) >= 2 and dets[0][1] and dets[1][1]:
+            self.defs[f"{dets[0][0]} × {dets[1][0]}"] = (dets[0][1], dets[1][1])
+        for colour, chs in dets:
+            if len(chs) == 2:
+                a, b = chs
+                self.defs[f"{names.get(a, a)} × {names.get(b, b)}"] = ([a], [b])
+        self.clear()
+
+    def clear(self) -> None:
+        self._corr = {k: tttrlib.StreamingCorrelator(self._n_bins, self._n_casc, 1.0)
+                      for k in self.defs}
+        self.photons = {k: 0 for k in self.defs}
+        self._first: int | None = None
+        self._last: int | None = None
+
+    def push_np(self, macro, channel) -> None:
+        macro = np.asarray(macro, dtype=np.uint64)
+        if macro.size == 0:
+            return
+        ch = np.asarray(channel, dtype=np.int64)
+        if self._first is None:
+            self._first = int(macro[0])
+        self._last = int(macro[-1])
+        for key, (a, b) in self.defs.items():
+            if key == "all":
+                sel = np.ones(macro.size, bool)
+            else:
+                sel = np.isin(ch, a) | (np.isin(ch, b) if b else False)
+            if not sel.any():
+                continue
+            m = macro[sel]
+            self.photons[key] += int(m.size)
+            if b is None:
+                self._corr[key].push_np(m)
+            else:
+                self._corr[key].push_np(m, channels=np.where(np.isin(ch[sel], a), 0, 1).astype(np.int32))
+
+    def flush(self) -> None:
+        for c in self._corr.values():
+            c.flush()
+
+    def snapshot(self) -> dict[str, dict]:
+        span = ((self._last - self._first) * self.macro_clock_s
+                if self._first is not None and self._last is not None else 0.0)
+        out = {}
+        for key, sc in self._corr.items():
+            tau = np.asarray(sc.get_x_axis(), dtype=float) * self.macro_clock_s
+            g = np.asarray(sc.get_correlation_normalized(), dtype=float)
+            n = min(tau.size, g.size)
+            tau, g = tau[:n], g[:n]
+            keep = (tau > 0) & np.isfinite(g) & (tau <= span if span > 0 else True)
+            out[key] = {"tau_s": tau[keep], "g": g[keep] - 1.0,
+                        "count_rate_hz": self.photons[key] / span if span > 0 else 0.0,
+                        "photons": self.photons[key]}
+        return out
+
+
 def _estimate_diffusion_time_s(tau, g) -> float | None:
     """Estimate empirical diffusion time tau_D (s) as lag where G(tau)-1 decays to half of plateau."""
     tau = np.asarray(tau, dtype=float)
@@ -380,6 +461,8 @@ class FcsRecordSession(RecordSession):
         photons = batch.photons()
         self._next_interval(photons.macro)
         self.analyzer.push_np(photons.macro, photons.micro, photons.channel)
+        self._count_channel_decays(photons.channel, photons.micro, photons.macro)
+        self._correlate(photons.macro, photons.channel)
         if self.trace is not None:
             self.trace.push(photons.macro, photons.micro, photons.channel)
         self._count_seconds(photons.macro, self.source.info.macro_clock_s)
