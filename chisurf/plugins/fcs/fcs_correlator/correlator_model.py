@@ -115,6 +115,9 @@ class CorrelatorSettingsModel:
         #: Correlate (that record plus the correlator settings): what the merger writes beside the ``.cor``.
         self._photon_record: dict | None = None
         self._provenance: dict | None = None
+        self._selected_tick_windows: (
+            list[tuple[int, int]] | dict[str, list[tuple[int, int]]] | None
+        ) = None
         self._species_a: int = 0
         self._species_b: int = 0
 
@@ -247,6 +250,24 @@ class CorrelatorSettingsModel:
         """
         if self._tttr is None or len(self._tttr) == 0:
             return "No photons selected for correlation. Please load data."
+        selected = bool(self._photon_record and self._photon_record.get("burst_selection"))
+        if selected and not self._selected_tick_windows:
+            # Discontinuous burst windows need the lag-bin exposure kernel; without
+            # validated tick windows the native span normalisation is misleading.
+            self._correlations.clear()
+            self._provenance = None
+            return ("Selected bursts need observation windows for FCS. "
+                    "Use Burstwise FCS or reload the selection from ndX.")
+        if selected and isinstance(self._selected_tick_windows, dict):
+            if self._tttr_files:
+                import pathlib
+
+                missing = [path for path, _ in self._tttr_files
+                           if str(pathlib.Path(path).resolve()) not in self._selected_tick_windows]
+                if missing:
+                    self._correlations.clear()
+                    self._provenance = None
+                    return f"Missing observation windows for: {missing[0]}"
         self._provenance = None
         if self._photon_record is not None:
             from .provenance import correlator_record
@@ -274,10 +295,14 @@ class CorrelatorSettingsModel:
         settings = self.get_correlation_settings()
         total, done, index = n_chunks * len(streams), 0, 0
         for path, tttr in streams:
+            tick_windows = self._tick_windows_for_stream(path, selected, streams)
+            if selected and tick_windows is None:
+                continue
             for chunk in self._split_array(tttr, n_chunks):
                 done += 1
                 if chunk is not None and len(chunk.macro_times) > 0:
-                    result = self._correlate_one(chunk, ch1, ch2, settings, index)
+                    result = self._correlate_one(chunk, ch1, ch2, settings, index,
+                                                 tick_windows=tick_windows)
                     if result is not None:
                         if path is not None:
                             result["file"] = str(path)
@@ -296,8 +321,10 @@ class CorrelatorSettingsModel:
         return f"{n} chunk(s) correlated."
 
     def _split_array(self, tttr, n):
-        chunk_size = max(1, len(tttr) // n)
-        return [tttr[i * chunk_size : (i + 1) * chunk_size] for i in range(n)]
+        """Partition the stream without losing the remainder or duplicating photons."""
+        n = max(1, int(n))
+        size = len(tttr)
+        return [tttr[(i * size) // n : ((i + 1) * size) // n] for i in range(n)]
 
     def _correlate_lifetime_filtered(self, tttr=None, path=None) -> None:
         """Compute the selected species auto-/cross-correlation from the filters.
@@ -344,7 +371,20 @@ class CorrelatorSettingsModel:
                 }
             )
 
-    def _correlate_one(self, tttr, ch1, ch2, settings, idx):
+    def _tick_windows_for_stream(self, path, selected, streams):
+        """Observation windows for burst-selected standard FCS on one file."""
+        if not selected:
+            return None
+        windows = self._selected_tick_windows
+        if isinstance(windows, dict):
+            if path is None:
+                return None
+            import pathlib
+
+            return windows.get(str(pathlib.Path(path).resolve()))
+        return windows if len(streams) == 1 else None
+
+    def _correlate_one(self, tttr, ch1, ch2, settings, idx, *, tick_windows=None):
         t = tttr.macro_times
         mask_a = tttrlib.TTTRMask()
         mask_b = tttrlib.TTTRMask()
@@ -403,6 +443,30 @@ class CorrelatorSettingsModel:
             dt = dT
         x = correlator.x_axis * dt
         y = np.asarray(correlator.correlation, dtype=float)
+        windows = tick_windows if tick_windows is not None else self._selected_tick_windows
+        if (self._photon_record and self._photon_record.get("burst_selection")
+                and windows and not isinstance(windows, dict)):
+            from .interval_exposure import lag_bin_exposure
+
+            edges = np.asarray(correlator.x_axis, dtype=np.int64)
+            exposure = np.asarray(lag_bin_exposure(windows, edges), dtype=float)
+            duration_ticks = sum(stop - start for start, stop in windows)
+            raw = np.asarray(correlator.get_corr(), dtype=float)[:-1]
+            valid = (exposure > 0) & (edges[:-1] > 0)
+            if not np.any(valid) or duration_ticks <= 0:
+                return None
+            # Raw pair counts are normalised by the exact observable pair count
+            # and selected-window channel rates. This does not remove the bias
+            # caused by choosing the windows from the same photon stream.
+            y = raw[valid] / (exposure[valid] * (sw1 / duration_ticks) * (sw2 / duration_ticks))
+            x = x[:-1][valid]
+            return {"x": x.tolist(), "y": y.tolist(),
+                    "correlation_settings": {**settings, "method": self.method,
+                        "normalization": "exact discrete selected-window exposure",
+                        "selection_conditioned": True},
+                    "chunk": idx, "duration": duration_ticks * dT / 1000.0,
+                    "channel_a": {"channels": ch1, "microtime_range": mta, "counts": sw1},
+                    "channel_b": {"channels": ch2, "microtime_range": mtb, "counts": sw2}}
         # Multi-tau produces lag times set by the cascade count, which can run
         # past the chunk's actual measured duration. Correlation values at lags
         # beyond the duration are meaningless (ever fewer photon pairs). Keep the

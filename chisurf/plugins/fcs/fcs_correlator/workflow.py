@@ -83,6 +83,29 @@ def filter_step_allowed(files) -> bool:
     return True
 
 
+def _selected_windows(times, intervals, selected_mask):
+    """Return half-open tick windows only when every boundary tick is complete.
+
+    Photon-index selections can split a group of photons sharing a macro-time
+    tick. Such a selection is not representable as time windows, so an
+    exposure correction based on those windows would count unobserved photons.
+    """
+    windows = []
+    for first, last in sorted(intervals):
+        if first < 0 or last < first or last >= len(times):
+            raise ValueError("Invalid selected photon range")
+        if (first > 0 and times[first - 1] == times[first] and not selected_mask[first - 1]) or (
+            last + 1 < len(times) and times[last + 1] == times[last] and not selected_mask[last + 1]
+        ):
+            return None
+        start, stop = int(times[first]), int(times[last]) + 1
+        if windows and start <= windows[-1][1]:
+            windows[-1] = (windows[-1][0], max(windows[-1][1], stop))
+        else:
+            windows.append((start, stop))
+    return windows
+
+
 class FcsWorkflow:
     """The workflow context and the hand-over between the steps."""
 
@@ -90,6 +113,61 @@ class FcsWorkflow:
         self.context = FcsWorkflowContext()
         #: The time regions drawn per file in Files & Steps; only photons inside them are filtered and correlated.
         self.regions = TimeRegions()
+        #: Optional exact, inclusive source-photon bounds from an ndX selection.
+        #: A missing key never means "use the full file" when this is nonempty.
+        self.burst_ranges: dict[str, list[tuple[int, int]]] = {}
+        self.selection_artifact: dict | None = None
+        self.selection_label = ""
+        self._selected_tick_windows: dict[str, list[tuple[int, int]]] = {}
+
+    def set_burst_selection(self, ranges, artifact=None, label="") -> None:
+        """Keep source photon bounds, preserving timestamps and file identity."""
+        selected = {}
+        for path, intervals in (ranges or {}).items():
+            key = str(pathlib.Path(path).resolve())
+            pairs = [(int(a), int(b)) for a, b in intervals]
+            if not pairs or any(a < 0 or b < a for a, b in pairs):
+                raise ValueError(f"Invalid or empty selected photon ranges for {path}")
+            selected[key] = pairs
+        if not selected:
+            raise ValueError("No selected photon ranges were provided")
+        self.burst_ranges = selected
+        self.selection_artifact = artifact
+        self.selection_label = str(label or "")
+
+    def _remember_burst_windows(self, path, tt) -> bool:
+        """Record the selection's macro-time windows on the full stream.
+
+        False when a photon-index boundary splits one macro-time tick: those
+        windows would count photons the selection did not keep. A drawn time
+        region already limits the stream, so it needs no second window.
+        """
+        if not self.burst_ranges or self.regions.get(path):
+            return True
+        key = str(pathlib.Path(path).resolve())
+        ranges = self.burst_ranges.get(key)
+        if not ranges:
+            return True
+        windows = _selected_windows(np.asarray(tt.macro_times), ranges, self._burst_mask(path, len(tt)))
+        if windows is None:
+            self._selected_tick_windows.pop(key, None)
+            return False
+        self._selected_tick_windows[key] = windows
+        return True
+
+    def _burst_mask(self, path, n: int):
+        if not self.burst_ranges:
+            return None
+        key = str(pathlib.Path(path).resolve())
+        intervals = self.burst_ranges.get(key)
+        if intervals is None:
+            raise ValueError(f"No burst selection for {path}")
+        mask = np.zeros(n, dtype=bool)
+        for first, last in intervals:
+            if last >= n:
+                raise ValueError(f"Selected photon index {last} exceeds {path}'s {n} photons")
+            mask[first:last + 1] = True
+        return mask
 
     # ── inputs ────────────────────────────────────────────────────────────
 
@@ -179,14 +257,20 @@ class FcsWorkflow:
         """``(path, tttr)`` of each raw TTTR file, cut to its time regions; unreadable or empty files left out."""
         lut_kwargs = self.lut_open_kwargs()
         pieces = []
+        self._selected_tick_windows = {}
         for fn in expanded:
             if not pathlib.Path(fn).exists():
                 continue
             tt = self.read_tttr(pathlib.Path(fn).as_posix(), self.file_type, lut_kwargs)
             if tt is None:
                 continue
+            mask = self._burst_mask(fn, len(tt))
+            self._remember_burst_windows(fn, tt)
             if self.regions.get(fn):
-                idx = np.where(self.regions.mask(fn, tt))[0]
+                region = self.regions.mask(fn, tt)
+                mask = region if mask is None else mask & region
+            if mask is not None:
+                idx = np.flatnonzero(mask)
                 if idx.size == 0:
                     continue
                 tt = tt[idx]
@@ -218,7 +302,7 @@ class FcsWorkflow:
         return cls.stack(cls.filtered_pieces(filter_model))
 
     @staticmethod
-    def filtered_pieces(filter_model) -> list:
+    def filtered_pieces(filter_model, burst_ranges=None) -> list:
         """``(path, tttr)`` of the photons the filter step keeps in each file; files it keeps nothing of left out."""
         if filter_model is None or not filter_model._tttr_objects:
             return []
@@ -233,6 +317,16 @@ class FcsWorkflow:
                 continue
             if mask.size != len(tt):
                 continue
+            if burst_ranges:
+                key = str(pathlib.Path(path).resolve())
+                if key not in burst_ranges:
+                    raise ValueError(f"No burst selection for {path}")
+                selected = np.zeros(len(tt), dtype=bool)
+                for first, last in burst_ranges[key]:
+                    if first < 0 or last < first or last >= len(tt):
+                        raise ValueError(f"Invalid selected photon range for {path}")
+                    selected[first:last + 1] = True
+                mask &= selected
             idx = np.where(mask)[0]
             if idx.size == 0:
                 continue
@@ -258,10 +352,22 @@ class FcsWorkflow:
         if self.context.use_photon_filter:
             # Correlate the photons the filter kept; fall back to the raw files when the filter step has no
             # selection yet, so the correlator is never left empty.
-            pieces = self.filtered_pieces(filter_model)
+            pieces = self.filtered_pieces(filter_model, self.burst_ranges)
+            if not pieces and self.burst_ranges and getattr(filter_model, "_tttr_objects", None):
+                raise ValueError("The photon filter and selected bursts have no photons in common")
             used_filter = filter_model if pieces else None
             files = list(filter_model._files) if pieces else expanded
             pieces = pieces or self.raw_pieces(expanded)
+            if used_filter is not None and self.burst_ranges:
+                # The filter hands over a sliced stream. Exposure still belongs
+                # to the bursts' original macro-time windows.
+                self._selected_tick_windows = {}
+                objects = filter_model._tttr_objects
+                for path in files:
+                    full = objects.get(str(pathlib.Path(path).resolve()))
+                    if full is None or not self._remember_burst_windows(path, full):
+                        self._selected_tick_windows = {}
+                        break
         elif expanded:
             pieces, used_filter, files = self.raw_pieces(expanded), None, expanded
         else:
@@ -270,6 +376,13 @@ class FcsWorkflow:
         #: With per_file the correlator correlates each file on its own; ``None`` correlates the stacked stream.
         model._tttr_files = pieces if self.context.per_file and len(pieces) > 1 else None
         model._photon_record = photon_record(self, files, used_filter)
+        if self.burst_ranges and self._selected_tick_windows:
+            if len(pieces) == 1 and len(self._selected_tick_windows) == 1:
+                model._selected_tick_windows = next(iter(self._selected_tick_windows.values()))
+            else:
+                model._selected_tick_windows = dict(self._selected_tick_windows)
+        else:
+            model._selected_tick_windows = None
 
     @staticmethod
     def merger_input(correlator_model) -> tuple[list, pathlib.Path | None]:

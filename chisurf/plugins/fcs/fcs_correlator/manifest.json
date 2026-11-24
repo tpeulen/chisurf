@@ -22,6 +22,12 @@
  },
  "accepts": [
   {
+   "name": "burst_selection",
+   "summary": "Photon intervals selected from recorded burst runs, retaining the original photon timestamps.",
+   "receive": "chisurf.plugins.fcs.fcs_correlator.gui.app:receive_burst_selection",
+   "required": ["runs", "ranges"]
+  },
+  {
    "name": "files",
    "summary": "Photon streams (TTTR files or a container's streams) to correlate; only the ticked ones are used.",
    "receive": "chisurf.plugins.fcs.fcs_correlator.gui.app:receive_files",

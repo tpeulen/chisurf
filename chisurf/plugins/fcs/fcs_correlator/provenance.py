@@ -54,7 +54,7 @@ def photon_record(workflow, files: list[str], filter_model=None) -> dict[str, An
     Checksums are added when the record is written (:func:`chisurf.core.fluorescence.fcs.provenance.complete_inputs`), off the drawing thread.
     """
     context = workflow.context
-    return new_record(
+    record = new_record(
         "photons",
         inputs=[
             {"path": str(f), "regions": [list(r) for r in workflow.regions.get(f)]} for f in files
@@ -67,6 +67,17 @@ def photon_record(workflow, files: list[str], filter_model=None) -> dict[str, An
         photon_filter=settings_of(filter_model) if filter_model is not None else None,
         combine="per_file" if context.per_file else "stacked",
     )
+    if workflow.burst_ranges:
+        for entry in record["inputs"]:
+            key = str(pathlib.Path(entry["path"]).resolve())
+            entry["photon_ranges"] = [list(pair) for pair in workflow.burst_ranges.get(key, [])]
+        record["burst_selection"] = {"artifact": workflow.selection_artifact,
+                                     "label": workflow.selection_label,
+                                     "bounds": "inclusive", "timestamps": "original",
+                                     "normalization": "exact discrete selected-window exposure when supported",
+                                     "selection_conditioned": True,
+                                     "selection_bias": "windows were selected from the photon stream"}
+    return record
 
 
 def correlator_record(model) -> dict[str, Any]:
@@ -118,6 +129,12 @@ def reproduce(settings, verify: bool = True) -> tuple[dict, list[dict]]:
                 f"{entry['path']} is not the file the result was computed from (checksum differs)."
             )
     workflow = FcsWorkflow()
+    ranges = {entry["path"]: entry["photon_ranges"] for entry in inputs if "photon_ranges" in entry}
+    if ranges:
+        if len(ranges) != len(inputs):
+            raise ValueError("The recorded burst selection is missing ranges for an input file")
+        selection = record.get("burst_selection") or {}
+        workflow.set_burst_selection(ranges, selection.get("artifact"), selection.get("label", ""))
     reading = record.get("reading", {})
     workflow.context.detector_settings = dict(reading.get("detector_settings") or {})
     workflow.context.channel_defs = dict(reading.get("channel_defs") or {})

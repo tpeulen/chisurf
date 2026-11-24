@@ -45,6 +45,54 @@ def _read(path):
     return FcsWorkflow.read_tttr(str(path), "")
 
 
+def test_selected_bursts_preserve_exact_indices_and_original_time_gaps(two_files):
+    from chisurf.plugins.fcs.fcs_correlator.provenance import photon_record
+
+    a, b = two_files
+    full = _read(a)
+    assert len(full) > 12
+    workflow = FcsWorkflow()
+    workflow.set_burst_selection({str(a): [(1, 3), (8, 11)]}, {"uid": "gate"}, "population")
+    workflow.set_files([a], use_filter=False, use_merger=False)
+    [(path, photons)] = workflow.raw_pieces([str(a)])
+    indices = np.array([1, 2, 3, 8, 9, 10, 11])
+    np.testing.assert_array_equal(photons.macro_times, np.asarray(full.macro_times)[indices])
+    np.testing.assert_array_equal(photons.micro_times, np.asarray(full.micro_times)[indices])
+    record = photon_record(workflow, [path])
+    assert record["inputs"][0]["photon_ranges"] == [[1, 3], [8, 11]]
+    assert record["burst_selection"]["artifact"] == {"uid": "gate"}
+    assert record["burst_selection"]["timestamps"] == "original"
+    with pytest.raises(ValueError, match="No burst selection"):
+        workflow.raw_pieces([str(b)])
+    workflow.set_burst_selection({str(a): [(0, len(full))]})
+    with pytest.raises(ValueError, match="exceeds"):
+        workflow.raw_pieces([str(a)])
+
+
+def test_burst_selection_intersects_the_photon_filter(two_files):
+    a, _ = two_files
+    tt = _read(a)
+    workflow = FcsWorkflow()
+    workflow.set_burst_selection({str(a): [(0, 3), (8, 11)]})
+    selection = FilterSettingsModel()
+    selection.set_tttr_objects({file_key(a): tt}, [str(a)])
+    selection.compute_selection = lambda stream, path: np.arange(len(stream)) % 2 == 0
+    [(path, photons)] = workflow.filtered_pieces(selection, workflow.burst_ranges)
+    np.testing.assert_array_equal(photons.macro_times, np.asarray(tt.macro_times)[[0, 2, 8, 10]])
+
+
+def test_selected_tick_windows_reject_partial_timestamp_groups():
+    from chisurf.plugins.fcs.fcs_correlator.workflow import _selected_windows
+
+    times = np.array([1, 2, 2, 2, 5, 7, 7, 9])
+    selected = np.array([False, True, True, True, True, False, False, False])
+    assert _selected_windows(times, [(1, 4)], selected) == [(2, 6)]
+    selected[1] = False
+    assert _selected_windows(times, [(2, 4)], selected) is None
+    selected = np.array([False, True, True, True, True, True, False, False])
+    assert _selected_windows(times, [(1, 5)], selected) is None
+
+
 # ── the arithmetic ───────────────────────────────────────────────────────────
 
 
@@ -146,6 +194,47 @@ def _files_with_trace(hub: Hub, paths):
 def _plot_x(hub: Hub, frac):
     x, y, w, h = hub.rect("region_plot_area")
     return x + frac * w, y + 0.5 * h
+
+
+def test_burst_selection_enables_standard_fcs_with_tick_exposure(tmp_path):
+    from chisurf.plugins.fcs.fcs_correlator.correlator_model import CorrelatorSettingsModel
+    from chisurf.plugins.fcs.fcs_correlator.test.streams import diffusion_spc
+
+    path = diffusion_spc(tmp_path, "burst.spc", rate_hz=25.0, duration_s=1.5, seed=4)
+    stream = _read(path)
+    last = min(len(stream) - 1, 500)
+    workflow = FcsWorkflow()
+    workflow.set_burst_selection({str(path): [(1, last // 3), (last // 2, last)]}, {"uid": "gate"}, "sel")
+    workflow.set_files([path], use_filter=False, use_merger=False)
+    model = CorrelatorSettingsModel()
+    workflow.apply_to_correlator(model)
+    model.n_splits, model.n_casc, model.channel_a, model.channel_b = 1, 12, "0", "0"
+    assert model._selected_tick_windows
+    message = model.correlate_data()
+    assert "chunk" in message
+    assert model._correlations
+    assert model._correlations[0]["correlation_settings"]["selection_conditioned"] is True
+
+
+def test_a_photon_filter_keeps_the_selected_burst_windows(tmp_path):
+    from chisurf.plugins.fcs.fcs_correlator.correlator_model import CorrelatorSettingsModel
+    from chisurf.plugins.fcs.fcs_correlator.filter_model import FilterSettingsModel
+    from chisurf.plugins.fcs.fcs_correlator.test.streams import diffusion_spc
+
+    path = diffusion_spc(tmp_path, "filtered.spc", rate_hz=25.0, duration_s=1.5, seed=5)
+    stream = _read(path)
+    last = min(len(stream) - 1, 500)
+    workflow = FcsWorkflow()
+    workflow.set_burst_selection({str(path): [(1, last // 3), (last // 2, last)]}, {"uid": "gate"}, "sel")
+    workflow.set_files([path], use_filter=True, use_merger=False)
+    filt = FilterSettingsModel()
+    workflow.load_files_into_filter(filt)
+    model = CorrelatorSettingsModel()
+    workflow.apply_to_correlator(model, filt)
+    assert model._selected_tick_windows
+    model.n_splits, model.n_casc, model.channel_a, model.channel_b = 1, 12, "0", "0"
+    assert "chunk" in model.correlate_data()
+    assert model._correlations[0]["correlation_settings"]["selection_conditioned"] is True
 
 
 def test_dragging_on_the_trace_draws_a_region_that_reaches_the_correlator(two_files):

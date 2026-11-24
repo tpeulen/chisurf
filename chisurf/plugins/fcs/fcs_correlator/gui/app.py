@@ -46,6 +46,7 @@ class FcsHubApp(ToolHubApp):
         self.filter_model = FilterSettingsModel()
         self.correlator_model = CorrelatorSettingsModel()
         self._setup_seen: str | None = None
+        self._burst_selection_setup: dict | None = None
         steps: list[dict[str, Any]] = [
             {"name": "Correlator", "separator": True},
             {
@@ -173,6 +174,15 @@ class FcsHubApp(ToolHubApp):
     def refresh_setup(self) -> None:
         """The channel step's selected setup into the workflow; a new setup drops the filter's photons (they were read
         with the old setup's channels and LUTs)."""
+        if self._burst_selection_setup is not None:
+            from chisurf.core.fluorescence.fcs.channel_setups import build_channels_from_setup
+
+            setup = self._burst_selection_setup
+            self.workflow.context.detector_settings = dict(setup)
+            self.workflow.context.channel_defs = build_channels_from_setup(
+                setup.get("windows") or {}, setup.get("detectors") or {}
+            )
+            return
         preset = self.ensure_child("channel_def")
         if preset is None:
             return
@@ -236,6 +246,36 @@ def receive_files(app: FcsHubApp, payload: dict[str, Any]) -> bool:
         files.source_datasets = datasets
     app.goto_role("files") if hasattr(app, "goto_role") else None
     return added > 0
+
+
+def receive_burst_selection(app: FcsHubApp, payload: dict[str, Any]) -> bool:
+    """Feed exact burst intervals to standard FCS, with their recorded detector setup."""
+    from chisurf.plugins.burst.workspace_io import recorded_setup_for_runs
+    from chisurf.plugins.core.formats.address import container_of
+
+    runs = [str(path) for path in payload.get("runs") or []]
+    ranges = {str(Path(container_of(str(path))).resolve()): pairs
+              for path, pairs in (payload.get("ranges") or {}).items()}
+    if not runs or not ranges:
+        raise ValueError("A burst run and its selected photon ranges are required")
+    containers = [str(Path(container_of(run)).resolve()) for run in runs]
+    if set(containers) != set(ranges):
+        raise ValueError("The selected ranges do not match the burst measurement containers")
+    setup = recorded_setup_for_runs(runs)
+    if not setup.get("detectors"):
+        raise ValueError("The selected burst runs do not have a recorded detector setup")
+    app.workflow.set_burst_selection(ranges, payload.get("selection_artifact"), payload.get("selection", ""))
+    app._burst_selection_setup = setup
+    files = app.ensure_child("files")
+    if files is None:
+        raise RuntimeError("The FCS file-selection step could not be opened")
+    added = files.add_paths(containers)
+    app._files_changed()
+    app.refresh_setup()
+    app.status = ("Selected bursts queued with original timestamps. Standard FCS uses exact window exposure "
+                  "for one file with Laurence and one split; results are conditioned on burst selection.")
+    app.request_frame()
+    return bool(added or files.checked_files)
 
 
 def receive_filters(app: FcsHubApp, payload: dict[str, Any]) -> bool:

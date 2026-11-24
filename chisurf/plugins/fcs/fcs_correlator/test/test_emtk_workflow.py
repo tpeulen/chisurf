@@ -321,7 +321,7 @@ def test_lifetime_filters_presets_and_filter_calc(tmp_path, host):
     corr.model._fcs_preset_detectors = {"G": {"chs": [0, 8], "micro_time_ranges": [[0, 2000]]}}
     hub.click("fcs_preset")
     hub.press_text("Green ACF")
-    assert corr.model.channel_a == "0,8" and corr.model.microtime_range_a == "0-2000"
+    assert corr.model.channel_a == "0,8" and corr.model.microtime_range_a == "0:2000"
     hub.click("filter_calc")
     assert [h[:2] for h in host.handed] == [("fcs_filter_calculator", "fcs_correlator_files")]
     assert hub.app.selected == "correlator", "the calculator opens in a window of its own"
