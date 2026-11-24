@@ -119,7 +119,7 @@ def read_fcs(
         csv = chisurf.plugins.core.formats.ascii.Csv()
         csv.load(filename=filename, verbose=chisurf.core.settings.cs_settings["verbose"], **kwargs)
         x, y = csv.data[0], csv.data[1]
-        ey = csv.data[2]
+        ey = csv.data[2] if len(csv.data) > 2 else np.ones_like(y)
         m = csv.data[3] if len(csv.data) > 3 else np.ones_like(x)
         ds = [
             {

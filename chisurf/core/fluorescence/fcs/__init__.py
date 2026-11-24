@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import typing
+
 import numpy as np
 
 import chisurf.core.fluorescence.fcs.correlate
-from chisurf import typing
 from chisurf.core.fluorescence.fcs import normalization
 
 weightCalculations = ["Koppel", "none"]
