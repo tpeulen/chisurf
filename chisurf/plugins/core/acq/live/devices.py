@@ -123,10 +123,19 @@ def device_for(section: dict, drivers: tuple[str, ...] = TCSPC_DRIVERS) -> Devic
     recorded on), else by ``driver`` and ``model``, else the driver's first device. ``None``
     when that device is not attached -- never another unit in its place.
     """
+    return match_device(section, attached_devices(drivers))
+
+
+def match_device(section: dict, found: list[DeviceEntry]) -> DeviceEntry | None:
+    """The entry of *found* a settings file's ``device`` section is for (see :func:`device_for`).
+
+    Pure: it lists nothing itself, so a caller checking several files against the attached
+    devices enumerates once.
+    """
     driver = str(section.get("driver") or "")
     serial = str(section.get("serial") or "").strip()
     model = str(section.get("model") or "").strip().lower()
-    found = [e for e in attached_devices(drivers) if not driver or e.driver == driver]
+    found = [e for e in found if not driver or e.driver == driver]
     if serial:
         return next((e for e in found if e.serial.strip() == serial), None)
     if model:

@@ -776,6 +776,84 @@ class LaserSettingsMixin:
         self._connect_thread.start()
         return True
 
+    def _without_foreign_device(self, doc: dict, notes: list[str]) -> dict:
+        """*doc* without its ``device`` section when that names another unit than the one here.
+
+        A settings file is written for one unit (its serial, else its model). Taken onto another
+        one, its device section points the chooser at a unit that is not attached (*Connect* then
+        fails) and its levels and edges silence the unit that is (no sync, no photons). So with a
+        device connected, or attached, that the file is not for, the device section is left out
+        and said so; the rest (experiment, laser, run) still loads. With nothing attached the file
+        is kept whole: its device is named in the note that it is not attached.
+        """
+        section = doc.get("device")
+        if not section or getattr(self, "source_kind", "device") != "device":
+            return doc
+        from chisurf.plugins.core.acq.live import devices as devices_mod
+
+        if getattr(self, "device", None) is not None:
+            driver, _, serial = str(self.device_index).partition(":")
+            info = self.device.information()
+            here = [devices_mod.DeviceEntry(driver, serial or str(info.serial_number),
+                                            "", str(info.model))]
+        else:
+            here = devices_mod.attached_devices()
+        if not here or devices_mod.match_device(section, here) is not None:
+            return doc
+        wanted = " ".join(str(section.get(k) or "") for k in ("model", "serial")).strip()
+        notes.append(tr("Device settings not applied: they are for {want}, and {have} is "
+                        "attached.").format(want=wanted or section.get("driver") or "?",
+                                            have=", ".join(e.label for e in here)))
+        return {k: v for k, v in doc.items() if k != "device"}
+
+    def attached_profile(self) -> str:
+        """The settings row of the shipped profile written for an attached device ('' if none).
+
+        A profile naming a serial is for that unit only; one naming just a model takes any unit
+        of it. A serial match wins over a model match.
+        """
+        from chisurf.plugins.core.acq.live import devices as devices_mod
+
+        found = devices_mod.attached_devices()
+        if not found:
+            return ""
+        by_model = ""
+        for path, _name in settings_file.shipped_profiles():
+            try:
+                section = settings_file.load(path).get("device") or {}
+            except settings_file.SettingsError:
+                continue
+            if not section or devices_mod.match_device(section, found) is None:
+                continue
+            if str(section.get("serial") or "").strip():
+                return f"profile:{path}"
+            by_model = by_model or f"profile:{path}"
+        return by_model
+
+    def choose_settings_for_attached(self) -> bool:
+        """On start: the settings to load onto the attached hardware, into :attr:`settings_address`.
+
+        The remembered row stays when its device is attached (or it names none); otherwise the
+        shipped profile for the attached unit replaces it, so a PC opens on its own instrument
+        and a run needs only *Start*. False when there is nothing to load.
+        """
+        from chisurf.plugins.core.acq.live import devices as devices_mod
+
+        kind, address = self._picked()
+        if kind in ("setup", "profile"):
+            try:
+                section = settings_file.load(address).get("device") or {}
+            except settings_file.SettingsError:
+                section = None
+            if section is not None and (
+                    not section or devices_mod.device_for(section) is not None):
+                return True
+        picked = self.attached_profile()
+        if picked:
+            self.settings_address = picked
+            return True
+        return kind in ("setup", "profile")
+
     def wait_connected(self, timeout: float | None = None) -> None:
         """Wait for a :meth:`settings_chosen` load to end (scripts and tests)."""
         if self._connect_thread is not None:
@@ -846,6 +924,7 @@ class LaserSettingsMixin:
             self.settings_text = tr('Settings: {name}').format(name=name)
             self.settings_detail = tr('SIMULATION ONLY: settings were read without connecting or changing hardware.')
             return True
+        doc = self._without_foreign_device(doc, notes)
         self._form_from(doc)
         # A settings file is meant for the hardware: connect what it names and is not yet
         # connected (a failure is a note; the form still holds the values).

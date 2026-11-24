@@ -150,7 +150,11 @@ def test_a_file_for_another_unit_connects_nothing_and_says_which(fake, monkeypat
                                   if k.startswith("profile:") and "PIE" in label)
     assert model.load_settings()
     assert opened == [] and model.device is None
-    assert "HydraHarp 400 1032692 is not attached" in model.settings_detail
+    # the file's device section is left out: the chooser stays on the attached unit
+    assert "for HydraHarp 400 1032692" in model.settings_detail
+    assert "9999999 is attached" in model.settings_detail
+    assert model.device_index != "picoquant:1032692"
+    assert "sync_level_mv" not in model.device_values
 
 
 def test_the_device_a_section_is_for(monkeypatch):
@@ -306,3 +310,83 @@ def test_an_indexed_tag_is_written_with_its_index(tmp_path):
     tags = settings_file.read_ptu_tags(tmp_path / "x.ptu")
     assert tags["UsrHeadName(0)"] == "Blue" and tags["UsrHeadName(1)"] == "Red"
     assert tags["Sep2_SLM_300_FineIntensity"] == 47
+
+
+def test_a_file_for_another_unit_is_not_sent_to_the_connected_one(fake, monkeypatch, tmp_path):
+    """The MT200 profile loaded with a MultiHarp connected: its HydraHarp levels would silence
+    the MultiHarp (no sync), so the device section is not applied and the form keeps the unit's."""
+    from chisurf.plugins.core.acq.gui.record_app import RecordModel
+    from chisurf.plugins.core.acq.live import laser as laser_mod
+
+    api, driver = fake
+    here = devices.DeviceEntry("picoquant", "1032692", "PicoQuant", "HydraHarp 400")
+    monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [here])
+    monkeypatch.setattr(devices, "find_device", lambda key="", drivers=None: here)
+    monkeypatch.setattr(devices, "open_device", lambda e, mode=None: (
+        lambda d: (d.initialize(phacq.MeasurementMode.T3, phacq.ReferenceClock.Internal), d)[-1])(
+            driver.open(e.serial)))
+    monkeypatch.setattr(laser_mod, "sepia_available", lambda: (False, "none"))
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    model.source_kind = "device"
+    assert model.connect_device()
+    api.calls.clear()
+    doc = settings_file.load(next(p for p, n in settings_file.shipped_profiles()
+                                  if "Standard" in n))
+    doc["device"] = {**doc["device"], "serial": "5555555", "model": "MultiHarp 150"}
+    assert model.adopt_settings(doc, "other.json", [])
+    assert not any(name.startswith("set") for name, _ in api.calls), api.calls
+    assert "Device settings not applied" in model.settings_detail
+    assert model.device_index == "picoquant:1032692"
+
+
+def test_match_device_is_pure():
+    units = [devices.DeviceEntry("picoquant", "0000000", "PicoQuant", "MultiHarp 150")]
+    assert devices.match_device({"driver": "picoquant", "serial": "0000000"}, units) is units[0]
+    assert devices.match_device({"driver": "picoquant", "serial": "1032692"}, units) is None
+    assert devices.match_device({"driver": "picoquant", "model": "multiharp 150"}, units) is units[0]
+    assert devices.match_device({"driver": "bh"}, units) is None
+
+
+def test_on_start_the_profile_of_the_attached_unit_replaces_one_for_another(monkeypatch, tmp_path):
+    """The timeharp PC: the MT200 profile is remembered, a MultiHarp 150 is attached. The shipped
+    profile for that MultiHarp is chosen, so the operator only presses Start."""
+    from chisurf.plugins.core.acq.gui.record_app import RecordModel
+
+    mh = devices.DeviceEntry("picoquant", "0000000", "PicoQuant", "MultiHarp 150")
+    monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [mh])
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    model.source_kind = "device"
+    rows = dict(model.settings_options())
+    mt200 = next(k for k, label in rows.items() if "MT200 Standard" in label)
+    model.settings_address = mt200
+    assert model.choose_settings_for_attached()
+    assert model.settings_address.endswith("timeharp_mh150_25mhz.json")
+    # the remembered row stays when its own unit is attached
+    hh = devices.DeviceEntry("picoquant", "1032692", "PicoQuant", "HydraHarp 400")
+    monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [hh])
+    model.settings_address = mt200
+    assert model.choose_settings_for_attached() and model.settings_address == mt200
+    # nothing remembered: the attached unit's profile still loads
+    monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [mh])
+    model.settings_address = ""
+    assert model.choose_settings_for_attached()
+    assert model.settings_address.endswith("timeharp_mh150_25mhz.json")
+    # a unit no profile is for, nothing remembered: nothing to load
+    other = devices.DeviceEntry("bh", "SPC-1", "Becker & Hickl", "SPC-150")
+    monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [other])
+    model.settings_address = ""
+    assert not model.choose_settings_for_attached()
+
+
+def test_the_chooser_says_when_the_chosen_unit_is_gone(monkeypatch, tmp_path):
+    from chisurf.plugins.core.acq.gui.record_app import RecordModel
+
+    mh = devices.DeviceEntry("picoquant", "0000000", "PicoQuant", "MultiHarp 150")
+    monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [mh])
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    model.device_index = "picoquant:1032692"
+    rows = model.device_options()
+    assert rows[0] == ("picoquant:1032692", "picoquant:1032692 (not attached)")
+    assert ("picoquant:0000000", mh.label) in rows
+    model.device_index = mh.key
+    assert model.device_options() == [(mh.key, mh.label)]

@@ -409,7 +409,12 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
                     else tr("libphacq is not installed"),
                 )
             ]
-        return [(e.key, e.label) for e in found]
+        rows = [(e.key, e.label) for e in found]
+        if self.device_index and self.device_index not in {k for k, _ in rows}:
+            # the chosen unit is gone: say so, rather than showing another one as chosen
+            rows.insert(0, (self.device_index, tr("{key} (not attached)").format(
+                key=self.device_index)))
+        return rows
 
     @property
     def sync_offset_ps(self) -> float:
@@ -4267,17 +4272,19 @@ class RecordApp(ImApp):
         if "ui_mode" not in (settings or {}):
             self.model.ui_mode = "advanced" if self.model.advanced else "simple"
         self.model.ui_mode_changed()
-        # The settings last used on the hardware are loaded again on start: with the device
-        # attached, connect and fill the form (only for a device source; a simulation or a
-        # detached device connects nothing and the operator applies them with Load).
-        if (settings or {}).get("settings_address") and self.model.source_kind == "device":
+        # The settings for the attached hardware are loaded on start, connecting it and filling
+        # the form: the ones last used when their device is attached, else the shipped profile
+        # for the unit that is (only for a device source; a simulation or a detached device
+        # connects nothing and the operator applies them with Load).
+        if self.model.source_kind == "device":
             try:
                 attached = bool(devices.attached_devices())
             except Exception:
                 attached = False
             if attached:
-                self.model.settings_chosen()
-            else:
+                if self.model.choose_settings_for_attached():
+                    self.model.settings_chosen()
+            elif (settings or {}).get("settings_address"):
                 self.model.settings_detail = tr("Choose Load to apply these settings to connected hardware.")
 
     def close(self) -> None:
