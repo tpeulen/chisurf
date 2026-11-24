@@ -10,16 +10,16 @@ Nothing is computed until you press **Compute S1S2 histograms**.
 
 ## Inputs
 
-- **Input: photons** — photon streams already in the Datasets workspace. A stream of a `.pto`
-  measurement brings its processing: the burst runs searched on it and the Burst IDs exported from them,
-  each recorded in the container with its provenance.
-- **Input: Burst IDs** — exported burst identifiers: the bursts you gated in ndX (*Send selection to →
-  PDA*, or *Save → Burst IDs*). They are in the **Burst IDs** folder under their burst run in the
-  Datasets workspace. Only the photons of those bursts enter the histograms.
-- **Input: burst runs** — every burst of a burst run.
+- **Input: photons** — the one input: photon streams already in the Datasets workspace. A stream of a
+  `.pto` measurement brings its processing: the burst runs searched on it and the Burst IDs exported
+  from them in ndX, each recorded in the container with its provenance. You never enter Burst IDs by
+  hand; ndX's *Send selection to → PDA* hands its selection over directly.
 - **Bursts** — which photons are read: the Burst IDs and burst runs recorded for the chosen photons,
   newest first, or *Whole photon streams*. The newest Burst IDs are chosen, else the newest burst run;
-  a stream nobody processed is read whole. Hover it for the selection's gates and source run.
+  a stream nobody processed is read whole. With streams of several measurements, *Newest bursts of N
+  measurements* reads each one's newest processing together. A burst table names the raw file its
+  bursts were searched in; that file is matched to the measurement's photon stream by file name.
+  Hover it for the selection's gates and source run.
 - **Files** — what will be read: tick the entries to include. You can also drop TTTR files, `.bur` burst
   tables or burst-analysis folders onto it. Adding photon streams replaces Burst IDs taken before.
 

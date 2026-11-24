@@ -19,20 +19,23 @@ and red photons; the 2-D histogram of those counts (S1S2) is one dataset of the 
 experiment. You choose every setting before anything is computed; the fit happens afterwards in
 *Analysis*, with any PDA model.
 
-The tool takes the photons already in the Datasets workspace, together with what was done to
-them:
+The tool has one input: the photons already in the Datasets workspace. Their bursts come with
+them; you never enter Burst IDs by hand. A `.pto` measurement keeps its processing beside its
+photons. Each burst search is a burst run whose table is derived from the stream, and each ndX
+export is a Burst IDs object derived from that table. The **Bursts** chooser lists the Burst IDs
+and burst runs of the photons' container, newest first, and takes the newest Burst IDs, else the
+newest burst run. It reads the whole stream only when nothing was processed. An entry's tooltip
+shows its gates and source run. Pick *Whole photon streams* to ignore the bursts.
 
-| Input | What enters the histograms |
+| Photons from | Default of **Bursts** |
 |---|---|
-| **Photons** (a stream of a `.pto` measurement) | the bursts its container records: the newest Burst IDs, else the newest burst run; the whole stream only when nothing was processed |
-| **Burst IDs** (the bursts you gated in ndX) | only the photons of those bursts |
-| **Burst runs** | every burst of the run |
+| one measurement | its newest Burst IDs, else its newest burst run, else the whole stream |
+| several measurements | *Newest bursts of N measurements*: each measurement's newest processing, read together |
+| ndX, *Send selection to → PDA* | the selection sent, or several sent together as one entry |
 
-A `.pto` measurement keeps its processing beside its photons: each burst search is a burst run
-whose table is derived from the stream, and each ndX export is a Burst IDs object derived from
-that table. Choosing the photons is therefore enough; the **Bursts** chooser lists the Burst IDs
-and burst runs of their container, newest first, and the tooltip of an entry shows its gates and
-source run. Pick *Whole photon streams* to ignore the bursts.
+A burst table names the raw file its bursts were searched in (`/data/m001.ptu`), often on
+another machine. That file is matched to the measurement's photon stream by file name, else by
+stem.
 
 ## 1. Export the bursts from ndX
 
@@ -95,9 +98,9 @@ few hundredths of a second after the first keystroke:
 The viewer shows a burst's ID and photon range, not its properties (E, S, duration, …). To see
 those, open the burst run itself in ndX or the Table Viewer.
 
-**File → Save → Burst IDs…** exports the same identifiers without opening the tool. Any Burst IDs
-in the workspace can be used later: select them in the tool's **Input: Burst IDs** table and press
-**Use selected**.
+**File → Save → Burst IDs…** exports the same identifiers without opening the tool. Burst IDs
+exported earlier are found later through their photons: choose the stream in **Input: photons**,
+and **Bursts** lists every selection its measurement holds.
 
 ## 2. Set up the histograms
 
@@ -105,10 +108,9 @@ in the workspace can be used later: select them in the tool's **Input: Burst IDs
 :name: fig-120-pda-histograms
 :width: 60%
 
-The PDA histograms tool given a photon stream of the simulated µs-ALEX demo container. The
-**Bursts** chooser is open: the Burst IDs exported from ndX (chosen, newest first), the burst run
-they were cut from, and *Whole photon streams*. *Files* holds the stream the chosen bursts are
-read from; the reader's settings sit in between.
+The PDA histograms tool given the photon streams of two simulated µs-ALEX demo measurements:
+one has Burst IDs exported from ndX, the other only a burst run. **Bursts** reads *Newest bursts of
+2 measurements*, and *Files* holds both streams (315 bursts).
 ```
 
 - **Colours** — 2 builds S1S2 histograms; 3 builds the per-burst photon table three-colour PDA
@@ -157,7 +159,7 @@ for curve in group:
 
 ## Guided tour
 
-**Guide** in the tool points at each control in turn — the two Inputs, the detector setup,
+**Guide** in the tool points at each control in turn — the photons Input, the Bursts chooser, the detector setup,
 segmentation, the photon window, a time window and *Compute* — and waits for you to press the
 ones it names.
 

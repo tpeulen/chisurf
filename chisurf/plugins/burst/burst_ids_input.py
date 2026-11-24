@@ -16,8 +16,9 @@ def selection_payload(ids: Any) -> dict:
     """The hand-off fields of one or several Burst IDs addresses (``container.pto/ndx_selection/<sha>``).
 
     Returns ``{"runs", "ranges", "burst_slices", "selection", "selection_artifact"}``: the source burst
-    runs, the exported intervals by container and (``burst_slices``) by photon stream as stored, the label and the stored selection. All IDs must come from
-    the same measurement container and burst run.
+    runs, the exported intervals by container, the intervals by photon stream (``burst_slices``, a
+    raw file the selection names matched to its container's stream by file name, :func:`match_streams`),
+    the label and the stored selection. The IDs may come from several containers.
     """
     from chisurf.core.plugin.workspace_input import read_address
     from chisurf.plugins.core.formats.address import container_of
@@ -37,7 +38,8 @@ def selection_payload(ids: Any) -> dict:
         run = str(doc.get("source") or container)
         if run not in runs:
             runs.append(run)
-        for path, pairs in (doc.get("burst_slices") or {}).items():
+        stored = match_streams(doc.get("burst_slices") or {}, [container])
+        for path, pairs in stored.items():
             # The stored pairs are JSON integers already; copied without a per-burst conversion
             # (the stored document is shared, so the lists are copied, never handed on).
             slices.setdefault(str(path), []).extend(map(tuple, pairs))
@@ -56,6 +58,55 @@ def selection_payload(ids: Any) -> dict:
 
 #: Object name prefix of the Burst IDs ndX stores in a measurement container.
 SELECTION_PREFIX = "ndx_selection/"
+
+
+def match_streams(slices: dict, containers) -> dict:
+    """Key *slices* by the photon streams of *containers*, matched by file name.
+
+    A burst table, and the Burst IDs cut from it, name a burst's photon file as it was when the
+    bursts were searched: the raw file (``/data/m001.ptu``), often on another machine. Its photons
+    are now a member of a measurement container. A key that is not a stream of a container is
+    therefore matched to the member of the same file name (else the same stem, when unique) and
+    re-keyed ``<container>/<member>``; a key that matches nothing is kept as stored.
+    """
+    from chisurf.core.experiments.pda2c.inputs import _member
+    from chisurf.plugins.core.formats.address import split_address
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    members = {}
+    for container in containers:
+        path = Path(str(container))
+        if str(path) in members or not path.is_file():
+            continue
+        try:
+            with Measurement.open(path, writable=False) as m:
+                members[str(path)] = list(m.photon_member_names())
+        except Exception:  # noqa: BLE001 - not a container: nothing to match against
+            continue
+    out: dict = {}
+    for key, pairs in slices.items():
+        key = str(key)
+        container, member = split_address(key)
+        if container is None or not member:
+            for where, names in members.items():
+                found = _member(key, names)
+                if found is not None:
+                    key = f"{where}/{found}"
+                    break
+        out.setdefault(key, []).extend(pairs)
+    return out
+
+
+def entry_slices(entry: dict) -> dict:
+    """``{stream: [(first, stop), ...]}`` of one ``associated_bursts`` entry (Burst IDs or a run)."""
+    from chisurf.core.experiments.pda2c.inputs import burst_run_slices
+    from chisurf.plugins.core.formats.address import container_of
+
+    if entry["kind"] == "burst_ids":
+        return selection_payload([entry["address"]])["burst_slices"]
+    container = container_of(entry["address"])
+    run = str(entry["address"])[len(str(container)):].lstrip("/\\")
+    return burst_run_slices(Path(str(container)), run)
 
 
 def associated_bursts(address: Any) -> list[dict]:

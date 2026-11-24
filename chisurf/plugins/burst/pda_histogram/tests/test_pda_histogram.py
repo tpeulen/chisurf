@@ -111,7 +111,7 @@ def test_a_pressed_button_moves_an_awaiting_tour_on():
     app = pda_app.create_app()
     drv = Driver(app, (480, 1000))
     drv.draw(3)
-    app.tour.start(8)                      # "Time windows": waits for +
+    app.tour.start(7)                      # "Time windows": waits for +
     drv.draw(2)
     assert app.tour.awaiting
     drv.click(app.item_rects["add_tw"])
@@ -201,3 +201,73 @@ def test_a_stream_without_burst_processing_is_read_whole(tmp_path):
     pda_app.receive_photons(app, {"files": [str(plain)]})
     assert app.choices == [] and app.choice == 0
     assert app.model.filename == str(plain)
+
+
+def _measurement(folder):
+    """A demo measurement with a burst run: ``(container, run, stream address)``."""
+    from chisurf.plugins.core.formats.address import split_address
+    from chisurf.plugins.core.formats.pto import Measurement
+    from chisurf.plugins.burst.burst_variance.tests.demo_run import demo_run
+
+    folder.mkdir(parents=True, exist_ok=True)
+    run_address, _setup = demo_run(folder)
+    container, run = split_address(run_address)
+    container = Path(str(container))
+    with Measurement.open(container) as m:
+        stream = f"{container}/{m.photon_member_names()[0]}"
+    return container, str(run), stream
+
+
+def test_photons_of_several_measurements_read_each_ones_newest_bursts(tmp_path, monkeypatch):
+    """Streams of two measurements: one chooser entry reads the newest bursts of both together, and
+    Burst IDs ndX sends from both are read together too (never 'Whole photon streams')."""
+    a, run_a, stream_a = _measurement(tmp_path / "a")
+    b, run_b, stream_b = _measurement(tmp_path / "b")
+    ids_a = _export_burst_ids(a, run_a, 40)
+
+    app = pda_app.create_app()
+    pda_app.receive_photons(app, {"files": [stream_a, stream_b]})
+    first = app.choices[0]
+    assert first["kind"] == "together" and app.choice == 1
+    assert first["addresses"] == [ids_a, f"{b}/{run_b}"]       # newest of each: IDs of a, run of b
+    assert set(app.burst_slices) == {stream_a, stream_b}
+    both = sum(_counts(app, monkeypatch))
+    app.choice = app.choices.index(next(c for c in app.choices if c.get("address") == ids_a)) + 1
+    app.apply_choice()
+    only_a = sum(_counts(app, monkeypatch))
+    assert both > only_a > 0
+
+    ids_b = _export_burst_ids(b, run_b, 30)
+    app = pda_app.create_app()
+    pda_app.receive_burst_ids(app, {"ids": [ids_a, ids_b]})
+    assert app.choice == 1 and app.choices[0]["kind"] == "together"
+    assert "2 selections of 2 measurement" in app.bursts_options[1]
+    assert set(app.burst_slices) == {stream_a, stream_b}
+    assert sum(len(v) for v in app.burst_slices.values()) <= 70
+
+
+def test_burst_ids_naming_the_raw_file_are_matched_to_the_stream_by_file_name(tmp_path):
+    """A burst table names the raw file its bursts were searched in, wherever it was; the Burst IDs
+    cut from it reach the measurement's photon stream by file name."""
+    import hashlib
+    import json
+
+    from chisurf.plugins.burst.burst_ids_input import selection_payload
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    container, run, stream = _measurement(tmp_path)
+    member = stream.rsplit("/", 1)[-1]
+    doc = {"format": "ndx.burst_selection", "schema_version": 1, "source": f"{container}/{run}",
+           "gates": [], "mask": [True, True],
+           "burst_slices": {f"/elsewhere/raw/{member}": [[10, 50], [90, 140]]}}
+    data = json.dumps(doc, sort_keys=True).encode()
+    name = f"ndx_selection/{hashlib.sha256(data).hexdigest()}"
+    with Measurement.open(container, writable=True) as m:
+        m.put_blob(name, data, artifact_kind="selection_mask", data_format="json",
+                   operation_type="analysis", mime_type="application/json")
+    given = selection_payload([f"{container}/{name}"])
+    assert given["burst_slices"] == {stream: [(10, 50), (90, 140)]}
+
+    app = pda_app.create_app()
+    pda_app.receive_photons(app, {"files": [stream]})
+    assert app.choice == 1 and app.burst_slices == {stream: [(10, 50), (90, 140)]}

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "display_name": "Spectroscopy:Single-Molecule:PDA histograms",
   "icon": "📊",
-  "description": "Build PDA S1S2 histograms for fitting from photon streams and exported Burst IDs: colours, detectors, segmentation (burst search or time bins), photon-number window and time windows are set here, each time window becomes a dataset of the PDA experiment.",
+  "description": "Build PDA S1S2 histograms for fitting from photon streams of the workspace, with the burst runs and Burst IDs recorded for them: colours, detectors, segmentation (burst search or time bins), photon-number window and time windows are set here, each time window becomes a dataset of the PDA experiment.",
   "authors": [
     "Thomas-Otavio Peulen"
   ],
@@ -21,7 +21,7 @@
   },
   "accepts": [
     {"name": "photons", "summary": "Photon streams of the workspace; the burst runs and Burst IDs their container records are offered as the bursts to read (the newest is chosen).", "receive": "chisurf.plugins.burst.pda_histogram.gui.app:receive_photons", "required": ["files"], "from_workspace": {"kinds": ["photons"], "many": true, "key": "files"}},
-    {"name": "burst_ids", "summary": "Exported Burst IDs: only those bursts of their photon streams enter the PDA histograms.", "receive": "chisurf.plugins.burst.pda_histogram.gui.app:receive_burst_ids", "required": ["ids"], "from_workspace": {"kinds": ["burst_ids"], "many": true, "key": "ids"}},
+    {"name": "burst_ids", "summary": "Burst IDs sent by ndX (Send selection to → PDA) with their provenance: only those bursts enter the PDA histograms; several are read together.", "receive": "chisurf.plugins.burst.pda_histogram.gui.app:receive_burst_ids", "required": ["ids"], "from_workspace": {"kinds": ["burst_ids"], "many": true, "key": "ids"}},
     {"name": "bursts", "summary": "Burst runs (m.pto/<run>): the photons of their bursts enter the PDA histograms.", "receive": "chisurf.plugins.burst.pda_histogram.gui.app:receive_bursts", "required": ["runs"], "from_workspace": {"kinds": ["bursts"], "many": true, "key": "runs"}}
   ],
   "entrypoints": {

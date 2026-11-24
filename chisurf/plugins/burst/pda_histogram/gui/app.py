@@ -1,4 +1,4 @@
-"""PDA histograms: photon streams and exported Burst IDs in, S1S2 histograms for fitting out.
+"""PDA histograms: photon streams (with their recorded bursts) in, S1S2 histograms for fitting out.
 
 The window is the PDA reader's own settings form (colours, detector rows, segmentation, photon-number
 window, time windows, file list) over a :class:`~chisurf.core.experiments.pda2c.Pda2cReader`; nothing is
@@ -79,7 +79,8 @@ class PdaHistogramApp(ReaderSettingsApp):
         plugin = Path(__file__).resolve().parents[1]
         gui = plugin / "gui"
         self._rects: dict = {}
-        titles = {"photons": "Input: photons", "burst_ids": "Input: Burst IDs", "bursts": "Input: burst runs"}
+        # Photons are the one input: their bursts come from the processing recorded with them.
+        titles = {"photons": "Input: photons"}
         self.inputs = {key: NamedWorkspaceInput("pda_histogram", key, app=self) for key in titles}
         self.input_specs = {key: input_spec(plugin / "manifest.json", key, title=title)
                             for key, title in titles.items()}
@@ -144,42 +145,85 @@ class PdaHistogramApp(ReaderSettingsApp):
         """The *Bursts* chooser's entries: the whole streams, then :attr:`choices`."""
         return ["Whole photon streams (no burst selection)"] + [c["label"] for c in self.choices]
 
-    def offer(self, addresses, prefer: str | None = None) -> None:
+    def offer(self, addresses, prefer=None) -> None:
         """Take *addresses* (photon streams, burst runs or Burst IDs) with the burst processing their
-        containers record, and choose *prefer*, else the newest Burst IDs, else the newest burst run."""
+        containers record, and choose *prefer* (one address, or several read together), else the
+        newest processing: per measurement, its newest Burst IDs, else its newest burst run."""
         from chisurf.plugins.burst.burst_ids_input import associated_bursts
         from chisurf.plugins.core.formats.address import container_of
 
         self.sources = [str(a) for a in addresses]
-        choices, seen = [], set()
+        choices, seen, newest = [], set(), {}
         for address in self.sources:
             for choice in associated_bursts(address):
                 if choice["address"] not in seen:
                     seen.add(choice["address"])
                     choices.append(choice)
+                    newest.setdefault(str(container_of(choice["address"])), choice["address"])
+        if len(newest) > 1:
+            # Entries of several measurements read alike ("Burst run: ..."): name the measurement.
+            from pathlib import Path
+
+            paths = {k: Path(k) for k in newest}
+            stems = [p.stem for p in paths.values()]
+            names = {k: p.stem if stems.count(p.stem) == 1 else f"{p.parent.name}/{p.stem}"
+                     for k, p in paths.items()}
+            choices = [{**c, "label": f"{names[str(container_of(c['address']))]}: {c['label']}"}
+                       for c in choices]
+        together = list(prefer) if isinstance(prefer, (list, tuple)) and len(prefer) > 1 else None
+        if together is None and len(newest) > 1:
+            together = list(newest.values())
+        if together:
+            # Several measurements (or several selections) are read as one population.
+            places = {str(container_of(a)) for a in together}
+            choices.insert(0, {"kind": "together", "addresses": together,
+                               "label": f"Newest bursts of {len(places)} measurements" if prefer is None
+                               else f"Burst IDs: {len(together)} selections of {len(places)} measurement(s)",
+                               "tooltip": "Read together:\n" + "\n".join(together)})
+            prefer = None
+        elif isinstance(prefer, (list, tuple)):
+            prefer = prefer[0] if prefer else None
         self.choices = choices
-        wanted = [i for i, c in enumerate(choices) if prefer and c["address"] == str(prefer)]
+        wanted = [i for i, c in enumerate(choices) if prefer and c.get("address") == str(prefer)]
         self.choice = (wanted[0] + 1) if wanted else (1 if choices else 0)
         if not choices or (prefer and not wanted):
             # A plain file (no container), or something handed over the container does not list.
             self.choice = 0
         # Whole streams of a container are its photon members, not a burst run or a selection.
-        self._streams = [a for a in self.sources
-                         if not any(str(a) == c["address"] for c in choices)] or \
+        self._streams = [a for a in self.sources if a not in seen] or \
                         [str(container_of(a) or a) for a in self.sources]
         self.apply_choice()
 
+    def _only_given_streams(self, slices: dict) -> dict:
+        """*slices* of the photon streams handed over, when streams (not their bursts) were handed."""
+        given = {s for s in getattr(self, "_streams", []) if s in self.sources}
+        kept = {k: v for k, v in slices.items() if k in given}
+        return kept or slices
+
     def apply_choice(self) -> None:
         """Queue what the *Bursts* chooser names."""
-        from chisurf.plugins.burst.burst_ids_input import selection_payload
+        from chisurf.plugins.burst.burst_ids_input import entry_slices, selection_payload
 
         if self.choice <= 0 or self.choice > len(self.choices):
             self.take_files(getattr(self, "_streams", self.sources))
             return
         choice = self.choices[self.choice - 1]
-        if choice["kind"] == "burst_ids":
+        if choice["kind"] == "together":
+            slices: dict = {}
+            for address in choice["addresses"]:
+                entry = next((c for c in self.choices if c.get("address") == address),
+                             {"kind": "burst_ids", "address": address})
+                try:
+                    for stream, pairs in entry_slices(entry).items():
+                        slices.setdefault(stream, []).extend(map(tuple, pairs))
+                except Exception as exc:  # noqa: BLE001 - one unreadable entry is named, the rest read
+                    _log.warning("Bursts of %s are left out: %s", address, exc)
+            slices = self._only_given_streams(slices)
+            self.take_files(list(slices), slices, choice["label"])
+        elif choice["kind"] == "burst_ids":
             given = selection_payload([choice["address"]])
-            self.take_files(list(given["burst_slices"]), given["burst_slices"], given["selection"])
+            slices = self._only_given_streams(given["burst_slices"])
+            self.take_files(list(slices), slices, given["selection"])
         else:
             run = choice["address"].rsplit("/", 1)[-1]
             self.take_files([choice["address"]], None, run)
@@ -266,7 +310,7 @@ class PdaHistogramApp(ReaderSettingsApp):
             self._rects[name] = tuple(rect)
 
     def _render(self) -> None:
-        """Help and Guide, the two Inputs (Burst IDs, photon streams), then the reader's form."""
+        """Help and Guide, the photons Input, the Bursts chooser, then the reader's form."""
         from emtk import im
         from emtk.view_form import draw_form
 
@@ -337,18 +381,10 @@ def receive_bursts(app: PdaHistogramApp, payload: dict) -> None:
 
 
 def receive_burst_ids(app: PdaHistogramApp, payload: dict) -> None:
-    """Hand-off receiver (``burst_ids``): only the exported bursts' photons enter the histograms."""
-    from chisurf.plugins.burst.burst_ids_input import selection_payload
-
+    """Hand-off receiver (``burst_ids``, sent by ndX with the selection's provenance): only the
+    exported bursts' photons enter the histograms; several selections are read together."""
     ids = _addresses(payload["ids"])
-    if len(ids) == 1:
-        app.offer(ids, prefer=ids[0])
-        return
-    # Several selections at once are read together; the chooser lists their container's processing.
-    app.offer(ids)
-    given = selection_payload(ids)
-    app.choice = 0
-    app.take_files(list(given["burst_slices"]), given["burst_slices"], given["selection"])
+    app.offer(ids, prefer=ids)
 
 
 __all__ = ["PdaHistogramApp", "create_app", "make_app", "receive_burst_ids", "receive_bursts",

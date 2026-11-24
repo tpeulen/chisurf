@@ -1,5 +1,5 @@
 {
-  "_comment": "Guided tour of the PDA histograms tool. Targets: Help/Guide, the Input sections (photons.*, burst_ids.*, bursts.*), the Bursts chooser (bursts) and the PDA reader's section controls (setup, segmentation, minimum_number_of_photons, tw_ms, add_tw, file_rows, load). Read by chisurf.emtk.help_guide.",
+  "_comment": "Guided tour of the PDA histograms tool. Targets: Help/Guide, the photons Input (photons.*), the Bursts chooser (bursts) and the PDA reader's section controls (setup, segmentation, minimum_number_of_photons, tw_ms, add_tw, file_rows, load). Read by chisurf.emtk.help_guide.",
   "steps": [
     {
       "title": "From bursts to S1S2 histograms",
@@ -7,15 +7,8 @@
       "target": {}
     },
     {
-      "title": "Pick the bursts",
-      "text": "Gate a population in ndX and choose <b>Send selection to → PDA</b>: its Burst IDs are exported into the <b>Burst IDs</b> folder under the burst run and arrive here. Burst IDs exported earlier are listed in this table: select them and press <b>Use selected</b>.",
-      "target": {
-        "name": "burst_ids.workspace_input_rows"
-      }
-    },
-    {
-      "title": "Or the photons themselves",
-      "text": "Photon streams of the workspace bring what was done to them: the burst runs searched on them and the Burst IDs exported from ndX, all recorded in their measurement container. Select a stream here and press <b>Use selected</b>.",
+      "title": "Choose the photons",
+      "text": "Photon streams of the workspace bring what was done to them: the burst runs searched on them and the Burst IDs exported from ndX (<b>Send selection to → PDA</b>), all recorded with their provenance in the measurement container. You never pick Burst IDs by hand. Select one or more streams here and press <b>Use selected</b>.",
       "target": {
         "name": "photons.workspace_input_rows"
       }
