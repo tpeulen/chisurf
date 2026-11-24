@@ -36,9 +36,10 @@ distributions, dynamic two-state and N-state models, an anisotropy model, and th
 [SAW-ν polymer](03_polymer_distance_distributions.md) distance model. The
 histograms are computed by the `tttrlib.Pda` engine.
 
-The number of colours is a **reader setting**, not a separate experiment: the
-same PDA experiment reads three-colour data when its **Colours** selector says 3
-(see {doc}`42_pda3c`), and the model list follows the dataset you loaded.
+The S1S2 histograms are made by the **PDA histograms** tool from photon streams or
+exported Burst IDs ({doc}`120_pda_histograms`); the PDA experiment in **Read data** only
+reads three-colour burst tables. The number of colours is a setting of that tool (see
+{doc}`42_pda3c`), and the model list follows the dataset you loaded.
 
 ```python
 import numpy as np
@@ -55,7 +56,7 @@ s1s2 = np.asarray(pda.get_S1S2_matrix()).reshape(61, 61)
 
 ## Fitting in the GUI
 
-PDA is a fit **experiment**: load a `.pda`-tagged burst dataset and choose a PDA
+PDA is a fit **experiment**: make the S1S2 datasets with the PDA histograms tool and choose a PDA
 model (single distance, Gaussian-distributed distance, or dynamic two-/N-state).
 The model editor exposes the Förster parameters, the distance distribution, and
 the correction/nuisance terms:
@@ -71,10 +72,12 @@ list of Gaussian components (mean $R_{P}$, width $s_{P}$, fraction $x_{P}$);
 $\gamma$; **Diagnostics** is described below. These map onto the forward model in {ref}`concept-pda2c`.
 ```
 
-## Reading bursts
+## Building the histograms
 
-The reader (*PDA* → *PTU/HT3/SPC* in **Read data**) has five panels — **Colours**
-(2 or 3) and:
+The **PDA histograms** tool (*Spectroscopy → Single-Molecule → PDA histograms*,
+{doc}`120_pda_histograms`) is the PDA reader with a window. Above its settings are two
+Inputs — **Burst IDs** (bursts gated and exported in ndX) and **photon streams** — and
+below them five panels — **Colours** (2 or 3) and:
 
 - **Detector**: *Setup* picks a saved detector setup; each colour row then takes
   the setup's detector of that colour, its routing *Channels* and, with two
@@ -87,7 +90,7 @@ The reader (*PDA* → *PTU/HT3/SPC* in **Read data**) has five panels — **Colo
   **+** add an entry `nPh min @ TW`; every entry is read as a dataset of its own.
   Double-click or press Delete to remove one.
 - **Files**: drop TTTR files, `.bur` burst tables or burst-analysis folders onto
-  the list; only ticked entries are read by **Load dropped files**. With
+  the list; only ticked entries are read by **Compute S1S2 histograms**. With
   *Auto load* a drop is read at once and the list is emptied afterwards.
 
 What an entry stands for:
@@ -100,9 +103,7 @@ What an entry stands for:
 | any other TTTR file | whole |
 
 With any table in the list, the TTTR files given beside it are not read: the
-tables select the photons. The same rules apply to a file chosen with **+ Data**,
-and in the native window (`python -m chisurf`), whose form has the same
-panels; there **+ Data** with an empty *File* field reads the ticked list.
+tables select the photons. Burst IDs select their photons the same way.
 
 ```python
 from chisurf.core.experiments.pda2c import Pda2cReader
@@ -115,25 +116,16 @@ inputs = reader.resolve_inputs(["burstwise_All 0.1000#15"])        # files + pho
 
 ## PDA of a selected burst population
 
-The reader takes *every* burst of a run. An ALEX/PIE FRET analysis needs a
-population — the doubly labelled molecules, picked by stoichiometry — and wants
+Gating the population in ndX and sending its Burst IDs to the PDA histograms tool is the
+interactive route ({doc}`120_pda_histograms`). The reader alone takes *every* burst of a
+run. An ALEX/PIE FRET analysis needs a population — the doubly labelled molecules, picked by stoichiometry — and wants
 each burst cut into windows of exactly the same length, so the background per
 window (rate × T) is a constant. {src}`chisurf/core/experiments/pda2c/burstwise.py`
-does that on a container run, after the burst search, the background step and
-Accurate FRET have written their results into the container:
-
-```bash
-csc burst-selection analyze m_alex.pto ...         # bursts into the container
-csc accurate-fret "m_alex.pto/cusum_All 0.1500#60"  # alpha, beta, gamma, delta stored beside them
-csc alex-suite pda "m_alex.pto/cusum_All 0.1500#60" --s-range 0.3 0.75 --window-ms 1 --states 1,2,3
-```
-
-The last line selects the bursts with 0.3 ≤ S ≤ 0.75 (the accurate *S* when
-the calibration is stored), cuts each into complete 1 ms windows from its first
-photon, counts green and red photons in the donor-excitation gate, fits one,
-two and three Gaussian distance states with the corrections fixed and writes
-the data and the fits to `m_alex_pda.cs.pto` — **File ▸ Open Project** shows
-them in the PDA model editor.
+does that from Python on a container run, after the burst search, the background step
+and Accurate FRET have written their results into the container: it selects the bursts
+with 0.3 ≤ S ≤ 0.75 (the accurate *S* when the calibration is stored), cuts each into
+complete 1 ms windows from its first photon, counts green and red photons in the
+donor-excitation gate and fits Gaussian distance states with the corrections fixed.
 
 The accurate-FRET factors enter the PDA model through its detection and
 excitation terms (`apply_accurate_corrections`): `gR = γ`, `cRD = α/γ`,

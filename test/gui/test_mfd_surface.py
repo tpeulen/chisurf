@@ -91,7 +91,9 @@ def test_every_other_experiment_still_lists_its_own(experiments):
     so an addition that went in the wrong place would empty someone else's readers
     rather than fail.
     """
-    for name, minimum_readers in (("TCSPC", 3), ("PDA", 3), ("FCS", 8), ("DEER", 1), ("PCH", 1)):
+    # PDA reads burst tables and simulations; photon streams become S1S2 histograms in the
+    # PDA histograms plugin (``pda_histogram``), not through a PDA reader.
+    for name, minimum_readers in (("TCSPC", 3), ("PDA", 2), ("FCS", 8), ("DEER", 1), ("PCH", 1)):
         assert len(experiments[name].readers) >= minimum_readers, name
     assert experiments["PDA"].get_model_names()
     assert experiments["FCS"].get_model_names()

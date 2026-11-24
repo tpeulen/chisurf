@@ -728,12 +728,13 @@ class Pda2cReader(ExperimentReader):
             container, member = split_container_path(address)
             if container is None:
                 return pathlib.Path(address).is_file()
-            if not container.is_file() or not member:
+            if not container.is_file():
                 return False
             from chisurf.plugins.core.formats.pto import Measurement
 
             with Measurement.open(container) as m:
-                return member in m.photon_member_names()
+                # a bare container opens its default photon stream (what ndX's burst IDs name)
+                return bool(m.photon_member_names()) if not member else member in m.photon_member_names()
 
         streams = [str(f) for f in filename if available(str(f))]
         missing = [str(f) for f in filename if str(f) not in streams]

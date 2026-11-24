@@ -1,0 +1,32 @@
+{
+  "id": "pda_histogram",
+  "version": "1.0.0",
+  "display_name": "Spectroscopy:Single-Molecule:PDA histograms",
+  "icon": "📊",
+  "description": "Build PDA S1S2 histograms for fitting from photon streams and exported Burst IDs: colours, detectors, segmentation (burst search or time bins), photon-number window and time windows are set here, each time window becomes a dataset of the PDA experiment.",
+  "authors": [
+    "Thomas-Otavio Peulen"
+  ],
+  "categories": [
+    "Spectroscopy",
+    "Single-Molecule"
+  ],
+  "state_namespace": "pda_histogram",
+  "statefulness": {
+    "enabled": true,
+    "window": {
+      "enabled": true,
+      "settings_key": null
+    }
+  },
+  "accepts": [
+    {"name": "photons", "summary": "Photon streams (TTTR files or a container's streams) to cut into PDA histograms.", "receive": "chisurf.plugins.burst.pda_histogram.gui.app:receive_photons", "required": ["files"], "from_workspace": {"kinds": ["photons"], "many": true, "key": "files"}},
+    {"name": "burst_ids", "summary": "Exported Burst IDs: only those bursts of their photon streams enter the PDA histograms.", "receive": "chisurf.plugins.burst.pda_histogram.gui.app:receive_burst_ids", "required": ["ids"], "from_workspace": {"kinds": ["burst_ids"], "many": true, "key": "ids"}}
+  ],
+  "entrypoints": {
+    "emtk": "chisurf.plugins.burst.pda_histogram.gui.app:create_app"
+  },
+  "operation_types": [
+    "pda_histogram_computation"
+  ]
+}

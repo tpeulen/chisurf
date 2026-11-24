@@ -2,7 +2,7 @@
   "sections": [
     {
       "type": "info",
-      "text": "Drop files or analysis folders below",
+      "text": "Inputs: drop TTTR files, burst tables or analysis folders, or use the Inputs above",
       "description": "Drag and drop TTTR files, BID/BUR/BST files, or burst analysis folders (bi4_bur). Checked files are used."
     },
     {
@@ -67,9 +67,9 @@
       "type": "button_row",
       "buttons": [
         {
-          "label": "Load dropped files",
+          "label": "Compute S1S2 histograms",
           "action": "load",
-          "description": "Read checked TTTR files using current PDA settings."
+          "description": "Cut the checked inputs (photon streams, Burst IDs, burst tables) into S1S2 histograms with the settings above: one dataset of the PDA experiment per time window."
         },
         {
           "label": "Clear",

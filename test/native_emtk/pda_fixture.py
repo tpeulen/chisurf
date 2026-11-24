@@ -44,3 +44,11 @@ def make_pda_curve():
         x=np.arange(y.size),
         ey=tcspc.counting_noise(y),
     )
+
+
+def pda_reader():
+    """The two-colour PDA reader the PDA histograms tool makes S1S2 datasets with, bound to the PDA
+    experiment (the experiment no longer lists it in Read data)."""
+    from chisurf.plugins.burst.pda_histogram.gui.app import _new_reader
+
+    return _new_reader()

@@ -40,6 +40,7 @@ saving_projects
 116_more_samples
 117_burst_sva
 119_burst_variance
+120_pda_histograms
 118_alternation_fold
 15_background_rates
 22_binned_photon_traces
@@ -218,6 +219,7 @@ irf_estimation
 | [Photon burst identification](13_burst_identification.md) | `TTTR.burst_search`, `burst_selection` |
 | [More samples, processed the same way](116_more_samples.md) | Burst Analysis step 4 (`burst_analysis.more_samples`), `BurstWorkflow.process_more` |
 | [SVA, burst cleanup and burst-wise PDA](117_burst_sva.md) | `burst_variance`, `burst_pda`, `core.fluorescence.burst.{variance,cleanup}` |
+| [PDA histograms from Burst IDs and photon streams](120_pda_histograms.md) | `pda_histogram`, `core.experiments.pda2c.Pda2cReader` |
 | [Burst variance (BVA and SVA in one tool)](119_burst_variance.md) | `tttrlib.BurstVariance`, `core.fluorescence.burst.variance`, `burst_variance` |
 | [Multi-parameter E–S & correction factors](14_multiparameter_es.md) | `tttrlib.corrected_es`, `fret/calibration.py` |
 | [Background rates](15_background_rates.md) | `burst/background.py`, `burst_background` |

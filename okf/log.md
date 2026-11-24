@@ -7,6 +7,9 @@
 - PRD-163 done: chisurf/chiplot/ deleted (7,097 lines, 13 test files), with plotbase.add_panel and emtk_page.PanelItem; every plot is emtk.implot. test_pyqtgraph_seam now also fails on any chiplot importer. The 2D residual page names its colours and uses the draggable quality box; okf/subsystems/chiplot.md is now the plotting concept.
 - PRD-163: the 2D residual selection maps to the bins under it (index_accessor: each pixel's place in the fitted vector) in axis units; ICS maps show their lag axes (from the recorded coordinates) and snap about zero lag; every residual2d accessor returns [y, x]; PDA's S0/S1 selection no longer sets a fit range it does not describe.
 - PRD-163 closed: the all-models fit-window sweep runs again (emtk-only probe, 43/43 models pass) and caught a log axis stretched over 120 decades by a simulated decay (log frame floored six decades below the peak); pixi.toml and web/__init__.py no longer name chiplot.
+- Burst IDs inspection checked in the emtk shell and documented: the tooltip leads with a one-line count and gates; the run is shown as container / run; the Burst IDs folder row has its own tooltip; a row's Source is the container; the Table Viewer tab is titled after the gates. Guide 120 has a new section with figures 120_burst_ids_tooltip/details, cross-linked from guides 46 and 47 (47 also renames Load to Compute S1S2 histograms).
+- Burst IDs at 1M bursts measured. Fixed a per-burst Path() call that made the details and tooltip take 2 s; they now take 0.4 s and 0.2 s. The tooltip skips the burst rows and is cached per content-addressed selection. Open: the emtk DataTable filter takes 0.5-0.7 s per keystroke at 500k rows.
+- PRD-161: PDA histograms tool commits -- photon streams and ndX Burst IDs become S1S2 datasets there; the PDA experiment reads burst tables and simulations only; a bare .pto opens its default stream; the reader-count test follows (PDA >= 2).
 
 ## 2026-11-23
 

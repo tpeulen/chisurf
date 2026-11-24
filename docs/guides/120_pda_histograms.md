@@ -1,0 +1,153 @@
+---
+type: Guide
+title: PDA histograms from Burst IDs and photon streams
+description: Turn a gated burst population (Burst IDs exported from ndX) or whole photon streams into S1S2 histograms of the PDA experiment with the PDA histograms tool — detector rows, segmentation, photon-number window, time windows — and fit them in Analysis.
+tags: [guides, pda, fret, bursts, ndx]
+---
+
+# PDA histograms from Burst IDs and photon streams
+
+:::{admonition} Theory
+:class: seealso
+What an S1S2 histogram is, why it is shot-noise broadened and how a PDA model predicts it:
+{ref}`concept-pda2c`. Fitting the histograms: {doc}`11_pda2c`.
+:::
+
+**Spectroscopy → Single-Molecule → PDA histograms** builds the data two-colour PDA fits. For
+every observation — a burst, or a burst cut into windows of fixed length — it counts the green
+and red photons; the 2-D histogram of those counts (S1S2) is one dataset of the **PDA**
+experiment. You choose every setting before anything is computed; the fit happens afterwards in
+*Analysis*, with any PDA model.
+
+The tool reads two kinds of input:
+
+| Input | What enters the histograms |
+|---|---|
+| **Burst IDs** (the bursts you gated in ndX) | only the photons of those bursts |
+| **Photon streams** (TTTR files, streams of a `.pto` container) | the whole stream, or burst-wise from a burst-analysis folder beside the file |
+
+## 1. Export the bursts from ndX
+
+Open a burst run in ndX, gate the population (for a FRET analysis typically 0.3 ≤ S ≤ 0.75 on the
+accurate S, after the burst cleanup), then right-click the map → **Send selection to → PDA**.
+ndX stores the selection in the measurement container and lists it in the Datasets workspace as a
+*Burst IDs* dataset, in the **Burst IDs** folder under its burst run. The PDA histograms tool opens
+with those bursts queued and computes nothing yet.
+
+### What a Burst IDs dataset holds
+
+A Burst IDs dataset is a list of bursts and a record of how they were chosen. It does not hold
+the bursts' photons or their properties. The selection is stored inside the measurement
+container (`<m>.pto/ndx_selection/<sha256>`). It holds the gates, the keep mask over the burst
+table, each burst's first and last photon, the display filter, and a provenance edge to the
+burst table it was cut from.
+
+```{figure} figures/120_burst_ids_tooltip.png
+:name: fig-120-burst-ids-tooltip
+:width: 85%
+
+The Datasets workspace after an export from ndX: the burst run `countrate_All 0.1500#60` of
+the simulated µs-ALEX demo container, its **Burst IDs** folder, and in it the selection
+*Burst IDs: S 0.3 .. 0.75*. Hovering the row shows its tooltip.
+```
+
+**Hover** a Burst IDs row to see its tooltip. The first line gives the bursts selected out of
+the burst table, with the share and the gates (*230 of 275 bursts (83.6 %) · S 0.3 .. 0.75*).
+Below it come the source run (`container / run`), any display filter, the operation and the
+software (ndX and its version). When the row is selected, the line under the table repeats this
+summary. Hovering the **Burst IDs** folder row shows how many selections were exported from
+that run.
+
+```{figure} figures/120_burst_ids_details.png
+:name: fig-120-burst-ids-details
+:width: 100%
+
+Double-click on the Burst IDs row: the Table Viewer lists the selection, where it comes from,
+the stored object's identity, then one row per burst. The *Filter* box narrows the rows, for
+example to `Lineage` or `Burst 1`.
+```
+
+**Double-click** the row, or right-click → *Open in… → Table Viewer*, to open the full record
+as a *Field / Value* table:
+
+| Field | What it says |
+|---|---|
+| Source burst run | The burst run the gates were applied to |
+| Bursts selected, Bursts in file | How many bursts were kept, of how many, per photon file |
+| Gate | Each gate, for example `S 0.3 .. 0.75`, `2-D Gaussian 2σ on E × S` or a drawn region (inverted and disabled gates are marked) |
+| Display filter | ndX's display filter, if one was active |
+| Columns of the burst table | How many columns the gates could use, and a SHA-256 over their names |
+| Operation, Software | What made the selection, and which program at which version |
+| Derived from, Lineage | The parent burst table, then the chain back to the photon stream |
+| Container, Object, SHA-256 | Where the selection is stored, and its content address |
+| Burst *i* | `file: photons first .. last (count)`, the photon interval a downstream tool reads |
+
+The viewer shows a burst's ID and photon range, not its properties (E, S, duration, …). To see
+those, open the burst run itself in ndX or the Table Viewer.
+
+**File → Save → Burst IDs…** exports the same identifiers without opening the tool. Any Burst IDs
+in the workspace can be used later: select them in the tool's **Input: Burst IDs** table and press
+**Use selected**.
+
+## 2. Set up the histograms
+
+```{figure} figures/120_pda_histograms.png
+:name: fig-120-pda-histograms
+:width: 60%
+
+The PDA histograms tool after *Compute S1S2 histograms* on 200 burst IDs of the simulated
+µs-ALEX demo container: the two Inputs on top, the reader's settings below, the queued container
+in *Files* and the status line *3 PDA histogram(s) added to the Datasets* (one per time window).
+```
+
+- **Colours** — 2 builds S1S2 histograms; 3 builds the per-burst photon table three-colour PDA
+  fits ({doc}`42_pda3c`).
+- **Detector** — *Setup* takes the donor (G|G) and acceptor (R|G) detectors of a saved detector
+  setup. *Channels* are each colour's routing channels, *Micro time* its photon-selection window:
+  under PIE or µs-ALEX the donor-excitation gate, which keeps acceptor-excitation photons out of
+  the FRET signal.
+- **Segmentation** — *Burst search*: observations of variable duration, the time window is a
+  lower bound. *Fixed time bins*: abutting windows of exactly the time window, which a dynamic PDA
+  model needs (see {doc}`11_pda2c`, *Measuring an exchange rate*).
+- **Acquisition** — *nPh min*/*nPh max* bound the photons per observation. *TW [ms]* and **+** add
+  a time window `nPh min @ TW`; each one becomes a dataset of its own.
+- **Files** — the ticked entries are read. You can drop TTTR files, `.bur` tables or analysis
+  folders here as well. Adding photon streams replaces Burst IDs taken earlier.
+
+Press **Compute S1S2 histograms**. The status line says how many datasets were added.
+
+## 3. Fit
+
+Select the new datasets in the Datasets workspace (named after the measurement, the time window
+and the Burst IDs), choose a PDA model with **+ Analysis** and fit — see {doc}`11_pda2c` for the
+models, the accurate-FRET corrections and global fits over several time windows.
+
+## Headless and Python
+
+The tool is the PDA reader with a window. From Python, read the exported intervals and pass them
+as `burst_slices`:
+
+```python
+from chisurf.core.experiments.pda2c import Pda2cReader
+from chisurf.plugins.burst.burst_ids_input import selection_payload
+
+ids = selection_payload("m000.pto/ndx_selection/<sha256>")      # a Burst IDs dataset's address
+reader = Pda2cReader(channels=[[0, 3], [1, 2]], micro_time_ranges=[[0, 249], [0, 249]])
+reader.tw_configs = [(10, 1e-3), (20, 2e-3)]
+group = reader.get_data(filename="|".join(ids["burst_slices"]), burst_slices=ids["burst_slices"])
+for curve in group:
+    print(curve.name, curve.pda["s1s2"].sum())
+```
+
+## Guided tour
+
+**Guide** in the tool points at each control in turn — the two Inputs, the detector setup,
+segmentation, the photon window, a time window and *Compute* — and waits for you to press the
+ones it names.
+
+## See also
+
+- {ref}`concept-pda2c` — the PDA forward model
+- {doc}`11_pda2c` — fitting PDA datasets
+- {doc}`47_ndxplorer_bridges` — sending a gated population from ndX
+- {doc}`117_burst_sva` — the burst cleanup before a population analysis

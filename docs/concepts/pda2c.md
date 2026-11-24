@@ -286,12 +286,24 @@ the burst-size diagnostic above and, for dynamics, the characteristic valley
   bursts enter the analysis; narrowing it sharpens all peaks (larger $N$) at the
   cost of statistics.
 
+## Where the S1S2 histogram comes from
+
+An S1S2 histogram is a choice of *observations* before it is data: which bursts (a population
+gated on S, cleaned of photophysics), how each is cut (variable-duration bursts or fixed time
+bins of length $T$), which photons count (each colour's routing channels inside its micro-time
+window — under PIE or µs-ALEX the donor-excitation gate) and which photon numbers are kept
+($n_\min \le F \le n_\max$). Every one of these enters the forward model: $P(F)$ is measured on
+the kept observations, and a dynamic model needs a constant $T$. ChiSurf therefore makes the
+histograms in one place, the **PDA histograms** tool, from photon streams or from the exported
+**Burst IDs** of a gated population, one dataset per time window
+({doc}`/guides/120_pda_histograms`).
+
 ## See also
 
 - µs-ALEX: burst-wise windows run on the [folded clock](alternation_fold.md) by default, from the
   first complete alternation period, so every window holds the same donor-excitation time.
 
-- Guide: {doc}`/guides/11_pda2c`.
+- Guides: {doc}`/guides/11_pda2c` (fitting), {doc}`/guides/120_pda_histograms` (building the histograms).
 - Models: `chisurf/core/models/pda2c/` — discrete (`simple.py`),
   Gaussian-distance (`pdagauss.py`), dynamic two-state and N-state (`dynamic.py`,
   `dynamic_mc.py`), anisotropy (`anisotropy.py`), SAW-$\nu$ polymer

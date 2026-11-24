@@ -94,6 +94,15 @@ KINDS: dict[str, Kind] = {
             "A burst run of a measurement container: one row per selected burst.",
         ),
         Kind(
+            "burst_ids",
+            "Burst IDs",
+            "Burst IDs",
+            "🆔",
+            False,
+            "The identifiers of a chosen set of bursts (which photon intervals of which burst run), "
+            "exported from ndX; a PDA, FCS or TCSPC processor takes them and sets up the analysis.",
+        ),
+        Kind(
             "structure",
             "Structure",
             "Structures",
@@ -178,8 +187,12 @@ def kind_of_experiment(name: str) -> str | None:
 
 def kind_of(dataset: Any) -> str | None:
     """The kind of *dataset*: its class's ``data_kind`` when it has one, else its experiment's."""
-    declared = getattr(type(dataset), "data_kind", None) or getattr(dataset, "data_kind", None)
-    if declared:
+    declared = getattr(dataset, "data_kind", None)
+    if isinstance(declared, property) or declared is None:
+        raw = getattr(type(dataset), "data_kind", None)
+        if not isinstance(raw, property):
+            declared = raw
+    if declared and not isinstance(declared, property):
         return str(declared)
     try:
         from chisurf.core.structure import Structure
@@ -188,8 +201,19 @@ def kind_of(dataset: Any) -> str | None:
             return "structure"
     except ImportError:  # pragma: no cover - the structure layer always ships
         pass
-    experiment = getattr(getattr(dataset, "experiment", None), "name", "")
-    return kind_of_experiment(str(experiment or ""))
+    experiment = getattr(getattr(dataset, "experiment", None), "name", None) or getattr(dataset, "experiment", "")
+    k = kind_of_experiment(str(experiment or ""))
+    if k:
+        return k
+    if hasattr(dataset, "__iter__") and hasattr(dataset, "__len__"):
+        try:
+            for item in dataset:
+                item_k = kind_of(item)
+                if item_k:
+                    return item_k
+        except Exception:
+            pass
+    return None
 
 
 def is_fittable(kind: str | None) -> bool:

@@ -366,6 +366,17 @@ def pda_curve(
         reading_routine="PTO",
         record_provenance=False,
     )
+    import chisurf as cs
+    from chisurf.core.experiments.bootstrap import ensure_experiments_registered
+    from chisurf.core.experiments import types as experiment_types
+
+    try:
+        ensure_experiments_registered()
+        pda_exp = cs.experiment.get("PDA") or experiment_types.get("pda")
+    except Exception:
+        pda_exp = experiment_types.get("pda")
+
+    reader.experiment = pda_exp
     reader.maximum_number_of_photons = n_max
     reader.minimum_number_of_photons = int(min_photons)
     reader.minimum_time_window_length = float(window_length)
@@ -414,6 +425,8 @@ def pda_curve(
         y=y,
         ey=tcspc.counting_noise(y),
     )
+    data.experiment = pda_exp
+    data.data_kind = "histogram"
     return data
 
 

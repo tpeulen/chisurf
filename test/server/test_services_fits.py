@@ -800,7 +800,9 @@ def test_a_pda_fit_has_weighted_residuals_and_a_durbin_watson_over_its_range():
     from chisurf.core.experiments.bootstrap import ensure_experiments_registered
 
     ensure_experiments_registered()
-    reader = next(r for r in cs.experiment["PDA"].readers if str(r.name) == "PTU/HT3/SPC")
+    from chisurf.plugins.burst.pda_histogram.gui.app import _new_reader
+
+    reader = _new_reader()
     curve = make_pda_curve()
     curve.experiment, curve.setup = reader.experiment, reader
     state = SessionState(datasets=[curve])
