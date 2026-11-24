@@ -134,8 +134,11 @@ _IN_COLUMN = re.compile(r"\(([^()]+)\)")
 
 def column_detector(column_name: str) -> str | None:
     """The detector a burst-table column belongs to (``Number of Photons (R|G)`` -> ``R|G``,
-    ``R|G Count Rate (KHz)`` -> ``R|G``), or ``None``."""
+    ``R|G Count Rate (KHz)`` -> ``R|G``, ``S_G|G`` -> ``G|G``, ``S_R|G (kHz)`` -> ``R|G``), or ``None``."""
     text = str(column_name)
+    s_match = re.search(r"(?:^S_|[\s(])([BGYR]\|[BGYR])(?:[\s)]|$)", text)
+    if s_match:
+        return s_match.group(1)
     for found in _IN_COLUMN.findall(text):
         if _NAME.match(found) or found.lower() in LEGACY:
             return canonical(found)
