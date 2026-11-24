@@ -36,8 +36,12 @@ Open front, in order:
    anisotropy check read r = -0.12 on that pair (+0.14 swapped). Check before trusting RVV/RVH.
 4. **Emission is the run bar's button: green "Laser on" means emission is OFF.** Loading a
    profile connects the Sepia with emission blocked.
-5. **phacq does not drive the SOM 828** (50 MHz / 2 = 25 MHz is the unit's own programme,
-   recorded in the profile's `som_recorded`); chisurf's `SepiaBackend._set_oscillator` raises.
+5. **The SOM 828 is driven through `phacq.sepia2lib` (Sepia2_Lib), not yet checked on the unit.**
+   libphacq 96cbf65 + chisurf b1dfcfbc3: base oscillator, divider, sequencer, sync as `som_*`
+   settings; tested against a fake Sepia2_Lib only. On 2026-11-24 the running PhAcq held the
+   Sepia through the native driver, so Sepia2_Lib listed nothing. Measure with PhAcq closed:
+   open, read (expect mode 4 "50.00 MHz (int. C)", divider 2, rep_rate_hz 25e6), write the
+   same values back, then a real divider change read on the MultiHarp's sync rate.
 6. **HH400 (`phacq.pqusb`) may lose the tail after the CTC timer** as MHLib did (~150 ms,
    fixed in `phacq.mhlib` with `TAIL_S`); unverified on the MT200.
 7. **tttrlib reads .pus** (1a4e8301c) only from the next build; chisurf falls back to its own
