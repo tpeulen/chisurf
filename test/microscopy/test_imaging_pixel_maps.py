@@ -323,7 +323,7 @@ def test_intensity_reproduces_columns_removed_from_mle():
     removed = {"G|G Count Rate (KHz)", "Number of Photons", "Ng-p-all", "Ng-s-all", "Ng-all"}
     assert removed <= cols, f"missing from Intensity: {removed - cols}"
     # plus the ndxplorer-MFD name so equations compute derived values:
-    assert "S prompt G|G (kHz)" in cols
+    assert "S_G|G (kHz)" in cols
     # p + s = all (polarization-resolved counts are consistent):
     import numpy as np
 

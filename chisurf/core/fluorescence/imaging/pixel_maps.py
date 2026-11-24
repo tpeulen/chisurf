@@ -465,16 +465,16 @@ def build_clsm_windowed(tttr: Any, channels, micro_time_ranges=None) -> Any:
 #: directly). Detector windows already encode the PIE combos (G|G = prompt donor,
 #: R|G = prompt acceptor, R|R = delayed acceptor).
 MFD_INTENSITY_COLUMNS = {
-    DONOR: f"S prompt {DONOR} (kHz)",
-    ACCEPTOR: f"S prompt {ACCEPTOR} (kHz)",
-    ACCEPTOR_DIRECT: f"S delayed {ACCEPTOR_DIRECT} (kHz)",
+    DONOR: f"S_{DONOR} (kHz)",
+    ACCEPTOR: f"S_{ACCEPTOR} (kHz)",
+    ACCEPTOR_DIRECT: f"S_{ACCEPTOR_DIRECT} (kHz)",
 }
 
 
 def mfd_intensity_column(window_name: str) -> str:
     """Return the ndxplorer-MFD intensity column name for a detector window."""
     name = str(window_name).strip()
-    return MFD_INTENSITY_COLUMNS.get(name.upper(), f"S {name} (kHz)")
+    return MFD_INTENSITY_COLUMNS.get(name.upper(), f"S_{name} (kHz)")
 
 
 def windows_from_payload(payload: dict) -> dict[str, dict]:
