@@ -291,6 +291,20 @@ record is listed in the status line's tooltip, and **Use its windows** takes the
 program implies. **Save as…** writes what is set now. Every recording carries its settings document
 in its header (the `ChiSurf_AcquisitionSettings` tag), so a measurement can be repeated from the file.
 
+On start the settings for the attached hardware are loaded: the ones used last when their TCSPC
+unit is attached, else the shipped profile written for the unit that is. A settings file for
+another unit (another serial or model) loads without its device section -- the note says which
+unit it was for -- so its thresholds never silence the unit that is attached.
+
+## Detector setup
+
+**Detector setup…** (next to **Save as…**, and under **Experiment setup**) opens the detector-setup
+editor on the setup the run reads: which routing channels are which detector (G, R; a
+polarisation pair is two channels of one detector), and the PIE windows. With two detectors and
+the prompt and delayed windows, PIE gives the four channels GG, GR, RG and RR. An edit applies to
+the next run and goes into **Save as…**; the editor's own **Save** keeps the setup in the
+library, where **Experiment setup** lists it as *Setup: name* and Burst Analysis finds it.
+
 ## Measurement types
 
 The **Experiment setup** reads the Instrument setup as one measurement type (by default the one the

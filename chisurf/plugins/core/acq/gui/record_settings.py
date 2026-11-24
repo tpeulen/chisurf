@@ -776,6 +776,12 @@ class LaserSettingsMixin:
         self._connect_thread.start()
         return True
 
+    def edit_setup(self) -> bool:
+        """*Detector setup…*: open the detector-setup editor on the setup in use (the app's
+        :class:`~chisurf.plugins.core.acq.gui.record_setup_editor.SetupEditorWindow`)."""
+        self.setup_editor_requested = True
+        return True
+
     def _without_foreign_device(self, doc: dict, notes: list[str]) -> dict:
         """*doc* without its ``device`` section when that names another unit than the one here.
 

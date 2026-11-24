@@ -2756,6 +2756,8 @@ class RecordApp(ImApp):
         self._sub_forms: dict[str, tuple[Any, dict, FormState]] = {}
         self.save_dialog = None
         self.save_window = None
+        from chisurf.plugins.core.acq.gui.record_setup_editor import SetupEditorWindow
+        self.setup_editor = SetupEditorWindow(self)
         from chisurf.plugins.core.acq.gui.settings_file_dialog import SettingsFileDialog
         self.settings_open_dialog = SettingsFileDialog(self.model)
         self.help_window = EmTkHelpWindow(
@@ -4167,6 +4169,7 @@ class RecordApp(ImApp):
         self.docks.draw((box[0], box[1] + RUN_BAR_H, box[2], max(100.0, box[3] - RUN_BAR_H)))
         self._draw_save_dialog(box)
         self._draw_windows_review(box)
+        self.setup_editor.draw(box)
         self.help_window.draw(box)
         self.tour.draw(*vp.size)
 
