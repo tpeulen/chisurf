@@ -78308,6 +78308,10 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <source>{n} selected bursts queued; computing.</source>
             <translation>{n} ausgewählte Bursts eingereiht; wird berechnet.</translation>
         </message>
+        <message>
+            <source>Quit {app}?</source>
+            <translation>{app} beenden?</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

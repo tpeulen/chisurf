@@ -673,7 +673,7 @@ class ShellProject:
     def guard(self, then: Callable[[], Any], *, quitting: bool = False) -> bool:
         """Run *then* once unsaved work is saved or given up -- after at most **one** question.
 
-        *quitting* also asks "Quit ChiSurf?" for an empty session when
+        *quitting* also asks "Quit ChiSurf?" (or the --app's name) for an empty session when
         ``gui.confirm_close_program`` is on (the Qt close event's second branch).
         """
         if self.channel is None:
@@ -693,7 +693,9 @@ class ShellProject:
             elif quitting and not content and _setting("gui", "confirm_close_program", True):
                 self.dialogs.confirm(
                     tr("Quit"),
-                    tr("Quit ChiSurf?"),
+                    # the app's own name: PhAcq, ChiMol ... run alone with --app, else ChiSurf
+                    tr("Quit {app}?").format(
+                        app=getattr(self.shell, "app_name", None) or "ChiSurf"),
                     lambda yes: yes and then(),
                     default=False,
                 )

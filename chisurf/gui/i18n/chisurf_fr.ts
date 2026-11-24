@@ -78446,6 +78446,10 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>{n} selected bursts queued; computing.</source>
             <translation>{n} bursts sélectionnés en file ; calcul en cours.</translation>
         </message>
+        <message>
+            <source>Quit {app}?</source>
+            <translation>Quitter {app} ?</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

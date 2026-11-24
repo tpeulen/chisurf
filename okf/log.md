@@ -28,6 +28,7 @@
 - Targeted commits of the shared tree's other-session work (about 40 units in chisurf, emtk 0.1.49), each tested on a HEAD export with only its files; the held-back units and why are in okf/references/known-issues.md. Fixed on the way: resolve_dataset matched same-named files of other folders.
 - ndX feature groups (owner: 'aniso also gets dedicated color, also the quality parameter'): r Scatter/r Experimental/r0/rho/rS are Anisotropy (orange), 2I*/P+2S?/BIFL scatter?/chi2/confidence a new Quality group (red), S_<detector> signals Intensity; ndX 9acd580.
 - 2026-11-24 acq perf: Record window paced (next_frame_in: 10/s in a run, 4/s idle, 30/s camera; was continuous -- idle PhAcq held 2.2 of the timeharp PC's 4 cores under llvmpipe), first-run imports and icon atlas warmed in a thread; emtk QuadPainter.polylines batches broken line strips (pol r(t) 24 ms/frame). Resume: okf/specs/live-recording.md item 0.
+- 2026-11-24 shell: the empty-session quit question names the app run alone with --app ("Quit PhAcq?", ChiMol's own), else "Quit ChiSurf?"; de/fr catalogues carry "Quit {app}?".
 
 ## 2026-11-23
 

@@ -331,12 +331,22 @@ def test_the_close_guard_asks_once(shell, isolated):
     assert shell.close_request() is False
     _settle(driver, lambda: project.dialogs.modal, "the quit question")
     assert len(project.dialogs.pending) == 1
+    assert project.dialogs.pending[0].message == "Quit ChiSurf?"
     assert shell.close_request() is False, "a second close while asking does not ask again"
     driver.frame(2)
     assert len(project.dialogs.pending) == 1
     driver.screenshot(SHOTS / "emtk_shell_quit_question.png")
     _click_answer(driver, shell, "no")
     assert not shell.close_requested
+
+    # An app run alone (--app acq) asks in its own name.
+    shell.app_name = "PhAcq"
+    assert shell.close_request() is False
+    _settle(driver, lambda: project.dialogs.modal, "the app's quit question")
+    assert project.dialogs.pending[0].message == "Quit PhAcq?"
+    _click_answer(driver, shell, "no")
+    assert not shell.close_requested
+    del shell.app_name
 
     # Unsaved work: exactly one Save / Don't Save / Cancel; Cancel keeps everything.
     _demo_fit(driver, shell)
