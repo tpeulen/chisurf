@@ -4,6 +4,42 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## Uncommitted work held back after the 2026-11-24 targeted commits (found 2026-11-24)
+
+The shared tree's other-session work was split into tested units and committed on 2026-11-24
+(formats, ndX, shell/Datasets, agent, burst selection, FCS on bursts, emtk 0.1.49, ...). These
+stay uncommitted because they fail their own tests or depend on something that does; each was
+checked on a HEAD export plus only its files:
+
+1. **Burst MLE** (`burst_mle_analysis/**`, `core/fluorescence/mle/fit2x.py`, `burst/irf_bg.py`,
+   `fused_pipeline.py` except the search-detector hunk, `formats/fluorescence/run_background.py`):
+   3 red — `test_emtk_mle_models` (×2) still expect fit23 as default (code: PhotonMLE), and
+   `test_fused_photon_duration::test_scalar_photon_fit_reaches_native_without_anisotropy`
+   (`KeyError 'r0 (G|G)'`: the scalar export drops r0, the test wants NaN). It blocks **Burst
+   Analysis** (`burst_analysis/gui/*`, `more_samples.py`, `emtk/tool_hub.py`; 55 green on top of
+   it; its `more_samples.view.json` fix also clears the HEAD `test_ui_schemas` failure) and
+   **Pixel MLE** (`img_pixel_mle/**`, needs fit2x's `polarization_resolved`).
+2. **PCH on selected bursts** (`plugins/pch/**`): `test_selected_burst_handoff…` red —
+   `container_of("sample.pto/run")` of a missing path does not reduce to `sample.pto`.
+3. **Burst FCS diffusion-time dock** (`burst_fcs_correlator/gui/app.py` layout/dock/draw hunks):
+   breaks `test_every_tab_draws_and_the_layout_is_clean` ('Curves' overlaps '4').
+4. **emtk table stepping** (`emtk/widgets/data_table.py`, `step_call`): not in `TABLE_KEYS`, no
+   tests, a single click no longer edits; committed ndX already uses `step_call`. Needs an emtk
+   version bump and fingerprint when it lands (record it from a HEAD export, not the tree).
+5. **AI Settings take the agent switches** (`ai_settings/**`, `code_editor/gui/chat_app.py`,
+   `core/agent/gui/panel.py`) need plugin `settings_panel` support, whose schema says string while
+   `ai_settings/manifest.json` declares an object. **Web agent** (`core/agent/providers`,
+   `web/agent*.py`, `emtk/agent_overlay.py`, emtk `web/wllama_bridge.js`) is a prototype with stubs.
+6. **Floating calculators** (`default_float_size`): manifest schema not regenerated, default null.
+   **Reinitialize clears everything** (`shell_session.py` hunks 2–4) needs
+   `core/project/analysis.clear_containers` and a review of its `except: pass` chain.
+7. Smaller, untested: ALEX/APBS CSV detection (`formats/classify.py`), `burst/cleanup.py` signed
+   TGX−TRR, `core/data.py` group setters + `server/services/*`, agent `tools/burst.py`.
+
+HEAD failures seen in the same check, not from these commits: microtime-histogram clicks/layout
+×4, burst FCS detector-setup tab, ndX `test_send_result_opener…pda_receiver`, and
+`test_declared_dependencies` on the acquisition plugin's module-level `cmc_light` imports.
+
 ## The all-models fit-window page sweep cannot run: its GUI probe was deleted (found 2026-11-23)
 
 status: resolved 2026-11-24 -- the probe is rewritten emtk-only (no Qt main window) and all 43 models pass; see PRD-163. Was: `test/gui/test_fit_window_pages_all_models.py` (slow, `--run-slow`) runs
