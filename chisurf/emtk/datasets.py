@@ -400,6 +400,19 @@ def register_dataset(dataset):
     """Register an already constructed dataset and publish its state change."""
     datasets, _ = _session_lists()
 
+    if dataset in datasets:
+        return datasets.index(dataset)
+    uid = str(getattr(dataset, "unique_identifier", ""))
+    if uid:
+        for idx, d in enumerate(datasets):
+            if str(getattr(d, "unique_identifier", "")) == uid:
+                return idx
+    addr = str(getattr(dataset, "address", ""))
+    if addr:
+        for idx, d in enumerate(datasets):
+            if str(getattr(d, "address", "")) == addr:
+                return idx
+
     name = str(getattr(dataset, "name", "dataset"))
     uid = str(getattr(dataset, "unique_identifier", ""))
     datasets.append(dataset)

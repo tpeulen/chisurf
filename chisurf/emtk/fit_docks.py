@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -56,6 +57,19 @@ class _Rows(list):
     """Table rows with a ``revision`` the table compares, so a refresh rebinds it once."""
 
     revision = 0
+
+
+def _dataset_display_name(dto: dict) -> str:
+    """Make legacy burst-search labels readable without changing their stored identity."""
+    name = str(dto.get("name", ""))
+    if dto.get("kind") != "bursts":
+        return name
+    match = re.fullmatch(r"(cusum_sprt|sliding_window|coincident)_(.+?)\s+([0-9.]+)#(\d+)(\s*\(\d+\))?", name)
+    if match is None:
+        return name
+    algorithm, channels, setting, minimum, suffix = match.groups()
+    label = {"cusum_sprt": "CUSUM", "sliding_window": "Sliding window", "coincident": "Coincident"}[algorithm]
+    return f"{label} · {channels} · {setting} · ≥{minimum} photons{suffix or ''}"
 
 
 def _kind_and_source(dto: dict) -> dict:
@@ -135,6 +149,9 @@ def _results_under_sources(tree: _Rows, listed: list) -> _Rows:
     """Move each result row (a burst run of a photon stream: ``result_of`` in its DTO) under its
     source dataset's row, as that row's child, right after it and its other children."""
     result_of = {str(d.get("uid", "")): str(d.get("result_of") or "") for d in listed}
+    for r in tree:
+        if r.get("uid") and r.get("result_of"):
+            result_of[str(r["uid"])] = str(r["result_of"])
     uids = {str(r.get("uid")) for r in tree}
     moved = [r for r in tree if result_of.get(str(r.get("uid"))) in uids]
     if not moved:
@@ -1172,13 +1189,23 @@ class DataDocks:
         dirty, self._dirty = self._dirty, set()
         try:
             if "datasets" in dirty:
-                listed = api.list_datasets() or []
+                raw_listed = api.list_datasets() or []
+                seen_listed: set[str] = set()
+                listed = []
+                for d in raw_listed:
+                    key = str(d.get("uid") or d.get("address") or "")
+                    if key and key in seen_listed:
+                        continue
+                    if key:
+                        seen_listed.add(key)
+                    listed.append(d)
                 rows = _Rows(
                     {
                         "index": int(d.get("index", i)),
                         "uid": str(d.get("uid", "")),
-                        "name": str(d.get("name", "")),
+                        "name": _dataset_display_name(d),
                         "experiment": str(d.get("experiment", "")),
+                        "result_of": str(d.get("result_of") or ""),
                         **_kind_and_source(d),
                     }
                     for i, d in enumerate(listed)
@@ -1212,7 +1239,7 @@ class DataDocks:
                                 "index": row["index"],
                                 "number": f"{row['index']}.{position + 1}",
                                 "uid": muid,
-                                "name": str(member.get("name", "")),
+                                "name": _dataset_display_name(member),
                                 "experiment": str(member.get("experiment", "")),
                                 **_kind_and_source(member),
                                 "parent": row["uid"],

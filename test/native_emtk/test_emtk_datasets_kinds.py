@@ -95,3 +95,12 @@ def test_a_photon_row_offers_no_model_and_add_analysis_stays_off(shell):  # noqa
     model.select_dataset(row)
     assert model.model_names() == []
     assert not model.enabled("add_fit")
+
+
+def test_legacy_burst_label_is_readable_without_changing_the_record():
+    from chisurf.emtk.fit_docks import _dataset_display_name
+
+    row = {"kind": "bursts", "name": "cusum_sprt_0,2 0.1500#30"}
+    assert _dataset_display_name(row) == "CUSUM · 0,2 · 0.1500 · ≥30 photons"
+    assert row["name"] == "cusum_sprt_0,2 0.1500#30"
+    assert _dataset_display_name({"kind": "table", "name": "cusum_sprt_0,2 0.1500#30"}) == row["name"]
