@@ -21,6 +21,21 @@ must add. Where CMC's bundle documents something, this page links it instead of 
 
 **2026-11-24, timeharp PC (MultiHarp 150 8N serial 0000000 + Sepia II): measuring.**
 Open front, in order:
+-1. **Next asks from the owner (2026-11-24, not started):**
+   (a) lifetime histograms in the live view -- proximity ratio vs tau(GG), anisotropy vs tau --
+   with PhotonMLE for speed. tttrlib's StreamingBurstAnalyzer has add_mean_microtime /
+   add_anisotropy / add_histogram (setup phase only; timeharp's tttrlib 0.27 has them); per-burst
+   PhotonMLE columns ("PhotonMLE tau (D) (ns)") are another session's uncommitted work in
+   live/session.py + record_app (needs IRF + background calibration) -- build the histograms on
+   those columns, do not fork it. Polarisation in RVZMT150 is per channel (G = [3, 0]), so
+   anisotropy needs par/perp streams the PIE preset does not declare.
+   (b) a SymPhoTime-like count-rate strip (Sync, Ch1..Ch8 always visible above the plots).
+   (c) fewer visual breaks in emtk forms (titles, separators, frames); the owner keeps the
+   monospace bitmap font (no system fonts needed). A roomier spacing (5,3)/(8,4) was tried and
+   reverted: it reads calmer but breaks 8 picture tests -- decide together with (c).
+   (d) **trigger edges**: SymPhoTime's PIE.pus stores no edges and its UI shows the inputs
+   *Falling*; PhAcq's profile uses *Rising* (from the PTU headers HWInpChan_TrgEdge 1). Check
+   with a laser-on test run, switching Input 1's edge, before trusting either.
 0. **UI stutter on the timeharp PC = the Record window's own CPU.** The PC has 4 logical cores
    and no graphics card (Mesa llvmpipe, `Acquisition.cmd`); a frame costs 30-60 ms idle and
    50-120 ms during a run over 2-3 cores. The old window redrew continuously: an *idle* PhAcq
