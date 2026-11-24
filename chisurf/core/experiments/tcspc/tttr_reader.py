@@ -259,6 +259,16 @@ class TCSPCTTTRReader(TCSPCReader):
         for chs in groups:
             y_raw, x_raw = tttr.get_tttr_by_channel(list(chs)).get_microtime_histogram(coarsening)
             y = np.asarray(y_raw, dtype=float)
+            x_raw = np.asarray(x_raw, dtype=float)
+            from chisurf.plugins.core.formats.micro_time import (
+                channels_per_period,
+                clip_to_excitation_period,
+            )
+
+            period = max(1, -(-channels_per_period(tttr) // coarsening))
+            if y.size > period and not np.any(y[period:] > 0):
+                y = clip_to_excitation_period(y, period)
+                x_raw = x_raw[: y.size]
             if shift != 0:
                 y = self._apply_shift(y, shift)
             ys.append(y)

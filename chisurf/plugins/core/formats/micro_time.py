@@ -14,7 +14,7 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["channels_per_period", "micro_time_resolution", "period_histogram"]
+__all__ = ["channels_per_period", "clip_to_excitation_period", "micro_time_resolution", "period_histogram"]
 
 
 def channels_per_period(tttr: Any) -> int:
@@ -85,6 +85,22 @@ def _sync_rate(header: Any) -> float:
         return max(0.0, float(value))
     except (TypeError, ValueError):
         return 0.0
+
+
+def clip_to_excitation_period(counts, period: int) -> np.ndarray:
+    """Drop the empty tail past one excitation period.
+
+    A MultiHarp header names the digitiser's full range (32768 channels). One
+    laser period occupies the first thousand or so, and the rest of the
+    histogram is zeros. Drawn in full, the decay is a spike on an empty axis
+    and looks cut off. Bins at or past *period* that hold photons stay: that
+    tail was recorded.
+    """
+    y = np.asarray(counts)
+    n = int(period)
+    if n <= 0 or n >= y.size or np.any(y[n:] > 0):
+        return y
+    return y[:n]
 
 
 def period_histogram(tttr: Any, binning: int = 1, *, period: int | None = None) -> np.ndarray:
