@@ -2602,6 +2602,7 @@ class EmtkShellApp(ImApp):
         child, (ox, oy) = self._child(self._plugin_at(x, y))
         if child is not None:
             child.wheel(x - ox, y - oy, steps, modifiers)
+            self.request_frame()
         else:
             super().wheel(x, y, steps, modifiers)
 
