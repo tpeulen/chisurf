@@ -89,10 +89,30 @@ def test_the_rows_a_tool_takes_and_the_tools_a_row_goes_to():
     assert plugins_accepting(catalog, [DECAY, DECAY]) == []  # tool_b takes one at a time
 
 
+def test_duplicate_input_names_show_enough_parent_folders_without_changing_addresses():
+    from chisurf.core.plugin.workspace_input import _unique_display_names
+
+    rows = [
+        {"name": "H2O.ptu", "address": "/one/day/H2O.ptu", "uid": "1"},
+        {"name": "H2O.ptu", "address": "/two/day/H2O.ptu", "uid": "2"},
+        {"name": "H2O.ptu", "address": "/three/other/H2O.ptu", "uid": "3"},
+        {"name": "H2O.ptu", "address": "/three/other/H2O.ptu", "uid": "4"},
+        {"name": "sample.ptu", "address": "/one/sample.ptu", "uid": "5"},
+    ]
+    result = _unique_display_names(rows)
+    assert [r["name"] for r in result] == [
+        "one/day/H2O.ptu", "two/day/H2O.ptu", "three/other/H2O.ptu",
+        "three/other/H2O.ptu (2)", "sample.ptu",
+    ]
+    assert [r["address"] for r in result] == [r["address"] for r in rows]
+    assert all(r["name"] == "H2O.ptu" for r in rows[:4])
+
+
 def test_the_generated_input_section_goes_first_once():
     one = input_section(WorkspaceInput(kinds=["photons"]))
     table = one["sections"][0]["options"]
     assert table["source"] == "workspace_input_rows" and table["selected_call"] == "workspace_input_selected"
+    assert table["tooltip_key"] == "address"
     many = input_section(WorkspaceInput(kinds=["photons"], many=True))
     assert many["sections"][0]["options"]["selection_attr"] == "workspace_input_selection"
     assert many["sections"][-1]["buttons"][0]["action"] == "workspace_input_use"

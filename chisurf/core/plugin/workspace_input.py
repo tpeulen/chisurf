@@ -189,6 +189,41 @@ def _api_rows() -> list[dict]:
         return []
 
 
+def _unique_display_names(rows: list[dict]) -> list[dict]:
+    """Distinguish duplicate labels without changing dataset names or addresses."""
+    from collections import Counter, defaultdict
+
+    names = Counter(row["name"] for row in rows)
+    paths = defaultdict(list)
+    for row in rows:
+        address = row.get("address", "").replace("\\", "/")
+        parents = address.rsplit("/", 1)[0].strip("/").split("/") if "/" in address else []
+        paths[row["name"]].append(parents)
+    used = {name for name, count in names.items() if count == 1}
+    result = []
+    for row in rows:
+        name = row["name"]
+        if names[name] > 1:
+            address = row.get("address", "").replace("\\", "/")
+            parents = address.rsplit("/", 1)[0].strip("/").split("/") if "/" in address else []
+            candidate = name
+            for depth in range(1, len(parents) + 1):
+                candidate = "/".join(parents[-depth:] + [name])
+                if candidate not in used and sum(
+                    other[-depth:] == parents[-depth:]
+                    for other in paths[name]
+                ) == 1:
+                    break
+            base, suffix = candidate, 2
+            while candidate in used:
+                candidate = f"{base} ({suffix})"
+                suffix += 1
+            name = candidate
+        used.add(name)
+        result.append({**row, "name": name})
+    return result
+
+
 def workspace_rows(
     spec: WorkspaceInput, dtos: Iterable[dict] | None = None, *, tree: bool = False
 ) -> list[dict]:
@@ -278,17 +313,62 @@ def build_payload(spec: WorkspaceInput, rows: list[dict]) -> dict[str, Any]:
 def resolve_dataset(address: str) -> Any:
     """The session dataset named by *address* (``@<uid>``, or a linked dataset's address); ``None``
     when no dataset of the session has it."""
+    from pathlib import Path
     from chisurf.core.api import dataset_objects
+    from chisurf.core.data import DataGroup
+    from chisurf.plugins.core.formats.address import container_of
 
     address = str(address)
     pool: list[Any] = []
     for dataset in dataset_objects():
         pool.append(dataset)
-        pool.extend(list(dataset) if hasattr(dataset, "__iter__") and not hasattr(dataset, "x") else [])
+        if isinstance(dataset, DataGroup) or (hasattr(dataset, "__iter__") and not hasattr(dataset, "x")):
+            pool.extend(dataset)
     if address.startswith(SESSION_PREFIX):
         uid = address[len(SESSION_PREFIX):]
         return next((d for d in pool if str(getattr(d, "unique_identifier", "")) == uid), None)
-    return next((d for d in pool if str(getattr(d, "address", "")) == address), None)
+
+    # 1. Exact string match on address or filename
+    for d in pool:
+        d_addr = str(getattr(d, "address", "") or "")
+        d_fn = str(getattr(d, "filename", "") or "")
+        if d_addr == address or d_fn == address:
+            return d
+
+    # 2. Path normalization match (.resolve() handles macOS /var -> /private/var and symlinks)
+    try:
+        target_p = Path(address).resolve()
+        for d in pool:
+            d_addr = getattr(d, "address", None) or getattr(d, "filename", None)
+            if d_addr:
+                try:
+                    if Path(str(d_addr)).resolve() == target_p:
+                        return d
+                except Exception:
+                    pass
+    except Exception:
+        pass
+
+    # 3. Container and stem match (e.g. .pto container of a .ptu photon stream)
+    try:
+        cont = container_of(address)
+        if cont is not None:
+            cont_res = Path(cont).resolve()
+            for d in pool:
+                d_addr = getattr(d, "address", None) or getattr(d, "filename", None)
+                if d_addr:
+                    try:
+                        d_cont = container_of(d_addr)
+                        if d_cont is not None and Path(d_cont).resolve() == cont_res:
+                            return d
+                        if Path(str(d_addr)).stem == cont_res.stem:
+                            return d
+                    except Exception:
+                        pass
+    except Exception:
+        pass
+
+    return None
 
 
 def read_address(address: str) -> str:
@@ -354,6 +434,7 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
         "options": {
             "source": "workspace_input_rows",
             "row_key": "uid",
+            "tooltip_key": "address",
             # a group of files dropped together is one folded row, its files under it
             "tree_key": "parent",
             "expanded_attr": "workspace_input_expanded",
@@ -464,7 +545,7 @@ class WorkspaceInputMixin:
         """The workspace rows this plugin takes, a group as one folded row (a method: AutoForm
         calls its sources)."""
         found = self._workspace_input()
-        rows = workspace_rows(found[1], tree=True) if found else []
+        rows = _unique_display_names(workspace_rows(found[1], tree=True)) if found else []
         self._workspace_input_members = {
             str(r["uid"]): [c for c in rows if c.get("parent") == r["uid"]]
             for r in rows if r.get("group")
@@ -591,18 +672,34 @@ def register_result(
         if isinstance(result, (str, bytes)) or hasattr(result, "__fspath__")
         else str(getattr(result, "address", "") or "")
     )
-    if address:
-        # one row per address: a run listed by the container notification is not added again
+    uid = (
+        ""
+        if isinstance(result, (str, bytes)) or hasattr(result, "__fspath__")
+        else str(getattr(result, "unique_identifier", "") or "")
+    )
+    if address or uid:
+        # one row per address/uid: a run listed by the container notification is not added again
         # by the tool that wrote it (and the other way round)
         try:
             from chisurf.core.api import dataset_objects
 
             listed = next(
-                (d for d in dataset_objects() if str(getattr(d, "address", "")) == address), None
+                (
+                    d
+                    for d in dataset_objects()
+                    if (address and str(getattr(d, "address", "")) == address)
+                    or (uid and str(getattr(d, "unique_identifier", "")) == uid)
+                ),
+                None,
             )
         except Exception:  # noqa: BLE001 - no workspace to ask: add it
             listed = None
         if listed is not None:
+            if result_of and not getattr(listed, "result_of", ""):
+                try:
+                    listed.result_of = str(result_of)
+                except (AttributeError, TypeError):
+                    pass
             return listed
     dataset = result
     if isinstance(result, (str, bytes)) or hasattr(result, "__fspath__"):
@@ -631,11 +728,26 @@ def register_result(
         dataset.name = str(name)
     import chisurf as cs
 
-    if getattr(cs, "cs", None) is None and getattr(cs, "api", None) is None:
-        # No running session (a script, the agent runtime): the session-less dataset list.
-        from chisurf.core.api.live_edit import add_dataset
+    added_to_emtk = False
+    try:
+        from chisurf.emtk.datasets import register_dataset as emtk_register_dataset
 
-        add_dataset(dataset)
-    else:
-        _api().load_dataset(dataset=dataset, name=str(getattr(dataset, "name", "") or ""))
+        emtk_register_dataset(dataset)
+        added_to_emtk = True
+    except Exception:
+        pass
+
+    if not added_to_emtk:
+        if getattr(cs, "cs", None) is None and getattr(cs, "api", None) is None:
+            # No running session (a script, the agent runtime): the session-less dataset list.
+            from chisurf.core.api.live_edit import add_dataset
+
+            add_dataset(dataset)
+        else:
+            try:
+                _api().load_dataset(dataset=dataset, name=str(getattr(dataset, "name", "") or ""))
+            except Exception:
+                from chisurf.core.api.live_edit import add_dataset
+
+                add_dataset(dataset)
     return dataset
