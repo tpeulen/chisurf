@@ -2569,7 +2569,8 @@ def _plot_mirrored_trace(trace: dict, size) -> None:
             implot.set_next_fill_style(stream["colour"], 0.35)
             implot.plot_shaded(tr(stream["name"]), ts, ys, yref=0.0)
             implot.set_next_line_style(stream["colour"])
-            implot.plot_stairs(f"##{stream['name']}", ts, ys)
+            # the fill's own label: one legend entry, so a click hides the line with the fill
+            implot.plot_stairs(tr(stream["name"]), ts, ys)
         # coincident counts of the FRET pair (donor over FRET acceptor, AA excepted): filled
         # white over the mirrored curves with the overlap's magnitude -- where both counted,
         # and how much. A display cue, not a FRET assignment.
