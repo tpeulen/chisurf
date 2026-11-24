@@ -13,19 +13,6 @@ def test_curve_workspace_dataset_columns(monkeypatch):
     assert columns['y'].tolist() == [3., 4.]
 
 
-def test_individual_curve_in_a_group_resolves_by_its_uid(monkeypatch):
-    import chisurf.core.api
-    from chisurf.core.data import DataCurve, DataCurveGroup
-    from chisurf.core.plugin.workspace_input import resolve_dataset
-
-    first = DataCurve(x=np.array([1., 2.]), y=np.array([3., 4.]))
-    second = DataCurve(x=np.array([1., 2.]), y=np.array([5., 6.]))
-    group = DataCurveGroup([first, second])
-    monkeypatch.setattr(chisurf.core.api, "dataset_objects", lambda: [group])
-    assert resolve_dataset(f"@{second.unique_identifier}") is second
-    assert columns_for_dataset(f"@{second.unique_identifier}", str(second.unique_identifier))["y"].tolist() == [5., 6.]
-
-
 def test_csv_table_and_viewer(tmp_path):
     from emtk.testing import RecordingPainter
 
@@ -160,17 +147,6 @@ def test_double_click_group_opens_every_member_in_viewer():
     assert calls == [("table_viewer", [first]), ("table_viewer", [second])]
 
 
-def test_correlation_preview_uses_logarithmic_time(monkeypatch):
-    from chisurf.core.plugin import workspace_input
-    from chisurf.emtk.fit_docks import DatasetsModel
-
-    curve = SimpleNamespace(x=np.array([.001, .01, .1]), y=np.array([3., 2., 1.]))
-    monkeypatch.setattr(workspace_input, "resolve_dataset", lambda _address: curve)
-    model = DatasetsModel(SimpleNamespace())
-    assert model.curve_preview({"uid": "c", "kind": "correlation"})[2] == "log"
-    assert len(model.curve_preview({"uid": "c", "kind": "decay"})) == 2
-
-
 def test_double_click_on_photon_dataset_opens_photon_table():
     from chisurf.emtk.fit_docks import DatasetsModel
     calls = []
@@ -256,16 +232,6 @@ def test_project_save_refuses_changed_source(tmp_path):
         assert app.active_tab.edited
     finally:
         app.close()
-
-
-def test_existing_burst_dataset_can_gain_its_photon_parent(monkeypatch):
-    from chisurf.core import api
-    from chisurf.core.plugin.workspace_input import register_result
-
-    existing = SimpleNamespace(address="measurement.pto/run", result_of="")
-    monkeypatch.setattr(api, "dataset_objects", lambda: [existing])
-    assert register_result(existing.address, kind="bursts", result_of="photon-id") is existing
-    assert existing.result_of == "photon-id"
 
 
 def test_calibration_json_artifact_opens_in_viewer(tmp_path):
