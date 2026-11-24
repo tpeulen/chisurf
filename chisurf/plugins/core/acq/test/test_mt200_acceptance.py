@@ -42,34 +42,6 @@ def test_power_and_guided_workflows_are_in_the_record_app(tmp_path):
         app.close()
 
 
-def test_view_ranges_are_hidden_until_requested(tmp_path):
-    from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
-    from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
-    app = RecordApp(RecordModel(output_dir=tmp_path, realtime=False))
-    try:
-        ui = Driver(app, (1500, 950))
-        for dock in ('plot_hist', 'plot_trace', 'plot_decays'):
-            sections = app._panels(dock)[0]['sections']
-            fold = next(i for i, s in enumerate(sections) if s.get('collapsed'))
-            plot = next(i for i, s in enumerate(sections) if s.get('type') == 'custom')
-            assert fold < plot, 'range header must precede the height-filling plot to remain reachable'
-        ui.draw(3)
-        for attr in ('rates_x_min', 'rates_x_max', 'rates_y_max',
-                     'decays_x_min', 'decays_x_max', 'decays_y_max',
-                     'hist_x_min', 'hist_x_max', 'hist_y_max'):
-            assert attr not in app.form.rects, 'range settings must not occupy plot space by default'
-        assert 'Trace range.fold' not in app.form.rects
-        app.model.ui_mode='advanced';app.model.ui_mode_changed()
-        app.focus_dock('plot_trace');ui.draw(2)
-        ui.click('Trace range.fold')
-        ui.draw(2)
-        assert 'rates_x_max' in app.form.rects
-        assert 'decays_x_max' not in app.form.rects, 'each plot must expand independently'
-        assert 'hist_x_max' not in app.form.rects
-    finally:
-        app.close()
-
-
 def test_sync_is_visible_alongside_running_detector_rates(tmp_path):
     from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
     from chisurf.plugins.microscopy.imaging_emtk.testing import Driver

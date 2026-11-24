@@ -177,7 +177,9 @@ def test_record_workspace_tabs_and_controls(app):
         assert app.docks.windows[key].workspace, f"{key} should be a workspace window"
         assert app.docks.region_of(key) == "main"
 
-    setup_keys = ("acquisition", "laser", "analysis")
+    setup_keys = ("acquisition", "laser")
+    # the analysis settings are a Settings page, not a dock of their own
+    assert "analysis" not in app.docks.windows
     for key in setup_keys:
         assert not app.docks.windows[key].workspace, f"{key} should not be a workspace window"
         assert app.docks.region_of(key) == "settings"

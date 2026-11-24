@@ -42,6 +42,11 @@ def test_decay_toggle_is_clickable_and_saved(tmp_path):
         ui = Driver(app, (1500, 950))
         app.focus_dock('plot_decays')
         ui.draw(3)
+        assert 'decay_bursts_only' not in app.form.rects     # Simple: the plain total decay
+        app.model.ui_mode = 'advanced'
+        app.model.ui_mode_changed()
+        app.focus_dock('plot_decays')
+        ui.draw(3)
         assert app.model.decay_bursts_only is False
         ui.click('decay_bursts_only')
         assert app.model.decay_bursts_only is True

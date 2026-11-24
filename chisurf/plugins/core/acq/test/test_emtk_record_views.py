@@ -339,86 +339,39 @@ def test_view_limit_zero_means_auto():
     assert _view_limit(2.0, 5.0, 1.0, 9.0) == (2.0, 5.0)
 
 
-def test_the_range_fields_are_drawn_and_editable_by_wheel(app):
-    app.model.ui_mode='advanced';app.model.ui_mode_changed()
-    ui = Driver(app, SIZE)
-    ui.draw(3)
-    for dock, title, attrs in (
-        ('plot_hist', 'Histogram range', ('hist_x_min', 'hist_x_max', 'hist_y_max')),
-        ('plot_trace', 'Trace range', ('rates_x_min', 'rates_x_max', 'rates_y_max')),
-        ('plot_decays', 'Decay range', ('decays_x_min', 'decays_x_max', 'decays_y_max')),
-    ):
-        app.focus_dock(dock)
-        ui.click(title + '.fold')
-        ui.draw(2)
-        for attr in attrs:
-            assert app.form.rects.get(attr), f"{attr} is not drawn when explicitly expanded"
-    app.focus_dock('plot_trace')
-    # a click focuses the field, the wheel steps it (view-form number fields)
-    rect = ui.reveal("rates_x_max")
-    ui.click(rect)
-    before = app.model.rates_x_max
-    ui.wheel(rect[0] + rect[2] / 2, rect[1] + rect[3] / 2, 3)
-    assert app.model.rates_x_max > before, "wheeling the field did not edit the range"
-
-
-def test_the_ranges_are_applied_to_the_rate_decay_and_histogram_plots(app, tmp_path, monkeypatch):
+def test_the_plots_take_their_ranges_from_their_own_axes(app, tmp_path, monkeypatch):
+    """No range fields beside the plots: every live plot takes input, so its axis menu (right
+    click: min, max, auto-fit, log scale), pan, zoom and the "A" button set its range -- the one
+    axis control of every ChiSurf plot."""
     import emtk.implot as implot
 
     hermetic_env(tmp_path, monkeypatch)
     app.model.output_dir = tmp_path / "rec"
-    calls: list[tuple[int, float, float]] = []
-    original = implot.setup_axis_limits
+    flags: dict[str, int] = {}
+    original = implot.begin_plot
 
-    def spy(axis, lo, hi, *rest):
-        calls.append((int(axis), float(lo), float(hi)))
-        return original(axis, lo, hi, *rest)
+    def spy(title, size=None, plot_flags=0, *rest, **kw):
+        flags[str(title)] = int(plot_flags)
+        return original(title, size, plot_flags, *rest, **kw)
 
-    monkeypatch.setattr(implot, "setup_axis_limits", spy)
-    X1, Y1 = int(implot.AXIS_X1), int(implot.AXIS_Y1)
+    monkeypatch.setattr(implot, "begin_plot", spy)
     model = app.model
-
-    # -- a point run: the histogram and the decays carry the ranges
+    model.ui_mode = "advanced"
+    model.ui_mode_changed()
     ui = Driver(app, SIZE)
     ui.click("load_example")
     model.stop_after, model.duration_s = True, 60.0
-    model.hist_x_max, model.decays_x_max = 0.37, 123.0
     assert model.start(), model.status_detail
     _pump(ui, model, lambda m: int((m.snapshot or {}).get("photons", 0)) > 0)
-    ui.draw(3)
-    assert any(a == X1 and hi == pytest.approx(0.37) for a, _lo, hi in calls), \
-        f"the histogram x range was not applied: {calls}"
-    app.focus_dock("plot_decays")
-    ui.draw(1)
-    assert any(a == X1 and hi == pytest.approx(123.0) for a, _lo, hi in calls), \
-        f"the decays x range was not applied: {calls}"
+    for dock in ("plot_hist", "plot_trace", "plot_decays"):
+        app.focus_dock(dock)
+        ui.draw(3)
+        assert not any(str(s.get("title", "")).endswith("range") for s in app._panels(dock)[0]["sections"])
+    for name in ("##decays", "##mirrored_trace"):
+        assert name in flags, sorted(flags)
+        assert not flags[name] & (implot.FLAGS_NO_INPUTS | implot.FLAGS_NO_MENUS), name
     model.stop()
     _run_to_end(ui, model)
-
-    # -- an image run: the rates plot carries the ranges
-    calls.clear()
-    model.mode = "image"
-    model.mode_changed()
-    ui.click("load_example")
-    model.laser.set_head(200, intensity_pct=100)
-    model.laser.set_emission(True)
-    model.scan_pixels_x = model.scan_pixels_y = 24
-    model.scan_frames = 2
-    model.stop_after, model.duration_s = True, 60.0
-    model.rates_x_max, model.rates_y_max = 7.5, 13.7
-    assert model.start(), model.status_detail
-    _pump(ui, model, lambda m: int((m.snapshot or {}).get("photons", 0)) > 0)
-    app.focus_dock("plot_trace")
-    ui.draw(3)
-    assert any(a == X1 and hi == pytest.approx(7.5) for a, _lo, hi in calls), \
-        f"the rates x range was not applied: {calls[-12:]}"
-    assert any(a == Y1 and hi == pytest.approx(13.7) for a, _lo, hi in calls), \
-        f"the rates y range was not applied: {calls[-12:]}"
-    model.stop()
-    _run_to_end(ui, model)
-
-
-# -- the laser drive slider --------------------------------------------------------------------
 
 
 def _laser_ready(app, ui):

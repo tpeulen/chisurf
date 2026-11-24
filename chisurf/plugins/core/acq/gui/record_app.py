@@ -192,12 +192,10 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         #: indefinitely -- nothing stops it in the background)
         self.stop_after = False
         # -- adjustable plot viewing ranges (0 = the data's full range) ----------------------------
-        self.rates_x_min = self.rates_x_max = self.rates_y_max = 0.0
-        self.decays_x_min = self.decays_x_max = self.decays_y_max = 0.0
+        # plot ranges are the plots' own: the axis menu (right click), pan, zoom and "A"
         self.decay_bursts_only = False
         #: the Decays dock: every detector input as it is (GVV, GVH, ...), else per detector
         self.decay_per_channel = True
-        self.hist_x_min = self.hist_x_max = self.hist_y_max = 0.0
         self.hist_scale = 1  # 0 linear, 1 log10(1 + counts)
         self.hist_colormap = 0
         self.hist_count_cap = 0.0  # 0 uses the full data range
@@ -327,6 +325,17 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
             "Intensity", "Mean arrival time (ns)"
         ]
         return [(n, tr(n)) for n in names]
+
+    def burst_search_changed(self, _value=None) -> None:
+        """Minimum photons or the burst window changed: a running point measurement analyses
+        the photons from now on with the new rule (the recording goes on unchanged)."""
+        session = self.session
+        if session is None or self.mode != "point" or not self.running:
+            return
+        set_search = getattr(session, "set_burst_search", None)
+        if callable(set_search):
+            set_search(int(self.min_photons), int(self.window_photons),
+                       float(self.window_time_ms) / 1e3)
 
     def trace_changed(self, _value=None) -> None:
         """The running trace's span or bin changed: a running session starts its trace over."""
@@ -2490,7 +2499,6 @@ def _short_line(text: str, tooltip: str, colour=None) -> None:
 DOCKS = (
     ("acquisition", "Acquisition", "settings"),
     ("laser", "Laser & Shutter", "settings"),
-    ("analysis", "Analysis", "settings"),
     ("settings", "Settings", "main"),
     ("plot_hist", "Histogram", "main"),
     ("plot_correlation", "FCS Correlation", "main"),
@@ -3004,6 +3012,10 @@ class RecordApp(ImApp):
             key = "laser"
         if key == "phacq":
             key = "settings"
+        if key == "analysis":   # the analysis settings live in the Settings menu, on their page
+            self.open_settings()
+            self.settings_panel.category = "analysis"
+            return
         if key in ('setup_quality', 'settings') and not self.model.advanced:
             return
         self.docks.show(key)
@@ -3664,6 +3676,13 @@ class RecordApp(ImApp):
             tr("{photons:,} analyzed photons in {t:.1f} s").format(photons=snap.get("photons", 0),
                                                          t=snap.get("received_elapsed_s") or snap.get("elapsed_s", 0.0)),
         )
+        if snap.get("analysis_restarted_s") is not None:
+            _short_line(
+                tr("Burst search changed at {t:.1f} s: bursts from then on").format(
+                    t=float(snap["analysis_restarted_s"])),
+                tr("The live analysis restarted on the new burst search with the next photons. "
+                   "The recording is complete; analyse it again for the whole run."),
+                _LIGHT_COLOURS["amber"])
         hists = snap.get("histograms") or {}
         if hists and model.plot_choice not in hists:
             two_d = [n for n, h in hists.items() if "y" in h]
@@ -3672,7 +3691,7 @@ class RecordApp(ImApp):
         if hists:
             hist = hists[model.plot_choice]
             maps = ("Viridis", "Plasma", "Hot", "Cool", "Greys", "Jet", "Spectral")
-            if "y" in hist:
+            if "y" in hist and model.advanced:   # Simple: the defaults, no display controls
                 # cap widths explicitly: default combos consume the whole dock
                 im.set_next_item_width(max(65.0, min(105.0, width * 0.23)))
                 _, model.hist_scale = im.combo(tr("Intensity"), model.hist_scale,
@@ -3688,7 +3707,7 @@ class RecordApp(ImApp):
                 model.hist_count_cap = max(0.0, model.hist_count_cap)
             _w, h = self._avail()
             _plot_histogram(
-                hist, h, view=(model.hist_x_min, model.hist_x_max, model.hist_y_max),
+                hist, h,
                 scale="log" if model.hist_scale else "linear",
                 cap=model.hist_count_cap, colormap=maps[model.hist_colormap]
                 if "y" in hist else "Viridis")
@@ -4108,8 +4127,7 @@ class RecordApp(ImApp):
             )
             _plot_mirrored_trace(trace, self._avail())
         else:
-            _plot_rates(snap, exp, self._avail(),
-                        view=(model.rates_x_min, model.rates_x_max, model.rates_y_max))
+            _plot_rates(snap, exp, self._avail())
         bottom = im.get_cursor_screen_pos()
         state.rects["live_trace"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
 
@@ -4125,7 +4143,6 @@ class RecordApp(ImApp):
         detected = check.proposal if (check is not None and check.mismatch) else None
         res_ns = model.session.source.info.micro_res_s * 1e9 if model.session is not None else 0.0
         _plot_decays(snap, exp, self._avail(), n_micro, detected,
-                     view=(model.decays_x_min, model.decays_x_max, model.decays_y_max),
                      bursts_only=model.decay_bursts_only, micro_res_ns=res_ns,
                      per_channel=model.decay_per_channel)
         bottom = im.get_cursor_screen_pos()

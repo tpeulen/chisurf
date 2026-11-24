@@ -949,7 +949,7 @@
         },
         {
           "type": "value",
-          "attr": "min_photons",
+          "attr": "min_photons", "call": "burst_search_changed",
           "label": "Minimum photons",
           "kind": "int",
           "minimum": 5,
@@ -964,7 +964,7 @@
         },
         {
           "type": "value",
-          "attr": "window_photons",
+          "attr": "window_photons", "call": "burst_search_changed",
           "label": "Window photons",
           "kind": "int",
           "minimum": 2,
@@ -979,7 +979,7 @@
         },
         {
           "type": "value",
-          "attr": "window_time_ms",
+          "attr": "window_time_ms", "call": "burst_search_changed",
           "label": "Window time (ms)",
           "kind": "float",
           "minimum": 0.01,
@@ -1462,53 +1462,6 @@
           }
         },
 
-        {
-          "type": "panel",
-          "title": "Histogram range",
-          "hidden_when": {"attr": "advanced", "equals": false},
-          "collapsible": true,
-          "collapsed": true,
-          "n_col": 3,
-          "sections": [
-            {
-              "type": "value",
-              "attr": "hist_x_min",
-              "label": "x min",
-              "kind": "float",
-              "minimum": 0.0,
-              "maximum": 1000000.0,
-              "step": 0.01,
-              "decimals": 3,
-              "style": "spin",
-              "description": "The histogram's x axis start (its unit); 0 shows the data's full range."
-            },
-            {
-              "type": "value",
-              "attr": "hist_x_max",
-              "label": "x max",
-              "kind": "float",
-              "minimum": 0.0,
-              "maximum": 1000000.0,
-              "step": 0.01,
-              "decimals": 3,
-              "style": "spin",
-              "description": "The histogram's x axis end; 0 shows the data's full range."
-            },
-            {
-              "type": "value",
-              "attr": "hist_y_max",
-              "label": "y max",
-              "kind": "float",
-              "minimum": 0.0,
-              "maximum": 1000000000.0,
-              "step": 1.0,
-              "decimals": 1,
-              "style": "spin",
-              "description": "The bursts axis' (and 2-D colour scale's) upper limit; 0 scales to the data."
-            }
-          ],
-          "description": "The histogram's viewing range (0 = the data's full extent)."
-        },
         {
           "type": "custom",
           "key": "live_view",
@@ -2031,53 +1984,6 @@
       "sections": [
 
         {
-          "type": "panel",
-          "title": "Trace range",
-          "hidden_when": {"attr": "advanced", "equals": false},
-          "collapsible": true,
-          "collapsed": true,
-          "n_col": 3,
-          "sections": [
-            {
-              "type": "value",
-              "attr": "rates_x_min",
-              "label": "x min (s)",
-              "kind": "float",
-              "minimum": 0.0,
-              "maximum": 1000000.0,
-              "step": 1.0,
-              "decimals": 2,
-              "style": "spin",
-              "description": "The rate plot's start (s); 0 shows the data's full range."
-            },
-            {
-              "type": "value",
-              "attr": "rates_x_max",
-              "label": "x max (s)",
-              "kind": "float",
-              "minimum": 0.0,
-              "maximum": 1000000.0,
-              "step": 1.0,
-              "decimals": 2,
-              "style": "spin",
-              "description": "The rate plot's end (s); 0 shows the data's full range."
-            },
-            {
-              "type": "value",
-              "attr": "rates_y_max",
-              "label": "y max (kHz)",
-              "kind": "float",
-              "minimum": 0.0,
-              "maximum": 1000000.0,
-              "step": 1.0,
-              "decimals": 1,
-              "style": "spin",
-              "description": "The rate axis' upper limit (kHz); 0 scales to the data."
-            }
-          ],
-          "description": "The count-rate plot's viewing range (0 = the data's full extent)."
-        },
-        {
           "type": "custom",
           "key": "live_trace",
           "description": "Point: the running smFRET trace of the last seconds -- donor up, acceptor (FRET and directly excited) down. Image: count rate per detector."
@@ -2092,62 +1998,15 @@
       "sections": [
         {
           "type": "toggle",
-          "attr": "decay_bursts_only",
+          "attr": "decay_bursts_only", "hidden_when": {"attr": "advanced", "equals": false},
           "label": "Burst photons only (off: total decay)",
           "description": "Off: live decay from all recorded photons. On: decay accumulated from photons in all accepted bursts, using tttrlib's burst-decay accumulator. This is not the last individual burst. Changing this view does not change the PTU or burst search."
         },
         {
           "type": "toggle",
-          "attr": "decay_per_channel",
+          "attr": "decay_per_channel", "hidden_when": {"attr": "advanced", "equals": false},
           "label": "Every detector input (off: per detector)",
           "description": "On: the decay of every detector input as it is, named from the setup (a polarisation-resolved setup gives GVV, GVH, RVV, RVH: per colour the parallel and the perpendicular channel). Off: one decay per detector of the setup, the sum of its inputs. The excitation windows (GG, GR, RG, RR are detector x window) are the vertical lines either way. Burst photons only always shows the detectors."
-        },
-        {
-          "type": "panel",
-          "title": "Decay range",
-          "hidden_when": {"attr": "advanced", "equals": false},
-          "collapsible": true,
-          "collapsed": true,
-          "n_col": 3,
-          "sections": [
-            {
-              "type": "value",
-              "attr": "decays_x_min",
-              "label": "x min (ns)",
-              "kind": "float",
-              "minimum": 0.0,
-              "maximum": 1000000.0,
-              "step": 1.0,
-              "decimals": 1,
-              "style": "spin",
-              "description": "The first time after the sync shown, in ns; 0 shows the data's full range."
-            },
-            {
-              "type": "value",
-              "attr": "decays_x_max",
-              "label": "x max (ns)",
-              "kind": "float",
-              "minimum": 0.0,
-              "maximum": 1000000.0,
-              "step": 1.0,
-              "decimals": 1,
-              "style": "spin",
-              "description": "The last time after the sync shown, in ns; 0 shows the data's full range."
-            },
-            {
-              "type": "value",
-              "attr": "decays_y_max",
-              "label": "y max",
-              "kind": "float",
-              "minimum": 0.0,
-              "maximum": 1000000000.0,
-              "step": 1.0,
-              "decimals": 1,
-              "style": "spin",
-              "description": "The photons axis' upper limit; 0 scales to the data."
-            }
-          ],
-          "description": "The decays' viewing range (0 = the data's full extent)."
         },
         {
           "type": "custom",

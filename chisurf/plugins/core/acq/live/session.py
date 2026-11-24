@@ -201,6 +201,10 @@ class RecordSession:
         self._lock = threading.Lock()
         self._trace_config_lock = threading.Lock()
         self._pending_trace = None
+        #: a burst search changed during the run (set_burst_search), applied by the worker
+        self._pending_burst = None
+        #: when (s of received photons) the live analysis restarted on a changed burst search
+        self.analysis_restarts: list[float] = []
         self._analysis = None
         self._last_snapshot = self.analyzer.snapshot()
         self._stop = threading.Event()
@@ -262,6 +266,30 @@ class RecordSession:
             # most recent request immediately before its next batch.
             with self._trace_config_lock:
                 self._pending_trace = (window_s, bin_s)
+
+    def set_burst_search(self, min_photons: int, window_photons: int, window_time_s: float) -> None:
+        """Change the burst search during the run: the live analysis restarts on the new rule
+        with the next photons (tttrlib's analyzer takes its rule once, before any photon). The
+        recording is untouched; the run's bursts so far stay in the PTU for any later analysis."""
+        from dataclasses import replace as _replace
+
+        from .setups import BurstParameters
+
+        burst = BurstParameters(int(min_photons), int(window_photons), float(window_time_s))
+        if burst == self.experiment.burst:
+            return
+        with self._trace_config_lock:
+            self._pending_burst = _replace(self.experiment, burst=burst)
+
+    def _restart_analysis(self, experiment) -> None:
+        """Under the lock: a fresh analyzer of *experiment* for the photons from now on."""
+        self.analyzer.flush()
+        self.experiment = experiment
+        self.analyzer = self._make_analyzer()
+        count, first, last = self._received
+        clock = float(self.source.info.macro_clock_s)
+        elapsed = (int(last) - int(first)) * clock if first is not None and last is not None else 0.0
+        self.analysis_restarts.append(round(float(elapsed), 3))
 
     def _push(self, batch) -> None:
         """Feed one batch to the live analysis (called under the lock): photons only."""
@@ -368,9 +396,12 @@ class RecordSession:
     def _analyze_batch(self, batch) -> None:
         with self._trace_config_lock:
             pending, self._pending_trace = self._pending_trace, None
+            burst, self._pending_burst = self._pending_burst, None
         with self._lock:
             if pending is not None and self.trace is not None:
                 self.trace.configure(*pending)
+            if burst is not None:
+                self._restart_analysis(burst)
             self._push(batch)
             self.batches += 1
         if time.monotonic() - self._qc_at >= QC_INTERVAL_S:
@@ -771,6 +802,8 @@ class RecordSession:
                     snap["correlations"] = {**corr, **(snap.get("correlations") or {})}
                 rate_hists, span = self._recent(RATE_WINDOW_S)
                 snap["channel_rate_hists"], snap["channel_rate_span_s"] = rate_hists, span
+                if self.analysis_restarts:
+                    snap["analysis_restarted_s"] = self.analysis_restarts[-1]
                 self._last_snapshot = snap
             finally:
                 self._lock.release()

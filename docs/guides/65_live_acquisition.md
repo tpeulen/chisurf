@@ -400,6 +400,14 @@ The run bar's colours say what a button does: **Start** green, **Pause** amber,
 text next to them is red while photons are recorded and amber during a test run
 or an analysis pause.
 
+Plot ranges are the plots' own, as in every ChiSurf plot: right-click an axis for
+its minimum, maximum, auto-fit and log scale; drag to pan, scroll to zoom, and the
+**A** button (or a double-click) hands the view back to the data.
+
+Changing the burst search during a run (Settings → Burst search & analysis)
+restarts the live analysis on the new rule with the next photons; the histogram
+notes from when its bursts are. The recording itself is unaffected.
+
 **Correlation curve** — up to four live FCS curves. Each is a channel pair
 (*channel A*, *channel B* on the Correlation tab): the same channel twice is an autocorrelation, two
 different channels a cross-correlation with the lag running from the first to the

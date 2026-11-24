@@ -34,6 +34,7 @@
 - 2026-11-24 acq: run bar colours say what a button does -- Start green, Pause amber, Stop red, the laser button red only while it emits; status text red while recording, amber in a test run or pause (emtk 0.1.51: warning role, small_button(role=)); chisurf's emtk minimum is 0.1.51.
 - Owner: 'fit2x is legacy, rename and clean up': chisurf mle/fit2x.py -> decay_mle.py (DecayMLE, DecayMLESettings, DecayMLEModel, DecayMLEResult, DecayMLEBatch), no old names; docs and OKF follow; tttrlib's Fit2x layer is the MLE decay models and its compatibility shim is removed (okf/subsystems/mle-lifetime-fitting.md).
 - 2026-11-24 chisurf-wide action colours: chisurf.emtk.action_colours installs an emtk role policy (0.1.52) -- labels starting with Start/Run/Measure/Fit/Compute/Simulate draw green, Pause amber, Stop/Delete/Remove/Clear red; explicit success/warning/danger/default kept. PhAcq's decay legend names each curve's detector inputs, 1-based (GVH (1), G|G (4,1)).
+- 2026-11-24 acq: plot ranges are the plots' own axis control (emtk implot: user's axis wins over per-frame setup) -- Histogram/Trace/Decay range panels removed; the analysis settings live only in the Settings menu (no Analysis dock); a burst-search edit during a run restarts the live analysis for the next photons (RecordSession.set_burst_search); Simple mode hides the decay toggles and histogram display controls.
 
 ## 2026-11-23
 

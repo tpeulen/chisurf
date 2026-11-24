@@ -27,5 +27,6 @@ def test_simple_mode_hides_green_details_and_ranges_but_keeps_warnings(tmp_path,
             app.focus_dock(r_dock)
             ui.draw(1)
             drawn_rects.update(app.item_rects)
-        assert ranges<=drawn_rects
+        # no range panels in either mode: a plot's range is its own axis menu, pan and zoom
+        assert not ranges.intersection(drawn_rects)
     finally:app.close()
