@@ -36,9 +36,9 @@ and opens nothing. A tool that hands ndX a file or a table calls
 
 name = "Tools:Views:ndX"
 
-import chisurf as cs
+import logging
 
-log = cs.logging.info
+log = logging.getLogger(__name__).info
 
 
 def main(path=None) -> int:

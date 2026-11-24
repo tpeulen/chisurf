@@ -6,6 +6,31 @@ import sys
 from pathlib import Path
 
 
+def _dataset_label(address: str) -> str:
+    """A readable measurement and run name for a workspace dataset address."""
+    if not address:
+        return ""
+    parts = Path(address).parts
+    containers = [i for i, part in enumerate(parts)
+                  if part.lower().endswith(".pto") and not part.lower().endswith(".cs.pto")]
+    if containers:
+        index = containers[-1]
+        sample = Path(parts[index]).stem
+        member = "/".join(parts[index + 1:])
+        return f"{sample}: {member}" if member else sample
+    return Path(address).name or address
+
+
+class _DatasetTooltip:
+    """Read the address at draw time, including after an asynchronous load."""
+
+    def __init__(self, app):
+        self.app = app
+
+    def __str__(self):
+        return str(self.app.model.path or self.app.model.working_path or "No dataset loaded")
+
+
 class ChiSurfNdxSource:
     """The numeric data and calibration surface consumed by native ChiSurf tools."""
 
@@ -454,6 +479,7 @@ def make_app(session_autosave: bool = True, chisurf_rpc=None):
     # The dock layout is bound to ChiSurf's native-state store below
     # (attach_native_state), so no ndX layout store is passed here.
     app = NdxApp(session_autosave=session_autosave)
+    _open_another_ndx_for_a_second_file(app)
     from chisurf.plugins.ndxplorer.selection_provenance import (
         persist_burst_selection,
         register_burst_selection,
@@ -461,6 +487,17 @@ def make_app(session_autosave: bool = True, chisurf_rpc=None):
 
     app.persist_burst_selection = lambda **kwargs: persist_burst_selection(app, **kwargs)
     app.register_burst_selection = register_burst_selection
+    # A hosted view identifies its loaded dataset, not the import working
+    # directory (which may be an anonymous temporary project directory).
+    # Keep the address intact for the elided field's tooltip and provenance.
+    app.panel.fields["dataset_identifier"] = (
+        lambda: _dataset_label(str(app.model.path or app.model.working_path or "")),
+        lambda _value: None,
+    )
+    for name in ("plot_header", "plot_toolbar_full"):
+        field = app.specs[name]["sections"][0]["sections"][0]
+        field.update(attr="dataset_identifier", label="Dataset", read_only=True, elide="end",
+                     description=_DatasetTooltip(app))
     if chisurf_rpc is None:
         from chisurf.plugins.ndxplorer.rpc_bridge import make_inprocess_chisurf_client
 
@@ -640,6 +677,39 @@ def show_table_in_ndx(table, path=None) -> object:
     return app
 
 
+def _open_another_ndx_for_a_second_file(app) -> None:
+    """A file opened while this window already shows data goes to a new ndX window.
+
+    File > Open otherwise replaces the view. The shell's hand-off opens "ndX #2"
+    and delivers the path there. The same file stays in this window.
+    """
+    raw = app.open_path
+    busy = {"on": False}
+
+    def open_path(path: str) -> bool:
+        if busy["on"]:
+            return raw(path)
+        current = str(getattr(app.model, "path", "") or "")
+        try:
+            different = bool(current) and Path(current).resolve() != Path(path).resolve()
+        except OSError:
+            different = bool(current) and current != str(path)
+        if different and getattr(app.model, "has_data", False):
+            import chisurf as cs
+
+            window = getattr(cs, "cs", None)
+            if window is not None and hasattr(window, "hand_off"):
+                window.hand_off("ndxplorer", "open_path", {"path": str(path)}, new=True)
+                return True
+        busy["on"] = True
+        try:
+            return raw(path)
+        finally:
+            busy["on"] = False
+
+    app.open_path = open_path
+
+
 def receive_path(app, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``open_path``): open ``payload["path"]``.
 
@@ -670,8 +740,7 @@ def receive_table(app, payload: dict) -> None:
     table = payload["table"]
     source = table if isinstance(table, DataSource) else DataSource(table)
     app.model.set_source(source)
-    if payload.get("path"):
-        app.model.path = str(payload["path"])
+    app.model.path = str(payload.get("path") or "")
     app.data_changed()
     request = getattr(app, "request_frame", None)
     if callable(request):

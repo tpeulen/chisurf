@@ -64,6 +64,18 @@ def test_the_manifest_names_only_the_emtk_factory():
     assert 'if __name__ == "plugin"' not in source, "the package must not open a window"
 
 
+def test_hosted_ndx_identifies_the_dataset_in_both_plot_toolbars(make):
+    app = make(session_autosave=False)
+    for toolbar in ("plot_header", "plot_toolbar_full"):
+        field = app.specs[toolbar]["sections"][0]["sections"][0]
+        assert field["label"] == "Dataset" and field["attr"] == "dataset_identifier"
+        assert field["read_only"]
+    app.model.working_path = "/temporary/session"
+    app.model.path = "/temporary/session/sample.pto/burst-search"
+    assert app.panel.dataset_identifier == "sample: burst-search"
+    assert str(field["description"]) == "/temporary/session/sample.pto/burst-search"
+
+
 def test_the_menus_window_is_the_app_with_chisurfs_parts(make):
     """RPC client, session autosave and the Global View slot, published and withdrawn."""
     from ndxplorer.app.frame import NdxApp
@@ -128,6 +140,29 @@ def test_a_table_handed_over_is_shown(make, monkeypatch):
     source = DataSource.from_columns({"I_DD": [10.0, 20.0, 30.0], "I_DA": [4.0, 8.0, 3.0]})
     assert show_table_in_ndx(source) is app
     assert app.model.has_data and app.model.source.size == 3
+
+
+def test_a_second_file_opens_in_another_ndx_window(make, tmp_path, monkeypatch):
+    import chisurf
+
+    table = tmp_path / "bursts.csv"
+    table.write_text("I_DD,I_DA\n10,4\n20,8\n")
+    other = tmp_path / "other.csv"
+    other.write_text("I_DD,I_DA\n1,2\n")
+    app = make(session_autosave=False)
+    assert app.open_path(str(table))
+    calls = []
+
+    class Window:
+        def hand_off(self, *args, **kwargs):
+            calls.append((args, kwargs))
+
+    monkeypatch.setattr(chisurf, "cs", Window(), raising=False)
+    assert app.open_path(str(other)) is True
+    assert calls and calls[0][0][0] == "ndxplorer"
+    assert calls[0][1]["new"] is True
+    assert calls[0][0][2]["path"] == str(other)
+    assert str(app.model.path).endswith("bursts.csv")
 
 
 def test_a_path_handed_over_opens_in_the_open_app(make, tmp_path, monkeypatch):
@@ -352,3 +387,5 @@ def test_a_burst_run_of_the_workspace_opens_by_its_address(make, tmp_path, monke
             time.sleep(0.05)
         assert app.model.has_data, app.model.error
         assert app.model.source.size == 120
+        assert app.model.path == run.address
+        assert app.panel.dataset_identifier == f"{pathlib.Path(run.address).parent.stem}: {pathlib.Path(run.address).name}"
