@@ -222,6 +222,7 @@
             "fit_rows": {},
             "height": {},
             "hidden_when": {},
+            "highlight_attr": {},
             "key": {},
             "label": {},
             "link_key": {},
@@ -243,6 +244,7 @@
             "target": {},
             "title": {},
             "tooltip_key": {},
+            "tooltip_plot_call": {},
             "tree_key": {},
             "type": {},
             "visible": {},
@@ -287,6 +289,7 @@
             "plot",
             "progress",
             "row",
+            "splitter",
             "tab",
             "table",
             "tabs",
@@ -654,7 +657,9 @@
               },
               "choices": {},
               "descriptions": {},
+              "descriptions_source": {},
               "dock": {},
+              "enabled_source": {},
               "key": {},
               "name": {},
               "page": {},
@@ -1053,6 +1058,7 @@
               "expanded_attr": {},
               "fit_columns": {},
               "fit_rows": {},
+              "highlight_attr": {},
               "link_key": {},
               "log_x": {},
               "min_column_width": {},
@@ -1066,6 +1072,7 @@
               "sort": {},
               "status": {},
               "tooltip_key": {},
+              "tooltip_plot_call": {},
               "tree_key": {},
               "x_label": {},
               "y_label": {}
@@ -1834,6 +1841,7 @@
               "page": {},
               "panels": {},
               "tab": {},
+              "tooltip_source": {},
               "window": {},
               "data": {
                 "type": "boolean"
@@ -2374,6 +2382,7 @@
               },
               "height": {},
               "hidden_when": {},
+              "highlight_attr": {},
               "key": {},
               "label": {},
               "link_key": {},
@@ -2411,6 +2420,7 @@
               "target": {},
               "title": {},
               "tooltip_key": {},
+              "tooltip_plot_call": {},
               "tree_key": {},
               "visible": {},
               "visible_when": {},
@@ -2725,6 +2735,67 @@
           "if": {
             "properties": {
               "type": {
+                "const": "splitter"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "splitter"
+              },
+              "_comment": {
+                "type": "string"
+              },
+              "attr": {},
+              "between": {},
+              "description": {},
+              "dock": {},
+              "elide": {},
+              "hidden_when": {},
+              "key": {},
+              "label": {},
+              "min_chars": {},
+              "min_width": {},
+              "name": {},
+              "page": {},
+              "panels": {},
+              "tab": {},
+              "target": {},
+              "title": {},
+              "visible": {},
+              "weight": {},
+              "width": {},
+              "window": {},
+              "wrap_before": {},
+              "wrap_indent": {},
+              "data": {
+                "type": "boolean"
+              },
+              "equation": {
+                "type": "boolean"
+              },
+              "function": {
+                "type": "boolean"
+              },
+              "parametric": {
+                "type": "boolean"
+              },
+              "points": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "tab"
               }
             },
@@ -2935,6 +3006,7 @@
               "expanded_attr": {},
               "fit_columns": {},
               "fit_rows": {},
+              "highlight_attr": {},
               "key": {},
               "label": {},
               "link_key": {},
@@ -2953,6 +3025,7 @@
               "stretch": {},
               "tab": {},
               "tooltip_key": {},
+              "tooltip_plot_call": {},
               "tree_key": {},
               "window": {},
               "data": {
@@ -3987,6 +4060,8 @@
               },
               "choices": {},
               "descriptions": {},
+              "descriptions_source": {},
+              "enabled_source": {},
               "placeholder": {
                 "type": "string"
               },
@@ -4046,6 +4121,7 @@
               "expanded_attr": {},
               "fit_columns": {},
               "fit_rows": {},
+              "highlight_attr": {},
               "link_key": {},
               "log_x": {
                 "type": "boolean"
@@ -4065,6 +4141,7 @@
               "sort": {},
               "status": {},
               "tooltip_key": {},
+              "tooltip_plot_call": {},
               "tree_key": {},
               "x_label": {
                 "type": "string"
@@ -4127,6 +4204,7 @@
                 "type": "integer"
               },
               "is_html": {},
+              "tooltip_source": {},
               "include": {
                 "type": "string"
               },
@@ -4175,6 +4253,7 @@
                 "type": "boolean"
               },
               "text_source": {},
+              "between": {},
               "update_call": {
                 "type": "string"
               },
