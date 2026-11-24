@@ -520,7 +520,12 @@ def test_the_session_panel_collects_the_metadata(app):
     ui.draw(2)
     for attr in ("operator_name", "project_name", "sample_name", "experiment_type", "dye_names"):
         assert app.form.rects.get(attr), f"{attr} is not drawn (Session panel)"
+    assert not app.form.rects.get("transfer_status"), "no archive backend: no transfer line"
+    app.model.transfer_hook = lambda files, progress: None
+    app.form.rects.clear()
+    ui.draw(2)
     assert app.form.rects.get("transfer_status"), "the transfer line is not drawn"
+    app.model.transfer_hook = None
 
 
 def _one_recording(app, tmp_path, monkeypatch):

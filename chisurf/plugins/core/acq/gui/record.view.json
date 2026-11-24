@@ -57,12 +57,14 @@
             {
               "action": "use_measurement_settings",
               "label": "Use settings of this measurement",
-              "description": "Recover the settings of the chosen measurement from its file header. What the header did not record is listed in the tooltip of the line below."
+              "description": "Recover the settings of the chosen measurement from its file header. What the header did not record is listed in the tooltip of the line below.",
+              "hidden_when": {"attr": "measurement_buttons_hidden", "equals": true}
             },
             {
               "action": "use_proposed_windows",
               "label": "Use its windows",
-              "description": "Take the micro-time windows the measurement's laser program implies into the Experiment setup."
+              "description": "Take the micro-time windows the measurement's laser program implies into the Experiment setup.",
+              "hidden_when": {"attr": "proposed_windows_hidden", "equals": true}
             },
             {
               "action": "save_settings_as",
@@ -1372,7 +1374,7 @@
               "action": "start",
               "label": "Start",
               "icon": "▶",
-              "role": "primary",
+              "role": "success",
               "description": "Start measuring: photons are analysed live and written to the recording as they arrive."
             },
             {
@@ -1910,7 +1912,7 @@
               "action": "measure_points",
               "label": "Measure points",
               "icon": "🎯",
-              "role": "primary",
+              "role": "success",
               "description": "Park the focus on each point in turn and record it (one recording per point, in Datasets). The shutters open as for a run; Stop ends the sequence."
             },
             {

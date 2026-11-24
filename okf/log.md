@@ -30,7 +30,10 @@
 - 2026-11-24 acq perf: Record window paced (next_frame_in: 10/s in a run, 4/s idle, 30/s camera; was continuous -- idle PhAcq held 2.2 of the timeharp PC's 4 cores under llvmpipe), first-run imports and icon atlas warmed in a thread; emtk QuadPainter.polylines batches broken line strips (pol r(t) 24 ms/frame). Resume: okf/specs/live-recording.md item 0.
 - 2026-11-24 shell: the empty-session quit question names the app run alone with --app ("Quit PhAcq?", ChiMol's own), else "Quit ChiSurf?"; de/fr catalogues carry "Quit {app}?".
 - 2026-11-24 acq: the smFRET trace's stairs outline shares its stream's legend label, so a legend click hides the whole curve (it hid only the fill).
+- 2026-11-24 acq: less text on the Record form -- emtk info sections are one line (full text in the tooltip), empty panels lose their title, device/run-limit lines shortened, idle transfer line and inapplicable measurement buttons hidden; burst search & analysis is a Settings page (reachable in Simple mode).
+- 2026-11-24 acq: run bar colours say what a button does -- Start green, Pause amber, Stop red, the laser button red only while it emits; status text red while recording, amber in a test run or pause (emtk 0.1.51: warning role, small_button(role=)); chisurf's emtk minimum is 0.1.51.
 - Owner: 'fit2x is legacy, rename and clean up': chisurf mle/fit2x.py -> decay_mle.py (DecayMLE, DecayMLESettings, DecayMLEModel, DecayMLEResult, DecayMLEBatch), no old names; docs and OKF follow; tttrlib's Fit2x layer is the MLE decay models and its compatibility shim is removed (okf/subsystems/mle-lifetime-fitting.md).
+- 2026-11-24 chisurf-wide action colours: chisurf.emtk.action_colours installs an emtk role policy (0.1.52) -- labels starting with Start/Run/Measure/Fit/Compute/Simulate draw green, Pause amber, Stop/Delete/Remove/Clear red; explicit success/warning/danger/default kept. PhAcq's decay legend names each curve's detector inputs, 1-based (GVH (1), G|G (4,1)).
 
 ## 2026-11-23
 

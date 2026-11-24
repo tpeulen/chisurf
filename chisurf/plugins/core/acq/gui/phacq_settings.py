@@ -30,6 +30,7 @@ class SettingsPanel:
 
     CATEGORIES = (
         ("all", "All Settings", "View and edit all acquisition parameters together"),
+        ("analysis", "🔬 Burst search & analysis", "Burst search (minimum photons, sliding window), measurement type, ALEX period and the running trace"),
         ("tcspc", "📟 TCSPC Hardware", "Device index, routing mode, and reference clock"),
         ("lasers", "🔦 Lasers", "Every laser system connected to this computer; pick which one this session drives"),
         ("sync_inputs", "⚡ Sync & Inputs", "Laser sync trigger channel and detector stop channel CFD parameters"),
@@ -483,14 +484,17 @@ class SettingsPanel:
         # Right pane toolbar: Profiles/Document picker, Hardware presets, Status badges
         avail_w = im.get_content_region_avail()[0]
         self._draw_document_toolbar(avail_w)
-        im.spacing()
-        self._draw_presets_row(avail_w)
-        im.spacing()
-        self._draw_live_status_bar(avail_w)
+        if self.category != "analysis":   # hardware presets and sync status: hardware pages only
+            im.spacing()
+            self._draw_presets_row(avail_w)
+            im.spacing()
+            self._draw_live_status_bar(avail_w)
         im.separator()
 
         # Draw active mode
-        if self.source_mode or self.category == "json":
+        if self.category == "analysis" and not self.source_mode:
+            self._draw_analysis_settings()
+        elif self.source_mode or self.category == "json":
             self._draw_json_editor(avail_w)
         elif not self._draw_device_settings(avail_w):
             self._draw_grouped_settings(avail_w)
@@ -666,6 +670,18 @@ class SettingsPanel:
         draw_sections(shown, form._params_group, state)
         app.form.rects.update(state.rects)
         return True
+
+    def _draw_analysis_settings(self) -> None:
+        """The burst search and live analysis: the Experiment setup panel of the Record form
+        (the same controls, bound to the same model), so they are reachable in Simple mode."""
+        app = self.app
+        panels = app._panels("analysis") if app is not None and hasattr(app, "_panels") else []
+        if not panels:
+            im.text_disabled(tr("No analysis settings."))
+            return
+        from emtk.view_form import draw_sections
+
+        draw_sections(panels, self.model, app.form, titles=False)
 
     def _draw_grouped_settings(self, width: float) -> None:
         data = self._build_grouped_data()

@@ -389,6 +389,17 @@ the **phasor** (g, s) of all micro times. Both are diagnostics for alignment and
 sample quality, not analyses — a phasor that drifts during a measurement is worth
 knowing about before the measurement ends.
 
+The burst search's three numbers — **Minimum photons**, **Window photons** and
+**Window time** — with the measurement type and the running trace's span are on
+the Settings page **Burst search & analysis** (the ⚙ button on the run bar, also
+in Simple mode). Forms show explanations as one line; the full text is the line's
+tooltip.
+
+The run bar's colours say what a button does: **Start** green, **Pause** amber,
+**Stop** red; the laser button is red only while the laser emits. The status
+text next to them is red while photons are recorded and amber during a test run
+or an analysis pause.
+
 **Correlation curve** — up to four live FCS curves. Each is a channel pair
 (*channel A*, *channel B* on the Correlation tab): the same channel twice is an autocorrelation, two
 different channels a cross-correlation with the lag running from the first to the

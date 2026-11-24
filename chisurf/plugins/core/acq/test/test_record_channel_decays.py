@@ -39,11 +39,13 @@ def test_decay_curves_per_input_or_per_detector():
             "decays": {"G|G": np.ones(500), "R|G": np.ones(500), "prompt G|G": np.ones(500)}}
     exp = Experiment(_timeharp_setup(), "pie")
     names = [n for n, _, _ in decay_curves(snap, exp)]
-    assert sorted(names) == ["GVH", "GVV", "RVH", "RVV", "input 5"]
-    assert [n for n, _, _ in decay_curves(snap, exp, per_channel=False)] == ["G|G", "R|G"]
+    # each curve names its detector inputs, 1-based as the device numbers them
+    assert sorted(names) == ["GVH (1)", "GVV (4)", "RVH (2)", "RVV (3)", "input 6"]
+    assert [n for n, _, _ in decay_curves(snap, exp, per_channel=False)] == ["G|G (4,1)",
+                                                                          "R|G (3,2)"]
     # burst photons are kept per detector only
     snap["burst_decays"] = {"G|G": np.ones(500)}
-    assert [n for n, _, _ in decay_curves(snap, exp, bursts_only=True)] == ["G|G"]
+    assert [n for n, _, _ in decay_curves(snap, exp, bursts_only=True)] == ["G|G (4,1)"]
 
 
 def test_a_run_keeps_every_input_s_decay_and_draws_it_in_ns(tmp_path, monkeypatch):
@@ -64,7 +66,7 @@ def test_a_run_keeps_every_input_s_decay_and_draws_it_in_ns(tmp_path, monkeypatc
         app.focus_dock("plot_decays")
         ui.draw(3)
         strings = ui.strings()
-        assert "time (ns)" in strings and "G" in strings and "R" in strings
+        assert "time (ns)" in strings and "G (1)" in strings and "R (2)" in strings
         model.stop()
         end = time.monotonic() + 120
         while model.running and time.monotonic() < end:

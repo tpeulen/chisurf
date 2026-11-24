@@ -621,6 +621,16 @@ class LaserSettingsMixin:
             self._settings_rows = rows
         return self._settings_rows
 
+    @property
+    def measurement_buttons_hidden(self) -> bool:
+        """"Use settings of this measurement" only for a measurement picked under From."""
+        return self._picked()[0] != "photons"
+
+    @property
+    def proposed_windows_hidden(self) -> bool:
+        """"Use its windows" only once a measurement proposed windows."""
+        return not self.proposed_windows
+
     def _picked(self) -> tuple[str, str]:
         kind, _, address = str(self.settings_address).partition(":")
         return kind, address

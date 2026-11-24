@@ -2,6 +2,10 @@
 
 from typing import Any
 
+from chisurf.emtk.action_colours import install as _install_action_colours
+
+_install_action_colours()   # one colour per kind of action, in every tool
+
 
 def __getattr__(name: str) -> Any:
     """``chisurf.emtk.active_shell`` without importing the shell until it is asked for."""

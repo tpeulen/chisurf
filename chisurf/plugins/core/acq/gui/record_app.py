@@ -472,9 +472,8 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         notes = devices.apply_settings(dev, self.device_values) if self.device_values else []
         self._device_form_from_device()
         info = dev.information()
-        self.device_text = tr("{name}, {n} inputs.").format(
-            name=devices.device_label(dev), n=info.number_of_channels
-        )
+        # the name is the Device choice above: the line says what changed (connected) and how
+        self.device_text = tr("Connected, {n} inputs.").format(n=info.number_of_channels)
         if notes:
             self.device_text += " " + tr("Not applied: {notes}").format(notes="; ".join(notes))
         self._update_rates(force=True)
@@ -680,7 +679,7 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
             text = ", ".join(f"{n} {r / 1e3:.1f} kHz" for n, r in zip(names, rates))
         else:  # sync, then the inputs
             inputs = ", ".join(f"{i + 1}: {r / 1e3:.1f} kHz" for i, r in enumerate(rates[1:]))
-            text = tr("sync {sync:.2f} MHz; inputs {rates}").format(
+            text = tr("sync {sync:.2f} MHz. Inputs {rates}").format(
                 sync=rates[0] / 1e6, rates=inputs
             )
         self.device_text = f"{head} — {text}"
@@ -1243,7 +1242,7 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         except (ValueError,TypeError):
             hours=0.
         if np.isfinite(hours) and hours>0:
-            return tr('This backend supports one acquisition of up to {hours:g} h. An unchecked run uses that maximum; it is not unlimited. No timer restarts or timestamp splices are performed.').format(hours=hours)
+            return tr('Runs up to {hours:g} h. An unchecked run uses that maximum; it is not unlimited. No timer restarts or timestamp splices are performed.').format(hours=hours)
         try:
             info = dev.information()
             features = {str(f) for f in getattr(info, "features", ()) or ()}
@@ -1253,13 +1252,13 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         driver = str(getattr(dev, "phacq_driver", "") or "")
         if "pqusb" in features or driver == "pqusb" or model == "HydraHarp 400":
             return tr(
-                "This unit's pqusb backend measures a fixed time (an unchecked run gets 1 h, "
-                "then the hardware stops itself): it is not unlimited. Tick Stop after for a "
-                "chosen length, or stop the run yourself before the hour ends."
+                "An unchecked run stops after 1 h. This unit's pqusb backend measures a fixed "
+                "time: it is not unlimited. Tick Stop after for a chosen length, or stop the run "
+                "yourself before the hour ends."
             )
         return tr(
-            "No backend here demonstrates a truly unlimited acquisition: an unchecked run may "
-            "end on the hardware's own timer. Tick Stop after for a guaranteed length."
+            "An unchecked run may end on the hardware's timer. No backend here demonstrates a "
+            "truly unlimited acquisition. Tick Stop after for a guaranteed length."
         )
 
     @property
@@ -2339,19 +2338,29 @@ def decay_curves(snap: dict, exp: Experiment | None, *, per_channel: bool = True
     takes). Otherwise the analyzer's detectors (each the sum of its channels). Burst photons
     exist per detector only, so *bursts_only* always gives the detectors.
     """
-    from chisurf.plugins.core.acq.live.setups import channel_names
+    from chisurf.plugins.core.acq.live.setups import channel_names, unwrap
+
+    # the detector inputs behind each curve, 1-based as the device numbers its inputs:
+    # "GVH (1)", a detector summing two inputs "G|G (1,4)"
+    def inputs(chs) -> str:
+        return "(" + ",".join(str(int(c) + 1) for c in chs) + ")" if chs else ""
 
     channels = snap.get("channel_decays") or {}
     if per_channel and channels and not bursts_only:
         names = channel_names(exp.setup if exp is not None else None)
         out = []
         for k, ch in enumerate(sorted(channels, key=lambda c: (c not in names, names.get(c, ""), c))):
-            name = names.get(ch, f"input {ch}")
-            out.append((name, np.asarray(channels[ch], dtype=float), _channel_colour(name, k)))
+            name = names.get(ch)
+            label = f"{name} {inputs([ch])}" if name else f"input {int(ch) + 1}"
+            out.append((label, np.asarray(channels[ch], dtype=float),
+                        _channel_colour(name or label, k)))
         return out
     decays = snap.get("burst_decays" if bursts_only else "decays") or {}
     detectors = [n for n in decays if " " not in n]  # all micro times, per detector
-    return [(n, np.asarray(decays[n], dtype=float), _COLOURS[k % len(_COLOURS)])
+    setup = unwrap((exp.setup if exp is not None else None) or {})
+    chs = {n: (d or {}).get("chs") or [] for n, d in (setup.get("detectors") or {}).items()}
+    return [(f"{n} {inputs(chs[n])}".strip() if chs.get(n) else n,
+             np.asarray(decays[n], dtype=float), _COLOURS[k % len(_COLOURS)])
             for k, n in enumerate(detectors)]
 
 
@@ -2401,6 +2410,18 @@ def _plot_decays(snap: dict, exp: Experiment | None, size, n_micro: int = 0,
             implot.set_next_line_style(_DETECTED_EDGE)
             implot.plot_inf_lines(tr("detected"), np.asarray(edges, dtype=float))
         implot.end_plot()
+
+
+def _status_colour(model) -> tuple | None:
+    """The run bar's status text: red while photons are recorded, amber while a test run goes
+    on or the analysis is paused, the theme's text colour otherwise (Ready, Stopped)."""
+    if not getattr(model, "running", False):
+        return None
+    session = getattr(model, "session", None)
+    paused = getattr(session, "_pause_requested", None)
+    if getattr(model, "test_mode", False) or (paused is not None and paused.is_set()):
+        return _LIGHT_COLOURS["amber"]
+    return _LIGHT_COLOURS["red"]
 
 
 _LIGHT_COLOURS = {
@@ -3329,13 +3350,14 @@ class RecordApp(ImApp):
         )  # fmt: skip
         if im.begin("##record_run_bar", None, flags):
             for action, label, role, tip in (
-                ("start_pause", (tr("End pause") if self.model.session and getattr(self.model.session, "_pause_requested", None) and self.model.session._pause_requested.is_set() else tr("Pause analysis")) if self.model.running else f"▶ {tr('Start')}", "primary", tr("Start recording or mark an analysis pause. Raw photons continue; analysis remains incomplete until a new run.")),
+                # colour by what the button does: Start green, Pause amber, Stop red
+                ("start_pause", (tr("End pause") if self.model.session and getattr(self.model.session, "_pause_requested", None) and self.model.session._pause_requested.is_set() else tr("Pause analysis")) if self.model.running else f"▶ {tr('Start')}", "warning" if self.model.running else "success", tr("Start recording or mark an analysis pause. Raw photons continue; analysis remains incomplete until a new run.")),
                 ("stop", f"⏹ {tr('Stop')}", "danger", tr("Stop measuring.")),
             ):
                 enabled = model.enabled(action)
                 if not enabled:
                     im.begin_disabled()
-                if im.small_button(f"{label}##bar_{action}"):
+                if im.small_button(f"{label}##bar_{action}", role=role if enabled else None):
                     getattr(model, action)()
                     self.tour.notify_used(action)
                 self.form.rects[action] = im.get_current_context().get_item_rect()
@@ -3347,21 +3369,26 @@ class RecordApp(ImApp):
             # the recording's clock (photons received and written), not the live analysis': an
             # analysis that catches up after a hiccup must not make the run look stopped
             elapsed = float(snap.get("received_elapsed_s") or snap.get("elapsed_s", 0.0))
+            colour = _status_colour(model)
+            if colour is not None:
+                im.push_style_color(im.Col.TEXT, colour)
             im.text(f"{model.status_text} · {elapsed:.1f} s")
+            if colour is not None:
+                im.pop_style_color()
             im.set_item_tooltip(model.status_detail)
             im.same_line()
-            # one laser button: red Laser off while it emits, green Laser on otherwise
+            # one laser button: red Laser off while it emits; neutral Laser on otherwise (green is
+            # Start's -- a second green read as a second start button)
             emitting = model._emission_on
             can = model.enabled("laser_toggle")
-            im.push_style_color(im.Col.BUTTON, _LIGHT_COLOURS["red" if emitting else "green"])
             if not can:
                 im.begin_disabled()
-            if im.small_button(f"⏻ {model.laser_toggle_label()}##bar_laser_toggle"):
+            if im.small_button(f"⏻ {model.laser_toggle_label()}##bar_laser_toggle",
+                               role="danger" if emitting else None):
                 model.laser_toggle()
                 self.tour.notify_used("laser_off")
             if not can:
                 im.end_disabled()
-            im.pop_style_color()
             im.set_item_tooltip(
                 tr("Switch every laser output off now (always available).") if emitting else
                 tr("Switch the laser's emission on (after its program is applied)."))
@@ -4206,7 +4233,10 @@ class RecordApp(ImApp):
 
     def _draw_transfer_status(self, section, model: RecordModel, state: FormState,
                               width: float) -> None:
-        """The archive transfer's state for this session's recordings."""
+        """The archive transfer's state for this session's recordings (nothing without a backend:
+        "recordings stay in place" is the default and needs no line on the form)."""
+        if getattr(model, "transfer_hook", None) is None:
+            return
         top = im.get_cursor_screen_pos()
         _short_line(model.transfer_status,
                     tr("The registered backend copies the session's recordings to the archive; "
