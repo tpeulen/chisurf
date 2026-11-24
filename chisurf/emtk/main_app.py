@@ -1442,8 +1442,8 @@ class EmtkShellApp(ImApp):
         def is_checked(name: str) -> bool:
             stem = pathlib.Path(name).stem
             curr_theme = theme.current_theme()
-            if curr_theme == stem or curr_theme == name:
-                return True
+            if curr_theme in {pathlib.Path(style).stem for style in styles}:
+                return curr_theme == stem
             curr_sheet = str((cs_settings.get("gui") or {}).get("style_sheet") or "")
             if curr_sheet == name or curr_sheet == stem or pathlib.Path(curr_sheet).stem == stem:
                 return True
@@ -1476,8 +1476,6 @@ class EmtkShellApp(ImApp):
             ),
             checked=blur_on,
         )
-        # The shell's session menus are flat: one checked entry per theme
-        # (emtk's palette sets — "dark", "light"), no submenu layer.
         return [
             MenuAction(
                 f"style_{pathlib.Path(name).stem}",
@@ -1717,6 +1715,7 @@ class EmtkShellApp(ImApp):
                 project.can_redo,
             ),
         ]
+        theme_actions = self._theme_actions()
         settings_menu = [
             MenuAction(
                 "settings_edit",
@@ -1727,15 +1726,12 @@ class EmtkShellApp(ImApp):
                 tr("Open the settings editor."),
                 lambda: "setup" in self.by_id,
             ),
-            *self._theme_actions(),
             MenuAction(
-                "fret_rda_axis",
-                tr("FRET RDA axis…"),
-                project.rda_axis,
-                "",
-                "",
-                tr("The distance grid FRET models use."),
+                "styles", tr("Themes"), lambda: None,
+                description=tr("Choose the application theme."),
+                children=tuple(a for a in theme_actions if a.key != "style_modal_blur"),
             ),
+            *[a for a in theme_actions if a.key == "style_modal_blur"],
             MenuAction(
                 "data_loading",
                 tr("Data loading…"),

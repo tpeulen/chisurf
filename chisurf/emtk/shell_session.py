@@ -285,8 +285,7 @@ class MenuAction:
     description: str = ""
     enabled: Callable[[], bool] = field(default=lambda: True)
     checked: Callable[[], bool] | None = None
-    #: nested items when this entry opens a submenu; the session menus stay flat,
-    #: but the drawer reads this for any producer that nests (defaults to none).
+    #: Nested items when this entry opens a submenu.
     children: tuple[MenuAction, ...] = ()
 
 

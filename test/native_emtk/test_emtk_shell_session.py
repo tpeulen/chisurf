@@ -158,6 +158,33 @@ def test_every_session_menu_item_is_drawn(shell):
         driver.frame(2)
 
 
+def test_themes_are_in_a_submenu_and_keep_their_selection(shell, monkeypatch):
+    from emtk import theme
+    from chisurf.core.settings import theme as stored_theme
+
+    chosen = []
+    monkeypatch.setattr(stored_theme, "choose", lambda name, **_kwargs: chosen.append(name))
+    menu = dict(shell.session_menus())["Settings"]
+    themes = next(action for action in menu if action.key == "styles")
+    assert themes.children and all(action.key.startswith("style_") for action in themes.children)
+    monkeypatch.setattr(theme, "current_theme", lambda: "dark")
+    assert [action.key for action in themes.children if action.checked()] == ["style_dark"]
+    assert not any(action.key.startswith("style_") and action.key != "style_modal_blur" for action in menu)
+    driver = Driver(shell, size=(1400, 900))
+    driver.frame(2)
+    driver.click("menu.Settings")
+    driver.frame(2)
+    assert themes.label in driver.painter.strings
+    assert themes.children[0].label not in driver.painter.strings
+    driver.click("menu.styles")
+    driver.frame(2)
+    assert themes.children[0].label in driver.painter.strings
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    driver.screenshot(SHOTS / "emtk_shell_themes_submenu.png")
+    driver.click(f"menu.{themes.children[0].key}")
+    assert chosen
+
+
 def test_the_project_dialogs_draw_their_controls(shell, monkeypatch):
     """The database save form, the collision question and the three guard questions draw their fields and answers."""
     from emtk.view_form import FormState  # noqa: F401 - the form is drawn by the shell

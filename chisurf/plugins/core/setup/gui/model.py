@@ -59,6 +59,15 @@ PANELS = [
         icon="🔤",
     ),
     Panel(
+        "fret_rda",
+        "FRET distance axis",
+        None,
+        "settings_chisurf.yaml",
+        "Distance grid used by FRET models.",
+        entry="chisurf.plugins.core.setup.gui.rda_app:make_app",
+        icon="📏",
+    ),
+    Panel(
         "acq",
         "Acquisition",
         None,
