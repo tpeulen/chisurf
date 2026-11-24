@@ -44,6 +44,23 @@ def test_cell_text_keeps_whole_numbers_whole():
     assert _cell_text("m000.spc") == "m000.spc"
 
 
+def test_display_rows_are_cached_and_follow_the_current_table(monkeypatch):
+    from chisurf.plugins.burst.burst_selection.gui import model as selection
+
+    model = object.__new__(selection.BurstSelectionModel)
+    frame = {"First Photon": np.arange(12), "Last Photon": np.arange(12) + 1}
+    model.display_frame = frame
+    calls = []
+    monkeypatch.setattr(selection, "_display_rows_frame", lambda value: calls.append(value) or value)
+    first = model.burst_rows(limit=3)
+    assert len(first) == 3 and first[2]["First Photon"] == "2"
+    assert model.burst_rows(limit=3) is first
+    assert len(calls) == 1
+    model.display_frame = {"First Photon": np.array([99]), "Last Photon": np.array([100])}
+    assert model.burst_rows(limit=3)[0]["First Photon"] == "99"
+    assert len(calls) == 2
+
+
 def test_the_bursts_table_lists_photon_indices_in_full(tmp_path, monkeypatch):
     monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path / "settings"))
     monkeypatch.setenv("MMFDB_SETTINGS_DIR", str(tmp_path / "mmfdb"))

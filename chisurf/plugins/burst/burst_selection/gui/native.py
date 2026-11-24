@@ -41,7 +41,7 @@ from chisurf.plugins.emtk_layout import (
     window_size,
 )
 
-from .model import BurstSelectionModel
+from .model import ALL, BurstSelectionModel
 from .speculative import SpeculativeSearch
 
 #: The parameters of each burst search that Simple mode shows (the rest are Advanced, folded
@@ -122,11 +122,11 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
     """
 
     DIALOGS = {
-        "export_cif": ("Export as flrCIF", "save"),
+        "export_cif": ("Export burst CIF", "save"),
         "save_settings": ("Save Burst Selection settings", "save"),
     }
     FILTERS = {
-        "export_cif": [("flrCIF", ["*.cif", "*.mmcif"]), ("All files", ["*"])],
+        "export_cif": [("BinaryCIF", ["*.bcif"]), ("mmCIF", ["*.cif", "*.mmcif"])],
         "save_settings": [("JSON", ["*.json"])],
     }
 
@@ -196,6 +196,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         self.output_sections = _sections(spec, "Output")
         self.search_sections = _sections(spec, "Burst search")
         self.filter_sections = _sections(spec, "Channel selection", "Macro time interval", "Filter")
+        self.filter_sections = _without(self.filter_sections, "detector")
         #: The visible window and what the plots draw: above the plots, in every mode.
         self.display_sections = _sections(spec, "Display")
         _stretch_sliders(self.display_sections)  # the window's start takes the width there is
@@ -720,15 +721,15 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
                     "tip": "Filter the visible window again and redraw the plots.",
                 },
                 {
-                    "label": "Export flrCIF",
+                    "label": "Export burst CIF",
                     "key": "export_cif",
                     "enabled": shown,
-                    "tip": "Write the displayed table and the metadata as flrCIF.",
+                    "tip": "Export burst data and provenance as MMFDB dictionary-based mmCIF or BinaryCIF.",
                 },
                 {
                     "label": "Metadata",
                     "key": "metadata",
-                    "tip": "Edit the analysis metadata written with the flrCIF export.",
+                    "tip": "Edit the analysis metadata written with the burst CIF export.",
                 },
                 {
                     "label": "Open in ndX",
@@ -790,6 +791,13 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         # times the searches keep in seconds are shown in µs / ms / s (0.5 ms, not 0.0005)
         params, factors = scaled_sections(m.search_sections(), m.search_schema())
         nested, nested_factors = scaled_sections(m.nested_sections(), m.nested_schema())
+        if m.algorithm == "coincident":
+            for item in params:
+                if item.get("attr") == "L":
+                    item["label"] = "Min coincident photons"
+            for item in nested:
+                if item.get("attr") == "L":
+                    item["label"] = "Min photons per detector"
         static = self.search_sections + self.filter_sections
         if not self.labels.ready:
             self.labels.measure([f["label"] for f in labelled(static + params + nested)])
@@ -798,9 +806,13 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         self._search_line()
         im.begin_disabled(busy)
         draw_sections(self.search_sections, target, self.form)
+        self._detector_checkboxes(target)
         self.remember("search", None)
         if params:
             essential, more = self._split_search(params)
+            if m.algorithm == "coincident":
+                essential = [p for p in essential if p.get("attr") not in ("channel_groups", "min_groups")]
+                more = [p for p in more if p.get("attr") not in ("channel_groups", "min_groups")]
             search = ScaledParameters(m.search, factors)
             self._cusum_background()
             draw_sections(essential, search, self.search_form)
@@ -812,6 +824,10 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
                 self._background_hint()
         if nested:
             im.text(tr("Per-group search parameters"))
+            if self.pipeline and not getattr(m, "advanced", True):
+                inner = str(m.parameters.get("algorithm") or "")
+                names = ESSENTIAL_SEARCH_PARAMETERS.get(inner, tuple(p.get("attr") for p in nested[:3]))
+                nested = [p for p in nested if p.get("attr") in names]
             draw_sections(nested, ScaledParameters(m.inner_search, nested_factors), self.inner_search_form)
         for prefix, form in (("search", self.search_form), ("inner_search", self.inner_search_form)):
             for name, rect in form.rects.items():
@@ -832,6 +848,38 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             self.remember("save_defaults")
         draw_sections(self.filter_sections, target, self.form)
         im.end_disabled()
+
+    def _detector_checkboxes(self, model) -> None:
+        """Select search streams while keeping each detector's own PIE gate."""
+        im.text(tr("Search detectors"))
+        picked = model.selected_detectors
+        if picked is None and model.detector in model.detectors:
+            picked = [model.detector]
+        changed, value = im.checkbox("All##search-detectors", picked is None)
+        self.item_rects["detector.All"] = tuple(im.get_item_rect())
+        im.set_item_tooltip(tr("Use all photons. For DCBS, use the default G|G and R|G pair."))
+        if changed and value:
+            model.selected_detectors = None
+            model.detector = ALL
+            model.settings_changed()
+            self._used("detector")
+            picked = None
+        for name in model.detectors:
+            im.same_line()
+            changed, value = im.checkbox(f"{name}##search-detector-{name}", picked is not None and name in picked)
+            self.item_rects[f"detector.{name}"] = tuple(im.get_item_rect())
+            im.set_item_tooltip(str(tr("Include {detector} using its channels and PIE gate.")).format(detector=name))
+            if changed:
+                selected = [] if picked is None else list(picked)
+                if value and name not in selected:
+                    selected.append(name)
+                elif not value and name in selected:
+                    selected.remove(name)
+                model.selected_detectors = selected
+                model.detector = ALL
+                model.settings_changed()
+                self._used("detector")
+                picked = selected
 
     def _split_search(self, params: list[dict]) -> tuple[list[dict], list[dict]]:
         """The search's parameters Simple shows, and the rest (Advanced, folded)."""
@@ -1234,11 +1282,9 @@ def register_runs(model, sources: dict) -> None:
     the photon dataset (*sources*: ``{resolved path: dataset uid}``), read from that dataset's
     analysis container in the project (the run is not stored as a dataset; the container is its
     record). Burst Analysis' *More samples* registers its runs the same way."""
-    from chisurf.core.api import dataset_objects
     from chisurf.plugins.core.formats.classify import container_entries
     from chisurf.core.plugin.workspace_input import register_result
 
-    known = {str(getattr(d, "address", "")) for d in dataset_objects()}
     folders = model.container_dirs()
     for path in model.files:
         container = Path(folders[str(path)]) / f"{Path(path).stem}.pto"
@@ -1248,7 +1294,7 @@ def register_runs(model, sources: dict) -> None:
             runs = [a for kind, a in container_entries(container) if kind == "bursts"]
         except Exception:  # noqa: BLE001 - written either way; the row is a view of it
             continue
-        if runs and runs[-1] not in known:
+        if runs:
             register_result(
                 runs[-1], kind="bursts", result_of=(sources or {}).get(str(Path(path).resolve()), "")
             )

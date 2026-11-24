@@ -27,9 +27,16 @@ power and buffer conditions drift over a long acquisition; a fixed rate threshol
 silently changes what it selects as they do, and a background-relative one does
 not.
 
-In ALEX you can additionally demand a coincident rate rise in **both** excitation
-streams — a dual-channel search, which rejects singly-labelled species before
-they ever reach the histogram.
+**Search detectors** selects the photons that drive burst detection. Check one
+or several detectors; each uses its routing channels and its own PIE gate.
+**All** uses the full photon stream.
+The default minimum burst size is 60 photons, adjustable in the filter.
+
+**Dual-color burst search (DCBS)** requires overlapping bursts found
+independently in each checked detector. With **All** selected it uses G|G and
+R|G: donor and acceptor emission under donor excitation. It uses each detector's PIE gate, including when detectors share
+the same physical routing channel. The resulting burst spans retain photons
+from all channels for downstream analysis. Select at least two detectors.
 
 ## The setting people get wrong
 

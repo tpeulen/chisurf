@@ -119,6 +119,7 @@ def analyze_files_handler(
     mmfdb_session: SessionContext | None = None,
     progress_callback: Callable[[int, int, str], None] | None = None,
     in_process: object = None,
+    channel_settings: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run Burst Selection analysis over TTTR files.
 
@@ -171,6 +172,7 @@ def analyze_files_handler(
                 "filetype": filetype,
                 "windows": windows or {},
                 "detectors": detectors or {},
+                "channel_settings": channel_settings or {},
                 "settings": settings or {},
                 "output_dir": output_dir,
                 "container_dirs": container_dirs or {},
@@ -213,6 +215,7 @@ def store_results_handler(
     container_dirs: dict[str, str] | None = None,
     selected_setup: str | None = None,
     legacy_parameters: dict[str, Any] | None = None,
+    channel_settings: dict[str, Any] | None = None,
     **_ignored: Any,
 ) -> dict[str, Any]:
     """Write the bursts of a finished search that wrote nothing into the containers.
@@ -238,6 +241,7 @@ def store_results_handler(
                 "filetype": filetype,
                 "windows": windows or {},
                 "detectors": detectors or {},
+                "channel_settings": channel_settings or {},
                 "settings": settings or {},
                 "output_dir": output_dir,
                 "container_dirs": container_dirs or {},

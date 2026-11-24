@@ -54,6 +54,80 @@ def test_the_defaults_are_the_photon_filter_pages(model):  # noqa: F811
         assert retired not in labels, retired
 
 
+def test_detector_selection_keeps_its_pie_gate(model):
+    model.detectors = {
+        "G|G": {"chs": [0], "micro_time_ranges": [[10, 100]]},
+        "R|G": {"chs": [1], "micro_time_ranges": [[10, 100]]},
+        "R|R": {"chs": [1], "micro_time_ranges": [[100, 200]]},
+    }
+    model.window = "All"
+    model.detector = "R|G"
+    assert model.analysis_settings().photon_filter.channels == [1]
+    assert model.analysis_settings().photon_filter.microtime_ranges == [(10, 100)]
+    model.detector = "R|R"
+    assert model.analysis_settings().photon_filter.microtime_ranges == [(100, 200)]
+    model.detector = "All"
+    assert model.analysis_settings().photon_filter.microtime_ranges == []
+    model.detector = "R|G"
+    model.windows = {"late": [150, 180]}
+    model.window = "late"
+    assert model.analysis_settings().photon_filter.microtime_ranges == [(0, 0)]
+
+
+def test_dcbs_uses_donor_excitation_detectors_in_both_modes(model):
+    import tttrlib
+    from chisurf.plugins.burst.burst_selection.api.selection import apply_photon_filters
+
+    model.detectors = {
+        "G|G": {"chs": [0], "micro_time_ranges": [[0, 50]]},
+        "R|G": {"chs": [0], "micro_time_ranges": [[50, 100]]},
+        "R|R": {"chs": [0], "micro_time_ranges": [[100, 150]]},
+    }
+    model.detector = "R|R"
+    model.set_algorithm("coincident")
+    assert model.detector == "All"
+    model.parameters.update(algorithm="sliding_window", min_groups=2, L=5,
+                            parameters={"L": 5, "m": 5, "T": .0001})
+    ticks = np.r_[np.arange(80), 100000 + np.arange(40)].astype(np.uint64)
+    micro = np.r_[np.where(np.arange(80) % 2, 80, 10), np.full(40, 10)].astype(np.uint16)
+    tttr = tttrlib.TTTR(ticks, micro, np.zeros(len(ticks), np.int8), np.zeros(len(ticks), np.int8))
+    tttr.header.set_macro_time_resolution(1e-6)
+    masks = []
+    for advanced in (False, True):
+        model.advanced = advanced
+        settings = model.analysis_settings()
+        assert set(settings.photon_filter.tttrlib_search.parameters["_detectors"]) == {"G|G", "R|G"}
+        masks.append(apply_photon_filters(tttr, settings.photon_filter))
+    np.testing.assert_array_equal(*masks)
+    assert np.any(masks[0][:80]) and not np.any(masks[0][80:])
+    model.selected_detectors = ["R|G", "R|R"]
+    params = model.analysis_settings().photon_filter.tttrlib_search.parameters
+    assert set(params["_detectors"]) == {"R|G", "R|R"}
+    assert params["min_groups"] == 2
+    model.selected_detectors = ["G|G", "R|G", "R|R"]
+    assert model.analysis_settings().photon_filter.tttrlib_search.parameters["min_groups"] == 3
+
+
+def test_multiple_detectors_keep_each_gate_and_round_trip(model):
+    import tttrlib
+    from chisurf.core.fluorescence.burst.tttrlib_search import _detector_mask
+    model.detectors = {"G|G": {"chs": [0], "micro_time_ranges": [[0, 50]]},
+                       "R|G": {"chs": [1], "micro_time_ranges": [[0, 50]]},
+                       "R|R": {"chs": [1], "micro_time_ranges": [[50, 100]]}}
+    model.detector = "All"
+    model.selected_detectors = ["G|G", "R|R"]
+    selected = model.analysis_settings().photon_filter.tttrlib_search.parameters["_detectors"]
+    assert selected == {"G|G": {"chs": [0], "micro_time_ranges": [[0, 50]]},
+                        "R|R": {"chs": [1], "micro_time_ranges": [[50, 100]]}}
+    photons = tttrlib.TTTR(np.arange(4, dtype=np.uint64), np.array([10, 70, 10, 70], np.uint16),
+                           np.array([0, 0, 1, 1], np.int8), np.zeros(4, np.int8))
+    assert _detector_mask(photons, selected).tolist() == [True, False, False, True]
+    saved = model.export_settings()
+    model.selected_detectors = None
+    model.import_settings(saved)
+    assert model.selected_detectors == ["G|G", "R|R"]
+
+
 # --- the filter settings reach the analysis ----------------------------------------------------------------
 
 
@@ -128,7 +202,11 @@ def test_every_search_is_selectable_and_reported(model):  # noqa: F811
         assert model.algorithm == name
         s = model.analysis_settings().photon_filter
         assert s.used_filter.value == "tttrlib" and s.tttrlib_search.algorithm == name
-        assert s.tttrlib_search.parameters == model.parameters
+        if name == "coincident":
+            assert set(s.tttrlib_search.parameters["_detectors"]) == {"G|G", "R|G"}
+            assert s.tttrlib_search.parameters["min_groups"] == 2
+        else:
+            assert s.tttrlib_search.parameters == model.parameters
         assert model.search_summary() is not None
     assert "bocpd" in dict(model.algorithm_options())
     with_unknown = model.algorithm
@@ -503,6 +581,28 @@ def test_the_count_rate_trace_draws_all_before_selected_and_respects_the_toggles
     assert _Trace.calls == [[2]]
 
 
+def test_slider_uses_completed_search_outside_old_diagnostic_window(model, monkeypatch):
+    from chisurf.core.datastore import store_from_arrays
+
+    _diagnostic(model, _Trace(), [True, True, False, False, False])
+    model.files = [Path("x.spc")]
+    model.active_index = 0
+    model.frames_by_file[str(model.files[0])] = store_from_arrays({
+        "First Photon": np.array([0, 3]), "Last Photon": np.array([1, 4]),
+        "Number of Photons": np.array([2, 2]),
+    })
+    model.trace_bin_ms = 0.25
+    window = type("Client", (), {"_window_indices": staticmethod(lambda *a, **k: (2, 5))})()
+    monkeypatch.setattr(type(model), "client", property(lambda self: window))
+    _Trace.calls.clear()
+    curves = model.trace_curves()
+    assert "selected" in curves
+    assert _Trace.calls[-1] == [3, 4]
+    starts, stops = model.burst_spans()
+    assert starts.tolist() == pytest.approx([0.003])
+    assert stops.tolist() == pytest.approx([0.004])
+
+
 def test_the_dt_curves_are_thinned_for_a_large_measurement(model, monkeypatch):  # noqa: F811
     """A merged multi-file .pto can hand the plots millions of photons at once.
 
@@ -540,8 +640,8 @@ def test_the_decay_curves_compute_only_the_enabled_layers(model):  # noqa: F811
             self.header = _Header()
             self.macro_times = np.arange(3)
 
-        def __getitem__(self, _indices):
-            return _Decay("selected")
+        def __getitem__(self, indices):
+            return _Decay("all" if list(indices) == [0, 1, 2] else "selected")
 
         def get_microtime_histogram(self, coarse):
             assert coarse == 2
@@ -558,6 +658,61 @@ def test_the_decay_curves_compute_only_the_enabled_layers(model):  # noqa: F811
     # the trailing empty bins are cut, and the axis is in ns
     x, y = model.decay_curves()["all"]
     assert y.tolist() == [1.0] and x.tolist() == [1.0e9]
+
+
+def test_time_slider_updates_dt_and_decay_from_completed_bursts(model, monkeypatch):
+    from chisurf.core.datastore import store_from_arrays
+
+    class Photons:
+        header = _Header(0.001)
+        macro_times = np.arange(6)
+
+        def __getitem__(self, indices):
+            values = np.asarray(indices)
+            class Slice:
+                def get_microtime_histogram(self, coarse):
+                    return np.bincount(values, minlength=6), np.arange(6) * 1e-9
+            return Slice()
+
+    _diagnostic(model, Photons(), [True, True, False, False, False, False])
+    model.files = [Path("x.spc")]
+    model.frames_by_file[str(model.files[0])] = store_from_arrays({
+        "First Photon": np.array([0, 4]), "Last Photon": np.array([1, 5]),
+        "Number of Photons": np.array([2, 2]),
+    })
+    window = type("Client", (), {"_window_indices": staticmethod(lambda _tttr, _length, start: (0, 3) if start == 0 else (3, 6))})()
+    monkeypatch.setattr(type(model), "client", property(lambda self: window))
+    model.window_start_s = 0
+    assert model.decay_curves()["all"][1].tolist() == [1, 1, 1]
+    model.window_start_s = 1
+    assert model.decay_curves()["all"][1].tolist() == [0, 0, 0, 1, 1, 1]
+    assert model.decay_curves()["selected"][1].tolist() == [0, 0, 0, 0, 1, 1]
+    assert model.dt_curves()["selected"][0].tolist() == [4, 5]
+
+
+def test_slider_reuses_macro_times_and_limits_selection_to_visible_photons(model, monkeypatch):
+    class Photons:
+        header = _Header(0.001)
+        reads = 0
+
+        @property
+        def macro_times(self):
+            self.reads += 1
+            return np.arange(100_000)
+
+    photons = Photons()
+    _diagnostic(model, photons, np.ones(100_000, dtype=bool))
+    model.diagnostic["start_stop"] = np.array([[10_010, 10_030], [20_010, 20_030]])
+    window = type("Client", (), {"_window_indices": staticmethod(
+        lambda _tttr, _length, start: (10_000, 10_100) if start == 0 else (20_000, 20_100)
+    )})()
+    monkeypatch.setattr(type(model), "client", property(lambda self: window))
+    model.window_start_s = 0
+    assert model._burst_photon_mask(10_000, 10_100).sum() == 21
+    model.dt_curves()
+    model.window_start_s = 1
+    model.dt_curves()
+    assert photons.reads == 1
 
 
 def test_the_feature_list_survives_a_refresh_with_the_same_columns(model):  # noqa: F811

@@ -139,7 +139,7 @@ def photon_filter_settings_from_wizard(wizard_filter: Any) -> PhotonFilterSettin
 
     # Safe checks for CUSUM settings
     cusum_settings = CusumFilterSettings(
-        min_photons=int(getattr(wizard_filter, "min_ph", 50)),
+        min_photons=int(getattr(wizard_filter, "min_ph", 60)),
         background_rate=int(getattr(wizard_filter, "cusum_bg_rate", 2000)),
         sb_ratio=float(getattr(wizard_filter, "cusum_sb_ratio", 30.0)),
         alpha=float(getattr(wizard_filter, "cusum_alpha", 0.05)),

@@ -81,6 +81,26 @@ outside the bursts, without an IRF from the non-burst photons, without a referen
 setup's — the step says so in one warning line and the workflow records what was estimated.
 Theory: {ref}`concept-reference-dye-calibration`.
 
+### Choosing and checking a burst search
+
+In **2. Burst Selection**, check the detectors whose photons should drive the search. A detector
+uses the routing channels and excitation gate recorded in the setup; **All** searches the full
+stream. For a two-colour burst search, select **Coincident (multi-detector)** and at least two
+detectors: the resulting bursts require overlapping detections in those streams. The selected
+burst intervals retain the other channels for subsequent analysis.
+
+The search finds candidate intervals; the **Filter › Min photons** setting then limits which
+bursts are kept. The default is 60 photons. The search's own minimum and threshold control its
+sensitivity and are separate from that final size filter. CUSUM/SPRT compares an estimated
+background rate with a higher signal rate; increasing its signal/background ratio makes the
+search more selective. The proper settings depend on the sample and detector background.
+
+The search can run ahead while you adjust the workflow. Move **Start** or the time slider to
+inspect another part of the measurement. **Count rate**, **Inter-photon time**, and **Micro-time
+decay** use that visible time window; the orange trace shows photons in the selected bursts.
+Compare them with the blue trace before continuing. **Next** stores the accepted burst run in
+the measurement's `.pto`, together with its search settings and setup provenance.
+
 Python, headless:
 
 ```python
@@ -147,15 +167,14 @@ features, so there is no separate duration tab. A range set for another feature 
 data. The decay is binned as the setup reads the micro times (its micro-time binning); the
 histogram's **Bins** sit in the **Histogram** panel.
 
-The **Burst Selection** tab lists the inputs and says where results go. The destination
-follows the input: vendor files get a `bi4_bur/` folder beside them
-(*Results go to: a bi4_bur/ folder beside each file*), a `.pto` keeps its bursts
-inside. The ten files above gave 1130 bursts from 1 791 775 photons (264 806
+The **Burst Selection** tab lists the inputs and says where results go. Burst runs are stored
+inside each measurement's `.pto`; the legacy `bi4_bur/` layout is an explicit export.
+The ten files above gave 1130 bursts from 1 791 775 photons (264 806
 selected) in `sliding_window_All 0.1500#60/`; `m000.spc` alone gives 71 bursts
 (mean 4.28 ms, 211 photons). **Summary** shows the figures of the run; on the right, **Bursts** is the
 per-burst table, **Histogram** a feature histogram with an optional GMM,
 **Scatter** two features against each other, and **Count rate**,
-**Inter-photon time**, **Micro-time decay** and **Burst duration** are the
+**Inter-photon time** and **Micro-time decay** are the
 diagnostics.
 
 ```{figure} figures/13_burst_selection_mcs.png

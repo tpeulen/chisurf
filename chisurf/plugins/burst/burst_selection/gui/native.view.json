@@ -189,7 +189,7 @@
           "attr": "detector",
           "label": "Detector",
           "options_source": "detector_options",
-          "description": "Search only the routing channels of this detector. All: every photon."
+          "description": "Search this detector's routing channels and micro-time gate. All: every photon."
         },
         {
           "type": "info",
@@ -201,7 +201,7 @@
           "attr": "window",
           "label": "Micro-time window",
           "options_source": "window_options",
-          "description": "Search only photons inside this PIE window. All: the full decay."
+          "description": "Search only photons inside this PIE window. All: the full decay. DCBS uses each checked detector's gate."
         },
         {
           "type": "info",
@@ -330,7 +330,7 @@
         {
           "type": "value",
           "attr": "min_photons",
-          "label": "Min photons",
+          "label": "Min photons per burst",
           "kind": "int",
           "minimum": 2,
           "maximum": 1000000,

@@ -237,7 +237,23 @@ def test_preview_then_plots_histogram_gmm_and_exports(model, tmp_path):
     model.set_metadata("pH", "7.4")
     cif = model.export_flr_cif(tmp_path / "out.cif")
     text = cif.read_text()
-    assert "_pH 7.4" in text and "loop_" in text
+    from mmfdb.schema.cif_validate import validate_cif
+
+    assert "_mmfdb_burst.first_photon" in text and '"pH":"7.4"' in text
+    assert validate_cif(text) == []
+    if model.detectors:
+        assert "_mmfdb_setup_detector_channel.name" in text
+        assert "_mmfdb_setup_detector_channel.channels" in text
+    from chisurf.plugins.core.formats.fluorescence.burst_bcif import read_burst_bcif
+
+    bcif = model.export_flr_cif(tmp_path / "out.bcif")
+    _, provenance = read_burst_bcif(bcif)
+    assert [entry["path"] for entry in provenance["source_files"]] == [str(p) for p in model.files]
+    import hashlib
+    for entry in provenance["source_files"]:
+        source = Path(entry["path"])
+        if source.is_file():
+            assert entry["sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
     from chisurf.plugins.core.formats.address import container_of
 
     assert model.output_path() and container_of(model.output_path()).is_file()

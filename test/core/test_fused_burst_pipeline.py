@@ -67,6 +67,12 @@ def _stream(seed=3, n_bursts=250):
     return tttr
 
 
+def test_fused_sliding_search_does_not_ignore_detector_scope():
+    settings = _settings("sliding_window")
+    settings.photon_filter.tttrlib_search.parameters["_detectors"] = {"G|G": DETECTORS["G|G"]}
+    assert fused_pipeline.search_config(_stream(n_bursts=2), settings, DETECTORS, WINDOWS) is None
+
+
 def _settings(algorithm="cusum_sprt"):
     from chisurf.plugins.burst.burst_selection.api.models import (
         AnalysisSettings,

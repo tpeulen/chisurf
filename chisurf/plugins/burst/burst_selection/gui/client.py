@@ -54,6 +54,7 @@ class BurstSelectionClient:
         settings: dict[str, Any] | None = None,
         windows: dict[str, list[int]] | None = None,
         detectors: dict[str, dict[str, Any]] | None = None,
+        channel_settings: dict[str, Any] | None = None,
         filetype: str | None = None,
         output_dir: str | Path | None = None,
         container_dirs: dict[str, str] | None = None,
@@ -124,6 +125,8 @@ class BurstSelectionClient:
             params["windows"] = windows
         if detectors is not None:
             params["detectors"] = detectors
+        if channel_settings is not None:
+            params["channel_settings"] = channel_settings
         if filetype is not None:
             params["filetype"] = filetype
         if output_dir is not None:
@@ -369,7 +372,7 @@ class BurstSelectionClient:
             return {}
 
     @staticmethod
-    def _window_indices(tttr, window_s: float | None, start_s: float = 0.0):
+    def _window_indices(tttr, window_s: float | None, start_s: float = 0.0, *, macro_times=None):
         """Photon indices of ``[start_s, start_s + window_s]``, or ``None``.
 
         ``None`` whenever the window covers the whole measurement anyway, so the
@@ -379,7 +382,7 @@ class BurstSelectionClient:
             return None
         import numpy as _np
 
-        macro_times = _np.asarray(tttr.macro_times)
+        macro_times = _np.asarray(tttr.macro_times if macro_times is None else macro_times)
         if macro_times.size == 0:
             return None
         try:

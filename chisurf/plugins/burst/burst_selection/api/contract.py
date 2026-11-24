@@ -83,6 +83,7 @@ def analysis_request_from_payload(payload: dict[str, Any]) -> AnalysisRequest:
         # windows travel with their channel width; bare {name: [start, stop]} is refused
         windows=as_micro_time_windows(payload.get("windows") or None),
         detectors=payload.get("detectors") or {},
+        channel_settings=payload.get("channel_settings") or {},
         settings=settings,
         output_dir=payload.get("output_dir"),
         container_dirs={str(k): str(v) for k, v in (payload.get("container_dirs") or {}).items()},

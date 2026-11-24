@@ -162,6 +162,8 @@ def _run_burst_search(
     # would leave every downstream plot empty). Warn once so the substitution is
     # visible; the user can upgrade tttrlib or pick a built-in mode explicitly.
     if used_filter == BurstFilterMode.TTTRLIB and not tttrlib_search.is_available():
+        if tttrlib_search.SEARCH_DETECTORS in (settings.tttrlib_search.parameters or {}):
+            raise RuntimeError("Detector-scoped burst search requires a tttrlib burst-search registry.")
         import chisurf
 
         chisurf.logging.warning(
@@ -383,12 +385,21 @@ def apply_photon_filters(
     """
     selected = np.ones(len(tttr), dtype=bool)
 
-    if settings.channels:
+    # Explicit detector-scoped TTTR searches select seed photons themselves.
+    # Their inclusive intervals describe entire bursts in the original stream;
+    # post-masking those intervals by detector would split bursts and discard
+    # the other colours that downstream analysis must count.
+    detector_search = (
+        settings.filter_active and settings.used_filter == BurstFilterMode.TTTRLIB
+        and tttrlib_search.SEARCH_DETECTORS in (settings.tttrlib_search.parameters or {})
+    )
+
+    if settings.channels and not detector_search:
         mask = tttrlib.TTTRMask()
         mask.select_channels(tttr, settings.channels, mask=True)
         selected = np.logical_and(selected, mask.get_mask())
 
-    if settings.microtime_ranges:
+    if settings.microtime_ranges and not detector_search:
         mask = tttrlib.TTTRMask()
         mask.select_microtime_ranges(tttr, settings.microtime_ranges)
         mask.flip()
@@ -809,7 +820,7 @@ def analyze_file(
         dataframes={str(path): rows_from_table(df)} if rows else {},
         metadata={
             "n_photons": int(len(tttr)),
-            "n_selected": int(np.count_nonzero(selected)),
+            "n_selected": n_selected,
             "n_bursts": int(len(start_stop)),
             "macro_time_resolution": output_resolution,
             "alex_phase": alex,
@@ -926,6 +937,7 @@ def _store_file(path, request: AnalysisRequest, table, alex_phase: dict) -> dict
     parameters = {**to_jsonable(request.settings),
                   "micro_time_windows": request.windows,
                   "detectors": request.detectors,
+                  "channel_settings": request.channel_settings,
                   "alex_phase": alex_phase or {}}
     # A search with other settings is a new analysis ("... (2)"), never hidden under
     # the run of the same name; the same settings again replace that run.

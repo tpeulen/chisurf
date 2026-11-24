@@ -267,6 +267,9 @@ def setup_from_run(address: str | Path) -> dict:
         if records and any(r != records[0] for r in records[1:]):
             raise ValueError("Burst sources have different detector setups; select one run at a time")
         recorded = records[0] if records else {}
+    full_setup = recorded.get("channel_settings") or {}
+    if full_setup.get("detectors"):
+        return full_setup
     record = recorded.get("micro_time_windows") or {}
     windows = record.get("windows") or recorded.get("windows") or {}
     detectors = recorded.get("detectors") or {}

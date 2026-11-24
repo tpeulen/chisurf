@@ -38,14 +38,13 @@ def draw_count_rate(model: Any, state: dict) -> None:
     if t:
         x0 = min(float(a[0]) for a in t)
         x1 = max(float(a[-1]) for a in t) + float(model.trace_bin_ms) / 1e3
-        key = id(curves)
         request = state.pop("x_range", None)  # a range asked for from outside, applied once
         if request is not None:
-            state["trace_key"] = key
+            state["trace_curves"] = curves
             lo, hi = float(request[0]), float(request[1])
             implot.setup_axis_limits(implot.AXIS_X1, lo, hi, implot.COND_ALWAYS)
-        elif state.get("trace_key") != key:
-            state["trace_key"] = key
+        elif state.get("trace_curves") is not curves:
+            state["trace_curves"] = curves
             implot.setup_axis_limits(implot.AXIS_X1, x0, x1, implot.COND_ALWAYS)
             lo, hi = x0, x1
         else:

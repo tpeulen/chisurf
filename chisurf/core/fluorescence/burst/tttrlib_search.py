@@ -104,7 +104,11 @@ def search(
     describe(algorithm)  # reject an unknown name before touching the data
     parameters = dict(parameters or {})
     detectors = parameters.pop(SEARCH_DETECTORS, None)
-    if algorithm == "cusum_sprt" and detectors:
+    if algorithm == "coincident" and detectors is not None:
+        return _coincident_detectors(tttr, parameters, detectors)
+    if detectors is not None:
+        if not detectors:
+            raise ValueError("Detector-scoped burst search requires at least one detector.")
         return _search_detectors(tttr, algorithm, parameters, detectors)
     if algorithm == "cusum_sprt" and float(parameters.get("background_cps") or 0.0) <= 0.0:
         # tttrlib's own estimate is the median rate of 100-photon bins: a burst packs many such
@@ -116,10 +120,49 @@ def search(
     return tttr.burst_search_by_name(algorithm, **parameters)
 
 
-#: Search parameter naming the detectors whose photons a CUSUM/SPRT search runs on, as
+#: Search parameter naming the detectors whose photons a burst search runs on, as
 #: ``{name: {"chs": [...], "micro_time_ranges": [...]}}``. Taken out before tttrlib sees the
 #: parameters; it travels with them so the search, its preview and its fingerprint all see it.
 SEARCH_DETECTORS = "_detectors"
+
+
+def _coincident_detectors(tttr, parameters: dict, detectors) -> np.ndarray:
+    """Intersect independent detector searches in time, retaining each PIE gate.
+
+    Intervals are inclusive indices on the original TTTR stream, as in
+    ``TTTR.burst_search_coincident``. Unlike routing-only grouping, each detector
+    may have its own micro-time gate even if the same hardware channel is used.
+    """
+    groups = list(detectors.values())
+    if len(groups) < 2:
+        raise ValueError("Dual-channel burst search requires at least two detectors.")
+    n = len(tttr)
+    required = int(parameters.get("min_groups") or len(groups))
+    if required < 2 or required > len(groups):
+        raise ValueError("Dual-channel burst search requires at least two valid detector groups.")
+    algorithm = str(parameters.get("algorithm") or "maxtree")
+    if algorithm == "coincident":
+        raise ValueError("The per-detector burst search cannot itself be coincident.")
+    inner = dict(parameters.get("parameters") or {})
+    edges = np.zeros(n + 1, dtype=np.int32)
+    already = np.zeros(n, dtype=bool)
+    for detector in groups:
+        mask = _detector_mask(tttr, {"detector": detector})
+        if np.any(already & mask):
+            raise ValueError("Coincidence detectors overlap: their channel and micro-time gates must be distinct.")
+        already |= mask
+        index = np.flatnonzero(mask)
+        if index.size < 2:
+            continue
+        found = np.asarray(search(tttr[index], algorithm, inner), dtype=np.int64)
+        if found.size:
+            found = found.reshape(-1, 2)
+            np.add.at(edges, index[found[:, 0]], 1)
+            np.add.at(edges, index[found[:, 1]] + 1, -1)
+    coincident = np.cumsum(edges[:-1]) >= required
+    transitions = np.flatnonzero(np.diff(np.r_[False, coincident, False].astype(np.int8)))
+    intervals = np.column_stack((transitions[::2], transitions[1::2] - 1)).astype(np.int64)
+    return intervals[(intervals[:, 1] - intervals[:, 0] + 1) >= int(parameters.get("L", 20))]
 
 
 def _detector_mask(tttr: typing.Any, detectors: typing.Mapping[str, typing.Any]) -> np.ndarray:
@@ -198,15 +241,15 @@ def _search_detectors(tttr, algorithm: str, parameters: dict, detectors) -> np.n
     """
     index = np.flatnonzero(_detector_mask(tttr, detectors))
     if index.size < 2:
-        return np.zeros((0,), dtype=np.int64)
-    if float(parameters.get("background_cps") or 0.0) <= 0.0:
+        return np.zeros((0, 2), dtype=np.int64)
+    if algorithm == "cusum_sprt" and float(parameters.get("background_cps") or 0.0) <= 0.0:
         total = sum(detector_backgrounds_cps(tttr, detectors).values())
         if total <= 0:
             total = estimate_background_cps(tttr, sorted({c for d in detectors.values() for c in (d or {}).get("chs", [])}))
         if total > 0:
             parameters["background_cps"] = total
     found = np.asarray(tttr[index].burst_search_by_name(algorithm, **parameters), dtype=np.int64)
-    return index[found] if found.size else found
+    return index[found] if found.size else np.zeros((0, 2), dtype=np.int64)
 
 
 

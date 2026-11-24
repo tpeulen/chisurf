@@ -47,8 +47,8 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| Detector | `detector` | choice |  | choices: `detector_options` | Search only the routing channels of this detector. All: every photon. |
-| Micro-time window | `window` | choice |  | choices: `window_options` | Search only photons inside this PIE window. All: the full decay. |
+| Detector | `detector` | choice |  | choices: `detector_options` | Search this detector's routing channels and micro-time gate. All: every photon. |
+| Micro-time window | `window` | choice |  | choices: `window_options` | Search only photons inside this PIE window. All: the full decay. DCBS uses each checked detector's gate. |
 
 ### Macro time interval
 
@@ -67,7 +67,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- | --- |
 | Filter on | `filter_active` | bool |  |  | Apply the photon filter. Off: every photon goes to the search. |
 | Invert | `invert` | bool |  |  | Invert the filter selection. |
-| Min photons | `min_photons` | int |  | 2 … 1000000 | A burst with fewer photons is dropped after the search (every search). It names the output folder. |
+| Min photons per burst | `min_photons` | int |  | 2 … 1000000 | A burst with fewer photons is dropped after the search (every search). It names the output folder. |
 | Count-rate photons | `photon_window` | int |  | 2 … 999 | Photons used to compute a count rate (recorded with the run). |
 
 ### Display

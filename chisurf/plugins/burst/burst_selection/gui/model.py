@@ -105,6 +105,7 @@ SETTINGS_KIND = "burst_selection_native"
 
 _FILTER_ATTRS = (
     "detector",
+    "selected_detectors",
     "window",
     "dt_min",
     "dt_max",
@@ -348,6 +349,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         # -- detector setup -------------------------------------------------------------------------------- #
         self.setup_name = ""
         self.detectors: dict[str, dict[str, Any]] = {}
+        self.channel_settings: dict[str, Any] = {}
         self.windows: dict[str, Any] = {}
         #: The shared window check on the previewed measurement (``None`` before one).
         self.windows_check = None
@@ -356,6 +358,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         self.file_type: str | None = None
         # -- filter (the wizard's FilterSettings defaults) -------------------------------------------------- #
         self.detector = ALL
+        self.selected_detectors = None  # None means every detector
         self.window = ALL
         self.dt_min = 0.001
         self.dt_max = 0.150
@@ -538,6 +541,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
     # -- detector setup -------------------------------------------------------------------------------------- #
     def set_setup(self, settings: dict) -> None:
         """Take the detector definition of the shared editor (every change of it)."""
+        self.channel_settings = copy.deepcopy(settings)
         self.detectors = copy.deepcopy(settings.get("detectors") or {})
         self.windows = copy.deepcopy(settings.get("windows") or {})
         reading = settings.get("tttr_reading") or {}
@@ -553,6 +557,8 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             self.setup_name = name
         if self.detector not in (ALL, *self.detectors):
             self.detector = ALL
+        if self.selected_detectors is not None:
+            self.selected_detectors = [name for name in self.selected_detectors if name in self.detectors] or None
         if self.window not in (ALL, *self.windows):
             self.window = ALL
         defaults = settings.get("burst_selection")
@@ -582,6 +588,9 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
     @property
     def channels(self) -> list[int]:
         """Routing channels the filter keeps (empty = all), as the wizard's channel line."""
+        if self.selected_detectors is not None:
+            return sorted({int(c) for name in self.selected_detectors
+                           for c in (self.detectors.get(name) or {}).get("chs", [])})
         if self.detector == ALL or self.detector not in self.detectors:
             return []
         return [int(c) for c in (self.detectors[self.detector] or {}).get("chs", [])]
@@ -589,11 +598,18 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
     @property
     def microtime_ranges(self) -> list[tuple[int, int]]:
         """Micro-time ranges the filter keeps (empty = all), as the wizard's window line."""
+        names = self.selected_detectors if self.selected_detectors is not None else [self.detector]
+        gates = [tuple(map(int, r[:2])) for name in names for r in
+                 (self.detectors.get(name, {}) or {}).get("micro_time_ranges", [])
+                 if r is not None and len(r) >= 2 and int(r[1]) > int(r[0])]
         if self.window == ALL or self.window not in self.windows:
-            return []
-        win = self.windows[self.window]
+            return gates
+        return self._intersect_ranges(gates, self._normalise_window(self.windows[self.window]))
+
+    @staticmethod
+    def _normalise_window(win):
         if isinstance(win, int):
-            return [(win, win)]
+            return [(win, win + 1)]
         if (
             isinstance(win, (list, tuple))
             and len(win) == 2
@@ -607,8 +623,18 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
                 lo, hi = int(item[0]), int(item[1])
                 ranges.append((min(lo, hi), max(lo, hi)))
             elif isinstance(item, (int, np.integer)):
-                ranges.append((int(item), int(item)))
+                ranges.append((int(item), int(item) + 1))
         return ranges
+
+    @staticmethod
+    def _intersect_ranges(gates, ranges):
+        if not gates:
+            return ranges
+        if not ranges:
+            return gates
+        overlap = [(max(a, c), min(b, d)) for a, b in gates for c, d in ranges
+                   if max(a, c) < min(b, d)]
+        return overlap or [(0, 0)]  # a disjoint selection must not mean "all"
 
     def channel_text(self) -> str:
         chs = self.channels
@@ -695,7 +721,8 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
 
     # -- search ---------------------------------------------------------------------------------------------- #
     def algorithm_options(self) -> list[tuple[str, str]]:
-        return [(name, str(spec.get("label", name))) for name, spec in self.algorithms.items()]
+        return [(name, "Dual-color burst search (DCBS)" if name == "coincident"
+                 else str(spec.get("label", name))) for name, spec in self.algorithms.items()]
 
     def set_algorithm(self, name: str) -> None:
         """Select a search; its parameters start from the registry defaults."""
@@ -703,6 +730,10 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         if name == self.algorithm or name not in self.algorithms:
             return
         self.algorithm = name
+        if name == "coincident":
+            self.detector = ALL
+            self.window = ALL
+            self.selected_detectors = None
         self.parameters = search_defaults(name)
         if "channel_groups" in self.search_schema().get(
             "properties", {}
@@ -731,6 +762,13 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         return dict((self.algorithms.get(self.algorithm) or {}).get("params_schema") or {})
 
     def search_summary(self) -> str:
+        if self.algorithm == "coincident":
+            selected = self.selected_detectors
+            if selected is None:
+                return "Requires overlapping G|G and R|G bursts under donor excitation, using their PIE gates."
+            if len(selected) < 2:
+                return "Select at least two detectors for coincident burst search."
+            return "Requires overlapping bursts in " + ", ".join(selected) + ", using each detector's PIE gate."
         return str((self.algorithms.get(self.algorithm) or {}).get("summary") or "")
 
     def nested_schema(self) -> dict[str, Any]:
@@ -778,6 +816,8 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
 
     def enabled(self, name: str) -> bool:
         """Spec hook: the zip options apply to a companion folder only."""
+        if name == "window" and self.algorithm == "coincident":
+            return False  # DCBS applies each checked detector's own gate
         if name == "zip_output":
             return "bur" in self.output_formats()
         if name == "remove_folder":
@@ -794,16 +834,47 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
 
     def analysis_settings(self) -> AnalysisSettings:
         """The :class:`AnalysisSettings` of a run."""
+        parameters = copy.deepcopy(self.parameters)
+        if self.algorithm == "coincident":
+            from chisurf.core.fluorescence.detector_names import DONOR, ACCEPTOR, find
+            from chisurf.core.fluorescence.burst.tttrlib_search import SEARCH_DETECTORS
+
+            selected = (self.selected_detectors if self.selected_detectors is not None
+                        else [find(self.detectors, role) for role in (DONOR, ACCEPTOR)])
+            parameters[SEARCH_DETECTORS] = {
+                name: {"chs": [int(c) for c in (self.detectors[name].get("chs") or [])],
+                       "micro_time_ranges": [list(r) for r in (self.detectors[name].get("micro_time_ranges") or [])]}
+                for name in selected if name is not None
+            }
+            parameters["channel_groups"] = [entry["chs"] for entry in parameters[SEARCH_DETECTORS].values()]
+            parameters["min_groups"] = max(2, len(parameters[SEARCH_DETECTORS]))
+        elif self.selected_detectors is not None or self.detector in self.detectors:
+            from chisurf.core.fluorescence.burst.tttrlib_search import SEARCH_DETECTORS
+
+            parameters[SEARCH_DETECTORS] = self.selecting_detectors()
+            if self.window != ALL:
+                selected_window = self._normalise_window(self.windows.get(self.window, []))
+                for entry in parameters[SEARCH_DETECTORS].values():
+                    entry["micro_time_ranges"] = self._intersect_ranges(
+                        entry.get("micro_time_ranges") or [], selected_window)
+        elif self.algorithm == "cusum_sprt" and self.window != ALL and parameters.get("_detectors"):
+            # The explicit PIE window further restricts the streams searched.
+            selected_window = self.microtime_ranges
+            for entry in parameters["_detectors"].values():
+                entry["micro_time_ranges"] = self._intersect_ranges(
+                    entry.get("micro_time_ranges") or [], selected_window
+                )
+        dcbs = self.algorithm == "coincident"
         filter_settings = PhotonFilterSettings(
-            channels=self.channels,
-            microtime_ranges=self.microtime_ranges,
+            channels=[] if dcbs else self.channels,
+            microtime_ranges=[] if dcbs else self.microtime_ranges,
             filter_active=bool(self.filter_active),
             used_filter=BurstFilterMode.TTTRLIB,
             count_rate_filter=CountRateFilterSettings(
                 n_ph_max=int(self.min_photons), time_window=1e-3, invert=bool(self.invert)
             ),
             tttrlib_search=TttrlibSearchSettings(
-                algorithm=self.algorithm, parameters=copy.deepcopy(self.parameters)
+                algorithm=self.algorithm, parameters=parameters
             ),
             delta_macro_time_filter=DeltaMacroTimeFilterSettings(
                 dT_min=float(self.dt_min),
@@ -834,6 +905,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             settings=asdict(self.analysis_settings()),
             windows=self.windows_record(),
             detectors=copy.deepcopy(self.detectors),
+            channel_settings=copy.deepcopy(self.channel_settings),
             filetype=self.file_type,
             # Each run goes into its photon dataset's analysis container, which the project
             # carries embedded; the legacy bi4_bur/ folder is an explicit export, not a by-product.
@@ -1034,6 +1106,8 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             if (d or {}).get("chs")
         }
         picked = getattr(self, "detector", None)
+        if self.selected_detectors is not None:
+            return {name: detectors[name] for name in self.selected_detectors if name in detectors}
         return {picked: detectors[picked]} if picked in detectors else detectors
 
     @property
@@ -1156,6 +1230,9 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         The run that is stored still records the G of the request it is stored with.
         """
         request = self.request()
+        # Full setup is recorded as provenance but is not consumed by the search;
+        # detector and window settings that do affect it are already in the request.
+        request.pop("channel_settings", None)
         request["detectors"] = {
             name: {k: v for k, v in (info or {}).items() if k not in SEARCH_BLIND}
             if isinstance(info, dict) else info
@@ -1253,7 +1330,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             ("Search", f"{self.algorithm} {json.dumps(self.parameters, default=str)}"),
         ]
         if frame is not None and row_count(frame):
-            data = _display_rows_frame(frame)
+            data = self._frame_cached("rows", (), lambda: _display_rows_frame(frame))
             names = column_names(data)
             means = [
                 ("Number of Photons", "Mean photons"),
@@ -1310,16 +1387,15 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         """Rows of the displayed table without the zero separator rows (the first *limit*)."""
         if self.display_frame is None:
             return []
-        rows = rows_from_table(_display_rows_frame(self.display_frame))[:limit]
-        out = []
-        for index, row in enumerate(rows):
-            entry = {"row": index}
-            for key in UI_COLUMNS:
-                if key in row:
-                    value = row[key]
-                    entry[key] = _cell_text(value)
-            out.append(entry)
-        return out
+        def build():
+            frame = self._frame_cached("rows", (), lambda: _display_rows_frame(self.display_frame))
+            names = set(column_names(frame))
+            columns = {key: np.asarray(frame[key])[:limit] for key in UI_COLUMNS if key in names}
+            rows = rows_from_table(columns) if columns else [{} for _ in range(len(range(row_count(frame))[:limit]))]
+            return [{"row": index, **{key: _cell_text(value) for key, value in row.items()}}
+                    for index, row in enumerate(rows)]
+
+        return self._frame_cached("burst_rows", (limit,), build)
 
     def feature_options(self) -> list[str]:
         if self.display_frame is None:
@@ -1373,7 +1449,13 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             window = diag_mod.rows_in_window(rows, start, length, name)
             return diag_mod.histogram_data_from_frame(window, feature)
 
-        return self._frame_cached("window", (feature, start, length, name), build)
+        key = (feature, start, length, name)
+        memo = self.__dict__.get("_frame_memo")
+        if memo is not None and memo[0] is self.display_frame:
+            for cached in list(memo[1]):
+                if cached[0] == "window" and cached[1] != key:
+                    del memo[1][cached]
+        return self._frame_cached("window", key, build)
 
     # -- histogram and GMM ------------------------------------------------------------------------------- #
     def histogram_range(self, data: np.ndarray) -> tuple[float, float]:
@@ -1581,6 +1663,12 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             diag["_span_s"] = float(mt[-1] - mt[0]) * res if mt.size else 0.0
         return diag["_span_s"]
 
+    def _macro_times(self) -> np.ndarray:
+        diag = self.diagnostic or {}
+        if "_macro_times" not in diag:
+            diag["_macro_times"] = np.asarray(diag["tttr"].macro_times)
+        return diag["_macro_times"]
+
     def _window_indices(self) -> tuple[int, int]:
         """Photon indices of the visible window, memoised per diagnostic and window.
 
@@ -1596,7 +1684,13 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         key = (float(self.window_length_s), float(self.window_start_s))
         cache = diag.setdefault("_window_indices", {})
         if key not in cache:
-            window = self.client._window_indices(tttr, key[0] or None, key[1])
+            from .client import BurstSelectionClient
+
+            client = self.client
+            if isinstance(client, BurstSelectionClient):
+                window = client._window_indices(tttr, key[0] or None, key[1], macro_times=self._macro_times())
+            else:
+                window = client._window_indices(tttr, key[0] or None, key[1])
             cache.clear()  # one window at a time: a dragged slider leaves no trail
             cache[key] = window if window is not None else (0, n)
         return cache[key]
@@ -1614,6 +1708,8 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         cache = diag.setdefault("_curves", {})
         full = (name, key)
         if full not in cache:
+            for previous in [entry for entry in cache if entry[0] == name]:
+                del cache[previous]
             cache[full] = build()
         return cache[full]
 
@@ -1626,6 +1722,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
                 self.show_all_photons,
                 self.show_selected_photons,
                 self._window_indices(),
+                self._burst_frame_key(),
             ),
             self._trace_curves,
         )
@@ -1654,21 +1751,46 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             out["all"] = diag_mod.trace_rate_hz(
                 tttr[np.arange(first, last)], width_ms / 1000.0, width_ms, 0.0
             )
-        idx = np.flatnonzero(self._burst_photon_mask()[first:last]) + first
-        if self.show_selected_photons and idx.size:
-            out["selected"] = diag_mod.trace_rate_hz(tttr[idx], width_ms / 1000.0, width_ms, 0.0)
+        if self.show_selected_photons:
+            idx = np.flatnonzero(self._burst_photon_mask(first, last)) + first
+            if idx.size:
+                out["selected"] = diag_mod.trace_rate_hz(tttr[idx], width_ms / 1000.0, width_ms, 0.0)
         return out
 
-    def _burst_photon_mask(self) -> np.ndarray:
+    def _burst_frame_key(self):
+        path = self.active_file
+        frame = self.frames_by_file.get(str(path)) if path is not None else None
+        return (str(path), id(frame)) if frame is not None else None
+
+    def _burst_intervals(self) -> np.ndarray:
+        """Use the completed search across the file; previews only cover their old window."""
+        return self._curves_cached("burst_intervals", (self._burst_frame_key(),), self._make_burst_intervals)
+
+    def _make_burst_intervals(self) -> np.ndarray:
+        path = self.active_file
+        frame = self.frames_by_file.get(str(path)) if path is not None else None
+        if frame is not None:
+            frame = burst_rows_for_display(frame)
+            if {"First Photon", "Last Photon"}.issubset(column_names(frame)):
+                first = numeric_column(frame, "First Photon")
+                last = numeric_column(frame, "Last Photon")
+                valid = np.isfinite(first) & np.isfinite(last) & (first >= 0) & (last >= first)
+                return np.column_stack((first[valid], last[valid])).astype(np.int64)
+        return np.asarray((self.diagnostic or {}).get("start_stop", []), dtype=np.int64).reshape(-1, 2)
+
+    def _burst_photon_mask(self, first: int = 0, last: int | None = None) -> np.ndarray:
         """Photons of the bursts in ``start_stop`` (inclusive stops); the search mask if there are none."""
         diag = self.diagnostic or {}
         selected = np.asarray(diag.get("selected", []), dtype=bool)
-        start_stop = np.asarray(diag.get("start_stop", []), dtype=np.int64).reshape(-1, 2)
+        last = selected.size if last is None else min(int(last), selected.size)
+        first = max(0, min(int(first), last))
+        start_stop = self._burst_intervals()
         if start_stop.size == 0:
-            return selected
-        edges = np.zeros(selected.size + 1, dtype=np.int64)
-        np.add.at(edges, np.clip(start_stop[:, 0], 0, selected.size), 1)
-        np.add.at(edges, np.clip(start_stop[:, 1] + 1, 0, selected.size), -1)
+            return np.zeros(last - first, dtype=bool) if self._burst_frame_key() is not None else selected[first:last]
+        start_stop = start_stop[(start_stop[:, 1] >= first) & (start_stop[:, 0] < last)]
+        edges = np.zeros(last - first + 1, dtype=np.int32)
+        np.add.at(edges, np.clip(start_stop[:, 0] - first, 0, last - first), 1)
+        np.add.at(edges, np.clip(start_stop[:, 1] + 1 - first, 0, last - first), -1)
         return np.cumsum(edges[:-1]) > 0
 
     def burst_spans(self) -> tuple[np.ndarray, np.ndarray]:
@@ -1677,19 +1799,19 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         Memoised per diagnostic and window (see :meth:`_curves_cached`): every frame shades the
         spans, and each time it copied every macro time of the file out of tttrlib (~70 ms).
         """
-        return self._curves_cached("burst_spans", (self._window_indices(),), self._burst_spans)
+        return self._curves_cached("burst_spans", (self._window_indices(), self._burst_frame_key()), self._burst_spans)
 
     def _burst_spans(self) -> tuple[np.ndarray, np.ndarray]:
         """:meth:`burst_spans`, computed."""
         diag = self.diagnostic or {}
         tttr = diag.get("tttr")
-        start_stop = np.asarray(diag.get("start_stop", []), dtype=np.int64).reshape(-1, 2)
+        start_stop = self._burst_intervals()
         first, last = self._window_indices()
         if tttr is None or start_stop.size == 0 or last <= first:
             return np.zeros(0), np.zeros(0)
         inside = (start_stop[:, 1] >= first) & (start_stop[:, 0] < last)
         start_stop = start_stop[inside]
-        macro = np.asarray(tttr.macro_times)
+        macro = self._macro_times()
         resolution = float(tttr.header.macro_time_resolution)
         return (
             macro[start_stop[:, 0]].astype(float) * resolution,
@@ -1719,7 +1841,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         """Inter-photon times of the visible window, memoised per diagnostic (see :meth:`_dt_curves`)."""
         return self._curves_cached(
             "dt_curves",
-            (self.show_all_photons, self.show_selected_photons, self._window_indices()),
+            (self.show_all_photons, self.show_selected_photons, self._window_indices(), self._burst_frame_key()),
             self._dt_curves,
         )
 
@@ -1732,9 +1854,11 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         first, last = self._window_indices()
         if tttr is None or last <= first:
             return {}
-        d_t = diag_mod.delta_macro_time_ms(tttr)[first:last]
+        macro = self._macro_times()
+        prev = macro[first - 1] if first else macro[first]
+        d_t = np.diff(macro[first:last], prepend=prev) * float(tttr.header.macro_time_resolution) * 1000.0
         index = np.arange(first, last, dtype=float)
-        selected = np.asarray(diag["selected"], dtype=bool)[first:last]
+        selected = self._burst_photon_mask(first, last)
         out = {}
         if self.show_all_photons:
             out["all"] = thin_for_plot(index, d_t, max_points=MAX_PLOT_POINTS)
@@ -1748,7 +1872,8 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         """Micro-time histograms of the file and the selected photons, memoised per diagnostic (see :meth:`_decay_curves`)."""
         return self._curves_cached(
             "decay_curves",
-            (self.decay_bins, self.show_all_photons, self.show_selected_photons),
+            (self.decay_bins, self.show_all_photons, self.show_selected_photons,
+             self._window_indices(), self._burst_frame_key()),
             self._decay_curves,
         )
 
@@ -1756,7 +1881,8 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         """Micro-time histograms (ns, counts) of the file and of the selected photons, trailing zeros cut."""
         diag = self.diagnostic or {}
         tttr = diag.get("tttr")
-        if tttr is None:
+        first, last = self._window_indices()
+        if tttr is None or last <= first:
             return {}
         coarse = max(1, int(self.decay_bins))
         out = {}
@@ -1770,10 +1896,10 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             return x[:end] * 1e9, y[:end]
 
         if self.show_all_photons:
-            got = trimmed(*tttr.get_microtime_histogram(coarse))
+            got = trimmed(*tttr[np.arange(first, last)].get_microtime_histogram(coarse))
             if got is not None:
                 out["all"] = got
-        idx = np.where(np.asarray(diag["selected"], dtype=bool))[0]
+        idx = np.flatnonzero(self._burst_photon_mask(first, last)) + first
         if self.show_selected_photons and idx.size:
             got = trimmed(*tttr[idx].get_microtime_histogram(coarse))
             if got is not None:
@@ -1793,26 +1919,42 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         return concat_stores(frames) if frames else None
 
     def export_flr_cif(self, path) -> Path:
-        """Write the displayed table and the metadata as flrCIF."""
+        """Write burst data and recorded settings with MMFDB dictionary categories."""
         if self.display_frame is None or row_count(self.display_frame) == 0:
             raise ValueError("No burst data to export.")
-        lines = [
-            "# flrCIF export from Burst Selection Tool",
-            "#",
-            "data_",
-            "",
-            "# Analysis metadata",
-        ]
-        for key, value in sorted(self.metadata.items()):
-            lines.append(f"_{key} {value}")
-        lines += ["", "# Burst data", "loop_"]
-        names = column_names(self.display_frame)
-        lines += [f"_{col}" for col in names]
-        for row in rows_from_table(self.display_frame):
-            lines.append("\t".join(str(row[name]) for name in names))
-        Path(path).write_text("\n".join(lines))
+        from chisurf.plugins.core.formats.fluorescence.burst_bcif import write_burst_bcif, write_burst_cif
+        from chisurf.plugins.burst.burst_analysis.calibration_report import file_entry
+        import hashlib
+        from importlib.metadata import PackageNotFoundError, version
+        from uuid import uuid4
+
+        target = Path(path)
+        request = self.request()
+        sources = [str(p) for p in self.files]
+        fingerprint = hashlib.sha256(json.dumps(request, sort_keys=True, default=str).encode()).hexdigest()
+        try:
+            software_version = version("chisurf")
+        except PackageNotFoundError:
+            software_version = "unknown"
+        provenance = {"operation_id": str(uuid4()), "operation_type": "burst_selection",
+                      "algorithm": self.algorithm, "software_package": "chisurf",
+                      "software_version": software_version, "settings_hash": fingerprint, "settings": request,
+                      "sources": sources, "source_files": [file_entry(p) for p in sources],
+                      "metadata": dict(self.metadata)}
+        write = write_burst_bcif if target.suffix.lower() == ".bcif" else write_burst_cif
+        frame = _display_rows_frame(self.display_frame)
+        names = column_names(frame)
+        if "First File" not in names and "File Idx" in names:
+            indices = np.asarray(frame["File Idx"], dtype=np.int64)
+            if np.any(indices < 0) or np.any(indices >= len(self.files)):
+                raise ValueError("A burst row has no matching source file")
+            frame = frame.copy()
+            files = np.asarray([str(self.files[i]) for i in indices], dtype=object)
+            frame["First File"] = files
+            frame["Last File"] = files
+        write(target, frame, provenance=provenance)
         self.status_text = f"Exported to {path}"
-        return Path(path)
+        return target
 
     def metadata_rows(self) -> list[dict[str, str]]:
         return [{"key": k, "value": str(v)} for k, v in self.metadata.items()]
@@ -1984,6 +2126,8 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
     def import_settings(self, data: dict[str, Any]) -> None:
         if data.get("kind") not in (None, SETTINGS_KIND):
             raise ValueError(f"Not a Burst Selection settings file (kind {data.get('kind')!r}).")
+        if "selected_detectors" not in data:
+            self.selected_detectors = None  # older saved single-detector selection
         for attr in (
             _FILTER_ATTRS
             + _DISPLAY_ATTRS

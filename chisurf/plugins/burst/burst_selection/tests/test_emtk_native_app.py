@@ -150,6 +150,59 @@ def test_drop_run_and_draw_the_models_numbers(monkeypatch, app, files):
     assert app.model.n_bursts == 198
 
 
+def test_dragging_window_updates_the_actual_photon_plots(monkeypatch, app, files):
+    """A real slider gesture must redraw data from the new part of the photon stream."""
+    drv = Driver(app, (1200, 800))
+    assert feed(app, *files)
+    drv.draw(2)
+    drv.click_name("toolAction_run")
+    wait(drv)
+    app._diag_due = 0.0
+    drv.draw(2)
+    span = app.model.timeline_span()
+    assert span > 0
+    app.model.window_length_s = span / 4
+    app.model.window_start_s = 0
+    drv.draw(2)
+    before = app.model.decay_curves()["all"][1].copy()
+    rect = drv.rect("window_start_s.slider")
+    x, y, w, h = rect
+    drv.drag((x + w * .1, y + h * .5), (x + w * .75, y + h * .5))
+    assert app.model.window_start_s > 0
+    after = app.model.decay_curves()["all"][1]
+    assert not np.array_equal(before, after)
+    spy = PlotSpy(monkeypatch)
+    drv.click_text("Micro-time decay")
+    drv.draw(2)
+    assert any(label == "Selected photons" for _, label in spy.calls)
+    spy.calls.clear()
+    drv.click_text("Inter-photon time")
+    drv.draw(2)
+    assert any(label == "Selected photons" for _, label in spy.calls)
+    spy.calls.clear()
+    drv.click_text("Count rate")
+    drv.draw(2)
+    assert ("plot_stairs", "Selected photons") in spy.calls
+
+
+def test_simple_pipeline_exposes_detector_and_sixty_photon_default(app):
+    app.pipeline = True
+    app.model.advanced = False
+    drv = Driver(app, (1200, 800))
+    drv.draw(3)
+    drv.click_text("Filter settings")
+    drv.draw(2)
+    assert {"detector.All", "detector.G|G", "detector.R|G"} <= set(app.item_rects)
+    assert app.model.min_photons == 60
+    assert app.model.detector_options() == ["All", "G|G", "R|G"]
+    drv.click_name("detector.G|G")
+    drv.click_name("detector.R|G")
+    assert app.model.selected_detectors == ["G|G", "R|G"]
+    assert app.model.channels == [0, 1, 8, 9]
+    drv.click_name("detector.All")
+    assert app.model.selected_detectors is None
+
+
 def test_typed_settings_reach_the_model(app):
     drv = Driver(app, (1200, 800))
     drv.click_text("Filter settings")
@@ -248,7 +301,7 @@ def test_metadata_dialog_and_flrcif_export(app, files, tmp_path):
     app.model.load_diagnostics()
     app.model.set_metadata("pH", "7.4")
     out = app.model.export_flr_cif(tmp_path / "x.cif")
-    assert "_pH 7.4" in out.read_text()
+    assert '"pH":"7.4"' in out.read_text()
 
 
 def test_every_control_has_a_tooltip(app, files):

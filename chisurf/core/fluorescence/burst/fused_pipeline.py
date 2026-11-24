@@ -118,6 +118,8 @@ def search_config(tttr, settings, detectors: dict, windows: dict, *,
         params = dict(tttrlib_search.defaults(algorithm))
         params.update(dict(pf.tttrlib_search.parameters or {}))
         search_detectors = params.pop(tttrlib_search.SEARCH_DETECTORS, None)
+        if search_detectors is not None and algorithm != "cusum_sprt":
+            return None  # the native sliding-window path does not scope detector streams
         search = {"algorithm": algorithm, "scope": "all", "parameters": params}
         if algorithm == "cusum_sprt":
             if search_detectors:

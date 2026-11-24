@@ -43,6 +43,30 @@ def run_of(address) -> str:
     return str(member or "").strip("/")
 
 
+def recorded_setup_for_runs(addresses: Iterable[str]) -> dict:
+    """Read a common recorded detector setup; refuse to mix incompatible runs."""
+    from chisurf.core.setup_channel_definition import setup_signature
+    from chisurf.plugins.burst.burst_2cde.backend.services import setup_from_run
+
+    setup, signature, missing = {}, None, False
+    for address in addresses:
+        try:
+            candidate = setup_from_run(address)
+        except (OSError, KeyError, FileNotFoundError):
+            missing = True
+            continue
+        if not candidate.get("detectors"):
+            missing = True
+            continue
+        fingerprint = setup_signature(candidate)
+        if signature is not None and fingerprint != signature:
+            raise ValueError("The selected burst runs have different recorded detector setups.")
+        setup, signature = candidate, fingerprint
+    if setup and missing:
+        raise ValueError("Some selected burst runs have no recorded detector setup; select one run at a time.")
+    return setup
+
+
 class NamedWorkspaceInput(WorkspaceInputMixin):
     """An Input section bound to one named ``accepts`` entry of the plugin.
 

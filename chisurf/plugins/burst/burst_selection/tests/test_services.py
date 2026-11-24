@@ -162,6 +162,34 @@ def test_analyze_files_handler_returns_mmfdb_artifacts(
     assert artifacts["burst_table_artifacts"][str(input_path.resolve())]
 
 
+def test_analyze_files_accepts_and_preserves_channel_settings(monkeypatch):
+    seen = []
+
+    def analyze(request):
+        seen.append(request.channel_settings)
+        return AnalysisResult(files=[], dataframes={}, output_paths_by_file={}, metadata={})
+
+    monkeypatch.setattr(backend_services, "analyze_request", analyze)
+    settings = {"polarization_resolved": False, "tttr_reading": {"file_type": "PTU"}}
+    response = backend_services.analyze_files_handler(files=["m.ptu"], channel_settings=settings)
+    assert response["ok"] is True
+    assert seen == [settings]
+
+
+def test_store_ahead_results_preserves_current_channel_settings(monkeypatch):
+    seen = []
+
+    def store(request, result):
+        seen.append(request.channel_settings)
+        return {"output_paths": []}
+
+    monkeypatch.setattr(backend_services, "store_results", store)
+    settings = {"polarization_resolved": False, "tttr_reading": {"file_type": "PTU"}}
+    response = backend_services.store_results_handler(files=["m.ptu"], result={}, channel_settings=settings)
+    assert response["ok"] is True
+    assert seen == [settings]
+
+
 def test_multi_file_run_registers_single_grouped_directory(
     monkeypatch,
     tmp_path: Path,
