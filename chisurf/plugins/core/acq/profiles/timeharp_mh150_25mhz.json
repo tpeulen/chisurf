@@ -49,5 +49,22 @@
       "sync_inverse": 1,
       "measured_sync_hz": 25028680
     }
+  },
+  "experiment": {
+    "preset": "pie",
+    "setup": {
+      "detectors": {
+        "G|G": {"chs": [3, 0]},
+        "R|G": {"chs": [2, 1]}
+      },
+      "windows": {
+        "prompt": [10, 250],
+        "delayed": [250, 500]
+      },
+      "tttr_reading": {
+        "micro_time_resolution": 80
+      }
+    },
+    "note": "The channel definition of the RVZMT150 detector setup (chisurf's detector-setup library, from TP_20261031_DNA_KHM DNA13bp_3.ptu on this rig): green detectors on phacq inputs 3 and 0, red on 2 and 1 (polarisation pairs), prompt and delayed windows in 80 ps micro-time bins of the 40 ns period. The PIE preset makes GG (prompt G|G), GR (prompt R|G), RG (delayed G|G) and RR (delayed R|G)."
   }
 }
