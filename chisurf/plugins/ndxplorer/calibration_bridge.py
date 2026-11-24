@@ -140,7 +140,19 @@ def find_ndx_windows() -> list:
     """
     from chisurf.emtk.session_sources import sources
 
-    return list(sources("ndx"))
+    found = list(sources("ndx"))
+    if not found:
+        try:
+            from chisurf.plugins.ndxplorer.gui.app import open_ndx_apps, ChiSurfNdxSource
+            for app in open_ndx_apps():
+                src = getattr(app, "_chisurf_native_source", None)
+                if src is None:
+                    src = ChiSurfNdxSource(app)
+                    app._chisurf_native_source = src
+                found.append(src)
+        except Exception:
+            pass
+    return found
 
 
 def _artifacts(measurement):
@@ -470,6 +482,7 @@ def optimize_calibration_from_ndx(
     *,
     columns: dict | None = None,
     donor_lifetime: float | None = None,
+    forster_radius: float | None = None,
     linker_sigma: float = 6.0,
     gamma_source: str = "auto",
     n_bootstrap: int = 50,
@@ -477,6 +490,7 @@ def optimize_calibration_from_ndx(
     use_priors: bool = True,
     factors: Sequence[str] | None = None,
     background: str = "fixed",
+    run: str = "",
     min_population: int = 20,
     inject_columns: bool = True,
     species_factors: str = "auto",
@@ -501,8 +515,8 @@ def optimize_calibration_from_ndx(
     names the factors written (all by default), ``species_factors`` ("off",
     "auto", "on") whether the FRET populations get their own gamma,
     ``dimensions`` the gating dimensions (``[]``: the stoichiometry gating),
-    ``population_method`` how the populations are found ("gmm", or "hdbscan"
-    where tttrlib has it), ``recompute`` refreshes the window's derived columns
+    ``population_method`` how the populations are found ("likelihood" by default,
+    or "hdbscan" / "gmm"), ``recompute`` refreshes the window's derived columns
     and plots.
 
     Returns
@@ -516,11 +530,26 @@ def optimize_calibration_from_ndx(
     from ndxplorer.analysis.fret_backend import calibrate_columns
 
     data_source = getattr(ndx, "data_source", None)
+    app = getattr(ndx, "app", None)
+    if (data_source is None or not ndx_columns(data_source)) and app is not None:
+        import time
+
+        for _ in range(50):
+            if hasattr(app, "poll"):
+                app.poll()
+            data_source = getattr(ndx, "data_source", None)
+            if data_source is not None and ndx_columns(data_source):
+                break
+            time.sleep(0.05)
+
     table = ndx_columns(data_source)
     if data_source is None or not table:
         return {"ok": False, "error": "the ndX window holds no burst columns"}
     constants = dict(getattr(ndx, "constants", {}) or {})
     start, priors, notes = dict(constants), None, []
+    if forster_radius is not None:
+        start["forster_radius"] = float(forster_radius)
+        start["r0"] = float(forster_radius)
     if lightpath:
         from chisurf.core.fluorescence.fret.accurate import calibration_constants
         from chisurf.core.fluorescence.fret.calibration import set_priors_from_lightpath
@@ -543,6 +572,7 @@ def optimize_calibration_from_ndx(
         "use_priors": bool(use_priors),
         "factors": None if factors is None else list(factors),
         "background": background,
+        "run": str(run or ""),
         "min_population": int(min_population),
         "inject_columns": bool(inject_columns),
         "species_factors": str(species_factors),

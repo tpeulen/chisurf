@@ -231,10 +231,10 @@ def test_injected_accurate_columns_are_computable_by_real_engine():
     optimize_calibration_from_ndx(ndx, n_bootstrap=0)
 
     names = ndx.data_source.parameter_names
-    assert "FRET efficiency (accurate)" in names
-    assert "R_DA (accurate)" in names
+    assert "FRET efficiency" in names
+    assert "R_DA" in names
 
-    extra = [{"1-E (accurate)": "1.0 - 'FRET efficiency (accurate)'"}]
+    extra = [{"1-E": "1.0 - 'FRET efficiency'"}]
     ndx.data_source.compute_columns(constants=ndx.constants, equations=extra)
-    values = ndx.data_source.column_values("1-E (accurate)")
+    values = ndx.data_source.column_values("1-E")
     assert np.isfinite(values).any()

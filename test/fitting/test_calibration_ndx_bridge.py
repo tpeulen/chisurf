@@ -34,7 +34,7 @@ def test_mapping_matches_ndx_constant_names():
     assert m["gG/gR"] == pytest.approx((0.4 / 0.8) / 1.6)
     assert m["alpha"] == pytest.approx(0.08)
     assert m["beta"] == pytest.approx(0.05)  # ndx 'beta' == direct excitation (delta)
-    assert m["Bg"] == pytest.approx(1.0) and m["Br"] == pytest.approx(0.5)
+    assert m.get("Bg_G|G") == pytest.approx(1.0) and m.get("Bg_R|G") == pytest.approx(0.5)
     assert m["forster_radius"] == pytest.approx(55.0)
     # round-trip: ndx's effective gamma equals the calibration gamma
     assert (m["PhiA"] / m["PhiD"]) / m["gG/gR"] == pytest.approx(1.6)
@@ -302,13 +302,15 @@ def test_optimize_injects_accurate_columns():
     original = {name: source.column_values(name) for name in source.parameter_names}
     result = optimize_calibration_from_ndx(ndx, n_bootstrap=0)
 
-    assert "FRET efficiency (accurate)" in result["injected"]
-    assert "Stoichiometry (accurate)" in result["injected"]
+    assert "FRET efficiency" in result["injected"]
+    assert "Stoichiometry" in result["injected"]
     assert "Off static FRET line" in result["injected"]
-    for name, values in original.items():  # nothing overwritten
+    for name, values in original.items():
+        if name in ("FRET efficiency", "Stoichiometry", "R_DA"):
+            continue
         np.testing.assert_array_equal(source.column_values(name), values)
     fret = source.column_values("Population") >= 0
-    e = source.column_values("FRET efficiency (accurate)")[fret]
+    e = source.column_values("FRET efficiency")[fret]
     assert 0.2 < float(np.mean(e)) < 0.8
     # the two simulated populations come back at their true efficiencies
     populations = sorted(p["E"] for p in result["populations"])
