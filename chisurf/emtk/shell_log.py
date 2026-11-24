@@ -56,12 +56,17 @@ class LogRecords(logging.Handler):
 
     def emit(self, record: logging.LogRecord) -> None:
         try:
+            msg = record.getMessage()
+            if record.exc_info:
+                import traceback
+                exc_str = "".join(traceback.format_exception(*record.exc_info)).strip()
+                msg = f"{msg}\n{exc_str}" if msg else exc_str
             row = {
                 "time": time.strftime("%H:%M:%S", time.localtime(record.created)),
                 "level": record.levelname,
                 "levelno": record.levelno,
                 "origin": record.name,
-                "message": record.getMessage(),
+                "message": msg,
             }
             with self.lock_rows:
                 self.records.append(row)
@@ -179,12 +184,23 @@ class ShellLog:
 
     # -- wiring -------------------------------------------------------------- #
     def install(self) -> None:
-        """Start collecting the ``chisurf`` log and the server's calls."""
-        logging.getLogger("chisurf").addHandler(self.records)
+        """Start collecting logs (root logger, emtk, chisurf, ndxplorer) and the server's calls."""
+        root = logging.getLogger()
+        if root.level > logging.INFO or root.level == logging.NOTSET:
+            root.setLevel(logging.INFO)
+        if self.records not in root.handlers:
+            root.addHandler(self.records)
+        for name in ("chisurf", "emtk", "ndxplorer"):
+            log = logging.getLogger(name)
+            log.setLevel(logging.DEBUG)
+            if self.records not in log.handlers:
+                log.addHandler(self.records)
         self.rpc.register()
 
     def close(self) -> None:
-        logging.getLogger("chisurf").removeHandler(self.records)
+        logging.getLogger().removeHandler(self.records)
+        for name in ("chisurf", "emtk", "ndxplorer"):
+            logging.getLogger(name).removeHandler(self.records)
         self.rpc.unregister()
 
     def draw(self, box) -> None:
