@@ -11,13 +11,14 @@ import importlib
 import logging
 import os
 
-# Map chisurf.logging to the standard logging module to support
-# "import chisurf.logging" throughout the codebase.
+# Map chisurf.logging and chisurf.typing to the standard modules to support
+# "from chisurf import typing" and "import chisurf.logging" throughout the codebase.
 import sys
+import typing
 
 sys.modules["chisurf.logging"] = logging
+sys.modules["chisurf.typing"] = typing
 import pathlib
-import typing
 
 # Ensure libcifpp/dssp data directory is configured if present in the environment prefix
 if "LIBCIFPP_DATA_DIR" not in os.environ:
