@@ -140,6 +140,28 @@ class Skill:
     uses: list[str] = field(default_factory=list)
     source: str = ""
 
+    @property
+    def path(self) -> pathlib.Path | None:
+        """Return the source file path if available."""
+        return pathlib.Path(self.source) if self.source else None
+
+    @property
+    def source_kind(self) -> str:
+        """Return 'builtin', 'user', or 'plugin' based on source location."""
+        if not self.source:
+            return "builtin"
+        try:
+            src = pathlib.Path(self.source).resolve()
+            b_dir = builtin_skill_directory().resolve()
+            if b_dir in src.parents or src == b_dir:
+                return "builtin"
+            u_dir = user_skill_directory().resolve()
+            if u_dir in src.parents or src == u_dir:
+                return "user"
+        except Exception:
+            pass
+        return "plugin"
+
     def catalogue_line(self) -> str:
         """Return the one-line entry shown in the skill catalogue."""
         return f"- **{self.name}** — {self.description.strip()}"
@@ -345,6 +367,23 @@ class SkillLibrary:
         """Return every skill name, sorted."""
         return sorted(self.skills)
 
+    def grouped_skills(self) -> dict[str, list[Skill]]:
+        """Return skills grouped by origin: Built-in, User, Plugins."""
+        groups: dict[str, list[Skill]] = {
+            "Built-in": [],
+            "User": [],
+            "Plugins": [],
+        }
+        for skill in sorted(self.skills.values(), key=lambda s: s.name):
+            kind = skill.source_kind
+            if kind == "builtin":
+                groups["Built-in"].append(skill)
+            elif kind == "user":
+                groups["User"].append(skill)
+            else:
+                groups["Plugins"].append(skill)
+        return groups
+
     def catalogue(self, exclude: Iterable[str] = ()) -> str:
         """Return the one-line-per-skill catalogue for the system prompt.
 
@@ -457,3 +496,80 @@ def session_experiments(datasets: Iterable[Any]) -> list[str]:
         if name and name not in names:
             names.append(name)
     return names
+
+
+def create_user_skill(name: str, description: str = "", template: str = "") -> pathlib.Path:
+    """Scaffold a new skill in ``user_skill_directory()`` and return its file path.
+
+    Parameters
+    ----------
+    name : str
+        Kebab-case skill name (e.g. 'my-analysis').
+    description : str, optional
+        Short description of what the skill covers and when to use it.
+    template : str, optional
+        Custom template text. If empty, a standard markdown template is used.
+
+    Returns
+    -------
+    pathlib.Path
+        Path to the created ``SKILL.md`` file.
+    """
+    safe_name = re.sub(r"[^a-zA-Z0-9_-]", "-", name.strip().lower()).strip("-")
+    if not safe_name:
+        safe_name = "new-skill"
+    dest_dir = user_skill_directory() / safe_name
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    skill_file = dest_dir / SKILL_FILENAME
+    if not skill_file.exists():
+        desc = description.strip() or f"Description for {safe_name}. Use when ..."
+        content = template.strip() if template else (
+            f"---\n"
+            f"name: {safe_name}\n"
+            f"description: {desc}\n"
+            f"triggers: [{safe_name}]\n"
+            f"experiments: []\n"
+            f"tools: []\n"
+            f"---\n\n"
+            f"# {safe_name.replace('-', ' ').title()}\n\n"
+            f"Describe the procedure step-by-step for the agent here.\n"
+        )
+        skill_file.write_text(content, encoding="utf-8")
+    return skill_file
+
+
+def copy_skill_to_user(skill: Skill) -> pathlib.Path:
+    """Copy an existing skill into ``user_skill_directory()`` for user customization.
+
+    Parameters
+    ----------
+    skill : Skill
+        The skill to copy.
+
+    Returns
+    -------
+    pathlib.Path
+        Path to the new user ``SKILL.md`` file.
+    """
+    dest_dir = user_skill_directory() / skill.name
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    skill_file = dest_dir / SKILL_FILENAME
+    if skill.path and skill.path.exists():
+        content = skill.path.read_text(encoding="utf-8")
+    else:
+        triggers = ", ".join(skill.triggers)
+        experiments = ", ".join(skill.experiments)
+        tools = ", ".join(skill.tools)
+        content = (
+            f"---\n"
+            f"name: {skill.name}\n"
+            f"description: {skill.description}\n"
+            f"triggers: [{triggers}]\n"
+            f"experiments: [{experiments}]\n"
+            f"tools: [{tools}]\n"
+            f"---\n\n"
+            f"{skill.body}\n"
+        )
+    skill_file.write_text(content, encoding="utf-8")
+    return skill_file
+

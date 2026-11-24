@@ -1462,6 +1462,13 @@ class CodeEditorGui:
             "Open Notebook", size=(420.0, 520.0), key="code_editor_notebooks"
         )
         self.notebook_window.open = False
+        #: File ▸ Open Skill…: agent skills viewer & manager.
+        self.skills_window = DialogWindow(
+            "Agent Skills", size=(600.0, 640.0), key="code_editor_skills"
+        )
+        self.skills_window.open = False
+        self.skills_search_query: str = ""
+        self._cached_skills_library: Any = None
         self.tour = EmTkGuidedTour(
             gui_dir / "guide.json",
             get_target_rect=self.item_rects.get,
@@ -1590,6 +1597,7 @@ class CodeEditorGui:
             im.end()
         self.chat_gui.draw_overlays(width, height)
         self._draw_notebook_window(width, height)
+        self._draw_skills_window(width, height)
         self.help_window.draw((0.0, 0.0, width, height))
         self.tour.draw(width, height)
 
@@ -2242,6 +2250,112 @@ class CodeEditorGui:
         if closed:
             self.notebook_window.hide()
 
+    def _draw_skills_window(self, width: float, height: float) -> None:
+        """Agent Skills browser and manager: shipped built-in, user, and plugin skills."""
+        if not self.skills_window.open:
+            return
+        from chisurf.core.agent.skills import (
+            SkillLibrary,
+            create_user_skill,
+            copy_skill_to_user,
+        )
+
+        closed = self.skills_window.begin((0.0, 0.0, width, height)) == "close"
+
+        im.text(tr("Agent skills provide domain procedures and recipes for the AI assistant."))
+        im.spacing()
+
+        # Search bar & action buttons
+        im.set_next_item_width(max(150.0, im.get_line_avail() - 180.0))
+        _, self.skills_search_query = im.input_text_with_hint(
+            "##skill_search",
+            tr("Search by name, trigger, tool, or keyword…"),
+            self.skills_search_query,
+        )
+        im.same_line()
+        if im.button(tr("+ New Skill") + "##new_skill"):
+            new_path = create_user_skill("new-skill")
+            self._cached_skills_library = None
+            self.model.open_file(new_path)
+            self.skills_window.hide()
+        im.set_item_tooltip(tr("Create a new skill template in your user folder and open in editor"))
+
+        im.same_line()
+        if im.button(tr("🔄") + "##refresh_skills"):
+            self._cached_skills_library = None
+        im.set_item_tooltip(tr("Reload skills from disk"))
+
+        im.separator()
+
+        if self._cached_skills_library is None:
+            self._cached_skills_library = SkillLibrary.discover()
+
+        library = self._cached_skills_library
+        groups = library.grouped_skills()
+        query = self.skills_search_query.strip().lower()
+
+        for group_name, skills in groups.items():
+            if query:
+                matching = [
+                    s for s in skills
+                    if query in s.name.lower()
+                    or query in s.description.lower()
+                    or any(query in t.lower() for t in s.triggers)
+                    or any(query in e.lower() for e in s.experiments)
+                    or any(query in tool.lower() for tool in s.tools)
+                ]
+            else:
+                matching = skills
+
+            header_label = f"{group_name} ({len(matching)})##skills_{group_name}"
+            if im.collapsing_header(header_label, len(matching) > 0 or not query):
+                if not matching:
+                    im.indent()
+                    im.text_disabled(tr("No skills found in this category."))
+                    im.unindent()
+                else:
+                    im.indent()
+                    for skill in matching:
+                        im.push_id(f"skill_{skill.name}")
+                        im.text_colored((220, 230, 245, 255), f"● {skill.name}")
+                        im.same_line()
+
+                        if im.small_button(tr("Open in Editor") + f"##open_{skill.name}"):
+                            if skill.path:
+                                self.model.open_file(skill.path)
+                            self.skills_window.hide()
+                        im.set_item_tooltip(tr("Open and edit this SKILL.md in the editor"))
+
+                        if skill.source_kind in ("builtin", "plugin"):
+                            im.same_line()
+                            if im.small_button(tr("Customize") + f"##cust_{skill.name}"):
+                                user_path = copy_skill_to_user(skill)
+                                self._cached_skills_library = None
+                                self.model.open_file(user_path)
+                                self.skills_window.hide()
+                            im.set_item_tooltip(tr("Copy to user folder for custom editing"))
+
+                        if skill.description:
+                            im.text_wrapped(skill.description)
+
+                        meta_parts = []
+                        if skill.triggers:
+                            meta_parts.append("triggers: " + ", ".join(skill.triggers[:4]))
+                        if skill.experiments:
+                            meta_parts.append("experiments: " + ", ".join(skill.experiments))
+                        if skill.tools:
+                            meta_parts.append("tools: " + ", ".join(skill.tools[:3]))
+                        if meta_parts:
+                            im.text_disabled("  │ " + " • ".join(meta_parts))
+
+                        im.spacing()
+                        im.pop_id()
+                    im.unindent()
+
+        self.skills_window.end()
+        if closed:
+            self.skills_window.hide()
+
     def _draw_file_tree(self, box: tuple[float, float, float, float]) -> None:
         """The project folder as a table: Name, Size, Kind, Date Modified (``editor_app.view.json``)."""
         im.text_disabled(f"Root: {self.model.project_root.name}")
@@ -2358,6 +2472,8 @@ class CodeEditorGui:
                     self._request_reload(active_doc)
                 if im.menu_item("Open Notebook…"):
                     self.notebook_window.show()
+                if im.menu_item("Agent Skills…"):
+                    self.skills_window.show()
                 if self.model.documents and im.menu_item("Close", "Ctrl+W"):
                     self._request_close(self.model.active_doc)
                 im.end_menu()
