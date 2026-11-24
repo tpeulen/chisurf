@@ -21,20 +21,27 @@ must add. Where CMC's bundle documents something, this page links it instead of 
 
 **2026-11-24, timeharp PC (MultiHarp 150 8N serial 0000000 + Sepia II): measuring.**
 Open front, in order:
-1. **PIE windows are RVZMT150's, not re-measured.** The profile
-   `timeharp_mh150_25mhz.json` carries RVZMT150's channels (G = inputs 3+0, R = 2+1;
-   prompt 10-250, delayed 250-500 bins of 80 ps). Re-derive from a laser-on PTU:
-   per-input micro-time histograms (tttrlib `routing_channels`/`micro_times`). Trap: with
-   emission *blocked* inputs 2 still shows two peaks at 14.4 and 28.8 ns (not the Sepia's
-   pulses: the cable-delayed second laser or pickup), so take windows only from a run with
-   emission on, compared against a dark run.
-2. **Emission is the run bar's button: green "Laser on" means emission is OFF.** Loading a
-   profile connects the Sepia with emission blocked; all dark-count runs of 2026-11-24 before
-   15:17 looked like data. A recorded run should say whether emission was on.
-3. **phacq does not drive the SOM 828** (its 50 MHz / 2 = 25 MHz programme is the unit's own,
+1. **The profile's TCSPC set-up is SymPhoTime's, not yet run through PhAcq on the unit.**
+   `timeharp_mh150_25mhz.json` now carries PIE.pus (sync div 2, -250 mV falling, +5000 ps;
+   inputs -350/-350/-500/-350 mV *rising*, offsets -2900/-3100/+300/-1000 ps). The edges are not
+   in a .pus: they come from SymPhoTime's MultiHarp PTU headers (HWSync_TrgEdge 0,
+   HWInpChan_TrgEdge 1). Measure: a laser-on test run must give SymPhoTime's rates (~0.3-0.8 kcps
+   per input, not 1-5 kHz) and one green prompt peak at ~3.5 ns, red at ~2 and ~23 ns (compare
+   DNA13bp_3.ptu, which the Decays dock reproduces). Trap: with the old -50 mV levels input 2
+   showed peaks at 14.4/28.8 ns even with emission blocked -- noise/ringing, not pulses.
+2. **Sync divider 2 relies on `phacq.mhlib`'s `macro_sync_divider` = 1** (libphacq bd70a2d): the
+   MultiHarp compensates the divider in T3 (SymPhoTime's files: 40 ns global resolution, micro
+   0..502). An older deployed mhlib would make the period 80 ns (half the rep rate).
+3. **The red polarisation pair may be swapped in RVZMT150** ([2, 1] = RVV, RVH): an earlier
+   anisotropy check read r = -0.12 on that pair (+0.14 swapped). Check before trusting RVV/RVH.
+4. **Emission is the run bar's button: green "Laser on" means emission is OFF.** Loading a
+   profile connects the Sepia with emission blocked.
+5. **phacq does not drive the SOM 828** (50 MHz / 2 = 25 MHz is the unit's own programme,
    recorded in the profile's `som_recorded`); chisurf's `SepiaBackend._set_oscillator` raises.
-4. **HH400 (`phacq.pqusb`) may lose the tail after the CTC timer** as MHLib did (~150 ms,
+6. **HH400 (`phacq.pqusb`) may lose the tail after the CTC timer** as MHLib did (~150 ms,
    fixed in `phacq.mhlib` with `TAIL_S`); unverified on the MT200.
+7. **tttrlib reads .pus** (1a4e8301c) only from the next build; chisurf falls back to its own
+   PTU header parser, so the timeharp PC's packaged tttrlib is fine.
 
 **2026-10-29 MT200 and video handoff:** After the experiment stopped the PC was
 rebooted; a fresh direct `HH_OpenDevice(0)` still returned -2 (device busy).
