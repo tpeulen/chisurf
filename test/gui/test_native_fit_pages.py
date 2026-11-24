@@ -67,8 +67,25 @@ def _tabbed_page():
     return page
 
 
+def _residual_pair_page():
+    """A PDA distribution: histogram with its weighted-residual strip on the same x."""
+    from chisurf.emtk.fit_pages.pages.distribution import DistributionPlot
+    from chisurf.emtk.fit_pages.plots import model_plot_specs
+    from test.gui.test_pda2c_model_editor import _make_pda_fit, _resolve
+
+    fit = _make_pda_fit(_resolve("chisurf.core.models.pda2c.simple.Pda2cSimpleModel"))
+    fit.model.update()
+    options = next(o for c, o in model_plot_specs(fit.model) if c is DistributionPlot)
+    page = DistributionPlot(fit, **options)
+    page.update()
+    assert page.residuals, "the PDA distribution has a residual strip"
+    return page
+
+
 @pytest.mark.parametrize(
-    "make", [_residual_page, _image_page, _tabbed_page], ids=["lines", "heatmap", "tabs+notes"]
+    "make",
+    [_residual_page, _image_page, _tabbed_page, _residual_pair_page],
+    ids=["lines", "heatmap", "tabs+notes", "residual-pair"],
 )
 def test_the_menu_finds_the_plot_and_exports_it(make, tmp_path):
     page = make()

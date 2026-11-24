@@ -8,29 +8,8 @@ import chisurf.core.fitting
 import chisurf.core.fluorescence
 import chisurf.core.math.datatools
 import chisurf.core.plotting.appearance as appearance
-from chisurf import chiplot as cp
 from chisurf.core.support.i18n import tr
-from chisurf.emtk.fit_pages.pages import plotbase
-
-
-def _symbol(s):
-    """Normalise a curve-option symbol to a chiplot symbol or ``None``.
-
-    The distribution option dicts spell "no marker" as the string ``"None"``
-    (a pyqtgraph idiom); chiplot expects an actual ``None``.
-
-    Parameters
-    ----------
-    s : str or None
-        Symbol name from a curve-options dict.
-
-    Returns
-    -------
-    str or None
-        The symbol name, or ``None`` when no marker should be drawn.
-    """
-    return None if s is None or str(s) == "None" else s
-
+from chisurf.emtk.fit_pages.pages import native, plotbase
 
 color_scheme = chisurf.core.settings.colors
 
@@ -308,77 +287,107 @@ class DistributionPlot(plotbase.Plot):
         types = self.distribution_types()
         self._distribution_type = types[0] if types else ""
 
-        # Optional axis scaling and an optional residual panel (for PDA 1D
-        # histograms), where weighted residuals are shown on a separate top
-        # plot, similar to the TCSPC LinePlot layout.
+        # Optional axis scaling and an optional residual strip (for PDA 1D histograms): the
+        # weighted residuals above the histogram on the same x, as the fit's line plot has them.
         self._scale_x = kwargs.pop("scale_x", "lin")
         self._scale_y = kwargs.pop("scale_y", "lin")
         self._with_residual_panel = kwargs.pop("with_residual_panel", False)
-        self.residual_plot = None
-
-        if self._with_residual_panel:
-            # The residuals panel takes ~1/3 of the height, the histogram ~2/3.
-            p_res = self.add_panel(stretch=1)
-            p_main = self.add_panel(stretch=2)
-            p_res.link_x(p_main)
-            self.residual_plot = p_res
-            self.distribution_plot = p_main
-            self.residual_plot.set_axis_visible(bottom=False)
-            self.residual_plot.set_labels(left="w.res.")
-        else:
-            p = self.add_panel()
-            self.distribution_plot = p
-
-        self._apply_grid()
-
-        # Apply requested axis scaling (x) to main plot and residuals.
-        log_x = str(self._scale_x).lower() == "log"
-        log_y = str(self._scale_y).lower() == "log"
-        self.distribution_plot.set_log(x=log_x, y=log_y)
-        if self.residual_plot is not None:
-            self.residual_plot.set_log(x=log_x, y=False)
-
-        self.distribution_curve = self.distribution_plot.line(
-            [0.0],
-            [0.0],
-            pen=appearance.curve_color("data"),
-            width=appearance.line_width(),
-            fill=appearance.curve_color("data"),
+        self._log = (
+            str(self._scale_x).lower() == "log",
+            str(self._scale_y).lower() == "log",
         )
+        #: What is drawn: the x axis's name, the histogram/curves, the strip's residuals.
+        self.axis_label = ""
+        self.traces: list[native.Trace] = []
+        self.residuals: list = []
+        #: The single-curve distributions' curve (styled by :meth:`restyle`).
+        self.distribution_curve = native.Trace(
+            "##distribution",
+            colour=appearance.curve_color("data"),
+            width=appearance.line_width(),
+        )
+        #: Whether the plot shows its grid (the appearance settings of the data panel).
+        self.grid = appearance.grid_alpha("data") is not None
+        #: The fit-quality box's text and where the user left it.
+        self.quality = ""
+        self._quality_state: dict = {}
+        self._data_key: object = object()
+        self._refit = True
+        self.residual_plot = None
+        if self._with_residual_panel:
+            from chisurf.emtk.residual_plot import ResidualPlot
 
-        # Draggable fit-quality box (χ²_red and DW), similar to LinePlot: a
-        # screen-pinned yellow overlay whose plain text is refreshed on update.
-        try:
-            self._quality_text = self.distribution_plot.text(
-                "",
-                (0, 0),
-                color="#FF0",
-                border="w",
-                fill=(0, 0, 255, 100),
-                anchor=(0, 0),
-                draggable=True,
-                anchored=True,
+            self.residual_plot = ResidualPlot("distribution")
+        self.distribution_plot = native.Panel(self._render, self._series)
+        self.panel_items = [self.distribution_plot]
+
+    def emtk_draw(self, box) -> None:
+        """The distribution (with its residual strip when asked for), filling the page."""
+        self.distribution_plot.draw()
+
+    def _series(self):
+        """The drawn curves and residuals, for the CSV."""
+        series = native.trace_series(t for t in self.traces if not t.label.startswith("##"))
+        series += [(r.label, r.x, r.y) for r in self.residuals]
+        return series
+
+    def _draw_items(self) -> None:
+        native.draw(self.traces)
+        native.quality_box(self.quality, self._quality_state)
+
+    def _render(self, size) -> None:
+        """The curves; with a residual strip, the pair on one x axis."""
+        from emtk import implot
+
+        panel = self.distribution_plot
+        log_x, log_y = self._log
+        if panel._fit_next:  # Auto-range from the menu: show everything again
+            panel._fit_next, self._refit = False, True
+        if self._refit:
+            self._refit = False
+            self._data_key = object()
+            if self.residual_plot is None:
+                implot.set_next_axes_to_fit()
+        if self.residual_plot is not None:
+            pair = self.residual_plot
+            extent = _x_extent(self.traces)
+            pair.draw(
+                self._draw_items,
+                self.residuals,
+                x_extent=extent,
+                key=self._data_key,
+                size=size,
+                x_label=self.axis_label,
+                log_x=log_x,
+                log_y=log_y,
             )
-        except Exception:
-            self._quality_text = None
+            panel.box = pair.rects.get("data")
+            return
+        with native.plot(
+            "##distribution",
+            size,
+            x_label=self.axis_label,
+            log_x=log_x,
+            log_y=log_y,
+            grid=self.grid,
+            flags=0
+            if len([t for t in self.traces if not t.label.startswith("##")]) > 1
+            else implot.FLAGS_NO_LEGEND,
+        ) as shown:
+            if shown:
+                self._draw_items()
 
     # -- settings -----------------------------------------------------------
 
-    def _apply_grid(self) -> None:
-        """Match LinePlot's grid settings: the main distribution plot and, when present, the residuals."""
-        for panel, plot in (("data", self.distribution_plot), ("residuals", self.residual_plot)):
-            if plot is None:
-                continue
-            alpha = appearance.grid_alpha(panel)
-            shown = alpha is not None
-            plot.grid(x=shown, y=shown, alpha=alpha if shown else 0.0)
-
     def restyle(self, name: str = "") -> None:
         """Re-read the plot settings: grid, and the distribution curve's colour, width and fill."""
-        self._apply_grid()
+        self.grid = appearance.grid_alpha("data") is not None
         color = appearance.curve_color("data")
-        self.distribution_curve.set_pen(color, width=appearance.line_width())
-        self.distribution_curve.set_fill(color)
+        self.distribution_curve.colour = color
+        self.distribution_curve.width = appearance.line_width()
+        if self.distribution_curve.fill is not None:
+            self.distribution_curve.fill = color
+        self.request_redraw()
 
     def distribution_types(self) -> list[str]:
         """The distributions the model (or fit) actually serves."""
@@ -476,351 +485,191 @@ class DistributionPlot(plotbase.Plot):
     # -- drawing ------------------------------------------------------------
 
     def update(self, *args, **kwargs) -> None:
+        """Read the chosen distribution off the fit and lay out what :meth:`_render` draws."""
         super().update(*args, **kwargs)
         if not self._distribution_type:
             return
-        # Clear curves and recreate plots. The screen-pinned statistics box is
-        # parented to the plot item (not an addItem'd handle), so it survives
-        # clear() and stays visible, mirroring the TCSPC LinePlot.
-        self.distribution_plot.clear()
-        if self.residual_plot is not None:
-            self.residual_plot.clear()
-
-        # Get distribution
         ds = self.options
 
-        # Update x-axis label to reflect the currently used histogram axis /
-        # function. Prefer an explicit axis label or kw_hist['_axis_type']
-        # when configured; otherwise fall back to the distribution selector
-        # text (e.g. 'S1/(S0+S1)', 'S0/S1', 'Distance').
-        try:
-            axis_label = ds.get("axis_label")
-        except Exception:
-            axis_label = None
+        # The x axis is named after the histogram axis / function when the options say, else
+        # after the distribution ('S1/(S0+S1)', 'S0/S1', 'Distance').
+        axis_label = ds.get("axis_label")
         if not axis_label:
             try:
-                kw_hist = ds.get("accessor_kwargs", {}).get("kw_hist", {})
-                axis_label = kw_hist.get("_axis_type")
-            except Exception:
+                axis_label = ds.get("accessor_kwargs", {}).get("kw_hist", {}).get("_axis_type")
+            except AttributeError:
                 axis_label = None
-        if not axis_label:
-            axis_label = self._distribution_type
-        if axis_label:
-            self.distribution_plot.set_labels(bottom=axis_label)
+        self.axis_label = str(axis_label or self._distribution_type)
 
-        # Update axis scaling based on the currently selected distribution
-        scale_x = ds.get("scale_x", self._scale_x)
-        scale_y = ds.get("scale_y", self._scale_y)
-        log_x = str(scale_x).lower() == "log"
-        log_y = str(scale_y).lower() == "log"
-        self.distribution_plot.set_log(x=log_x, y=log_y)
-        if self.residual_plot is not None:
-            self.residual_plot.set_log(x=log_x, y=False)
+        log = (
+            str(ds.get("scale_x", self._scale_x)).lower() == "log",
+            str(ds.get("scale_y", self._scale_y)).lower() == "log",
+        )
+        self._log = log
         attr = ds.get("attribute", "")
         target = self.fit if attr == "fit" else getattr(self.fit.model, attr)
-        r = ds["accessor"](
-            target, **ds.get("accessor_kwargs", {})
-        )
+        r = ds["accessor"](target, **ds.get("accessor_kwargs", {}))
 
-        # Helper to drop curves with no finite support: an all-NaN or empty
-        # array has nothing to draw and only produces RuntimeWarnings.
-        def _sanitize_curve(y, x):
-            try:
-                x_arr = np.asarray(x, dtype=float).ravel()
-                y_arr = np.asarray(y, dtype=float).ravel()
-            except Exception:
-                return None
-            if x_arr.size == 0 or y_arr.size == 0:
-                return None
-            if not np.any(np.isfinite(x_arr)) or not np.any(np.isfinite(y_arr)):
-                return None
-            return y_arr, x_arr
-
-        # Optionally derive weighted residuals and basic fit statistics from the
-        # first two curves (data, model) using counting shot noise
-        # sigma = sqrt(max(data, 1)). For PDA 1D histograms this matches the
-        # definition the PDA model's distribution uses and
-        # allows us to define DW directly from the currently shown histogram
-        # rather than only from the global Fit object. Bins with zero
-        # experimental counts do not contribute to DW or the effective
-        # fit-range; we only use bins with at least one photon.
+        # Weighted residuals and the Durbin-Watson statistic of the first two curves (data,
+        # model) with counting noise sigma = sqrt(max(data, 1)), over the bins holding at
+        # least one burst: the definition the PDA model's distribution uses, so DW describes
+        # the histogram shown rather than only the global fit.
         wres_curve = None
         dw = None
-        hist_i_min = None
-        hist_i_max = None
-        try:
-            if isinstance(r, (list, tuple)) and len(r) >= 2:
+        hist_i_min = hist_i_max = None
+        if isinstance(r, (list, tuple)) and len(r) >= 2:
+            try:
                 data_y, data_x = r[0]
-                model_y, model_x = r[1]
+                model_y = r[1][0]
                 dy = np.asarray(data_y, dtype=float)
                 my = np.asarray(model_y, dtype=float)
                 if dy.shape == my.shape and dy.size > 0:
-                    # Consider only bins with at least one photon in the data
                     mask = dy > 0.0
                     nz_idx = np.nonzero(mask)[0]
                     if nz_idx.size > 0:
-                        hist_i_min = int(nz_idx[0])
-                        hist_i_max = int(nz_idx[-1])
-                        dy_nz = dy[mask]
-                        my_nz = my[mask]
-                        sigma_nz = np.sqrt(np.maximum(dy_nz, 1.0))
-                        resid_nz = (dy_nz - my_nz) / sigma_nz
-                        # Durbin–Watson statistic for these residuals
+                        hist_i_min, hist_i_max = int(nz_idx[0]), int(nz_idx[-1])
+                        resid_nz = (dy[mask] - my[mask]) / np.sqrt(np.maximum(dy[mask], 1.0))
                         if resid_nz.size > 1:
-                            num = float(np.sum(np.diff(resid_nz) ** 2))
                             den = float(np.sum(resid_nz**2))
                             if den > 0.0:
-                                dw = num / den
-                        # Build a residual curve that is zero outside the
-                        # non-empty bins so the w.res. panel visually matches
-                        # the effective fit-range.
+                                dw = float(np.sum(np.diff(resid_nz) ** 2)) / den
                         resid_full = np.zeros_like(dy, dtype=float)
                         resid_full[mask] = resid_nz
-                        has_explicit_residual = isinstance(r, (list, tuple)) and len(r) >= 3
-                        if self.residual_plot is not None and not has_explicit_residual:
+                        if self.residual_plot is not None and len(r) < 3:
                             wres_curve = (resid_full, data_x)
-        except Exception:
-            wres_curve = None
-            dw = None
-            hist_i_min = None
-            hist_i_max = None
+            except (TypeError, ValueError, IndexError):
+                wres_curve, dw, hist_i_min, hist_i_max = None, None, None, None
 
         p = dict(ds.get("curve_options", {}))
-
-        # Normalize optional fill/line colors for single-curve distributions.
-        # If a fillBrush is provided, use the same RGB values for the line and
-        # make the fill about 50% transparent so that the histogram area is
-        # softly shaded but the outline remains fully opaque.
-        try:
-            if not p.get("multi_curve", False) and "fillBrush" in p:
-                base = p["fillBrush"]
-                col = cp.to_color(base)
-                r_c, g_c, b_c, _ = col.as_tuple()
-                alpha_fill = int(0.5 * 255)
-                p["fillBrush"] = (r_c, g_c, b_c, alpha_fill)
-                if "pen" not in p:
-                    p["pen"] = (r_c, g_c, b_c, 255)
-        except Exception:
-            pass
-
         bar_mode = p.pop("bar_mode", None)
-        multi_curve = p.get("multi_curve", False)
+        width = appearance.line_width()
+        traces: list[native.Trace] = []
+        residuals: list = []
+        if p.get("multi_curve", False):
+            curves = list(r)
+            if self.residual_plot is not None and wres_curve is not None:
+                curves.append(wres_curve)
+            pens = _as_list(p.pop("pen", ["r", "b", "g", "y", "c", "m", "k"])) or ["w"]
+            symbols = _as_list(p.pop("symbol", ["o", "x", "v", "^", "<"])) or ["o"]
+            # A fill (curve_options fillBrush) shades the first curve -- the measured
+            # histogram -- in its own colour at half opacity.
+            fill_first = "fillBrush" in p
+            from chisurf.emtk.residual_plot import Residuals
 
-        # If we have a residual panel and a synthesized wres curve, append it so
-        # that it is plotted in the residual axis (index >= 2).
-        if multi_curve and self.residual_plot is not None and wres_curve is not None:
-            try:
-                r = list(r)
-                r.append(wres_curve)
-            except Exception:
-                pass
-
-        if multi_curve:
-            n_curves = len(r)
-            pens = p.pop("pen", ["r", "b", "g", "y", "c", "m", "k"])
-            symbols = p.pop("symbol", ["o", "x", "v", "^", "<"])
-
-            # Normalize pens/symbols so they are lists of at least n_curves
-            # elements. This avoids IndexError when more curves are returned
-            # than there are explicit colors/symbols configured.
-            if isinstance(pens, str):
-                pens = [pens]
-            if isinstance(symbols, str):
-                symbols = [symbols]
-
-            if len(pens) < n_curves:
-                base = pens if pens else ["w"]
-                pens = [base[i % len(base)] for i in range(n_curves)]
-            if len(symbols) < n_curves:
-                base = symbols if symbols else ["o"]
-                symbols = [base[i % len(base)] for i in range(n_curves)]
-
-            # Remove any global stepMode/connect from p; we choose them per
-            # curve index below so that data/model remain stepped histograms
-            # while residuals and Gaussian components are smooth lines or
-            # discrete "sticks" when requested via bar_mode.
-            p.pop("stepMode", None)
-            p.pop("connect", None)
-
-            # Optional filled-under-curve styling for multi-curve plots. When
-            # a fillBrush/fillLevel is provided in curve_options, apply it to
-            # the first curve only (typically the experimental PDA histogram).
-            # The fill uses the same RGB values as the data line but with
-            # ~50% transparency so that the line remains clearly visible.
-            fill_brush = None
-            try:
-                if "fillBrush" in p:
-                    fill_brush = p.pop("fillBrush")
-                    p.pop("fillLevel", None)
-                    if pens:
-                        base_col = cp.to_color(pens[0])
-                        r_c, g_c, b_c, _ = base_col.as_tuple()
-                        alpha_fill = int(0.5 * 255)
-                        fill_brush = (r_c, g_c, b_c, alpha_fill)
-                        pens[0] = (r_c, g_c, b_c, 255)
-            except Exception:
-                fill_brush = None
-
-            for i in range(n_curves):
-                y_raw, x_raw = r[i]
-                cur = _sanitize_curve(y_raw, x_raw)
+            for i, curve in enumerate(curves):
+                cur = _sanitize_curve(*curve)
                 if cur is None:
                     continue
                 y, x = cur
-                c, s = pens[i], symbols[i]
-
-                # Allow the plot controller to hide individual component
-                # curves (indices >= 3 in PDA Gaussian-distance plots) while
-                # keeping data, model and residuals visible.
+                # Components (index 3 on: the Gaussians of a PDA distance model) can be hidden;
+                # data, model and residuals always show.
                 if i >= 3 and not self.show_gaussians:
                     continue
-
-                # For discrete PDA histograms (PDA-discrete), we want data,
-                # model, and residuals as vertical lines (sticks) when the
-                # accessor requested bar_mode == 'sticks'.
-                use_sticks = bar_mode == "sticks" and i in (0, 1, 2)
-                if use_sticks:
-                    x_arr = np.asarray(x, dtype=float)
-                    y_arr = np.asarray(y, dtype=float)
-                    if (
-                        x_arr.size == 0
-                        or not np.any(np.isfinite(x_arr))
-                        or not np.any(np.isfinite(y_arr))
-                    ):
-                        continue
-                    xs = np.empty(3 * x_arr.size, dtype=float)
-                    ys = np.empty_like(xs)
-                    xs[0::3] = x_arr
-                    xs[1::3] = x_arr
-                    xs[2::3] = np.nan
-                    ys[0::3] = 0.0
-                    ys[1::3] = y_arr
-                    ys[2::3] = np.nan
-                    x_plot, y_plot = xs, ys
-                else:
-                    x_plot, y_plot = x, y
-
-                # By convention for PDA multi-curve plots:
-                #   0: data      (stepped or sticks, main plot)
-                #   1: model     (stepped or sticks, main plot)
-                #   2: w.res.    (stepped or sticks, residual plot if present)
-                #   3+: extra curves (e.g. Gaussian components) -> smooth, main
-                # False (straight segments) or "right" (stepped).
-                curve_step: bool | str
+                colour = pens[i % len(pens)]
+                symbol = native.marker(symbols[i % len(symbols)])
+                sticks = bar_mode == "sticks" and i in (0, 1, 2)
                 if self.residual_plot is not None and i == 2:
-                    target_plot = self.residual_plot
-                    if use_sticks:
-                        curve_step = False
-                    else:
-                        # Weighted residuals: stepped style for visual
-                        # consistency with data/model.
-                        curve_step = "right"
-                    # Use the dedicated residuals color for the w.res. curve.
-                    try:
-                        c = appearance.curve_color("residuals")
-                    except Exception:
-                        pass
-                else:
-                    target_plot = self.distribution_plot
-                    if i in (0, 1):
-                        # Data and model: histogram-style stepped plot or
-                        # sticks, depending on bar_mode.
-                        curve_step = False if use_sticks else "right"
-                    else:
-                        # Gaussian components and any other extra curves:
-                        # smooth lines.
-                        curve_step = False
-
-                if fill_brush is not None and i == 0:
-                    target_plot.line(
-                        x_plot,
-                        y_plot,
-                        step=curve_step,
-                        pen=c,
-                        width=appearance.line_width(),
-                        symbol=_symbol(s),
-                        fill=fill_brush,
+                    residuals.append(
+                        Residuals("w.res.", x, y, native.rgba(appearance.curve_color("residuals")))
                     )
-                else:
-                    target_plot.line(
-                        x_plot,
-                        y_plot,
-                        step=curve_step,
-                        pen=c,
-                        width=appearance.line_width(),
-                        symbol=_symbol(s),
-                    )
-        else:
-            y_raw, x_raw = r
-            cur = _sanitize_curve(y_raw, x_raw)
-            if cur is None:
-                return
-            y, x = cur
-            c = p.pop("pen", "b")
-            s = p.pop("symbol", "o")
-            # Translate the remaining pyqtgraph-style curve options to chiplot
-            # line kwargs. stepMode ('right'/'left'/'center'/True) passes through
-            # as the step mode; fillBrush/fillLevel becomes a fill to baseline.
-            step = p.pop("stepMode", False)
-            fill = p.pop("fillBrush", None)
-            p.pop("fillLevel", None)
-            if bar_mode == "sticks":
-                # Single-curve discrete distributions (e.g., lifetime
-                # distributions) are rendered as vertical lines from 0 to y at
-                # each x when bar_mode == 'sticks'.
-                x_arr = np.asarray(x, dtype=float)
-                y_arr = np.asarray(y, dtype=float)
-                if x_arr.size > 0:
-                    xs = np.empty(3 * x_arr.size, dtype=float)
-                    ys = np.empty_like(xs)
-                    xs[0::3] = x_arr
-                    xs[1::3] = x_arr
-                    xs[2::3] = np.nan
-                    ys[0::3] = 0.0
-                    ys[1::3] = y_arr
-                    ys[2::3] = np.nan
-                    self.distribution_plot.line(
-                        xs,
-                        ys,
-                        step=False,
-                        pen=c,
-                        width=appearance.line_width(),
-                        symbol=_symbol(s),
-                        fill=fill,
-                    )
-            else:
-                self.distribution_plot.line(
-                    x,
-                    y,
-                    step=step,
-                    pen=c,
-                    width=appearance.line_width(),
-                    symbol=_symbol(s),
-                    fill=fill,
+                    continue
+                kind = "stems" if sticks else ("stairs" if i in (0, 1) else "line")
+                trace = native.Trace(
+                    _curve_name(i), colour=colour, width=width, kind=kind, marker=symbol
                 )
+                if kind == "stairs":
+                    x, y = _stairs(x, y)
+                trace.set_data(x, y)
+                if fill_first and i == 0:
+                    trace.fill = (*native.rgba(colour)[:3], 128)
+                traces.append(trace)
+        else:
+            cur = _sanitize_curve(*r)
+            if cur is not None:
+                y, x = cur
+                curve = self.distribution_curve
+                pen = p.pop("pen", None)
+                curve.colour = pen if pen is not None else appearance.curve_color("data")
+                curve.width = width
+                curve.marker = native.marker(p.pop("symbol", "o"))
+                fill = p.pop("fillBrush", None)
+                curve.fill = None if fill is None else (*native.rgba(fill)[:3], 128)
+                step = p.pop("stepMode", False)
+                if bar_mode == "sticks":
+                    curve.kind = "stems"
+                elif step and str(step) != "False":
+                    curve.kind = "stairs"
+                    x, y = _stairs(x, y)
+                else:
+                    curve.kind = "line"
+                curve.set_data(x, y)
+                traces.append(curve)
+        self.traces, self.residuals = traces, residuals
+        self._refit = True
 
-        # Show basic fit quality metrics in a draggable box. Prefer the
-        # histogram-based chi²/DW computed above and fall back to the Fit
-        # object's statistics only if necessary, while keeping the HTML
-        # formatting identical to the TCSPC LinePlot.
+        # The fit-quality box: the histogram's chi2/DW from above, the fit's otherwise.
+        fit = self.fit
+        chi2 = getattr(fit, "chi2r", None)
+        dw_display = dw if dw is not None else getattr(fit, "durbin_watson", None)
+        xmin = hist_i_min if hist_i_min is not None else getattr(fit, "xmin", None)
+        xmax = hist_i_max if hist_i_max is not None else getattr(fit, "xmax", None)
+        self.quality = ""
         try:
-            if self._quality_text is not None:
-                fit = self.fit
-                chi2_display = getattr(fit, "chi2r", None)
-                dw_display = dw if dw is not None else getattr(fit, "durbin_watson", None)
-                # Prefer the effective histogram fit-range (first/last non-empty
-                # bin) and fall back to the Fit object's xmin/xmax otherwise.
-                xmin = hist_i_min if hist_i_min is not None else getattr(fit, "xmin", None)
-                xmax = hist_i_max if hist_i_max is not None else getattr(fit, "xmax", None)
-                if chi2_display is not None and dw_display is not None:
-                    lines = []
-                    if xmin is not None and xmax is not None:
-                        lines.append(f"Fit-range {xmin}, {xmax}")
-                    lines.append(f"χ²r={chi2_display:.4f}")
-                    lines.append(f"DW={dw_display:.4f}")
-                    self._quality_text.text = "\n".join(lines)
-        except Exception:
-            pass
+            if chi2 is not None and dw_display is not None and np.isfinite(float(chi2)):
+                lines = (
+                    [f"Fit-range {xmin}, {xmax}"] if xmin is not None and xmax is not None else []
+                )
+                lines += [f"χ²r={float(chi2):.4f}", f"DW={float(dw_display):.4f}"]
+                self.quality = "\n".join(lines)
+        except (TypeError, ValueError):
+            self.quality = ""
+        self.request_redraw()
 
-        # Keep the main plot title free of statistics, like the LinePlot.
-        self.distribution_plot.set_title("")
+
+def _sanitize_curve(y, x):
+    """``(y, x)`` as flat float arrays, or ``None`` when there is nothing finite to draw."""
+    try:
+        x_arr = np.asarray(x, dtype=float).ravel()
+        y_arr = np.asarray(y, dtype=float).ravel()
+    except (TypeError, ValueError):
+        return None
+    if x_arr.size == 0 or y_arr.size == 0:
+        return None
+    if not np.any(np.isfinite(x_arr)) or not np.any(np.isfinite(y_arr)):
+        return None
+    n = min(x_arr.size, y_arr.size)
+    return y_arr[:n], x_arr[:n]
+
+
+def _stairs(x, y):
+    """A histogram as stairs: *x* holds bin left edges (one value per bin), so the last bin's
+    step needs a closing edge; it gets the width of the bin before it."""
+    if x.size >= 2:
+        x = np.append(x, x[-1] + (x[-1] - x[-2]))
+        y = np.append(y, y[-1])
+    return x, y
+
+
+def _x_extent(traces) -> tuple | None:
+    """The finite x range of *traces*."""
+    values = [np.asarray(t.x, dtype=float) for t in traces if np.asarray(t.x).size]
+    values = [v[np.isfinite(v)] for v in values]
+    values = [v for v in values if v.size]
+    if not values:
+        return None
+    lo, hi = float(min(v.min() for v in values)), float(max(v.max() for v in values))
+    return (lo, hi) if hi > lo else (lo - 0.5, hi + 0.5)
+
+
+def _as_list(value) -> list:
+    """A pen/symbol option as a list (a single value is a list of one)."""
+    if value is None:
+        return []
+    if isinstance(value, (str, tuple)):
+        return [value]
+    return list(value)
+
+
+def _curve_name(index: int) -> str:
+    """The legend name of curve *index* of a multi-curve distribution."""
+    return ("data", "model", "w.res.")[index] if index < 3 else f"component {index - 2}"

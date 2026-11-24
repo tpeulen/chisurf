@@ -23,23 +23,81 @@ from typing import Any, Iterable, Iterator
 
 import numpy as np
 
-__all__ = ["Panel", "Trace", "colormap_colours", "draw", "grid", "heatmap", "plot", "rgba", "text"]
+__all__ = [
+    "Panel",
+    "Trace",
+    "colormap_colours",
+    "draw",
+    "grid",
+    "heatmap",
+    "marker",
+    "plot",
+    "quality_box",
+    "rgba",
+    "text",
+]
 
 #: Dash patterns by name, as ``(on, off)`` pixels.
 DASHES = {"dash": (6.0, 4.0), "dot": (1.5, 3.0), "dashdot": (6.0, 3.0)}
 
 
+#: One-letter colour names, as the plot option dicts in model view specs spell them.
+COLOUR_LETTERS = {
+    "r": (255, 0, 0),
+    "g": (0, 255, 0),
+    "b": (0, 0, 255),
+    "c": (0, 255, 255),
+    "m": (255, 0, 255),
+    "y": (255, 255, 0),
+    "k": (0, 0, 0),
+    "w": (255, 255, 255),
+}
+
+#: Marker names of the plot option dicts (``"o"``, ``"t"``...) as :class:`Trace` markers.
+SYMBOLS = {
+    "o": "circle",
+    "s": "square",
+    "d": "diamond",
+    "t": "down",
+    "t1": "up",
+    "t2": "right",
+    "t3": "left",
+    "^": "up",
+    "v": "down",
+    "<": "left",
+    ">": "right",
+    "x": "cross",
+    "+": "plus",
+    "star": "asterisk",
+    "p": "circle",
+    "h": "circle",
+}
+
+
+def marker(symbol: Any) -> str | None:
+    """A plot-option symbol (``"o"``, ``"t"``, ``"None"``) as a :class:`Trace` marker name."""
+    if symbol is None or str(symbol) in ("", "None"):
+        return None
+    return SYMBOLS.get(str(symbol), "circle")
+
+
 def rgba(colour: Any) -> tuple[int, int, int, int] | None:
-    """*colour* as RGBA 0..255: a ``#rrggbb[aa]`` string, an RGB(A) tuple, or ``None``."""
+    """*colour* as RGBA 0..255: ``#rrggbb[aa]``, a :data:`COLOUR_LETTERS` letter, an RGB(A)
+    tuple (0..255, or 0..1 floats), or ``None``."""
     if colour is None:
         return None
     if isinstance(colour, str):
+        if colour in COLOUR_LETTERS:
+            return (*COLOUR_LETTERS[colour], 255)
         text = colour.lstrip("#")
         if len(text) in (6, 8):
             values = [int(text[i : i + 2], 16) for i in range(0, len(text), 2)]
             return (*values[:3], values[3] if len(values) == 4 else 255)
         return None
-    values = [int(v) for v in colour]
+    floats = [float(v) for v in colour]
+    if floats and all(isinstance(v, float) for v in colour) and max(floats) <= 1.0:
+        floats = [v * 255.0 for v in floats]  # 0..1 floats
+    values = [int(round(v)) for v in floats]
     return (*values[:3], values[3] if len(values) == 4 else 255)
 
 
@@ -47,9 +105,10 @@ def rgba(colour: Any) -> tuple[int, int, int, int] | None:
 class Trace:
     """One item of a plot: a line, a scatter, stairs or a band.
 
-    ``kind`` is ``"line"``, ``"scatter"``, ``"stairs"``, ``"shaded"`` (between ``y`` and
-    ``y2``), or ``"hline"`` / ``"vline"``: lines across the whole plot at the values in ``y`` /
-    ``x``. ``marker`` is an ``implot.MARKER_*`` name (``"circle"``, ``"cross"``...) or ``None``;
+    ``kind`` is ``"line"``, ``"scatter"``, ``"stairs"`` (``y[i]`` from ``x[i]`` to ``x[i+1]``),
+    ``"stems"`` (a stick from zero to each point), ``"shaded"`` (between ``y`` and ``y2``), or
+    ``"hline"`` / ``"vline"``: lines across the whole plot at the values in ``y`` / ``x``.
+    ``fill`` shades a line or stairs down to zero in that colour (its alpha, or :attr:`alpha`). ``marker`` is an ``implot.MARKER_*`` name (``"circle"``, ``"cross"``...) or ``None``;
     ``edge`` is a marker's outline colour (default: ``colour``). ``dash`` is a :data:`DASHES`
     name or ``(on, off)`` pixels. A label starting ``##`` is not listed in the legend.
     """
@@ -67,6 +126,7 @@ class Trace:
     visible: bool = True
     dash: Any = None
     edge: Any = None
+    fill: Any = None
 
     def set_data(self, x: Any, y: Any, y2: Any = None) -> None:
         """Replace the data (arrays of equal length)."""
@@ -121,6 +181,14 @@ def draw(traces: Iterable[Trace]) -> None:
             )
             implot.plot_scatter(trace.label, x, y)
             continue
+        if trace.fill is not None and trace.kind in ("line", "stairs"):
+            fill = rgba(trace.fill)
+            alpha = fill[3] / 255.0 if fill[3] < 255 else trace.alpha
+            implot.set_next_fill_style((*fill[:3], 255), alpha)
+            if trace.kind == "stairs":
+                implot.plot_stairs(f"##{trace.label}-fill", x, y, flags=implot.STAIRS_FLAGS_SHADED)
+            else:
+                implot.plot_shaded(f"##{trace.label}-fill", x, y, np.zeros_like(y))
         implot.set_next_line_style(colour, trace.width, _dash(trace.dash))
         if trace.marker:
             implot.set_next_marker_style(
@@ -128,6 +196,8 @@ def draw(traces: Iterable[Trace]) -> None:
             )
         if trace.kind == "stairs":
             implot.plot_stairs(trace.label, x, y)
+        elif trace.kind == "stems":
+            implot.plot_stems(trace.label, x, y)
         else:
             implot.plot_line(trace.label, x, y)
 
@@ -214,6 +284,23 @@ def text(
     finally:
         if colour is not None:
             implot.pop_style_color()
+
+
+def quality_box(text: str, state: dict, key: int = 0) -> None:
+    """The fit-quality box (chi2, Durbin-Watson): yellow on translucent blue, pinned to the plot
+    area's top-right corner until dragged; *state* (page state) remembers where it was put.
+
+    Call between ``begin_plot`` and ``end_plot``.
+    """
+    from emtk import implot
+
+    if not text:
+        return
+    moved = implot.drag_text(
+        key, text, state.get("offset", (-8.0, 8.0)), (0, 0, 255, 100), (255, 255, 0, 255)
+    )
+    if moved.modified:
+        state["offset"] = moved.offset
 
 
 #: The :class:`Panel` whose :meth:`Panel.draw` is running (what :func:`plot` reports to).
@@ -321,10 +408,9 @@ class Panel:
         """
         from emtk import im
         from emtk.app import ImApp
+        from emtk.flags import StyleVar, WindowFlags
         from emtk.pil_painter import PilPainter
         from emtk.scaled_painter import ScaledPainter
-
-        from emtk.flags import StyleVar, WindowFlags
 
         w, h = self.export_size()
         box, frame_size = self.box, self.frame_size

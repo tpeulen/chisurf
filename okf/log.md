@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-11-24
+
+- PRD-163 Phase 2: the Distribution page draws with emtk.implot (PDA residual pair via ResidualPlot; quality box via emtk's new implot.drag_text, 9069079). Also committed a dormant fix: PDA fit-level distributions were never listed (getattr(fit, 'fit')).
+
 ## 2026-11-23
 
 - ndX burst export: Send selection to / Save Burst IDs file the IDs as burst_ids datasets in a Burst IDs folder under the burst run; PDA, FCS correlator and microtime histogram open on them (burst_ids hand-off) and no longer compute with default settings

@@ -187,9 +187,11 @@ def test_the_distribution_page_restyles_too(model):
     try:
         model.line_width = 6.0
         model.color_data = "#102030"
+        from chisurf.emtk.fit_pages.pages import native
+
         curve = page.distribution_curve
-        assert curve.state["width"] == 6.0 and tuple(curve.state["color"]) == (16, 32, 48)
+        assert curve.width == 6.0 and native.rgba(curve.colour)[:3] == (16, 32, 48)
         model.enable_grid = False
-        assert page.distribution_plot._canvas._grid is False
+        assert page.grid is False
     finally:
         page.close()
