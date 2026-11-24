@@ -3,7 +3,7 @@
   "sections": [
     {"type": "choice", "attr": "kind_filter", "label": "Show", "options_source": "kind_options",
      "description": "Narrow the datasets to one kind of data: photon streams, decays, correlations, histograms, traces, burst runs, structures or images. A group stays while one of its members is of that kind."},
-    {"type": "table", "source": "dataset_rows", "filter": true, "tooltip_key": "source_address", "row_key": "uid", "selected_call": "select_dataset", "activated_call": "inspect_dataset", "selected_attr": "selected", "selection_attr": "selection",
+    {"type": "table", "source": "dataset_rows", "filter": true, "tooltip_key": "source_address", "tooltip_plot_call": "curve_preview", "row_key": "uid", "selected_call": "select_dataset", "activated_call": "inspect_dataset", "selected_attr": "selected", "selection_attr": "selection",
      "tree_key": "parent", "expanded_attr": "expanded",
      "context_menu": [
        {"label": "Open in…", "items_source": "open_in_items", "description": "Give the selected data to a tool that takes it; no tool takes this data when the item is dimmed."},

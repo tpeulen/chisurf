@@ -92,7 +92,7 @@ def _kind_and_source(dto: dict) -> dict:
             name = container.name
     if address.startswith("mmfdb://"):
         name = f"MMFDB {name.split('?', 1)[0]}"  # an object of an MMFDB database, by its id
-    tooltip = address
+    tooltip = address or str(dto.get("name") or "")
     if kind == "burst_ids" and dto.get("type") == "ExperimentDataGroup":
         # The *Burst IDs* folder under a burst run: it is not a selection of its own.
         count = len(dto.get("members") or [])
@@ -457,6 +457,22 @@ class DatasetsModel:
             "table", "bursts", "decay", "correlation", "histogram", "trace", "burst_ids"
         }:
             self.docks.shell.feed_from_workspace("table_viewer", [record])
+
+    def curve_preview(self, record: Any):
+        """The hovered curve's x/y data, for the table's compact tooltip plot."""
+        if not isinstance(record, dict) or record.get("kind") not in {
+            "decay", "correlation", "histogram", "trace"
+        }:
+            return None
+        from chisurf.core.plugin.workspace_input import resolve_dataset
+
+        dataset = resolve_dataset("@" + str(record.get("uid", "")))
+        if dataset is None:
+            return None
+        x, y = getattr(dataset, "x", None), getattr(dataset, "y", None)
+        if x is None or y is None:
+            return None
+        return (x, y, "log") if record.get("kind") == "correlation" else (x, y)
 
     def select_fit(self, record: Any) -> None:
         if isinstance(record, dict) and record.get("uid"):
