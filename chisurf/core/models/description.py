@@ -928,6 +928,7 @@ class DescriptionModel(ModelCurve):
                         },
                         "frame_kw": "frame_index",
                         "max_frames_accessor": f"{module}:get_grid_n_frames",
+                        "index_accessor": f"{module}:get_grid_index_image",
                         "frame_label": "Frame",
                     },
                 ),

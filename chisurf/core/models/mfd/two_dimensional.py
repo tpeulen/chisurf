@@ -40,6 +40,7 @@ __all__ = [
     "MfdStates",
     "MfdImageMixin",
     "get_mfd_residual_image",
+    "get_mfd_index_image",
 ]
 
 
@@ -288,11 +289,9 @@ def get_mfd_residual_image(fit_group, weighted: bool = True, **kwargs):
     Returns
     -------
     image, x_axis, y_axis : numpy.ndarray
-        ``Residual2DPlot`` draws with ``axis_order="col-major"``, so axis 0 of the
-        array is **x**. The histogram is already stored ``(ratio, micro)``, which is
-        exactly that — transposing here would swap the axes against the two axis
-        vectors returned alongside, and the picture would be a plausible-looking
-        transpose of the truth.
+        An image: rows along y (mean micro time), columns along x (proximity ratio), as
+        every ``residual2d`` accessor returns it. The histogram is stored
+        ``(ratio, micro)``, so it is transposed here.
     """
     from chisurf.core.fitting import deviance_residuals
 
@@ -319,7 +318,26 @@ def get_mfd_residual_image(fit_group, weighted: bool = True, **kwargs):
     axes = data.axes
     ratio = 0.5 * (axes.ratio_edges[:-1] + axes.ratio_edges[1:])
     micro = 0.5 * (axes.micro_time_edges[:-1] + axes.micro_time_edges[1:])
-    return residual, ratio, micro
+    return residual.T, ratio, micro
+
+
+def get_mfd_index_image(fit_group, **kwargs):
+    """Each bin's index into the fitted vector, as ``(indices, ratio, micro)`` like the residual.
+
+    The model's flat vector is the ``(ratio, micro)`` histogram in C order; a selection on the
+    residual map maps to fit-range indices through this.
+    """
+    fit = getattr(fit_group, "fits", None)
+    fit = fit[0] if fit else fit_group
+    data = burst_payload(getattr(fit, "data", None))
+    if data is None:
+        return None, None, None
+    shape = np.shape(data.observed.counts)
+    indices = np.arange(int(np.prod(shape)), dtype=float).reshape(shape, order="C")
+    axes = data.axes
+    ratio = 0.5 * (axes.ratio_edges[:-1] + axes.ratio_edges[1:])
+    micro = 0.5 * (axes.micro_time_edges[:-1] + axes.micro_time_edges[1:])
+    return indices.T, ratio, micro
 
 
 #: The maps the image dock can show. Kept as one list so the selector, the
@@ -411,12 +429,8 @@ class MfdImageMixin:
         if channel == "model":
             return np.sqrt(np.clip(predicted, 0.0, None)).T
         if channel == "residual":
-            # ``get_mfd_residual_image`` is written for ``Residual2DPlot``, which
-            # draws col-major (axis 0 is x). This dock is row-major, so the same
-            # array has to be transposed — the two consumers genuinely want
-            # opposite orientations, and an untransposed residual here renders as a
-            # thin strip that looks like a failed fit rather than a wrong axis.
-            return get_mfd_residual_image(self.fit, weighted=True)[0].T
+            # Already an image (rows along micro time), as this dock draws it.
+            return get_mfd_residual_image(self.fit, weighted=True)[0]
         if channel == "difference":
             return (observed - predicted).T
         return np.sqrt(np.clip(observed, 0.0, None)).T

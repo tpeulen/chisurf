@@ -90,7 +90,8 @@
         "accessor": "chisurf.core.models.mfd.two_dimensional:get_mfd_residual_image",
         "accessor_kwargs": {
           "weighted": true
-        }
+        },
+        "index_accessor": "chisurf.core.models.mfd.two_dimensional:get_mfd_index_image"
       }
     },
     {

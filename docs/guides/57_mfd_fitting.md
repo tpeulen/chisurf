@@ -92,7 +92,9 @@ marginals of both), **State Scheme**, **Info**, **Residuals 2D** and
 **Parameter scan**, followed by the sampling tabs every fit has (**Posterior
 graph**, **Chain diagnostics**, **What-if**). Both axes are *raw* — proximity ratio and mean micro time —
 and every correction lives in the model, so the measured histogram never moves
-while a correction factor is fitted.
+while a correction factor is fitted. On **Residuals 2D**, dragging the yellow
+selection and letting go sets the fit range to the bins under it (in the
+flattened histogram, from the first selected bin to the last).
 
 ## 3. Read the width, not just the position
 

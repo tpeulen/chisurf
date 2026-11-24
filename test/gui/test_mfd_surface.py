@@ -499,6 +499,41 @@ def test_the_2d_residual_is_placed_in_axis_coordinates(fit):
     raise AssertionError("no Residual2DPlot in the view spec")
 
 
+def test_a_selection_on_the_residual_map_selects_those_bins(fit):
+    """The selection is in axis units (ratio, ns); the fit range is the bins under it.
+
+    It used to be read as pixel indices: a selection of ratio 0.2..0.6 picked pixel 0..1 and
+    a fit range at the start of the vector, nothing to do with what was drawn.
+    """
+    from chisurf.core.models.mfd.two_dimensional import get_mfd_residual_image
+    from chisurf.emtk.fit_pages.plots import resolve_plot_specs
+
+    plot_class, options = next(
+        (c, o)
+        for c, o in resolve_plot_specs(fit.model.view_spec())
+        if c.__name__ == "Residual2DPlot"
+    )
+    plot = plot_class(fit, **options)
+    plot.update()
+    seen = []
+    plot.regionChanged.connect(lambda lo, hi: seen.append((lo, hi)))
+    _, ratio, micro = get_mfd_residual_image(fit)
+    dr, dt = ratio[1] - ratio[0], micro[1] - micro[0]
+    # Inside bins, never on an edge: ratio bins 8..24, micro-time bins 13..27.
+    r_lo, r_hi = ratio[8] - 0.25 * dr, ratio[24] + 0.25 * dr
+    t_lo, t_hi = micro[13] - 0.25 * dt, micro[27] + 0.25 * dt
+    saved = (fit.xmin, fit.xmax)
+    try:
+        plot._roi = [r_lo, t_lo, r_hi, t_hi]
+        plot._on_roi_changed()
+        assert seen, "the selection did not reach the fit range"
+        # The fitted vector is the (ratio, micro) histogram in C order.
+        n_micro = len(micro)
+        assert seen[-1] == (8 * n_micro + 13, 24 * n_micro + 27)
+    finally:
+        fit.xmin, fit.xmax = saved
+
+
 def test_what_the_histogram_excluded_is_reported_once(fit):
     """A 45%-excluded histogram must not look complete -- but say so in one place.
 

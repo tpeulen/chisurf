@@ -43,7 +43,7 @@ def _image_page():
     from chisurf.emtk.fit_pages.pages.residual_image import Residual2DPlot
 
     page = Residual2DPlot(fit=None)
-    page._image = np.arange(12.0).reshape(3, 4)  # [x, y], as the accessors return it
+    page._image = np.arange(12.0).reshape(4, 3)  # [y, x]: rows along y, as accessors return it
     page._x, page._y = np.arange(3.0), np.arange(4.0)
     page._extent = (-0.5, 2.5, -0.5, 3.5)
     page._roi = [0.0, 0.0, 2.0, 3.0]
@@ -163,3 +163,14 @@ def test_a_grid_page_draws_every_shown_panel_and_only_those():
     assert page.fret_plot.box is None and page.energy_plot.box is not None
     # The row left with one panel spans the page.
     assert page.energy_plot.box[2] > 1.5 * page.rmsd_plot.box[2]
+
+
+def test_a_selection_without_an_index_accessor_leaves_the_fit_range_alone():
+    """A PDA S0/S1 map is not the vector the fit runs on: its selection is a view only."""
+    page = _image_page()  # no index accessor, and no fit to change
+    seen = []
+    page.regionChanged.connect(lambda lo, hi: seen.append((lo, hi)))
+    page._roi = [0.2, 0.4, 1.6, 2.6]
+    page._on_roi_changed()  # would raise on fit=None if it tried to set a range
+    assert seen == []
+    assert page._roi == pytest.approx([-0.5, -0.5, 2.5, 3.5]), "snapped to whole bins"

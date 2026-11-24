@@ -96,6 +96,8 @@ class Residual2DPlot(plotbase.Plot):
         frame_kw: str | None = None,
         max_frames_accessor=None,
         frame_label: str | None = None,
+        index_accessor=None,
+        symmetric_selection: bool = False,
         **kwargs,
     ) -> None:
         super().__init__(fit, *args, **kwargs)
@@ -115,6 +117,13 @@ class Residual2DPlot(plotbase.Plot):
 
         self._accessor = accessor
         self._accessor_kwargs = {} if accessor_kwargs is None else dict(accessor_kwargs)
+        #: ``fn(fit, frame_index=...) -> (indices, x, y)``: each pixel's index into the fitted
+        #: vector, on the image's grid. Without it the selection is a view, not a fit range
+        #: (a PDA S0/S1 map is not the vector the fit runs on).
+        self._index_accessor = index_accessor
+        #: Snap the selection symmetric about zero on each axis (a lag map's zero lag).
+        self._symmetric_selection = bool(symmetric_selection)
+        self._roi_dragging = False
 
         # Optional support for multiple named image sources (e.g. residual,
         # data, model, intensity). When provided, the plot controller exposes
@@ -166,7 +175,7 @@ class Residual2DPlot(plotbase.Plot):
         self.panel = native.Panel(
             self._render,
             lambda: (
-                native.heatmap_cells(self._image.T, self._extent)
+                native.heatmap_cells(self._image, self._extent)
                 if self._image is not None and self._extent is not None
                 else []
             ),
@@ -363,9 +372,19 @@ class Residual2DPlot(plotbase.Plot):
         self._x = np.asarray(x) if x is not None else np.arange(arr.shape[1], dtype=float)
         self._y = np.asarray(y) if y is not None else np.arange(arr.shape[0], dtype=float)
 
-        # The accessor's array is indexed [x, y] (its first axis runs along x), and the
-        # vectors are bin *centres*: the image spans half a bin more on each side, or the
+        # The accessor's array is an image: rows along y, columns along x (``[y, x]``), and
+        # the vectors are bin *centres*: the image spans half a bin more on each side, or the
         # outer bins are drawn half outside the view.
+        if arr.shape != (self._y.size, self._x.size):
+            cs.logging.warning(
+                "the 2D residual accessor %r returned a %s image for %d x and %d y values",
+                self._accessor,
+                arr.shape,
+                self._x.size,
+                self._y.size,
+            )
+            self._x = np.arange(arr.shape[1], dtype=float)
+            self._y = np.arange(arr.shape[0], dtype=float)
         if self._x.size > 1 and self._y.size > 1:
             x0, x1 = float(self._x.min()), float(self._x.max())
             y0, y1 = float(self._y.min()), float(self._y.max())
@@ -373,7 +392,7 @@ class Residual2DPlot(plotbase.Plot):
             dy = (y1 - y0) / max(self._y.size - 1, 1)
             extent = (x0 - 0.5 * dx, x1 + 0.5 * dx, y0 - 0.5 * dy, y1 + 0.5 * dy)
         else:
-            extent = (0.0, float(arr.shape[0]), 0.0, float(arr.shape[1]))
+            extent = (-0.5, arr.shape[1] - 0.5, -0.5, arr.shape[0] - 0.5)
         if extent != self._extent:
             self._extent = extent
             self._reset_view = True
@@ -381,13 +400,10 @@ class Residual2DPlot(plotbase.Plot):
         # The levels the image is drawn with are settled below, once the
         # controller has been given this frame's data-driven defaults.
 
-        # The selection starts as the whole image, in axis coordinates.
+        # The selection starts as the whole image, in axis units (bin edges).
         if self._roi is None:
-            xmin = float(self._x.min()) if self._x.size > 0 else 0.0
-            xmax = float(self._x.max()) if self._x.size > 0 else float(self._image.shape[1] - 1)
-            ymin = float(self._y.min()) if self._y.size > 0 else 0.0
-            ymax = float(self._y.max()) if self._y.size > 0 else float(self._image.shape[0] - 1)
-            self._roi = [xmin, ymin, xmax, ymax]
+            x0, x1, y0, y1 = self._extent
+            self._roi = [x0, y0, x1, y1]
 
         finite = np.isfinite(self._image)
         if np.any(finite):
@@ -532,7 +548,7 @@ class Residual2DPlot(plotbase.Plot):
                 return
             native.heatmap(
                 "##image",
-                self._image.T,
+                self._image,
                 self._extent,
                 levels=self.levels(),
                 colormap=self._colormap,
@@ -544,7 +560,10 @@ class Residual2DPlot(plotbase.Plot):
                 result = implot.drag_rect(0, x0, y0, x1, y1, SELECTION_DRAG)
                 if result[0]:
                     self._roi = [float(v) for v in result[1:5]]
-                    self._on_roi_changed()
+                held = bool(result[-1])
+                if self._roi_dragging and not held:
+                    self._on_roi_changed()  # the fit range follows once, on release
+                self._roi_dragging = held
                 x0, y0, x1, y1 = self._roi
                 corner_a = implot.plot_to_pixels(min(x0, x1), max(y0, y1))
                 corner_b = implot.plot_to_pixels(max(x0, x1), min(y0, y1))
@@ -557,92 +576,71 @@ class Residual2DPlot(plotbase.Plot):
     # ------------------------------------------------------------------
 
     def _on_roi_changed(self) -> None:
-        """Update 1D fit range when the 2D ROI is moved or resized.
+        """Map the selection (axis units) to the fit range, and say so.
 
-        The 2D residual image is defined on a regular grid; for RICS this
-        grid corresponds to the lag indices used to flatten the ICS map into
-        the 1D data vector (row-major order). We therefore map the ROI's
-        integer (y, x) bounds to a contiguous [xmin, xmax] index interval
-        covering the selected rectangle and propagate it to cs.current_fit.
+        The selection is snapped to whole bins (and, with ``symmetric_selection``, to a window
+        symmetric about zero on each axis -- a lag map's zero lag). The fit range is the
+        smallest and largest index into the fitted vector of the bins under it, read from the
+        index accessor -- the same reshape the data went through, so it is right for any
+        flattening order, any frame and any axis units. Without an index accessor the selection
+        changes nothing but itself.
         """
-        if self._image is None or self._roi is None:
+        if self._image is None or self._roi is None or self._extent is None:
             return
+        ny, nx = self._image.shape
+        ex0, ex1, ey0, ey1 = self._extent
+        dx, dy = (ex1 - ex0) / nx, (ey1 - ey0) / ny
         x0, y0, x1, y1 = self._roi
         x0, x1 = sorted((x0, x1))
         y0, y1 = sorted((y0, y1))
-        w, h = x1 - x0, y1 - y0
+        if self._symmetric_selection:
+            # Symmetric about zero on each axis (a lag map's zero lag), cut at the image: on
+            # an axis that starts at zero the window starts there.
+            cx = min(max(0.0, ex0), ex1)
+            cy = min(max(0.0, ey0), ey1)
+            hx = max(abs(cx - x0), abs(x1 - cx), 0.5 * dx)
+            hy = max(abs(cy - y0), abs(y1 - cy), 0.5 * dy)
+            x0, x1 = max(cx - hx, ex0), min(cx + hx, ex1)
+            y0, y1 = max(cy - hy, ey0), min(cy + hy, ey1)
+        # Whole bins: every bin the selection touches.
+        ix0 = int(np.clip(np.floor((x0 - ex0) / dx + 1e-9), 0, nx - 1))
+        ix1 = int(np.clip(np.ceil((x1 - ex0) / dx - 1e-9), ix0 + 1, nx))
+        iy0 = int(np.clip(np.floor((y0 - ey0) / dy + 1e-9), 0, ny - 1))
+        iy1 = int(np.clip(np.ceil((y1 - ey0) / dy - 1e-9), iy0 + 1, ny))
+        self._roi = [ex0 + ix0 * dx, ey0 + iy0 * dy, ex0 + ix1 * dx, ey0 + iy1 * dy]
+        self.request_redraw()
 
-        ny, nx = int(self._image.shape[0]), int(self._image.shape[1])
-        if ny <= 0 or nx <= 0:
+        indices = self._index_image()
+        if indices is None:
             return
-
-        # Enforce symmetry of the ROI around the image center so that the
-        # 2D selection corresponds to a symmetric lag window. This mimics
-        # two line selectors acting symmetrically about the central pixel.
-        cx = 0.5 * float(nx - 1)
-        cy = 0.5 * float(ny - 1)
-
-        left = x0
-        right = x0 + w
-        top = y0
-        bottom = y0 + h
-
-        # Compute half-width/height as the maximum distance from center to
-        # either ROI edge along each axis.
-        dx = max(abs(cx - left), abs(right - cx), 0.5)
-        dy = max(abs(cy - top), abs(bottom - cy), 0.5)
-
-        x0_sym = cx - dx
-        x1_sym = cx + dx
-        y0_sym = cy - dy
-        y1_sym = cy + dy
-
-        # Clamp symmetric bounds to valid pixel coordinates.
-        x0_sym = max(0.0, min(x0_sym, float(nx - 1)))
-        x1_sym = max(0.0, min(x1_sym, float(nx - 1)))
-        y0_sym = max(0.0, min(y0_sym, float(ny - 1)))
-        y1_sym = max(0.0, min(y1_sym, float(ny - 1)))
-
-        # Ensure at least one pixel in each direction.
-        if x1_sym <= x0_sym:
-            x1_sym = min(float(nx - 1), x0_sym + 1.0)
-        if y1_sym <= y0_sym:
-            y1_sym = min(float(ny - 1), y0_sym + 1.0)
-
-        # Snap the selection back to the symmetric bounds.
-        self._roi = [x0_sym, y0_sym, x1_sym, y1_sym]
-
-        try:
-            ix0 = int(np.floor(x0_sym))
-            iy0 = int(np.floor(y0_sym))
-            ix1 = int(np.ceil(x1_sym))
-            iy1 = int(np.ceil(y1_sym))
-        except Exception:
+        chosen = np.asarray(indices[iy0:iy1, ix0:ix1], dtype=float)
+        chosen = chosen[np.isfinite(chosen)]
+        if chosen.size == 0:
             return
-
-        # Clamp ROI bounds to valid pixel indices
-        ix0 = max(0, min(ix0, nx - 1))
-        iy0 = max(0, min(iy0, ny - 1))
-        ix1 = max(ix0 + 1, min(ix1, nx))
-        iy1 = max(iy0 + 1, min(iy1, ny))
-
-        # The 1-D data vector is this map flattened row-major, so the selected
-        # pixels *are* a set of data indices — the shared region says which.
-        selected = RectangleROI.from_slices((iy0, iy1), (ix0, ix1)).to_indices((ny, nx))
-        if selected.size == 0:
-            return
-        xmin_idx, xmax_idx = int(selected[0]), int(selected[-1])
-
-        # Propagate to the current fit's range using the same mechanism as
-        # LinePlot so downstream widgets and macros stay in sync.
+        xmin_idx, xmax_idx = int(chosen.min()), int(chosen.max())
         plotbase.set_fit_range(self.fit, xmin_idx, xmax_idx)
-
-        # Notify listeners (e.g. FittingControllerWidget) so their range
-        # spinboxes can mirror the ROI-selected fit range.
+        # Listeners (the fit controller) mirror the range in their fields.
         try:
-            self.regionChanged.emit(int(xmin_idx), int(xmax_idx))
+            self.regionChanged.emit(xmin_idx, xmax_idx)
         except Exception:
             pass
+
+    def _index_image(self) -> np.ndarray | None:
+        """Each pixel's index into the fitted vector, on the shown image's grid (or ``None``)."""
+        accessor = _resolve_accessor(self._index_accessor)
+        if accessor is None:
+            return None
+        kwargs = {}
+        if self._frame_kw and self._frame_kw in (self._accessor_kwargs or {}):
+            kwargs[self._frame_kw] = int(self._frame_index)
+        try:
+            indices = accessor(self.fit, **kwargs)[0]
+        except Exception as exc:
+            cs.logging.warning("the 2D index accessor %r failed: %s", self._index_accessor, exc)
+            return None
+        if indices is None or np.shape(indices) != np.shape(self._image):
+            return None
+        return np.asarray(indices)
 
     def update(self, *args, **kwargs) -> None:
         super().update(*args, **kwargs)

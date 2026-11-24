@@ -183,17 +183,19 @@ def test_ics_compute_is_finite_for_adversarial_params():
 
 
 def test_residual_2d_plot_draws_and_maps_the_roi():
-    from chisurf.core.models.grid_images import get_grid_residual_image
+    """A selection on the lag map becomes the fit range of exactly the bins under it.
+
+    The model's declared plot carries the index accessor (each pixel's position in the
+    fitted vector) and snaps the selection symmetric about zero lag.
+    """
     from chisurf.emtk.fit_pages.pages.residual_image import Residual2DPlot
+    from chisurf.emtk.fit_pages.plots import model_plot_specs
 
     fit = _make_ics_fit(n_lags=3)
     fit.model.update()
-    plot = Residual2DPlot(
-        fit=fit,
-        accessor=get_grid_residual_image,
-        accessor_kwargs={"weighted": True, "frame_index": 0},
-        frame_kw="frame_index",
-    )
+    options = next(o for c, o in model_plot_specs(fit.model) if c is Residual2DPlot)
+    assert options.get("index_accessor") and options.get("symmetric_selection")
+    plot = Residual2DPlot(fit=fit, **options)
     plot.update()
     assert plot._image is not None and plot._extent is not None, "no image to draw"
     for name in ("RdBu", "bwr", "viridis"):
@@ -204,11 +206,15 @@ def test_residual_2d_plot_draws_and_maps_the_roi():
     seen = []
     plot.regionChanged.connect(lambda lo, hi: seen.append((lo, hi)))
     ny, nx = plot._image.shape
-    x0, y0 = plot._roi[:2]
-    plot._roi = [x0, y0, x0 + 0.5 * (nx - 1), y0 + 0.5 * (ny - 1)]
-    # What a drag ends in; whether a programmatic resize also notifies is up to
-    # the backend, and the mapping to a range is what is under test.
+    # The axes are the lags the data recorded: pixel lag xi -8..8 along x, line lag psi 0..15.
+    assert plot._x[0] == -8.0 and plot._x[-1] == 8.0 and plot._y[0] == 0.0
+    # A selection from zero lag to one lag beyond it is snapped symmetric about zero lag:
+    # xi -1..1, and psi from 0 (its axis starts at zero lag) to 1.
+    plot._roi = [0.0, 0.0, 1.0, 1.0]
     plot._on_roi_changed()
     assert seen, "the ROI did not map to regionChanged"
-    lo, hi = seen[-1]
-    assert 0 <= lo < hi < ny * nx
+    assert plot._roi == pytest.approx([-1.5, -0.5, 1.5, 1.5])
+    indices = np.arange(np.size(fit.data.y)).reshape(-1, ny, nx)[0]
+    window = indices[0:2, 7:10]  # psi 0..1, xi -1..1
+    assert seen[-1] == (int(window.min()), int(window.max()))
+    assert (fit.xmin, fit.xmax) == seen[-1], "the fit range follows the selection"

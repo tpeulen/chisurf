@@ -99,6 +99,8 @@
         },
         "frame_kw": "frame_index",
         "max_frames_accessor": "chisurf.core.models.grid_images:get_grid_n_frames",
+        "index_accessor": "chisurf.core.models.grid_images:get_grid_index_image",
+        "symmetric_selection": true,
         "frame_label": "Frame lag Δ"
       }
     },

@@ -313,11 +313,14 @@ Two details are load-bearing and easy to undo:
   own extent snaps the handles to pixel edges, and doing that on every redraw
   makes an interactive gate creep.
 
-* **2-D residual plot** (`gui/plots/residual_image.py`) — the rectangle that
-  picks a lag window maps to the fit range through `ROI.to_indices`, the
-  primitive for "a region on a 2-D map → entries of the flattened data vector"
-  an image correlation fits. Verified to reproduce the previous hand-rolled
-  `iy0 * nx + ix0` arithmetic exactly.
+* **2-D residual plot** (`emtk/fit_pages/pages/residual_image.py`) — the rectangle
+  is in axis units and maps to the fit range through the model's *index image*
+  (`index_accessor`: each pixel's position in the fitted vector, made by sending
+  `arange` through the data's own reshape — `grid_images.get_grid_index_image`,
+  `mfd.two_dimensional.get_mfd_index_image`). That replaced `ROI.to_indices`
+  arithmetic, which assumed pixel coordinates and one row-major frame and so
+  picked the wrong bins on real-unit axes (MFD) and ignored the frame offset of
+  an ICS stack (2026-11-24, PRD-163).
 
 The last one still on its own is ndX's `DataSelection` hierarchy — a
 Gaussian/Mahalanobis ellipse, a 1-D interval and a histogram bitmap, with the
@@ -380,10 +383,10 @@ loss:
 * **Crop sizes** — the PSF tool's `roi_xy`/`roi_z` are how *large* a sub-volume
   to cut around a picked bead, not *where*. They are numbers, and the region is
   implied by the pick.
-* **The 2-D residual rectangle** — a fit-range control whose geometry is forced
-  symmetric about the image centre, so it is not free geometry at all. It
-  already converts through `RectangleROI.from_slices` / `to_indices`, which is
-  the part that belongs here.
+* **The 2-D residual rectangle** — a fit-range control; on a lag map
+  (`symmetric_selection`) its geometry is forced symmetric about zero lag, so it
+  is not free geometry, and it converts through the model's index image rather
+  than through a region.
 
 ### ndX's selections are the same type
 
