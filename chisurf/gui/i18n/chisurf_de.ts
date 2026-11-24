@@ -78316,6 +78316,26 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <source>Per-pixel MLE decay model. fit23 = one lifetime + anisotropy; fit24 = bi-exponential; fit25 = pick the best of four fixed lifetimes. The tau map is x[0] for every model.</source>
             <translation>Pixelweises MLE-Zerfallsmodell. fit23 = eine Lebensdauer + Anisotropie; fit24 = biexponentiell; fit25 = die beste von vier festen Lebensdauern wählen. Die tau-Karte ist für jedes Modell x[0].</translation>
         </message>
+        <message>
+            <source>Where the photons come from: this tool takes what it is handed, it has no input list of its own.</source>
+            <translation>Woher die Photonen kommen: dieses Werkzeug nimmt, was ihm übergeben wird, und hat keine eigene Eingabeliste.</translation>
+        </message>
+        <message>
+            <source>Build the S1S2 histograms of the bursts named above.</source>
+            <translation>Die S1S2-Histogramme der oben genannten Bursts erstellen.</translation>
+        </message>
+        <message>
+            <source>Compute S1S2 histograms</source>
+            <translation>S1S2-Histogramme berechnen</translation>
+        </message>
+        <message>
+            <source>Count the green and red photons of every observation of the chosen bursts with the settings below: one dataset of the PDA experiment per time window, added to the Datasets workspace.</source>
+            <translation>Die grünen und roten Photonen jeder Beobachtung der gewählten Bursts mit den Einstellungen unten zählen: ein Datensatz des PDA-Experiments je Zeitfenster, in den Datensätzen des Arbeitsbereichs.</translation>
+        </message>
+        <message>
+            <source>What the last computation did.</source>
+            <translation>Was die letzte Berechnung getan hat.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

@@ -78454,6 +78454,26 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>Per-pixel MLE decay model. fit23 = one lifetime + anisotropy; fit24 = bi-exponential; fit25 = pick the best of four fixed lifetimes. The tau map is x[0] for every model.</source>
             <translation>Modèle de déclin MLE par pixel. fit23 = une durée de vie + anisotropie ; fit24 = bi-exponentielle ; fit25 = choisit la meilleure parmi quatre durées de vie fixes. La carte de tau est x[0] pour chaque modèle.</translation>
         </message>
+        <message>
+            <source>Where the photons come from: this tool takes what it is handed, it has no input list of its own.</source>
+            <translation>D'où viennent les photons : cet outil prend ce qu'on lui transmet et n'a pas de liste d'entrées propre.</translation>
+        </message>
+        <message>
+            <source>Build the S1S2 histograms of the bursts named above.</source>
+            <translation>Construire les histogrammes S1S2 des bouffées indiquées ci-dessus.</translation>
+        </message>
+        <message>
+            <source>Compute S1S2 histograms</source>
+            <translation>Calculer les histogrammes S1S2</translation>
+        </message>
+        <message>
+            <source>Count the green and red photons of every observation of the chosen bursts with the settings below: one dataset of the PDA experiment per time window, added to the Datasets workspace.</source>
+            <translation>Compter les photons verts et rouges de chaque observation des bouffées choisies avec les réglages ci-dessous : un jeu de données de l'expérience PDA par fenêtre temporelle, dans les jeux de données de l'espace de travail.</translation>
+        </message>
+        <message>
+            <source>What the last computation did.</source>
+            <translation>Ce qu'a fait le dernier calcul.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
