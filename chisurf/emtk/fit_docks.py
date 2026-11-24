@@ -79,6 +79,26 @@ def _kind_and_source(dto: dict) -> dict:
     if address.startswith("mmfdb://"):
         name = f"MMFDB {name.split('?', 1)[0]}"  # an object of an MMFDB database, by its id
     tooltip = address
+    if kind == "burst_ids" and dto.get("type") == "ExperimentDataGroup":
+        # The *Burst IDs* folder under a burst run: it is not a selection of its own.
+        count = len(dto.get("members") or [])
+        name = ""
+        tooltip = tr("{n} Burst IDs selection(s) exported from this burst run; unfold to see them.").format(
+            n=count)
+    elif kind == "burst_ids" and address:
+        # Exported Burst IDs: the selection (gates, bursts, source run) and how it was made; its
+        # source is the measurement container, not the selection's SHA-256 object name.
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
+
+        container, _target = split_container_path(address)
+        if container is not None:
+            name = container.name
+        try:
+            from chisurf.plugins.ndxplorer.selection_provenance import burst_selection_tooltip
+
+            tooltip = burst_selection_tooltip(address)
+        except ImportError:
+            pass
     status = dto.get("link_status")
     if status not in (None, "ok"):
         # A linked MMFDB object not fetched yet, or waiting for a sign-in; a linked file that is
@@ -404,6 +424,22 @@ class DatasetsModel:
         names = self.model_names()
         if self.model not in names:
             self.model = names[0] if names else ""
+
+    def inspect_dataset(self, record: Any) -> None:
+        """Open a table or curve on double-click, using the workspace handoff."""
+        if isinstance(record, dict) and record.get("group"):
+            # A multi-curve file or an explicit group is a container, not one
+            # curve. Give each member to the viewer so none is silently lost.
+            for row in self.datasets:
+                if row.get("parent") == record.get("uid"):
+                    self.inspect_dataset(row)
+            return
+        if isinstance(record, dict) and record.get("kind") == "photons":
+            self.docks.shell.feed_from_workspace("photon_table", [record])
+        elif isinstance(record, dict) and record.get("kind") in {
+            "table", "bursts", "decay", "correlation", "histogram", "trace", "burst_ids"
+        }:
+            self.docks.shell.feed_from_workspace("table_viewer", [record])
 
     def select_fit(self, record: Any) -> None:
         if isinstance(record, dict) and record.get("uid"):

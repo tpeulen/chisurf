@@ -24,7 +24,7 @@ PDA step, the burst table and ndX read the same mask.
 On BmrA C436A-L62C (µs-ALEX, 0.3 ≤ S ≤ 0.75) the cleanup keeps 87.0 % of 15 263 bursts:
 |T_GX − T_RR| removes 717, ALEX-2CDE 550, photons 283, duration 871, SVA 309 (overlapping): 13 275 kept.
 
-Headless: `csc burst-pda cleanup m.pto/<run>`.
+Headless: `csc burst-cleanup cleanup m.pto/<run>`.
 
 ## Further reading
 

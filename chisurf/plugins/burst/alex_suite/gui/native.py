@@ -9,13 +9,13 @@ adds is what only µs-ALEX has, and the defaults it wants:
 * the alternation step in front: it converts µs-ALEX data on arrival and hands the converted container
   and the detected setup ("ALEX Suite (auto)") to every later step (:meth:`AlexHubApp.adopt_alex_conversion`);
 * the files step offers a simulated µs-ALEX measurement (:mod:`..demo`) to walk the pipeline on;
-* Accurate FRET, the burst cleanup and PDA are pipeline steps (Burst Analysis keeps them Advanced):
+* Accurate FRET and the burst cleanup are pipeline steps (Burst Analysis keeps them Advanced):
   Next on Accurate FRET calibrates (α, β, γ, δ from the bursts) once the background estimate is in;
 * the E–S step opens the bursts in ndX with the constants the measurement stores, and the titration is
   seeded with the workflow's bursts and corrections.
 
 No Burst MLE, H2MM or IRF step: under µs-ALEX the micro time is the alternation phase, not a lifetime.
-So a user gets from files to an E–S histogram and a PDA of the cleaned population with Next presses
+So a user gets from files to an E–S histogram and a cleaned population with Next presses
 only. Nothing here imports Qt.
 """
 
@@ -63,7 +63,7 @@ STEPS: list[dict[str, Any]] = [
         "role": "results",
         "help": str(HERE / "help.md"),
         "description": "Simple mode: the whole µs-ALEX analysis runs by itself on the files — alternation, burst "
-        "search, background, accurate FRET, burst variance, cleanup, PDA — with the choices listed and none asked.",
+        "search, background, accurate FRET, burst variance, cleanup — with the choices listed and none asked.",
     },
     {
         "name": "3. Alternation (optional)",
@@ -100,7 +100,6 @@ STEPS: list[dict[str, Any]] = [
         "E vs S and Dataset Viewer windows in one.",
     },
     _step("cleanup", name="7. Burst cleanup", advanced=False, optional=False),
-    _step("pda", name="8. Burst PDA", advanced=False, optional=False),
     {"name": "Side tools", "separator": True},
     _step("browser", name="Burst properties", advanced=False,
           description="The burst table: sizes, durations, per-channel counts, and every result stored beside "
@@ -134,6 +133,7 @@ ES_Y = (
     "Stoichiometry (PIE)",
     "Sapp(PIE,S)",
     "Stoichiometry",
+    "Sapp(S)",
 )
 
 #: What the status line asks for on each step (before anything else it says).
@@ -146,12 +146,13 @@ NEEDS = {
     "accurate_fret": "Next calibrates α, β, γ, δ and opens the E–S map.",
     "es": "The E–S histogram of your bursts; Next opens the burst cleanup.",
     "cleanup": "Next removes the photophysics and multi-molecule outliers of the S selection.",
-    "pda": "Next fits PDA to the cleaned population.",
 }
 
 
 class AlexHubApp(BurstAnalysisHubApp):
     """The ALEX Suite workflow on the Burst Analysis hub."""
+
+    fast_forward_caption = ">>"
 
     def __init__(self, title: str = "ALEX Suite", steps: list[dict] | None = None) -> None:
         #: Burst sources already opened in the E–S step (a revisit does not reload them over the user's gates).
@@ -495,13 +496,13 @@ class AlexHubApp(BurstAnalysisHubApp):
         return super().badge(role)
 
     def finish_ready(self) -> bool:
-        """The last step (PDA) has its fits -- in Simple, the automatic run is done."""
+        """The last step (cleanup) is done -- in Simple, the automatic run is done."""
         results = getattr(self.children.get("results"), "model", None)
-        return self.step_done("pda") or getattr(results, "result", None) is not None
+        return self.step_done("cleanup") or getattr(results, "result", None) is not None
 
     def finish_message(self) -> str:
         return (
-            "Close the ALEX Suite? The bursts, the corrections, the cleanup and the PDA session are kept "
+            "Close the ALEX Suite? The bursts, the corrections, and the cleanup are kept "
             "beside the measurement."
         )
 
@@ -532,7 +533,7 @@ class AlexHubApp(BurstAnalysisHubApp):
             if child.model.running:
                 return child.model.status_text
             if child.model.result is not None:
-                return "Done; Next." if role != "pda" else "PDA fitted and saved."
+                return "Done."
         return NEEDS.get(role, "")
 
     def summary(self, width: float = 1200.0) -> str:

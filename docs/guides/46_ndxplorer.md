@@ -63,8 +63,15 @@ trace browser's one-click ndX, the MMFDB admin's *Open in ndX*, the imaging
 tools' pixel table, H2MM's dwell table, the burst-selection output and the
 ALEX Suite's E–S step. Hosted, the window gets what only ChiSurf has:
 
-- **Send selection to ▸** (right-click on the map) — the gated bursts go to
-  ChiSurf's PDA, FCS, TCSPC-decay or PCH analysis (the {ref}`bridges <concept-md-bridges>`).
+- **Send selection to ▸** (right-click on the map) — the gated bursts are exported as
+  *Burst IDs* and the PDA, FCS, TCSPC-decay or PCH tool opens on them with its own
+  settings, nothing is computed for you (the {ref}`bridges <concept-md-bridges>`).
+  **File › Save › Burst IDs…** exports the same IDs without opening a tool.
+  The IDs appear in the Datasets workspace as a **Burst IDs** folder under the burst run;
+  any PDA, FCS or microtime-histogram tool takes them from there (*Input* table).
+  Hover a Burst IDs row for its gates and burst count. Double-click it for the full record
+  (gates, source burst table, lineage, one row per burst) in the Table Viewer; see
+  {doc}`120_pda_histograms`.
 - **File › Import › From MMFDB…** — pick a burst selection registered in MMFDB
   (you must be logged in to ChiSurf's MMFDB) and open it here. **File › Save ›
   Burst IDs…** then records the saved selection mask and gate settings in that same

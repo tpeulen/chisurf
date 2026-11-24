@@ -52,9 +52,19 @@ Analysis-Folder**, Ctrl+I) does. Without a link, a gate or those columns, the
 1. **Explore and gate.** Project onto E–S (or E–τ), find the population, brush a
    rectangle or draw a 2-D gate around it (see {doc}`46_ndxplorer`).
 2. **Send the selection.** Right-click the 2-D histogram or the selection table
-   → **Send selection to** → an analysis. The bridge resolves the active gate to
-   burst intervals and calls it; the status line reports how many bursts from
-   how many files went across and whether the handoff was recorded.
+   → **Send selection to** → an analysis. The active gate is resolved to burst
+   intervals and exported as a *Burst IDs* dataset in the **Burst IDs** folder of the
+   burst run (Datasets workspace). The chosen tool (PDA, FCS correlator, microtime
+   histogram) opens on those IDs and waits: set the PDA, correlation or histogram
+   parameters there, then run it. **PDA** opens the *PDA histograms* tool: the PDA
+   reader's own form (colours, detectors, segmentation by burst search or time bins,
+   photon-number window, time windows). *Compute S1S2 histograms* cuts the exported
+   bursts' photons into S1S2 histograms, one dataset of the PDA experiment per time
+   window, which you fit in *Analysis*. The same tool takes photon streams from the
+   Datasets workspace. The same IDs can be given to any of these tools later from the
+   Datasets workspace. Hovering a Burst IDs row shows its gates and burst count.
+   Double-clicking it opens the selection and its provenance in the Table Viewer (see
+   {ref}`fig-120-burst-ids-details` in {doc}`120_pda_histograms`).
 
 ```{figure} figures/47_ndx_bridge_pda.png
 :name: fig-47-ndx-bridge-pda

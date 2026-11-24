@@ -12,9 +12,9 @@ files on **1. Files** (or **Load example**) and the whole analysis runs by itsel
 alternation measured and folded, a CUSUM-SPRT burst search (S/B 20, ≥ 60 photons, the
 background from the inter-photon tail), the background of every stream, accurate FRET
 (α, β, γ, δ), [SVA](docs/concepts/sva.md), the [burst cleanup](docs/concepts/burst_cleanup.md)
-of 0.3 ≤ S ≤ 0.75 and a PDA with 1, 2 and 3 distance states. **2. Results** lists every choice
-and its outcome, and shows the E–S map and the PDA. Nothing is asked; *R0* (52 Å) only
-changes the PDA distances. The same choices as the headless batch.
+of 0.3 ≤ S ≤ 0.75. **2. Results** lists every choice
+and its outcome, and shows the E–S map. Nothing is asked. The same choices as the headless
+batch. To fit PDA, send the cleaned population from ndX to the **PDA histograms** tool.
 
 ## Advanced: the workflow step by step
 
@@ -35,10 +35,8 @@ changes the PDA distances. The same choices as the headless batch.
 6. **E–S histogram** — ndX opens your bursts with E against S.
 7. **Burst cleanup** — **Next** removes photophysics and multi-molecule outliers of the S
    selection (Tukey fences) and the bursts with SVA Class 0 (S changed inside the burst).
-8. **Burst PDA** — **Next** fits 1, 2, 3 distance states to the cleaned population and saves
-   the session.
 
-Each step hands its result to the next one, so from files to a PDA of the cleaned population
+Each step hands its result to the next one, so from files to a cleaned population
 is Next presses only (**>>** walks all remaining steps). The status line at the
 bottom says what the open step needs. Steps marked *(optional)* are never run by
 Next. **Guide** starts by pointing at **Load example** in Files and waits for your
@@ -59,7 +57,7 @@ click. Generated photons and their parameter sidecar live in
 | *Burst Properties* | **Burst properties** |
 | *Titration* | **Titration** |
 | *BVA* | **4.2 Burst variance** (BVA with SVA and anisotropy) |
-| — | **7. Burst cleanup**, **8. Burst PDA** ([guide](docs/guides/117_burst_sva.md)); burst variance [guide](docs/guides/119_burst_variance.md) |
+| — | **7. Burst cleanup** ([guide](docs/guides/117_burst_sva.md)); burst variance [guide](docs/guides/119_burst_variance.md) |
 
 *Export* (the five CSVs) has no row because it is no longer a step: the analysis
 lives in the `.pto` container, and the old files come from the converter

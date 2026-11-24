@@ -307,6 +307,78 @@ def _selection_label(selections) -> str:
     return ", ".join(parts)
 
 
+def open_burst_selection(app, target: str, selections, slices, artifact=None):
+    """Create a new dataset in the group of the photons (with provenance tracking) for the selected bursts."""
+    from chisurf.core.plugin import handoff
+    from chisurf.plugins.core.formats.address import container_of
+
+    destinations = {
+        "tcspc": ("microtime_histogram", "bursts"),
+        "fcs": ("burst_fcs_correlator", "bursts"),
+        "fcs_burstwise": ("burst_fcs_correlator", "bursts"),
+        "fcs_standard": ("fcs_correlator", "burst_selection"),
+        "pda": ("pda_histogram", "burst_ids"),
+        "pch": ("pch", "bursts"),
+    }
+    if target not in destinations:
+        return None
+    plugin, kind = destinations[target]
+    if not handoff.available(plugin, kind):
+        return None
+
+    containers = {str(Path(container_of(str(path))).resolve()) for path in slices}
+    if not containers or not all(Path(c).suffix.lower() == ".pto" for c in containers):
+        return None
+    opened = str(getattr(app.model, "path", "") or "")
+    source = getattr(app.model, "source", None)
+    provenance = getattr(source, "provenance", None) or {}
+    if opened and str(container_of(opened)) == opened and provenance.get("run"):
+        opened = str(Path(opened) / str(provenance["run"]))
+    opened_container = str(Path(container_of(opened)).resolve()) if opened else ""
+    source_runs = getattr(source, "source_runs", {}) or {}
+    runs = [source_runs.get(c) or (opened if opened_container == c else c) for c in sorted(containers)]
+    if target == "pch" and len(runs) != 1:
+        raise ValueError("PCH currently accepts a selection from one burst run at a time")
+
+    register = getattr(app, "register_burst_selection", None)
+    if artifact and callable(register):
+        for entry in artifact.get("artifacts", [artifact]):
+            container = str(Path(entry["container"]).resolve())
+            run = source_runs.get(container) or (opened if opened_container == container else container)
+            register(entry, run, label=_selection_label(selections))
+
+    ranges = {}
+    for path, pairs in slices.items():
+        ranges.setdefault(str(Path(container_of(str(path))).resolve()), []).extend([list(pair) for pair in pairs])
+    label = _selection_label(selections) or "gated"
+    container = sorted(containers)[0]
+    run = runs[0] if runs else container
+
+    # The processor (PDA, FCS correlator, microtime histogram, PCH) opens on the exported burst
+    # IDs and the user sets the analysis up there: nothing is computed with default settings here.
+    if target == "pda":
+        # The PDA histogram tool takes the exported Burst IDs themselves.
+        if not artifact:
+            raise ValueError("The burst IDs could not be saved in the measurement, so PDA cannot take them")
+        ids = [str(Path(e["container"]) / e["name"]) for e in artifact.get("artifacts", [artifact])]
+        handoff.hand_off(plugin, kind, {"ids": ids}, new=True)
+        n = sum(len(r) for r in ranges.values())
+        return f"Exported {n} burst IDs to Burst IDs and opened PDA histograms to set up the analysis."
+    payload = {"ranges": ranges, "selection": label, "selection_artifact": artifact}
+    payload[
+        {
+            "tcspc": "bursts",
+            "fcs": "files",
+            "fcs_burstwise": "files",
+            "fcs_standard": "runs",
+            "pch": "files",
+        }[target]
+    ] = runs
+    handoff.hand_off(plugin, kind, payload, new=True)
+    n = sum(len(r) for r in ranges.values())
+    return f"Exported {n} burst IDs to Burst IDs and opened {target.upper()} to set up the analysis."
+
+
 def open_send_result(app, target: str, reply: dict):
     """ndX's ``send_result_opener``: show what *Send selection to* brought back, where it is used.
 
@@ -382,12 +454,22 @@ def make_app(session_autosave: bool = True, chisurf_rpc=None):
     # The dock layout is bound to ChiSurf's native-state store below
     # (attach_native_state), so no ndX layout store is passed here.
     app = NdxApp(session_autosave=session_autosave)
+    from chisurf.plugins.ndxplorer.selection_provenance import (
+        persist_burst_selection,
+        register_burst_selection,
+    )
+
+    app.persist_burst_selection = lambda **kwargs: persist_burst_selection(app, **kwargs)
+    app.register_burst_selection = register_burst_selection
     if chisurf_rpc is None:
         from chisurf.plugins.ndxplorer.rpc_bridge import make_inprocess_chisurf_client
 
         chisurf_rpc = make_inprocess_chisurf_client()
     app.chisurf_rpc = chisurf_rpc
     app.send_result_opener = lambda target, reply: open_send_result(app, target, reply)
+    app.send_selection_opener = lambda target, selections, slices, artifact: open_burst_selection(
+        app, target, selections, slices, artifact
+    )
     root_split = app.docks.splits.get("root")
     if root_split is not None and not app.docks._saved:
         root_split.ratio = 0.44

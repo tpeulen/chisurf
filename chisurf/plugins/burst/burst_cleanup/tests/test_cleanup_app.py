@@ -1,4 +1,4 @@
-"""The Burst cleanup and burst-wise PDA steps on a burst run of the simulated µs-ALEX demo."""
+"""The Burst cleanup step on a burst run of the simulated µs-ALEX demo."""
 
 from __future__ import annotations
 
@@ -19,15 +19,14 @@ def run(tmp_path_factory):
     from chisurf.plugins.burst.alex_suite.api.auto import accurate_fret
     from chisurf.plugins.burst.burst_variance.tests.demo_run import demo_run
 
-    address, setup = demo_run(tmp_path_factory.mktemp("pda"))
+    address, setup = demo_run(tmp_path_factory.mktemp("cleanup"))
     accurate_fret(address, 52.0, 0)
     return address, setup
 
 
-def test_cleanup_stores_a_mask_the_pda_reads(run):
+def test_cleanup_stores_a_mask(run):
     from chisurf.core.fluorescence.burst.cleanup import read_cleanup_mask
-    from chisurf.plugins.burst.burst_pda.gui.cleanup_app import create_app as cleanup_app
-    from chisurf.plugins.burst.burst_pda.gui.pda_app import create_app as pda_app
+    from chisurf.plugins.burst.burst_cleanup.gui.cleanup_app import create_app as cleanup_app
 
     address, setup = run
     app = cleanup_app()
@@ -43,31 +42,30 @@ def test_cleanup_stores_a_mask_the_pda_reads(run):
     assert {"|TGX-TRR| (ms)", "ALEX-2CDE", "Number of Photons", "Duration (ms)", "SVA"} == set(result.thresholds)
     assert len(app.model.histograms()) == 4
 
-    pda = pda_app()
-    pda.model.set_run(address, setup)
-    pda.model.states = "1,2"
-    assert pda.run_step()
-    pda.model.wait(600)
-    assert pda.model.result is not None, pda.model.status_text
-    sel = pda.model.result.selection
-    assert sel["bursts_selected"] == int((result.keep & result.selected).sum())
-    assert Path(pda.model.result.session).is_file()
-    data, models = pda.model.curves()
-    assert data is not None and len(models) == 2
+
+def test_run_step_prefers_the_run_recorded_setup(monkeypatch):
+    from chisurf.plugins.burst.run_step import RunStepModel
+    from chisurf.plugins.burst import workspace_io
+    from chisurf.plugins.burst.alex_suite.gui import alternation_model
+
+    recorded = {"detectors": {"G|G": {"chs": [7]}}}
+    monkeypatch.setattr(workspace_io, "recorded_setup_for_runs", lambda _runs: recorded)
+    monkeypatch.setattr(alternation_model, "container_setup", lambda _path: {"detectors": {"G|G": {"chs": [3]}}})
+    assert RunStepModel._stored_setup("/tmp/m.pto/run") == recorded
 
 
-@pytest.mark.parametrize("factory,guide", [("cleanup_app", "cleanup_guide.json"), ("pda_app", "guide.json")])
-def test_controls_have_tooltips_and_the_tour_points_at_them(run, factory, guide):
+
+def test_controls_have_tooltips_and_the_tour_points_at_them(run):
     sys.modules.pop("test", None)
-    import importlib
-
     from test.gui.emtk_port_parity import emtk_inventory
 
-    app = importlib.import_module(f"chisurf.plugins.burst.burst_pda.gui.{factory}").create_app()
+    from chisurf.plugins.burst.burst_cleanup.gui.cleanup_app import create_app
+
+    app = create_app()
     app.model.set_run(*run)
     Driver(app, (1200, 780)).draw(3)
     assert emtk_inventory(app, (1200, 780))["controls_without_tooltip"] == []
-    for step in json.loads((GUI / guide).read_text())["steps"]:
+    for step in json.loads((GUI / "cleanup_guide.json").read_text())["steps"]:
         name = (step.get("target") or {}).get("name")
-        if name and name not in ("workspace_input_rows", "fences", "pda_plot"):
+        if name and name not in ("workspace_input_rows", "fences"):
             assert name in app.item_rects, name

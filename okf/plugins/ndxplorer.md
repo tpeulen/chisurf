@@ -395,6 +395,51 @@ decides only whether its range filters.
 
 ## Where to pick this up
 
+0a. **PDA = the PDA reader as a plugin; burst_pda retired** (2026-11-23, owner: "PDA reader must become a
+   plugin that can process BIDs and Photons to PDA S1S2 histograms for fitting", then "retire burst_pda and
+   write the guide, can remove old. also rm pda reader from experiment"; scope chosen: remove PDA, keep cleanup).
+   Done: `plugins/burst/pda_histogram` (reader form + Inputs Burst IDs / photons + Help + tour, computes only on
+   *Compute S1S2 histograms*); ndX "Send selection to > PDA" hands it the Burst IDs addresses; `Pda2cReader`
+   removed from the PDA experiment's readers in `core/registry/data_types.json` (class kept: the plugin, the
+   session loader and `burstwise` use it); `burst_pda` deleted, its cleanup moved to `plugins/burst/burst_cleanup`
+   (`csc burst-cleanup cleanup`); Burst Analysis step 3.3, ALEX Suite step 8, `auto.run_auto` PDA step, results
+   PDA plot and `csc alex-suite pda` removed (`auto.PDA` -> `auto.SELECTION`). Docs: guide 120 (new), 11, 66,
+   117, 118, concepts pda2c/burst_cleanup, plugin catalogue regenerated. Reader fix: a bare `.pto` is a stream.
+   Figures `66_alex_simple_results.png` / `66_alex_advanced_rail.png` re-grabbed 2026-11-23 from the ALEX Suite
+   demo (1400x860, Load example, wait for Results; then Advanced, select cleanup). Open: no demo data generator in the
+   PDA histograms tool (the tour has no "Load example" step); emtk shell tests that select *PDA → PTU/HT3/SPC*
+   in Read data (`test/native_emtk/test_emtk_shell_readers.py`, `..._pda_reader_scroll.py`, drop routing
+   tests) must move to the plugin -- see the test run noted in okf/log.md.
+0. **Burst IDs are the handoff, processors own the setup** (2026-11-23, owner: "step 1 when exporting:
+   export burst ids ... in datasets in a subfolder burst ids of the burst processing ... the pids are
+   passed to a pda, fcs, tcspc processor where the user has a ui and can setup the precise parameters").
+   Done: kind `burst_ids`; `register_burst_selection` files each export as a `LinkedDataset` in a
+   `Burst IDs` group whose `result_of` is the burst run; `open_burst_selection` no longer computes PDA/
+   TCSPC/FCS/PCH with defaults (it only hands `ranges` to the tool); PDA and microtime histogram no longer
+   auto-run on receipt; the three tools take a `burst_ids` hand-off (`burst/burst_ids_input.py`) from the
+   Datasets Input table. Save > Burst IDs registers the dataset too. Inspection (2026-11-24): the Datasets
+   tree was checked in the emtk shell, and the folder unfolds under the run. The tooltip's first line is
+   `N of M bursts (x %) · gates`, which the line under the table also shows. The folder row has its own
+   tooltip (how many selections), and a Burst IDs row's Source is the container, not the SHA. Double-click
+   opens the Table Viewer (`_burst_ids_columns`), titled `<m>: Burst IDs: <gates>`. Guide 120's section
+   "What a Burst IDs dataset holds" has the figures `120_burst_ids_tooltip.png` and
+   `120_burst_ids_details.png`. To re-grab them, use the demo run from
+   `burst_variance/tests/demo_run.py`, an ndX `DataSource` with E/S computed from the prompt/delayed
+   photon columns and an S 0.3..0.75 gate, then `persist_burst_selection` + `register_burst_selection`.
+   Traps: the demo run's `First File` is NaN, and NaN != NaN reads as a burst spanning files, so set
+   the member name. A click suppresses the tooltip until the pointer leaves the row, so hover off and
+   back before waiting 0.5 s. Scale (2026-11-24, 1M-burst run, 500k selected, timing script built on
+   `_saved_selection` scaled to N): export 1.0 s, container +23 MB (JSON mask + slices), tooltip 0.2 s
+   first time then cached by address (the object is content-addressed), details 0.4 s, viewer open
+   0.9 s, a frame 1 ms. Fixed on the way: one `Path(...).name` per burst made details and the tooltip
+   take 2 s. Model/view (2026-11-24): the Table Viewer shows a Burst IDs
+   selection through `BurstIdsModel(TableModel)` (`table_viewer/gui/app.py`). That is a read-only
+   tab with no Save buttons; the bursts are held as arrays and each row is formatted when it is drawn.
+   emtk 82a72b7 added `TableModel` sources and a cached search text to `DataTable`. At 500k rows the
+   viewer opens in 0.56 s; the first keystroke takes 0.46 s (the search text is built), then each
+   one takes 10–40 ms (it was 0.5–0.7 s). The JSON mask could be stored as a packed bit array if containers grow. Possible next: a second view showing the selected bursts' properties
+   (E, S, duration) from the parent run. PCH and `fcs_standard` do not yet accept `burst_ids`; unrelated red tests seen on the way: burst FCS tab
+   layout (`Add` not drawn), microtime layout overlap ('Curves'), `test_builtin_categories_agree_with_menu_path` (agent manifest).
 0. **Micro-time histogram of a selection** (2026-11-16, owner: "compute microtime histograms
    from ndx did not work"). Re-derive on the BmrA µs-ALEX containers with the shell driver in
    `chisurf/plugins/tttr/microtime_histogram/tests/test_alex_container_bursts.py` (synthetic,

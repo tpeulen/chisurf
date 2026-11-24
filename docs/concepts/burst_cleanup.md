@@ -47,7 +47,8 @@ Core: `chisurf.core.fluorescence.burst.cleanup` (`compute_cleanup`, `cleanup_mas
 `tukey_upper`, `tgx_trr_ms`); the cut quantities and stored columns are declared in
 `cleanup_columns.yaml`. The keep mask is stored beside the bursts as `<run>/cleanup`
 (**Cleanup keep**, **Cleanup selected**, **|TGX-TRR| (ms)**; the thresholds in its parameters),
-so the PDA step, the burst table and ndX read the same selection. Window: the **Burst cleanup**
-step of Burst Analysis and of the ALEX Suite; command `csc burst-pda cleanup`. Workflow:
+so the burst table and ndX read the same selection (gate on **Cleanup keep** in ndX and send
+the population to the [PDA histograms](../guides/120_pda_histograms.md) tool). Window: the **Burst cleanup**
+step of Burst Analysis and of the ALEX Suite; command `csc burst-cleanup cleanup`. Workflow:
 [guide 117](../guides/117_burst_sva.md).
 

@@ -10,6 +10,7 @@
 - Burst IDs inspection checked in the emtk shell and documented: the tooltip leads with a one-line count and gates; the run is shown as container / run; the Burst IDs folder row has its own tooltip; a row's Source is the container; the Table Viewer tab is titled after the gates. Guide 120 has a new section with figures 120_burst_ids_tooltip/details, cross-linked from guides 46 and 47 (47 also renames Load to Compute S1S2 histograms).
 - Burst IDs at 1M bursts measured. Fixed a per-burst Path() call that made the details and tooltip take 2 s; they now take 0.4 s and 0.2 s. The tooltip skips the burst rows and is cached per content-addressed selection. Open: the emtk DataTable filter takes 0.5-0.7 s per keystroke at 500k rows.
 - PRD-161: PDA histograms tool commits -- photon streams and ndX Burst IDs become S1S2 datasets there; the PDA experiment reads burst tables and simulations only; a bare .pto opens its default stream; the reader-count test follows (PDA >= 2).
+- Table Viewer shows Burst IDs through a read-only TableModel (BurstIdsModel); burst details now return arrays. emtk 82a72b7 adds TableModel sources and a cached, narrowing filter to DataTable: 10-40 ms per keystroke at 500k rows, down from 0.5-0.7 s.
 
 ## 2026-11-23
 

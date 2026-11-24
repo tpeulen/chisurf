@@ -26,7 +26,7 @@ timestamp: '2026-09-08T17:01:52+02:00'
 0000. 2026-11-16 — **The ALEX Suite is Burst Analysis's pipeline with µs-ALEX in front, with a
    Simple and an Advanced mode.** Measure: `pytest chisurf/plugins/burst/alex_suite/tests`
    (83 pass; `test_step_apps::test_titration_takes_burst_runs_from_the_workspace` is the known
-   order-dependent run-picker failure below) and `chisurf/plugins/burst/{burst_variance,burst_pda}/tests`.
+   order-dependent run-picker failure below) and `chisurf/plugins/burst/{burst_variance,burst_cleanup}/tests`.
    - **Simple** (default): rail `1. Files`, `2. Results`. Files arriving start
      `api/auto.run_auto` (alternation → CUSUM-SPRT search from `api/auto_search.json` with the
      inter-photon-tail background → strict background → accurate FRET (20 bootstrap, R0 52 Å
@@ -213,8 +213,7 @@ Simple: `1. Files`, `2. Results` (everything between runs by itself, `api/auto.p
 | 4. Burst search (+4.1 Fusion, 4.2 Burst variance, 4.3 2CDE) | `burst_selection`, … `burst_variance` | *Burst Search → APBS / DCBS*; *BVA* |
 | 5. Accurate FRET | `accurate_fret` | *Accurate FRET* |
 | 6. E–S histogram | ndX (ALEX only) | *E vs S Histogram* **and** *Dataset Viewer* |
-| 7. Burst cleanup | `burst_pda` cleanup app | — (the headless batch's photophysics filter) |
-| 8. Burst PDA | `burst_pda` | — |
+| 7. Burst cleanup | `burst_cleanup` | — (the headless batch's photophysics filter) |
 | Background (side) | `burst_background`, estimated on bursts' arrival | the `bkg_*` fields |
 | Burst properties (side) | `burst_browser` | *Burst Properties* |
 | Titration (side) | **ALEX only** | *Titration* |

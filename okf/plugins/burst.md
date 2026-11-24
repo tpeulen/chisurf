@@ -55,9 +55,11 @@ path: `core/fluorescence/burst/photons.extract_burst_photons` (`alternation_fold
 
 **SVA, burst cleanup and burst-wise PDA (2026-11-16).** New steps of both burst pipelines:
 `2.4 Burst SVA` (since 2026-11-22 the `sva` entry of `variance_analyses.yaml`, step 2.2 Burst
-variance; stored `<run>/sva`), `3.2 Burst cleanup` and `3.3 Burst PDA` (Advanced, optional; `burst/burst_pda`,
-core `core/fluorescence/burst/cleanup.py` + `burst_pda/core.run_pda`, stored `<run>/cleanup` and
-`<stem>_pda.cs.pto`). Shared shape `plugins/burst/run_step.py` (RunStepModel/RunStepApp: one
+variance; stored `<run>/sva`), `3.2 Burst cleanup` (Advanced, optional; `burst/burst_cleanup`, core
+`core/fluorescence/burst/cleanup.py`, stored `<run>/cleanup`). The burst-wise PDA step (`3.3 Burst PDA`,
+`burst_pda`, `run_pda`, `csc burst-pda fit`, ALEX Suite step 8 / `csc alex-suite pda`) was retired
+2026-11-23 (owner: "retire burst_pda"): PDA data is made by the `pda_histogram` tool from ndX Burst IDs
+or photon streams and fitted in Analysis. Shared shape `plugins/burst/run_step.py` (RunStepModel/RunStepApp: one
 container run in, a thread, a declared form). Columns declared in `variance_analyses.yaml` /
 `cleanup_columns.yaml` (terms in mmfdb 09b6d10 + follow-up), legacy companions `sv4` / `bc4`.
 The SVA keep rule is the BVA-style 99 % static region (`static_bound`), not a p-value. Measured

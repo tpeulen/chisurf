@@ -9,7 +9,6 @@ container, setup and run then feed Advanced, which has every step.
 from __future__ import annotations
 
 import time
-from pathlib import Path
 
 import pytest
 
@@ -33,7 +32,7 @@ def test_simple_is_files_and_results(hub):
     assert hub.shown_roles() == ["data", "results"]
     assert hub.selected == "data"
     hub.set_advanced(True)
-    assert "results" not in hub.shown_roles() and "pda" in hub.shown_roles()
+    assert "results" not in hub.shown_roles() and "cleanup" in hub.shown_roles()
     hub.set_advanced(False)
     assert hub.selected in ("data", "results")
 
@@ -66,13 +65,12 @@ def test_dropping_the_demo_runs_everything_with_no_input(hub):
     labels = [variance.analysis(n)["label"] for n in ("bva", "sva")]
     assert steps[:4] == ["Alternation", "Burst search", "Background", "Accurate FRET"]
     assert steps[4:6] == labels and "Burst variance" in steps
-    assert steps[-2:] == ["Cleanup", "PDA"]
+    assert steps[-1] == "Cleanup"
     assert "S/B 20" in model.result.report() and "static bound" in model.result.report()
-    assert Path(model.result.pda.session).is_file()
     assert hub.finish_ready()
     # the defaults are the headless batch's
     assert auto.SEARCH["sb_ratio"] == 20.0 and auto.SEARCH["min_photons"] == 60
-    assert auto.PDA["s_range"] == (0.3, 0.75) and auto.PDA["window_ms"] == 1.0
+    assert auto.SELECTION["s_range"] == (0.3, 0.75)
     # Advanced opens on what Simple produced
     hub.set_advanced(True)
     assert str(hub.context.burst_folder) == model.result.run

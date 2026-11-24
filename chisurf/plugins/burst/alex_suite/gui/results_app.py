@@ -2,7 +2,7 @@
 
 :func:`..api.auto.run_auto` runs in a thread when the files arrive; the form (``results.view.json``)
 lists what each step measured and chose, the plots show the accurate E–S map of the bursts (the
-ones the cleanup kept in colour) and the PDA of the cleaned FRET population with its fits.
+ones the cleanup kept in colour) of the cleaned FRET population.
 """
 
 from __future__ import annotations
@@ -128,29 +128,16 @@ class ResultsModel:
         e, s = np.asarray(stored["E"], float), np.asarray(stored["S"], float)
         keep = r.cleanup.keep & r.cleanup.selected
         out = {}
-        for name, mask in (("other bursts", ~keep), ("kept for PDA", keep)):
+        for name, mask in (("other bursts", ~keep), ("kept", keep)):
             rows = np.flatnonzero(mask & np.isfinite(e) & np.isfinite(s))
             if rows.size > MAX_POINTS:
                 rows = rows[:: int(np.ceil(rows.size / MAX_POINTS))]
             out[name] = (e[rows], s[rows])
         return out
 
-    def pda_curves(self):
-        r = self.result
-        if r is None or r.pda is None:
-            return None, []
-        from chisurf.plugins.burst.burst_pda.core import proximity_histogram
-
-        s1s2 = np.asarray(r.pda.data.pda["s1s2"], float)
-        models = []
-        for summary, fit in zip(r.pda.summaries, r.pda.fits):
-            x, y = proximity_histogram(np.asarray(fit.model.y, float).reshape(s1s2.shape))
-            models.append((f"{summary['n_states']} state(s), χ²r {summary['chi2r']:.2f}", x, y))
-        return proximity_histogram(s1s2), models
-
 
 class ResultsApp(ImApp):
-    """Settings and the report on the left, the E–S map and the PDA on the right."""
+    """Settings and the report on the left, the E–S map on the right."""
 
     def __init__(self, model: ResultsModel | None = None) -> None:
         import json
@@ -166,7 +153,7 @@ class ResultsApp(ImApp):
         self.docks = DockManager(Split("h", 0.4, Region("report"), Region("plots")))
         self.docks.add_window("report", "Automatic analysis", self._draw_report, dock="report",
                               closable=False)
-        self.docks.add_window("plots", "E–S map and PDA", self._draw_plots, dock="plots",
+        self.docks.add_window("plots", "E–S map", self._draw_plots, dock="plots",
                               closable=False)
         super().__init__(self.render, continuous=False)
 
@@ -200,9 +187,7 @@ class ResultsApp(ImApp):
         draw_form(self.spec, self.model, self.form)
 
     def _draw_plots(self, box: Any) -> None:
-        _w, h = im.get_content_region_avail()[:2]
-        top = max(120.0, 0.5 * (h - 6.0))
-        if implot.begin_plot("E–S##auto_es", (-1.0, top)):
+        if implot.begin_plot("E–S##auto_es", (-1.0, -1.0)):
             implot.setup_axes(tr("FRET efficiency E (accurate)"), tr("Stoichiometry S (accurate)"))
             implot.setup_axes_limits(-0.1, 1.1, -0.1, 1.1, implot.COND_ALWAYS)
             implot.setup_legend(implot.LOCATION_NORTH_EAST)
@@ -210,33 +195,14 @@ class ResultsApp(ImApp):
             if not points:
                 implot.plot_dummy(tr("the E–S map appears when accurate FRET is done"))
             else:
-                for name, colour in (("other bursts", REMOVED), ("kept for PDA", KEPT)):
+                for name, colour in (("other bursts", REMOVED), ("kept", KEPT)):
                     implot.set_next_marker_style(implot.MARKER_CIRCLE, 2.0, colour, 0.0, colour)
                     implot.plot_scatter(name, *points[name])
             implot.end_plot()
         im.set_item_tooltip(tr("The bursts on the accurate E–S map: in colour the FRET population the cleanup "
                                "kept (0.3 ≤ S ≤ 0.75, no photophysics or multi-molecule outliers, inside the "
-                               "SVA static region), which PDA fits."))
+                               "SVA static region)."))
         self._rects["es_plot"] = tuple(im.get_item_rect())
-        data, models = self.model.pda_curves()
-        if implot.begin_plot("PDA##auto_pda", (-1.0, -1.0)):
-            implot.setup_axes(tr("Proximity ratio R / (G + R)"), tr("Windows"))
-            implot.setup_legend(implot.LOCATION_NORTH_EAST)
-            if data is None:
-                implot.plot_dummy(tr("the PDA appears when the fits are done"))
-            else:
-                x, counts = data
-                implot.setup_axis_limits(implot.AXIS_X1, 0.0, 1.0, implot.COND_ALWAYS)
-                implot.set_next_fill_style(DATA)
-                implot.plot_bars("data", x, counts, bar_size=float(x[1] - x[0]) * 0.9)
-                for (name, mx, my), colour in zip(models, LINES):
-                    implot.set_next_line_style(colour, 2.0)
-                    implot.plot_line(name, mx, my)
-            implot.end_plot()
-        im.set_item_tooltip(tr("PDA of the kept bursts: 1 ms windows, 1, 2 and 3 Gaussian distance states with "
-                               "the accurate-FRET corrections fixed. The data and fits are saved as a ChiSurf "
-                               "session beside the measurement."))
-        self._rects["pda_plot"] = tuple(im.get_item_rect())
 
     def export_settings(self) -> dict:
         return {"forster_radius": self.model.forster_radius}

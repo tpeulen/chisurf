@@ -77,10 +77,10 @@ def _add_pda(driver: Driver, shell) -> dict:
     from chisurf.core.experiments.bootstrap import ensure_experiments_registered
 
     sys.path.insert(0, str(Path(__file__).parent))
-    from pda_fixture import make_pda_curve
+    from pda_fixture import make_pda_curve, pda_reader
 
     ensure_experiments_registered()
-    reader = next(r for r in chisurf.experiment["PDA"].readers if str(r.name) == "PTU/HT3/SPC")
+    reader = pda_reader()
     curve = make_pda_curve()
     curve.experiment = reader.experiment
     curve.setup = reader

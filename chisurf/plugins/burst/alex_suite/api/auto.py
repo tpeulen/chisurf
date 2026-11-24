@@ -1,4 +1,4 @@
-"""The ALEX Suite's Simple mode: µs-ALEX files in, a cleaned, PDA-fitted FRET population out.
+"""The ALEX Suite's Simple mode: µs-ALEX files in, a cleaned FRET population out.
 
 No input is asked. Every step runs with the choices the headless µs-ALEX batch makes, and every
 choice is recorded in the report (:attr:`AutoResult.choices`) so it is shown rather than asked:
@@ -16,8 +16,6 @@ choice is recorded in the report (:attr:`AutoResult.choices`) so it is shown rat
    declared settings (BVA, SVA, AVA; stored beside the bursts);
 6. **cleanup** -- 0.3 <= S <= 0.75 on the accurate S; Tukey fences on |T_GX - T_RR|, ALEX-2CDE,
    log photons and duration; the bursts with SVA class 0 (stored, ``<run>/cleanup``);
-7. **PDA** -- 1 ms windows, 10-120 photons, 1, 2 and 3 Gaussian states, saved as
-   ``<stem>_pda.cs.pto`` beside the container.
 
 The Advanced mode is the same pipeline step by step with every control.
 """
@@ -33,7 +31,7 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["ACCURATE", "PDA", "SEARCH", "AutoResult", "burst_search", "run_auto",
+__all__ = ["ACCURATE", "SEARCH", "SELECTION", "AutoResult", "burst_search", "run_auto",
            "tail_background_cps"]
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -43,9 +41,8 @@ SEARCH = {"method": "CUSUM-SPRT", "sb_ratio": 20.0, "min_photons": 60, "alpha": 
           "dt_max_ms": 0.15, "background": "inter-photon tail > 0.5 ms"}
 #: Accurate FRET.
 ACCURATE = {"bootstrap": 20, "forster_radius": 52.0}
-#: The FRET selection and PDA.
-PDA = {"window_ms": 1.0, "min_photons": 10, "max_photons": 120, "s_range": (0.3, 0.75),
-       "states": (1, 2, 3)}
+#: The FRET selection the cleanup is measured in.
+SELECTION = {"s_range": (0.3, 0.75)}
 #: Inter-photon times above this are background (seconds).
 TAIL_S = 5e-4
 
@@ -156,7 +153,6 @@ class AutoResult:
     #: ``{analysis: {detector: AnalysisResult}}`` of the burst variance analyses.
     variance: Any = None
     cleanup: Any = None
-    pda: Any = None
 
     def report(self) -> str:
         """The choices and their outcome, one line each (shown in the results view)."""
@@ -177,7 +173,6 @@ def run_auto(
     """
     from chisurf.core.experiments.pda2c import burstwise as bw
     from chisurf.core.fluorescence.burst import cleanup, variance
-    from chisurf.plugins.burst.burst_pda.core import run_pda
     from chisurf.plugins.core.formats.fluorescence.run_background import write_strict_background
     from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.core.formats.staging import open_tttr
@@ -189,7 +184,7 @@ def run_auto(
     say = progress or (lambda _text: None)
     files = [pathlib.Path(f) for f in files]
 
-    say("1/7 Measuring the alternation and converting...")
+    say("1/6 Measuring the alternation and converting...")
     outcome = detect_and_convert(files, out_dir=out_dir)
     setup = build_setup(outcome["windows"], outcome["donor_channels"], outcome["acceptor_channels"],
                         outcome["period"])
@@ -201,7 +196,7 @@ def run_auto(
         f"{g[0]:.0f}:{g[1]:.0f}, acceptor-excitation {r[0]:.0f}:{r[1]:.0f} (measured); "
         f"{len(files)} file(s) -> {pathlib.Path(out.container).name}")))
 
-    say("2/7 Burst search (CUSUM-SPRT)...")
+    say("2/6 Burst search (CUSUM-SPRT)...")
     tttr = open_tttr(out.container)
     background_cps = tail_background_cps(tttr)
     out.run = burst_search(out.container, setup, background_cps)
@@ -212,7 +207,7 @@ def run_auto(
         f"photons, dT_max {SEARCH['dt_max_ms']:g} ms; background {background_cps / 1e3:.2f} kHz from the "
         f"inter-photon tail (> {TAIL_S * 1e3:g} ms): {n_bursts} bursts")))
 
-    say("3/7 Background of every stream...")
+    say("3/6 Background of every stream...")
     member = out.run.split(".pto/", 1)[1]
     with Measurement.open(out.container, writable=True) as m:
         rates = write_strict_background(m, tttr, setup["detectors"], run=member)
@@ -220,7 +215,7 @@ def run_auto(
                       for k, v in (rates or {}).items())
     out.choices.append(("Background", f"strict selection around the bursts: {shown}"))
 
-    say("4/7 Accurate FRET...")
+    say("4/6 Accurate FRET...")
     factors = accurate_fret(out.run, forster_radius, ACCURATE["bootstrap"])
     out.numbers["factors"] = factors
     out.choices.append(("Accurate FRET", (
@@ -229,7 +224,7 @@ def run_auto(
             b=ACCURATE["bootstrap"], r0=forster_radius, **{k: factors.get(k, float('nan'))
                                                          for k in ("alpha", "beta", "gamma", "delta")}))))
 
-    say("5/7 Burst variance...")
+    say("5/6 Burst variance...")
     out.variance, notes = variance.analyse_run(out.run, setup)
     for name, per_det in out.variance.items():
         for det, r in per_det.items():
@@ -242,23 +237,15 @@ def run_auto(
     for note in notes:
         out.choices.append(("Burst variance", note))
 
-    say("6/7 Burst cleanup...")
-    out.cleanup = cleanup.compute_cleanup(out.run, setup, s_range=PDA["s_range"])
+    say("6/6 Burst cleanup...")
+    out.cleanup = cleanup.compute_cleanup(out.run, setup, s_range=SELECTION["s_range"])
     cleanup.write_cleanup(out.run, out.cleanup)
     c = out.cleanup.summary()
     fences = "; ".join(f"{k} > {v:.3g}" for k, v in c["thresholds"].items() if k != "SVA")
     out.choices.append(("Cleanup", (
-        f"{PDA['s_range'][0]:g} <= S <= {PDA['s_range'][1]:g} on the accurate S: {c['selected']} bursts; "
+        f"{SELECTION['s_range'][0]:g} <= S <= {SELECTION['s_range'][1]:g} on the accurate S: {c['selected']} bursts; "
         f"Tukey fences (Q3 + 1.5 IQR) {fences}; SVA class 0 removed; kept {c['kept']} "
         f"({100 * c['kept_of_selected']:.1f} %)")))
 
-    say("7/7 PDA...")
-    out.pda = run_pda(out.run, setup, s_range=PDA["s_range"], window_ms=PDA["window_ms"],
-                      min_photons=PDA["min_photons"], max_photons=PDA["max_photons"],
-                      states=PDA["states"], r0=forster_radius)
-    fits = "; ".join(f"{f['n_states']} state(s) chi2r {f['chi2r']:.2f}" for f in out.pda.summaries)
-    out.choices.append(("PDA", (
-        f"{out.pda.selection['windows']} windows of {PDA['window_ms']:g} ms, {PDA['min_photons']}-"
-        f"{PDA['max_photons']} photons: {fits}; session {pathlib.Path(out.pda.session).name}")))
     say("Done.")
     return out

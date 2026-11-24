@@ -69,7 +69,6 @@ Each command has the switch, on by default:
 csc h2mm compute <folder> --no-fold-alternation            # raw clock
 csc bva compute <folder> --fold-alternation
 csc burst-sva run "m.pto/<run>" --no-fold-alternation
-csc burst-pda fit "m.pto/<run>" --fold-alternation
 ```
 
 ## Python

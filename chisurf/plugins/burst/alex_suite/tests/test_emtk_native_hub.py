@@ -90,7 +90,7 @@ def wait_for(drv, condition, timeout=60.0) -> None:
 def test_the_rail_is_the_pipeline_then_the_side_tools():
     """Burst Analysis's steps, picked by role, with the alternation in front of the search.
 
-    Eight numbered steps (Setup first, then Files); BVA, 2CDE and SVA are background sub-steps of
+    Seven numbered steps (Setup first, then Files); BVA, 2CDE and SVA are background sub-steps of
     the search and Fusion an optional one, as in Burst Analysis. No Burst MLE / H2MM / IRF step
     (the µs-ALEX micro time is a phase, not a lifetime), and no ALEX-Suite CSV export step (the
     pipeline stores the analysis in the ``.pto`` container; ``csc alex-suite export-legacy``).
@@ -102,12 +102,12 @@ def test_the_rail_is_the_pipeline_then_the_side_tools():
     native = [p["role"] for p in STEPS if not p.get("separator")]
     assert native == [
         "setup", "data", "results", "alternation", "selection", "fusion", "variance", "two_cde",
-        "accurate_fret", "es", "cleanup", "pda", "browser", "background", "titration",
+        "accurate_fret", "es", "cleanup", "browser", "background", "titration",
     ]
     assert not {"mle", "h2mm", "irf_bg", "more", "legacy_export"} & set(native)
     numbered = [p["name"] for p in number_steps([dict(p) for p in STEPS])
                 if p["name"][:1].isdigit() and "." not in p["name"].split()[0][:-1]]
-    assert [int(n.split(".")[0]) for n in numbered] == list(range(1, 9))
+    assert [int(n.split(".")[0]) for n in numbered] == list(range(1, 8))
     assert numbered[0] == "1. Setup" and numbered[1] == "2. Files"
     optional = {p["role"] for p in STEPS if p.get("optional")}
     assert optional == {"alternation", "titration", "fusion"}
@@ -204,7 +204,7 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     cleanup = hub.children["cleanup"]
     assert cleanup.model.run_path == str(ctx.burst_folder)
     assert cleanup.model.setup.get("setup_name") == "ALEX Suite (auto)"
-    press_next(drv)  # Next cleans up (SVA computed and stored when it did not run), opens 8. PDA
+    press_next(drv)  # Next cleans up (SVA computed and stored when it did not run), stays on the cleanup
     assert cleanup.model.result is not None, cleanup.model.status_text
     assert 0.5 < cleanup.model.result.kept_of_selected <= 1.0
     from chisurf.core.fluorescence.burst.cleanup import read_cleanup_mask
@@ -212,14 +212,6 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
 
     assert read_cleanup_mask(str(ctx.burst_folder)).sum() == cleanup.model.result.keep.sum()
     assert burst_variance.column("sva", "classes") in burst_variance.read("sva", str(ctx.burst_folder))
-    assert hub.selected == "pda"
-    pda = hub.children["pda"]
-    pda.model.r0 = 52.0  # the demo stores no Förster radius
-    pda.model.states = "1,2"
-    press_next(drv)  # Next fits and saves the session
-    assert pda.model.result is not None, pda.model.status_text
-    assert Path(pda.model.result.session).name == "alex_demo_pda.cs.pto"
-    assert "Burst cleanup" in pda.model.result.selection["cleanup"]
     assert hub.finish_ready()
 
     # the side tools read the same bursts; the old CSV export step is gone (pto e2e — the
@@ -316,7 +308,7 @@ def test_alex_controls_have_tooltips(hub):
     sys.modules.pop("test", None)
     from test.gui.emtk_port_parity import emtk_inventory
 
-    for role in ("setup", "data", "alternation", "titration", "variance", "cleanup", "pda"):
+    for role in ("setup", "data", "alternation", "titration", "variance", "cleanup"):
         hub.select(role)
         inventory = emtk_inventory(hub)
         assert inventory["controls_without_tooltip"] == [], role

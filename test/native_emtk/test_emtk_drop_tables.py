@@ -7,10 +7,8 @@ goes to the PDA reader instead of becoming a table row.
 
 from __future__ import annotations
 
-import shutil
 from pathlib import Path
 
-import pytest
 from emtk.testing import Driver
 
 from chisurf.plugins.core.formats.classify import classify
@@ -40,23 +38,3 @@ def test_a_generic_table_is_linked_as_a_table_row(shell, tmp_path):  # noqa: F81
     driver = Driver(shell, (1300, 900))
     _settle(driver, lambda: _idle(shell) and _rows(shell, "table"), "the table row")
     assert [Path(r["name"]).stem for r in _rows(shell, "table")] == ["results"]
-
-
-@pytest.mark.skipif(not BUR.is_file(), reason="burst-table fixture missing")
-def test_with_pda_chosen_a_bur_goes_to_the_pda_reader(shell, tmp_path, monkeypatch):  # noqa: F811
-    bur = tmp_path / "m000.bur"
-    shutil.copy(BUR, bur)
-    assert classify(bur) == "table", "the precondition: a .bur alone is a table"
-    data = shell.data
-    data.read.experiment = "PDA"
-    data.read.experiment_changed("PDA")
-    data.read.setup = "PTU/HT3/SPC"
-    loaded = []
-    monkeypatch.setattr(data, "load", lambda reader, path: loaded.append((reader, path)) or True)
-    tables_before = len(_rows(shell, "table"))
-    assert shell.on_files_dropped([str(bur)])
-    assert [(getattr(r, "name", ""), Path(p).name) for r, p in loaded] == [
-        ("PTU/HT3/SPC", "m000.bur")
-    ]
-    _idle(shell)
-    assert len(_rows(shell, "table")) == tables_before

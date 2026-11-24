@@ -159,12 +159,12 @@ def test_rate_matrix_scalar_table_and_global_table():
     from chisurf.core.api import ChiSurfAPI
 
     sys.path.insert(0, str(REPO / "test" / "native_emtk"))
-    from pda_fixture import make_pda_curve
+    from pda_fixture import make_pda_curve, pda_reader
 
     state = SessionState()
     api = ChiSurfAPI(mode="local", state=state)
     state.add_dataset(_reader("FCS", "Seidel Kristine").get_data(filename=str(KRISTINE)))
-    reader = _reader("PDA", "PTU/HT3/SPC")
+    reader = pda_reader()
     curve = make_pda_curve()
     curve.experiment = reader.experiment
     curve.setup = reader

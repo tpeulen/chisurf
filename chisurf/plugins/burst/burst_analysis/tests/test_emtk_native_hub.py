@@ -112,13 +112,13 @@ def test_the_rail_is_simple_unless_advanced(hub):
     assert "segment_mle" not in roles
     pipeline = roles[: roles.index("more") + 1]
     assert pipeline == ["setup", "data", "selection", "fusion", "variance", "two_cde", "mle", "h2mm",
-                        "cleanup", "pda", "more"]
+                        "cleanup", "more"]
     assert hub.shown_roles()[:5] == ["setup", "data", "selection", "mle", "more"]
     hub.set_advanced(True)
     assert hub.shown_roles()[: len(pipeline)] == pipeline
     hub.set_advanced(False)
     assert "fusion" not in hub.shown_roles() and "variance" not in hub.shown_roles()
-    assert not {"cleanup", "pda"} & set(hub.shown_roles())
+    assert "cleanup" not in hub.shown_roles()
 
 
 def test_every_step_opens_and_draws_empty(hub):

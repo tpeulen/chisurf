@@ -195,7 +195,8 @@ def burst_selection_details(address, bursts: bool = True) -> dict:
     dict
         ``summary``: ``[(field, value), ...]`` (source run, bursts selected of the table, bursts per
         file, every gate, the display filter, how and with what it was made, its parents);
-        ``bursts``: ``[(file, first photon, last photon), ...]``.
+        ``files``: the photon files' names; ``bursts``: ``{"file", "first", "last"}`` arrays, one
+        entry per burst (``file`` indexes ``files``), or ``None`` with ``bursts=False``.
     """
     from chisurf.plugins.core.formats.address import container_of
     from chisurf.plugins.core.formats.pto import Measurement
@@ -245,12 +246,22 @@ def burst_selection_details(address, bursts: bool = True) -> dict:
     except Exception:  # noqa: BLE001 - the selection itself was read; provenance is extra
         pass
     summary += [("Container", container), ("Object", name), ("SHA-256", name.rsplit("/", 1)[-1])]
-    rows = []
+    files, index, first, last = [], [], [], []
     if bursts:
-        for path, pairs in slices.items():
-            file = Path(str(path)).name  # once per file, not per burst
-            rows.extend((file, int(a), int(b)) for a, b in pairs)
-    return {"summary": summary, "bursts": rows}
+        import numpy as np
+
+        for number, (path, pairs) in enumerate(slices.items()):
+            files.append(Path(str(path)).name)  # once per file, not per burst
+            pairs = np.asarray(pairs, dtype=np.int64).reshape(-1, 2)
+            index.append(np.full(len(pairs), number, dtype=np.int32))
+            first.append(pairs[:, 0])
+            last.append(pairs[:, 1])
+        joined = {"file": np.concatenate(index) if index else np.zeros(0, np.int32),
+                  "first": np.concatenate(first) if first else np.zeros(0, np.int64),
+                  "last": np.concatenate(last) if last else np.zeros(0, np.int64)}
+    else:
+        joined = None
+    return {"summary": summary, "files": files, "bursts": joined}
 
 
 def burst_selection_name(address) -> str:

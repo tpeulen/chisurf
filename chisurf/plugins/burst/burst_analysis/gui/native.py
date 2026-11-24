@@ -38,9 +38,9 @@ PLUGINS = PLUGIN.parents[1]
 
 #: Steps that read the bursts: they open once Burst Selection has found them.
 NEEDS_BURSTS = frozenset({"fusion", "variance", "two_cde", "mle", "h2mm", "browser",
-                          "accurate_fret", "cleanup", "pda", "burst_fcs", "burst_gs"})
+                          "accurate_fret", "cleanup", "burst_fcs", "burst_gs"})
 #: Steps that read a burst run of a measurement container (``m.pto/<run>``) and store beside it.
-RUN_STEPS = ("variance", "cleanup", "pda")
+RUN_STEPS = ("variance", "cleanup")
 #: Steps that read the measurements: they open once Data Selection has files.
 NEEDS_FILES = frozenset({"selection", "background", "irf_bg"})
 
@@ -118,21 +118,11 @@ STEPS: list[dict[str, Any]] = [
         "name": "3.2 Burst cleanup (optional)",
         "icon": "🧹",
         "role": "cleanup",
-        "help": str(PLUGINS / "burst" / "burst_pda" / "gui" / "cleanup_help.md"),
+        "help": str(PLUGINS / "burst" / "burst_cleanup" / "gui" / "cleanup_help.md"),
         "advanced": True,
         "optional": True,
         "description": "Before a population analysis: remove photophysics and multi-molecule outliers of the S "
         "selection (Tukey fences on |T_GX − T_RR|, ALEX-2CDE, photons, duration; the SVA flag).",
-    },
-    {
-        "name": "3.3 Burst PDA (optional)",
-        "icon": "📈",
-        "role": "pda",
-        "plugin": "burst/burst_pda",
-        "advanced": True,
-        "optional": True,
-        "description": "Burst-wise PDA of the cleaned S selection: windows of T, Gaussian distance states with "
-        "the stored accurate-FRET corrections; saved as a ChiSurf session. Needs Accurate FRET first.",
     },
     {
         "name": "4. More samples",
@@ -352,7 +342,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         return app
 
     def _make_cleanup(self):
-        from chisurf.plugins.burst.burst_pda.gui.cleanup_app import create_app
+        from chisurf.plugins.burst.burst_cleanup.gui.cleanup_app import create_app
 
         return create_app()
 
@@ -785,9 +775,6 @@ class BurstAnalysisHubApp(ToolHubApp):
 
     def _to_cleanup(self, child) -> None:
         self._to_run_step("cleanup", child)
-
-    def _to_pda(self, child) -> None:
-        self._to_run_step("pda", child)
 
     def _to_mle(self, child) -> None:
         role = child_role(self, child)

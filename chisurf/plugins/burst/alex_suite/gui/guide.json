@@ -3,7 +3,7 @@
   "steps": [
     {
       "title": "Your old workflow, as one pipeline",
-      "text": "In <b>Simple</b> mode (the default) there are two steps: drop your µs-ALEX files on <b>1. Files</b> and the whole analysis runs by itself — alternation, burst search, background, accurate FRET, SVA, cleanup, PDA — and <b>2. Results</b> lists every choice it made. This tour walks <b>Advanced</b>: the same pipeline step by step, every control in reach.<br/><br/>The list on the left is Burst Analysis's pipeline with µs-ALEX in front of it: setup, files, the alternation, burst search, corrections, E vs S, cleanup, PDA. Eight numbered steps; below them the side tools.<br/><br/>You walk it with <b>Next</b>: each step hands its result to the next one, so from your files to a PDA of the cleaned FRET population is a handful of Next presses. The tour points at the buttons; you press them. About three minutes, on a simulated µs-ALEX measurement whose answer is known.",
+      "text": "In <b>Simple</b> mode (the default) there are two steps: drop your µs-ALEX files on <b>1. Files</b> and the whole analysis runs by itself — alternation, burst search, background, accurate FRET, SVA, cleanup — and <b>2. Results</b> lists every choice it made. This tour walks <b>Advanced</b>: the same pipeline step by step, every control in reach.<br/><br/>The list on the left is Burst Analysis's pipeline with µs-ALEX in front of it: setup, files, the alternation, burst search, corrections, E vs S, cleanup. Seven numbered steps; below them the side tools.<br/><br/>You walk it with <b>Next</b>: each step hands its result to the next one, so from your files to a cleaned FRET population is a handful of Next presses. The tour points at the buttons; you press them. About three minutes, on a simulated µs-ALEX measurement whose answer is known.",
       "target": {}
     },
     {
@@ -96,17 +96,17 @@
     },
     {
       "title": "7 — clean the FRET population",
-      "text": "Before the population is fitted, the cleanup removes the bursts above a Tukey fence of |T_GX − T_RR| and ALEX-2CDE (acceptor photophysics), of photons and duration (several molecules at once), and the bursts <b>SVA</b> flags because their stoichiometry changes inside the burst. Next cleans up and stores the mask beside the bursts.",
+      "text": "Before the population is analysed (send it to the PDA histograms tool from ndX), the cleanup removes the bursts above a Tukey fence of |T_GX − T_RR| and ALEX-2CDE (acceptor photophysics), of photons and duration (several molecules at once), and the bursts <b>SVA</b> flags because their stoichiometry changes inside the burst. Next cleans up and stores the mask beside the bursts.",
       "target": {
         "name": "next"
       },
       "await": {
-        "hint": "Press <b>Next</b>: the cleanup runs, then 8. Burst PDA opens."
+        "hint": "Press <b>Next</b>: the cleanup runs and its mask is stored."
       }
     },
     {
-      "title": "8 — PDA of what is left",
-      "text": "The cleaned S selection is cut into 1 ms windows and fitted with 1, 2 and 3 Gaussian distance states, the accurate-FRET corrections fixed; the data and the fits are saved as a ChiSurf session beside the measurement. R0 is the one Accurate FRET calibrated with (52 Å unless you set another there or in the step).<br/><br/>Below the line: <b>Burst properties</b>, <b>Background</b> and <b>Titration</b> (a concentration series fitted together, seeded with your bursts and γ / β). The old five-CSV export is <b>csc alex-suite export-legacy</b>.",
+      "title": "Side tools",
+      "text": "Below the line: <b>Burst properties</b>, <b>Background</b> and <b>Titration</b> (a concentration series fitted together, seeded with your bursts and γ / β). The old five-CSV export is <b>csc alex-suite export-legacy</b>.",
       "target": {}
     },
     {

@@ -209,42 +209,6 @@ def export_legacy(burst_table, stem, sample, buffer_, parts) -> None:
         click.echo(f"wrote       {export_path}")
 
 
-@cli.command("pda")
-@click.argument("run", type=BurstTableParam(exists=True))
-@click.option("--s-range", nargs=2, type=float, default=(0.3, 0.75), show_default=True,
-              help="Stoichiometry window of the selected population (accurate S when stored).")
-@click.option("--window-ms", type=float, default=1.0, show_default=True,
-              help="Observation time T of the PDA windows, cut inside each selected burst.")
-@click.option("--min-photons", type=int, default=10, show_default=True, help="Fewest photons per window.")
-@click.option("--max-photons", type=int, default=120, show_default=True, help="Most photons per window.")
-@click.option("--states", default="1,2,3", show_default=True,
-              help="Numbers of Gaussian distance states to fit, comma separated.")
-@click.option("--r0", type=float, default=None,
-              help="Förster radius in Angstrom (default: the stored calibration's).")
-@click.option("--no-cleanup", is_flag=True, help="Ignore a stored burst cleanup (<run>/cleanup).")
-@click.option("--setup", "setup_file", type=click.Path(exists=True), default=None,
-              help="Detector setup JSON (default: the one the container stores).")
-@click.option("--session", type=click.Path(), default=None,
-              help="ChiSurf session to write (default: <container>_pda.cs.pto beside it).")
-@click.option("--as-json", is_flag=True, help="Print the fits as JSON.")
-def pda(run, s_range, window_ms, min_photons, max_photons, states, r0, no_cleanup, setup_file,
-        session, as_json) -> None:
-    """Fit PDA to the selected burst population of a container RUN (``csc burst-pda fit``).
-
-    The bursts inside the stoichiometry window -- and, when the run stores a burst cleanup
-    (``csc burst-pda cleanup``), only the ones it kept -- are cut into windows of exactly T, the
-    green and red photons of the donor-excitation gate counted in each, and Gaussian distance
-    states fitted with the accurate-FRET corrections the run stores (``csc accurate-fret`` first)
-    and the run's background rates. The data and every fit go into a ChiSurf session that the
-    GUI reopens.
-    """
-    from chisurf.plugins.burst.burst_pda.cli.main import run_fit
-
-    setup = json.loads(pathlib.Path(setup_file).read_text()) if setup_file else None
-    run_fit(run, s_range, window_ms, min_photons, max_photons, states, r0, not no_cleanup, setup,
-            session, as_json)
-
-
 @cli.command("titration")
 @click.argument("series", type=click.Path(exists=True))
 @click.option(

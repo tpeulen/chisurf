@@ -68,7 +68,9 @@ example to `Lineage` or `Burst 1`.
 ```
 
 **Double-click** the row, or right-click → *Open in… → Table Viewer*, to open the full record
-as a *Field / Value* table:
+as a read-only *Field / Value* table. Its rows are produced as they are shown, so a selection
+of a million bursts opens in under a second, and typing in the filter box narrows it within a
+few hundredths of a second after the first keystroke:
 
 | Field | What it says |
 |---|---|

@@ -1,0 +1,39 @@
+{
+  "id": "burst_cleanup",
+  "version": "1.0.0",
+  "display_name": "Spectroscopy:Single-Molecule:Burst cleanup",
+  "icon": "🧹",
+  "description": "Burst cleanup: Tukey fences on photophysics and multi-molecule quantities and the SVA flag, stored beside the bursts as a keep mask.",
+  "authors": [
+    "Thomas-Otavio Peulen"
+  ],
+  "categories": [
+    "Spectroscopy",
+    "Single-Molecule"
+  ],
+  "state_namespace": "burst_cleanup",
+  "statefulness": {
+    "enabled": true,
+    "window": {
+      "enabled": true,
+      "settings_key": null
+    }
+  },
+  "accepts": [
+    {
+      "name": "bursts",
+      "summary": "Clean up a burst run of a measurement container.",
+      "receive": "chisurf.plugins.burst.burst_cleanup.gui.cleanup_app:receive_run",
+      "required": ["folder"],
+      "from_workspace": {"kinds": ["bursts"], "key": "folder"}
+    }
+  ],
+  "entrypoints": {
+    "cli": "chisurf.plugins.burst.burst_cleanup.cli.main:cli",
+    "emtk": "chisurf.plugins.burst.burst_cleanup.gui.cleanup_app:create_app"
+  },
+  "operation_types": [
+    "burst_filtering"
+  ],
+  "menu_hidden": true
+}
