@@ -1043,7 +1043,9 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         if self.ui_mode == "guided" and action in ("start", "start_pause", "connect_device", "load_example", "load_settings"):
             return False
         if action == "ui_mode":
-            return not self.running and not (self.power_servo is not None and self.power_servo.active)
+            # Simple <-> Advanced also while a run goes on (only views change); Guided is refused
+            # in ui_mode_changed during a run (its wizard runs the measurement)
+            return not (self.power_servo is not None and self.power_servo.active)
         if action in ("power_selected_slot", "power_target_uw", "set_power_target", "isolate_power_laser"):
             return not (self.power_servo is not None and self.power_servo.active)
         mine = self.laser_settings_enabled(action)
@@ -1078,14 +1080,21 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         return True
 
     def ui_mode_options(self):
-        return [("simple", tr("Simple")), ("advanced", tr("Advanced")), ("guided", tr("Guided"))]
+        return [("simple", tr("Simple")), ("advanced", tr("Advanced")),
+                ("test", tr("Test (instrument setup)")), ("guided", tr("Guided"))]
 
     def ui_mode_changed(self, _value=None):
-        if self.running or (self.power_servo is not None and self.power_servo.active):
+        # Simple <-> Advanced only change views; Test (nothing written) and Guided (its wizard
+        # runs the measurement) change what a run is, so a run must end before them
+        modal = {"guided", "test"} & {self.ui_mode, self._last_ui_mode}
+        if (self.running and modal and self.ui_mode != self._last_ui_mode) or (
+                self.power_servo is not None and self.power_servo.active):
             self.ui_mode = self._last_ui_mode
-            self.status_detail = tr("Stop the measurement or power adjustment before changing user mode.")
+            self.status_detail = (
+                tr("Stop the measurement before entering or leaving Test or Guided mode.")
+                if self.running else tr("Stop the power adjustment before changing user mode."))
             return False
-        if self.ui_mode not in ("simple", "advanced", "guided"):
+        if self.ui_mode not in ("simple", "advanced", "test", "guided"):
             self.ui_mode = "simple"
         if self.ui_mode=='guided' and self.source_kind=='simulator' and not self.simulation_connected:
             if not self.connect_instrument_simulator():
@@ -1094,7 +1103,10 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         if self.ui_mode == 'guided' and self._last_ui_mode != 'guided':
             self._guided_configure_allowed = self._last_ui_mode == 'advanced'
         self._last_ui_mode = self.ui_mode
-        self.advanced = self.ui_mode == "advanced"
+        # Test: the instrument set-up mode -- every expert control, nothing written to disk,
+        # the decays over the integration time, device edits applied at once
+        self.advanced = self.ui_mode in ("advanced", "test")
+        self.test_mode = self.ui_mode == "test"
         self.advanced_changed()
         return True
 
@@ -3185,7 +3197,7 @@ class RecordApp(ImApp):
                 val = True
             elif dock in defaults:
                 val = True
-            elif ui_mode == "advanced" and dock in expert_docks:
+            elif ui_mode in ("advanced", "test") and dock in expert_docks:
                 val = True
             else:
                 val = False
@@ -3367,20 +3379,11 @@ class RecordApp(ImApp):
                 self.form.rects["overcount_override"] = im.get_item_rect()
 
             im.same_line()
-            im.set_cursor_pos_x(max(im.get_cursor_pos_x(), box[2] - 230.0))
-            test_active = getattr(model, "test_mode", False)
-            if test_active:
-                im.push_style_color(im.Col.BUTTON, (0.85, 0.45, 0.1, 1.0))
-                im.push_style_color(im.Col.BUTTON_HOVERED, (0.95, 0.55, 0.2, 1.0))
-            if im.small_button(f"🧪 {'Test: ON' if test_active else 'Test mode'}##bar_test_mode"):
-                model.test_mode = not test_active
-            if test_active:
-                im.pop_style_color(2)
-            self.form.rects["test_mode"] = im.get_item_rect()
-            im.set_item_tooltip(tr("Test mode: when ON, data is streamed and analyzed in real time, but NO files are written to disk."))
-
-            im.same_line()
-            if model.running:
+            im.set_cursor_pos_x(max(im.get_cursor_pos_x(), box[2] - 120.0))
+            if not model.running and getattr(model, "test_mode", False):
+                im.text_colored((1.0, 0.65, 0.1, 1.0), "○ TEST")
+                im.set_item_tooltip(tr("Test mode (instrument set-up): a run writes nothing to disk."))
+            elif model.running:
                 if getattr(model, "test_mode", False):
                     im.text_colored((1.0, 0.65, 0.1, 1.0), "● TEST")
                     im.set_item_tooltip(tr("Test acquisition in progress: live analysis active, disk writing disabled."))

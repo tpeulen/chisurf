@@ -1326,7 +1326,7 @@
             "attr": "test_mode",
             "equals": false
           },
-          "description": "Test mode (nothing is written): the decays show the photons of the last this many seconds, as SymPhoTime's test integration time; 0 shows the whole test run. While a test run is on, a device setting edited in Advanced (a threshold, an edge, a channel offset, the binning) restarts the run with it at once."
+          "description": "Test mode (user mode Test, for setting up the instrument; nothing is written): the decays show the photons of the last this many seconds, as SymPhoTime's test integration time; 0 shows the whole test run. A device setting edited during a test run (a threshold, an edge, a channel offset, the binning) restarts the run with it at once."
         },
         {
           "type": "info",

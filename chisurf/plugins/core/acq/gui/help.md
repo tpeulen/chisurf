@@ -298,13 +298,16 @@ unit it was for -- so its thresholds never silence the unit that is attached.
 
 ## Test mode: adjust the instrument
 
-**🧪 Test mode** (run bar) analyses the photons as they come and writes nothing, as SymPhoTime's
-*Test*. The decays then show the last **Integration time** (Run section; 0 = the whole test
-run), and in FCS the correlation is computed per integration time, the last completed one shown
-while the next builds. In **Advanced**, a device setting edited during a test run -- a threshold,
-an edge, a channel offset, the binning -- restarts the run with it at once, so the decays and the
-count rates show the new setting from a clean slate. A recording never takes an edit while it
-runs; it is sent at the next Start.
+**User mode: Test (instrument setup)** -- beside Simple, Advanced and Guided -- is for setting the
+instrument up, as SymPhoTime's *Test*: every control Advanced shows, and a run analyses the
+photons as they come and writes nothing. The decays show the last **Integration time** (Run
+section; 0 = the whole test run), and in FCS the correlation is computed per integration time,
+the last completed one shown while the next builds. A device setting edited during a test run --
+a threshold, an edge, a channel offset, the binning -- restarts the run with it at once, so the
+decays and the count rates show the new setting from a clean slate. A recording never takes an
+edit while it runs; it is sent at the next Start. Simple and Advanced switch at any time, also
+during a run; Test and Guided change what a run is, so a run must end before entering or leaving
+them.
 
 The **Decays** dock draws the time after the sync in ns. **Every detector input** (on by default)
 shows each input as it is, named from the setup: a polarisation-resolved setup gives GVV, GVH,

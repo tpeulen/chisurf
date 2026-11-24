@@ -54,22 +54,25 @@ def test_adjust_laser_power_and_drive_during_acquisition(tmp_path):
 
 
 def test_test_mode_button_and_acq_indicator(tmp_path):
-    """Test mode button in top right prevents disk writes; indicator shows TEST vs REC vs IDLE."""
+    """The Test user mode (instrument set-up) writes nothing; the indicator shows TEST vs REC vs
+    IDLE. Test is chosen as a user mode (Simple, Advanced, Test, Guided), not a separate button."""
     app, m = make_app(tmp_path, ui_mode="simple")
     ui = Driver(app, (1400, 850))
     try:
         ui.draw(3)
-        # Verify test mode button and acq indicator rects exist
-        assert "test_mode" in app.item_rects
         assert "acq_indicator" in app.item_rects
+        assert "test" in [k for k, _ in m.ui_mode_options()]
 
         # Initially idle
         assert any("○ IDLE" in s for s in ui.strings())
         assert not m.test_mode
 
-        # Click test mode button
-        ui.click("test_mode")
-        assert m.test_mode is True
+        # Test: the instrument set-up mode, with every expert control
+        m.ui_mode = "test"
+        assert m.ui_mode_changed()
+        assert m.test_mode is True and m.advanced
+        ui.draw(2)
+        assert any("○ TEST" in s for s in ui.strings())
 
         # Start acquisition in test mode
         assert m.start()
@@ -82,6 +85,9 @@ def test_test_mode_button_and_acq_indicator(tmp_path):
         strings = ui.strings()
         assert any("● TEST" in s for s in strings)
         assert not any("● REC" in s for s in strings)
+        # leaving Test while its run goes on is refused (it would start writing mid-run)
+        m.ui_mode = "simple"
+        assert not m.ui_mode_changed() and m.ui_mode == "test" and m.test_mode
 
         # Stop acquisition
         m.stop()
@@ -90,11 +96,14 @@ def test_test_mode_button_and_acq_indicator(tmp_path):
         m.poll(force=True)
         assert not m.running
         ui.draw(2)
-        assert any("○ IDLE" in s for s in ui.strings())
+        assert any("○ TEST" in s for s in ui.strings())       # idle, still the Test mode
 
-        # Toggle test mode off
-        ui.click("test_mode")
-        assert m.test_mode is False
+        # back to Simple: runs record again
+        m.ui_mode = "simple"
+        assert m.ui_mode_changed()
+        assert m.test_mode is False and not m.advanced
+        ui.draw(2)
+        assert any("○ IDLE" in s for s in ui.strings())
 
         # Start normal recording
         assert m.start()

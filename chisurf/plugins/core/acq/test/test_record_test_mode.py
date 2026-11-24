@@ -107,3 +107,34 @@ def test_an_fcs_test_run_shows_the_last_integration_interval(tmp_path, monkeypat
         assert not list((tmp_path / "rec").rglob("*.ptu"))
     finally:
         app.close()
+
+
+def test_simple_and_advanced_switch_while_a_run_goes_on(tmp_path, monkeypatch):
+    """Only the views change: the Advanced docks come and go, the run is not touched.
+    Guided (its wizard runs the measurement) is refused while a run goes on."""
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    try:
+        ui = Driver(app, SIZE)
+        ui.click("load_example")
+        model.test_mode = True
+        assert model.start()
+        session = model.session
+        _pump(ui, lambda: session.running and session._received[0] > 0)
+        assert model.enabled("ui_mode")
+        model.ui_mode = "advanced"
+        assert model.ui_mode_changed() and model.advanced
+        ui.draw(3)
+        assert app.docks.windows["settings"].visible
+        model.ui_mode = "simple"
+        assert model.ui_mode_changed() and not model.advanced
+        ui.draw(3)
+        assert not app.docks.windows["settings"].visible
+        model.ui_mode = "guided"
+        assert not model.ui_mode_changed() and model.ui_mode == "simple"
+        assert model.session is session and model.running
+        model.stop()
+        _pump(ui, lambda: not model.running)
+    finally:
+        app.close()
