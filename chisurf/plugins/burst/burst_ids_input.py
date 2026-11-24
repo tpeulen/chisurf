@@ -38,9 +38,11 @@ def selection_payload(ids: Any) -> dict:
         if run not in runs:
             runs.append(run)
         for path, pairs in (doc.get("burst_slices") or {}).items():
-            slices.setdefault(str(path), []).extend((int(a), int(b)) for a, b in pairs)
+            # The stored pairs are JSON integers already; copied without a per-burst conversion
+            # (the stored document is shared, so the lists are copied, never handed on).
+            slices.setdefault(str(path), []).extend(map(tuple, pairs))
             key = str(Path(container_of(str(path))).resolve())
-            ranges.setdefault(key, []).extend([int(a), int(b)] for a, b in pairs)
+            ranges.setdefault(key, []).extend(map(list, pairs))
         artifacts.append({"container": container, "name": name})
     label = ", ".join(Path(str(a)).name[:12] for a in addresses)
     return {

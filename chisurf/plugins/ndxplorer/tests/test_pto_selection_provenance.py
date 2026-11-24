@@ -289,3 +289,23 @@ def test_a_burst_ids_row_names_its_container_and_the_folder_row_is_not_a_selecti
     folder = _kind_and_source({"kind": "burst_ids", "filename": address, "type": "ExperimentDataGroup",
                                "members": [{}, {}]})
     assert folder["source"] == "" and folder["source_address"].startswith("2 Burst IDs selection")
+
+
+def test_a_selection_is_read_once_and_a_receiver_cannot_change_the_cached_copy(tmp_path, monkeypatch):
+    import chisurf.plugins.ndxplorer.selection_provenance as provenance
+    from chisurf.plugins.burst.burst_ids_input import selection_payload
+
+    address = _saved_selection(tmp_path)
+    provenance._READ.clear()
+    reads = []
+    original = provenance._read_burst_selection
+    monkeypatch.setattr(provenance, "_read_burst_selection",
+                        lambda *a: reads.append(a) or original(*a))
+    first = selection_payload([address])
+    provenance.burst_selection_tooltip(address)
+    second = selection_payload([address])
+    assert len(reads) == 1, "content-addressed: parsed once"
+    first["burst_slices"][next(iter(first["burst_slices"]))].clear()
+    next(iter(first["ranges"].values()))[0][0] = -1
+    assert second["burst_slices"] == selection_payload([address])["burst_slices"]
+    assert next(iter(selection_payload([address])["ranges"].values()))[0][0] != -1

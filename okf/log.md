@@ -11,6 +11,7 @@
 - Burst IDs at 1M bursts measured. Fixed a per-burst Path() call that made the details and tooltip take 2 s; they now take 0.4 s and 0.2 s. The tooltip skips the burst rows and is cached per content-addressed selection. Open: the emtk DataTable filter takes 0.5-0.7 s per keystroke at 500k rows.
 - PRD-161: PDA histograms tool commits -- photon streams and ndX Burst IDs become S1S2 datasets there; the PDA experiment reads burst tables and simulations only; a bare .pto opens its default stream; the reader-count test follows (PDA >= 2).
 - Table Viewer shows Burst IDs through a read-only TableModel (BurstIdsModel); burst details now return arrays. emtk 82a72b7 adds TableModel sources and a cached, narrowing filter to DataTable: 10-40 ms per keystroke at 500k rows, down from 0.5-0.7 s.
+- Burst IDs export path at 1M bursts: the ndX slice builder takes 0.94 -> ~0.15 s (ndX 8fa281d), persist 1.0 -> 0.62 s, the hand-off payload 0.6 -> 0.1 s, and selections are read once (cache keyed on the content-addressed name). ndX test_burst_bridge: 10 stale failures fixed.
 
 ## 2026-11-23
 

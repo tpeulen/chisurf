@@ -106,7 +106,7 @@ def persist_burst_selection(app, *, source=None, selections=None, source_address
         "format": "ndx.burst_selection", "schema_version": 1,
         "source": source_address, "table": table_identity(names, source.size),
         "columns": names, "gates": gates, "mask": mask.tolist(),
-        "burst_slices": {path: [[int(a), int(b)] for a, b in ranges]
+        "burst_slices": {path: np.asarray(ranges, dtype=np.int64).reshape(-1, 2).tolist()
                          for path, ranges in slices.items()},
     }
     state_fn = getattr(model, "mask_state", None)
@@ -135,8 +135,30 @@ def persist_burst_selection(app, *, source=None, selections=None, source_address
     return {"container": str(container), "name": name, "uid": uid, "sha256": digest}
 
 
+#: The last selections read, by ``(container, name)``. A selection is named by its SHA-256, so the
+#: same name always holds the same content: the export, the Datasets row, the tooltip, the details
+#: and the receiving tool read it once, not each (a million-burst selection is a 23 MB document).
+_READ: dict = {}
+_READ_KEEP = 2
+
+
 def read_burst_selection(container, name):
-    """Read a persisted ndX population, including its source and photon intervals."""
+    """Read a persisted ndX population, including its source and photon intervals.
+
+    The returned document is shared between callers (cached): read it, do not change it.
+    """
+    key = (str(Path(str(container)).resolve()), str(name))
+    cached = _READ.get(key)
+    if cached is not None:
+        return cached
+    doc = _read_burst_selection(container, name)
+    _READ[key] = doc
+    while len(_READ) > _READ_KEEP:
+        _READ.pop(next(iter(_READ)))
+    return doc
+
+
+def _read_burst_selection(container, name):
     import tttrlib
     from ndxplorer.io.container import open_container
 
