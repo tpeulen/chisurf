@@ -69,7 +69,9 @@ def test_every_shipped_plugin_resolves_to_a_task_colour():
 
 def test_the_shells_own_docks_have_their_category():
     assert tc.dock_category("fit.analysis", {}) == "fitting"
-    assert tc.dock_category("data.read", {}) == "fitting"
+    assert tc.dock_category("data.read", {}) == "read_data"
+    assert tc.dock_category("data.sets", {}) == "datasets"
+    assert tc.dock_category("fit.plot", {}) == "plot_settings"
     assert tc.dock_category("fit.3", {}) == "fitting"
     assert tc.dock_category("console", {}) == "console"
     assert tc.dock_category("log", {}) == "console"

@@ -66,6 +66,18 @@ categories:
     label: Log and console
     dark: {fill: "#333A87", text: "#FFFFFF", ink: "#A7ACDE"}
     light: {fill: "#333A87", text: "#FFFFFF", ink: "#373F93"}
+  read_data:
+    label: Read data
+    dark: {fill: "#38557A", text: "#FFFFFF", ink: "#96BFE6"}
+    light: {fill: "#38557A", text: "#FFFFFF", ink: "#244063"}
+  datasets:
+    label: Datasets
+    dark: {fill: "#246B48", text: "#FFFFFF", ink: "#7AE0AB"}
+    light: {fill: "#246B48", text: "#FFFFFF", ink: "#184D33"}
+  plot_settings:
+    label: Plot settings
+    dark: {fill: "#6E3878", text: "#FFFFFF", ink: "#DCA8E6"}
+    light: {fill: "#6E3878", text: "#FFFFFF", ink: "#512459"}
 
 groups:
   "Main:Help": documentation
@@ -74,6 +86,7 @@ groups:
   "Spectroscopy:Single-Molecule": single_molecule
   "Spectroscopy:Kinetics": kinetics
   "Spectroscopy:Imaging": imaging
+  "Spectroscopy:FRET": single_molecule
   "Tools:Wizards": wizards
   "Structure:*": structure
   "Tools:*": tools
@@ -82,6 +95,9 @@ groups:
 plugins: {}
 
 docks:
+  "data.read": read_data
+  "data.sets": datasets
+  "fit.plot": plot_settings
   "data.": fitting
   "fit.": fitting
   "log": console
