@@ -33,6 +33,14 @@ CALIBRATION_FILE = "instrument_calibration.json"
 HISTORY_FILE = "reference_history.jsonl"
 
 
+def load_groups(name: str = "calibration_steps.json") -> dict:
+    """The References panel's rows: group id -> label (``groups`` of the steps file)."""
+    try:
+        return dict(json.loads((HERE / name).read_text(encoding="utf-8")).get("groups") or {})
+    except (OSError, ValueError):
+        return {}
+
+
 def load_steps(name: str = "calibration_steps.json") -> list[dict]:
     path = HERE / (name or "calibration_steps.json")
     try:
@@ -168,19 +176,21 @@ class CalibrationMixin:
     # -- the reference dye: the user's pick from the step's list ---------------------------------
     def reference_dye(self, step: dict) -> str:
         """The dye of a step with ``dyes``: the user's last pick, else the step's default."""
-        chosen = (self.calibration_results().get("_dye_choice") or {}).get(step["id"])
+        chosen = (self.calibration_results().get("_dye_choice") or {}).get(step.get("dye_of") or step["id"])
         dyes = step_dyes(step)
         return chosen if chosen in dyes else (step.get("dye") or (dyes[0] if dyes else ""))
 
     def set_reference_dye(self, step_id: str, name: str) -> None:
         """Remember the pick (the calibration file); an open reference takes it at once."""
         everything = self.calibration_results()
-        everything.setdefault("_dye_choice", {})[step_id] = name
+        owner = next((s.get("dye_of") or s["id"] for s in self.routine_steps() if s["id"] == step_id), step_id)
+        everything.setdefault("_dye_choice", {})[owner] = name
         path = self._calibration_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(everything, indent=1), encoding="utf-8")
         flow = self.ref_flow
-        if flow and flow["step"]["id"] == step_id and flow["phase"] == "prepare":
+        if flow and flow["phase"] == "prepare":
+            step_id = flow["step"]["id"]
             raw = next((s for s in self.routine_steps() if s["id"] == step_id), None)
             if raw is not None:
                 flow["step"] = self.dye_step(raw)
@@ -219,6 +229,13 @@ class CalibrationMixin:
         r = self.calibration_results().get(step["id"]) or {}
         if not r:
             return "due", tr("Not measured yet")
+        if step.get("power_uw") == "current":
+            then = (r.get("live") or {}).get("power_uw")
+            now = self.reference_power_now(step)
+            tol = float(step.get("power_tolerance", 0.1))
+            if then and now is not None and abs(now - then) > tol * then:
+                return "due", tr("Measured at {then:.3g} µW; the power is now {now:.3g} µW").format(
+                    then=then, now=now)
         if step.get("dyes") and r.get("dye") and r["dye"] != self.reference_dye(step):
             return "due", tr("Measured with {old}; now {new}").format(old=r["dye"],
                                                                      new=self.reference_dye(step))
@@ -275,6 +292,63 @@ class CalibrationMixin:
                          "watch": None}
         return True
 
+    # -- the standard power of a dye reference ------------------------------------------------
+    def reference_head(self, step: dict):
+        """The laser of a dye step's colour: green the shortest wavelength head, red the
+        longest; None without a laser or wavelengths."""
+        heads = [h for h in getattr(self, "_power_heads", None) or [] if getattr(h, "wavelength_nm", None)]
+        if not heads:
+            return None
+        heads.sort(key=lambda h: float(h.wavelength_nm))
+        return heads[-1] if step.get("colour") == "R" else heads[0]
+
+    def reference_power_now(self, step: dict) -> float | None:
+        """The calibrated power (uW) of the step's laser now, from the power diode; None
+        without a calibration or a reading."""
+        head = self.reference_head(step)
+        if head is None or not getattr(self, "laser_connected", False):
+            return None
+        try:
+            raw = float(self.shutters.get_parameter("diode_raw", -1)) if self.shutters is not None else -1.0
+            if raw < 0 and hasattr(self.laser, "get_parameter"):
+                raw = float(self.laser.get_parameter("diode_raw", -1))
+            if raw < 0:
+                return None
+            offset = self.calculate_diode_offset(exclude_slot=head.slot)
+            return float(self.power_book.power(self._power_label(head), max(0.0, raw - offset)))
+        except Exception:  # noqa: BLE001 - no calibration, no diode: no power
+            return None
+
+    def reference_power_state(self, step: dict) -> tuple[str, str]:
+        """(green|red|grey, the line): the step's standard power against the measured one."""
+        target = step.get("power_uw")
+        if not target:
+            return "green", ""
+        head = self.reference_head(step)
+        where = self._power_label(head) if head is not None else tr("its laser")
+        now = self.reference_power_now(step)
+        if target == "current":   # the user's own power: whatever is set, kept with the result
+            if now is None:
+                return "grey", tr("At your power on {head}: no calibrated reading -- set the power "
+                                  "you measure with; it is not known here.").format(head=where)
+            return "green", tr("At your power on {head}: now {now:.3g} µW (kept with the result)").format(
+                head=where, now=now)
+        if now is None:
+            return "grey", tr("Standard power {target:g} µW on {head}: no calibrated reading -- "
+                              "brightness will not compare across days.").format(target=target, head=where)
+        tol = float(step.get("power_tolerance", 0.1))
+        ok = abs(now - target) <= tol * target
+        return ("green" if ok else "red"), tr("Standard power {target:g} µW on {head}: now {now:.3g} µW").format(
+            target=target, head=where, now=now)
+
+    def set_reference_power(self, step: dict) -> bool:
+        """Ask the power calibration for the step's standard power on its laser."""
+        head = self.reference_head(step)
+        if head is None or not step.get("power_uw"):
+            return False
+        self.power_selected_slot = head.slot
+        return bool(self.request_power_target(float(step["power_uw"])))
+
     def ref_flow_start(self) -> bool:
         flow = self.ref_flow
         if not flow or flow["phase"] != "prepare":
@@ -289,10 +363,12 @@ class CalibrationMixin:
             return False
         info = self.session.source.info
         colour = str(getattr(self.session.experiment, "donor", "") or "G").split("|", 1)[0] or "G"
+        watch_power = self.reference_power_now(step)
         flow.update(phase="running", watch=ReferenceWatch(
             step, float(info.micro_res_s) * 1e9, colour, setup=self.session.experiment.setup,
             reference=self.irf_reference() if step.get("analysis") == "irf" else None,
             background_khz=self.buffer_background_khz(step.get("colour"))))
+        flow["watch"].power_uw = watch_power
         return True
 
     def buffer_background_khz(self, colour: str | None = None) -> float:
@@ -545,22 +621,30 @@ def draw_reference_buttons(app, model, width: float) -> None:
                            "reference recordings and calibration/reference_history.jsonl are "
                            "kept for inspection."))
     running = model.running
-    for k, step in enumerate(model.routine_steps()):
-        state, why = model.reference_state(step)
-        mark = {"ok": "✓", "fail": "✗", "due": "○"}[state]
-        if k:
+    groups = load_groups()
+    steps = model.routine_steps()
+    order = list(dict.fromkeys(st.get("group", "") for st in steps))
+    for g in order:
+        im.align_text_to_frame_padding()
+        if groups.get(g):
+            im.text_disabled(tr(groups[g]))
             im.same_line()
-        if running:
-            im.begin_disabled()
-        role = {"ok": None, "fail": "danger", "due": "primary"}[state]
-        label = tr(step.get("button") or step.get("title", step["id"]))
-        if im.button(f"{mark} {label}##ref_{step['id']}", role=role):
-            model.measure_reference(step["id"])
-        app.form.rects[f"ref_{step['id']}"] = im.get_item_rect()
-        if running:
-            im.end_disabled()
-        im.set_item_tooltip(f"{tr(step.get('title', step['id']))}: {tr(step.get('sample', ''))}"
-                            f"\n\n{why}")
+        for k, step in enumerate(st for st in steps if st.get("group", "") == g):
+            state, why = model.reference_state(step)
+            mark = {"ok": "✓", "fail": "✗", "due": "○"}[state]
+            if k:
+                im.same_line()
+            if running:
+                im.begin_disabled()
+            role = {"ok": None, "fail": "danger", "due": "primary"}[state]
+            label = tr(step.get("button") or step.get("title", step["id"]))
+            if im.button(f"{mark} {label}##ref_{step['id']}", role=role):
+                model.measure_reference(step["id"])
+            app.form.rects[f"ref_{step['id']}"] = im.get_item_rect()
+            if running:
+                im.end_disabled()
+            im.set_item_tooltip(f"{tr(step.get('title', step['id']))}: {tr(step.get('sample', ''))}"
+                                f"\n\n{why}")
     if level != "ok":
         im.same_line()
         if model.references_override:
@@ -590,13 +674,23 @@ class ReferenceWizard:
         self._focused = None
         self.navigation = Wizard(
             tr("Reference"),
-            [WizardStep("prepare", tr("Prepare the sample"), ""),
+            [WizardStep("prepare", tr("Prepare the sample"), "", can_next=self._prepare_ready),
              WizardStep("running", tr("Measuring"), "", can_next=lambda: (
                  False, tr("It stops by itself when the quality is good."))),
              WizardStep("result", tr("Result"), "")],
             index_source=self._index, on_next=self._next, on_cancel=self._cancel,
             allow_back=False, size=(1100, 820))
         self.window = self.navigation.window
+
+    def _prepare_ready(self):
+        """Start: the standard power set (within its tolerance), when the laser is calibrated."""
+        flow = self.model.ref_flow
+        if not flow:
+            return False
+        level, text = self.model.reference_power_state(flow["step"])
+        if level == "red":
+            return False, text + " -- " + tr("press Set first.")
+        return True
 
     def _index(self) -> int:
         flow = self.model.ref_flow
@@ -657,6 +751,8 @@ class ReferenceWizard:
         if phase == "prepare":
             if step.get("dyes"):
                 self._dye_choice(step)
+            if step.get("power_uw"):
+                self._power_line(step)
             im.text_disabled(tr(step.get("sample", "")))
             for k, line in enumerate(step.get("prepare") or [step.get("instruction", "")]):
                 im.text_wrapped(f"{k + 1}. {tr(line)}")
@@ -730,6 +826,23 @@ class ReferenceWizard:
         finally:
             self.app._in_popup = False
         im.end_child()
+
+    def _power_line(self, step: dict) -> None:
+        """The standard power: target, measured, and Set."""
+        level, text = self.model.reference_power_state(step)
+        colour = {"green": _GREEN, "red": _RED, "grey": (0.6, 0.6, 0.6, 1.0)}[level]
+        im.text_colored(colour, ("● " if level != "grey" else "○ ") + text)
+        im.set_item_tooltip(tr("Brightness scales with the excitation power: references compare "
+                               "only at the same power. Set asks the power calibration for the "
+                               "standard power on this colour's laser; Start waits until it is "
+                               "within ±{tol:.0f} %. Each reference keeps the power it had and its "
+                               "brightness per µW.").format(tol=100 * float(step.get("power_tolerance", 0.1))))
+        if self.model.reference_head(step) is not None and step["power_uw"] != "current":
+            im.same_line()
+            if im.small_button(tr("Set {p:g} µW").format(p=float(step["power_uw"])) + "##ref_power",
+                               role="primary"):
+                self.model.set_reference_power(step)
+            self.form.rects["ref_power_set"] = im.get_item_rect()
 
     def _dye_choice(self, step: dict) -> None:
         """The reference dye: one chip per dye, its background the dye's emission colour (a

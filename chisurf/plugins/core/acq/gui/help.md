@@ -55,6 +55,13 @@ result; the reference recordings are kept with the others. Limits and texts are
 `calibration_steps.json`.
 **Help** opens this reference window; **Escape** closes it.
 
+Two kinds of dye references: **Setup** (standard power) -- the green and red dye at the
+setup's standard power (`power_uw` of the step; **Set** asks the power calibration for it,
+Start waits until it is within 10 %) and the IRF: the instrument's calibration, tracked in the
+process control as brightness per µW (brightness scales with power, so only that compares
+across days, below saturation); **At your power** -- the same dyes at the power you measure your
+samples with, kept with that power for the day's analysis, due again when the power changes.
+
 **Process control** (Setup quality tab): every tracked quantity -- a dye's brightness, diffusion
 time and focus radius from the Setup quality references; the G factors, dye brightness and IRF
 width from the daily references -- is a Shewhart individuals control chart: centre line and

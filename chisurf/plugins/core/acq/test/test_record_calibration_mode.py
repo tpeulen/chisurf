@@ -27,7 +27,7 @@ def test_every_step_names_a_known_analysis():
         for path in s.get("spec") or {}:
             assert path.partition("/")[0] in names, (s["id"], path)
     routine = [s["id"] for s in steps if s.get("routine")]
-    assert routine == ["g_factor", "red_dye", "irf"]   # the owner's order: dyes, then IRF
+    assert routine == ["g_factor", "red_dye", "irf", "g_factor_user", "red_dye_user"]   # setup, then yours
     for s in steps:
         if s.get("routine"):
             assert s.get("prepare") and s.get("until"), s["id"]   # led step by step, watched
@@ -261,10 +261,10 @@ def test_simple_mode_waits_for_the_references(tmp_path, monkeypatch):
             ui.draw(1)
             ui.click("ref_flow_done")
         stored = model.calibration_results()
-        assert {"irf", "g_factor", "red_dye"} <= set(stored)
+        assert {"irf", "g_factor", "red_dye", "g_factor_user", "red_dye_user"} <= set(stored)
         assert "failures" in stored["g_factor"] and stored["irf"]["recording"].endswith(".ptu")
         lines = history.read_text().splitlines()
-        assert len(lines) == 4 and '"stopped": "abort"' in lines[0]
+        assert len(lines) == 6 and '"stopped": "abort"' in lines[0]
         level = model.reference_verdict()[0]
         assert model.enabled("start") == (level == "ok")
         if level != "ok":   # the simulator's sample is not Rh110: override
@@ -427,3 +427,45 @@ def test_standard_needs_an_operator_and_keeps_the_names(tmp_path, monkeypatch):
         assert not model.operator_missing   # Advanced: not required
     finally:
         app.close()
+
+
+def test_the_dyes_at_the_users_power_follow_the_power(tmp_path, monkeypatch):
+    """The setup's dyes run at the standard power; the same dyes 'at your power' take the power
+    set now, keep it, and are due again when the power changes; both share the dye pick."""
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    try:
+        steps = {s["id"]: s for s in model.routine_steps()}
+        assert steps["g_factor"]["power_uw"] == 20.0 and steps["g_factor_user"]["power_uw"] == "current"
+        model.set_reference_dye("g_factor_user", "Rhodamine 6G")
+        assert model.reference_dye(steps["g_factor"]) == "Rhodamine 6G"   # one pick for both
+        now = {"uw": 35.0}
+        monkeypatch.setattr(type(model), "reference_power_now", lambda self, step: now["uw"])
+        everything = model.calibration_results()
+        everything["g_factor_user"] = {"time": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
+                                       "dye": "Rhodamine 6G", "failures": [], "summary": "",
+                                       "live": {"power_uw": 35.0, "cpm_khz": 70.0, "cpm_per_uw": 2.0}}
+        model._calibration_path().write_text(json.dumps(everything))
+        assert model.reference_state(steps["g_factor_user"])[0] == "ok"
+        now["uw"] = 50.0
+        state, why = model.reference_state(steps["g_factor_user"])
+        assert state == "due" and "35" in why and "50" in why
+        level, text = model.reference_power_state(model.dye_step(steps["g_factor"]))
+        assert level == "red" and "20 µW" in text      # the setup's standard power, not yours
+    finally:
+        app.close()
+
+
+def test_brightness_is_normalised_by_the_power():
+    from chisurf.plugins.core.acq.gui.setup_quality import _per
+    from chisurf.plugins.core.acq.live.calibration.reference_watch import ReferenceWatch
+
+    step = next(s for s in load_steps() if s["id"] == "g_factor")
+    w = ReferenceWatch(step, 0.08)
+    w.power_uw = 20.0
+    w.look(_fcs_snap(5.0), _dye_decays(100.0, 4.0), elapsed_s=4.0)
+    assert abs(w.metrics["cpm_per_uw"] - w.metrics["cpm_khz"] / 20.0) < 1e-12
+    metric = {"field": "brightness_cps", "per": "power_uw"}
+    assert _per({"brightness_cps": 40000.0, "power_uw": 20.0}, metric) == 2000.0
+    assert _per({"brightness_cps": 40000.0, "power_uw": 0.0}, metric) is None

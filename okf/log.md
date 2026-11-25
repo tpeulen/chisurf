@@ -18,6 +18,7 @@
 - 2026-11-25 acq: reference dyes are data (gui/reference_dyes.json: Rh110, Rh6G, RhB, Rh101, Alexa 647, ATTO 655, each with abs/em maxima, lifetime, solvent and source, verified against vendor sheets, FPbase, Boens 2007); chips show abs/em, coloured by the emission band via CIE 1931; the core dye_spectra.json is withdrawn.
 - 2026-11-25 acq: process control of the references (live/spc.py): Shewhart individuals charts, Western Electric rules and Cpk per tracked quantity (dye brightness, diffusion time, focus radius; G factors, dye brightness, IRF width of the daily references), configured in gui/quality_control.json; the Setup quality tab shows the table and the control charts instead of the two trend plots.
 - 2026-11-25 acq: Standard mode measures nothing on a real instrument without an operator (user_modes.json requires_operator); Operator and Project are editable lists of the names used before, new ones kept in session_names.json (gui/record_people.py).
+- 2026-11-25 acq: dye references at a standard power (Set through the power calibration, Start within 10 %) and again at the user's power (kept, due when the power changes); brightness tracked per uW in the process control.
 ## 2026-11-24
 
 - PRD-163 Phase 2: the Distribution page draws with emtk.implot (PDA residual pair via ResidualPlot; quality box via emtk's new implot.drag_text, 9069079). Also committed a dormant fix: PDA fit-level distributions were never listed (getattr(fit, 'fit')).

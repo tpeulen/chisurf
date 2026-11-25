@@ -67,6 +67,18 @@ def _dotted(record: dict, path: str):
     return value
 
 
+def _per(record: dict, metric: dict):
+    """The metric's value of a record: its field, divided by its ``per`` field when it has one
+    (brightness per uW); None where either is missing or the divisor is not positive."""
+    value = _dotted(record, metric["field"])
+    if metric.get("per") and value is not None:
+        div = _dotted(record, metric["per"])
+        if not isinstance(div, (int, float)) or not div > 0:
+            return None
+        value = float(value) / float(div)
+    return value
+
+
 class SetupQualityModel:
     def __init__(self, model):
         self.model = model
@@ -242,7 +254,7 @@ class SetupQualityModel:
                 groups = {metric.get("step", ""): [r for r in daily if r.get("step") == metric.get("step")]}
                 time_key = "time"
             for group, records in groups.items():
-                pairs = [(r.get(time_key, ""), _dotted(r, metric["field"])) for r in records]
+                pairs = [(r.get(time_key, ""), _per(r, metric)) for r in records]
                 pairs = [(t, float(v) * float(metric.get("scale", 1.0))) for t, v in pairs
                          if isinstance(v, (int, float)) and math.isfinite(v)]
                 if not pairs:

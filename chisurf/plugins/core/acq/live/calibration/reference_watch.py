@@ -48,6 +48,9 @@ Metrics
 ``cpm_khz``            brightness per molecule (kHz): signal / N; dye is a few to tens of kHz, light
                        that does not fluctuate (reflection, buffer, dark counts) is ~0
 ``dilute``             how many times to dilute to reach N = ``target_n`` (5)
+``power_uw``           the excitation power the reference ran at (calibrated; set by the caller)
+``cpm_per_uw``         brightness per uW of it: what compares across days (brightness scales
+                       with power -- linearly below saturation)
 ``g_factor``           the colour's polarisation pair: parallel / perpendicular photons -- the
                        G factor for a fast-rotating dye (r = 0; Rh110, Alexa 647 in water)
 
@@ -133,6 +136,8 @@ class ReferenceWatch:
                  setup: dict | None = None, reference: dict | None = None,
                  background_khz: float = 0.0) -> None:
         self.background_khz = float(background_khz or 0.0)
+        #: the excitation power the reference started at (uW; None: not calibrated)
+        self.power_uw: float | None = None
         #: the dye's colour: the step's own (green, red dye), else the given one (the donor)
         self.scoped = bool(step.get("colour"))
         colour = step.get("colour") or colour or "G"
@@ -204,6 +209,10 @@ class ReferenceWatch:
             m["fcs_tau_d_ms"] = tau_d * 1e3 if tau_d else None
             if m["fcs_n"]:
                 m["dilute"] = max(2, int(round(m["fcs_n"] / TARGET_N)))
+        if self.power_uw:
+            m["power_uw"] = float(self.power_uw)
+            if m.get("cpm_khz"):
+                m["cpm_per_uw"] = m["cpm_khz"] / float(self.power_uw)
         return m
 
     def look(self, snap: dict, decays: dict, elapsed_s: float) -> bool:
@@ -284,7 +293,8 @@ class ReferenceWatch:
         return max(spreads)
 
     #: a metric's label and format for :meth:`shown`
-    SHOWN = {"g_factor": ("G factor", "{:.3f}"), "fcs_n": ("Molecules in focus", "{:.2g}"),
+    SHOWN = {"power_uw": ("Power", "{:.3g} µW"), "cpm_per_uw": ("per µW", "{:.3g} kHz"),
+             "g_factor": ("G factor", "{:.3f}"), "fcs_n": ("Molecules in focus", "{:.2g}"),
              "fcs_tau_d_ms": ("Diffusion time", "{:.3g} ms"), "cpm_khz": ("Brightness", "{:.3g} kHz/molecule"),
              "signal_khz": ("Signal", "{:.3g} kHz"), "rate_khz": ("Count rate", "{:.3g} kHz"),
              "irf_fwhm_ns": ("IRF width", "{:.3f} ns"), "burst_ms": ("Burst ms / s", "{:.0f}")}

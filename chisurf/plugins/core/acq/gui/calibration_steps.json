@@ -1,5 +1,5 @@
 {
-  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons. prepare: the numbered lines the user reads before Start. until (live/calibration/reference_watch.py): measure until every 'done' criterion holds and min_s passed; a 'warn' rule (yellow/red thresholds, after after_s, when conditions) is a light with what to do, never a stop; a red light holds the step short of done; max_s without the quality fails with timeout_message. Metrics: elapsed_s, rate_khz, irf_peak_counts, decay_peak_counts, irf_fwhm_ns, irf_fwhm_spread, fcs_n, fcs_tau_d_ms, fcs_tau_d_spread, dilute (messages may use {metric}). A done rule with percent: true shows its value in %. A warn rule's when: conditions that must all hold for it to apply. Dye metrics: signal_khz (above the Buffer reference), fcs_n (background-corrected), cpm_khz (signal / N). plots: the docks the reference popup shows, 2 x 2 in this order (decays, trace, correlation, bursts), and brings to the front while it measures. until.irf: the watch measures the IRF shapes (irf_missing, irf_peak_counts, irf_fwhm_ns, irf_fwhm_spread, irf_side_peak, irf_shape_dev); burst_ms: 1 ms trace bins of the last second above the steady rate beyond counting noise (bursts relative to the light's level). colour (G, R): a dye step's colour -- its detectors and its own cross-correlation. show: the metrics the popup lists live (g_factor: the colour's parallel/perpendicular photons, r = 0). The routine steps run in the order listed: the dyes, then the IRF. dyes: the reference dyes the user picks from -- a list of names, or \"reference_dyes\": the dyes of reference_dyes.json (green and red name the FRET channels, not the dye's colour); dye: the default. The chosen dye's lifetime (database) +- lifetime_tolerance (0.1) is the tail_lifetime spec; its name fills the title, sample and first prepare line.",
+  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons. prepare: the numbered lines the user reads before Start. until (live/calibration/reference_watch.py): measure until every 'done' criterion holds and min_s passed; a 'warn' rule (yellow/red thresholds, after after_s, when conditions) is a light with what to do, never a stop; a red light holds the step short of done; max_s without the quality fails with timeout_message. Metrics: elapsed_s, rate_khz, irf_peak_counts, decay_peak_counts, irf_fwhm_ns, irf_fwhm_spread, fcs_n, fcs_tau_d_ms, fcs_tau_d_spread, dilute (messages may use {metric}). A done rule with percent: true shows its value in %. A warn rule's when: conditions that must all hold for it to apply. Dye metrics: signal_khz (above the Buffer reference), fcs_n (background-corrected), cpm_khz (signal / N). plots: the docks the reference popup shows, 2 x 2 in this order (decays, trace, correlation, bursts), and brings to the front while it measures. until.irf: the watch measures the IRF shapes (irf_missing, irf_peak_counts, irf_fwhm_ns, irf_fwhm_spread, irf_side_peak, irf_shape_dev); burst_ms: 1 ms trace bins of the last second above the steady rate beyond counting noise (bursts relative to the light's level). colour (G, R): a dye step's colour -- its detectors and its own cross-correlation. show: the metrics the popup lists live (g_factor: the colour's parallel/perpendicular photons, r = 0). The routine steps run in the order listed: the dyes, then the IRF. dyes: the reference dyes the user picks from -- a list of names, or \"reference_dyes\": the dyes of reference_dyes.json (green and red name the FRET channels, not the dye's colour); dye: the default. The chosen dye's lifetime (database) +- lifetime_tolerance (0.1) is the tail_lifetime spec; its name fills the title, sample and first prepare line. power_uw: the step's standard excitation power (the colour's laser: green the shortest wavelength, red the longest), set with the popup's Set button through the power calibration; Start waits until the measured power is within power_tolerance (0.1) of it. The reference keeps the power it had (live.power_uw) and its brightness per uW (live.cpm_per_uw): brightness scales with power, so only those compare across days. group: the References panel's row (groups: their labels) -- setup: the instrument's calibration at its standard power, tracked in the process control; user: the dyes at the power the user measures with, for the day's analysis. power_uw \"current\": measured at the power set now, kept with the result; a power since changed by more than power_tolerance makes it due again. dye_of: the step whose dye pick it shares.",
   "steps": [
     {
       "id": "g_factor",
@@ -136,14 +136,19 @@
       ],
       "colour": "G",
       "show": [
+        "power_uw",
         "g_factor",
         "fcs_n",
         "fcs_tau_d_ms",
         "cpm_khz",
+        "cpm_per_uw",
         "signal_khz"
       ],
       "dyes": "reference_dyes",
-      "dye": "Rhodamine 110"
+      "dye": "Rhodamine 110",
+      "power_uw": 20.0,
+      "power_tolerance": 0.1,
+      "group": "setup"
     },
     {
       "id": "red_dye",
@@ -280,14 +285,19 @@
       ],
       "colour": "R",
       "show": [
+        "power_uw",
         "g_factor",
         "fcs_n",
         "fcs_tau_d_ms",
         "cpm_khz",
+        "cpm_per_uw",
         "signal_khz"
       ],
       "dyes": "reference_dyes",
-      "dye": "Alexa Fluor 647"
+      "dye": "Alexa Fluor 647",
+      "power_uw": 10.0,
+      "power_tolerance": 0.1,
+      "group": "setup"
     },
     {
       "id": "irf",
@@ -406,7 +416,300 @@
         "irf_fwhm_ns",
         "rate_khz",
         "burst_ms"
-      ]
+      ],
+      "group": "setup"
+    },
+    {
+      "id": "g_factor_user",
+      "title": "Green dye",
+      "sample": "Rhodamine 110 in water, about 1 nM",
+      "instruction": "The chosen dye in water, about 1 nM: molecules in focus, diffusion time, lifetime and G factor.",
+      "description": "The same dye at the excitation power you will measure your samples with: its G factor, molecules in focus and brightness at that power, kept with the power, for the day's analysis. Changing the power makes it due again.",
+      "duration_s": 60,
+      "laser": true,
+      "params": {
+        "g_factor": {
+          "r_assumed": 0.0
+        },
+        "tail_lifetime": {
+          "tail_start_ns": 1.0,
+          "tail_span_ns": 8.0,
+          "detector": "donor"
+        }
+      },
+      "analyses": [
+        "g_factor",
+        "tail_lifetime"
+      ],
+      "routine": true,
+      "max_age_h": 24,
+      "button": "Green dye",
+      "prepare": [
+        "Dilute the Rh110 stock in water to about 1 nM.",
+        "Put a drop on a fresh coverslip and focus about 10 µm into it.",
+        "Set the laser to the power you will measure your samples with (Laser panel), then press Start."
+      ],
+      "until": {
+        "every_s": 2,
+        "min_s": 20,
+        "max_s": 300,
+        "done": [
+          {
+            "metric": "fcs_tau_d_spread",
+            "max": 0.05,
+            "label": "Diffusion time stable",
+            "percent": true
+          },
+          {
+            "metric": "decay_peak_counts",
+            "min": 5000,
+            "label": "Decay peak counts"
+          }
+        ],
+        "timeout_message": "The green correlation did not settle in time ({missing}). Check the focus and measure again; if it repeats, call service.",
+        "warn": [
+          {
+            "metric": "rate_khz",
+            "label": "Count rate",
+            "yellow": {
+              "max": 1000
+            },
+            "red": {
+              "max": 1500
+            },
+            "after_s": 3,
+            "message": "Too bright ({rate_khz} kHz): the detectors saturate. Dilute 10× with water."
+          },
+          {
+            "metric": "signal_khz",
+            "label": "Dye signal",
+            "red": {
+              "min": 3
+            },
+            "yellow": {
+              "min": 10
+            },
+            "after_s": 6,
+            "message": "Little dye signal ({signal_khz} kHz): is the drop on and the focus in it? Add dye if needed (aim for 1 nM)."
+          },
+          {
+            "metric": "cpm_khz",
+            "label": "Molecules",
+            "red": {
+              "min": 1
+            },
+            "yellow": {
+              "min": 3
+            },
+            "after_s": 8,
+            "when": [
+              {
+                "metric": "signal_khz",
+                "min": 3
+              }
+            ],
+            "message": "No dye molecules seen: the light ({rate_khz} kHz) does not fluctuate like a dye -- an empty coverslip, a reflection or only buffer. Put the dye drop on, focus about 10 µm into it."
+          },
+          {
+            "metric": "fcs_n",
+            "label": "Concentration",
+            "yellow": {
+              "max": 12,
+              "min": 1
+            },
+            "red": {
+              "max": 20,
+              "min": 0.3
+            },
+            "after_s": 6,
+            "when": [
+              {
+                "metric": "cpm_khz",
+                "min": 1
+              },
+              {
+                "metric": "signal_khz",
+                "min": 3
+              }
+            ],
+            "message": "About {fcs_n} molecules in the focus (aim for 2–10): above, dilute {dilute}× with water (1 part sample, {dilute} parts in total); below, add dye. Then Measure again."
+          }
+        ]
+      },
+      "plots": [
+        "plot_decays",
+        "plot_trace",
+        "plot_correlation",
+        "plot_hist"
+      ],
+      "colour": "G",
+      "show": [
+        "power_uw",
+        "g_factor",
+        "fcs_n",
+        "fcs_tau_d_ms",
+        "cpm_khz",
+        "cpm_per_uw",
+        "signal_khz"
+      ],
+      "dyes": "reference_dyes",
+      "dye": "Rhodamine 110",
+      "power_uw": "current",
+      "power_tolerance": 0.1,
+      "group": "user",
+      "dye_of": "g_factor",
+      "spec": {
+        "g_factor/G.g": [
+          0.7,
+          1.4
+        ]
+      }
+    },
+    {
+      "id": "red_dye_user",
+      "title": "Red dye",
+      "sample": "Alexa 647 in water, about 1 nM",
+      "instruction": "The chosen dye in water, about 1 nM: molecules in focus, diffusion time, lifetime and G factor.",
+      "description": "The same dye at the excitation power you will measure your samples with: its G factor, molecules in focus and brightness at that power, kept with the power, for the day's analysis. Changing the power makes it due again.",
+      "duration_s": 60,
+      "laser": true,
+      "params": {
+        "g_factor": {
+          "r_assumed": 0.0
+        },
+        "tail_lifetime": {
+          "tail_start_ns": 0.5,
+          "tail_span_ns": 4.0,
+          "detector": "acceptor"
+        }
+      },
+      "analyses": [
+        "g_factor",
+        "tail_lifetime"
+      ],
+      "routine": true,
+      "max_age_h": 24,
+      "button": "Red dye",
+      "prepare": [
+        "Dilute the Alexa 647 stock in water to about 1 nM.",
+        "Put a drop on a fresh coverslip and focus about 10 µm into it.",
+        "Set the laser to the power you will measure your samples with (Laser panel), then press Start."
+      ],
+      "until": {
+        "every_s": 2,
+        "min_s": 20,
+        "max_s": 300,
+        "done": [
+          {
+            "metric": "fcs_tau_d_spread",
+            "max": 0.05,
+            "label": "Diffusion time stable",
+            "percent": true
+          },
+          {
+            "metric": "decay_peak_counts",
+            "min": 5000,
+            "label": "Decay peak counts"
+          }
+        ],
+        "timeout_message": "The red correlation did not settle in time ({missing}). Check the focus and measure again; if it repeats, call service.",
+        "warn": [
+          {
+            "metric": "rate_khz",
+            "label": "Count rate",
+            "yellow": {
+              "max": 1000
+            },
+            "red": {
+              "max": 1500
+            },
+            "after_s": 3,
+            "message": "Too bright ({rate_khz} kHz): the detectors saturate. Dilute 10× with water."
+          },
+          {
+            "metric": "signal_khz",
+            "label": "Dye signal",
+            "red": {
+              "min": 3
+            },
+            "yellow": {
+              "min": 10
+            },
+            "after_s": 6,
+            "message": "Little dye signal ({signal_khz} kHz): is the drop on and the focus in it? Add dye if needed (aim for 1 nM)."
+          },
+          {
+            "metric": "cpm_khz",
+            "label": "Molecules",
+            "red": {
+              "min": 1
+            },
+            "yellow": {
+              "min": 3
+            },
+            "after_s": 8,
+            "when": [
+              {
+                "metric": "signal_khz",
+                "min": 3
+              }
+            ],
+            "message": "No dye molecules seen: the light ({rate_khz} kHz) does not fluctuate like a dye -- an empty coverslip, a reflection or only buffer. Put the dye drop on, focus about 10 µm into it."
+          },
+          {
+            "metric": "fcs_n",
+            "label": "Concentration",
+            "yellow": {
+              "max": 12,
+              "min": 1
+            },
+            "red": {
+              "max": 20,
+              "min": 0.3
+            },
+            "after_s": 6,
+            "when": [
+              {
+                "metric": "cpm_khz",
+                "min": 1
+              },
+              {
+                "metric": "signal_khz",
+                "min": 3
+              }
+            ],
+            "message": "About {fcs_n} molecules in the focus (aim for 2–10): above, dilute {dilute}× with water (1 part sample, {dilute} parts in total); below, add dye. Then Measure again."
+          }
+        ]
+      },
+      "plots": [
+        "plot_decays",
+        "plot_trace",
+        "plot_correlation",
+        "plot_hist"
+      ],
+      "colour": "R",
+      "show": [
+        "power_uw",
+        "g_factor",
+        "fcs_n",
+        "fcs_tau_d_ms",
+        "cpm_khz",
+        "cpm_per_uw",
+        "signal_khz"
+      ],
+      "dyes": "reference_dyes",
+      "dye": "Alexa Fluor 647",
+      "power_uw": "current",
+      "power_tolerance": 0.1,
+      "group": "user",
+      "dye_of": "red_dye",
+      "spec": {
+        "g_factor/R.g": [
+          0.7,
+          1.4
+        ]
+      }
     },
     {
       "id": "background",
@@ -477,5 +780,9 @@
       "analysis": "direct_excitation",
       "params": {}
     }
-  ]
+  ],
+  "groups": {
+    "setup": "Setup (standard power)",
+    "user": "At your power"
+  }
 }
