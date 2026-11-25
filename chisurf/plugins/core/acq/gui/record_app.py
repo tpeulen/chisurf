@@ -4677,6 +4677,7 @@ class RecordApp(ImApp):
         self.model.poll()
         self.model.refresh_shutter_form()
         self._persist_loaded_settings()
+        self._autosave_settings()
         vp = im.get_main_viewport()
         box = (*vp.pos, *vp.size)
         self.form.rects.clear()
@@ -4740,6 +4741,28 @@ class RecordApp(ImApp):
         self._settings_wanted = True
         self.docks.show("settings")
         self.docks.focus("settings")
+
+    def _autosave_settings(self) -> None:
+        """Save the tool's state whenever it changed (looked at every 2 s): a setting is kept
+        the moment it is made -- a crash, a killed window or a power cut does not lose it."""
+        now = time.monotonic()
+        if now - getattr(self, "_autosave_at", 0.0) < 2.0:
+            return
+        self._autosave_at = now
+        plugin_id = getattr(self, "_native_state_id", None)
+        if not plugin_id:
+            return
+        try:
+            saved = self.export_settings()
+            text = json.dumps(saved, sort_keys=True, default=str)
+        except Exception:  # noqa: BLE001 - a state it cannot read is not saved, the window goes on
+            return
+        if text == getattr(self, "_autosaved_text", None):
+            return
+        from chisurf.emtk.state import save_settings
+
+        save_settings(plugin_id, saved)
+        self._autosaved_text = text
 
     def _persist_loaded_settings(self) -> None:
         """Save the tool's state as soon as settings were loaded onto the hardware: it is
@@ -4819,6 +4842,16 @@ class RecordApp(ImApp):
             "survey_reimage",
             "settings_address",
             "advanced",
+            # the live correlator (Settings: Correlation) and the simulated FCS sample
+            "corr_combinations",
+            "corr_max_lag_fraction",
+            "corr_min_lag_s",
+            "corr_n_casc",
+            "corr_n_bins",
+            "corr_save",
+            "fcs_n",
+            "fcs_d_um2_per_s",
+            "fcs_brightness_khz",
         ) + tuple(f"scan_{name}" for name in RecordModel._SCAN_FIELDS)
         saved = {k: getattr(self.model, k) for k in keys}
         if self.model.simulation_connected:

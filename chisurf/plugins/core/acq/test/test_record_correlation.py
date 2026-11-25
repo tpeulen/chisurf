@@ -134,3 +134,30 @@ def test_the_legend_table_shows_every_curve_and_a_click_toggles_it(tmp_path, mon
     model.toggle_correlation(rows["GVV × GVH"])                # the last one stays shown
     assert model.shown_correlations() == ["GVV × GVH"]
     model.close()
+
+
+def test_settings_are_saved_as_they_change(tmp_path, monkeypatch):
+    """The tool's state is saved whenever it changed (checked every 2 s), not only on a clean
+    close: a crash keeps what was set."""
+    hermetic_env(tmp_path, monkeypatch)
+    saved = []
+    import chisurf.emtk.state as state
+
+    monkeypatch.setattr(state, "save_settings", lambda pid, s: saved.append(dict(s)) or True)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    try:
+        app._native_state_id = "acq_test"
+        ui = Driver(app, (1500, 950))
+        ui.draw(2)
+        n0 = len(saved)
+        model.corr_n_casc = 21
+        model.corr_min_lag_s = 2e-7
+        app._autosave_at = 0.0
+        ui.draw(1)
+        assert len(saved) == n0 + 1 and saved[-1]["corr_n_casc"] == 21 and saved[-1]["corr_min_lag_s"] == 2e-7
+        app._autosave_at = 0.0
+        ui.draw(1)
+        assert len(saved) == n0 + 1          # nothing changed: nothing written
+    finally:
+        app.close()
