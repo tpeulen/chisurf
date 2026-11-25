@@ -8,9 +8,10 @@ def test_mirrored_trace_keeps_acceptor_below_zero(monkeypatch):
     captured = {}
     monkeypatch.setattr(implot, 'begin_plot', lambda *a, **k: True)
     for name in ('setup_axes', 'setup_axis_limits', 'set_next_line_style',
-                 'set_next_fill_style', 'plot_stairs', 'plot_line', 'end_plot'):
+                 'set_next_fill_style', 'plot_shaded', 'plot_line', 'end_plot'):
         monkeypatch.setattr(implot, name, lambda *a, **k: None)
-    monkeypatch.setattr(implot, 'plot_shaded', lambda name, x, y, **k: captured.update({name: np.asarray(y)}))
+    monkeypatch.setattr(implot, 'axis_is_log', lambda axis: False)
+    monkeypatch.setattr(implot, 'plot_stairs', lambda name, x, y, **k: captured.update({name: np.asarray(y)}))
     trace = {'t': np.arange(4.), 'bin_s': 1., 'streams': [
         {'name': 'DD', 'counts': [1, 4, 8, 2], 'sign': 1, 'colour': (0, 1, 0, 1), 'run_mean_per_bin': 3.},
         {'name': 'DA', 'counts': [2, 3, 5, 1], 'sign': -1, 'colour': (1, 0, 0, 1), 'run_mean_per_bin': 2.},

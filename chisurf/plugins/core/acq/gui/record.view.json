@@ -1009,6 +1009,12 @@
               "decimals": 2,
               "call": "trace_changed",
               "description": "Bin width of the running trace. Default 1 ms (bursts last a few ms)."
+            },
+            {
+              "type": "toggle",
+              "attr": "trace_fill",
+              "label": "Fill the curves",
+              "description": "Fill each curve down to the baseline. Off (the default): the lines alone. A log y axis (right-click the axis: Log Scale) draws every stream upward, without fill."
             }
           ],
           "description": "The span and bin width of the running smFRET trace (Trace window)."

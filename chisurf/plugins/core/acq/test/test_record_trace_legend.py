@@ -26,7 +26,7 @@ def _frame(storage, then=None):
     painter = RecordingPainter()
     with emtk.frame(painter, (0, 0, 640, 320), io=emtk.IO(), storage=storage):
         emtk.begin("w")
-        _plot_mirrored_trace(TRACE, (600, 260))
+        _plot_mirrored_trace(TRACE, (600, 260), fill=True)
         emtk.end()
         if then is not None:
             then()

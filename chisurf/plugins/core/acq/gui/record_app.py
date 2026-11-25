@@ -182,6 +182,8 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
         # -- the running smFRET trace: the last trace_window_s seconds in trace_bin_ms bins
         self.trace_window_s = 1.0
         self.trace_bin_ms = 1.0
+        #: the trace's curves filled to the baseline (off: the lines alone)
+        self.trace_fill = False
         #: the smFRET limit: above this detected rate (kHz, all detectors) the live burst
         #: selection pauses (trace, FCS, rates go on); 0: never
         self.burst_max_rate_khz = 500.0
@@ -2670,9 +2672,11 @@ def _trace_y_limits(trace: dict) -> tuple[float, float]:
     return -max(5.0, 20.0 * negative), max(5.0, 20.0 * positive)
 
 
-def _plot_mirrored_trace(trace: dict, size) -> None:
+def _plot_mirrored_trace(trace: dict, size, fill: bool = False) -> None:
     """The running smFRET trace, mirrored: donor signals above the baseline, the acceptor's
-    below (the classic burst view), the last *window* seconds.
+    below (the classic burst view), the last *window* seconds. *fill*: the curves filled to the
+    baseline (off by default: the lines alone). A log y axis (the axis menu's Log Scale) cannot
+    show zero or less: then every stream is drawn upward, unmirrored, without the coincidence.
 
     Overlap: bins where the donor and the FRET acceptor both counted are marked white on the
     baseline. Coincidence is a display cue -- it is not proof of FRET (two molecules in the
@@ -2682,7 +2686,10 @@ def _plot_mirrored_trace(trace: dict, size) -> None:
 
     if implot.begin_plot("##mirrored_trace", size, implot.FLAGS_NO_TITLE):
         implot.setup_axes(tr("time (s)"), tr("photons per bin"))
+        log = implot.axis_is_log(implot.AXIS_Y1)
         y_min, y_max = _trace_y_limits(trace)
+        if log:   # nothing at or below zero: upward from half a photon, room for both signs
+            y_min, y_max = 0.5, max(y_max, -y_min)
         implot.setup_axis_limits(implot.AXIS_Y1, y_min, y_max, implot.COND_ALWAYS)
         t = np.asarray(trace["t"], dtype=float)
         implot.setup_axis_limits(
@@ -2699,10 +2706,11 @@ def _plot_mirrored_trace(trace: dict, size) -> None:
             # the peak of each pixel column, sign kept (acceptor streams point down)
             y = np.abs(np.asarray(stream["counts"], dtype=float))
             ts, ys = _to_pixels(t, y, size[0] / 2, "max")
-            ys = ys * stream["sign"]
-            implot.set_next_line_style(stream["colour"])
-            implot.set_next_fill_style(stream["colour"], 0.35)
-            implot.plot_shaded(tr(stream["name"]), ts, ys, yref=0.0)
+            ys = np.maximum(ys, 0.5) if log else ys * stream["sign"]
+            if fill and not log:
+                implot.set_next_line_style(stream["colour"])
+                implot.set_next_fill_style(stream["colour"], 0.35)
+                implot.plot_shaded(tr(stream["name"]), ts, ys, yref=0.0)
             implot.set_next_line_style(stream["colour"])
             # the fill's own label: one legend entry, so a click hides the line with the fill
             implot.plot_stairs(tr(stream["name"]), ts, ys)
@@ -2711,7 +2719,7 @@ def _plot_mirrored_trace(trace: dict, size) -> None:
         # and how much. A display cue, not a FRET assignment.
         donors = [s for s in streams if s["sign"] > 0]
         acceptors = [s for s in streams if s["sign"] < 0 and not s["name"].startswith("AA")]
-        if donors and acceptors:
+        if donors and acceptors and not log:
             donor = sum((np.abs(np.asarray(s["counts"], float)) for s in donors),
                         np.zeros_like(t))
             acceptor = sum((np.abs(np.asarray(s["counts"], float)) for s in acceptors),
@@ -2719,11 +2727,15 @@ def _plot_mirrored_trace(trace: dict, size) -> None:
             overlap = _trace_overlap(donor, acceptor)
             if (overlap > 0).any():
                 ts, ys = _to_pixels(t, overlap, size[0] / 2, "max")
-                implot.set_next_fill_style((1.0, 1.0, 1.0, 1.0), 1.0)
                 implot.set_next_line_style((1.0, 1.0, 1.0, 1.0))
-                implot.plot_shaded(tr("Coincident (not proof of FRET)"), ts, ys, yref=0.0)
-        implot.set_next_line_style((0.6, 0.6, 0.6, 1.0))
-        implot.plot_line("##zero", np.asarray([t[0], t[-1]]), np.zeros(2))
+                if fill:
+                    implot.set_next_fill_style((1.0, 1.0, 1.0, 1.0), 1.0)
+                    implot.plot_shaded(tr("Coincident (not proof of FRET)"), ts, ys, yref=0.0)
+                else:   # lines alone: the coincidence as a white outline
+                    implot.plot_stairs(tr("Coincident (not proof of FRET)"), ts, ys)
+        if not log:
+            implot.set_next_line_style((0.6, 0.6, 0.6, 1.0))
+            implot.plot_line("##zero", np.asarray([t[0], t[-1]]), np.zeros(2))
         implot.end_plot()
 
 
@@ -4416,7 +4428,7 @@ class RecordApp(ImApp):
                    "counts (not proof of FRET)."),
                 (0.7, 0.7, 0.7, 1.0),
             )
-            _plot_mirrored_trace(trace, self._avail())
+            _plot_mirrored_trace(trace, self._avail(), fill=bool(getattr(model, "trace_fill", False)))
         else:
             _plot_rates(snap, exp, self._avail(),
                         reference=getattr(model, "rate_reference_khz", None))
@@ -4844,6 +4856,7 @@ class RecordApp(ImApp):
             "corr_selected",
             "laser_off_keeps_sync",
             "burst_max_rate_khz",
+            "trace_fill",
             "corr_max_lag_fraction",
             "corr_min_lag_s",
             "corr_n_casc",
