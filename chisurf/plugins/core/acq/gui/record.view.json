@@ -1367,18 +1367,16 @@
       "collapsed": false,
       "sections": [
         {
-          "type": "value",
-          "attr": "operator_name",
+          "type": "choice", "editable": true,
+          "attr": "operator_name", "options_source": "operator_options", "call": "remember_operator",
           "label": "Operator",
-          "kind": "str",
-          "description": "Who measured: carried in the header of every recording of the session (the archive's transfer reads it)."
+          "description": "Who measured: pick from the operators this instrument knows, or type a new name (it is kept for next time). In every recording's header (the archive's transfer reads it). Standard mode measures nothing without one."
         },
         {
-          "type": "value",
-          "attr": "project_name",
+          "type": "choice", "editable": true,
+          "attr": "project_name", "options_source": "project_options", "call": "remember_project",
           "label": "Project",
-          "kind": "str",
-          "description": "The project the session belongs to, in every recording's header."
+          "description": "The project the session belongs to: pick one, or type a new one (it is kept). In every recording's header."
         },
         {
           "type": "value",

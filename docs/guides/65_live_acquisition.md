@@ -406,6 +406,11 @@ IDLE / TEST / REC badge), the Experiment is chosen once, in the run bar, and **S
 also switches the laser on, the run's end switches it off. The run-length limit of the
 device is the Duration field's tooltip.
 
+**Operator and Project** (Session panel) are lists of the names the instrument has seen, most
+recent first; a new name typed in is kept (``session_names.json`` in the acquisition folder).
+Standard mode measures nothing on a real instrument -- no run, no reference -- until an operator
+is chosen.
+
 **Daily references (Standard mode).** Real measurements wait until the day's **References**
 are in spec, in this order: **Green dye** (Rh110), **Red dye** (Alexa 647), **IRF** (clean water).
 Each button opens a popup: what to put on the stage, **Start**, then a progress bar, the

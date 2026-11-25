@@ -35,6 +35,7 @@ class UserMode:
     calibration: str = ""
     badge: str = ""
     requires_references: bool = False
+    requires_operator: bool = False
 
 
 @lru_cache(maxsize=4)

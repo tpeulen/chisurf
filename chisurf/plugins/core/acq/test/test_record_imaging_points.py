@@ -285,6 +285,7 @@ def test_a_real_scan_path_fake_tcspc_and_the_pi_simulator(tmp_path):
 
     model = RecordModel(output_dir=tmp_path, realtime=False)
     model.references_override = True   # Simple's daily references: their own test
+    model.operator_name = "Test operator"   # Standard: who measures, first
     model.mode, model.source_kind = "image", "device"
     dev = devices.open_device("fake:")
     for name, value in (("raster_lines", 16), ("raster_line_ms", 3.2), ("raster_gap_ms", 1.0),

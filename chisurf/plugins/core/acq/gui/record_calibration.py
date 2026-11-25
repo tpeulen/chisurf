@@ -267,6 +267,10 @@ class CalibrationMixin:
         step = next((s for s in self.routine_steps() if s["id"] == step_id), None)
         if step is None or self.running:
             return False
+        if getattr(self, "operator_missing", False):   # Standard: who measures, first
+            self.status_text = tr("Operator needed")
+            self.status_detail = self.operator_block_text()
+            return False
         self.ref_flow = {"step": self.dye_step(step), "phase": "prepare", "ok": False, "message": "",
                          "watch": None}
         return True
@@ -531,6 +535,8 @@ def draw_reference_buttons(app, model, width: float) -> None:
     if model.ref_flow is not None:
         im.text_disabled(tr("Measuring a reference …"))
         return
+    if getattr(model, "operator_missing", False):
+        im.text_colored(_AMBER, "● " + model.operator_block_text())
     level, verdict = model.reference_verdict()
     im.text_colored({"ok": _GREEN, "fail": _RED, "due": _AMBER}[level],
                     ("▲ " if level == "fail" else "● ") + verdict)

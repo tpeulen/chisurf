@@ -223,6 +223,7 @@ def test_simple_mode_waits_for_the_references(tmp_path, monkeypatch):
         model.load_example()
         model.ui_mode = "simple"
         model.ui_mode_changed()
+        model.operator_name = "Test operator"   # Standard: who measures, first
         ui.draw(3)
         assert not model.references_hidden and "ref_irf" in app.form.rects
         assert model.reference_verdict()[0] == "due"
@@ -391,3 +392,38 @@ def test_a_wavelength_has_its_colour():
     assert orange[0] > 0.99 and 0.2 < orange[1] < 0.6 and orange[2] < 0.05
     assert red[0] > 0.99 and red[1] < 0.05
     assert wavelength_rgb(None) == (0.45, 0.45, 0.45)
+
+
+def test_standard_needs_an_operator_and_keeps_the_names(tmp_path, monkeypatch):
+    """Standard on a real instrument measures nothing without an operator; operators and
+    projects are offered from the names used before, a new one is kept."""
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    model.references_for_simulator = True     # the gates as on a device
+    model.references_override = True          # the references are their own test
+    app = RecordApp(model)
+    try:
+        ui = Driver(app, (1500, 950))
+        model.load_example()
+        model.ui_mode = "simple"
+        model.ui_mode_changed()
+        ui.draw(2)
+        assert model.operator_missing and not model.enabled("start") and not model.start()
+        assert model.status_text == "Operator needed"
+        assert not model.measure_reference("irf")
+        model.operator_name = "Anna"
+        model.remember_operator()
+        model.remember_project("Lysozyme FRET")
+        model.remember_operator("Ben")
+        assert [v for v, _ in model.operator_options()] == ["Ben", "Anna"]   # most recent first
+        assert [v for v, _ in model.project_options()] == ["Lysozyme FRET"]
+        assert not model.operator_missing and model.enabled("start")
+        again = RecordModel(output_dir=model.output_dir, realtime=False)   # kept on disk
+        assert [v for v, _ in again.operator_options()] == ["Ben", "Anna"]
+        again.close()
+        model.ui_mode = "advanced"
+        model.ui_mode_changed()
+        model.operator_name = ""
+        assert not model.operator_missing   # Advanced: not required
+    finally:
+        app.close()

@@ -43,6 +43,7 @@ from chisurf.plugins.core.acq.gui.record_points import ScanPointsMixin
 from chisurf.plugins.core.acq.gui.record_settings import SETTINGS_SETUP, LaserSettingsMixin
 from chisurf.plugins.core.acq.gui.record_test_mode import TestModeMixin
 from chisurf.plugins.core.acq.gui.record_calibration import CalibrationMixin
+from chisurf.plugins.core.acq.gui.record_people import SessionNamesMixin
 from chisurf.plugins.core.acq.gui.refreshed import holds_hardware
 from chisurf.plugins.core.acq.gui.record_survey import SurveyMixin, draw_survey_map
 from chisurf.plugins.core.acq.gui.record_windows import WindowCheckMixin
@@ -114,7 +115,7 @@ def _workspace(kind: str) -> list[Any]:
     return workspace_datasets(kind)
 
 
-class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, SurveyMixin, WindowCheckMixin,
+class RecordModel(SessionNamesMixin, AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, SurveyMixin, WindowCheckMixin,
                   TestModeMixin, CalibrationMixin):
     """The state behind ``record.view.json``.
 
@@ -1109,6 +1110,8 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
                 return False
             if self.mode == "image" and self.source_kind == "device" and self.scanner is None:
                 return False  # a real scan needs the scanner
+            if self.operator_missing:
+                return False   # Standard: who measures, first
             if self.references_block_start():
                 return False   # Simple: today's references in spec first (or Override)
             return not self.running and (self.source_kind != "device" or self.device is not None)
@@ -1335,6 +1338,10 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
             return False
         if self.power_servo is not None and self.power_servo.active:
             self.status_detail = tr("Wait for the power target to be verified, or cancel power adjustment first.")
+            return False
+        if self.operator_missing:
+            self.status_text = tr("Operator needed")
+            self.status_detail = self.operator_block_text()
             return False
         if self.references_block_start():
             self.status_text = tr("References needed")
@@ -3559,7 +3566,9 @@ class RecordApp(ImApp):
                     self.form.rects["start"] = self.form.rects[action]
                 if not enabled:
                     im.end_disabled()
-                if action == "start_pause" and not model.running and model.references_block_start():
+                if action == "start_pause" and not model.running and model.operator_missing:
+                    tip = model.operator_block_text()
+                elif action == "start_pause" and not model.running and model.references_block_start():
                     tip = model.reference_verdict()[1] + "\n" + tr("(or Override in References)")
                 im.set_item_tooltip(tip)
                 im.same_line()

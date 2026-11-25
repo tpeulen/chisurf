@@ -29,6 +29,11 @@ alignment display**. Its digits grow with the window and update from the same
 rate source. **Mean recorded** uses full-run photon/time counters when available,
 not the displayed trace ring. Closing the readout never stops acquisition.
 
+**Operator and Project** (Session panel) are lists of the names the instrument has seen, most
+recent first; a new name typed in is kept (`session_names.json` in the acquisition folder).
+Standard mode measures nothing on a real instrument -- no run, no reference -- until an operator
+is chosen.
+
 **Standard** mode (the routine one) holds real measurements until the day's **References**
 are measured and in spec, in this order: **Green dye** (Rh110), **Red dye** (Alexa 647) and
 **IRF** (clean water). Each button opens a popup that leads through it: what to put on the stage and
