@@ -33,6 +33,12 @@ CALIBRATION_FILE = "instrument_calibration.json"
 HISTORY_FILE = "reference_history.jsonl"
 
 
+def _mean_temp(start, end) -> float | None:
+    """The run's room temperature: the mean of start and end, either alone, or None."""
+    vals = [v for v in (start, end) if isinstance(v, (int, float))]
+    return round(sum(vals) / len(vals), 2) if vals else None
+
+
 def flat_values(results: dict, names) -> dict[str, float]:
     """A step's results as ``{"analysis/label.key": number}`` (``"analysis/key"`` for a result
     without labels), numbers only: what a run is tracked by (the IRF of every detector and
@@ -311,6 +317,22 @@ class CalibrationMixin:
                          "watch": None}
         return True
 
+    # -- the room temperature (a CMC probe, when the hardware gives one) ------------------------
+    def room_temperature(self) -> float | None:
+        """The room temperature (degC) from whatever connected hardware reports one -- the laser
+        or shutter unit's ``room_temperature()`` (the CMC room probe); None without a probe."""
+        for unit in (getattr(self, "laser", None), getattr(self, "shutters", None),
+                     getattr(self, "device", None)):
+            read = getattr(unit, "room_temperature", None)
+            if callable(read):
+                try:
+                    value = read()
+                except Exception:  # noqa: BLE001 - a probe that fails gives no temperature
+                    continue
+                if isinstance(value, (int, float)) and value == value:
+                    return float(value)
+        return None
+
     # -- the standard power of a dye reference ------------------------------------------------
     def reference_head(self, step: dict):
         """The laser of a dye step's colour: green the shortest wavelength head, red the
@@ -485,6 +507,7 @@ class CalibrationMixin:
             else:   # uncorrelated light, dark counts: no laser
                 self.laser_off()
         self._calibrating = step   # before Start: it lets the reference run past the gate
+        self._run_temp_start = self.room_temperature()
         started = self.start()
         # the Run panel keeps the user's own name, Stop after and duration
         self.run_name, self.stop_after, self.duration_s = saved
@@ -541,6 +564,7 @@ class CalibrationMixin:
                   "params": step.get("params") or {}, "summary": summary, "results": results,
                   "spec": step.get("spec") or {}, "failures": failures,
                   "dye": step.get("dye_name"),
+                  "room_temp_c": _mean_temp(getattr(self, "_run_temp_start", None), self.room_temperature()),
                   "live": dict(watch.metrics) if watch is not None else {},
                   "recording": str(self.saved_path or ""), "duration_s": run["elapsed_s"]}
         everything = self.calibration_results()

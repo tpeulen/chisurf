@@ -203,4 +203,26 @@ def test_process_control_tracks_every_item_of_a_run(tmp_path):
     rows = qc.spc_rows()
     assert qc.spc_selected == "irf_fwhm:R (2) delayed"         # the worst one is shown first
     x, y = qc.spc_preview(next(r for r in rows if r["id"] == "dark:GVV (4)"))
-    assert list(x) == list(range(1, 9)) and y[0] == 300.0
+    assert list(x) == [float(k) for k in range(8)] and y[0] == 300.0   # days since the first run
+
+
+def test_runs_carry_their_date_and_room_temperature(tmp_path):
+    """Every run's time is the chart's date axis; the room temperature recorded with each run
+    (a CMC probe, when there is one) is its own control chart over all runs."""
+    import json
+    from types import SimpleNamespace
+
+    from chisurf.plugins.core.acq.gui.record_calibration import _mean_temp
+    from chisurf.plugins.core.acq.gui.setup_quality import SetupQualityModel, spc_days
+
+    cal = tmp_path / "calibration"
+    cal.mkdir()
+    lines = [json.dumps({"step": "irf" if k % 2 else "dark", "time": f"2026-11-{10 + k:02d}T09:00:00",
+                         "room_temp_c": 21.0 + 0.1 * k, "values": {}}) for k in range(7)]
+    (cal / "reference_history.jsonl").write_text("\n".join(lines))
+    qc = SetupQualityModel(SimpleNamespace(output_dir=tmp_path, source_kind="device", simulation_connected=False))
+    room = next(s for s in qc.spc_series() if s["id"] == "room_temp:all runs")
+    assert room["n"] == 7 and list(spc_days(room)) == [float(k) for k in range(7)]
+    row = next(r for r in qc.spc_rows() if r["id"] == "room_temp:all runs")
+    assert row["when"] == "16 Nov" and "2026-11-16 09:00" in row["why"]
+    assert _mean_temp(21.0, 22.0) == 21.5 and _mean_temp(None, 22.0) == 22.0 and _mean_temp(None, None) is None

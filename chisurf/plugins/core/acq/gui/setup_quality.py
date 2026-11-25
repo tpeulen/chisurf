@@ -67,6 +67,28 @@ def _dotted(record: dict, path: str):
     return value
 
 
+def spc_times(series: dict):
+    """A series' run times as Unix seconds (None where a time is missing or unreadable)."""
+    out = []
+    for t in series.get("times") or []:
+        try:
+            dt = datetime.fromisoformat(str(t))
+            out.append((dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).timestamp())
+        except ValueError:
+            out.append(None)
+    return out
+
+
+def spc_days(series: dict):
+    """The runs' days since the first (the run number where a time is missing)."""
+    import numpy as np
+
+    t = spc_times(series)
+    if not t or any(v is None for v in t):
+        return np.arange(1, series["n"] + 1, dtype=float)
+    return (np.asarray(t, float) - t[0]) / 86400.0
+
+
 def _per(record: dict, metric: dict):
     """The metric's value of a record: its field, divided by its ``per`` field when it has one
     (brightness per uW); None where either is missing or the divisor is not positive."""
@@ -271,7 +293,9 @@ class SetupQualityModel:
                 metric = {**metric, "field": "_v"}
                 time_key = "time"
             else:
-                groups = {metric.get("step", ""): [r for r in daily if r.get("step") == metric.get("step")]}
+                step = metric.get("step", "")
+                groups = {(step if step != "*" else "all runs"):
+                          [r for r in daily if step == "*" or r.get("step") == step]}
                 time_key = "time"
             for group, records in groups.items():
                 pairs = [(r.get(time_key, ""), _per(r, metric)) for r in records]
@@ -325,7 +349,7 @@ class SetupQualityModel:
             return None
         import numpy as np
 
-        return (np.arange(1, series["n"] + 1, dtype=float), np.asarray(series["values"], float))
+        return (spc_days(series), np.asarray(series["values"], float))
 
     def select_spc(self, record) -> None:
         if isinstance(record, dict) and record.get("id"):
@@ -343,11 +367,18 @@ class SetupQualityModel:
         for s in sorted(self._spc_cache, key=lambda x: worst_first.get(x["level"], 4)):
             def f(v, fmt="{:.3g}"):
                 return "—" if v is None or (isinstance(v, float) and not math.isfinite(v)) else fmt.format(v)
+            last = str((s.get("times") or [""])[-1])
+            try:
+                when = datetime.fromisoformat(last).strftime("%d %b")
+            except ValueError:
+                when = last[:10]
             rows.append({"id": s["id"], "selected": s["id"] == getattr(self, "spc_selected", None),
+                         "when": when,
                          "metric": s["label"] + (f" ({s['unit']})" if s["unit"] else ""),
                          "group": s["group"], "n": s["n"], "cl": f(s["cl"]), "sigma": f(s["sigma"]),
                          "last": f(s["last"]), "z": f(s["z"], "{:+.1f}"), "cpk": f(s["cpk"], "{:.2f}"),
-                         "status": s["level"], "why": s["why"]})
+                         "status": s["level"],
+                         "why": s["why"] + (f" -- last run {last[:16].replace('T', ' ')}" if last else "")})
         return rows
 
     def table_rows(self) -> list[dict]:

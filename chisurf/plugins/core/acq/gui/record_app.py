@@ -1608,6 +1608,9 @@ class RecordModel(SessionNamesMixin, AveragePowerMixin, LaserSettingsMixin, Scan
         ):
             if str(value).strip():
                 tags[f"ChiSurf_{key}"] = str(value).strip()
+        room = self.room_temperature()   # the CMC room probe, when there is one
+        if room is not None:
+            tags["ChiSurf_RoomTemperature_C"] = f"{room:.2f}"
         return tags
 
     #: The status words of the quality lights, per check row of the quality table.
@@ -3175,11 +3178,12 @@ class RecordApp(ImApp):
             "activated_call": "select_spc", "highlight_attr": "selected", "filter": True,
             "columns": [
                 {"key": "metric", "title": "Quantity", "width": 190},
-                {"key": "group", "title": "Item", "width": 130},
+                {"key": "group", "title": "Item", "width": 150},
                 {"key": "n", "title": "n", "format": "%d", "width": 35},
                 {"key": "cl", "title": "Centre", "width": 75},
                 {"key": "sigma", "title": "σ", "width": 75},
                 {"key": "last", "title": "Latest", "width": 75},
+                {"key": "when", "title": "Last", "width": 60},
                 {"key": "z", "title": "z", "width": 50},
                 {"key": "cpk", "title": "Cpk", "width": 50},
                 {"key": "status", "title": "State", "width": 60,
@@ -3194,12 +3198,23 @@ class RecordApp(ImApp):
                    "zone": (0.6, 0.6, 0.6, 0.6), "spec": (1.0, 0.72, 0.15, 1.0)}
         # one chart: the selected row's (the worst one first); every row's series in its tooltip
         cell_w = width
+        from chisurf.plugins.core.acq.gui.setup_quality import spc_times
+
         for k, s in enumerate(x for x in series if x["id"] == qc.spc_selected):
-            x = np.arange(1, s["n"] + 1, dtype=float)
+            # the runs on a date axis (a run without a time: on its run number)
+            times = spc_times(s)
+            dated = bool(times) and all(t is not None for t in times)
+            x = np.asarray(times, float) if dated else np.arange(1, s["n"] + 1, dtype=float)
             title = f"{s['label']} -- {s['group']}" + (f" ({s['unit']})" if s["unit"] else "")
             if implot.begin_plot(f"{title}##spc_chart", (cell_w, 220.0), implot.FLAGS_NO_LEGEND):
-                implot.setup_axes(tr("reference"), "")
-                implot.setup_axis_limits(implot.AXIS_X1, 0.5, max(2.0, s["n"] + 0.5), implot.COND_ALWAYS)
+                implot.setup_axes(tr("date") if dated else tr("reference"), "")
+                if dated:
+                    implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_TIME)
+                    span = max(3600.0, float(x[-1] - x[0]))
+                    implot.setup_axis_limits(implot.AXIS_X1, x[0] - 0.05 * span, x[-1] + 0.05 * span,
+                                             implot.COND_ALWAYS)
+                else:
+                    implot.setup_axis_limits(implot.AXIS_X1, 0.5, max(2.0, s["n"] + 0.5), implot.COND_ALWAYS)
                 cl, sd = s["cl"], s["sigma"]
                 # the y range: the data and the 3-sigma limits (a far spec limit would flatten
                 # them to a line; spec limits are in the tooltip, and drawn where they fall)

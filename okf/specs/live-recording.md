@@ -41,6 +41,10 @@ Open front, in order:
    emtk blur fix (emtk 0569b1f), was 190-220 ms. Thresholds are guesses: set them from timeharp's
    first good runs. Live G uses all photons (no buffer subtraction yet). Results not yet applied
    to the analysis (G, IRF); dye FCS could feed Setup quality.
+   Room temperature: `room_temperature()` (gui/record_calibration.py) asks the laser / shutter /
+   device unit for a `room_temperature()`; none has one yet -- the CMC room probe was requested on the
+   CMC agent board (~/dev/cmc/okf/agentboard.md, 2026-11-25); wire it there when it exists. Runs keep
+   room_temp_c, recordings ChiSurf_RoomTemperature_C, the process control charts it (step "*").
 -1. **Next asks from the owner (2026-11-24, not started):**
    (a) lifetime histograms in the live view -- proximity ratio vs tau(GG), anisotropy vs tau --
    with PhotonMLE for speed. tttrlib's StreamingBurstAnalyzer has add_mean_microtime /

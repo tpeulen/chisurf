@@ -1,5 +1,5 @@
 {
-  "_comment": "Statistical process control of the instrument's references (live/spc.py): which quantities get a control chart, their spec limits and the baseline. baseline_n: the first references that set the centre line and sigma (phase I); min_n: fewer references than this give no verdict yet. A metric: id, label, unit, source ('setup': the Setup quality references, one series per dye; 'references': the Standard mode's daily references, calibration/reference_history.jsonl, one series per step), field (a dotted path into the record), scale (multiplies the stored value), step (with source 'references'), and its spec: 'spec' [LSL, USL] in the shown unit, or 'spec_rel' [low, high] as fractions of the series' centre line (a tolerance around the value the instrument established). A limit of null is open. per: a second field the value is divided by (brightness by the excitation power: brightness scales with power, so raw brightness only compares at the same power; per uW it compares in the linear regime, below saturation -- the references' standard power keeps them there). values: a pattern ('*' a wildcard) over a run's numbers (calibration/reference_history.jsonl 'values', 'analysis/label.key'): one series per match -- every IRF of every detector and PIE window, every detector's dark rate -- named by what the '*' matched.",
+  "_comment": "Statistical process control of the instrument's references (live/spc.py): which quantities get a control chart, their spec limits and the baseline. baseline_n: the first references that set the centre line and sigma (phase I); min_n: fewer references than this give no verdict yet. A metric: id, label, unit, source ('setup': the Setup quality references, one series per dye; 'references': the Standard mode's daily references, calibration/reference_history.jsonl, one series per step), field (a dotted path into the record), scale (multiplies the stored value), step (with source 'references'), and its spec: 'spec' [LSL, USL] in the shown unit, or 'spec_rel' [low, high] as fractions of the series' centre line (a tolerance around the value the instrument established). A limit of null is open. per: a second field the value is divided by (brightness by the excitation power: brightness scales with power, so raw brightness only compares at the same power; per uW it compares in the linear regime, below saturation -- the references' standard power keeps them there). values: a pattern ('*' a wildcard) over a run's numbers (calibration/reference_history.jsonl 'values', 'analysis/label.key'): one series per match -- every IRF of every detector and PIE window, every detector's dark rate -- named by what the '*' matched. step \"*\": every run (the room temperature, recorded with each run when a probe gives it).",
   "baseline_n": 8,
   "min_n": 5,
   "metrics": [
@@ -232,6 +232,19 @@
       "spec_rel": [
         0.8,
         1.2
+      ]
+    },
+    {
+      "id": "room_temp",
+      "label": "Room temperature",
+      "unit": "°C",
+      "source": "references",
+      "step": "*",
+      "field": "room_temp_c",
+      "scale": 1.0,
+      "spec": [
+        18.0,
+        26.0
       ]
     }
   ]
