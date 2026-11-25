@@ -257,7 +257,21 @@ class SetupQualityModel:
     # -- statistical process control (live/spc.py, gui/quality_control.json) ---------------------
     def spc_series(self) -> list[dict]:
         """One control chart per tracked quantity and dye (Setup quality references) or step
-        (the daily references): its values over the references, times, and the assessment."""
+        (the daily references): its values over the references, times, and the assessment.
+        Computed again only when one of its files changed (a frame draws, it does not compute)."""
+        from chisurf.plugins.core.acq.live.file_cache import stamp
+
+        key = (str(self.history.path), stamp(self.history.path),
+               stamp(Path(self.model.output_dir) / "calibration" / "reference_history.jsonl"),
+               stamp(Path(__file__).parent / "quality_control.json"))
+        cached = getattr(self, "_spc_key", None)
+        if cached == key and getattr(self, "_spc_value", None) is not None:
+            return self._spc_value
+        self._spc_value = self._spc_series_now()
+        self._spc_key = key
+        return self._spc_value
+
+    def _spc_series_now(self) -> list[dict]:
         import json as _json
 
         from chisurf.plugins.core.acq.live.spc import assess
@@ -327,20 +341,11 @@ class SetupQualityModel:
         """The Standard mode's finished references (``calibration/reference_history.jsonl``)."""
         import json as _json
 
+        from chisurf.plugins.core.acq.live.file_cache import read_json_lines
+
         path = Path(self.model.output_dir) / "calibration" / "reference_history.jsonl"
-        out = []
-        try:
-            lines = path.read_text(encoding="utf-8").splitlines()
-        except OSError:
-            return out
-        for line in lines:
-            try:
-                r = _json.loads(line)
-            except ValueError:
-                continue
-            if r.get("step") and not r.get("stopped") and not r.get("override"):
-                out.append(r)
-        return out
+        return [r for r in read_json_lines(path)
+                if r.get("step") and not r.get("stopped") and not r.get("override")]
 
     def spc_preview(self, record):
         """The hovered row's series (x: reference number, y: value), the table's tooltip plot."""
@@ -360,6 +365,9 @@ class SetupQualityModel:
         z, Cpk, the rules the latest reference breaks, the light."""
         rows = []
         self._spc_cache = self.spc_series()
+        key = (id(self._spc_cache), getattr(self, "spc_selected", None))
+        if getattr(self, "_rows_key", None) == key:
+            return self._spc_rows_value
         if not getattr(self, "spc_selected", None) and self._spc_cache:
             worst = {"red": 0, "yellow": 1, "green": 2, "grey": 3}
             self.spc_selected = min(self._spc_cache, key=lambda x: worst.get(x["level"], 4))["id"]
@@ -379,6 +387,7 @@ class SetupQualityModel:
                          "last": f(s["last"]), "z": f(s["z"], "{:+.1f}"), "cpk": f(s["cpk"], "{:.2f}"),
                          "status": s["level"],
                          "why": s["why"] + (f" -- last run {last[:16].replace('T', ' ')}" if last else "")})
+        self._rows_key, self._spc_rows_value = (id(self._spc_cache), getattr(self, "spc_selected", None)), rows
         return rows
 
     def table_rows(self) -> list[dict]:

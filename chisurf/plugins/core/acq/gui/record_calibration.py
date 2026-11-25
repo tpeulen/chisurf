@@ -20,6 +20,7 @@ and its recording kept beside the others, for whoever services the instrument.
 
 from __future__ import annotations
 
+import copy
 import datetime
 import json
 from pathlib import Path
@@ -58,20 +59,25 @@ def flat_values(results: dict, names) -> dict[str, float]:
     return out
 
 
+def _forget(path) -> None:
+    from chisurf.plugins.core.acq.live.file_cache import forget
+
+    forget(path)
+
+
 def load_groups(name: str = "calibration_steps.json") -> dict:
     """The References panel's rows: group id -> label (``groups`` of the steps file)."""
-    try:
-        return dict(json.loads((HERE / name).read_text(encoding="utf-8")).get("groups") or {})
-    except (OSError, ValueError):
-        return {}
+    from chisurf.plugins.core.acq.live.file_cache import read_json
+
+    return dict((read_json(HERE / name, {}) or {}).get("groups") or {})
 
 
 def load_steps(name: str = "calibration_steps.json") -> list[dict]:
-    path = HERE / (name or "calibration_steps.json")
-    try:
-        return list(json.loads(path.read_text(encoding="utf-8")).get("steps") or [])
-    except (OSError, ValueError):
-        return []
+    """The steps (read again only when the file changed; the dicts are shared -- copy one to
+    change it)."""
+    from chisurf.plugins.core.acq.live.file_cache import read_json
+
+    return list((read_json(HERE / (name or "calibration_steps.json"), {}) or {}).get("steps") or [])
 
 
 REFERENCE_DYES_FILE = "reference_dyes.json"
@@ -80,11 +86,9 @@ REFERENCE_DYES_FILE = "reference_dyes.json"
 def load_reference_dyes() -> list[dict]:
     """The reference dyes, as data (``reference_dyes.json``): the dyes the user picks from, in
     the file's order, each with its spectrum, lifetime and their sources."""
-    try:
-        doc = json.loads((HERE / REFERENCE_DYES_FILE).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
-    return [d for d in doc.get("dyes") or [] if d.get("name")]
+    from chisurf.plugins.core.acq.live.file_cache import read_json
+
+    return [d for d in (read_json(HERE / REFERENCE_DYES_FILE, {}) or {}).get("dyes") or [] if d.get("name")]
 
 
 def _dye_entry(name: str) -> dict:
@@ -167,10 +171,11 @@ class CalibrationMixin:
         return Path(self.output_dir) / "calibration" / CALIBRATION_FILE
 
     def calibration_results(self) -> dict:
-        try:
-            return json.loads(self._calibration_path().read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return {}
+        """The calibration file's results (read again only when it changed; shared -- a caller
+        that changes them works on a copy)."""
+        from chisurf.plugins.core.acq.live.file_cache import read_json
+
+        return read_json(self._calibration_path(), {}) or {}
 
     def _selected_step(self) -> dict | None:
         steps = self.calibration_steps()
@@ -207,12 +212,13 @@ class CalibrationMixin:
 
     def set_reference_dye(self, step_id: str, name: str) -> None:
         """Remember the pick (the calibration file); an open reference takes it at once."""
-        everything = self.calibration_results()
+        everything = copy.deepcopy(self.calibration_results())
         owner = next((s.get("dye_of") or s["id"] for s in self.routine_steps() if s["id"] == step_id), step_id)
         everything.setdefault("_dye_choice", {})[owner] = name
         path = self._calibration_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(everything, indent=1), encoding="utf-8")
+        _forget(path)
         flow = self.ref_flow
         if flow and flow["phase"] == "prepare":
             step_id = flow["step"]["id"]
@@ -481,6 +487,7 @@ class CalibrationMixin:
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(entry) + "\n")
+            _forget(path)
         except OSError:
             pass
 
@@ -567,13 +574,14 @@ class CalibrationMixin:
                   "room_temp_c": _mean_temp(getattr(self, "_run_temp_start", None), self.room_temperature()),
                   "live": dict(watch.metrics) if watch is not None else {},
                   "recording": str(self.saved_path or ""), "duration_s": run["elapsed_s"]}
-        everything = self.calibration_results()
+        everything = copy.deepcopy(self.calibration_results())
         everything[step["id"]] = record
         if step.get("analysis") == "irf" and not failures and "_irf_reference" not in everything:
             everything["_irf_reference"] = {"time": record["time"], "results": results}
         path = self._calibration_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(everything, indent=1), encoding="utf-8")
+        _forget(path)
         # every run, routine or maintenance, with all its numbers: the process control's data
         self._append_history({"step": step["id"], "values": flat_values(results, names),
                               **{k: v for k, v in record.items() if k != "results"}})

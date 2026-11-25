@@ -388,6 +388,10 @@ def _validated_bounds(bounds: Any) -> dict:
 
 
 # -- the store -----------------------------------------------------------------------------------
+#: path -> ((mtime_ns, size), the checked store): read again only when the file changed
+_STORE_CACHE: dict[str, tuple[tuple[int, int], dict]] = {}
+
+
 class ReferenceHistory:
     """The instrument's reference-measurement history, persisted as JSON at *path*.
 
@@ -402,6 +406,25 @@ class ReferenceHistory:
 
     # -- the file --
     def _load(self) -> dict:
+        """The store, checked; read and checked again only when the file changed (a window
+        looks at it every frame). Shared: the writers change a copy (:meth:`_load_copy`)."""
+        try:
+            st = self.path.stat()
+            stamp = (st.st_mtime_ns, st.st_size)
+        except OSError:
+            stamp = None
+        cached = _STORE_CACHE.get(str(self.path))
+        if stamp is not None and cached is not None and cached[0] == stamp:
+            return cached[1]
+        doc = self._read()
+        if stamp is not None:
+            _STORE_CACHE[str(self.path)] = (stamp, doc)
+        return doc
+
+    def _load_copy(self) -> dict:
+        return copy.deepcopy(self._load())
+
+    def _read(self) -> dict:
         try:
             text = self.path.read_text(encoding="utf-8")
         except FileNotFoundError:
@@ -455,7 +478,7 @@ class ReferenceHistory:
         Every stored record carries a ``uid``, the ``stored_at_utc`` instant and the canonical
         comparability ``key`` beside the measurement's fields.
         """
-        doc = self._load()
+        doc = self._load_copy()
         m = _measurement(fields, complete=True)
         record = {
             "uid": uuid.uuid4().hex,
@@ -490,7 +513,7 @@ class ReferenceHistory:
             raise InvalidBounds(f"kind must be 'spec' or 'reference', got {kind!r}")
         if not isinstance(note, str):
             raise InvalidBounds(f"note must be a string, got {note!r}")
-        doc = self._load()
+        doc = self._load_copy()
         entry = {"kind": kind, "note": note, "set_at_utc": _now_utc_iso(),
                  "bounds": _validated_bounds(bounds)}
         doc["bounds"][conditions_key(_conditions_of(conditions))] = entry

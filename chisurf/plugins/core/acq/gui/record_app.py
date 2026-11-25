@@ -2138,6 +2138,32 @@ def _fit_fcs_curve(tau: np.ndarray, g: np.ndarray, s_kappa: float, bunching_mdl:
         return {}
 
 
+def _plot_correlations(correlations: dict, shown: list, height: float,
+                       fit_tau: np.ndarray | None = None, fit_g: np.ndarray | None = None) -> None:
+    """The shown curves, each in its legend-table colour, and the fit of the focused one."""
+    from emtk import implot
+
+    from chisurf.plugins.core.acq.gui.record_correlation import PALETTE, hex_rgba
+
+    order = list(correlations)
+    width = im.get_content_region_avail()[0]
+    if implot.begin_plot("##correlation", (width, height), implot.FLAGS_NO_TITLE | implot.FLAGS_NO_LEGEND):
+        implot.setup_axes(tr("lag time τ (s)"), tr("G(τ) − 1"))
+        implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
+        for key in shown:
+            corr = correlations.get(key) or {}
+            tau = np.asarray(corr.get("tau_s", ()), dtype=float)
+            g = np.asarray(corr.get("g", ()), dtype=float)
+            keep = (tau > 0) & np.isfinite(g)
+            if keep.any():
+                implot.set_next_line_style(hex_rgba(PALETTE[order.index(key) % len(PALETTE)]), 1.5)
+                implot.plot_line(f"{key}##corr", tau[keep], g[keep])
+        if fit_tau is not None and fit_g is not None and len(fit_tau) > 0:
+            implot.set_next_line_style((1.0, 1.0, 1.0, 0.9), 1.0, (6, 3))
+            implot.plot_line(tr("fit (diffusion + bunching)"), fit_tau, fit_g)
+        implot.end_plot()
+
+
 def _plot_correlation(corr: dict, height: float, fit_tau: np.ndarray | None = None, fit_g: np.ndarray | None = None) -> None:
     """The live correlation curve G(tau) - 1 on a logarithmic lag axis with optional model fit overlay."""
     from emtk import implot
@@ -3048,6 +3074,10 @@ class RecordApp(ImApp):
             own = VIDEO_FRAME_INTERVAL_S
         else:
             own = IDLE_FRAME_INTERVAL_S
+        # a slow PC: wait at least as long as the last frame took, so drawing takes at most
+        # half the window thread -- the acquisition's threads and the user's input get the rest
+        # (back-to-back 100 ms frames on the instrument PC made the window stutter)
+        own = max(own, 2.0 * float(getattr(self, "_frame_cost_s", 0.0)))
         # counted from the start of the last frame, so the rate holds whatever a frame costs
         own = max(0.0, own - (time.monotonic() - getattr(self, "_frame_started", 0.0)))
         ui = super().next_frame_in()
@@ -3973,28 +4003,9 @@ class RecordApp(ImApp):
         top = im.get_cursor_screen_pos()
         im.text(tr("FCS Correlation"))
 
-        # User setup: correlation channel choice, refresh rate, bunching model, structure parameter s (kappa)
-        # the correlations the run has: the setup's (detectors G, R, their cross G × R, each
-        # polarisation pair's cross GVV × GVH) and an FCS run's routing-channel ones
-        fixed = {"all": tr("All (combined)"), "ch0": tr("Auto Ch 0"), "ch1": tr("Auto Ch 1"),
-                 "cross_01": tr("Cross 0 × 1")}
-        have = list((snap.get("correlations") or {}).keys()) or ["all"]
-        corr_opts = [(k, fixed.get(k, k)) for k in have]
-        corr_keys = [k for k, _ in corr_opts]
-        corr_lbls = [l for _, l in corr_opts]
-        cur_key = getattr(self, '_fcs_corr_key', 'all')
-        if cur_key not in corr_keys:
-            cur_key = corr_keys[0]
-        cur_idx = corr_keys.index(cur_key)
-
-        im.set_next_item_width(120.0)
-        ch_c, new_c = im.combo("##fcs_channel_select", cur_idx, corr_lbls)
-        if ch_c and new_c != cur_idx:
-            self._fcs_corr_key = corr_keys[new_c]
-            cur_key = self._fcs_corr_key
-        im.set_item_tooltip(tr("Select correlation function to display and fit"))
-
-        im.same_line()
+        # every computed curve is a row of the legend table (like the trace's legend): a click
+        # shows or hides it; the last one switched on gets the fit and the numbers line
+        cur_key = model.focus_correlation() or "all"
         rate_opts = [0.5, 1.0, 2.0, 5.0]
         rate_lbls = ["0.5 s", "1.0 s", "2.0 s", "5.0 s"]
         cur_rate = getattr(self, '_fcs_refresh_s', 1.0)
@@ -4106,10 +4117,12 @@ class RecordApp(ImApp):
             )
         )
 
-        rem_h = max(80.0, h - 75.0)
+        self._correlation_legend(model, width)
+        rem_h = max(80.0, im.get_content_region_avail()[1] - 4.0)
         keep = (tau > 0) & np.isfinite(g)
         if keep.any():
-            _plot_correlation(corr, rem_h, fit_tau=fit_tau, fit_g=fit_g)
+            _plot_correlations(correlations, model.shown_correlations(), rem_h,
+                               fit_tau=fit_tau, fit_g=fit_g)
         else:
             from emtk import implot
             flags = (implot.FLAGS_NO_TITLE | implot.FLAGS_NO_INPUTS | implot.FLAGS_NO_MENUS |
@@ -4121,6 +4134,34 @@ class RecordApp(ImApp):
                 implot.end_plot()
         bottom = im.get_cursor_screen_pos()
         self.form.rects["live_correlation"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
+
+    def _correlation_legend(self, model, width: float) -> None:
+        """The legend table: every curve, its swatch, count rate, N, CPM and tauD, live."""
+        from emtk.widgets.data_table import TableBinding, draw_table
+
+        from chisurf.plugins.core.acq.gui.record_correlation import PALETTE, swatch_key
+
+        swatches = {swatch_key(k): c for k, c in enumerate(PALETTE)}
+        swatches["-"] = "#2a2a2a"
+        spec = {"type": "custom", "key": "data_table", "options": {
+            "source": "correlation_rows", "fit_rows": True, "selection_note": False,
+            "selected_call": "toggle_correlation", "activated_call": "toggle_correlation",
+            "highlight_attr": "selected",
+            "description": "Every correlation computed. Click a row to show or hide its curve; the "
+                           "last one switched on gets the fit. N: molecules in focus (1 / G(0)); "
+                           "CPM: counts per molecule; tauD: diffusion time.",
+            "columns": [
+                {"key": "mark", "title": " ", "width": 22, "background": swatches,
+                 "tooltip": "The curve's colour; grey: hidden"},
+                {"key": "curve", "title": "Correlation", "width": 190},
+                {"key": "rate", "title": "kHz", "format": "%.1f", "width": 60},
+                {"key": "n", "title": "N", "format": "%.2g", "width": 55},
+                {"key": "cpm", "title": "CPM kHz", "format": "%.2g", "width": 70},
+                {"key": "tau_d", "title": "τD ms", "format": "%.3g", "width": 65}]}}
+        binding = self.form.tables.get("correlation_rows")
+        if binding is None:
+            binding = self.form.tables["correlation_rows"] = TableBinding(spec, model)
+        draw_table(binding, "correlation_rows", width=width)
 
     def _draw_polarization_dock(self, section=None, model=None, state=None, width=None) -> None:
         if not self.docks.is_shown("plot_polarization"):
@@ -4609,7 +4650,16 @@ class RecordApp(ImApp):
 
     # -- one frame ---------------------------------------------------------------------------------
     def render(self) -> None:
+        started = getattr(self, "_frame_started", None)
         self._frame_started = time.monotonic()
+        try:
+            self._render_frame()
+        finally:
+            # this frame's cost, smoothed: what the live pacing waits for (next_frame_in)
+            cost = time.monotonic() - self._frame_started
+            self._frame_cost_s = 0.7 * float(getattr(self, "_frame_cost_s", cost)) + 0.3 * cost
+
+    def _render_frame(self) -> None:
         self.video.preview_visible = (not self.model.ui.wizard and self.docks.is_shown("video"))
         if self._video_auto_connect_pending:
             self._video_auto_connect_pending = False

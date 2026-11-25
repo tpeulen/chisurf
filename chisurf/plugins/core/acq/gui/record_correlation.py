@@ -21,11 +21,45 @@ from emtk.i18n import tr
 
 FORMAT = "chisurf-correlations/1"
 
+#: the curves' colours, in the plot and as the legend table's swatches (c0, c1 ...)
+PALETTE = ("#4c9be8", "#3fbf5a", "#e8564c", "#f2b134", "#a66de0", "#2ec4c4", "#e86fb0",
+           "#9bbf3f", "#e88a3c", "#8a9bb0", "#c9c94c", "#6d7de0", "#3fbf9b", "#d0d0d0")
+
+
+def swatch_key(index: int) -> str:
+    """A shown curve's swatch cell: invisible text (spaces, one more per curve) that the
+    legend table's background map colours with the curve's colour."""
+    return " " * (index % len(PALETTE) + 1)
+
+
+def hex_rgba(colour: str) -> tuple[float, float, float, float]:
+    c = colour.lstrip("#")
+    return tuple(int(c[i:i + 2], 16) / 255.0 for i in (0, 2, 4)) + (1.0,)
+
+
+def curve_metrics(corr: dict) -> dict:
+    """A correlation's live numbers: count rate (kHz), molecules in focus N = 1 / G(0)
+    (the plateau between 10 and 50 us), counts per molecule (kHz) and the diffusion time."""
+    from chisurf.plugins.core.acq.live.fcs import _amplitude, _estimate_diffusion_time_s
+
+    tau = np.asarray(corr.get("tau_s", ()), float)
+    g = np.asarray(corr.get("g", ()), float)
+    rate = float(corr.get("count_rate_hz", 0.0)) / 1e3
+    amp = _amplitude(tau, g) if tau.size else 0.0
+    n = 1.0 / amp if amp > 0 else float("nan")
+    tau_d = _estimate_diffusion_time_s(tau, g) if tau.size else None
+    return {"rate_khz": rate, "n": n, "cpm_khz": rate / n if n == n and n > 0 else float("nan"),
+            "tau_d_ms": tau_d * 1e3 if tau_d else float("nan")}
+
 
 class CorrelationSettingsMixin:
     """The Record model's correlator settings (mixed into it)."""
 
-    corr_combinations = "setup"
+    corr_combinations = "all"
+    #: the curves shown (legend table clicks); None: the default set
+    corr_shown: set | None = None
+    #: the curve the fit and the numbers line are about (the last one switched on)
+    corr_focus: str = ""
     corr_max_lag_fraction = 0.1
     corr_n_casc = 25
     corr_n_bins = 8
@@ -44,6 +78,52 @@ class CorrelationSettingsMixin:
                 "min_lag_s": float(self.corr_min_lag_s),
                 "max_lag_fraction": float(self.corr_max_lag_fraction),
                 "n_casc": int(self.corr_n_casc), "n_bins": int(self.corr_n_bins)}
+
+    # -- the FCS dock's legend table ------------------------------------------------------------
+    def _corr_keys(self) -> list[str]:
+        return list(((getattr(self, "snapshot", None) or {}).get("correlations") or {}).keys())
+
+    def shown_correlations(self) -> list[str]:
+        """The curves on the plot: the user's picks, else the polarisation pairs' crosses
+        (free of afterpulsing) or, without them, all photons'."""
+        keys = self._corr_keys()
+        if self.corr_shown is not None:
+            return [k for k in keys if k in self.corr_shown]
+        pairs = [k for k in keys if "×" in k and k.count("(") == 0
+                 and len({p.strip()[:1] for p in k.split("×")}) == 1]
+        return pairs or (["all"] if "all" in keys else keys[:1])
+
+    def focus_correlation(self) -> str:
+        shown = self.shown_correlations()
+        return self.corr_focus if self.corr_focus in shown else (shown[0] if shown else "")
+
+    def correlation_rows(self) -> list[dict]:
+        """One row per computed curve: its swatch, shown or not, count rate, N, CPM, tauD."""
+        snap = getattr(self, "snapshot", None) or {}
+        curves = snap.get("correlations") or {}
+        shown = set(self.shown_correlations())
+        focus = self.focus_correlation()
+        rows = []
+        for k, (key, corr) in enumerate(curves.items()):
+            m = curve_metrics(corr)
+            rows.append({"id": key, "mark": swatch_key(k) if key in shown else "-",
+                         "curve": key if key != "all" else tr("All (combined)"),
+                         "rate": m["rate_khz"], "n": m["n"], "cpm": m["cpm_khz"],
+                         "tau_d": m["tau_d_ms"], "selected": key == focus})
+        return rows
+
+    def toggle_correlation(self, row) -> None:
+        """A click on a legend row: show it (and fit it) or hide it."""
+        key = (row or {}).get("id") if isinstance(row, dict) else None
+        if not key:
+            return
+        shown = set(self.shown_correlations())
+        if key in shown and len(shown) > 1:
+            shown.discard(key)
+        else:
+            shown.add(key)
+            self.corr_focus = key
+        self.corr_shown = shown
 
     def save_correlations(self, session) -> Path | None:
         """Write the run's correlation functions beside its recording (an integrated run with
@@ -77,4 +157,4 @@ class CorrelationSettingsMixin:
         return out
 
 
-__all__ = ["CorrelationSettingsMixin", "FORMAT"]
+__all__ = ["CorrelationSettingsMixin", "FORMAT", "PALETTE", "curve_metrics", "hex_rgba", "swatch_key"]

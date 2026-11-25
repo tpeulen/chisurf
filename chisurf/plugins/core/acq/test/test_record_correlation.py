@@ -115,3 +115,22 @@ def test_the_correlation_never_holds_up_the_acquisition(monkeypatch):
     s.finish_correlations()
     assert len(pushed) == 40 - s.correlation_gaps     # every queued batch correlated
     assert s._correlation_snapshot()["all"]["photons"] == 1000 * len(pushed)
+
+
+def test_the_legend_table_shows_every_curve_and_a_click_toggles_it(tmp_path, monkeypatch):
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    tau = np.logspace(-6, -1, 60)
+    curve = {"tau_s": tau, "g": 0.2 / (1 + tau / 3e-4), "count_rate_hz": 100e3, "photons": 1}
+    model.snapshot = {"correlations": {"all": curve, "G": curve, "GVV × GVH": curve, "G (1) × R (2)": curve}}
+    assert model.corr_combinations == "all"                    # every curve computed by default
+    assert model.shown_correlations() == ["GVV × GVH"]          # the pair's cross first
+    rows = {r["id"]: r for r in model.correlation_rows()}
+    assert abs(rows["G"]["n"] - 5.0) < 0.5 and abs(rows["G"]["cpm"] - 100.0 / rows["G"]["n"]) < 1e-9   # N ~5 from the plateau, CPM = rate / N
+    model.toggle_correlation(rows["G"])
+    assert set(model.shown_correlations()) == {"GVV × GVH", "G"} and model.focus_correlation() == "G"
+    model.toggle_correlation(rows["G"])
+    assert model.shown_correlations() == ["GVV × GVH"]
+    model.toggle_correlation(rows["GVV × GVH"])                # the last one stays shown
+    assert model.shown_correlations() == ["GVV × GVH"]
+    model.close()
