@@ -3625,14 +3625,14 @@ class RecordApp(ImApp):
             self.form.rects["device_dot"] = im.get_item_rect()
             im.same_line()
             if model.running and getattr(model, "test_mode", False):
-                badge, role, tip = "● TEST", "warning", tr(
+                badge, role, tip = f"● {model.ui.badge or 'TEST'}", "warning", tr(
                     "Test acquisition in progress: live analysis active, disk writing disabled.")
             elif model.running:
                 badge, role, tip = "● REC", "danger", tr(
                     "Recording active: saving measurement data to disk.") + (
                         f"\n{model.saved_path}" if model.saved_path else "")
             elif getattr(model, "test_mode", False):
-                badge, role, tip = "○ TEST", "warning", tr(
+                badge, role, tip = f"○ {model.ui.badge or 'TEST'}", "warning", tr(
                     "Test mode (instrument set-up): a run writes nothing to disk.")
             else:
                 badge, role, tip = "○ IDLE", None, tr("Acquisition idle: no measurement in progress.")

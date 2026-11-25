@@ -298,7 +298,7 @@ unit it was for -- so its thresholds never silence the unit that is attached.
 
 ## Test mode: adjust the instrument
 
-**User mode: Test (instrument setup)** -- beside Simple, Advanced and Guided -- is for setting the
+**User mode: Instrument setup** -- beside Simple, Advanced, Calibration and Guided -- is for setting the
 instrument up, as SymPhoTime's *Test*: every control Advanced shows, and a run analyses the
 photons as they come and writes nothing. The decays show the last **Integration time** (Run
 section; 0 = the whole test run), and in FCS the correlation is computed per integration time,

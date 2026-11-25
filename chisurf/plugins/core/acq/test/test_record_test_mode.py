@@ -141,7 +141,7 @@ def test_simple_and_advanced_switch_while_a_run_goes_on(tmp_path, monkeypatch):
 
 
 def test_test_mode_hides_photon_saving(tmp_path, monkeypatch):
-    """Test (instrument setup) stores nothing: no recording name, no Store photons, no Saved."""
+    """Instrument setup stores nothing: no recording name, no Store photons, no Saved."""
     hermetic_env(tmp_path, monkeypatch)
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     app = RecordApp(model)

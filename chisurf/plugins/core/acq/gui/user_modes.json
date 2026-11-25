@@ -1,5 +1,5 @@
 {
-  "_comment": "PhAcq's user modes, as data: what each mode shows and what a run does in it. The code reads these properties only, never a mode's name; a new mode is a new entry. Keys: title, description (the choice's tooltip), instrument_detail (device, laser program, shutters, settings buttons, hardware switches), expert (the expert docks and settings: Settings, Setup quality, Power calibration, plot display controls), writes_photons (false: a run stores nothing -- Test), laser_follows_run (Start switches the laser on, the run's end off), modal (only switched between runs), wizard (the guided wizard runs the measurement; every dock hidden), live_edit (device edits restart a running test), docks (extra docks this mode shows).",
+  "_comment": "PhAcq's user modes, as data: what each mode shows and what a run does in it. The code reads these properties only, never a mode's name; a new mode is a new entry. Keys: title, description (the choice's tooltip), instrument_detail (device, laser program, shutters, settings buttons, hardware switches), expert (the expert docks and settings: Settings, Setup quality, Power calibration, plot display controls), writes_photons (false: a run stores nothing -- Test), laser_follows_run (Start switches the laser on, the run's end off), modal (only switched between runs), wizard (the guided wizard runs the measurement; every dock hidden), live_edit (device edits restart a running test), docks (extra docks this mode shows), badge (the run bar's state badge for a mode whose runs store nothing).",
   "order": ["simple", "advanced", "test", "calibration", "guided"],
   "modes": {
     "simple": {
@@ -27,7 +27,8 @@
       "docks": []
     },
     "test": {
-      "title": "Test (instrument setup)",
+      "title": "Instrument setup",
+      "badge": "SETUP",
       "description": "Instrument set-up: live data over an integration time, nothing written to disk; device edits take effect at once.",
       "instrument_detail": true,
       "expert": true,

@@ -33,6 +33,7 @@ class UserMode:
     live_edit: bool = False
     docks: tuple = field(default_factory=tuple)
     calibration: str = ""
+    badge: str = ""
 
 
 @lru_cache(maxsize=4)

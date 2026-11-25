@@ -72,7 +72,7 @@ def test_test_mode_button_and_acq_indicator(tmp_path):
         assert m.ui_mode_changed()
         assert m.test_mode is True and m.advanced
         ui.draw(2)
-        assert any("○ TEST" in s for s in ui.strings())
+        assert any("○ SETUP" in s for s in ui.strings())
 
         # Start acquisition in test mode
         assert m.start()
@@ -83,7 +83,7 @@ def test_test_mode_button_and_acq_indicator(tmp_path):
 
         ui.draw(2)
         strings = ui.strings()
-        assert any("● TEST" in s for s in strings)
+        assert any("● SETUP" in s for s in strings)
         assert not any("● REC" in s for s in strings)
         # leaving Test while its run goes on is refused (it would start writing mid-run)
         m.ui_mode = "simple"
@@ -96,7 +96,7 @@ def test_test_mode_button_and_acq_indicator(tmp_path):
         m.poll(force=True)
         assert not m.running
         ui.draw(2)
-        assert any("○ TEST" in s for s in ui.strings())       # idle, still the Test mode
+        assert any("○ SETUP" in s for s in ui.strings())       # idle, still the Test mode
 
         # back to Simple: runs record again
         m.ui_mode = "simple"
