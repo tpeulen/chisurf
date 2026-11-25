@@ -2159,7 +2159,8 @@ def _plot_correlations(correlations: dict, shown: list, height: float,
                 implot.set_next_line_style(hex_rgba(PALETTE[order.index(key) % len(PALETTE)]), 1.5)
                 implot.plot_line(f"{key}##corr", tau[keep], g[keep])
         if fit_tau is not None and fit_g is not None and len(fit_tau) > 0:
-            implot.set_next_line_style((1.0, 1.0, 1.0, 0.9), 1.0, (6, 3))
+            # solid: a dashed line is drawn dash by dash (~5 ms a frame on the instrument PC)
+            implot.set_next_line_style((1.0, 1.0, 1.0, 0.85), 1.0)
             implot.plot_line(tr("fit (diffusion + bunching)"), fit_tau, fit_g)
         implot.end_plot()
 
