@@ -30,13 +30,18 @@ class CorrelationSettingsMixin:
     corr_n_casc = 25
     corr_n_bins = 8
     corr_save = True
+    corr_min_lag_s = 1e-6
 
     def corr_combination_options(self) -> list:
         return [("setup", tr("The setup's: detectors, their cross, polarisation pairs")),
                 ("all", tr("Every combination: each input alone and every pair of inputs"))]
 
+    def corr_min_lag_options(self) -> list:
+        return [(0.0, tr("Native (the macro tick)")), (2e-7, "200 ns"), (1e-6, "1 µs"), (1e-5, "10 µs")]
+
     def correlation_settings(self) -> dict:
         return {"combinations": str(self.corr_combinations),
+                "min_lag_s": float(self.corr_min_lag_s),
                 "max_lag_fraction": float(self.corr_max_lag_fraction),
                 "n_casc": int(self.corr_n_casc), "n_bins": int(self.corr_n_bins)}
 
@@ -47,6 +52,9 @@ class CorrelationSettingsMixin:
         corr = getattr(session, "_correlations", None)
         if not self.corr_save or path is None or corr is None:
             return None
+        finish = getattr(session, "finish_correlations", None)
+        if callable(finish):
+            finish()   # every queued batch correlated first
         try:
             corr.flush()
             curves = corr.snapshot()

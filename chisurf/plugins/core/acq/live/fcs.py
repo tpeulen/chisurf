@@ -294,10 +294,19 @@ class LiveCorrelations:
     """
 
     def __init__(self, macro_clock_s: float, setup: dict | None, *, n_bins: int = 8,
-                 n_casc: int = 25, combinations: str = "setup", max_lag_fraction: float = 0.1):
+                 n_casc: int = 25, combinations: str = "setup", max_lag_fraction: float = 0.1,
+                 min_lag_s: float = 0.0):
         from .setups import channel_names, unwrap
 
         self.macro_clock_s = float(macro_clock_s)
+        #: the correlator's first lag: macro times are coarsened by this many ticks before they
+        #: go in (cascades taken off so the longest lag stays). Below the photons' mean spacing
+        #: every cascade costs a step per photon: starting at 1 us instead of a 40 ns tick makes
+        #: a curve ~3x cheaper -- and below ~1 us a detector's own curve is dead time and
+        #: afterpulsing anyway
+        self._coarse = max(1, int(round(float(min_lag_s) / self.macro_clock_s))) if min_lag_s else 1
+        self._tick_s = self.macro_clock_s * self._coarse
+        n_casc = max(5, int(n_casc) - int(round(np.log2(self._coarse))))
         self._n_bins, self._n_casc = int(n_bins), int(n_casc)
         #: the longest lag shown, as a fraction of the run so far: at a lag near the run's
         #: length there are almost no photon pairs left and G(tau) turns up (a known artefact);
@@ -342,6 +351,8 @@ class LiveCorrelations:
         macro = np.asarray(macro, dtype=np.uint64)
         if macro.size == 0:
             return
+        if self._coarse > 1:
+            macro = macro // np.uint64(self._coarse)
         ch = np.asarray(channel, dtype=np.int64)
         if self._first is None:
             self._first = int(macro[0])
@@ -365,11 +376,11 @@ class LiveCorrelations:
             c.flush()
 
     def snapshot(self) -> dict[str, dict]:
-        span = ((self._last - self._first) * self.macro_clock_s
+        span = ((self._last - self._first) * self._tick_s
                 if self._first is not None and self._last is not None else 0.0)
         out = {}
         for key, sc in self._corr.items():
-            tau = np.asarray(sc.get_x_axis(), dtype=float) * self.macro_clock_s
+            tau = np.asarray(sc.get_x_axis(), dtype=float) * self._tick_s
             g = np.asarray(sc.get_correlation_normalized(), dtype=float)
             n = min(tau.size, g.size)
             tau, g = tau[:n], g[:n]

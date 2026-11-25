@@ -62,3 +62,56 @@ def test_an_integrated_fcs_run_keeps_its_correlations(tmp_path, monkeypatch):
         assert any("Longest lag" in t for t in ui.strings())
     finally:
         app.close()
+
+
+def test_the_shortest_lag_bins_before_correlating():
+    """1 us instead of the macro tick: the same curve from its first lag on, cascades taken
+    off so the longest lag stays."""
+    rng = np.random.default_rng(3)
+    macro = np.cumsum(rng.integers(1, 400, 200000)).astype(np.uint64)
+    ch = rng.integers(0, 4, macro.size)
+    native = LiveCorrelations(4e-8, SETUP, max_lag_fraction=0.5)
+    coarse = LiveCorrelations(4e-8, SETUP, max_lag_fraction=0.5, min_lag_s=1e-6)
+    for c in (native, coarse):
+        c.push_np(macro, ch)
+        c.flush()
+    a, b = native.snapshot()["all"], coarse.snapshot()["all"]
+    assert b["tau_s"][0] >= 1e-6 * 0.99 and a["tau_s"][0] < 1e-7
+    assert abs(a["tau_s"].max() - b["tau_s"].max()) / a["tau_s"].max() < 0.5
+    assert abs(a["count_rate_hz"] - b["count_rate_hz"]) / a["count_rate_hz"] < 1e-3
+
+
+def test_the_correlation_never_holds_up_the_acquisition(monkeypatch):
+    """The correlators run on their own thread: a slow correlation makes gaps in the curve
+    (counted), never a slow acquisition; at the end every queued batch is correlated."""
+    import threading
+    from types import SimpleNamespace
+
+    from chisurf.plugins.core.acq.live import fcs as fcs_mod
+    from chisurf.plugins.core.acq.live.session import RecordSession
+
+    gate = threading.Event()
+    pushed = []
+
+    class Slow(LiveCorrelations):
+        def push_np(self, macro, channel):
+            gate.wait(5)
+            pushed.append(len(macro))
+            super().push_np(macro, channel)
+
+    monkeypatch.setattr(fcs_mod, "LiveCorrelations", Slow)
+    s = RecordSession.__new__(RecordSession)
+    s._correlations, s._corr_held, s._corr_start = None, None, None
+    s.decay_window_s = 0.0
+    s.experiment = SimpleNamespace(setup=SETUP)
+    s.source = SimpleNamespace(info=SimpleNamespace(macro_clock_s=1e-8))
+    macro = np.arange(1000, dtype=np.uint64) * 50
+    t0 = time.perf_counter()
+    for k in range(40):   # the worker is stuck: the queue fills, then batches are skipped
+        s._correlate(macro + k * 50000, np.zeros(1000, int))
+    assert time.perf_counter() - t0 < 1.0            # never waited for the correlator
+    assert s.correlation_gaps > 0
+    gate.set()
+    s.finish_correlations()
+    assert len(pushed) == 40 - s.correlation_gaps     # every queued batch correlated
+    assert s._correlation_snapshot()["all"]["photons"] == 1000 * len(pushed)

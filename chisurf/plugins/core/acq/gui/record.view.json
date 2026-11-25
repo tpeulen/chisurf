@@ -2099,6 +2099,13 @@
           "description": "The longest lag shown, as a fraction of the time measured so far. Near the run's length there are hardly any photon pairs left and G(tau) turns up -- an artefact, not the sample; a tenth of the run is the usual limit."
         },
         {
+          "type": "choice",
+          "attr": "corr_min_lag_s",
+          "label": "Shortest lag",
+          "options_source": "corr_min_lag_options",
+          "description": "The correlation's first lag: photons are binned to it before they are correlated. Below the photons' mean spacing every cascade costs a step per photon, so 1 µs makes each curve about 3x cheaper than the 40 ns macro tick (measured on the instrument PC) -- and below about 1 µs a detector's own curve shows its dead time and afterpulsing, not the sample. Native: for antibunching on a pair's cross-correlation."
+        },
+        {
           "type": "value",
           "attr": "corr_n_casc",
           "label": "Cascades",

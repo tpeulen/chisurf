@@ -357,10 +357,69 @@ class RecordSession:
         return out, max(0.0, (end - first) * self.source.info.macro_clock_s)
 
     def _correlate(self, macro, channel) -> None:
-        """Feed the setup's live correlations (made on the first batch)."""
+        """Hand a batch to the correlation worker, never waiting for it.
+
+        The correlators run on a thread of their own (tttrlib's push releases the GIL, so on
+        another core): the acquisition and the live analysis go on whatever the correlation
+        costs. A batch that finds the worker's queue full is skipped and counted
+        (``correlation_gaps`` in the snapshot) -- the curve misses those photons, the recording
+        does not."""
+        import queue
+        import threading
+
         macro = np.asarray(macro)
         if not len(macro):
             return
+        if getattr(self, "_corr_queue", None) is None:
+            self._corr_queue = queue.Queue(maxsize=16)
+            self._corr_lock = threading.Lock()
+            self.correlation_gaps = 0
+            self._corr_thread = threading.Thread(target=self._correlation_worker, daemon=True,
+                                                 name="live-correlation")
+            self._corr_thread.start()
+        try:
+            self._corr_queue.put_nowait((np.array(macro, copy=True), np.array(channel, copy=True)))
+        except queue.Full:
+            self.correlation_gaps += 1
+
+    def _correlation_worker(self) -> None:
+        import queue
+
+        while True:
+            try:
+                item = self._corr_queue.get(timeout=0.5)
+            except queue.Empty:
+                if not getattr(self, "running", False):
+                    return   # the run is over and nothing is queued: the worker ends with it
+                continue
+            try:
+                if item is None:
+                    return
+                with self._corr_lock:
+                    self._correlate_now(*item)
+            except Exception:  # noqa: BLE001 - a correlation that fails leaves the run alone
+                pass
+            finally:
+                self._corr_queue.task_done()
+
+    def finish_correlations(self, timeout_s: float = 30.0) -> None:
+        """Wait (up to *timeout_s*) until the worker has correlated every queued batch, then
+        let it end: the run's correlations are complete."""
+        import time as _time
+
+        q = getattr(self, "_corr_queue", None)
+        if q is None or not getattr(self, "_corr_thread", None) or not self._corr_thread.is_alive():
+            return
+        end = _time.monotonic() + float(timeout_s)
+        while q.unfinished_tasks and _time.monotonic() < end:
+            _time.sleep(0.01)
+        try:
+            q.put_nowait(None)
+        except Exception:  # noqa: BLE001 - a full queue at the timeout: the daemon thread stays
+            pass
+
+    def _correlate_now(self, macro, channel) -> None:
+        """Feed the setup's live correlations (made on the first batch)."""
         if self._correlations is None:
             from .fcs import LiveCorrelations
 
@@ -371,7 +430,8 @@ class RecordSession:
             self._correlations = LiveCorrelations(
                 self.source.info.macro_clock_s, setup, n_bins=int(cs.get("n_bins", 8)),
                 n_casc=int(cs.get("n_casc", 25)), combinations=str(cs.get("combinations", "setup")),
-                max_lag_fraction=float(cs.get("max_lag_fraction", 0.1)))
+                max_lag_fraction=float(cs.get("max_lag_fraction", 0.1)),
+                min_lag_s=float(cs.get("min_lag_s", 1e-6)))
         window = float(self.decay_window_s or 0.0)
         if window > 0:
             first, last = int(macro[0]), int(macro[-1])
@@ -387,6 +447,15 @@ class RecordSession:
         self._correlations.push_np(macro, channel)
 
     def _correlation_snapshot(self) -> dict:
+        if self._correlations is None:
+            return {}
+        lock = getattr(self, "_corr_lock", None)
+        if lock is None:
+            return self._correlation_snapshot_now()
+        with lock:
+            return self._correlation_snapshot_now()
+
+    def _correlation_snapshot_now(self) -> dict:
         if self._correlations is None:
             return {}
         if self._corr_held is not None and self.decay_window_s:
@@ -817,6 +886,7 @@ class RecordSession:
                 if corr:
                     # the setup's correlations beside any the analysis has (an FCS run's)
                     snap["correlations"] = {**corr, **(snap.get("correlations") or {})}
+                snap["correlation_gaps"] = int(getattr(self, "correlation_gaps", 0))
                 rate_hists, span = self._recent(RATE_WINDOW_S)
                 snap["channel_rate_hists"], snap["channel_rate_span_s"] = rate_hists, span
                 if self.analysis_restarts:

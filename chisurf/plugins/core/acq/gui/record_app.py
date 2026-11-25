@@ -1903,6 +1903,8 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AveragePowerMixin
             # a run's end closes the shutters the settings name (the excitation one); the laser
             # is not touched -- the shutter keeps the light off the sample
             self._run_shutters(False)
+            # every queued batch correlated (the worker runs beside the acquisition), then it ends
+            getattr(session, "finish_correlations", lambda: None)()
             self.snapshot = session.snapshot()
             if getattr(self, "test_mode", False):
                 self.status_text = tr("Finished")
@@ -4072,6 +4074,12 @@ class RecordApp(ImApp):
             else:
                 tau_d_str = f"τ_D ≈ {tau_d_s * 1e3:.2f} ms"
 
+        if snap.get("correlation_gaps"):
+            _short_line(f"⚠ {tr('Correlation behind: {n} batches skipped (the recording has every photon)').format(n=snap['correlation_gaps'])}",
+                        tr("The correlation runs beside the acquisition and never holds it up; when it "
+                           "cannot keep up, batches go uncorrelated. Fewer correlations or a longer "
+                           "shortest lag (Settings: Correlation) make it cheaper."),
+                        _LIGHT_COLOURS["amber"])
         if snap.get("correlator_throttled") or getattr(model.session, "_correlator_throttled", False):
             im.push_style_color(im.Col.TEXT, _LIGHT_COLOURS["amber"])
             im.text(f"⚠ {tr('Live correlator throttled — analysis budget protected. Recorded photons are intact.')}")
