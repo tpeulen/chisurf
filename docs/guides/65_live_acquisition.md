@@ -407,13 +407,13 @@ also switches the laser on, the run's end switches it off. The run-length limit 
 device is the Duration field's tooltip.
 
 **Daily references (Standard mode).** Real measurements wait until the day's **References**
-are in spec: **IRF** (clean water), **Buffer**, **Green dye** (Rh110) and **Red dye** (Alexa 647).
+are in spec, in this order: **Green dye** (Rh110), **Red dye** (Alexa 647), **IRF** (clean water).
 Each button opens a popup: what to put on the stage, **Start**, then a progress bar, the
 quality criteria, the live values (count rate, IRF width, molecules in focus, diffusion time,
 brightness, the colour's **G factor**) and the step's plots -- the dye colour's own
 cross-correlation (its two polarisation detectors: no afterpulsing), decays and trace. It
 stops by itself when the quality is good. Green, yellow and red lights say what is wrong with
-the sample (bursts in water or buffer, too bright, no dye signal or an empty coverslip, too
+the sample (bursts in the water, too bright, no dye signal or an empty coverslip, too
 concentrated -- *dilute 13x* -- or too dilute) and never stop the run; a red light keeps the step
 from passing. The IRF is judged per used detector and PIE window, dark counts subtracted, by its
 shape (width, tail, side peaks, shift and shape difference from the reference IRF). In spec:

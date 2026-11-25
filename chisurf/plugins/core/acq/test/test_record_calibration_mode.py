@@ -27,7 +27,7 @@ def test_every_step_names_a_known_analysis():
         for path in s.get("spec") or {}:
             assert path.partition("/")[0] in names, (s["id"], path)
     routine = [s["id"] for s in steps if s.get("routine")]
-    assert routine == ["irf", "background", "g_factor", "red_dye"]
+    assert routine == ["g_factor", "red_dye", "irf"]   # the owner's order: dyes, then IRF
     for s in steps:
         if s.get("routine"):
             assert s.get("prepare") and s.get("until"), s["id"]   # led step by step, watched
@@ -260,10 +260,10 @@ def test_simple_mode_waits_for_the_references(tmp_path, monkeypatch):
             ui.draw(1)
             ui.click("ref_flow_done")
         stored = model.calibration_results()
-        assert {"irf", "background", "g_factor", "red_dye"} <= set(stored)
+        assert {"irf", "g_factor", "red_dye"} <= set(stored)
         assert "failures" in stored["g_factor"] and stored["irf"]["recording"].endswith(".ptu")
         lines = history.read_text().splitlines()
-        assert len(lines) == 5 and '"stopped": "abort"' in lines[0]
+        assert len(lines) == 4 and '"stopped": "abort"' in lines[0]
         level = model.reference_verdict()[0]
         assert model.enabled("start") == (level == "ok")
         if level != "ok":   # the simulator's sample is not Rh110: override

@@ -12,6 +12,7 @@
 - 2026-11-25 acq: Simple references are guided -- IRF, Buffer, Ref. dye (Dark dropped): prepare text + Start, a progress bar measuring until the quality is good (live/calibration/reference_watch.py), a wrong sample stops at once with what to do (dilute N x, fresh buffer, refocus), nothing stored; Stop stores nothing.
 - 2026-11-25 acq: references in a modal popup (emtk Wizard) with their plots (decays, trace, correlation) brought to the front; IRF judged per used detector and PIE window by shape with the dark-count offset subtracted; bursts abort IRF/buffer; dye concentration from total rate, signal above buffer, N and brightness (an empty coverslip is no longer 'too concentrated').
 - 2026-11-25 acq: Simple mode renamed Standard; Guided mode removed (wizard UI and tests); references: green and red dye on their own pair cross-correlation, live G factor and values in the popup, green/yellow/red lights that never stop the run, bursts relative to the steady rate; emtk modal blur reused and at quarter resolution (popup frame 190-220 -> 44-54 ms on timeharp).
+- 2026-11-25 acq: Standard's references in the owner's order -- green dye, red dye, IRF; no buffer reference (G and N from all photons; the buffer stays a Calibration-mode step).
 ## 2026-11-24
 
 - PRD-163 Phase 2: the Distribution page draws with emtk.implot (PDA residual pair via ResidualPlot; quality box via emtk's new implot.drag_text, 9069079). Also committed a dormant fix: PDA fit-level distributions were never listed (getattr(fit, 'fit')).

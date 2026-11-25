@@ -30,14 +30,14 @@ rate source. **Mean recorded** uses full-run photon/time counters when available
 not the displayed trace ring. Closing the readout never stops acquisition.
 
 **Standard** mode (the routine one) holds real measurements until the day's **References**
-are measured and in spec: **IRF** (clean water), **Buffer**, **Green dye** (Rh110) and **Red dye**
-(Alexa 647). Each button opens a popup that leads through it: what to put on the stage and
+are measured and in spec, in this order: **Green dye** (Rh110), **Red dye** (Alexa 647) and
+**IRF** (clean water). Each button opens a popup that leads through it: what to put on the stage and
 **Start**; then a progress bar, the quality criteria, the live values (count rate, IRF width,
 molecules in focus, diffusion time, brightness, the **G factor** of the colour's polarisation
-pair) and the step's plots -- decays and trace for the IRF and buffer, the dye colour's own
+pair) and the step's plots -- decays and trace for the IRF, the dye colour's own
 **cross-correlation** (parallel x perpendicular: no afterpulsing) and decays for a dye. It stops
 by itself when the quality is good. Lights (green, yellow, red) say what is wrong with the sample
--- bursts in water or buffer, too bright, no dye signal, an empty coverslip, too concentrated
+-- bursts in the water, too bright, no dye signal, an empty coverslip, too concentrated
 (*dilute 13x*) or too dilute -- and never stop the run; a red light keeps the step from passing.
 The IRF is judged per used detector and PIE window, with the dark-count offset subtracted, by
 its shape: width, tail (width at 10 %), side peaks, and against the reference IRF its shift and

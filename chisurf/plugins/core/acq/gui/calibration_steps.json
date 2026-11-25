@@ -1,202 +1,6 @@
 {
-  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons. prepare: the numbered lines the user reads before Start. until (live/calibration/reference_watch.py): measure until every 'done' criterion holds and min_s passed; a 'warn' rule (yellow/red thresholds, after after_s, when conditions) is a light with what to do, never a stop; a red light holds the step short of done; max_s without the quality fails with timeout_message. Metrics: elapsed_s, rate_khz, irf_peak_counts, decay_peak_counts, irf_fwhm_ns, irf_fwhm_spread, fcs_n, fcs_tau_d_ms, fcs_tau_d_spread, dilute (messages may use {metric}). A done rule with percent: true shows its value in %. A warn rule's when: conditions that must all hold for it to apply. Dye metrics: signal_khz (above the Buffer reference), fcs_n (background-corrected), cpm_khz (signal / N). plots: the docks the reference popup shows (and brings to the front) while it measures. until.irf: the watch measures the IRF shapes (irf_missing, irf_peak_counts, irf_fwhm_ns, irf_fwhm_spread, irf_side_peak, irf_shape_dev); burst_ms: 1 ms trace bins of the last second above the steady rate beyond counting noise (bursts relative to the light's level). colour (G, R): a dye step's colour -- its detectors and its own cross-correlation. show: the metrics the popup lists live (g_factor: the colour's parallel/perpendicular photons, r = 0).",
+  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons. prepare: the numbered lines the user reads before Start. until (live/calibration/reference_watch.py): measure until every 'done' criterion holds and min_s passed; a 'warn' rule (yellow/red thresholds, after after_s, when conditions) is a light with what to do, never a stop; a red light holds the step short of done; max_s without the quality fails with timeout_message. Metrics: elapsed_s, rate_khz, irf_peak_counts, decay_peak_counts, irf_fwhm_ns, irf_fwhm_spread, fcs_n, fcs_tau_d_ms, fcs_tau_d_spread, dilute (messages may use {metric}). A done rule with percent: true shows its value in %. A warn rule's when: conditions that must all hold for it to apply. Dye metrics: signal_khz (above the Buffer reference), fcs_n (background-corrected), cpm_khz (signal / N). plots: the docks the reference popup shows (and brings to the front) while it measures. until.irf: the watch measures the IRF shapes (irf_missing, irf_peak_counts, irf_fwhm_ns, irf_fwhm_spread, irf_side_peak, irf_shape_dev); burst_ms: 1 ms trace bins of the last second above the steady rate beyond counting noise (bursts relative to the light's level). colour (G, R): a dye step's colour -- its detectors and its own cross-correlation. show: the metrics the popup lists live (g_factor: the colour's parallel/perpendicular photons, r = 0). The routine steps run in the order listed: the dyes, then the IRF.",
   "steps": [
-    {
-      "id": "irf",
-      "title": "IRF (water)",
-      "sample": "Water or a scattering solution (no dye)",
-      "instruction": "Water in the focus, laser as for a routine IRF.",
-      "description": "The instrument responses: one per used detector and PIE window (as many as lasers), each with its dark-count offset subtracted. Judged by shape: width (FWHM), tail (width at 10 %), side peaks (reflections, afterpulsing), and against the reference IRF its peak shift and shape difference.",
-      "duration_s": 30,
-      "laser": true,
-      "analysis": "irf",
-      "params": {},
-      "routine": true,
-      "max_age_h": 24,
-      "button": "IRF",
-      "prepare": [
-        "Put a drop of clean water (no dye) on a fresh coverslip.",
-        "Focus about 10 µm into the drop -- the same place as for samples.",
-        "Press Start. It measures until the IRF is sharp and stable, then stops by itself."
-      ],
-      "until": {
-        "every_s": 2,
-        "min_s": 6,
-        "max_s": 180,
-        "done": [
-          {
-            "metric": "irf_missing",
-            "max": 0,
-            "label": "Detectors without an IRF"
-          },
-          {
-            "metric": "irf_peak_counts",
-            "min": 10000,
-            "label": "Lowest IRF peak (counts)"
-          },
-          {
-            "metric": "irf_fwhm_spread",
-            "max": 0.02,
-            "percent": true,
-            "label": "Widths stable"
-          }
-        ],
-        "timeout_message": "The IRF did not reach the quality in time ({missing}). Refocus into the drop and measure again; if it repeats, call service.",
-        "irf": true,
-        "warn": [
-          {
-            "metric": "burst_ms",
-            "label": "Bursts",
-            "yellow": {
-              "max": 5
-            },
-            "red": {
-              "max": 50
-            },
-            "after_s": 3,
-            "message": "Bursts (dye molecules) in the water: a few are normal; many mean dye or dirt -- use fresh water on a fresh coverslip."
-          },
-          {
-            "metric": "rate_khz",
-            "label": "Count rate",
-            "yellow": {
-              "max": 1000
-            },
-            "red": {
-              "max": 2000
-            },
-            "after_s": 2,
-            "message": "Too bright for an IRF ({rate_khz} kHz): dye in the water? Use clean water on a fresh coverslip."
-          },
-          {
-            "metric": "rate_khz",
-            "label": "Light",
-            "red": {
-              "min": 0.5
-            },
-            "yellow": {
-              "min": 2
-            },
-            "after_s": 8,
-            "message": "Almost no light ({rate_khz} kHz): is the water drop on the objective and the focus in the drop?"
-          }
-        ]
-      },
-      "spec": {
-        "irf/*.fwhm_ns": [
-          0.05,
-          1.0
-        ],
-        "irf/*.fw10_ns": [
-          0.0,
-          3.0
-        ],
-        "irf/*.side_peak": [
-          0.0,
-          0.05
-        ],
-        "irf/*.shift_ns": [
-          -0.3,
-          0.3
-        ],
-        "irf/*.shape_dev": [
-          0.0,
-          0.15
-        ],
-        "irf/_missing.count": [
-          0,
-          0
-        ]
-      },
-      "plots": [
-        "plot_decays",
-        "plot_trace"
-      ],
-      "show": [
-        "irf_fwhm_ns",
-        "rate_khz",
-        "burst_ms"
-      ]
-    },
-    {
-      "id": "background",
-      "title": "Buffer",
-      "sample": "The samples' buffer alone, no dye",
-      "instruction": "The buffer of the samples, same volume and settings.",
-      "description": "The background count rate per detector the corrections subtract.",
-      "duration_s": 60,
-      "laser": true,
-      "analysis": "background",
-      "params": {},
-      "routine": true,
-      "max_age_h": 24,
-      "spec": {
-        "background/*.rate_hz": [
-          0,
-          10000
-        ]
-      },
-      "button": "Buffer",
-      "prepare": [
-        "Put a drop of the buffer your samples are in (no dye) on a fresh coverslip.",
-        "Focus about 10 µm into the drop.",
-        "Press Start. It measures for half a minute, then stops by itself."
-      ],
-      "until": {
-        "every_s": 2,
-        "min_s": 30,
-        "max_s": 60,
-        "done": [],
-        "warn": [
-          {
-            "metric": "burst_ms",
-            "label": "Bursts",
-            "yellow": {
-              "max": 5
-            },
-            "red": {
-              "max": 50
-            },
-            "after_s": 3,
-            "message": "Bursts (dye molecules) in the buffer: a few are normal; many mean dye or dirt -- use fresh buffer on a fresh coverslip."
-          },
-          {
-            "metric": "rate_khz",
-            "label": "Count rate",
-            "yellow": {
-              "max": 20
-            },
-            "red": {
-              "max": 50
-            },
-            "after_s": 4,
-            "message": "The buffer is bright ({rate_khz} kHz): dye or dirt. Use fresh buffer on a fresh coverslip."
-          }
-        ],
-        "timeout_message": "The buffer stayed too bright."
-      },
-      "plots": [
-        "plot_trace",
-        "plot_decays"
-      ],
-      "show": [
-        "rate_khz",
-        "burst_ms"
-      ]
-    },
-    {
-      "id": "dnl",
-      "title": "Uncorrelated light (DNL)",
-      "sample": "Uncorrelated light: room light or a lamp, laser off",
-      "instruction": "Laser off, uncorrelated light on the detectors.",
-      "description": "The TCSPC electronics' differential non-linearity per detector (a Becker & Hickl card's LUT): each micro-time bin's counts over the mean. Measure until every bin has a few hundred counts.",
-      "duration_s": 120,
-      "laser": false,
-      "analysis": "dnl",
-      "params": {
-        "min_counts_per_bin": 100
-      }
-    },
     {
       "id": "g_factor",
       "title": "Green dye (Rh110)",
@@ -278,7 +82,7 @@
               "min": 10
             },
             "after_s": 6,
-            "message": "Little Rh110 signal ({signal_khz} kHz above the buffer): is the drop on and the focus in it? Add dye if needed (aim for 1 nM)."
+            "message": "Little Rh110 signal ({signal_khz} kHz): is the drop on and the focus in it? Add dye if needed (aim for 1 nM)."
           },
           {
             "metric": "cpm_khz",
@@ -419,7 +223,7 @@
               "min": 10
             },
             "after_s": 6,
-            "message": "Little Alexa 647 signal ({signal_khz} kHz above the buffer): is the drop on and the focus in it? Add dye if needed (aim for 1 nM)."
+            "message": "Little Alexa 647 signal ({signal_khz} kHz): is the drop on and the focus in it? Add dye if needed (aim for 1 nM)."
           },
           {
             "metric": "cpm_khz",
@@ -478,6 +282,154 @@
         "cpm_khz",
         "signal_khz"
       ]
+    },
+    {
+      "id": "irf",
+      "title": "IRF (water)",
+      "sample": "Water or a scattering solution (no dye)",
+      "instruction": "Water in the focus, laser as for a routine IRF.",
+      "description": "The instrument responses: one per used detector and PIE window (as many as lasers), each with its dark-count offset subtracted. Judged by shape: width (FWHM), tail (width at 10 %), side peaks (reflections, afterpulsing), and against the reference IRF its peak shift and shape difference.",
+      "duration_s": 30,
+      "laser": true,
+      "analysis": "irf",
+      "params": {},
+      "routine": true,
+      "max_age_h": 24,
+      "button": "IRF",
+      "prepare": [
+        "Put a drop of clean water (no dye) on a fresh coverslip.",
+        "Focus about 10 µm into the drop -- the same place as for samples.",
+        "Press Start. It measures until the IRF is sharp and stable, then stops by itself."
+      ],
+      "until": {
+        "every_s": 2,
+        "min_s": 6,
+        "max_s": 180,
+        "done": [
+          {
+            "metric": "irf_missing",
+            "max": 0,
+            "label": "Detectors without an IRF"
+          },
+          {
+            "metric": "irf_peak_counts",
+            "min": 10000,
+            "label": "Lowest IRF peak (counts)"
+          },
+          {
+            "metric": "irf_fwhm_spread",
+            "max": 0.02,
+            "percent": true,
+            "label": "Widths stable"
+          }
+        ],
+        "timeout_message": "The IRF did not reach the quality in time ({missing}). Refocus into the drop and measure again; if it repeats, call service.",
+        "irf": true,
+        "warn": [
+          {
+            "metric": "burst_ms",
+            "label": "Bursts",
+            "yellow": {
+              "max": 5
+            },
+            "red": {
+              "max": 50
+            },
+            "after_s": 3,
+            "message": "Bursts (dye molecules) in the water: a few are normal; many mean dye or dirt -- use fresh water on a fresh coverslip."
+          },
+          {
+            "metric": "rate_khz",
+            "label": "Count rate",
+            "yellow": {
+              "max": 1000
+            },
+            "red": {
+              "max": 2000
+            },
+            "after_s": 2,
+            "message": "Too bright for an IRF ({rate_khz} kHz): dye in the water? Use clean water on a fresh coverslip."
+          },
+          {
+            "metric": "rate_khz",
+            "label": "Light",
+            "red": {
+              "min": 0.5
+            },
+            "yellow": {
+              "min": 2
+            },
+            "after_s": 8,
+            "message": "Almost no light ({rate_khz} kHz): is the water drop on the objective and the focus in the drop?"
+          }
+        ]
+      },
+      "spec": {
+        "irf/*.fwhm_ns": [
+          0.05,
+          1.0
+        ],
+        "irf/*.fw10_ns": [
+          0.0,
+          3.0
+        ],
+        "irf/*.side_peak": [
+          0.0,
+          0.05
+        ],
+        "irf/*.shift_ns": [
+          -0.3,
+          0.3
+        ],
+        "irf/*.shape_dev": [
+          0.0,
+          0.15
+        ],
+        "irf/_missing.count": [
+          0,
+          0
+        ]
+      },
+      "plots": [
+        "plot_decays",
+        "plot_trace"
+      ],
+      "show": [
+        "irf_fwhm_ns",
+        "rate_khz",
+        "burst_ms"
+      ]
+    },
+    {
+      "id": "background",
+      "title": "Buffer",
+      "sample": "The samples' buffer alone, no dye",
+      "instruction": "The buffer of the samples, same volume and settings.",
+      "description": "The background count rate per detector the corrections subtract.",
+      "duration_s": 60,
+      "laser": true,
+      "analysis": "background",
+      "params": {},
+      "routine": false,
+      "spec": {
+        "background/*.rate_hz": [
+          0,
+          10000
+        ]
+      }
+    },
+    {
+      "id": "dnl",
+      "title": "Uncorrelated light (DNL)",
+      "sample": "Uncorrelated light: room light or a lamp, laser off",
+      "instruction": "Laser off, uncorrelated light on the detectors.",
+      "description": "The TCSPC electronics' differential non-linearity per detector (a Becker & Hickl card's LUT): each micro-time bin's counts over the mean. Measure until every bin has a few hundred counts.",
+      "duration_s": 120,
+      "laser": false,
+      "analysis": "dnl",
+      "params": {
+        "min_counts_per_bin": 100
+      }
     },
     {
       "id": "lifetime_reference",

@@ -7,11 +7,11 @@ the run ends its analysis runs on the run's per-channel micro-time histograms an
 is stored, with the recording's path and the time, in the instrument calibration file
 (``<output>/calibration/instrument_calibration.json``) -- the latest result per step.
 
-Routine references (``routine: true`` steps: IRF, buffer, the reference dye) are the daily
+Routine references (``routine: true`` steps, in their order: green dye, red dye, IRF) are the daily
 check of a mode with ``requires_references`` (Simple). Each is a button that leads the user
 through it: what to put on the stage (``prepare``), Start, a progress bar while the run goes on
 until its quality is good (``until``, :mod:`..live.calibration.reference_watch`), and the result.
-A wrong sample stops the run at once with what to do (dilute, fresh buffer, refocus) and nothing
+A wrong sample shows a yellow or red light with what to do (dilute, fresh water, refocus) and nothing
 is stored; a result counts for ``max_age_h`` and is checked against the step's ``spec``. Start of
 a real measurement waits for all of them in spec -- "All OK" -- unless the user overrides
 (logged). Every routine result is appended to ``<output>/calibration/reference_history.jsonl``
@@ -167,7 +167,8 @@ class CalibrationMixin:
         return True
 
     def buffer_background_khz(self, colour: str | None = None) -> float:
-        """The buffer's rate (kHz) from today's Buffer reference -- of the detectors of *colour*
+        """The buffer's rate (kHz) from today's Buffer reference, when the buffer is a routine
+        reference (it is not by default: the dyes' G and N take all photons) -- of *colour*
         (their labels start with it), else all; 0 without one."""
         step = next((s for s in self.routine_steps() if s.get("analysis") == "background"), None)
         if step is None or self.reference_state(step)[0] != "ok":
@@ -407,7 +408,7 @@ def draw_reference_buttons(app, model, width: float) -> None:
     level, verdict = model.reference_verdict()
     im.text_colored({"ok": _GREEN, "fail": _RED, "due": _AMBER}[level],
                     ("▲ " if level == "fail" else "● ") + verdict)
-    im.set_item_tooltip(tr("IRF, buffer and the reference dye, measured within a day and in "
+    im.set_item_tooltip(tr("Green dye, red dye and IRF, measured within a day and in "
                            "spec, let real measurements start. Out of spec: call service -- the "
                            "reference recordings and calibration/reference_history.jsonl are "
                            "kept for inspection."))

@@ -26,7 +26,9 @@ Open front, in order:
    wizard UI deleted; `live/guided_analysis.py` and the guided-session branch of
    `RecordModel.start` remain -- dead code now, remove with the next session.py change, which
    another agent has uncommitted edits in). References: IRF, Buffer, Green dye (Rh110), Red dye
-   (Alexa 647) -- `routine` steps of `gui/calibration_steps.json`. A button opens a modal popup
+   (Alexa 647) -- `routine` steps of `gui/calibration_steps.json`, in the owner's order: green dye,
+   red dye, IRF; the Buffer is no routine reference (owner: no buffer; G and N take all photons;
+   it stays a Calibration-mode step). A button opens a modal popup
    (emtk Wizard; gui/record_calibration.py ReferenceWizard) with the step's plots, the live values
    (`show`: G factor of the colour's polarisation pair, N, tauD, cpm ...), the done criteria and
    warn lights. Lights (green/yellow/red) never stop the run (owner: "dont stop acq", "there will
