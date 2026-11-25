@@ -3701,57 +3701,26 @@ class RecordApp(ImApp):
             im.set_item_tooltip(tr("Settings: the device, the lasers, sync and inputs, timing, "
                                    "profiles -- in any user mode."))
             im.same_line()
-            # icons only: the bar keeps its width for the count rates (tooltips name them)
-            if im.button("📖##bar_guide"):
-                self.tour.start()
-            im.set_item_tooltip(tr("Guide: a tour that points at each control in turn."))
-            im.same_line()
+            # one icon: the bar keeps its width for the count rates; the window's own menu arranges
+            # the windows
             if im.button("❓##bar_help"):
-                self.help_window.show()
-            im.set_item_tooltip(tr("Help: what every window and control does."))
-            im.same_line()
-            if im.button("🪟##bar_docks_menu"):
-                im.open_popup("##docks_selection_popup")
-            self.form.rects["bar_docks"] = im.get_item_rect()
-            self.form.rects["reset_layout"] = self.form.rects["bar_docks"]
-            im.set_item_tooltip(tr("Show or hide docks; Reset layout puts every window back."))
-            if im.begin_popup("##docks_selection_popup"):
-                if im.selectable(tr("Reset layout")):
+                im.open_popup("##help_popup")
+            self.form.rects["bar_help"] = self.form.rects["reset_layout"] = im.get_item_rect()
+            im.set_item_tooltip(tr("Help, the guided tour, Reset layout."))
+            if im.begin_popup("##help_popup"):
+                if im.selectable(tr("Help") + "##help_open"):
+                    self.help_window.show()
+                    im.close_current_popup()
+                im.set_item_tooltip(tr("What every window and control does."))
+                if im.selectable(tr("Guided tour") + "##help_tour"):
+                    self.tour.start()
+                    im.close_current_popup()
+                im.set_item_tooltip(tr("A tour that points at each control in turn."))
+                if im.selectable(tr("Reset layout") + "##help_reset"):
                     self.reset_layout()
                     self.tour.notify_used("reset_layout")
                     im.close_current_popup()
                 im.set_item_tooltip(tr("Put every window back where the Record tool puts it."))
-                im.separator()
-                im.text_disabled(tr("Visible docks"))
-                im.separator()
-                for key, title, region in DOCKS:
-                    if key in ("acquisition", "laser", "analysis", "rates"):
-                        continue
-                    if region == "main":
-                        continue
-                    shown = self.docks.is_shown(key)
-                    ch, val = im.checkbox(f"{tr(title)}##toggle_dock_{key}", shown)
-                    if ch:
-                        self._user_dock_overrides[key] = val
-                        if val:
-                            self.docks.show(key)
-                            self.docks.focus(key)
-                        else:
-                            self.docks.hide(key)
-                im.separator()
-                im.text_disabled(tr("Workspace plots"))
-                for key, title, region in DOCKS:
-                    if region != "main":
-                        continue
-                    shown = self.docks.is_shown(key)
-                    ch, val = im.checkbox(f"{tr(title)}##toggle_dock_{key}", shown)
-                    if ch:
-                        self._user_dock_overrides[key] = val
-                        if val:
-                            self.docks.show(key)
-                            self.docks.focus(key)
-                        else:
-                            self.docks.hide(key)
                 im.end_popup()
             if getattr(model, "overcount_alert", False) and not getattr(model, "advanced", False):
                 im.same_line()
@@ -3772,13 +3741,13 @@ class RecordApp(ImApp):
             if getattr(model.ui, "requires_references", False) and model.routine_steps():
                 spec_level, spec_text = model.reference_verdict()
             out_of_spec = spec_level == "fail"
-            right = 195.0 + (190.0 if out_of_spec else 0.0)
+            right = 195.0 + (im.calc_text_size("🔧 " + tr("MAINTAIN"))[0] + 24.0 if out_of_spec else 0.0)
             self._count_strip(box[2] - right - 10.0)
             # the global indicators, top right: out of spec, the device dot and the run state badge
             im.same_line()
             im.set_cursor_pos_x(max(im.get_cursor_pos_x(), box[2] - right))
             if out_of_spec:
-                im.button(f"🔧 {tr('NEEDS MAINTENANCE')}##out_of_spec", role="danger")
+                im.button(f"🔧 {tr('MAINTAIN')}##out_of_spec", role="danger")
                 im.set_item_tooltip(spec_text + "\n" + tr("A reference is out of spec: call service. "
                                                           "The results are in Maintenance mode."))
                 self.form.rects["out_of_spec"] = im.get_item_rect()

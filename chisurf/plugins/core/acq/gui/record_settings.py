@@ -442,12 +442,30 @@ class LaserSettingsMixin:
         if not (self.laser_connected and self.laser_applied):
             return False
         try:
+            self._enable_program_heads()
             self.laser.set_emission(True)
         except Exception as exc:  # noqa: BLE001 - outputs are off again
             self.laser_text, self.laser_detail = tr("Emission refused"), str(exc)
             return False
         self._laser_status()
         return True
+
+    def _enable_program_heads(self) -> None:
+        """The heads the program has on, on at the laser too: an output left disabled (a laser
+        off before PhAcq restarted, which forgot it) would leave emission on without light."""
+        try:
+            st = self.laser.state()
+            osc = st.oscillator
+            if osc is None:
+                return
+            want = {int(h["slot"]) for h in (self.laser_program or {}).get("heads") or []
+                    if h.get("enabled", True)}
+            for h in st.heads:
+                if h.slot in want and 0 <= h.output < len(osc.output_enabled) \
+                        and not osc.output_enabled[h.output]:
+                    self.laser.set_head(h.slot, enabled=True)
+        except Exception:  # noqa: BLE001 - a laser that cannot say: emission on as before
+            pass
 
     def _laser_status(self) -> None:
         if not self.laser_connected:

@@ -108,6 +108,12 @@ def draw_laser_cards(app,model,state,width):
         warn = ' ⚠' if near_threshold else ''
         th_tip = (f' ⚠ Near or below the lasing threshold (~{th:.0f} %): output unstable, timing '
                   f'jitter up.' if near_threshold else f' Stable lasing above ~{th:.0f} %.')
+        on=(not laser_state.emission_blocked and head.intensity_pct>0
+            and (laser_state.oscillator is None or head.output<0 or laser_state.oscillator.output_enabled[head.output]))
+        # switched off with its power kept (uncalibrated drive): greyed until On; at 0 % or calibrated
+        # (dragging the µW slider is what switches it on) it stays editable
+        grey=not on and not busy and points is None and head.intensity_pct>0 and not laser_state.emission_blocked
+        if grey:im.begin_disabled()
         if points:
             if slot not in app._head_edits and slot in model.power_targets_uw:
                 app._head_targets[slot]=model.power_targets_uw[slot]
@@ -137,8 +143,7 @@ def draw_laser_cards(app,model,state,width):
                 _confirm_or_apply(app,model,lambda slot=slot,value=value:_set_drive(model,slot,value))
             im.set_item_tooltip('No valid µW calibration: raw drive percentage. Editing the drive does not enable emission. Calibrate this head to use measured µW.'+th_tip)
             if busy:im.end_disabled()
-        on=(not laser_state.emission_blocked and head.intensity_pct>0
-            and (laser_state.oscillator is None or head.output<0 or laser_state.oscillator.output_enabled[head.output]))
+        if grey:im.end_disabled()
         im.same_line()   # the switch on the power's row
         if busy:im.begin_disabled()
         changed,enabled=im.checkbox('On',on)
@@ -148,21 +153,27 @@ def draw_laser_cards(app,model,state,width):
                 target=app._head_targets.get(slot,0.)
                 if points and target>0:_request(model,slot,target)
                 elif points is None and head.intensity_pct>0:
-                    if model.set_shutter('Excitation',True) and model.shutters.get_parameter('reported_excitation')==1:
+                    # no shutter controller (the TimeHarp PC): nothing to confirm open
+                    if model.shutters is None or (model.set_shutter('Excitation',True)
+                                                  and model.shutters.get_parameter('reported_excitation')==1):
                         model.laser.set_head(slot,enabled=True)
-                        model.laser.set_emission(True)
                         model.laser_program=model.laser.capture()
+                        model.laser_emission_on()
                     else:model.power_message='Excitation shutter is not confirmed open; emission was not enabled.'
                 else:model.power_message='Enter a positive calibrated µW target for this head first.'
             else:
-                model.laser.set_head(slot,enabled=False,intensity_pct=0.)
-                remaining=model.laser.state().heads
-                if not any(h.intensity_pct>0 for h in remaining):model.laser_off(user=True)
+                # off keeps the head's power: On brings it back as it was
+                st=model.laser.state()
+                alone=st.oscillator is not None and head.output>=0
+                if alone:model.laser.set_head(slot,enabled=False)
+                others=[h for h in st.heads if h.slot!=slot and h.intensity_pct>0 and h.output>=0
+                        and st.oscillator is not None and st.oscillator.output_enabled[h.output]]
+                if not alone or not others:model.laser_off(user=True)
                 model.laser_program=model.laser.capture()
             model.power_poll(force=True)
         # the last power message (a refused On, a calibration note) is the switch's tooltip,
         # not a paragraph under the cards
-        im.set_item_tooltip('Per-head optical switch. On uses this head’s entered calibrated target; Off sets its drive to zero. Global Laser off remains available while recording.'
+        im.set_item_tooltip('Per-head optical switch. On uses this head’s entered calibrated target (uncalibrated: its drive); Off stops the head and keeps its power for the next On. Global Laser off remains available while recording.'
                             + (f'\n\n{model.power_message}' if model.power_message else ''))
         simple = not model.ui.instrument_detail   # Simple (user_modes.json): the power and On only
         if busy and simple:im.end_disabled()

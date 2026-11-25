@@ -57,3 +57,30 @@ def test_per_head_pulsed_switch_changes_only_that_head(tmp_path):
         assert heads[0].pulsed is False and heads[1].pulsed is True
         assert app.model.laser.state().emission_blocked
     finally:app.close()
+
+
+def test_off_keeps_the_heads_power_and_on_works_without_shutters(tmp_path):
+    """Off stops the head and keeps its drive (greyed); On brings it back as it was -- also on a
+    setup without a shutter controller (the TimeHarp PC), where there is nothing to confirm."""
+    app,ui=make(tmp_path)
+    try:
+        m=app.model
+        m.power_book.records.clear()
+        m.shutters=None
+        ui.draw(3)
+        x,y,w,h=ui.rect('laser_drive_200')
+        ui.drag((x+5,y+h/2),(x+w*.6,y+h/2))
+        drive=m.laser.state().heads[0].intensity_pct
+        assert drive>0
+        ui.draw(2);ui.click('laser_on_200');ui.draw(2)
+        st=m.laser.state()
+        assert not st.emission_blocked and st.oscillator.output_enabled[st.heads[0].output]
+        ui.click('laser_on_200');ui.draw(2)                       # off
+        st=m.laser.state()
+        assert st.heads[0].intensity_pct==drive                   # the power is kept
+        assert not st.oscillator.output_enabled[st.heads[0].output]
+        ui.click('laser_on_200');ui.draw(2)                       # on again, as it was
+        st=m.laser.state()
+        assert st.heads[0].intensity_pct==drive and st.oscillator.output_enabled[st.heads[0].output]
+        assert not st.emission_blocked
+    finally:app.close()

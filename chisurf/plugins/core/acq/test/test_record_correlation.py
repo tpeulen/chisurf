@@ -217,3 +217,24 @@ def test_laser_off_stops_the_driver_and_keeps_the_sync(tmp_path, monkeypatch):
         assert model.laser.state().emission_blocked
     finally:
         model.close()
+
+
+def test_laser_on_restarts_heads_a_restart_forgot(tmp_path, monkeypatch):
+    """A Laser off before PhAcq restarted leaves the head's output disabled on the unit, and the
+    new process does not know it stopped it: Laser on still brings the program's heads back."""
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    try:
+        assert model.connect_instrument_simulator()
+        if not model.laser_applied:
+            model.apply_laser_program()
+        model.laser_emission_on()
+        model.laser_toggle()                       # the user's Laser off: the heads stop
+        model.laser._stopped_outputs = ()          # ... and PhAcq restarts: forgotten
+        assert model.laser_emission_on()
+        st = model.laser.state()
+        want = {h["slot"] for h in model.laser_program["heads"] if h.get("enabled", True)}
+        own = [h.output for h in st.heads if h.output >= 0 and h.slot in want]
+        assert own and all(st.oscillator.output_enabled[k] for k in own)
+    finally:
+        model.close()

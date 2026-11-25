@@ -248,12 +248,12 @@ def test_experiment_modes_json_loaded_and_docks_run_bar_popup(tmp_path):
     ui = Driver(app, SIZE)
     try:
         ui.draw(2)
-        assert "bar_docks" in app.item_rects
-        # Click Docks popup button on run bar
-        ui.click("bar_docks")
+        assert "bar_help" in app.item_rects and "bar_docks" not in app.item_rects
+        # the one help button: Help, the guided tour, Reset layout
+        ui.click("bar_help")
         ui.draw(2)
         strings = " ".join(ui.strings())
-        assert "Visible docks" in strings
+        assert "Guided tour" in strings and "Reset layout" in strings
     finally:
         app.close()
 

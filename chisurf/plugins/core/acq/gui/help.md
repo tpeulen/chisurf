@@ -11,7 +11,7 @@ instrument, TCSPC device, scan, run), **Laser**, **Analysis** (setup, measuremen
 running trace), **Quality** (traffic lights) and one window per plot -- **Histogram** (Point),
 **Image** (Image), **Points** (Image), **Trace** and **Decays**. Drag a title to float or dock a window, drop it on another
 to make tabs, resize from any edge, double-click a title to fold it. The bar on top always holds
-**Start**, **Stop**, the run's state, **Laser off**, **Guide**, **Help** and **Reset layout**. The
+**Start**, **Stop**, the run's state, **Laser off**, the count rates and **❓** (Help, the guided tour, Reset layout); **🔧 MAINTAIN** beside the state when a reference is out of spec. A laser's **On** stops or starts that head and keeps its power. The
 arrangement is kept between sessions.
 Dock accents group **acquisition** (blue), **illumination** (amber), **analysis**
 (violet), and **monitoring** (teal). These are task labels, not safety verdicts.
