@@ -25,6 +25,7 @@
 - 2026-11-25 acq: the live correlation runs on its own thread (tttrlib releases the GIL): the acquisition and analysis never wait for it, skipped batches are counted and shown; a shortest-lag setting (default 1 us) bins photons before correlating -- each curve ~3x cheaper on the instrument PC.
 - 2026-11-25 acq: window stutter on the instrument PC -- files the reference panels read are re-read only on change (stamps kept 0.5 s), the process control computed only when its data changes, the live frame rate backs off to at most half the window thread; the FCS dock is a legend table of every curve (count rate, N, CPM, tauD live; click to show/hide; every combination computed by default).
 - 2026-11-25 acq: alignment view (Instrument setup, Maintenance): rates 30 times a second, running means, a pinned mean to beat (Space), lin/log (L), a tone following the rate (S); the device counters read every 50 ms while it is open.
+- 2026-11-25 acq: Settings: Correlation lists every correlation the setup allows -- the user picks which are computed (default the setup's); laser off also switches the laser's sync outputs off and emission on restores them (Settings: Lasers, on by default).
 ## 2026-11-24
 
 - PRD-163 Phase 2: the Distribution page draws with emtk.implot (PDA residual pair via ResidualPlot; quality box via emtk's new implot.drag_text, 9069079). Also committed a dormant fix: PDA fit-level distributions were never listed (getattr(fit, 'fit')).

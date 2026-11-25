@@ -43,6 +43,7 @@ def test_an_integrated_fcs_run_keeps_its_correlations(tmp_path, monkeypatch):
         model.ui_mode = "advanced"
         model.ui_mode_changed()
         model.corr_combinations = "all"
+        model.corr_selected = None
         model.stop_after, model.duration_s = True, 2.0
         assert model.start()
         assert model.session.correlation_settings["combinations"] == "all"
@@ -123,7 +124,7 @@ def test_the_legend_table_shows_every_curve_and_a_click_toggles_it(tmp_path, mon
     tau = np.logspace(-6, -1, 60)
     curve = {"tau_s": tau, "g": 0.2 / (1 + tau / 3e-4), "count_rate_hz": 100e3, "photons": 1}
     model.snapshot = {"correlations": {"all": curve, "G": curve, "GVV × GVH": curve, "G (1) × R (2)": curve}}
-    assert model.corr_combinations == "all"                    # every curve computed by default
+    assert model.corr_combinations == "setup"                  # the setup's curves by default
     assert model.shown_correlations() == ["GVV × GVH"]          # the pair's cross first
     rows = {r["id"]: r for r in model.correlation_rows()}
     assert abs(rows["G"]["n"] - 5.0) < 0.5 and abs(rows["G"]["cpm"] - 100.0 / rows["G"]["n"]) < 1e-9   # N ~5 from the plateau, CPM = rate / N
@@ -161,3 +162,45 @@ def test_settings_are_saved_as_they_change(tmp_path, monkeypatch):
         assert len(saved) == n0 + 1          # nothing changed: nothing written
     finally:
         app.close()
+
+
+def test_the_user_picks_the_correlations_to_compute(tmp_path, monkeypatch):
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    monkeypatch.setattr(type(model), "_setup_for_correlations", lambda self: SETUP)
+    try:
+        rows = {r["id"]: r for r in model.corr_choice_rows()}
+        assert len(rows) >= 10    # every combination offered (4 inputs: setup curves, each alone, every pair)
+        assert rows["GVV × GVH"]["selected"] and not rows["GVV (4)"]["selected"]   # the setup's set
+        model.toggle_correlation_choice(rows["GVV (4)"])
+        model.toggle_correlation_choice(rows["all"])
+        cs = model.correlation_settings()
+        assert "GVV (4)" in cs["only"] and "all" not in cs["only"] and cs["combinations"] == "all"
+        c = LiveCorrelations(1e-8, SETUP, combinations=cs["combinations"], only=cs["only"])
+        assert set(c.defs) == set(cs["only"])
+        model.corr_preset_changed()
+        assert model.correlation_settings()["only"] is None
+    finally:
+        model.close()
+
+
+def test_laser_off_also_stops_its_sync_and_on_restores_it(tmp_path, monkeypatch):
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    try:
+        assert model.connect_instrument_simulator()
+        assert model.laser_connected and model.laser.state().oscillator is not None
+        if not model.laser_applied:
+            model.apply_laser_program()
+        model.laser_emission_on()
+        before = list(model.laser.state().oscillator.sync_enabled)
+        assert any(before)
+        model.laser_off()
+        assert not any(model.laser.state().oscillator.sync_enabled)       # no sync with the laser off
+        model.laser_emission_on()
+        assert model.laser.state().oscillator.sync_enabled == before        # back as it was
+        model.laser_off_sync_off = False
+        model.laser_off()
+        assert model.laser.state().oscillator.sync_enabled == before        # the setting off: sync stays
+    finally:
+        model.close()

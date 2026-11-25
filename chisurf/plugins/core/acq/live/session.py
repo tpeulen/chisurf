@@ -431,7 +431,7 @@ class RecordSession:
                 self.source.info.macro_clock_s, setup, n_bins=int(cs.get("n_bins", 8)),
                 n_casc=int(cs.get("n_casc", 25)), combinations=str(cs.get("combinations", "setup")),
                 max_lag_fraction=float(cs.get("max_lag_fraction", 0.1)),
-                min_lag_s=float(cs.get("min_lag_s", 1e-6)))
+                min_lag_s=float(cs.get("min_lag_s", 1e-6)), only=cs.get("only"))
         window = float(self.decay_window_s or 0.0)
         if window > 0:
             first, last = int(macro[0]), int(macro[-1])

@@ -2085,7 +2085,18 @@
           "attr": "corr_combinations",
           "label": "Correlations",
           "options_source": "corr_combination_options",
+          "call": "corr_preset_changed",
           "description": "The setup's: every detector (its inputs together), the two detectors' cross-correlation and each polarisation pair's cross-correlation (parallel x perpendicular: free of afterpulsing). Every combination: also each input alone and every pair of inputs -- more curves, more CPU (each costs about as much as the photons it sees). Applies from the next run; the FCS dock picks which to show."
+        },
+        {
+          "type": "custom",
+          "key": "data_table",
+          "description": "Every correlation the setup allows. Click one to compute it or not; a preset above starts again from its set. Each curve costs about as much CPU as the photons it sees.",
+          "options": {"source": "corr_choice_rows", "fit_rows": true, "selection_note": false,
+                      "selected_call": "toggle_correlation_choice", "activated_call": "toggle_correlation_choice",
+                      "highlight_attr": "selected",
+                      "columns": [{"key": "computed", "title": " ", "width": 26},
+                                  {"key": "curve", "title": "Correlation", "width": 260}]}
         },
         {
           "type": "value",

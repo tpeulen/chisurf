@@ -391,12 +391,35 @@ class LaserSettingsMixin:
         self.laser_program = self.laser.capture()
         self._laser_status()
 
+    #: Laser off also switches the laser's sync output off (Settings: Lasers): no sync reaches
+    #: the TCSPC unit while the laser is off; emission on restores the outputs that were on
+    laser_off_sync_off = True
+
     def laser_off(self) -> None:
-        """Block all emission now (never fails)."""
+        """Block all emission now (never fails) -- and, as set, the sync output with it."""
         self._emission_on = False
         if self.laser is not None:
             self.laser.laser_off()
+            if self.laser_off_sync_off:
+                self._sync_outputs(False)
             self._laser_status()
+
+    def _sync_outputs(self, on: bool) -> None:
+        """Switch the laser's sync outputs off (remembering which were on) or back on."""
+        try:
+            osc = self.laser.state().oscillator
+            if osc is None:
+                return
+            if not on:
+                if any(osc.sync_enabled):
+                    self._sync_saved = list(osc.sync_enabled)
+                    self.laser.set_oscillator(sync_enabled=[False] * len(osc.sync_enabled))
+            else:
+                saved = getattr(self, "_sync_saved", None)
+                if saved and not any(osc.sync_enabled):
+                    self.laser.set_oscillator(sync_enabled=list(saved))
+        except Exception:  # noqa: BLE001 - a laser without a sync output, or one that refuses
+            pass
 
     def apply_laser_program(self) -> bool:
         if not self.laser_connected:
@@ -428,6 +451,7 @@ class LaserSettingsMixin:
     def laser_emission_on(self) -> bool:
         if not (self.laser_connected and self.laser_applied):
             return False
+        self._sync_outputs(True)   # the sync the laser had before it was switched off
         try:
             self.laser.set_emission(True)
         except Exception as exc:  # noqa: BLE001 - outputs are off again

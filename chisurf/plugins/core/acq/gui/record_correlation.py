@@ -55,7 +55,9 @@ def curve_metrics(corr: dict) -> dict:
 class CorrelationSettingsMixin:
     """The Record model's correlator settings (mixed into it)."""
 
-    corr_combinations = "all"
+    corr_combinations = "setup"
+    #: the correlations the user picked to compute (Settings: Correlation); None: the preset
+    corr_selected: list | None = None
     #: the curves shown (legend table clicks); None: the default set
     corr_shown: set | None = None
     #: the curve the fit and the numbers line are about (the last one switched on)
@@ -73,8 +75,44 @@ class CorrelationSettingsMixin:
     def corr_min_lag_options(self) -> list:
         return [(0.0, tr("Native (the macro tick)")), (2e-7, "200 ns"), (1e-6, "1 µs"), (1e-5, "10 µs")]
 
+    def _setup_for_correlations(self) -> dict | None:
+        try:
+            return (self.session.experiment.setup if getattr(self, "session", None) is not None
+                    else self.setup_editor_setup())
+        except Exception:  # noqa: BLE001 - no setup: the all-photons curve only
+            return None
+
+    def corr_choice_rows(self) -> list[dict]:
+        """Every correlation the setup allows, and whether it is computed: the Correlation
+        page's table (a click switches one)."""
+        from chisurf.plugins.core.acq.live.fcs import LiveCorrelations
+
+        setup = self._setup_for_correlations()
+        every = list(LiveCorrelations(1e-8, setup, combinations="all").defs)
+        chosen = set(self.corr_selected if self.corr_selected is not None else
+                     LiveCorrelations(1e-8, setup, combinations=self.corr_combinations).defs)
+        return [{"id": k, "curve": k if k != "all" else tr("All (combined)"),
+                 "computed": "✓" if k in chosen else "—", "selected": k in chosen} for k in every]
+
+    def toggle_correlation_choice(self, row) -> None:
+        key = (row or {}).get("id") if isinstance(row, dict) else None
+        if not key:
+            return
+        chosen = [r["id"] for r in self.corr_choice_rows() if r["selected"]]
+        if key in chosen:
+            if len(chosen) > 1:
+                chosen.remove(key)
+        else:
+            chosen.append(key)
+        self.corr_selected = chosen
+
+    def corr_preset_changed(self, _value=None) -> None:
+        """A preset (the setup's, every combination) replaces the pick."""
+        self.corr_selected = None
+
     def correlation_settings(self) -> dict:
-        return {"combinations": str(self.corr_combinations),
+        return {"combinations": "all" if self.corr_selected else str(self.corr_combinations),
+                "only": list(self.corr_selected) if self.corr_selected else None,
                 "min_lag_s": float(self.corr_min_lag_s),
                 "max_lag_fraction": float(self.corr_max_lag_fraction),
                 "n_casc": int(self.corr_n_casc), "n_bins": int(self.corr_n_bins)}

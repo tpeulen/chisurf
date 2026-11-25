@@ -295,7 +295,7 @@ class LiveCorrelations:
 
     def __init__(self, macro_clock_s: float, setup: dict | None, *, n_bins: int = 8,
                  n_casc: int = 25, combinations: str = "setup", max_lag_fraction: float = 0.1,
-                 min_lag_s: float = 0.0):
+                 min_lag_s: float = 0.0, only=None):
         from .setups import channel_names, unwrap
 
         self.macro_clock_s = float(macro_clock_s)
@@ -338,6 +338,9 @@ class LiveCorrelations:
                 for b in inputs[i + 1:]:
                     if frozenset((a, b)) not in have:
                         self.defs.setdefault(f"{label[a]} × {label[b]}", ([a], [b]))
+        if only:   # the user's pick (Settings: Correlation), out of every combination
+            picked = {k: v for k, v in self.defs.items() if k in set(only)}
+            self.defs = picked or {"all": self.defs["all"]}
         self.clear()
 
     def clear(self) -> None:
