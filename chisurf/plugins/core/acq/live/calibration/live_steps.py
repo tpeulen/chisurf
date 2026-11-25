@@ -8,7 +8,11 @@ the run's length, the micro-time resolution and the setup -- and returns the ste
 
 Analyses
 --------
-``irf``            the instrument response per channel: its FWHM (ns) and the histogram
+``irf``            the instrument responses: one per used detector and PIE window (a PIE run
+                   has as many as lasers), each with the dark-count offset subtracted, judged by
+                   its shape -- FWHM, the width at 10 % (the tail), the largest side peak, and
+                   against the reference IRF its peak shift and shape difference -- and kept as
+                   a histogram (:func:`irf_shapes`)
 ``background``     the count rate per channel (Hz): buffer or dark counts
 ``dnl``            uncorrelated light (no sync correlation; a lamp, room light): the
                    differential non-linearity per channel, as a correction table (each bin's
@@ -86,17 +90,113 @@ def _counts(run: dict, chs, window) -> float:
     return total
 
 
+def _width_at(h: np.ndarray, peak: int, level: float) -> float:
+    """Full width (bins) where *h* crosses *level* either side of *peak*, interpolated."""
+    left = peak
+    while left > 0 and h[left] > level:
+        left -= 1
+    right = peak
+    while right < h.size - 1 and h[right] > level:
+        right += 1
+
+    def cross(i_out, i_in):
+        h0, h1 = h[i_out], h[i_in]
+        return float(i_in) if h1 == h0 else i_out + (level - h0) / (h1 - h0) * (i_in - i_out)
+
+    return cross(right, right - 1) - cross(left, left + 1)
+
+
+def _shape(h: np.ndarray, peak: int, half: int) -> np.ndarray:
+    lo, hi = peak - half, peak + half + 1
+    out = np.zeros(2 * half + 1)
+    a, b = max(lo, 0), min(hi, h.size)
+    out[a - lo:b - lo] = h[a:b]
+    total = out.sum()
+    return out / total if total > 0 else out
+
+
+def used_channels(run: dict) -> list[int]:
+    """The setup's detector inputs (all channels with photons when the setup names none)."""
+    from ..setups import unwrap
+
+    chs = sorted({int(c) for d in (unwrap(run.get("setup") or {}).get("detectors") or {}).values()
+                  for c in (d or {}).get("chs") or []})
+    return chs or sorted(c for c, h in _channels(run).items() if h.sum() > 0)
+
+
+def irf_shapes(run: dict, reference: dict | None = None) -> tuple[dict, list[str]]:
+    """Every IRF of the run: per used channel and PIE window (the whole range without windows)
+    ``{label: {...}}``, and the used channels' labels that show no IRF in any window.
+
+    The offset -- dark counts and uncorrelated light, flat over the micro time -- is the window's
+    20th-percentile bin; it is subtracted before the shape is measured. An IRF counts where its
+    peak stands clear of that offset's noise (> 5 sqrt(offset) and > 20 counts). *reference* is
+    an earlier accepted result of this analysis: its histograms give the shift and shape change.
+    """
+    from ..setups import unwrap
+
+    res = float(run.get("micro_res_ns") or 0.0)
+    hists = _channels(run)
+    windows = dict((unwrap(run.get("setup") or {}).get("windows") or {}))
+    out, missing = {}, []
+    for ch in used_channels(run):
+        h = hists.get(ch)
+        found = False
+        if h is not None and h.sum() > 0 and res > 0:
+            spans = {str(k): (int(v[0]), int(v[1])) for k, v in windows.items()} or {"": (0, h.size)}
+            for wname, (lo, hi) in spans.items():
+                part = np.asarray(h[lo:hi], float)
+                if part.size < 8:
+                    continue
+                offset = float(np.percentile(part, 20))
+                y = np.clip(part - offset, 0.0, None)
+                peak = int(np.argmax(y))
+                top = float(y[peak])
+                if top < max(20.0, 5.0 * np.sqrt(offset + 1.0)) or peak in (0, y.size - 1):
+                    continue
+                fwhm = _width_at(y, peak, top / 2.0) * res
+                if fwhm < 1.5 * res:   # one bin above the rest: noise, not a response
+                    continue
+                found = True
+                fw10 = _width_at(y, peak, top / 10.0) * res
+                # side peaks: local maxima beyond 2 FWHM of the main one (reflections, afterpulses)
+                far = max(2, int(round(2 * fwhm / res)))
+                mask = np.ones(y.size, bool)
+                mask[max(0, peak - far):peak + far + 1] = False
+                smooth = np.convolve(y, np.ones(3) / 3.0, mode="same")
+                side = float(smooth[mask].max() / top) if mask.any() else 0.0
+                label = f"{_label(run, ch)} {wname}".strip()
+                row = {"channel": ch, "window": [lo, hi] if wname else None,
+                       "offset_per_bin": offset, "peak_counts": top,
+                       "peak_ns": (lo + peak) * res, "fwhm_ns": fwhm, "fw10_ns": fw10,
+                       "side_peak": side, "shift_ns": None, "shape_dev": None,
+                       "histogram": part.tolist()}
+                ref = (reference or {}).get(label) if isinstance(reference, dict) else None
+                if isinstance(ref, dict) and ref.get("histogram"):
+                    r = np.clip(np.asarray(ref["histogram"], float)
+                                - float(ref.get("offset_per_bin", 0.0)), 0.0, None)
+                    if r.max() > 0:
+                        rpeak = int(np.argmax(r))
+                        row["shift_ns"] = (peak - rpeak) * res
+                        half = max(4, int(round(3 * fw10 / res)))
+                        row["shape_dev"] = float(0.5 * np.abs(_shape(y, peak, half)
+                                                              - _shape(r, rpeak, half)).sum())
+                out[label] = row
+        if not found:
+            missing.append(_label(run, ch))
+    return out, missing
+
+
 @analysis("irf")
 def irf(run: dict, params: dict) -> tuple[dict, str]:
-    res = float(run.get("micro_res_ns") or 0.0)
-    out, parts = {}, []
-    for ch, h in sorted(_channels(run).items()):
-        if h.sum() <= 0:
-            continue
-        fwhm, why = measurements.irf_fwhm_ns(h, res)
-        out[_label(run, ch)] = {"fwhm_ns": fwhm, "detail": why, "histogram": h.tolist()}
-        parts.append(f"{_label(run, ch)} {fwhm:.3f} ns" if fwhm else f"{_label(run, ch)} -")
-    return out, "IRF FWHM: " + ", ".join(parts) if parts else "no photons"
+    out, missing = irf_shapes(run, run.get("reference"))
+    if not out:
+        return {}, "no IRF: " + ", ".join(missing) if missing else "no photons"
+    parts = [f"{k} {v['fwhm_ns']:.3f} ns" for k, v in out.items()]
+    if missing:
+        parts.append("no IRF: " + ", ".join(missing))
+        out["_missing"] = {"count": float(len(missing)), "channels": missing}
+    return out, "IRF FWHM: " + ", ".join(parts)
 
 
 @analysis("background")
@@ -239,4 +339,5 @@ def run_analysis(name: str, run: dict, params: dict | None = None) -> tuple[dict
         return {}, f"analysis failed: {exc}"
 
 
-__all__ = ["ANALYSES", "analysis", "check_spec", "run_analyses", "run_analysis"]
+__all__ = ["ANALYSES", "analysis", "check_spec", "irf_shapes", "run_analyses", "run_analysis",
+           "used_channels"]

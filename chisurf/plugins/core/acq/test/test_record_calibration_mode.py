@@ -105,18 +105,54 @@ def _decay(peak: float) -> np.ndarray:
     return peak * np.exp(-np.clip(t - 2.0, 0, None) / 4.0) * (t >= 2.0) + 1.0
 
 
+def _dye_decays(rate_khz: float, elapsed_s: float) -> dict:
+    """Decays holding rate_khz x elapsed_s photons."""
+    shape = _decay(1.0)
+    return {0: shape * (rate_khz * 1e3 * elapsed_s / shape.sum())}
+
+
+def _watch_until_stop(step, snap, rate_khz, seconds=40):
+    from chisurf.plugins.core.acq.live.calibration.reference_watch import ReferenceWatch
+
+    w = ReferenceWatch(step, 0.08)
+    for k in range(1, seconds // 2):
+        if w.look(snap, _dye_decays(rate_khz, 2.0 * k), elapsed_s=2.0 * k):
+            break
+    return w
+
+
 def test_the_watch_stops_a_too_concentrated_dye_and_says_how_much_to_dilute():
+    step = next(s for s in load_steps() if s["id"] == "g_factor")
+    w = _watch_until_stop(step, _fcs_snap(60.0), rate_khz=600.0)   # 10 kHz per molecule
+    assert w.state == "abort" and w.metrics["dilute"] in (12, 13)   # N 60 -> 5
+    assert f"Dilute {w.metrics['dilute']}×" in w.message
+
+
+def test_an_empty_coverslip_is_not_too_concentrated():
+    """Reflected light (no fluctuation): a tiny correlation reads as thousands of molecules;
+    their brightness, ~0 per molecule, says it is no dye at all."""
+    step = next(s for s in load_steps() if s["id"] == "g_factor")
+    flat = {"correlations": {"G": {"tau_s": np.logspace(-7, 0, 120), "g": np.full(120, 2e-5)}}}
+    w = _watch_until_stop(step, flat, rate_khz=50.0)
+    assert w.state == "abort" and w.message.startswith("No dye molecules seen"), w.message
+    w = _watch_until_stop(step, flat, rate_khz=1.0)   # dark counts only
+    assert w.state == "abort" and w.message.startswith("Almost no dye signal"), w.message
+
+
+def test_too_dilute_needs_dye():
+    step = next(s for s in load_steps() if s["id"] == "g_factor")
+    w = _watch_until_stop(step, _fcs_snap(0.1), rate_khz=4.0)   # 40 kHz per molecule
+    assert w.state == "abort" and w.message.startswith("Too dilute"), w.message
+
+
+def test_the_buffer_background_is_taken_off_the_dye():
     from chisurf.plugins.core.acq.live.calibration.reference_watch import ReferenceWatch
 
     step = next(s for s in load_steps() if s["id"] == "g_factor")
-    w = ReferenceWatch(step, 0.08)
-    stop = False
-    for k in range(1, 6):
-        stop = w.look(_fcs_snap(60.0), {0: _decay(200 * k)}, elapsed_s=2.0 * k)
-        if stop:
-            break
-    assert stop and w.state == "abort" and w.metrics["dilute"] in (12, 13)   # N 60 -> 5
-    assert f"Dilute {w.metrics['dilute']}×" in w.message
+    # 5 molecules at 20 kHz each (100 kHz) on 100 kHz background: the amplitude drops 4x
+    w = ReferenceWatch(step, 0.08, background_khz=100.0)
+    w.look(_fcs_snap(20.0), _dye_decays(200.0, 4.0), elapsed_s=4.0)
+    assert abs(w.metrics["fcs_n"] - 5.0) < 0.6 and abs(w.metrics["cpm_khz"] - 20.0) < 3.0
 
 
 def test_the_watch_measures_until_the_quality_is_good():
@@ -125,7 +161,7 @@ def test_the_watch_measures_until_the_quality_is_good():
     step = next(s for s in load_steps() if s["id"] == "g_factor")
     w = ReferenceWatch(step, 0.08)
     progress, k = [], 0
-    while not w.look(_fcs_snap(5.0), {0: _decay(400 * (k + 1))}, elapsed_s=2.0 * (k + 1)):
+    while not w.look(_fcs_snap(5.0), _dye_decays(100.0, 2.0 * (k + 1)), elapsed_s=2.0 * (k + 1)):
         progress.append(w.progress)
         k += 1
         assert k < 100
@@ -134,19 +170,8 @@ def test_the_watch_measures_until_the_quality_is_good():
     # a stalled stream (the same measured time) adds no look: no false "stable"
     w2 = ReferenceWatch(step, 0.08)
     for _ in range(10):
-        w2.look(_fcs_snap(5.0), {0: _decay(9000)}, elapsed_s=2.0)
+        w2.look(_fcs_snap(5.0), _dye_decays(100.0, 2.0), elapsed_s=2.0)
     assert w2.metrics["fcs_tau_d_spread"] is None
-
-
-def test_too_dilute_needs_a_low_rate_too():
-    from chisurf.plugins.core.acq.live.calibration.reference_watch import ReferenceWatch
-
-    step = next(s for s in load_steps() if s["id"] == "g_factor")
-    for rate_scale, expect in ((1.0, "abort"), (100.0, "running")):
-        w = ReferenceWatch(step, 0.08)
-        for k in range(1, 10):   # N 0.1; the dye's photons spread over 16 s
-            w.look(_fcs_snap(0.1), {0: _decay(1.0) * rate_scale}, elapsed_s=2.0 * k)
-        assert w.state == expect, (rate_scale, w.metrics)
 
 
 def _quick(model):
@@ -219,3 +244,35 @@ def test_simple_mode_waits_for_the_references(tmp_path, monkeypatch):
             assert '"override": true' in history.read_text().splitlines()[-1]
     finally:
         app.close()
+
+
+def test_irf_shapes_per_detector_and_pie_window():
+    """Two lasers (PIE): an IRF in each window of each used detector, the dark-count offset
+    taken off first; a side peak (reflection) and a broadened IRF show against the reference;
+    a used detector with no IRF is named."""
+    from chisurf.plugins.core.acq.live.calibration.live_steps import irf_shapes
+
+    res = 0.016
+    t = np.arange(1000) * res
+
+    def irf(centre, sigma, side=0.0):
+        g = np.exp(-0.5 * ((t - centre) / sigma) ** 2)
+        g += side * np.exp(-0.5 * ((t - centre - 2.5) / sigma) ** 2)
+        return 1e4 * g
+
+    setup = {"detectors": {"G|G": {"chs": [0]}, "R|G": {"chs": [1]}, "X|G": {"chs": [2]}},
+             "windows": {"prompt": [0, 500], "delayed": [500, 1000]}}
+    good = irf(2.0, 0.1) + irf(10.0, 0.1) + 30.0          # offset: 30 dark counts per bin
+    run = {"channel_decays": {0: good, 1: irf(2.0, 0.1, side=0.2) + irf(10.0, 0.1) + 30.0,
+                              2: np.full(1000, 30.0)}, "micro_res_ns": res, "setup": setup}
+    out, missing = irf_shapes(run)
+    assert set(out) == {"G (1) prompt", "G (1) delayed", "R (2) prompt", "R (2) delayed"}
+    assert missing == ["X (3)"]
+    fwhm = 2.3548 * 0.1
+    assert all(abs(r["fwhm_ns"] - fwhm) < 0.02 for r in out.values())
+    assert abs(out["G (1) prompt"]["offset_per_bin"] - 30.0) < 1.0
+    assert out["R (2) prompt"]["side_peak"] > 0.15 and out["G (1) prompt"]["side_peak"] < 0.02
+    broad = {**run, "channel_decays": {0: irf(2.05, 0.2) + irf(10.0, 0.1) + 30.0}}
+    out2, _ = irf_shapes(broad, reference=out)
+    assert out2["G (1) prompt"]["shape_dev"] > 0.15 and abs(out2["G (1) prompt"]["shift_ns"] - 0.05) < 0.02
+    assert out2["G (1) delayed"]["shape_dev"] < 0.05

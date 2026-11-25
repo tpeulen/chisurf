@@ -2926,6 +2926,8 @@ class RecordApp(ImApp):
         self.power_form = FormState()
         self.power_form.custom["power_target_slider"] = self._draw_power_target_slider
         self.wizard = MeasurementWizard(self.model)
+        from chisurf.plugins.core.acq.gui.record_calibration import ReferenceWizard
+        self.reference_wizard = ReferenceWizard(self)
         from chisurf.plugins.core.acq.gui.phacq_settings import SettingsPanel, PhacqSettingsPanel
         self.settings_panel = SettingsPanel(self.model, self)
         self.phacq_settings = self.settings_panel
@@ -4585,6 +4587,11 @@ class RecordApp(ImApp):
             self.wizard.window.show()
             self.wizard.draw(box)
             return  # no interactive controls are drawn behind the modal wizard
+        if self.reference_wizard.open:   # a reference: its popup; the docks behind live, inert
+            self._follow_tour()
+            self._draw_inert_background(box)
+            self.reference_wizard.draw(box)
+            return
         advanced = bool(self.model.advanced)
         if advanced != self._setup_quality_advanced:
             if advanced:

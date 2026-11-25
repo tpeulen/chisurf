@@ -1,12 +1,12 @@
 {
-  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons. prepare: the numbered lines the user reads before Start. until (live/calibration/reference_watch.py): measure until every 'done' criterion holds and min_s passed; an 'abort' criterion (after after_s) stops the run with its message -- the sample is wrong, nothing is stored; max_s without the quality fails with timeout_message. Metrics: elapsed_s, rate_khz, irf_peak_counts, decay_peak_counts, irf_fwhm_ns, irf_fwhm_spread, fcs_n, fcs_tau_d_ms, fcs_tau_d_spread, dilute (messages may use {metric}). A done rule with percent: true shows its value in %. An abort rule's also: a second condition that must be violated too.",
+  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons. prepare: the numbered lines the user reads before Start. until (live/calibration/reference_watch.py): measure until every 'done' criterion holds and min_s passed; an 'abort' criterion (after after_s) stops the run with its message -- the sample is wrong, nothing is stored; max_s without the quality fails with timeout_message. Metrics: elapsed_s, rate_khz, irf_peak_counts, decay_peak_counts, irf_fwhm_ns, irf_fwhm_spread, fcs_n, fcs_tau_d_ms, fcs_tau_d_spread, dilute (messages may use {metric}). A done rule with percent: true shows its value in %. An abort rule's when: conditions that must all hold for it to apply (abort rules are checked in order; the first that applies stops the run). Dye metrics: signal_khz (above the Buffer reference), fcs_n (background-corrected), cpm_khz (signal / N). plots: the docks the reference popup shows (and brings to the front) while it measures. until.irf: the watch measures the IRF shapes (irf_missing, irf_peak_counts, irf_fwhm_ns, irf_fwhm_spread, irf_side_peak, irf_shape_dev); bursts: the live analysis' burst count.",
   "steps": [
     {
       "id": "irf",
       "title": "IRF (water)",
       "sample": "Water or a scattering solution (no dye)",
       "instruction": "Water in the focus, laser as for a routine IRF.",
-      "description": "The instrument response per detector: its FWHM, and the histogram kept for reconvolution fits.",
+      "description": "The instrument responses: one per used detector and PIE window (as many as lasers), each with its dark-count offset subtracted. Judged by shape: width (FWHM), tail (width at 10 %), side peaks (reflections, afterpulsing), and against the reference IRF its peak shift and shape difference.",
       "duration_s": 30,
       "laser": true,
       "analysis": "irf",
@@ -25,18 +25,29 @@
         "max_s": 180,
         "done": [
           {
+            "metric": "irf_missing",
+            "max": 0,
+            "label": "Detectors without an IRF"
+          },
+          {
             "metric": "irf_peak_counts",
             "min": 10000,
-            "label": "Peak counts"
+            "label": "Lowest IRF peak (counts)"
           },
           {
             "metric": "irf_fwhm_spread",
             "max": 0.02,
-            "label": "Width stable",
-            "percent": true
+            "percent": true,
+            "label": "Widths stable"
           }
         ],
         "abort": [
+          {
+            "metric": "bursts",
+            "max": 2,
+            "after_s": 4,
+            "message": "Bursts in the water: it contains fluorescent dye. Use fresh water on a fresh coverslip and measure again."
+          },
           {
             "metric": "rate_khz",
             "max": 2000,
@@ -50,14 +61,39 @@
             "message": "Almost no light ({rate_khz} kHz): check the water drop is on the objective and the focus is in the drop, then measure again."
           }
         ],
-        "timeout_message": "The IRF did not reach the quality in time ({missing}). Refocus into the drop and measure again; if it repeats, call service."
+        "timeout_message": "The IRF did not reach the quality in time ({missing}). Refocus into the drop and measure again; if it repeats, call service.",
+        "irf": true
       },
       "spec": {
         "irf/*.fwhm_ns": [
           0.05,
           1.0
+        ],
+        "irf/*.fw10_ns": [
+          0.0,
+          3.0
+        ],
+        "irf/*.side_peak": [
+          0.0,
+          0.05
+        ],
+        "irf/*.shift_ns": [
+          -0.3,
+          0.3
+        ],
+        "irf/*.shape_dev": [
+          0.0,
+          0.15
+        ],
+        "irf/_missing.count": [
+          0,
+          0
         ]
-      }
+      },
+      "plots": [
+        "plot_decays",
+        "plot_trace"
+      ]
     },
     {
       "id": "background",
@@ -90,13 +126,23 @@
         "done": [],
         "abort": [
           {
+            "metric": "bursts",
+            "max": 2,
+            "after_s": 4,
+            "message": "Bursts in the buffer: it contains fluorescent dye. Use fresh buffer on a fresh coverslip and measure again."
+          },
+          {
             "metric": "rate_khz",
             "max": 50,
             "after_s": 4,
             "message": "The buffer is too bright ({rate_khz} kHz): it contains dye or dirt. Use fresh buffer on a fresh coverslip and measure again."
           }
         ]
-      }
+      },
+      "plots": [
+        "plot_trace",
+        "plot_decays"
+      ]
     },
     {
       "id": "dnl",
@@ -170,36 +216,58 @@
         ],
         "abort": [
           {
-            "metric": "fcs_n",
-            "max": 20,
-            "after_s": 6,
-            "message": "Too concentrated: about {fcs_n} molecules in the focus. Dilute {dilute}× with water (1 part sample, {dilute} parts in total), then measure again."
-          },
-          {
             "metric": "rate_khz",
             "max": 1500,
             "after_s": 3,
             "message": "Too bright ({rate_khz} kHz): the detectors saturate. Dilute 10× with water, then measure again."
           },
           {
-            "metric": "rate_khz",
+            "metric": "signal_khz",
             "min": 3,
-            "after_s": 10,
-            "message": "Almost no dye signal ({rate_khz} kHz): check the drop and the focus, or add dye (aim for 1 nM), then measure again."
+            "after_s": 6,
+            "message": "Almost no dye signal ({signal_khz} kHz above the buffer): is the drop on the coverslip and the focus in the drop? Add dye if needed (aim for 1 nM), then measure again."
+          },
+          {
+            "metric": "cpm_khz",
+            "min": 1,
+            "after_s": 8,
+            "message": "No dye molecules seen: the light ({rate_khz} kHz) does not fluctuate like a dye -- an empty coverslip, a reflection or only buffer. Put the Rh110 drop on, focus about 10 µm into it, then measure again."
+          },
+          {
+            "metric": "fcs_n",
+            "max": 20,
+            "after_s": 6,
+            "when": [
+              {
+                "metric": "cpm_khz",
+                "min": 1
+              },
+              {
+                "metric": "signal_khz",
+                "min": 3
+              }
+            ],
+            "message": "Too concentrated: about {fcs_n} molecules in the focus ({signal_khz} kHz, {cpm_khz} kHz per molecule). Dilute {dilute}× with water (1 part sample, {dilute} parts in total), then measure again."
           },
           {
             "metric": "fcs_n",
             "min": 0.3,
             "after_s": 15,
-            "message": "Too dilute: about {fcs_n} molecules in the focus. Add Rh110 (aim for 1 nM), then measure again.",
-            "also": {
-              "metric": "rate_khz",
-              "max": 30
-            }
+            "when": [
+              {
+                "metric": "cpm_khz",
+                "min": 1
+              }
+            ],
+            "message": "Too dilute: about {fcs_n} molecules in the focus. Add Rh110 (aim for 1 nM), then measure again."
           }
         ],
         "timeout_message": "The correlation did not settle in time ({missing}). Check the focus and measure again; if it repeats, call service."
-      }
+      },
+      "plots": [
+        "plot_correlation",
+        "plot_decays"
+      ]
     },
     {
       "id": "lifetime_reference",

@@ -23,18 +23,19 @@ must add. Where CMC's bundle documents something, this page links it instead of 
 Open front, in order:
 -2. **Simple mode's daily references (2026-11-25, done; verify on hardware):** References panel
    (IRF, Buffer, Ref. dye = Rh110: FCS + lifetime + G factor) from the `routine` steps of
-   `gui/calibration_steps.json`. A button leads the user: `prepare` lines + Start, a progress bar
-   and the quality criteria while it runs until good (`until`, live/calibration/reference_watch.py:
-   IRF peak >= 10k counts and FWHM stable; Rh110 tauD stable + decay peak >= 5k), a wrong sample
-   stops it at once with what to do (too concentrated: "dilute N x" from N/5; too bright; no
-   signal; dirty buffer) and stores nothing; the result is checked against `spec`. A real device's
-   Start waits for all in spec (`user_modes.json` `requires_references`); Override is logged in
-   `<output>/calibration/reference_history.jsonl` (also every stopped and finished reference).
-   All thresholds are guesses: set them from timeharp's first good runs. The simulator's FCS
-   sample at N 60 in realtime gives a slow spurious correlation (generator falls behind), so N
-   reads low there -- real data unaffected; realtime=False gives N right. Results are not yet
-   applied to the analysis (G into the anisotropy); the Rh110 FCS (N, tauD) could feed Setup
-   quality's history.
+   `gui/calibration_steps.json`. A button opens a modal popup (emtk Wizard, as Guided mode's;
+   gui/record_calibration.py ReferenceWizard): prepare + Start, measuring (progress, criteria,
+   the step's `plots` docks drawn inside and brought to the front, IRF table), result. Watch:
+   live/calibration/reference_watch.py. IRF: live_steps.irf_shapes -- one IRF per used detector
+   and PIE window, dark-count offset (20th percentile) subtracted, shape = FWHM, width at 10 %,
+   side peak, and vs the reference IRF (first in-spec IRF, `_irf_reference` in the calibration
+   file) shift and shape difference; bursts in water/buffer abort. Dye: total rate, signal above
+   today's Buffer, background-corrected N and brightness per molecule -- an empty coverslip reads
+   "no dye molecules" (owner hit "too concentrated" on an empty coverslip before this). Start of a
+   real device waits for all in spec; Override logged in calibration/reference_history.jsonl.
+   All thresholds are guesses: set from timeharp's first good runs. The simulator cannot make an
+   IRF (its scatter is flat): IRF limits only testable on hardware. Results not yet applied to
+   the analysis (G, IRF); Rh110 FCS could feed Setup quality.
 -1. **Next asks from the owner (2026-11-24, not started):**
    (a) lifetime histograms in the live view -- proximity ratio vs tau(GG), anisotropy vs tau --
    with PhotonMLE for speed. tttrlib's StreamingBurstAnalyzer has add_mean_microtime /

@@ -160,8 +160,39 @@ class CalibrationMixin:
             return False
         info = self.session.source.info
         colour = str(getattr(self.session.experiment, "donor", "") or "G").split("|", 1)[0] or "G"
-        flow.update(phase="running", watch=ReferenceWatch(step, float(info.micro_res_s) * 1e9, colour))
+        flow.update(phase="running", watch=ReferenceWatch(
+            step, float(info.micro_res_s) * 1e9, colour, setup=self.session.experiment.setup,
+            reference=self.irf_reference() if step.get("analysis") == "irf" else None,
+            background_khz=self.buffer_background_khz()))
         return True
+
+    def buffer_background_khz(self) -> float:
+        """The buffer's total rate (kHz) from today's Buffer reference; 0 without one."""
+        step = next((s for s in self.routine_steps() if s.get("analysis") == "background"), None)
+        if step is None or self.reference_state(step)[0] != "ok":
+            return 0.0
+        rows = (self.calibration_results().get(step["id"]) or {}).get("results") or {}
+        return sum(float(r.get("rate_hz", 0.0)) for r in rows.values() if isinstance(r, dict)) / 1e3
+
+    def irf_reference(self) -> dict | None:
+        """The reference IRFs (label -> shape) new IRFs are compared with: the first IRF that
+        was in spec, kept until the instrument is serviced (Calibration mode resets it)."""
+        return (self.calibration_results().get("_irf_reference") or {}).get("results")
+
+    def irf_rows(self) -> list[dict]:
+        """The popup's IRF table: one row per used detector and PIE window."""
+        watch = (self.ref_flow or {}).get("watch")
+        if watch is None:
+            return []
+        rows = [{"irf": k, "fwhm": f"{r['fwhm_ns']:.3f}", "fw10": f"{r['fw10_ns']:.2f}",
+                 "side": f"{100 * r['side_peak']:.1f}",
+                 "shift": "—" if r["shift_ns"] is None else f"{r['shift_ns']:+.3f}",
+                 "shape": "—" if r["shape_dev"] is None else f"{100 * r['shape_dev']:.0f}",
+                 "peak": f"{r['peak_counts']:,.0f}", "offset": f"{r['offset_per_bin']:.1f}"}
+                for k, r in watch.irfs.items()]
+        rows += [{"irf": f"{name}: no IRF", "fwhm": "—", "fw10": "—", "side": "—", "shift": "—",
+                  "shape": "—", "peak": "0", "offset": "—"} for name in watch.irf_missing]
+        return rows
 
     def ref_flow_cancel(self) -> None:
         """Stop (a running reference: nothing stored) or close."""
@@ -247,6 +278,11 @@ class CalibrationMixin:
         self._calibrating = None
         flow = self.ref_flow if (self.ref_flow or {}).get("step", {}).get("id") == step["id"] else None
         watch = (flow or {}).get("watch")
+        if watch is not None and watch.state == "running":
+            if watch.until.get("done"):   # ended by its time limit, the quality not reached
+                watch.expire()
+            else:                         # a fixed-time reference (buffer): complete
+                watch.state, watch.progress = "done", 1.0
         if watch is not None and watch.state in ("abort", "timeout"):
             # the sample (or the quality) was not right: nothing stored, the user is told why
             self._append_history({"time": datetime.datetime.now().isoformat(timespec="seconds"),
@@ -266,6 +302,7 @@ class CalibrationMixin:
             "elapsed_s": float(snap.get("received_elapsed_s") or snap.get("elapsed_s") or 0.0),
             "micro_res_ns": float(info.micro_res_s) * 1e9,
             "setup": exp.setup, "donor": exp.donor, "acceptor": exp.acceptor,
+            "reference": self.irf_reference(),
         }
         names = step.get("analyses") or step.get("analysis", "")
         results, summary = run_analyses(names, run, step.get("params"))
@@ -280,6 +317,8 @@ class CalibrationMixin:
                   "recording": str(self.saved_path or ""), "duration_s": run["elapsed_s"]}
         everything = self.calibration_results()
         everything[step["id"]] = record
+        if step.get("analysis") == "irf" and not failures and "_irf_reference" not in everything:
+            everything["_irf_reference"] = {"time": record["time"], "results": results}
         path = self._calibration_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(everything, indent=1), encoding="utf-8")
@@ -361,7 +400,7 @@ def draw_reference_buttons(app, model, width: float) -> None:
     in its colour, its last result in the tooltip), and Override -- or, once a button was
     pressed, that reference step by step (:func:`_draw_reference_flow`)."""
     if model.ref_flow is not None:
-        _draw_reference_flow(app, model, width)
+        im.text_disabled(tr("Measuring a reference …"))
         return
     level, verdict = model.reference_verdict()
     im.text_colored({"ok": _GREEN, "fail": _RED, "due": _AMBER}[level],
@@ -399,59 +438,151 @@ def draw_reference_buttons(app, model, width: float) -> None:
                                    "the reference log."))
 
 
-def _draw_reference_flow(app, model, width: float) -> None:
-    """One reference, start to end: what to put on the stage and Start; the progress while it
-    measures (each quality criterion, met or not) and Stop; the result and what to do."""
-    flow = model.ref_flow
-    step = flow["step"]
-    im.text(tr(step.get("title", step["id"])))
-    phase = flow["phase"]
-    if phase == "prepare":
-        for k, line in enumerate(step.get("prepare") or [step.get("instruction", "")]):
-            im.text_wrapped(f"{k + 1}. {tr(line)}")
-        if im.button(f"▶ {tr('Start')}##ref_flow_start", role="success"):
-            model.ref_flow_start()
-        app.form.rects["ref_flow_start"] = im.get_item_rect()
-        im.set_item_tooltip(tr("Measures until the quality is good, then stops by itself."))
-        im.same_line()
-        if im.button(tr("Cancel") + "##ref_flow_cancel"):
-            model.ref_flow_cancel()
-        app.form.rects["ref_flow_cancel"] = im.get_item_rect()
-        return
-    watch = flow.get("watch")
-    if phase == "running":
-        elapsed = float((watch.metrics if watch else {}).get("elapsed_s", 0.0))
-        im.progress_bar(float(watch.progress if watch else 0.0), (max(80.0, width - 8.0), 0.0),
-                        f"{100 * (watch.progress if watch else 0):.0f} %  ·  {elapsed:.0f} s")
-        app.form.rects["ref_flow_progress"] = im.get_item_rect()
+class ReferenceWizard:
+    """The open reference as a popup (emtk's modal :class:`~emtk.Wizard`, as Guided mode's):
+    1 prepare (what to put on the stage; Start), 2 measuring (progress, the quality criteria,
+    the step's plots, the IRF table; Stop), 3 the result and what to do (Measure again,
+    Close). Nothing behind it can be touched while it is open."""
+
+    PHASES = ("prepare", "running", "result")
+
+    def __init__(self, app) -> None:
+        from emtk import Wizard, WizardStep
+        from emtk.view_form import FormState
+
+        self.app, self.model = app, app.model
+        self.form = FormState()
+        self._focused = None
+        self.navigation = Wizard(
+            tr("Reference"),
+            [WizardStep("prepare", tr("Prepare the sample"), ""),
+             WizardStep("running", tr("Measuring"), "", can_next=lambda: (
+                 False, tr("It stops by itself when the quality is good."))),
+             WizardStep("result", tr("Result"), "")],
+            index_source=self._index, on_next=self._next, on_cancel=self._cancel,
+            allow_back=False, size=(1100, 820))
+        self.window = self.navigation.window
+
+    def _index(self) -> int:
+        flow = self.model.ref_flow
+        return self.PHASES.index(flow["phase"]) if flow else 0
+
+    def _next(self):
+        if self.model.ref_flow and self.model.ref_flow["phase"] == "prepare":
+            self.model.ref_flow_start()
+        return False   # the flow moves the index
+
+    def _cancel(self):
+        flow = self.model.ref_flow
+        if flow and flow["phase"] == "running":
+            self.model.ref_flow_cancel()   # Stop: the popup stays, its result says so
+            return False
+        self.model.ref_flow = None
+        return True
+
+    @property
+    def open(self) -> bool:
+        return self.model.ref_flow is not None
+
+    def draw(self, box) -> None:
+        flow = self.model.ref_flow
+        if flow is None:
+            self.window.hide()
+            self._focused = None
+            return
+        step = flow["step"]
+        phase = flow["phase"]
+        nav = self.navigation
+        nav.next_label = f"▶ {tr('Start')}" if phase == "prepare" else tr("Next")
+        nav.cancel_label = {"prepare": tr("Cancel"), "running": f"⏹ {tr('Stop')}",
+                            "result": tr("Close")}[phase]
+        self.window.title = tr(step.get("title", step["id"]))
+        if phase == "running" and self._focused != step["id"]:
+            for key in reversed(step.get("plots") or []):   # the step's displays to the front
+                self.app.focus_dock(key)
+            self._focused = step["id"]
+        self.window.show()
+        self.form.rects.clear()
+        nav.draw(box, self._body)
+        rects = self.app.form.rects
+        rects.update({"ref_flow_start" if phase == "prepare" else "ref_flow_next": nav.rects.get("wizard_next"),
+                      {"prepare": "ref_flow_cancel", "running": "ref_flow_stop",
+                       "result": "ref_flow_done"}[phase]: nav.rects.get("wizard_cancel")})
+        rects.update(self.form.rects)
+
+    # -- the body -----------------------------------------------------------------------------
+    def _body(self, _step) -> None:
+        flow = self.model.ref_flow
+        if flow is None:
+            return
+        step, phase = flow["step"], flow["phase"]
+        width = im.get_content_region_avail()[0]
+        if phase == "prepare":
+            im.text_disabled(tr(step.get("sample", "")))
+            for k, line in enumerate(step.get("prepare") or [step.get("instruction", "")]):
+                im.text_wrapped(f"{k + 1}. {tr(line)}")
+            im.spacing()
+            im.text_wrapped(tr(step.get("description", "")))
+            return
+        watch = flow.get("watch")
+        if phase == "running":
+            elapsed = float((watch.metrics if watch else {}).get("elapsed_s", 0.0))
+            frac = float(watch.progress if watch else 0.0)
+            im.progress_bar(frac, (max(80.0, width - 8.0), 0.0), f"{100 * frac:.0f} %  ·  {elapsed:.0f} s")
+            self.form.rects["ref_flow_progress"] = im.get_item_rect()
+        else:
+            kind = flow.get("kind", "spec")
+            if flow.get("ok"):
+                im.text_colored(_GREEN, "✓ " + tr("In spec"))
+            elif kind == "spec":
+                im.text_colored(_RED, "✗ " + tr("Out of spec — call service"))
+            else:
+                im.text_colored(_AMBER, "▲ " + tr("Not done — fix the sample and measure again"))
+            im.text_wrapped(flow.get("message", ""))
+            if not flow.get("ok"):
+                if im.button(tr("Measure again") + "##ref_flow_again", role="primary"):
+                    self.model.ref_flow_again()
+                self.form.rects["ref_flow_again"] = im.get_item_rect()
         for text, met in (watch.lines() if watch else []):
             if met:
                 im.text_colored(_GREEN, "✓ " + text)
             else:
                 im.text_disabled("○ " + text)
-        if im.button(f"⏹ {tr('Stop')}##ref_flow_stop", role="danger"):
-            model.ref_flow_cancel()
-        app.form.rects["ref_flow_stop"] = im.get_item_rect()
-        im.set_item_tooltip(tr("Stop this reference; nothing is stored."))
-        return
-    # result
-    kind = flow.get("kind", "spec")
-    if flow.get("ok"):
-        im.text_colored(_GREEN, "✓ " + tr("In spec"))
-    elif kind == "spec":
-        im.text_colored(_RED, "✗ " + tr("Out of spec — call service"))
-    else:   # the sample, the quality: the user can fix it
-        im.text_colored(_AMBER, "▲ " + tr("Not done — fix the sample and measure again"))
-    im.text_wrapped(flow.get("message", ""))
-    if not flow.get("ok"):
-        if im.button(tr("Measure again") + "##ref_flow_again", role="primary"):
-            model.ref_flow_again()
-        app.form.rects["ref_flow_again"] = im.get_item_rect()
-        im.same_line()
-    if im.button(tr("Done") + "##ref_flow_done"):
-        model.ref_flow_cancel()
-    app.form.rects["ref_flow_done"] = im.get_item_rect()
+        if watch is not None and watch.until.get("irf"):
+            self._irf_table(width)
+        plots = [k for k in (step.get("plots") or []) if k in _PLOT_DRAWERS]
+        if not plots:
+            return
+        avail = im.get_content_region_avail()[1]
+        each = max(160.0, (avail - 8.0 * len(plots)) / len(plots))
+        for key in plots:
+            im.begin_child(f"ref_plot_{key}", (width, each))
+            getattr(self.app, _PLOT_DRAWERS[key])(None, self.model, self.app.form, width)
+            im.end_child()
+
+    def _irf_table(self, width: float) -> None:
+        from emtk.widgets.data_table import TableBinding, draw_table
+
+        spec = {"type": "custom", "key": "data_table", "options": {
+            "source": "irf_rows", "fit_rows": True, "selection_note": False, "columns": [
+                {"key": "irf", "title": "IRF (detector, window)", "width": 220},
+                {"key": "fwhm", "title": "FWHM ns", "width": 80},
+                {"key": "fw10", "title": "10 % ns", "width": 80},
+                {"key": "side", "title": "Side %", "width": 70},
+                {"key": "shift", "title": "Shift ns", "width": 80},
+                {"key": "shape", "title": "Shape Δ %", "width": 90},
+                {"key": "peak", "title": "Peak", "width": 90},
+                {"key": "offset", "title": "Offset/bin", "width": 90}]}}
+        binding = self.form.tables.get("irf_rows")
+        if binding is None:
+            binding = self.form.tables["irf_rows"] = TableBinding(spec, self.model)
+        draw_table(binding, "irf_rows", width=width)
 
 
-__all__ = ["CALIBRATION_FILE", "HISTORY_FILE", "CalibrationMixin", "draw_calibration_dock",
-           "draw_reference_buttons", "load_steps"]
+#: a step's ``plots`` -> the Record tool's dock drawing
+_PLOT_DRAWERS = {"plot_decays": "_draw_decays", "plot_trace": "_draw_trace",
+                 "plot_correlation": "_draw_correlation_dock"}
+
+
+__all__ = ["CALIBRATION_FILE", "HISTORY_FILE", "CalibrationMixin", "ReferenceWizard",
+           "draw_calibration_dock", "draw_reference_buttons", "load_steps"]
