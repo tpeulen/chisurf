@@ -362,9 +362,26 @@ def test_the_user_picks_the_reference_dye(tmp_path, monkeypatch):
         model.measure_reference("red_dye")
         ui = Driver(app, (1500, 950))
         ui.draw(2)
-        assert "ref_dye" in app.form.rects and "Alexa Fluor 647" in model.ref_flow["step"]["title"]
-        model.set_reference_dye("red_dye", "ATTO 655 (COOH)")
-        assert "ATTO 655" in model.ref_flow["step"]["title"]
+        assert "Alexa Fluor 647" in model.ref_flow["step"]["title"]
+        # any dye in either channel (green and red name the FRET channels): a chip per dye, by
+        # emission wavelength; Rhodamine B (orange) picked by its chip for the red channel
+        from chisurf.plugins.core.acq.gui.record_calibration import step_dyes
+        names = step_dyes(red)
+        assert {"Rhodamine 110", "Rhodamine B", "Alexa Fluor 647"} <= set(names)
+        assert names.index("Rhodamine 110") < names.index("Rhodamine B") < names.index("Alexa Fluor 647")
+        ui.click(f"ref_dye_{names.index('Rhodamine B')}")
+        assert model.ref_flow["step"]["dye_name"] == "Rhodamine B"
+        assert model.ref_flow["step"]["dye_info"]["em_nm"] == 577
     finally:
         model.ref_flow = None
         app.close()
+
+
+def test_a_wavelength_has_its_colour():
+    from chisurf.plugins.core.acq.gui.record_calibration import wavelength_rgb
+
+    green, orange, red = wavelength_rgb(521), wavelength_rgb(600), wavelength_rgb(665)
+    assert green[1] > green[0] and green[1] > green[2]
+    assert orange[0] > 0.9 and 0.5 < orange[1] < 1.0 and orange[2] == 0
+    assert red[0] > 0.9 and red[1] == 0
+    assert wavelength_rgb(None) == (0.45, 0.45, 0.45)

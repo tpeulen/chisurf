@@ -57,6 +57,49 @@ def _dye_entry(name: str) -> dict:
         return {}
 
 
+def step_dyes(step: dict) -> list[str]:
+    """A dye step's choices: its ``dyes``, or with ``"all"`` every organic dye of the database
+    by emission wavelength (blue to red; unknown spectra last)."""
+    dyes = step.get("dyes") or []
+    if dyes != "all":
+        return list(dyes)
+    from chisurf.core.fluorescence import dyes as db
+
+    try:
+        entries = db.reference_dyes().values()
+    except db.ReferenceSourceUnavailable:
+        entries = db._entries_from_package()
+    names = [e["name"] for e in entries if e.get("category", "organic_dye") == "organic_dye"]
+
+    def order(name):
+        spectrum = db.spectral_maxima(name) or {}
+        return (spectrum.get("em_nm") or 10_000, name)
+
+    return sorted(names, key=order)
+
+
+def wavelength_rgb(nm: float | None) -> tuple[float, float, float]:
+    """The colour of light of wavelength *nm* (380-780 nm; the usual piecewise approximation);
+    grey without one."""
+    if not nm:
+        return (0.45, 0.45, 0.45)
+    w = float(nm)
+    if w < 440:
+        r, g, b = -(w - 440) / 60.0, 0.0, 1.0
+    elif w < 490:
+        r, g, b = 0.0, (w - 440) / 50.0, 1.0
+    elif w < 510:
+        r, g, b = 0.0, 1.0, -(w - 510) / 20.0
+    elif w < 580:
+        r, g, b = (w - 510) / 70.0, 1.0, 0.0
+    elif w < 645:
+        r, g, b = 1.0, -(w - 645) / 65.0, 0.0
+    else:
+        r, g, b = 1.0, 0.0, 0.0
+    fade = 1.0 if 420 <= w <= 700 else max(0.3, 1.0 - abs(w - (420 if w < 420 else 700)) / 80.0)
+    return tuple(max(0.0, min(1.0, c * fade)) for c in (r, g, b))
+
+
 class CalibrationMixin:
     """The Calibration dock's model (mixed into the Record tool's model)."""
 
@@ -112,7 +155,7 @@ class CalibrationMixin:
     def reference_dye(self, step: dict) -> str:
         """The dye of a step with ``dyes``: the user's last pick, else the step's default."""
         chosen = (self.calibration_results().get("_dye_choice") or {}).get(step["id"])
-        dyes = list(step.get("dyes") or [])
+        dyes = step_dyes(step)
         return chosen if chosen in dyes else (step.get("dye") or (dyes[0] if dyes else ""))
 
     def set_reference_dye(self, step_id: str, name: str) -> None:
@@ -152,7 +195,10 @@ class CalibrationMixin:
         if tau:
             spec["tail_lifetime/*.tau_ns"] = [round(tau * (1 - tol), 3), round(tau * (1 + tol), 3)]
         out["spec"] = spec
-        out["dye_info"] = {"tau_ns": tau, "d25_um2_s": entry.get("d25_um2_s")}
+        from chisurf.core.fluorescence.dyes import spectral_maxima
+
+        out["dye_info"] = {"tau_ns": tau, "d25_um2_s": entry.get("d25_um2_s"),
+                           **(spectral_maxima(name) or {})}
         return out
 
     def reference_state(self, step: dict) -> tuple[str, str]:
@@ -668,23 +714,47 @@ class ReferenceWizard:
         im.end_child()
 
     def _dye_choice(self, step: dict) -> None:
-        """The reference dye: the step's list; its database lifetime and D beside it."""
-        dyes = list(step["dyes"])
-        name = step.get("dye_name") or dyes[0]
-        im.align_text_to_frame_padding()
+        """The reference dye: one chip per dye, its background the dye's emission colour (a
+        spectral indicator), the chosen one marked; its lifetime, D and spectrum beside."""
+        from chisurf.core.fluorescence.dyes import spectral_maxima
+
+        name = step.get("dye_name")
         im.text(tr("Dye"))
-        im.same_line()
-        im.set_next_item_width(260.0)
-        changed, index = im.combo("##ref_dye", dyes.index(name) if name in dyes else 0, dyes)
-        self.form.rects["ref_dye"] = im.get_item_rect()
-        if changed:
-            self.model.set_reference_dye(step["id"], dyes[index])
+        width = im.get_content_region_avail()[0]
+        x_used = 0.0
+        style = im.get_style()
+        choices = step_dyes(step)
+        shorts = [d.split(" (", 1)[0] for d in choices]
+        for k, dye in enumerate(choices):
+            em = (spectral_maxima(dye) or {}).get("em_nm")
+            short = shorts[k] if shorts.count(shorts[k]) == 1 else dye   # ATTO 655 (NHS) ...
+            r, g, b = wavelength_rgb(em)
+            bright = 0.299 * r + 0.587 * g + 0.114 * b > 0.5
+            chosen = dye == name
+            label = ("● " if chosen else "") + short + (f"  {em:g} nm" if em else "")
+            w = im.calc_text_size(label)[0] + 2 * style.frame_padding[0]
+            if k and x_used + w + style.item_spacing[0] < width:
+                im.same_line()
+                x_used += w + style.item_spacing[0]
+            else:
+                x_used = w
+            scale = 1.0 if chosen else 0.75   # the chosen chip at full colour
+            im.push_style_color(im.Col.BUTTON, (r * scale, g * scale, b * scale, 1.0))
+            im.push_style_color(im.Col.BUTTON_HOVERED, (min(1, r * 1.1 + .1), min(1, g * 1.1 + .1), min(1, b * 1.1 + .1), 1.0))
+            im.push_style_color(im.Col.BUTTON_ACTIVE, (r, g, b, 1.0))
+            im.push_style_color(im.Col.TEXT, (0.05, 0.05, 0.05, 1.0) if bright else (0.97, 0.97, 0.97, 1.0))
+            if im.button(f"{label}##ref_dye_{k}"):
+                self.model.set_reference_dye(step["id"], dye)
+            im.pop_style_color(4)
+            self.form.rects[f"ref_dye_{k}"] = im.get_item_rect()
+            im.set_item_tooltip(dye)
         info = step.get("dye_info") or {}
-        im.same_line()
         tau, d25 = info.get("tau_ns"), info.get("d25_um2_s")
         im.text_disabled("   ".join(x for x in (
+            name or "",
             f"τ {tau:g} ns" if tau else tr("lifetime unknown: not checked"),
-            f"D {d25:g} µm²/s" if d25 else "") if x))
+            f"D {d25:g} µm²/s" if d25 else "",
+            f"abs {info['abs_nm']:g} / em {info['em_nm']:g} nm" if info.get("em_nm") else "") if x))
         im.set_item_tooltip(tr("From ChiSurf's dye database. The measured lifetime must be within "
                                "±{tol:.0f} % of it.").format(tol=100 * float(step.get("lifetime_tolerance", 0.1))))
 
