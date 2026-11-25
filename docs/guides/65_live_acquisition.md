@@ -426,6 +426,15 @@ shape (width, tail, side peaks, shift and shape difference from the reference IR
 (``calibration/reference_history.jsonl``). The steps, limits and texts are
 ``gui/calibration_steps.json``.
 
+**Process control** (Setup quality tab): every tracked quantity -- a dye's brightness, diffusion
+time and focus radius from the Setup quality references; the G factors, dye brightness and IRF
+width from the daily references -- is a Shewhart individuals control chart: centre line and
+sigma (moving range / 1.128) from the earlier references, limits at 3 sigma, the Western
+Electric rules (beyond 3σ, 2 of 3 beyond 2σ, 4 of 5 beyond 1σ, 8 on one side, 6 rising or
+falling) and Cpk against the spec limits. A table gives each chart's centre, σ, latest value, z,
+Cpk and a light (red: beyond 3σ, out of spec or Cpk < 1; yellow: another rule or Cpk < 1.33).
+The quantities, limits and baseline are ``gui/quality_control.json``.
+
 **Calibration mode** measures the reference samples step by step: IRF (water), buffer
 background, uncorrelated light (the TCSPC card's differential non-linearity, a Becker &
 Hickl LUT), the G factor (Rhodamine 110), a reference lifetime, donor only (crosstalk

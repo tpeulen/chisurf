@@ -1,0 +1,15 @@
+{
+  "_comment": "Statistical process control of the instrument's references (live/spc.py): which quantities get a control chart, their spec limits and the baseline. baseline_n: the first references that set the centre line and sigma (phase I); min_n: fewer references than this give no verdict yet. A metric: id, label, unit, source ('setup': the Setup quality references, one series per dye; 'references': the Standard mode's daily references, calibration/reference_history.jsonl, one series per step), field (a dotted path into the record), scale (multiplies the stored value), step (with source 'references'), and its spec: 'spec' [LSL, USL] in the shown unit, or 'spec_rel' [low, high] as fractions of the series' centre line (a tolerance around the value the instrument established). A limit of null is open.",
+  "baseline_n": 8,
+  "min_n": 5,
+  "metrics": [
+    {"id": "cpm", "label": "Brightness", "unit": "kHz/molecule", "source": "setup", "field": "brightness_cps", "scale": 0.001, "spec_rel": [0.75, null]},
+    {"id": "tau_d", "label": "Diffusion time", "unit": "ms", "source": "setup", "field": "tau_diff_s", "scale": 1000.0, "spec_rel": [0.85, 1.15]},
+    {"id": "w0", "label": "Focus radius ω₀", "unit": "nm", "source": "setup", "field": "provenance.w0_nm", "scale": 1.0, "spec_rel": [0.9, 1.1]},
+    {"id": "g_green", "label": "G factor, green", "unit": "", "source": "references", "step": "g_factor", "field": "live.g_factor", "scale": 1.0, "spec": [0.7, 1.4]},
+    {"id": "g_red", "label": "G factor, red", "unit": "", "source": "references", "step": "red_dye", "field": "live.g_factor", "scale": 1.0, "spec": [0.7, 1.4]},
+    {"id": "cpm_green", "label": "Brightness, green dye", "unit": "kHz/molecule", "source": "references", "step": "g_factor", "field": "live.cpm_khz", "scale": 1.0, "spec_rel": [0.75, null]},
+    {"id": "cpm_red", "label": "Brightness, red dye", "unit": "kHz/molecule", "source": "references", "step": "red_dye", "field": "live.cpm_khz", "scale": 1.0, "spec_rel": [0.75, null]},
+    {"id": "irf", "label": "IRF width", "unit": "ns", "source": "references", "step": "irf", "field": "live.irf_fwhm_ns", "scale": 1.0, "spec": [null, 1.0]}
+  ]
+}

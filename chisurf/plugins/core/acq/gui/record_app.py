@@ -3144,6 +3144,78 @@ class RecordApp(ImApp):
 
         return draw
 
+    def _draw_spc(self, qc, width: float) -> None:
+        """Statistical process control of the references: one row and one control chart (an
+        individuals chart, Western Electric rules, Cpk) per tracked quantity and dye or step."""
+        from emtk import implot
+        from emtk.widgets.data_table import TableBinding, draw_table
+
+        series = qc.spc_series()
+        im.text(tr("Process control"))
+        im.set_item_tooltip(tr("Each quantity as a control chart: centre line and sigma from the first "
+                               "references (moving range), limits at 3 sigma; Western Electric rules "
+                               "(beyond 3σ, 2 of 3 beyond 2σ, 4 of 5 beyond 1σ, 8 on one side, 6 rising "
+                               "or falling); Cpk against the spec limits. Red: a point beyond 3σ, out of "
+                               "spec or Cpk < 1; yellow: another rule or Cpk < 1.33. "
+                               "Limits: quality_control.json."))
+        if not series:
+            im.text_disabled(tr("No references yet: the charts fill as references are saved."))
+            return
+        spec = {"type": "custom", "key": "data_table", "options": {
+            "source": "spc_rows", "fit_rows": True, "selection_note": False, "tooltip_key": "why",
+            "columns": [
+                {"key": "metric", "title": "Quantity", "width": 200},
+                {"key": "group", "title": "Dye / step", "width": 90},
+                {"key": "n", "title": "n", "format": "%d", "width": 35},
+                {"key": "cl", "title": "Centre", "width": 75},
+                {"key": "sigma", "title": "σ", "width": 75},
+                {"key": "last", "title": "Latest", "width": 75},
+                {"key": "z", "title": "z", "width": 50},
+                {"key": "cpk", "title": "Cpk", "width": 50},
+                {"key": "status", "title": "State", "width": 60,
+                 "background": {"green": "#24683d", "yellow": "#806523", "red": "#8b3535", "grey": "#4a4a4a"}},
+                {"key": "why", "title": "Why", "width": 220},
+            ]}}
+        binding = self.form.tables.get("spc_rows")
+        if binding is None or binding.model is not qc:
+            binding = self.form.tables["spc_rows"] = TableBinding(spec, qc)
+        draw_table(binding, "spc_rows", width=width)
+        colours = {"cl": (0.30, 0.80, 0.40, 1.0), "limit": (0.95, 0.32, 0.27, 1.0),
+                   "zone": (0.6, 0.6, 0.6, 0.6), "spec": (1.0, 0.72, 0.15, 1.0)}
+        cols = 2
+        cell_w = (width - (cols - 1) * im.get_style().item_spacing[0]) / cols
+        for k, s in enumerate(series):
+            if k % cols:
+                im.same_line()
+            x = np.arange(1, s["n"] + 1, dtype=float)
+            title = f"{s['label']} -- {s['group']}" + (f" ({s['unit']})" if s["unit"] else "")
+            if implot.begin_plot(f"{title}##spc_{s['id']}", (cell_w, 170.0), implot.FLAGS_NO_LEGEND):
+                implot.setup_axes(tr("reference"), "")
+                implot.setup_axis_limits(implot.AXIS_X1, 0.5, max(2.0, s["n"] + 0.5), implot.COND_ALWAYS)
+                cl, sd = s["cl"], s["sigma"]
+                if np.isfinite(cl) and sd and np.isfinite(sd):
+                    implot.set_next_line_style(colours["cl"], 1.5)
+                    implot.plot_inf_lines("CL", [cl], flags=implot.INF_LINES_FLAGS_HORIZONTAL)
+                    implot.set_next_line_style(colours["limit"], 1.5, (6, 4))
+                    implot.plot_inf_lines("±3σ", [cl - 3 * sd, cl + 3 * sd], flags=implot.INF_LINES_FLAGS_HORIZONTAL)
+                    implot.set_next_line_style(colours["zone"], 1.0, (2, 4))
+                    implot.plot_inf_lines("±1σ, ±2σ", [cl - 2 * sd, cl - sd, cl + sd, cl + 2 * sd],
+                                          flags=implot.INF_LINES_FLAGS_HORIZONTAL)
+                limits = [v for v in (s["lsl"], s["usl"]) if v is not None]
+                if limits:
+                    implot.set_next_line_style(colours["spec"], 2.0)
+                    implot.plot_inf_lines("spec", limits, flags=implot.INF_LINES_FLAGS_HORIZONTAL)
+                implot.plot_line("##values", x, s["values"], marker=implot.MARKER_CIRCLE, marker_size=3.0)
+                bad = sorted({i for i, _ in s["violations"]})
+                if bad:
+                    implot.set_next_marker_style(implot.MARKER_CIRCLE, 5.0, colours["limit"])
+                    implot.plot_scatter("rule hit", x[bad], np.asarray(s["values"])[bad])
+                implot.end_plot()
+            self.form.rects[f"spc_{s['id']}"] = im.get_item_rect()
+            im.set_item_tooltip(tr("Green: centre line. Red dashed: ±3σ control limits. Grey dotted: "
+                                   "±1σ, ±2σ. Orange: spec limits. Red points: a rule hit. {why}").format(
+                                       why=s["why"]))
+
     def _draw_setup_quality(self) -> None:
         """The setup's reference dyes: a verdict line, the latest reference per dye as a table,
         the trend over the saved references, and the form for a new reference (folded)."""
@@ -3188,38 +3260,9 @@ class RecordApp(ImApp):
         draw_table(binding, "setup_quality_rows", width=width)
         bottom = im.get_cursor_screen_pos()
         self.form.rects['setup_quality_rows'] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
-        # the trends, always in view: brightness and diffusion time of every dye over the days
-        import datetime as _dt
-
-        def _day(r):
-            try:
-                return _dt.datetime.fromisoformat(str(r.get("timestamp_utc", ""))).timestamp() / 86400.0
-            except ValueError:
-                return float("nan")
-
-        days = np.asarray([_day(r) for r in records], float)
-        unit = tr("days")
-        if days.size:
-            days -= np.nanmin(days)
-            if np.nanmax(days) < 2.0:   # a short history reads in hours
-                days, unit = days * 24.0, tr("hours")
-        half = max(120.0, (width - 8.0) / 2.0)
-        for k, (key, label, scale) in enumerate((("brightness_cps", tr("CPM (kHz)"), 1e-3),
-                                                 ("tau_diff_s", tr("τD (ms)"), 1e3))):
-            if k:
-                im.same_line()
-            if implot.begin_plot(f"##quality_trend_{key}", (half, 160.0), implot.FLAGS_NO_TITLE):
-                implot.setup_axes(unit, label)
-                if len(records) < 2:
-                    implot.setup_axes_limits(0.0, 1.0, 0.0, 1.0, implot.COND_ALWAYS)
-                for dye in dict.fromkeys(r.get("dye", "") for r in records):
-                    idx = [i for i, r in enumerate(records) if r.get("dye") == dye]
-                    implot.plot_line(dye, days[idx],
-                                     np.asarray([float(records[i].get(key, 0)) * scale for i in idx]),
-                                     marker=implot.MARKER_CIRCLE, marker_size=3.0)
-                if len(records) < 2:
-                    implot.plot_text(tr("Save two references to see the trend"), 0.5, 0.5)
-                implot.end_plot()
+        # process control (live/spc.py, quality_control.json): a table of the control charts,
+        # then the charts -- centre line, 1/2/3 sigma, spec limits, the rule hits in red
+        self._draw_spc(qc, width)
         if not im.tree_node_ex(tr("New reference") + "##setup_quality_new", 0):
             if qc.message:
                 im.text_disabled(qc.message)

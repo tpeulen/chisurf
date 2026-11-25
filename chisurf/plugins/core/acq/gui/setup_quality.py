@@ -57,6 +57,16 @@ def compute_confocal_parameters(dye: str, temp_c: float, tau_d_ms: float, s: flo
     return D_T, w0_nm, v_eff_fl
 
 
+def _dotted(record: dict, path: str):
+    """``a.b.c`` in nested dicts; None where a part is missing."""
+    value = record
+    for part in str(path).split("."):
+        if not isinstance(value, dict):
+            return None
+        value = value.get(part)
+    return value
+
+
 class SetupQualityModel:
     def __init__(self, model):
         self.model = model
@@ -206,6 +216,88 @@ class SetupQualityModel:
             ])
         self._rows_cache_key, self._rows_cache = key, rows
         return [dict(row) for row in rows]
+
+    # -- statistical process control (live/spc.py, gui/quality_control.json) ---------------------
+    def spc_series(self) -> list[dict]:
+        """One control chart per tracked quantity and dye (Setup quality references) or step
+        (the daily references): its values over the references, times, and the assessment."""
+        import json as _json
+
+        from chisurf.plugins.core.acq.live.spc import assess
+
+        try:
+            config = _json.loads((Path(__file__).parent / "quality_control.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        setup_records = self.history.records()
+        daily = self._daily_references()
+        out = []
+        for metric in config.get("metrics") or []:
+            if metric.get("source") == "setup":
+                groups: dict[str, list[dict]] = {}
+                for r in setup_records:
+                    groups.setdefault(str(r.get("dye", "")), []).append(r)
+                time_key = "timestamp_utc"
+            else:
+                groups = {metric.get("step", ""): [r for r in daily if r.get("step") == metric.get("step")]}
+                time_key = "time"
+            for group, records in groups.items():
+                pairs = [(r.get(time_key, ""), _dotted(r, metric["field"])) for r in records]
+                pairs = [(t, float(v) * float(metric.get("scale", 1.0))) for t, v in pairs
+                         if isinstance(v, (int, float)) and math.isfinite(v)]
+                if not pairs:
+                    continue
+                values = [v for _, v in pairs]
+                lsl, usl = self._spec(metric, values, int(config.get("baseline_n", 8)))
+                a = assess(values, baseline_n=int(config.get("baseline_n", 8)),
+                           min_n=int(config.get("min_n", 5)), lsl=lsl, usl=usl)
+                out.append({"id": f"{metric['id']}:{group}", "label": metric["label"],
+                            "group": group, "unit": metric.get("unit", ""),
+                            "times": [t for t, _ in pairs], **a})
+        return out
+
+    @staticmethod
+    def _spec(metric: dict, values: list[float], baseline_n: int) -> tuple:
+        if metric.get("spec"):
+            lo, hi = metric["spec"]
+            return lo, hi
+        if metric.get("spec_rel"):
+            centre = statistics.fmean(values[:max(1, min(baseline_n, len(values) - 1))])
+            lo, hi = metric["spec_rel"]
+            return (None if lo is None else lo * centre), (None if hi is None else hi * centre)
+        return None, None
+
+    def _daily_references(self) -> list[dict]:
+        """The Standard mode's finished references (``calibration/reference_history.jsonl``)."""
+        import json as _json
+
+        path = Path(self.model.output_dir) / "calibration" / "reference_history.jsonl"
+        out = []
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            return out
+        for line in lines:
+            try:
+                r = _json.loads(line)
+            except ValueError:
+                continue
+            if r.get("step") and not r.get("stopped") and not r.get("override"):
+                out.append(r)
+        return out
+
+    def spc_rows(self) -> list[dict]:
+        """The control charts as a table: metric, dye or step, n, centre line, sigma, latest,
+        z, Cpk, the rules the latest reference breaks, the light."""
+        rows = []
+        for s in self.spc_series():
+            def f(v, fmt="{:.3g}"):
+                return "—" if v is None or (isinstance(v, float) and not math.isfinite(v)) else fmt.format(v)
+            rows.append({"id": s["id"], "metric": s["label"] + (f" ({s['unit']})" if s["unit"] else ""),
+                         "group": s["group"], "n": s["n"], "cl": f(s["cl"]), "sigma": f(s["sigma"]),
+                         "last": f(s["last"]), "z": f(s["z"], "{:+.1f}"), "cpk": f(s["cpk"], "{:.2f}"),
+                         "status": s["level"], "why": s["why"]})
+        return rows
 
     def table_rows(self) -> list[dict]:
         """One row per reference dye: its latest saved reference and the verdict against the

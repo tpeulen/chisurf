@@ -16,6 +16,7 @@
 - 2026-11-25 acq: reference dye picked from a list (lifetime limit from ChiSurf's dye database +-10 %, remembered); the reference popup fills the window with a 2 x 2 of decays, trace, correlation and bursts, drawn whatever the experiment's docks show.
 - 2026-11-25 acq: any reference dye in either FRET channel (green/red name channels, not colours), shown as chips coloured by emission maximum; dye absorption/emission maxima in chisurf/core/fluorescence/dye_spectra.json (dyes.spectral_maxima).
 - 2026-11-25 acq: reference dyes are data (gui/reference_dyes.json: Rh110, Rh6G, RhB, Rh101, Alexa 647, ATTO 655, each with abs/em maxima, lifetime, solvent and source, verified against vendor sheets, FPbase, Boens 2007); chips show abs/em, coloured by the emission band via CIE 1931; the core dye_spectra.json is withdrawn.
+- 2026-11-25 acq: process control of the references (live/spc.py): Shewhart individuals charts, Western Electric rules and Cpk per tracked quantity (dye brightness, diffusion time, focus radius; G factors, dye brightness, IRF width of the daily references), configured in gui/quality_control.json; the Setup quality tab shows the table and the control charts instead of the two trend plots.
 ## 2026-11-24
 
 - PRD-163 Phase 2: the Distribution page draws with emtk.implot (PDA residual pair via ResidualPlot; quality box via emtk's new implot.drag_text, 9069079). Also committed a dormant fix: PDA fit-level distributions were never listed (getattr(fit, 'fit')).

@@ -50,6 +50,15 @@ result; the reference recordings are kept with the others. Limits and texts are
 `calibration_steps.json`.
 **Help** opens this reference window; **Escape** closes it.
 
+**Process control** (Setup quality tab): every tracked quantity -- a dye's brightness, diffusion
+time and focus radius from the Setup quality references; the G factors, dye brightness and IRF
+width from the daily references -- is a Shewhart individuals control chart: centre line and
+sigma (moving range / 1.128) from the earlier references, limits at 3 sigma, the Western
+Electric rules (beyond 3σ, 2 of 3 beyond 2σ, 4 of 5 beyond 1σ, 8 on one side, 6 rising or
+falling) and Cpk against the spec limits. A table gives each chart's centre, σ, latest value, z,
+Cpk and a light (red: beyond 3σ, out of spec or Cpk < 1; yellow: another rule or Cpk < 1.33).
+The quantities, limits and baseline are `gui/quality_control.json`.
+
 Every connected laser has its own visible name, power control, **On**, **Pulsed**
 and **Calibrate** block. Heads are not hidden behind a color selector. Committing a
 calibrated target performs the power request; there is no second Set button.
