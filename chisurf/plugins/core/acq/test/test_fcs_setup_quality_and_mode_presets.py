@@ -182,7 +182,7 @@ def test_setup_quality_table_layout_pull_from_fcs_and_bounds_alert(tmp_path):
         app.focus_dock('setup_quality')
         ui.draw(3)
         strings = " ".join(ui.strings())
-        assert "🔴" in strings or "MAINTENANCE" in strings
+        assert "Call for maintenance" in strings
         assert "fit bg corrected" not in strings.lower()
         assert "Calibration dye" in strings or "Rh110" in strings
     finally:

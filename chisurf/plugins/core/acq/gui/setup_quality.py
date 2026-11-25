@@ -207,6 +207,30 @@ class SetupQualityModel:
         self._rows_cache_key, self._rows_cache = key, rows
         return [dict(row) for row in rows]
 
+    def table_rows(self) -> list[dict]:
+        """One row per reference dye: its latest saved reference and the verdict against the
+        dye's history (Rh110 and Alexa647 always listed; another dye once it has a record)."""
+        records = self.history.records()
+        dyes = ['Rh110', 'Alexa647'] + sorted({r.get('dye', '') for r in records} - {'Rh110', 'Alexa647', ''})
+        rows = []
+        for dye in dyes:
+            matches = [r for r in records if r.get('dye') == dye]
+            if not matches:
+                rows.append({'dye': dye, 'lifetime_ns': None, 'tau_d_ms': None, 'cpm_khz': None,
+                             'w0_nm': None, 'n': 0, 'status': 'no reference'})
+                continue
+            r = matches[-1]
+            prov = r.get('provenance') or {}
+            verdict = self.history.evaluate(r).get('status', '')
+            status = {'within_reference': 'within', 'recommend_inspection': 'inspect'}.get(
+                verdict, 'first' if len(matches) < 2 else verdict.replace('_', ' '))
+            rows.append({'dye': dye, 'lifetime_ns': prov.get('lifetime_ns'),
+                         'tau_d_ms': r.get('tau_diff_s', 0) * 1e3,
+                         'cpm_khz': r.get('brightness_cps', 0) / 1e3,
+                         'w0_nm': prov.get('w0_nm'), 'n': len(matches), 'status': status,
+                         'when': (r.get('timestamp_utc') or '')[:10]})
+        return rows
+
     def history_graph_data(self):
         """Extract historical calibration metrics across dates for plotting."""
         records = self.history.records()

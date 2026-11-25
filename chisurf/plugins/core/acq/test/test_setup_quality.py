@@ -47,8 +47,9 @@ def test_setup_quality_is_reachable_in_record_app(tmp_path):
         assert 'setup_quality_rows' in app.item_rects
         assert any('Rh110' in text for text in ui.strings())
         assert any('Alexa647' in text for text in ui.strings())
-        assert any('SIMULATION ONLY' in text for text in ui.strings())
-        assert any('entry time' in text for text in ui.strings())
+        assert any('(simulation)' in text for text in ui.strings())
+        # the entry-time note is the Save reference button's tooltip, under New reference
+        assert any('New reference' in text for text in ui.strings())
     finally:app.close()
 
 

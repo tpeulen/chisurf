@@ -3140,59 +3140,85 @@ class RecordApp(ImApp):
         return draw
 
     def _draw_setup_quality(self) -> None:
+        """The setup's reference dyes: a verdict line, the latest reference per dye as a table,
+        the trend over the saved references, and the form for a new reference (folded)."""
         if not self.model.advanced:
             return
-        qc = self.setup_quality
-        if qc.simulated:
-            im.text('SIMULATION ONLY')
+        from emtk import implot
+        from emtk.widgets.data_table import TableBinding, draw_table
 
-        # Check setup quality bounds across days and report call for maintenance
+        qc = self.setup_quality
+        width = self._avail()[0]
+        records = qc.history.records()
         out_of_bounds, reason = qc.check_quality_bounds()
         if out_of_bounds:
-            im.push_style_color(im.Col.TEXT, (0.95, 0.20, 0.15, 1.0))
-            im.text(f"🔴 {tr('SETUP OUT OF QUALITY BOUNDS — CALL FOR MAINTENANCE')}")
-            if reason:
-                im.text_wrapped(reason)
-            im.pop_style_color()
-            im.separator()
-
+            _short_line(f"● {tr('Call for maintenance')}: {reason}", reason, _LIGHT_COLOURS["red"])
+        elif records:
+            _short_line(f"● {tr('Setup within its reference')} ({len(records)} {tr('references')})",
+                        tr("Each dye's latest reference against its own history."),
+                        _LIGHT_COLOURS["green"])
+        else:
+            _short_line(f"○ {tr('No reference yet')}",
+                        tr("Measure a reference dye (FCS), then Save reference under New reference."),
+                        _LIGHT_COLOURS["grey"])
+        if qc.simulated:
+            im.same_line()
+            im.text_disabled(tr("(simulation)"))
+            im.set_item_tooltip(tr("A simulated instrument keeps its references apart from the real one's."))
         top = im.get_cursor_screen_pos()
-        try:
-            for row in qc.quality_rows():
-                im.text(f"{row['dye']}  {row['metric']}: {row['value']}  ({row['status']})")
-        except Exception as exc:
-            im.text(f"Reference history unavailable: {exc}")
+        spec = {"type": "custom", "key": "data_table", "options": {
+            "source": "table_rows", "fit_rows": True, "selection_note": False,
+            "columns": [
+                {"key": "dye", "title": "Dye", "width": 80},
+                {"key": "lifetime_ns", "title": "τ (ns)", "format": "%.2f", "width": 60},
+                {"key": "tau_d_ms", "title": "τD (ms)", "format": "%.3f", "width": 70},
+                {"key": "cpm_khz", "title": "CPM (kHz)", "format": "%.1f", "width": 80},
+                {"key": "w0_nm", "title": "ω₀ (nm)", "format": "%.0f", "width": 65},
+                {"key": "n", "title": "Refs", "format": "%d", "width": 45},
+                {"key": "status", "title": "Status", "width": 90},
+            ]}}
+        binding = self.form.tables.get("setup_quality_rows")
+        if binding is None or binding.model is not qc:
+            binding = self.form.tables["setup_quality_rows"] = TableBinding(spec, qc)
+        draw_table(binding, "setup_quality_rows", width=width)
         bottom = im.get_cursor_screen_pos()
-        self.form.rects['setup_quality_rows'] = (top[0], top[1], self._avail()[0], max(28.0, bottom[1] - top[1]))
-        im.separator()
+        self.form.rects['setup_quality_rows'] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
+        if len(records) >= 2:   # the trend over the days, as soon as there is one
+            import datetime as _dt
 
-        im.text(tr('Calibration of setup (FCS & Dye Library)'))
-        im.text_wrapped(tr('The saved timestamp is the entry time; the measurement time is unknown.'))
+            def _day(r):
+                try:
+                    return _dt.datetime.fromisoformat(str(r.get("timestamp_utc", ""))).timestamp() / 86400.0
+                except ValueError:
+                    return float("nan")
 
-        # Action buttons
+            days = np.asarray([_day(r) for r in records], float)
+            days -= np.nanmin(days)
+            unit = tr("days")
+            if np.nanmax(days) < 2.0:   # a short history reads in hours
+                days, unit = days * 24.0, tr("hours")
+            if implot.begin_plot("##quality_history_plot", (width, 150.0), implot.FLAGS_NO_TITLE):
+                implot.setup_axes(unit, tr("CPM (kHz)"))
+                for dye in dict.fromkeys(r.get("dye", "") for r in records):
+                    idx = [i for i, r in enumerate(records) if r.get("dye") == dye]
+                    implot.plot_line(f"{dye}", days[idx],
+                                     np.asarray([records[i].get("brightness_cps", 0) / 1e3 for i in idx], float),
+                                     marker=implot.MARKER_CIRCLE, marker_size=3.0)
+                implot.end_plot()
+        if not im.tree_node_ex(tr("New reference") + "##setup_quality_new", 0):
+            if qc.message:
+                im.text_disabled(qc.message)
+            return
         if im.button(f"📥 {tr('Pull from live FCS')}"):
             live_fcs = getattr(self, '_latest_fcs_fit', None)
             if live_fcs:
                 qc.pull_from_live_fcs(live_fcs)
-        im.same_line()
-        if im.button(f"📈 {tr('Graph setup quality')}"):
-            self._show_quality_graph = not getattr(self, '_show_quality_graph', False)
+        im.set_item_tooltip(tr("Take τD, κ and the brightness from the running FCS fit."))
         im.same_line()
         if im.button(f"💾 {tr('Save reference')}"):
             qc.save_reference()
-
-        if getattr(self, '_show_quality_graph', False):
-            from emtk import implot
-            dates, cpm_vals, veff_vals, dyes = qc.history_graph_data()
-            if dates:
-                w_avail = self._avail()[0]
-                if implot.begin_plot("##quality_history_plot", (w_avail, 140.0), implot.FLAGS_NO_TITLE):
-                    implot.setup_axes(tr("record #"), tr("CPM (kHz)"))
-                    xs = np.arange(len(cpm_vals), dtype=float)
-                    implot.plot_line(tr("CPM bright (kHz)"), xs, np.asarray(cpm_vals, dtype=float))
-                    implot.end_plot()
-            else:
-                im.text_disabled(tr("No historical records yet to graph."))
+        im.set_item_tooltip(tr("Add this reference to the history. Its time is the entry time "
+                               "(the measurement's own time is not known here)."))
 
         # Form as an aligned ImGui table
         from chisurf.plugins.core.acq.gui.setup_quality import REFERENCE_DYES, compute_confocal_parameters
@@ -3301,7 +3327,8 @@ class RecordApp(ImApp):
             im.end_table()
 
         if qc.message:
-            im.text_wrapped(qc.message)
+            im.text_disabled(qc.message)
+        im.tree_pop()
 
     @staticmethod
     def _load_experiment_modes() -> dict:
