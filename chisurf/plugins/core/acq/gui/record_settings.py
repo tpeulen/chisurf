@@ -395,12 +395,15 @@ class LaserSettingsMixin:
     #: the TCSPC unit while the laser is off; emission on restores the outputs that were on
     laser_off_sync_off = True
 
-    def laser_off(self) -> None:
-        """Block all emission now (never fails) -- and, as set, the sync output with it."""
+    def laser_off(self, stop_sync: bool = False) -> None:
+        """Block all emission now (never fails). *stop_sync*: the user switched the laser off
+        (the laser button, the last head off, a Standard run's end) -- then, as set, its sync
+        output goes off too. The safety stops (loading settings, power control) leave the sync
+        alone: they keep the program as it is."""
         self._emission_on = False
         if self.laser is not None:
             self.laser.laser_off()
-            if self.laser_off_sync_off:
+            if stop_sync and self.laser_off_sync_off:
                 self._sync_outputs(False)
             self._laser_status()
 
@@ -437,7 +440,7 @@ class LaserSettingsMixin:
     def laser_toggle(self) -> bool:
         """The laser button: emission off while it emits, else on (after Apply, as Emission on)."""
         if self._emission_on:
-            self.laser_off()
+            self.laser_off(stop_sync=True)
             return True
         return self.laser_emission_on()
 

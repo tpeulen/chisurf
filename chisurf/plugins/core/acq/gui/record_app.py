@@ -1070,7 +1070,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
         if start and reference is not None and not reference.get("laser", True):
             return   # dark counts: the reference set the laser off
         if not start:
-            self.laser_off()
+            self.laser_off(stop_sync=True)
         elif not self._emission_on:
             if not self.laser_applied:
                 self.apply_laser_program()

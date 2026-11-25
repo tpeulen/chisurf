@@ -157,7 +157,7 @@ def draw_laser_cards(app,model,state,width):
             else:
                 model.laser.set_head(slot,enabled=False,intensity_pct=0.)
                 remaining=model.laser.state().heads
-                if not any(h.intensity_pct>0 for h in remaining):model.laser_off()
+                if not any(h.intensity_pct>0 for h in remaining):model.laser_off(stop_sync=True)
                 model.laser_program=model.laser.capture()
             model.power_poll(force=True)
         # the last power message (a refused On, a calibration note) is the switch's tooltip,
