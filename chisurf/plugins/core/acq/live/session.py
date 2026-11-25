@@ -120,6 +120,8 @@ def quality_record(qc: dict) -> dict:
 
 #: The span the per-input count rates are taken over (s): the last second, as a rate meter.
 RATE_WINDOW_S = 1.0
+#: the step of the detected rate that decides the smFRET limit (s)
+RATE_STEP_S = 0.25
 
 class RecordSession:
     """A source, a live burst analysis and a recording, run in one worker thread.
@@ -207,6 +209,18 @@ class RecordSession:
         self.analysis_restarts: list[float] = []
         #: PIE: the per-input lifetime/anisotropy histograms beside the run's (live.lifetime)
         self.lifetimes = self._make_lifetimes()
+        #: the smFRET limit (detected photons/s, all detectors): above it the burst selection is
+        #: no single-molecule analysis any more and the costliest part of the live analysis --
+        #: it pauses (trace, FCS, decays and rates go on) until the rate is back below 80 %; the
+        #: trace's bins grow meanwhile. None: never paused. Set by the model before start.
+        self.burst_max_rate_hz: float | None = None
+        #: the rate the decision uses (photons/s over the last RATE_STEP_S), and the pause state
+        self.detected_rate_hz = 0.0
+        self.bursts_paused = False
+        #: (start, end) s of the run with the burst selection paused (end None: still paused)
+        self.burst_pauses: list[list] = []
+        self._rate_acc = [0, None]   # photons, first tick of the current rate step
+        self._trace_user = (float(trace_window_s), float(trace_bin_s))
         self._analysis = None
         self._last_snapshot = self.analyzer.snapshot()
         self._stop = threading.Event()
@@ -263,6 +277,8 @@ class RecordSession:
 
     def set_trace(self, window_s: float, bin_s: float) -> None:
         """Change the running trace's span and bin width (it starts over)."""
+        self._trace_user = (float(window_s), float(bin_s))
+        bin_s = float(bin_s) * self._trace_coarsening()
         if self.trace is not None:
             # Never wait on a stalled analyzer from the UI. The worker applies the
             # most recent request immediately before its next batch.
@@ -300,12 +316,67 @@ class RecordSession:
         elapsed = (int(last) - int(first)) * clock if first is not None and last is not None else 0.0
         self.analysis_restarts.append(round(float(elapsed), 3))
 
+    def _trace_coarsening(self) -> float:
+        """How much coarser the trace's bins are than set: 1, 10 above the smFRET limit, 100
+        above ten times it -- fewer bins to fill and draw while the rate is high."""
+        limit = self.burst_max_rate_hz
+        if not self.bursts_paused or not limit:
+            return 1.0
+        return 100.0 if self.detected_rate_hz > 10.0 * limit else 10.0
+
+    def _watch_rate(self, macro) -> None:
+        """The detected rate over steps of RATE_STEP_S; across the smFRET limit the burst
+        selection pauses (above) or resumes (below 80 %), and the trace's bins follow."""
+        if len(macro) == 0:
+            return
+        clock = float(self.source.info.macro_clock_s)
+        acc = self._rate_acc
+        if acc[1] is None:
+            acc[1] = int(macro[0])
+        acc[0] += len(macro)
+        span = (int(macro[-1]) - acc[1]) * clock
+        if span < RATE_STEP_S:
+            return
+        self.detected_rate_hz = acc[0] / span
+        self._rate_acc = [0, int(macro[-1])]
+        limit = self.burst_max_rate_hz
+        if not limit:
+            return
+        coarse = self._trace_coarsening()
+        now = self._elapsed_received()
+        if not self.bursts_paused and self.detected_rate_hz > limit:
+            self.bursts_paused = True
+            self.burst_pauses.append([round(now, 3), None])
+            self._analysis_gap = True   # the run's bursts miss the paused span (the PTU has it)
+        elif self.bursts_paused and self.detected_rate_hz < 0.8 * limit:
+            self.bursts_paused = False
+            self.burst_pauses[-1][1] = round(now, 3)
+        if self.trace is not None and self._trace_coarsening() != coarse:
+            window, bin_s = self._trace_user
+            self.trace.configure(window, bin_s * self._trace_coarsening())
+
+    def _elapsed_received(self) -> float:
+        count, first, last = self._received
+        clock = float(self.source.info.macro_clock_s)
+        return (int(last) - int(first)) * clock if first is not None and last is not None else 0.0
+
+    def burst_pause_text(self) -> str:
+        """What the view says while the burst selection is paused ('' otherwise)."""
+        if not self.bursts_paused:
+            return ""
+        return (f"Burst selection paused: {self.detected_rate_hz / 1e3:.0f} kHz is above the smFRET "
+                f"limit of {self.burst_max_rate_hz / 1e3:.0f} kHz -- trace, FCS and rates only "
+                f"(trace bins x{self._trace_coarsening():.0f}); the recording has every photon")
+
     def _push(self, batch) -> None:
-        """Feed one batch to the live analysis (called under the lock): photons only."""
+        """Feed one batch to the live analysis (called under the lock): photons only. Above
+        the smFRET limit the burst selection and the per-burst lifetimes are left out."""
         photons = batch.photons()
-        self.analyzer.push_np(photons.macro, photons.micro, photons.channel.astype(np.int32))
-        if getattr(self, "lifetimes", None) is not None:
-            self.lifetimes.push(photons.macro, photons.micro, photons.channel)
+        self._watch_rate(photons.macro)
+        if not self.bursts_paused:
+            self.analyzer.push_np(photons.macro, photons.micro, photons.channel.astype(np.int32))
+            if getattr(self, "lifetimes", None) is not None:
+                self.lifetimes.push(photons.macro, photons.micro, photons.channel)
         if self.trace is not None:
             self.trace.push(photons.macro, photons.micro, photons.channel)
         self._count_seconds(photons.macro, self.source.info.macro_clock_s)
@@ -891,6 +962,10 @@ class RecordSession:
                 snap["channel_rate_hists"], snap["channel_rate_span_s"] = rate_hists, span
                 if self.analysis_restarts:
                     snap["analysis_restarted_s"] = self.analysis_restarts[-1]
+                snap["detected_rate_hz"] = float(self.detected_rate_hz)
+                if self.bursts_paused:
+                    snap["bursts_paused"] = True
+                    snap.setdefault("analysis_warning", self.burst_pause_text())
                 if getattr(self, "lifetimes", None) is not None:
                     # PR / anisotropy vs the bursts' mean arrival time, beside the run's own
                     snap["histograms"] = {**(snap.get("histograms") or {}),

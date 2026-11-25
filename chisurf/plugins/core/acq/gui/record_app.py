@@ -182,6 +182,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
         # -- the running smFRET trace: the last trace_window_s seconds in trace_bin_ms bins
         self.trace_window_s = 1.0
         self.trace_bin_ms = 1.0
+        #: the smFRET limit: above this detected rate (kHz, all detectors) the live burst
+        #: selection pauses (trace, FCS, rates go on); 0: never
+        self.burst_max_rate_khz = 500.0
         # -- realism of the simulated measurement (live.realism): Realistic unless chosen otherwise
         self.realism_preset = "realistic"
         self._set_realism(REALISTIC)
@@ -1431,6 +1434,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
             **session_options,
         )
         self.session.correlation_settings = self.correlation_settings()
+        self.session.burst_max_rate_hz = float(self.burst_max_rate_khz or 0.0) * 1e3 or None
         try:
             self.session.start()
         except OSError as exc:
@@ -1477,6 +1481,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
             trace_bin_s=float(self.trace_bin_ms) / 1e3,
         )
         self.session.correlation_settings = self.correlation_settings()
+        self.session.burst_max_rate_hz = float(self.burst_max_rate_khz or 0.0) * 1e3 or None
         try:
             self.session.start()
         except OSError as exc:
@@ -4838,6 +4843,7 @@ class RecordApp(ImApp):
             "corr_combinations",
             "corr_selected",
             "laser_off_keeps_sync",
+            "burst_max_rate_khz",
             "corr_max_lag_fraction",
             "corr_min_lag_s",
             "corr_n_casc",

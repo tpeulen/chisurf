@@ -961,6 +961,22 @@
           }
         },
         {
+          "type": "value",
+          "attr": "burst_max_rate_khz",
+          "label": "smFRET limit (kHz)",
+          "kind": "float",
+          "minimum": 0.0,
+          "maximum": 100000.0,
+          "step": 50.0,
+          "decimals": 0,
+          "style": "spin",
+          "description": "Above this detected count rate (all detectors) the sample is too bright for single molecules: the live burst selection pauses -- the costliest part of the analysis, so the window stays responsive -- and only the trace (coarser bins), FCS, decays and count rates go on; it resumes below 80 %. The recording keeps every photon. 0: never pause.",
+          "hidden_when": {
+            "attr": "mode",
+            "not_equals": "point"
+          }
+        },
+        {
           "type": "panel",
           "title": "Running trace",
           "collapsible": true,
