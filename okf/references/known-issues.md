@@ -4,6 +4,14 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## acq survey screenshot test races the simulated survey (found 2026-11-25)
+
+`chisurf/plugins/core/acq/test/test_record_survey.py::test_the_survey_on_screen` asserts a
+mid-run survey text (`'Tile' in model.survey_text`), but the simulated 4 x 4 survey sometimes
+finishes before the check ("Survey area done: 16 tile(s) ..."). Fails about one run in three,
+alone or in the suite, independent of the code under change. Fix: hold the survey (or the
+source) at a known tile before asserting the mid-run state, rather than racing it.
+
 ## Uncommitted work held back after the 2026-11-24 targeted commits (found 2026-11-24)
 
 The shared tree's other-session work was split into tested units and committed on 2026-11-24
