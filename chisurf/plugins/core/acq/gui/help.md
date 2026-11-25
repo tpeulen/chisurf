@@ -69,6 +69,14 @@ detector and PIE window (GG, GR, RG, RR), each detector's dark rate, the LUT dev
 crosstalk, G factors, lifetimes -- one table, the worst first; hover a row for its series,
 select it for its control chart. Out of spec: **OUT OF SPEC** top right, beside the state badge.
 
+**Alignment** (Instrument setup and Maintenance: **🎯 Align** in the run bar) shows only the
+count rates, 30 times a second, for turning screws: one big row per detector with the rate
+now, its running mean (1 s) and how far above or below a pinned mean it is (green / red); the
+rates of the last 30 s as a trace. **Space** pins the means (the rate to beat), **C** clears,
+**L** switches the trace between log and lin, **S** switches a tone whose pitch follows the
+selected detector's rate (click a detector), **Esc** closes. The device's rate counters are
+read every 50 ms while it is open; no acquisition is needed.
+
 **Correlation** (Settings): the live correlator -- the setup's curves (every detector, their
 cross, each polarisation pair's cross) or every combination of inputs; the longest lag as a
 fraction of the run (default a tenth: near the run's length G(tau) turns up for lack of photon

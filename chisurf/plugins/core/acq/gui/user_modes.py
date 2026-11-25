@@ -36,6 +36,7 @@ class UserMode:
     badge: str = ""
     requires_references: bool = False
     requires_operator: bool = False
+    alignment: bool = False
 
 
 @lru_cache(maxsize=4)

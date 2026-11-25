@@ -45,6 +45,7 @@ from chisurf.plugins.core.acq.gui.record_test_mode import TestModeMixin
 from chisurf.plugins.core.acq.gui.record_calibration import CalibrationMixin
 from chisurf.plugins.core.acq.gui.record_people import SessionNamesMixin
 from chisurf.plugins.core.acq.gui.record_correlation import CorrelationSettingsMixin
+from chisurf.plugins.core.acq.gui.record_alignment import AlignmentMixin
 from chisurf.plugins.core.acq.gui.refreshed import holds_hardware
 from chisurf.plugins.core.acq.gui.record_survey import SurveyMixin, draw_survey_map
 from chisurf.plugins.core.acq.gui.record_windows import WindowCheckMixin
@@ -116,7 +117,7 @@ def _workspace(kind: str) -> list[Any]:
     return workspace_datasets(kind)
 
 
-class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, SurveyMixin, WindowCheckMixin,
+class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, SurveyMixin, WindowCheckMixin,
                   TestModeMixin, CalibrationMixin):
     """The state behind ``record.view.json``.
 
@@ -671,7 +672,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AveragePowerMixin
         if self.device is None:
             return
         now = time.monotonic()
-        if not force and now - self._rates_at < 1.0:
+        if not force and now - self._rates_at < self.rates_interval_s():   # 50 ms while aligning
             return
         self._rates_at = now
         try:
@@ -3069,7 +3070,11 @@ class RecordApp(ImApp):
     def next_frame_in(self) -> float | None:
         """When the window draws next without input: at the live rate while a run goes on, at
         the camera's while its preview is on screen, else a few times a second."""
-        if self.model.running:
+        if self.model.alignment_open:   # alignment: snappy, 30 frames a second
+            from chisurf.plugins.core.acq.gui.record_alignment import FRAME_S
+
+            own = FRAME_S
+        elif self.model.running:
             own = LIVE_FRAME_INTERVAL_S
         elif self.video.preview_visible and getattr(self.video, "_connected", False):
             own = VIDEO_FRAME_INTERVAL_S
@@ -3078,7 +3083,8 @@ class RecordApp(ImApp):
         # a slow PC: wait at least as long as the last frame took, so drawing takes at most
         # half the window thread -- the acquisition's threads and the user's input get the rest
         # (back-to-back 100 ms frames on the instrument PC made the window stutter)
-        own = max(own, 2.0 * float(getattr(self, "_frame_cost_s", 0.0)))
+        if not self.model.alignment_open:   # (the alignment view is cheap: it keeps its 30/s)
+            own = max(own, 2.0 * float(getattr(self, "_frame_cost_s", 0.0)))
         # counted from the start of the last frame, so the rate holds whatever a frame costs
         own = max(0.0, own - (time.monotonic() - getattr(self, "_frame_started", 0.0)))
         ui = super().next_frame_in()
@@ -3677,6 +3683,14 @@ class RecordApp(ImApp):
                 self.form.rects["bar_ui_mode"] = im.get_item_rect()
                 im.set_item_tooltip(tr("User mode: Standard (routine measurements, daily references), Advanced (full hardware & settings), Instrument setup (nothing stored), Calibration (reference samples)."))
             im.same_line()
+            if getattr(model.ui, "alignment", False):
+                if im.button(f"🎯 {tr('Align')}##bar_align", role="primary"):
+                    model.open_alignment()
+                self.form.rects["bar_align"] = im.get_item_rect()
+                im.set_item_tooltip(tr("The count rates for aligning, 30 times a second: big numbers, "
+                                       "their means, a mean to beat (Space), lin/log (L), a tone "
+                                       "following the rate (S)."))
+                im.same_line()
             # the Settings menu in any mode: Simple keeps it away until it is asked for
             if im.button("⚙##bar_settings"):
                 self.open_settings()
@@ -4701,6 +4715,12 @@ class RecordApp(ImApp):
                         self.model.cancel_power_change()
                 dialogs.confirm(tr('Change laser power?'), self.model.power_change_warning, on_answer=answered)
             dialogs.draw(box)
+            return
+        if self.model.alignment_open:
+            # alignment: only its own view, 30 times a second -- the docks wait
+            from chisurf.plugins.core.acq.gui.record_alignment import draw_alignment
+
+            draw_alignment(self, self.model, box)
             return
         if self.reference_wizard.open:
             # a reference: its popup, which draws the step's plots itself, on the dimmed
