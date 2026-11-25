@@ -160,7 +160,7 @@ class SettingsPanel:
                 "kind": str(getattr(m, "laser_kind", "auto")),
                 "address": str(getattr(m, "laser_address", "") or ""),
                 "connected": bool(m.laser_connected),
-                "off_stops_sync": bool(getattr(m, "laser_off_sync_off", True)),
+                "off_stops_sync": bool(getattr(m, "laser_off_stops_sync", False)),
             },
             "device": dev,
             "sync": sync,
@@ -184,7 +184,7 @@ class SettingsPanel:
         # 0. Lasers (the chooser's scalars: which laser system this session drives)
         lasers = data.get("lasers", {})
         if isinstance(lasers, dict) and "off_stops_sync" in lasers:
-            m.laser_off_sync_off = bool(lasers["off_stops_sync"])
+            m.laser_off_stops_sync = bool(lasers["off_stops_sync"])
         if isinstance(lasers, dict) and "kind" in lasers:
             kind = str(lasers["kind"])
             address = str(lasers.get("address", "") or "")

@@ -4865,7 +4865,7 @@ class RecordApp(ImApp):
             # the live correlator (Settings: Correlation) and the simulated FCS sample
             "corr_combinations",
             "corr_selected",
-            "laser_off_sync_off",
+            "laser_off_stops_sync",
             "corr_max_lag_fraction",
             "corr_min_lag_s",
             "corr_n_casc",

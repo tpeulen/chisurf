@@ -391,10 +391,12 @@ class LaserSettingsMixin:
         self.laser_program = self.laser.capture()
         self._laser_status()
 
-    #: Laser off also switches the sync of the laser's own heads off (Settings: Lasers): only the
-    #: sequencer outputs that trigger its heads -- an output that triggers a dependent laser keeps
-    #: its sync; emission on restores the outputs that were on
-    laser_off_sync_off = True
+    #: Laser off also switches the sync of the laser's own heads off (Settings: Lasers). OFF by
+    #: default: on a setup whose laser driver's sync out triggers another laser (the instrument
+    #: PC: Sepia -> driver -> sync out -> second laser) the sync must run constantly and the
+    #: laser switch on and off by itself. Renamed from laser_off_sync_off, so an autosaved "on"
+    #: of the first version is not taken over.
+    laser_off_stops_sync = False
 
     def laser_off(self, stop_sync: bool = False) -> None:
         """Block all emission now (never fails). *stop_sync*: the user switched the laser off
@@ -404,7 +406,7 @@ class LaserSettingsMixin:
         self._emission_on = False
         if self.laser is not None:
             self.laser.laser_off()
-            if stop_sync and self.laser_off_sync_off:
+            if stop_sync and self.laser_off_stops_sync:
                 self._sync_outputs(False)
             self._laser_status()
 
