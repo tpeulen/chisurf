@@ -3435,12 +3435,13 @@ class RecordApp(ImApp):
         if not cells:
             return
         im.set_cursor_pos_x(max(start, right - sum(c[3] for c in cells)))
-        im.align_text_to_frame_padding()   # level with the bar's framed buttons
         for k, (name, value, colour, _w, tip) in enumerate(cells):
             if k:
                 im.same_line(0.0, 12.0)
+            im.align_text_to_frame_padding()   # level with the bar's framed buttons
             im.text_colored(grey, name)
             im.same_line(0.0, 4.0)
+            im.align_text_to_frame_padding()
             im.text_colored(colour, value)
             im.set_item_tooltip(tip)
         self.form.rects["count_strip"] = im.get_current_context().get_item_rect()
