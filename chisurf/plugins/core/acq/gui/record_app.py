@@ -3183,27 +3183,37 @@ class RecordApp(ImApp):
         draw_table(binding, "setup_quality_rows", width=width)
         bottom = im.get_cursor_screen_pos()
         self.form.rects['setup_quality_rows'] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
-        if len(records) >= 2:   # the trend over the days, as soon as there is one
-            import datetime as _dt
+        # the trends, always in view: brightness and diffusion time of every dye over the days
+        import datetime as _dt
 
-            def _day(r):
-                try:
-                    return _dt.datetime.fromisoformat(str(r.get("timestamp_utc", ""))).timestamp() / 86400.0
-                except ValueError:
-                    return float("nan")
+        def _day(r):
+            try:
+                return _dt.datetime.fromisoformat(str(r.get("timestamp_utc", ""))).timestamp() / 86400.0
+            except ValueError:
+                return float("nan")
 
-            days = np.asarray([_day(r) for r in records], float)
+        days = np.asarray([_day(r) for r in records], float)
+        unit = tr("days")
+        if days.size:
             days -= np.nanmin(days)
-            unit = tr("days")
             if np.nanmax(days) < 2.0:   # a short history reads in hours
                 days, unit = days * 24.0, tr("hours")
-            if implot.begin_plot("##quality_history_plot", (width, 150.0), implot.FLAGS_NO_TITLE):
-                implot.setup_axes(unit, tr("CPM (kHz)"))
+        half = max(120.0, (width - 8.0) / 2.0)
+        for k, (key, label, scale) in enumerate((("brightness_cps", tr("CPM (kHz)"), 1e-3),
+                                                 ("tau_diff_s", tr("τD (ms)"), 1e3))):
+            if k:
+                im.same_line()
+            if implot.begin_plot(f"##quality_trend_{key}", (half, 160.0), implot.FLAGS_NO_TITLE):
+                implot.setup_axes(unit, label)
+                if len(records) < 2:
+                    implot.setup_axes_limits(0.0, 1.0, 0.0, 1.0, implot.COND_ALWAYS)
                 for dye in dict.fromkeys(r.get("dye", "") for r in records):
                     idx = [i for i, r in enumerate(records) if r.get("dye") == dye]
-                    implot.plot_line(f"{dye}", days[idx],
-                                     np.asarray([records[i].get("brightness_cps", 0) / 1e3 for i in idx], float),
+                    implot.plot_line(dye, days[idx],
+                                     np.asarray([float(records[i].get(key, 0)) * scale for i in idx]),
                                      marker=implot.MARKER_CIRCLE, marker_size=3.0)
+                if len(records) < 2:
+                    implot.plot_text(tr("Save two references to see the trend"), 0.5, 0.5)
                 implot.end_plot()
         if not im.tree_node_ex(tr("New reference") + "##setup_quality_new", 0):
             if qc.message:
