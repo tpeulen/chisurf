@@ -1,0 +1,67 @@
+{
+  "_comment": "PhAcq's user modes, as data: what each mode shows and what a run does in it. The code reads these properties only, never a mode's name; a new mode is a new entry. Keys: title, description (the choice's tooltip), instrument_detail (device, laser program, shutters, settings buttons, hardware switches), expert (the expert docks and settings: Settings, Setup quality, Power calibration, plot display controls), writes_photons (false: a run stores nothing -- Test), laser_follows_run (Start switches the laser on, the run's end off), modal (only switched between runs), wizard (the guided wizard runs the measurement; every dock hidden), live_edit (device edits restart a running test), docks (extra docks this mode shows).",
+  "order": ["simple", "advanced", "test", "guided"],
+  "modes": {
+    "simple": {
+      "title": "Simple",
+      "description": "Routine measurements: Start, Stop, the laser power and the plots. The device and the laser connect on their own; Start switches the laser on.",
+      "instrument_detail": false,
+      "expert": false,
+      "writes_photons": true,
+      "laser_follows_run": true,
+      "modal": false,
+      "wizard": false,
+      "live_edit": false,
+      "docks": []
+    },
+    "advanced": {
+      "title": "Advanced",
+      "description": "Every control: the device, the laser program, shutters, the analysis and display settings.",
+      "instrument_detail": true,
+      "expert": true,
+      "writes_photons": true,
+      "laser_follows_run": false,
+      "modal": false,
+      "wizard": false,
+      "live_edit": false,
+      "docks": []
+    },
+    "test": {
+      "title": "Test (instrument setup)",
+      "description": "Instrument set-up: live data over an integration time, nothing written to disk; device edits take effect at once.",
+      "instrument_detail": true,
+      "expert": true,
+      "writes_photons": false,
+      "laser_follows_run": false,
+      "modal": true,
+      "wizard": false,
+      "live_edit": true,
+      "docks": []
+    },
+    "calibration": {
+      "title": "Calibration",
+      "description": "Calibrate the instrument: measure the reference samples (IRF, buffer, dyes, uncorrelated light) step by step; each step records its measurement and its result.",
+      "instrument_detail": true,
+      "expert": true,
+      "writes_photons": true,
+      "laser_follows_run": false,
+      "modal": true,
+      "wizard": false,
+      "live_edit": false,
+      "docks": ["calibration"],
+      "calibration": "calibration_steps.json"
+    },
+    "guided": {
+      "title": "Guided",
+      "description": "A wizard walks through a measurement step by step and runs it.",
+      "instrument_detail": false,
+      "expert": false,
+      "writes_photons": true,
+      "laser_follows_run": false,
+      "modal": true,
+      "wizard": true,
+      "live_edit": false,
+      "docks": []
+    }
+  }
+}

@@ -770,7 +770,7 @@ class LaserSettingsMixin:
     # -- Simple mode: no instrument detail (the run bar's indicators say what matters) -----------
     @property
     def simple_ui(self) -> bool:
-        return getattr(self, "ui_mode", "") == "simple"
+        return not self.ui.instrument_detail   # user_modes.json
 
     @property
     def laser_settings_hidden(self) -> bool:

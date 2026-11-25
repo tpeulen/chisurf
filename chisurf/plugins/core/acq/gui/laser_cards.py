@@ -164,7 +164,7 @@ def draw_laser_cards(app,model,state,width):
         # not a paragraph under the cards
         im.set_item_tooltip('Per-head optical switch. On uses this head’s entered calibrated target; Off sets its drive to zero. Global Laser off remains available while recording.'
                             + (f'\n\n{model.power_message}' if model.power_message else ''))
-        simple = getattr(model, 'ui_mode', '') == 'simple'   # Simple: the power and On only
+        simple = not model.ui.instrument_detail   # Simple (user_modes.json): the power and On only
         if busy and simple:im.end_disabled()
         if not simple:   # Advanced: the head's other switches on the next row
             changed,pulsed=im.checkbox('Pulsed',head.pulsed)

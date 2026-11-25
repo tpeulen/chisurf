@@ -1062,7 +1062,7 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         """Simple mode: Start switches the laser's emission on (its program applied first) and
         the run's end switches it off -- one button for the measurement; no light between runs.
         Advanced and Test leave the laser to its own controls."""
-        if not (self.simple_ui and self.laser_connected):
+        if not (self.ui.laser_follows_run and self.laser_connected):
             return
         if not start:
             self.laser_off()
@@ -1080,7 +1080,7 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         if action=='request_settings_file':return self.can_load_settings_file()
         if action=='connect_instrument_simulator':return not self.running and not self.simulation_connected
         if action=='disconnect_instrument_simulator':return not self.running and self.simulation_connected
-        if self.ui_mode == "guided" and action in ("start", "start_pause", "connect_device", "load_example", "load_settings"):
+        if self.ui.wizard and action in ("start", "start_pause", "connect_device", "load_example", "load_settings"):
             return False
         if action == "ui_mode":
             # Simple <-> Advanced also while a run goes on (only views change); Guided is refused
@@ -1119,34 +1119,47 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
             return not self.running
         return True
 
+    @property
+    def ui(self):
+        """The current user mode's properties (``user_modes.json``): what it shows and what a
+        run does in it. Nothing here asks a mode's name."""
+        from chisurf.plugins.core.acq.gui import user_modes
+
+        return user_modes.get(self.ui_mode)
+
     def ui_mode_options(self):
-        return [("simple", tr("Simple")), ("advanced", tr("Advanced")),
-                ("test", tr("Test (instrument setup)")), ("guided", tr("Guided"))]
+        from chisurf.plugins.core.acq.gui import user_modes
+
+        all_modes = user_modes.modes()
+        return [(k, tr(all_modes[k].title)) for k in user_modes.order()]
 
     def ui_mode_changed(self, _value=None):
-        # Simple <-> Advanced only change views; Test (nothing written) and Guided (its wizard
-        # runs the measurement) change what a run is, so a run must end before them
-        modal = {"guided", "test"} & {self.ui_mode, self._last_ui_mode}
+        from chisurf.plugins.core.acq.gui import user_modes
+
+        known = user_modes.modes()
+        if self.ui_mode not in known:
+            self.ui_mode = user_modes.order()[0]
+        new, old = known[self.ui_mode], user_modes.get(self._last_ui_mode)
+        # a view-only switch (Simple <-> Advanced) is allowed during a run; a modal mode changes
+        # what a run is (nothing written, a wizard, a calibration step): a run ends first
+        modal = new.modal or old.modal
         if (self.running and modal and self.ui_mode != self._last_ui_mode) or (
                 self.power_servo is not None and self.power_servo.active):
             self.ui_mode = self._last_ui_mode
             self.status_detail = (
-                tr("Stop the measurement before entering or leaving Test or Guided mode.")
+                tr("Stop the measurement before entering or leaving {mode}.").format(
+                    mode=tr((new if new.modal else old).title))
                 if self.running else tr("Stop the power adjustment before changing user mode."))
             return False
-        if self.ui_mode not in ("simple", "advanced", "test", "guided"):
-            self.ui_mode = "simple"
-        if self.ui_mode=='guided' and self.source_kind=='simulator' and not self.simulation_connected:
+        if new.wizard and self.source_kind=='simulator' and not self.simulation_connected:
             if not self.connect_instrument_simulator():
                 self.ui_mode=self._last_ui_mode
                 return False
-        if self.ui_mode == 'guided' and self._last_ui_mode != 'guided':
-            self._guided_configure_allowed = self._last_ui_mode == 'advanced'
+        if new.wizard and not old.wizard:
+            self._guided_configure_allowed = old.expert and old.writes_photons
         self._last_ui_mode = self.ui_mode
-        # Test: the instrument set-up mode -- every expert control, nothing written to disk,
-        # the decays over the integration time, device edits applied at once
-        self.advanced = self.ui_mode in ("advanced", "test")
-        self.test_mode = self.ui_mode == "test"
+        self.advanced = new.expert
+        self.test_mode = not new.writes_photons
         self.advanced_changed()
         return True
 
@@ -1319,7 +1332,7 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         if self.power_servo is not None and self.power_servo.active:
             self.status_detail = tr("Wait for the power target to be verified, or cancel power adjustment first.")
             return False
-        if self.ui_mode == "guided" and not self._guided_start_authorized:
+        if self.ui.wizard and not self._guided_start_authorized:
             self.status_detail = tr("Guided measurements can be started only by the current wizard step.")
             return False
         if self.busy:
@@ -3320,9 +3333,10 @@ class RecordApp(ImApp):
         if current_state == getattr(self, "_mode_shown", None) and not force:
             return
         self._mode_shown = current_state
-        ui_mode = "simple" if is_inert else self.model.ui_mode
+        from chisurf.plugins.core.acq.gui import user_modes
 
-        if ui_mode == "guided":
+        ui = user_modes.get(user_modes.order()[0] if is_inert else self.model.ui_mode)
+        if ui.wizard:   # the wizard is the whole window
             for w in self.docks.windows.values():
                 w.visible = False
             return
@@ -3338,13 +3352,13 @@ class RecordApp(ImApp):
         for dock in self.docks.windows:
             if dock in self._user_dock_overrides:
                 val = self._user_dock_overrides[dock]
-            elif ui_mode == "simple" and dock in expert_docks:
-                val = False
+            elif dock in ui.docks:          # the mode's own docks (Calibration's)
+                val = True
+            elif dock in expert_docks:
+                val = ui.expert
             elif dock in common_docks:
                 val = True
             elif dock in defaults:
-                val = True
-            elif ui_mode in ("advanced", "test") and dock in expert_docks:
                 val = True
             else:
                 val = False
@@ -3757,7 +3771,7 @@ class RecordApp(ImApp):
     def _draw_hist(self, section, model: RecordModel, state: FormState, width: float) -> None:
         if not self.docks.is_shown("plot_hist"):
             return
-        snap = self.wizard.model.display_snapshot() if (model.ui_mode == "guided" and hasattr(self, "wizard")) else model.snapshot
+        snap = self.wizard.model.display_snapshot() if (model.ui.wizard and hasattr(self, "wizard")) else model.snapshot
         if snap is None or model.mode in ("image", "fcs", "pol"):
             self._placeholder(state, "live_view", tr("Start a run: the bursts build up here."), width)
             return
@@ -4452,7 +4466,7 @@ class RecordApp(ImApp):
     # -- one frame ---------------------------------------------------------------------------------
     def render(self) -> None:
         self._frame_started = time.monotonic()
-        self.video.preview_visible = (self.model.ui_mode != "guided" and self.docks.is_shown("video"))
+        self.video.preview_visible = (not self.model.ui.wizard and self.docks.is_shown("video"))
         if self._video_auto_connect_pending:
             self._video_auto_connect_pending = False
             self.video.connect()
@@ -4492,7 +4506,7 @@ class RecordApp(ImApp):
                 dialogs.confirm(tr('Change laser power?'), self.model.power_change_warning, on_answer=answered)
             dialogs.draw(box)
             return
-        if self.model.ui_mode == "guided":
+        if self.model.ui.wizard:
             if (
                 getattr(self.wizard.window, "_backdrop_cache", None) is None
                 or getattr(self.wizard.window, "_backdrop_frame", None) != box
