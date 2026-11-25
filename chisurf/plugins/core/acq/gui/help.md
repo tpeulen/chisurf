@@ -20,7 +20,7 @@ Next to **Load**, **…** opens a file chooser for acquisition settings in **JSO
 **PTU**, or **PTO** files. Browsing/Cancel changes nothing. **Open** validates the
 document, then applies it using the normal settings-loading rules; a profile may
 connect the devices it names, with laser emission kept off. Loading is blocked
-during acquisition, another load, an active power adjustment, and Guided mode.
+during acquisition, another load and an active power adjustment.
 An explicit file selection replaces the workspace reload target rather than
 leaving a different profile selected behind it.
 
@@ -29,52 +29,23 @@ alignment display**. Its digits grow with the window and update from the same
 rate source. **Mean recorded** uses full-run photon/time counters when available,
 not the displayed trace ring. Closing the readout never stops acquisition.
 
-Choose the **Guided** operating mode to open the modal measurement wizard; there
-is no separate Guided measurement dock. Operator/sample entry and the sequential
-physical tasks stay inside that wizard. To edit an approved setup, enter the
-wizard after selecting **Advanced** first, then expand **Edit approved setup (Advanced)** on its
-first page; ordinary Guided mode keeps those expert settings hidden. Power calibration is
-opened from a laser's **Calibrate** control, not a second global toolbar button.
+**Standard** mode (the routine one) holds real measurements until the day's **References**
+are measured and in spec: **IRF** (clean water), **Buffer**, **Green dye** (Rh110) and **Red dye**
+(Alexa 647). Each button opens a popup that leads through it: what to put on the stage and
+**Start**; then a progress bar, the quality criteria, the live values (count rate, IRF width,
+molecules in focus, diffusion time, brightness, the **G factor** of the colour's polarisation
+pair) and the step's plots -- decays and trace for the IRF and buffer, the dye colour's own
+**cross-correlation** (parallel x perpendicular: no afterpulsing) and decays for a dye. It stops
+by itself when the quality is good. Lights (green, yellow, red) say what is wrong with the sample
+-- bursts in water or buffer, too bright, no dye signal, an empty coverslip, too concentrated
+(*dilute 13x*) or too dilute -- and never stop the run; a red light keeps the step from passing.
+The IRF is judged per used detector and PIE window, with the dark-count offset subtracted, by
+its shape: width, tail (width at 10 %), side peaks, and against the reference IRF its shift and
+shape difference. All in spec: **All OK**; out of spec: **call service**. **Override** measures
+without them and is logged in `calibration/reference_history.jsonl`, beside every reference
+result; the reference recordings are kept with the others. Limits and texts are
+`calibration_steps.json`.
 **Help** opens this reference window; **Escape** closes it.
-
-The wizard uses emtk's shared **Wizard** control. Its background is blurred and
-cannot receive clicks or keys. **Previous**, **Stop / block light**, and **Next**
-stay at the bottom while the instructions scroll above them. Previous is guarded:
-it cannot change a running measurement or reuse saved references after going back.
-
-The workflow always keeps live **count rates, correlations, decays/IRF**, and a
-stage-specific **detector-count or FRET/stoichiometry** plot in the wizard itself.
-The wizard is built for inexperienced operators: the filter and beam-splitter
-checks are **one optics confirmation**, a single *Allow light and set approved
-power* gesture tunes **every laser head in turn**, and a stage whose checks all
-pass **advances automatically** — no extra Next click. On the power page you may
-**edit the target** for the current head; your target is bounded by that head's
-calibration and applies to the whole session.
-
-**FCS comes first.** After water and buffer you insert your FCS pre-dilution and
-run about **five minutes at low power**, increasing gradually while watching the
-Correlation amplitude (never start high — detectors can be damaged). The wizard
-reads how many molecules are in focus and prints **exact dilution volumes** for
-the single-molecule measurements (for example: *put 47 µL buffer on the slide,
-add 3 µL of the pre-dilution*), reusing the FCS concentration as instructed.
-
-During the DNA and sample stages the wizard shows the **burst/intensity trace**,
-the **E–S histogram with E and S marginals**, live **burst count, measurement
-time and photon counters**, and a **traffic light**: plain green when every
-configured check passes; yellow/red states say exactly **what to improve**.
-After the calibrations you may **measure several samples in a row** — the
-calibration, references and DNA-derived corrections stay valid for every
-sample; press **Measure another sample** or **Finish guided session**.
-The plot frames remain present while waiting for data. Their reference diagnostics
-use the recorded photons, not a simulated preview of a connected instrument.
-Amplitude-derived N and raw brightness are preliminary, not fitted diffusion times
-or calibrated molecular brightness. Missing scientific limits and unfitted
-diffusion/lifetime quantities remain explicitly **unverified**. A saved recording
-passing acquisition checks is not a claim of complete dye/timing calibration.
-Simulation practice is labeled **SIMULATION ONLY** throughout the wizard. Its
-reference and DNA curves still come from the photons written to its simulated
-PTUs; they are not evidence about a real instrument. The count-rate trace shows
-successive acquisition bins, while numerical summary rates use the full run.
 
 Every connected laser has its own visible name, power control, **On**, **Pulsed**
 and **Calibrate** block. Heads are not hidden behind a color selector. Committing a
@@ -91,9 +62,9 @@ the request asks first, and confirming zeroes every other head.
 
 ## Point and Image
 
-Simple mode keeps only yellow/red quality warnings; missing data is not a passing
+Standard mode keeps only yellow/red quality warnings; missing data is not a passing
 verdict. Advanced shows the full compact quality table, stretched to fill its dock.
-Plot range controls are absent in Simple mode. In Advanced they are folded away
+Plot range controls are absent in Standard mode. In Advanced they are folded away
 by default: **Histogram range**, **Trace range**
 and **Decay range** each occupy one header line. Click the relevant header to show
 its compact three-column controls; the other plots stay folded. Zero retains automatic
@@ -298,16 +269,16 @@ unit it was for -- so its thresholds never silence the unit that is attached.
 
 ## Test mode: adjust the instrument
 
-**User mode: Instrument setup** -- beside Simple, Advanced, Calibration and Guided -- is for setting the
+**User mode: Instrument setup** -- beside Standard, Advanced and Calibration -- is for setting the
 instrument up, as SymPhoTime's *Test*: every control Advanced shows, and a run analyses the
 photons as they come and writes nothing. The decays show the last **Integration time** (Run
 section; 0 = the whole test run), and in FCS the correlation is computed per integration time,
 the last completed one shown while the next builds. A device setting edited during a test run --
 a threshold, an edge, a channel offset, the binning -- restarts the run with it at once, so the
 decays and the count rates show the new setting from a clean slate. A recording never takes an
-edit while it runs; it is sent at the next Start. Simple and Advanced switch at any time, also
-during a run; Test and Guided change what a run is, so a run must end before entering or leaving
-them.
+edit while it runs; it is sent at the next Start. Standard and Advanced switch at any time, also
+during a run; Instrument setup and Calibration change what a run is, so a run must end before
+entering or leaving them.
 
 The **Decays** dock draws the time after the sync in ns. **Every detector input** (on by default)
 shows each input as it is, named from the setup: a polarisation-resolved setup gives GVV, GVH,

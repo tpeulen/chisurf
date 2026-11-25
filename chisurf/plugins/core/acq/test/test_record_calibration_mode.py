@@ -27,7 +27,7 @@ def test_every_step_names_a_known_analysis():
         for path in s.get("spec") or {}:
             assert path.partition("/")[0] in names, (s["id"], path)
     routine = [s["id"] for s in steps if s.get("routine")]
-    assert routine == ["irf", "background", "g_factor"]
+    assert routine == ["irf", "background", "g_factor", "red_dye"]
     for s in steps:
         if s.get("routine"):
             assert s.get("prepare") and s.get("until"), s["id"]   # led step by step, watched
@@ -111,21 +111,27 @@ def _dye_decays(rate_khz: float, elapsed_s: float) -> dict:
     return {0: shape * (rate_khz * 1e3 * elapsed_s / shape.sum())}
 
 
-def _watch_until_stop(step, snap, rate_khz, seconds=40):
+def _watch(step, snap, rate_khz, seconds=20):
+    """The watch after *seconds* of a sample: never stopped by a light."""
     from chisurf.plugins.core.acq.live.calibration.reference_watch import ReferenceWatch
 
     w = ReferenceWatch(step, 0.08)
-    for k in range(1, seconds // 2):
-        if w.look(snap, _dye_decays(rate_khz, 2.0 * k), elapsed_s=2.0 * k):
-            break
+    for k in range(1, seconds // 2 + 1):
+        w.look(snap, _dye_decays(rate_khz, 2.0 * k), elapsed_s=2.0 * k)
     return w
 
 
-def test_the_watch_stops_a_too_concentrated_dye_and_says_how_much_to_dilute():
+def _light(w, label):
+    return next((level, text) for level, name, text in w.lights if name == label)
+
+
+def test_a_too_concentrated_dye_is_a_red_light_with_how_much_to_dilute():
     step = next(s for s in load_steps() if s["id"] == "g_factor")
-    w = _watch_until_stop(step, _fcs_snap(60.0), rate_khz=600.0)   # 10 kHz per molecule
-    assert w.state == "abort" and w.metrics["dilute"] in (12, 13)   # N 60 -> 5
-    assert f"Dilute {w.metrics['dilute']}×" in w.message
+    w = _watch(step, _fcs_snap(60.0), rate_khz=600.0)   # 10 kHz per molecule
+    level, text = _light(w, "Concentration")
+    assert level == "red" and w.metrics["dilute"] in (12, 13)   # N 60 -> 5
+    assert f"dilute {w.metrics['dilute']}×" in text
+    assert w.state == "running" and w.progress < 1.0   # never stopped, never done while red
 
 
 def test_an_empty_coverslip_is_not_too_concentrated():
@@ -133,16 +139,39 @@ def test_an_empty_coverslip_is_not_too_concentrated():
     their brightness, ~0 per molecule, says it is no dye at all."""
     step = next(s for s in load_steps() if s["id"] == "g_factor")
     flat = {"correlations": {"G": {"tau_s": np.logspace(-7, 0, 120), "g": np.full(120, 2e-5)}}}
-    w = _watch_until_stop(step, flat, rate_khz=50.0)
-    assert w.state == "abort" and w.message.startswith("No dye molecules seen"), w.message
-    w = _watch_until_stop(step, flat, rate_khz=1.0)   # dark counts only
-    assert w.state == "abort" and w.message.startswith("Almost no dye signal"), w.message
+    w = _watch(step, flat, rate_khz=50.0)
+    assert _light(w, "Molecules")[0] == "red" and _light(w, "Concentration")[0] == "green"
+    assert _light(w, "Molecules")[1].startswith("No dye molecules seen")
+    w = _watch(step, flat, rate_khz=1.0)   # dark counts only
+    assert _light(w, "Dye signal")[0] == "red" and _light(w, "Concentration")[0] == "green"
 
 
 def test_too_dilute_needs_dye():
     step = next(s for s in load_steps() if s["id"] == "g_factor")
-    w = _watch_until_stop(step, _fcs_snap(0.1), rate_khz=4.0)   # 40 kHz per molecule
-    assert w.state == "abort" and w.message.startswith("Too dilute"), w.message
+    w = _watch(step, _fcs_snap(0.1), rate_khz=4.0)   # 40 kHz per molecule
+    level, text = _light(w, "Concentration")
+    assert level == "red" and "add dye" in text
+
+
+def test_the_red_dye_reads_its_own_cross_correlation():
+    """The red dye: the red detectors' rate and the red pair's cross-correlation."""
+    from chisurf.plugins.core.acq.live.calibration.reference_watch import ReferenceWatch
+
+    step = next(s for s in load_steps() if s["id"] == "red_dye")
+    setup = {"detectors": {"G|G": {"chs": [3, 0]}, "R|G": {"chs": [2, 1]}}, "polarization_resolved": True}
+    tau = np.logspace(-7, 0, 120)
+    snap = {"correlations": {"G": {"tau_s": tau, "g": np.full(120, 2e-5)},
+                             "GVV × GVH": {"tau_s": tau, "g": np.full(120, 2e-5)},
+                             "R": {"tau_s": tau, "g": 0.5 / (1 + tau / 3e-4) + 0.3},   # afterpulsing
+                             "RVV × RVH": {"tau_s": tau, "g": 0.25 / (1 + tau / 3e-4)}}}
+    w = ReferenceWatch(step, 0.08, setup=setup)
+    shape = _decay(1.0)
+    decays = {0: shape * 1e6 / shape.sum(), 2: shape * 2e5 / shape.sum(), 1: shape * 2e5 / shape.sum()}
+    w.look(snap, decays, elapsed_s=4.0)
+    assert abs(w.metrics["rate_khz"] - 100.0) < 1.0          # red inputs 2 and 1 only
+    assert abs(w.metrics["fcs_n"] - 4.0) < 0.5               # the cross-correlation's amplitude
+    assert abs(w.metrics["g_factor"] - 1.0) < 1e-9           # RVV (2) / RVH (1), live
+    assert dict(w.shown())["G factor"] == "1.000"
 
 
 def test_the_buffer_background_is_taken_off_the_dye():
@@ -231,10 +260,10 @@ def test_simple_mode_waits_for_the_references(tmp_path, monkeypatch):
             ui.draw(1)
             ui.click("ref_flow_done")
         stored = model.calibration_results()
-        assert {"irf", "background", "g_factor"} <= set(stored)
+        assert {"irf", "background", "g_factor", "red_dye"} <= set(stored)
         assert "failures" in stored["g_factor"] and stored["irf"]["recording"].endswith(".ptu")
         lines = history.read_text().splitlines()
-        assert len(lines) == 4 and '"stopped": "abort"' in lines[0]
+        assert len(lines) == 5 and '"stopped": "abort"' in lines[0]
         level = model.reference_verdict()[0]
         assert model.enabled("start") == (level == "ok")
         if level != "ok":   # the simulator's sample is not Rh110: override
@@ -276,3 +305,31 @@ def test_irf_shapes_per_detector_and_pie_window():
     out2, _ = irf_shapes(broad, reference=out)
     assert out2["G (1) prompt"]["shape_dev"] > 0.15 and abs(out2["G (1) prompt"]["shift_ns"] - 0.05) < 0.02
     assert out2["G (1) delayed"]["shape_dev"] < 0.05
+
+
+def test_bursts_are_a_light_not_a_stop():
+    from chisurf.plugins.core.acq.live.calibration.reference_watch import ReferenceWatch
+
+    step = next(s for s in load_steps() if s["id"] == "irf")
+    w = ReferenceWatch(step, 0.08)
+    for k, n in enumerate((2, 20, 200), 1):
+        counts = np.full(1000, 2.0)
+        counts[:n] += 60
+        w.look({"live_trace": {"streams": [{"counts": counts}]}}, {0: _decay(100.0)}, elapsed_s=4.0 * k)
+        assert w.state == "running"
+        assert _light(w, "Bursts")[0] == {2: "green", 20: "yellow", 200: "red"}[n]
+
+
+def test_bursts_are_relative_to_the_light_level():
+    """Water's scatter at 500 kHz (500 photons a millisecond) is no burst; a few molecules
+    crossing a dim buffer are."""
+    from chisurf.plugins.core.acq.live.calibration.reference_watch import burst_bins
+
+    rng = np.random.default_rng(1)
+    bright = {"streams": [{"counts": rng.poisson(500.0, 1000)}]}
+    assert burst_bins(bright) == 0
+    dim = rng.poisson(2.0, 1000).astype(float)
+    dim[[100, 400, 401, 750]] += 40
+    trace = {"streams": [{"counts": dim * 0.6}, {"counts": -dim * 0.4}]}   # signed streams
+    assert burst_bins(trace) == 4
+    assert burst_bins(None) is None

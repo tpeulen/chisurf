@@ -4,12 +4,11 @@
     "simple",
     "advanced",
     "test",
-    "calibration",
-    "guided"
+    "calibration"
   ],
   "modes": {
     "simple": {
-      "title": "Simple",
+      "title": "Standard",
       "description": "Routine measurements: Start, Stop, the laser power and the plots. The device and the laser connect on their own; Start switches the laser on.",
       "instrument_detail": false,
       "expert": false,
@@ -60,18 +59,6 @@
         "calibration"
       ],
       "calibration": "calibration_steps.json"
-    },
-    "guided": {
-      "title": "Guided",
-      "description": "A wizard walks through a measurement step by step and runs it.",
-      "instrument_detail": false,
-      "expert": false,
-      "writes_photons": true,
-      "laser_follows_run": false,
-      "modal": true,
-      "wizard": true,
-      "live_edit": false,
-      "docks": []
     }
   }
 }

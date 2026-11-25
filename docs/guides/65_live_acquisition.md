@@ -42,8 +42,8 @@ itself — names, units, ranges, choices, which are per input — and Record bui
 the device's panel from that description, so nothing is left out and a setting
 a newer phacq adds appears without a ChiSurf change.
 
-**Simple or Advanced — one switch for all the hardware.** **Advanced**, under the
-settings choice at the top of **Acquisition**, is off by default: the simple view
+**Standard or Advanced — one switch for all the hardware.** **Advanced**, under the
+settings choice at the top of **Acquisition**, is off by default: the Standard view
 shows what a measurement needs — the laser's intensity, pulsed switch and soft
 lock, the shutters' checkboxes and the power-diode reading, the run. Ticking it
 adds, everywhere at once, the settings each phacq driver marks as expert
@@ -392,7 +392,7 @@ knowing about before the measurement ends.
 The burst search's three numbers — **Minimum photons**, **Window photons** and
 **Window time** — with the measurement type and the running trace's span are on
 the Settings page **Burst search & analysis** (the ⚙ button on the run bar, also
-in Simple mode). Forms show explanations as one line; the full text is the line's
+in Standard mode). Forms show explanations as one line; the full text is the line's
 tooltip.
 
 The run bar's colours say what a button does: **Start** green, **Pause** amber,
@@ -400,11 +400,26 @@ The run bar's colours say what a button does: **Start** green, **Pause** amber,
 text next to them is red while photons are recorded and amber during a test run
 or an analysis pause.
 
-**Simple mode** shows no instrument detail: the device and the laser connect on their own
+**Standard mode** shows no instrument detail: the device and the laser connect on their own
 (a green or red dot at the top right says whether the device is connected, next to the
 IDLE / TEST / REC badge), the Experiment is chosen once, in the run bar, and **Start**
 also switches the laser on, the run's end switches it off. The run-length limit of the
 device is the Duration field's tooltip.
+
+**Daily references (Standard mode).** Real measurements wait until the day's **References**
+are in spec: **IRF** (clean water), **Buffer**, **Green dye** (Rh110) and **Red dye** (Alexa 647).
+Each button opens a popup: what to put on the stage, **Start**, then a progress bar, the
+quality criteria, the live values (count rate, IRF width, molecules in focus, diffusion time,
+brightness, the colour's **G factor**) and the step's plots -- the dye colour's own
+cross-correlation (its two polarisation detectors: no afterpulsing), decays and trace. It
+stops by itself when the quality is good. Green, yellow and red lights say what is wrong with
+the sample (bursts in water or buffer, too bright, no dye signal or an empty coverslip, too
+concentrated -- *dilute 13x* -- or too dilute) and never stop the run; a red light keeps the step
+from passing. The IRF is judged per used detector and PIE window, dark counts subtracted, by its
+shape (width, tail, side peaks, shift and shape difference from the reference IRF). In spec:
+**All OK**; out of spec: **call service**; **Override** is allowed and logged
+(``calibration/reference_history.jsonl``). The steps, limits and texts are
+``gui/calibration_steps.json``.
 
 **Calibration mode** measures the reference samples step by step: IRF (water), buffer
 background, uncorrelated light (the TCSPC card's differential non-linearity, a Becker &

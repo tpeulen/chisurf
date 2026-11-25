@@ -5,24 +5,32 @@ A routine reference step (``gui/calibration_steps.json``) carries an ``until`` b
 
     "until": {"every_s": 2, "min_s": 10, "max_s": 300,
               "done":  [{"metric": "irf_peak_counts", "min": 10000, "label": "Peak counts"}, ...],
-              "abort": [{"metric": "fcs_n", "max": 20, "after_s": 6,
-                         "message": "Too concentrated ... dilute about {dilute}x ..."}, ...],
+              "warn":  [{"metric": "fcs_n", "yellow": {"max": 12}, "red": {"max": 20},
+                         "after_s": 6, "message": "Too concentrated ... dilute {dilute}x ..."}, ...],
               "timeout_message": "..."}
 
-An abort rule may carry ``when``: conditions (``{"metric", "min"|"max"}``) that must all hold for
-the rule to apply -- "too concentrated" only where the light is dye (a molecule's brightness and a
-signal above the buffer), never on an empty coverslip, whose flat light has no correlation and
-reads as countless molecules. The run goes on until every ``done`` criterion holds (and ``min_s`` has passed), and stops at
-once when an ``abort`` criterion is violated -- the sample, not the instrument, is wrong: the user
-reads what to do (dilute, fresh buffer, refocus) and measures again. ``max_s`` without the quality
-is a failure too. The metrics come from the running session's snapshot and its per-channel decays;
-nothing here drives hardware.
+A ``warn`` rule is a light -- green, yellow, red -- with what to do; it never stops the run
+(the user decides, and there will always be a burst or two). ``when``: conditions
+(``{"metric", "min"|"max"}``) that must all hold for the rule to apply -- "too concentrated" only
+where the light is dye (a molecule's brightness and a signal above the buffer), never on an
+empty coverslip, whose flat light has no correlation and reads as countless molecules. The run
+is done when every ``done`` criterion holds, ``min_s`` passed and no light is red; ``max_s``
+without that is a timeout (its message, and the red lights'). Nothing here drives hardware.
+
+The dye's metrics are its colour's (``colour``: ``G`` the green dye, ``R`` the red one): that
+colour's detectors, and its correlation -- the cross-correlation of its two detectors
+(parallel x perpendicular), free of afterpulsing.
 
 Metrics
 -------
 ``elapsed_s``          seconds measured
-``rate_khz``           the detectors' total count rate (kHz)
-``bursts``             bursts the live analysis found (an IRF or buffer must have none: dye)
+``rate_khz``           the total count rate (kHz) -- of the colour's detectors with ``colour``
+``bursts``             bursts the live analysis found (its burst search: a constant bright light
+                       such as water's scatter passes it all the time -- use ``burst_ms``)
+``burst_ms``           milliseconds of the last second whose photons stand above the steady rate
+                       by more than counting noise allows (> mean + 6 sqrt(mean) + 3): a dye
+                       molecule crossing the focus; scatter and dark counts, however bright, have
+                       none
 ``irf_peak_counts``    the lowest IRF peak above its dark-count offset, over every used detector
                        and PIE window (:func:`..live_steps.irf_shapes`)
 ``irf_missing``        used detectors with no IRF in any window
@@ -40,6 +48,10 @@ Metrics
 ``cpm_khz``            brightness per molecule (kHz): signal / N; dye is a few to tens of kHz, light
                        that does not fluctuate (reflection, buffer, dark counts) is ~0
 ``dilute``             how many times to dilute to reach N = ``target_n`` (5)
+``g_factor``           the colour's polarisation pair: parallel / perpendicular photons -- the
+                       G factor for a fast-rotating dye (r = 0; Rh110, Alexa 647 in water)
+
+A step's ``show`` names the metrics the popup lists live (:meth:`ReferenceWatch.shown`).
 """
 
 from __future__ import annotations
@@ -60,25 +72,72 @@ def _spread(values: list[float], n: int) -> float | None:
     return float(np.std(tail) / mean) if mean > 0 else None
 
 
-def donor_correlation(correlations: dict, colour: str = "G") -> dict:
-    """The donor's correlation: its polarisation pair's cross-correlation if the setup has one,
-    else the donor detector's autocorrelation, else all photons'."""
-    for key, value in correlations.items():
+def burst_bins(trace: dict | None, sigmas: float = 6.0) -> float | None:
+    """Bins of the live trace (1 ms) with significantly more photons than the window's steady
+    rate: bursts relative to the light's own level, not an absolute count."""
+    streams = (trace or {}).get("streams") or []
+    if not streams:
+        return None
+    total = np.sum([np.abs(np.asarray(s.get("counts", ()), float)) for s in streams], axis=0)
+    if total.size < 10:
+        return None
+    level = float(np.median(total))
+    return float(np.count_nonzero(total > level + sigmas * np.sqrt(level) + 3.0))
+
+
+def colour_pair(setup: dict | None, colour: str) -> tuple[int, int] | None:
+    """A polarisation-resolved setup's [parallel, perpendicular] inputs of *colour*."""
+    from ..setups import unwrap
+
+    setup = unwrap(setup or {})
+    if not setup.get("polarization_resolved"):
+        return None
+    chs = colour_channels(setup, colour)
+    return (chs[0], chs[1]) if len(chs) == 2 else None
+
+
+def colour_channels(setup: dict | None, colour: str) -> list[int]:
+    """The inputs of the setup's detectors of *colour* (``G|G`` -> ``G``)."""
+    from ..setups import unwrap
+
+    out = []
+    for name, det in (unwrap(setup or {}).get("detectors") or {}).items():
+        if (str(name).split("|", 1)[0] or str(name)) == colour:
+            out += [int(c) for c in (det or {}).get("chs") or []]
+    return out
+
+
+def colour_correlation_key(correlations: dict, colour: str = "G") -> str | None:
+    """The key of a colour's correlation: the cross-correlation of its two detectors
+    (polarisation pair: no afterpulsing) if the setup has one, else its autocorrelation, else
+    all photons'."""
+    for key in correlations:
         parts = [p.strip() for p in str(key).split("×")]
         if (len(parts) == 2 and parts[0] != parts[1]
                 and all(p.startswith(colour) and len(p) > len(colour) for p in parts)):
-            return value
-    return correlations.get(colour) or correlations.get("all") or {}
+            return key
+    return colour if colour in correlations else ("all" if "all" in correlations else None)
+
+
+def donor_correlation(correlations: dict, colour: str = "G") -> dict:
+    """A colour's correlation (:func:`colour_correlation_key`)."""
+    key = colour_correlation_key(correlations, colour)
+    return correlations.get(key) or {} if key is not None else {}
 
 
 class ReferenceWatch:
     """The running reference's look: its metrics, its progress, and whether it is done or must
     stop."""
 
-    def __init__(self, step: dict, micro_res_ns: float, colour: str = "G", *,
+    def __init__(self, step: dict, micro_res_ns: float, colour: str | None = None, *,
                  setup: dict | None = None, reference: dict | None = None,
                  background_khz: float = 0.0) -> None:
         self.background_khz = float(background_khz or 0.0)
+        #: the dye's colour: the step's own (green, red dye), else the given one (the donor)
+        self.scoped = bool(step.get("colour"))
+        colour = step.get("colour") or colour or "G"
+        #: the light per warn rule (green, yellow, red) and its text
+        self.lights: list[tuple[str, str, str]] = []
         self.step = step
         self.setup = setup or {}
         self.reference = reference
@@ -99,8 +158,10 @@ class ReferenceWatch:
     # -- metrics ------------------------------------------------------------------------------
     def measure(self, snap: dict, decays: dict, elapsed_s: float) -> dict:
         m: dict[str, Any] = {"elapsed_s": float(elapsed_s), "bursts": float(snap.get("bursts") or 0)}
+        m["burst_ms"] = burst_bins(snap.get("live_trace"))
         hists = {int(c): np.asarray(h, float) for c, h in (decays or {}).items()}
-        lit = [h for h in hists.values() if h.sum() > 0]
+        mine = colour_channels(self.setup, self.colour) if self.scoped else []
+        lit = [h for c, h in hists.items() if h.sum() > 0 and (not mine or c in mine)]
         total = float(sum(h.sum() for h in lit))
         if lit:   # the detectors that see the sample: not an unused input's dark counts
             top = max(h.sum() for h in lit)
@@ -108,6 +169,10 @@ class ReferenceWatch:
         m["rate_khz"] = total / elapsed_s / 1e3 if elapsed_s > 0 else 0.0
         if lit:
             m["decay_peak_counts"] = float(max(h.max() for h in lit))
+        pair = colour_pair(self.setup, self.colour)
+        if pair is not None:
+            par, perp = (float(hists.get(c, np.zeros(1)).sum()) for c in pair)
+            m["g_factor"] = par / perp if perp > 0 else None
         if self.until.get("irf", False):
             from .live_steps import irf_shapes
 
@@ -156,18 +221,15 @@ class ReferenceWatch:
         m["irf_fwhm_spread"] = self._fwhm_spread(3)
         m["fcs_tau_d_spread"] = _spread(self._history["fcs_tau_d_ms"], 5)
         self.metrics = m
-        for rule in self.until.get("abort") or []:
-            if elapsed_s < float(rule.get("after_s", 0.0)):
-                continue
-            if self._violated(rule, m.get(rule["metric"])) and all(
-                    self._holds(c, m.get(c["metric"])) for c in rule.get("when") or []):
-                self.state, self.message = "abort", self._text(rule.get("message", ""), m)
-                return True
+        self.lights = [self._light(rule, m, elapsed_s) for rule in self.until.get("warn") or []]
+        red = [text for level, _, text in self.lights if level == "red"]
         fractions = [self._fraction(rule, m.get(rule["metric"])) for rule in self.until.get("done") or []]
         min_s = float(self.until.get("min_s", 0.0))
         fractions.append(min(1.0, elapsed_s / min_s) if min_s > 0 else 1.0)
         # the bar: the criteria's mean (it moves as each one improves); done: every one met
         self.progress = float(np.mean(fractions)) if min(fractions) < 1.0 else 1.0
+        if red:   # a red light holds it short of done, whatever else is met
+            self.progress = min(self.progress, 0.99)
         if self.progress >= 1.0:
             self.state = "done"
             return True
@@ -176,20 +238,36 @@ class ReferenceWatch:
             missing = [r.get("label", r["metric"]) for r, f in
                        zip(self.until.get("done") or [], fractions) if f < 1.0]
             self.state = "timeout"
-            self.message = self._text(self.until.get("timeout_message", "Quality not reached: {missing}"),
-                                      {**m, "missing": ", ".join(missing)})
+            self.message = " ".join(red + [self._text(
+                self.until.get("timeout_message", "Quality not reached: {missing}"),
+                {**m, "missing": ", ".join(missing) or "red lights"})])
             return True
         return False
+
+    def _light(self, rule: dict, m: dict, elapsed_s: float) -> tuple[str, str, str]:
+        """(green|yellow|red, the rule's label, what to do -- empty when green)."""
+        value = m.get(rule["metric"])
+        level = "green"
+        if elapsed_s >= float(rule.get("after_s", 0.0)) and all(
+                self._holds(c, m.get(c["metric"])) for c in rule.get("when") or []):
+            if self._violated(rule.get("red") or {}, value):
+                level = "red"
+            elif self._violated(rule.get("yellow") or {}, value):
+                level = "yellow"
+        return level, rule.get("label", rule["metric"]), (
+            self._text(rule.get("message", ""), m) if level != "green" else "")
 
     def expire(self) -> None:
         """The run ended (its time limit) before the quality was reached: a timeout."""
         if self.state != "running":
             return
+        red = [text for level, _, text in self.lights if level == "red"]
         missing = [r.get("label", r["metric"]) for r in self.until.get("done") or []
                    if self._fraction(r, self.metrics.get(r["metric"])) < 1.0]
         self.state = "timeout"
-        self.message = self._text(self.until.get("timeout_message", "Quality not reached: {missing}"),
-                                  {**self.metrics, "missing": ", ".join(missing)})
+        self.message = " ".join(red + [self._text(
+            self.until.get("timeout_message", "Quality not reached: {missing}"),
+            {**self.metrics, "missing": ", ".join(missing) or "red lights"})])
 
     def _fwhm_spread(self, n: int) -> float | None:
         """The largest relative spread of one IRF's FWHM over the last *n* looks."""
@@ -204,6 +282,21 @@ class ReferenceWatch:
             mean = float(np.mean(values))
             spreads.append(float(np.std(values) / mean) if mean > 0 else 1.0)
         return max(spreads)
+
+    #: a metric's label and format for :meth:`shown`
+    SHOWN = {"g_factor": ("G factor", "{:.3f}"), "fcs_n": ("Molecules in focus", "{:.2g}"),
+             "fcs_tau_d_ms": ("Diffusion time", "{:.3g} ms"), "cpm_khz": ("Brightness", "{:.3g} kHz/molecule"),
+             "signal_khz": ("Signal", "{:.3g} kHz"), "rate_khz": ("Count rate", "{:.3g} kHz"),
+             "irf_fwhm_ns": ("IRF width", "{:.3f} ns"), "burst_ms": ("Burst ms / s", "{:.0f}")}
+
+    def shown(self) -> list[tuple[str, str]]:
+        """The step's ``show`` metrics as (label, value) for the popup, live."""
+        out = []
+        for key in self.step.get("show") or []:
+            label, fmt = self.SHOWN.get(key, (key, "{:.3g}"))
+            value = self.metrics.get(key)
+            out.append((label, "—" if value is None else fmt.format(value)))
+        return out
 
     def lines(self) -> list[tuple[str, bool]]:
         """What the user reads while it runs: each quality criterion, met or not."""
@@ -222,7 +315,7 @@ class ReferenceWatch:
     # -- rules --------------------------------------------------------------------------------
     @staticmethod
     def _violated(rule: dict, value) -> bool:
-        if value is None:
+        if value is None or not rule:
             return False
         return ("max" in rule and value > float(rule["max"])) or ("min" in rule and value < float(rule["min"]))
 
@@ -251,4 +344,5 @@ class ReferenceWatch:
             return str(template)
 
 
-__all__ = ["ReferenceWatch", "TARGET_N", "donor_correlation"]
+__all__ = ["ReferenceWatch", "TARGET_N", "burst_bins", "colour_channels", "colour_correlation_key", "colour_pair",
+           "donor_correlation"]

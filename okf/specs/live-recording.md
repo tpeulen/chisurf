@@ -21,21 +21,24 @@ must add. Where CMC's bundle documents something, this page links it instead of 
 
 **2026-11-24, timeharp PC (MultiHarp 150 8N serial 0000000 + Sepia II): measuring.**
 Open front, in order:
--2. **Simple mode's daily references (2026-11-25, done; verify on hardware):** References panel
-   (IRF, Buffer, Ref. dye = Rh110: FCS + lifetime + G factor) from the `routine` steps of
-   `gui/calibration_steps.json`. A button opens a modal popup (emtk Wizard, as Guided mode's;
-   gui/record_calibration.py ReferenceWizard): prepare + Start, measuring (progress, criteria,
-   the step's `plots` docks drawn inside and brought to the front, IRF table), result. Watch:
-   live/calibration/reference_watch.py. IRF: live_steps.irf_shapes -- one IRF per used detector
-   and PIE window, dark-count offset (20th percentile) subtracted, shape = FWHM, width at 10 %,
-   side peak, and vs the reference IRF (first in-spec IRF, `_irf_reference` in the calibration
-   file) shift and shape difference; bursts in water/buffer abort. Dye: total rate, signal above
-   today's Buffer, background-corrected N and brightness per molecule -- an empty coverslip reads
-   "no dye molecules" (owner hit "too concentrated" on an empty coverslip before this). Start of a
-   real device waits for all in spec; Override logged in calibration/reference_history.jsonl.
-   All thresholds are guesses: set from timeharp's first good runs. The simulator cannot make an
-   IRF (its scatter is flat): IRF limits only testable on hardware. Results not yet applied to
-   the analysis (G, IRF); Rh110 FCS could feed Setup quality.
+-2. **Standard mode's daily references (2026-11-25, done; verify on hardware):** the user mode
+   formerly "Simple" is titled **Standard** (id still `simple`); **Guided mode is removed** (its
+   wizard UI deleted; `live/guided_analysis.py` and the guided-session branch of
+   `RecordModel.start` remain -- dead code now, remove with the next session.py change, which
+   another agent has uncommitted edits in). References: IRF, Buffer, Green dye (Rh110), Red dye
+   (Alexa 647) -- `routine` steps of `gui/calibration_steps.json`. A button opens a modal popup
+   (emtk Wizard; gui/record_calibration.py ReferenceWizard) with the step's plots, the live values
+   (`show`: G factor of the colour's polarisation pair, N, tauD, cpm ...), the done criteria and
+   warn lights. Lights (green/yellow/red) never stop the run (owner: "dont stop acq", "there will
+   always be some bursts"); a red light keeps it from passing. Bursts = 1 ms trace bins above the
+   steady rate beyond 6 sigma (`burst_ms`), not the burst search (water scatter passes it). Dyes
+   use their colour's channels and its pair cross-correlation (no afterpulsing); concentration
+   from total rate, signal above buffer, background-corrected N and brightness (an empty
+   coverslip is "no dye molecules", not "too concentrated"). IRF: per used detector and PIE
+   window, offset subtracted, shape vs reference IRF. Popup frame on timeharp: 54/44 ms after the
+   emtk blur fix (emtk 0569b1f), was 190-220 ms. Thresholds are guesses: set them from timeharp's
+   first good runs. Live G uses all photons (no buffer subtraction yet). Results not yet applied
+   to the analysis (G, IRF); dye FCS could feed Setup quality.
 -1. **Next asks from the owner (2026-11-24, not started):**
    (a) lifetime histograms in the live view -- proximity ratio vs tau(GG), anisotropy vs tau --
    with PhotonMLE for speed. tttrlib's StreamingBurstAnalyzer has add_mean_microtime /

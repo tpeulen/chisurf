@@ -15,7 +15,8 @@ def test_the_shipped_modes_and_their_properties():
     assert list(user_modes.order())[:3] == ["simple", "advanced", "test"]
     assert not modes["simple"].instrument_detail and modes["simple"].laser_follows_run
     assert not modes["test"].writes_photons and modes["test"].modal
-    assert modes["guided"].wizard
+    assert modes["simple"].title == "Standard" and modes["simple"].requires_references
+    assert "guided" not in modes   # the guided wizard is gone; Standard's references guide
 
 
 def test_a_mode_defined_only_in_json_drives_the_model(tmp_path, monkeypatch):

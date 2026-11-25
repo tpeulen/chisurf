@@ -34,37 +34,3 @@ def test_simulated_diode_follows_both_heads_and_shutter(tmp_path):
         m.set_shutter('Excitation',False)
         assert m.shutters.get_parameter('diode_raw',-1)<green
     finally:m.close()
-
-
-def test_editing_simulated_protocol_preserves_its_provenance_and_scientific_bounds(tmp_path):
-    from chisurf.plugins.core.acq.gui.record_app import RecordApp,RecordModel
-    m=RecordModel(output_dir=tmp_path);assert m.connect_instrument_simulator()
-    app=RecordApp(m)
-    try:
-        w=app.wizard.model
-        w.protocol['reference_limits']={'green_reference':{'amplitude':[.01,100]}}
-        assert w.save_protocol(),w.message
-        assert w.protocol.get('simulation') is True
-        assert w.protocol['reference_limits']['green_reference']['amplitude']==[.01,100]
-    finally:app.close()
-
-
-def test_guided_simulation_can_set_both_powers_without_real_hardware(tmp_path):
-    from chisurf.plugins.core.acq.gui.record_app import RecordApp,RecordModel
-    m=RecordModel(output_dir=tmp_path,realtime=False);assert m.connect_instrument_simulator()
-    app=RecordApp(m);w=app.wizard.model
-    try:
-        assert w.protocol.get('simulation') is True
-        m.operator_name='SIM';m.project_name='simulation';m.sample_name='simulated sample'
-        assert w.next_step(),w.message
-        assert w.step_id=='optics'
-        w.physical_done=True;assert w.next_step(),w.message
-        assert w.step_id=='power'
-        assert w.set_approved_power(),w.message  # one allow-light gesture chains both heads
-        deadline=time.monotonic()+8
-        while (w._power_pending or w.power_index<2) and time.monotonic()<deadline:
-            if m.power_servo is not None:m.power_servo.settle_s=0
-            m.power_poll(force=True);w.poll();time.sleep(.005)
-        assert w.power_index==2,w.message
-        assert w.next_step() and w.step_id=='water'
-    finally:app.close()

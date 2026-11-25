@@ -867,8 +867,6 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
             for h in self.laser.state().heads if h.wavelength_nm
             and int(h.wavelength_nm) in DEFAULT_LASER_TARGETS_UW
         }
-        protocol=self.output_dir/'guided-protocol.json'
-        if not protocol.exists():protocol.write_text(json.dumps(rig.default_protocol(),indent=2))
         self.power_poll(force=True)
         self.power_selected_slot=rig.laser.state().heads[0].slot
         self._laser_status()
@@ -2920,12 +2918,10 @@ class RecordApp(ImApp):
         from chisurf.plugins.core.acq.gui.setup_quality import SetupQualityModel
         self.setup_quality = SetupQualityModel(self.model)
         from chisurf.plugins.core.acq.gui.power_controls import SimplePowerPanel
-        from chisurf.plugins.core.acq.gui.measurement_wizard import MeasurementWizard
 
         self.power_panel = SimplePowerPanel(self.model)
         self.power_form = FormState()
         self.power_form.custom["power_target_slider"] = self._draw_power_target_slider
-        self.wizard = MeasurementWizard(self.model)
         from chisurf.plugins.core.acq.gui.record_calibration import ReferenceWizard
         self.reference_wizard = ReferenceWizard(self)
         from chisurf.plugins.core.acq.gui.phacq_settings import SettingsPanel, PhacqSettingsPanel
@@ -3089,12 +3085,9 @@ class RecordApp(ImApp):
         dialogs=getattr(self,'_power_change_dialogs',None)
         if dialogs is not None and dialogs.pending:
             return {'power_change.'+key:rect for key,rect in dialogs.pending[0].rects.items()}
-        if self.wizard.window.open:
-            return {**self.wizard.form.rects, **self.wizard.setup_form.rects}
         out = dict(self.form.rects)
         out.update(self.power_panel.form.rects)
         out.update(self.power_form.rects)
-        out.update(self.wizard.setup_form.rects)
         for _form, _spec, sub in self._sub_forms.values():
             out.update(sub.rects)
         return out
@@ -3393,10 +3386,6 @@ class RecordApp(ImApp):
         from chisurf.plugins.core.acq.gui import user_modes
 
         ui = user_modes.get(user_modes.order()[0] if is_inert else self.model.ui_mode)
-        if ui.wizard:   # the wizard is the whole window
-            for w in self.docks.windows.values():
-                w.visible = False
-            return
 
         modes = self._load_experiment_modes()
         preset = modes.get(self.model.mode) or modes.get("point") or {}
@@ -3589,7 +3578,7 @@ class RecordApp(ImApp):
                     model.ui_mode = ui_keys[new_ui_idx]
                     model.ui_mode_changed()
                 self.form.rects["bar_ui_mode"] = im.get_item_rect()
-                im.set_item_tooltip(tr("User mode: Simple (routine controls), Advanced (full hardware & settings), Guided (workflow wizard)."))
+                im.set_item_tooltip(tr("User mode: Standard (routine measurements, daily references), Advanced (full hardware & settings), Instrument setup (nothing stored), Calibration (reference samples)."))
             im.same_line()
             # the Settings menu in any mode: Simple keeps it away until it is asked for
             if im.button("⚙##bar_settings"):
@@ -3840,7 +3829,7 @@ class RecordApp(ImApp):
     def _draw_hist(self, section, model: RecordModel, state: FormState, width: float) -> None:
         if not self.docks.is_shown("plot_hist"):
             return
-        snap = self.wizard.model.display_snapshot() if (model.ui.wizard and hasattr(self, "wizard")) else model.snapshot
+        snap = model.snapshot
         if snap is None or model.mode in ("image", "fcs", "pol"):
             self._placeholder(state, "live_view", tr("Start a run: the bursts build up here."), width)
             return
@@ -4515,21 +4504,6 @@ class RecordApp(ImApp):
         if getattr(self, "windows_review", None) is not None:
             self.windows_review.draw(box)
 
-    def _draw_inert_run_bar(self, box) -> None:
-        """The run bar alone, disabled and inert (behind a popup that owns the input)."""
-        from emtk import frame, IO
-
-        ctx = im.get_current_context()
-        self._rendering_inert = True
-        if not hasattr(self, "_popup_background_storage"):
-            self._popup_background_storage = {}
-        with frame(ctx.p, box, io=IO(), storage=self._popup_background_storage):
-            im.begin_disabled()
-            self._run_bar(box)
-            im.end_disabled()
-        self.form.rects.clear()
-        self._rendering_inert = False
-
     def _draw_inert_background(self,box):
         from emtk import frame,IO
         ctx=im.get_current_context()
@@ -4590,23 +4564,11 @@ class RecordApp(ImApp):
                 dialogs.confirm(tr('Change laser power?'), self.model.power_change_warning, on_answer=answered)
             dialogs.draw(box)
             return
-        if self.model.ui.wizard:
-            if (
-                getattr(self.wizard.window, "_backdrop_cache", None) is None
-                or getattr(self.wizard.window, "_backdrop_frame", None) != box
-            ):
-                self._draw_inert_background(box)
-            if not self.wizard.window.open and self.wizard.model._index == 0:
-                self.wizard.model.load_protocol()
-            self.wizard.form.rects.clear()
-            self.wizard.window.show()
-            self.wizard.draw(box)
-            return  # no interactive controls are drawn behind the modal wizard
         if self.reference_wizard.open:
-            # a reference: its popup, which draws the step's plots itself; behind it only the
-            # run bar (inert) -- drawing every dock as well drew each plot twice a frame, which
-            # lagged on a software renderer. The docks it brought to the front are there after.
-            self._draw_inert_run_bar(box)
+            # a reference: its popup, which draws the step's plots itself, on the dimmed
+            # backdrop alone -- drawing the docks (or even the run bar) behind it cost more than
+            # the popup and lagged on a software renderer. The docks it brought to the front are
+            # there when it closes.
             self.reference_wizard.draw(box)
             return
         advanced = bool(self.model.advanced)
@@ -4762,8 +4724,6 @@ class RecordApp(ImApp):
 
     def close(self) -> None:
         self.model.cancel_power_target()
-        if self.wizard.window.open:
-            self.wizard.model.abort()
         self.video.close()
         if self.model.transfer_hook is not None and self.model.recorded_paths:
             self.model.transfer_pending()  # the archive backend gets what was recorded

@@ -163,16 +163,18 @@ class CalibrationMixin:
         flow.update(phase="running", watch=ReferenceWatch(
             step, float(info.micro_res_s) * 1e9, colour, setup=self.session.experiment.setup,
             reference=self.irf_reference() if step.get("analysis") == "irf" else None,
-            background_khz=self.buffer_background_khz()))
+            background_khz=self.buffer_background_khz(step.get("colour"))))
         return True
 
-    def buffer_background_khz(self) -> float:
-        """The buffer's total rate (kHz) from today's Buffer reference; 0 without one."""
+    def buffer_background_khz(self, colour: str | None = None) -> float:
+        """The buffer's rate (kHz) from today's Buffer reference -- of the detectors of *colour*
+        (their labels start with it), else all; 0 without one."""
         step = next((s for s in self.routine_steps() if s.get("analysis") == "background"), None)
         if step is None or self.reference_state(step)[0] != "ok":
             return 0.0
         rows = (self.calibration_results().get(step["id"]) or {}).get("results") or {}
-        return sum(float(r.get("rate_hz", 0.0)) for r in rows.values() if isinstance(r, dict)) / 1e3
+        return sum(float(r.get("rate_hz", 0.0)) for k, r in rows.items()
+                   if isinstance(r, dict) and (not colour or str(k).startswith(colour))) / 1e3
 
     def irf_reference(self) -> dict | None:
         """The reference IRFs (label -> shape) new IRFs are compared with: the first IRF that
@@ -548,8 +550,24 @@ class ReferenceWizard:
                 im.text_colored(_GREEN, "✓ " + text)
             else:
                 im.text_disabled("○ " + text)
+        if watch is not None and watch.shown():   # the live values: G factor, N, tauD ...
+            im.text("   ".join(f"{tr(label)}: {value}" for label, value in watch.shown()))
+            self.form.rects["ref_flow_live"] = im.get_item_rect()
+        for level, label, advice in (watch.lights if watch else []):
+            colour = {"green": _GREEN, "yellow": _AMBER, "red": _RED}[level]
+            im.push_style_color(im.Col.TEXT, colour)
+            im.text_wrapped(f"● {tr(label)}" + (f": {advice}" if advice else ""))
+            im.pop_style_color()
         if watch is not None and watch.until.get("irf"):
             self._irf_table(width)
+        if watch is not None and "plot_correlation" in (step.get("plots") or []):
+            # the plot shows the curve the watch judges: the dye colour's own cross-correlation
+            from chisurf.plugins.core.acq.live.calibration.reference_watch import colour_correlation_key
+
+            key = colour_correlation_key((self.model.snapshot or {}).get("correlations") or {},
+                                         watch.colour)
+            if key is not None:
+                self.app._fcs_corr_key = key
         plots = [k for k in (step.get("plots") or []) if k in _PLOT_DRAWERS]
         if not plots:
             return

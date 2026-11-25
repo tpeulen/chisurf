@@ -131,7 +131,7 @@ def test_simple_and_advanced_switch_while_a_run_goes_on(tmp_path, monkeypatch):
         assert model.ui_mode_changed() and not model.advanced
         ui.draw(3)
         assert not app.docks.windows["settings"].visible
-        model.ui_mode = "guided"
+        model.ui_mode = "calibration"   # a modal mode: refused during a run
         assert not model.ui_mode_changed() and model.ui_mode == "simple"
         assert model.session is session and model.running
         model.stop()

@@ -155,7 +155,7 @@ def irf_shapes(run: dict, reference: dict | None = None) -> tuple[dict, list[str
                 if top < max(20.0, 5.0 * np.sqrt(offset + 1.0)) or peak in (0, y.size - 1):
                     continue
                 fwhm = _width_at(y, peak, top / 2.0) * res
-                if fwhm < 1.5 * res:   # one bin above the rest: noise, not a response
+                if fwhm < 4.0 * res:   # a few bins above the rest: noise, not a response
                     continue
                 found = True
                 fw10 = _width_at(y, peak, top / 10.0) * res

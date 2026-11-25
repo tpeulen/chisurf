@@ -21,7 +21,7 @@ def test_mirrored_trace_keeps_acceptor_below_zero(monkeypatch):
     assert np.any(captured['DA'] < 0)
 
 
-def test_power_and_guided_workflows_are_in_the_record_app(tmp_path):
+def test_power_calibration_is_in_the_record_app(tmp_path):
     from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
     from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
     app = RecordApp(RecordModel(output_dir=tmp_path, realtime=False))
@@ -32,12 +32,6 @@ def test_power_and_guided_workflows_are_in_the_record_app(tmp_path):
         assert 'add_point' in app.item_rects
         assert 'laser_name' in app.item_rects
         assert 'rep_rate_mhz' not in app.item_rects
-        app.model.ui_mode = 'guided'
-        app.model.ui_mode_changed()
-        ui.draw(3)
-        assert app.wizard.window.open
-        assert 'wizard_next' in app.item_rects
-        assert 'wizard_quality' in app.item_rects
     finally:
         app.close()
 

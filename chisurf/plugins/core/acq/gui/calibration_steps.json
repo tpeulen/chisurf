@@ -1,5 +1,5 @@
 {
-  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons. prepare: the numbered lines the user reads before Start. until (live/calibration/reference_watch.py): measure until every 'done' criterion holds and min_s passed; an 'abort' criterion (after after_s) stops the run with its message -- the sample is wrong, nothing is stored; max_s without the quality fails with timeout_message. Metrics: elapsed_s, rate_khz, irf_peak_counts, decay_peak_counts, irf_fwhm_ns, irf_fwhm_spread, fcs_n, fcs_tau_d_ms, fcs_tau_d_spread, dilute (messages may use {metric}). A done rule with percent: true shows its value in %. An abort rule's when: conditions that must all hold for it to apply (abort rules are checked in order; the first that applies stops the run). Dye metrics: signal_khz (above the Buffer reference), fcs_n (background-corrected), cpm_khz (signal / N). plots: the docks the reference popup shows (and brings to the front) while it measures. until.irf: the watch measures the IRF shapes (irf_missing, irf_peak_counts, irf_fwhm_ns, irf_fwhm_spread, irf_side_peak, irf_shape_dev); bursts: the live analysis' burst count.",
+  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons. prepare: the numbered lines the user reads before Start. until (live/calibration/reference_watch.py): measure until every 'done' criterion holds and min_s passed; a 'warn' rule (yellow/red thresholds, after after_s, when conditions) is a light with what to do, never a stop; a red light holds the step short of done; max_s without the quality fails with timeout_message. Metrics: elapsed_s, rate_khz, irf_peak_counts, decay_peak_counts, irf_fwhm_ns, irf_fwhm_spread, fcs_n, fcs_tau_d_ms, fcs_tau_d_spread, dilute (messages may use {metric}). A done rule with percent: true shows its value in %. A warn rule's when: conditions that must all hold for it to apply. Dye metrics: signal_khz (above the Buffer reference), fcs_n (background-corrected), cpm_khz (signal / N). plots: the docks the reference popup shows (and brings to the front) while it measures. until.irf: the watch measures the IRF shapes (irf_missing, irf_peak_counts, irf_fwhm_ns, irf_fwhm_spread, irf_side_peak, irf_shape_dev); burst_ms: 1 ms trace bins of the last second above the steady rate beyond counting noise (bursts relative to the light's level). colour (G, R): a dye step's colour -- its detectors and its own cross-correlation. show: the metrics the popup lists live (g_factor: the colour's parallel/perpendicular photons, r = 0).",
   "steps": [
     {
       "id": "irf",
@@ -41,28 +41,46 @@
             "label": "Widths stable"
           }
         ],
-        "abort": [
-          {
-            "metric": "bursts",
-            "max": 2,
-            "after_s": 4,
-            "message": "Bursts in the water: it contains fluorescent dye. Use fresh water on a fresh coverslip and measure again."
-          },
-          {
-            "metric": "rate_khz",
-            "max": 2000,
-            "after_s": 2,
-            "message": "Too bright for an IRF ({rate_khz} kHz): is there dye in the water? Use clean water on a fresh coverslip and measure again."
-          },
-          {
-            "metric": "rate_khz",
-            "min": 0.5,
-            "after_s": 10,
-            "message": "Almost no light ({rate_khz} kHz): check the water drop is on the objective and the focus is in the drop, then measure again."
-          }
-        ],
         "timeout_message": "The IRF did not reach the quality in time ({missing}). Refocus into the drop and measure again; if it repeats, call service.",
-        "irf": true
+        "irf": true,
+        "warn": [
+          {
+            "metric": "burst_ms",
+            "label": "Bursts",
+            "yellow": {
+              "max": 5
+            },
+            "red": {
+              "max": 50
+            },
+            "after_s": 3,
+            "message": "Bursts (dye molecules) in the water: a few are normal; many mean dye or dirt -- use fresh water on a fresh coverslip."
+          },
+          {
+            "metric": "rate_khz",
+            "label": "Count rate",
+            "yellow": {
+              "max": 1000
+            },
+            "red": {
+              "max": 2000
+            },
+            "after_s": 2,
+            "message": "Too bright for an IRF ({rate_khz} kHz): dye in the water? Use clean water on a fresh coverslip."
+          },
+          {
+            "metric": "rate_khz",
+            "label": "Light",
+            "red": {
+              "min": 0.5
+            },
+            "yellow": {
+              "min": 2
+            },
+            "after_s": 8,
+            "message": "Almost no light ({rate_khz} kHz): is the water drop on the objective and the focus in the drop?"
+          }
+        ]
       },
       "spec": {
         "irf/*.fwhm_ns": [
@@ -93,6 +111,11 @@
       "plots": [
         "plot_decays",
         "plot_trace"
+      ],
+      "show": [
+        "irf_fwhm_ns",
+        "rate_khz",
+        "burst_ms"
       ]
     },
     {
@@ -124,24 +147,41 @@
         "min_s": 30,
         "max_s": 60,
         "done": [],
-        "abort": [
+        "warn": [
           {
-            "metric": "bursts",
-            "max": 2,
-            "after_s": 4,
-            "message": "Bursts in the buffer: it contains fluorescent dye. Use fresh buffer on a fresh coverslip and measure again."
+            "metric": "burst_ms",
+            "label": "Bursts",
+            "yellow": {
+              "max": 5
+            },
+            "red": {
+              "max": 50
+            },
+            "after_s": 3,
+            "message": "Bursts (dye molecules) in the buffer: a few are normal; many mean dye or dirt -- use fresh buffer on a fresh coverslip."
           },
           {
             "metric": "rate_khz",
-            "max": 50,
+            "label": "Count rate",
+            "yellow": {
+              "max": 20
+            },
+            "red": {
+              "max": 50
+            },
             "after_s": 4,
-            "message": "The buffer is too bright ({rate_khz} kHz): it contains dye or dirt. Use fresh buffer on a fresh coverslip and measure again."
+            "message": "The buffer is bright ({rate_khz} kHz): dye or dirt. Use fresh buffer on a fresh coverslip."
           }
-        ]
+        ],
+        "timeout_message": "The buffer stayed too bright."
       },
       "plots": [
         "plot_trace",
         "plot_decays"
+      ],
+      "show": [
+        "rate_khz",
+        "burst_ms"
       ]
     },
     {
@@ -159,10 +199,10 @@
     },
     {
       "id": "g_factor",
-      "title": "Reference dye (Rh110)",
+      "title": "Green dye (Rh110)",
       "sample": "Rhodamine 110 in water, about 1 nM",
       "instruction": "Rh110 in water, a few nM: lifetime and G factor.",
-      "description": "Rhodamine 110 (lifetime 4.0 ns, anisotropy 0): its lifetime in the green detectors and the G factor of each polarisation pair. Out of range: alignment, laser or detector need service.",
+      "description": "The green reference dye: its fluctuations in the green detectors' cross-correlation (parallel × perpendicular, free of afterpulsing) give the molecules in focus and the diffusion time; its decay the lifetime (4.0 ns); the polarisation pair the green G factor (r = 0). Out of range: alignment, laser or detector need service.",
       "duration_s": 60,
       "laser": true,
       "params": {
@@ -182,7 +222,7 @@
       "routine": true,
       "max_age_h": 24,
       "spec": {
-        "g_factor/*.g": [
+        "g_factor/G.g": [
           0.7,
           1.4
         ],
@@ -191,11 +231,11 @@
           4.4
         ]
       },
-      "button": "Ref. dye",
+      "button": "Green dye",
       "prepare": [
         "Dilute the Rh110 stock in water to about 1 nM.",
         "Put a drop on a fresh coverslip and focus about 10 µm into it.",
-        "Press Start. It measures until the correlation is stable; too concentrated, it tells you how much to dilute."
+        "Press Start. It measures until the correlation is stable; the lights tell you if it is too concentrated or too dilute."
       ],
       "until": {
         "every_s": 2,
@@ -214,28 +254,61 @@
             "label": "Decay peak counts"
           }
         ],
-        "abort": [
+        "timeout_message": "The green correlation did not settle in time ({missing}). Check the focus and measure again; if it repeats, call service.",
+        "warn": [
           {
             "metric": "rate_khz",
-            "max": 1500,
+            "label": "Count rate",
+            "yellow": {
+              "max": 1000
+            },
+            "red": {
+              "max": 1500
+            },
             "after_s": 3,
-            "message": "Too bright ({rate_khz} kHz): the detectors saturate. Dilute 10× with water, then measure again."
+            "message": "Too bright ({rate_khz} kHz): the detectors saturate. Dilute 10× with water."
           },
           {
             "metric": "signal_khz",
-            "min": 3,
+            "label": "Dye signal",
+            "red": {
+              "min": 3
+            },
+            "yellow": {
+              "min": 10
+            },
             "after_s": 6,
-            "message": "Almost no dye signal ({signal_khz} kHz above the buffer): is the drop on the coverslip and the focus in the drop? Add dye if needed (aim for 1 nM), then measure again."
+            "message": "Little Rh110 signal ({signal_khz} kHz above the buffer): is the drop on and the focus in it? Add dye if needed (aim for 1 nM)."
           },
           {
             "metric": "cpm_khz",
-            "min": 1,
+            "label": "Molecules",
+            "red": {
+              "min": 1
+            },
+            "yellow": {
+              "min": 3
+            },
             "after_s": 8,
-            "message": "No dye molecules seen: the light ({rate_khz} kHz) does not fluctuate like a dye -- an empty coverslip, a reflection or only buffer. Put the Rh110 drop on, focus about 10 µm into it, then measure again."
+            "when": [
+              {
+                "metric": "signal_khz",
+                "min": 3
+              }
+            ],
+            "message": "No dye molecules seen: the light ({rate_khz} kHz) does not fluctuate like a dye -- an empty coverslip, a reflection or only buffer. Put the dye drop on, focus about 10 µm into it."
           },
           {
             "metric": "fcs_n",
-            "max": 20,
+            "label": "Concentration",
+            "yellow": {
+              "max": 12,
+              "min": 1
+            },
+            "red": {
+              "max": 20,
+              "min": 0.3
+            },
             "after_s": 6,
             "when": [
               {
@@ -247,26 +320,163 @@
                 "min": 3
               }
             ],
-            "message": "Too concentrated: about {fcs_n} molecules in the focus ({signal_khz} kHz, {cpm_khz} kHz per molecule). Dilute {dilute}× with water (1 part sample, {dilute} parts in total), then measure again."
+            "message": "About {fcs_n} molecules in the focus (aim for 2–10): above, dilute {dilute}× with water (1 part sample, {dilute} parts in total); below, add dye. Then Measure again."
+          }
+        ]
+      },
+      "plots": [
+        "plot_correlation",
+        "plot_decays",
+        "plot_trace"
+      ],
+      "colour": "G",
+      "show": [
+        "g_factor",
+        "fcs_n",
+        "fcs_tau_d_ms",
+        "cpm_khz",
+        "signal_khz"
+      ]
+    },
+    {
+      "id": "red_dye",
+      "title": "Red dye (Alexa647)",
+      "sample": "Alexa 647 in water, about 1 nM",
+      "instruction": "Rh110 in water, a few nM: lifetime and G factor.",
+      "description": "The red reference dye under red excitation: the red detectors' cross-correlation (parallel × perpendicular, free of afterpulsing) for molecules in focus and diffusion time, its decay for the lifetime (about 1.0 ns), the red polarisation pair for the red G factor. Out of range: alignment, laser or detector need service.",
+      "duration_s": 60,
+      "laser": true,
+      "params": {
+        "g_factor": {
+          "r_assumed": 0.0
+        },
+        "tail_lifetime": {
+          "tail_start_ns": 0.5,
+          "tail_span_ns": 4.0,
+          "detector": "acceptor"
+        }
+      },
+      "analyses": [
+        "g_factor",
+        "tail_lifetime"
+      ],
+      "routine": true,
+      "max_age_h": 24,
+      "spec": {
+        "g_factor/R.g": [
+          0.7,
+          1.4
+        ],
+        "tail_lifetime/*.tau_ns": [
+          0.8,
+          1.4
+        ]
+      },
+      "button": "Red dye",
+      "prepare": [
+        "Dilute the Alexa 647 stock in water to about 1 nM.",
+        "Put a drop on a fresh coverslip and focus about 10 µm into it.",
+        "Press Start. It measures until the correlation is stable; the lights tell you if it is too concentrated or too dilute."
+      ],
+      "until": {
+        "every_s": 2,
+        "min_s": 20,
+        "max_s": 300,
+        "done": [
+          {
+            "metric": "fcs_tau_d_spread",
+            "max": 0.05,
+            "label": "Diffusion time stable",
+            "percent": true
+          },
+          {
+            "metric": "decay_peak_counts",
+            "min": 5000,
+            "label": "Decay peak counts"
+          }
+        ],
+        "timeout_message": "The red correlation did not settle in time ({missing}). Check the focus and measure again; if it repeats, call service.",
+        "warn": [
+          {
+            "metric": "rate_khz",
+            "label": "Count rate",
+            "yellow": {
+              "max": 1000
+            },
+            "red": {
+              "max": 1500
+            },
+            "after_s": 3,
+            "message": "Too bright ({rate_khz} kHz): the detectors saturate. Dilute 10× with water."
+          },
+          {
+            "metric": "signal_khz",
+            "label": "Dye signal",
+            "red": {
+              "min": 3
+            },
+            "yellow": {
+              "min": 10
+            },
+            "after_s": 6,
+            "message": "Little Alexa 647 signal ({signal_khz} kHz above the buffer): is the drop on and the focus in it? Add dye if needed (aim for 1 nM)."
+          },
+          {
+            "metric": "cpm_khz",
+            "label": "Molecules",
+            "red": {
+              "min": 1
+            },
+            "yellow": {
+              "min": 3
+            },
+            "after_s": 8,
+            "when": [
+              {
+                "metric": "signal_khz",
+                "min": 3
+              }
+            ],
+            "message": "No dye molecules seen: the light ({rate_khz} kHz) does not fluctuate like a dye -- an empty coverslip, a reflection or only buffer. Put the dye drop on, focus about 10 µm into it."
           },
           {
             "metric": "fcs_n",
-            "min": 0.3,
-            "after_s": 15,
+            "label": "Concentration",
+            "yellow": {
+              "max": 12,
+              "min": 1
+            },
+            "red": {
+              "max": 20,
+              "min": 0.3
+            },
+            "after_s": 6,
             "when": [
               {
                 "metric": "cpm_khz",
                 "min": 1
+              },
+              {
+                "metric": "signal_khz",
+                "min": 3
               }
             ],
-            "message": "Too dilute: about {fcs_n} molecules in the focus. Add Rh110 (aim for 1 nM), then measure again."
+            "message": "About {fcs_n} molecules in the focus (aim for 2–10): above, dilute {dilute}× with water (1 part sample, {dilute} parts in total); below, add dye. Then Measure again."
           }
-        ],
-        "timeout_message": "The correlation did not settle in time ({missing}). Check the focus and measure again; if it repeats, call service."
+        ]
       },
       "plots": [
         "plot_correlation",
-        "plot_decays"
+        "plot_decays",
+        "plot_trace"
+      ],
+      "colour": "R",
+      "show": [
+        "g_factor",
+        "fcs_n",
+        "fcs_tau_d_ms",
+        "cpm_khz",
+        "signal_khz"
       ]
     },
     {
