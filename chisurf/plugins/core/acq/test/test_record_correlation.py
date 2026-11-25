@@ -184,40 +184,36 @@ def test_the_user_picks_the_correlations_to_compute(tmp_path, monkeypatch):
         model.close()
 
 
-def test_laser_off_also_stops_its_sync_and_on_restores_it(tmp_path, monkeypatch):
+def test_laser_off_stops_the_driver_and_keeps_the_sync(tmp_path, monkeypatch):
+    """The user's Laser off disables the oscillator outputs that trigger the laser's heads (the
+    driver stops, and with it its pass-through sync); the oscillator's sync keeps running and
+    the soft lock stays open; Laser on re-enables exactly those outputs."""
     hermetic_env(tmp_path, monkeypatch)
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     try:
         assert model.connect_instrument_simulator()
-        assert model.laser_connected and model.laser.state().oscillator is not None
         if not model.laser_applied:
             model.apply_laser_program()
         model.laser_emission_on()
-        before = list(model.laser.state().oscillator.sync_enabled)
-        assert any(before)
-        assert not model.laser_off_stops_sync                              # default: sync never touched
-        model.laser_toggle()
-        assert model.laser.state().oscillator.sync_enabled == before        # laser off, sync runs on
-        model.laser_emission_on()
-        model.laser_off_stops_sync = True                                  # the setting on
-        model.laser_off()                                                  # a safety stop: sync stays
-        assert model.laser.state().oscillator.sync_enabled == before
-        model.laser_emission_on()
         st = model.laser.state()
-        own = {h.output for h in st.heads if h.output >= 0}
-        mask = list(st.oscillator.sync_enabled)
-        free = next(k for k in range(len(mask)) if k not in own)
-        mask[free] = True                                                  # a dependent laser's sync
-        model.laser.set_oscillator(sync_enabled=mask)
-        before = list(model.laser.state().oscillator.sync_enabled)
-        model.laser_toggle()                                               # the user's Laser off
-        after = model.laser.state().oscillator.sync_enabled
-        assert not any(after[k] for k in own)                              # the laser's own sync off
-        assert after[free]                                                 # the dependent one stays
+        own = sorted({h.output for h in st.heads if h.output >= 0})
+        outputs, sync = list(st.oscillator.output_enabled), list(st.oscillator.sync_enabled)
+        assert own and any(outputs[k] for k in own) and any(sync)
+        assert model.laser_toggle() and not model._emission_on            # the user's Laser off
+        st = model.laser.state()
+        assert not any(st.oscillator.output_enabled[k] for k in own)       # the driver stops
+        assert list(st.oscillator.sync_enabled) == sync                    # the sync runs on
+        assert not st.emission_blocked                                     # no soft lock
+        model.power_poll(force=True)
+        assert not model._emission_on                                      # shown as off
+        model.laser_toggle()                                               # Laser on
+        st = model.laser.state()
+        assert list(st.oscillator.output_enabled) == outputs and model._emission_on
+        model.laser_off()                                                  # a safety stop
+        assert model.laser.state().emission_blocked                        # the soft lock
         model.laser_emission_on()
-        assert model.laser.state().oscillator.sync_enabled == before        # back as it was
-        model.laser_off_stops_sync = False
+        model.laser_off_keeps_sync = False                                 # the setting off
         model.laser_toggle()
-        assert model.laser.state().oscillator.sync_enabled == before        # the setting off: sync stays
+        assert model.laser.state().emission_blocked
     finally:
         model.close()

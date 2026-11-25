@@ -391,55 +391,25 @@ class LaserSettingsMixin:
         self.laser_program = self.laser.capture()
         self._laser_status()
 
-    #: Laser off also switches the sync of the laser's own heads off (Settings: Lasers). OFF by
-    #: default: on a setup whose laser driver's sync out triggers another laser (the instrument
-    #: PC: Sepia -> driver -> sync out -> second laser) the sync must run constantly and the
-    #: laser switch on and off by itself. Renamed from laser_off_sync_off, so an autosaved "on"
-    #: of the first version is not taken over.
-    laser_off_stops_sync = False
+    #: The user's Laser off (the laser button, the last head off, a Standard run's end) switches
+    #: only the laser driver off: the oscillator's sequencer outputs that trigger its heads are
+    #: disabled, so the driver stops pulsing -- and with it its pass-through sync (on the
+    #: instrument PC it triggers a second laser) -- while the oscillator's own sync to the TCSPC
+    #: unit keeps running for the measurement. Laser on re-enables exactly those outputs. Off
+    #: (Settings: Lasers), or a laser whose oscillator PhAcq cannot drive: the soft lock, which
+    #: blocks everything, the global sync included. PhAcq's own safety stops always use it.
+    laser_off_keeps_sync = True
 
-    def laser_off(self, stop_sync: bool = False) -> None:
-        """Block all emission now (never fails). *stop_sync*: the user switched the laser off
-        (the laser button, the last head off, a Standard run's end) -- then, as set, its sync
-        output goes off too. The safety stops (loading settings, power control) leave the sync
-        alone: they keep the program as it is."""
+    def laser_off(self, user: bool = False) -> None:
+        """Block emission now (never fails). *user*: the user switched the laser off -- then, as
+        set, only the heads stop (:meth:`Laser.stop_heads`) and the global sync keeps running."""
         self._emission_on = False
-        if self.laser is not None:
+        if self.laser is None:
+            return
+        stop = getattr(self.laser, "stop_heads", None)
+        if not (user and self.laser_off_keeps_sync and stop is not None and stop()):
             self.laser.laser_off()
-            if stop_sync and self.laser_off_stops_sync:
-                self._sync_outputs(False)
-            self._laser_status()
-
-    def _sync_outputs(self, on: bool) -> None:
-        """Switch off (remembering which were on) or back on the sync of the laser's own heads:
-        only the sequencer outputs that trigger one of its heads. The rest of the sync mask --
-        an output that triggers a dependent laser outside this controller -- stays as it is."""
-        try:
-            st = self.laser.state()
-            osc = st.oscillator
-            if osc is None:
-                return
-            own = {int(h.output) for h in st.heads
-                   if getattr(h, "output", -1) is not None and 0 <= int(h.output) < len(osc.sync_enabled)}
-            if not own:
-                return   # no head on a sequencer output: nothing of the laser's own to stop
-            mask = list(osc.sync_enabled)
-            if not on:
-                stopped = [k for k in sorted(own) if mask[k]]
-                if stopped:
-                    self._sync_saved = stopped
-                    for k in stopped:
-                        mask[k] = False
-                    self.laser.set_oscillator(sync_enabled=mask)
-            else:
-                saved = getattr(self, "_sync_saved", None) or []
-                if saved and not any(mask[k] for k in saved):
-                    for k in saved:
-                        mask[k] = True
-                    self.laser.set_oscillator(sync_enabled=mask)
-                self._sync_saved = []
-        except Exception:  # noqa: BLE001 - a laser without a sync output, or one that refuses
-            pass
+        self._laser_status()
 
     def apply_laser_program(self) -> bool:
         if not self.laser_connected:
@@ -457,7 +427,7 @@ class LaserSettingsMixin:
     def laser_toggle(self) -> bool:
         """The laser button: emission off while it emits, else on (after Apply, as Emission on)."""
         if self._emission_on:
-            self.laser_off(stop_sync=True)
+            self.laser_off(user=True)
             return True
         return self.laser_emission_on()
 
@@ -471,7 +441,6 @@ class LaserSettingsMixin:
     def laser_emission_on(self) -> bool:
         if not (self.laser_connected and self.laser_applied):
             return False
-        self._sync_outputs(True)   # the sync the laser had before it was switched off
         try:
             self.laser.set_emission(True)
         except Exception as exc:  # noqa: BLE001 - outputs are off again
@@ -487,7 +456,7 @@ class LaserSettingsMixin:
         heads = ", ".join(
             f"{h.name} {h.wavelength_nm:.0f} nm" if h.wavelength_nm else h.name for h in st.heads
         )
-        on = self._emission_on = not st.emission_blocked
+        on = self._emission_on = not st.emission_blocked and not getattr(self.laser, "heads_stopped", False)
         self._laser_rate_hz = self.laser.capture().get("repetition_rate_hz")
         self.laser_text = (
             tr("Emission ON") if on else tr("Applied, emission off")

@@ -383,8 +383,12 @@ def test_the_laser_button_toggles_and_changes_colour(model):
     assert (model.laser_toggle_label(), model.laser_toggle_role()) == ("Laser on", "success")
     assert model.laser_toggle() and model.laser.events[-1] == "emission on"
     assert (model.laser_toggle_label(), model.laser_toggle_role()) == ("Laser off", "danger")
-    assert model.laser_toggle() and model.laser.events[-1] == "emission off"
+    assert model.laser_toggle() and model.laser.heads_stopped     # the heads stop, the sync runs on
+    assert model.laser.events[-1] != "emission off"
     assert model.laser_toggle_label() == "Laser on"
+    assert model.laser_toggle() and not model.laser.heads_stopped  # on again: the heads restart
+    model.laser_off_keeps_sync = False                             # the setting off: the soft lock
+    assert model.laser_toggle() and model.laser.events[-1] == "emission off"
 
 
 def test_advanced_is_one_switch_for_all_the_hardware(tmp_path):

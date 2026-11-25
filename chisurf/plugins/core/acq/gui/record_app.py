@@ -1070,7 +1070,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
         if start and reference is not None and not reference.get("laser", True):
             return   # dark counts: the reference set the laser off
         if not start:
-            self.laser_off(stop_sync=True)
+            self.laser_off(user=True)
         elif not self._emission_on:
             if not self.laser_applied:
                 self.apply_laser_program()
@@ -4865,7 +4865,7 @@ class RecordApp(ImApp):
             # the live correlator (Settings: Correlation) and the simulated FCS sample
             "corr_combinations",
             "corr_selected",
-            "laser_off_stops_sync",
+            "laser_off_keeps_sync",
             "corr_max_lag_fraction",
             "corr_min_lag_s",
             "corr_n_casc",

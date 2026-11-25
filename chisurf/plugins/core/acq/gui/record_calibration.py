@@ -355,6 +355,9 @@ class CalibrationMixin:
         head = self.reference_head(step)
         if head is None or not getattr(self, "laser_connected", False):
             return None
+        laser = getattr(self, "laser", None)
+        if laser is not None and getattr(laser, "heads_stopped", False):
+            return None   # the user's laser off (the sync runs on): no power to read
         try:
             raw = float(self.shutters.get_parameter("diode_raw", -1)) if self.shutters is not None else -1.0
             if raw < 0 and hasattr(self.laser, "get_parameter"):

@@ -749,7 +749,8 @@ class AveragePowerMixin:
                 self._power_laser_state=state
                 self._power_heads=list(state.heads) if state is not None else []
                 if state is not None and hasattr(self,'_emission_on'):
-                    self._emission_on=not state.emission_blocked
+                    # the driver's trigger outputs off (laser off, sync running) is off too
+                    self._emission_on=not state.emission_blocked and not getattr(self.laser,'heads_stopped',False)
                 if state is not None:
                     self._power_track_context(state)
                 else:

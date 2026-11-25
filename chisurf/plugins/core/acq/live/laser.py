@@ -204,10 +204,55 @@ class LaserBackend(ABC):
         self._state.emission_blocked = True
 
     def set_emission(self, on: bool) -> None:
-        """Allow (``True``) or block all outputs."""
+        """Allow (``True``) or block all outputs. On also starts the heads :meth:`stop_heads`
+        stopped."""
         self._require_open()
+        if on and self._stopped_outputs:
+            self._restart_heads()
         self._guarded(lambda: self._set_emission(bool(on)))
         self._state.emission_blocked = not on
+
+    #: sequencer outputs :meth:`stop_heads` disabled (restored by emission on)
+    _stopped_outputs: tuple = ()
+
+    def stop_heads(self) -> bool:
+        """Stop the heads by disabling the oscillator outputs that trigger them, leaving the
+        oscillator and its sync running: a driver's pass-through sync (which may trigger another
+        laser) stops with its head, the sync to the TCSPC unit does not. False when no head is on
+        a sequencer output (then only :meth:`laser_off` stops them)."""
+        try:
+            st = self.state()
+            osc = st.oscillator
+            if osc is None:
+                return False
+            own = sorted({int(h.output) for h in st.heads
+                          if 0 <= int(h.output) < len(osc.output_enabled)})
+            if not own:
+                return False
+            mask = list(osc.output_enabled)
+            off = [k for k in own if mask[k]]
+            if off:
+                for k in off:
+                    mask[k] = False
+                self.set_oscillator(output_enabled=mask)
+                self._stopped_outputs = tuple(sorted(set(self._stopped_outputs) | set(off)))
+            return True
+        except Exception:  # noqa: BLE001 - an oscillator that refuses: the soft lock instead
+            return False
+
+    @property
+    def heads_stopped(self) -> bool:
+        return bool(self._stopped_outputs)
+
+    def _restart_heads(self) -> None:
+        osc = self.state().oscillator
+        if osc is not None:
+            mask = list(osc.output_enabled)
+            for k in self._stopped_outputs:
+                if k < len(mask):
+                    mask[k] = True
+            self.set_oscillator(output_enabled=mask)
+        self._stopped_outputs = ()
 
     # -- program -------------------------------------------------------------------------------
     def set_head(
@@ -299,7 +344,8 @@ class LaserBackend(ABC):
         osc = st.oscillator
         for h in st.heads:
             enabled = bool(
-                osc and 0 <= h.output < SEQUENCER_OUTPUTS and osc.output_enabled[h.output]
+                osc and 0 <= h.output < SEQUENCER_OUTPUTS
+                and (osc.output_enabled[h.output] or h.output in self._stopped_outputs)
             )
             out["heads"].append(
                 {
@@ -315,6 +361,9 @@ class LaserBackend(ABC):
             )
         if osc is not None:
             out["oscillator"] = {k: v for k, v in asdict(osc).items() if k != "slot"}
+            if self._stopped_outputs:   # the program, not the heads stopped by laser off
+                out["oscillator"]["output_enabled"] = [
+                    bool(on) or k in self._stopped_outputs for k, on in enumerate(osc.output_enabled)]
             out["repetition_rate_hz"] = osc.pulse_rate_hz
         return out
 
