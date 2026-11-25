@@ -365,7 +365,13 @@ class RecordSession:
             from .fcs import LiveCorrelations
 
             setup = getattr(getattr(self, "experiment", None), "setup", None)
-            self._correlations = LiveCorrelations(self.source.info.macro_clock_s, setup)
+            # the correlator as the Settings' Correlation page set it (the model gives the session
+            # ``correlation_settings`` before it starts)
+            cs = dict(getattr(self, "correlation_settings", None) or {})
+            self._correlations = LiveCorrelations(
+                self.source.info.macro_clock_s, setup, n_bins=int(cs.get("n_bins", 8)),
+                n_casc=int(cs.get("n_casc", 25)), combinations=str(cs.get("combinations", "setup")),
+                max_lag_fraction=float(cs.get("max_lag_fraction", 0.1)))
         window = float(self.decay_window_s or 0.0)
         if window > 0:
             first, last = int(macro[0]), int(macro[-1])

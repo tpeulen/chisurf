@@ -2073,6 +2073,58 @@
         }
       ],
       "description": "Setup quality: externally fitted reference measurements per dye, compared only at matching conditions; the reference entry form sits below the rows."
+    },
+    {
+      "type": "panel",
+      "title": "Correlation",
+      "dock": "correlation_settings",
+      "description": "The live correlator: what it computes, how far its lags reach, its resolution, and whether a run keeps its correlations.",
+      "sections": [
+        {
+          "type": "choice",
+          "attr": "corr_combinations",
+          "label": "Correlations",
+          "options_source": "corr_combination_options",
+          "description": "The setup's: every detector (its inputs together), the two detectors' cross-correlation and each polarisation pair's cross-correlation (parallel x perpendicular: free of afterpulsing). Every combination: also each input alone and every pair of inputs -- more curves, more CPU (each costs about as much as the photons it sees). Applies from the next run; the FCS dock picks which to show."
+        },
+        {
+          "type": "value",
+          "attr": "corr_max_lag_fraction",
+          "label": "Longest lag (fraction of the run)",
+          "kind": "float",
+          "minimum": 0.01,
+          "maximum": 0.5,
+          "step": 0.05,
+          "decimals": 2,
+          "description": "The longest lag shown, as a fraction of the time measured so far. Near the run's length there are hardly any photon pairs left and G(tau) turns up -- an artefact, not the sample; a tenth of the run is the usual limit."
+        },
+        {
+          "type": "value",
+          "attr": "corr_n_casc",
+          "label": "Cascades",
+          "kind": "int",
+          "minimum": 5,
+          "maximum": 40,
+          "step": 1,
+          "description": "Multi-tau cascades: each doubles the lag range (with 8 lags per cascade and a 40 ns macro tick, 25 reach ~10 s)."
+        },
+        {
+          "type": "value",
+          "attr": "corr_n_bins",
+          "label": "Lags per cascade",
+          "kind": "int",
+          "minimum": 4,
+          "maximum": 32,
+          "step": 1,
+          "description": "Lags per cascade: the curve's resolution (more: smoother, slower)."
+        },
+        {
+          "type": "toggle",
+          "attr": "corr_save",
+          "label": "Keep the correlations with the recording",
+          "description": "An integrated run (not Instrument setup) writes its correlation functions -- every curve computed -- beside the recording: <recording>.correlations.json (also when the photons go into the project's .cs.pto)."
+        }
+      ]
     }
   ]
 }

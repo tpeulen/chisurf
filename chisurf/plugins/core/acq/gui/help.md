@@ -69,6 +69,12 @@ detector and PIE window (GG, GR, RG, RR), each detector's dark rate, the LUT dev
 crosstalk, G factors, lifetimes -- one table, the worst first; hover a row for its series,
 select it for its control chart. Out of spec: **OUT OF SPEC** top right, beside the state badge.
 
+**Correlation** (Settings): the live correlator -- the setup's curves (every detector, their
+cross, each polarisation pair's cross) or every combination of inputs; the longest lag as a
+fraction of the run (default a tenth: near the run's length G(tau) turns up for lack of photon
+pairs); cascades and lags per cascade. An integrated run keeps its correlation functions beside
+the recording (`<recording>.correlations.json`).
+
 **Process control** (Setup quality tab): every tracked quantity -- a dye's brightness, diffusion
 time and focus radius from the Setup quality references; the G factors, dye brightness and IRF
 width from the daily references -- is a Shewhart individuals control chart: centre line and

@@ -44,6 +44,7 @@ from chisurf.plugins.core.acq.gui.record_settings import SETTINGS_SETUP, LaserSe
 from chisurf.plugins.core.acq.gui.record_test_mode import TestModeMixin
 from chisurf.plugins.core.acq.gui.record_calibration import CalibrationMixin
 from chisurf.plugins.core.acq.gui.record_people import SessionNamesMixin
+from chisurf.plugins.core.acq.gui.record_correlation import CorrelationSettingsMixin
 from chisurf.plugins.core.acq.gui.refreshed import holds_hardware
 from chisurf.plugins.core.acq.gui.record_survey import SurveyMixin, draw_survey_map
 from chisurf.plugins.core.acq.gui.record_windows import WindowCheckMixin
@@ -115,7 +116,7 @@ def _workspace(kind: str) -> list[Any]:
     return workspace_datasets(kind)
 
 
-class RecordModel(SessionNamesMixin, AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, SurveyMixin, WindowCheckMixin,
+class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, SurveyMixin, WindowCheckMixin,
                   TestModeMixin, CalibrationMixin):
     """The state behind ``record.view.json``.
 
@@ -1425,6 +1426,7 @@ class RecordModel(SessionNamesMixin, AveragePowerMixin, LaserSettingsMixin, Scan
             trace_bin_s=float(self.trace_bin_ms) / 1e3,
             **session_options,
         )
+        self.session.correlation_settings = self.correlation_settings()
         try:
             self.session.start()
         except OSError as exc:
@@ -1470,6 +1472,7 @@ class RecordModel(SessionNamesMixin, AveragePowerMixin, LaserSettingsMixin, Scan
             trace_window_s=float(self.trace_window_s),
             trace_bin_s=float(self.trace_bin_ms) / 1e3,
         )
+        self.session.correlation_settings = self.correlation_settings()
         try:
             self.session.start()
         except OSError as exc:
@@ -1910,6 +1913,7 @@ class RecordModel(SessionNamesMixin, AveragePowerMixin, LaserSettingsMixin, Scan
                 self.image_snapshot = self.snapshot
                 self._finish_image(session, result)
                 return
+            self.save_correlations(session)   # an integrated run: its correlation functions kept
             try:
                 session.register()
                 self.status_detail = (
@@ -3718,15 +3722,15 @@ class RecordApp(ImApp):
             if getattr(model.ui, "requires_references", False) and model.routine_steps():
                 spec_level, spec_text = model.reference_verdict()
             out_of_spec = spec_level == "fail"
-            right = 195.0 + (130.0 if out_of_spec else 0.0)
+            right = 195.0 + (190.0 if out_of_spec else 0.0)
             self._count_strip(box[2] - right - 10.0)
             # the global indicators, top right: out of spec, the device dot and the run state badge
             im.same_line()
             im.set_cursor_pos_x(max(im.get_cursor_pos_x(), box[2] - right))
             if out_of_spec:
-                im.button(f"▲ {tr('OUT OF SPEC')}##out_of_spec", role="danger")
-                im.set_item_tooltip(spec_text + "\n" + tr("Call service. The references' results are "
-                                                          "in the Maintenance mode's table."))
+                im.button(f"🔧 {tr('NEEDS MAINTENANCE')}##out_of_spec", role="danger")
+                im.set_item_tooltip(spec_text + "\n" + tr("A reference is out of spec: call service. "
+                                                          "The results are in Maintenance mode."))
                 self.form.rects["out_of_spec"] = im.get_item_rect()
                 im.same_line()
             connected = model.device is not None or model.source_kind != "device"

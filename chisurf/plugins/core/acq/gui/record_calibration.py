@@ -297,7 +297,7 @@ class CalibrationMixin:
         states = [(s, *self.reference_state(s)) for s in self.routine_steps()]
         failed = [(s, why) for s, st, why in states if st == "fail"]
         if failed:
-            return "fail", tr("Out of spec — call service: {what}").format(
+            return "fail", tr("Needs maintenance — call service: {what}").format(
                 what=", ".join(tr(s.get("title", s["id"])) for s, _ in failed))
         due = [s for s, st, _ in states if st == "due"]
         if due:
@@ -813,7 +813,7 @@ class ReferenceWizard:
             if flow.get("ok"):
                 im.text_colored(_GREEN, "✓ " + tr("In spec"))
             elif kind == "spec":
-                im.text_colored(_RED, "✗ " + tr("Out of spec — call service"))
+                im.text_colored(_RED, "✗ " + tr("Out of spec — needs maintenance, call service"))
             else:
                 im.text_colored(_AMBER, "▲ " + tr("Not done — fix the sample and measure again"))
             im.text_wrapped(flow.get("message", ""))

@@ -1,0 +1,64 @@
+"""The live correlator's settings (Settings: Correlation) and the correlation functions an
+integrated run keeps beside its recording."""
+
+import json
+import time
+
+import numpy as np
+
+from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
+from chisurf.plugins.core.acq.live.fcs import LiveCorrelations
+from chisurf.plugins.microscopy.imaging_emtk.testing import Driver, hermetic_env
+
+SETUP = {"detectors": {"G|G": {"chs": [3, 0]}, "R|G": {"chs": [2, 1]}}, "polarization_resolved": True}
+
+
+def test_every_combination_and_the_lag_limit():
+    setup = LiveCorrelations(1e-8, SETUP)
+    every = LiveCorrelations(1e-8, SETUP, combinations="all")
+    assert set(setup.defs) <= set(every.defs)
+    singles = [k for k, (a, b) in every.defs.items() if b is None and len(a) == 1]
+    pairs = [k for k, (a, b) in every.defs.items() if b is not None and len(a) == len(b) == 1]
+    assert len(singles) == 4 and len(pairs) == 6      # 4 inputs: each alone, every pair
+    rng = np.random.default_rng(0)
+    macro = np.cumsum(rng.integers(1, 2000, 50000)).astype(np.uint64)
+    ch = rng.integers(0, 4, macro.size)
+    for frac in (0.5, 0.1):
+        c = LiveCorrelations(1e-8, SETUP, max_lag_fraction=frac)
+        c.push_np(macro, ch)
+        c.flush()
+        span = float(macro[-1] - macro[0]) * 1e-8
+        assert c.snapshot()["all"]["tau_s"].max() <= frac * span
+
+
+def test_an_integrated_fcs_run_keeps_its_correlations(tmp_path, monkeypatch):
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    try:
+        ui = Driver(app, (1500, 950))
+        model.mode = "fcs"
+        model.mode_changed()
+        model.load_example()
+        model.ui_mode = "advanced"
+        model.ui_mode_changed()
+        model.corr_combinations = "all"
+        model.stop_after, model.duration_s = True, 2.0
+        assert model.start()
+        assert model.session.correlation_settings["combinations"] == "all"
+        end = time.monotonic() + 120
+        while model.running:
+            ui.draw(1)
+            assert time.monotonic() < end
+        ui.draw(2)
+        path = model.saved_path.with_suffix(".correlations.json")
+        doc = json.loads(path.read_text())
+        assert doc["format"] == "chisurf-correlations/1" and doc["settings"]["combinations"] == "all"
+        assert "all" in doc["correlations"] and len(doc["correlations"]["all"]["tau_s"]) > 10
+        # the Settings page shows the correlator's controls
+        app.open_settings()
+        app.settings_panel.category = "correlation"
+        ui.draw(3)
+        assert any("Longest lag" in t for t in ui.strings())
+    finally:
+        app.close()
