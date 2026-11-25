@@ -27,7 +27,10 @@ def test_every_step_names_a_known_analysis():
         for path in s.get("spec") or {}:
             assert path.partition("/")[0] in names, (s["id"], path)
     routine = [s["id"] for s in steps if s.get("routine")]
-    assert routine == ["dark", "background", "g_factor"]
+    assert routine == ["irf", "background", "g_factor"]
+    for s in steps:
+        if s.get("routine"):
+            assert s.get("prepare") and s.get("until"), s["id"]   # led step by step, watched
 
 
 def test_the_analyses_on_known_histograms():
@@ -91,10 +94,72 @@ def test_spec_check_and_several_analyses_on_one_run():
     assert check_spec(out, {"g_factor/G.g": [0.9, 1.1]}) == []
 
 
+def _fcs_snap(n_focus: float, tau_d_s: float = 3e-4) -> dict:
+    tau = np.logspace(-7, 0, 120)
+    g = (1.0 / n_focus) / (1.0 + tau / tau_d_s)
+    return {"correlations": {"G": {"tau_s": tau, "g": g}}}
+
+
+def _decay(peak: float) -> np.ndarray:
+    t = np.arange(500) * 0.08
+    return peak * np.exp(-np.clip(t - 2.0, 0, None) / 4.0) * (t >= 2.0) + 1.0
+
+
+def test_the_watch_stops_a_too_concentrated_dye_and_says_how_much_to_dilute():
+    from chisurf.plugins.core.acq.live.calibration.reference_watch import ReferenceWatch
+
+    step = next(s for s in load_steps() if s["id"] == "g_factor")
+    w = ReferenceWatch(step, 0.08)
+    stop = False
+    for k in range(1, 6):
+        stop = w.look(_fcs_snap(60.0), {0: _decay(200 * k)}, elapsed_s=2.0 * k)
+        if stop:
+            break
+    assert stop and w.state == "abort" and w.metrics["dilute"] in (12, 13)   # N 60 -> 5
+    assert f"Dilute {w.metrics['dilute']}×" in w.message
+
+
+def test_the_watch_measures_until_the_quality_is_good():
+    from chisurf.plugins.core.acq.live.calibration.reference_watch import ReferenceWatch
+
+    step = next(s for s in load_steps() if s["id"] == "g_factor")
+    w = ReferenceWatch(step, 0.08)
+    progress, k = [], 0
+    while not w.look(_fcs_snap(5.0), {0: _decay(400 * (k + 1))}, elapsed_s=2.0 * (k + 1)):
+        progress.append(w.progress)
+        k += 1
+        assert k < 100
+    assert w.state == "done" and w.progress == 1.0 and 0.0 < min(progress) < 1.0
+    assert all(met for _, met in w.lines())
+    # a stalled stream (the same measured time) adds no look: no false "stable"
+    w2 = ReferenceWatch(step, 0.08)
+    for _ in range(10):
+        w2.look(_fcs_snap(5.0), {0: _decay(9000)}, elapsed_s=2.0)
+    assert w2.metrics["fcs_tau_d_spread"] is None
+
+
+def test_too_dilute_needs_a_low_rate_too():
+    from chisurf.plugins.core.acq.live.calibration.reference_watch import ReferenceWatch
+
+    step = next(s for s in load_steps() if s["id"] == "g_factor")
+    for rate_scale, expect in ((1.0, "abort"), (100.0, "running")):
+        w = ReferenceWatch(step, 0.08)
+        for k in range(1, 10):   # N 0.1; the dye's photons spread over 16 s
+            w.look(_fcs_snap(0.1), {0: _decay(1.0) * rate_scale}, elapsed_s=2.0 * k)
+        assert w.state == expect, (rate_scale, w.metrics)
+
+
+def _quick(model):
+    """The open reference's watch, fast for the simulator: a second, no quality rule."""
+    model.ref_flow["step"] = {**model.ref_flow["step"],
+                              "until": {"every_s": 0.5, "min_s": 1.0, "max_s": 5.0, "done": [], "abort": []}}
+
+
 def test_simple_mode_waits_for_the_references(tmp_path, monkeypatch):
-    """Simple: Start is held until dark, buffer and reference dye are in spec; a reference
-    button measures its sample, the result and a history line are kept; Override lets a
-    measurement start anyway, and is logged."""
+    """Simple: Start is held until IRF, buffer and reference dye are in spec. A reference button
+    leads the user: what to prepare, Start, the progress, the result; the result and a history
+    line are kept. Stop of a running reference stores nothing; Override lets a measurement
+    start anyway, and is logged."""
     hermetic_env(tmp_path, monkeypatch)
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     model.references_for_simulator = True
@@ -105,26 +170,49 @@ def test_simple_mode_waits_for_the_references(tmp_path, monkeypatch):
         model.ui_mode = "simple"
         model.ui_mode_changed()
         ui.draw(3)
-        assert not model.references_hidden and "ref_dark" in app.form.rects
+        assert not model.references_hidden and "ref_irf" in app.form.rects
         assert model.reference_verdict()[0] == "due"
         assert not model.enabled("start") and not model.start()
         assert model.status_text == "References needed"
-        for step in model.routine_steps():   # all references 1 s
-            step_id = step["id"]
-            model._calibration_durations = {step_id: 1.0}
-            ui.click(f"ref_{step_id}")
+        history = model._calibration_path().with_name("reference_history.jsonl")
+        # Stop during a reference: nothing stored
+        ui.click("ref_irf")
+        ui.draw(1)
+        assert model.ref_flow["phase"] == "prepare" and "ref_flow_start" in app.form.rects
+        ui.click("ref_flow_start")
+        ui.draw(1)
+        assert model.ref_flow["phase"] == "running" and "ref_flow_progress" in app.form.rects
+        ui.click("ref_flow_stop")
+        end = time.monotonic() + 60
+        while model.running or model.ref_flow["phase"] == "running":
+            ui.draw(1)
+            assert time.monotonic() < end
+        assert model.ref_flow["phase"] == "result" and not model.ref_flow["ok"]
+        assert "irf" not in model.calibration_results()
+        ui.draw(1)
+        ui.click("ref_flow_done")
+        assert model.ref_flow is None
+        for step in model.routine_steps():
+            ui.draw(1)
+            ui.click(f"ref_{step['id']}")
+            _quick(model)
+            ui.draw(1)
+            ui.click("ref_flow_start")
             end = time.monotonic() + 120
-            while model.running or getattr(model, "_calibrating", None) is not None:
+            while model.running or model.ref_flow["phase"] == "running":
                 ui.draw(1)
                 assert time.monotonic() < end
-        stored = json.loads(model._calibration_path().read_text(encoding="utf-8"))
-        assert {"dark", "background", "g_factor"} <= set(stored)
-        assert "failures" in stored["g_factor"] and stored["dark"]["recording"].endswith(".ptu")
-        history = model._calibration_path().with_name("reference_history.jsonl")
-        assert len(history.read_text().splitlines()) == 3
+            assert model.ref_flow["phase"] == "result" and model.ref_flow.get("kind") == "spec"
+            ui.draw(1)
+            ui.click("ref_flow_done")
+        stored = model.calibration_results()
+        assert {"irf", "background", "g_factor"} <= set(stored)
+        assert "failures" in stored["g_factor"] and stored["irf"]["recording"].endswith(".ptu")
+        lines = history.read_text().splitlines()
+        assert len(lines) == 4 and '"stopped": "abort"' in lines[0]
         level = model.reference_verdict()[0]
         assert model.enabled("start") == (level == "ok")
-        if level != "ok":   # the simulator's dye is not Rh110: override
+        if level != "ok":   # the simulator's sample is not Rh110: override
             ui.draw(1)
             ui.click("ref_override")
             assert model.references_override and model.enabled("start")

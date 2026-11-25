@@ -1,26 +1,6 @@
 {
-  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons.",
+  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons. prepare: the numbered lines the user reads before Start. until (live/calibration/reference_watch.py): measure until every 'done' criterion holds and min_s passed; an 'abort' criterion (after after_s) stops the run with its message -- the sample is wrong, nothing is stored; max_s without the quality fails with timeout_message. Metrics: elapsed_s, rate_khz, irf_peak_counts, decay_peak_counts, irf_fwhm_ns, irf_fwhm_spread, fcs_n, fcs_tau_d_ms, fcs_tau_d_spread, dilute (messages may use {metric}). A done rule with percent: true shows its value in %. An abort rule's also: a second condition that must be violated too.",
   "steps": [
-    {
-      "id": "dark",
-      "title": "Dark counts",
-      "sample": "Laser off, the sample as for a measurement",
-      "instruction": "Laser off: the detectors' dark and stray-light counts.",
-      "description": "The count rate per detector with no excitation: dark counts and stray light. Too high: a light leak or a detector problem.",
-      "duration_s": 20,
-      "laser": false,
-      "analysis": "background",
-      "params": {},
-      "routine": true,
-      "max_age_h": 24,
-      "spec": {
-        "background/*.rate_hz": [
-          0,
-          2000
-        ]
-      },
-      "button": "Dark"
-    },
     {
       "id": "irf",
       "title": "IRF (water)",
@@ -30,12 +10,59 @@
       "duration_s": 30,
       "laser": true,
       "analysis": "irf",
-      "params": {}
+      "params": {},
+      "routine": true,
+      "max_age_h": 24,
+      "button": "IRF",
+      "prepare": [
+        "Put a drop of clean water (no dye) on a fresh coverslip.",
+        "Focus about 10 µm into the drop -- the same place as for samples.",
+        "Press Start. It measures until the IRF is sharp and stable, then stops by itself."
+      ],
+      "until": {
+        "every_s": 2,
+        "min_s": 6,
+        "max_s": 180,
+        "done": [
+          {
+            "metric": "irf_peak_counts",
+            "min": 10000,
+            "label": "Peak counts"
+          },
+          {
+            "metric": "irf_fwhm_spread",
+            "max": 0.02,
+            "label": "Width stable",
+            "percent": true
+          }
+        ],
+        "abort": [
+          {
+            "metric": "rate_khz",
+            "max": 2000,
+            "after_s": 2,
+            "message": "Too bright for an IRF ({rate_khz} kHz): is there dye in the water? Use clean water on a fresh coverslip and measure again."
+          },
+          {
+            "metric": "rate_khz",
+            "min": 0.5,
+            "after_s": 10,
+            "message": "Almost no light ({rate_khz} kHz): check the water drop is on the objective and the focus is in the drop, then measure again."
+          }
+        ],
+        "timeout_message": "The IRF did not reach the quality in time ({missing}). Refocus into the drop and measure again; if it repeats, call service."
+      },
+      "spec": {
+        "irf/*.fwhm_ns": [
+          0.05,
+          1.0
+        ]
+      }
     },
     {
       "id": "background",
-      "title": "Buffer background",
-      "sample": "Buffer alone",
+      "title": "Buffer",
+      "sample": "The samples' buffer alone, no dye",
       "instruction": "The buffer of the samples, same volume and settings.",
       "description": "The background count rate per detector the corrections subtract.",
       "duration_s": 60,
@@ -50,7 +77,26 @@
           10000
         ]
       },
-      "button": "Buffer"
+      "button": "Buffer",
+      "prepare": [
+        "Put a drop of the buffer your samples are in (no dye) on a fresh coverslip.",
+        "Focus about 10 µm into the drop.",
+        "Press Start. It measures for half a minute, then stops by itself."
+      ],
+      "until": {
+        "every_s": 2,
+        "min_s": 30,
+        "max_s": 60,
+        "done": [],
+        "abort": [
+          {
+            "metric": "rate_khz",
+            "max": 50,
+            "after_s": 4,
+            "message": "The buffer is too bright ({rate_khz} kHz): it contains dye or dirt. Use fresh buffer on a fresh coverslip and measure again."
+          }
+        ]
+      }
     },
     {
       "id": "dnl",
@@ -68,7 +114,7 @@
     {
       "id": "g_factor",
       "title": "Reference dye (Rh110)",
-      "sample": "Rhodamine 110 in water (fast rotation, r = 0)",
+      "sample": "Rhodamine 110 in water, about 1 nM",
       "instruction": "Rh110 in water, a few nM: lifetime and G factor.",
       "description": "Rhodamine 110 (lifetime 4.0 ns, anisotropy 0): its lifetime in the green detectors and the G factor of each polarisation pair. Out of range: alignment, laser or detector need service.",
       "duration_s": 60,
@@ -99,7 +145,61 @@
           4.4
         ]
       },
-      "button": "Ref. dye"
+      "button": "Ref. dye",
+      "prepare": [
+        "Dilute the Rh110 stock in water to about 1 nM.",
+        "Put a drop on a fresh coverslip and focus about 10 µm into it.",
+        "Press Start. It measures until the correlation is stable; too concentrated, it tells you how much to dilute."
+      ],
+      "until": {
+        "every_s": 2,
+        "min_s": 20,
+        "max_s": 300,
+        "done": [
+          {
+            "metric": "fcs_tau_d_spread",
+            "max": 0.05,
+            "label": "Diffusion time stable",
+            "percent": true
+          },
+          {
+            "metric": "decay_peak_counts",
+            "min": 5000,
+            "label": "Decay peak counts"
+          }
+        ],
+        "abort": [
+          {
+            "metric": "fcs_n",
+            "max": 20,
+            "after_s": 6,
+            "message": "Too concentrated: about {fcs_n} molecules in the focus. Dilute {dilute}× with water (1 part sample, {dilute} parts in total), then measure again."
+          },
+          {
+            "metric": "rate_khz",
+            "max": 1500,
+            "after_s": 3,
+            "message": "Too bright ({rate_khz} kHz): the detectors saturate. Dilute 10× with water, then measure again."
+          },
+          {
+            "metric": "rate_khz",
+            "min": 3,
+            "after_s": 10,
+            "message": "Almost no dye signal ({rate_khz} kHz): check the drop and the focus, or add dye (aim for 1 nM), then measure again."
+          },
+          {
+            "metric": "fcs_n",
+            "min": 0.3,
+            "after_s": 15,
+            "message": "Too dilute: about {fcs_n} molecules in the focus. Add Rh110 (aim for 1 nM), then measure again.",
+            "also": {
+              "metric": "rate_khz",
+              "max": 30
+            }
+          }
+        ],
+        "timeout_message": "The correlation did not settle in time ({missing}). Check the focus and measure again; if it repeats, call service."
+      }
     },
     {
       "id": "lifetime_reference",

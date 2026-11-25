@@ -22,13 +22,19 @@ must add. Where CMC's bundle documents something, this page links it instead of 
 **2026-11-24, timeharp PC (MultiHarp 150 8N serial 0000000 + Sepia II): measuring.**
 Open front, in order:
 -2. **Simple mode's daily references (2026-11-25, done; verify on hardware):** References panel
-   (Dark, Buffer, Ref. dye = Rh110: lifetime + G factor) from the `routine` steps of
-   `gui/calibration_steps.json` (`spec`, `max_age_h`, `button`); a real device's Start waits until
-   all are in spec (`user_modes.json` `requires_references`), Override is logged in
-   `<output>/calibration/reference_history.jsonl`. The spec bounds (dark < 2 kHz, buffer < 10 kHz,
-   G 0.7-1.4, tau 3.6-4.4 ns) are guesses: set them from timeharp's first good Rh110/buffer runs.
-   The tail-lifetime fit takes the donor detector's channels only. Results are not yet applied
-   to the analysis (G into the anisotropy) -- the same open item as the Calibration mode's.
+   (IRF, Buffer, Ref. dye = Rh110: FCS + lifetime + G factor) from the `routine` steps of
+   `gui/calibration_steps.json`. A button leads the user: `prepare` lines + Start, a progress bar
+   and the quality criteria while it runs until good (`until`, live/calibration/reference_watch.py:
+   IRF peak >= 10k counts and FWHM stable; Rh110 tauD stable + decay peak >= 5k), a wrong sample
+   stops it at once with what to do (too concentrated: "dilute N x" from N/5; too bright; no
+   signal; dirty buffer) and stores nothing; the result is checked against `spec`. A real device's
+   Start waits for all in spec (`user_modes.json` `requires_references`); Override is logged in
+   `<output>/calibration/reference_history.jsonl` (also every stopped and finished reference).
+   All thresholds are guesses: set them from timeharp's first good runs. The simulator's FCS
+   sample at N 60 in realtime gives a slow spurious correlation (generator falls behind), so N
+   reads low there -- real data unaffected; realtime=False gives N right. Results are not yet
+   applied to the analysis (G into the anisotropy); the Rh110 FCS (N, tauD) could feed Setup
+   quality's history.
 -1. **Next asks from the owner (2026-11-24, not started):**
    (a) lifetime histograms in the live view -- proximity ratio vs tau(GG), anisotropy vs tau --
    with PhotonMLE for speed. tttrlib's StreamingBurstAnalyzer has add_mean_microtime /

@@ -7,12 +7,15 @@ the run ends its analysis runs on the run's per-channel micro-time histograms an
 is stored, with the recording's path and the time, in the instrument calibration file
 (``<output>/calibration/instrument_calibration.json``) -- the latest result per step.
 
-Routine references (``routine: true`` steps: dark counts, buffer, the reference dye) are the
-daily check of a mode with ``requires_references`` (Simple): each is a button; a result counts
-for ``max_age_h`` and is checked against the step's ``spec``. Start of a real measurement waits
-for all of them in spec -- "All OK" -- unless the user overrides (logged). Every routine result is
-appended to ``<output>/calibration/reference_history.jsonl`` and its recording kept beside the
-others, for whoever services the instrument.
+Routine references (``routine: true`` steps: IRF, buffer, the reference dye) are the daily
+check of a mode with ``requires_references`` (Simple). Each is a button that leads the user
+through it: what to put on the stage (``prepare``), Start, a progress bar while the run goes on
+until its quality is good (``until``, :mod:`..live.calibration.reference_watch`), and the result.
+A wrong sample stops the run at once with what to do (dilute, fresh buffer, refocus) and nothing
+is stored; a result counts for ``max_age_h`` and is checked against the step's ``spec``. Start of
+a real measurement waits for all of them in spec -- "All OK" -- unless the user overrides
+(logged). Every routine result is appended to ``<output>/calibration/reference_history.jsonl``
+and its recording kept beside the others, for whoever services the instrument.
 """
 
 from __future__ import annotations
@@ -46,6 +49,9 @@ class CalibrationMixin:
     references_override = False
     #: the gate on the simulator too (screenshots, tests); a real device is always gated
     references_for_simulator = False
+    #: the reference the user is being led through: {"step", "phase" (prepare | running |
+    #: result), "ok", "message", "watch"}; None when no reference is open
+    ref_flow: dict | None = None
 
     # -- the steps and their results ---------------------------------------------------------
     def calibration_steps(self) -> list[dict]:
@@ -133,8 +139,53 @@ class CalibrationMixin:
         return "ok", tr("All OK — the instrument is in spec")
 
     def measure_reference(self, step_id: str) -> bool:
-        self.calibration_step = step_id
-        return self.calibration_measure()
+        """Open the reference *step_id*: first what to prepare; its Start measures."""
+        step = next((s for s in self.routine_steps() if s["id"] == step_id), None)
+        if step is None or self.running:
+            return False
+        self.ref_flow = {"step": step, "phase": "prepare", "ok": False, "message": "", "watch": None}
+        return True
+
+    def ref_flow_start(self) -> bool:
+        flow = self.ref_flow
+        if not flow or flow["phase"] != "prepare":
+            return False
+        from chisurf.plugins.core.acq.live.calibration.reference_watch import ReferenceWatch
+
+        step = flow["step"]
+        self.calibration_step = step["id"]
+        if not self.calibration_measure():
+            flow.update(phase="result", ok=False,
+                        message=self.status_detail or tr("The measurement could not start."))
+            return False
+        info = self.session.source.info
+        colour = str(getattr(self.session.experiment, "donor", "") or "G").split("|", 1)[0] or "G"
+        flow.update(phase="running", watch=ReferenceWatch(step, float(info.micro_res_s) * 1e9, colour))
+        return True
+
+    def ref_flow_cancel(self) -> None:
+        """Stop (a running reference: nothing stored) or close."""
+        flow = self.ref_flow
+        if flow and flow["phase"] == "running":
+            flow["watch"].state, flow["watch"].message = "abort", tr("Stopped -- nothing was stored.")
+            self.stop()
+            return
+        self.ref_flow = None
+
+    def ref_flow_again(self) -> None:
+        if self.ref_flow and not self.running:
+            self.ref_flow.update(phase="prepare", ok=False, message="", watch=None)
+
+    def _reference_look(self, session) -> None:
+        """While a reference runs: its quality, and Stop when good or when the sample is wrong."""
+        flow = self.ref_flow
+        if not flow or flow["phase"] != "running" or flow.get("watch") is None:
+            return
+        snap = self.snapshot or {}
+        elapsed = float(snap.get("received_elapsed_s") or snap.get("elapsed_s") or 0.0)
+        decays = {c: h.copy() for c, h in list(session._channel_decays.items())}
+        if flow["watch"].look(snap, decays, elapsed):
+            self.stop()
 
     def override_references(self) -> None:
         """Measure without today's references: allowed, and written down."""
@@ -163,7 +214,9 @@ class CalibrationMixin:
         durations = getattr(self, "_calibration_durations", {})
         saved = (self.run_name, self.stop_after, self.duration_s)
         self.stop_after = True
-        self.duration_s = float(durations.get(step["id"], step.get("duration_s", 60)))
+        # a watched reference runs until its quality is good; max_s is the limit
+        default = (step.get("until") or {}).get("max_s") or step.get("duration_s", 60)
+        self.duration_s = float(durations.get(step["id"], default))
         self.run_name = f"calibration_{step['id']}_{{date}}"
         if self.laser_connected:
             if step.get("laser", True):
@@ -186,9 +239,23 @@ class CalibrationMixin:
         """A calibration run that ended: analyse it, store the result."""
         step = getattr(self, "_calibrating", None)
         session = getattr(self, "session", None)
-        if step is None or session is None or session.running:
+        if step is None or session is None:
+            return
+        if session.running:
+            self._reference_look(session)
             return
         self._calibrating = None
+        flow = self.ref_flow if (self.ref_flow or {}).get("step", {}).get("id") == step["id"] else None
+        watch = (flow or {}).get("watch")
+        if watch is not None and watch.state in ("abort", "timeout"):
+            # the sample (or the quality) was not right: nothing stored, the user is told why
+            self._append_history({"time": datetime.datetime.now().isoformat(timespec="seconds"),
+                                  "step": step["id"], "stopped": watch.state,
+                                  "message": watch.message, "metrics": watch.metrics,
+                                  "recording": str(self.saved_path or "")})
+            flow.update(phase="result", ok=False, message=watch.message, kind=watch.state)
+            self.status_text, self.status_detail = tr("Reference not finished"), watch.message
+            return
         from chisurf.plugins.core.acq.live.calibration.live_steps import check_spec, run_analyses
 
         snap = session.snapshot() or {}
@@ -209,6 +276,7 @@ class CalibrationMixin:
                   "sample": step.get("sample", ""), "analysis": names,
                   "params": step.get("params") or {}, "summary": summary, "results": results,
                   "spec": step.get("spec") or {}, "failures": failures,
+                  "live": dict(watch.metrics) if watch is not None else {},
                   "recording": str(self.saved_path or ""), "duration_s": run["elapsed_s"]}
         everything = self.calibration_results()
         everything[step["id"]] = record
@@ -219,6 +287,12 @@ class CalibrationMixin:
             self._append_history({"step": step["id"], **{k: v for k, v in record.items()
                                                          if k != "results"}})
         title = tr(step.get("title", step["id"]))
+        if flow is not None:
+            live = (watch.metrics if watch is not None else {}) or {}
+            extra = (f" · N {live['fcs_n']:.2g}, τD {live['fcs_tau_d_ms']:.3g} ms"
+                     if live.get("fcs_n") and live.get("fcs_tau_d_ms") else "")
+            flow.update(phase="result", ok=not failures, kind="spec",
+                        message=("; ".join(failures) if failures else summary + extra))
         if failures:
             self.status_text = tr("Out of spec: {step} -- call service").format(step=title)
             self.status_detail = "; ".join(failures)
@@ -279,24 +353,27 @@ def draw_calibration_dock(app, model, width: float) -> None:
             {k: v for k, v in result.items() if k != "results"}, indent=1)[:1500])
 
 
+_GREEN, _RED, _AMBER = (0.30, 0.80, 0.40, 1.0), (0.95, 0.30, 0.30, 1.0), (0.95, 0.70, 0.20, 1.0)
+
+
 def draw_reference_buttons(app, model, width: float) -> None:
-    """Simple mode's daily references: the verdict, one button per routine step (its state
-    in its colour, its last result in the tooltip), and Override."""
+    """Simple mode's daily references: the verdict and one button per routine step (its state
+    in its colour, its last result in the tooltip), and Override -- or, once a button was
+    pressed, that reference step by step (:func:`_draw_reference_flow`)."""
+    if model.ref_flow is not None:
+        _draw_reference_flow(app, model, width)
+        return
     level, verdict = model.reference_verdict()
-    colour = {"ok": (0.30, 0.80, 0.40, 1.0), "fail": (0.95, 0.30, 0.30, 1.0),
-              "due": (0.95, 0.70, 0.20, 1.0)}[level]
-    im.text_colored(colour, ("● " if level != "fail" else "▲ ") + verdict)
-    im.set_item_tooltip(tr("Dark counts, buffer and the reference dye, measured within a day and "
-                           "in spec, let real measurements start. Out of spec: call service -- "
-                           "the reference recordings and calibration/reference_history.jsonl "
-                           "are kept for inspection."))
+    im.text_colored({"ok": _GREEN, "fail": _RED, "due": _AMBER}[level],
+                    ("▲ " if level == "fail" else "● ") + verdict)
+    im.set_item_tooltip(tr("IRF, buffer and the reference dye, measured within a day and in "
+                           "spec, let real measurements start. Out of spec: call service -- the "
+                           "reference recordings and calibration/reference_history.jsonl are "
+                           "kept for inspection."))
     running = model.running
-    measuring = getattr(model, "_calibrating", None)
     for k, step in enumerate(model.routine_steps()):
         state, why = model.reference_state(step)
         mark = {"ok": "✓", "fail": "✗", "due": "○"}[state]
-        if measuring is not None and measuring.get("id") == step["id"]:
-            mark = "…"
         if k:
             im.same_line()
         if running:
@@ -308,8 +385,8 @@ def draw_reference_buttons(app, model, width: float) -> None:
         app.form.rects[f"ref_{step['id']}"] = im.get_item_rect()
         if running:
             im.end_disabled()
-        im.set_item_tooltip(f"{tr(step.get('title', step['id']))}: {tr(step.get('instruction', ''))}\n{tr(step.get('sample', ''))} · "
-                            f"{float(step.get('duration_s', 60)):g} s\n\n{why}")
+        im.set_item_tooltip(f"{tr(step.get('title', step['id']))}: {tr(step.get('sample', ''))}"
+                            f"\n\n{why}")
     if level != "ok":
         im.same_line()
         if model.references_override:
@@ -320,6 +397,60 @@ def draw_reference_buttons(app, model, width: float) -> None:
             app.form.rects["ref_override"] = im.get_item_rect()
             im.set_item_tooltip(tr("Measure without in-spec references. Allowed, and written to "
                                    "the reference log."))
+
+
+def _draw_reference_flow(app, model, width: float) -> None:
+    """One reference, start to end: what to put on the stage and Start; the progress while it
+    measures (each quality criterion, met or not) and Stop; the result and what to do."""
+    flow = model.ref_flow
+    step = flow["step"]
+    im.text(tr(step.get("title", step["id"])))
+    phase = flow["phase"]
+    if phase == "prepare":
+        for k, line in enumerate(step.get("prepare") or [step.get("instruction", "")]):
+            im.text_wrapped(f"{k + 1}. {tr(line)}")
+        if im.button(f"▶ {tr('Start')}##ref_flow_start", role="success"):
+            model.ref_flow_start()
+        app.form.rects["ref_flow_start"] = im.get_item_rect()
+        im.set_item_tooltip(tr("Measures until the quality is good, then stops by itself."))
+        im.same_line()
+        if im.button(tr("Cancel") + "##ref_flow_cancel"):
+            model.ref_flow_cancel()
+        app.form.rects["ref_flow_cancel"] = im.get_item_rect()
+        return
+    watch = flow.get("watch")
+    if phase == "running":
+        elapsed = float((watch.metrics if watch else {}).get("elapsed_s", 0.0))
+        im.progress_bar(float(watch.progress if watch else 0.0), (max(80.0, width - 8.0), 0.0),
+                        f"{100 * (watch.progress if watch else 0):.0f} %  ·  {elapsed:.0f} s")
+        app.form.rects["ref_flow_progress"] = im.get_item_rect()
+        for text, met in (watch.lines() if watch else []):
+            if met:
+                im.text_colored(_GREEN, "✓ " + text)
+            else:
+                im.text_disabled("○ " + text)
+        if im.button(f"⏹ {tr('Stop')}##ref_flow_stop", role="danger"):
+            model.ref_flow_cancel()
+        app.form.rects["ref_flow_stop"] = im.get_item_rect()
+        im.set_item_tooltip(tr("Stop this reference; nothing is stored."))
+        return
+    # result
+    kind = flow.get("kind", "spec")
+    if flow.get("ok"):
+        im.text_colored(_GREEN, "✓ " + tr("In spec"))
+    elif kind == "spec":
+        im.text_colored(_RED, "✗ " + tr("Out of spec — call service"))
+    else:   # the sample, the quality: the user can fix it
+        im.text_colored(_AMBER, "▲ " + tr("Not done — fix the sample and measure again"))
+    im.text_wrapped(flow.get("message", ""))
+    if not flow.get("ok"):
+        if im.button(tr("Measure again") + "##ref_flow_again", role="primary"):
+            model.ref_flow_again()
+        app.form.rects["ref_flow_again"] = im.get_item_rect()
+        im.same_line()
+    if im.button(tr("Done") + "##ref_flow_done"):
+        model.ref_flow_cancel()
+    app.form.rects["ref_flow_done"] = im.get_item_rect()
 
 
 __all__ = ["CALIBRATION_FILE", "HISTORY_FILE", "CalibrationMixin", "draw_calibration_dock",

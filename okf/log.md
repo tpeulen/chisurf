@@ -9,6 +9,7 @@
 - 2026-11-25 acq: user modes are data (gui/user_modes.json: instrument_detail, expert, writes_photons, laser_follows_run, modal, wizard, live_edit, docks); the code reads the properties, never a mode's name. A Calibration mode entry is prepared (not listed yet).
 - 2026-11-25 acq: Calibration mode (user_modes.json entry): steps from gui/calibration_steps.json (IRF, buffer background, uncorrelated light / DNL LUT, G factor, reference lifetime, donor-only alpha, acceptor-only delta), each naming an analysis of live/calibration/live_steps.py; Measure records the step, the result is stored with its recording in calibration/instrument_calibration.json.
 - 2026-11-25 acq: Simple mode's daily references -- Dark, Buffer, Reference dye buttons; Start of a real measurement waits for all in spec (or a logged Override); out of spec says call service; results and history kept under calibration/ for inspection.
+- 2026-11-25 acq: Simple references are guided -- IRF, Buffer, Ref. dye (Dark dropped): prepare text + Start, a progress bar measuring until the quality is good (live/calibration/reference_watch.py), a wrong sample stops at once with what to do (dilute N x, fresh buffer, refocus), nothing stored; Stop stores nothing.
 ## 2026-11-24
 
 - PRD-163 Phase 2: the Distribution page draws with emtk.implot (PDA residual pair via ResidualPlot; quality box via emtk's new implot.drag_text, 9069079). Also committed a dormant fix: PDA fit-level distributions were never listed (getattr(fit, 'fit')).

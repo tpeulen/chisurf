@@ -141,7 +141,7 @@ def g_factor(run: dict, params: dict) -> tuple[dict, str]:
     r = float(params.get("r_assumed", 0.0))
     out, parts = {}, []
     if not setup.get("polarization_resolved"):
-        return {}, "the setup is not polarisation-resolved"
+        return {}, ""   # nothing to say beside the other analyses of the step
     for name, det in (setup.get("detectors") or {}).items():
         chs = [int(c) for c in (det or {}).get("chs") or []]
         if len(chs) != 2:
@@ -225,7 +225,7 @@ def run_analyses(names, run: dict, params: dict | None = None) -> tuple[dict, st
         res, summary = run_analysis(name, run, own)
         out[name] = res
         summaries.append(summary)
-    return out, "; ".join(summaries)
+    return out, "; ".join(x for x in summaries if x) or "no result"
 
 
 def run_analysis(name: str, run: dict, params: dict | None = None) -> tuple[dict, str]:
