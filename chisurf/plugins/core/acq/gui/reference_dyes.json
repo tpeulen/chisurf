@@ -1,0 +1,48 @@
+{
+  "_comment": "The reference dyes the Standard mode's dye steps offer (calibration_steps.json: dyes \"reference_dyes\"), in this order (by emission). name: the dye database's name (chisurf.core.fluorescence.dyes), whose diffusion coefficient and lifetime it carries; a value given here is used over the database's (and fills what it lacks). abs_nm / em_nm: absorption and emission maxima, for the chip's colour (a spectral indicator) and the label. tau_ns: fluorescence lifetime, the lifetime check's centre (+- the step's lifetime_tolerance). Every value names its solvent and source; 'unverified' marks one only seen in a search snippet. Green and red in the steps name the FRET channels, not a dye's colour: any dye may go in either.",
+  "dyes": [
+    {
+      "name": "Rhodamine 110",
+      "abs_nm": 499, "em_nm": 521, "spectra_solvent": "methanol",
+      "spectra_source": "Thermo Fisher Scientific, rhodamine dyes FAQ (C6156): https://www.thermofisher.com/store/v3/products/faqs/C6156",
+      "tau_ns": 4.0, "tau_solvent": "water",
+      "tau_source": "ISS, Fluorescence Data Tables -- lifetime data of selected fluorophores: https://iss.com/resources"
+    },
+    {
+      "name": "Rhodamine 6G",
+      "abs_nm": 528, "em_nm": 551, "spectra_solvent": "methanol",
+      "spectra_source": "Thermo Fisher Scientific, rhodamine dyes FAQ (C6156): https://www.thermofisher.com/store/v3/products/faqs/C6156",
+      "tau_ns": 4.08, "tau_solvent": "water",
+      "tau_source": "ISS, Fluorescence Data Tables -- lifetime data of selected fluorophores: https://iss.com/resources (single-molecule detection gave 3.79 +- 0.38 ns: https://ora.ox.ac.uk/objects/uuid:75f97f55-ffa5-47b4-9493-415b53408c4b)"
+    },
+    {
+      "name": "Rhodamine B",
+      "abs_nm": 562, "em_nm": 583, "spectra_solvent": "water",
+      "spectra_source": "ISS, Fluorescence Data Tables: https://iss.com/resources",
+      "tau_ns": 1.74, "tau_solvent": "water, 20 C (aggregates in water: keep it dilute)",
+      "tau_source": "Boens N. et al. (2007) Fluorescence lifetime standards for time and frequency domain fluorescence spectroscopy. Anal. Chem. 79, 2137-2149, Table 1: https://doi.org/10.1021/ac062160k"
+    },
+    {
+      "name": "Rhodamine 101",
+      "abs_nm": 560, "em_nm": 589, "spectra_solvent": "methanol",
+      "spectra_source": "Sigma-Aldrich 83694 product data (unverified: search snippet)",
+      "tau_ns": 4.34, "tau_solvent": "acidified ethanol (cation, ~20 C); no water value found",
+      "tau_source": "Nunes Pereira E. J. et al. (1999) J. Chem. Phys. 110, 1600: https://web.ist.utl.pt/berberan/data/53.pdf",
+      "d25_um2_s": null, "d_source": "none found: not in the dye database"
+    },
+    {
+      "name": "Alexa Fluor 647",
+      "abs_nm": 650, "em_nm": 671, "spectra_solvent": "water",
+      "spectra_source": "FPbase, Alexa Fluor 647: https://www.fpbase.org (Thermo Fisher A20006: 651/672)",
+      "tau_ns": 1.0, "tau_solvent": "water",
+      "tau_source": "FPbase, Alexa Fluor 647: https://www.fpbase.org; ISS, Fluorescence Data Tables: https://iss.com/resources"
+    },
+    {
+      "name": "ATTO 655 (COOH)",
+      "abs_nm": 663, "em_nm": 680, "spectra_solvent": "PBS pH 7.4",
+      "spectra_source": "ATTO-TEC product information ATTO 655 (rev. 2024-05-02), carboxy derivative: https://downloads.leica-microsystems.com/ATTO%20655/Product%20Configuration%20%26%20Tech%20Specs/ATTO_655_product_information_sheet_en.pdf",
+      "tau_ns": 1.8, "tau_solvent": "PBS pH 7.4",
+      "tau_source": "ATTO-TEC product information ATTO 655 (rev. 2024-05-02): https://downloads.leica-microsystems.com/ATTO%20655/Product%20Configuration%20%26%20Tech%20Specs/ATTO_655_product_information_sheet_en.pdf"
+    }
+  ]
+}

@@ -349,13 +349,17 @@ def test_the_user_picks_the_reference_dye(tmp_path, monkeypatch):
         model.set_reference_dye("red_dye", "ATTO 655 (COOH)")
         step = model.dye_step(red)
         assert step["spec"]["tail_lifetime/*.tau_ns"] == [1.62, 1.98] and "ATTO 655" in step["sample"]
-        model.set_reference_dye("red_dye", "Cy5")   # no lifetime in the database: not checked
+        import chisurf.plugins.core.acq.gui.record_calibration as rc
+        monkeypatch.setattr(rc, "_dye_entry", lambda name: {})   # no lifetime known: not checked
         assert "tail_lifetime/*.tau_ns" not in model.dye_step(red)["spec"]
+        monkeypatch.undo()
+        hermetic_env(tmp_path, monkeypatch)
         everything = model.calibration_results()
         everything["red_dye"] = {"time": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
                                  "dye": "Alexa Fluor 647", "summary": "", "failures": []}
         model._calibration_path().write_text(json.dumps(everything))
-        assert model.reference_state(red)[0] == "due"   # measured with Alexa 647, Cy5 picked
+        model.set_reference_dye("red_dye", "ATTO 655 (COOH)")
+        assert model.reference_state(red)[0] == "due"   # measured with Alexa 647, ATTO 655 picked
         model.set_reference_dye("red_dye", "Alexa Fluor 647")
         assert model.reference_state(red)[0] == "ok"
         # the popup: the pick on the prepare page
@@ -367,11 +371,13 @@ def test_the_user_picks_the_reference_dye(tmp_path, monkeypatch):
         # emission wavelength; Rhodamine B (orange) picked by its chip for the red channel
         from chisurf.plugins.core.acq.gui.record_calibration import step_dyes
         names = step_dyes(red)
-        assert {"Rhodamine 110", "Rhodamine B", "Alexa Fluor 647"} <= set(names)
+        assert {"Rhodamine 110", "Rhodamine B", "Alexa Fluor 647", "ATTO 655 (COOH)"} <= set(names)
+        assert names == ["Rhodamine 110", "Rhodamine 6G", "Rhodamine B", "Rhodamine 101",
+                         "Alexa Fluor 647", "ATTO 655 (COOH)"]   # reference_dyes.json
         assert names.index("Rhodamine 110") < names.index("Rhodamine B") < names.index("Alexa Fluor 647")
         ui.click(f"ref_dye_{names.index('Rhodamine B')}")
         assert model.ref_flow["step"]["dye_name"] == "Rhodamine B"
-        assert model.ref_flow["step"]["dye_info"]["em_nm"] == 577
+        assert model.ref_flow["step"]["dye_info"]["em_nm"] == 583 and model.ref_flow["step"]["dye_info"]["tau_ns"] == 1.74
     finally:
         model.ref_flow = None
         app.close()
@@ -381,7 +387,7 @@ def test_a_wavelength_has_its_colour():
     from chisurf.plugins.core.acq.gui.record_calibration import wavelength_rgb
 
     green, orange, red = wavelength_rgb(521), wavelength_rgb(600), wavelength_rgb(665)
-    assert green[1] > green[0] and green[1] > green[2]
-    assert orange[0] > 0.9 and 0.5 < orange[1] < 1.0 and orange[2] == 0
-    assert red[0] > 0.9 and red[1] == 0
+    assert green[1] > 0.99 and green[0] < 0.1 and green[2] < 0.1
+    assert orange[0] > 0.99 and 0.2 < orange[1] < 0.6 and orange[2] < 0.05
+    assert red[0] > 0.99 and red[1] < 0.05
     assert wavelength_rgb(None) == (0.45, 0.45, 0.45)

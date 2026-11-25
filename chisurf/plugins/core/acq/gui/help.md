@@ -35,9 +35,10 @@ are measured and in spec, in this order: **Green dye** (Rh110), **Red dye** (Ale
 **Start**; then a progress bar, the quality criteria, the live values (count rate, IRF width,
 molecules in focus, diffusion time, brightness, the **G factor** of the colour's polarisation
 pair) and four plots, 2 x 2: decays, trace, the dye colour's own **cross-correlation**
-(parallel x perpendicular: no afterpulsing) and the bursts. A dye step's first page lists every
-dye of ChiSurf's dye database as a chip coloured by its emission maximum -- green and red name the
-FRET channels, not the dye's colour; the chosen dye's lifetime (+-10 %) is its limit. It stops
+(parallel x perpendicular: no afterpulsing) and the bursts. A dye step's first page lists the
+reference dyes (`reference_dyes.json`) as chips with their absorption/emission maxima, coloured by
+the emission -- green and red name the FRET channels, not the dye's colour; the chosen dye's
+lifetime (+-10 %) is its limit. It stops
 by itself when the quality is good. Lights (green, yellow, red) say what is wrong with the sample
 -- bursts in the water, too bright, no dye signal, an empty coverslip, too concentrated
 (*dilute 13x*) or too dilute -- and never stop the run; a red light keeps the step from passing.

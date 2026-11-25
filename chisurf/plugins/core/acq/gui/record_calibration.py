@@ -41,63 +41,77 @@ def load_steps(name: str = "calibration_steps.json") -> list[dict]:
         return []
 
 
+REFERENCE_DYES_FILE = "reference_dyes.json"
+
+
+def load_reference_dyes() -> list[dict]:
+    """The reference dyes, as data (``reference_dyes.json``): the dyes the user picks from, in
+    the file's order, each with its spectrum, lifetime and their sources."""
+    try:
+        doc = json.loads((HERE / REFERENCE_DYES_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [d for d in doc.get("dyes") or [] if d.get("name")]
+
+
 def _dye_entry(name: str) -> dict:
-    """The dye database's entry for *name* (its lifetime, D, aliases). A configured MMFDB
-    database that is absent makes the database refuse; the reference dyes then come from the
-    curated export ChiSurf ships, the same set."""
+    """A reference dye: the dye database's entry (lifetime, D, aliases) with the values of
+    ``reference_dyes.json`` over it -- the file names the dye, holds its spectrum, and fills
+    what the database lacks. A configured MMFDB database that is absent makes the database
+    refuse; the curated export ChiSurf ships then serves, the same set."""
     from chisurf.core.fluorescence import dyes
 
     try:
-        return dyes.get_dye(name) or {}
+        entry = dyes.get_dye(name) or {}
     except dyes.ReferenceSourceUnavailable:
         key = dyes._normalized(name)
-        for entry in dyes._entries_from_package():
-            if key in {dyes._normalized(n) for n in [entry["name"], *(entry.get("aliases") or [])]}:
-                return entry
-        return {}
+        entry = next((e for e in dyes._entries_from_package()
+                      if key in {dyes._normalized(n) for n in [e["name"], *(e.get("aliases") or [])]}), {})
+    own = next((d for d in load_reference_dyes() if d["name"] == name), {})
+    return {**entry, **{k: v for k, v in own.items() if v is not None}}
 
 
 def step_dyes(step: dict) -> list[str]:
-    """A dye step's choices: its ``dyes``, or with ``"all"`` every organic dye of the database
-    by emission wavelength (blue to red; unknown spectra last)."""
+    """A dye step's choices: its ``dyes`` list, or with ``"reference_dyes"`` the dyes of
+    ``reference_dyes.json``."""
     dyes = step.get("dyes") or []
-    if dyes != "all":
-        return list(dyes)
-    from chisurf.core.fluorescence import dyes as db
-
-    try:
-        entries = db.reference_dyes().values()
-    except db.ReferenceSourceUnavailable:
-        entries = db._entries_from_package()
-    names = [e["name"] for e in entries if e.get("category", "organic_dye") == "organic_dye"]
-
-    def order(name):
-        spectrum = db.spectral_maxima(name) or {}
-        return (spectrum.get("em_nm") or 10_000, name)
-
-    return sorted(names, key=order)
+    if dyes == "reference_dyes":
+        return [d["name"] for d in load_reference_dyes()]
+    return list(dyes)
 
 
-def wavelength_rgb(nm: float | None) -> tuple[float, float, float]:
-    """The colour of light of wavelength *nm* (380-780 nm; the usual piecewise approximation);
-    grey without one."""
+def _cie_xyz(nm):
+    """CIE 1931 2-degree colour-matching functions, the multi-lobe analytic fit of Wyman, Sloan
+    & Shirley (2013), JCGT 2(2):1-11."""
+    import numpy as np
+
+    def g(x, mu, s1, s2):
+        sigma = np.where(x < mu, s1, s2)
+        return np.exp(-0.5 * ((x - mu) / sigma) ** 2)
+
+    x = 1.056 * g(nm, 599.8, 37.9, 31.0) + 0.362 * g(nm, 442.0, 16.0, 26.7) - 0.065 * g(nm, 501.1, 20.4, 26.2)
+    y = 0.821 * g(nm, 568.8, 46.9, 40.5) + 0.286 * g(nm, 530.9, 16.3, 31.1)
+    z = 1.217 * g(nm, 437.0, 11.8, 36.0) + 0.681 * g(nm, 459.0, 26.0, 13.8)
+    return x, y, z
+
+
+def wavelength_rgb(nm: float | None, fwhm_nm: float = 40.0) -> tuple[float, float, float]:
+    """The colour of an emission band at *nm* (Gaussian, *fwhm_nm* wide, about a dye's): its
+    CIE 1931 tristimulus values, converted to sRGB (out-of-gamut colours clipped, brightest
+    channel at 1). Grey without a wavelength."""
     if not nm:
         return (0.45, 0.45, 0.45)
-    w = float(nm)
-    if w < 440:
-        r, g, b = -(w - 440) / 60.0, 0.0, 1.0
-    elif w < 490:
-        r, g, b = 0.0, (w - 440) / 50.0, 1.0
-    elif w < 510:
-        r, g, b = 0.0, 1.0, -(w - 510) / 20.0
-    elif w < 580:
-        r, g, b = (w - 510) / 70.0, 1.0, 0.0
-    elif w < 645:
-        r, g, b = 1.0, -(w - 645) / 65.0, 0.0
-    else:
-        r, g, b = 1.0, 0.0, 0.0
-    fade = 1.0 if 420 <= w <= 700 else max(0.3, 1.0 - abs(w - (420 if w < 420 else 700)) / 80.0)
-    return tuple(max(0.0, min(1.0, c * fade)) for c in (r, g, b))
+    import numpy as np
+
+    lam = np.arange(380.0, 781.0, 1.0)
+    band = np.exp(-0.5 * ((lam - float(nm)) / (float(fwhm_nm) / 2.3548)) ** 2)
+    X, Y, Z = (float(np.sum(band * c)) for c in _cie_xyz(lam))
+    rgb = np.array([[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415],
+                    [0.0557, -0.2040, 1.0570]]) @ np.array([X, Y, Z])
+    rgb = np.clip(rgb, 0.0, None)
+    rgb = rgb / rgb.max() if rgb.max() > 0 else rgb
+    srgb = np.where(rgb <= 0.0031308, 12.92 * rgb, 1.055 * rgb ** (1 / 2.4) - 0.055)
+    return tuple(float(c) for c in np.clip(srgb, 0.0, 1.0))
 
 
 class CalibrationMixin:
@@ -195,10 +209,8 @@ class CalibrationMixin:
         if tau:
             spec["tail_lifetime/*.tau_ns"] = [round(tau * (1 - tol), 3), round(tau * (1 + tol), 3)]
         out["spec"] = spec
-        from chisurf.core.fluorescence.dyes import spectral_maxima
-
         out["dye_info"] = {"tau_ns": tau, "d25_um2_s": entry.get("d25_um2_s"),
-                           **(spectral_maxima(name) or {})}
+                           "abs_nm": entry.get("abs_nm"), "em_nm": entry.get("em_nm")}
         return out
 
     def reference_state(self, step: dict) -> tuple[str, str]:
@@ -716,22 +728,20 @@ class ReferenceWizard:
     def _dye_choice(self, step: dict) -> None:
         """The reference dye: one chip per dye, its background the dye's emission colour (a
         spectral indicator), the chosen one marked; its lifetime, D and spectrum beside."""
-        from chisurf.core.fluorescence.dyes import spectral_maxima
-
         name = step.get("dye_name")
         im.text(tr("Dye"))
         width = im.get_content_region_avail()[0]
         x_used = 0.0
         style = im.get_style()
         choices = step_dyes(step)
-        shorts = [d.split(" (", 1)[0] for d in choices]
         for k, dye in enumerate(choices):
-            em = (spectral_maxima(dye) or {}).get("em_nm")
-            short = shorts[k] if shorts.count(shorts[k]) == 1 else dye   # ATTO 655 (NHS) ...
+            spectrum = _dye_entry(dye)
+            em, ex = spectrum.get("em_nm"), spectrum.get("abs_nm")
+            short = dye.split(" (", 1)[0]
             r, g, b = wavelength_rgb(em)
             bright = 0.299 * r + 0.587 * g + 0.114 * b > 0.5
             chosen = dye == name
-            label = ("● " if chosen else "") + short + (f"  {em:g} nm" if em else "")
+            label = ("● " if chosen else "") + short + (f"  {ex:g}/{em:g} nm" if em and ex else "")
             w = im.calc_text_size(label)[0] + 2 * style.frame_padding[0]
             if k and x_used + w + style.item_spacing[0] < width:
                 im.same_line()
@@ -747,7 +757,8 @@ class ReferenceWizard:
                 self.model.set_reference_dye(step["id"], dye)
             im.pop_style_color(4)
             self.form.rects[f"ref_dye_{k}"] = im.get_item_rect()
-            im.set_item_tooltip(dye)
+            im.set_item_tooltip(dye + (tr("\nexcitation (absorption) {ex:g} nm, emission {em:g} nm").format(
+                ex=ex, em=em) if em and ex else ""))
         info = step.get("dye_info") or {}
         tau, d25 = info.get("tau_ns"), info.get("d25_um2_s")
         im.text_disabled("   ".join(x for x in (

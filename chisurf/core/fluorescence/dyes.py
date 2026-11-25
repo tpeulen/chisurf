@@ -218,29 +218,6 @@ def get_dye(name: str) -> dict[str, Any] | None:
     return copy.deepcopy(entry) if entry is not None else None
 
 
-def spectral_maxima(name: str) -> dict[str, float] | None:
-    """Absorption and emission maxima (``abs_nm``, ``em_nm``) of a reference dye, by its name
-    or an alias (``dye_spectra.json``); None for a species without them.
-
-    For display -- a dye's colour as a spectral indicator -- and channel hints, not a spectrum.
-    """
-    table = json.loads((Path(__file__).parent / "dye_spectra.json").read_text(encoding="utf-8"))
-    if name in table:
-        return dict(table[name])
-    try:
-        entry = get_dye(name)
-    except ReferenceSourceUnavailable:
-        entry = None
-    canonical = (entry or {}).get("name")
-    if canonical in table:
-        return dict(table[canonical])
-    key = _normalized(name)
-    for dye, values in table.items():
-        if not dye.startswith("_") and _normalized(dye) == key:
-            return dict(values)
-    return None
-
-
 def diffusion_coefficient_25C(name: str) -> float:
     """Return D(25 °C, water) in um²/s, or NaN for an unknown species."""
     entry = get_dye(name)
