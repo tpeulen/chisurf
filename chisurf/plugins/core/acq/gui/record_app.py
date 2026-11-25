@@ -4515,6 +4515,21 @@ class RecordApp(ImApp):
         if getattr(self, "windows_review", None) is not None:
             self.windows_review.draw(box)
 
+    def _draw_inert_run_bar(self, box) -> None:
+        """The run bar alone, disabled and inert (behind a popup that owns the input)."""
+        from emtk import frame, IO
+
+        ctx = im.get_current_context()
+        self._rendering_inert = True
+        if not hasattr(self, "_popup_background_storage"):
+            self._popup_background_storage = {}
+        with frame(ctx.p, box, io=IO(), storage=self._popup_background_storage):
+            im.begin_disabled()
+            self._run_bar(box)
+            im.end_disabled()
+        self.form.rects.clear()
+        self._rendering_inert = False
+
     def _draw_inert_background(self,box):
         from emtk import frame,IO
         ctx=im.get_current_context()
@@ -4587,9 +4602,11 @@ class RecordApp(ImApp):
             self.wizard.window.show()
             self.wizard.draw(box)
             return  # no interactive controls are drawn behind the modal wizard
-        if self.reference_wizard.open:   # a reference: its popup; the docks behind live, inert
-            self._follow_tour()
-            self._draw_inert_background(box)
+        if self.reference_wizard.open:
+            # a reference: its popup, which draws the step's plots itself; behind it only the
+            # run bar (inert) -- drawing every dock as well drew each plot twice a frame, which
+            # lagged on a software renderer. The docks it brought to the front are there after.
+            self._draw_inert_run_bar(box)
             self.reference_wizard.draw(box)
             return
         advanced = bool(self.model.advanced)
