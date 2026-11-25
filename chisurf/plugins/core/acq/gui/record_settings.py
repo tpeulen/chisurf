@@ -769,6 +769,17 @@ class LaserSettingsMixin:
 
     # -- Simple mode: no instrument detail (the run bar's indicators say what matters) -----------
     @property
+    def settings_tooltip(self) -> str:
+        """The loaded settings (file and what was applied): the From list's tooltip."""
+        return "\n".join(x for x in (getattr(self, "settings_text", ""),
+                                     getattr(self, "settings_detail", "")) if x)
+
+    @property
+    def settings_loaded(self) -> bool:
+        """Settings loaded as they should: the From list's tooltip says which, no line needed."""
+        return str(getattr(self, "settings_text", "")).startswith(tr("Settings: {name}").split("{", 1)[0])
+
+    @property
     def simple_ui(self) -> bool:
         return not self.ui.instrument_detail   # user_modes.json
 

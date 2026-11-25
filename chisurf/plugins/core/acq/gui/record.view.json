@@ -11,7 +11,7 @@
           "attr": "settings_address",
           "label": "From",
           "options_source": "settings_options",
-          "call": "settings_chosen",
+          "call": "settings_chosen", "tooltip_source": "settings_tooltip",
           "description": "A settings file (⚙), a profile (★) or a measurement (⏱) of the workspace. Choosing a settings file or profile loads it at once: it connects the device and the laser it names and applies its settings (the laser's emission stays off). Settings files enter ChiSurf through the drop, like every input."
         },
         

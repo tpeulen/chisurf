@@ -1,4 +1,4 @@
-"""Calibration mode: measure the reference samples step by step and keep what they give.
+"""Maintenance mode (id ``calibration``): measure the reference samples step by step and keep what they give.
 
 The steps are data (``calibration_steps.json``, named by the Calibration entry of
 ``user_modes.json``); each names an analysis of :mod:`..live.calibration.live_steps`. Measure
@@ -31,6 +31,25 @@ from emtk.i18n import tr
 HERE = Path(__file__).resolve().parent
 CALIBRATION_FILE = "instrument_calibration.json"
 HISTORY_FILE = "reference_history.jsonl"
+
+
+def flat_values(results: dict, names) -> dict[str, float]:
+    """A step's results as ``{"analysis/label.key": number}`` (``"analysis/key"`` for a result
+    without labels), numbers only: what a run is tracked by (the IRF of every detector and
+    window, every detector's dark rate, crosstalk, the LUT's deviation ...)."""
+    import math
+
+    blocks = results if not isinstance(names, str) else {names: results}
+    out: dict[str, float] = {}
+    for analysis, block in (blocks or {}).items():
+        for label, value in (block or {}).items():
+            if isinstance(value, dict):
+                for key, v in value.items():
+                    if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v):
+                        out[f"{analysis}/{label}.{key}"] = float(v)
+            elif isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+                out[f"{analysis}/{label}"] = float(value)
+    return out
 
 
 def load_groups(name: str = "calibration_steps.json") -> dict:
@@ -384,7 +403,7 @@ class CalibrationMixin:
 
     def irf_reference(self) -> dict | None:
         """The reference IRFs (label -> shape) new IRFs are compared with: the first IRF that
-        was in spec, kept until the instrument is serviced (Calibration mode resets it)."""
+        was in spec, kept until the instrument is serviced (Maintenance mode resets it)."""
         return (self.calibration_results().get("_irf_reference") or {}).get("results")
 
     def irf_rows(self) -> list[dict]:
@@ -531,9 +550,9 @@ class CalibrationMixin:
         path = self._calibration_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(everything, indent=1), encoding="utf-8")
-        if step.get("routine"):
-            self._append_history({"step": step["id"], **{k: v for k, v in record.items()
-                                                         if k != "results"}})
+        # every run, routine or maintenance, with all its numbers: the process control's data
+        self._append_history({"step": step["id"], "values": flat_values(results, names),
+                              **{k: v for k, v in record.items() if k != "results"}})
         title = tr(step.get("title", step["id"]))
         if flow is not None:
             live = (watch.metrics if watch is not None else {}) or {}
@@ -614,8 +633,8 @@ def draw_reference_buttons(app, model, width: float) -> None:
     if getattr(model, "operator_missing", False):
         im.text_colored(_AMBER, "● " + model.operator_block_text())
     level, verdict = model.reference_verdict()
-    im.text_colored({"ok": _GREEN, "fail": _RED, "due": _AMBER}[level],
-                    ("▲ " if level == "fail" else "● ") + verdict)
+    if level != "fail":   # out of spec: the red badge top right says it (beside IDLE)
+        im.text_colored({"ok": _GREEN, "due": _AMBER}[level], "● " + verdict)
     im.set_item_tooltip(tr("Green dye, red dye and IRF, measured within a day and in "
                            "spec, let real measurements start. Out of spec: call service -- the "
                            "reference recordings and calibration/reference_history.jsonl are "

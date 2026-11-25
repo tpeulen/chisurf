@@ -95,6 +95,9 @@ class SetupQualityModel:
         self.message = ''
         self._rows_cache_key = None
         self._rows_cache = None
+        #: the process control: its series of the last table draw, and the row picked for a chart
+        self._spc_cache: list[dict] = []
+        self.spc_selected: str | None = None
 
     @property
     def simulated(self):
@@ -250,6 +253,23 @@ class SetupQualityModel:
                 for r in setup_records:
                     groups.setdefault(str(r.get("dye", "")), []).append(r)
                 time_key = "timestamp_utc"
+            elif metric.get("values"):   # one series per matched item: every IRF, every detector
+                import fnmatch
+                import re
+
+                pattern = str(metric["values"])
+                rx = re.compile("^" + re.escape(pattern).replace(r"\*", "(.*)") + "$")
+                groups = {}
+                for r in daily:
+                    if r.get("step") != metric.get("step"):
+                        continue
+                    for key, value in (r.get("values") or {}).items():
+                        if fnmatch.fnmatchcase(key, pattern):
+                            m = rx.match(key)
+                            item = (m.group(1) if m and m.groups() else "") or metric.get("step", "")
+                            groups.setdefault(item, []).append({"time": r.get("time", ""), "_v": value})
+                metric = {**metric, "field": "_v"}
+                time_key = "time"
             else:
                 groups = {metric.get("step", ""): [r for r in daily if r.get("step") == metric.get("step")]}
                 time_key = "time"
@@ -298,14 +318,33 @@ class SetupQualityModel:
                 out.append(r)
         return out
 
+    def spc_preview(self, record):
+        """The hovered row's series (x: reference number, y: value), the table's tooltip plot."""
+        series = next((s for s in self._spc_cache or [] if s["id"] == (record or {}).get("id")), None)
+        if series is None or not series["n"]:
+            return None
+        import numpy as np
+
+        return (np.arange(1, series["n"] + 1, dtype=float), np.asarray(series["values"], float))
+
+    def select_spc(self, record) -> None:
+        if isinstance(record, dict) and record.get("id"):
+            self.spc_selected = record["id"]
+
     def spc_rows(self) -> list[dict]:
         """The control charts as a table: metric, dye or step, n, centre line, sigma, latest,
         z, Cpk, the rules the latest reference breaks, the light."""
         rows = []
-        for s in self.spc_series():
+        self._spc_cache = self.spc_series()
+        if not getattr(self, "spc_selected", None) and self._spc_cache:
+            worst = {"red": 0, "yellow": 1, "green": 2, "grey": 3}
+            self.spc_selected = min(self._spc_cache, key=lambda x: worst.get(x["level"], 4))["id"]
+        worst_first = {"red": 0, "yellow": 1, "grey": 2, "green": 3}
+        for s in sorted(self._spc_cache, key=lambda x: worst_first.get(x["level"], 4)):
             def f(v, fmt="{:.3g}"):
                 return "—" if v is None or (isinstance(v, float) and not math.isfinite(v)) else fmt.format(v)
-            rows.append({"id": s["id"], "metric": s["label"] + (f" ({s['unit']})" if s["unit"] else ""),
+            rows.append({"id": s["id"], "selected": s["id"] == getattr(self, "spc_selected", None),
+                         "metric": s["label"] + (f" ({s['unit']})" if s["unit"] else ""),
                          "group": s["group"], "n": s["n"], "cl": f(s["cl"]), "sigma": f(s["sigma"]),
                          "last": f(s["last"]), "z": f(s["z"], "{:+.1f}"), "cpk": f(s["cpk"], "{:.2f}"),
                          "status": s["level"], "why": s["why"]})

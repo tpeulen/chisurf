@@ -2572,7 +2572,7 @@ DOCKS = (
     ("quality", "Quality", "main"),
     ("setup_quality", "Setup quality", "main"),
     ("points", "Points", "main"),
-    ("calibration", "Calibration", "main"),
+    ("calibration", "Maintenance", "main"),
 )
 #: Height of the run bar above the docks.
 RUN_BAR_H = 34.0
@@ -3159,6 +3159,7 @@ class RecordApp(ImApp):
 
         series = qc.spc_series()
         im.text(tr("Process control"))
+        self.form.rects["process_control"] = im.get_item_rect()
         im.set_item_tooltip(tr("Each quantity as a control chart: centre line and sigma from the first "
                                "references (moving range), limits at 3 sigma; Western Electric rules "
                                "(beyond 3σ, 2 of 3 beyond 2σ, 4 of 5 beyond 1σ, 8 on one side, 6 rising "
@@ -3169,10 +3170,12 @@ class RecordApp(ImApp):
             im.text_disabled(tr("No references yet: the charts fill as references are saved."))
             return
         spec = {"type": "custom", "key": "data_table", "options": {
-            "source": "spc_rows", "fit_rows": True, "selection_note": False, "tooltip_key": "why",
+            "source": "spc_rows", "height": 250, "selection_note": False, "tooltip_key": "why",
+            "tooltip_plot_call": "spc_preview", "selected_call": "select_spc",
+            "activated_call": "select_spc", "highlight_attr": "selected", "filter": True,
             "columns": [
-                {"key": "metric", "title": "Quantity", "width": 200},
-                {"key": "group", "title": "Dye / step", "width": 90},
+                {"key": "metric", "title": "Quantity", "width": 190},
+                {"key": "group", "title": "Item", "width": 130},
                 {"key": "n", "title": "n", "format": "%d", "width": 35},
                 {"key": "cl", "title": "Centre", "width": 75},
                 {"key": "sigma", "title": "σ", "width": 75},
@@ -3189,17 +3192,23 @@ class RecordApp(ImApp):
         draw_table(binding, "spc_rows", width=width)
         colours = {"cl": (0.30, 0.80, 0.40, 1.0), "limit": (0.95, 0.32, 0.27, 1.0),
                    "zone": (0.6, 0.6, 0.6, 0.6), "spec": (1.0, 0.72, 0.15, 1.0)}
-        cols = 2
-        cell_w = (width - (cols - 1) * im.get_style().item_spacing[0]) / cols
-        for k, s in enumerate(series):
-            if k % cols:
-                im.same_line()
+        # one chart: the selected row's (the worst one first); every row's series in its tooltip
+        cell_w = width
+        for k, s in enumerate(x for x in series if x["id"] == qc.spc_selected):
             x = np.arange(1, s["n"] + 1, dtype=float)
             title = f"{s['label']} -- {s['group']}" + (f" ({s['unit']})" if s["unit"] else "")
-            if implot.begin_plot(f"{title}##spc_{s['id']}", (cell_w, 170.0), implot.FLAGS_NO_LEGEND):
+            if implot.begin_plot(f"{title}##spc_chart", (cell_w, 220.0), implot.FLAGS_NO_LEGEND):
                 implot.setup_axes(tr("reference"), "")
                 implot.setup_axis_limits(implot.AXIS_X1, 0.5, max(2.0, s["n"] + 0.5), implot.COND_ALWAYS)
                 cl, sd = s["cl"], s["sigma"]
+                # the y range: the data and the 3-sigma limits (a far spec limit would flatten
+                # them to a line; spec limits are in the tooltip, and drawn where they fall)
+                ys = [float(v) for v in s["values"]]
+                if np.isfinite(cl) and sd and np.isfinite(sd):
+                    ys += [cl - 3.3 * sd, cl + 3.3 * sd]
+                lo_y, hi_y = min(ys), max(ys)
+                pad = 0.05 * (hi_y - lo_y or abs(hi_y) or 1.0)
+                implot.setup_axis_limits(implot.AXIS_Y1, lo_y - pad, hi_y + pad, implot.COND_ALWAYS)
                 if np.isfinite(cl) and sd and np.isfinite(sd):
                     implot.set_next_line_style(colours["cl"], 1.5)
                     implot.plot_inf_lines("CL", [cl], flags=implot.INF_LINES_FLAGS_HORIZONTAL)
@@ -3219,9 +3228,10 @@ class RecordApp(ImApp):
                     implot.plot_scatter("rule hit", x[bad], np.asarray(s["values"])[bad])
                 implot.end_plot()
             self.form.rects[f"spc_{s['id']}"] = im.get_item_rect()
+            spec_txt = " – ".join("—" if v is None else f"{v:.3g}" for v in (s["lsl"], s["usl"]))
             im.set_item_tooltip(tr("Green: centre line. Red dashed: ±3σ control limits. Grey dotted: "
-                                   "±1σ, ±2σ. Orange: spec limits. Red points: a rule hit. {why}").format(
-                                       why=s["why"]))
+                                   "±1σ, ±2σ. Orange: spec limits ({spec}). Red points: a rule hit. "
+                                   "{why}").format(spec=spec_txt, why=s["why"]))
 
     def _draw_setup_quality(self) -> None:
         """The setup's reference dyes: a verdict line, the latest reference per dye as a table,
@@ -3249,24 +3259,7 @@ class RecordApp(ImApp):
             im.same_line()
             im.text_disabled(tr("(simulation)"))
             im.set_item_tooltip(tr("A simulated instrument keeps its references apart from the real one's."))
-        top = im.get_cursor_screen_pos()
-        spec = {"type": "custom", "key": "data_table", "options": {
-            "source": "table_rows", "fit_rows": True, "selection_note": False,
-            "columns": [
-                {"key": "dye", "title": "Dye", "width": 80},
-                {"key": "lifetime_ns", "title": "τ (ns)", "format": "%.2f", "width": 60},
-                {"key": "tau_d_ms", "title": "τD (ms)", "format": "%.3f", "width": 70},
-                {"key": "cpm_khz", "title": "CPM (kHz)", "format": "%.1f", "width": 80},
-                {"key": "w0_nm", "title": "ω₀ (nm)", "format": "%.0f", "width": 65},
-                {"key": "n", "title": "Refs", "format": "%d", "width": 45},
-                {"key": "status", "title": "Status", "width": 90},
-            ]}}
-        binding = self.form.tables.get("setup_quality_rows")
-        if binding is None or binding.model is not qc:
-            binding = self.form.tables["setup_quality_rows"] = TableBinding(spec, qc)
-        draw_table(binding, "setup_quality_rows", width=width)
-        bottom = im.get_cursor_screen_pos()
-        self.form.rects['setup_quality_rows'] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
+        # the latest reference per dye is in the process control's rows (one table, not two)
         # process control (live/spc.py, quality_control.json): a table of the control charts,
         # then the charts -- centre line, 1/2/3 sigma, spec limits, the rule hits in red
         self._draw_spc(qc, width)
@@ -3705,10 +3698,22 @@ class RecordApp(ImApp):
                 im.set_item_tooltip(tr("Count rate exceeded 1 MHz/channel. Excitation shutter was closed to protect detectors. Click to override protection and reopen excitation shutter."))
                 self.form.rects["overcount_override"] = im.get_item_rect()
 
-            self._count_strip(box[2] - 205.0)
-            # the global indicators, top right: the device dot and the run state badge
+            # out of spec (a reference): beside the state badge, the details in its tooltip
+            spec_level, spec_text = ("", "")
+            if getattr(model.ui, "requires_references", False) and model.routine_steps():
+                spec_level, spec_text = model.reference_verdict()
+            out_of_spec = spec_level == "fail"
+            right = 195.0 + (130.0 if out_of_spec else 0.0)
+            self._count_strip(box[2] - right - 10.0)
+            # the global indicators, top right: out of spec, the device dot and the run state badge
             im.same_line()
-            im.set_cursor_pos_x(max(im.get_cursor_pos_x(), box[2] - 195.0))
+            im.set_cursor_pos_x(max(im.get_cursor_pos_x(), box[2] - right))
+            if out_of_spec:
+                im.button(f"▲ {tr('OUT OF SPEC')}##out_of_spec", role="danger")
+                im.set_item_tooltip(spec_text + "\n" + tr("Call service. The references' results are "
+                                                          "in the Maintenance mode's table."))
+                self.form.rects["out_of_spec"] = im.get_item_rect()
+                im.same_line()
             connected = model.device is not None or model.source_kind != "device"
             im.align_text_to_frame_padding()
             im.text_colored(_LIGHT_COLOURS["green" if connected else "red"], "●")
@@ -3782,6 +3787,8 @@ class RecordApp(ImApp):
 
     def _draw_settings_status(self, section, model: RecordModel, state: FormState, width: float):
         top = im.get_cursor_screen_pos()
+        if model.settings_loaded:   # which file: the From list's tooltip; a line only for a problem
+            return
         _short_line(model.settings_text, model.settings_detail, (0.7, 0.7, 0.7, 1.0))
         state.rects["settings_status"] = (*top, width, 20.0)
 

@@ -295,7 +295,7 @@
       ],
       "dyes": "reference_dyes",
       "dye": "Alexa Fluor 647",
-      "power_uw": 10.0,
+      "power_uw": 20.0,
       "power_tolerance": 0.1,
       "group": "setup"
     },
@@ -712,6 +712,23 @@
       }
     },
     {
+      "id": "dark",
+      "title": "Dark counts",
+      "sample": "Laser off, the objective covered",
+      "instruction": "Laser off: every detector's dark and stray-light counts.",
+      "description": "The count rate of every detector with no excitation: dark counts and stray light. Too high: a light leak or a detector going bad -- tracked per detector in the process control.",
+      "duration_s": 30,
+      "laser": false,
+      "analysis": "background",
+      "params": {},
+      "spec": {
+        "background/*.rate_hz": [
+          0,
+          2000
+        ]
+      }
+    },
+    {
       "id": "background",
       "title": "Buffer",
       "sample": "The samples' buffer alone, no dye",
@@ -731,15 +748,21 @@
     },
     {
       "id": "dnl",
-      "title": "Uncorrelated light (DNL)",
+      "title": "Uncorrelated light (LUT)",
       "sample": "Uncorrelated light: room light or a lamp, laser off",
       "instruction": "Laser off, uncorrelated light on the detectors.",
-      "description": "The TCSPC electronics' differential non-linearity per detector (a Becker & Hickl card's LUT): each micro-time bin's counts over the mean. Measure until every bin has a few hundred counts.",
+      "description": "The TCSPC electronics' differential non-linearity per detector (a Becker & Hickl card's LUT): each micro-time bin's counts over the mean. Measure until every bin has a few hundred counts. Needed where the TCSPC card corrects with a LUT (Becker & Hickl); tracked as the worst deviation per detector.",
       "duration_s": 120,
       "laser": false,
       "analysis": "dnl",
       "params": {
         "min_counts_per_bin": 100
+      },
+      "spec": {
+        "dnl/*.max_deviation_pct": [
+          0,
+          10
+        ]
       }
     },
     {

@@ -44,9 +44,9 @@ def test_setup_quality_is_reachable_in_record_app(tmp_path):
     app=RecordApp(model)
     try:
         ui=Driver(app,(1500,950));app.focus_dock('setup_quality');ui.draw(3)
-        assert 'setup_quality_rows' in app.item_rects
-        assert any('Rh110' in text for text in ui.strings())
-        assert any('Alexa647' in text for text in ui.strings())
+        assert 'process_control' in app.item_rects
+        # no reference yet: the process control says so (one table, filled as references come)
+        assert any('No references yet' in text for text in ui.strings())
         assert any('(simulation)' in text for text in ui.strings())
         # the entry-time note is the Save reference button's tooltip, under New reference
         assert any('New reference' in text for text in ui.strings())
@@ -163,11 +163,44 @@ def test_setup_quality_is_hidden_outside_advanced_mode(tmp_path):
     try:
         ui = Driver(app, (1500, 950))
         app.focus_dock('setup_quality'); ui.draw(3)
-        assert 'setup_quality_rows' not in app.item_rects
+        assert 'process_control' not in app.item_rects
         model.ui_mode = 'advanced'; model.ui_mode_changed()
         app.focus_dock('setup_quality'); ui.draw(3)
-        assert 'setup_quality_rows' in app.item_rects
+        assert 'process_control' in app.item_rects
         model.ui_mode = 'simple'; model.ui_mode_changed(); ui.draw(3)
-        assert 'setup_quality_rows' not in app.item_rects
+        assert 'process_control' not in app.item_rects
     finally:
         app.close()
+
+
+def test_process_control_tracks_every_item_of_a_run(tmp_path):
+    """A run's numbers by wildcard: every IRF (detector x PIE window) and every detector's dark
+    rate is its own control chart; the hovered row's series is the tooltip plot."""
+    import json
+    from types import SimpleNamespace
+
+    from chisurf.plugins.core.acq.gui.setup_quality import SetupQualityModel
+
+    cal = tmp_path / "calibration"
+    cal.mkdir()
+    lines = []
+    for k in range(8):
+        values = {f"irf/{lab}.fwhm_ns": 0.30 + 0.004 * ((-1) ** k) + (0.2 if (lab == "R (2) delayed" and k == 7) else 0)
+                  for lab in ("G (1) prompt", "G (1) delayed", "R (2) prompt", "R (2) delayed")}
+        lines.append(json.dumps({"step": "irf", "time": f"2026-11-{10 + k}T09:00:00", "values": values}))
+        lines.append(json.dumps({"step": "dark", "time": f"2026-11-{10 + k}T09:05:00",
+                                 "values": {"background/GVV (4).rate_hz": 300.0 + k,
+                                            "background/RVV (3).rate_hz": 150.0 - k}}))
+    lines.append(json.dumps({"step": "irf", "stopped": "abort", "values": {"irf/G (1) prompt.fwhm_ns": 9.0}}))
+    (cal / "reference_history.jsonl").write_text("\n".join(lines))
+    model = SimpleNamespace(output_dir=tmp_path, source_kind="device", simulation_connected=False)
+    qc = SetupQualityModel(model)
+    series = {s["id"]: s for s in qc.spc_series()}
+    assert {f"irf_fwhm:{lab}" for lab in ("G (1) prompt", "G (1) delayed", "R (2) prompt", "R (2) delayed")} <= set(series)
+    assert {"dark:GVV (4)", "dark:RVV (3)"} <= set(series)
+    assert series["irf_fwhm:G (1) prompt"]["n"] == 8          # the stopped run is not a reference
+    assert series["irf_fwhm:R (2) delayed"]["level"] == "red"   # its jump
+    rows = qc.spc_rows()
+    assert qc.spc_selected == "irf_fwhm:R (2) delayed"         # the worst one is shown first
+    x, y = qc.spc_preview(next(r for r in rows if r["id"] == "dark:GVV (4)"))
+    assert list(x) == list(range(1, 9)) and y[0] == 300.0

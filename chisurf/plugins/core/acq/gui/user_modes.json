@@ -47,8 +47,8 @@
       "docks": []
     },
     "calibration": {
-      "title": "Calibration",
-      "description": "Calibrate the instrument: measure the reference samples (IRF, buffer, dyes, uncorrelated light) step by step; each step records its measurement and its result.",
+      "title": "Maintenance",
+      "description": "Maintain the instrument: measure its reference samples (IRF, dark counts, buffer, dyes, uncorrelated light for the LUT) step by step; every result is kept and tracked in the process control.",
       "instrument_detail": true,
       "expert": true,
       "writes_photons": true,

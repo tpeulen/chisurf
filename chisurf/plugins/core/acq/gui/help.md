@@ -62,6 +62,13 @@ process control as brightness per µW (brightness scales with power, so only tha
 across days, below saturation); **At your power** -- the same dyes at the power you measure your
 samples with, kept with that power for the day's analysis, due again when the power changes.
 
+**Maintenance** mode (formerly Calibration) measures the instrument's reference samples, IRF,
+dark counts, buffer, uncorrelated light (the LUT of a Becker & Hickl card), dyes, crosstalk;
+each run keeps all its numbers. The process control follows every one of them: each IRF per
+detector and PIE window (GG, GR, RG, RR), each detector's dark rate, the LUT deviation,
+crosstalk, G factors, lifetimes -- one table, the worst first; hover a row for its series,
+select it for its control chart. Out of spec: **OUT OF SPEC** top right, beside the state badge.
+
 **Process control** (Setup quality tab): every tracked quantity -- a dye's brightness, diffusion
 time and focus radius from the Setup quality references; the G factors, dye brightness and IRF
 width from the daily references -- is a Shewhart individuals control chart: centre line and

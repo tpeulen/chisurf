@@ -447,10 +447,15 @@ falling) and Cpk against the spec limits. A table gives each chart's centre, σ,
 Cpk and a light (red: beyond 3σ, out of spec or Cpk < 1; yellow: another rule or Cpk < 1.33).
 The quantities, limits and baseline are ``gui/quality_control.json``.
 
-**Calibration mode** measures the reference samples step by step: IRF (water), buffer
-background, uncorrelated light (the TCSPC card's differential non-linearity, a Becker &
-Hickl LUT), the G factor (Rhodamine 110), a reference lifetime, donor only (crosstalk
-alpha) and acceptor only (direct excitation delta). Pick a step in the Calibration dock and
+**Maintenance mode** measures the reference samples step by step: IRF (water), dark counts,
+buffer background, uncorrelated light (the TCSPC card's differential non-linearity -- the LUT a
+Becker & Hickl card needs), the dyes, a reference lifetime, donor only (crosstalk alpha) and
+acceptor only (direct excitation delta). Every run keeps all its numbers, and the process control
+follows each of them on its own: every IRF of every detector and PIE window (GG, GR, RG, RR), every
+detector's dark rate, the LUT's deviation, crosstalk, direct excitation, G factors, lifetimes.
+The Setup quality tab is one table of them, the worst first (hover a row for its series, select
+it for its control chart); a reference out of spec shows **OUT OF SPEC** top right, beside the
+state badge. Pick a step in the Maintenance dock and
 press **Measure**: the sample is recorded for the step's time, analysed when the run ends,
 and the result is kept with its recording in `calibration/instrument_calibration.json`.
 The steps are data (`gui/calibration_steps.json`), and so are the user modes

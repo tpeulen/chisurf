@@ -1,5 +1,5 @@
 {
-  "_comment": "Statistical process control of the instrument's references (live/spc.py): which quantities get a control chart, their spec limits and the baseline. baseline_n: the first references that set the centre line and sigma (phase I); min_n: fewer references than this give no verdict yet. A metric: id, label, unit, source ('setup': the Setup quality references, one series per dye; 'references': the Standard mode's daily references, calibration/reference_history.jsonl, one series per step), field (a dotted path into the record), scale (multiplies the stored value), step (with source 'references'), and its spec: 'spec' [LSL, USL] in the shown unit, or 'spec_rel' [low, high] as fractions of the series' centre line (a tolerance around the value the instrument established). A limit of null is open. per: a second field the value is divided by (brightness by the excitation power: brightness scales with power, so raw brightness only compares at the same power; per uW it compares in the linear regime, below saturation -- the references' standard power keeps them there).",
+  "_comment": "Statistical process control of the instrument's references (live/spc.py): which quantities get a control chart, their spec limits and the baseline. baseline_n: the first references that set the centre line and sigma (phase I); min_n: fewer references than this give no verdict yet. A metric: id, label, unit, source ('setup': the Setup quality references, one series per dye; 'references': the Standard mode's daily references, calibration/reference_history.jsonl, one series per step), field (a dotted path into the record), scale (multiplies the stored value), step (with source 'references'), and its spec: 'spec' [LSL, USL] in the shown unit, or 'spec_rel' [low, high] as fractions of the series' centre line (a tolerance around the value the instrument established). A limit of null is open. per: a second field the value is divided by (brightness by the excitation power: brightness scales with power, so raw brightness only compares at the same power; per uW it compares in the linear regime, below saturation -- the references' standard power keeps them there). values: a pattern ('*' a wildcard) over a run's numbers (calibration/reference_history.jsonl 'values', 'analysis/label.key'): one series per match -- every IRF of every detector and PIE window, every detector's dark rate -- named by what the '*' matched.",
   "baseline_n": 8,
   "min_n": 5,
   "metrics": [
@@ -41,32 +41,6 @@
       ]
     },
     {
-      "id": "g_green",
-      "label": "G factor, green",
-      "unit": "",
-      "source": "references",
-      "step": "g_factor",
-      "field": "live.g_factor",
-      "scale": 1.0,
-      "spec": [
-        0.7,
-        1.4
-      ]
-    },
-    {
-      "id": "g_red",
-      "label": "G factor, red",
-      "unit": "",
-      "source": "references",
-      "step": "red_dye",
-      "field": "live.g_factor",
-      "scale": 1.0,
-      "spec": [
-        0.7,
-        1.4
-      ]
-    },
-    {
       "id": "cpm_green",
       "label": "Brightness per µW, green dye",
       "unit": "kHz/(molecule·µW)",
@@ -93,16 +67,171 @@
       ]
     },
     {
-      "id": "irf",
+      "id": "irf_fwhm",
       "label": "IRF width",
       "unit": "ns",
       "source": "references",
       "step": "irf",
-      "field": "live.irf_fwhm_ns",
-      "scale": 1.0,
+      "values": "irf/*.fwhm_ns",
       "spec": [
         null,
         1.0
+      ]
+    },
+    {
+      "id": "irf_tail",
+      "label": "IRF tail (width at 10 %)",
+      "unit": "ns",
+      "source": "references",
+      "step": "irf",
+      "values": "irf/*.fw10_ns",
+      "spec": [
+        null,
+        3.0
+      ]
+    },
+    {
+      "id": "irf_shape",
+      "label": "IRF shape change",
+      "unit": "",
+      "source": "references",
+      "step": "irf",
+      "values": "irf/*.shape_dev",
+      "spec": [
+        null,
+        0.15
+      ]
+    },
+    {
+      "id": "irf_shift",
+      "label": "IRF shift",
+      "unit": "ns",
+      "source": "references",
+      "step": "irf",
+      "values": "irf/*.shift_ns",
+      "spec": [
+        -0.3,
+        0.3
+      ]
+    },
+    {
+      "id": "irf_side",
+      "label": "IRF side peak",
+      "unit": "",
+      "source": "references",
+      "step": "irf",
+      "values": "irf/*.side_peak",
+      "spec": [
+        null,
+        0.05
+      ]
+    },
+    {
+      "id": "dark",
+      "label": "Dark counts",
+      "unit": "Hz",
+      "source": "references",
+      "step": "dark",
+      "values": "background/*.rate_hz",
+      "spec": [
+        null,
+        2000
+      ]
+    },
+    {
+      "id": "buffer",
+      "label": "Buffer background",
+      "unit": "Hz",
+      "source": "references",
+      "step": "background",
+      "values": "background/*.rate_hz",
+      "spec": [
+        null,
+        10000
+      ]
+    },
+    {
+      "id": "lut",
+      "label": "LUT deviation (uncorrelated light)",
+      "unit": "%",
+      "source": "references",
+      "step": "dnl",
+      "values": "dnl/*.max_deviation_pct",
+      "spec": [
+        null,
+        10.0
+      ]
+    },
+    {
+      "id": "g",
+      "label": "G factor",
+      "unit": "",
+      "source": "references",
+      "step": "g_factor",
+      "values": "g_factor/*.g",
+      "spec": [
+        0.7,
+        1.4
+      ]
+    },
+    {
+      "id": "g_red",
+      "label": "G factor",
+      "unit": "",
+      "source": "references",
+      "step": "red_dye",
+      "values": "g_factor/*.g",
+      "spec": [
+        0.7,
+        1.4
+      ]
+    },
+    {
+      "id": "tau_green",
+      "label": "Green dye lifetime",
+      "unit": "ns",
+      "source": "references",
+      "step": "g_factor",
+      "values": "tail_lifetime/*.tau_ns",
+      "spec_rel": [
+        0.9,
+        1.1
+      ]
+    },
+    {
+      "id": "tau_red",
+      "label": "Red dye lifetime",
+      "unit": "ns",
+      "source": "references",
+      "step": "red_dye",
+      "values": "tail_lifetime/*.tau_ns",
+      "spec_rel": [
+        0.9,
+        1.1
+      ]
+    },
+    {
+      "id": "alpha",
+      "label": "Crosstalk α",
+      "unit": "",
+      "source": "references",
+      "step": "donor_only",
+      "values": "crosstalk/alpha",
+      "spec_rel": [
+        0.8,
+        1.2
+      ]
+    },
+    {
+      "id": "delta",
+      "label": "Direct excitation δ",
+      "unit": "",
+      "source": "references",
+      "step": "acceptor_only",
+      "values": "direct_excitation/delta",
+      "spec_rel": [
+        0.8,
+        1.2
       ]
     }
   ]
