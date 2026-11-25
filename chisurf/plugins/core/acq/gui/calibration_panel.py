@@ -651,7 +651,7 @@ class CalibrationPanelModel:
         self.inventory.save(self._inventory_path)
         doc = {"format": PANEL_FORMAT,
                "limits": {key: lim.to_dict() for key, lim in self.limits.items()}}
-        self._panel_path.write_text(json.dumps(doc, indent=2) + "\n")
+        self._panel_path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 
     def load_all(self) -> bool:
         """Read the book, the inventory and the panel state; a file that does not parse
@@ -672,7 +672,7 @@ class CalibrationPanelModel:
                 ok = False
         if self._panel_path.exists():
             try:
-                doc = json.loads(self._panel_path.read_text())
+                doc = json.loads(self._panel_path.read_text(encoding="utf-8"))
                 if doc.get("format") != PANEL_FORMAT:
                     raise ValueError(f"schema {doc.get('format')!r} is not {PANEL_FORMAT}")
                 for key, bounds in (doc.get("limits") or {}).items():

@@ -28,6 +28,7 @@ class UserMode:
     expert: bool = False
     writes_photons: bool = True
     laser_follows_run: bool = False
+    laser_on_at_start: bool = True
     modal: bool = False
     wizard: bool = False
     live_edit: bool = False

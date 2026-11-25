@@ -1061,10 +1061,13 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
             self._shutters_at_end()
 
     def _run_laser(self, start: bool) -> None:
-        """Simple mode: Start switches the laser's emission on (its program applied first) and
-        the run's end switches it off -- one button for the measurement; no light between runs.
-        Advanced and Test leave the laser to its own controls."""
-        if not (self.ui.laser_follows_run and self.laser_connected):
+        """Start switches the laser's emission on, its program applied first (every mode:
+        ``laser_on_at_start``); the run's end switches it off where the mode says so
+        (``laser_follows_run``: Standard -- no light between runs)."""
+        if not self.laser_connected:
+            return
+        if not (self.ui.laser_follows_run if not start
+                else getattr(self.ui, "laser_on_at_start", True)):
             return
         reference = getattr(self, "_calibrating", None)
         if start and reference is not None and not reference.get("laser", True):

@@ -659,13 +659,13 @@ class CalibrationWorkflow:
             },
             "results": [r.to_dict() for r in self.results],
         }
-        Path(path).write_text(json.dumps(doc, indent=2))
+        Path(path).write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
     @classmethod
     def load(cls, path: str | Path, inventory=None) -> "CalibrationWorkflow":
         from . import library  # local import: the library imports this module
 
-        doc = json.loads(Path(path).read_text())
+        doc = json.loads(Path(path).read_text(encoding="utf-8"))
         if doc.get("format") != FORMAT:
             raise ValueError(f"{path} is not a {FORMAT} document")
         steps = []

@@ -26,14 +26,6 @@
           "description": "Loading the chosen settings onto the hardware: finding and connecting the device, connecting the laser, applying the settings."
         },
         {
-          "type": "info",
-          "source": "connect_text",
-          "hidden_when": {
-            "attr": "connecting",
-            "equals": "false"
-          }
-        },
-        {
           "type": "button_row", "hidden_when": {"attr": "simple_ui", "equals": true},
           "buttons": [
             {
@@ -1619,7 +1611,11 @@
             },
             {
               "type": "info",
-              "source": "survey_text"
+              "source": "survey_text",
+              "hidden_when": {
+                "attr": "survey_active",
+                "equals": "true"
+              }
             },
             {
               "type": "button_row",

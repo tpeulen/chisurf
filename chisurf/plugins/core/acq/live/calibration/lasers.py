@@ -127,11 +127,11 @@ class LaserInventory:
             "installed": [r.to_dict() for r in self._installed.values()],
             "exchange_log": list(self.exchange_log),
         }
-        Path(path).write_text(json.dumps(doc, indent=2))
+        Path(path).write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
     @classmethod
     def load(cls, path: str | Path) -> "LaserInventory":
-        doc = json.loads(Path(path).read_text())
+        doc = json.loads(Path(path).read_text(encoding="utf-8"))
         inv = cls()
         for rec in doc.get("installed", []):
             parsed = InstallationRecord.from_dict(rec)

@@ -992,7 +992,7 @@ class SimplePowerPanel:
         self.model = SimplePowerPanelModel(record)
         self.form = FormState()
         self.form.custom['power_points'] = self._draw_power_points
-        self.sections = json.loads((HERE/'power.view.json').read_text())['sections']
+        self.sections = json.loads((HERE/'power.view.json').read_text(encoding='utf-8'))['sections']
 
     @staticmethod
     def _draw_power_points(section, model: SimplePowerPanelModel, state, width: float) -> None:

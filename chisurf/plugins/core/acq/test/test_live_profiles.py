@@ -32,8 +32,13 @@ def test_the_mt200_profiles_carry_symphotime_s_tcspc_settings():
     assert pie["experiment"]["preset"] == "pie" and std["experiment"]["preset"] == "single_color"
     # runs are open-ended: no profile sets a duration
     assert all("duration_s" not in (d.get("run") or {}) for d in by_name.values())
-    # the SOM-D is not driven yet: no profile asks the laser backend for an oscillator
-    assert all("oscillator" not in (d.get("laser") or {}) for d in by_name.values())
+    # a plain SOM 828 is driven (the TimeHarp PC's programme); per-output delays need a SOM-D,
+    # which is not: no profile asks for them
+    assert all(not ((d.get("laser") or {}).get("oscillator") or {}).get("delays_ns")
+               for d in by_name.values())
+    th = next(d for d in by_name.values() if d["laser"].get("oscillator"))
+    osc = th["laser"]["oscillator"]
+    assert osc["sync_enabled"][0] and osc["output_enabled"][0] and th["laser"]["heads"][0]["output"] == 0
 
 
 def test_the_record_panel_lists_and_loads_a_profile(tmp_path):

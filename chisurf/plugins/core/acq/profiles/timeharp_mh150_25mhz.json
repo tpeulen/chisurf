@@ -1,7 +1,7 @@
 {
   "schema": "chisurf.acquisition/1",
   "name": "TimeHarp PC: MultiHarp 150 + Sepia (25 MHz)",
-  "source": "TimeHarp PC (2026-11-24). TCSPC set-up from SymPhoTime's own configuration on this PC (C:\\Users\\FRED\\Documents\\PIE.pus, SymPhoTime 64 2.11): MultiHarp 150 8N sync divider 2 (the unit compensates it in T3: one macro step stays one 40 ns laser period), sync -250 mV falling, offset 5000 ps; inputs 1-4 (phacq 0-3) at -350/-350/-500/-350 mV with offsets -2900/-3100/+300/-1000 ps. The edges are SymPhoTime's (sync falling, inputs rising, as its MultiHarp PTU headers record; a .pus does not keep them). 80 ps bins (binning 0: 500 bins per 40 ns period). Laser: Sepia II 1027040, SLM 828 in slot 200 on its external trigger (falling) from the SOM 828 in slot 100 (internal oscillator C 50 MHz / divider 2 = 25 MHz); phacq does not drive the SOM yet: its programme is the unit's own, recorded below.",
+  "source": "TimeHarp PC (2026-11-24). TCSPC set-up from SymPhoTime's own configuration on this PC (C:\\Users\\FRED\\Documents\\PIE.pus, SymPhoTime 64 2.11): MultiHarp 150 8N sync divider 2 (the unit compensates it in T3: one macro step stays one 40 ns laser period), sync -250 mV falling, offset 5000 ps; inputs 1-4 (phacq 0-3) at -350/-350/-500/-350 mV with offsets -2900/-3100/+300/-1000 ps. The edges are SymPhoTime's (sync falling, inputs rising, as its MultiHarp PTU headers record; a .pus does not keep them). 80 ps bins (binning 0: 500 bins per 40 ns period). Laser: Sepia II 1027040, SLM 828 in slot 200 on its external trigger (falling) from the SOM 828 in slot 100 (internal oscillator C 50 MHz / divider 2 = 25 MHz); phacq applies the SOM's programme as recorded from the unit (laser.oscillator).",
   "device": {
     "backend": "phacq",
     "driver": "picoquant",
@@ -52,6 +52,7 @@
       {
         "slot": 200,
         "name": "SLM 200",
+        "output": 0,
         "enabled": true,
         "intensity_pct": 95.0,
         "pulsed": true,
@@ -59,8 +60,17 @@
       }
     ],
     "repetition_rate_hz": 25000000.0,
+    "oscillator": {
+      "_comment": "The SOM 828's programme as read from the unit on 2026-11-24 (som_recorded), applied on every load: 50 MHz internal C / 2 = 25 MHz; output 1 triggers the SLM (its external trigger); sync on output 1, inverted. The SLM's own sync out triggers a second laser: Laser off disables output 1 (the SLM and its pass-through sync stop), the SOM's sync to the MultiHarp keeps running.",
+      "base_hz": 50000000.0,
+      "divider": 2,
+      "burst_lengths": [1, 0, 0, 0, 0, 0, 0, 0],
+      "output_enabled": [true, false, false, false, false, false, false, false],
+      "sync_enabled": [true, false, false, false, false, false, false, false],
+      "sync_inverse": true
+    },
     "som_recorded": {
-      "note": "The SOM 828 (slot 100) programme read from the unit on 2026-11-24 (Sepia2_Lib). Kept for reference; applied once phacq drives the SOM.",
+      "note": "The SOM 828 (slot 100) programme read from the unit on 2026-11-24 (Sepia2_Lib); the oscillator section above applies it.",
       "slot": 100,
       "freq_trig_mode": 4,
       "freq_trig_mode_label": "50.00 MHz (int. C)",
