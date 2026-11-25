@@ -1,12 +1,12 @@
 {
-  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons. prepare: the numbered lines the user reads before Start. until (live/calibration/reference_watch.py): measure until every 'done' criterion holds and min_s passed; a 'warn' rule (yellow/red thresholds, after after_s, when conditions) is a light with what to do, never a stop; a red light holds the step short of done; max_s without the quality fails with timeout_message. Metrics: elapsed_s, rate_khz, irf_peak_counts, decay_peak_counts, irf_fwhm_ns, irf_fwhm_spread, fcs_n, fcs_tau_d_ms, fcs_tau_d_spread, dilute (messages may use {metric}). A done rule with percent: true shows its value in %. A warn rule's when: conditions that must all hold for it to apply. Dye metrics: signal_khz (above the Buffer reference), fcs_n (background-corrected), cpm_khz (signal / N). plots: the docks the reference popup shows (and brings to the front) while it measures. until.irf: the watch measures the IRF shapes (irf_missing, irf_peak_counts, irf_fwhm_ns, irf_fwhm_spread, irf_side_peak, irf_shape_dev); burst_ms: 1 ms trace bins of the last second above the steady rate beyond counting noise (bursts relative to the light's level). colour (G, R): a dye step's colour -- its detectors and its own cross-correlation. show: the metrics the popup lists live (g_factor: the colour's parallel/perpendicular photons, r = 0). The routine steps run in the order listed: the dyes, then the IRF.",
+  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons. prepare: the numbered lines the user reads before Start. until (live/calibration/reference_watch.py): measure until every 'done' criterion holds and min_s passed; a 'warn' rule (yellow/red thresholds, after after_s, when conditions) is a light with what to do, never a stop; a red light holds the step short of done; max_s without the quality fails with timeout_message. Metrics: elapsed_s, rate_khz, irf_peak_counts, decay_peak_counts, irf_fwhm_ns, irf_fwhm_spread, fcs_n, fcs_tau_d_ms, fcs_tau_d_spread, dilute (messages may use {metric}). A done rule with percent: true shows its value in %. A warn rule's when: conditions that must all hold for it to apply. Dye metrics: signal_khz (above the Buffer reference), fcs_n (background-corrected), cpm_khz (signal / N). plots: the docks the reference popup shows, 2 x 2 in this order (decays, trace, correlation, bursts), and brings to the front while it measures. until.irf: the watch measures the IRF shapes (irf_missing, irf_peak_counts, irf_fwhm_ns, irf_fwhm_spread, irf_side_peak, irf_shape_dev); burst_ms: 1 ms trace bins of the last second above the steady rate beyond counting noise (bursts relative to the light's level). colour (G, R): a dye step's colour -- its detectors and its own cross-correlation. show: the metrics the popup lists live (g_factor: the colour's parallel/perpendicular photons, r = 0). The routine steps run in the order listed: the dyes, then the IRF. dyes: the reference dyes the user picks from (names of chisurf.core.fluorescence.dyes); dye: the default. The chosen dye's lifetime (database) +- lifetime_tolerance (0.1) is the tail_lifetime spec; its name fills the title, sample and first prepare line.",
   "steps": [
     {
       "id": "g_factor",
-      "title": "Green dye (Rh110)",
+      "title": "Green dye",
       "sample": "Rhodamine 110 in water, about 1 nM",
-      "instruction": "Rh110 in water, a few nM: lifetime and G factor.",
-      "description": "The green reference dye: its fluctuations in the green detectors' cross-correlation (parallel × perpendicular, free of afterpulsing) give the molecules in focus and the diffusion time; its decay the lifetime (4.0 ns); the polarisation pair the green G factor (r = 0). Out of range: alignment, laser or detector need service.",
+      "instruction": "The chosen dye in water, about 1 nM: molecules in focus, diffusion time, lifetime and G factor.",
+      "description": "The green reference dye (chosen from the list; its lifetime and diffusion coefficient from ChiSurf's dye database): its fluctuations in the green detectors' cross-correlation (parallel × perpendicular, free of afterpulsing) give the molecules in focus and the diffusion time; its decay the lifetime; the polarisation pair the green G factor (r = 0). Out of range: alignment, laser or detector need service.",
       "duration_s": 60,
       "laser": true,
       "params": {
@@ -82,7 +82,7 @@
               "min": 10
             },
             "after_s": 6,
-            "message": "Little Rh110 signal ({signal_khz} kHz): is the drop on and the focus in it? Add dye if needed (aim for 1 nM)."
+            "message": "Little dye signal ({signal_khz} kHz): is the drop on and the focus in it? Add dye if needed (aim for 1 nM)."
           },
           {
             "metric": "cpm_khz",
@@ -129,9 +129,10 @@
         ]
       },
       "plots": [
-        "plot_correlation",
         "plot_decays",
-        "plot_trace"
+        "plot_trace",
+        "plot_correlation",
+        "plot_hist"
       ],
       "colour": "G",
       "show": [
@@ -140,14 +141,22 @@
         "fcs_tau_d_ms",
         "cpm_khz",
         "signal_khz"
-      ]
+      ],
+      "dyes": [
+        "Rhodamine 110",
+        "Rhodamine 6G",
+        "Fluorescein",
+        "Oregon Green 488",
+        "ATTO 488 (COOH)"
+      ],
+      "dye": "Rhodamine 110"
     },
     {
       "id": "red_dye",
-      "title": "Red dye (Alexa647)",
+      "title": "Red dye",
       "sample": "Alexa 647 in water, about 1 nM",
-      "instruction": "Rh110 in water, a few nM: lifetime and G factor.",
-      "description": "The red reference dye under red excitation: the red detectors' cross-correlation (parallel × perpendicular, free of afterpulsing) for molecules in focus and diffusion time, its decay for the lifetime (about 1.0 ns), the red polarisation pair for the red G factor. Out of range: alignment, laser or detector need service.",
+      "instruction": "The chosen dye in water, about 1 nM: molecules in focus, diffusion time, lifetime and G factor.",
+      "description": "The red reference dye under red excitation (chosen from the list; its lifetime and diffusion coefficient from ChiSurf's dye database): the red detectors' cross-correlation (parallel × perpendicular, free of afterpulsing) for molecules in focus and diffusion time, its decay for the lifetime, the red polarisation pair for the red G factor. Out of range: alignment, laser or detector need service.",
       "duration_s": 60,
       "laser": true,
       "params": {
@@ -223,7 +232,7 @@
               "min": 10
             },
             "after_s": 6,
-            "message": "Little Alexa 647 signal ({signal_khz} kHz): is the drop on and the focus in it? Add dye if needed (aim for 1 nM)."
+            "message": "Little dye signal ({signal_khz} kHz): is the drop on and the focus in it? Add dye if needed (aim for 1 nM)."
           },
           {
             "metric": "cpm_khz",
@@ -270,9 +279,10 @@
         ]
       },
       "plots": [
-        "plot_correlation",
         "plot_decays",
-        "plot_trace"
+        "plot_trace",
+        "plot_correlation",
+        "plot_hist"
       ],
       "colour": "R",
       "show": [
@@ -281,7 +291,14 @@
         "fcs_tau_d_ms",
         "cpm_khz",
         "signal_khz"
-      ]
+      ],
+      "dyes": [
+        "Alexa Fluor 647",
+        "ATTO 655 (COOH)",
+        "Alexa Fluor 633",
+        "Cy5"
+      ],
+      "dye": "Alexa Fluor 647"
     },
     {
       "id": "irf",
@@ -392,7 +409,9 @@
       },
       "plots": [
         "plot_decays",
-        "plot_trace"
+        "plot_trace",
+        "plot_correlation",
+        "plot_hist"
       ],
       "show": [
         "irf_fwhm_ns",

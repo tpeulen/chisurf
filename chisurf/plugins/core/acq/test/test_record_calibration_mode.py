@@ -333,3 +333,38 @@ def test_bursts_are_relative_to_the_light_level():
     trace = {"streams": [{"counts": dim * 0.6}, {"counts": -dim * 0.4}]}   # signed streams
     assert burst_bins(trace) == 4
     assert burst_bins(None) is None
+
+
+def test_the_user_picks_the_reference_dye(tmp_path, monkeypatch):
+    """A dye step's list: the pick sets title, sample and the lifetime spec (the dye database's
+    lifetime +- 10 %), is remembered, and a result measured with another dye is due again."""
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    try:
+        red = next(s for s in model.routine_steps() if s["id"] == "red_dye")
+        assert model.reference_dye(red) == "Alexa Fluor 647"
+        step = model.dye_step(red)
+        assert step["spec"]["tail_lifetime/*.tau_ns"] == [0.9, 1.1] and step["title"] == "Red dye (Alexa Fluor 647)"
+        model.set_reference_dye("red_dye", "ATTO 655 (COOH)")
+        step = model.dye_step(red)
+        assert step["spec"]["tail_lifetime/*.tau_ns"] == [1.62, 1.98] and "ATTO 655" in step["sample"]
+        model.set_reference_dye("red_dye", "Cy5")   # no lifetime in the database: not checked
+        assert "tail_lifetime/*.tau_ns" not in model.dye_step(red)["spec"]
+        everything = model.calibration_results()
+        everything["red_dye"] = {"time": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
+                                 "dye": "Alexa Fluor 647", "summary": "", "failures": []}
+        model._calibration_path().write_text(json.dumps(everything))
+        assert model.reference_state(red)[0] == "due"   # measured with Alexa 647, Cy5 picked
+        model.set_reference_dye("red_dye", "Alexa Fluor 647")
+        assert model.reference_state(red)[0] == "ok"
+        # the popup: the pick on the prepare page
+        model.measure_reference("red_dye")
+        ui = Driver(app, (1500, 950))
+        ui.draw(2)
+        assert "ref_dye" in app.form.rects and "Alexa Fluor 647" in model.ref_flow["step"]["title"]
+        model.set_reference_dye("red_dye", "ATTO 655 (COOH)")
+        assert "ATTO 655" in model.ref_flow["step"]["title"]
+    finally:
+        model.ref_flow = None
+        app.close()

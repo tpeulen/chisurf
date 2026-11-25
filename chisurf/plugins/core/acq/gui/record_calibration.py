@@ -41,6 +41,22 @@ def load_steps(name: str = "calibration_steps.json") -> list[dict]:
         return []
 
 
+def _dye_entry(name: str) -> dict:
+    """The dye database's entry for *name* (its lifetime, D, aliases). A configured MMFDB
+    database that is absent makes the database refuse; the reference dyes then come from the
+    curated export ChiSurf ships, the same set."""
+    from chisurf.core.fluorescence import dyes
+
+    try:
+        return dyes.get_dye(name) or {}
+    except dyes.ReferenceSourceUnavailable:
+        key = dyes._normalized(name)
+        for entry in dyes._entries_from_package():
+            if key in {dyes._normalized(n) for n in [entry["name"], *(entry.get("aliases") or [])]}:
+                return entry
+        return {}
+
+
 class CalibrationMixin:
     """The Calibration dock's model (mixed into the Record tool's model)."""
 
@@ -92,12 +108,62 @@ class CalibrationMixin:
     def routine_steps(self) -> list[dict]:
         return [s for s in self.calibration_steps() if s.get("routine")]
 
+    # -- the reference dye: the user's pick from the step's list ---------------------------------
+    def reference_dye(self, step: dict) -> str:
+        """The dye of a step with ``dyes``: the user's last pick, else the step's default."""
+        chosen = (self.calibration_results().get("_dye_choice") or {}).get(step["id"])
+        dyes = list(step.get("dyes") or [])
+        return chosen if chosen in dyes else (step.get("dye") or (dyes[0] if dyes else ""))
+
+    def set_reference_dye(self, step_id: str, name: str) -> None:
+        """Remember the pick (the calibration file); an open reference takes it at once."""
+        everything = self.calibration_results()
+        everything.setdefault("_dye_choice", {})[step_id] = name
+        path = self._calibration_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(everything, indent=1), encoding="utf-8")
+        flow = self.ref_flow
+        if flow and flow["step"]["id"] == step_id and flow["phase"] == "prepare":
+            raw = next((s for s in self.routine_steps() if s["id"] == step_id), None)
+            if raw is not None:
+                flow["step"] = self.dye_step(raw)
+
+    def dye_step(self, step: dict) -> dict:
+        """The step for its chosen dye: the name in title, sample and first prepare line; the
+        dye database's lifetime +- ``lifetime_tolerance`` as the lifetime spec (no lifetime
+        known: no lifetime spec)."""
+        if not step.get("dyes"):
+            return step
+        import copy
+
+        name = self.reference_dye(step)
+        entry = _dye_entry(name)
+        short = name.split(" (", 1)[0]   # "ATTO 655 (COOH)" -> "ATTO 655"
+        out = copy.deepcopy(step)
+        out["dye_name"] = name
+        out["title"] = f"{tr(step.get('title', step['id']))} ({short})"
+        out["sample"] = tr("{dye} in water, about 1 nM").format(dye=name)
+        if out.get("prepare"):
+            out["prepare"][0] = tr("Dilute the {dye} stock in water to about 1 nM.").format(dye=name)
+        spec = dict(out.get("spec") or {})
+        tau = entry.get("tau_ns")
+        tol = float(step.get("lifetime_tolerance", 0.1))
+        spec.pop("tail_lifetime/*.tau_ns", None)
+        if tau:
+            spec["tail_lifetime/*.tau_ns"] = [round(tau * (1 - tol), 3), round(tau * (1 + tol), 3)]
+        out["spec"] = spec
+        out["dye_info"] = {"tau_ns": tau, "d25_um2_s": entry.get("d25_um2_s")}
+        return out
+
     def reference_state(self, step: dict) -> tuple[str, str]:
-        """``ok`` (in spec, recent), ``fail`` (out of spec), ``due`` (none or too old), with
-        what the user reads."""
+        """``ok`` (in spec, recent), ``fail`` (out of spec), ``due`` (none or too old, or
+        measured with another dye than the one picked), with what the user reads."""
         r = self.calibration_results().get(step["id"]) or {}
         if not r:
             return "due", tr("Not measured yet")
+        if step.get("dyes") and r.get("dye") and r["dye"] != self.reference_dye(step):
+            return "due", tr("Measured with {old}; now {new}").format(old=r["dye"],
+                                                                     new=self.reference_dye(step))
         try:
             age_h = (datetime.datetime.now()
                      - datetime.datetime.fromisoformat(r["time"])).total_seconds() / 3600.0
@@ -143,7 +209,8 @@ class CalibrationMixin:
         step = next((s for s in self.routine_steps() if s["id"] == step_id), None)
         if step is None or self.running:
             return False
-        self.ref_flow = {"step": step, "phase": "prepare", "ok": False, "message": "", "watch": None}
+        self.ref_flow = {"step": self.dye_step(step), "phase": "prepare", "ok": False, "message": "",
+                         "watch": None}
         return True
 
     def ref_flow_start(self) -> bool:
@@ -316,6 +383,7 @@ class CalibrationMixin:
                   "sample": step.get("sample", ""), "analysis": names,
                   "params": step.get("params") or {}, "summary": summary, "results": results,
                   "spec": step.get("spec") or {}, "failures": failures,
+                  "dye": step.get("dye_name"),
                   "live": dict(watch.metrics) if watch is not None else {},
                   "recording": str(self.saved_path or ""), "duration_s": run["elapsed_s"]}
         everything = self.calibration_results()
@@ -500,6 +568,8 @@ class ReferenceWizard:
         nav.cancel_label = {"prepare": tr("Cancel"), "running": f"⏹ {tr('Stop')}",
                             "result": tr("Close")}[phase]
         self.window.title = tr(step.get("title", step["id"]))
+        # nearly the whole window: the plots are what the user judges the sample by
+        self.window.size = (max(600.0, box[2] * 0.96), max(400.0, box[3] * 0.94))
         if phase == "running" and self._focused != step["id"]:
             for key in reversed(step.get("plots") or []):   # the step's displays to the front
                 self.app.focus_dock(key)
@@ -521,6 +591,8 @@ class ReferenceWizard:
         step, phase = flow["step"], flow["phase"]
         width = im.get_content_region_avail()[0]
         if phase == "prepare":
+            if step.get("dyes"):
+                self._dye_choice(step)
             im.text_disabled(tr(step.get("sample", "")))
             for k, line in enumerate(step.get("prepare") or [step.get("instruction", "")]):
                 im.text_wrapped(f"{k + 1}. {tr(line)}")
@@ -554,10 +626,15 @@ class ReferenceWizard:
         if watch is not None and watch.shown():   # the live values: G factor, N, tauD ...
             im.text("   ".join(f"{tr(label)}: {value}" for label, value in watch.shown()))
             self.form.rects["ref_flow_live"] = im.get_item_rect()
-        for level, label, advice in (watch.lights if watch else []):
-            colour = {"green": _GREEN, "yellow": _AMBER, "red": _RED}[level]
-            im.push_style_color(im.Col.TEXT, colour)
-            im.text_wrapped(f"● {tr(label)}" + (f": {advice}" if advice else ""))
+        lights = watch.lights if watch else []
+        green = [tr(label) for level, label, _ in lights if level == "green"]
+        if green:   # the green ones on one line; each yellow or red one with what to do
+            im.text_colored(_GREEN, "● " + "   ● ".join(green))
+        for level, label, advice in lights:
+            if level == "green":
+                continue
+            im.push_style_color(im.Col.TEXT, _AMBER if level == "yellow" else _RED)
+            im.text_wrapped(f"● {tr(label)}: {advice}")
             im.pop_style_color()
         if watch is not None and watch.until.get("irf"):
             self._irf_table(width)
@@ -572,12 +649,44 @@ class ReferenceWizard:
         plots = [k for k in (step.get("plots") or []) if k in _PLOT_DRAWERS]
         if not plots:
             return
-        avail = im.get_content_region_avail()[1]
-        each = max(160.0, (avail - 8.0 * len(plots)) / len(plots))
-        for key in plots:
-            im.begin_child(f"ref_plot_{key}", (width, each))
+        # 2 x 2, the same for every reference: decays | trace, correlation | bursts
+        avail = max(320.0, im.get_content_region_avail()[1] - 4.0)
+        gap = im.get_style().item_spacing
+        cell_w, cell_h = (width - gap[0]) / 2.0, (avail - gap[1]) / 2.0
+        for k, key in enumerate(plots[:4]):
+            if k % 2:
+                im.same_line()
+            self._plot(key, cell_w, cell_h)
+
+    def _plot(self, key: str, width: float, height: float) -> None:
+        im.begin_child(f"ref_plot_{key}", (width, max(150.0, height)))
+        self.app._in_popup = True   # drawn here whatever the experiment shows in its docks
+        try:
             getattr(self.app, _PLOT_DRAWERS[key])(None, self.model, self.app.form, width)
-            im.end_child()
+        finally:
+            self.app._in_popup = False
+        im.end_child()
+
+    def _dye_choice(self, step: dict) -> None:
+        """The reference dye: the step's list; its database lifetime and D beside it."""
+        dyes = list(step["dyes"])
+        name = step.get("dye_name") or dyes[0]
+        im.align_text_to_frame_padding()
+        im.text(tr("Dye"))
+        im.same_line()
+        im.set_next_item_width(260.0)
+        changed, index = im.combo("##ref_dye", dyes.index(name) if name in dyes else 0, dyes)
+        self.form.rects["ref_dye"] = im.get_item_rect()
+        if changed:
+            self.model.set_reference_dye(step["id"], dyes[index])
+        info = step.get("dye_info") or {}
+        im.same_line()
+        tau, d25 = info.get("tau_ns"), info.get("d25_um2_s")
+        im.text_disabled("   ".join(x for x in (
+            f"τ {tau:g} ns" if tau else tr("lifetime unknown: not checked"),
+            f"D {d25:g} µm²/s" if d25 else "") if x))
+        im.set_item_tooltip(tr("From ChiSurf's dye database. The measured lifetime must be within "
+                               "±{tol:.0f} % of it.").format(tol=100 * float(step.get("lifetime_tolerance", 0.1))))
 
     def _irf_table(self, width: float) -> None:
         from emtk.widgets.data_table import TableBinding, draw_table
@@ -600,7 +709,7 @@ class ReferenceWizard:
 
 #: a step's ``plots`` -> the Record tool's dock drawing
 _PLOT_DRAWERS = {"plot_decays": "_draw_decays", "plot_trace": "_draw_trace",
-                 "plot_correlation": "_draw_correlation_dock"}
+                 "plot_correlation": "_draw_correlation_dock", "plot_hist": "_draw_hist"}
 
 
 __all__ = ["CALIBRATION_FILE", "HISTORY_FILE", "CalibrationMixin", "ReferenceWizard",

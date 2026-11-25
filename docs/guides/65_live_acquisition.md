@@ -410,8 +410,11 @@ device is the Duration field's tooltip.
 are in spec, in this order: **Green dye** (Rh110), **Red dye** (Alexa 647), **IRF** (clean water).
 Each button opens a popup: what to put on the stage, **Start**, then a progress bar, the
 quality criteria, the live values (count rate, IRF width, molecules in focus, diffusion time,
-brightness, the colour's **G factor**) and the step's plots -- the dye colour's own
-cross-correlation (its two polarisation detectors: no afterpulsing), decays and trace. It
+brightness, the colour's **G factor**) and four plots, 2 x 2: decays, trace, the dye colour's own
+cross-correlation (its two polarisation detectors: no afterpulsing) and the bursts. A dye step's
+first page has a **Dye** list (green: Rhodamine 110, Rhodamine 6G, Fluorescein, Oregon Green 488,
+ATTO 488; red: Alexa Fluor 647, ATTO 655, Alexa Fluor 633, Cy5): the chosen dye's lifetime from
+ChiSurf's dye database, +-10 %, is its lifetime limit; the pick is remembered. It
 stops by itself when the quality is good. Green, yellow and red lights say what is wrong with
 the sample (bursts in the water, too bright, no dye signal or an empty coverslip, too
 concentrated -- *dilute 13x* -- or too dilute) and never stop the run; a red light keeps the step

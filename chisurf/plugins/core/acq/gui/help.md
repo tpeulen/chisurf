@@ -34,8 +34,9 @@ are measured and in spec, in this order: **Green dye** (Rh110), **Red dye** (Ale
 **IRF** (clean water). Each button opens a popup that leads through it: what to put on the stage and
 **Start**; then a progress bar, the quality criteria, the live values (count rate, IRF width,
 molecules in focus, diffusion time, brightness, the **G factor** of the colour's polarisation
-pair) and the step's plots -- decays and trace for the IRF, the dye colour's own
-**cross-correlation** (parallel x perpendicular: no afterpulsing) and decays for a dye. It stops
+pair) and four plots, 2 x 2: decays, trace, the dye colour's own **cross-correlation**
+(parallel x perpendicular: no afterpulsing) and the bursts. A dye step's first page has a **Dye**
+list; the chosen dye's lifetime (ChiSurf's dye database, +-10 %) is its limit. It stops
 by itself when the quality is good. Lights (green, yellow, red) say what is wrong with the sample
 -- bursts in the water, too bright, no dye signal, an empty coverslip, too concentrated
 (*dilute 13x*) or too dilute -- and never stop the run; a red light keeps the step from passing.

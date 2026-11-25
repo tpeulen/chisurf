@@ -3827,7 +3827,7 @@ class RecordApp(ImApp):
         state.rects[key] = (*top, width, max(28., bottom[1] - top[1]))
 
     def _draw_hist(self, section, model: RecordModel, state: FormState, width: float) -> None:
-        if not self.docks.is_shown("plot_hist"):
+        if not (self.docks.is_shown("plot_hist") or getattr(self, "_in_popup", False)):
             return
         snap = model.snapshot
         if snap is None or model.mode in ("image", "fcs", "pol"):
@@ -3884,7 +3884,7 @@ class RecordApp(ImApp):
         state.rects["live_view"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
 
     def _draw_correlation_dock(self, section=None, model=None, state=None, width=None) -> None:
-        if not self.docks.is_shown("plot_correlation"):
+        if not (self.docks.is_shown("plot_correlation") or getattr(self, "_in_popup", False)):
             return
         model = self.model
         snap = model.snapshot or {}
