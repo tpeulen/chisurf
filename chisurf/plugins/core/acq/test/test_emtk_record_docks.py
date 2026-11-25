@@ -51,7 +51,8 @@ def test_every_dock_opens_and_closes(app):
         app.focus_dock(key)
         ui.draw(2)
         assert app.docks.windows[key].visible, key
-        assert title in " ".join(ui.strings()), title
+        # a full tab bar elides the last titles ("Calibr…"): their start is what is drawn
+        assert title[:6] in " ".join(ui.strings()), title
 
 
 def test_the_layout_round_trips(app):

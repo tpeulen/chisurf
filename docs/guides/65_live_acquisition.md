@@ -406,6 +406,15 @@ IDLE / TEST / REC badge), the Experiment is chosen once, in the run bar, and **S
 also switches the laser on, the run's end switches it off. The run-length limit of the
 device is the Duration field's tooltip.
 
+**Calibration mode** measures the reference samples step by step: IRF (water), buffer
+background, uncorrelated light (the TCSPC card's differential non-linearity, a Becker &
+Hickl LUT), the G factor (Rhodamine 110), a reference lifetime, donor only (crosstalk
+alpha) and acceptor only (direct excitation delta). Pick a step in the Calibration dock and
+press **Measure**: the sample is recorded for the step's time, analysed when the run ends,
+and the result is kept with its recording in `calibration/instrument_calibration.json`.
+The steps are data (`gui/calibration_steps.json`), and so are the user modes
+(`gui/user_modes.json`).
+
 Plot ranges are the plots' own, as in every ChiSurf plot: right-click an axis for
 its minimum, maximum, auto-fit and log scale; drag to pan, scroll to zoom, and the
 **A** button (or a double-click) hands the view back to the data.

@@ -7,6 +7,7 @@
 - 2026-11-25 acq: one place for each control -- User mode, Start and Stop only in the run bar (larger, 26 px), the laser button only there too; Simple hides the settings buttons, the laser Program and driver form; each laser head reads '95 % (310 uW)' (calibrated) or '95 % (- uW)'.
 - 2026-11-25 acq: run bar of one height (frame padding 8/4, centred text, no Experiment:/Mode: labels, Pause/Resume, Docks icon) so the count rates fit at 1280 px; laser power slider reads '95 % (310 uW)' with On on its row; Simple hides Shutters & Diode.
 - 2026-11-25 acq: user modes are data (gui/user_modes.json: instrument_detail, expert, writes_photons, laser_follows_run, modal, wizard, live_edit, docks); the code reads the properties, never a mode's name. A Calibration mode entry is prepared (not listed yet).
+- 2026-11-25 acq: Calibration mode (user_modes.json entry): steps from gui/calibration_steps.json (IRF, buffer background, uncorrelated light / DNL LUT, G factor, reference lifetime, donor-only alpha, acceptor-only delta), each naming an analysis of live/calibration/live_steps.py; Measure records the step, the result is stored with its recording in calibration/instrument_calibration.json.
 ## 2026-11-24
 
 - PRD-163 Phase 2: the Distribution page draws with emtk.implot (PDA residual pair via ResidualPlot; quality box via emtk's new implot.drag_text, 9069079). Also committed a dormant fix: PDA fit-level distributions were never listed (getattr(fit, 'fit')).

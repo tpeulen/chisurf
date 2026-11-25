@@ -42,6 +42,7 @@ from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.plugins.core.acq.gui.record_points import ScanPointsMixin
 from chisurf.plugins.core.acq.gui.record_settings import SETTINGS_SETUP, LaserSettingsMixin
 from chisurf.plugins.core.acq.gui.record_test_mode import TestModeMixin
+from chisurf.plugins.core.acq.gui.record_calibration import CalibrationMixin
 from chisurf.plugins.core.acq.gui.refreshed import holds_hardware
 from chisurf.plugins.core.acq.gui.record_survey import SurveyMixin, draw_survey_map
 from chisurf.plugins.core.acq.gui.record_windows import WindowCheckMixin
@@ -114,7 +115,7 @@ def _workspace(kind: str) -> list[Any]:
 
 
 class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, SurveyMixin, WindowCheckMixin,
-                  TestModeMixin):
+                  TestModeMixin, CalibrationMixin):
     """The state behind ``record.view.json``.
 
     Parameters
@@ -1834,6 +1835,7 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         self.power_poll(force)
         self._poll_runs(force)
         self.test_mode_poll()
+        self.calibration_poll()   # a Calibration-mode run that ended: its analysis, its result
         self.window_check_poll()
         self.survey_step()
 
@@ -2556,6 +2558,7 @@ DOCKS = (
     ("quality", "Quality", "main"),
     ("setup_quality", "Setup quality", "main"),
     ("points", "Points", "main"),
+    ("calibration", "Calibration", "main"),
 )
 #: Height of the run bar above the docks.
 RUN_BAR_H = 34.0
@@ -3107,6 +3110,11 @@ class RecordApp(ImApp):
                     return
                 self.settings_panel.draw(width=box[2])
                 return
+            if dock == "calibration":
+                from chisurf.plugins.core.acq.gui.record_calibration import draw_calibration_dock
+
+                draw_calibration_dock(self, self.model, box[2])
+                return
             if dock == "setup_quality":
                 self._draw_setup_quality()
                 return
@@ -3370,6 +3378,10 @@ class RecordApp(ImApp):
         focus = preset.get("focus_dock")
         if focus and self.docks.is_shown(focus):
             self.focus_dock(focus)
+        # a mode's own dock (Calibration's) comes to the front when the mode is entered
+        own = ui.docks[0] if ui.docks else None
+        if own and self.docks.windows.get(own) is not None and self.docks.windows[own].visible:
+            self.focus_dock(own)
 
     def _sync_docks_to_video(self) -> None:
         """The camera dock comes forward once a connected source delivers frames, in every
@@ -3519,7 +3531,7 @@ class RecordApp(ImApp):
                 ui_keys = [k for k, _ in ui_opts]
                 ui_labels = [lbl for _, lbl in ui_opts]
                 curr_ui_idx = ui_keys.index(model.ui_mode) if model.ui_mode in ui_keys else 0
-                im.set_next_item_width(90.0)
+                im.set_next_item_width(115.0)
                 changed_ui, new_ui_idx = im.combo("##bar_ui_mode", curr_ui_idx, ui_labels)
                 if changed_ui and new_ui_idx != curr_ui_idx:
                     model.ui_mode = ui_keys[new_ui_idx]

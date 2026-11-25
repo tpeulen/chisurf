@@ -1,0 +1,82 @@
+{
+  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here.",
+  "steps": [
+    {
+      "id": "irf",
+      "title": "IRF (water)",
+      "sample": "Water or a scattering solution (no dye)",
+      "instruction": "Water in the focus, laser as for a routine IRF.",
+      "description": "The instrument response per detector: its FWHM, and the histogram kept for reconvolution fits.",
+      "duration_s": 30,
+      "laser": true,
+      "analysis": "irf",
+      "params": {}
+    },
+    {
+      "id": "background",
+      "title": "Buffer background",
+      "sample": "Buffer alone",
+      "instruction": "The buffer of the samples, same volume and settings.",
+      "description": "The background count rate per detector the corrections subtract.",
+      "duration_s": 60,
+      "laser": true,
+      "analysis": "background",
+      "params": {}
+    },
+    {
+      "id": "dnl",
+      "title": "Uncorrelated light (DNL)",
+      "sample": "Uncorrelated light: room light or a lamp, laser off",
+      "instruction": "Laser off, uncorrelated light on the detectors.",
+      "description": "The TCSPC electronics' differential non-linearity per detector (a Becker & Hickl card's LUT): each micro-time bin's counts over the mean. Measure until every bin has a few hundred counts.",
+      "duration_s": 120,
+      "laser": false,
+      "analysis": "dnl",
+      "params": {"min_counts_per_bin": 100}
+    },
+    {
+      "id": "g_factor",
+      "title": "G factor (Rhodamine 110)",
+      "sample": "Rhodamine 110 in water (fast rotation, r = 0)",
+      "instruction": "Rh110 in water, a few nM.",
+      "description": "G = I_VV / I_VH of each polarisation pair, for a reference whose anisotropy is 0.",
+      "duration_s": 60,
+      "laser": true,
+      "analysis": "g_factor",
+      "params": {"r_assumed": 0.0}
+    },
+    {
+      "id": "lifetime_reference",
+      "title": "Reference lifetime",
+      "sample": "A reference dye of known lifetime (Rh110 4.0 ns; Atto655 1.9 ns)",
+      "instruction": "The reference dye, dilute in buffer.",
+      "description": "A first-order lifetime per detector from the decay tail (1 ns after the peak, 8 ns long); a reconvolution fit is the proper analysis.",
+      "duration_s": 60,
+      "laser": true,
+      "analysis": "tail_lifetime",
+      "params": {"tail_start_ns": 1.0, "tail_span_ns": 8.0}
+    },
+    {
+      "id": "donor_only",
+      "title": "Donor only (crosstalk alpha)",
+      "sample": "Donor-only labelled sample",
+      "instruction": "The donor-only sample.",
+      "description": "Spectral crosstalk alpha: donor photons in the acceptor channel over those in the donor channel, prompt window.",
+      "duration_s": 60,
+      "laser": true,
+      "analysis": "crosstalk",
+      "params": {"window": "prompt"}
+    },
+    {
+      "id": "acceptor_only",
+      "title": "Acceptor only (direct excitation delta)",
+      "sample": "Acceptor-only labelled sample",
+      "instruction": "The acceptor-only sample.",
+      "description": "Direct excitation delta: acceptor photons after donor excitation (prompt) over those after acceptor excitation (delayed).",
+      "duration_s": 60,
+      "laser": true,
+      "analysis": "direct_excitation",
+      "params": {}
+    }
+  ]
+}
