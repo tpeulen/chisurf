@@ -6,6 +6,13 @@ records the step's sample for its duration (a normal recording, kept beside the 
 the run ends its analysis runs on the run's per-channel micro-time histograms and the result
 is stored, with the recording's path and the time, in the instrument calibration file
 (``<output>/calibration/instrument_calibration.json``) -- the latest result per step.
+
+Routine references (``routine: true`` steps: dark counts, buffer, the reference dye) are the
+daily check of a mode with ``requires_references`` (Simple): each is a button; a result counts
+for ``max_age_h`` and is checked against the step's ``spec``. Start of a real measurement waits
+for all of them in spec -- "All OK" -- unless the user overrides (logged). Every routine result is
+appended to ``<output>/calibration/reference_history.jsonl`` and its recording kept beside the
+others, for whoever services the instrument.
 """
 
 from __future__ import annotations
@@ -20,6 +27,7 @@ from emtk.i18n import tr
 
 HERE = Path(__file__).resolve().parent
 CALIBRATION_FILE = "instrument_calibration.json"
+HISTORY_FILE = "reference_history.jsonl"
 
 
 def load_steps(name: str = "calibration_steps.json") -> list[dict]:
@@ -34,6 +42,10 @@ class CalibrationMixin:
     """The Calibration dock's model (mixed into the Record tool's model)."""
 
     calibration_step = ""
+    #: override of the routine references: real measurements without them (until restart)
+    references_override = False
+    #: the gate on the simulator too (screenshots, tests); a real device is always gated
+    references_for_simulator = False
 
     # -- the steps and their results ---------------------------------------------------------
     def calibration_steps(self) -> list[dict]:
@@ -60,7 +72,8 @@ class CalibrationMixin:
         for s in self.calibration_steps():
             r = results.get(s["id"]) or {}
             rows.append({"id": s["id"], "step": tr(s.get("title", s["id"])),
-                         "result": r.get("summary", "—"),
+                         "result": ("✗ " + "; ".join(r["failures"])) if r.get("failures")
+                         else r.get("summary", "—"),
                          "when": (r.get("time") or "")[:16].replace("T", " "),
                          "selected": s["id"] == (self._selected_step() or {}).get("id")})
         return rows
@@ -68,6 +81,77 @@ class CalibrationMixin:
     def select_calibration_step(self, row: dict) -> None:
         if isinstance(row, dict) and row.get("id"):
             self.calibration_step = row["id"]
+
+    # -- routine references (Simple mode's daily check) ----------------------------------------
+    def routine_steps(self) -> list[dict]:
+        return [s for s in self.calibration_steps() if s.get("routine")]
+
+    def reference_state(self, step: dict) -> tuple[str, str]:
+        """``ok`` (in spec, recent), ``fail`` (out of spec), ``due`` (none or too old), with
+        what the user reads."""
+        r = self.calibration_results().get(step["id"]) or {}
+        if not r:
+            return "due", tr("Not measured yet")
+        try:
+            age_h = (datetime.datetime.now()
+                     - datetime.datetime.fromisoformat(r["time"])).total_seconds() / 3600.0
+        except (KeyError, ValueError):
+            age_h = float("inf")
+        if age_h > float(step.get("max_age_h", 24)):
+            return "due", tr("Measured {when}; due again").format(when=r.get("time", "")[:16].replace("T", " "))
+        if r.get("failures"):
+            return "fail", "; ".join(r["failures"])
+        return "ok", r.get("summary", "")
+
+    @property
+    def references_required(self) -> bool:
+        return bool(getattr(self.ui, "requires_references", False)) and (
+            getattr(self, "source_kind", "") == "device" or self.references_for_simulator)
+
+    @property
+    def references_ok(self) -> bool:
+        return all(self.reference_state(s)[0] == "ok" for s in self.routine_steps())
+
+    @property
+    def references_hidden(self) -> bool:
+        return not getattr(self.ui, "requires_references", False) or not self.routine_steps()
+
+    def references_block_start(self) -> bool:
+        return (self.references_required and not self.references_ok and not self.references_override
+                and getattr(self, "_calibrating", None) is None)
+
+    def reference_verdict(self) -> tuple[str, str]:
+        """(``ok``|``fail``|``due``, the line above the buttons)."""
+        states = [(s, *self.reference_state(s)) for s in self.routine_steps()]
+        failed = [(s, why) for s, st, why in states if st == "fail"]
+        if failed:
+            return "fail", tr("Out of spec — call service: {what}").format(
+                what=", ".join(tr(s.get("title", s["id"])) for s, _ in failed))
+        due = [s for s, st, _ in states if st == "due"]
+        if due:
+            return "due", tr("Measure the references first")
+        return "ok", tr("All OK — the instrument is in spec")
+
+    def measure_reference(self, step_id: str) -> bool:
+        self.calibration_step = step_id
+        return self.calibration_measure()
+
+    def override_references(self) -> None:
+        """Measure without today's references: allowed, and written down."""
+        self.references_override = True
+        self._append_history({"time": datetime.datetime.now().isoformat(timespec="seconds"),
+                              "override": True, "verdict": self.reference_verdict()[1]})
+        self.status_text = tr("References overridden")
+        self.status_detail = tr("Measurements are allowed without in-spec references; noted in the log.")
+
+    def _append_history(self, entry: dict) -> None:
+        path = self._calibration_path().with_name(HISTORY_FILE)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(entry) + "\n")
+        except OSError:
+            pass
 
     # -- measuring -----------------------------------------------------------------------------
     def calibration_measure(self) -> bool:
@@ -89,12 +173,13 @@ class CalibrationMixin:
                     self.laser_emission_on()
             else:   # uncorrelated light, dark counts: no laser
                 self.laser_off()
+        self._calibrating = step   # before Start: it lets the reference run past the gate
         started = self.start()
         # the Run panel keeps the user's own name, Stop after and duration
         self.run_name, self.stop_after, self.duration_s = saved
         if not started:
+            self._calibrating = None
             return False
-        self._calibrating = step
         return True
 
     def calibration_poll(self) -> None:
@@ -104,7 +189,7 @@ class CalibrationMixin:
         if step is None or session is None or session.running:
             return
         self._calibrating = None
-        from chisurf.plugins.core.acq.live.calibration.live_steps import run_analysis
+        from chisurf.plugins.core.acq.live.calibration.live_steps import check_spec, run_analyses
 
         snap = session.snapshot() or {}
         info = session.source.info
@@ -115,18 +200,31 @@ class CalibrationMixin:
             "micro_res_ns": float(info.micro_res_s) * 1e9,
             "setup": exp.setup, "donor": exp.donor, "acceptor": exp.acceptor,
         }
-        results, summary = run_analysis(step.get("analysis", ""), run, step.get("params"))
+        names = step.get("analyses") or step.get("analysis", "")
+        results, summary = run_analyses(names, run, step.get("params"))
+        failures = check_spec(results, step.get("spec"))
+        if isinstance(names, str):   # one analysis: its results as they always were
+            results = results.get(names, {})
         record = {"time": datetime.datetime.now().isoformat(timespec="seconds"),
-                  "sample": step.get("sample", ""), "analysis": step.get("analysis", ""),
+                  "sample": step.get("sample", ""), "analysis": names,
                   "params": step.get("params") or {}, "summary": summary, "results": results,
+                  "spec": step.get("spec") or {}, "failures": failures,
                   "recording": str(self.saved_path or ""), "duration_s": run["elapsed_s"]}
         everything = self.calibration_results()
         everything[step["id"]] = record
         path = self._calibration_path()
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(everything, indent=1), encoding="utf-8")
-        self.status_text = tr("Calibrated: {step}").format(step=tr(step.get("title", step["id"])))
-        self.status_detail = summary
+        if step.get("routine"):
+            self._append_history({"step": step["id"], **{k: v for k, v in record.items()
+                                                         if k != "results"}})
+        title = tr(step.get("title", step["id"]))
+        if failures:
+            self.status_text = tr("Out of spec: {step} -- call service").format(step=title)
+            self.status_detail = "; ".join(failures)
+        else:
+            self.status_text = tr("Calibrated: {step}").format(step=title)
+            self.status_detail = summary
 
 
 def draw_calibration_dock(app, model, width: float) -> None:
@@ -181,4 +279,48 @@ def draw_calibration_dock(app, model, width: float) -> None:
             {k: v for k, v in result.items() if k != "results"}, indent=1)[:1500])
 
 
-__all__ = ["CALIBRATION_FILE", "CalibrationMixin", "draw_calibration_dock", "load_steps"]
+def draw_reference_buttons(app, model, width: float) -> None:
+    """Simple mode's daily references: the verdict, one button per routine step (its state
+    in its colour, its last result in the tooltip), and Override."""
+    level, verdict = model.reference_verdict()
+    colour = {"ok": (0.30, 0.80, 0.40, 1.0), "fail": (0.95, 0.30, 0.30, 1.0),
+              "due": (0.95, 0.70, 0.20, 1.0)}[level]
+    im.text_colored(colour, ("● " if level != "fail" else "▲ ") + verdict)
+    im.set_item_tooltip(tr("Dark counts, buffer and the reference dye, measured within a day and "
+                           "in spec, let real measurements start. Out of spec: call service -- "
+                           "the reference recordings and calibration/reference_history.jsonl "
+                           "are kept for inspection."))
+    running = model.running
+    measuring = getattr(model, "_calibrating", None)
+    for k, step in enumerate(model.routine_steps()):
+        state, why = model.reference_state(step)
+        mark = {"ok": "✓", "fail": "✗", "due": "○"}[state]
+        if measuring is not None and measuring.get("id") == step["id"]:
+            mark = "…"
+        if k:
+            im.same_line()
+        if running:
+            im.begin_disabled()
+        role = {"ok": None, "fail": "danger", "due": "primary"}[state]
+        label = tr(step.get("button") or step.get("title", step["id"]))
+        if im.button(f"{mark} {label}##ref_{step['id']}", role=role):
+            model.measure_reference(step["id"])
+        app.form.rects[f"ref_{step['id']}"] = im.get_item_rect()
+        if running:
+            im.end_disabled()
+        im.set_item_tooltip(f"{tr(step.get('title', step['id']))}: {tr(step.get('instruction', ''))}\n{tr(step.get('sample', ''))} · "
+                            f"{float(step.get('duration_s', 60)):g} s\n\n{why}")
+    if level != "ok":
+        im.same_line()
+        if model.references_override:
+            im.text_disabled(tr("overridden"))
+        else:
+            if im.small_button(tr("Override") + "##ref_override", role="warning"):
+                model.override_references()
+            app.form.rects["ref_override"] = im.get_item_rect()
+            im.set_item_tooltip(tr("Measure without in-spec references. Allowed, and written to "
+                                   "the reference log."))
+
+
+__all__ = ["CALIBRATION_FILE", "HISTORY_FILE", "CalibrationMixin", "draw_calibration_dock",
+           "draw_reference_buttons", "load_steps"]

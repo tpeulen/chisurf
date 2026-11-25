@@ -1,6 +1,26 @@
 {
-  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here.",
+  "_comment": "The Calibration mode's steps, as data. Each: id, title, sample (what to put in), instruction (one line on the form; the rest goes in description, the tooltip), duration_s (the measurement's length), analysis (a name in live/calibration/live_steps.py: irf, background, dnl, g_factor, tail_lifetime, crosstalk, direct_excitation) and its params, laser (true: the laser emits during the step, false: dark -- uncorrelated light, dark counts). Add, remove or reorder steps here. Routine (daily) references: routine true, max_age_h (how long a result counts), spec {\"analysis/channel.key\": [min, max]} ('*' for any channel; values outside fail the step: 'out of spec, call service'). analyses: a list runs several on one measurement (params per analysis under params.<analysis>). In a mode with requires_references (user_modes.json) Start waits for every routine step, measured within max_age_h and in spec, unless the user overrides. button: the routine step's short label on Simple mode's References buttons.",
   "steps": [
+    {
+      "id": "dark",
+      "title": "Dark counts",
+      "sample": "Laser off, the sample as for a measurement",
+      "instruction": "Laser off: the detectors' dark and stray-light counts.",
+      "description": "The count rate per detector with no excitation: dark counts and stray light. Too high: a light leak or a detector problem.",
+      "duration_s": 20,
+      "laser": false,
+      "analysis": "background",
+      "params": {},
+      "routine": true,
+      "max_age_h": 24,
+      "spec": {
+        "background/*.rate_hz": [
+          0,
+          2000
+        ]
+      },
+      "button": "Dark"
+    },
     {
       "id": "irf",
       "title": "IRF (water)",
@@ -21,7 +41,16 @@
       "duration_s": 60,
       "laser": true,
       "analysis": "background",
-      "params": {}
+      "params": {},
+      "routine": true,
+      "max_age_h": 24,
+      "spec": {
+        "background/*.rate_hz": [
+          0,
+          10000
+        ]
+      },
+      "button": "Buffer"
     },
     {
       "id": "dnl",
@@ -32,18 +61,45 @@
       "duration_s": 120,
       "laser": false,
       "analysis": "dnl",
-      "params": {"min_counts_per_bin": 100}
+      "params": {
+        "min_counts_per_bin": 100
+      }
     },
     {
       "id": "g_factor",
-      "title": "G factor (Rhodamine 110)",
+      "title": "Reference dye (Rh110)",
       "sample": "Rhodamine 110 in water (fast rotation, r = 0)",
-      "instruction": "Rh110 in water, a few nM.",
-      "description": "G = I_VV / I_VH of each polarisation pair, for a reference whose anisotropy is 0.",
+      "instruction": "Rh110 in water, a few nM: lifetime and G factor.",
+      "description": "Rhodamine 110 (lifetime 4.0 ns, anisotropy 0): its lifetime in the green detectors and the G factor of each polarisation pair. Out of range: alignment, laser or detector need service.",
       "duration_s": 60,
       "laser": true,
-      "analysis": "g_factor",
-      "params": {"r_assumed": 0.0}
+      "params": {
+        "g_factor": {
+          "r_assumed": 0.0
+        },
+        "tail_lifetime": {
+          "tail_start_ns": 1.0,
+          "tail_span_ns": 8.0,
+          "detector": "donor"
+        }
+      },
+      "analyses": [
+        "g_factor",
+        "tail_lifetime"
+      ],
+      "routine": true,
+      "max_age_h": 24,
+      "spec": {
+        "g_factor/*.g": [
+          0.7,
+          1.4
+        ],
+        "tail_lifetime/*.tau_ns": [
+          3.6,
+          4.4
+        ]
+      },
+      "button": "Ref. dye"
     },
     {
       "id": "lifetime_reference",
@@ -54,7 +110,10 @@
       "duration_s": 60,
       "laser": true,
       "analysis": "tail_lifetime",
-      "params": {"tail_start_ns": 1.0, "tail_span_ns": 8.0}
+      "params": {
+        "tail_start_ns": 1.0,
+        "tail_span_ns": 8.0
+      }
     },
     {
       "id": "donor_only",
@@ -65,7 +124,9 @@
       "duration_s": 60,
       "laser": true,
       "analysis": "crosstalk",
-      "params": {"window": "prompt"}
+      "params": {
+        "window": "prompt"
+      }
     },
     {
       "id": "acceptor_only",

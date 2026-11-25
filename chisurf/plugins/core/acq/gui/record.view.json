@@ -1269,6 +1269,19 @@
     },
     {
       "type": "panel",
+      "title": "References", "hidden_when": {"attr": "references_hidden", "equals": true},
+      "sections": [
+        {
+          "type": "custom",
+          "key": "reference_runs",
+          "description": "The daily references -- dark counts, buffer, the reference dye (also the anisotropy G factor). Each button measures one; all in spec: All OK, measurements can start. Out of spec: call service. Override measures without them (logged)."
+        }
+      ],
+      "dock": "acquisition",
+      "description": "The daily references, measured before real measurements."
+    },
+    {
+      "type": "panel",
       "title": "Run",
       "sections": [
         {

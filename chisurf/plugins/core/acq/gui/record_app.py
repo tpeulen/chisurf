@@ -1065,6 +1065,9 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
         Advanced and Test leave the laser to its own controls."""
         if not (self.ui.laser_follows_run and self.laser_connected):
             return
+        reference = getattr(self, "_calibrating", None)
+        if start and reference is not None and not reference.get("laser", True):
+            return   # dark counts: the reference set the laser off
         if not start:
             self.laser_off()
         elif not self._emission_on:
@@ -1108,6 +1111,8 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
                 return False
             if self.mode == "image" and self.source_kind == "device" and self.scanner is None:
                 return False  # a real scan needs the scanner
+            if self.references_block_start():
+                return False   # Simple: today's references in spec first (or Override)
             return not self.running and (self.source_kind != "device" or self.device is not None)
         if action == "connect_device":
             return devices.PHACQ and self.device is None and bool(self.attached()) \
@@ -1332,6 +1337,10 @@ class RecordModel(AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, Survey
             return False
         if self.power_servo is not None and self.power_servo.active:
             self.status_detail = tr("Wait for the power target to be verified, or cancel power adjustment first.")
+            return False
+        if self.references_block_start():
+            self.status_text = tr("References needed")
+            self.status_detail = self.reference_verdict()[1] + " " + tr("(or Override)")
             return False
         if self.ui.wizard and not self._guided_start_authorized:
             self.status_detail = tr("Guided measurements can be started only by the current wizard step.")
@@ -2958,6 +2967,7 @@ class RecordApp(ImApp):
             ("setup_summary", self._draw_setup_summary),
             ("scan_summary", self._draw_scan_summary),
             ("run_status", self._draw_run_status),
+            ("reference_runs", self._draw_reference_runs),
             ("laser_status", self._draw_laser_status),
             ("laser_rate", self._draw_laser_rate),
             ("settings_status", self._draw_settings_status),
@@ -3515,6 +3525,8 @@ class RecordApp(ImApp):
                     self.form.rects["start"] = self.form.rects[action]
                 if not enabled:
                     im.end_disabled()
+                if action == "start_pause" and not model.running and model.references_block_start():
+                    tip = model.reference_verdict()[1] + "\n" + tr("(or Override in References)")
                 im.set_item_tooltip(tip)
                 im.same_line()
             snap = model.snapshot or {}
@@ -3693,6 +3705,11 @@ class RecordApp(ImApp):
         label, detail = model.scan_summary()
         _short_line(label, detail, (0.7, 0.7, 0.7, 1.0))
         state.rects["scan_summary"] = (*top, width, 20.0)
+
+    def _draw_reference_runs(self, section, model: RecordModel, state: FormState, width: float) -> None:
+        from chisurf.plugins.core.acq.gui.record_calibration import draw_reference_buttons
+
+        draw_reference_buttons(self, model, width)
 
     def _draw_run_status(self, section, model: RecordModel, state: FormState, width: float) -> None:
         top = im.get_cursor_screen_pos()

@@ -159,8 +159,9 @@ def tail_lifetime(run: dict, params: dict) -> tuple[dict, str]:
     res = float(run.get("micro_res_ns") or 0.0)
     after, span = float(params.get("tail_start_ns", 1.0)), float(params.get("tail_span_ns", 8.0))
     out, parts = {}, []
+    only = set(_detector_channels(run, params["detector"])) if params.get("detector") else None
     for ch, h in sorted(_channels(run).items()):
-        if h.sum() <= 0 or res <= 0:
+        if h.sum() <= 0 or res <= 0 or (only is not None and ch not in only):
             continue
         peak = int(np.argmax(h)) * res
         tau, why = measurements.tail_lifetime_ns(h, res, start_ns=peak + after,
@@ -194,6 +195,39 @@ def direct_excitation(run: dict, params: dict) -> tuple[dict, str]:
     return {"delta": delta, "prompt": ap, "delayed": aa}, f"Direct excitation delta {delta:.3f}"
 
 
+def check_spec(results: dict, spec: dict | None) -> list[str]:
+    """The spec's violations: ``{"analysis/channel.key": [min, max]}``, ``*`` for any channel;
+    a value the analysis did not give (None) is not checked."""
+    failures = []
+    for path, bounds in (spec or {}).items():
+        name, _, rest = str(path).partition("/")
+        channel, _, key = rest.rpartition(".")
+        block = results.get(name) or {}
+        items = block.items() if channel == "*" else [(channel, block.get(channel))]
+        lo, hi = float(bounds[0]), float(bounds[1])
+        for label, values in items:
+            value = (values or {}).get(key) if isinstance(values, dict) else None
+            if value is None:
+                continue
+            if not lo <= float(value) <= hi:
+                failures.append(f"{name} {label}: {key} {float(value):.3g} outside {lo:g}–{hi:g}")
+    return failures
+
+
+def run_analyses(names, run: dict, params: dict | None = None) -> tuple[dict, str]:
+    """Several analyses on one measurement: ``{name: results}`` and the summaries joined
+    (with one name, ``params`` are that analysis'; with several, ``params[name]``)."""
+    names = [names] if isinstance(names, str) else list(names)
+    params = dict(params or {})
+    out, summaries = {}, []
+    for name in names:
+        own = params.get(name, {}) if len(names) > 1 else params
+        res, summary = run_analysis(name, run, own)
+        out[name] = res
+        summaries.append(summary)
+    return out, "; ".join(summaries)
+
+
 def run_analysis(name: str, run: dict, params: dict | None = None) -> tuple[dict, str]:
     """Run the analysis *name* on a finished run; an unknown name or a failure is a summary."""
     fn = ANALYSES.get(str(name))
@@ -205,4 +239,4 @@ def run_analysis(name: str, run: dict, params: dict | None = None) -> tuple[dict
         return {}, f"analysis failed: {exc}"
 
 
-__all__ = ["ANALYSES", "analysis", "run_analysis"]
+__all__ = ["ANALYSES", "analysis", "check_spec", "run_analyses", "run_analysis"]

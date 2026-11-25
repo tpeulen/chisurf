@@ -149,6 +149,7 @@ def test_the_survey_on_screen(tmp_path):
     from emtk.export import save_png
 
     model = RecordModel(output_dir=tmp_path, realtime=False)
+    model.references_override = True   # Simple's daily references: their own test
     app = RecordApp(model)
     try:
         ui = Driver(app, SIZE)

@@ -1,6 +1,12 @@
 {
-  "_comment": "PhAcq's user modes, as data: what each mode shows and what a run does in it. The code reads these properties only, never a mode's name; a new mode is a new entry. Keys: title, description (the choice's tooltip), instrument_detail (device, laser program, shutters, settings buttons, hardware switches), expert (the expert docks and settings: Settings, Setup quality, Power calibration, plot display controls), writes_photons (false: a run stores nothing -- Test), laser_follows_run (Start switches the laser on, the run's end off), modal (only switched between runs), wizard (the guided wizard runs the measurement; every dock hidden), live_edit (device edits restart a running test), docks (extra docks this mode shows), badge (the run bar's state badge for a mode whose runs store nothing).",
-  "order": ["simple", "advanced", "test", "calibration", "guided"],
+  "_comment": "PhAcq's user modes, as data: what each mode shows and what a run does in it. The code reads these properties only, never a mode's name; a new mode is a new entry. Keys: title, description (the choice's tooltip), instrument_detail (device, laser program, shutters, settings buttons, hardware switches), expert (the expert docks and settings: Settings, Setup quality, Power calibration, plot display controls), writes_photons (false: a run stores nothing -- Test), laser_follows_run (Start switches the laser on, the run's end off), modal (only switched between runs), wizard (the guided wizard runs the measurement; every dock hidden), live_edit (device edits restart a running test), docks (extra docks this mode shows), badge (the run bar's state badge for a mode whose runs store nothing). requires_references: Start waits for today's routine references in spec (calibration_steps.json) unless overridden.",
+  "order": [
+    "simple",
+    "advanced",
+    "test",
+    "calibration",
+    "guided"
+  ],
   "modes": {
     "simple": {
       "title": "Simple",
@@ -12,7 +18,8 @@
       "modal": false,
       "wizard": false,
       "live_edit": false,
-      "docks": []
+      "docks": [],
+      "requires_references": true
     },
     "advanced": {
       "title": "Advanced",
@@ -49,7 +56,9 @@
       "modal": true,
       "wizard": false,
       "live_edit": false,
-      "docks": ["calibration"],
+      "docks": [
+        "calibration"
+      ],
       "calibration": "calibration_steps.json"
     },
     "guided": {

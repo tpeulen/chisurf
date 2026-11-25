@@ -34,6 +34,7 @@ class UserMode:
     docks: tuple = field(default_factory=tuple)
     calibration: str = ""
     badge: str = ""
+    requires_references: bool = False
 
 
 @lru_cache(maxsize=4)
