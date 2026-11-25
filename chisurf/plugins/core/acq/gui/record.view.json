@@ -14,14 +14,7 @@
           "call": "settings_chosen",
           "description": "A settings file (⚙), a profile (★) or a measurement (⏱) of the workspace. Choosing a settings file or profile loads it at once: it connects the device and the laser it names and applies its settings (the laser's emission stays off). Settings files enter ChiSurf through the drop, like every input."
         },
-        {
-          "type": "choice",
-          "attr": "ui_mode",
-          "label": "User mode",
-          "options_source": "ui_mode_options",
-          "description": "Simple: routine controls and calibrated µW. Advanced: instrument configuration and approved wizard setup. Guided: one modal instruction at a time; unrelated controls are inaccessible.",
-          "call": "ui_mode_changed"
-        },
+        
         {
           "type": "progress",
           "attr": "connect_fraction",
@@ -41,7 +34,7 @@
           }
         },
         {
-          "type": "button_row",
+          "type": "button_row", "hidden_when": {"attr": "simple_ui", "equals": true},
           "buttons": [
             {
               "action": "load_settings",
@@ -643,14 +636,6 @@
               "action": "disconnect_laser", "hidden_when": {"attr": "simple_ui", "equals": true},
               "label": "Disconnect",
               "description": "Switch the outputs off and release the laser."
-            },
-            {
-              "action": "laser_toggle",
-              "label": "Laser off",
-              "label_source": "laser_toggle_label",
-              "role_source": "laser_toggle_role",
-              "icon": "⏻",
-              "description": "Red Laser off while the laser emits: blocks all emission now (always available, never fails). Green Laser on otherwise: switches emission on, once a program is applied."
             }
           ]
         },
@@ -668,8 +653,8 @@
           "type": "custom",
           "key": "laser_settings",
           "hidden_when": {
-            "attr": "laser_connected",
-            "equals": false
+            "attr": "laser_settings_hidden",
+            "equals": true
           },
           "description": "The connected laser driver's own controls: per laser head the pulsed / continuous switch, the repetition rate (its own oscillator or an external trigger) and the intensity; the soft lock switches all outputs. Changes reach the laser at once."
         },
@@ -1350,20 +1335,6 @@
               "label": "Load example",
               "icon": "🧪",
               "description": "Choose the simulator with two populations of known E (0.2 and 0.8, S 0.5) and the default PIE setup, ready to Start."
-            },
-            {
-              "action": "start",
-              "label": "Start",
-              "icon": "▶",
-              "role": "success",
-              "description": "Start measuring: photons are analysed live and written to the recording as they arrive."
-            },
-            {
-              "action": "stop",
-              "label": "Stop",
-              "icon": "⏹",
-              "role": "danger",
-              "description": "Stop measuring. The open burst is closed, the recording finished, and both enter the project: the photons as a dataset, its bursts as a run below it."
             }
           ]
         },

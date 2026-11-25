@@ -253,12 +253,13 @@ def test_a_measurement_without_settings_lists_what_it_did_not_record(model, tmp_
     fresh.close()
 
 
-def test_the_laser_program_shows_in_simple_mode(model):
-    """The Program panel is the only control set of a laser without its own form (the simulated
-    one): it draws in Simple mode too -- Advanced hides quality detail and plot range setters,
-    not the laser program."""
+def test_the_laser_program_is_advanced_and_simple_keeps_the_power(model):
+    """Simple's laser control is the cards' power and On (Start switches emission on); the
+    Program table of a laser without its own form (the simulated one) is Advanced and Test."""
     assert not model.advanced
     model.connect_laser()
+    assert not model.laser_program_shown
+    model.ui_mode = "advanced"
     assert model.laser_program_shown
 
 

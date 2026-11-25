@@ -1,6 +1,7 @@
 """Tests for 1 mW max power calibration, Full pwr button, threshold warning,
 combined Laser & Shutter dock, and foldable settings.
 """
+import re
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
@@ -109,7 +110,7 @@ def test_drive_percentage_shown_and_threshold_warning(tmp_path):
         assert "laser_drive_pct_200" in app.item_rects
 
         # Initially at 0%, so stable / off
-        assert any("Drive:" in s for s in ui.strings())
+        assert any(re.match(r"\d+ % \(", s) for s in ui.strings())  # "95 % (310 µW)"
 
         # Set drive to 30% (threshold unstable regime: 0 < drive <= 45%)
         model.laser.set_head(200, intensity_pct=30.0)
@@ -117,7 +118,7 @@ def test_drive_percentage_shown_and_threshold_warning(tmp_path):
         ui.draw(2)
 
         strings = ui.strings()
-        assert any("near threshold" in s for s in strings)
+        assert any(s.endswith("⚠") for s in strings)  # near threshold
     finally:
         app.close()
 

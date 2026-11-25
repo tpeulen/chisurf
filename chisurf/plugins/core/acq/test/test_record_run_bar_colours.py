@@ -15,13 +15,18 @@ from chisurf.plugins.microscopy.imaging_emtk.testing import Driver, hermetic_env
 
 def _roles(monkeypatch):
     seen = {}
-    real = im.small_button
+    small, full = im.small_button, im.button
 
-    def spy(label, role=None):
+    def spy_small(label, role=None):
         seen[label.split("##")[-1]] = role
-        return real(label, role=role)
+        return small(label, role=role)
 
-    monkeypatch.setattr(im, "small_button", spy)
+    def spy_full(label, size=None, role=None):   # Start, Stop and Laser are full-size
+        seen[label.split("##")[-1]] = role
+        return full(label, size, role=role)
+
+    monkeypatch.setattr(im, "small_button", spy_small)
+    monkeypatch.setattr(im, "button", spy_full)
     return seen
 
 
@@ -33,6 +38,7 @@ def test_the_run_bar_colours_start_pause_stop_and_the_laser(tmp_path, monkeypatc
         roles = _roles(monkeypatch)
         ui = Driver(app, (1500, 950))
         ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
+        model.laser_off()                                     # the example's laser may emit
         ui.draw(2)
         assert roles["bar_start_pause"] == "success"
         assert roles["bar_stop"] is None                     # disabled: no colour

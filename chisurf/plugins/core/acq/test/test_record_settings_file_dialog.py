@@ -11,6 +11,7 @@ def test_record_ellipsis_opens_and_loads_a_file_without_reloading_a_stale_worksp
     path=tmp_path/'chosen.json'
     settings_file.save(settings_file.new_settings(name='chosen',run={'duration_s':17.0}),path)
     m=RecordModel(output_dir=tmp_path);m.settings_address='profile:old'
+    m.ui_mode='advanced'  # Load, ..., Save as: not in Simple
     app=RecordApp(m)
     try:
         ui=Driver(app,(1500,950));ui.draw(3)
@@ -28,7 +29,8 @@ def test_record_ellipsis_opens_and_loads_a_file_without_reloading_a_stale_worksp
 
 def test_file_chooser_background_cannot_open_help(tmp_path,monkeypatch):
     monkeypatch.setattr(VideoPanel,'connect',lambda self:False)
-    app=RecordApp(RecordModel(output_dir=tmp_path))
+    m=RecordModel(output_dir=tmp_path);m.ui_mode='advanced'  # the ... button: not in Simple
+    app=RecordApp(m)
     try:
         ui=Driver(app,(1500,950));ui.draw(3)
         ui.click('request_settings_file');ui.draw(2)

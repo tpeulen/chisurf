@@ -108,29 +108,29 @@ def test_ui_laser_cards_head_specific_threshold_warning(tmp_path):
         m.power_poll(force=True)
         ui.draw(2)
         strings = ui.strings()
-        assert any("30.0% (near threshold)" in s for s in strings)
+        assert any(s.startswith("30 % (") and s.endswith("⚠") for s in strings)  # near threshold
 
         # Increase Green to 50% drive (above 35% threshold) -> warning clears
         m.laser.set_head(200, intensity_pct=50.0)
         m.power_poll(force=True)
         ui.draw(2)
         strings = ui.strings()
-        assert any("Drive: 50.0%" in s for s in strings)
-        assert not any("50.0% (near threshold)" in s for s in strings)
+        assert any(s.startswith("50 % (") for s in strings)
+        assert not any(s.startswith("50 % (") and s.endswith("⚠") for s in strings)
 
         # Red head has threshold 47%; at 45% drive it is near/below threshold
         m.laser.set_head(300, intensity_pct=45.0)
         m.power_poll(force=True)
         ui.draw(2)
         strings = ui.strings()
-        assert any("45.0% (near threshold)" in s for s in strings)
+        assert any(s.startswith("45 % (") and s.endswith("⚠") for s in strings)  # near threshold
 
         # Increase Red to 65% drive (above 47% threshold) -> warning clears
         m.laser.set_head(300, intensity_pct=65.0)
         m.power_poll(force=True)
         ui.draw(2)
         strings = ui.strings()
-        assert any("Drive: 65.0%" in s for s in strings)
-        assert not any("65.0% (near threshold)" in s for s in strings)
+        assert any(s.startswith("65 % (") for s in strings)
+        assert not any(s.startswith("65 % (") and s.endswith("⚠") for s in strings)
     finally:
         app.close()

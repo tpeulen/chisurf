@@ -26,6 +26,7 @@ def _timeharp_experiment() -> dict:
 def test_the_detector_setup_window_edits_the_setup_the_run_reads(tmp_path, monkeypatch):
     hermetic_env(tmp_path, monkeypatch)
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    model.ui_mode = "advanced"   # Detector setup...: not in Simple
     app = RecordApp(model)
     try:
         exp = _timeharp_experiment()

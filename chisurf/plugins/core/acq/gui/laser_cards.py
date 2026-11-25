@@ -188,53 +188,28 @@ def draw_laser_cards(app,model,state,width):
         near_threshold = (0.0 < drive_pct <= th + 2.0)
         th_str = f"~{th:.0f}%"
         AMBER = (1.0, 0.72, 0.15, 1.0)
+        # one line: the drive and, calibrated, the power -- "95 % (310 µW)", else "95 % (— µW)"
+        uw = None
         if points:
-            if near_threshold:
-                im.text_colored(AMBER, f"Drive: {drive_pct:.1f}% (near threshold)")
-                im.set_item_tooltip(
-                    f"Diode drive: {drive_pct:.1f}%. "
-                    f"⚠ Near or below lasing threshold ({th_str}). In this regime, diode laser output is unstable, "
-                    f"spontaneous emission dominates, and timing jitter increases. Increase power above {th_str} for stable pulsed emission."
-                )
-            else:
-                im.text(f"Drive: {drive_pct:.1f}%")
-                im.set_item_tooltip(f"Laser diode drive: {drive_pct:.1f}%. Stable lasing regime is above {th_str}.")
-            state.rects[f'laser_drive_pct_{slot}']=im.get_item_rect()
-        else:
-            if near_threshold:
-                im.text_colored(AMBER, f"Drive: {drive_pct:.1f}% (near threshold)")
-                im.set_item_tooltip(
-                    f"Diode drive: {drive_pct:.1f}%. "
-                    f"⚠ Near/below lasing threshold ({th_str}): emission is unstable and timing fluctuates."
-                )
-            else:
-                im.text(f"Drive: {drive_pct:.1f}%")
-                im.set_item_tooltip(f"Laser diode drive: {drive_pct:.1f}%.")
-            state.rects[f'laser_drive_pct_{slot}']=im.get_item_rect()
-        if slot==model.power_selected_slot:
-            im.same_line(0.0, 10.0)   # the calibrated µW beside the drive %
-            reading = model.power_reading()
-            offset = getattr(model, 'calculate_diode_offset', lambda s: 0.0)(slot)
-            raw = float(model.shutters.get_parameter('diode_raw', -1)) if getattr(model, 'shutters', None) else (
-                float(model.laser.get_parameter('diode_raw', -1)) if hasattr(getattr(model, 'laser', None), 'get_parameter') else -1.0
-            )
+            reading = model.power_reading() if slot == model.power_selected_slot else ''
             if reading and reading != '— µW':
-                if near_threshold:
-                    im.text_colored(AMBER, f"{reading} ⚠")
-                    im.set_item_tooltip(
-                        f"Calibrated power at objective: {reading}. "
-                        f"Warning: Near lasing threshold ({th_str} drive); output may fluctuate. "
-                        f"Diode raw: {raw:g}, offset from other lasers: {offset:g}."
-                    )
-                else:
-                    im.text(reading)
-                    im.set_item_tooltip(
-                        f"Calibrated power at objective: {reading}. "
-                        f"Diode raw: {raw:g}, offset from other lasers: {offset:g}."
-                    )
-            else:
-                im.text_disabled('— µW')
-                im.set_item_tooltip('Power reading unavailable (laser off, shutter closed, or uncalibrated).')
+                uw = reading                      # measured on the photodiode
+            elif drive_pct <= 0:
+                uw = "0 µW"                        # off
+            elif app._head_targets.get(slot):
+                uw = f"{app._head_targets[slot]:.3g} µW"   # the calibrated target
+        text = f"{drive_pct:.0f} % ({uw or '— µW'})"
+        tip = (f"Diode drive {drive_pct:.1f} %; " + (f"calibrated power at the objective {uw}."
+               if uw else "no µW calibration for this laser: the drive only.")
+               + (f" ⚠ Near or below the lasing threshold ({th_str}): output unstable, timing "
+                  f"jitter up." if near_threshold else f" Stable lasing above {th_str}."))
+        if near_threshold:
+            im.text_colored(AMBER, text + " ⚠")
+        else:
+            im.text(text)
+        im.set_item_tooltip(tip)
+        state.rects[f'laser_drive_pct_{slot}']=im.get_item_rect()
+        if slot == model.power_selected_slot:
             state.rects[f'laser_info_{slot}']=im.get_item_rect()
         im.pop_id()
 

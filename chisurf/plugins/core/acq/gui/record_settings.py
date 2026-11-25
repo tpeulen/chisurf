@@ -141,8 +141,10 @@ class LaserSettingsMixin:
     @property
     def laser_program_shown(self) -> bool:
         """The head table / sequencer program: for a laser without direct controls (the simulated
-        one). A Sepia II through libphacq is set with its own controls, which act at once."""
-        return self.laser_connected and self.laser_form is None
+        one). A Sepia II through libphacq is set with its own controls, which act at once. Not in
+        Simple: there the cards' power and On are the laser control."""
+        return (self.laser_connected and self.laser_form is None
+                and getattr(self, "ui_mode", "") != "simple")
 
     def _sepia_status(self, fresh: bool = False) -> tuple[bool, str]:
         """Whether a Sepia II is there, checked at most every two seconds and never while a laser
@@ -769,6 +771,11 @@ class LaserSettingsMixin:
     @property
     def simple_ui(self) -> bool:
         return getattr(self, "ui_mode", "") == "simple"
+
+    @property
+    def laser_settings_hidden(self) -> bool:
+        """The laser driver's own form (oscillator, sequencer ...): Advanced and Test."""
+        return self.simple_ui or not getattr(self, "laser_connected", False)
 
     @property
     def load_example_hidden(self) -> bool:

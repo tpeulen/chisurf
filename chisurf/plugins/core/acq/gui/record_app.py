@@ -2545,7 +2545,9 @@ DOCKS = (
     ("points", "Points", "main"),
 )
 #: Height of the run bar above the docks.
-RUN_BAR_H = 30.0
+RUN_BAR_H = 34.0
+#: Height of the run bar's main buttons (Start, Stop, Laser): the bar is where a run is driven.
+RUN_BUTTON_H = 26.0
 
 _DOCK_ACCENTS = {
     'acquisition': _style.Accent('#235e85'),
@@ -3436,10 +3438,16 @@ class RecordApp(ImApp):
                 enabled = model.enabled(action)
                 if not enabled:
                     im.begin_disabled()
-                if im.small_button(f"{label}##bar_{action}", role=role if enabled else None):
+                if im.button(f" {label} ##bar_{action}", (0.0, RUN_BUTTON_H),
+                             role=role if enabled else None):
                     getattr(model, action)()
                     self.tour.notify_used(action)
+                    if action == "start_pause" and model.running:
+                        self.tour.notify_used("start")
                 self.form.rects[action] = im.get_current_context().get_item_rect()
+                if action == "start_pause" and not model.running:
+                    # the one Start (the Run panel has none): the tour's and the tests' "start"
+                    self.form.rects["start"] = self.form.rects[action]
                 if not enabled:
                     im.end_disabled()
                 im.set_item_tooltip(tip)
@@ -3462,8 +3470,8 @@ class RecordApp(ImApp):
             can = model.enabled("laser_toggle")
             if not can:
                 im.begin_disabled()
-            if im.small_button(f"⏻ {model.laser_toggle_label()}##bar_laser_toggle",
-                               role="danger" if emitting else None):
+            if im.button(f" ⏻ {model.laser_toggle_label()} ##bar_laser_toggle",
+                         (0.0, RUN_BUTTON_H), role="danger" if emitting else None):
                 model.laser_toggle()
                 self.tour.notify_used("laser_off")
             if not can:

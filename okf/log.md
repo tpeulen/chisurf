@@ -4,6 +4,7 @@
 - 2026-11-25 acq: count strip under the run bar (sync and every used detector, SymPhoTime's count display); Test mode's trace is the count rates over time with Set to mean (pinned dashed level, +/- % readout) for alignment.
 - 2026-11-25 acq: count strip moved into the run bar (compact cells, no row of its own; Guide/Help icon-only, Reset layout in Docks); PIE runs offer Proximity Ratio vs <t> G and r G/R vs <t> histograms (live.lifetime: a per-input second analyzer on the same photons).
 - 2026-11-25 acq Simple mode: no instrument panel (device and laser connect on their own; a device dot and an IDLE/TEST/REC badge top right), the Experiment only in the run bar, Load example only without a device, the run limit as Duration's tooltip (emtk tooltip_source), laser cards without Pulsed/Calibrate/Full pwr and with the uW beside the drive %, power messages as tooltips; Start switches the laser on and the run's end switches it off.
+- 2026-11-25 acq: one place for each control -- User mode, Start and Stop only in the run bar (larger, 26 px), the laser button only there too; Simple hides the settings buttons, the laser Program and driver form; each laser head reads '95 % (310 uW)' (calibrated) or '95 % (- uW)'.
 ## 2026-11-24
 
 - PRD-163 Phase 2: the Distribution page draws with emtk.implot (PDA residual pair via ResidualPlot; quality box via emtk's new implot.drag_text, 9069079). Also committed a dormant fix: PDA fit-level distributions were never listed (getattr(fit, 'fit')).
