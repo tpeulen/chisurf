@@ -809,7 +809,7 @@
     },
     {
       "type": "panel",
-      "title": "Shutters & Diode",
+      "title": "Shutters & Diode", "hidden_when": {"attr": "simple_ui", "equals": true},
       "collapsible": true,
       "collapsed": false,
       "description": "The microscope's shutters and power diode, as the loaded settings file defines them (its shutters section: the MT200's shutter box on the CAN card). Start opens the shutters the settings name and the end of a run closes the excitation shutter; the laser is not touched.",

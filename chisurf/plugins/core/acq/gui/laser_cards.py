@@ -101,13 +101,20 @@ def draw_laser_cards(app,model,state,width):
         if slot not in app._head_targets:
             effective=model.power_effective or {}
             app._head_targets[slot]=float(effective.get('uw',0)) if effective.get('laser')==name else 0.
+        # the power adjust says both: "95 % (310 µW)" -- drive and, calibrated, the power
+        drive_pct = float(head.intensity_pct)
+        th = laser_diode_threshold(head)
+        near_threshold = (0.0 < drive_pct <= th + 2.0)
+        warn = ' ⚠' if near_threshold else ''
+        th_tip = (f' ⚠ Near or below the lasing threshold (~{th:.0f} %): output unstable, timing '
+                  f'jitter up.' if near_threshold else f' Stable lasing above ~{th:.0f} %.')
         if points:
             if slot not in app._head_edits and slot in model.power_targets_uw:
                 app._head_targets[slot]=model.power_targets_uw[slot]
             if busy:im.begin_disabled()
-            im.set_next_item_width(max(60.,width-85.))
-            changed,value=im.slider_float('Target (µW)',app._head_targets[slot],points[0][1],points[-1][1],
-                                         fmt='%.3g µW',flags=SliderFlags.ALWAYS_CLAMP)
+            im.set_next_item_width(max(60.,width-60.))   # On sits beside it
+            changed,value=im.slider_float('##power',app._head_targets[slot],points[0][1],points[-1][1],
+                                         fmt=f'{drive_pct:.0f} %% (%.3g µW){warn}',flags=SliderFlags.ALWAYS_CLAMP)
             rect=im.get_current_context().get_item_rect()
             state.rects[f'laser_target_{slot}']=rect
             if slot==model.power_selected_slot:state.rects['power_target_uw']=rect
@@ -116,22 +123,23 @@ def draw_laser_cards(app,model,state,width):
             if slot in app._head_edits and not im.is_item_active() and not busy and not getattr(app,'_rendering_inert',False):
                 value=app._head_edits.pop(slot)
                 _request(model,slot,value)
-            im.set_item_tooltip('Drag and release, or Ctrl-click and press Enter. Automatically turns other heads off and tunes this head using fresh diode readings. Changing power may change pulse shape and invalidate timing calibrations.')
+            im.set_item_tooltip('Drag and release, or Ctrl-click and press Enter. Automatically turns other heads off and tunes this head using fresh diode readings. Changing power may change pulse shape and invalidate timing calibrations.'+th_tip)
             if busy:im.end_disabled()
         else:
             if busy:im.begin_disabled()
-            im.set_next_item_width(max(60.,width-85.))
-            changed,value=im.slider_float('Drive (%)',head.intensity_pct,0.,100.,fmt='%.1f %%',flags=SliderFlags.ALWAYS_CLAMP)
+            im.set_next_item_width(max(60.,width-60.))   # On sits beside it
+            changed,value=im.slider_float('##power',head.intensity_pct,0.,100.,fmt=f'%.0f %% (— µW){warn}',flags=SliderFlags.ALWAYS_CLAMP)
             state.rects[f'laser_drive_{slot}']=im.get_item_rect()
             key=('percent',slot)
             if changed:app._head_edits[key]=value
             if key in app._head_edits and not im.is_item_active() and not busy and not getattr(app,'_rendering_inert',False):
                 value=app._head_edits.pop(key)
                 _confirm_or_apply(app,model,lambda slot=slot,value=value:_set_drive(model,slot,value))
-            im.set_item_tooltip('No valid µW calibration: raw drive percentage. Editing the drive does not enable emission. Calibrate this head to use measured µW.')
+            im.set_item_tooltip('No valid µW calibration: raw drive percentage. Editing the drive does not enable emission. Calibrate this head to use measured µW.'+th_tip)
             if busy:im.end_disabled()
         on=(not laser_state.emission_blocked and head.intensity_pct>0
             and (laser_state.oscillator is None or head.output<0 or laser_state.oscillator.output_enabled[head.output]))
+        im.same_line()   # the switch on the power's row
         if busy:im.begin_disabled()
         changed,enabled=im.checkbox('On',on)
         state.rects[f'laser_on_{slot}']=im.get_item_rect()
@@ -158,8 +166,7 @@ def draw_laser_cards(app,model,state,width):
                             + (f'\n\n{model.power_message}' if model.power_message else ''))
         simple = getattr(model, 'ui_mode', '') == 'simple'   # Simple: the power and On only
         if busy and simple:im.end_disabled()
-        if not simple:
-            im.same_line()
+        if not simple:   # Advanced: the head's other switches on the next row
             changed,pulsed=im.checkbox('Pulsed',head.pulsed)
             state.rects[f'laser_pulsed_{slot}']=im.get_item_rect()
             if changed:
@@ -183,33 +190,8 @@ def draw_laser_cards(app,model,state,width):
             state.rects[f'laser_full_{slot}']=im.get_item_rect()
             im.set_item_tooltip('Set laser to maximum power (1000 µW / 1 mW when calibrated, or 100% drive). Changing power may change pulse shape and invalidate timing calibrations.')
             if busy:im.end_disabled()
-        drive_pct = float(head.intensity_pct)
-        th = laser_diode_threshold(head)
-        near_threshold = (0.0 < drive_pct <= th + 2.0)
-        th_str = f"~{th:.0f}%"
-        AMBER = (1.0, 0.72, 0.15, 1.0)
-        # one line: the drive and, calibrated, the power -- "95 % (310 µW)", else "95 % (— µW)"
-        uw = None
-        if points:
-            reading = model.power_reading() if slot == model.power_selected_slot else ''
-            if reading and reading != '— µW':
-                uw = reading                      # measured on the photodiode
-            elif drive_pct <= 0:
-                uw = "0 µW"                        # off
-            elif app._head_targets.get(slot):
-                uw = f"{app._head_targets[slot]:.3g} µW"   # the calibrated target
-        text = f"{drive_pct:.0f} % ({uw or '— µW'})"
-        tip = (f"Diode drive {drive_pct:.1f} %; " + (f"calibrated power at the objective {uw}."
-               if uw else "no µW calibration for this laser: the drive only.")
-               + (f" ⚠ Near or below the lasing threshold ({th_str}): output unstable, timing "
-                  f"jitter up." if near_threshold else f" Stable lasing above {th_str}."))
-        if near_threshold:
-            im.text_colored(AMBER, text + " ⚠")
-        else:
-            im.text(text)
-        im.set_item_tooltip(tip)
-        state.rects[f'laser_drive_pct_{slot}']=im.get_item_rect()
+        state.rects[f'laser_drive_pct_{slot}']=state.rects.get(f'laser_target_{slot}') or state.rects.get(f'laser_drive_{slot}')
         if slot == model.power_selected_slot:
-            state.rects[f'laser_info_{slot}']=im.get_item_rect()
+            state.rects[f'laser_info_{slot}']=state.rects[f'laser_drive_pct_{slot}']
         im.pop_id()
 

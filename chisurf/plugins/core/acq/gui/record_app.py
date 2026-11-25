@@ -2546,8 +2546,6 @@ DOCKS = (
 )
 #: Height of the run bar above the docks.
 RUN_BAR_H = 34.0
-#: Height of the run bar's main buttons (Start, Stop, Laser): the bar is where a run is driven.
-RUN_BUTTON_H = 26.0
 
 _DOCK_ACCENTS = {
     'acquisition': _style.Accent('#235e85'),
@@ -3411,6 +3409,7 @@ class RecordApp(ImApp):
         if not cells:
             return
         im.set_cursor_pos_x(max(start, right - sum(c[3] for c in cells)))
+        im.align_text_to_frame_padding()   # level with the bar's framed buttons
         for k, (name, value, colour, _w, tip) in enumerate(cells):
             if k:
                 im.same_line(0.0, 12.0)
@@ -3430,16 +3429,18 @@ class RecordApp(ImApp):
             | im.WindowFlags.NO_SCROLLBAR | im.WindowFlags.NO_SAVED_SETTINGS
         )  # fmt: skip
         if im.begin("##record_run_bar", None, flags):
+            # one height for the whole bar: every button and choice framed alike, the text
+            # centred on them (align_text_to_frame_padding) -- no item sits higher than another
+            im.push_style_var("frame_padding", (8.0, 4.0))
             for action, label, role, tip in (
                 # colour by what the button does: Start green, Pause amber, Stop red
-                ("start_pause", (tr("End pause") if self.model.session and getattr(self.model.session, "_pause_requested", None) and self.model.session._pause_requested.is_set() else tr("Pause analysis")) if self.model.running else f"▶ {tr('Start')}", "warning" if self.model.running else "success", tr("Start recording or mark an analysis pause. Raw photons continue; analysis remains incomplete until a new run.")),
+                ("start_pause", (f"▶ {tr('Resume')}" if self.model.session and getattr(self.model.session, "_pause_requested", None) and self.model.session._pause_requested.is_set() else f"⏸ {tr('Pause')}") if self.model.running else f"▶ {tr('Start')}", "warning" if self.model.running else "success", tr("Start recording or mark an analysis pause. Raw photons continue; analysis remains incomplete until a new run.")),
                 ("stop", f"⏹ {tr('Stop')}", "danger", tr("Stop measuring.")),
             ):
                 enabled = model.enabled(action)
                 if not enabled:
                     im.begin_disabled()
-                if im.button(f" {label} ##bar_{action}", (0.0, RUN_BUTTON_H),
-                             role=role if enabled else None):
+                if im.button(f"{label}##bar_{action}", role=role if enabled else None):
                     getattr(model, action)()
                     self.tour.notify_used(action)
                     if action == "start_pause" and model.running:
@@ -3459,7 +3460,9 @@ class RecordApp(ImApp):
             colour = _status_colour(model)
             if colour is not None:
                 im.push_style_color(im.Col.TEXT, colour)
-            im.text(f"{model.status_text} · {elapsed:.1f} s")
+            im.align_text_to_frame_padding()
+            im.text(f"{model.status_text} · {elapsed:.1f} s" if model.running or elapsed > 0
+                    else model.status_text)
             if colour is not None:
                 im.pop_style_color()
             im.set_item_tooltip(model.status_detail)
@@ -3470,8 +3473,8 @@ class RecordApp(ImApp):
             can = model.enabled("laser_toggle")
             if not can:
                 im.begin_disabled()
-            if im.button(f" ⏻ {model.laser_toggle_label()} ##bar_laser_toggle",
-                         (0.0, RUN_BUTTON_H), role="danger" if emitting else None):
+            if im.button(f"⏻ {model.laser_toggle_label()}##bar_laser_toggle",
+                         role="danger" if emitting else None):
                 model.laser_toggle()
                 self.tour.notify_used("laser_off")
             if not can:
@@ -3481,14 +3484,12 @@ class RecordApp(ImApp):
                 tr("Switch the laser's emission on (after its program is applied)."))
             self.form.rects["laser_off"] = im.get_item_rect()
             if box[2] >= 850:
-                im.same_line()
-                im.text(f"|  {tr('Experiment')}:")
-                im.same_line()
+                im.same_line(0.0, 14.0)
                 mode_opts = model.mode_options()
                 mode_keys = [k for k, _ in mode_opts]
                 mode_labels = [lbl for _, lbl in mode_opts]
                 curr_idx = mode_keys.index(model.mode) if model.mode in mode_keys else 0
-                im.set_next_item_width(170.0)
+                im.set_next_item_width(140.0)
                 changed, new_idx = im.combo("##bar_mode", curr_idx, mode_labels)
                 if changed and new_idx != curr_idx:
                     model.mode = mode_keys[new_idx]
@@ -3500,13 +3501,11 @@ class RecordApp(ImApp):
                 im.set_item_tooltip(tr("Experiment type: smFRET (point bursts & E-S), FCS (correlation & diffusion), Polarization (single-molecule anisotropy & lifetime), or Image (fast-FLIM scan)."))
 
                 im.same_line()
-                im.text(f"|  {tr('Mode')}:")
-                im.same_line()
                 ui_opts = model.ui_mode_options()
                 ui_keys = [k for k, _ in ui_opts]
                 ui_labels = [lbl for _, lbl in ui_opts]
                 curr_ui_idx = ui_keys.index(model.ui_mode) if model.ui_mode in ui_keys else 0
-                im.set_next_item_width(105.0)
+                im.set_next_item_width(90.0)
                 changed_ui, new_ui_idx = im.combo("##bar_ui_mode", curr_ui_idx, ui_labels)
                 if changed_ui and new_ui_idx != curr_ui_idx:
                     model.ui_mode = ui_keys[new_ui_idx]
@@ -3515,22 +3514,22 @@ class RecordApp(ImApp):
                 im.set_item_tooltip(tr("User mode: Simple (routine controls), Advanced (full hardware & settings), Guided (workflow wizard)."))
             im.same_line()
             # the Settings menu in any mode: Simple keeps it away until it is asked for
-            if im.small_button("⚙##bar_settings"):
+            if im.button("⚙##bar_settings"):
                 self.open_settings()
             self.form.rects["bar_settings"] = im.get_item_rect()
             im.set_item_tooltip(tr("Settings: the device, the lasers, sync and inputs, timing, "
                                    "profiles -- in any user mode."))
             im.same_line()
             # icons only: the bar keeps its width for the count rates (tooltips name them)
-            if im.small_button("📖##bar_guide"):
+            if im.button("📖##bar_guide"):
                 self.tour.start()
             im.set_item_tooltip(tr("Guide: a tour that points at each control in turn."))
             im.same_line()
-            if im.small_button("❓##bar_help"):
+            if im.button("❓##bar_help"):
                 self.help_window.show()
             im.set_item_tooltip(tr("Help: what every window and control does."))
             im.same_line()
-            if im.small_button(f"🪟 {tr('Docks ▾')}"):
+            if im.button("🪟##bar_docks_menu"):
                 im.open_popup("##docks_selection_popup")
             self.form.rects["bar_docks"] = im.get_item_rect()
             self.form.rects["reset_layout"] = self.form.rects["bar_docks"]
@@ -3576,10 +3575,11 @@ class RecordApp(ImApp):
             if getattr(model, "overcount_alert", False) and not getattr(model, "advanced", False):
                 im.same_line()
                 im.push_style_color(im.Col.TEXT, (1.0, 0.25, 0.25, 1.0))
+                im.align_text_to_frame_padding()
                 im.text("⚠ >1 MHz/ch: Shutter closed")
                 im.pop_style_color()
                 im.same_line()
-                if im.small_button("Override##bar_overcount_override"):
+                if im.button("Override##bar_overcount_override"):
                     model.overcount_override = True
                     model.overcount_alert = False
                     model.set_shutter('Excitation', True)
@@ -3591,6 +3591,7 @@ class RecordApp(ImApp):
             im.same_line()
             im.set_cursor_pos_x(max(im.get_cursor_pos_x(), box[2] - 195.0))
             connected = model.device is not None or model.source_kind != "device"
+            im.align_text_to_frame_padding()
             im.text_colored(_LIGHT_COLOURS["green" if connected else "red"], "●")
             im.set_item_tooltip((model.device_text if model.source_kind == "device"
                                  else tr("Simulated source")) or tr("No device connected."))
@@ -3608,9 +3609,10 @@ class RecordApp(ImApp):
                     "Test mode (instrument set-up): a run writes nothing to disk.")
             else:
                 badge, role, tip = "○ IDLE", None, tr("Acquisition idle: no measurement in progress.")
-            im.small_button(f"{badge}##acq_indicator", role=role)
+            im.button(f"{badge}##acq_indicator", role=role)
             im.set_item_tooltip(tip)
             self.form.rects["acq_indicator"] = im.get_item_rect()
+            im.pop_style_var()
         im.end()
 
     # -- custom sections ---------------------------------------------------------------------------

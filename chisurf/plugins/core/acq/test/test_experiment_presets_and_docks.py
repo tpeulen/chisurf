@@ -248,8 +248,8 @@ def test_run_bar_exposes_experiment_and_user_mode_selectors(tmp_path):
         assert "bar_mode" in app.item_rects
         assert "bar_ui_mode" in app.item_rects
         strings = " ".join(ui.strings())
-        assert "Experiment:" in strings
-        assert "Mode:" in strings
+        # the choices name themselves (their tooltips say Experiment / User mode): no labels
+        assert "smFRET (point)" in strings and "Simple" in strings
 
         # On narrow host (< 850px), toolbar keeps core buttons and omits extra dropdowns to prevent clipping
         ui_narrow = Driver(app, (700, 650))

@@ -351,6 +351,7 @@ def test_a_shutter_checkbox_opens_and_closes_it(tmp_path):
     from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    model.ui_mode = "advanced"   # the Shutters panel is Advanced and Test (Simple: automatic)
     app = RecordApp(model)
     try:
         assert model.connect_shutters(SIM_SHUTTERS)

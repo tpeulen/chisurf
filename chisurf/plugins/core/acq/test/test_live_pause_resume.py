@@ -88,7 +88,7 @@ def test_start_pause_resume_stop_controls_keep_the_same_ptu(tmp_path):
         ui.click('start_pause')
         until(lambda: m.session.paused)
         ui.draw(3)
-        assert any('End pause' in text for text in ui.strings())
+        assert any('Resume' in text for text in ui.strings())
         assert not any('Resume analysis' in text for text in ui.strings())
         ui.click('start_pause')
         until(lambda: not m.session.paused)
