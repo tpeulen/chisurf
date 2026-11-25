@@ -198,8 +198,17 @@ def test_laser_off_also_stops_its_sync_and_on_restores_it(tmp_path, monkeypatch)
         model.laser_off()                                                  # a safety stop: sync stays
         assert model.laser.state().oscillator.sync_enabled == before
         model.laser_emission_on()
+        st = model.laser.state()
+        own = {h.output for h in st.heads if h.output >= 0}
+        mask = list(st.oscillator.sync_enabled)
+        free = next(k for k in range(len(mask)) if k not in own)
+        mask[free] = True                                                  # a dependent laser's sync
+        model.laser.set_oscillator(sync_enabled=mask)
+        before = list(model.laser.state().oscillator.sync_enabled)
         model.laser_toggle()                                               # the user's Laser off
-        assert not any(model.laser.state().oscillator.sync_enabled)       # no sync with the laser off
+        after = model.laser.state().oscillator.sync_enabled
+        assert not any(after[k] for k in own)                              # the laser's own sync off
+        assert after[free]                                                 # the dependent one stays
         model.laser_emission_on()
         assert model.laser.state().oscillator.sync_enabled == before        # back as it was
         model.laser_off_sync_off = False

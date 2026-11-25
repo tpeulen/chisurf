@@ -391,8 +391,9 @@ class LaserSettingsMixin:
         self.laser_program = self.laser.capture()
         self._laser_status()
 
-    #: Laser off also switches the laser's sync output off (Settings: Lasers): no sync reaches
-    #: the TCSPC unit while the laser is off; emission on restores the outputs that were on
+    #: Laser off also switches the sync of the laser's own heads off (Settings: Lasers): only the
+    #: sequencer outputs that trigger its heads -- an output that triggers a dependent laser keeps
+    #: its sync; emission on restores the outputs that were on
     laser_off_sync_off = True
 
     def laser_off(self, stop_sync: bool = False) -> None:
@@ -408,19 +409,33 @@ class LaserSettingsMixin:
             self._laser_status()
 
     def _sync_outputs(self, on: bool) -> None:
-        """Switch the laser's sync outputs off (remembering which were on) or back on."""
+        """Switch off (remembering which were on) or back on the sync of the laser's own heads:
+        only the sequencer outputs that trigger one of its heads. The rest of the sync mask --
+        an output that triggers a dependent laser outside this controller -- stays as it is."""
         try:
-            osc = self.laser.state().oscillator
+            st = self.laser.state()
+            osc = st.oscillator
             if osc is None:
                 return
+            own = {int(h.output) for h in st.heads
+                   if getattr(h, "output", -1) is not None and 0 <= int(h.output) < len(osc.sync_enabled)}
+            if not own:
+                return   # no head on a sequencer output: nothing of the laser's own to stop
+            mask = list(osc.sync_enabled)
             if not on:
-                if any(osc.sync_enabled):
-                    self._sync_saved = list(osc.sync_enabled)
-                    self.laser.set_oscillator(sync_enabled=[False] * len(osc.sync_enabled))
+                stopped = [k for k in sorted(own) if mask[k]]
+                if stopped:
+                    self._sync_saved = stopped
+                    for k in stopped:
+                        mask[k] = False
+                    self.laser.set_oscillator(sync_enabled=mask)
             else:
-                saved = getattr(self, "_sync_saved", None)
-                if saved and not any(osc.sync_enabled):
-                    self.laser.set_oscillator(sync_enabled=list(saved))
+                saved = getattr(self, "_sync_saved", None) or []
+                if saved and not any(mask[k] for k in saved):
+                    for k in saved:
+                        mask[k] = True
+                    self.laser.set_oscillator(sync_enabled=mask)
+                self._sync_saved = []
         except Exception:  # noqa: BLE001 - a laser without a sync output, or one that refuses
             pass
 
