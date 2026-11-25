@@ -392,7 +392,7 @@ def draw_reference_buttons(app, model, width: float) -> None:
         if model.references_override:
             im.text_disabled(tr("overridden"))
         else:
-            if im.small_button(tr("Override") + "##ref_override", role="warning"):
+            if im.button(tr("Override") + "##ref_override", role="warning"):   # as high as its row
                 model.override_references()
             app.form.rects["ref_override"] = im.get_item_rect()
             im.set_item_tooltip(tr("Measure without in-spec references. Allowed, and written to "
