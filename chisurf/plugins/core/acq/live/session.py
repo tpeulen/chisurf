@@ -175,7 +175,9 @@ class RecordSession:
         #: store the recording inside the project (a fresh recording's default) or link it
         self.embed = bool(embed)
         self.settings = settings
-        self._dataset = None  # the photons dataset, built (hashed) by the worker at stop
+        self._dataset = None  # the photons dataset, built (hashed) in the background at stop
+        import threading as _threading
+        self._dataset_done = _threading.Event()
         self.analyzer = self._make_analyzer()
         #: the running mirrored trace (last ``trace_window_s`` s in ``trace_bin_s`` bins)
         self.trace = self._make_trace(trace_window_s, trace_bin_s)
@@ -907,7 +909,17 @@ class RecordSession:
                 qc=self.qc,
                 analysis_complete=analysis_complete,
             )
-            self._dataset = self._photon_dataset()
+            # the photons dataset (the file's sha256 for its link, and the reader) on a thread of
+            # its own: the run is over now, its result there at once -- 0.9 s of hashing and 1.5 s
+            # of reader for a 15 s run at 6 MHz (362 MB) on the instrument PC, longer under load
+            import threading as _threading
+
+            def build():
+                try:
+                    self._dataset = self._photon_dataset()
+                finally:
+                    self._dataset_done.set()
+            _threading.Thread(target=build, name="record-dataset", daemon=True).start()
 
     def _photon_dataset(self):
         """The recording as a photons dataset, the way a dropped file becomes one: its link (size
@@ -1050,6 +1062,10 @@ class RecordSession:
         return snap
 
     # -- into the project ------------------------------------------------------------------------
+    def dataset_ready(self) -> bool:
+        """The recording's dataset (hash and reader) is built: register() will not wait."""
+        return self._dataset_done.is_set() or self.result is None or self.ptu_path is None
+
     def register(self) -> RunResult | None:
         """Add the recording and its burst run to the workspace (after the run ended): the photons
         dataset (embedded in the project or linked), its burst run -- written into the dataset's
@@ -1057,6 +1073,7 @@ class RecordSession:
         result = self.result
         if result is None or result.ptu is None or not result.ptu.exists():
             return result
+        self._dataset_done.wait()   # the background hash (the model asks dataset_ready first)
         from chisurf.core.datastore import store_from_rows
         from chisurf.core.experiments.linked import reader_for_kind
         from chisurf.core.project.analysis import container_dir

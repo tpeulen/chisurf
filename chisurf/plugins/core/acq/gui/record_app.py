@@ -1046,8 +1046,18 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
     # -- actions ---------------------------------------------------------------------------------
     @property
     def busy(self) -> bool:
-        """A recording or a point sequence is under way (a survey runs them one after another)."""
-        return (self.session is not None and self.session.running) or self.points_running
+        """A recording or a point sequence is under way (a survey runs them one after another),
+        or a finished run is still being registered (its recording hashed in the background)."""
+        return (self.session is not None and self.session.running) or self.points_running \
+            or self.finishing
+
+    @property
+    def finishing(self) -> bool:
+        """The run ended; its dataset is built in the background and it is not registered yet:
+        no new run until it is (a new one would replace the session before it is registered)."""
+        s = self.session
+        return (s is not None and not s.running and s.result is not None
+                and not self._registered and not getattr(s, "dataset_ready", lambda: True)())
 
     @property
     def running(self) -> bool:
@@ -1910,13 +1920,23 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
                 self.overcount_message = tr("Count rate exceeded 1 MHz per channel! Excitation shutter closed to protect detectors.")
                 self.status_detail = tr("Count rate > 1 MHz/ch — Excitation shutter closed.")
         if not session.running and session.result is not None and not self._registered:
+            if getattr(self, "_stopped_session", None) is not session:
+                self._stopped_session = session
+                # a run's end closes the shutters the settings name (the excitation one); the
+                # laser is not touched -- the shutter keeps the light off the sample
+                self._run_shutters(False)
+                # every queued batch correlated (the worker runs beside the acquisition)
+                getattr(session, "finish_correlations", lambda: None)()
+                self.snapshot = session.snapshot()
+                if not getattr(self, "test_mode", False) and not isinstance(session, ImageRecordSession):
+                    self.save_correlations(session)   # an integrated run keeps its correlations
+            if not getattr(session, "dataset_ready", lambda: True)():
+                # the recording is hashed for its link in the background: registered when done,
+                # the window never waits for it
+                self.status_text = tr("Finishing")
+                self.status_detail = tr("Hashing the recording for the workspace…")
+                return
             self._registered = True
-            # a run's end closes the shutters the settings name (the excitation one); the laser
-            # is not touched -- the shutter keeps the light off the sample
-            self._run_shutters(False)
-            # every queued batch correlated (the worker runs beside the acquisition), then it ends
-            getattr(session, "finish_correlations", lambda: None)()
-            self.snapshot = session.snapshot()
             if getattr(self, "test_mode", False):
                 self.status_text = tr("Finished")
                 self.status_detail = tr("Test measurement finished (no data written to disk).")
@@ -1926,7 +1946,6 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
                 self.image_snapshot = self.snapshot
                 self._finish_image(session, result)
                 return
-            self.save_correlations(session)   # an integrated run: its correlation functions kept
             try:
                 session.register()
                 self.status_detail = (

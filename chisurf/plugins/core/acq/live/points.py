@@ -427,6 +427,10 @@ class PointSequence:
                 run = session.wait()
                 if target is not None and run is not None:
                     from .image_storage import publish_point
+                    # the background hash of the recording reads the file: done before it moves
+                    done = getattr(session, "_dataset_done", None)
+                    if done is not None:
+                        done.wait()
                     try:
                         final = publish_point(ptu, target)
                     except OSError as exc:
