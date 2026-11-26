@@ -6,7 +6,7 @@
     "backend": "phacq",
     "driver": "picoquant",
     "model": "MultiHarp 150",
-    "serial": "0000000",
+    "serial": "1035690",
     "mode": "T3",
     "sync": {
       "divider": 2,

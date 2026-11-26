@@ -352,7 +352,7 @@ def test_on_start_the_profile_of_the_attached_unit_replaces_one_for_another(monk
     profile for that MultiHarp is chosen, so the operator only presses Start."""
     from chisurf.plugins.core.acq.gui.record_app import RecordModel
 
-    mh = devices.DeviceEntry("picoquant", "0000000", "PicoQuant", "MultiHarp 150")
+    mh = devices.DeviceEntry("picoquant", "1035690", "PicoQuant", "MultiHarp 150")  # the unit's own serial, as both backends list it
     monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [mh])
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     model.source_kind = "device"
@@ -381,12 +381,12 @@ def test_on_start_the_profile_of_the_attached_unit_replaces_one_for_another(monk
 def test_the_chooser_says_when_the_chosen_unit_is_gone(monkeypatch, tmp_path):
     from chisurf.plugins.core.acq.gui.record_app import RecordModel
 
-    mh = devices.DeviceEntry("picoquant", "0000000", "PicoQuant", "MultiHarp 150")
+    mh = devices.DeviceEntry("picoquant", "1035690", "PicoQuant", "MultiHarp 150")  # the unit's own serial, as both backends list it
     monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [mh])
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     model.device_index = "picoquant:1032692"
     rows = model.device_options()
     assert rows[0] == ("picoquant:1032692", "picoquant:1032692 (not attached)")
-    assert ("picoquant:0000000", mh.label) in rows
+    assert ("picoquant:1035690", mh.label) in rows
     model.device_index = mh.key
     assert model.device_options() == [(mh.key, mh.label)]
