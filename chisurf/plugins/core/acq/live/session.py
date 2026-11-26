@@ -355,6 +355,14 @@ class RecordSession:
             window, bin_s = self._trace_user
             self.trace.configure(window, bin_s * self._trace_coarsening())
 
+    def _trace_stride(self) -> int:
+        """While the burst selection is paused the trace takes every k-th photon, at most the
+        smFRET limit's rate of them: its cost stays bounded however bright the sample."""
+        limit = self.burst_max_rate_hz
+        if not self.bursts_paused or not limit:
+            return 1
+        return max(1, int(self.detected_rate_hz // limit))
+
     def _elapsed_received(self) -> float:
         count, first, last = self._received
         clock = float(self.source.info.macro_clock_s)
@@ -377,17 +385,23 @@ class RecordSession:
             self.analyzer.push_np(photons.macro, photons.micro, photons.channel.astype(np.int32))
             if getattr(self, "lifetimes", None) is not None:
                 self.lifetimes.push(photons.macro, photons.micro, photons.channel)
+        # above the smFRET limit the trace, the per-second totals, the decays and the count rates
+        # are displays: every k-th photon, counted k times -- their cost stays at the limit's rate
+        # however bright the sample (the recording and the correlator get every photon)
+        k = self._trace_stride()
+        macro, micro, channel = ((photons.macro[::k], photons.micro[::k], photons.channel[::k])
+                                 if k > 1 else (photons.macro, photons.micro, photons.channel))
         if self.trace is not None:
-            self.trace.push(photons.macro, photons.micro, photons.channel)
-        self._count_seconds(photons.macro, self.source.info.macro_clock_s)
-        self._count_channel_decays(photons.channel, photons.micro, photons.macro)
+            self.trace.push(macro, micro, channel, weight=k)
+        self._count_seconds(macro, self.source.info.macro_clock_s, weight=k)
+        self._count_channel_decays(channel, micro, macro, weight=k)
         self._correlate(photons.macro, photons.channel)
         if self.experiment.preset == "alex" and self._alex_count < ALEX_SAMPLE_PHOTONS:
             self._alex_parts.append((np.array(photons.macro, copy=True),
                                      np.array(photons.channel, copy=True)))
             self._alex_count += len(photons.macro)
 
-    def _count_channel_decays(self, channel, micro, macro=None) -> None:
+    def _count_channel_decays(self, channel, micro, macro=None, weight: int = 1) -> None:
         """Add a batch's micro times to the decay of each routing channel (and, for a windowed
         view, keep the batch's histograms as one time slice)."""
         n = max(1, int(self.source.info.n_micro))
@@ -395,12 +409,18 @@ class RecordSession:
         if channel.size == 0:
             return
         part: dict[int, np.ndarray] = {}
-        for ch in np.unique(channel):
-            m = micro[channel == ch]
-            h = np.bincount(m[m < n].astype(np.int64), minlength=n)
-            part[int(ch)] = h
-            acc = self._channel_decays.get(int(ch))
-            self._channel_decays[int(ch)] = h if acc is None else acc + h
+        # one histogram over (channel, micro time) for all channels: no per-channel masks
+        ch = channel.astype(np.int64)
+        ok = (micro < n) & (ch >= 0)
+        lo = int(ch[ok].min()) if ok.any() else 0
+        flat = np.bincount((ch[ok] - lo) * n + micro[ok].astype(np.int64))
+        flat = np.pad(flat, (0, (-len(flat)) % n)).reshape(-1, n) * weight
+        for k in np.flatnonzero(flat.any(axis=1)):
+            h = flat[k]
+            c = int(k) + lo
+            part[c] = h
+            acc = self._channel_decays.get(c)
+            self._channel_decays[c] = h.copy() if acc is None else acc + h
         if macro is None or not len(macro):
             return
         macro = np.asarray(macro)
@@ -898,13 +918,13 @@ class RecordSession:
         table["Last File"] = np.zeros(n, np.int64)
         return table
 
-    def _count_seconds(self, macro, clock: float) -> None:
+    def _count_seconds(self, macro, clock: float, weight: int = 1) -> None:
         if len(macro) == 0:
             return
         if self._first_macro is None:
             self._first_macro = int(macro[0])
         second = ((macro.astype(np.int64) - self._first_macro) * clock).astype(np.int64)
-        counts = np.bincount(second)
+        counts = np.bincount(second) * weight
         if counts.size > self._per_second.size:
             self._per_second = np.concatenate(
                 [self._per_second, np.zeros(counts.size - self._per_second.size, np.int64)]

@@ -32,3 +32,24 @@ def test_below_the_limit_nothing_changes():
     result = session.wait(300)
     assert not session.bursts_paused and not session.burst_pauses
     assert result.bursts > 0 and session.trace.bin_s == 1e-3
+
+
+def test_above_the_limit_the_displays_take_every_kth_photon_counted_k_times():
+    """The trace, the per-second totals and the decays keep their scale while decimated."""
+    import numpy as np
+    from types import SimpleNamespace
+
+    session = _session(limit_hz=5e5)
+    clock = session.source.info.macro_clock_s
+    rng = np.random.default_rng(0)
+    n, dt = 400_000, 0.1                       # 4 MHz
+    for b in range(6):
+        macro = np.sort(rng.integers(int(b * dt / clock), int((b + 1) * dt / clock), n)).astype(np.uint64)
+        photons = SimpleNamespace(macro=macro, micro=rng.integers(0, 100, n).astype(np.uint16),
+                                  channel=rng.integers(0, 4, n).astype(np.int8))
+        session._received = (0, 0, int(macro[-1]))
+        session._push(SimpleNamespace(photons=lambda p=photons: p))
+    assert session.bursts_paused and session._trace_stride() == 8
+    total = sum(int(h.sum()) for h in session._channel_decays.values())
+    assert abs(total - 6 * n) / (6 * n) < 0.01           # the decays' scale is kept
+    assert abs(int(session._per_second.sum()) - 6 * n) / (6 * n) < 0.01

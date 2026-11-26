@@ -172,8 +172,9 @@ class LiveTrace:
             self.counts[:, idx] = 0
         self.head = new_head
 
-    def push(self, macro, micro, channel) -> None:
-        """Add photons (time order) to their bins; older than the window they are dropped."""
+    def push(self, macro, micro, channel, weight: int = 1) -> None:
+        """Add photons (time order) to their bins; older than the window they are dropped.
+        *weight*: each photon counts this many (a decimated stream: every weight-th photon)."""
         if len(macro) == 0:
             return
         macro = np.asarray(macro, np.int64)
@@ -189,17 +190,32 @@ class LiveTrace:
             phase = ((t % self.alex_period_s) >= self.alex_period_s / 2).astype(np.int64)
         keep = b > self.head - self.n_bins
         slots = b[keep] % self.n_bins
+        top = int(channel.max()) + 1 if channel.size else 0
+        index = np.clip(channel, 0, None)
         for k, s in enumerate(self.streams):
-            sel = np.isin(channel, s.channels)
+            sel = self._channel_lut(k, s, top)[index]
             if s.window is not None:
                 sel &= micro_time_mask(micro, [s.window])
             if s.phase is not None and phase is not None:
                 sel &= phase == s.phase
-            self._run_counts[k] += np.count_nonzero(sel)
+            self._run_counts[k] += weight * np.count_nonzero(sel)
             selected = sel[keep]
             if np.any(selected):
-                np.add.at(self.counts[k], slots[selected], 1)
+                # one histogram, not np.add.at (an order of magnitude slower at MHz rates)
+                self.counts[k] += weight * np.bincount(slots[selected], minlength=self.n_bins)[: self.n_bins]
         self.revision += 1
+
+    def _channel_lut(self, k: int, stream, top: int) -> np.ndarray:
+        """Stream *k*'s channels as a lookup table over routing channels 0..top-1 (a table
+        lookup per photon instead of np.isin's sort), kept between batches."""
+        luts = self.__dict__.setdefault("_luts", {})
+        lut = luts.get(k)
+        if lut is None or len(lut) < top:
+            size = max(top, max((int(c) for c in stream.channels), default=-1) + 1, 1)
+            lut = np.zeros(size, bool)
+            lut[[int(c) for c in stream.channels if int(c) >= 0]] = True
+            luts[k] = lut
+        return lut
 
     def snapshot(self) -> dict[str, Any]:
         """The window's bins, oldest first: times (s, relative to the newest bin's end) and signed
