@@ -2359,11 +2359,15 @@ def overall_mean_khz(snap: dict | None) -> float | None:
 
 
 def _compact_rate(hz: float) -> str:
-    """A count rate in few characters for the run bar: 650, 1.2k, 25.0M."""
+    """A count rate in at most four characters for the run bar: 650, 1.2k, 980k, 2.5M, 25M."""
     a = abs(float(hz))
-    if a >= 0.995e6:
+    if a >= 9.95e6:
+        return f"{hz / 1e6:.0f}M"
+    if a >= 0.9995e6:
         return f"{hz / 1e6:.1f}M"
-    if a >= 0.995e3:
+    if a >= 9.95e3:
+        return f"{hz / 1e3:.0f}k"
+    if a >= 999.5:
         return f"{hz / 1e3:.1f}k"
     return f"{hz:.0f}"
 
@@ -3603,16 +3607,22 @@ class RecordApp(ImApp):
     def _count_strip(self, right: float) -> None:
         """SymPhoTime's count display, in the run bar: the sync and each detector the setup
         uses, right-aligned before the mode indicator *right* (px). The cells are the setup's
-        inputs for the whole session, never fewer because a rate is low or its number short:
-        every value has the width of the widest one (``888.8k``), right-aligned in it, so the
-        strip neither drops a channel nor jitters as the counts change. Short of room it
-        tightens, then shrinks its font; only past that a cell at the end is left out -- by the
-        room alone. No row of its own: it takes no height from the docks."""
+        inputs for the whole session, never fewer because a rate is low: each value is at most
+        four characters (``460``, ``9.9k``, ``980k``, ``25M``), drawn right after its name in a
+        cell as wide as the widest value, so the strip neither drops a channel nor moves as the
+        counts change. The status text before it is shortened first (:meth:`_run_bar`); short
+        of room even so it tightens its spacing, and only then a cell at the end is left out --
+        by the room alone, never by a count. One font size: the bar's. No row of its own."""
+        rects = self.form.rects   # this frame's: the items between the status and the strip
+        first, last = rects.get("laser_off"), rects.get("bar_help")
+        if first is not None and last is not None:
+            self._bar_items_w = (last[0] + last[2]) - first[0] + 24.0
         rates = self.model.strip_rates()
         if not rates:
+            self._strip_need = 0.0
             return
         grey = (0.62, 0.62, 0.62, 1.0)
-        value_w = im.calc_text_size("888.8k")[0]
+        value_w = im.calc_text_size("888k")[0]
         cells = []
         for k, (name, hz) in enumerate(rates):
             head = name.split(" ", 1)[0]
@@ -3623,42 +3633,57 @@ class RecordApp(ImApp):
             colour = self.model.curve_colour(short, colour)   # a colour set in the Settings
             cells.append((short, _compact_rate(hz), colour, im.calc_text_size(short)[0],
                           f"{name}: {_rate_text(hz)}"))
+
+        def width(cs, gap, inner):
+            return sum(c[3] + inner + value_w + gap for c in cs)
+
+        #: the room the strip wants (full spacing): the status text before it gives way to it
+        self._strip_need = width(cells, 12.0, 5.0)
+        self._strip_right = right
         im.same_line()   # after the bar's last item, on its line
         start = im.get_cursor_pos_x() + 12.0
-
-        def width(cs, gap, inner, scale):
-            return sum((c[3] + inner + value_w) * scale + gap for c in cs)
-
-        gap, inner, scale = 12.0, 4.0, 1.0
-        for gap, inner, scale in ((12.0, 4.0, 1.0), (8.0, 3.0, 1.0), (6.0, 2.0, 0.85),
-                                  (4.0, 2.0, 0.75)):
-            if start + width(cells, gap, inner, scale) <= right:
+        gap, inner = 12.0, 5.0
+        for gap, inner in ((12.0, 5.0), (8.0, 4.0), (5.0, 3.0)):
+            if start + width(cells, gap, inner) <= right:
                 break
-        while cells and start + width(cells, gap, inner, scale) > right:
+        while cells and start + width(cells, gap, inner) > right:
             cells.pop()
         if not cells:
             return
-        if scale != 1.0:
-            im.push_font_scale(scale)
-        x = max(start, right - width(cells, gap, inner, scale))
+        x = max(start, right - width(cells, gap, inner))
         for k, (name, value, colour, name_w, tip) in enumerate(cells):
             if k:
                 im.same_line()
             im.set_cursor_pos_x(x)
             im.align_text_to_frame_padding()   # level with the bar's framed buttons
             im.text_colored(grey, name)
-            vx = x + (name_w + inner + value_w) * scale - im.calc_text_size(value)[0]
             im.same_line()
-            im.set_cursor_pos_x(vx)            # right-aligned in its fixed width
+            im.set_cursor_pos_x(x + name_w + inner)
             im.align_text_to_frame_padding()
             im.text_colored(colour, value)
             im.set_item_tooltip(tip)
-            x += (name_w + inner + value_w) * scale + gap
-        if scale != 1.0:
-            im.pop_font_scale()
+            x += name_w + inner + value_w + gap
         self.form.rects["count_strip"] = im.get_current_context().get_item_rect()
 
     # -- the run bar -------------------------------------------------------------------------------
+    def _fit_status(self, text: str, box) -> str:
+        """The status text, shortened (with …) so that the count strip keeps its room: the
+        room is measured in the last frame (:meth:`_count_strip`) -- what the strip wants, where
+        it ends, and the width of the bar's items between the status and the strip (Laser, the
+        modes, ⚙, ❓)."""
+        need = float(getattr(self, "_strip_need", 0.0) or 0.0)
+        right = getattr(self, "_strip_right", None)
+        items = getattr(self, "_bar_items_w", None)
+        if not need or right is None or items is None:
+            return text
+        room = right - need - 12.0 - items - (im.get_cursor_pos_x()) - 8.0
+        room = max(room, im.calc_text_size("Recording …")[0])
+        if im.calc_text_size(text)[0] <= room:
+            return text
+        while text and im.calc_text_size(text + "…")[0] > room:
+            text = text[:-1]
+        return text.rstrip() + "…"
+
     def _run_bar(self, box) -> None:
         model = self.model
         im.set_next_window_pos((box[0], box[1]), im.Cond.ALWAYS)
@@ -3704,8 +3729,9 @@ class RecordApp(ImApp):
             if colour is not None:
                 im.push_style_color(im.Col.TEXT, colour)
             im.align_text_to_frame_padding()
-            im.text(f"{model.status_text} · {elapsed:.1f} s" if model.running or elapsed > 0
-                    else model.status_text)
+            status = (f"{model.status_text} · {elapsed:.1f} s" if model.running or elapsed > 0
+                      else model.status_text)
+            im.text(self._fit_status(status, box))
             if colour is not None:
                 im.pop_style_color()
             im.set_item_tooltip(model.status_detail)

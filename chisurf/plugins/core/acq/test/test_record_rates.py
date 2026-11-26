@@ -95,9 +95,15 @@ def test_the_top_bar_keeps_its_channels_whatever_the_counts(tmp_path, monkeypatc
                 shown = [n.split(" (")[0] for n in names if n.split(" (")[0] in ui.strings()]
                 seen.append((tuple(shown), app.form.rects["count_strip"]))
             assert seen[0][0] == seen[1][0] and len(seen[0][0]) == len(names), (size, seen)
-            # the values are right-aligned in a fixed width: the strip's right edge stays
-            edges = [r[0] + r[2] for _, r in seen]
-            assert abs(edges[0] - edges[1]) < 1.0
+            # each value starts right after its name in a fixed-width cell: the strip stays put
+            assert abs(seen[0][1][0] - seen[1][1][0]) < 1.0
+        # a long status text gives way: every channel stays, at the bar's own font size
+        model.status_text = "References overridden -- a long status line " * 3
+        ui = Driver(app, (1280, 950))
+        model.strip_rates = lambda: list(zip(names, (25e6, 460, 120, 140, 980e3)))
+        ui.draw(4)
+        assert all(n.split(" (")[0] in ui.strings() for n in names)
+        assert any(t.endswith("…") for t in ui.strings())
     finally:
         app.close()
 
@@ -178,3 +184,11 @@ def test_a_run_draws_the_picked_rates(tmp_path, monkeypatch):
             assert time.monotonic() < end
     finally:
         app.close()
+
+
+def test_the_bar_shows_a_rate_in_four_characters_at_most():
+    from chisurf.plugins.core.acq.gui.record_app import _compact_rate
+
+    for hz, text in ((3, "3"), (460, "460"), (999.4, "999"), (1234, "1.2k"), (98e3, "98k"),
+                     (980e3, "980k"), (2.5e6, "2.5M"), (25e6, "25M"), (8.33e6, "8.3M")):
+        assert _compact_rate(hz) == text and len(text) <= 4, (hz, _compact_rate(hz))
