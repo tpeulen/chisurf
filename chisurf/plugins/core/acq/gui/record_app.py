@@ -4863,6 +4863,7 @@ class RecordApp(ImApp):
             "corr_selected",
             "laser_off_keeps_sync",
             "burst_max_rate_khz",
+            "corr_defaults",
             "trace_fill",
             "corr_max_lag_fraction",
             "corr_min_lag_s",
@@ -4889,7 +4890,12 @@ class RecordApp(ImApp):
         self.model.source_changed()
         if self.model.simulation_connected and 'laser_kind' in (settings or {}):
             self.model._simulation_previous['laser_kind'] = settings['laser_kind']
-        for key, value in (settings or {}).items():
+        settings = dict(settings or {})
+        if float(settings.get("corr_defaults", 1)) < 2 and settings.get("corr_min_lag_s") == 1e-6:
+            # the first default shortest lag (1 us), autosaved before the user ever chose one:
+            # the coarser default (5 us, stable FCS at 6 MHz) applies instead
+            settings.pop("corr_min_lag_s")
+        for key, value in settings.items():
             if key == 'source_kind' or (key == 'laser_kind' and self.model.simulation_connected):
                 continue
             if hasattr(self.model, key) and not key.startswith("_"):

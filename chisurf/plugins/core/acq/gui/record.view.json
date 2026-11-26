@@ -2132,7 +2132,7 @@
           "attr": "corr_min_lag_s",
           "label": "Shortest lag",
           "options_source": "corr_min_lag_options",
-          "description": "The correlation's first lag: photons are binned to it before they are correlated. Below the photons' mean spacing every cascade costs a step per photon, so 1 µs makes each curve about 3x cheaper than the 40 ns macro tick (measured on the instrument PC) -- and below about 1 µs a detector's own curve shows its dead time and afterpulsing, not the sample. Native: for antibunching on a pair's cross-correlation."
+          "description": "The correlation's first lag: photons are binned to it before they are correlated. Below the photons' mean spacing every cascade costs a step per photon, so 1 µs makes each curve about 3x cheaper than the 40 ns macro tick (measured on the instrument PC); the default 5 µs keeps the correlation stable at 6 MHz there (45 % of a core for the setup's four curves, 1 µs: 71 %) and covers diffusion (0.1-1 ms) fully -- and below about 1 µs a detector's own curve shows its dead time and afterpulsing, not the sample. Native: for antibunching on a pair's cross-correlation."
         },
         {
           "type": "value",

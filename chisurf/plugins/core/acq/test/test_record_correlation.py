@@ -265,3 +265,21 @@ def test_a_correlator_behind_gets_a_random_subset_with_its_rate_scaled_back():
         assert abs(b[key]["count_rate_hz"] / a[key]["count_rate_hz"] - 1) < 0.02
         # uncorrelated photons: both curves flat at 0 within noise
         assert abs(np.nanmean(b[key]["g"])) < 0.05
+
+
+def test_the_default_shortest_lag_is_5_us_and_an_old_autosave_of_1_us_does_not_keep_it(tmp_path, monkeypatch):
+    """5 us keeps the correlation stable at 6 MHz on the instrument PC; an autosave made with the
+    first default (1 us, never chosen) takes the new default, a later choice is kept."""
+    from chisurf.plugins.core.acq.gui.record_app import RecordApp
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    try:
+        assert model.corr_min_lag_s == 5e-6 and model.correlation_settings()["min_lag_s"] == 5e-6
+        app.restore_settings({"corr_min_lag_s": 1e-6})                    # an old autosave
+        assert model.corr_min_lag_s == 5e-6
+        app.restore_settings({"corr_min_lag_s": 1e-6, "corr_defaults": 2})  # chosen since
+        assert model.corr_min_lag_s == 1e-6
+        assert app.export_settings()["corr_defaults"] == 2
+    finally:
+        app.close()

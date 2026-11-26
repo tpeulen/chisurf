@@ -66,14 +66,19 @@ class CorrelationSettingsMixin:
     corr_n_casc = 25
     corr_n_bins = 8
     corr_save = True
-    corr_min_lag_s = 1e-6
+    #: 5 us: the correlator keeps up at 6 MHz on the instrument PC (45 % of a core for the
+    #: setup's 4 curves; 1 us took 71 %) and diffusion (0.1-1 ms) is fully covered
+    corr_min_lag_s = 5e-6
+    #: the generation of the correlator's defaults an autosave was made with (2: 5 us)
+    corr_defaults = 2
 
     def corr_combination_options(self) -> list:
         return [("setup", tr("The setup's: detectors, their cross, polarisation pairs")),
                 ("all", tr("Every combination: each input alone and every pair of inputs"))]
 
     def corr_min_lag_options(self) -> list:
-        return [(0.0, tr("Native (the macro tick)")), (2e-7, "200 ns"), (1e-6, "1 µs"), (1e-5, "10 µs")]
+        return [(0.0, tr("Native (the macro tick)")), (2e-7, "200 ns"), (1e-6, "1 µs"),
+                (5e-6, tr("5 µs (default)")), (1e-5, "10 µs")]
 
     def _setup_for_correlations(self) -> dict | None:
         try:
