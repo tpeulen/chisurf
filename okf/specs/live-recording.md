@@ -22,17 +22,21 @@ must add. Where CMC's bundle documents something, this page links it instead of 
 **2026-11-24, timeharp PC (MultiHarp 150 8N serial 0000000 + Sepia II): measuring.**
 Open front, in order:
 -3. **Native MultiHarp and high-rate performance (2026-11-26) -- open front first:**
-   1. *PhAcq runs phacq's own MultiHarp driver* on the timeharp PC since 2026-11-26:
-      `PHACQ_PICOQUANT=native` in `C:\phacq\Acquisition.cmd` (the old launcher backed up in
-      `C:\phacq\backup`; delete the line to go back to MHLib). Headless check: profile, 3 s run,
-      PTU read back (120 ns macro, 1500 micro channels, 3.00 s span). Done before: UsbDk 1.0.22 installed
-      (libphacq `docs/windows-usbdk.md`), libphacq 72a35f9 deployed; with the profile applied
-      the native path and MHLib give ChiSurf the same clocks (sync 8.334 MHz, macro 120 ns,
-      80 ps, 1500 micro channels -- the native driver double-counted the divider before
-      72a35f9), MHLib reopens the unit after phacq closes it. Still to do: one real T3
-      run with light compared against an MHLib run (only dark counts so far; the laser was off).
-      Traps: without `PHACQ_PICOQUANT=native` "picoquant" *is* MHLib on Windows, so a "native"
-      test silently measures MHLib; after a release the unit re-enumerates for 1-3 s.
+   1. *Switch to phacq's own MultiHarp driver only after an A/B is 100 % identical* (owner,
+      2026-11-26; the launcher `C:\phacq\Acquisition.cmd` stays on MHLib until then;
+      the switch is `set PHACQ_PICOQUANT=native` there). A/B on the unit, same profile:
+      decoding identical (the native driver's transcript words through snapi.T3Decoder: 2036
+      events, every field equal); clocks identical after libphacq 72a35f9 (sync 8.334 MHz,
+      120 ns, 1500 x 80 ps); 57 of 68 settings entries identical. Open differences: serial
+      (native register 1035690, MHLib and SymPhoTime's PIE.pus the USB serial 0000000 -- the
+      profile and PhAcq's device address use 0000000, so native would not open it); model
+      ('MultiHarp 150 8N' vs 'MultiHarp 150'); offsets (native truncates to 80 ps ticks:
+      -3100 -> -3040; MHLib reports the request -- the vendor's rounding needs light, an IRF
+      per channel through both, or a USB capture); parameter lists (macro_sync_divider listed
+      only by MHLib, sync_enable only by native). Traps: without PHACQ_PICOQUANT=native
+      'picoquant' is MHLib on Windows; after a release the unit re-enumerates for 1-3 s.
+      Next: the Sepia the same way (owner: part of phacq's PicoQuant drivers; native Sepia
+      has no SOM 828 yet and no Windows libusb path).
    2. *Window frames* (profile: `cProfile` of `app.draw(QuadPainter(), ...)` + `vertices()`,
       simulated run, 30 fps pacing): 25.5 ms median profiled after the heatmap-run cache and
       the laser-state cache; the rest is emtk per-plot overhead (three plots for the E-S
