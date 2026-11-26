@@ -28,7 +28,12 @@ library.
 **Settings → Count rates** has a preset (every split: the sync, each detector and its
 inputs, the PIE channels GG, GR, RG, RR and, with polarisation, per channel and
 polarisation; the detectors and their inputs; or the unit's inputs only) and a table of
-every rate the setup allows, where a click lists a rate or not. The same page sets the
+every rate the setup allows with three controls per rate: **Table** (the Count rates dock
+lists it), **Plot** (the running trace draws it -- a rate and a trace curve are the same
+photons; untouched, the trace is the measurement type's own, PIE's DD, DA and AA) and
+**Colour** (its colour wherever that name is drawn: the trace, the decays, the top bar). A rate
+can be listed and not plotted, and the other way round. The Correlation page has the same
+**Colour** for each FCS curve beside its **Compute** tick. The same page sets the
 span the rates average over (the run's last 0.25–5 s; 1 s by default: short follows
 alignment, long is steadier), the unit (automatic, or fixed Hz, kHz or MHz so columns line
 up) and what the top bar shows (the sync and the setup's inputs from the unit's counters,

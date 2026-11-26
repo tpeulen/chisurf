@@ -1448,6 +1448,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         )
         self.session.correlation_settings = self.correlation_settings()
         self.session.rate_window_s = float(self.rate_window_s)
+        streams = self.run_trace_streams()   # Settings: Count rates, Plot
+        if streams:
+            self.session.set_trace_streams(streams)
         self.session.burst_max_rate_hz = float(self.burst_max_rate_khz or 0.0) * 1e3 or None
         try:
             self.session.start()
@@ -1496,6 +1499,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         )
         self.session.correlation_settings = self.correlation_settings()
         self.session.rate_window_s = float(self.rate_window_s)
+        streams = self.run_trace_streams()   # Settings: Count rates, Plot
+        if streams:
+            self.session.set_trace_streams(streams)
         self.session.burst_max_rate_hz = float(self.burst_max_rate_khz or 0.0) * 1e3 or None
         try:
             self.session.start()
@@ -2172,7 +2178,8 @@ def _fit_fcs_curve(tau: np.ndarray, g: np.ndarray, s_kappa: float, bunching_mdl:
 
 
 def _plot_correlations(correlations: dict, shown: list, height: float,
-                       fit_tau: np.ndarray | None = None, fit_g: np.ndarray | None = None) -> None:
+                       fit_tau: np.ndarray | None = None, fit_g: np.ndarray | None = None,
+                       colour_of=None) -> None:
     """The shown curves, each in its legend-table colour, and the fit of the focused one."""
     from emtk import implot
 
@@ -2189,7 +2196,8 @@ def _plot_correlations(correlations: dict, shown: list, height: float,
             g = np.asarray(corr.get("g", ()), dtype=float)
             keep = (tau > 0) & np.isfinite(g)
             if keep.any():
-                implot.set_next_line_style(hex_rgba(PALETTE[order.index(key) % len(PALETTE)]), 1.5)
+                implot.set_next_line_style(colour_of(key, order.index(key)) if colour_of is not None
+                                           else hex_rgba(PALETTE[order.index(key) % len(PALETTE)]), 1.5)
                 implot.plot_line(f"{key}##corr", tau[keep], g[keep])
         if fit_tau is not None and fit_g is not None and len(fit_tau) > 0:
             # solid: a dashed line is drawn dash by dash (~5 ms a frame on the instrument PC)
@@ -2506,7 +2514,7 @@ def _plot_decays(snap: dict, exp: Experiment | None, size, n_micro: int = 0,
                  detected: dict | None = None,
                  view: tuple[float, float, float] = (0.0, 0.0, 0.0),
                  *, bursts_only: bool = False, micro_res_ns: float = 0.0,
-                 per_channel: bool = True) -> None:
+                 per_channel: bool = True, colour_of=None) -> None:
     """The live decays over the micro time, with the run's window edges and -- when they do not
     match -- the detected ones.
 
@@ -2535,6 +2543,8 @@ def _plot_decays(snap: dict, exp: Experiment | None, size, n_micro: int = 0,
                                             bursts_only=bursts_only):
             if y.size == 0:
                 continue
+            if colour_of is not None:   # the curve colour set for the name (Settings)
+                colour = colour_of(name, colour)
             width = float(n_micro) / y.size if n_micro else 1.0
             implot.set_next_line_style(colour)
             xs, ys = _to_pixels((np.arange(y.size) + 0.5) * width * to_x, y, size[0] / 2, "mean")
@@ -3610,6 +3620,7 @@ class RecordApp(ImApp):
                       and name != "Sync" and not name.startswith("Ch.")
                       else (0.92, 0.92, 0.92, 1.0))
             short = name.split(" (", 1)[0]          # "GVH (1)" -> "GVH"; the tooltip has both
+            colour = self.model.curve_colour(short, colour)   # a colour set in the Settings
             cells.append((short, _compact_rate(hz), colour, im.calc_text_size(short)[0],
                           f"{name}: {_rate_text(hz)}"))
         im.same_line()   # after the bar's last item, on its line
@@ -4175,7 +4186,7 @@ class RecordApp(ImApp):
         keep = (tau > 0) & np.isfinite(g)
         if keep.any():
             _plot_correlations(correlations, model.shown_correlations(), rem_h,
-                               fit_tau=fit_tau, fit_g=fit_g)
+                               fit_tau=fit_tau, fit_g=fit_g, colour_of=model.correlation_colour)
         else:
             from emtk import implot
             flags = (implot.FLAGS_NO_TITLE | implot.FLAGS_NO_INPUTS | implot.FLAGS_NO_MENUS |
@@ -4195,6 +4206,10 @@ class RecordApp(ImApp):
         from chisurf.plugins.core.acq.gui.record_correlation import PALETTE, swatch_key
 
         swatches = {swatch_key(k): c for k, c in enumerate(PALETTE)}
+        from chisurf.plugins.core.acq.gui.curve_colours import NAMED
+
+        # a colour set in the Settings: its own swatch key after the palette's (correlation_swatch)
+        swatches.update({" " * (len(PALETTE) + i + 1): c for i, c in enumerate(NAMED.values())})
         swatches["-"] = "#2a2a2a"
         spec = {"type": "custom", "key": "data_table", "options": {
             "source": "correlation_rows", "fit_rows": True, "selection_note": False,
@@ -4477,7 +4492,7 @@ class RecordApp(ImApp):
                    "counts (not proof of FRET)."),
                 (0.7, 0.7, 0.7, 1.0),
             )
-            _plot_mirrored_trace(trace, self._avail(), fill=bool(getattr(model, "trace_fill", False)))
+            _plot_mirrored_trace(model.recoloured_trace(trace), self._avail(), fill=bool(getattr(model, "trace_fill", False)))
         else:
             _plot_rates(snap, exp, self._avail(),
                         reference=getattr(model, "rate_reference_khz", None))
@@ -4520,7 +4535,7 @@ class RecordApp(ImApp):
         res_ns = model.session.source.info.micro_res_s * 1e9 if model.session is not None else 0.0
         _plot_decays(snap, exp, self._avail(), n_micro, detected,
                      bursts_only=model.decay_bursts_only, micro_res_ns=res_ns,
-                     per_channel=model.decay_per_channel)
+                     per_channel=model.decay_per_channel, colour_of=model.curve_colour)
         bottom = im.get_cursor_screen_pos()
         state.rects["live_decays"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
 
@@ -4918,6 +4933,8 @@ class RecordApp(ImApp):
             "rate_window_s",
             "rates_unit",
             "rates_in_bar",
+            "rates_plot",
+            "curve_colours",
             "fcs_n",
             "fcs_d_um2_per_s",
             "fcs_brightness_khz",

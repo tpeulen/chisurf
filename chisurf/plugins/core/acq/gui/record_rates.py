@@ -1,9 +1,14 @@
-"""The count rates: which are computed and shown, over what span, in which unit.
+"""The count rates: which are listed, which are plotted, in which colour, over what span and unit.
 
 The Settings' Count rates page (``record.view.json`` panel on the ``count_rate_settings`` dock)
 works like the Correlation page: a preset (the setup's detectors, every split of the photons,
-or the raw inputs) or a pick from a table of every rate the setup allows -- a click switches
-one. The pick decides what the Count rates dock lists and, if asked, what the top bar shows.
+or the raw inputs) and a table of every rate the setup allows with three controls per rate --
+*Table* (the Count rates dock lists it; the top bar too, if asked), *Plot* (the running trace
+draws it: a rate and a trace curve are the same photons, these channels in this micro-time
+window) and *Colour* (the curve's colour in every plot that draws that name: the trace, the
+decays, the top bar). The two ticks are independent: a rate can be listed and not plotted, and
+the other way round. Without a Plot tick set, the trace is the measurement type's own (PIE:
+DD up, DA and AA down).
 The span is the time the rates average over (the run's last seconds); the unit is automatic
 (Hz, kHz or MHz as fits) or fixed, so columns of numbers line up when comparing.
 
@@ -13,9 +18,9 @@ rate costs nothing to compute: what is listed is what is read, nothing else.
 
 from __future__ import annotations
 
-import numpy as np
-
 from emtk.i18n import tr
+
+from chisurf.plugins.core.acq.gui.curve_colours import CurveColoursMixin
 
 #: the spans the rates can average over (s)
 RATE_SPANS = (0.25, 0.5, 1.0, 2.0, 5.0)
@@ -27,7 +32,7 @@ def _is_pie_channel(name: str) -> bool:
     return len(head) == 2 and head.isalpha() and head.isupper() and head[0] in "GRBYO"
 
 
-class CountRateSettingsMixin:
+class CountRateSettingsMixin(CurveColoursMixin):
     """The Record model's count-rate settings (mixed into it)."""
 
     #: what is listed without a pick: "all" (every split, as before), "detectors" (sync,
@@ -35,6 +40,8 @@ class CountRateSettingsMixin:
     rates_preset = "all"
     #: the rates the user picked (Settings: Count rates); None: the preset
     rates_selected: list | None = None
+    #: the rates the running trace draws; None: the measurement type's own curves
+    rates_plot: list | None = None
     #: the span the rates average over (s)
     rate_window_s = 1.0
     #: "auto" (Hz, kHz or MHz as fits) or a fixed unit
@@ -67,19 +74,19 @@ class CountRateSettingsMixin:
         except Exception:  # noqa: BLE001 - no setup: the inputs only
             return None
 
-    def available_rates(self) -> list[str]:
-        """Every rate the setup allows, in the dock's order: the sync, every split of the
-        photons (detectors, inputs, PIE channels) and the run's mean."""
-        from chisurf.plugins.core.acq.live.setups import split_rates, unwrap
+    def _rate_definitions(self) -> list[tuple[str, tuple, tuple | None, int]]:
+        from chisurf.plugins.core.acq.live.setups import rate_definitions, unwrap
 
         setup = unwrap(self._rates_setup() or {})
         chs = sorted({int(c) for d in (setup.get("detectors") or {}).values()
                       for c in (d or {}).get("chs") or []})
         n_inputs = max(len(getattr(self, "device_rates_hz", None) or []) - 1, 0)
-        chs = chs or list(range(n_inputs or 4))
-        top = max([int(r[1]) for r in (setup.get("windows") or {}).values()] + [1])
-        names = [n for n, _ in split_rates({c: np.ones(top) for c in chs}, 1.0, setup)]
-        return [tr("Sync"), *names, tr("Mean recorded")]
+        return rate_definitions(setup, chs or list(range(n_inputs or 4)))
+
+    def available_rates(self) -> list[str]:
+        """Every rate the setup allows, in the dock's order: the sync, every split of the
+        photons (detectors, inputs, PIE channels) and the run's mean."""
+        return [tr("Sync"), *[d[0] for d in self._rate_definitions()], tr("Mean recorded")]
 
     def _preset_rates(self, names: list[str]) -> list[str]:
         if self.rates_preset == "detectors":
@@ -95,23 +102,113 @@ class CountRateSettingsMixin:
         return set(self.rates_selected) if self.rates_selected is not None else set(
             self._preset_rates(names))
 
+    def rate_name_of(self, channels, window) -> str | None:
+        """The rate whose photons these are (a trace stream's channels and window)."""
+        key = (tuple(sorted(int(c) for c in channels or ())),
+               tuple(window) if window is not None else None)
+        for name, chs, win, _sign in self._rate_definitions():
+            if (tuple(sorted(chs)), win) == key:
+                return name
+        return None
+
+    def plotted_rates(self) -> set[str]:
+        """The rates the trace draws: the picked ones, else those the measurement type's own
+        curves are (PIE: DD = GG, DA = GR, AA = RR)."""
+        if self.rates_plot is not None:
+            return set(self.rates_plot)
+        from chisurf.plugins.core.acq.live.setups import unwrap
+        from chisurf.plugins.core.acq.live.trace import trace_streams
+
+        setup = unwrap(self._rates_setup() or {})
+        preset = (self.session.experiment.preset if getattr(self, "session", None) is not None
+                  else str(getattr(self, "preset", "") or ""))
+        if preset not in ("pie", "alex", "mfd", "single_color", "three_color_pie", "two_color"):
+            preset = "pie" if len(setup.get("windows") or {}) >= 2 else "two_color"
+        wins = list(setup.get("windows") or {})
+        try:
+            streams = trace_streams(setup, preset, **(
+                {"prompt": wins[0], "delay": wins[1]} if len(wins) >= 2 else {}))
+        except Exception:  # noqa: BLE001 - no setup: nothing is plotted by name
+            return set()
+        names = {self.rate_name_of(st.channels, st.window) for st in streams if st.phase is None}
+        return {n for n in names if n}
+
     def rate_choice_rows(self) -> list[dict]:
-        """Every rate the setup allows and whether it is listed: the page's table."""
-        chosen = self.chosen_rates()
-        return [{"id": n, "rate": n, "shown": "✓" if n in chosen else "—",
-                 "selected": n in chosen} for n in self.available_rates()]
+        """Every rate the setup allows, with its three controls: listed (Table), drawn in the
+        running trace (Plot; not the sync nor the mean: they are no photons of their own) and
+        its colour -- the page's table."""
+        chosen, plotted = self.chosen_rates(), self.plotted_rates()
+        colours = self.curve_colours or {}
+        plottable = {d[0] for d in self._rate_definitions()}
+        return [{"id": n, "rate": n, "table": n in chosen,
+                 "plot": (n in plotted) if n in plottable else "",
+                 "colour": colours.get(n, ""), "selected": False}
+                for n in self.available_rates()]
+
+    def rate_cell_editable(self, record, key) -> bool:
+        return not (key == "plot" and (record or {}).get("plot") == "")
+
+    def edit_rate_cell(self, record, key, value) -> None:
+        """A cell of the page's table changed: Table, Plot or Colour."""
+        name = (record or {}).get("id")
+        if not name:
+            return
+        if key == "table":
+            if bool(value) != (name in self.chosen_rates()):
+                self.toggle_rate_choice({"id": name})
+        elif key == "plot":
+            plotted = set(self.plotted_rates())
+            plotted = plotted | {name} if value else plotted - {name}
+            order = [d[0] for d in self._rate_definitions()]
+            self.rates_plot = [n for n in order if n in plotted]
+        elif key == "colour":
+            self.set_curve_colour(name, str(value or ""))
 
     def toggle_rate_choice(self, row) -> None:
         key = (row or {}).get("id") if isinstance(row, dict) else None
         if not key:
             return
-        chosen = [r["id"] for r in self.rate_choice_rows() if r["selected"]]
+        chosen = [n for n in self.available_rates() if n in self.chosen_rates()]
         if key in chosen:
             if len(chosen) > 1:
                 chosen.remove(key)
         else:
             chosen.append(key)
         self.rates_selected = chosen
+
+    def rates_plot_reset(self) -> None:
+        """The trace's own curves again (the measurement type's)."""
+        self.rates_plot = None
+
+    def run_trace_streams(self) -> list | None:
+        """The running trace's curves for a run: one per plotted rate (the setup's first
+        detector up, the others down), each in its colour; None for the measurement type's
+        own."""
+        if self.rates_plot is None:
+            return None
+        from chisurf.plugins.core.acq.gui.curve_colours import NAMED
+        from chisurf.plugins.core.acq.live.trace import TraceStream
+
+        fallback = list(NAMED.values())
+        streams = []
+        for k, (name, chs, window, sign) in enumerate(self._rate_definitions()):
+            if name in self.rates_plot:
+                colour = self.curve_colour(name, _default_rate_colour(name, fallback[k % len(fallback)]))
+                streams.append(TraceStream(name, tuple(chs), sign, colour, window=window))
+        return streams or None
+
+    def recoloured_trace(self, trace: dict | None) -> dict | None:
+        """The running trace's snapshot, each stream in the colour of the rate it is (DD: GG)."""
+        if not trace or not self.curve_colours:
+            return trace
+        out = dict(trace)
+        streams = []
+        for st in trace.get("streams") or []:
+            name = (self.rate_name_of(st.get("channels"), st.get("window"))
+                    if st.get("phase") is None else None) or st.get("name", "")
+            streams.append({**st, "colour": self.curve_colour(name, st.get("colour"))})
+        out["streams"] = streams
+        return out
 
     def rates_preset_changed(self, _value=None) -> None:
         """A preset replaces the pick."""
@@ -146,6 +243,22 @@ class CountRateSettingsMixin:
                         "MHz": 1e6, "kHz": 1e3, "Hz": 1.0}.get(r.get("unit"), 1.0)))
             return rows or inputs
         return inputs
+
+
+def _default_rate_colour(name: str, fallback: str):
+    """A rate's colour in the trace when none is set: by its detection (the last letter of a
+    PIE channel, the first of a detector or input), darker for perpendicular; the directly
+    excited acceptor (``RR``) magenta, as the trace's AA."""
+    from chisurf.plugins.core.acq.gui.curve_colours import NAMED
+
+    head = name.split(" ", 1)[0]
+    if head == "RR":
+        return NAMED["magenta"]
+    det = head[1] if len(head) == 2 and head.isupper() else head[:1]
+    dark = name.endswith("VH")
+    return {"G": NAMED["dark green" if dark else "light green"],
+            "R": NAMED["dark red" if dark else "light red"],
+            "B": NAMED["indigo" if dark else "blue"], "Y": NAMED["yellow"]}.get(det, fallback)
 
 
 __all__ = ["CountRateSettingsMixin", "RATE_SPANS"]

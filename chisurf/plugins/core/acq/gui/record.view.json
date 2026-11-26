@@ -2109,12 +2109,16 @@
         {
           "type": "custom",
           "key": "data_table",
-          "description": "Every correlation the setup allows. Click one to compute it or not; a preset above starts again from its set. Each curve costs about as much CPU as the photons it sees.",
+          "description": "Every correlation the setup allows. Compute: the live correlator computes it (from the next run); a preset above starts again from its set. Each curve costs about as much CPU as the photons it sees. Colour: the curve's colour in the FCS plot and its legend.",
           "options": {"source": "corr_choice_rows", "fit_rows": true, "selection_note": false,
-                      "selected_call": "toggle_correlation_choice", "activated_call": "toggle_correlation_choice",
-                      "highlight_attr": "selected",
-                      "columns": [{"key": "computed", "title": " ", "width": 26},
-                                  {"key": "curve", "title": "Correlation", "width": 260}]}
+                      "row_key": "id", "editable": true, "edited_call": "edit_corr_cell",
+                      "columns": [{"key": "curve", "title": "Correlation", "width": 220, "editable": false},
+                                  {"key": "computed", "title": "Compute", "width": 70,
+                                   "tooltip": "Computed by the live correlator from the next run"},
+                                  {"key": "colour", "title": "Colour", "width": 130,
+                                   "choices": [{"value": "", "label": "(the plot's)"}, {"value": "blue", "label": "blue"}, {"value": "green", "label": "green"}, {"value": "red", "label": "red"}, {"value": "amber", "label": "amber"}, {"value": "violet", "label": "violet"}, {"value": "teal", "label": "teal"}, {"value": "pink", "label": "pink"}, {"value": "olive", "label": "olive"}, {"value": "orange", "label": "orange"}, {"value": "slate", "label": "slate"}, {"value": "khaki", "label": "khaki"}, {"value": "indigo", "label": "indigo"}, {"value": "jade", "label": "jade"}, {"value": "silver", "label": "silver"}, {"value": "light green", "label": "light green"}, {"value": "dark green", "label": "dark green"}, {"value": "light red", "label": "light red"}, {"value": "dark red", "label": "dark red"}, {"value": "magenta", "label": "magenta"}, {"value": "yellow", "label": "yellow"}, {"value": "white", "label": "white"}],
+                                   "background": {"blue": "#4c9be8", "green": "#3fbf5a", "red": "#e8564c", "amber": "#f2b134", "violet": "#a66de0", "teal": "#2ec4c4", "pink": "#e86fb0", "olive": "#9bbf3f", "orange": "#e88a3c", "slate": "#8a9bb0", "khaki": "#c9c94c", "indigo": "#6d7de0", "jade": "#3fbf9b", "silver": "#d0d0d0", "light green": "#4dd959", "dark green": "#1a8033", "light red": "#f24d40", "dark red": "#99261f", "magenta": "#bf40bf", "yellow": "#f2cc33", "white": "#f0f0f0"},
+                                   "tooltip": "The curve's colour in the FCS plot and its legend"}]}
         },
         {
           "type": "value",
@@ -2179,24 +2183,152 @@
         {
           "type": "custom",
           "key": "data_table",
-          "description": "Every count rate the setup allows. Click one to list it or not; a preset above starts again from its set. The rates come from the photons the run already sorts, so each is free to compute: this decides what is read.",
+          "description": "Every count rate the setup allows. Table: the Count rates dock lists it (and the top bar, if it shows the picked rates). Plot: the running trace draws it (the setup's first detector up, the others down; untouched, the trace is the measurement type's own: PIE DD, DA, AA). Colour: its colour wherever that name is drawn -- the trace, the decays, the top bar. A preset above starts the Table ticks again.",
           "options": {
             "source": "rate_choice_rows",
             "fit_rows": true,
             "selection_note": false,
-            "selected_call": "toggle_rate_choice",
-            "activated_call": "toggle_rate_choice",
-            "highlight_attr": "selected",
+            "row_key": "id",
+            "editable": true,
+            "edited_call": "edit_rate_cell",
+            "editable_call": "rate_cell_editable",
             "columns": [
-              {
-                "key": "shown",
-                "title": " ",
-                "width": 26
-              },
               {
                 "key": "rate",
                 "title": "Count rate",
-                "width": 260
+                "width": 150,
+                "editable": false
+              },
+              {
+                "key": "table",
+                "title": "Table",
+                "width": 60,
+                "tooltip": "Listed in the Count rates dock"
+              },
+              {
+                "key": "plot",
+                "title": "Plot",
+                "width": 60,
+                "tooltip": "Drawn in the running trace"
+              },
+              {
+                "key": "colour",
+                "title": "Colour",
+                "width": 130,
+                "choices": [
+                  {
+                    "value": "",
+                    "label": "(the plot's)"
+                  },
+                  {
+                    "value": "blue",
+                    "label": "blue"
+                  },
+                  {
+                    "value": "green",
+                    "label": "green"
+                  },
+                  {
+                    "value": "red",
+                    "label": "red"
+                  },
+                  {
+                    "value": "amber",
+                    "label": "amber"
+                  },
+                  {
+                    "value": "violet",
+                    "label": "violet"
+                  },
+                  {
+                    "value": "teal",
+                    "label": "teal"
+                  },
+                  {
+                    "value": "pink",
+                    "label": "pink"
+                  },
+                  {
+                    "value": "olive",
+                    "label": "olive"
+                  },
+                  {
+                    "value": "orange",
+                    "label": "orange"
+                  },
+                  {
+                    "value": "slate",
+                    "label": "slate"
+                  },
+                  {
+                    "value": "khaki",
+                    "label": "khaki"
+                  },
+                  {
+                    "value": "indigo",
+                    "label": "indigo"
+                  },
+                  {
+                    "value": "jade",
+                    "label": "jade"
+                  },
+                  {
+                    "value": "silver",
+                    "label": "silver"
+                  },
+                  {
+                    "value": "light green",
+                    "label": "light green"
+                  },
+                  {
+                    "value": "dark green",
+                    "label": "dark green"
+                  },
+                  {
+                    "value": "light red",
+                    "label": "light red"
+                  },
+                  {
+                    "value": "dark red",
+                    "label": "dark red"
+                  },
+                  {
+                    "value": "magenta",
+                    "label": "magenta"
+                  },
+                  {
+                    "value": "yellow",
+                    "label": "yellow"
+                  },
+                  {
+                    "value": "white",
+                    "label": "white"
+                  }
+                ],
+                "background": {
+                  "blue": "#4c9be8",
+                  "green": "#3fbf5a",
+                  "red": "#e8564c",
+                  "amber": "#f2b134",
+                  "violet": "#a66de0",
+                  "teal": "#2ec4c4",
+                  "pink": "#e86fb0",
+                  "olive": "#9bbf3f",
+                  "orange": "#e88a3c",
+                  "slate": "#8a9bb0",
+                  "khaki": "#c9c94c",
+                  "indigo": "#6d7de0",
+                  "jade": "#3fbf9b",
+                  "silver": "#d0d0d0",
+                  "light green": "#4dd959",
+                  "dark green": "#1a8033",
+                  "light red": "#f24d40",
+                  "dark red": "#99261f",
+                  "magenta": "#bf40bf",
+                  "yellow": "#f2cc33",
+                  "white": "#f0f0f0"
+                },
+                "tooltip": "The curve's colour in every plot"
               }
             ]
           }

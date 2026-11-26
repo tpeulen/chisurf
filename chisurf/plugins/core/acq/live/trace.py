@@ -235,6 +235,10 @@ class LiveTrace:
                     "name": s.name,
                     "sign": s.sign,
                     "colour": s.colour,
+                    # which photons: a stream is matched to its count rate's name by them
+                    "channels": tuple(s.channels),
+                    "window": tuple(s.window) if s.window is not None else None,
+                    "phase": s.phase,
                     "counts": s.sign * self.counts[k, order],
                     "run_mean_per_bin": float(self._run_counts[k]) / max(1, self.head + 1),
                 }

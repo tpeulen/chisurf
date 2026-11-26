@@ -96,8 +96,38 @@ class CorrelationSettingsMixin:
         every = list(LiveCorrelations(1e-8, setup, combinations="all").defs)
         chosen = set(self.corr_selected if self.corr_selected is not None else
                      LiveCorrelations(1e-8, setup, combinations=self.corr_combinations).defs)
+        colours = getattr(self, "curve_colours", None) or {}
         return [{"id": k, "curve": k if k != "all" else tr("All (combined)"),
-                 "computed": "✓" if k in chosen else "—", "selected": k in chosen} for k in every]
+                 "computed": k in chosen, "colour": colours.get(k, ""), "selected": k in chosen}
+                for k in every]
+
+    def edit_corr_cell(self, record, key, value) -> None:
+        """A cell of the Correlation page's table: computed or not, the curve's colour."""
+        name = (record or {}).get("id")
+        if not name:
+            return
+        if key == "computed":
+            if bool(value) != bool((record or {}).get("selected")):
+                self.toggle_correlation_choice({"id": name})
+        elif key == "colour" and hasattr(self, "set_curve_colour"):
+            self.set_curve_colour(name, str(value or ""))
+
+    def correlation_colour(self, key: str, index: int):
+        """An FCS curve's colour (RGBA): the one set for it (Settings: Correlation), else the
+        palette's by its place."""
+        default = PALETTE[index % len(PALETTE)]
+        pick = getattr(self, "curve_colour", None)
+        return pick(key, default) if callable(pick) else hex_rgba(default)
+
+    def correlation_swatch(self, key: str, index: int) -> str:
+        """The legend's swatch cell for a shown curve: invisible text the table's background
+        map fills with the curve's colour (:func:`swatch_key` of its palette entry)."""
+        from chisurf.plugins.core.acq.gui.curve_colours import NAMED
+
+        chosen = (getattr(self, "curve_colours", None) or {}).get(key)
+        if chosen in NAMED:
+            return " " * (len(PALETTE) + list(NAMED).index(chosen) + 1)
+        return swatch_key(index)
 
     def toggle_correlation_choice(self, row) -> None:
         key = (row or {}).get("id") if isinstance(row, dict) else None
@@ -149,7 +179,7 @@ class CorrelationSettingsMixin:
         rows = []
         for k, (key, corr) in enumerate(curves.items()):
             m = curve_metrics(corr)
-            rows.append({"id": key, "mark": swatch_key(k) if key in shown else "-",
+            rows.append({"id": key, "mark": self.correlation_swatch(key, k) if key in shown else "-",
                          "curve": key if key != "all" else tr("All (combined)"),
                          "rate": m["rate_khz"], "n": m["n"], "cpm": m["cpm_khz"],
                          "tau_d": m["tau_d_ms"], "selected": key == focus})

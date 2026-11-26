@@ -275,11 +275,20 @@ class RecordSession:
         from .trace import LiveTrace, trace_streams
 
         exp = self.experiment
-        streams = trace_streams(exp.setup, exp.preset, donor=exp.donor, acceptor=exp.acceptor,
-                                prompt=exp.prompt, delay=exp.delay)
+        streams = getattr(self, "trace_streams_override", None) or trace_streams(
+            exp.setup, exp.preset, donor=exp.donor, acceptor=exp.acceptor, prompt=exp.prompt,
+            delay=exp.delay)
         return LiveTrace(streams, macro_clock_s=self.source.info.macro_clock_s,
                          window_s=window_s, bin_s=bin_s,
                          alex_period_s=exp.alex_period_s if exp.preset == "alex" else None)
+
+    def set_trace_streams(self, streams) -> None:
+        """The running trace's curves (Settings: Count rates, Plot), before :meth:`start`:
+        *streams* (:class:`~chisurf.plugins.core.acq.live.trace.TraceStream`), or None for the
+        preset's own (donor up, acceptor down)."""
+        self.trace_streams_override = list(streams) if streams else None
+        window_s, bin_s = self._trace_user
+        self.trace = self._make_trace(window_s, bin_s * self._trace_coarsening())
 
     def set_trace(self, window_s: float, bin_s: float) -> None:
         """Change the running trace's span and bin width (it starts over)."""

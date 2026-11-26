@@ -29,7 +29,7 @@ def test_the_presets_and_a_pick(tmp_path, monkeypatch):
     m.toggle_rate_choice({"id": "G"})
     assert m.rates_selected is not None and "G" not in m.chosen_rates()
     rows = {r["id"]: r for r in m.rate_choice_rows()}
-    assert rows["G"]["shown"] == "—" and rows["Sync"]["shown"] == "✓"
+    assert rows["G"]["table"] is False and rows["Sync"]["table"] is True
     m.rates_preset_changed()
     assert m.rates_selected is None and "G" in m.chosen_rates()
     # the pick filters what is listed; a name outside the table stays without a pick
@@ -98,5 +98,72 @@ def test_the_top_bar_keeps_its_channels_whatever_the_counts(tmp_path, monkeypatc
             # the values are right-aligned in a fixed width: the strip's right edge stays
             edges = [r[0] + r[2] for _, r in seen]
             assert abs(edges[0] - edges[1]) < 1.0
+    finally:
+        app.close()
+
+
+def test_table_plot_and_colour_are_separate_controls(tmp_path, monkeypatch):
+    """A rate can be listed and not plotted and the other way round; its colour applies
+    wherever its name is drawn (the trace, the decays, the top bar)."""
+    m = _model(tmp_path, monkeypatch)
+    m.preset = "pie"
+    rows = {r["id"]: r for r in m.rate_choice_rows()}
+    # untouched: the trace is PIE's own -- DD, DA, AA are the rates GG, GR, RR
+    assert {k for k, r in rows.items() if r["plot"] is True} == {"GG", "GR", "RR"}
+    assert rows["Sync"]["plot"] == "" and not m.rate_cell_editable(rows["Sync"], "plot")
+    assert m.run_trace_streams() is None
+    # plot GVV without listing it; list GG without plotting it
+    m.edit_rate_cell(rows["GVV"], "plot", True)
+    m.edit_rate_cell(rows["GG"], "plot", False)
+    m.edit_rate_cell(rows["GVV"], "table", False)
+    rows = {r["id"]: r for r in m.rate_choice_rows()}
+    assert rows["GVV"]["plot"] is True and rows["GVV"]["table"] is False
+    assert rows["GG"]["plot"] is False and rows["GG"]["table"] is True
+    streams = {s.name: s for s in m.run_trace_streams()}
+    assert set(streams) == {"GVV", "GR", "RR"}
+    assert streams["GVV"].channels == (3,) and streams["GVV"].sign == 1 and streams["GR"].sign == -1
+    assert streams["GR"].window == (0, 200) and streams["RR"].window == (200, 400)
+    # a colour set for a name: the trace stream (by its photons: DD is GG), decays and the bar
+    m.edit_rate_cell(rows["GG"], "colour", "blue")
+    blue = m.curve_colour("GG", (0, 0, 0, 1))
+    assert blue != (0, 0, 0, 1)
+    trace = {"streams": [{"name": "DD (donor, donor exc.)", "channels": (3, 0), "window": (0, 200),
+                          "phase": None, "colour": (0, 1, 0, 1), "sign": 1, "counts": []}]}
+    assert m.recoloured_trace(trace)["streams"][0]["colour"] == blue
+    m.edit_rate_cell(rows["GG"], "colour", "")
+    assert m.curve_colour("GG", (0, 0, 0, 1)) == (0, 0, 0, 1)      # back to the plot's own
+
+
+def test_the_fcs_curves_take_a_colour_too(tmp_path, monkeypatch):
+    m = _model(tmp_path, monkeypatch)
+    monkeypatch.setattr(type(m), "_setup_for_correlations", lambda self: SETUP)
+    rows = {r["id"]: r for r in m.corr_choice_rows()}
+    key = next(k for k in rows if "×" in k)
+    default = m.correlation_colour(key, 0)
+    m.edit_corr_cell(rows[key], "colour", "magenta")
+    assert m.correlation_colour(key, 0) != default
+    assert m.correlation_swatch(key, 0) != m.correlation_swatch("other", 0)
+    # Compute is a tick of its own
+    was = rows[key]["computed"]
+    m.edit_corr_cell(rows[key], "computed", not was)
+    assert {r["id"]: r for r in m.corr_choice_rows()}[key]["computed"] is (not was)
+
+
+def test_a_run_draws_the_picked_rates(tmp_path, monkeypatch):
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    try:
+        ui = Driver(app, (1500, 950))
+        model.load_example()
+        model.rates_plot = ["G", "R"]
+        model.stop_after, model.duration_s = True, 1.0
+        assert model.start()
+        names = [s.name for s in model.session.trace.streams]
+        assert names == ["G", "R"]
+        end = time.monotonic() + 120
+        while model.running:
+            ui.draw(1)
+            assert time.monotonic() < end
     finally:
         app.close()

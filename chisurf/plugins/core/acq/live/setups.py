@@ -98,41 +98,58 @@ def channel_names(setup: dict | None) -> dict[int, str]:
 WINDOW_EXCITATION = {"prompt": "G", "delayed": "R", "delay": "R"}
 
 
-def split_rates(hists: dict, span_s: float, setup: dict | None) -> list[tuple[str, float]]:
-    """Count rates (Hz) of every way a setup splits the photons, from per-input micro-time
-    histograms over *span_s* seconds.
+def rate_definitions(setup: dict | None, inputs) -> list[tuple[str, tuple, tuple | None, int]]:
+    """Every way a setup splits the photons: ``(name, channels, micro-time window or None,
+    sign)``, in the order the count rates list them.
 
     Per detector of the setup: the detector as a whole (``G``), then each of its inputs as it
     is (``GVV``, ``GVH`` with polarisation; see :func:`channel_names`). Then per window and
     detector, the PIE channel -- excitation then detection, ``GG``, ``GR``, ``RG``, ``RR`` --
-    as a whole and, for a polarisation pair, per polarisation (``GG VV``, ``GG VH``). Inputs no
-    detector takes follow as ``input n``.
+    as a whole and, for a polarisation pair, per polarisation (``GG VV``, ``GG VH``). Inputs
+    no detector takes (of *inputs*) follow as ``input n``. *sign*: +1 for the setup's first
+    detector (the donor's, drawn up in a mirrored trace), -1 for the others.
     """
-    if span_s <= 0 or not hists:
-        return []
     setup = unwrap(setup or {})
     names = channel_names(setup)
-    rate = lambda counts: float(counts) / span_s  # noqa: E731
-    total = {int(ch): float(np.sum(h)) for ch, h in hists.items()}
-    rows: list[tuple[str, float]] = []
-    detectors = [(str(n).split("|", 1)[0] or str(n), [int(c) for c in (d or {}).get("chs") or []])
+    detectors = [(str(n).split("|", 1)[0] or str(n), tuple(int(c) for c in (d or {}).get("chs") or []))
                  for n, d in (setup.get("detectors") or {}).items()]
-    for colour, chs in detectors:
-        rows.append((colour, rate(sum(total.get(c, 0.0) for c in chs))))
+    out: list[tuple[str, tuple, tuple | None, int]] = []
+    for k, (colour, chs) in enumerate(detectors):
+        sign = 1 if k == 0 else -1
+        out.append((colour, chs, None, sign))
         if len(chs) > 1:
-            rows += [(names.get(c, f"input {c}"), rate(total.get(c, 0.0))) for c in chs]
+            out += [(names.get(c, f"input {c}"), (c,), None, sign) for c in chs]
     for win, rng in (setup.get("windows") or {}).items():
-        lo, hi = int(rng[0]), int(rng[1])
+        window = (int(rng[0]), int(rng[1]))
         exc = WINDOW_EXCITATION.get(str(win).lower(), str(win))
-        part = {int(ch): float(np.sum(np.asarray(h)[lo:hi])) for ch, h in hists.items()}
-        for colour, chs in detectors:
+        for k, (colour, chs) in enumerate(detectors):
+            sign = 1 if k == 0 else -1
             name = f"{exc}{colour}"
-            rows.append((name, rate(sum(part.get(c, 0.0) for c in chs))))
+            out.append((name, chs, window, sign))
             if len(chs) == 2 and setup.get("polarization_resolved"):
-                rows += [(f"{name} {'VV' if k == 0 else 'VH'}", rate(part.get(c, 0.0)))
-                         for k, c in enumerate(chs)]
+                out += [(f"{name} {'VV' if j == 0 else 'VH'}", (c,), window, sign)
+                        for j, c in enumerate(chs)]
     taken = {c for _, chs in detectors for c in chs}
-    rows += [(f"input {ch}", rate(n)) for ch, n in sorted(total.items()) if ch not in taken]
+    out += [(f"input {ch}", (int(ch),), None, 1) for ch in sorted(int(c) for c in inputs)
+            if int(ch) not in taken]
+    return out
+
+
+def split_rates(hists: dict, span_s: float, setup: dict | None) -> list[tuple[str, float]]:
+    """Count rates (Hz) of every way a setup splits the photons (:func:`rate_definitions`),
+    from per-input micro-time histograms over *span_s* seconds."""
+    if span_s <= 0 or not hists:
+        return []
+    rows: list[tuple[str, float]] = []
+    for name, chs, window, _sign in rate_definitions(setup, hists.keys()):
+        total = 0.0
+        for c in chs:
+            h = hists.get(c)
+            if h is None:
+                continue
+            h = np.asarray(h)
+            total += float(np.sum(h if window is None else h[window[0]:window[1]]))
+        rows.append((name, total / span_s))
     return rows
 
 
