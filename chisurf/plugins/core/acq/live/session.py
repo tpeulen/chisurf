@@ -194,6 +194,8 @@ class RecordSession:
         #: show the channel decays of the last this many seconds only (0: the whole run) -- the
         #: test mode's integration time; the slices are ``(end macro tick, {ch: histogram})``
         self.decay_window_s = 0.0
+        #: the span the per-input count rates average over (s; Settings: Count rates)
+        self.rate_window_s = RATE_WINDOW_S
         #: per-batch histograms ``(first tick, last tick, {ch: histogram})`` of the last
         #: max(decay window, RATE_WINDOW_S): the windowed decays and the per-input count rates
         self._decay_slices: list[tuple[int, int, dict[int, np.ndarray]]] = []
@@ -437,7 +439,7 @@ class RecordSession:
         macro = np.asarray(macro)
         start, end = int(macro[0]), int(macro[-1])
         self._decay_slices.append((start, end, part))
-        keep_s = max(float(self.decay_window_s or 0.0), RATE_WINDOW_S)
+        keep_s = max(float(self.decay_window_s or 0.0), float(self.rate_window_s))
         keep = end - keep_s / max(self.source.info.macro_clock_s, 1e-15)
         while self._decay_slices and self._decay_slices[0][1] < keep:
             self._decay_slices.pop(0)
@@ -1014,7 +1016,7 @@ class RecordSession:
                     snap["correlations"] = {**corr, **(snap.get("correlations") or {})}
                 snap["correlation_gaps"] = int(getattr(self, "correlation_gaps", 0))
                 snap["correlation_thinned"] = float(getattr(self, "correlation_thinned", 1.0))
-                rate_hists, span = self._recent(RATE_WINDOW_S)
+                rate_hists, span = self._recent(float(self.rate_window_s))
                 snap["channel_rate_hists"], snap["channel_rate_span_s"] = rate_hists, span
                 if self.analysis_restarts:
                     snap["analysis_restarted_s"] = self.analysis_restarts[-1]

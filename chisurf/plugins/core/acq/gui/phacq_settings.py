@@ -32,6 +32,7 @@ class SettingsPanel:
         ("all", "All Settings", "View and edit all acquisition parameters together"),
         ("analysis", "🔬 Burst search & analysis", "Burst search (minimum photons, sliding window), measurement type, ALEX period and the running trace"),
         ("correlation", "📈 Correlation (FCS)", "The live correlator: which correlations, how far the lags reach, its resolution, and keeping them with the recording"),
+        ("rates", "📊 Count rates", "Which count rates are listed and shown in the top bar, the span they average over, and their unit"),
         ("tcspc", "📟 TCSPC Hardware", "Device index, routing mode, and reference clock"),
         ("lasers", "🔦 Lasers", "Every laser system connected to this computer; pick which one this session drives"),
         ("sync_inputs", "⚡ Sync & Inputs", "Laser sync trigger channel and detector stop channel CFD parameters"),
@@ -488,7 +489,7 @@ class SettingsPanel:
         # Right pane toolbar: Profiles/Document picker, Hardware presets, Status badges
         avail_w = im.get_content_region_avail()[0]
         self._draw_document_toolbar(avail_w)
-        if self.category not in ("analysis", "correlation"):   # hardware pages only
+        if self.category not in ("analysis", "correlation", "rates"):   # hardware pages only
             im.spacing()
             self._draw_presets_row(avail_w)
             im.spacing()
@@ -500,6 +501,8 @@ class SettingsPanel:
             self._draw_analysis_settings()
         elif self.category == "correlation" and not self.source_mode:
             self._draw_analysis_settings("correlation_settings")
+        elif self.category == "rates" and not self.source_mode:
+            self._draw_analysis_settings("count_rate_settings")
         elif self.source_mode or self.category == "json":
             self._draw_json_editor(avail_w)
         elif not self._draw_device_settings(avail_w):

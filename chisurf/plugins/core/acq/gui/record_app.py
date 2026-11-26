@@ -45,6 +45,7 @@ from chisurf.plugins.core.acq.gui.record_test_mode import TestModeMixin
 from chisurf.plugins.core.acq.gui.record_calibration import CalibrationMixin
 from chisurf.plugins.core.acq.gui.record_people import SessionNamesMixin
 from chisurf.plugins.core.acq.gui.record_correlation import CorrelationSettingsMixin
+from chisurf.plugins.core.acq.gui.record_rates import CountRateSettingsMixin
 from chisurf.plugins.core.acq.gui.record_alignment import AlignmentMixin
 from chisurf.plugins.core.acq.gui.refreshed import holds_hardware
 from chisurf.plugins.core.acq.gui.record_survey import SurveyMixin, draw_survey_map
@@ -117,7 +118,7 @@ def _workspace(kind: str) -> list[Any]:
     return workspace_datasets(kind)
 
 
-class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, SurveyMixin, WindowCheckMixin,
+class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettingsMixin, AlignmentMixin, AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, SurveyMixin, WindowCheckMixin,
                   TestModeMixin, CalibrationMixin):
     """The state behind ``record.view.json``.
 
@@ -1446,6 +1447,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
             **session_options,
         )
         self.session.correlation_settings = self.correlation_settings()
+        self.session.rate_window_s = float(self.rate_window_s)
         self.session.burst_max_rate_hz = float(self.burst_max_rate_khz or 0.0) * 1e3 or None
         try:
             self.session.start()
@@ -1493,6 +1495,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
             trace_bin_s=float(self.trace_bin_ms) / 1e3,
         )
         self.session.correlation_settings = self.correlation_settings()
+        self.session.rate_window_s = float(self.rate_window_s)
         self.session.burst_max_rate_hz = float(self.burst_max_rate_khz or 0.0) * 1e3 or None
         try:
             self.session.start()
@@ -1679,14 +1682,14 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, AlignmentMixin, A
             rates = self._named_device_rates()
         if mean is not None:
             rates.append((tr('Mean recorded'), mean))
+        rates = self.filter_rates(rates)   # Settings: Count rates
         rows = []
         for channel, hz in rates:
             hz = float(hz)
             if not np.isfinite(hz) or hz < 0:
                 rows.append({'channel': channel, 'value': '—', 'unit': ''})
                 continue
-            divisor, unit = ((1e6, 'MHz') if hz >= 1e6 else
-                             (1e3, 'kHz') if hz >= 1e3 else (1., 'Hz'))
+            divisor, unit = self.rate_unit(hz)
             rows.append({'channel': channel, 'value': hz / divisor, 'unit': unit})
         return rows or [{'channel': tr('Not connected'), 'value': '—', 'unit': ''}]
 
@@ -4889,6 +4892,12 @@ class RecordApp(ImApp):
             "corr_n_casc",
             "corr_n_bins",
             "corr_save",
+            # the count rates (Settings: Count rates)
+            "rates_preset",
+            "rates_selected",
+            "rate_window_s",
+            "rates_unit",
+            "rates_in_bar",
             "fcs_n",
             "fcs_d_um2_per_s",
             "fcs_brightness_khz",

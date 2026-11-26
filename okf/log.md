@@ -1,5 +1,6 @@
 # Update Log
 
+- 2026-11-26 acq: Settings → Count rates, like the Correlation page -- a preset (every split / detectors and inputs / the unit's inputs) or a pick from a table of every rate the setup allows (click: listed or not), the span the rates average over (0.25-5 s, session.rate_window_s), the unit (auto or fixed) and the top bar (inputs / the pick / none). gui/record_rates.py (CountRateSettingsMixin); docs/guides/65_live_acquisition.md.
 - 2026-11-25 acq: trigger table -- the sync's and every used input's level, edge (Falling/Rising) and offset in one editable table (Settings > Sync & Inputs, and the device panel in Test mode), instead of one fold per input.
 - 2026-11-25 acq: count strip under the run bar (sync and every used detector, SymPhoTime's count display); Test mode's trace is the count rates over time with Set to mean (pinned dashed level, +/- % readout) for alignment.
 - 2026-11-25 acq: count strip moved into the run bar (compact cells, no row of its own; Guide/Help icon-only, Reset layout in Docks); PIE runs offer Proximity Ratio vs <t> G and r G/R vs <t> histograms (live.lifetime: a per-input second analyzer on the same photons).

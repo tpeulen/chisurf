@@ -18,6 +18,17 @@ here re-reads the photons it has already seen, so the display costs the same at
 minute 30 as at minute 1 (see
 {doc}`Streaming analysis </concepts/live_streaming_analysis>`).
 
+**What the count rates list is a setting**, like what the live correlator computes.
+**Settings → Count rates** has a preset (every split: the sync, each detector and its
+inputs, the PIE channels GG, GR, RG, RR and, with polarisation, per channel and
+polarisation; the detectors and their inputs; or the unit's inputs only) and a table of
+every rate the setup allows, where a click lists a rate or not. The same page sets the
+span the rates average over (the run's last 0.25–5 s; 1 s by default: short follows
+alignment, long is steadier), the unit (automatic, or fixed Hz, kHz or MHz so columns line
+up) and what the top bar shows (the sync and the setup's inputs from the unit's counters,
+the rates picked in the table, or none). The rates come from the photons the run already
+sorts, so the choice decides what is read, not what is computed at a cost.
+
 You do not need hardware to follow this guide: the **simulator** is a full
 confocal photon simulator — diffusion through a focus, FRET states, anisotropy,
 photophysics — and its records take the same path a device's do.

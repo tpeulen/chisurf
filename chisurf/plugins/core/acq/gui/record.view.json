@@ -2161,6 +2161,68 @@
           "description": "An integrated run (not Instrument setup) writes its correlation functions -- every curve computed -- beside the recording: <recording>.correlations.json (also when the photons go into the project's .cs.pto)."
         }
       ]
+    },
+    {
+      "type": "panel",
+      "title": "Count rates",
+      "dock": "count_rate_settings",
+      "description": "The count rates: which are listed (the Count rates dock) and shown in the top bar, the span they average over and their unit.",
+      "sections": [
+        {
+          "type": "choice",
+          "attr": "rates_preset",
+          "label": "Count rates",
+          "options_source": "rates_preset_options",
+          "call": "rates_preset_changed",
+          "description": "Every split: the sync, each detector and its inputs, the PIE channels (excitation x detection: GG, GR, RR) and, with polarisation, per channel and polarisation. The detectors and their inputs: without the PIE channels. The unit's inputs only: the sync and each input. A preset replaces a pick in the table below."
+        },
+        {
+          "type": "custom",
+          "key": "data_table",
+          "description": "Every count rate the setup allows. Click one to list it or not; a preset above starts again from its set. The rates come from the photons the run already sorts, so each is free to compute: this decides what is read.",
+          "options": {
+            "source": "rate_choice_rows",
+            "fit_rows": true,
+            "selection_note": false,
+            "selected_call": "toggle_rate_choice",
+            "activated_call": "toggle_rate_choice",
+            "highlight_attr": "selected",
+            "columns": [
+              {
+                "key": "shown",
+                "title": " ",
+                "width": 26
+              },
+              {
+                "key": "rate",
+                "title": "Count rate",
+                "width": 260
+              }
+            ]
+          }
+        },
+        {
+          "type": "choice",
+          "attr": "rate_window_s",
+          "label": "Averaged over",
+          "options_source": "rate_window_options",
+          "description": "The span the rates average over: the run's last seconds. Short: they follow fast changes (alignment) but scatter more; long: steadier numbers. Applies from the next run; between runs the unit's own counters are shown (about once a second)."
+        },
+        {
+          "type": "choice",
+          "attr": "rates_unit",
+          "label": "Unit",
+          "options_source": "rates_unit_options",
+          "description": "Automatic: Hz, kHz or MHz as fits each rate. A fixed unit lines the numbers up for comparing channels."
+        },
+        {
+          "type": "choice",
+          "attr": "rates_in_bar",
+          "label": "Top bar",
+          "options_source": "rates_in_bar_options",
+          "description": "The rates in the top bar: the sync and the setup's inputs (the unit's counters, also between runs), the rates picked in the table above, or none."
+        }
+      ]
     }
   ]
 }

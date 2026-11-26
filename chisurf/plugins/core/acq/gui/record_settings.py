@@ -767,7 +767,8 @@ class LaserSettingsMixin:
         for c in used or range(len(inputs)):
             name = names.get(c)
             out.append((f"{name} ({c + 1})" if name else f"Ch. {c + 1}", float(inputs[c])))
-        return out
+        bar = getattr(self, "bar_rates", None)   # Settings: Count rates -- inputs, the pick, none
+        return bar(out) if callable(bar) else out
 
     # -- alignment: count rates against a pinned mean (Test mode) ---------------------------------
     #: the span the mean is taken over (s): long enough to average the bursts out
