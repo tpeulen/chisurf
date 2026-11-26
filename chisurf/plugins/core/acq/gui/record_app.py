@@ -4089,6 +4089,13 @@ class RecordApp(ImApp):
             else:
                 tau_d_str = f"τ_D ≈ {tau_d_s * 1e3:.2f} ms"
 
+        if float(snap.get("correlation_thinned", 1.0)) < 1.0:
+            _short_line(f"⚡ {tr('Correlation thinned to {p:.0f} % of the photons (it keeps up; G(τ) unchanged, noisier)').format(p=100 * float(snap['correlation_thinned']))}",
+                        tr("At high count rates the correlator gets a random subset of the photons so "
+                           "it keeps up: the normalised curve and N are unchanged, only noisier; the "
+                           "count rates are scaled back. The recording has every photon. A longer "
+                           "shortest lag (Settings: Correlation) makes it cheaper."),
+                        _LIGHT_COLOURS["amber"])
         if snap.get("correlation_gaps"):
             _short_line(f"⚠ {tr('Correlation behind: {n} batches skipped (the recording has every photon)').format(n=snap['correlation_gaps'])}",
                         tr("The correlation runs beside the acquisition and never holds it up; when it "

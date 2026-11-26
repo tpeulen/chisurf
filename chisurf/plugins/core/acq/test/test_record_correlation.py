@@ -95,10 +95,10 @@ def test_the_correlation_never_holds_up_the_acquisition(monkeypatch):
     pushed = []
 
     class Slow(LiveCorrelations):
-        def push_np(self, macro, channel):
+        def push_np(self, macro, channel, weight=1.0):
             gate.wait(5)
             pushed.append(len(macro))
-            super().push_np(macro, channel)
+            super().push_np(macro, channel, weight)
 
     monkeypatch.setattr(fcs_mod, "LiveCorrelations", Slow)
     s = RecordSession.__new__(RecordSession)
@@ -115,7 +115,10 @@ def test_the_correlation_never_holds_up_the_acquisition(monkeypatch):
     gate.set()
     s.finish_correlations()
     assert len(pushed) == 40 - s.correlation_gaps     # every queued batch correlated
-    assert s._correlation_snapshot()["all"]["photons"] == 1000 * len(pushed)
+    # batches handed over while the worker was behind were thinned (a random subset) and count
+    # their photons scaled back: about 1000 each
+    got = s._correlation_snapshot()["all"]["photons"]
+    assert abs(got / (1000 * len(pushed)) - 1) < 0.05
 
 
 def test_the_legend_table_shows_every_curve_and_a_click_toggles_it(tmp_path, monkeypatch):
@@ -238,3 +241,27 @@ def test_laser_on_restarts_heads_a_restart_forgot(tmp_path, monkeypatch):
         assert own and all(st.oscillator.output_enabled[k] for k in own)
     finally:
         model.close()
+
+
+def test_a_correlator_behind_gets_a_random_subset_with_its_rate_scaled_back():
+    """Random thinning keeps the normalised curve and the count rate (scaled back)."""
+    import numpy as np
+    from chisurf.plugins.core.acq.live.fcs import LiveCorrelations
+    from chisurf.plugins.core.acq.live.setups import default_setup
+
+    clock, rng = 2.5e-8, np.random.default_rng(2)
+    n, span = 400_000, 1.0
+    macro = np.sort(rng.integers(0, int(span / clock), n)).astype(np.uint64)
+    ch = rng.integers(0, 4, n).astype(np.int8)
+    full = LiveCorrelations(clock, default_setup("pie", 4096), combinations="setup", min_lag_s=1e-6)
+    full.push_np(macro, ch)
+    pick = rng.random(n) < 0.25
+    thin = LiveCorrelations(clock, default_setup("pie", 4096), combinations="setup", min_lag_s=1e-6)
+    thin.push_np(macro[pick], ch[pick], weight=4.0)
+    for c in (full, thin):
+        c.flush()
+    a, b = full.snapshot(), thin.snapshot()
+    for key in a:
+        assert abs(b[key]["count_rate_hz"] / a[key]["count_rate_hz"] - 1) < 0.02
+        # uncorrelated photons: both curves flat at 0 within noise
+        assert abs(np.nanmean(b[key]["g"])) < 0.05

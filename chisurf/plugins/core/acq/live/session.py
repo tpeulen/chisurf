@@ -468,8 +468,21 @@ class RecordSession:
             self._corr_thread = threading.Thread(target=self._correlation_worker, daemon=True,
                                                  name="live-correlation")
             self._corr_thread.start()
+        # the worker behind (its queue filling): a random subset of the photons, not whole batches
+        # skipped -- random thinning keeps the normalised G(tau) (and N); every k-th photon would
+        # not (a dip at short lags). The curves' count rates are scaled back by the fraction kept.
+        backlog = self._corr_queue.qsize()
+        keep = 1.0 if backlog < 4 else 0.5 if backlog < 8 else 0.25 if backlog < 12 else 0.125
+        channel = np.asarray(channel)
+        if keep < 1.0:
+            rng = self.__dict__.setdefault("_corr_rng", np.random.default_rng())
+            pick = rng.random(len(macro)) < keep
+            macro, channel = macro[pick], channel[pick]
+            self.correlation_thinned = keep
+        else:
+            self.correlation_thinned = 1.0
         try:
-            self._corr_queue.put_nowait((np.array(macro, copy=True), np.array(channel, copy=True)))
+            self._corr_queue.put_nowait((np.array(macro, copy=True), np.array(channel, copy=True), keep))
         except queue.Full:
             self.correlation_gaps += 1
 
@@ -487,7 +500,7 @@ class RecordSession:
                 if item is None:
                     return
                 with self._corr_lock:
-                    self._correlate_now(*item)
+                    self._correlate_now(*item[:2], weight=1.0 / item[2] if len(item) > 2 else 1.0)
             except Exception:  # noqa: BLE001 - a correlation that fails leaves the run alone
                 pass
             finally:
@@ -509,8 +522,9 @@ class RecordSession:
         except Exception:  # noqa: BLE001 - a full queue at the timeout: the daemon thread stays
             pass
 
-    def _correlate_now(self, macro, channel) -> None:
-        """Feed the setup's live correlations (made on the first batch)."""
+    def _correlate_now(self, macro, channel, weight: float = 1.0) -> None:
+        """Feed the setup's live correlations (made on the first batch). *weight*: how many
+        photons each one stands for (a thinned batch)."""
         if self._correlations is None:
             from .fcs import LiveCorrelations
 
@@ -535,7 +549,7 @@ class RecordSession:
                 self._corr_start = first
         else:
             self._corr_held, self._corr_start = None, None
-        self._correlations.push_np(macro, channel)
+        self._correlations.push_np(macro, channel, weight=weight)
 
     def _correlation_snapshot(self) -> dict:
         if self._correlations is None:
@@ -978,6 +992,7 @@ class RecordSession:
                     # the setup's correlations beside any the analysis has (an FCS run's)
                     snap["correlations"] = {**corr, **(snap.get("correlations") or {})}
                 snap["correlation_gaps"] = int(getattr(self, "correlation_gaps", 0))
+                snap["correlation_thinned"] = float(getattr(self, "correlation_thinned", 1.0))
                 rate_hists, span = self._recent(RATE_WINDOW_S)
                 snap["channel_rate_hists"], snap["channel_rate_span_s"] = rate_hists, span
                 if self.analysis_restarts:

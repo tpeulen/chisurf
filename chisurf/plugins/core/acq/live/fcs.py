@@ -350,7 +350,9 @@ class LiveCorrelations:
         self._first: int | None = None
         self._last: int | None = None
 
-    def push_np(self, macro, channel) -> None:
+    def push_np(self, macro, channel, weight: float = 1.0) -> None:
+        """Add a batch; *weight*: how many photons each stands for (a randomly thinned batch:
+        the normalised curves are unchanged, the count rates are scaled back)."""
         macro = np.asarray(macro, dtype=np.uint64)
         if macro.size == 0:
             return
@@ -373,7 +375,7 @@ class LiveCorrelations:
                 if not sel.any():
                     continue
             m = macro if sel is None else macro[sel]
-            self.photons[key] += int(m.size)
+            self.photons[key] += int(round(m.size * weight))
             if b is None:
                 self._corr[key].push_np(m)
             else:
