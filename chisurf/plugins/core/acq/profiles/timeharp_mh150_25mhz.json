@@ -61,9 +61,11 @@
     ],
     "repetition_rate_hz": 25000000.0,
     "oscillator": {
-      "_comment": "The SOM 828's programme as read from the unit on 2026-11-24 (som_recorded), applied on every load: 50 MHz internal C / 2 = 25 MHz; output 1 triggers the SLM (its external trigger); sync on output 1, inverted. The SLM's own sync out triggers a second laser: Laser off disables output 1 (the SLM and its pass-through sync stop), the SOM's sync to the MultiHarp keeps running.",
+      "_comment": "The SOM 828's programme as read from the unit on 2026-11-24 (som_recorded), applied on every load: 50 MHz internal C / 2 = 25 MHz; pre-sync 0, sync mask 1 as recorded (the sync at 25.03 MHz then); output 1 triggers the SLM (its external trigger); sync on output 1, inverted. The SLM's own sync out triggers a second laser: Laser off disables output 1 (the SLM and its pass-through sync stop), the SOM's sync to the MultiHarp keeps running.",
       "base_hz": 50000000.0,
       "divider": 2,
+      "pre_sync": 0,
+      "sync_mask": 1,
       "burst_lengths": [1, 0, 0, 0, 0, 0, 0, 0],
       "output_enabled": [true, false, false, false, false, false, false, false],
       "sync_enabled": [true, false, false, false, false, false, false, false],

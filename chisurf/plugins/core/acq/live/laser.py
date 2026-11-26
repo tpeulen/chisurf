@@ -317,6 +317,17 @@ class LaserBackend(ABC):
             )
         )
 
+    def set_sync_timing(self, *, pre_sync: int | None = None, sync_mask: int | None = None) -> None:
+        """The oscillator's sync output timing: *pre_sync* pulses ahead of the sequence and
+        *sync_mask* (the SOM 828's MaskSync, "masked sequences"). Part of the programme a
+        settings file applies: a unit powered up with another mask gives a sync at a fraction
+        of the pulse rate (TimeHarp PC, 2026-11-26: 8.33 MHz at 25 MHz pulses)."""
+        self._require_open()
+        self._guarded(lambda: self._set_sync_timing(pre_sync, sync_mask))
+
+    def _set_sync_timing(self, pre_sync, sync_mask) -> None:
+        """A backend without these settings (no SOM, a simulator) keeps its sync as it is."""
+
     def oscillator_modes(self) -> list[tuple[float, str]]:
         """The base frequencies the oscillator offers ``(Hz, label)`` (Hz 0: an external
         trigger); empty when the backend has no choice of them."""
@@ -338,6 +349,9 @@ class LaserBackend(ABC):
                     sync_inverse=osc.get("sync_inverse"),
                     delays_ns=osc.get("delays_ns"),
                 )
+                if osc.get("pre_sync") is not None or osc.get("sync_mask") is not None:
+                    self.set_sync_timing(pre_sync=osc.get("pre_sync"),
+                                         sync_mask=osc.get("sync_mask"))
             for head in laser.get("heads") or []:
                 self.set_head(
                     int(head["slot"]),
@@ -661,6 +675,16 @@ class SepiaBackend(LaserBackend):
                 note = f"slot {slot}: no oscillator output to disable it; the soft lock switches all"
                 if note not in self._state.warnings:
                     self._state.warnings.append(note)
+
+    def _set_sync_timing(self, pre_sync, sync_mask) -> None:
+        s = self.device.settings()
+        values = {}
+        if pre_sync is not None and "som_presync" in s:
+            values["som_presync"] = int(pre_sync)
+        if sync_mask is not None and "som_masksync" in s:
+            values["som_masksync"] = int(sync_mask)
+        if values:
+            self.device.apply(values)
 
     def _set_oscillator(
         self, base_hz, divider, burst_lengths, output_enabled, sync_enabled, sync_inverse, delays_ns

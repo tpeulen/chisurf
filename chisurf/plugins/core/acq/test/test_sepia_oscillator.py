@@ -121,3 +121,23 @@ def test_the_native_driver_alone_still_refuses_an_oscillator(sepia):
     assert sepia.state().oscillator is None
     with pytest.raises(laser_mod.LaserError, match="Sepia2_Lib"):
         sepia.set_oscillator(divider=4)
+
+
+def test_a_settings_file_sets_the_sync_mask_too(sepia):
+    """A unit that powered up with another sync mask gives a sync on every n-th sequence only
+    (TimeHarp PC: 8.33 MHz at 25 MHz pulses); the file's mask and pre-sync are applied."""
+    sepia.device.values.update({"som_masksync": 3, "som_presync": 2})
+    sepia.apply({"oscillator": {"divider": 2, "pre_sync": 0, "sync_mask": 1}})
+    assert sepia.device.values["som_masksync"] == 1 and sepia.device.values["som_presync"] == 0
+    assert sepia.state().oscillator.sync_mask == 1
+
+
+def test_the_timeharp_profile_names_the_sync_mask():
+    import json
+    from pathlib import Path
+
+    doc = json.loads((Path(laser_mod.__file__).parents[1] / "profiles"
+                      / "timeharp_mh150_25mhz.json").read_text(encoding="utf-8"))
+    osc = doc["laser"]["oscillator"]
+    rec = doc["laser"]["som_recorded"]
+    assert (osc["pre_sync"], osc["sync_mask"]) == (rec["presync"], rec["masksync"])
