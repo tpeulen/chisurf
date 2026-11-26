@@ -216,3 +216,27 @@ def test_a_bh_run_also_writes_spc_and_set(tmp_path):
     assert len(spc) == len(ptu) > 1000
     assert np.array_equal(np.asarray(spc.macro_times), np.asarray(ptu.macro_times))
     assert np.array_equal(np.asarray(spc.routing_channels), np.asarray(ptu.routing_channels))
+
+
+@pytest.mark.skipif(not hasattr(getattr(devices, "phacq", None), "Device")
+                    or not hasattr(devices.phacq.Device, "read_events_columns"),
+                    reason="phacq without read_events_columns")
+def test_a_cpp_device_is_read_and_recorded_as_columns(tmp_path, monkeypatch):
+    """phacq's own drivers hand over columns (split in C++ without the GIL): the source takes
+    them and the recorder writes them with write_columns -- the same events as the packed path."""
+    def record(columns, name):
+        with monkeypatch.context() as m:
+            if not columns:
+                m.setattr(devices.DeviceSource, "_columns", property(lambda self: False))
+            source = devices.DeviceSource(_fake(duration_s=0.5, seed=11))
+            assert source._columns == columns
+            session = RecordSession(source, duration_s=0.5, ptu_path=tmp_path / name, name=name)
+            session.start()
+            result = session.wait(60)
+            assert result is not None and not session.error, session.error
+            return tttrlib.TTTR(str(result.ptu))
+    a, b = record(True, "cols.ptu"), record(False, "raw.ptu")
+    assert len(a) == len(b) > 1000
+    assert np.array_equal(a.macro_times, b.macro_times)
+    assert np.array_equal(a.micro_times, b.micro_times)
+    assert np.array_equal(a.routing_channels, b.routing_channels)

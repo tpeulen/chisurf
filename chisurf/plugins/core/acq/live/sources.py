@@ -86,6 +86,9 @@ class PhotonBatch:
     truth: np.ndarray | None = None
     raw: np.ndarray | None = None
     event: np.ndarray | None = None
+    #: the device's flag bits per event (phacq's ``flags``), when the source read columns
+    #: instead of packed records: what a recorder writes in place of ``raw``
+    flags: np.ndarray | None = None
 
     def photons(self) -> PhotonBatch:
         """The photons only (markers dropped) -- what a burst analysis takes."""
@@ -98,6 +101,8 @@ class PhotonBatch:
     def cut(self, n: int) -> None:
         """Keep the first *n* entries (the run's duration ended inside the batch)."""
         self.macro, self.micro, self.channel = self.macro[:n], self.micro[:n], self.channel[:n]
+        if self.flags is not None:
+            self.flags = self.flags[:n]
         if self.truth is not None:
             self.truth = self.truth[:n]
         if self.event is not None:

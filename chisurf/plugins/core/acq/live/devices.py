@@ -371,6 +371,41 @@ class DeviceSource(PhotonSource):
         return {"queued": 0, "dropped": int(self._gaps), "stalls": 0, "error": self._error,
                 "count_rates_hz": list(self.count_rates_hz)}
 
+    @property
+    def _columns(self) -> bool:
+        """Read phacq's columns (macro, micro, channel, flags split in C++ without the GIL)
+        instead of packed records split here in numpy with the GIL: for phacq's own C++
+        drivers. Not for a device implemented in Python (MHLib, snAPI: they override
+        read_events_raw; the columns would go through their per-event read_events), nor a
+        B&H card (its recorder also writes the .spc from the packed records)."""
+        dev = self.device
+        return (hasattr(dev, "read_events_columns")
+                and type(dev).read_events_raw is getattr(phacq.Device, "read_events_raw", None)
+                and getattr(dev, "phacq_driver", "") != "bh")
+
+    def _read_columns(self, timeout: float) -> PhotonBatch | None:
+        try:
+            macro, micro, channel, flags = self.device.read_events_columns(self.chunk_events)
+        except Exception as e:  # noqa: BLE001 - a device error ends the run, shown
+            self._error = str(e)
+            self._done.set()
+            return None
+        if not macro:
+            if not self.device.measuring():
+                self._done.set()
+            else:
+                time.sleep(min(0.005, max(0.0, timeout)))
+            return None
+        flags = np.frombuffer(flags, dtype=np.uint16)
+        self._gaps += int(np.count_nonzero(flags & phacq.kEventFlagOverflow))
+        return PhotonBatch(
+            np.frombuffer(macro, dtype=np.uint64),
+            np.frombuffer(micro, dtype=np.uint16),
+            np.frombuffer(channel, dtype=np.int8),
+            event=((flags & phacq.kEventFlagMarker) != 0).astype(np.int8),
+            flags=flags,
+        )
+
     def read(self, timeout: float = 0.2) -> PhotonBatch | None:
         """The next events, decoded (called by the session's worker thread only)."""
         if self._done.is_set():
@@ -381,6 +416,8 @@ class DeviceSource(PhotonSource):
                 self.count_rates_hz = [float(r) for r in self.device.count_rates()]
             except Exception:
                 pass  # a counter failure must not stop photon recording
+        if self._columns:
+            return self._read_columns(timeout)
         try:
             raw = self.device.read_events_raw(self.chunk_events)
         except Exception as e:  # noqa: BLE001 - a device error ends the run, shown
@@ -512,6 +549,10 @@ class _PtuRecorder:
         self.title = title
 
     def write(self, batch: PhotonBatch) -> bool:
+        if batch.raw is None and batch.flags is not None and len(batch.macro):
+            # the columns phacq read (write_columns encodes them without the GIL)
+            self.writer.write_columns(batch.macro, batch.micro, batch.channel, batch.flags)
+            return True
         if batch.raw is not None and len(batch.raw):
             # the array itself: write_raw takes any buffer and releases the GIL while it encodes;
             # tobytes() copied every batch first (16 bytes an event, ~100 MB/s at 6 MHz)

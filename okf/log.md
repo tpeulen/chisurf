@@ -37,6 +37,7 @@
 - 2026-11-26 acq: PTU writing -- the device recorder hands phacq's write_raw the event array (no tobytes copy of every batch, ~100 MB/s at 6 MHz); tttrlib's record encoders now write 64 KiB blocks instead of one fwrite per record (tttrlib e0351e65d: 47 -> 9-11 ns/event, byte-identical), the simulator and replay recordings' writer. Benchmarked on the TimeHarp PC at 6 MHz: neither writer holds the GIL.
 - 2026-11-26 acq: the running trace coarsens itself -- at most 2000 bins in its window (a finer setting is coarsened to it), 10x above the smFRET limit for readability (the photons are decimated there), never 100x.
 - 2026-11-26 acq: stopping a run no longer waits for its recording's sha256 -- the photons dataset (hash for the link + reader: 0.9 + 1.5 s for 362 MB on the TimeHarp PC) is built on a thread; the window closes the shutters and saves the correlations at once and registers the run when the dataset is ready ('Finishing'); no new run until then.
+- 2026-11-26 acq: a phacq C++ device (the MultiHarp through UsbDk, the fake) is read as columns (read_events_columns: split in C++ without the GIL) and recorded with PtuWriter.write_columns; Python-implemented devices (MHLib, snAPI) and B&H cards keep the packed path (libphacq 'read and write events as columns').
 ## 2026-11-24
 
 - PRD-163 Phase 2: the Distribution page draws with emtk.implot (PDA residual pair via ResidualPlot; quality box via emtk's new implot.drag_text, 9069079). Also committed a dormant fix: PDA fit-level distributions were never listed (getattr(fit, 'fit')).

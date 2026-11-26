@@ -429,6 +429,7 @@ def test_model_poll_surfaces_recording_failures_and_no_verdict(tmp_path, image, 
     if failure == 'close':
         session._writer = FailingWriter()
     session._run()
+    session._dataset_done.wait(30)   # the recording's dataset is built in the background
     assert session.result.qc['level'] == 'grey'
     assert session.snapshot()['qc']['level'] == 'grey'
     model = RecordModel(output_dir=tmp_path)
