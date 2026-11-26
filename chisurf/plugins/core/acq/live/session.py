@@ -221,6 +221,8 @@ class RecordSession:
         self.burst_pauses: list[list] = []
         self._rate_acc = [0, None]   # photons, first tick of the current rate step
         self._trace_user = (float(trace_window_s), float(trace_bin_s))
+        if self.trace is not None and self._trace_coarsening() != 1.0:   # a long window, fine bins
+            self.trace.configure(float(trace_window_s), float(trace_bin_s) * self._trace_coarsening())
         self._analysis = None
         self._last_snapshot = self.analyzer.snapshot()
         self._stop = threading.Event()
@@ -316,13 +318,20 @@ class RecordSession:
         elapsed = (int(last) - int(first)) * clock if first is not None and last is not None else 0.0
         self.analysis_restarts.append(round(float(elapsed), 3))
 
+    #: the most bins the trace keeps in its window: what a plot can show (the bins are drawn
+    #: per pixel column anyway); a finer setting is coarsened to it
+    TRACE_DRAW_BINS = 2000
+
     def _trace_coarsening(self) -> float:
-        """How much coarser the trace's bins are than set: 1, 10 above the smFRET limit, 100
-        above ten times it -- fewer bins to fill and draw while the rate is high."""
+        """How much coarser the trace's bins are than set, chosen automatically: 10x above the
+        smFRET limit (the photons are decimated there, so this is for readability, not cost),
+        and in any case coarse enough that the window holds at most TRACE_DRAW_BINS bins."""
         limit = self.burst_max_rate_hz
-        if not self.bursts_paused or not limit:
-            return 1.0
-        return 100.0 if self.detected_rate_hz > 10.0 * limit else 10.0
+        factor = 10.0 if (self.bursts_paused and limit) else 1.0
+        window, bin_s = getattr(self, "_trace_user", (1.0, 1e-3))
+        while bin_s > 0 and window / (bin_s * factor) > self.TRACE_DRAW_BINS:
+            factor *= 2.0
+        return factor
 
     def _watch_rate(self, macro) -> None:
         """The detected rate over steps of RATE_STEP_S; across the smFRET limit the burst

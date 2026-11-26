@@ -53,3 +53,15 @@ def test_above_the_limit_the_displays_take_every_kth_photon_counted_k_times():
     total = sum(int(h.sum()) for h in session._channel_decays.values())
     assert abs(total - 6 * n) / (6 * n) < 0.01           # the decays' scale is kept
     assert abs(int(session._per_second.sum()) - 6 * n) / (6 * n) < 0.01
+
+
+def test_the_trace_coarsens_itself_to_what_a_plot_can_show():
+    """A window of many fine bins is coarsened to at most TRACE_DRAW_BINS; above the smFRET
+    limit 10x (readability: the photons are decimated there anyway), never 100x."""
+    src = SimulatedPieSource((Population(0.5, 0.5, 2.0),), duration_s=None, realtime=False, seed=3)
+    s = RecordSession(src, duration_s=1.0, trace_window_s=60.0, trace_bin_s=1e-3)
+    assert s.trace.n_bins <= RecordSession.TRACE_DRAW_BINS
+    s.set_trace(1.0, 1e-3)
+    assert s._trace_coarsening() == 1.0
+    s.burst_max_rate_hz, s.bursts_paused, s.detected_rate_hz = 5e5, True, 50e6   # 100x the limit
+    assert s._trace_coarsening() == 10.0
