@@ -513,7 +513,9 @@ class _PtuRecorder:
 
     def write(self, batch: PhotonBatch) -> bool:
         if batch.raw is not None and len(batch.raw):
-            raw = np.ascontiguousarray(batch.raw).tobytes()
+            # the array itself: write_raw takes any buffer and releases the GIL while it encodes;
+            # tobytes() copied every batch first (16 bytes an event, ~100 MB/s at 6 MHz)
+            raw = np.ascontiguousarray(batch.raw)
             self.writer.write_raw(raw)
             if self.spc is not None:
                 self.spc[0].write_raw(raw)
