@@ -191,13 +191,27 @@ class LaserBackend(ABC):
         return self._open
 
     # -- state ---------------------------------------------------------------------------------
+    #: how long a read state is reused (s): the window asks several times a frame (laser cards,
+    #: power control), and a read is a device query (Sepia: through its library) or, simulated,
+    #: a deep copy (~1 ms a frame); every change made through this object clears it at once
+    STATE_TTL_S = 0.1
+    _state_at: float = -1e9
+
     def state(self) -> LaserState:
         self._require_open()
-        self._state = self._read_state()
+        now = time.monotonic()
+        if now - self._state_at >= self.STATE_TTL_S:
+            self._state = self._read_state()
+            self._state_at = now
         return self._state
+
+    def _state_changed(self) -> None:
+        """The next state() reads the device again (after anything set through this object)."""
+        self._state_at = -1e9
 
     def laser_off(self) -> None:
         """Block all emission. Never raises."""
+        self._state_changed()
         with contextlib.suppress(Exception):
             if self._open:
                 self._set_emission(False)
@@ -373,6 +387,7 @@ class LaserBackend(ABC):
             raise LaserError("the laser is not open")
 
     def _guarded(self, op) -> None:
+        self._state_changed()
         try:
             op()
         except Exception as e:

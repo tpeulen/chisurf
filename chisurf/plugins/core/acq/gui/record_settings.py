@@ -381,6 +381,8 @@ class LaserSettingsMixin:
         if not changed:
             return
         notes = devices.apply_settings(dev, changed)
+        # written past the Laser object, straight to its device: its cached state is stale
+        getattr(self.laser, "_state_changed", lambda: None)()
         if notes:
             self.laser_text, self.laser_detail = tr("The laser refused"), "; ".join(notes)
             self._laser_form_from_device()
