@@ -707,6 +707,12 @@ class SepiaBackend(LaserBackend):
         if divider is not None:
             values["som_divider"] = int(divider)
         if burst_lengths is not None:
+            # The SOM 828 takes a sequence only when it differs from the one it reports: after a
+            # power-up the TimeHarp PC's ran three pulses per sequence (sync at a third of the
+            # pulse rate) while it read back [1, 0, ...], and writing [1, 0, ...] changed
+            # nothing (2026-11-26). Another sequence first makes it load the one asked for.
+            first = int(burst_lengths[0])
+            self.device.apply({"som_burst_length_1": first + 1 if first < 16777215 else first - 1})
             values.update({f"som_burst_length_{k + 1}": int(n) for k, n in enumerate(burst_lengths)})
         if output_enabled is not None:
             values["som_output_enable"] = sum(1 << k for k, on in enumerate(output_enabled) if on)

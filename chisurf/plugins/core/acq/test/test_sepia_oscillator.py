@@ -141,3 +141,13 @@ def test_the_timeharp_profile_names_the_sync_mask():
     osc = doc["laser"]["oscillator"]
     rec = doc["laser"]["som_recorded"]
     assert (osc["pre_sync"], osc["sync_mask"]) == (rec["presync"], rec["masksync"])
+
+
+def test_the_sequence_is_written_even_when_the_unit_reports_it(sepia):
+    """The SOM 828 ignores a sequence equal to the one it reports (a stale sequence after a
+    power-up stays): another one goes first, then the one asked for."""
+    sepia.device.applied.clear()
+    sepia.set_oscillator(burst_lengths=[1, 0, 0, 0, 0, 0, 0, 0])
+    firsts = [a["som_burst_length_1"] for a in sepia.device.applied if "som_burst_length_1" in a]
+    assert firsts[0] != 1 and firsts[-1] == 1
+    assert sepia.device.values["som_burst_length_1"] == 1
