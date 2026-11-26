@@ -356,23 +356,39 @@ class LiveCorrelations:
             return
         if self._coarse > 1:
             macro = macro // np.uint64(self._coarse)
-        ch = np.asarray(channel, dtype=np.int64)
+        ch = np.asarray(channel)
         if self._first is None:
             self._first = int(macro[0])
         self._last = int(macro[-1])
+        # channel lookup tables, not np.isin: a table lookup per photon instead of a sort per
+        # curve -- this part holds the GIL (the window's thread waits on it), tttrlib does not
+        top = int(ch.max()) + 1 if ch.size else 1
+        index = np.clip(ch, 0, None)
         for key, (a, b) in self.defs.items():
             if key == "all":
-                sel = np.ones(macro.size, bool)
+                sel, in_a = None, None
             else:
-                sel = np.isin(ch, a) | (np.isin(ch, b) if b else False)
-            if not sel.any():
-                continue
-            m = macro[sel]
+                in_a = self._lut(a, top)[index]
+                sel = in_a | self._lut(b, top)[index] if b else in_a
+                if not sel.any():
+                    continue
+            m = macro if sel is None else macro[sel]
             self.photons[key] += int(m.size)
             if b is None:
                 self._corr[key].push_np(m)
             else:
-                self._corr[key].push_np(m, channels=np.where(np.isin(ch[sel], a), 0, 1).astype(np.int32))
+                self._corr[key].push_np(m, channels=np.where(in_a[sel], 0, 1).astype(np.int32))
+
+    def _lut(self, channels, top: int) -> np.ndarray:
+        """*channels* as a lookup table over routing channels 0..top-1, kept between batches."""
+        key = tuple(int(c) for c in channels)
+        luts = self.__dict__.setdefault("_luts", {})
+        lut = luts.get(key)
+        if lut is None or len(lut) < top:
+            lut = np.zeros(max(top, max(key, default=-1) + 1, 1), bool)
+            lut[[c for c in key if c >= 0]] = True
+            luts[key] = lut
+        return lut
 
     def flush(self) -> None:
         for c in self._corr.values():
