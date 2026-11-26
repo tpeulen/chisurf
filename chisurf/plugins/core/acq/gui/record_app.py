@@ -3592,12 +3592,17 @@ class RecordApp(ImApp):
     # -- the count strip ---------------------------------------------------------------------------
     def _count_strip(self, right: float) -> None:
         """SymPhoTime's count display, in the run bar: the sync and each detector the setup
-        uses, right-aligned before the mode indicator *right* (px); the cells that do not fit
-        are left out from the end. No row of its own: it takes no height from the docks."""
+        uses, right-aligned before the mode indicator *right* (px). The cells are the setup's
+        inputs for the whole session, never fewer because a rate is low or its number short:
+        every value has the width of the widest one (``888.8k``), right-aligned in it, so the
+        strip neither drops a channel nor jitters as the counts change. Short of room it
+        tightens, then shrinks its font; only past that a cell at the end is left out -- by the
+        room alone. No row of its own: it takes no height from the docks."""
         rates = self.model.strip_rates()
         if not rates:
             return
         grey = (0.62, 0.62, 0.62, 1.0)
+        value_w = im.calc_text_size("888.8k")[0]
         cells = []
         for k, (name, hz) in enumerate(rates):
             head = name.split(" ", 1)[0]
@@ -3605,26 +3610,41 @@ class RecordApp(ImApp):
                       and name != "Sync" and not name.startswith("Ch.")
                       else (0.92, 0.92, 0.92, 1.0))
             short = name.split(" (", 1)[0]          # "GVH (1)" -> "GVH"; the tooltip has both
-            value = _compact_rate(hz)
-            cells.append((short, value, colour,
-                          im.calc_text_size(short)[0] + 4.0 + im.calc_text_size(value)[0] + 12.0,
+            cells.append((short, _compact_rate(hz), colour, im.calc_text_size(short)[0],
                           f"{name}: {_rate_text(hz)}"))
         im.same_line()   # after the bar's last item, on its line
         start = im.get_cursor_pos_x() + 12.0
-        while cells and start + sum(c[3] for c in cells) > right:
+
+        def width(cs, gap, inner, scale):
+            return sum((c[3] + inner + value_w) * scale + gap for c in cs)
+
+        gap, inner, scale = 12.0, 4.0, 1.0
+        for gap, inner, scale in ((12.0, 4.0, 1.0), (8.0, 3.0, 1.0), (6.0, 2.0, 0.85),
+                                  (4.0, 2.0, 0.75)):
+            if start + width(cells, gap, inner, scale) <= right:
+                break
+        while cells and start + width(cells, gap, inner, scale) > right:
             cells.pop()
         if not cells:
             return
-        im.set_cursor_pos_x(max(start, right - sum(c[3] for c in cells)))
-        for k, (name, value, colour, _w, tip) in enumerate(cells):
+        if scale != 1.0:
+            im.push_font_scale(scale)
+        x = max(start, right - width(cells, gap, inner, scale))
+        for k, (name, value, colour, name_w, tip) in enumerate(cells):
             if k:
-                im.same_line(0.0, 12.0)
+                im.same_line()
+            im.set_cursor_pos_x(x)
             im.align_text_to_frame_padding()   # level with the bar's framed buttons
             im.text_colored(grey, name)
-            im.same_line(0.0, 4.0)
+            vx = x + (name_w + inner + value_w) * scale - im.calc_text_size(value)[0]
+            im.same_line()
+            im.set_cursor_pos_x(vx)            # right-aligned in its fixed width
             im.align_text_to_frame_padding()
             im.text_colored(colour, value)
             im.set_item_tooltip(tip)
+            x += (name_w + inner + value_w) * scale + gap
+        if scale != 1.0:
+            im.pop_font_scale()
         self.form.rects["count_strip"] = im.get_current_context().get_item_rect()
 
     # -- the run bar -------------------------------------------------------------------------------

@@ -76,3 +76,27 @@ def test_a_run_averages_over_the_chosen_span_and_the_page_shows(tmp_path, monkey
         assert any("Count rate" in t for t in ui.strings())
     finally:
         app.close()
+
+
+def test_the_top_bar_keeps_its_channels_whatever_the_counts(tmp_path, monkeypatch):
+    """The strip's cells are the setup's inputs: a low rate (a short number) or a high one
+    never makes a channel come or go, and the strip's width does not change with them."""
+    hermetic_env(tmp_path, monkeypatch)
+    model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
+    app = RecordApp(model)
+    names = ["Sync", "GVH (1)", "RVH (2)", "RVV (3)", "GVV (4)"]
+    try:
+        for size in ((1500, 950), (1150, 950)):
+            ui = Driver(app, size)
+            seen = []
+            for values in ((25e6, 3, 0, 1, 2), (25e6, 980e3, 1.2e3, 640, 99.9e3)):
+                model.strip_rates = lambda v=values: list(zip(names, v))
+                ui.draw(3)
+                shown = [n.split(" (")[0] for n in names if n.split(" (")[0] in ui.strings()]
+                seen.append((tuple(shown), app.form.rects["count_strip"]))
+            assert seen[0][0] == seen[1][0] and len(seen[0][0]) == len(names), (size, seen)
+            # the values are right-aligned in a fixed width: the strip's right edge stays
+            edges = [r[0] + r[2] for _, r in seen]
+            assert abs(edges[0] - edges[1]) < 1.0
+    finally:
+        app.close()
