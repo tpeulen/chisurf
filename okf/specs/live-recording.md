@@ -21,6 +21,34 @@ must add. Where CMC's bundle documents something, this page links it instead of 
 
 **2026-11-24, timeharp PC (MultiHarp 150 8N serial 0000000 + Sepia II): measuring.**
 Open front, in order:
+-3. **Native MultiHarp and high-rate performance (2026-11-26) -- open front first:**
+   1. *Switch PhAcq to phacq's own MultiHarp driver* on the timeharp PC: set
+      `PHACQ_PICOQUANT=native` in `C:\phacq\Acquisition.cmd`. Ready: UsbDk 1.0.22 installed
+      (libphacq `docs/windows-usbdk.md`), libphacq 72a35f9 deployed; with the profile applied
+      the native path and MHLib give ChiSurf the same clocks (sync 8.334 MHz, macro 120 ns,
+      80 ps, 1500 micro channels -- the native driver double-counted the divider before
+      72a35f9), MHLib reopens the unit after phacq closes it. Before switching: one real T3
+      run with light, natively and through MHLib, compared (only dark counts were recorded).
+      Traps: without `PHACQ_PICOQUANT=native` "picoquant" *is* MHLib on Windows, so a "native"
+      test silently measures MHLib; after a release the unit re-enumerates for 1-3 s.
+   2. *Window frames* (profile: `cProfile` of `app.draw(QuadPainter(), ...)` + `vertices()`,
+      simulated run, 30 fps pacing): 25.5 ms median profiled after the heatmap-run cache and
+      the laser-state cache; the rest is emtk per-plot overhead (three plots for the E-S
+      histogram, ~6 ms) and the view_form grids (~6.7 ms). Not tried yet: caching laid-out
+      forms/plot chrome in emtk. Text is already lru-cached (grapheme); a per-string cache does
+      not pay. The profiler sees only the main thread: cumulative times of plot items land in
+      end_plot, not in the caller.
+   3. *Measured per-event costs on the timeharp PC (6 MHz)*: tttrlib PTU stream writer 6.9
+      ns/event (was ~60; 256 KiB blocks 6.2), phacq PtuWriter 6 ns (was 20), native read
+      ~40-50 ns process CPU (user ~25, kernel ~12-23 through UsbDk; columns API no measurable
+      gain in CPU, less GIL), correlator 45 % of a core for 4 curves at 5 us shortest lag.
+      MHLib's Python T3 decode was 61 ns/event with the GIL: the reason to leave it.
+   4. *Laser rate*: after the laser driver was restarted the sync runs at 8.33 MHz, not the
+      profile's 25 MHz; loading the TimeHarp profile writes its SOM programme (50 MHz / 2).
+   5. *Rollback copies* on the timeharp PC: `C:\phacq\backup\` (phacq package before the
+      writer/column changes, tttrlib 0.27.0 as installed with its wheel, replaced sources).
+      Pre-existing timeharp test failures (17, both tttrlib builds): missing Leica sample
+      file, camera, attached device, photon-MLE calibration, file-dialog tests.
 -2. **Standard mode's daily references (2026-11-25, done; verify on hardware):** the user mode
    formerly "Simple" is titled **Standard** (id still `simple`); **Guided mode is removed** (its
    wizard UI deleted; `live/guided_analysis.py` and the guided-session branch of
