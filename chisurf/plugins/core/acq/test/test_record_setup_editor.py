@@ -1,6 +1,7 @@
-"""The Record tool's *Detector setup* window: the detector-setup editor on the setup the run reads.
+"""The Record tool's *Detector setup*: a page of the Settings, the detector-setup editor on the
+setup the run reads.
 
-Opened from the Acquisition panel (so in Simple mode too), it starts on the setup in use (here
+Opened from the Acquisition panel's button (so in Simple mode too) or the Settings' list, it starts on the setup in use (here
 the timeharp profile's: PIE, G on inputs 3+0, R on 2+1) and every edit becomes that setup.
 No hardware is involved: the profile's experiment section is taken, its device and laser not.
 """
@@ -23,7 +24,7 @@ def _timeharp_experiment() -> dict:
     return settings_file.load(path)["experiment"]
 
 
-def test_the_detector_setup_window_edits_the_setup_the_run_reads(tmp_path, monkeypatch):
+def test_the_detector_setup_page_edits_the_setup_the_run_reads(tmp_path, monkeypatch):
     hermetic_env(tmp_path, monkeypatch)
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     model.ui_mode = "advanced"   # Detector setup...: not in Simple
@@ -37,7 +38,8 @@ def test_the_detector_setup_window_edits_the_setup_the_run_reads(tmp_path, monke
         ui.draw(2)
         ui.click("edit_setup")
         ui.draw(3)
-        assert app.setup_editor.is_open
+        assert app.setup_editor.is_open and app.settings_panel.category == "setup"
+        assert any("Detector setup" in t for t in ui.strings())   # the Settings' own entry
         shown = app.setup_editor.editor.model
         dets = shown.get_settings()["detectors"]
         assert sorted(dets["G|G"]["chs"]) == [0, 3] and sorted(dets["R|G"]["chs"]) == [1, 2]

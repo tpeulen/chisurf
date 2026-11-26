@@ -1,14 +1,17 @@
-"""The Record tool's *Detector setup* window: the detector-setup editor on the setup the run reads.
+"""The Record tool's *Detector setup*: a page of the Settings, the detector-setup editor on the
+setup the run reads.
 
 The editor is ChiSurf's own (:class:`chisurf.emtk.channel_definition.ChannelDefinitionWidget`,
 the one the micro-time histogram and the Settings hub host): detectors and their routing
-channels, polarisation pairs, the PIE windows. Every edit becomes the Record tool's setup at
-once (:data:`~chisurf.plugins.core.acq.gui.record_settings.SETTINGS_SETUP`), so the next run and
+channels, polarisation pairs, the PIE windows. It is a page of the Settings (*Detector setup*,
+beside Burst search and Correlation), not a window of its own; the *Detector setup…* buttons
+(Acquisition, Burst search) open that page. Every edit becomes the Record tool's setup at once
+(:data:`~chisurf.plugins.core.acq.gui.record_settings.SETTINGS_SETUP`), so the next run and
 *Save as…* use it; the editor's own *Save* keeps it in the detector-setup library, where the
 Experiment setup lists it as "Setup: <name>" and Burst Analysis finds it.
 
-The window opens with the setup in use (from the loaded settings, or the library row chosen);
-when that changes outside the editor (another settings file loaded), the editor follows.
+The page shows the setup in use (from the loaded settings, or the library row chosen); when
+that changes outside the editor (another settings file loaded), the editor follows.
 """
 
 from __future__ import annotations
@@ -26,19 +29,26 @@ def _text(setup: dict | None) -> str:
 
 
 class SetupEditorWindow:
-    """The *Detector setup* window of a Record app (opened by its model's ``edit_setup``)."""
+    """The *Detector setup* page of a Record app's Settings (opened by its model's
+    ``edit_setup``; drawn by the Settings panel through :meth:`draw_page`)."""
+
+    #: the Settings page it is drawn on
+    CATEGORY = "setup"
 
     def __init__(self, app: Any) -> None:
         self.app = app
-        self.window = None
         self.editor = None
         #: the setup last loaded into, or sent by, the editor (as JSON): an outside change differs
         self._seen: str | None = None
         self._loading = False
+        self._frame: tuple | None = None
+        #: drawn this frame / the frame before (the page is showing)
+        self._drawn = self._was_drawn = False
 
     @property
     def is_open(self) -> bool:
-        return self.window is not None and self.window.open
+        """The page is showing (drawn in the last frame)."""
+        return self._drawn or self._was_drawn
 
     def current_setup(self) -> dict | None:
         """The setup the Record tool reads now; ``None`` for the type's default."""
@@ -52,13 +62,13 @@ class SetupEditorWindow:
         return None
 
     def show(self) -> None:
-        from emtk.dialog_window import DialogWindow
-
-        if self.window is None:
-            self.window = DialogWindow(tr("Detector setup"), size=(980.0, 700.0),
-                                       key="record_setup", modal=False)
+        """Open the Settings on the Detector setup page."""
+        self.app.open_settings()
+        panel = getattr(self.app, "settings_panel", None)
+        if panel is not None:
+            panel.category = self.CATEGORY
+            panel.source_mode = False
         self._follow(force=True)
-        self.window.show()
 
     def _follow(self, force: bool = False) -> None:
         setup = self.current_setup()
@@ -89,20 +99,20 @@ class SetupEditorWindow:
         m.setup_address = SETTINGS_SETUP
         self._seen = _text(m.settings_setup)
 
+    def draw_page(self) -> None:
+        """The editor, in the Settings' content pane (the Detector setup page)."""
+        self._follow()
+        self.editor.draw()
+        self._drawn = True
+
     def draw(self, frame: tuple) -> None:
-        """Open on request, and draw the window while it is open."""
+        """Every frame, after the docks: open the page on request, and the editor's dialogs
+        (file choosers, confirmations) over the whole window while the page shows."""
         m = self.app.model
+        self._frame = frame
         if getattr(m, "setup_editor_requested", False):
             m.setup_editor_requested = False
             self.show()
-        if not self.is_open:
-            return
-        self._follow()
-        pressed = self.window.begin(frame)
-        try:
-            self.editor.draw()
-        finally:
-            self.window.end()
-        self.editor.draw_dialogs(frame)
-        if pressed == "close":
-            self.window.hide()
+        if self._drawn and self.editor is not None:
+            self.editor.draw_dialogs(frame)
+        self._was_drawn, self._drawn = self._drawn, False

@@ -18,6 +18,12 @@ here re-reads the photons it has already seen, so the display costs the same at
 minute 30 as at minute 1 (see
 {doc}`Streaming analysis </concepts/live_streaming_analysis>`).
 
+**The detector setup is a page of the Settings** (*Detector setup*, first in the list):
+which routing channels are which detector, the polarisation pairs and the PIE windows -- the
+setup the run, the burst search and the count rates read. The *Detector setup…* buttons
+(Acquisition, Burst search) open that page; the editor's *Save* keeps the setup in the
+library.
+
 **What the count rates list is a setting**, like what the live correlator computes.
 **Settings → Count rates** has a preset (every split: the sync, each detector and its
 inputs, the PIE channels GG, GR, RG, RR and, with polarisation, per channel and

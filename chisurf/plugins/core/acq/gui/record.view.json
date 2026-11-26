@@ -61,7 +61,7 @@
               "action": "edit_setup",
               "label": "Detector setup…",
               "icon": "🔢",
-              "description": "Set up the detector setup the run reads: which routing channels are which detector (G, R, polarisation pairs) and the PIE windows (prompt, delayed), giving the GG, GR, RG and RR channels. Edits apply to the next run and go into Save as…; the editor's Save keeps the setup in the library (listed under Experiment setup)."
+              "description": "Opens the Settings on its Detector setup page, the setup the run reads: which routing channels are which detector (G, R, polarisation pairs) and the PIE windows (prompt, delayed), giving the GG, GR, RG and RR channels. Edits apply to the next run and go into Save as…; the editor's Save keeps the setup in the library (listed under Experiment setup)."
             }
           ]
         },
@@ -851,7 +851,7 @@
             {
               "label": "Detector setup…",
               "action": "edit_setup",
-              "description": "Edit the setup in use: detectors and their routing channels, polarisation pairs, PIE windows. Edits apply to the next run; the editor's Save keeps it in the library."
+              "description": "Opens the Settings on its Detector setup page: the setup in use -- detectors and their routing channels, polarisation pairs, PIE windows. Edits apply to the next run; the editor's Save keeps it in the library."
             },
             {
               "label": "From a measurement…",
