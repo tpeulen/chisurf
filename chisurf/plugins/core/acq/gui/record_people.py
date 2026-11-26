@@ -24,11 +24,23 @@ class SessionNamesMixin:
         return Path(self.output_dir) / NAMES_FILE
 
     def _names(self) -> dict:
+        """The names file, read again only when it changed (the Session panel asks every
+        frame: a disk read per frame showed in the instrument PC's frame times)."""
+        path = self._names_path()
         try:
-            doc = json.loads(self._names_path().read_text(encoding="utf-8"))
+            stamp = (str(path), path.stat().st_mtime_ns)
+        except OSError:
+            return {}
+        cached = self.__dict__.get("_names_cache")
+        if cached is not None and cached[0] == stamp:
+            return dict(cached[1])
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return {}
-        return doc if isinstance(doc, dict) else {}
+        doc = doc if isinstance(doc, dict) else {}
+        self.__dict__["_names_cache"] = (stamp, doc)
+        return dict(doc)
 
     def _remember(self, kind: str, value) -> None:
         name = str(value or "").strip()

@@ -543,8 +543,17 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         return True
 
     def apply_device_settings(self, dev, exp: Experiment) -> None:
-        """Send every device setting the panel holds to *dev* (before a run)."""
-        notes = devices.apply_settings(dev, self.device_values)
+        """Send the device settings the panel holds to *dev* (before a run): those that differ
+        from what the unit reports holding. Sending all of them took 0.8 s on the TimeHarp PC
+        (about 50 USB commands to the MultiHarp), with the window frozen at every Start; the
+        unit's own report is what it holds (phacq's drivers write their defaults when they
+        initialise a unit), so an unchanged setting needs no command."""
+        try:
+            held = dict(dev.settings())
+        except Exception:  # noqa: BLE001 - no report: send them all
+            held = {}
+        changed = {k: v for k, v in self.device_values.items() if not _same_setting(held.get(k), v)}
+        notes = devices.apply_settings(dev, changed) if changed else []
         if notes:
             raise RuntimeError("; ".join(notes))
         self._device_sent = dict(self.device_values)
@@ -2356,6 +2365,16 @@ def overall_mean_khz(snap: dict | None) -> float | None:
     n = min(np.asarray(a).size for a in counts.values())
     total = sum(float(np.asarray(a, dtype=float)[:n].sum()) for a in counts.values())
     return total / (n * width) / 1e3
+
+
+def _same_setting(held, value) -> bool:
+    """Whether a device already holds *value* (numbers compared as numbers: 5000 is 5000.0)."""
+    if held is None:
+        return False
+    try:
+        return abs(float(held) - float(value)) <= 1e-9 * max(1.0, abs(float(value)))
+    except (TypeError, ValueError):
+        return held == value
 
 
 def _compact_rate(hz: float) -> str:
