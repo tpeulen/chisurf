@@ -131,7 +131,17 @@ def test_table_plot_and_colour_are_separate_controls(tmp_path, monkeypatch):
                           "phase": None, "colour": (0, 1, 0, 1), "sign": 1, "counts": []}]}
     assert m.recoloured_trace(trace)["streams"][0]["colour"] == blue
     m.edit_rate_cell(rows["GG"], "colour", "")
-    assert m.curve_colour("GG", (0, 0, 0, 1)) == (0, 0, 0, 1)      # back to the plot's own
+    assert m.colour_name("GG") == "light green"                    # back to its default
+    # every row shows the colour it is drawn in -- never an empty cell
+    rows = {r["id"]: r for r in m.rate_choice_rows()}
+    assert all(r["colour"] for r in rows.values())
+    assert (rows["GVV"]["colour"], rows["GVH"]["colour"], rows["GR"]["colour"],
+            rows["RR"]["colour"], rows["Sync"]["colour"]) == (
+        "light green", "dark green", "light red", "magenta", "white")
+    # the trace's own streams are drawn in those defaults (DA = GR: light red)
+    trace = {"streams": [{"name": "DA (FRET, donor exc.)", "channels": (2, 1), "window": (0, 200),
+                          "phase": None, "colour": (1, 0, 0, 1), "sign": -1, "counts": []}]}
+    assert m.recoloured_trace(trace)["streams"][0]["colour"] == m.curve_colour("GR", None)
 
 
 def test_the_fcs_curves_take_a_colour_too(tmp_path, monkeypatch):
@@ -140,6 +150,7 @@ def test_the_fcs_curves_take_a_colour_too(tmp_path, monkeypatch):
     rows = {r["id"]: r for r in m.corr_choice_rows()}
     key = next(k for k in rows if "×" in k)
     default = m.correlation_colour(key, 0)
+    assert all(r["colour"] for r in rows.values())                  # every curve shows its colour
     m.edit_corr_cell(rows[key], "colour", "magenta")
     assert m.correlation_colour(key, 0) != default
     assert m.correlation_swatch(key, 0) != m.correlation_swatch("other", 0)

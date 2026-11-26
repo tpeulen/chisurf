@@ -138,11 +138,10 @@ class CountRateSettingsMixin(CurveColoursMixin):
         running trace (Plot; not the sync nor the mean: they are no photons of their own) and
         its colour -- the page's table."""
         chosen, plotted = self.chosen_rates(), self.plotted_rates()
-        colours = self.curve_colours or {}
         plottable = {d[0] for d in self._rate_definitions()}
         return [{"id": n, "rate": n, "table": n in chosen,
                  "plot": (n in plotted) if n in plottable else "",
-                 "colour": colours.get(n, ""), "selected": False}
+                 "colour": self.colour_name(n) or "", "selected": False}
                 for n in self.available_rates()]
 
     def rate_cell_editable(self, record, key) -> bool:
@@ -197,9 +196,22 @@ class CountRateSettingsMixin(CurveColoursMixin):
                 streams.append(TraceStream(name, tuple(chs), sign, colour, window=window))
         return streams or None
 
+    def rate_default_colour(self, name: str) -> str | None:
+        """A count rate's default palette colour (None for a name that is no rate): by its
+        detection, darker for perpendicular; RR magenta (the trace's AA); the sync and the
+        mean white."""
+        from chisurf.plugins.core.acq.gui.curve_colours import NAMED
+
+        if name in (tr("Sync"), tr("Mean recorded")):
+            return "white"
+        if name not in {d[0] for d in self._rate_definitions()}:
+            return None
+        hexes = {v: k for k, v in NAMED.items()}
+        return hexes.get(_default_rate_colour(name, NAMED["slate"]), "slate")
+
     def recoloured_trace(self, trace: dict | None) -> dict | None:
         """The running trace's snapshot, each stream in the colour of the rate it is (DD: GG)."""
-        if not trace or not self.curve_colours:
+        if not trace:
             return trace
         out = dict(trace)
         streams = []

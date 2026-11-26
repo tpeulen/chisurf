@@ -30,9 +30,8 @@ def hex_rgba(colour: str) -> tuple[float, float, float, float]:
 
 
 def colour_choices() -> list[dict]:
-    """The palette as a table cell's choices: ``""`` (the plot's own) and every name."""
-    return [{"value": "", "label": tr("(the plot's)")}] + [{"value": n, "label": tr(n)}
-                                                          for n in NAMED]
+    """The palette as a table cell's choices: every name."""
+    return [{"value": n, "label": tr(n)} for n in NAMED]
 
 
 def colour_backgrounds() -> dict[str, str]:
@@ -46,18 +45,35 @@ class CurveColoursMixin:
     #: curve name -> palette name (only the colours set by the user)
     curve_colours: dict | None = None
 
-    def curve_colour(self, name: str, default):
-        """*name*'s colour as RGBA: the one set for it, else *default* (an RGBA tuple or a
-        ``#rrggbb`` string)."""
+    def default_colour_name(self, name: str) -> str | None:
+        """The palette colour a curve has when none is set: a count rate's (by its detection,
+        :meth:`rate_default_colour`), else an FCS curve's (by its place among the setup's
+        correlations, :meth:`correlation_default_colour`); None for another curve."""
+        for hook in ("rate_default_colour", "correlation_default_colour"):
+            fn = getattr(self, hook, None)
+            found = fn(str(name)) if callable(fn) else None
+            if found in NAMED:
+                return found
+        return None
+
+    def colour_name(self, name: str) -> str | None:
+        """The palette colour *name* is drawn in: the one set for it, else its default."""
         chosen = (self.curve_colours or {}).get(str(name))
+        return chosen if chosen in NAMED else self.default_colour_name(name)
+
+    def curve_colour(self, name: str, default):
+        """*name*'s colour as RGBA: the one set for it, else its default from the palette,
+        else *default* (an RGBA tuple or a ``#rrggbb`` string) for a curve the tables do not
+        list."""
+        chosen = self.colour_name(name)
         if chosen in NAMED:
             return hex_rgba(NAMED[chosen])
         return hex_rgba(default) if isinstance(default, str) else default
 
     def set_curve_colour(self, name: str, colour: str) -> None:
-        """Set *name*'s colour (a palette name); ``""`` gives it back to its plot."""
+        """Set *name*'s colour (a palette name); its default (or ``""``) clears the setting."""
         colours = dict(self.curve_colours or {})
-        if colour in NAMED:
+        if colour in NAMED and colour != self.default_colour_name(name):
             colours[str(name)] = colour
         else:
             colours.pop(str(name), None)

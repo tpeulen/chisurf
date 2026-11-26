@@ -2116,7 +2116,7 @@
                                   {"key": "computed", "title": "Compute", "width": 70,
                                    "tooltip": "Computed by the live correlator from the next run"},
                                   {"key": "colour", "title": "Colour", "width": 130,
-                                   "choices": [{"value": "", "label": "(the plot's)"}, {"value": "blue", "label": "blue"}, {"value": "green", "label": "green"}, {"value": "red", "label": "red"}, {"value": "amber", "label": "amber"}, {"value": "violet", "label": "violet"}, {"value": "teal", "label": "teal"}, {"value": "pink", "label": "pink"}, {"value": "olive", "label": "olive"}, {"value": "orange", "label": "orange"}, {"value": "slate", "label": "slate"}, {"value": "khaki", "label": "khaki"}, {"value": "indigo", "label": "indigo"}, {"value": "jade", "label": "jade"}, {"value": "silver", "label": "silver"}, {"value": "light green", "label": "light green"}, {"value": "dark green", "label": "dark green"}, {"value": "light red", "label": "light red"}, {"value": "dark red", "label": "dark red"}, {"value": "magenta", "label": "magenta"}, {"value": "yellow", "label": "yellow"}, {"value": "white", "label": "white"}],
+                                   "choices": [{"value": "blue", "label": "blue"}, {"value": "green", "label": "green"}, {"value": "red", "label": "red"}, {"value": "amber", "label": "amber"}, {"value": "violet", "label": "violet"}, {"value": "teal", "label": "teal"}, {"value": "pink", "label": "pink"}, {"value": "olive", "label": "olive"}, {"value": "orange", "label": "orange"}, {"value": "slate", "label": "slate"}, {"value": "khaki", "label": "khaki"}, {"value": "indigo", "label": "indigo"}, {"value": "jade", "label": "jade"}, {"value": "silver", "label": "silver"}, {"value": "light green", "label": "light green"}, {"value": "dark green", "label": "dark green"}, {"value": "light red", "label": "light red"}, {"value": "dark red", "label": "dark red"}, {"value": "magenta", "label": "magenta"}, {"value": "yellow", "label": "yellow"}, {"value": "white", "label": "white"}],
                                    "background": {"blue": "#4c9be8", "green": "#3fbf5a", "red": "#e8564c", "amber": "#f2b134", "violet": "#a66de0", "teal": "#2ec4c4", "pink": "#e86fb0", "olive": "#9bbf3f", "orange": "#e88a3c", "slate": "#8a9bb0", "khaki": "#c9c94c", "indigo": "#6d7de0", "jade": "#3fbf9b", "silver": "#d0d0d0", "light green": "#4dd959", "dark green": "#1a8033", "light red": "#f24d40", "dark red": "#99261f", "magenta": "#bf40bf", "yellow": "#f2cc33", "white": "#f0f0f0"},
                                    "tooltip": "The curve's colour in the FCS plot and its legend"}]}
         },
@@ -2216,10 +2216,6 @@
                 "title": "Colour",
                 "width": 130,
                 "choices": [
-                  {
-                    "value": "",
-                    "label": "(the plot's)"
-                  },
                   {
                     "value": "blue",
                     "label": "blue"

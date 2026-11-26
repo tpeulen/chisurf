@@ -96,10 +96,31 @@ class CorrelationSettingsMixin:
         every = list(LiveCorrelations(1e-8, setup, combinations="all").defs)
         chosen = set(self.corr_selected if self.corr_selected is not None else
                      LiveCorrelations(1e-8, setup, combinations=self.corr_combinations).defs)
-        colours = getattr(self, "curve_colours", None) or {}
         return [{"id": k, "curve": k if k != "all" else tr("All (combined)"),
-                 "computed": k in chosen, "colour": colours.get(k, ""), "selected": k in chosen}
+                 "computed": k in chosen, "colour": self.colour_name(k) or "",
+                 "selected": k in chosen}
                 for k in every]
+
+    def _every_correlation(self) -> list[str]:
+        """Every correlation the setup allows, in order (cached per setup): an FCS curve's
+        default colour is the palette's at its place here, whichever are computed."""
+        from chisurf.plugins.core.acq.live.fcs import LiveCorrelations
+
+        setup = self._setup_for_correlations()
+        key = json.dumps(setup, sort_keys=True, default=str)
+        cache = self.__dict__.get("_corr_every")
+        if cache is None or cache[0] != key:
+            cache = self.__dict__["_corr_every"] = (
+                key, list(LiveCorrelations(1e-8, setup, combinations="all").defs))
+        return cache[1]
+
+    def correlation_default_colour(self, key: str) -> str | None:
+        from chisurf.plugins.core.acq.gui.curve_colours import NAMED
+
+        every = self._every_correlation()
+        if key not in every:
+            return None
+        return list(NAMED)[every.index(key) % len(PALETTE)]
 
     def edit_corr_cell(self, record, key, value) -> None:
         """A cell of the Correlation page's table: computed or not, the curve's colour."""
@@ -113,20 +134,18 @@ class CorrelationSettingsMixin:
             self.set_curve_colour(name, str(value or ""))
 
     def correlation_colour(self, key: str, index: int):
-        """An FCS curve's colour (RGBA): the one set for it (Settings: Correlation), else the
-        palette's by its place."""
-        default = PALETTE[index % len(PALETTE)]
-        pick = getattr(self, "curve_colour", None)
-        return pick(key, default) if callable(pick) else hex_rgba(default)
+        """An FCS curve's colour (RGBA): the one set for it (Settings: Correlation), else its
+        default (the palette's at its place among the setup's correlations)."""
+        return self.curve_colour(key, PALETTE[index % len(PALETTE)])
 
     def correlation_swatch(self, key: str, index: int) -> str:
         """The legend's swatch cell for a shown curve: invisible text the table's background
-        map fills with the curve's colour (:func:`swatch_key` of its palette entry)."""
+        map fills with the curve's colour (one key per palette colour, after :func:`swatch_key`'s)."""
         from chisurf.plugins.core.acq.gui.curve_colours import NAMED
 
-        chosen = (getattr(self, "curve_colours", None) or {}).get(key)
-        if chosen in NAMED:
-            return " " * (len(PALETTE) + list(NAMED).index(chosen) + 1)
+        name = self.colour_name(key)
+        if name in NAMED:
+            return " " * (len(PALETTE) + list(NAMED).index(name) + 1)
         return swatch_key(index)
 
     def toggle_correlation_choice(self, row) -> None:
