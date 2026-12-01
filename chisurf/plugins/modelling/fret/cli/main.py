@@ -248,7 +248,7 @@ def evaluate_cmd(fps, pdb, pdb_dir, top, traj, output, input_type, av_backend):
     "--method",
     default=None,
     type=click.Choice(["olga", "sites", "network"]),
-    help="IMP.bff's design_fret_network: olga (pair greedy), sites (site greedy, "
+    help="IMP.bff's design_probe_network: olga (pair greedy), sites (site greedy, "
     "homo-oligomers) or network (weighted terms). Unset: the evaluator pipeline.",
 )
 @click.option(

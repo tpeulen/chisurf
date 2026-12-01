@@ -118,7 +118,7 @@ class PairSelectRequest(BaseModel):
     max_pairs: int = 3
     err: float = 5.0
     av_backend: str = "auto"
-    #: Set: IMP.bff's design_fret_network -- "olga", "sites" or "network".
+    #: Set: IMP.bff's design_probe_network -- "olga", "sites" or "network".
     method: str | None = None
     measure: str = "E"
     options: dict[str, Any] = {}

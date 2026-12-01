@@ -1,4 +1,4 @@
-"""Pair selection through IMP.bff's design_fret_network: the window's run,
+"""Pair selection through IMP.bff's design_probe_network: the window's run,
 the CLI and the REST endpoint reach the same selectors (olga, sites, network)."""
 
 from __future__ import annotations
@@ -10,8 +10,8 @@ import numpy as np
 import pytest
 
 bff = pytest.importorskip("IMP.bff")
-if not hasattr(bff, "design_fret_network"):
-    pytest.skip("IMP.bff without design_fret_network", allow_module_level=True)
+if not hasattr(bff, "design_probe_network"):
+    pytest.skip("IMP.bff without design_probe_network", allow_module_level=True)
 
 DOOR = pathlib.Path.home() / "dev" / "imp.bff" / "test" / "input" / "av_structure_door"
 PDB, FPS = DOOR / "t4l_3gun.pdb", DOOR / "t4l_network.fps.json"

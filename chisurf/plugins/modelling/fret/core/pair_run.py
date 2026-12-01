@@ -51,14 +51,14 @@ class PairParams:
     stride: int = 1
     rmsd_selection: str = "name CA"
     #: With an FPS JSON and the AV backend the run is IMP.bff's
-    #: ``design_fret_network``: ``olga`` (Olga's pair greedy), ``sites``
+    #: ``design_probe_network``: ``olga`` (Olga's pair greedy), ``sites``
     #: (greedy over labelling sites, homo-oligomers) or ``network``
     #: (resolution, labelling, confidence, benefit and kinetics terms).
     method: str = "olga"
     #: What is predicted per frame: ``E`` (AV-averaged <E>), ``Emp``,
     #: ``RDAMean``, ``RDAMeanE`` or ``Rmp``.
     measure: str = "E"
-    #: Further ``design_fret_network`` options as JSON (weights, label_scores, ...).
+    #: Further ``design_probe_network`` options as JSON (weights, label_scores, ...).
     options_json: str = ""
 
 
@@ -70,7 +70,7 @@ class PairResult:
     selected: np.ndarray
     decay: np.ndarray
     warnings: list[str] = field(default_factory=list)
-    #: IMP.bff's FRETNetworkDesign when the run was IMP.bff's (term losses, the plan as fps.json).
+    #: IMP.bff's ProbeNetworkDesign when the run was IMP.bff's (term losses, the plan as fps.json).
     design: object | None = None
 
     def rows(self) -> list[tuple[int, str, float]]:
@@ -105,7 +105,7 @@ def load_trajectory(params: PairParams) -> md.Trajectory:
 
 
 def design_options(params: PairParams) -> dict:
-    """The ``design_fret_network`` options a :class:`PairParams` says."""
+    """The ``design_probe_network`` options a :class:`PairParams` says."""
     import json  # noqa: PLC0415
 
     options = {"method": params.method, "measure": params.measure, "error": float(params.err),
@@ -118,13 +118,13 @@ def design_options(params: PairParams) -> dict:
 
 
 def _design_with_bff(params: PairParams, fps_path: Path) -> PairResult | None:
-    """IMP.bff's FRET-network design on the files as given; None when they are not
+    """IMP.bff's probe-network design on the files as given; None when they are not
     files it reads (an MDTraj-only format), so the caller takes the old path."""
     import json  # noqa: PLC0415
 
     import IMP.bff as bff  # noqa: PLC0415
 
-    if not hasattr(bff, "design_fret_network"):
+    if not hasattr(bff, "design_probe_network"):
         return None
     traj, top = Path(params.trajectory.strip()), params.topology.strip()
     if not params.trajectory.strip() or not traj.exists():
@@ -139,7 +139,7 @@ def _design_with_bff(params: PairParams, fps_path: Path) -> PairResult | None:
     text = fps_path.read_text(encoding="utf-8")
     if len(json.loads(text).get("Positions") or {}) < 2:
         raise ValueError("fps.json did not yield at least 2 valid labeling positions")
-    d = bff.design_fret_network(text, structures, trajectory,
+    d = bff.design_probe_network(text, structures, trajectory,
                                 json.dumps(design_options(params)))
     names = list(d.get_pair_names())
     selected = np.asarray(d.get_selected(), dtype=int)
