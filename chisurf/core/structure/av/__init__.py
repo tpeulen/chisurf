@@ -107,8 +107,12 @@ def av_defaults() -> dict:
         ),
         "simulation_grid_resolution": IMP.bff.AV_DEFAULT_SIMULATION_GRID_RESOLUTION,
         # How the linker is routed: "fps" (FPS's own search, the 3-voxel cube
-        # hop from every node) or "fast" (the hop out of the seed only).
-        "link_search": str(IMP.bff.AV_DEFAULT_LINK_SEARCH),
+        # hop from every node) or "fast" (the hop out of the seed only). The
+        # process default: IMP_BFF_AV_LINK_SEARCH, else IMP.bff's "fast"
+        # (read here, when the defaults are built, so the variable applies).
+        "link_search": str(IMP.bff.av_default_link_search()
+                           if hasattr(IMP.bff, "av_default_link_search")
+                           else IMP.bff.AV_DEFAULT_LINK_SEARCH),
         # The allowed sphere around the attachment atom, on by default: FPS's
         # 2.25 A at the default width; ``linker_initial_sphere`` is the same
         # sphere in linker widths (FPS's rule, 0.5 W, for any other width).

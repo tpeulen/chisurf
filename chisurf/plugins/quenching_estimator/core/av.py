@@ -61,8 +61,11 @@ def av_defaults() -> dict:
         ),
         "simulation_grid_resolution": float(IMP.bff.AV_DEFAULT_SIMULATION_GRID_RESOLUTION),
         # "fps": FPS's link search (the 3-voxel cube hop from every node);
-        # "fast": the hop out of the seed only, then the 74 stencil.
-        "link_search": str(IMP.bff.AV_DEFAULT_LINK_SEARCH),
+        # "fast": the hop out of the seed only, then the 74 stencil. The
+        # process default: IMP_BFF_AV_LINK_SEARCH, else IMP.bff's "fast".
+        "link_search": str(IMP.bff.av_default_link_search()
+                           if hasattr(IMP.bff, "av_default_link_search")
+                           else IMP.bff.AV_DEFAULT_LINK_SEARCH),
         # the allowed sphere, on by default at FPS's 2.25 A
         "allowed_sphere_radius": float(IMP.bff.AV_DEFAULT_ALLOWED_SPHERE),
         # the one factor on IMP's radii that matches FPS's obstacle set
