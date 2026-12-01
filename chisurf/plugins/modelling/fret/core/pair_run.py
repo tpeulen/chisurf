@@ -50,6 +50,16 @@ class PairParams:
     unique_only: bool = True
     stride: int = 1
     rmsd_selection: str = "name CA"
+    #: With an FPS JSON and the AV backend the run is IMP.bff's
+    #: ``design_fret_network``: ``olga`` (Olga's pair greedy), ``sites``
+    #: (greedy over labelling sites, homo-oligomers) or ``network``
+    #: (resolution, labelling, confidence, benefit and kinetics terms).
+    method: str = "olga"
+    #: What is predicted per frame: ``E`` (AV-averaged <E>), ``Emp``,
+    #: ``RDAMean``, ``RDAMeanE`` or ``Rmp``.
+    measure: str = "E"
+    #: Further ``design_fret_network`` options as JSON (weights, label_scores, ...).
+    options_json: str = ""
 
 
 @dataclass
@@ -60,6 +70,8 @@ class PairResult:
     selected: np.ndarray
     decay: np.ndarray
     warnings: list[str] = field(default_factory=list)
+    #: IMP.bff's FRETNetworkDesign when the run was IMP.bff's (term losses, the plan as fps.json).
+    design: object | None = None
 
     def rows(self) -> list[tuple[int, str, float]]:
         """``(number, pair, <<RMSD>>)`` per chosen pair, in the order they were added."""
@@ -92,14 +104,70 @@ def load_trajectory(params: PairParams) -> md.Trajectory:
     return md.load(str(traj_path), stride=stride)
 
 
+def design_options(params: PairParams) -> dict:
+    """The ``design_fret_network`` options a :class:`PairParams` says."""
+    import json  # noqa: PLC0415
+
+    options = {"method": params.method, "measure": params.measure, "error": float(params.err),
+               "max_pairs": int(params.max_pairs), "unique_only": bool(params.unique_only),
+               "stride": int(params.stride), "n_samples": int(params.av_samples),
+               "forster_radius": float(params.r0)}
+    if params.options_json.strip():
+        options.update(json.loads(params.options_json))
+    return options
+
+
+def _design_with_bff(params: PairParams, fps_path: Path) -> PairResult | None:
+    """IMP.bff's FRET-network design on the files as given; None when they are not
+    files it reads (an MDTraj-only format), so the caller takes the old path."""
+    import json  # noqa: PLC0415
+
+    import IMP.bff as bff  # noqa: PLC0415
+
+    if not hasattr(bff, "design_fret_network"):
+        return None
+    traj, top = Path(params.trajectory.strip()), params.topology.strip()
+    if not params.trajectory.strip() or not traj.exists():
+        raise ValueError("Trajectory file does not exist")
+    suffix = traj.suffix.lower()
+    if suffix in (".pdb", ".ent"):
+        structures, trajectory = [str(traj)], ""
+    elif suffix in (".dcd", ".xtc") and top and Path(top).exists():
+        structures, trajectory = [top], str(traj)
+    else:
+        return None
+    text = fps_path.read_text(encoding="utf-8")
+    if len(json.loads(text).get("Positions") or {}) < 2:
+        raise ValueError("fps.json did not yield at least 2 valid labeling positions")
+    d = bff.design_fret_network(text, structures, trajectory,
+                                json.dumps(design_options(params)))
+    names = list(d.get_pair_names())
+    selected = np.asarray(d.get_selected(), dtype=int)
+    decay = np.asarray(d.get_expected_rmsd(), dtype=float)
+    if params.method == "sites" or len(d.get_selected_sites()):
+        # one decay value per site; a pair takes the value of the step that
+        # chose the second of its sites
+        step = {int(site): k for k, site in enumerate(d.get_selected_sites())}
+        p1, p2 = d.get_pair_position1(), d.get_pair_position2()
+        decay = np.array([decay[max(step[p1[c]], step[p2[c]])] for c in selected], dtype=float)
+    return PairResult(names, selected, decay, list(d.get_notes()), design=d)
+
+
 def run_pair_selection(
     params: PairParams, warn: Callable[[str, str], None] | None = None
 ) -> PairResult:
     """Run the selection; *warn(title, text)* hears of the AV backend falling back to attachment-atom distances."""
     warnings: list[str] = []
-    traj = load_trajectory(params)
     fps_text = params.fps_json.strip()
     fps_path = Path(fps_text) if fps_text else None
+    if fps_path is not None and fps_path.exists() and params.use_av:
+        designed = _design_with_bff(params, fps_path)
+        if designed is not None:
+            return designed
+    if params.method != "olga" or params.measure != "E":
+        raise ValueError(f"method {params.method!r} / measure {params.measure!r} need an FPS JSON, the AV "
+                         "backend and a PDB, multi-model PDB, DCD or XTC trajectory")
+    traj = load_trajectory(params)
     default_r0 = float(params.r0)
     if fps_path is not None and fps_path.exists():
         fps = load_fps_json(fps_path)
@@ -160,4 +228,5 @@ def run_pair_selection(
     return PairResult(list(pair_names), selected, decay, warnings)
 
 
-__all__ = ["ATTACHMENT_ATOMS", "PairParams", "PairResult", "load_trajectory", "run_pair_selection"]
+__all__ = ["ATTACHMENT_ATOMS", "PairParams", "PairResult", "design_options", "load_trajectory",
+           "run_pair_selection"]

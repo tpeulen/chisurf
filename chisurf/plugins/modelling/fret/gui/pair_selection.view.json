@@ -41,6 +41,13 @@
       "type": "panel", "title": "Selection", "n_col": 1, "collapsible": true,
       "description": "How the informative pairs are chosen.",
       "sections": [
+        {"type": "choice", "attr": "method", "label": "Method", "options": ["olga", "sites", "network"], "style": "combo",
+         "labels": ["Olga: greedy over pairs", "Sites: greedy over labelling sites", "Network: weighted terms"],
+         "description": "How the pairs are chosen (IMP.bff design_fret_network; needs an FPS JSON and the AV backend). Olga: the pair that most lowers the expected RMSD, one at a time (Dimura et al.). Sites: labelling sites one at a time, every pair the chosen sites imply measured (homo-oligomers). Network: resolution plus the terms set under Options (labelling, confidence, benefit, kinetics)."},
+        {"type": "choice", "attr": "measure", "label": "Measure", "options": ["E", "Emp", "RDAMean", "RDAMeanE", "Rmp"], "style": "combo",
+         "description": "What is predicted per frame: E the AV-averaged efficiency (Olga), Emp the efficiency at the mean-position distance, or a distance (RDAMean, RDAMeanE, Rmp; the error is then in Angstrom)."},
+        {"type": "value", "attr": "options_json", "label": "Options (JSON)", "kind": "str",
+         "description": "Further design_fret_network options, e.g. {\"weights\": {\"resolution\": 1, \"confidence\": 0.5}, \"min_confidence\": 70}."},
         {"type": "value", "attr": "max_pairs", "label": "Max pairs", "kind": "int", "minimum": 1, "maximum": 999,
          "description": "How many pairs to choose."},
         {"type": "value", "attr": "err", "label": "Expected E error", "kind": "float", "decimals": 4, "minimum": 0.0001,

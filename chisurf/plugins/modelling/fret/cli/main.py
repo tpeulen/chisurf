@@ -244,10 +244,51 @@ def evaluate_cmd(fps, pdb, pdb_dir, top, traj, output, input_type, av_backend):
     type=click.Choice(["auto", "labellib", "imp-bff"]),
     help="Accessible Volume backend.",
 )
+@click.option(
+    "--method",
+    default=None,
+    type=click.Choice(["olga", "sites", "network"]),
+    help="IMP.bff's design_fret_network: olga (pair greedy), sites (site greedy, "
+    "homo-oligomers) or network (weighted terms). Unset: the evaluator pipeline.",
+)
+@click.option(
+    "--measure",
+    default="E",
+    type=click.Choice(["E", "Emp", "RDAMean", "RDAMeanE", "Rmp"]),
+    help="With --method: what is predicted per frame (err is in its units).",
+)
+@click.option("--options", "options_json", default="", help="With --method: further options as JSON.")
+@click.option("--plan", default="", help="With --method: write the chosen network as an fps.json.")
 def select_pairs_cmd(
-    fps: str, pdb_dir: str, output: str, max_pairs: int, err: float, av_backend: str
+    fps: str,
+    pdb_dir: str,
+    output: str,
+    max_pairs: int,
+    err: float,
+    av_backend: str,
+    method: str | None,
+    measure: str,
+    options_json: str,
+    plan: str,
 ):
     """Run informative pair selection on ensemble."""
+    if method is not None:
+        import json
+
+        options = {"method": method, "measure": measure, "error": err, "max_pairs": max_pairs}
+        if options_json:
+            options.update(json.loads(options_json))
+        names, decay, initial, design = pair_selection.design_from_pdb_dir(fps, pdb_dir, options)
+        if method == "sites":
+            names = [design.get_position_names()[s] for s in design.get_selected_sites()]
+        pair_selection.write_pair_selection_report(names, decay, initial, output)
+        if plan:
+            with open(plan, "w", encoding="utf-8") as fh:
+                fh.write(design.get_fps_json())
+        for note in design.get_notes():
+            click.echo(note)
+        click.echo(f"Pair selection complete ({method}). Saved decay report to {output}")
+        return
     av.select_backend(av_backend)
     positions, distances, _, _ = io.read_fps_json(fps)
 

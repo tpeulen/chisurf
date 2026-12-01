@@ -118,6 +118,11 @@ class PairSelectRequest(BaseModel):
     max_pairs: int = 3
     err: float = 5.0
     av_backend: str = "auto"
+    #: Set: IMP.bff's design_fret_network -- "olga", "sites" or "network".
+    method: str | None = None
+    measure: str = "E"
+    options: dict[str, Any] = {}
+    output_plan: str = ""
 
 
 @router.get("/info-backends", response_model=BackendInfoResponse)
@@ -319,6 +324,35 @@ def run_pair_select(req: PairSelectRequest) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail=f"PDB directory not found: {req.pdb_dir}")
     if not os.path.exists(req.fps_path):
         raise HTTPException(status_code=404, detail=f"labeling.fps.json not found: {req.fps_path}")
+
+    if req.method is not None:
+        try:
+            options = {"method": req.method, "measure": req.measure, "error": req.err,
+                       "max_pairs": req.max_pairs, **req.options}
+            names, decay, initial, design = pair_selection.design_from_pdb_dir(
+                req.fps_path, req.pdb_dir, options
+            )
+            sites = [design.get_position_names()[s] for s in design.get_selected_sites()]
+            pair_selection.write_pair_selection_report(
+                sites if req.method == "sites" else names, decay, initial, req.output_report
+            )
+            if req.output_plan:
+                with open(req.output_plan, "w", encoding="utf-8") as fh:
+                    fh.write(design.get_fps_json())
+            return {
+                "status": "success",
+                "method": req.method,
+                "selected_pairs": names,
+                "selected_sites": sites,
+                "expected_rmsd": [float(v) for v in decay],
+                "initial_rmsd": initial,
+                "term_names": list(design.get_term_names()),
+                "notes": list(design.get_notes()),
+                "output_report": req.output_report,
+                "output_plan": req.output_plan,
+            }
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=str(e))
 
     try:
         positions, distances, _, _ = io.read_fps_json(req.fps_path)

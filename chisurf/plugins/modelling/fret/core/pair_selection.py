@@ -300,3 +300,41 @@ def compute_efficiency_matrix_from_evaluators_trajectory(
         effs[:, p_idx] = storage.results[ev.name]
 
     return effs, pair_names
+
+
+def design_from_pdb_dir(
+    fps_path: str,
+    pdb_dir: str,
+    options: dict | None = None,
+    pattern: str = "*.pdb",
+):
+    """IMP.bff's FRET-network design over a directory of PDB files.
+
+    Every model of every file (sorted by name) is a frame. ``options`` are
+    ``IMP.bff.design_fret_network``'s (``method`` olga/sites/network,
+    ``measure``, ``error``, ``max_pairs``, ``weights``, ...).
+
+    Returns
+    -------
+    selected_names : list of str
+        The chosen pairs, in the order they were added.
+    decay : numpy.ndarray
+        Expected RMSD after each step (per site for ``method="sites"``).
+    initial_rmsd : float
+        Expected RMSD before any measurement.
+    design : IMP.bff.FRETNetworkDesign
+        Everything else: predictions, RMSD matrix, term losses, the plan as fps.json.
+    """
+    import json
+
+    import IMP.bff as bff
+
+    paths = sorted(glob.glob(os.path.join(pdb_dir, pattern)))
+    if not paths:
+        raise ValueError(f"no {pattern} in {pdb_dir}")
+    with open(fps_path, encoding="utf-8") as fh:
+        text = fh.read()
+    d = bff.design_fret_network(text, paths, "", json.dumps(options or {}))
+    names = list(d.get_pair_names())
+    selected = [names[i] for i in d.get_selected()]
+    return selected, np.asarray(d.get_expected_rmsd(), float), float(d.get_initial_rmsd()), d
