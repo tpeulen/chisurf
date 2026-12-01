@@ -59,7 +59,9 @@ def ready(inputs, size=(1200, 800), **fields):
 
 def run_and_wait(ui):
     ui.click("run")
-    assert ui.app.session.running or ui.app.session.rows
+    # started: still running, done, or already failed (a bad input fails fast)
+    s = ui.app.session
+    assert s.running or s.rows or s.status_error
     assert ui.app.session.wait(120)
     return ui.draw(3)
 
