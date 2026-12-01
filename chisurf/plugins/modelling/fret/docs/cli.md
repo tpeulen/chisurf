@@ -86,3 +86,13 @@ python -m chisurf.plugins.modelling.fret select-pairs \
     --output select_report.txt \
     --max-pairs 5
 ```
+
+The selection is IMP.bff's `design_probe_network`. `--method network` (the
+default) is `ProbeNetworkSelection`: Olga's expected RMSD plus the terms given
+in `--options` (labelling scores, model confidence, pair benefit, kinetics).
+`--method olga` is Olga's pair greedy (Dimura et al.), `--method sites` the
+greedy over labelling sites (homo-oligomers), `--method legacy` chisurf's
+earlier evaluator pipeline. `--measure` is `E` (default), `Emp`, or a distance
+(`RDAMean`, `RDAMeanE`, `Rmp`; EPR/DEER); `--err` is in its units (default
+0.05 for E, 2 A for distances). `--plan network.fps.json` writes the chosen
+network, ready to measure and screen.

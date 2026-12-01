@@ -237,7 +237,13 @@ def evaluate_cmd(fps, pdb, pdb_dir, top, traj, output, input_type, av_backend):
 @click.option(
     "--max-pairs", default=3, show_default=True, type=int, help="Maximum number of pairs to select."
 )
-@click.option("--err", default=5.0, type=float, help="FRET distance measurement error.")
+@click.option(
+    "--err",
+    default=None,
+    type=float,
+    help="Measurement error in the measure's units (default 0.05 for E, 2 A for distances; "
+    "--method legacy: 5.0, a distance error).",
+)
 @click.option(
     "--av-backend",
     default="auto",
@@ -246,10 +252,12 @@ def evaluate_cmd(fps, pdb, pdb_dir, top, traj, output, input_type, av_backend):
 )
 @click.option(
     "--method",
-    default=None,
-    type=click.Choice(["olga", "sites", "network"]),
-    help="IMP.bff's design_probe_network: olga (pair greedy), sites (site greedy, "
-    "homo-oligomers) or network (weighted terms). Unset: the evaluator pipeline.",
+    default="network",
+    show_default=True,
+    type=click.Choice(["network", "olga", "sites", "legacy"]),
+    help="IMP.bff's design_probe_network: network (ProbeNetworkSelection's weighted terms), "
+    "olga (pair greedy) or sites (site greedy, homo-oligomers); legacy: chisurf's evaluator "
+    "pipeline (Olga).",
 )
 @click.option(
     "--measure",
@@ -264,18 +272,20 @@ def select_pairs_cmd(
     pdb_dir: str,
     output: str,
     max_pairs: int,
-    err: float,
+    err: float | None,
     av_backend: str,
-    method: str | None,
+    method: str,
     measure: str,
     options_json: str,
     plan: str,
 ):
     """Run informative pair selection on ensemble."""
-    if method is not None:
+    if method != "legacy":
         import json
 
-        options = {"method": method, "measure": measure, "error": err, "max_pairs": max_pairs}
+        options = {"method": method, "measure": measure, "max_pairs": max_pairs}
+        if err is not None:
+            options["error"] = err
         if options_json:
             options.update(json.loads(options_json))
         names, decay, initial, design = pair_selection.design_from_pdb_dir(fps, pdb_dir, options)
@@ -289,6 +299,7 @@ def select_pairs_cmd(
             click.echo(note)
         click.echo(f"Pair selection complete ({method}). Saved decay report to {output}")
         return
+    err = 5.0 if err is None else err
     av.select_backend(av_backend)
     positions, distances, _, _ = io.read_fps_json(fps)
 

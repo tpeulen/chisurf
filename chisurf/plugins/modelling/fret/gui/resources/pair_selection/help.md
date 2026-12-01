@@ -3,7 +3,7 @@
 Which pairs of labelling sites should be measured by FRET to tell the conformations of a molecule apart? The window
 takes a trajectory, computes the FRET efficiency of every candidate pair in every frame, and adds pairs one at a time:
 each is the pair that most reduces the mean RMSD between the conformations the chosen pairs cannot yet distinguish
-(the greedy selection of Olga, `IMP.bff.select_probe_pairs`).
+(by default IMP.bff's probe-network selection, `IMP.bff.design_probe_network`; Olga's greedy is one of its methods).
 
 ## Inputs
 
@@ -19,6 +19,12 @@ each is the pair that most reduces the mean RMSD between the conformations the c
 * **Use AV backend**, **AV samples**, **Max AV points** (FPS JSON only): compute the efficiency from the dyes' accessible
   volumes rather than from the attachment-atom distance. When the accessible volumes cannot be computed the run
   falls back to the distance and says so.
+* **Method**: *Network* (default) is IMP.bff's `ProbeNetworkSelection`, Olga's expected RMSD plus the terms given
+  in **Options (JSON)** (labelling scores, model confidence, pair benefit, kinetics); *Olga* adds the pair that
+  most lowers the expected RMSD; *Sites* adds labelling sites, every pair they imply measured (homo-oligomers).
+  They need an FPS JSON with **Use AV backend** and a PDB, multi-model PDB, DCD or XTC trajectory; otherwise Olga
+  runs on the attachment atoms and the status line says so.
+* **Measure**: *E* (the AV-averaged efficiency), *Emp*, or a distance (*RDAMean*, *RDAMeanE*, *Rmp*; for EPR/DEER).
 * **Max pairs**, **Expected E error**, **Unique pairs only** and **RMSD atom selection** steer the selection.
 
 A dropped file goes to the row it fits: a PDB (`.pdb`, `.ent`, `.cif`) to *Topology*, a `.json` to *FPS JSON*, any

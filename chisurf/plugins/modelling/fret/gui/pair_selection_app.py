@@ -188,7 +188,7 @@ class PairSession(PairParams):
                 self.rows = [
                     {"number": n, "pair": pair, "rmsd": rmsd} for n, pair, rmsd in payload.rows()
                 ]
-                self.say(f"{len(self.rows)} pairs chosen.")
+                self.say(" ".join([f"{len(self.rows)} pairs chosen."] + list(payload.notes)))
                 for text in payload.warnings:
                     self.on_message("AV backend unavailable", text)
 

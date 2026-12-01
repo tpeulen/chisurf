@@ -54,7 +54,7 @@ class PairParams:
     #: ``design_probe_network``: ``olga`` (Olga's pair greedy), ``sites``
     #: (greedy over labelling sites, homo-oligomers) or ``network``
     #: (resolution, labelling, confidence, benefit and kinetics terms).
-    method: str = "olga"
+    method: str = "network"
     #: What is predicted per frame: ``E`` (AV-averaged <E>), ``Emp``,
     #: ``RDAMean``, ``RDAMeanE`` or ``Rmp``.
     measure: str = "E"
@@ -72,6 +72,8 @@ class PairResult:
     warnings: list[str] = field(default_factory=list)
     #: IMP.bff's ProbeNetworkDesign when the run was IMP.bff's (term losses, the plan as fps.json).
     design: object | None = None
+    #: What the run says about itself (no message box): a fallback, candidates left out.
+    notes: list[str] = field(default_factory=list)
 
     def rows(self) -> list[tuple[int, str, float]]:
         """``(number, pair, <<RMSD>>)`` per chosen pair, in the order they were added."""
@@ -150,7 +152,7 @@ def _design_with_bff(params: PairParams, fps_path: Path) -> PairResult | None:
         step = {int(site): k for k, site in enumerate(d.get_selected_sites())}
         p1, p2 = d.get_pair_position1(), d.get_pair_position2()
         decay = np.array([decay[max(step[p1[c]], step[p2[c]])] for c in selected], dtype=float)
-    return PairResult(names, selected, decay, list(d.get_notes()), design=d)
+    return PairResult(names, selected, decay, [], design=d, notes=list(d.get_notes()))
 
 
 def run_pair_selection(
@@ -164,9 +166,15 @@ def run_pair_selection(
         designed = _design_with_bff(params, fps_path)
         if designed is not None:
             return designed
-    if params.method != "olga" or params.measure != "E":
-        raise ValueError(f"method {params.method!r} / measure {params.measure!r} need an FPS JSON, the AV "
-                         "backend and a PDB, multi-model PDB, DCD or XTC trajectory")
+    if params.measure != "E":
+        raise ValueError(f"measure {params.measure!r} needs an FPS JSON, the AV backend and a PDB, "
+                         "multi-model PDB, DCD or XTC trajectory")
+    notes: list[str] = []
+    if params.method != "olga":
+        # The probe network's terms need the FPS JSON's positions and their volumes;
+        # with the resolution term alone it picks what Olga picks.
+        notes.append(f"{params.method}: needs an FPS JSON, the AV backend and a PDB/DCD/XTC "
+                     "trajectory; Olga's pair greedy was used")
     traj = load_trajectory(params)
     default_r0 = float(params.r0)
     if fps_path is not None and fps_path.exists():
@@ -225,7 +233,7 @@ def run_pair_selection(
         max_pairs=int(params.max_pairs),
         unique_only=bool(params.unique_only),
     )
-    return PairResult(list(pair_names), selected, decay, warnings)
+    return PairResult(list(pair_names), selected, decay, warnings, notes=notes)
 
 
 __all__ = ["ATTACHMENT_ATOMS", "PairParams", "PairResult", "design_options", "load_trajectory",

@@ -116,10 +116,12 @@ class PairSelectRequest(BaseModel):
     pdb_dir: str
     output_report: str
     max_pairs: int = 3
-    err: float = 5.0
+    #: In the measure's units; None: 0.05 for E, 2 A for distances (legacy: 5.0).
+    err: float | None = None
     av_backend: str = "auto"
-    #: Set: IMP.bff's design_probe_network -- "olga", "sites" or "network".
-    method: str | None = None
+    #: IMP.bff's design_probe_network -- "network" (default), "olga" or "sites";
+    #: "legacy": chisurf's evaluator pipeline (Olga).
+    method: str = "network"
     measure: str = "E"
     options: dict[str, Any] = {}
     output_plan: str = ""
@@ -325,10 +327,12 @@ def run_pair_select(req: PairSelectRequest) -> dict[str, Any]:
     if not os.path.exists(req.fps_path):
         raise HTTPException(status_code=404, detail=f"labeling.fps.json not found: {req.fps_path}")
 
-    if req.method is not None:
+    if req.method != "legacy":
         try:
-            options = {"method": req.method, "measure": req.measure, "error": req.err,
-                       "max_pairs": req.max_pairs, **req.options}
+            options = {"method": req.method, "measure": req.measure, "max_pairs": req.max_pairs}
+            if req.err is not None:
+                options["error"] = req.err
+            options.update(req.options)
             names, decay, initial, design = pair_selection.design_from_pdb_dir(
                 req.fps_path, req.pdb_dir, options
             )
@@ -374,7 +378,7 @@ def run_pair_select(req: PairSelectRequest) -> dict[str, Any]:
         # 4. Run greedy selection
         # (the selector lives in olga_greedy; pair_selection never had it)
         selected_indices, decay = olga_greedy.select_informative_pairs(
-            effs_clean, rmsds_clean, err=req.err, max_pairs=req.max_pairs
+            effs_clean, rmsds_clean, err=5.0 if req.err is None else req.err, max_pairs=req.max_pairs
         )
         selected_pair_names = [clean_pair_names[i] for i in selected_indices]
 

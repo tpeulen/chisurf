@@ -63,12 +63,17 @@ def test_olga_through_bff_is_the_selector(tmp_path):
     assert list(d.get_selected()) == [keep[k] for k in pairs]
 
 
-def test_other_methods_need_an_fps_json(tmp_path):
+def test_network_is_the_default_and_falls_back_to_olga_without_positions(tmp_path):
     from ..core.pair_run import PairParams, run_pair_selection
 
-    params = PairParams(trajectory=str(_ensemble(tmp_path)), method="network")
+    assert PairParams().method == "network"
+    # residues, no FPS JSON: Olga on attachment atoms, said in a note (no message box)
+    params = PairParams(trajectory=str(_ensemble(tmp_path)), residues="40-45,100-105", max_pairs=2)
+    result = run_pair_selection(params)
+    assert result.design is None and len(result.rows()) == 2
+    assert any("Olga" in n for n in result.notes) and not result.warnings
     with pytest.raises(ValueError):
-        run_pair_selection(params)
+        run_pair_selection(PairParams(trajectory=params.trajectory, measure="Rmp"))
 
 
 def test_cli_and_rest(tmp_path):
