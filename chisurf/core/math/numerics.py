@@ -971,8 +971,8 @@ def minimize_scalar(fun, bracket=None, bounds=None, args=(), method=None, tol=No
 
     Only the bounded form is served. It runs scipy's ``fminbound`` loop
     (Brent: golden section with parabolic steps) ported into IMP.bff
-    (``minimize_scalar_bounded``), so ``x``, ``fun``, ``nit`` and ``nfev``
-    are scipy's.
+    (``minimize_scalar_bounded``); ``x`` and ``fun`` agree with scipy's to
+    rounding (IMP.bff may use FMAs).
 
     Parameters
     ----------
