@@ -10,7 +10,8 @@ platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]
 default = []
 build = ["build"]
 test = ["build", "test"]
-dev = ["build", "test", "dev"]
+dev = ["build", "test", "dev", "agent"]
+agent = ["agent"]
 docs = ["docs"]
 
 # ROLE: the dev/runtime conda environment — the source of truth developers use.
@@ -59,10 +60,9 @@ jsonschema = "*"
 # tttrlib's bundled libtiff behind chisurf.plugins.core.formats.image. pillow is here for
 # pictures, not measurements: chimol's render export and the docs figure tooling.
 pillow = "*"
-# The agent's on-device default model (LFM3-1.7B GGUF) runs in llama.cpp's
-# llama-server, which chisurf.core.agent.local_model starts on first use.
-# Build 11960 (0.8.0) is the first that loads LFM3.
-"llama.cpp" = ">=0.8.0"
+# llama.cpp (the agent's on-device model server) is optional: see
+# [feature.agent.dependencies]. The agent works with any OpenAI-compatible
+# server without it.
 # deprecation was dropped: chisurf.core.support.decorators.deprecated replaces it.
 # pandas was dropped: chisurf.core.datastore (tttrlib.DataStore) is the
 # storage model everywhere in the tree now, and nothing shipped imports
@@ -111,7 +111,7 @@ ihm = "*"
 # GMM, k-means, PCA/IncrementalPCA, StandardScaler and the surrogate's MLP —
 # now lives in chisurf.core.ml; HDBSCAN is the photon library's own
 # (tttrlib.hdbscan). See okf/subsystems/machine-learning.md.
-pygments = "*"
+# pygments was dropped: nothing in the tree (or emtk, chimol, mmfdb) imports it.
 # Imported directly, so declared directly rather than left to arrive with
 # something else: the ZMQ transport, the AV quenching kernel, and the version
 # comparison in the startup shim.
@@ -172,6 +172,14 @@ imp-bff = { git = "https://github.com/tpeulen/IMP.bff.git", branch = "dev" }
 
 [pypi-options]
 dependency-overrides = { "numpy" = {} }
+
+[feature.agent.dependencies]
+# The agent's on-device default model (LFM3-1.7B GGUF) runs in llama.cpp's
+# llama-server, which chisurf.core.agent.local_model starts on first use.
+# Optional: without it chisurf.core.agent.local_model says how to install it,
+# and any OpenAI-compatible server (llama-server, Ollama, LM Studio) works.
+# Build 11960 (0.8.0) is the first that loads LFM3. `pixi run -e agent ...`.
+"llama.cpp" = ">=0.8.0"
 
 [feature.build.dependencies]
 rattler-build = ">=0.58.0"

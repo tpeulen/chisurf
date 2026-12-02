@@ -370,7 +370,7 @@ class _F:
 
 
 class _Chi2:
-    """``scipy.stats.chi2``: ``sf``, ``isf``."""
+    """``scipy.stats.chi2``: ``sf``, ``isf``, ``median``."""
 
     @staticmethod
     def sf(x, df):
@@ -379,6 +379,10 @@ class _Chi2:
     @staticmethod
     def isf(q, df):
         return chdtri(df, q)
+
+    @staticmethod
+    def median(df):
+        return chdtri(df, 0.5)
 
 
 class _T:

@@ -232,8 +232,8 @@ def server_command(
     binary = binary or find_llama_server()
     if not binary:
         raise LocalModelError(
-            "llama-server is not installed. It ships with the ChiSurf environment "
-            "(conda-forge package 'llama.cpp'); install it with "
+            "llama-server is not installed. It is optional (conda-forge package "
+            "'llama.cpp', the pixi 'agent' environment); install it with "
             "'conda install -c conda-forge llama.cpp', or start any OpenAI-compatible "
             "server yourself and point Settings → AI at it."
         )

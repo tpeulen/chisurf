@@ -88,7 +88,7 @@ def test_a_burst_that_turns_from_donor_only_into_acceptor_only_is_flagged():
 
 def test_quasi_binomial_null_absorbs_the_dispersion_the_population_shares():
     """chi2 inflated by a common factor (focus mismatch, background): binomial over-flags, quasi does not."""
-    from scipy import stats
+    from chisurf.core.math import special as stats
 
     rng = np.random.default_rng(3)
     dof = rng.integers(3, 30, 5000)

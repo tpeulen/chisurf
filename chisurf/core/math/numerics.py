@@ -962,3 +962,70 @@ def root_scalar(f, args=(), method=None, bracket=None, xtol=None, rtol=None, max
         flag=r.flag,
         method="brentq",
     )
+
+
+
+def minimize_scalar(fun, bracket=None, bounds=None, args=(), method=None, tol=None, options=None):
+    """Minimise a scalar function of one variable inside ``bounds``, as
+    ``scipy.optimize.minimize_scalar(method="bounded")``.
+
+    Only the bounded form is served. It runs scipy's ``fminbound`` loop
+    (Brent: golden section with parabolic steps) ported into IMP.bff
+    (``minimize_scalar_bounded``), so ``x``, ``fun``, ``nit`` and ``nfev``
+    are scipy's.
+
+    Parameters
+    ----------
+    fun : callable
+        ``fun(x, *args) -> float``.
+    bracket : None
+        Not supported (the bracketed Brent method is not served).
+    bounds : sequence of two floats
+        ``(lower, upper)``.
+    args : tuple, optional
+        Extra arguments for ``fun``.
+    method : {None, "bounded"}, optional
+        ``None`` with ``bounds`` means ``"bounded"``, as in scipy.
+    tol : float, optional
+        Ignored, as by scipy's bounded method; use ``options["xatol"]``.
+    options : dict, optional
+        ``xatol`` (absolute x tolerance, default 1e-5), ``maxiter``
+        (default 500), ``disp`` (ignored).
+
+    Returns
+    -------
+    OptimizeResult
+        ``x``, ``fun``, ``status``, ``success``, ``message``, ``nfev``, ``nit``.
+    """
+    if method is None and bounds is not None:
+        method = "bounded"
+    if method != "bounded" or bracket is not None:
+        raise NotImplementedError(
+            f"minimize_scalar: method {method!r} (only 'bounded' with bounds)"
+        )
+    if bounds is None or len(bounds) != 2:
+        raise ValueError("minimize_scalar: bounds must have two elements")
+    opts = dict(options or {})
+    bff = _bff()
+    extra = tuple(args) if isinstance(args, (tuple, list)) else (args,)
+
+    class _Scalar(bff.MinimizeObjective):
+        def evaluate(self, x):
+            return float(fun(float(x[0]), *extra))
+
+    r = bff.minimize_scalar_bounded(
+        _Scalar(),
+        float(bounds[0]),
+        float(bounds[1]),
+        float(opts.get("xatol", 1e-5)),
+        int(opts.get("maxiter", 500)),
+    )
+    return OptimizeResult(
+        fun=r.fun,
+        status=r.status,
+        success=bool(r.success),
+        message=r.message,
+        x=float(r.x[0]),
+        nfev=r.nfev,
+        nit=r.nit,
+    )

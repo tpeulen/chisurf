@@ -564,7 +564,7 @@ def _polarized_design(irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, shift
 
 def _fit_shifts(vv, vh, irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, shift_vv, shift_vh,
                 background_vv, background_vh, fitrange_vv, fitrange_vh, scatter, bounds):
-    from scipy.optimize import minimize_scalar, nnls
+    from chisurf.core.math.numerics import minimize_scalar, nnls
 
     vv, vh = np.asarray(vv, float).ravel(), np.asarray(vh, float).ravel()
     n = vv.size

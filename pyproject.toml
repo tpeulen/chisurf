@@ -86,14 +86,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Features the application detects at runtime and works without: fast
-# histogramming and syntax highlighting. The external notebook server and its
-# `notebook` dependency were removed in 2026-08; scikit-learn and hdbscan in the
-# same way, once chisurf.core.ml (and tttrlib, for HDBSCAN) held every
-# estimator the tree reaches for.
-full = [
-    "Pygments",
-]
+# The `full` extra (Pygments) was removed: nothing imports Pygments. The
+# external notebook server and its `notebook` dependency were removed in
+# 2026-08; scikit-learn and hdbscan in the same way, once chisurf.core.ml (and
+# tttrlib, for HDBSCAN) held every estimator the tree reaches for. llama.cpp,
+# the agent's optional on-device model server, has no PyPI package: install it
+# with conda (`conda install -c conda-forge llama.cpp`) or `pixi run -e agent`.
 dev = [
     "python-lsp-server>=1.14",
     "pytest",

@@ -2108,7 +2108,7 @@ def _warm_up() -> None:
 
 def _fit_fcs_curve(tau: np.ndarray, g: np.ndarray, s_kappa: float, bunching_mdl: int) -> dict:
     """Fit 3D Gaussian diffusion + 0, 1, or 2 bunching components to G(tau)-1."""
-    from scipy.optimize import curve_fit
+    from chisurf.core.math.numerics import curve_fit
 
     mask = (tau > 0) & np.isfinite(g) & (tau >= 1e-6)
     tau_fit = tau[mask]

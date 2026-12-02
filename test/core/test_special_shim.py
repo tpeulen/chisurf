@@ -66,6 +66,8 @@ def test_distributions_match_scipy():
     np.testing.assert_allclose(sp.f.isf(q, 3, 20), stats.f.isf(q, 3, 20), rtol=1e-12)
     np.testing.assert_allclose(sp.f.cdf(x**2, 3, 20), stats.f.cdf(x**2, 3, 20), rtol=1e-12)
     np.testing.assert_allclose(sp.chi2.isf(q, 4), stats.chi2.isf(q, 4), rtol=1e-15)
+    dof = np.array([2.0, 3.0, 7.0, 40.0])
+    np.testing.assert_allclose(sp.chi2.median(dof), stats.chi2.median(dof), rtol=1e-12)
     np.testing.assert_allclose(sp.t.sf(np.abs(x), 7.0), stats.t.sf(np.abs(x), 7.0), rtol=1e-12)
     k = np.arange(41)[None, :]
     p = RNG.uniform(0, 1, 6)[:, None]

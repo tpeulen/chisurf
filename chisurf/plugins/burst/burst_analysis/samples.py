@@ -777,7 +777,7 @@ def confocal_volume(
         ``veff_fl``, ``concentration_nM``, ``chi2r``, ``counts`` and the curve (``tau_ms``,
         ``g``, ``sem``, ``model``).
     """
-    from scipy.optimize import least_squares
+    from chisurf.core.math.numerics import least_squares
 
     from chisurf.core.fluorescence.diffusion import effective_volume, lateral_waist
 

@@ -158,7 +158,6 @@ _SHIPPED_ONLY = {
 #: Runtime packages a wheel cannot or need not declare, with the reason.
 _NOT_ON_PYPI = {
     "micromamba": "a conda package manager, not a Python distribution",
-    "llama.cpp": "the on-device local model runner (llama-server), distributed as a conda package",
 }
 
 #: Distribution spellings that differ between conda and PyPI.
@@ -187,7 +186,7 @@ def _pixi_dependencies() -> set[str]:
 def _recipe_run_dependencies() -> set[str]:
     """Return the names in the recipe's ``requirements.run`` list."""
     text = (REPO_ROOT / "rattler-recipe" / "recipe.yaml").read_text(encoding="utf-8")
-    run = text.split("  run:", 1)[1].split("\ntests:", 1)[0]
+    run = text.split("  run:", 1)[1].split("\ntests:", 1)[0].split("  run_constraints:", 1)[0]
     names = set()
     for line in run.splitlines():
         stripped = line.split("#", 1)[0].strip()
@@ -316,4 +315,53 @@ def test_module_level_imports_are_declared():
         "module-level imports of packages no manifest declares -- declare the "
         "dependency, move the import inside a try/function so the feature is "
         "optional, or drop the code:\n  " + "\n  ".join(sorted(offenders))
+    )
+
+
+#: Dependencies chisurf retired: their numerics or storage now live in IMP.bff,
+#: tttrlib or the tree itself (scipy -> chisurf.core.math.numerics/special on
+#: IMP.bff, pandas -> chisurf.core.datastore, scikit-learn -> chisurf.core.ml,
+#: scikit-image -> chisurf.core.roi). They stay test-only oracles.
+_RETIRED = {"scipy", "pandas", "sklearn", "skimage"}
+
+
+class _AllImports(ast.NodeVisitor):
+    """Collect every absolute import, at any depth."""
+
+    def __init__(self):
+        self.names: list[tuple[str, int]] = []
+
+    def visit_Import(self, node):
+        """Record ``import x`` anywhere."""
+        for alias in node.names:
+            self.names.append((alias.name.split(".")[0], node.lineno))
+
+    def visit_ImportFrom(self, node):
+        """Record ``from x import y`` anywhere, ignoring relative imports."""
+        if not node.level and node.module:
+            self.names.append((node.module.split(".")[0], node.lineno))
+
+
+def test_shipped_code_imports_no_retired_dependency():
+    """No shipped module imports a retired dependency, not even inside a function.
+
+    The module-level guard above lets a function-level import through as an
+    optional feature; for a retired dependency that is a feature that cannot
+    work in a packaged install, because nothing installs it. scipy and pandas
+    survived like that in five places after both were dropped.
+    """
+    offenders = []
+    for path in _shipped_sources():
+        if any(part.startswith("test") for part in path.relative_to(REPO_ROOT).parts):
+            continue
+        visitor = _AllImports()
+        visitor.visit(ast.parse(path.read_text(encoding="utf-8"), filename=str(path)))
+        offenders += [
+            f"{path.relative_to(REPO_ROOT)}:{line} imports {name}"
+            for name, line in visitor.names
+            if name in _RETIRED
+        ]
+    assert not offenders, (
+        "a retired dependency is imported by shipped code; use IMP.bff/tttrlib or the "
+        "in-tree replacement instead:\n" + "\n".join(offenders)
     )

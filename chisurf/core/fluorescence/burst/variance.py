@@ -757,7 +757,7 @@ def quasi_binomial(chi2: np.ndarray, dof: np.ndarray, selection: np.ndarray | No
     ``dof >= 2``; ``p = chi2.sf(chi2 / phi0, dof)``: a burst is flagged only when it is more
     heterogeneous than the typical burst of its population.
     """
-    from scipy import stats
+    from chisurf.core.math import special as stats
 
     chi2 = np.asarray(chi2, dtype=float)
     dof = np.asarray(dof)

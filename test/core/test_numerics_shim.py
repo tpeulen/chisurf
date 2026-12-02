@@ -247,3 +247,23 @@ def test_root_scalar_is_scipys_brentq():
         )
     with pytest.raises(ValueError):
         root_scalar(lambda x: x * x + 1, bracket=[0.0, 1.0])
+
+
+def test_minimize_scalar_bounded_is_scipys_fminbound():
+    """``minimize_scalar(method="bounded")``: scipy's x, fun, nfev and status."""
+    cases = [
+        (lambda x: (x - 0.3) ** 2, (-0.5, 0.5), {}),
+        (lambda x: np.cos(3 * x) + 0.1 * x, (-2.0, 2.0), {"xatol": 2e-3}),
+        (lambda x: abs(x - 0.123), (-0.5, 0.5), {"xatol": 2e-3}),
+        (lambda x: x, (0.0, 1.0), {}),  # minimum on the bound
+        (lambda x: np.exp(-x) * x**2, (0.5, 10.0), {"maxiter": 5}),  # hits the call limit
+    ]
+    for fn, bounds, options in cases:
+        r = numerics.minimize_scalar(fn, bounds=bounds, method="bounded", options=options)
+        s = so.minimize_scalar(fn, bounds=bounds, method="bounded", options=options)
+        assert r.x == s.x and r.fun == s.fun
+        assert (r.nfev, r.status, r.success) == (s.nfev, s.status, s.success)
+    r = numerics.minimize_scalar(lambda x, k: (x - k) ** 2, bounds=(0, 1), args=(0.25,))
+    assert abs(r.x - 0.25) < 1e-4
+    with pytest.raises(NotImplementedError):
+        numerics.minimize_scalar(lambda x: x * x, method="brent")

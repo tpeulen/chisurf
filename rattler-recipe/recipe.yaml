@@ -163,8 +163,8 @@ requirements:
     # HDBSCAN is the photon library's (tttrlib.hdbscan).
     - ${{ "libcxx" if osx }}
     - micromamba
-    - llama.cpp >=0.8.0
-    - pygments
+    # llama.cpp is optional (the agent's on-device model server): see
+    # run_constraints. pygments removed: nothing imports it.
     # Imported by the application but previously left to arrive transitively --
     # true only by luck, and a packaged install is where that luck runs out.
     # sqlalchemy removed: mmfdb's sql_backend imports it inside its postgres
@@ -176,6 +176,9 @@ requirements:
     - pillow                # PNG/JPEG/RGB-TIFF reader; TIFF stacks go through
                             # tttrlib's bundled libtiff instead
     - ${{ "hdf5" if win }}
+  run_constraints:
+    # Optional; when installed, the first build that loads LFM3.
+    - llama.cpp >=0.8.0
 
 # `import chisurf` is deliberately the whole test. It is cheap and it is the one
 # thing that must hold for a package containing only chisurf: the top-level

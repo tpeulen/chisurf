@@ -199,8 +199,6 @@ def _two_cde(run: str, setup: Mapping, table: Mapping, tau: float) -> dict[str, 
             out[column] = np.asarray(table[column], dtype=float)
     if len(out) == 2:
         return out
-    import pandas as pd
-
     from chisurf.core.fluorescence import detector_names as names
     from chisurf.plugins.burst.burst_2cde.core.computation import compute_2cde, write_2cde_container
     from chisurf.plugins.core.formats.address import split_address
@@ -208,9 +206,9 @@ def _two_cde(run: str, setup: Mapping, table: Mapping, tau: float) -> dict[str, 
 
     container, _member = split_address(str(run))
     detectors = setup["detectors"]
-    frame = pd.DataFrame({k: np.asarray(table[k]) for k in ("First Photon", "Last Photon")})
+    frame = {k: np.asarray(table[k]) for k in ("First Photon", "Last Photon")}
     # A container run indexes one photon stream (the container's): name it explicitly.
-    frame["First File"] = container.name
+    frame["First File"] = np.full(len(frame["First Photon"]), container.name, dtype=object)
     tttrs = {container.name: open_tttr(str(container))}
 
     def inclusive(det):
@@ -229,7 +227,7 @@ def _two_cde(run: str, setup: Mapping, table: Mapping, tau: float) -> dict[str, 
         if variant == "alex":
             kw.update(acceptor_excitation_channels=rr["chs"],
                       acceptor_excitation_micro_time_ranges=inclusive(rr))
-        result = compute_2cde(frame.copy(), tttrs, **kw)
+        result = compute_2cde(dict(frame), tttrs, **kw)
         out[column] = np.asarray(result[column], dtype=float)
         write_2cde_container(result, variant, parameters={"tau": tau, "variant": variant},
                              analysis_folder=str(run))
