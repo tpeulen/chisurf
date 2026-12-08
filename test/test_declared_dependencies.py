@@ -365,3 +365,13 @@ def test_shipped_code_imports_no_retired_dependency():
         "a retired dependency is imported by shipped code; use IMP.bff/tttrlib or the "
         "in-tree replacement instead:\n" + "\n".join(offenders)
     )
+
+
+def test_the_window_preloads_only_declared_packages():
+    """``import_frame_modules`` has no fallback: an undeclared name there stops every start.
+
+    It named fontTools, which only development environments had (through matplotlib).
+    """
+    from chisurf.emtk.frame_modules import FRAME_MODULES
+
+    assert {name.split(".")[0] for name in FRAME_MODULES} <= {"emtk", "PIL"}
