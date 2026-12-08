@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import importlib
 import logging
+import os
 import pathlib
+import re
 from contextlib import nullcontext
 from typing import Any, Protocol
 
@@ -86,20 +88,13 @@ class PluginRegistry:
         for base_path in search_paths:
             if not base_path.exists():
                 continue
-            for init_py_path in sorted(base_path.rglob("__init__.py")):
-                plugin_dir = init_py_path.parent
-                if any(
-                    part.startswith(".") or part == "__pycache__" or "{{" in part
-                    for part in plugin_dir.relative_to(base_path).parts
-                ):
-                    continue
+            for plugin_dir, module_parts in _package_dirs(base_path):
                 resolved = plugin_dir.resolve()
                 if resolved in seen_dirs:
                     continue
                 seen_dirs.add(resolved)
 
                 # Import identity exists even when metadata is absent or legacy.
-                module_parts = plugin_dir.relative_to(base_path).parts
                 if module_parts:
                     preferred = packages.preferred_directory(module_parts)
                     if preferred != resolved:
@@ -297,12 +292,46 @@ class PluginRegistry:
         return paths
 
 
+def _package_dirs(base_path: pathlib.Path) -> list[tuple[pathlib.Path, tuple[str, ...]]]:
+    """Every directory under *base_path* with an ``__init__.py``, and its parts below it.
+
+    In the order of the sorted ``__init__.py`` paths. Hidden directories, ``__pycache__``
+    and template (``{{``) directories are not entered, nor are symbolic links.
+    """
+    found = []
+    root = str(base_path)
+    stack: list[tuple[str, ...]] = [()]
+    while stack:
+        parts = stack.pop()
+        try:
+            with os.scandir(os.path.join(root, *parts)) as entries:
+                for entry in entries:
+                    name = entry.name
+                    if name == "__init__.py":
+                        found.append(parts)
+                    elif (
+                        not (name.startswith(".") or name == "__pycache__" or "{{" in name)
+                        and entry.is_dir(follow_symlinks=False)
+                    ):
+                        stack.append((*parts, name))
+        except OSError:
+            continue
+    found.sort(key=lambda parts: (*parts, "__init__.py"))
+    return [(base_path.joinpath(*parts), parts) for parts in found]
+
+
+#: A legacy plugin assigns ``name``; a file without the word cannot be one.
+_NAMES_ITSELF = re.compile(rb"\bname\b")
+
+
 def _read_legacy_metadata(plugin_dir: pathlib.Path) -> dict[str, Any] | None:
     """Read legacy plugin metadata from ``__init__.py`` AST."""
     try:
         from chisurf.plugins import _read_plugin_metadata
 
         init_py = plugin_dir / "__init__.py"
+        if not _NAMES_ITSELF.search(init_py.read_bytes()):
+            return None
         name, description, cli_entrypoint, cli_only, menu_hidden = _read_plugin_metadata(init_py)
         if not name:
             return None

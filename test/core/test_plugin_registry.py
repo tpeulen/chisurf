@@ -439,3 +439,26 @@ class TestLegacyMetadata:
             (plugin_dir / "__init__.py").write_text("# no name variable")
             meta = _read_legacy_metadata(plugin_dir)
             assert meta is None
+
+
+def test_package_scan_is_the_sorted_rglob(tmp_path):
+    """The directory walk finds what ``rglob("__init__.py")`` did, in its order."""
+    from chisurf import plugins
+    from chisurf.core.plugin.registry import _package_dirs
+
+    for name in ("b", "a", "a/z", "a-b", "a/__pycache__", ".hidden/x", "{{cookie}}/p", "plain/deep"):
+        (tmp_path / name).mkdir(parents=True, exist_ok=True)
+        (tmp_path / name / "__init__.py").touch()
+    (tmp_path / "elsewhere").mkdir()
+    try:
+        (tmp_path / "link").symlink_to(tmp_path / "a", target_is_directory=True)
+    except OSError:
+        pass  # Windows without developer mode
+
+    for base in (tmp_path, *map(pathlib.Path, plugins.__path__)):
+        expected = []
+        for init in sorted(base.rglob("__init__.py")):
+            parts = init.parent.relative_to(base).parts
+            if not any(p.startswith(".") or p == "__pycache__" or "{{" in p for p in parts):
+                expected.append((init.parent, parts))
+        assert _package_dirs(base) == expected
