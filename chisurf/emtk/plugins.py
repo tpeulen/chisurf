@@ -73,10 +73,10 @@ def _read_manifests(root: Path) -> dict[str, dict]:
 
 
 def native_factory(plugin_id: str, root: str | Path | None = None) -> str:
-    catalog = manifests(root)
-    if plugin_id not in catalog:
+    entry = manifest(plugin_id) if root is None else manifests(root).get(plugin_id)
+    if entry is None:
         raise KeyError(f"Unknown plugin: {plugin_id}")
-    spec = catalog[plugin_id].get("entrypoints", {}).get("emtk")
+    spec = entry.get("entrypoints", {}).get("emtk")
     if not spec:
         raise ValueError(f"Plugin {plugin_id!r} has no verified native factory declaration yet")
     return spec
@@ -105,8 +105,8 @@ def load_plugin(
     module, attribute = spec.split(":", 1)
     app = getattr(importlib.import_module(module), attribute)()
     if persist:
-        catalog = manifests(root)
-        statefulness = catalog.get(plugin_id, {}).get("statefulness")
+        entry = manifest(plugin_id) if root is None else manifests(root).get(plugin_id)
+        statefulness = (entry or {}).get("statefulness")
         if statefulness is False or (
             isinstance(statefulness, dict) and not statefulness.get("enabled", True)
         ):
