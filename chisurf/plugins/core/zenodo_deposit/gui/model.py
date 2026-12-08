@@ -19,7 +19,9 @@ import json
 import os
 import re
 import subprocess
+import threading
 import time
+from concurrent.futures import Future
 from pathlib import Path
 
 from mmfdb.deposit import (
@@ -146,8 +148,20 @@ class ZenodoDepositModel:
     """The records under a folder, the selected record's items and its gate."""
 
     def __init__(
-        self, client_factory=None, ndx_opener=None, runner=None, mmfdb_factory=None
+        self,
+        client_factory=None,
+        ndx_opener=None,
+        runner=None,
+        mmfdb_factory=None,
+        list_in_background: bool = False,
     ) -> None:
+        #: The window opens before its records are read: their status needs a stat of every
+        #: file, 1.5 s on an external disk. Only opening does this; every later
+        #: :meth:`refresh_records` is done when it returns.
+        self._list_in_background = list_in_background
+        #: The running background listing, ``None`` when there is none or a newer list replaced it.
+        self._listing: Future | None = None
+        self._records: list[dict] = []
         self.data_root = os.environ.get("MMFDB_DEPOSIT_ROOT", DEFAULT_ROOT)
         #: Where record build configs live (one JSON per record) and the commands
         #: that turn one into a record and then scan it. ``{config}`` and
@@ -218,18 +232,65 @@ class ZenodoDepositModel:
         #: The experiments of the local mmfdb (*From mmfdb*), and the one picked.
         self.mmfdb_experiments: list[dict] = []
         self.mmfdb_selected = ""
-        self.refresh_records()
+        self._list_on_open()
 
     # ── records under the root ───────────────────────────────────────────
     def refresh_records(self) -> None:
         """Re-list the records under the data root (the action and Enter in the field)."""
-        root = Path(self.data_root)
+        self._listing = None
+        self._show_records(self._list_records(Path(self.data_root), host_of(self._base)))
+
+    def _list_on_open(self) -> None:
+        """:meth:`refresh_records`, on a thread that :meth:`poll` collects if the window asked so."""
+        if not self._list_in_background:
+            self.refresh_records()
+            return
+        root, host = Path(self.data_root), host_of(self._base)
+        listing: Future = Future()
+
+        def work() -> None:
+            try:
+                listing.set_result(self._list_records(root, host))
+            except Exception as exc:  # noqa: BLE001 - reported by poll()
+                listing.set_exception(exc)
+
+        try:
+            threading.Thread(target=work, name="zenodo-records", daemon=True).start()
+        except RuntimeError:  # no threads here (Pyodide)
+            self.refresh_records()
+            return
         self._records = []
+        self._listing = listing
+        self.message = self.LISTING
+
+    #: The message while the records are read on opening.
+    LISTING = "Reading the records…"
+
+    def _collect_listing(self) -> None:
+        listing = self._listing
+        if self.message == self.LISTING and (listing is None or listing.done()):
+            self.message = ""
+        if listing is None or not listing.done():
+            return
+        self._listing = None
+        try:
+            self._show_records(listing.result())
+        except Exception as exc:  # noqa: BLE001 - shown to the user
+            self.message = f"could not read the records: {exc}"
+
+    def _show_records(self, rows: list[dict]) -> None:
+        for row in rows:
+            row["pick"] = row["name"] in self.picked
+        self._records = rows
+
+    @classmethod
+    def _list_records(cls, root: Path, host: str) -> list[dict]:
+        rows: list[dict] = []
         for p in sorted(root.glob("*.deposit.json")) if root.is_dir() else []:
             try:
                 rec = DepositRecord.load(p)
             except (ValueError, OSError) as exc:
-                self._records.append(
+                rows.append(
                     {
                         "name": p.name,
                         "state": f"unreadable: {exc}",
@@ -239,7 +300,7 @@ class ZenodoDepositModel:
                     }
                 )
                 continue
-            self._records.append(self._record_row(rec, host_of(self._base)))
+            rows.append(cls._record_row(rec, host))
         unscanned = (
             [
                 d
@@ -250,11 +311,10 @@ class ZenodoDepositModel:
             else []
         )
         for d in unscanned:
-            self._records.append(
+            rows.append(
                 {"name": d.name, "state": "not scanned", "review": "", "remote": "", "pick": False}
             )
-        for row in self._records:
-            row["pick"] = row["name"] in self.picked
+        return rows
 
     #: What the Upload column says for each upload_kind: is it on Zenodo, and as what.
     UPLOAD_STATUS = {
@@ -2412,6 +2472,7 @@ class ZenodoDepositModel:
 
     def poll(self) -> None:
         self.job.poll()
+        self._collect_listing()
 
     # ── persistence ──────────────────────────────────────────────────────
     def export_settings(self) -> dict:
@@ -2428,8 +2489,13 @@ class ZenodoDepositModel:
         self.configs_dir = str(state.get("configs_dir") or self.configs_dir)
         self.build_command = str(state.get("build_command") or self.build_command)
         self.scan_command = str(state.get("scan_command") or self.scan_command)
-        self.sandbox = bool(state.get("sandbox", False))
-        self.refresh_records()
+        # not the property: it would read the records too, before _list_on_open does
+        changed = self._sandbox != bool(state.get("sandbox", False))
+        self._sandbox = bool(state.get("sandbox", False))
+        if changed and self.record is not None:
+            self.record = DepositRecord.load(self.record.folder)
+        self._list_on_open()
 
     def close(self) -> None:
+        self._listing = None
         self.job.stop()

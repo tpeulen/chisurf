@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 import time
 from pathlib import Path
 
@@ -129,6 +130,42 @@ def test_an_unscanned_folder_is_listed_and_scanned_on_open(model):
         "calibrations/2014-08-12_pq-hydraharp/h2o-scatter-irf",
     ]
     assert (model.record.folder.parent / "t4l-demo.deposit.json").is_file()
+
+
+def test_the_window_opens_before_its_records_are_read(model, monkeypatch):
+    """Opening and restoring read the records on a thread; a refresh replaces that list."""
+    release = threading.Event()
+    read = ZenodoDepositModel._list_records.__func__
+    main = threading.current_thread()
+    hosts = []
+
+    def slow(cls, root, host):
+        if threading.current_thread() is not main:
+            assert release.wait(10)
+        hosts.append(host)
+        return read(cls, root, host)
+
+    monkeypatch.setattr(ZenodoDepositModel, "_list_records", classmethod(slow))
+    opened = ZenodoDepositModel(list_in_background=True)
+    opened.restore_settings({"sandbox": True})
+    opened.poll()
+    assert hosts == [] and opened.records == [] and opened.message == opened.LISTING
+    listing = opened._listing
+    release.set()
+    listing.result(10)
+    opened.poll()
+    assert opened.records == model.records and opened.message == ""
+
+    # a list read before a refresh never overwrites the refreshed one
+    release.clear()
+    opened._list_on_open()
+    stale = opened._listing
+    opened.refresh_records()
+    fresh = opened.records
+    release.set()
+    stale.result(10)
+    opened.poll()
+    assert fresh and opened.records is fresh and opened.message == ""
 
 
 def _fill_metadata(m: ZenodoDepositModel) -> None:

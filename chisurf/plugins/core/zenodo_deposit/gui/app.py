@@ -34,7 +34,7 @@ class ZenodoDepositApp(ImApp):
     """Review a deposition record and upload it to Zenodo."""
 
     def __init__(self, model: ZenodoDepositModel | None = None) -> None:
-        self.model = model or ZenodoDepositModel()
+        self.model = model or ZenodoDepositModel(list_in_background=True)
         spec = json.loads((HERE / "zenodo_deposit_emtk.view.json").read_text(encoding="utf-8"))
         self.window_size = window_size(spec, (1280, 900))
         self.sections = spec["sections"]
