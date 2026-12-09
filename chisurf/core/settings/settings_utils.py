@@ -9,6 +9,16 @@ import numpy as np
 import yaml
 
 from .file_utils import safe_open_file
+
+#: The C (libyaml) safe loader where PyYAML has one: the settings files are read before the first
+#: frame, and the pure-Python reader took ~0.25 s for them. Both build the same data.
+_SafeLoader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def _safe_load(stream):
+    """``yaml.safe_load`` through :data:`_SafeLoader`."""
+    return yaml.load(stream, Loader=_SafeLoader)
+
 from .path_utils import get_path
 
 
@@ -175,7 +185,7 @@ def get_chisurf_settings(setting_file: pathlib.Path, use_source_folder: bool = F
     def _read(path: pathlib.Path) -> dict:
         return safe_open_file(
             file_path=path,
-            processor=yaml.safe_load,
+            processor=_safe_load,
             default_value={},
             error_message=f"Error opening settings file {path}",
         )
@@ -315,7 +325,7 @@ def update_settings_section(section: str, values: dict) -> bool:
         data = (
             safe_open_file(
                 file_path=settings_file,
-                processor=yaml.safe_load,
+                processor=_safe_load,
                 default_value={},
                 error_message=f"Error opening settings file {settings_file}",
             )
@@ -393,7 +403,7 @@ def set_fret_rda_axis(
         settings_file = get_path("settings") / "settings_chisurf.yaml"
         data = safe_open_file(
             file_path=settings_file,
-            processor=yaml.safe_load,
+            processor=_safe_load,
             default_value={},
             error_message=f"Error opening settings file {settings_file}",
         )
@@ -482,7 +492,7 @@ def set_optimization_settings(
         settings_file = get_path("settings") / "settings_chisurf.yaml"
         data = safe_open_file(
             file_path=settings_file,
-            processor=yaml.safe_load,
+            processor=_safe_load,
             default_value={},
             error_message=f"Error opening settings file {settings_file}",
         )
@@ -512,7 +522,7 @@ def set_check_experiment_config_updates_on_startup(check_updates: bool) -> bool:
         settings_file = get_path("settings") / "settings_chisurf.yaml"
         data = safe_open_file(
             file_path=settings_file,
-            processor=yaml.safe_load,
+            processor=_safe_load,
             default_value={},
             error_message=f"Error opening settings file {settings_file}",
         )
@@ -544,7 +554,7 @@ def set_mmfdb_login_settings(mmfdb_settings: dict) -> bool:
         settings_file = get_path("settings") / "settings_chisurf.yaml"
         data = safe_open_file(
             file_path=settings_file,
-            processor=yaml.safe_load,
+            processor=_safe_load,
             default_value={},
             error_message=f"Error opening settings file {settings_file}",
         )
@@ -586,7 +596,7 @@ def set_data_loading_settings(data_loading_settings: dict) -> bool:
         settings_file = get_path("settings") / "settings_chisurf.yaml"
         data = safe_open_file(
             file_path=settings_file,
-            processor=yaml.safe_load,
+            processor=_safe_load,
             default_value={},
             error_message=f"Error opening settings file {settings_file}",
         )
@@ -633,7 +643,7 @@ def set_gui_setting(key: str, value) -> bool:
 
         data = safe_open_file(
             file_path=settings_file,
-            processor=yaml.safe_load,
+            processor=_safe_load,
             default_value={},
             error_message=f"Error opening settings file {settings_file}",
         )
@@ -706,7 +716,7 @@ def set_language(code: str) -> bool:
 
         data = safe_open_file(
             file_path=settings_file,
-            processor=yaml.safe_load,
+            processor=_safe_load,
             default_value={},
             error_message=f"Error opening settings file {settings_file}",
         )
@@ -757,7 +767,7 @@ def set_acquisition_settings(acquisition_settings: dict) -> bool:
         settings_file = get_path("settings") / "settings_chisurf.yaml"
         data = safe_open_file(
             file_path=settings_file,
-            processor=yaml.safe_load,
+            processor=_safe_load,
             default_value={},
             error_message=f"Error opening settings file {settings_file}",
         )

@@ -64,14 +64,21 @@ def _find_git_root(start: pathlib.Path) -> pathlib.Path | None:
     return None
 
 
-def _git_version(repo_root: pathlib.Path) -> str | None:
-    """Derive a PEP 440 version from git history, or None if unavailable."""
+def _worktree_dirty(repo_root: pathlib.Path) -> bool:
+    """Whether tracked files differ from HEAD (what ``git describe --dirty`` marks)."""
     desc = _run_git(
         ["describe", "--tags", "--long", "--match", "v[0-9]*", "--dirty"], cwd=repo_root
     )
+    return bool(desc and desc.endswith("-dirty"))
+
+
+def _git_version(repo_root: pathlib.Path) -> str | None:
+    """Derive a PEP 440 version from git history, or None if unavailable."""
+    # Without ``--dirty``: that scans the whole working tree (0.3 s), and the answer changes the
+    # version only on a commit that is itself tagged (below), so it is asked only there.
+    desc = _run_git(["describe", "--tags", "--long", "--match", "v[0-9]*"], cwd=repo_root)
     if desc:
-        dirty = desc.endswith("-dirty")
-        clean_desc = desc[:-6] if dirty else desc
+        clean_desc = desc
 
         # Split from the right to separate distance and hash
         parts = clean_desc.split("-")
@@ -86,7 +93,7 @@ def _git_version(repo_root: pathlib.Path) -> str | None:
                 base_tag = _normalize_tag_to_pep440(tag_part)
 
                 if base_tag:
-                    if distance == 0 and not dirty:
+                    if distance == 0 and not _worktree_dirty(repo_root):
                         return base_tag
                     # Dev snapshot after a tagged release
                     base_parts = base_tag.split(".")
