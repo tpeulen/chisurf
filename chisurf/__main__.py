@@ -123,6 +123,64 @@ def _require_emtk() -> None:
         raise SystemExit(2) from None
 
 
+#: Imported on a worker while the main thread starts the window system (:func:`_start_window_system`):
+#: what the launch imports before the splash can draw.
+SPLASH_IMPORTS = ("chisurf.core.settings.path_utils", "chisurf.emtk.main_app", "chisurf.emtk.splash")
+
+
+def _start_window_system(args: list[str]) -> None:
+    """Start glfw while a worker imports what the splash needs and makes the GPU device.
+
+    glfw's start (``glfw.init``: on macOS the Cocoa application, ~0.25 s) and its first event
+    poll (~0.15 s) are C that releases the GIL, and they must run on the main thread; the
+    imports before the splash are Python (~0.3 s). One after the other they were most of the
+    second before the splash appeared. Only an interactive glfw launch does this; anything
+    that fails here is left to the launch, which does it again and reports it.
+    """
+    import os
+    import threading
+
+    headless = "--screenshot" in args or any(
+        arg == "offscreen" or arg.endswith("=offscreen") for arg in args
+    )
+    if headless or os.environ.get("EMTK_CANVAS", "").strip() not in ("", "glfw"):
+        return
+    try:
+        from emtk.native import canvas_module
+
+        if canvas_module().__name__.rsplit(".", 1)[-1] != "glfw":
+            return
+        import glfw
+    except Exception:  # noqa: BLE001 - the launch finds out
+        return
+
+    def preload() -> None:
+        import importlib
+
+        for name in SPLASH_IMPORTS:
+            try:
+                importlib.import_module(name)
+            except Exception:  # noqa: BLE001 - imported again by the launch, which reports it
+                return
+        try:
+            # The GPU device every window draws with (wgpu's import, the adapter and the device,
+            # ~0.25 s, mostly in the driver): the splash finds it made.
+            from emtk.wgpu_host import default_device
+
+            default_device()
+        except Exception:  # noqa: BLE001 - the splash asks again and reports it
+            pass
+
+    worker = threading.Thread(target=preload, name="chisurf-splash-imports", daemon=True)
+    worker.start()
+    try:
+        if glfw.init():
+            glfw.poll_events()
+    except Exception:  # noqa: BLE001 - the splash's own glfw start reports it
+        pass
+    worker.join()
+
+
 USAGE = """usage: python -m chisurf [--size WxH] [--screenshot PATH [--backend offscreen]]
 
 Open the ChiSurf window (the emtk shell).
@@ -151,6 +209,7 @@ def main() -> None:
         print(USAGE, end="")
         raise SystemExit(0)
     _require_emtk()
+    _start_window_system(args)
     argv = [arg for arg in args if arg != "--emtk-shell"]
 
     def launch_emtk() -> int:
