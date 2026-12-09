@@ -304,6 +304,10 @@ class SplashApp:
         finally:
             paint.set_font_scale(painter, 1.0)
         self.frames += 1
+        if self.frames == 1:
+            from chisurf import _fast_splash
+
+            _fast_splash.close()  # this splash is up: the one shown at launch goes
         if self.on_frame is not None:
             self.on_frame()
 

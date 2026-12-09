@@ -1,5 +1,11 @@
 from __future__ import annotations
 
+# Before anything else: on an interactive launch the splash is a standard-library process of its
+# own, on screen while everything below is imported (see the module).
+from chisurf import _fast_splash
+
+_fast_splash.show()
+
 # First, before anything can start a thread: one thread at a time imports a module for the first
 # time. The shell imports on workers and on its frame loop at once, and two first imports into one
 # package deadlock on CPython's per-module locks (see the module).
@@ -40,6 +46,8 @@ del _sys_path_setup
 import chisurf.core.info
 
 __version__ = chisurf.core.info.__version__
+_fast_splash.send("version", __version__)
+_fast_splash.send("license", chisurf.core.info.__license__)
 
 if typing.TYPE_CHECKING:
     from chisurf.core.api._proxies import ProxyDatasetList, ProxyFitList
