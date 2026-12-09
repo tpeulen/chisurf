@@ -35,7 +35,10 @@ def installed_emtk() -> dict:
 
 
 def check_emtk(minimum: str = EMTK_MIN_VERSION) -> dict:
-    """Return the installed emtk's info, or raise :class:`EmtkTooOld` naming both versions.
+    """Return the installed emtk's ``{"version", "path"}``, or raise :class:`EmtkTooOld` naming both.
+
+    Only a refusal asks for the commit (:func:`installed_emtk`): in a source checkout that is a
+    ``git`` call, and this runs before the splash of every start.
 
     Parameters
     ----------
@@ -51,7 +54,10 @@ def check_emtk(minimum: str = EMTK_MIN_VERSION) -> dict:
     from packaging.version import InvalidVersion, Version
 
     try:
-        info = installed_emtk()
+        import emtk
+
+        info = {"version": getattr(emtk, "__version__", "unknown"),
+                "path": getattr(emtk, "__file__", None)}
     except ImportError as error:
         raise EmtkTooOld(
             f"ChiSurf needs emtk >= {minimum}, but emtk cannot be imported ({error}).\n"
@@ -62,6 +68,7 @@ def check_emtk(minimum: str = EMTK_MIN_VERSION) -> dict:
     except InvalidVersion:
         too_old = True
     if too_old:
+        info = installed_emtk()
         commit = f" (commit {info['commit']})" if info.get("commit") else ""
         raise EmtkTooOld(
             f"ChiSurf needs emtk >= {minimum}, but emtk {info['version']}{commit} is installed "

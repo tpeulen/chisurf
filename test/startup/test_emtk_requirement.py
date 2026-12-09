@@ -50,6 +50,15 @@ def test_a_new_enough_emtk_passes(monkeypatch):
     assert requirement.check_emtk("0.1.8")["version"] == "0.2.0"
 
 
+def test_a_new_enough_emtk_is_not_asked_for_its_commit(monkeypatch):
+    """The commit is a git call in a checkout, before every splash: only a refusal names it."""
+    _fake_emtk(monkeypatch, "0.2.0")
+    asked = []
+    sys.modules["emtk"].version_info = lambda: asked.append(1) or {"version": "0.2.0"}
+    requirement.check_emtk("0.1.8")
+    assert asked == []
+
+
 def test_main_exits_with_the_message_before_opening_a_window(monkeypatch, capsys):
     import chisurf.__main__ as entry
 
