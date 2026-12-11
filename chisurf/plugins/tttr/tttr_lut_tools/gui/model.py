@@ -52,6 +52,8 @@ _PARAMS = (
     "inl_order",
     "tail_delay_ns",
     "split_repeats",
+    "free_start_ns",
+    "free_end_ns",
 )
 FLOW_HINT = (
     "1. Load a flat-light file, then Add all channels to setup (one LUT per routing channel). "

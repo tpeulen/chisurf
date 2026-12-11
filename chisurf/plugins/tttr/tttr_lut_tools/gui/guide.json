@@ -44,7 +44,7 @@
     },
     {
       "title": "No flat light? Use a reference dye",
-      "text": "If you have no flat-light measurement, <b>LUT from</b> switches to a reference-dye decay (Rh110, fluorescein, same TAC settings). The region then becomes the usable TAC range, and the info line reports the dye's lifetime at INL order 1 and 0 — check it against the known value.",
+      "text": "If you have no flat-light measurement, <b>LUT from</b> switches to a reference-dye decay (Rh110, fluorescein, same TAC settings). The region then covers the whole TAC, and the info line reports the dye's lifetime at INL order 1 and 0 — check it against the known value.",
       "target": {
         "name": "source_name"
       }

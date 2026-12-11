@@ -50,11 +50,14 @@ LUT from a **reference-dye decay** (no flat light) landed 2026-12-11: estimator
    flat within 0.01 (order 0). Guard: `test_a_slow_detector_tail_shows_as_a_lifetime_that_moves_with_the_tail_start`.
    Trap when re-deriving: `np.convolve` flips the kernel, so `irf[::-1]` makes a one-sided
    tail acausal and the slow tail vanishes from the decay — use a circular FFT convolution.
-   Open: with a 4 %/ns INL and the usable range shorter than the TAC (end cut), κ₁ came out
-   −0.29 vs −0.244 true while τ was right — the widths are normalised to mean 1 over the
-   range, which assumes the range spans its nominal time; that is not true when the INL
-   continues past the cut. The period link could identify that scale (free the mean); not done.
-6. Known limit, do not "fix" by tuning: a particular DNL pattern projects onto τ by
+   The κ₁ bias seen with a range cut short (−0.29 vs −0.244) is gone since the whole TAC is
+   fitted (item 6): normalising over the whole range is what made the scale right.
+6. **Whole TAC fitted** (owner: "without LUT the decay curves up at the end", "ideally fit
+   entire range"), tttrlib 887d546dc `set_free_edges`: range = every counted code, the last
+   1.4 ns free widths (counts / extrapolated decay), out of the τ/INL fit. Synthetic +60 % over
+   300 codes: tied 3.39 ns, free 4.00 ns, end widths 0.5 % rms. On real data check that 1.4 ns
+   covers the upturn: a too-short zone shows as τ moving with **Free end**.
+7. Known limit, do not "fix" by tuning: a particular DNL pattern projects onto τ by
    up to ≈0.03 ns at ±5 % random DNL — the split σ does not show it. Tried and
    reverted: a box local mean (aliases with every-16th-missing codes; Hann ±128
    instead), normalising widths over covered codes only (τ 2 % low), uncovered codes

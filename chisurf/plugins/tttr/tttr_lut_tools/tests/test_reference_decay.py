@@ -73,13 +73,12 @@ def test_channels_share_one_lifetime():
     assert tables[0]["lifetime"] == tables[8]["lifetime"]
 
 
-def test_windows_follow_the_peak_and_the_range_stops_before_the_tac_end():
+def test_windows_follow_the_peak_and_the_range_is_every_counted_code():
     counts = _counts(WIDTHS, seed=6)
     (t0, t1), pre = reference.reference_windows(counts, DT, 0, N)
     peak = int(np.argmax(counts))
     assert t0 > peak and t1 == N and pre is not None and pre[1] < peak
-    lo, hi = reference.default_usable_range(counts, DT)
-    assert lo == 0 and N - hi == round(1.4 / DT)
+    assert reference.default_usable_range(counts) == (0, N)
 
 
 def test_the_tool_computes_every_channel_from_a_reference_decay():
@@ -98,7 +97,7 @@ def test_the_tool_computes_every_channel_from_a_reference_decay():
     assert model.is_reference
     model.channel = "0"
     compute._select_channel()
-    assert compute.linear_stop < N  # the usable range, not a flat plateau
+    assert (compute.linear_start, compute.linear_stop) == (0, N)  # every counted code, not a plateau
     assert compute.current_table and compute.current_table["source"] == "reference_decay"
     assert "τ" in compute.info_text() and "order 0" in compute.info_text()
     luts = compute.compute_all_channels()
@@ -160,3 +159,20 @@ def test_a_slow_detector_tail_shows_as_a_lifetime_that_moves_with_the_tail_start
     assert drift(clean) < 0.03
     assert drift(slow) > 0.1
     assert slow["lifetime"] > 4.2  # the slow tail read as a longer lifetime
+
+
+def test_a_widening_tac_end_is_corrected_not_cut_off():
+    """The decay curves up over the last ~300 codes without a LUT: the default fits that end."""
+    up = 1 + 0.6 * np.exp(-(N - 1 - CODES) / 100.0)
+    widths = WIDTHS * up
+    widths = widths * N / widths.sum()
+    table = reference.build_reference_table(_counts(widths, seed=41), DT, PERIOD, 0, N, N,
+                                            compare_orders=False, tail_scan=())
+    assert abs(table["lifetime"] - 4.0) < 0.03
+    truth = widths / widths.mean()
+    end = slice(N - 300, N - 2)
+    ok = table["covered"][end] & (truth[end] > 0)
+    assert np.all(np.abs(table["w"][end][ok] / truth[end][ok] - 1) < 0.05)
+    tied = reference.build_reference_table(_counts(widths, seed=41), DT, PERIOD, 0, N, N, free_end=0.0,
+                                           compare_orders=False, tail_scan=())
+    assert tied["lifetime"] < 3.7  # fitted with the rest, the widening pulls the lifetime

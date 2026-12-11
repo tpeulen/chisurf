@@ -57,6 +57,8 @@ class LutComputeViewModel:
         self.inl_order = 1
         self.tail_delay_ns = 1.5
         self.split_repeats = 0
+        self.free_start_ns = 0.0
+        self.free_end_ns = 1.4
         #: why the last reference fit gave no LUT (shown in the info line)
         self.error = ""
 
@@ -190,8 +192,7 @@ class LutComputeViewModel:
             return
         try:
             if self.is_reference and self.code_width_ns > 0:
-                self.linear_start, self.linear_stop = _reference.default_usable_range(
-                    self.counts, self.code_width_ns)
+                self.linear_start, self.linear_stop = _reference.default_usable_range(self.counts)
             else:
                 self.linear_start, self.linear_stop = _lut.autodetect_linear_region(self.counts)
         except Exception:
@@ -207,7 +208,8 @@ class LutComputeViewModel:
             counts, float(self.code_width_ns), float(self.period_ns), int(self.linear_start),
             int(self.linear_stop), int(self.ntac_required), int(self.noffset),
             inl_order=int(self.inl_order), tail_delay=float(self.tail_delay_ns),
-            split_repeats=int(self.split_repeats), seed=int(self.seed))
+            split_repeats=int(self.split_repeats), seed=int(self.seed),
+            free_start=float(self.free_start_ns), free_end=float(self.free_end_ns))
 
     def _fallback_region(self, counts: np.ndarray | None = None) -> tuple[int, int]:
         if counts is None:

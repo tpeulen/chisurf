@@ -46,13 +46,13 @@ lifetime. Two things break it:
 
 - **Separation of scales.** $w_c = S(t_c)\,d_c$ with $d$ the fast DNL (normalised to local mean 1 over a Hann window
   of ±128 codes) and $S = \exp\big(\sum_{j\le p}\kappa_j P_j(x)\big)$ a smooth INL of Legendre order $p$ over the
-  usable range. $d$ is then fixed by the code-to-code scatter of the counts, which a lifetime cannot produce.
+  range (without the free zones, below). $d$ is then fixed by the code-to-code scatter of the counts, which a lifetime cannot produce.
 - **The period link.** The pre-pulse block sees the same dye one period later: $e^{-(t_c+T)/\tau}$. A trend of $S$ and
   a change of $\tau$ predict different ratios between the two blocks, so the order-1 INL is identified. Without the
   pre-pulse block only order 0 is meaningful.
 
 All decays of one dye share $\tau$, which ties the routing channels to each other; the widths are normalised to mean 1
-over the usable range. The estimator is `tttrlib.ReferenceDecayLinearization` (Fisher scoring with damping for
+over the whole range. The estimator is `tttrlib.ReferenceDecayLinearization` (Fisher scoring with damping for
 $\tau,\kappa,a,b$, alternated with the closed-form $d$ update; the INL order is raised one at a time from 0).
 
 **Limits.** On simulations with ±5 % random DNL, every 16th code missing and a 4 %/ns INL the widths agree with the
@@ -60,7 +60,16 @@ flat-light construction within Poisson errors, and $\tau$ is recovered to ≈ 0.
 projects onto $\tau$ by up to that amount, which a statistical error does not show. On real Rh110 data order 1 was
 stable (τ ≈ 4.2–4.3 ns, two routing channels), order 0 gave ≈ 3.7 ns, and orders ≥ 2 diverged. The tool therefore
 reports **order 0 and order 1 side by side**: their difference is the INL that the period link removed. The last codes
-of a TAC often widen; the usable range stops 1.4 ns before the last counted code by default.
+of a TAC often widen steeply: without a LUT the decay curves up over the last few hundred codes.
+
+**The whole TAC is fitted.** The widening end is too steep for $S$ and too broad for $d$ (held to local mean 1), and
+fitted together with the rest it pulls the lifetime (3.39 ns instead of 4.00 for +60 % over the last 300 codes). So the
+last 1.4 ns are a **free zone**: each width there is estimated on its own, $w_c = \sum_k y_{kc} / \sum_k \Delta\,
+\lambda_k(t_c)$, from the decay the rest of the TAC predicts, and those codes stay out of the lifetime and INL fit — a
+free width per code carries no information on $\tau$, so leaving them out loses nothing. $S$ and its Legendre coordinate
+cover the core; the widths are normalised over the whole range, the same assumption flat light makes. On that
+simulation the lifetime is 4.00 ns and the end widths agree with the truth at 0.5 % rms (Poisson). Normalising over
+the whole range also removed a bias of the slope $\kappa_1$ (−0.29 vs −0.24) that a range cut short of the end had.
 
 **The instrument response must be over where the tail starts.** The model has no response in it. A detector with a slow
 tail of 2 % of the peak at +1.5 ns (1 ns decay) read as a longer lifetime: τ = 4.30, 4.26, 4.16, 4.13, 4.04 ns

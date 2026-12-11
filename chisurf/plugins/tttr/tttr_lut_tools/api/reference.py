@@ -102,6 +102,8 @@ def build_reference_tables(
     split_repeats: int = 0,
     seed: int = 0,
     tail_scan: tuple[float, ...] = (0.5, 1.0),
+    free_start: float = 0.0,
+    free_end: float = 1.4,
 ) -> dict[int, dict]:
     """LUT tables of several routing channels from decays of one reference dye.
 
@@ -115,8 +117,8 @@ def build_reference_tables(
     code_width, period : float
         Nominal code width and laser period, ns.
     range_start, range_stop : int
-        Usable TAC range ``[start, stop)``: the widths are normalised over it and the tail ends
-        at ``stop``. Keep the end of the TAC, where the codes often widen, out of it.
+        TAC range ``[start, stop)`` the LUT covers: the widths are normalised over it and the
+        tail ends at ``stop``. Normally every counted code.
     ntac_required : int
         Number of corrected TAC channels of ``NTAC_fract``.
     noffset : int
@@ -134,6 +136,10 @@ def build_reference_tables(
         (``lifetime_split_sd``); 0 skips them.
     seed : int
         Seed of the halvings.
+    free_start, free_end : float
+        ns at the start / end of the range whose widths are fitted code by code, counts over the
+        decay the rest predicts, outside the lifetime fit. The end of a TAC often widens steeply
+        (the decay curves up); 1.4 ns covers the ~350 codes of an SPC-130.
     tail_scan : tuple of float
         Also fit with the tail starting this much later (ns) and report the lifetimes
         (``lifetime_by_tail_delay``). A lifetime that still moves means the instrument response
@@ -165,6 +171,7 @@ def build_reference_tables(
     def run(order: int, data: dict[int, np.ndarray], flat: dict | None, windows=windows):
         engine = cls(int(n), float(code_width), float(period))
         engine.set_range(int(range_start), int(range_stop))
+        engine.set_free_edges(int(round(free_start / code_width)), int(round(free_end / code_width)))
         for ch in channels:
             (t0, t1), pre = windows[ch]
             p0, p1 = pre if pre else (-1, -1)
@@ -232,6 +239,7 @@ def build_reference_tables(
             "pre": None if pre is None else tuple(int(v) for v in pre),
             "code_width": float(code_width),
             "period": float(period),
+            "free_edges": (int(round(free_start / code_width)), int(round(free_end / code_width))),
             "note": DEGENERACY_NOTE,
         }
     return tables
@@ -244,19 +252,16 @@ def build_reference_table(counts: np.ndarray, code_width: float, period: float, 
                                   range_stop, ntac_required, noffset, **kwargs)[0]
 
 
-def default_usable_range(counts: np.ndarray, code_width: float, end_margin: float = 1.4) -> tuple[int, int]:
-    """First to last code with counts, minus ``end_margin`` ns at the TAC end.
+def default_usable_range(counts: np.ndarray) -> tuple[int, int]:
+    """First to last code with counts: the LUT covers the whole TAC.
 
-    The last codes of a TAC often widen (an upturn of several hundred codes on SPC-130); fitting
-    into it biases the lifetime, so the default range stops before it.
+    A widening end is fitted, not cut off (``free_end`` of :func:`build_reference_tables`).
     """
     counts = np.asarray(counts)
     nonzero = np.flatnonzero(counts > 0)
     if nonzero.size < 64:
         raise ValueError("Too few codes with counts for a reference decay.")
-    first, last = int(nonzero[0]), int(nonzero[-1]) + 1
-    stop = max(first + 64, last - int(round(end_margin / code_width)))
-    return first, stop
+    return int(nonzero[0]), int(nonzero[-1]) + 1
 
 
 def reference_tables_from_files(
@@ -274,8 +279,8 @@ def reference_tables_from_files(
     """:func:`build_reference_tables` from photon files of a reference dye.
 
     The code width comes from the header; the period too when the macro-time clock is the
-    laser sync (PicoQuant T3), otherwise pass it. The usable range defaults to
-    :func:`default_usable_range` of all channels pooled. ``kwargs`` go to
+    laser sync (PicoQuant T3), otherwise pass it. The range defaults to every counted code of
+    all channels pooled (:func:`default_usable_range`). ``kwargs`` go to
     :func:`build_reference_tables`.
     """
     from . import io as _io
@@ -289,7 +294,7 @@ def reference_tables_from_files(
     channels = sorted({int(c) for c in np.unique(route)}) if channels is None else list(channels)
     counts = {ch: _lut.histogram_micro(micro[route == ch], n_bins).astype(float) for ch in channels}
     if range_start is None or range_stop is None:
-        lo, hi = default_usable_range(sum(counts.values()), code_width)
+        lo, hi = default_usable_range(sum(counts.values()))
         range_start = lo if range_start is None else range_start
         range_stop = hi if range_stop is None else range_stop
     return build_reference_tables(counts, code_width, period, int(range_start), int(range_stop),

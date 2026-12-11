@@ -34,7 +34,9 @@ period later); all channels share the dye's lifetime.
 
 * Code width and Laser period: from the header for PicoQuant T3 data; for Becker & Hickl SPC
   files enter the period (1 / sync rate).
-* Linear start / stop are the usable TAC range; keep the widening last codes out of it.
+* Linear start / stop are the range the LUT covers (default: every counted code).
+* Free end (1.4 ns): a TAC end that widens (the decay curves up without a LUT) is fitted
+  code by code from the decay the rest predicts, outside the lifetime fit.
 * INL order 1 (default) needs the pre-pulse block; 0 corrects code-to-code widths only.
 * Tail delay (default 1.5 ns) must clear the detector response. The info line repeats the
   lifetime with the tail starting 0.5 and 1 ns later; if it still moves, start later.

@@ -76,8 +76,10 @@ When only the decay of a reference dye (Rh110, fluorescein) was recorded with
 the same TAC settings, set **LUT from** to *Reference-dye decay (no flat light)*.
 The **Reference decay** panel appears: the code width comes from the header, the
 laser period too for PicoQuant T3 data (enter it for Becker & Hickl SPC files,
-1 / sync rate). **Linear start / stop** become the usable TAC range; it stops
-1.4 ns before the last counted code because the end of a TAC often widens.
+1 / sync rate). **Linear start / stop** become the range the LUT covers: every counted code.
+The end of a TAC often widens — without a LUT the decay curves up there — and
+**Free end** (1.4 ns) fits those widths code by code from the decay the rest
+predicts, outside the lifetime fit, so the end is corrected rather than cut off.
 Keep **INL order** at 1 when a pre-pulse block exists (the info line shows it
 as `pre [..)`). **Tail delay** (default 1.5 ns after the peak) must clear the
 detector response; the info line also gives the lifetime with the tail starting
@@ -95,9 +97,10 @@ range need attention, not that the dye changed.
 :name: fig-lut-reference
 :width: 100%
 
-A simulated Rh110 decay with ripple DNL, every 16th code missing and a slow
-trend: the comb is gone from the corrected preview inside the usable range;
-order 0 puts the trend into the lifetime (2.89 ns), order 1 recovers 3.99 ns.
+A simulated Rh110 decay with ripple DNL, every 16th code missing, a slow trend
+and a TAC end that widens by 60 % (the raw decay curves up): the corrected
+preview is a clean decay to the end of the TAC; order 0 puts the trend into the
+lifetime (2.98 ns), order 1 recovers 3.99 ns.
 ```
 
 ### Headless (CLI / API)
