@@ -44,6 +44,19 @@ LUT from a **reference-dye decay** (no flat light) landed 2026-12-11: estimator
    period (P = 13.6/0.0037 codes), not on the 4096-code TAC; subtract the H₂O response's
    flat background (~25 % of its counts) or τ comes out ~0.5 ns low. Next: ρ is 143–175 ps
    on the two small-reference days — repeat with a reference ≥ 10× the data.
+2b. **Time axis + waves (2026-12-11, later).** Owner: "4096 ch = 13.6 ns", "zero ... move
+   and stretch", "time between first and last must be sync": the table is now tttrlib
+   `get_time_lut` (bins = period / N, recorded range from bin 0, refused if longer than a
+   period). Code width with τ 4.0 fixed: 3.685–3.699 ps on all three days, 11.3–11.45 ns of
+   13.6 recorded. LUTs are per routing channel (owner); ch0/ch8 tables differ by up to
+   133–377 ps. **Waves**: Q525C and Q344C.Q525C share one pattern (dips near codes 1920 / 2600 /
+   3200, peak near 2300), the same in Rh110, Rh101, DNA and Rh110-thin (corr. 0.6–0.9); Q344C has
+   none. New `width_window` (engine `set_window`, `--width-window`; not yet in the GUI): 2048 with
+   a known lifetime lets the widths take them. It only works with a large reference. Pooled
+   Rh110 of Q525C + Rh110-thin + Q344C.Q525C (4.5–4.9 M per channel): Rh101 dev/dof 9 → 2.0–2.5,
+   waves 1.9–2.5 → 1.0–2.1 % rms; ch8 is still wavier than ch0. Open: Rh101 tail τ is 3.70–3.80
+   on the Q525C setting and 3.99 on Q344C. That is not explained by the LUT; check the samples.
+   Scratch scripts (not kept): `days.py`, `winscan.py`, `pooled.py`.
 3. **`BH_SPC132.spc` is a decay, not flat light** (see *Caveat* below): it is the
    natural repo fixture for the reference path once its laser period is known (the
    SPC header has no sync period; 3664 × 3.2959 ps = 12.08 ns of used TAC).

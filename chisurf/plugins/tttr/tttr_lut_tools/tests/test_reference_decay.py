@@ -184,3 +184,17 @@ def test_a_known_lifetime_is_used_as_given():
     table = reference.build_reference_table(_counts(WIDTHS, seed=51), DT, PERIOD, 0, N, N, fixed_lifetime=3.7,
                                             compare_orders=False, tail_scan=())
     assert table["lifetime"] == pytest.approx(3.7)
+
+
+def test_with_a_known_lifetime_a_wide_width_window_takes_slow_waves_of_the_widths():
+    """±4 % waves of 300 codes: the default window leaves them, a wide one takes them."""
+    wave = WIDTHS * (1 + 0.04 * np.sin(2 * np.pi * CODES / 300.0))
+    wave *= N / wave.sum()
+    y = _counts(wave, seed=61) * 20
+    err = {}
+    for win in (128, 2048):
+        t = reference.build_reference_table(y, DT, PERIOD, 0, N, N, inl_order=1, fixed_lifetime=4.0,
+                                            width_window=win, compare_orders=False, tail_scan=())
+        ok = t["covered"] & (WIDTHS > 0)
+        err[win] = np.std((t["w"][ok] / (wave[ok] / wave[ok].mean())) - 1)
+    assert err[2048] < 0.6 * err[128]

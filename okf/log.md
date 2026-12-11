@@ -1,5 +1,6 @@
 # Update Log
 
+- 2026-12-11 — Reference-decay LUT: width_window (--width-window) lets the widths take slow waves when the lifetime is known; on hGBP1 with Rh110 pooled over same-TAC days (4.5-4.9 M/channel) Rh101 dev/dof 9 -> 2.0-2.5, waves 1.9-2.5 -> 1.0-2.1 % rms.
 - 2026-12-11 — Reference-decay LUT on a time axis: N corrected channels = one laser period, first recorded code at channel 0 (tttrlib get_time_lut). hGBP1: code width 3.69-3.70 ps on all three days, 11.3-11.45 of 13.6 ns recorded; Rh101 tail-only 3.82-4.00 ns.
 - 2026-12-11 — TAC LUT from a reference dye validated on real SPC-130 data (hGBP1, 3 days): new Known lifetime (fixed_lifetime / --lifetime) removes the lifetime-vs-trend trade-off; held-out Rh110 global VV/VH 3.98-4.06 ns, rho 119-175 ps; gap ±128 worse than ±16; dev/dof ≈ 1 + N_data/N_ref (concept tac_linearization, usecase tttr-lut-calibration).
 - 2026-12-11 LUT from a reference decay: tail starts 1.5 ns after the peak (was 0.6) and the lifetime is also reported with the tail 0.5 and 1 ns later; a slow detector tail (2 % of the peak at +1.5 ns) moved tau 4.30 -> 4.04 ns over tail starts 0.6 -> 3 ns, a clean response 0.01 ns.

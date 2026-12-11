@@ -122,6 +122,19 @@ Measured: held-out half against the other half 1.7–2.2; Rh101 with 4.6 M photo
 an 8.7 M reference 1.4; 5.4 M against 0.85 M 10. Record the reference with many more
 photons than any measurement it will correct.
 
+### Waves of the widths
+
+On two of the three hGBP1 days the tails of every sample (Rh110, Rh101, DNA) carry the same
+±4 % waves, 150–400 codes long, at the same raw codes. They differ between routing channels.
+A sample with a different decay shows them too, so they act on intensity, and a LUT can take
+them. The fast widths $d$ are normalised to a local mean over the width window (±128 codes),
+so structure that slow goes neither into $d$ nor into an order-1 trend. With a known lifetime
+the window can be wide (**width window** 2048): the widths then follow the ratio of counts to
+the known decay at every scale. This needs photons. Built from 0.4 M Rh110 photons per channel,
+the waves were barely reduced (2.6 → 2.4 % rms), because the reference's own noise is that
+large. Pooling the Rh110 of the days with the same TAC setting (4.5–4.9 M per channel) took
+Rh101's waves from 1.9–2.5 to 1.0–2.1 % rms and its deviance per dof from 6.6–9 to 2.0–2.5.
+
 ## See also
 
 - {doc}`/guides/37_tttr_microtime_lut` — the tool, the CLI and the Python API.

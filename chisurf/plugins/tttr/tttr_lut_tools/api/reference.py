@@ -113,6 +113,7 @@ def build_reference_tables(
     free_end: float = 1.4,
     gap_window: int = 16,
     fixed_lifetime: float | None = None,
+    width_window: int = 128,
 ) -> dict[int, dict]:
     """LUT tables of several routing channels from decays of one reference dye.
 
@@ -154,6 +155,10 @@ def build_reference_tables(
         between the pre-pulse block and the tail. 16 takes code-to-code structure only; a wider
         window also takes slower waves -- which may be an instrumental ripple rather than uneven
         codes (see the TAC linearization concept). 0 leaves those codes at width 1.
+    width_window : int
+        Half-width (codes) of the Hann window that defines the local mean of the fast widths:
+        width structure slower than about this goes to the slow trend (order ``inl_order``)
+        instead. With a known lifetime a wide window lets the widths take slow waves too.
     fixed_lifetime : float or None
         The dye's lifetime in ns when it is known (Rh110 in water, for example), used as given;
         ``None`` fits it. A known lifetime is physics, not a calibration: it removes the
@@ -191,6 +196,7 @@ def build_reference_tables(
         engine.set_range(int(range_start), int(range_stop))
         engine.set_free_edges(int(round(free_start / code_width)), int(round(free_end / code_width)))
         engine.set_gap_window(int(gap_window))
+        engine.set_window(int(width_window))
         if fixed_lifetime:
             engine.set_fixed_lifetime(float(fixed_lifetime))
         for ch in channels:
