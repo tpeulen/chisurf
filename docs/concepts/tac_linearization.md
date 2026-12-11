@@ -1,0 +1,69 @@
+---
+type: Concept
+title: 'TAC linearization: code widths from flat light or from a reference decay'
+description: What a TAC lookup table corrects, how the code widths are read from a flat-light measurement, and how they are estimated from the decay of a reference dye when no flat light was recorded — with what that estimate cannot separate.
+tags: [concepts, tcspc, tttr, photons]
+anchor: concept-tac-linearization
+---
+
+(concept-tac-linearization)=
+# TAC linearization: code widths from flat light or from a reference decay
+
+A TAC code $c$ is a time interval of width $\Delta\,w_c$ ($\Delta$ the nominal code width). Real converters (Becker &
+Hickl SPC-130 in particular) have widths that scatter from code to code, the **differential non-linearity** (DNL), and
+drift slowly along the TAC, the **integral non-linearity** (INL). A photon arriving uniformly in time falls into code $c$
+with probability proportional to $w_c$, so every decay histogram is the true decay multiplied by $w$. The lookup table
+`NTAC_fract`, the cumulative sum of $w$ scaled to the number of corrected channels, maps each raw code onto an
+equal-width axis; photons are spread inside the mapped interval by a seeded dither
+({doc}`/guides/37_tttr_microtime_lut`).
+
+## From flat light
+
+Uncorrelated light (room light, a lamp, scatter of a CW source) has a flat arrival-time density, so the expected count
+of a code is $\bar n\,w_c$ and $w_c = n_c/\bar n$ directly (Felekyan et al., Rev. Sci. Instrum. 76 (2005) 083104).
+The region the mean is taken over is the flat plateau of the
+histogram; codes under the low-count threshold get width zero. This is the reference method: one parameter per code,
+fixed by counts alone.
+
+## From the decay of a reference dye
+
+Older measurements often have no flat light, but do have the decay of a mono-exponential reference dye (Rh110,
+fluorescein) recorded with the same TAC settings. Its counts are modelled as
+
+$$
+y_{kc} \sim \mathrm{Poisson}\!\left(\Delta\,w_c\,\lambda_k(t_c)\right),\qquad
+\lambda_k(t) = a_k\,e^{-t'/\tau} + b_k ,
+$$
+
+for histograms $k$ of one routing channel (several measurements, or a flat histogram with $a_k = 0$), $t_c$ the
+nominal time of code $c$, and $t' = t_c$ in the **tail** after the instrument response, $t' = t_c + T$ in the
+**pre-pulse block** before it — the tail of the previous laser pulse, one period $T$ later. The instrument response
+itself is never fitted: the windows lie outside it.
+
+**What the counts fix.** With one free width per code the model is degenerate: any $w$ and $\tau$ reproduce the counts
+as long as $w_c\,e^{-t_c/\tau}$ stays the same, so a slow exponential trend of $w$ is indistinguishable from a different
+lifetime. Two things break it:
+
+- **Separation of scales.** $w_c = S(t_c)\,d_c$ with $d$ the fast DNL (normalised to local mean 1 over a Hann window
+  of ±128 codes) and $S = \exp\big(\sum_{j\le p}\kappa_j P_j(x)\big)$ a smooth INL of Legendre order $p$ over the
+  usable range. $d$ is then fixed by the code-to-code scatter of the counts, which a lifetime cannot produce.
+- **The period link.** The pre-pulse block sees the same dye one period later: $e^{-(t_c+T)/\tau}$. A trend of $S$ and
+  a change of $\tau$ predict different ratios between the two blocks, so the order-1 INL is identified. Without the
+  pre-pulse block only order 0 is meaningful.
+
+All decays of one dye share $\tau$, which ties the routing channels to each other; the widths are normalised to mean 1
+over the usable range. The estimator is `tttrlib.ReferenceDecayLinearization` (Fisher scoring with damping for
+$\tau,\kappa,a,b$, alternated with the closed-form $d$ update; the INL order is raised one at a time from 0).
+
+**Limits.** On simulations with ±5 % random DNL, every 16th code missing and a 4 %/ns INL the widths agree with the
+flat-light construction within Poisson errors, and $\tau$ is recovered to ≈ 0.01–0.03 ns; a particular DNL pattern
+projects onto $\tau$ by up to that amount, which a statistical error does not show. On real Rh110 data order 1 was
+stable (τ ≈ 4.2–4.3 ns, two routing channels), order 0 gave ≈ 3.7 ns, and orders ≥ 2 diverged. The tool therefore
+reports **order 0 and order 1 side by side**: their difference is the INL that the period link removed. The last codes
+of a TAC often widen; the usable range stops 1.4 ns before the last counted code by default. A broad or tailing detector
+response needs a longer tail delay. Where flat light exists it is the better reference.
+
+## See also
+
+- {doc}`/guides/37_tttr_microtime_lut` — the tool, the CLI and the Python API.
+- {ref}`concept-microtime-histogram`, {ref}`concept-tcspc-lifetime`.

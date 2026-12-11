@@ -31,6 +31,7 @@ acceptor_density
 tcspc_lifetime
 irf_extraction
 microtime_histogram
+tac_linearization
 anisotropy
 fcs_correlation
 reference_dye_calibration

@@ -1,0 +1,278 @@
+"""TAC lookup tables from a reference-dye decay, for data without a flat-light measurement.
+
+The flat-light LUT (:func:`.lut.build_linearization_table`) needs uncorrelated light; many
+older measurements have only a decay of a reference dye (Rh110, fluorescein) recorded with the
+same TAC settings. The widths of the TAC codes are then estimated from that decay by
+``tttrlib.ReferenceDecayLinearization`` (the algorithm lives there, not here): per routing
+channel a slow non-linearity times a fast one, the decays of one dye sharing a lifetime, the
+pre-pulse window tying the slow part to it through the laser period.
+
+This module chooses the fit windows, runs it for one or several routing channels and returns
+the same table as the flat-light path (``NTAC_fract`` and its metadata), plus what the
+reference fit found. Theory and limits: the TAC linearisation concept of the documentation.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+#: Explained beside every result: what the lifetime of a reference-decay LUT can and cannot fix.
+DEGENERACY_NOTE = (
+    "A slow, exponential-shaped TAC non-linearity looks like a different lifetime. The pre-pulse "
+    "window (one laser period after the previous pulse) is what separates the two; order 0 "
+    "leaves it in the lifetime. Compare the lifetimes of order 0 and order 1: a large difference "
+    "is a slow non-linearity, and order 1 rests on the period link."
+)
+
+
+def _engine():
+    import tttrlib
+
+    cls = getattr(tttrlib, "ReferenceDecayLinearization", None)
+    if cls is None:
+        raise RuntimeError(
+            "This tttrlib has no ReferenceDecayLinearization: rebuild tttrlib from a checkout "
+            "that has it (pixi run build-tttrlib)."
+        )
+    return cls
+
+
+def _smooth(counts: np.ndarray, half: int = 8) -> np.ndarray:
+    k = np.hanning(2 * half + 3)[1:-1]
+    return np.convolve(counts, k / k.sum(), mode="same")
+
+
+def reference_windows(
+    counts: np.ndarray,
+    code_width: float,
+    range_start: int = 0,
+    range_stop: int | None = None,
+    tail_delay: float = 0.6,
+    pre_gap: float = 0.6,
+) -> tuple[tuple[int, int], tuple[int, int] | None]:
+    """Fit windows of a reference decay: the tail after the response, the pre-pulse block before it.
+
+    Parameters
+    ----------
+    counts : numpy.ndarray
+        Photons per TAC code.
+    code_width : float
+        Nominal code width, ns.
+    range_start, range_stop : int
+        Usable range of the TAC; the windows stay inside it.
+    tail_delay : float
+        ns between the peak and the start of the tail. The instrument response must have
+        decayed by then; a broad or tailing response needs more (it differs per detector).
+    pre_gap : float
+        ns between the end of the pre-pulse window and the peak.
+
+    Returns
+    -------
+    tuple
+        ``((tail_start, tail_stop), (pre_start, pre_stop) or None)``. The pre-pulse window is
+        ``None`` when fewer than 32 codes lie before it.
+    """
+    counts = np.asarray(counts, dtype=float)
+    stop = len(counts) if range_stop is None else int(range_stop)
+    start = int(range_start)
+    smooth = _smooth(counts)
+    peak = start + int(np.argmax(smooth[start:stop]))
+    tail = (min(stop - 2, peak + int(round(tail_delay / code_width))), stop)
+    pre_stop = peak - int(round(pre_gap / code_width))
+    pre = (start, pre_stop) if pre_stop - start >= 32 else None
+    if tail[1] - tail[0] < 32:
+        raise ValueError("The tail window after the peak is too short: lower the tail delay.")
+    return tail, pre
+
+
+def build_reference_tables(
+    counts_by_channel: dict[int, np.ndarray],
+    code_width: float,
+    period: float,
+    range_start: int,
+    range_stop: int,
+    ntac_required: int,
+    noffset: int = 0,
+    inl_order: int = 1,
+    tail_delay: float = 0.6,
+    pre_gap: float = 0.6,
+    flat_by_channel: dict[int, np.ndarray] | None = None,
+    compare_orders: bool = True,
+    split_repeats: int = 0,
+    seed: int = 0,
+) -> dict[int, dict]:
+    """LUT tables of several routing channels from decays of one reference dye.
+
+    All channels share one lifetime (one dye), which removes the relative ambiguity between
+    channels. Each channel gets its own code widths.
+
+    Parameters
+    ----------
+    counts_by_channel : dict
+        ``{routing channel: photons per TAC code}``, all of the same length.
+    code_width, period : float
+        Nominal code width and laser period, ns.
+    range_start, range_stop : int
+        Usable TAC range ``[start, stop)``: the widths are normalised over it and the tail ends
+        at ``stop``. Keep the end of the TAC, where the codes often widen, out of it.
+    ntac_required : int
+        Number of corrected TAC channels of ``NTAC_fract``.
+    noffset : int
+        Offset subtracted from the corrected channel numbers.
+    inl_order : int
+        Order (0..3) of the slow non-linearity; 1 needs a pre-pulse window to be meaningful.
+    tail_delay, pre_gap : float
+        Window placement (ns), see :func:`reference_windows`.
+    flat_by_channel : dict or None
+        Optional flat histograms (buffer, dark counts) of the same channels and TAC settings.
+    compare_orders : bool
+        Also fit order 0 and report its lifetime (``lifetime_order0``).
+    split_repeats : int
+        Photon halvings (binomial thinning) for a statistical error of the lifetime
+        (``lifetime_split_sd``); 0 skips them.
+    seed : int
+        Seed of the halvings.
+
+    Returns
+    -------
+    dict
+        ``{channel: table}``; a table has the flat-light keys (``NTAC_fract``, ``w``, ``f``,
+        ``n_bins``, ``linear_start``, ``linear_stop``, ``ntac_required``, ``noffset``,
+        ``n_mean``, ``total_counts``) and ``source``, ``lifetime``, ``lifetime_error``,
+        ``lifetime_order0``, ``lifetime_split_sd``, ``inl_order``, ``inl_coefficients``,
+        ``covered``, ``width_errors``, ``tail``, ``pre``, ``code_width``, ``period``, ``note``.
+    """
+    cls = _engine()
+    channels = sorted(int(c) for c in counts_by_channel)
+    if not channels:
+        raise ValueError("No routing channel has counts.")
+    n = len(next(iter(counts_by_channel.values())))
+    windows = {
+        ch: reference_windows(counts_by_channel[ch], code_width, range_start, range_stop,
+                              tail_delay, pre_gap)
+        for ch in channels
+    }
+
+    def run(order: int, data: dict[int, np.ndarray], flat: dict | None):
+        engine = cls(int(n), float(code_width), float(period))
+        engine.set_range(int(range_start), int(range_stop))
+        for ch in channels:
+            (t0, t1), pre = windows[ch]
+            p0, p1 = pre if pre else (-1, -1)
+            engine.add_decay(ch, np.asarray(data[ch], dtype=float), int(t0), int(t1), int(p0), int(p1))
+            if flat and ch in flat:
+                engine.add_flat(ch, np.asarray(flat[ch], dtype=float), int(range_start), int(range_stop))
+        engine.set_inl_order(int(order))
+        engine.compute()
+        return engine
+
+    main = run(inl_order, counts_by_channel, flat_by_channel)
+    order0 = None
+    if compare_orders and inl_order != 0:
+        order0 = run(0, counts_by_channel, flat_by_channel).get_lifetime()
+    split_sd = None
+    if split_repeats > 0:
+        rng = np.random.default_rng(seed)
+        taus = []
+        for _ in range(int(split_repeats)):
+            half = {ch: rng.binomial(np.asarray(counts_by_channel[ch], dtype=np.int64), 0.5)
+                    for ch in channels}
+            other = {ch: np.asarray(counts_by_channel[ch], dtype=np.int64) - half[ch] for ch in channels}
+            for part in (half, other):
+                taus.append(run(inl_order, part, flat_by_channel).get_lifetime())
+        # a half has twice the variance of the whole
+        split_sd = float(np.std(taus, ddof=1) / np.sqrt(2.0)) if len(taus) > 1 else None
+
+    tables: dict[int, dict] = {}
+    for ch in channels:
+        widths = np.asarray(main.get_widths(ch), dtype=float)
+        ntac = np.asarray(main.get_ntac_fract(ch, int(ntac_required)), dtype=float)
+        covered = np.asarray(main.get_covered(ch), dtype=bool)
+        counts = np.asarray(counts_by_channel[ch], dtype=float)
+        tail, pre = windows[ch]
+        tables[ch] = {
+            "NTAC_fract": ntac,
+            "w": widths,
+            "f": float(ntac_required) / float(widths.sum()),
+            "n_bins": int(n),
+            "linear_start": int(range_start),
+            "linear_stop": int(range_stop),
+            "ntac_required": int(ntac_required),
+            "noffset": int(noffset),
+            "n_mean": float(counts[covered].mean()) if covered.any() else 0.0,
+            "total_counts": int(counts.sum()),
+            "source": "reference_decay",
+            "lifetime": float(main.get_lifetime()),
+            "lifetime_error": float(main.get_lifetime_error()),
+            "lifetime_order0": None if order0 is None else float(order0),
+            "lifetime_split_sd": split_sd,
+            "inl_order": int(inl_order),
+            "inl_coefficients": [float(v) for v in main.get_inl_coefficients(ch)],
+            "covered": covered,
+            "width_errors": np.asarray(main.get_width_errors(ch), dtype=float),
+            "tail": tuple(int(v) for v in tail),
+            "pre": None if pre is None else tuple(int(v) for v in pre),
+            "code_width": float(code_width),
+            "period": float(period),
+            "note": DEGENERACY_NOTE,
+        }
+    return tables
+
+
+def build_reference_table(counts: np.ndarray, code_width: float, period: float, range_start: int,
+                          range_stop: int, ntac_required: int, noffset: int = 0, **kwargs) -> dict:
+    """:func:`build_reference_tables` for one channel (channel 0)."""
+    return build_reference_tables({0: np.asarray(counts)}, code_width, period, range_start,
+                                  range_stop, ntac_required, noffset, **kwargs)[0]
+
+
+def default_usable_range(counts: np.ndarray, code_width: float, end_margin: float = 1.4) -> tuple[int, int]:
+    """First to last code with counts, minus ``end_margin`` ns at the TAC end.
+
+    The last codes of a TAC often widen (an upturn of several hundred codes on SPC-130); fitting
+    into it biases the lifetime, so the default range stops before it.
+    """
+    counts = np.asarray(counts)
+    nonzero = np.flatnonzero(counts > 0)
+    if nonzero.size < 64:
+        raise ValueError("Too few codes with counts for a reference decay.")
+    first, last = int(nonzero[0]), int(nonzero[-1]) + 1
+    stop = max(first + 64, last - int(round(end_margin / code_width)))
+    return first, stop
+
+
+def reference_tables_from_files(
+    files: list[str],
+    routine: str | None = None,
+    period: float | None = None,
+    code_width: float | None = None,
+    channels: list[int] | None = None,
+    range_start: int | None = None,
+    range_stop: int | None = None,
+    ntac_required: int | None = None,
+    noffset: int = 0,
+    **kwargs,
+) -> dict[int, dict]:
+    """:func:`build_reference_tables` from photon files of a reference dye.
+
+    The code width comes from the header; the period too when the macro-time clock is the
+    laser sync (PicoQuant T3), otherwise pass it. The usable range defaults to
+    :func:`default_usable_range` of all channels pooled. ``kwargs`` go to
+    :func:`build_reference_tables`.
+    """
+    from . import io as _io
+    from . import lut as _lut
+
+    micro, route = _io.load_micro_and_routing(list(files), routine)
+    header_width, header_macro = _io.load_tac_timing(list(files), routine)
+    code_width = float(code_width or header_width)
+    period = float(period or header_macro)
+    n_bins = _lut.infer_n_bins(micro, None)
+    channels = sorted({int(c) for c in np.unique(route)}) if channels is None else list(channels)
+    counts = {ch: _lut.histogram_micro(micro[route == ch], n_bins).astype(float) for ch in channels}
+    if range_start is None or range_stop is None:
+        lo, hi = default_usable_range(sum(counts.values()), code_width)
+        range_start = lo if range_start is None else range_start
+        range_stop = hi if range_stop is None else range_stop
+    return build_reference_tables(counts, code_width, period, int(range_start), int(range_stop),
+                                  int(ntac_required or n_bins), int(noffset), **kwargs)

@@ -21,7 +21,7 @@ LUT Tools — help|LUT-Werkzeuge – Hilfe|Outils LUT — aide|Herramientas LUT 
 Add files|Dateien hinzufügen|Ajouter des fichiers|Añadir archivos|Adicionar arquivos|Добавить файлы
 Folder|Ordner|Dossier|Carpeta|Pasta|Папка
 Database|Datenbank|Base de données|Base de datos|Banco de dados|База данных
-Clear files|Dateien entfernen|Vider les fichiers|Vaciar archivos|Limpar arquivos|Очистить файлы
+Clear files|Dateien leeren|Vider les fichiers|Vaciar archivos|Limpar arquivos|Очистить файлы
 Preview channel|Vorschaukanal|Voie d'aperçu|Canal de vista previa|Canal de pré-visualização|Канал предпросмотра
 Linear start|Linearer Anfang|Début linéaire|Inicio lineal|Início linear|Начало линейного участка
 Linear stop|Lineares Ende|Fin linéaire|Fin lineal|Fim linear|Конец линейного участка

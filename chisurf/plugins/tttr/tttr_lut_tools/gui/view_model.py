@@ -19,6 +19,10 @@ import numpy as np
 from ..api import compute as _compute
 from ..api import io as _io
 from ..api import lut as _lut
+from ..api import reference as _reference
+
+#: The light a LUT is computed from: uncorrelated (flat) light, or a reference dye's decay.
+SOURCES = ("Flat light", "Reference-dye decay (no flat light)")
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +50,15 @@ class LutComputeViewModel:
         self.mitigate_wrap = False
         self.eps = 1e-6
         self.threshold = 0.2
+        #: 0 flat light, 1 a reference-dye decay (``SOURCES``)
+        self.source = 0
+        self.code_width_ns = 0.0
+        self.period_ns = 0.0
+        self.inl_order = 1
+        self.tail_delay_ns = 0.6
+        self.split_repeats = 0
+        #: why the last reference fit gave no LUT (shown in the info line)
+        self.error = ""
 
         # ── loaded data / result state ──────────────────────────────────
         #: Routing channel (as a string, AutoForm choice-bound) to build the LUT
@@ -109,6 +122,13 @@ class LutComputeViewModel:
         self._micro_all, self._route_all = _io.load_micro_and_routing(paths)
         self._loaded_files = list(paths)
         self.n_bins = _lut.infer_n_bins(self._micro_all, None)
+        try:
+            width, macro = _io.load_tac_timing(paths)
+            self.code_width_ns = width or self.code_width_ns
+            if not self.period_ns:
+                self.period_ns = macro
+        except Exception:  # noqa: BLE001 - the user enters them
+            logger.debug("no TAC timing in the header", exc_info=True)
         self.available_channels = sorted({int(c) for c in np.unique(self._route_all)})
         if str(self.channel) not in {str(c) for c in self.available_channels}:
             self.channel = str(self.available_channels[0]) if self.available_channels else ""
@@ -126,10 +146,7 @@ class LutComputeViewModel:
         ch = int(self.channel)
         self.micro = self._micro_all[self._route_all == ch]
         self.counts = _lut.histogram_micro(self.micro, n_bins)
-        try:
-            self.linear_start, self.linear_stop = _lut.autodetect_linear_region(self.counts)
-        except Exception:
-            self.linear_start, self.linear_stop = self._fallback_region()
+        self._seed_region()
         self.ntac_required = int(n_bins)
         self.compute()
 
@@ -161,6 +178,36 @@ class LutComputeViewModel:
             self.notify("plot")
         except Exception as exc:  # pragma: no cover - user feedback path
             logger.info("autodetect failed: %s", exc)
+
+    @property
+    def is_reference(self) -> bool:
+        """Whether the LUT comes from a reference-dye decay instead of flat light."""
+        return int(self.source) == 1
+
+    def _seed_region(self) -> None:
+        """The flat plateau, or for a reference decay the usable TAC range."""
+        if self.counts is None:
+            return
+        try:
+            if self.is_reference and self.code_width_ns > 0:
+                self.linear_start, self.linear_stop = _reference.default_usable_range(
+                    self.counts, self.code_width_ns)
+            else:
+                self.linear_start, self.linear_stop = _lut.autodetect_linear_region(self.counts)
+        except Exception:
+            self.linear_start, self.linear_stop = self._fallback_region()
+
+    def _reference_tables(self, channels: list[int]) -> dict[int, dict]:
+        """Reference-decay tables of *channels*, fitted together (one dye, one lifetime)."""
+        if not (self.code_width_ns > 0 and self.period_ns > 0):
+            raise ValueError("Enter the code width and the laser period (ns).")
+        counts = {int(ch): _lut.histogram_micro(self._micro_all[self._route_all == int(ch)],
+                                                self.n_bins).astype(float) for ch in channels}
+        return _reference.build_reference_tables(
+            counts, float(self.code_width_ns), float(self.period_ns), int(self.linear_start),
+            int(self.linear_stop), int(self.ntac_required), int(self.noffset),
+            inl_order=int(self.inl_order), tail_delay=float(self.tail_delay_ns),
+            split_repeats=int(self.split_repeats), seed=int(self.seed))
 
     def _fallback_region(self, counts: np.ndarray | None = None) -> tuple[int, int]:
         if counts is None:
@@ -196,6 +243,14 @@ class LutComputeViewModel:
         counts = self.counts_effective()
         if counts is None:
             self.current_table = None
+            return
+        self.error = ""
+        if self.is_reference:
+            try:
+                self.current_table = self._reference_tables([int(self.channel)])[int(self.channel)]
+            except Exception as exc:  # noqa: BLE001 - shown under the plots
+                self.current_table = None
+                self.error = str(exc)
             return
         try:
             self.current_table = _lut.build_linearization_table(
@@ -242,6 +297,10 @@ class LutComputeViewModel:
         / ``noffset`` apply to all. Returns ``{channel: NTAC_fract}``.
         """
         out: dict[int, np.ndarray] = {}
+        if self.is_reference:
+            # one lifetime for every channel of the reference dye
+            tables = self._reference_tables([int(c) for c in self.available_channels])
+            return {ch: np.asarray(t["NTAC_fract"], dtype=float) for ch, t in tables.items()}
         for ch in self.available_channels:
             tbl: dict | None
             if str(ch) == str(self._selected_channel) and self.current_table is not None:
@@ -273,7 +332,20 @@ class LutComputeViewModel:
         """One-line summary of the current LUT for the status label."""
         t = self.current_table
         if not t:
+            if getattr(self, "error", ""):
+                return f"No LUT: {self.error}"
             return "No LUT — load a uniform-illumination file and pick a channel + region."
+        if t.get("source") == "reference_decay":
+            ch = f"ch {self.channel} | " if self.channel != "" else ""
+            pre = "none" if t["pre"] is None else f"[{t['pre'][0]}, {t['pre'][1]})"
+            order0, split = t.get("lifetime_order0"), t.get("lifetime_split_sd")
+            text = f"τ {t['lifetime']:.3f} ns (order {t['inl_order']}"
+            if split:
+                text += f" ± {split:.4f}"
+            if order0 is not None:
+                text += f"; order 0: {order0:.3f} ns"
+            return (f"{text}) | {ch}range [{t['linear_start']}, {t['linear_stop']}) | "
+                    f"tail [{t['tail'][0]}, {t['tail'][1]}) | pre {pre}")
         ch = f"ch {self.channel} | " if self.channel != "" else ""
         return (
             f"{ch}Range [{t['linear_start']}, {t['linear_stop']}) | "

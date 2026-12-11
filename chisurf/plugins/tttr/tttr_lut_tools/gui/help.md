@@ -25,6 +25,22 @@ non-linearity is per routing channel, so one LUT is computed per channel.
 Save LUT file... and Export corrected... are optional: they write the LUT of the shown
 channel, or the corrected micro-times of its photons, to a file.
 
+# Without flat light: a reference-dye decay
+
+Set LUT from to Reference-dye decay when no flat light was recorded but a reference dye
+(Rh110, fluorescein) was, with the same TAC settings. The code widths are estimated from the
+dye's tail and from the pre-pulse block before the peak (the previous pulse's tail, one laser
+period later); all channels share the dye's lifetime.
+
+* Code width and Laser period: from the header for PicoQuant T3 data; for Becker & Hickl SPC
+  files enter the period (1 / sync rate).
+* Linear start / stop are the usable TAC range; keep the widening last codes out of it.
+* INL order 1 (default) needs the pre-pulse block; 0 corrects code-to-code widths only.
+* The info line shows the lifetime at order 1 and at order 0: a large difference is a slow
+  non-linearity that would otherwise have gone into the lifetime. Split repeats adds a
+  statistical error. A lifetime far from the dye's known value means the windows or the range
+  need attention.
+
 # settings.tttr.json (optional)
 
 Only needed to share a correction between setups, or to import a LUT you already have as a
@@ -42,3 +58,4 @@ ticked) linearizes photons at read time, so previews here and production reads m
 # Further reading
 
 * [Microtime LUT guide](docs/guides/37_tttr_microtime_lut.md)
+* [TAC linearization: flat light or a reference decay](docs/concepts/tac_linearization.md)

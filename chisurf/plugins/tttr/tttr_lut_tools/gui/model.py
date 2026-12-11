@@ -23,6 +23,7 @@ import numpy as np
 
 from ..api import lut as _lut
 from .controller import LutWorkspace
+from .view_model import SOURCES
 
 STAGES = ("Compute LUT", "settings.tttr.json (optional)")
 READING_ROUTINES = (
@@ -46,6 +47,11 @@ _PARAMS = (
     "mitigate_wrap",
     "eps",
     "threshold",
+    "code_width_ns",
+    "period_ns",
+    "inl_order",
+    "tail_delay_ns",
+    "split_repeats",
 )
 FLOW_HINT = (
     "1. Load a flat-light file, then Add all channels to setup (one LUT per routing channel). "
@@ -120,6 +126,30 @@ class LutToolModel:
     @channel.setter
     def channel(self, value):
         self.ws.compute.channel = str(value)
+
+    @property
+    def source_name(self):
+        """The light the LUT is computed from (a label of ``SOURCES``)."""
+        return SOURCES[int(self.ws.compute.source)]
+
+    @source_name.setter
+    def source_name(self, label):
+        self.ws.compute.source = SOURCES.index(label) if label in SOURCES else 0
+
+    def source_options(self):
+        """Flat light, or a reference-dye decay."""
+        return list(SOURCES)
+
+    @property
+    def is_reference(self):
+        """Whether the reference-decay settings apply (the spec hides them otherwise)."""
+        return self.ws.compute.is_reference
+
+    def source_changed(self, _value=None):
+        """The source changed: the region means something else (plateau / usable range)."""
+        compute = self.ws.compute
+        compute._seed_region()
+        compute.compute()
 
     def channels_options(self):
         """Routing channels found in the loaded file(s)."""

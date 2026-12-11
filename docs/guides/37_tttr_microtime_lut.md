@@ -11,7 +11,8 @@ tags: [guides, tttr, photons, tcspc]
 :class: seealso
 See {ref}`concept-tcspc-lifetime` for the micro-time axis this page linearizes —
 uneven TAC channel widths bias the decay histogram that every lifetime fit,
-filtered-FCS filter and PDA micro-time gate is built from.
+filtered-FCS filter and PDA micro-time gate is built from; {ref}`concept-tac-linearization`
+derives both ways of measuring the widths.
 :::
 
 Some TCSPC hardware — notably Becker&Hickl **SPC-130** — records photon
@@ -69,6 +70,34 @@ From then on, any reader that selects the setup linearizes photons at read time
 through the single `staging.open_tttr` seam, so previews and production reads are
 identical.
 
+### Without flat light: from a reference-dye decay
+
+When only the decay of a reference dye (Rh110, fluorescein) was recorded with
+the same TAC settings, set **LUT from** to *Reference-dye decay (no flat light)*.
+The **Reference decay** panel appears: the code width comes from the header, the
+laser period too for PicoQuant T3 data (enter it for Becker & Hickl SPC files,
+1 / sync rate). **Linear start / stop** become the usable TAC range; it stops
+1.4 ns before the last counted code because the end of a TAC often widens.
+Keep **INL order** at 1 when a pre-pulse block exists (the info line shows it
+as `pre [..)`), and raise **Tail delay** for a broad detector response.
+**Add all channels to setup** fits every routing channel together with one
+lifetime.
+
+The info line reports the reference lifetime at the chosen order and at order 0.
+A large difference is a slow non-linearity that the pre-pulse block separated
+from the lifetime; **Split repeats** adds a statistical error from photon
+halvings. A lifetime far from the dye's known value means the windows or the
+range need attention, not that the dye changed.
+
+```{figure} figures/lut_reference_decay.png
+:name: fig-lut-reference
+:width: 100%
+
+A simulated Rh110 decay with ripple DNL, every 16th code missing and a slow
+trend: the comb is gone from the corrected preview inside the usable range;
+order 0 puts the trend into the lifetime (2.92 ns), order 1 recovers 4.03 ns.
+```
+
 ### Headless (CLI / API)
 
 ```bash
@@ -76,6 +105,8 @@ identical.
 csc lut-tools compute uniform.spc --channel 0 -o green.npy --routine SPC-130
 # optional: a settings bundle assigning it to channel 0 (+ a 3-bin shift)
 csc lut-tools settings --lut 0=green.npy --shift 0=3 -o settings.tttr.json
+# no flat light: every channel from a reference-dye decay (period in ns)
+csc lut-tools reference rh110.spc --period 12.5 --split-repeats 3 -o settings.tttr.json
 ```
 
 ```python
@@ -85,6 +116,10 @@ tbl  = api.compute.compute_lut_from_files(["uniform.spc"], routine="SPC-130", ch
 luts = {0: tbl["NTAC_fract"]}
 # corrected micro-time histogram of channel 0
 counts, axis = api.settings.corrected_histogram("data.spc", 0, luts, routine="SPC-130")
+
+# reference decay: {channel: table}, same keys plus the lifetime it found
+tables = api.reference.reference_tables_from_files(["rh110.spc"], period=12.5)
+print(tables[0]["lifetime"], tables[0]["lifetime_order0"])
 ```
 
 ## 2. Concepts
@@ -129,3 +164,4 @@ burst and PDA analyses.
 - Reading seam: `chisurf/plugins/core/formats/staging.py::open_tttr`.
 - Channel definition: `chisurf/emtk/channel_definition.py`.
 - Felekyan et al., *Rev. Sci. Instrum.* 76.8 (2005) 083104.
+- {ref}`concept-tac-linearization` — flat light vs a reference decay, and what the latter cannot separate.

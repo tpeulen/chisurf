@@ -8,6 +8,6 @@ Layers: :mod:`.lut` (pure math), :mod:`.io` (file/tttrlib IO), :mod:`.compute`
 
 from __future__ import annotations
 
-from . import compute, contract, io, lut, settings  # noqa: F401
+from . import compute, contract, io, lut, reference, settings  # noqa: F401
 
-__all__ = ["compute", "contract", "io", "lut", "settings"]
+__all__ = ["compute", "contract", "io", "lut", "reference", "settings"]

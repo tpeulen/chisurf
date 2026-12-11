@@ -4,40 +4,67 @@
     {
       "title": "Two tabs, one main tool",
       "text": "<b>Compute LUT</b> is the main tool: it makes one LUT per routing channel from a flat-light measurement. <b>settings.tttr.json (optional)</b> only saves or loads a portable settings file. Stay on Compute LUT.",
-      "target": {"name": "stage_name.0"}
+      "target": {
+        "name": "stage_name.0"
+      }
     },
     {
       "title": "Load a uniform-illumination file",
       "text": "Press <b>Load example</b> to generate a deterministic demonstration measurement (two detectors with distinct micro-time decays) in the settings cache and read it — no file of your own needed. Your own flat-light measurement is picked in the <b>Input</b> table below -- the workspace's photon streams, where files dropped on the ChiSurf window land. The raw TAC histogram appears in the upper plot.",
-      "target": {"name": "load_example"},
-      "await": {"hint": "Press <b>Load example</b>."}
+      "target": {
+        "name": "load_example"
+      },
+      "await": {
+        "hint": "Press <b>Load example</b>."
+      }
     },
     {
       "title": "Pick the channel",
       "text": "TAC non-linearity is per routing channel. The <b>Preview channel</b> chooses which channel's histogram, region and corrected preview you see.",
-      "target": {"name": "channel"}
+      "target": {
+        "name": "channel"
+      }
     },
     {
       "title": "Choose the linear plateau",
       "text": "Drag the orange region in the upper plot onto the flat part of a uniform-illumination histogram, or set <b>Linear start</b> and <b>Linear stop</b> here. The lower plot shows the corrected preview; it should be flat.",
-      "target": {"name": "linear_start"}
+      "target": {
+        "name": "linear_start"
+      }
     },
     {
       "title": "Let the tool find it",
       "text": "<b>Auto-detect region</b> searches for the plateau. If the histogram is not flat it says so in the status line; then set the region by hand.",
-      "target": {"name": "autodetect"},
-      "await": {"hint": "Press <b>Auto-detect region</b>."}
+      "target": {
+        "name": "autodetect"
+      },
+      "await": {
+        "hint": "Press <b>Auto-detect region</b>."
+      }
+    },
+    {
+      "title": "No flat light? Use a reference dye",
+      "text": "If you have no flat-light measurement, <b>LUT from</b> switches to a reference-dye decay (Rh110, fluorescein, same TAC settings). The region then becomes the usable TAC range, and the info line reports the dye's lifetime at INL order 1 and 0 — check it against the known value.",
+      "target": {
+        "name": "source_name"
+      }
     },
     {
       "title": "Add every channel to the setup",
       "text": "<b>Add all channels to setup</b> computes a LUT for every routing channel and assigns them all. This is the normal end of the workflow; saving a file is optional.",
-      "target": {"name": "add_all"},
-      "await": {"hint": "Press <b>Add all channels to setup</b>."}
+      "target": {
+        "name": "add_all"
+      },
+      "await": {
+        "hint": "Press <b>Add all channels to setup</b>."
+      }
     },
     {
       "title": "Optional: save a file",
       "text": "<b>Save LUT file...</b> writes the shown channel's LUT, <b>Export corrected...</b> the corrected micro-times. Neither is needed to use the LUTs in a setup.",
-      "target": {"name": "request_save_lut"}
+      "target": {
+        "name": "request_save_lut"
+      }
     }
   ]
 }

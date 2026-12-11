@@ -17,6 +17,38 @@ micro-time gate. The user therefore measures **uniform (flat) illumination** onc
 computes a **look-up table per routing channel** from it, stores the LUTs in the
 detector setup, and from then on every TTTR read is linearized automatically.
 
+## Where to pick this up
+
+LUT from a **reference-dye decay** (no flat light) landed 2026-12-11: estimator
+`tttrlib.ReferenceDecayLinearization` (tttrlib bc9ce8a86, test
+`test/python/tttr/test_reference_decay_linearization.py`), chisurf wrapper
+`tttr_lut_tools/api/reference.py` (no algorithm copy), the *LUT from* choice and
+*Reference decay* panel of ① Compute LUT, `csc lut-tools reference`, theory in
+`docs/concepts/tac_linearization.md`, usage in guide 37. Open, in order:
+
+1. **Install the new tttrlib into `arm64`.** chisurf only sees it from the build
+   tree (`DYLD_LIBRARY_PATH=<every build/reflut dir holding libtttrlib_*.dylib>`,
+   `PYTHONPATH=tttrlib/build/reflut/ext`); the plugin's tests skip and the GUI says
+   "rebuild tttrlib" until it is installed. A scratch file called `select.py` next to
+   a test script shadows the stdlib and breaks that import — the trap cost an hour.
+2. **Real-data validation** waits on the owner releasing per-code histograms of the
+   hGBP1 Rh110 measurements (ssh home, read-only, never copy). Measured there by the
+   peer with the numpy prototype: order 1 τ ≈ 4.2–4.3 ns for routings 8 and 0,
+   order 0 ≈ 3.7 ns, order ≥ 2 diverges, held-out deviance does not choose the order.
+   Re-derive by running `csc lut-tools reference <files> --period <ns>
+   --split-repeats 3` per day and comparing τ across days and routings.
+3. **`BH_SPC132.spc` is a decay, not flat light** (see *Caveat* below): it is the
+   natural repo fixture for the reference path once its laser period is known (the
+   SPC header has no sync period; 3664 × 3.2959 ps = 12.08 ns of used TAC).
+4. Not done: an RPC method for the reference path (backend/services.py has only the
+   flat-light compute), the de/fr/es/pt/ru strings of the new labels (queued with
+   the i18n batch), regenerated plugin catalogue (`pixi run -e docs docs-plugins`).
+5. Known limit, do not "fix" by tuning: a particular DNL pattern projects onto τ by
+   up to ≈0.03 ns at ±5 % random DNL — the split σ does not show it. Tried and
+   reverted: a box local mean (aliases with every-16th-missing codes; Hann ±128
+   instead), normalising widths over covered codes only (τ 2 % low), uncovered codes
+   left at zero (shrinks the time axis).
+
 This is the "Correlation / TTTR tools" coverage entry for **LUT calibration**. The
 theory and the intended flow are in
 `docs/guides/37_tttr_microtime_lut.md`.

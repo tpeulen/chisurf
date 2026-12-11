@@ -34,6 +34,12 @@ PARAMETERS = (
     "mitigate_wrap",
     "eps",
     "threshold",
+    "source",
+    "code_width_ns",
+    "period_ns",
+    "inl_order",
+    "tail_delay_ns",
+    "split_repeats",
 )
 
 

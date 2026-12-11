@@ -5,6 +5,7 @@ Calls the pure ``api/`` layer directly (no Qt, no RPC)::
     chisurf lut-tools compute uniform.spc -o green.npy
     chisurf lut-tools apply data.spc --lut 0=green.npy --routine SPC-130
     chisurf lut-tools settings --lut 0=green.npy --shift 0=3 -o settings.tttr.json
+    chisurf lut-tools reference rh110.spc --period 13.6 -o settings.tttr.json
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import json
 
 import click
 
-from ..api import compute, io, settings
+from ..api import compute, io, reference, settings
 
 
 def _parse_channel_map(pairs, loader=None):
@@ -100,10 +101,46 @@ def settings_cmd(luts, shifts, routine, out):
     click.echo(f"wrote {path} ({len(lut_map)} channel(s))")
 
 
+@cli.command()
+@click.argument("files", nargs=-1, type=click.Path(exists=True, dir_okay=False), required=True)
+@click.option("-o", "--out", required=True, type=click.Path(), help="settings.tttr.json output.")
+@click.option("--routine", default=None, help="tttrlib reading routine (blank = auto).")
+@click.option("--period", default=0.0, type=float,
+              help="Laser period, ns (0 = header macro-time resolution; enter it for BH SPC).")
+@click.option("--code-width", default=0.0, type=float, help="Code width, ns (0 = header).")
+@click.option("--range-start", default=None, type=int, help="First code of the usable range.")
+@click.option("--range-stop", default=None, type=int,
+              help="End of the usable range (default: last counted code minus 1.4 ns).")
+@click.option("--inl-order", default=1, type=int, help="Order of the slow non-linearity (0..3).")
+@click.option("--tail-delay", default=0.6, type=float, help="ns from the peak to the tail start.")
+@click.option("--split-repeats", default=0, type=int, help="Photon halvings for an error of τ.")
+@click.option("--noffset", default=0, type=int, help="Offset subtracted from corrected indices.")
+def reference_cmd(files, out, routine, period, code_width, range_start, range_stop, inl_order,
+                  tail_delay, split_repeats, noffset):
+    """LUTs of every channel from a reference-dye decay in FILES (no flat light)."""
+    tables = reference.reference_tables_from_files(
+        list(files), routine=routine, period=period or None, code_width=code_width or None,
+        range_start=range_start, range_stop=range_stop, noffset=noffset, inl_order=inl_order,
+        tail_delay=tail_delay, split_repeats=split_repeats)
+    d = settings.build_settings_dict({ch: t["NTAC_fract"] for ch, t in tables.items()},
+                                     reading_routine=routine, used_channels=sorted(tables))
+    path = settings.save_settings(out, d)
+    t = next(iter(tables.values()))
+    split = t["lifetime_split_sd"]
+    order0 = t["lifetime_order0"]
+    click.echo(
+        f"τ {t['lifetime']:.4f} ns (order {t['inl_order']}"
+        + (f" ± {split:.4f}" if split else "")
+        + (f"; order 0: {order0:.4f} ns" if order0 is not None else "")
+        + f"), range [{t['linear_start']}, {t['linear_stop']}) -> {path}"
+    )
+
+
 # click renames underscores to hyphens for the command names
 cli.add_command(compute_cmd, name="compute")
 cli.add_command(apply_cmd, name="apply")
 cli.add_command(settings_cmd, name="settings")
+cli.add_command(reference_cmd, name="reference")
 
 
 if __name__ == "__main__":  # pragma: no cover

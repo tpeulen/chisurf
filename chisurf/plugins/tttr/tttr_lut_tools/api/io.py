@@ -114,6 +114,19 @@ def load_micro_and_routing(
     return np.concatenate(micro_parts), np.concatenate(route_parts)
 
 
+def load_tac_timing(file_list: list[str], routine: str | None = None) -> tuple[float, float]:
+    """``(code width, macro-time resolution)`` in ns from the first file's header.
+
+    For PicoQuant T3 data the macro-time resolution is the sync period, the laser period a
+    reference-decay LUT needs. Other formats (Becker & Hickl SPC) clock the macro time
+    separately: the period must then be entered.
+    """
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    header = open_tttr(file_list[0], routine).header
+    return float(header.micro_time_resolution) * 1e9, float(header.macro_time_resolution) * 1e9
+
+
 def load_lut_file(path: str) -> np.ndarray:
     """Load a 1-D LUT (``NTAC_fract``) from ``.npy`` / ``.npz`` / ``.txt`` / ``.csv``.
 
