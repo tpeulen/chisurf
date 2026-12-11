@@ -54,8 +54,15 @@ LUT from a **reference-dye decay** (no flat light) landed 2026-12-11: estimator
    none. New `width_window` (engine `set_window`, `--width-window`; not yet in the GUI): 2048 with
    a known lifetime lets the widths take them. It only works with a large reference. Pooled
    Rh110 of Q525C + Rh110-thin + Q344C.Q525C (4.5–4.9 M per channel): Rh101 dev/dof 9 → 2.0–2.5,
-   waves 1.9–2.5 → 1.0–2.1 % rms; ch8 is still wavier than ch0. Open: Rh101 tail τ is 3.70–3.80
-   on the Q525C setting and 3.99 on Q344C. That is not explained by the LUT; check the samples.
+   waves 1.9–2.5 → 1.0–2.1 % rms. **Correction, same day:** that pool included Rh110-thin, which
+   is NOT a 4.0 ns reference (free τ 3.15). It pulled every lifetime down (Rh101 3.70–3.80 was
+   wrong). Never pool it. Owner: waves are channel-specific (impedance mismatch); fix them per
+   channel, and Rh110 must come out straight. Measured on a held-out half with window 2048:
+   Q344C (own 4.5 M) τ 3.99/4.02, waves 0.6 %, straight. Q525C with both days' Rh110 (no thin)
+   4.04/4.03, dev/dof 1.13–1.17. Rh101 tail τ: Q344C 3.99/4.01 (dev/dof 1.2), Q525C setting
+   3.83–3.90 (dev/dof 2.5–3, the noise of a 2.5 M reference). Next: more Rh110 for the Q525C
+   setting (≥ 10× the sample), then see whether the 0.1 ns Rh101 gap closes; width window in
+   the GUI.
    Scratch scripts (not kept): `days.py`, `winscan.py`, `pooled.py`.
 3. **`BH_SPC132.spc` is a decay, not flat light** (see *Caveat* below): it is the
    natural repo fixture for the reference path once its laser period is known (the

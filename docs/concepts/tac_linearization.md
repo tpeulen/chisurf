@@ -132,8 +132,11 @@ so structure that slow goes neither into $d$ nor into an order-1 trend. With a k
 the window can be wide (**width window** 2048): the widths then follow the ratio of counts to
 the known decay at every scale. This needs photons. Built from 0.4 M Rh110 photons per channel,
 the waves were barely reduced (2.6 → 2.4 % rms), because the reference's own noise is that
-large. Pooling the Rh110 of the days with the same TAC setting (4.5–4.9 M per channel) took
-Rh101's waves from 1.9–2.5 to 1.0–2.1 % rms and its deviance per dof from 6.6–9 to 2.0–2.5.
+large. Measured on a held-out half of the same Rh110, a channel's LUT made from 4.5 M photons
+of its own day leaves the Rh110 tail straight: τ 3.99–4.02 ns, residual waves 0.6 %. Pooling
+days with the same TAC setting works only with the same dye. One "Rh110" set of the series
+decays at 3.15 ns, and pooling it pulled every lifetime down by up to 0.3 ns. Check each
+reference's free lifetime before pooling.
 
 ## See also
 

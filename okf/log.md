@@ -1,5 +1,6 @@
 # Update Log
 
+- 2026-12-11 — Reference-decay LUT, waves per channel: Rh110-thin is not a 4.0 ns reference (free τ 3.15); pooling it biased Rh101 low. Without it, Rh110 held-out halves come out straight per channel (Q344C τ 3.99/4.02, waves 0.6 %; Q525C 4.04/4.03); Rh101 Q344C 3.99/4.01, Q525C setting 3.83-3.90.
 - 2026-12-11 — Reference-decay LUT: width_window (--width-window) lets the widths take slow waves when the lifetime is known; on hGBP1 with Rh110 pooled over same-TAC days (4.5-4.9 M/channel) Rh101 dev/dof 9 -> 2.0-2.5, waves 1.9-2.5 -> 1.0-2.1 % rms.
 - 2026-12-11 — Reference-decay LUT on a time axis: N corrected channels = one laser period, first recorded code at channel 0 (tttrlib get_time_lut). hGBP1: code width 3.69-3.70 ps on all three days, 11.3-11.45 of 13.6 ns recorded; Rh101 tail-only 3.82-4.00 ns.
 - 2026-12-11 — TAC LUT from a reference dye validated on real SPC-130 data (hGBP1, 3 days): new Known lifetime (fixed_lifetime / --lifetime) removes the lifetime-vs-trend trade-off; held-out Rh110 global VV/VH 3.98-4.06 ns, rho 119-175 ps; gap ±128 worse than ±16; dev/dof ≈ 1 + N_data/N_ref (concept tac_linearization, usecase tttr-lut-calibration).
