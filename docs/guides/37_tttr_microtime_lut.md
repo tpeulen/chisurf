@@ -89,6 +89,13 @@ detector response; the info line also gives the lifetime with the tail starting
 **Add all channels to setup** fits every routing channel together with one
 lifetime.
 
+The table it writes puts the corrected micro time on a **time axis**: the
+*N* corrected channels span one laser period (period / *N* each — for an SPC-130
+at 73.5 MHz the header's 3.32 ps), and the first recorded code starts channel 0.
+The part of the period the TAC did not record is the empty channels at the end,
+so a decay model that wraps at the period wraps at channel *N*. If the code width
+is too large for the recorded codes to fit in one period, the table is refused.
+
 The info line reports the reference lifetime at the chosen order and at order 0.
 A large difference is a slow non-linearity that the pre-pulse block separated
 from the lifetime; **Split repeats** adds a statistical error from photon

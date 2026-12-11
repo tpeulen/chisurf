@@ -51,7 +51,9 @@ def test_the_reference_table_has_the_flat_light_format_and_agrees_with_flat_ligh
     err = np.hypot(table["width_errors"], w_flat / np.sqrt(np.maximum(_counts(WIDTHS, True, seed=2), 1)))
     ok = covered & (WIDTHS > 0)
     assert np.mean(((w_ref - w_flat)[ok] / err[ok]) ** 2) < 2.0
-    assert table["NTAC_fract"][-1] == pytest.approx(N)
+    # N bins span one period: the recorded N codes of DT end at N * DT on that axis
+    assert table["NTAC_fract"][-1] == pytest.approx(N * DT / (PERIOD / N))
+    assert table["bin_width"] == pytest.approx(PERIOD / N)
     assert abs(table["lifetime"] - 4.0) < 0.03
 
 

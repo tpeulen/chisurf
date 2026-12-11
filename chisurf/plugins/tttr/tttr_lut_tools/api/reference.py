@@ -231,14 +231,18 @@ def build_reference_tables(
     tables: dict[int, dict] = {}
     for ch in channels:
         widths = np.asarray(main.get_widths(ch), dtype=float)
-        ntac = np.asarray(main.get_ntac_fract(ch, int(ntac_required)), dtype=float)
+        # ntac_required bins span one laser period (period / ntac_required each), the range's
+        # first code starts bin 0: the corrected micro time is in true time and wraps at the
+        # period, which is what every decay model with a repetition period assumes
+        ntac = np.asarray(main.get_time_lut(ch, int(ntac_required)), dtype=float)
         covered = np.asarray(main.get_covered(ch), dtype=bool)
         counts = np.asarray(counts_by_channel[ch], dtype=float)
         tail, pre = windows[ch]
         tables[ch] = {
             "NTAC_fract": ntac,
             "w": widths,
-            "f": float(ntac_required) / float(widths.sum()),
+            "f": float(code_width) / (float(period) / float(ntac_required)),
+            "bin_width": float(period) / float(ntac_required),
             "n_bins": int(n),
             "linear_start": int(range_start),
             "linear_stop": int(range_stop),
