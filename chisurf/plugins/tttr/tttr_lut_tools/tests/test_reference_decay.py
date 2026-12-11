@@ -176,3 +176,9 @@ def test_a_widening_tac_end_is_corrected_not_cut_off():
     tied = reference.build_reference_table(_counts(widths, seed=41), DT, PERIOD, 0, N, N, free_end=0.0,
                                            compare_orders=False, tail_scan=())
     assert tied["lifetime"] < 3.7  # fitted with the rest, the widening pulls the lifetime
+
+
+def test_a_known_lifetime_is_used_as_given():
+    table = reference.build_reference_table(_counts(WIDTHS, seed=51), DT, PERIOD, 0, N, N, fixed_lifetime=3.7,
+                                            compare_orders=False, tail_scan=())
+    assert table["lifetime"] == pytest.approx(3.7)

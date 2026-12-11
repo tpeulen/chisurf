@@ -1,5 +1,6 @@
 # Update Log
 
+- 2026-12-11 — TAC LUT from a reference dye validated on real SPC-130 data (hGBP1, 3 days): new Known lifetime (fixed_lifetime / --lifetime) removes the lifetime-vs-trend trade-off; held-out Rh110 global VV/VH 3.98-4.06 ns, rho 119-175 ps; gap ±128 worse than ±16; dev/dof ≈ 1 + N_data/N_ref (concept tac_linearization, usecase tttr-lut-calibration).
 - 2026-12-11 LUT from a reference decay: tail starts 1.5 ns after the peak (was 0.6) and the lifetime is also reported with the tail 0.5 and 1 ns later; a slow detector tail (2 % of the peak at +1.5 ns) moved tau 4.30 -> 4.04 ns over tail starts 0.6 -> 3 ns, a clean response 0.01 ns.
 - 2026-12-11 LUT from a reference decay fits the whole TAC: range = every counted code, the widening TAC end (decay curving up) fitted in a free 1.4 ns zone (tttrlib 887d546dc set_free_edges: counts over the extrapolated decay, outside the tau/INL fit) instead of cut off; Free start/end fields, --free-start/--free-end.
 - 2026-12-11 Reference-decay LUT: code widths under the response peak from a local fit (tttrlib e5eee1e55, +-16 codes); slower waves left in on purpose -- they may be an instrumental ripple, not uneven codes. Open for discussion (tttrlib okf/design/tac-ripple-vs-code-widths.md, known-issues 'Waves after the decay peak'; owner proposal: ripple as a perturbation of chisurf's fluorescence models).

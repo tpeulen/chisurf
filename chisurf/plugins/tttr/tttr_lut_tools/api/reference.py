@@ -48,7 +48,7 @@ def reference_windows(
     range_start: int = 0,
     range_stop: int | None = None,
     tail_delay: float = 1.5,
-    pre_gap: float = 0.6,
+    pre_gap: float = 0.1,
 ) -> tuple[tuple[int, int], tuple[int, int] | None]:
     """Fit windows of a reference decay: the tail after the response, the pre-pulse block before it.
 
@@ -59,13 +59,16 @@ def reference_windows(
     code_width : float
         Nominal code width, ns.
     range_start, range_stop : int
-        Usable range of the TAC; the windows stay inside it.
+        Range of the TAC; the windows stay inside it.
     tail_delay : float
         ns between the peak and the start of the tail. The instrument response must have
         decayed by then: a slow detector tail of 2 % of the peak at +1.5 ns moved the lifetime
         by 0.3 ns at 0.6 ns, hence the default of 1.5 ns.
     pre_gap : float
-        ns between the end of the pre-pulse window and the peak.
+        ns between the end of the pre-pulse window and the onset of the rise (the first code
+        5 % of the way from the pre-pulse level to the peak). The rise starts well before the
+        maximum of a decay (150-220 codes on SPC-130 Rh110), so the window is placed from the
+        onset, not from the peak.
 
     Returns
     -------
@@ -79,8 +82,12 @@ def reference_windows(
     smooth = _smooth(counts)
     peak = start + int(np.argmax(smooth[start:stop]))
     tail = (min(stop - 2, peak + int(round(tail_delay / code_width))), stop)
-    pre_stop = peak - int(round(pre_gap / code_width))
-    pre = (start, pre_stop) if pre_stop - start >= 32 else None
+    first = start + 5  # the first codes of a TAC are often irregular
+    base = float(np.median(counts[first:min(first + 50, peak)])) if peak - first > 8 else 0.0
+    above = np.flatnonzero(smooth[first:peak] > base + 0.05 * (smooth[peak] - base))
+    onset = first + int(above[0]) if above.size else peak
+    pre_stop = onset - int(round(pre_gap / code_width))
+    pre = (first, pre_stop) if pre_stop - first >= 32 else None
     if tail[1] - tail[0] < 32:
         raise ValueError("The tail window after the peak is too short: lower the tail delay.")
     return tail, pre
@@ -96,7 +103,7 @@ def build_reference_tables(
     noffset: int = 0,
     inl_order: int = 1,
     tail_delay: float = 1.5,
-    pre_gap: float = 0.6,
+    pre_gap: float = 0.1,
     flat_by_channel: dict[int, np.ndarray] | None = None,
     compare_orders: bool = True,
     split_repeats: int = 0,
@@ -104,6 +111,8 @@ def build_reference_tables(
     tail_scan: tuple[float, ...] = (0.5, 1.0),
     free_start: float = 0.0,
     free_end: float = 1.4,
+    gap_window: int = 16,
+    fixed_lifetime: float | None = None,
 ) -> dict[int, dict]:
     """LUT tables of several routing channels from decays of one reference dye.
 
@@ -140,6 +149,15 @@ def build_reference_tables(
         ns at the start / end of the range whose widths are fitted code by code, counts over the
         decay the rest predicts, outside the lifetime fit. The end of a TAC often widens steeply
         (the decay curves up); 1.4 ns covers the ~350 codes of an SPC-130.
+    gap_window : int
+        Half-width (codes) of the local fit that gives the widths under the response peak,
+        between the pre-pulse block and the tail. 16 takes code-to-code structure only; a wider
+        window also takes slower waves -- which may be an instrumental ripple rather than uneven
+        codes (see the TAC linearization concept). 0 leaves those codes at width 1.
+    fixed_lifetime : float or None
+        The dye's lifetime in ns when it is known (Rh110 in water, for example), used as given;
+        ``None`` fits it. A known lifetime is physics, not a calibration: it removes the
+        trade-off between the lifetime and the slow trend that a short pre-pulse block leaves.
     tail_scan : tuple of float
         Also fit with the tail starting this much later (ns) and report the lifetimes
         (``lifetime_by_tail_delay``). A lifetime that still moves means the instrument response
@@ -172,6 +190,9 @@ def build_reference_tables(
         engine = cls(int(n), float(code_width), float(period))
         engine.set_range(int(range_start), int(range_stop))
         engine.set_free_edges(int(round(free_start / code_width)), int(round(free_end / code_width)))
+        engine.set_gap_window(int(gap_window))
+        if fixed_lifetime:
+            engine.set_fixed_lifetime(float(fixed_lifetime))
         for ch in channels:
             (t0, t1), pre = windows[ch]
             p0, p1 = pre if pre else (-1, -1)

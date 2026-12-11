@@ -31,12 +31,19 @@ LUT from a **reference-dye decay** (no flat light) landed 2026-12-11: estimator
    `PYTHONPATH=tttrlib/build/reflut/ext`); the plugin's tests skip and the GUI says
    "rebuild tttrlib" until it is installed. A scratch file called `select.py` next to
    a test script shadows the stdlib and breaks that import — the trap cost an hour.
-2. **Real-data validation** waits on the owner releasing per-code histograms of the
-   hGBP1 Rh110 measurements (ssh home, read-only, never copy). Measured there by the
-   peer with the numpy prototype: order 1 τ ≈ 4.2–4.3 ns for routings 8 and 0,
-   order 0 ≈ 3.7 ns, order ≥ 2 diverges, held-out deviance does not choose the order.
-   Re-derive by running `csc lut-tools reference <files> --period <ns>
-   --split-repeats 3` per day and comparing τ across days and routings.
+2. **Real-data validation done 2026-12-11** on hGBP1 SPC-130 (ssh home, per-code
+   histograms only; scratch scripts `validate.py`/`global_vvvh.py`, not kept). Facts: period
+   13.6 ns = 73.5 MHz (owner; SPC first record = macro clock 136 × 0.1 ns), code width is
+   NOT in the .spc — with Rh110 fixed at 4.0 ns the deviance picks 3.7 ps (3.32 ps was
+   wrong). Fitted τ trades with the INL (order 1 3.6–3.8, order 2 2.8–3.0) → new **Known
+   lifetime** (`fixed_lifetime`, `--lifetime`). Held-out half, global VV/VH (VV = routing 8,
+   G 1.11–1.17, l1 0.0308 l2 0.0368): τ 3.98–4.06 (no LUT 3.0–3.2), ρ 119–175 ps (expected
+   ≈120; best day 119), Rh101 3.81–3.95. Gap ±128 worse than ±16 everywhere → keep ±16.
+   Poisson: dev/dof ≈ 1 + N_data/N_ref per code (measured 1.4–10); the 2010 Rh110 sets
+   (0.85–1.7 M per channel) are too small for the Rh101 sets. Traps: fold the model on ONE
+   period (P = 13.6/0.0037 codes), not on the 4096-code TAC; subtract the H₂O response's
+   flat background (~25 % of its counts) or τ comes out ~0.5 ns low. Next: ρ is 143–175 ps
+   on the two small-reference days — repeat with a reference ≥ 10× the data.
 3. **`BH_SPC132.spc` is a decay, not flat light** (see *Caveat* below): it is the
    natural repo fixture for the reference path once its laser period is known (the
    SPC header has no sync period; 3664 × 3.2959 ps = 12.08 ns of used TAC).

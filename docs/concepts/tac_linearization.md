@@ -94,6 +94,34 @@ moves means the windows are not clear of the response, and no width estimate is 
 slightly with a late start on its own (−0.04 ns at +2.5 ns with a clean response), because the tail's lever arm
 for the slow trend shrinks. Where flat light exists it is the better reference.
 
+## A known lifetime, and what the LUT costs
+
+The pre-pulse block is short on most setups: on a 73.5 MHz SPC-130 the TAC covers about
+10 of the 13.6 ns, so the block is a few hundred codes. With the lifetime fitted, the slow
+trend $S$ and $\tau$ then trade against each other. On real data (three days, Rh110 in
+water) order 1 gave 3.6–3.8 ns and order 2 2.8–3.0 ns, both with good deviance. A dye whose
+lifetime is known ends that: **Known lifetime** fixes $\tau$ (Rh110 in water 4.0 ns) and
+leaves the LUT to the trend and the widths. Fixing $\tau$ also picks the code width, since a
+wrong code width gives a worse deviance at the given lifetime. On these data that was
+3.7 ps (the SPC header records only the 13.6 ns macro clock).
+
+Checked on held-out data: a LUT was made from one binomial half of the Rh110 photons. The
+other half was then fitted globally (VV and VH, each with its own H₂O response, shift and
+background; shared $\tau$, $\rho$, $r_0$, G). The results were τ 3.98–4.06 ns (no LUT:
+3.0–3.2 ns) and $\rho$ 119–175 ps, against the expected ≈ 120 ps. The best-sampled day,
+Q344C.Q525C, gave 119 ps. Rh101 came out at 3.81–3.95 ns (no LUT: 2.9–3.1 ns). A wider
+window under the peak (±128 instead of ±16) made the deviance slightly worse and $\rho$
+longer on every day. Absorbing the waves did not help.
+
+**A LUT carries the noise of its reference.** The corrected counts are Poisson only to the
+extent that the reference has more photons per code than the data it corrects:
+
+$$\frac{\text{deviance}}{\text{dof}} \approx 1 + \frac{N_\text{data}}{N_\text{reference}}\quad\text{(per code).}$$
+
+Measured: held-out half against the other half 1.7–2.2; Rh101 with 4.6 M photons against
+an 8.7 M reference 1.4; 5.4 M against 0.85 M 10. Record the reference with many more
+photons than any measurement it will correct.
+
 ## See also
 
 - {doc}`/guides/37_tttr_microtime_lut` — the tool, the CLI and the Python API.

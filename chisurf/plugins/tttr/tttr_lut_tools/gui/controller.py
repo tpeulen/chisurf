@@ -42,6 +42,7 @@ PARAMETERS = (
     "split_repeats",
     "free_start_ns",
     "free_end_ns",
+    "lifetime_ns",
 )
 
 

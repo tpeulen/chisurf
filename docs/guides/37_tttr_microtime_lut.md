@@ -76,7 +76,9 @@ When only the decay of a reference dye (Rh110, fluorescein) was recorded with
 the same TAC settings, set **LUT from** to *Reference-dye decay (no flat light)*.
 The **Reference decay** panel appears: the code width comes from the header, the
 laser period too for PicoQuant T3 data (enter it for Becker & Hickl SPC files,
-1 / sync rate). **Linear start / stop** become the range the LUT covers: every counted code.
+1 / sync rate). An SPC file does not record the code width (the TAC range / ADC
+setting) — read it from the measurement's `.set` file. When it is unknown, give the
+dye's lifetime and scan **Code width**: the right one gives the lowest deviance. **Linear start / stop** become the range the LUT covers: every counted code.
 The end of a TAC often widens — without a LUT the decay curves up there — and
 **Free end** (1.4 ns) fits those widths code by code from the decay the rest
 predicts, outside the lifetime fit, so the end is corrected rather than cut off.
@@ -91,7 +93,12 @@ The info line reports the reference lifetime at the chosen order and at order 0.
 A large difference is a slow non-linearity that the pre-pulse block separated
 from the lifetime; **Split repeats** adds a statistical error from photon
 halvings. A lifetime far from the dye's known value means the windows or the
-range need attention, not that the dye changed.
+range need attention, not that the dye changed. When the lifetime is known
+(Rh110 in water 4.0 ns), enter it as **Known lifetime**: a short pre-pulse block
+otherwise lets the lifetime and the slow trend trade against each other. Record the
+reference with many more photons than the data it will correct — a LUT carries its
+reference's counting noise into every measurement
+({ref}`concept-tac-linearization`).
 
 ```{figure} figures/lut_reference_decay.png
 :name: fig-lut-reference
@@ -111,7 +118,7 @@ csc lut-tools compute uniform.spc --channel 0 -o green.npy --routine SPC-130
 # optional: a settings bundle assigning it to channel 0 (+ a 3-bin shift)
 csc lut-tools settings --lut 0=green.npy --shift 0=3 -o settings.tttr.json
 # no flat light: every channel from a reference-dye decay (period in ns)
-csc lut-tools reference rh110.spc --period 12.5 --split-repeats 3 -o settings.tttr.json
+csc lut-tools reference rh110.spc --period 12.5 --lifetime 4.0 --split-repeats 3 -o settings.tttr.json
 ```
 
 ```python

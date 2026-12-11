@@ -59,6 +59,8 @@ class LutComputeViewModel:
         self.split_repeats = 0
         self.free_start_ns = 0.0
         self.free_end_ns = 1.4
+        #: the dye's known lifetime in ns (0: fit it)
+        self.lifetime_ns = 0.0
         #: why the last reference fit gave no LUT (shown in the info line)
         self.error = ""
 
@@ -209,7 +211,8 @@ class LutComputeViewModel:
             int(self.linear_stop), int(self.ntac_required), int(self.noffset),
             inl_order=int(self.inl_order), tail_delay=float(self.tail_delay_ns),
             split_repeats=int(self.split_repeats), seed=int(self.seed),
-            free_start=float(self.free_start_ns), free_end=float(self.free_end_ns))
+            free_start=float(self.free_start_ns), free_end=float(self.free_end_ns),
+            fixed_lifetime=float(self.lifetime_ns) or None)
 
     def _fallback_region(self, counts: np.ndarray | None = None) -> tuple[int, int]:
         if counts is None:

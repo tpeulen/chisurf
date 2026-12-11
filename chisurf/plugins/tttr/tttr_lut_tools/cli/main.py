@@ -116,17 +116,19 @@ def settings_cmd(luts, shifts, routine, out):
 @click.option("--free-end", default=1.4, type=float,
               help="ns at the TAC end with widths fitted code by code (a widening end).")
 @click.option("--inl-order", default=1, type=int, help="Order of the slow non-linearity (0..3).")
+@click.option("--lifetime", default=0.0, type=float,
+              help="The dye's known lifetime in ns (Rh110 in water: 4.0); 0 fits it.")
 @click.option("--tail-delay", default=1.5, type=float, help="ns from the peak to the tail start.")
 @click.option("--split-repeats", default=0, type=int, help="Photon halvings for an error of τ.")
 @click.option("--noffset", default=0, type=int, help="Offset subtracted from corrected indices.")
 def reference_cmd(files, out, routine, period, code_width, range_start, range_stop, free_start,
-                  free_end, inl_order, tail_delay, split_repeats, noffset):
+                  free_end, inl_order, lifetime, tail_delay, split_repeats, noffset):
     """LUTs of every channel from a reference-dye decay in FILES (no flat light)."""
     tables = reference.reference_tables_from_files(
         list(files), routine=routine, period=period or None, code_width=code_width or None,
         range_start=range_start, range_stop=range_stop, noffset=noffset, inl_order=inl_order,
         tail_delay=tail_delay, split_repeats=split_repeats, free_start=free_start,
-        free_end=free_end)
+        free_end=free_end, fixed_lifetime=lifetime or None)
     d = settings.build_settings_dict({ch: t["NTAC_fract"] for ch, t in tables.items()},
                                      reading_routine=routine, used_channels=sorted(tables))
     path = settings.save_settings(out, d)
