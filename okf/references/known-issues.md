@@ -4,6 +4,28 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## Waves after the decay peak: uneven TAC codes or an instrumental ripple? (found 2026-12-11)
+
+A reference-dye LUT leaves waves after the response peak whenever they are slower than
+±16 codes. This is deliberate. From one measurement the counts fix only the product of the code
+widths and a ripple locked to the laser pulse (timing-electronics ringing, reflections). That
+ripple is a separate error source and must not go into a LUT, which applies to every measurement
+(owner, 2026-12-11: "could be instrumental ripple, needs additional correction, is another error
+source, not uneven bins").
+
+**Open, for discussion:** correct the waves, or consider them in the analysis. For the latter, the
+owner's proposal is "in chisurf fluorescence models, model perturbed":
+- the decay model is multiplied by `1 + ρ(t − t_pulse)`;
+- ρ is measured once and carried as an instrument property beside the IRF and the LUT.
+
+Ways to tell the two sources apart:
+- flat light, which sees code widths only;
+- the dye at two delays: widths stay on their codes, ripple moves with the pulse.
+
+The full write-up, with numbers, is in tttrlib `okf/design/tac-ripple-vs-code-widths.md`
+(tttrlib e5eee1e55). Nothing is implemented in chisurf's models yet. The first step is a real
+SPC-130 check: flat light plus Rh110 at two delays.
+
 ## acq survey screenshot test races the simulated survey (found 2026-11-25)
 
 `chisurf/plugins/core/acq/test/test_record_survey.py::test_the_survey_on_screen` asserts a

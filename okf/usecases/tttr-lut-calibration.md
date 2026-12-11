@@ -57,7 +57,16 @@ LUT from a **reference-dye decay** (no flat light) landed 2026-12-11: estimator
    1.4 ns free widths (counts / extrapolated decay), out of the τ/INL fit. Synthetic +60 % over
    300 codes: tied 3.39 ns, free 4.00 ns, end widths 0.5 % rms. On real data check that 1.4 ns
    covers the upturn: a too-short zone shows as τ moving with **Free end**.
-7. Known limit, do not "fix" by tuning: a particular DNL pattern projects onto τ by
+7. **Under the peak** (tttrlib e5eee1e55, `set_gap_window` ±16): code-to-code widths come
+   from a local quadratic of log(counts). Owner: regular spikes in the preview after the
+   peak. They were the gap left at d = 1; random ±5 % widths there went from 2.9 % to
+   0.6–0.9 %. Tried and reverted: a ±48/±128 window. It also corrects a 37-code width
+   ripple, but it would equally fold an **instrumental ripple** into the LUT (owner: "another
+   error source, not uneven bins"). A fixed ±48 window gave 30 % errors on the rise; halving
+   the window where the rise is steep fixed that. Open, for discussion: tttrlib
+   `okf/design/tac-ripple-vs-code-widths.md` and known-issues "Waves after the decay peak".
+   Next measurement: flat light plus Rh110 at two delays on one SPC-130.
+8. Known limit, do not "fix" by tuning: a particular DNL pattern projects onto τ by
    up to ≈0.03 ns at ±5 % random DNL — the split σ does not show it. Tried and
    reverted: a box local mean (aliases with every-16th-missing codes; Hann ±128
    instead), normalising widths over covered codes only (τ 2 % low), uncovered codes

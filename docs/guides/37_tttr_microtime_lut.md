@@ -97,10 +97,10 @@ range need attention, not that the dye changed.
 :name: fig-lut-reference
 :width: 100%
 
-A simulated Rh110 decay with ripple DNL, every 16th code missing, a slow trend
-and a TAC end that widens by 60 % (the raw decay curves up): the corrected
-preview is a clean decay to the end of the TAC; order 0 puts the trend into the
-lifetime (2.98 ns), order 1 recovers 3.99 ns.
+A simulated Rh110 decay with random ±5 % code widths, every 16th code missing,
+a slow trend and a TAC end that widens by 60 % (the raw decay curves up): the
+corrected preview is a clean decay to the end of the TAC; order 0 puts the trend
+into the lifetime (2.98 ns), order 1 recovers 3.99 ns.
 ```
 
 ### Headless (CLI / API)

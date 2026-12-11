@@ -71,6 +71,20 @@ cover the core; the widths are normalised over the whole range, the same assumpt
 simulation the lifetime is 4.00 ns and the end widths agree with the truth at 0.5 % rms (Poisson). Normalising over
 the whole range also removed a bias of the slope $\kappa_1$ (−0.29 vs −0.24) that a range cut short of the end had.
 
+**Under the response peak** (between the pre-pulse block and the tail) there is no decay model. The code-to-code widths
+there come from a count-weighted local quadratic of log(counts) over ±16 codes, halved where the rise is steep. Structure
+slower than that window stays in the data on purpose. From one measurement a slow wave of the widths cannot be told from
+an **instrumental ripple** locked to the laser pulse (ringing of the timing electronics, reflections). That ripple is
+another error source, and it must not go into a LUT, which is applied to every measurement. Two kinds of measurement
+separate them:
+
+- flat light, which sees the widths alone;
+- the dye at two delays: widths stay on their codes, a ripple moves with the pulse.
+
+Correcting such waves, or carrying them in the fit model as a perturbation of the decay, is an open question. On the
+steepest 40–80 codes of the rise no single-measurement method separates the two (4–8 % width error against 1–2 %
+counting noise).
+
 **The instrument response must be over where the tail starts.** The model has no response in it. A detector with a slow
 tail of 2 % of the peak at +1.5 ns (1 ns decay) read as a longer lifetime: τ = 4.30, 4.26, 4.16, 4.13, 4.04 ns
 (true 4.00) for tail starts of 0.6, 1.0, 1.5, 2.0, 3.0 ns after the peak, with a 2–5 % error of the slow width trend;
