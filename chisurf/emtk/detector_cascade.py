@@ -243,6 +243,8 @@ class DetectorCascade:
             int(k): int(v) for k, v in (setup.get("channel_shifts") or {}).items()
         }
         reader.apply_lut = bool(setup.get("apply_lut", False))
+        # stage 2 of a two-stage TAC correction: per channel, multiplies the decay model
+        reader.channel_dnl = {int(k): v for k, v in (setup.get("channel_dnl") or {}).items()}
 
     def draw(self, section: dict, model: Any, state: FormState, width: float) -> None:
         """The cascade as two lines of fields, as the Qt widget's 2 × 2 grid."""

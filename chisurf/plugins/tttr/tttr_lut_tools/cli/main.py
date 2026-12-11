@@ -134,7 +134,8 @@ def reference_cmd(files, out, routine, period, code_width, range_start, range_st
         free_end=free_end, fixed_lifetime=lifetime or None,
         width_window=width_window)
     d = settings.build_settings_dict({ch: t["NTAC_fract"] for ch, t in tables.items()},
-                                     reading_routine=routine, used_channels=sorted(tables))
+                                     reading_routine=routine, used_channels=sorted(tables),
+                                     channel_dnl={ch: t["lintable"] for ch, t in tables.items()})
     path = settings.save_settings(out, d)
     t = next(iter(tables.values()))
     split = t["lifetime_split_sd"]

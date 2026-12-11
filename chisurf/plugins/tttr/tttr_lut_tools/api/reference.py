@@ -114,6 +114,9 @@ def build_reference_tables(
     gap_window: int = 16,
     fixed_lifetime: float | None = None,
     width_window: int = 128,
+    two_stage: bool = True,
+    lut_window: int = 128,
+    lin_window: int = 24,
 ) -> dict[int, dict]:
     """LUT tables of several routing channels from decays of one reference dye.
 
@@ -159,6 +162,14 @@ def build_reference_tables(
         Half-width (codes) of the Hann window that defines the local mean of the fast widths:
         width structure slower than about this goes to the slow trend (order ``inl_order``)
         instead. With a known lifetime a wide window lets the widths take slow waves too.
+    two_stage : bool
+        True (default): ``NTAC_fract`` re-bins the photons with the widths smoothed over
+        ``lut_window`` codes (the stretch onto the period and the slow non-linearity), and
+        ``lintable`` carries the rest (code-to-code DNL, waves) on the corrected bins, smoothed
+        over ``lin_window`` bins, to multiply the decay model. The reference's counting noise
+        then stays out of the photons. False: one LUT from the full widths, ``lintable`` ones.
+    lut_window, lin_window : int
+        Half-widths of those two Hann windows (codes, corrected bins).
     fixed_lifetime : float or None
         The dye's lifetime in ns when it is known (Rh110 in water, for example), used as given;
         ``None`` fits it. A known lifetime is physics, not a calibration: it removes the
@@ -240,12 +251,16 @@ def build_reference_tables(
         # ntac_required bins span one laser period (period / ntac_required each), the range's
         # first code starts bin 0: the corrected micro time is in true time and wraps at the
         # period, which is what every decay model with a repetition period assumes
-        ntac = np.asarray(main.get_time_lut(ch, int(ntac_required)), dtype=float)
+        smooth = int(lut_window) if two_stage else 0
+        ntac = np.asarray(main.get_time_lut(ch, int(ntac_required), smooth), dtype=float)
+        lintable = (np.asarray(main.get_linearization(ch, int(ntac_required), smooth, int(lin_window)), dtype=float)
+                    if two_stage else np.ones(int(ntac_required)))
         covered = np.asarray(main.get_covered(ch), dtype=bool)
         counts = np.asarray(counts_by_channel[ch], dtype=float)
         tail, pre = windows[ch]
         tables[ch] = {
             "NTAC_fract": ntac,
+            "lintable": lintable,
             "w": widths,
             "f": float(code_width) / (float(period) / float(ntac_required)),
             "bin_width": float(period) / float(ntac_required),

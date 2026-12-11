@@ -22,7 +22,8 @@ import pathlib
 
 import numpy as np
 
-from chisurf import typing
+from chisurf import types
+import typing
 from chisurf.core.fitting import factorgraph
 from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
 from chisurf.core.models.model import ModelCurve
@@ -398,6 +399,15 @@ def _measurement(coordinates, y, ey=None, mask=None):
     return dataset
 
 
+class _ReaderTable:
+    """A linearization table the data's reader supplied (bound automatically, replaced freely)."""
+
+    _from_reader = True
+
+    def __init__(self, x: np.ndarray, y: np.ndarray):
+        self.x, self.y = x, y
+
+
 def _coordinates_of(curve) -> typing.Optional[dict]:
     coordinates = getattr(curve, "coordinates", None)
     if isinstance(coordinates, dict) and coordinates:
@@ -616,6 +626,25 @@ class DescriptionModel(ModelCurve):
         self._spec.set_dataset(slot, _measurement(_coordinates_of(curve), curve.y))
         self._forget_discovery()
 
+    def _bind_reader_linearization(self, data) -> None:
+        """Bind the linearization table the reader attached to the data, if the model takes one.
+
+        A two-stage TAC correction leaves part of the code widths (DNL, waves) out of the photon
+        LUT; the reader hands it on as ``meta_data["linearization"]`` on the decay's bins, and the
+        model multiplies by it. A table the user loaded by hand is never replaced.
+        """
+        table = (getattr(data, "meta_data", None) or {}).get("linearization")
+        if table is None or "linearization" not in self.dataset_slots():
+            return
+        current = self._sources.get("linearization")
+        if current is not None and not getattr(current, "_from_reader", False):
+            return
+        y = np.asarray(table, dtype=float)
+        if current is not None and np.array_equal(np.asarray(current.y, dtype=float), y):
+            return
+        curve = _ReaderTable(np.asarray(getattr(data, "x", np.arange(y.size)), dtype=float)[: y.size], y)
+        self.set_dataset("linearization", curve)
+
     def has_dataset(self, slot: str) -> bool:
         """Whether a curve is bound to the measurement slot."""
         return slot in self._sources
@@ -693,6 +722,7 @@ class DescriptionModel(ModelCurve):
         self._spec.set_dataset(self.primary_dataset, _measurement(x, y, ey, window))
         self.__dict__["_bound_primary"] = key
         self._forget_discovery()
+        self._bind_reader_linearization(data)
         # A description that scales or normalises over the fit window names
         # it ``fit_start``/``fit_stop``; the window is the fit's, not the user's
         # to type twice.

@@ -96,6 +96,14 @@ The part of the period the TAC did not record is the empty channels at the end,
 so a decay model that wraps at the period wraps at channel *N*. If the code width
 is too large for the recorded codes to fit in one period, the table is refused.
 
+A reference-dye LUT is **two-staged** by default: the LUT itself is smooth (the stretch
+and the slow non-linearity), and a per-channel *linearization table* (code-to-code DNL,
+waves) is written beside it as `channel_dnl`. Load the settings file into a detector setup
+(`ChannelDefinition.assign_settings(path)`). Every decay the TTTR reader then builds carries
+its channels' table, and a TCSPC fit multiplies its model by it, so the reference's noise
+never enters the photons. With a known lifetime, `--width-window 2048` lets the widths
+follow slow waves of the TAC ({ref}`concept-tac-linearization`).
+
 The info line reports the reference lifetime at the chosen order and at order 0.
 A large difference is a slow non-linearity that the pre-pulse block separated
 from the lifetime; **Split repeats** adds a statistical error from photon

@@ -37,6 +37,7 @@ class TCSPCTTTRReader(TCSPCReader):
         channel_luts: dict | None = None,
         channel_shifts: dict | None = None,
         apply_lut: bool = False,
+        channel_dnl: dict | None = None,
         **kwargs,
     ):
         """Initialize a TCSPC TTTR reader.
@@ -68,11 +69,18 @@ class TCSPCTTTRReader(TCSPCReader):
             ``{routing_channel: int}``, from the associated setup.
         apply_lut : bool
             Master gate for LUT linearization during reading.
+        channel_dnl : dict, optional
+            ``{routing_channel: table}``, stage 2 of a two-stage TAC correction: a
+            linearization table on the corrected bins of that channel's LUT. With the LUT
+            applied, each decay carries its channels' table (count-weighted, binned and
+            shifted like the decay) as ``meta_data["linearization"]``; a fit multiplies its
+            model by it.
         """
         super().__init__(*args, **kwargs)
         self.channel_luts = dict(channel_luts) if channel_luts else {}
         self.channel_shifts = dict(channel_shifts) if channel_shifts else {}
         self.apply_lut = bool(apply_lut)
+        self.channel_dnl = dict(channel_dnl) if channel_dnl else {}
         if reading_routine is not None:
             self.reading_routine = reading_routine
         if not hasattr(self, "channel_numbers"):
@@ -256,7 +264,9 @@ class TCSPCTTTRReader(TCSPCReader):
         coarsening = self._get_micro_time_coarsening()
         shift = self._get_micro_time_shift()
         ys, xs = [], []
+        self._group_tables = []
         for chs in groups:
+            self._group_tables.append(self._group_table(tttr, chs, coarsening))
             y_raw, x_raw = tttr.get_tttr_by_channel(list(chs)).get_microtime_histogram(coarsening)
             y = np.asarray(y_raw, dtype=float)
             x_raw = np.asarray(x_raw, dtype=float)
@@ -278,6 +288,37 @@ class TCSPCTTTRReader(TCSPCReader):
             return [np.zeros(0, dtype=float) for _ in groups], np.zeros(0, dtype=float)
         x = max(xs, key=lambda a: a.size)[:n] * 1.0e9
         return [y[:n].astype(float) for y in ys], x.astype(float)
+
+    def _group_table(self, tttr, chs, coarsening: int) -> np.ndarray | None:
+        """The linearization table of a routing-channel group, on the decay's bins.
+
+        Each channel's table weighted by its photons, averaged over the coarsened bins and
+        shifted like the histogram; ``None`` without LUTs applied or without any table.
+        """
+        dnl = getattr(self, "channel_dnl", None) or {}
+        if not (getattr(self, "apply_lut", False) and getattr(self, "channel_luts", None)):
+            return None
+        tables = {int(c): np.asarray(dnl[int(c)], dtype=float) for c in chs if int(c) in dnl}
+        if not tables:
+            return None
+        n = max(t.size for t in tables.values())
+        routing = np.asarray(tttr.routing_channels)
+        num, den = np.zeros(n), 0.0
+        for c in chs:
+            weight = float(np.count_nonzero(routing == int(c)))
+            t = tables.get(int(c), np.ones(n))
+            num[: t.size] += weight * t
+            num[t.size :] += weight
+            den += weight
+        lin = num / den if den > 0 else np.ones(n)
+        k = max(1, int(coarsening))
+        m = -(-lin.size // k)
+        lin = np.pad(lin, (0, m * k - lin.size), constant_values=1.0).reshape(m, k).mean(axis=1)
+        return self._shift_table(lin, self._get_micro_time_shift())
+
+    def _shift_table(self, lin: np.ndarray, shift: int) -> np.ndarray:
+        """Shift a linearization table like a histogram; the bins shifted in are one, not zero."""
+        return 1.0 - self._apply_shift(1.0 - np.asarray(lin, dtype=float), shift) if shift else lin
 
     def _compute_histogram(self, filename: str) -> typing.Tuple[np.ndarray, np.ndarray]:
         """Compute the micro-time histogram of the routing channels.
@@ -328,10 +369,13 @@ class TCSPCTTTRReader(TCSPCReader):
         if t.size == 0:
             return chisurf.core.data.DataGroup([])
         curves: list[tuple[str | None, np.ndarray, Any, np.ndarray | None]]
+        tables = list(getattr(self, "_group_tables", None) or [None] * len(ys))
         if vh_chs:
             # VV and VH measured: the VH detector's channel offset first.
             vv, vh = ys
             vh = self._apply_shift(vh, int(getattr(self, "vh_shift", 0) or 0))
+            if tables[1] is not None:
+                tables[1] = self._shift_table(tables[1], int(getattr(self, "vh_shift", 0) or 0))
             g = self._safe_float(getattr(self, "g_factor", 1.0), 1.0)
             if pol == "vv/vh":
                 curves = [("VV", vv, vv_chs, None), ("VH", vh, vh_chs, None)]
@@ -344,6 +388,14 @@ class TCSPCTTTRReader(TCSPCReader):
                 vm = vv + 2.0 * g * vh
                 ey = np.sqrt(np.maximum(vv + 4.0 * g * g * vh, 1.0))
                 curves = [("VM", vm, vv_chs + vh_chs, ey)]
+                if tables[0] is not None or tables[1] is not None:
+                    n_vv, n_vh = float(vv.sum()), 2.0 * g * float(vh.sum())
+                    a = tables[0] if tables[0] is not None else np.ones(vv.size)
+                    b = tables[1] if tables[1] is not None else np.ones(vh.size)
+                    m = min(a.size, b.size)
+                    tables = [(n_vv * a[:m] + n_vh * b[:m]) / max(n_vv + n_vh, 1e-12)]
+            if pol in ("vv", "vh"):
+                tables = [tables[0 if pol == "vv" else 1]]
         else:
             curves = [(None, ys[0], vv_chs, None)]
         # Drop trailing empty bins after the last count in any curve.
@@ -370,11 +422,18 @@ class TCSPCTTTRReader(TCSPCReader):
             )
             ch_text = ",".join(str(int(c)) for c in chs)
             name = f"{fn}_ch({ch_text})" + (f" {label}" if label else "")
+            curve_meta = dict(meta_data)
+            table = tables[curves.index(curve)] if curves.index(curve) < len(tables) else None
+            if table is not None:
+                lin = np.ones(last)
+                lin[: min(last, table.size)] = table[:last]
+                # stage 2 of a two-stage TAC correction: the fit multiplies its model by it
+                curve_meta["linearization"] = lin.tolist()
             data_set = chisurf.core.data.DataCurve(
                 x=t,
                 y=y,
                 name=name,
-                meta_data=dict(meta_data),
+                meta_data=curve_meta,
                 experiment=self.experiment,
                 data_reader=self,
                 ey=ey,

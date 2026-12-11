@@ -64,6 +64,20 @@ LUT from a **reference-dye decay** (no flat light) landed 2026-12-11: estimator
    setting (≥ 10× the sample), then see whether the 0.1 ns Rh101 gap closes; width window in
    the GUI.
    Scratch scripts (not kept): `days.py`, `winscan.py`, `pooled.py`.
+2c. **Two-stage correction (owner, 2026-12-11): "LUT -> stretch, lin table perturbs the model
+   like chisurf, both in the setup settings".** tttrlib `get_time_lut(ch, N, smooth)` (stage 1,
+   widths Hann-smoothed ±128, the sum kept) and `get_linearization(ch, N, smooth, lin_window)`
+   (stage 2: w / smoothed w on the corrected bins, smoothed ±24, mean 1). chisurf: the tables
+   carry `lintable` (default `two_stage=True`), the settings carry `channel_dnl`, and
+   `ChannelDefinition.assign_settings` loads both into a setup. The detector cascade passes
+   `channel_dnl` to the reader, the TTTR reader attaches `meta_data["linearization"]` per
+   decay (count-weighted, coarsened, shifted, VH shift, VM mix), and
+   `description._bind_reader_linearization` binds it to the model's linearization slot
+   (a hand-loaded table wins). Real data (tail fits): Q344C Rh101 dev/dof 1.00, τ 3.99/4.01;
+   Q525C Rh101 1.27/1.51, τ 3.81 (2.2 M reference against 5 M sample). **Not done:** a GUI
+   action in the setup editor to load a settings file (only the API), `lut_window`/
+   `lin_window`/`width_window` in the LUT-tools GUI, IRF-convolved fits through the table
+   (the H₂O response question is still open), the GUI screenshot of the setup with tables.
 3. **`BH_SPC132.spc` is a decay, not flat light** (see *Caveat* below): it is the
    natural repo fixture for the reference path once its laser period is known (the
    SPC header has no sync period; 3664 × 3.2959 ps = 12.08 ns of used TAC).

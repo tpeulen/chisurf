@@ -164,6 +164,7 @@ class ChannelDefinition:
             },
         )
         self.data.setdefault("channel_luts", {})
+        self.data.setdefault("channel_dnl", {})
         self.data.setdefault("channel_shifts", {})
         self.data.setdefault("apply_lut", False)
         self.data.setdefault("polarization_resolved", True)
@@ -622,11 +623,40 @@ class ChannelDefinition:
 
         values = load_lut_file(str(path))
         self.data.setdefault("channel_luts", {})[str(int(channel))] = values.tolist()
+        self.data.setdefault("channel_dnl", {}).pop(str(int(channel)), None)
         self.data.setdefault("channel_lut_sources", {})[str(int(channel))] = str(path)
         self.data["apply_lut"] = (
             True  # a LUT that is stored but never applied would be silently useless (the Qt page's rule)
         )
         self.changed()
+
+    def assign_settings(self, path):
+        """Take every channel's LUT, linearization table and shift from a LUT-tools settings file.
+
+        A two-stage correction (a LUT from a reference dye) carries both: the LUT re-bins the
+        photons, the table (``channel_dnl``) multiplies the decay model. Channels the file has
+        no table for lose an old one, so a LUT never meets a table made for another LUT.
+        """
+        from chisurf.plugins.tttr.tttr_lut_tools.api.settings import load_settings
+
+        data = load_settings(str(path))
+        if not data["channel_luts"]:
+            raise ValueError("The settings file has no channel LUTs.")
+        luts = self.data.setdefault("channel_luts", {})
+        dnl = self.data.setdefault("channel_dnl", {})
+        for ch, values in data["channel_luts"].items():
+            luts[str(int(ch))] = np.asarray(values, dtype=float).tolist()
+            self.data.setdefault("channel_lut_sources", {})[str(int(ch))] = str(path)
+            table = data.get("channel_dnl", {}).get(ch)
+            if table is not None:
+                dnl[str(int(ch))] = np.asarray(table, dtype=float).tolist()
+            else:
+                dnl.pop(str(int(ch)), None)
+        for ch, value in data["channel_shifts"].items():
+            self.data.setdefault("channel_shifts", {})[str(int(ch))] = int(value)
+        self.data["apply_lut"] = True
+        self.changed()
+        return sorted(data["channel_luts"])
 
     def compute_lut(self, channel, linear_start=None, linear_stop=None):
         from chisurf.plugins.tttr.tttr_lut_tools.api.compute import compute_lut_from_counts
@@ -636,6 +666,7 @@ class ChannelDefinition:
             raise ValueError("Read a uniform-illumination calibration measurement first.")
         table = compute_lut_from_counts(counts, linear_start, linear_stop)
         self.data["channel_luts"][str(int(channel))] = table["NTAC_fract"].tolist()
+        self.data.setdefault("channel_dnl", {}).pop(str(int(channel)), None)
         self.data["apply_lut"] = True
         self.changed()
         return table

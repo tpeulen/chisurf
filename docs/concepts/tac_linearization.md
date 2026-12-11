@@ -138,6 +138,30 @@ days with the same TAC setting works only with the same dye. One "Rh110" set of 
 decays at 3.15 ns, and pooling it pulled every lifetime down by up to 0.3 ns. Check each
 reference's free lifetime before pooling.
 
+## Two stages: a smooth LUT and a linearization table
+
+Re-binning photons with the full per-code widths moves the reference's counting noise into
+every measurement it corrects; the deviance then grows as $1 + N_\text{data}/N_\text{ref}$.
+The correction is therefore split per routing channel:
+
+1. **LUT** (re-bins the photons): the widths smoothed with a Hann window of ±128 codes. It
+   carries the stretch onto the period and the slow non-linearity, and almost no noise.
+2. **Linearization table** (multiplies the decay model): the rest, $w/\bar w$, on the
+   corrected bins, smoothed over ±24 bins. This is the code-to-code DNL and the waves.
+   It plays the role chisurf's TCSPC models give a flat-light linearization curve.
+
+Both are stored in the setup (`channel_luts`, `channel_dnl`). The TTTR reader hands each
+decay the table of its channels, weighted by their photons and binned and shifted like the
+decay. A fit binds it to the model's linearization automatically; a table loaded by hand is
+kept. On hGBP1 (tail fits, held-out Rh110, lifetime fixed at 4.0 ns in the reference):
+
+| | one-stage LUT | two stages |
+|---|---|---|
+| Q344C Rh101 dev/dof, τ | 1.34–1.36, 3.94/4.02 | **1.00**, 3.99/4.01 |
+| Q344C Rh110 (held out) | 1.62–1.64 | **1.05–1.07**, 4.01/4.02 |
+| Q525C Rh101 | 2.78 | **1.27–1.51** |
+| Q525C Rh110 (held out) | 1.12–1.14 | **1.02** |
+
 ## See also
 
 - {doc}`/guides/37_tttr_microtime_lut` — the tool, the CLI and the Python API.

@@ -198,3 +198,22 @@ def test_with_a_known_lifetime_a_wide_width_window_takes_slow_waves_of_the_width
         ok = t["covered"] & (WIDTHS > 0)
         err[win] = np.std((t["w"][ok] / (wave[ok] / wave[ok].mean())) - 1)
     assert err[2048] < 0.6 * err[128]
+
+
+def test_two_stage_tables_carry_a_smooth_lut_and_a_linearization_table_into_the_setup(tmp_path):
+    from chisurf.core.setup_channel_definition import ChannelDefinition
+    from chisurf.plugins.tttr.tttr_lut_tools.api import settings as _settings
+
+    tables = reference.build_reference_tables({0: _counts(WIDTHS, seed=71), 8: _counts(WIDTHS, seed=72)}, DT, PERIOD,
+                                              0, N, N, fixed_lifetime=4.0, compare_orders=False, tail_scan=())
+    t = tables[0]
+    assert np.diff(t["NTAC_fract"][: N - 1]).std() < np.diff(reference.build_reference_tables(
+        {0: _counts(WIDTHS, seed=71)}, DT, PERIOD, 0, N, N, fixed_lifetime=4.0, compare_orders=False,
+        tail_scan=(), two_stage=False)[0]["NTAC_fract"][: N - 1]).std()  # stage 1 is the smooth part
+    assert t["lintable"].size == N and t["lintable"].mean() == pytest.approx(1.0, abs=0.01)
+    path = _settings.save_settings(str(tmp_path / "settings.tttr.json"), _settings.build_settings_dict(
+        {ch: v["NTAC_fract"] for ch, v in tables.items()}, channel_dnl={ch: v["lintable"] for ch, v in tables.items()}))
+    setup = ChannelDefinition()
+    assert setup.assign_settings(path) == [0, 8]
+    np.testing.assert_allclose(setup.data["channel_dnl"]["8"], tables[8]["lintable"])
+    assert setup.data["apply_lut"] is True

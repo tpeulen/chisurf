@@ -54,6 +54,8 @@ class LutWorkspace:
         self.files = []
         self.reading_routine = None
         self.channel_luts = {}
+        #: ``{channel: linearization table}`` that goes with the channel's LUT (two-stage)
+        self.channel_dnl = {}
         self.channel_shifts = {}
         self.loaded_luts = {}
         self.selected_lut = ""
@@ -144,8 +146,13 @@ class LutWorkspace:
         luts = self.compute.compute_all_channels()
         if not luts:
             raise ValueError("Load a uniform-illumination file and compute a LUT first.")
+        dnl = getattr(self.compute, "last_lintables", None) if self.compute.is_reference else None
         for channel, lut in luts.items():
             self.receive_computed_lut(f"ch{channel}_lut", lut, channel)
+            if dnl and channel in dnl:
+                self.channel_dnl[int(channel)] = dnl[channel].copy()
+            else:
+                self.channel_dnl.pop(int(channel), None)
         self.refresh_corrected()
         return luts
 
@@ -159,6 +166,7 @@ class LutWorkspace:
     def clear_luts(self):
         self.loaded_luts.clear()
         self.channel_luts.clear()
+        self.channel_dnl.clear()
         self.selected_lut = ""
         self.refresh_corrected()
 
@@ -180,12 +188,14 @@ class LutWorkspace:
 
     def bundle(self):
         return settings.build_settings_dict(
-            self.channel_luts, self.channel_shifts, self.reading_routine, sorted(self.raw)
+            self.channel_luts, self.channel_shifts, self.reading_routine, sorted(self.raw),
+            channel_dnl={ch: v for ch, v in self.channel_dnl.items() if ch in self.channel_luts},
         )
 
     def import_settings(self, path):
         data = settings.load_settings(str(path))
         self.channel_luts = data["channel_luts"]
+        self.channel_dnl = dict(data.get("channel_dnl") or {})
         self.channel_shifts = data["channel_shifts"]
         self.reading_routine = data["reading_routine"]
         for channel, lut in self.channel_luts.items():
@@ -232,6 +242,9 @@ class LutWorkspace:
             for ch, lut in data.get("channel_luts", {}).items()
         }
         self.channel_shifts = {int(ch): int(v) for ch, v in data.get("channel_shifts", {}).items()}
+        self.channel_dnl = {
+            int(ch): np.asarray(v, dtype=float) for ch, v in (data.get("channel_dnl") or {}).items()
+        }
         for name, lut in state.get("loaded_luts", {}).items():
             self.receive_computed_lut(name, lut)
         self.selected_lut = state.get("selected_lut", self.selected_lut)

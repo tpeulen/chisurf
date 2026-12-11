@@ -305,6 +305,8 @@ class LutComputeViewModel:
         if self.is_reference:
             # one lifetime for every channel of the reference dye
             tables = self._reference_tables([int(c) for c in self.available_channels])
+            #: stage 2 of the two-stage correction, ``{channel: lintable}``, for the setup
+            self.last_lintables = {ch: np.asarray(t["lintable"], dtype=float) for ch, t in tables.items()}
             return {ch: np.asarray(t["NTAC_fract"], dtype=float) for ch, t in tables.items()}
         for ch in self.available_channels:
             tbl: dict | None

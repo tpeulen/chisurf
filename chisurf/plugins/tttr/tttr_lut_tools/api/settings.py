@@ -36,6 +36,7 @@ def build_settings_dict(
     reading_routine: str | None = None,
     used_channels: list[int] | None = None,
     created: str | None = None,
+    channel_dnl: dict[int, np.ndarray] | None = None,
 ) -> dict:
     """Assemble a portable ``settings.tttr.json`` dict.
 
@@ -51,6 +52,9 @@ def build_settings_dict(
         Channels present in the loaded data (metadata only).
     created : str, optional
         Creation timestamp (metadata only); ``None`` omits it.
+    channel_dnl : dict, optional
+        ``{routing_channel: table}``: stage 2 of a two-stage correction, a linearization
+        table on the corrected bins of that channel's LUT that multiplies the decay model.
 
     Returns
     -------
@@ -66,6 +70,9 @@ def build_settings_dict(
             int(ch): np.asarray(arr, dtype=float).tolist() for ch, arr in channel_luts.items()
         },
         "channel_shifts": {int(ch): int(s) for ch, s in channel_shifts.items()},
+        "channel_dnl": {
+            int(ch): np.asarray(arr, dtype=float).tolist() for ch, arr in (channel_dnl or {}).items()
+        },
         "metadata": {
             "created": created,
             "used_channels": [int(c) for c in (used_channels or [])],
@@ -87,7 +94,7 @@ def load_settings(path: str) -> dict:
     Returns
     -------
     dict
-        ``{"reading_routine", "channel_luts": {int: ndarray}, "channel_shifts":
+        ``{"reading_routine", "channel_luts": {int: ndarray}, "channel_dnl": {int: ndarray}, "channel_shifts":
         {int: int}, ...}``.
     """
     with open(path) as fh:
@@ -97,7 +104,9 @@ def load_settings(path: str) -> dict:
         for k, v in (raw.get("channel_luts") or {}).items()
     }
     shifts = {int(k): int(v) for k, v in (raw.get("channel_shifts") or {}).items()}
+    dnl = {int(k): np.asarray(v, dtype=float).ravel() for k, v in (raw.get("channel_dnl") or {}).items()}
     return {
+        "channel_dnl": dnl,
         "reading_routine": raw.get("reading_routine"),
         "channel_luts": luts,
         "channel_shifts": shifts,
