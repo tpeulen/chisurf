@@ -78,7 +78,7 @@
            {"type": "value", "attr": "inl_order", "label": "INL order", "kind": "int", "minimum": 0, "maximum": 3, "call": "param_changed",
             "description": "Order of the slow (integral) non-linearity. 0: code-to-code widths only. 1 (default): also an exponential-shaped trend along the TAC, separated from the lifetime through the pre-pulse block one laser period after the previous pulse. Higher orders are fitted from the order below; on real data order 1 was the stable choice."},
            {"type": "value", "attr": "tail_delay_ns", "label": "Tail delay [ns]", "kind": "float", "minimum": 0.05, "maximum": 10.0, "decimals": 2, "call": "param_changed",
-            "description": "Time after the peak where the fitted tail begins. The instrument response must be over by then; a broad or tailing detector response needs more."},
+            "description": "Time after the peak where the fitted tail begins (default 1.5 ns). The instrument response must be over by then. The info line also gives the lifetime with the tail starting 0.5 and 1 ns later: if it still moves, the detector response has a slow tail -- start later."},
            {"type": "value", "attr": "split_repeats", "label": "Split repeats", "kind": "int", "minimum": 0, "maximum": 20, "call": "param_changed",
             "description": "Halve the photons this many times and fit each half: the scatter gives a statistical error of the lifetime (0: skip; each repeat fits twice)."}
          ]},

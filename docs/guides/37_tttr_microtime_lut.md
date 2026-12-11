@@ -79,7 +79,9 @@ laser period too for PicoQuant T3 data (enter it for Becker & Hickl SPC files,
 1 / sync rate). **Linear start / stop** become the usable TAC range; it stops
 1.4 ns before the last counted code because the end of a TAC often widens.
 Keep **INL order** at 1 when a pre-pulse block exists (the info line shows it
-as `pre [..)`), and raise **Tail delay** for a broad detector response.
+as `pre [..)`). **Tail delay** (default 1.5 ns after the peak) must clear the
+detector response; the info line also gives the lifetime with the tail starting
+0.5 and 1 ns later. If it still moves, the response has a slow tail — start later.
 **Add all channels to setup** fits every routing channel together with one
 lifetime.
 
@@ -95,7 +97,7 @@ range need attention, not that the dye changed.
 
 A simulated Rh110 decay with ripple DNL, every 16th code missing and a slow
 trend: the comb is gone from the corrected preview inside the usable range;
-order 0 puts the trend into the lifetime (2.92 ns), order 1 recovers 4.03 ns.
+order 0 puts the trend into the lifetime (2.89 ns), order 1 recovers 3.99 ns.
 ```
 
 ### Headless (CLI / API)

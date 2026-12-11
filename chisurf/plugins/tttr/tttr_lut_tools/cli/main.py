@@ -112,7 +112,7 @@ def settings_cmd(luts, shifts, routine, out):
 @click.option("--range-stop", default=None, type=int,
               help="End of the usable range (default: last counted code minus 1.4 ns).")
 @click.option("--inl-order", default=1, type=int, help="Order of the slow non-linearity (0..3).")
-@click.option("--tail-delay", default=0.6, type=float, help="ns from the peak to the tail start.")
+@click.option("--tail-delay", default=1.5, type=float, help="ns from the peak to the tail start.")
 @click.option("--split-repeats", default=0, type=int, help="Photon halvings for an error of τ.")
 @click.option("--noffset", default=0, type=int, help="Offset subtracted from corrected indices.")
 def reference_cmd(files, out, routine, period, code_width, range_start, range_stop, inl_order,
@@ -132,6 +132,8 @@ def reference_cmd(files, out, routine, period, code_width, range_start, range_st
         f"τ {t['lifetime']:.4f} ns (order {t['inl_order']}"
         + (f" ± {split:.4f}" if split else "")
         + (f"; order 0: {order0:.4f} ns" if order0 is not None else "")
+        + "".join(f"; tail from {d:g} ns: {v:.4f}"
+                  for d, v in sorted(t["lifetime_by_tail_delay"].items())[1:])
         + f"), range [{t['linear_start']}, {t['linear_stop']}) -> {path}"
     )
 

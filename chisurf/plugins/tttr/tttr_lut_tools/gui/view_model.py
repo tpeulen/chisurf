@@ -55,7 +55,7 @@ class LutComputeViewModel:
         self.code_width_ns = 0.0
         self.period_ns = 0.0
         self.inl_order = 1
-        self.tail_delay_ns = 0.6
+        self.tail_delay_ns = 1.5
         self.split_repeats = 0
         #: why the last reference fit gave no LUT (shown in the info line)
         self.error = ""
@@ -344,6 +344,9 @@ class LutComputeViewModel:
                 text += f" ± {split:.4f}"
             if order0 is not None:
                 text += f"; order 0: {order0:.3f} ns"
+            later = sorted(t.get("lifetime_by_tail_delay", {}).items())[1:]
+            if later:
+                text += "; tail from " + ", ".join(f"{d:g} ns: {v:.3f}" for d, v in later)
             return (f"{text}) | {ch}range [{t['linear_start']}, {t['linear_stop']}) | "
                     f"tail [{t['tail'][0]}, {t['tail'][1]}) | pre {pre}")
         ch = f"ch {self.channel} | " if self.channel != "" else ""

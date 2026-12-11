@@ -47,7 +47,7 @@ def reference_windows(
     code_width: float,
     range_start: int = 0,
     range_stop: int | None = None,
-    tail_delay: float = 0.6,
+    tail_delay: float = 1.5,
     pre_gap: float = 0.6,
 ) -> tuple[tuple[int, int], tuple[int, int] | None]:
     """Fit windows of a reference decay: the tail after the response, the pre-pulse block before it.
@@ -62,7 +62,8 @@ def reference_windows(
         Usable range of the TAC; the windows stay inside it.
     tail_delay : float
         ns between the peak and the start of the tail. The instrument response must have
-        decayed by then; a broad or tailing response needs more (it differs per detector).
+        decayed by then: a slow detector tail of 2 % of the peak at +1.5 ns moved the lifetime
+        by 0.3 ns at 0.6 ns, hence the default of 1.5 ns.
     pre_gap : float
         ns between the end of the pre-pulse window and the peak.
 
@@ -94,12 +95,13 @@ def build_reference_tables(
     ntac_required: int,
     noffset: int = 0,
     inl_order: int = 1,
-    tail_delay: float = 0.6,
+    tail_delay: float = 1.5,
     pre_gap: float = 0.6,
     flat_by_channel: dict[int, np.ndarray] | None = None,
     compare_orders: bool = True,
     split_repeats: int = 0,
     seed: int = 0,
+    tail_scan: tuple[float, ...] = (0.5, 1.0),
 ) -> dict[int, dict]:
     """LUT tables of several routing channels from decays of one reference dye.
 
@@ -132,6 +134,10 @@ def build_reference_tables(
         (``lifetime_split_sd``); 0 skips them.
     seed : int
         Seed of the halvings.
+    tail_scan : tuple of float
+        Also fit with the tail starting this much later (ns) and report the lifetimes
+        (``lifetime_by_tail_delay``). A lifetime that still moves means the instrument response
+        is not over at ``tail_delay``: no width estimate is then free of it.
 
     Returns
     -------
@@ -139,7 +145,7 @@ def build_reference_tables(
         ``{channel: table}``; a table has the flat-light keys (``NTAC_fract``, ``w``, ``f``,
         ``n_bins``, ``linear_start``, ``linear_stop``, ``ntac_required``, ``noffset``,
         ``n_mean``, ``total_counts``) and ``source``, ``lifetime``, ``lifetime_error``,
-        ``lifetime_order0``, ``lifetime_split_sd``, ``inl_order``, ``inl_coefficients``,
+        ``lifetime_order0``, ``lifetime_split_sd``, ``lifetime_by_tail_delay``, ``inl_order``, ``inl_coefficients``,
         ``covered``, ``width_errors``, ``tail``, ``pre``, ``code_width``, ``period``, ``note``.
     """
     cls = _engine()
@@ -147,13 +153,16 @@ def build_reference_tables(
     if not channels:
         raise ValueError("No routing channel has counts.")
     n = len(next(iter(counts_by_channel.values())))
-    windows = {
-        ch: reference_windows(counts_by_channel[ch], code_width, range_start, range_stop,
-                              tail_delay, pre_gap)
-        for ch in channels
-    }
+    def windows_at(delay: float) -> dict:
+        return {
+            ch: reference_windows(counts_by_channel[ch], code_width, range_start, range_stop,
+                                  delay, pre_gap)
+            for ch in channels
+        }
 
-    def run(order: int, data: dict[int, np.ndarray], flat: dict | None):
+    windows = windows_at(tail_delay)
+
+    def run(order: int, data: dict[int, np.ndarray], flat: dict | None, windows=windows):
         engine = cls(int(n), float(code_width), float(period))
         engine.set_range(int(range_start), int(range_stop))
         for ch in channels:
@@ -170,6 +179,14 @@ def build_reference_tables(
     order0 = None
     if compare_orders and inl_order != 0:
         order0 = run(0, counts_by_channel, flat_by_channel).get_lifetime()
+    by_delay = {float(tail_delay): float(main.get_lifetime())}
+    for offset in tail_scan:
+        delay = float(tail_delay) + float(offset)
+        try:
+            later = windows_at(delay)
+        except ValueError:  # the tail got too short
+            continue
+        by_delay[delay] = float(run(inl_order, counts_by_channel, flat_by_channel, later).get_lifetime())
     split_sd = None
     if split_repeats > 0:
         rng = np.random.default_rng(seed)
@@ -206,6 +223,7 @@ def build_reference_tables(
             "lifetime_error": float(main.get_lifetime_error()),
             "lifetime_order0": None if order0 is None else float(order0),
             "lifetime_split_sd": split_sd,
+            "lifetime_by_tail_delay": by_delay,
             "inl_order": int(inl_order),
             "inl_coefficients": [float(v) for v in main.get_inl_coefficients(ch)],
             "covered": covered,

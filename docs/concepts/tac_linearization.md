@@ -60,8 +60,16 @@ flat-light construction within Poisson errors, and $\tau$ is recovered to ≈ 0.
 projects onto $\tau$ by up to that amount, which a statistical error does not show. On real Rh110 data order 1 was
 stable (τ ≈ 4.2–4.3 ns, two routing channels), order 0 gave ≈ 3.7 ns, and orders ≥ 2 diverged. The tool therefore
 reports **order 0 and order 1 side by side**: their difference is the INL that the period link removed. The last codes
-of a TAC often widen; the usable range stops 1.4 ns before the last counted code by default. A broad or tailing detector
-response needs a longer tail delay. Where flat light exists it is the better reference.
+of a TAC often widen; the usable range stops 1.4 ns before the last counted code by default.
+
+**The instrument response must be over where the tail starts.** The model has no response in it. A detector with a slow
+tail of 2 % of the peak at +1.5 ns (1 ns decay) read as a longer lifetime: τ = 4.30, 4.26, 4.16, 4.13, 4.04 ns
+(true 4.00) for tail starts of 0.6, 1.0, 1.5, 2.0, 3.0 ns after the peak, with a 2–5 % error of the slow width trend;
+with a clean response the lifetime stayed within 0.01 ns (order 0) over the same starts. The default start is
+therefore 1.5 ns, and the tool reports the lifetime with the tail starting 0.5 and 1 ns later: a lifetime that still
+moves means the windows are not clear of the response, and no width estimate is then free of it. Order 1 also drifts
+slightly with a late start on its own (−0.04 ns at +2.5 ns with a clean response), because the tail's lever arm
+for the slow trend shrinks. Where flat light exists it is the better reference.
 
 ## See also
 

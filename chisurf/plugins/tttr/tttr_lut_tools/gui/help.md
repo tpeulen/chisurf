@@ -36,6 +36,8 @@ period later); all channels share the dye's lifetime.
   files enter the period (1 / sync rate).
 * Linear start / stop are the usable TAC range; keep the widening last codes out of it.
 * INL order 1 (default) needs the pre-pulse block; 0 corrects code-to-code widths only.
+* Tail delay (default 1.5 ns) must clear the detector response. The info line repeats the
+  lifetime with the tail starting 0.5 and 1 ns later; if it still moves, start later.
 * The info line shows the lifetime at order 1 and at order 0: a large difference is a slow
   non-linearity that would otherwise have gone into the lifetime. Split repeats adds a
   statistical error. A lifetime far from the dye's known value means the windows or the range

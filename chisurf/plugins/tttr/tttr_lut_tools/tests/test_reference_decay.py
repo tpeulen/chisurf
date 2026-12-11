@@ -129,3 +129,34 @@ def test_the_cli_writes_a_settings_file_from_a_photon_file(tmp_path, monkeypatch
     lut0 = np.asarray(data["channel_luts"]["0"])
     assert list(data["channel_luts"]) == ["0"]
     assert len(lut0) == _lut.infer_n_bins(micro, None) and np.all(np.diff(lut0) >= 0)
+
+
+def _counts_slow_irf(slow_fraction, n_photons=3e8, tau=4.0, seed=0):
+    """A decay whose instrument response has a slow exponential tail (1 ns decay)."""
+    rng = np.random.default_rng(seed)
+    edges = np.concatenate([[0.0], np.cumsum(WIDTHS) * DT])
+    t = np.linspace(0, PERIOD, 200000, endpoint=False)
+    h = t[1] - t[0]
+    lag = np.where(t < PERIOD / 2, t, t - PERIOD)
+    irf = np.exp(-0.5 * (lag / 0.08) ** 2) + slow_fraction * np.where(lag > 0, np.exp(-lag), 0.0)
+    pulse = np.zeros_like(t)
+    pulse[int(3.0 / h)] = 1.0
+    decay = np.exp(-t / tau)
+    dens = np.real(np.fft.ifft(np.fft.fft(pulse) * np.fft.fft(irf / irf.sum()) * np.fft.fft(decay)))
+    dens = 0.99 * dens / (dens.sum() * h) + 0.01 / PERIOD
+    cdf = np.concatenate([[0.0], np.cumsum(dens) * h])
+    mu = np.diff(np.interp(np.clip(edges, 0, PERIOD), np.concatenate([t, [PERIOD]]), cdf))
+    return rng.poisson(mu * n_photons).astype(float)
+
+
+def test_a_slow_detector_tail_shows_as_a_lifetime_that_moves_with_the_tail_start():
+    """2 % of the peak at +1.5 ns: tail-start scan drifts; a clean response does not."""
+    kwargs = dict(inl_order=1, compare_orders=False, tail_delay=0.6)
+    clean = reference.build_reference_table(_counts_slow_irf(0.0, seed=21), DT, PERIOD, 0, N - 344, N, **kwargs)
+    slow = reference.build_reference_table(_counts_slow_irf(0.02 * np.e ** 1.5, seed=21), DT, PERIOD, 0,
+                                           N - 344, N, **kwargs)
+    drift = lambda t: max(t["lifetime_by_tail_delay"].values()) - min(t["lifetime_by_tail_delay"].values())  # noqa: E731
+    assert sorted(clean["lifetime_by_tail_delay"]) == [0.6, 1.1, 1.6]
+    assert drift(clean) < 0.03
+    assert drift(slow) > 0.1
+    assert slow["lifetime"] > 4.2  # the slow tail read as a longer lifetime

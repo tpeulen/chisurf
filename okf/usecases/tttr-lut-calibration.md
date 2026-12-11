@@ -43,7 +43,18 @@ LUT from a **reference-dye decay** (no flat light) landed 2026-12-11: estimator
 4. Not done: an RPC method for the reference path (backend/services.py has only the
    flat-light compute), the de/fr/es/pt/ru strings of the new labels (queued with
    the i18n batch), regenerated plugin catalogue (`pixi run -e docs docs-plugins`).
-5. Known limit, do not "fix" by tuning: a particular DNL pattern projects onto τ by
+5. **Tail start vs a slow detector tail** (asked by the peer, 2026-12-11): default moved
+   0.6 → 1.5 ns and every result carries `lifetime_by_tail_delay` (+0.5, +1 ns). Measured
+   on a synthetic Rh110 (τ 4.0, 80 ps Gaussian + 1 ns exponential tail at 2 % of peak at
+   +1.5 ns): order 1 τ 4.30/4.26/4.16/4.13/4.04 at 0.6/1.0/1.5/2.0/3.0 ns; clean response
+   flat within 0.01 (order 0). Guard: `test_a_slow_detector_tail_shows_as_a_lifetime_that_moves_with_the_tail_start`.
+   Trap when re-deriving: `np.convolve` flips the kernel, so `irf[::-1]` makes a one-sided
+   tail acausal and the slow tail vanishes from the decay — use a circular FFT convolution.
+   Open: with a 4 %/ns INL and the usable range shorter than the TAC (end cut), κ₁ came out
+   −0.29 vs −0.244 true while τ was right — the widths are normalised to mean 1 over the
+   range, which assumes the range spans its nominal time; that is not true when the INL
+   continues past the cut. The period link could identify that scale (free the mean); not done.
+6. Known limit, do not "fix" by tuning: a particular DNL pattern projects onto τ by
    up to ≈0.03 ns at ±5 % random DNL — the split σ does not show it. Tried and
    reverted: a box local mean (aliases with every-16th-missing codes; Hann ±128
    instead), normalising widths over covered codes only (τ 2 % low), uncovered codes
