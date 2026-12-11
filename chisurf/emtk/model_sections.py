@@ -525,6 +525,158 @@ class Kappa2ComputeDialog(_Window):
         self.rect("cancel")
 
 
+class Kappa2MotionForm:
+    """What the dye-motion dialog edits (``kappa2_motion.view.json``): the route, its inputs, and D, S.
+
+    *Estimate* asks the server (``kappa2_controls.motion_from_anisotropy``, IMP.bff) for both
+    dyes' D and S by the chosen route and writes them into the motion fields.
+    """
+
+    def __init__(self, views: "SectionViews", section: str, motion: dict) -> None:
+        self.views = views
+        self.section = section
+        self.route = "precalculated"
+        self.r0 = 0.38
+        self.rho_g = 0.0
+        self.r_inf_donor = self.r_inf_acceptor = 0.0
+        self.r_ss_donor = self.r_ss_acceptor = 0.05
+        self.tau_donor = self.tau_acceptor = 4.0
+        self.b_donor = self.b_acceptor = ""
+        self.rho_donor = self.rho_acceptor = ""
+        self.r0_decay = 0.0
+        self.s_donor = float(motion.get("s_donor", 0.0))
+        self.s_acceptor = float(motion.get("s_acceptor", 0.0))
+        self.d_donor = float(motion.get("d_donor", 1.0 / 3.0))
+        self.d_acceptor = float(motion.get("d_acceptor", 1.0 / 3.0))
+        self.message = ""
+
+    @staticmethod
+    def _numbers(text: str) -> list:
+        return [float(v) for v in str(text).replace(";", ",").split(",") if v.strip()]
+
+    def inputs(self) -> dict:
+        """The route's inputs per dye, as ``motion_from_anisotropy`` takes them."""
+        if self.route == "residual_anisotropy":
+            return {
+                dye: {
+                    "r_inf": getattr(self, f"r_inf_{dye}"),
+                    "r_ss": getattr(self, f"r_ss_{dye}"),
+                    "tau": getattr(self, f"tau_{dye}"),
+                    "r0": self.r0,
+                    "rho_g": self.rho_g,
+                }
+                for dye in ("donor", "acceptor")
+            }
+        return {
+            dye: {
+                "amplitudes": self._numbers(getattr(self, f"b_{dye}")),
+                "correlation_times": self._numbers(getattr(self, f"rho_{dye}")),
+                "r0": self.r0_decay,
+            }
+            for dye in ("donor", "acceptor")
+        }
+
+    def estimate(self) -> None:
+        if self.route == "precalculated":
+            return
+        try:
+            args = {"route": self.route, **self.inputs()}
+        except ValueError as exc:
+            self.message = tr("Not a list of numbers: {error}").format(error=exc)
+            return
+        self.message = tr("Estimating…")
+        self.views.call(
+            self.section,
+            "motion_from_anisotropy",
+            args,
+            tr("Estimating the dyes' motion…"),
+            after=self._estimated,
+            update=False,
+            failed=self._failed,
+        )
+
+    def _estimated(self, result: Any) -> None:
+        found = (result or {}).get("result") or {}
+        phi = {}
+        for dye in ("donor", "acceptor"):
+            if dye in found:
+                setattr(self, f"s_{dye}", float(found[dye]["s"]))
+                setattr(self, f"d_{dye}", float(found[dye]["d"]))
+                phi[dye] = float(found[dye]["phi"])
+        self.message = tr(
+            "Donor D = {dd:.4f}/ns, S = {sd:.3f} (φ = {pd:.3f} ns); "
+            "acceptor D = {da:.4f}/ns, S = {sa:.3f} (φ = {pa:.3f} ns)"
+        ).format(
+            dd=self.d_donor,
+            sd=self.s_donor,
+            pd=phi.get("donor", float("nan")),
+            da=self.d_acceptor,
+            sa=self.s_acceptor,
+            pa=phi.get("acceptor", float("nan")),
+        )
+
+    def _failed(self, error: str) -> None:
+        self.message = str(error)
+
+    def motion(self) -> dict:
+        return {
+            "d_donor": self.d_donor,
+            "d_acceptor": self.d_acceptor,
+            "s_donor": self.s_donor,
+            "s_acceptor": self.s_acceptor,
+        }
+
+
+class Kappa2MotionDialog(_Window):
+    """*dye motion*: the three routes to the dyes' D and S; OK writes those fit parameters and the time-resolved regime."""
+
+    SPEC = Path(__file__).resolve().parent / "kappa2_motion.view.json"
+
+    def __init__(self, views: "SectionViews", section: str, motion: dict) -> None:
+        import json
+
+        from emtk.view_form import FormState
+
+        super().__init__(tr("Time-resolved κ²: dye motion"), (560.0, 640.0), key=f"k2m-{section}")
+        self.views = views
+        self.section = section
+        self.model = Kappa2MotionForm(views, section, motion)
+        self.spec = json.loads(self.SPEC.read_text(encoding="utf-8"))
+        self.form = FormState()
+
+    def accept(self) -> None:
+        views, section = self.views, self.section
+
+        def regime(_result: Any = None) -> None:
+            views.call(section, "set_mode", {"mode": "time_resolved"}, tr("Setting the κ² regime…"))
+
+        views.call(
+            section,
+            "set_motion",
+            self.model.motion(),
+            tr("Setting the dyes' motion…"),
+            after=regime,
+            failed=self.model._failed,
+        )
+        self.close()
+
+    def body(self) -> None:
+        from emtk.view_form import draw_form
+
+        draw_form(self.spec, self.model, self.form, titles=True)
+        self.rects.update({f"form.{k}": v for k, v in self.form.rects.items()})
+        if im.button(tr("OK") + "##k2m-ok", role="primary"):
+            self.accept()
+        im.set_item_tooltip(tr("Use this motion and switch the model to time-resolved κ²."))
+        self.rect("ok")
+        im.same_line()
+        if action_button(
+            "cancel", id="k2m-cancel", tooltip=tr("Close without changing the model.")
+        ):
+            self.close()
+        self.rect("cancel")
+
+
 class LinkMenu:
     """The link menu of a parameter: *Link {name} to* → a fit → its parameters, and *Unlink*."""
 
@@ -1055,6 +1207,21 @@ class SectionViews:
             self.call(ident, "set_mode", {"mode": "slow"}, tr("Setting the κ² regime…"))
         self._rect(state, "kappa2.static")
         im.set_item_tooltip(tr("Average over a static κ² distribution (slow reorientation)."))
+        if data.get("time_resolved"):
+            im.same_line()
+            if (
+                im.radio_button(tr("time-resolved κ²") + f"##k2-tr-{ident}", mode == "time_resolved")
+                and mode != "time_resolved"
+            ):
+                self.call(ident, "set_mode", {"mode": "time_resolved"}, tr("Setting the κ² regime…"))
+            self._rect(state, "kappa2.time_resolved")
+            im.set_item_tooltip(
+                tr(
+                    "κ² averaged over the time since excitation, at every time of the decay,\n"
+                    "from the dyes' motion: fit parameters D (rotational diffusion) and S (order).\n"
+                    "Holds the static and dynamic regimes as its limits."
+                )
+            )
         im.end_disabled()
         im.same_line()
         _changed, self.k2_fast = im.checkbox(tr("Fast") + f"##k2-fast-{ident}", self.k2_fast)
@@ -1079,6 +1246,14 @@ class SectionViews:
             )
         self._rect(state, "kappa2.compute")
         im.set_item_tooltip(tr("Compute a κ² distribution from the dyes' anisotropies and use it."))
+        if data.get("time_resolved"):
+            im.same_line()
+            if im.button(tr("dye motion") + f"##k2-motion-{ident}"):
+                self.dialogs.append(Kappa2MotionDialog(self, ident, data.get("motion") or {}))
+            self._rect(state, "kappa2.motion")
+            im.set_item_tooltip(
+                tr("Set the dyes' D and S (fit parameters) for time-resolved κ²: entered, from residual anisotropy, or from r(t).")
+            )
         im.same_line()
         im.begin_disabled(not data.get("can_set_r0"))
         if im.button(tr("calc R0") + f"##k2-r0-{ident}"):

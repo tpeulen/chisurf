@@ -355,6 +355,8 @@ def _orientation(model, section, fit, state) -> dict:
         "available": has,
         "mode": k2.orientation_mode(model),
         "kappa2": k2.scalar_kappa2(model),
+        "time_resolved": k2.has_time_resolved(model),
+        "motion": k2.kappa2_motion(model),
         "can_set_r0": getattr(getattr(model, "fret_parameters", None), "_forster_radius", None)
         is not None,
     }
@@ -596,6 +598,22 @@ def _set_mode(model, section, fit, state, mode: str) -> dict:
     return {}
 
 
+def _set_motion(model, section, fit, state, **motion) -> dict:
+    from chisurf.core.models.tcspc.kappa2_controls import set_kappa2_motion
+
+    return {"motion": set_kappa2_motion(model, **motion)}
+
+
+def _motion_from_anisotropy(model, section, fit, state, route: str, donor=None, acceptor=None) -> dict:
+    from chisurf.core.models.tcspc.kappa2_controls import motion_from_anisotropy
+
+    return {
+        name: motion_from_anisotropy(route, **inputs)
+        for name, inputs in (("donor", donor), ("acceptor", acceptor))
+        if inputs is not None
+    }
+
+
 def _kappa2_distribution(model, section, fit, state, use_fast: bool = True) -> dict:
     from chisurf.core.models.tcspc.kappa2_controls import kappa2_distribution
 
@@ -780,6 +798,8 @@ _OPERATIONS: dict[str, dict[str, Callable[..., dict]]] = {
     "rate_matrix": {"set_cell": _set_rate},
     "kappa2_controls": {
         "set_mode": _set_mode,
+        "set_motion": _set_motion,
+        "motion_from_anisotropy": _motion_from_anisotropy,
         "distribution": _kappa2_distribution,
         "apply_distribution": _apply_kappa2,
         "set_forster_radius": _set_r0,
@@ -799,7 +819,11 @@ _OPERATIONS: dict[str, dict[str, Callable[..., dict]]] = {
     },
 }
 #: Operations that only read: no update, no event.
-_READ_ONLY = {("kappa2_controls", "distribution"), ("anisotropy_diagnostics", "rt")}
+_READ_ONLY = {
+    ("kappa2_controls", "distribution"),
+    ("kappa2_controls", "motion_from_anisotropy"),
+    ("anisotropy_diagnostics", "rt"),
+}
 
 
 def model_section_call(

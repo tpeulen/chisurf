@@ -219,6 +219,51 @@ def test_kappa2_controls_switch_the_regime_and_open_their_windows(shell):
     assert model.fret_parameters.forster_radius == pytest.approx(61.5)
 
 
+def _bff_has_time_resolved_kappa2() -> bool:
+    try:
+        import IMP.bff as bff
+    except ImportError:
+        return False
+    return hasattr(bff, "wobbling_from_anisotropy_decay") and hasattr(bff, "Kappa2Motion")
+
+
+@pytest.mark.skipif(
+    not _bff_has_time_resolved_kappa2(), reason="IMP.bff without time-resolved kappa2 (PRD-161)"
+)
+def test_kappa2_time_resolved_regime_and_the_dye_motion_dialog(shell):
+    driver = Driver(shell, size=(1500, 2400))
+    _prompt, decay = _tcspc(driver, shell)
+    uid = _add_fit(driver, shell, decay, "FRET: Gaussian distances")
+    _show(driver, shell, uid)
+    model = _model(shell, uid)
+    assert _section(shell, "kappa2_controls:")["data"]["time_resolved"]
+    _click_editor(driver, shell, "kappa2.motion")
+    dialog = shell.data.editor.sections.dialogs[-1]
+    assert type(dialog).__name__ == "Kappa2MotionDialog"
+    # Route 3 by clicks: a fitted r(t) per dye, then Estimate.
+    form = dialog.model
+    form.route = "anisotropy_decay"
+    form.b_donor, form.rho_donor = "0.285, 0.095", "0.6, 20"
+    form.b_acceptor, form.rho_acceptor = "0.2, 0.18", "0.4, 20"
+    driver.frame(3)
+    driver.click(dialog.rects["form.estimate"])
+    _settle(driver, lambda: form.message.startswith("Donor"), "the dyes' motion estimated")
+    assert form.s_donor == pytest.approx(0.5, abs=1e-6)
+    driver.frame(2)
+    driver.screenshot(SHOTS / "emtk_shell_kappa2_motion.png")
+    driver.click(dialog.rects["ok"])
+    _settle(
+        driver,
+        lambda: _idle(shell) and model.orientation_parameter.mode == "time_resolved",
+        "time-resolved κ²",
+    )
+    motion = model.orientation_parameter.motion
+    assert motion["s_donor"] == pytest.approx(form.s_donor)
+    assert motion["d_acceptor"] == pytest.approx(form.d_acceptor)
+    _click_editor(driver, shell, "kappa2.dynamic")
+    _settle(driver, lambda: _idle(shell) and model.orientation_parameter.mode == "fast", "dynamic κ²")
+
+
 def test_lifetime_amplitude_options_and_the_r_t_window(shell):
     driver = Driver(shell, size=(1500, 2400))
     _prompt, decay = _tcspc(driver, shell)

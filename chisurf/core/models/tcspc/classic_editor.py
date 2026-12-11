@@ -700,6 +700,12 @@ class FRETParameters(_Group):
         return self._parameter("fret.kappa2")
 
     @property
+    def tau0(self) -> float:
+        """The donor's lifetime without FRET (ns), 4 when the model has none."""
+        p = self._parameter("fret.tau0")
+        return float(p.value) if p is not None else 4.0
+
+    @property
     def forster_radius(self) -> float:
         """R0 in Å, the parameter *calc R0* writes."""
         p = self._parameter("fret.forster_radius")
@@ -725,7 +731,19 @@ class FRETParameters(_Group):
 
     @property
     def parameters_all(self) -> list:
-        rows = self._parameters(["fret.tau0", "fret.forster_radius", "fret.kappa2", "fret.x_donly"])
+        rows = self._parameters(
+            [
+                "fret.tau0",
+                "fret.forster_radius",
+                "fret.kappa2",
+                "fret.x_donly",
+                # The dyes' motion, used by time-resolved κ² (PRD-161).
+                "fret.d_donor",
+                "fret.d_acceptor",
+                "fret.s_donor",
+                "fret.s_acceptor",
+            ]
+        )
         if "fret_efficiency" in self._view.presentation.get("statistics", {}):
             rows.append(
                 self._row(
@@ -782,16 +800,63 @@ class OrientationParameter:
         else:
             self._spectrum = np.asarray(values, dtype=float) if values else None
 
+    #: The description's switch to κ² averaged over the time since excitation (PRD-161).
+    #: Its dyes' motion are fit parameters: rotational diffusion coefficients D (1/ns) and
+    #: order parameters S, shown with the FRET parameters and freed, fixed or linked like them.
+    TIME_RESOLVED = "time_resolved_kappa2"
+    MOTION = {
+        "d_donor": "fret.d_donor",
+        "d_acceptor": "fret.d_acceptor",
+        "s_donor": "fret.s_donor",
+        "s_acceptor": "fret.s_acceptor",
+    }
+
+    @property
+    def has_time_resolved(self) -> bool:
+        """Whether the description offers the time-resolved regime (an IMP.bff with PRD-161)."""
+        return self.TIME_RESOLVED in self._view.scalar_names()
+
     @property
     def mode(self) -> str:
-        if "static_orientation" not in self._view.scalar_names():
+        names = self._view.scalar_names()
+        if self.TIME_RESOLVED in names and (self._view.get_scalar(self.TIME_RESOLVED) or 0.0):
+            return "time_resolved"
+        if "static_orientation" not in names:
             return "fast"
         return "slow" if (self._view.get_scalar("static_orientation") or 0.0) else "fast"
 
     @mode.setter
     def mode(self, value: str) -> None:
-        if "static_orientation" in self._view.scalar_names():
-            self._view.set_scalar("static_orientation", 1.0 if str(value) == "slow" else 0.0)
+        value = str(value)
+        names = self._view.scalar_names()
+        if value == "time_resolved":
+            if self.TIME_RESOLVED not in names:
+                raise ValueError("this model's IMP.bff has no time-resolved κ² (PRD-161)")
+            self._view.set_scalar(self.TIME_RESOLVED, 1.0)
+            return
+        if self.TIME_RESOLVED in names:
+            self._view.set_scalar(self.TIME_RESOLVED, 0.0)
+        if "static_orientation" in names:
+            self._view.set_scalar("static_orientation", 1.0 if value == "slow" else 0.0)
+
+    def _motion_parameters(self) -> dict:
+        by_id = {getattr(p, "canonical_id", None): p for p in self._view.parameters_all}
+        return {key: by_id[pid] for key, pid in self.MOTION.items() if pid in by_id}
+
+    @property
+    def motion(self) -> dict:
+        """The dyes' motion the time-resolved regime uses: ``d_donor``, ``d_acceptor`` (1/ns), ``s_donor``, ``s_acceptor``."""
+        return {key: float(p.value) for key, p in self._motion_parameters().items()}
+
+    @motion.setter
+    def motion(self, values: dict) -> None:
+        found = self._motion_parameters()
+        for key, value in values.items():
+            if key not in self.MOTION:
+                raise KeyError(f"the dye motion has no {key!r}")
+            if key not in found:
+                raise ValueError("this model's IMP.bff has no time-resolved κ² (PRD-161)")
+            found[key].value = float(value)
 
 
 class PDDEMGroup(_Group):

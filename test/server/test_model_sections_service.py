@@ -236,3 +236,70 @@ def test_a_mixture_mixes_a_lifetime_fit_made_in_the_app(session):
     assert mixture.problem is not None
     mixture.update()
     assert np.all(np.isfinite(np.asarray(mixture.y)))
+
+
+def _bff_has_time_resolved_kappa2() -> bool:
+    try:
+        import IMP.bff as bff
+    except ImportError:
+        return False
+    return hasattr(bff, "wobbling_from_anisotropy_decay") and hasattr(bff, "Kappa2Motion")
+
+
+@pytest.mark.skipif(
+    not _bff_has_time_resolved_kappa2(), reason="IMP.bff without time-resolved kappa2 (PRD-161)"
+)
+def test_kappa2_controls_time_resolved_regime_and_dye_motion(session):
+    api, state = session
+    uid = _fit(state, "FRET: Gaussian distances")
+    model = state.fits[0].model
+    shown = api.model_section_call("kappa2_controls:", "set_mode", {"mode": "fast"}, fit_uid=uid)
+    assert shown["ok"]
+    fast = list(model.lifetime_spectrum)
+    assert api.model_section_call(
+        "kappa2_controls:", "set_mode", {"mode": "time_resolved"}, fit_uid=uid
+    )["ok"]
+    assert model.orientation_parameter.mode == "time_resolved"
+    # Route 3: a fitted r(t) -- local 0.6 ns, global 20 ns with S^2 = 0.25 of r0 = 0.38.
+    routes = api.model_section_call(
+        "kappa2_controls:",
+        "motion_from_anisotropy",
+        {
+            "route": "anisotropy_decay",
+            "donor": {"amplitudes": [0.285, 0.095], "correlation_times": [0.6, 20.0]},
+        },
+        fit_uid=uid,
+    )
+    assert routes["ok"], routes
+    donor = routes["result"]["donor"]
+    assert donor["s"] == pytest.approx(0.5, abs=1e-6) and donor["rho_g"] == pytest.approx(20.0)
+    assert donor["d"] > 0
+    # Route 2 takes the residual and steady-state anisotropies and the lifetime.
+    r2 = api.model_section_call(
+        "kappa2_controls:",
+        "motion_from_anisotropy",
+        {"route": "residual_anisotropy", "acceptor": {"r_inf": 0.0, "r_ss": 0.05, "tau": 4.0}},
+        fit_uid=uid,
+    )
+    assert r2["ok"] and r2["result"]["acceptor"]["phi"] > 0
+    set_ = api.model_section_call(
+        "kappa2_controls:",
+        "set_motion",
+        {"s_donor": 0.0, "s_acceptor": 0.0, "d_donor": 1 / 24.0, "d_acceptor": 1 / 24.0},
+        fit_uid=uid,
+    )
+    assert set_["ok"] and set_["result"]["motion"]["d_donor"] == pytest.approx(1 / 24.0)
+    # D and S are fit parameters, shown with the FRET parameters.
+    ids = {getattr(p, "canonical_id", None) for p in model.fret_parameters.parameters_all}
+    assert {"fret.d_donor", "fret.d_acceptor", "fret.s_donor", "fret.s_acceptor"} <= ids
+    # Slow dyes on the lifetime scale: not the dynamic-average decay.
+    assert list(model.lifetime_spectrum) != fast
+    editor = api.model_section_call("kappa2_controls:", "distribution", {}, fit_uid=uid)
+    assert editor["ok"] and editor["result"]["mode"] == "time_resolved"
+    assert not api.model_section_call(
+        "kappa2_controls:", "set_motion", {"s_donor": 1.5}, fit_uid=uid
+    )["ok"]
+    assert api.model_section_call("kappa2_controls:", "set_mode", {"mode": "slow"}, fit_uid=uid)[
+        "ok"
+    ]
+    assert model.orientation_parameter.mode == "slow"

@@ -1,0 +1,77 @@
+{
+  "window": {"width": 560, "height": 620},
+  "sections": [
+    {
+      "type": "panel",
+      "title": "",
+      "collapsible": false,
+      "description": "Time-resolved κ²: a donor excited at 0 has averaged κ² only over the time since excitation. How fast that averaging is depends on how each dye moves: its rotational diffusion coefficient D and order parameter S (r∞/r0 = S²), fit parameters of the model.",
+      "sections": [
+        {
+          "type": "choice",
+          "attr": "route",
+          "label": "Dye motion from",
+          "options": ["precalculated", "residual_anisotropy", "anisotropy_decay"],
+          "labels": ["Precalculated", "Residual anisotropy", "Anisotropy decay"],
+          "descriptions": [
+            "Enter D and S directly: from a label model (rotamer ensemble, free-label MD), or S = 0 and D = 1/(6ρ) of a tabulated correlation time.",
+            "S from the residual anisotropy r∞; D from the steady-state anisotropy and the lifetime.",
+            "S and D from the components of a fitted anisotropy decay r(t); its slowest component is the global rotation and is removed."
+          ],
+          "style": "radio_list",
+          "description": "Which measurement sets the dyes' motion."
+        }
+      ]
+    },
+    {
+      "type": "panel",
+      "title": "Residual and steady-state anisotropy",
+      "hidden_when": {"attr": "route", "not_equals": "residual_anisotropy"},
+      "description": "Per dye: r∞ (local, not decayed by global rotation), r_ss and its lifetime. Global rotation ρ_g (0: none) and the fundamental anisotropy r0 are shared.",
+      "n_col": 2,
+      "sections": [
+        {"type": "value", "attr": "r_inf_donor", "label": "Donor r∞", "kind": "float", "decimals": 3, "minimum": 0.0, "maximum": 0.4, "step": 0.01, "description": "Local residual anisotropy of the donor."},
+        {"type": "value", "attr": "r_inf_acceptor", "label": "Acceptor r∞", "kind": "float", "decimals": 3, "minimum": 0.0, "maximum": 0.4, "step": 0.01, "description": "Local residual anisotropy of the directly excited acceptor."},
+        {"type": "value", "attr": "r_ss_donor", "label": "Donor r_ss", "kind": "float", "decimals": 3, "minimum": 0.0, "maximum": 0.4, "step": 0.01, "description": "Steady-state anisotropy of the donor."},
+        {"type": "value", "attr": "r_ss_acceptor", "label": "Acceptor r_ss", "kind": "float", "decimals": 3, "minimum": 0.0, "maximum": 0.4, "step": 0.01, "description": "Steady-state anisotropy of the directly excited acceptor."},
+        {"type": "value", "attr": "tau_donor", "label": "Donor τ (ns)", "kind": "float", "decimals": 2, "minimum": 0.01, "maximum": 100.0, "step": 0.1, "description": "Donor lifetime the steady-state anisotropy was measured at."},
+        {"type": "value", "attr": "tau_acceptor", "label": "Acceptor τ (ns)", "kind": "float", "decimals": 2, "minimum": 0.01, "maximum": 100.0, "step": 0.1, "description": "Acceptor lifetime the steady-state anisotropy was measured at."},
+        {"type": "value", "attr": "rho_g", "label": "ρ_g (ns)", "kind": "float", "decimals": 2, "minimum": 0.0, "maximum": 1000.0, "step": 1.0, "description": "Global rotational correlation time; 0 for none."},
+        {"type": "value", "attr": "r0", "label": "r0", "kind": "float", "decimals": 3, "minimum": 0.05, "maximum": 0.4, "step": 0.01, "description": "Fundamental anisotropy."}
+      ]
+    },
+    {
+      "type": "panel",
+      "title": "Anisotropy decay components",
+      "hidden_when": {"attr": "route", "not_equals": "anisotropy_decay"},
+      "description": "Per dye, the amplitudes b_i and correlation times ρ_i (ns) of a fitted r(t), comma separated. The slowest component is the global rotation. r0 = 0 takes the sum of the amplitudes.",
+      "sections": [
+        {"type": "value", "attr": "b_donor", "label": "Donor b_i", "kind": "str", "description": "Donor anisotropy amplitudes, e.g. 0.28, 0.10"},
+        {"type": "value", "attr": "rho_donor", "label": "Donor ρ_i (ns)", "kind": "str", "description": "Donor correlation times, e.g. 0.6, 20"},
+        {"type": "value", "attr": "b_acceptor", "label": "Acceptor b_i", "kind": "str", "description": "Acceptor anisotropy amplitudes."},
+        {"type": "value", "attr": "rho_acceptor", "label": "Acceptor ρ_i (ns)", "kind": "str", "description": "Acceptor correlation times."},
+        {"type": "value", "attr": "r0_decay", "label": "r0", "kind": "float", "decimals": 3, "minimum": 0.0, "maximum": 0.4, "step": 0.01, "description": "Fundamental anisotropy; 0 takes the sum of the amplitudes."}
+      ]
+    },
+    {
+      "type": "button_row",
+      "hidden_when": {"attr": "route", "equals": "precalculated"},
+      "buttons": [
+        {"label": "Estimate", "action": "estimate", "role": "primary", "description": "Compute D and S of both dyes from these measurements (IMP.bff)."}
+      ]
+    },
+    {
+      "type": "panel",
+      "title": "Dye motion: the fit's parameters",
+      "description": "Rotational diffusion coefficient D (1/ns) and order parameter S = ⟨P2⟩ about the wobbling axis (r∞/r0 = S²; not the Lipari–Szabo S²), per dye. They are the model's parameters fret.d_* and fret.s_*: OK writes them as starting values; free, fix or link them in the parameter table.",
+      "n_col": 2,
+      "sections": [
+        {"type": "value", "attr": "d_donor", "label": "Donor D (1/ns)", "kind": "float", "decimals": 4, "minimum": 0.0001, "maximum": 1000.0, "step": 0.01, "description": "Donor rotational diffusion coefficient; free rotation has φ = 1/(6D)."},
+        {"type": "value", "attr": "d_acceptor", "label": "Acceptor D (1/ns)", "kind": "float", "decimals": 4, "minimum": 0.0001, "maximum": 1000.0, "step": 0.01, "description": "Acceptor rotational diffusion coefficient."},
+        {"type": "value", "attr": "s_donor", "label": "Donor S", "kind": "float", "decimals": 3, "minimum": 0.0, "maximum": 0.9, "step": 0.05, "description": "Donor order parameter (0: free, 0.9: the trained limit)."},
+        {"type": "value", "attr": "s_acceptor", "label": "Acceptor S", "kind": "float", "decimals": 3, "minimum": 0.0, "maximum": 0.9, "step": 0.05, "description": "Acceptor order parameter."}
+      ]
+    },
+    {"type": "info", "source": "message", "wrap": true}
+  ]
+}

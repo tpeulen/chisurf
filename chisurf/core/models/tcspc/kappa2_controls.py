@@ -6,7 +6,9 @@ the orientation regime (``orientation_parameter.mode``), the κ² distribution a
 static average uses (``orientation_parameter.orientation_spectrum``, interleaved
 amplitude/κ² pairs, held on the native model's ``kappa2_distribution`` port; none
 is the isotropic distribution) together with the scalar ``fret_parameters.kappa2``
-the dynamic average uses, and the Förster radius. Both editors -- the legacy Qt one and the emtk shell's, which
+the dynamic average uses, the dyes' motion the time-resolved regime uses
+(``orientation_parameter.motion``: the fit parameters D and S of each dye), and the
+Förster radius. Both editors -- the legacy Qt one and the emtk shell's, which
 reaches the model through the server -- call these functions, so the two cannot
 disagree on what a button does.
 """
@@ -21,30 +23,122 @@ import numpy as np
 DYNAMIC_KAPPA2 = 2.0 / 3.0
 
 
+#: The κ² regimes: one κ² (dynamic), a static distribution, or κ² averaged over the
+#: time since excitation (IMP.bff PRD-161; holds the other two as its limits).
+MODES = ("fast", "slow", "time_resolved")
+
+
 def orientation_mode(model: Any) -> str:
-    """``"slow"`` (static κ² average) or ``"fast"`` (dynamic), as the model holds it."""
+    """``"slow"`` (static κ² average), ``"fast"`` (dynamic) or ``"time_resolved"``, as the model holds it."""
     parameter = getattr(model, "orientation_parameter", None)
     return str(getattr(parameter, "mode", "fast") or "fast") if parameter is not None else "fast"
 
 
 def set_orientation_mode(model: Any, mode: str) -> None:
-    """Switch the κ² regime: ``"slow"`` averages a static distribution, ``"fast"`` uses one κ².
+    """Switch the κ² regime: ``"slow"`` averages a static distribution, ``"fast"`` uses one κ²,
+    ``"time_resolved"`` averages κ² over the time since excitation with the dyes' motion.
 
     Raises
     ------
     ValueError
-        For a mode other than ``"fast"`` / ``"slow"``.
+        For a mode not in :data:`MODES`, or ``"time_resolved"`` on a model without it.
     AttributeError
         For a model without an orientation parameter.
     """
     mode = str(mode)
-    if mode not in ("fast", "slow"):
-        raise ValueError(f"the κ² mode is 'fast' or 'slow', not {mode!r}")
+    if mode not in MODES:
+        raise ValueError(f"the κ² mode is one of {', '.join(MODES)}, not {mode!r}")
     parameter = getattr(model, "orientation_parameter", None)
     if parameter is None:
         raise AttributeError(f"{type(model).__name__} has no orientation parameter")
     parameter.mode = mode
     model.update()
+
+
+def has_time_resolved(model: Any) -> bool:
+    """Whether the model offers the time-resolved κ² regime."""
+    parameter = getattr(model, "orientation_parameter", None)
+    return bool(getattr(parameter, "has_time_resolved", False))
+
+
+def kappa2_motion(model: Any) -> dict:
+    """The dyes' motion: ``d_donor``, ``d_acceptor`` (rotational diffusion coefficients, 1/ns)
+    and ``s_donor``, ``s_acceptor`` (order parameters S = ⟨P2⟩, r∞/r0 = S²) -- the model's fit
+    parameters ``fret.d_*``, ``fret.s_*``; empty without them."""
+    parameter = getattr(model, "orientation_parameter", None)
+    return dict(getattr(parameter, "motion", {}) or {}) if parameter is not None else {}
+
+
+def set_kappa2_motion(model: Any, **motion: float) -> dict:
+    """Set the dyes' motion (any of ``d_donor``, ``d_acceptor``, ``s_donor``, ``s_acceptor``).
+
+    Raises
+    ------
+    ValueError
+        For S outside [0, 0.9] (the range IMP.bff's network is trained on), D not
+        positive, or a model without the time-resolved regime.
+    """
+    parameter = getattr(model, "orientation_parameter", None)
+    if parameter is None:
+        raise AttributeError(f"{type(model).__name__} has no orientation parameter")
+    values = {}
+    for key, value in motion.items():
+        value = float(value)
+        if key.startswith("s_") and not 0.0 <= value <= 0.9:
+            raise ValueError(f"{key} is an order parameter in [0, 0.9], not {value!r}")
+        if key.startswith("d_") and not (np.isfinite(value) and value > 0.0):
+            raise ValueError(f"{key} is a diffusion coefficient in 1/ns, > 0, not {value!r}")
+        values[key] = value
+    parameter.motion = values
+    model.update()
+    return kappa2_motion(model)
+
+
+#: The three ways to set the dyes' motion (tpeulen's routes, PRD-161).
+ROUTES = ("precalculated", "residual_anisotropy", "anisotropy_decay")
+
+
+def motion_from_anisotropy(route: str, **inputs: Any) -> dict:
+    """One dye's motion ``{"s", "d", "phi"}`` (S, D in 1/ns, φ in ns) by one of :data:`ROUTES`.
+
+    * ``precalculated``: ``s`` and ``phi`` (a label model, or S = 0 and a tabulated φ);
+      D from them (IMP.bff ``wobbling_diffusion_coefficient``);
+    * ``residual_anisotropy``: ``r_inf`` (local residual), ``r_ss`` (steady state),
+      ``tau`` (lifetime, ns), ``r0``, ``rho_g`` (global, ns; 0 none) -- IMP.bff
+      ``wobbling_from_steady_state_anisotropy``;
+    * ``anisotropy_decay``: ``amplitudes``, ``correlation_times`` (ns) of a fitted r(t),
+      the slowest the global rotation, ``r0`` (0: their sum) -- IMP.bff
+      ``wobbling_from_anisotropy_decay``.
+    """
+    route = str(route)
+    import IMP.bff as bff
+
+    if route == "precalculated":
+        s, phi = float(inputs["s"]), float(inputs["phi"])
+        return {"s": s, "phi": phi, "d": float(bff.wobbling_diffusion_coefficient(phi, s))}
+
+    if route == "residual_anisotropy":
+        est = bff.wobbling_from_steady_state_anisotropy(
+            float(inputs["r_inf"]),
+            float(inputs["r_ss"]),
+            float(inputs["tau"]),
+            float(inputs.get("r0", 0.38)),
+            float(inputs.get("rho_g", 0.0)),
+        )
+    elif route == "anisotropy_decay":
+        est = bff.wobbling_from_anisotropy_decay(
+            [float(v) for v in inputs["amplitudes"]],
+            [float(v) for v in inputs["correlation_times"]],
+            float(inputs.get("r0", 0.0)),
+        )
+    else:
+        raise ValueError(f"the route is one of {', '.join(ROUTES)}, not {route!r}")
+    return {
+        "s": float(est.s),
+        "d": float(est.d),
+        "phi": float(est.phi_w),
+        "rho_g": float(est.rho_g),
+    }
 
 
 def scalar_kappa2(model: Any) -> float:
@@ -91,8 +185,35 @@ def used_kappa2_pairs(parameter: Any, scalar: float) -> list[tuple[float, float]
     return _pairs(getattr(parameter, "orientation_spectrum", None)) or isotropic_kappa2_pairs()
 
 
+def window_kappa2_pairs(motion: dict, window: float) -> list[tuple[float, float]]:
+    """``(w, κ̄²)`` of κ² averaged over one *window* (ns) by dyes with *motion* (IMP.bff PRD-161).
+
+    The time-resolved regime uses this distribution at every time since excitation;
+    *show κ²* draws it at τ0, the window of a donor that lives its lifetime.
+    """
+    import IMP.bff as bff
+
+    s_d = float(motion.get("s_donor", 0.0))
+    s_a = float(motion.get("s_acceptor", 0.0))
+    d_d = float(motion.get("d_donor", 1.0 / 3.0))
+    d_a = float(motion.get("d_acceptor", 1.0 / 3.0))
+    dist = bff.restricted_kappa2_distribution(float(window), bff.Kappa2Motion(d_d, d_a, s_d, s_a))
+    edges = np.asarray(dist.scale, dtype=float)
+    hist = np.asarray(dist.hist, dtype=float)
+    centres = 0.5 * (edges[1:] + edges[:-1])
+    total = float(np.sum(hist))
+    return list(zip((hist / total).tolist(), centres.tolist())) if total > 0 else []
+
+
 def kappa2_pairs(model: Any) -> list[tuple[float, float]]:
-    """``(amplitude, κ²)`` pairs the model's FRET rates are averaged over (see :func:`used_kappa2_pairs`)."""
+    """``(amplitude, κ²)`` pairs the model's FRET rates are averaged over (see :func:`used_kappa2_pairs`).
+
+    In the time-resolved regime there is no one distribution: these are the pairs of
+    the window τ0 (:func:`window_kappa2_pairs`).
+    """
+    if orientation_mode(model) == "time_resolved":
+        tau0 = float(getattr(getattr(model, "fret_parameters", None), "tau0", 4.0) or 4.0)
+        return window_kappa2_pairs(kappa2_motion(model), tau0)
     return used_kappa2_pairs(getattr(model, "orientation_parameter", None), scalar_kappa2(model))
 
 
@@ -238,12 +359,19 @@ def set_forster_radius(model: Any, r0: float) -> None:
 __all__ = [
     "DYNAMIC_KAPPA2",
     "apply_kappa2_distribution",
+    "MODES",
+    "ROUTES",
+    "has_time_resolved",
     "kappa2_distribution",
+    "kappa2_motion",
     "isotropic_kappa2_pairs",
     "kappa2_pairs",
+    "motion_from_anisotropy",
     "orientation_mode",
     "scalar_kappa2",
     "set_forster_radius",
+    "set_kappa2_motion",
     "set_orientation_mode",
     "used_kappa2_pairs",
+    "window_kappa2_pairs",
 ]
