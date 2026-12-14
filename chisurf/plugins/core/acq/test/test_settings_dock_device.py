@@ -81,7 +81,7 @@ def test_a_device_connected_before_any_listing_is_listed(tmp_path, monkeypatch):
 
 
 def test_the_settings_dialog_has_the_burst_search(tmp_path, monkeypatch):
-    """Burst search and analysis (minimum photons, the sliding window, the measurement type) are
+    """Burst search and analysis (the search, its numbers, the measurement type) are
     a Settings page, so Simple mode reaches them through the gear button."""
     hermetic_env(tmp_path, monkeypatch)
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
@@ -91,9 +91,14 @@ def test_the_settings_dialog_has_the_burst_search(tmp_path, monkeypatch):
         ui.draw(2)
         app.open_settings()
         app.settings_panel.category = "analysis"
-        app.form.rects.clear()
-        ui.draw(3)
-        assert {"min_photons", "window_photons", "window_time_ms"} <= set(app.form.rects)
+        window = {"window_photons", "window_time_ms"}
+        for algorithm in dict(model.burst_algorithm_options()):
+            model.burst_algorithm = algorithm
+            app.form.rects.clear()
+            ui.draw(3)
+            assert {"burst_algorithm", "min_photons"} <= set(app.form.rects)
+            # each search shows its own numbers only
+            assert window & set(app.form.rects) == (window if algorithm == "sliding_window" else set())
         assert model.ui_mode == "simple"
     finally:
         app.close()

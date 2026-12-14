@@ -31,7 +31,7 @@ class SettingsPanel:
     CATEGORIES = (
         ("all", "All Settings", "View and edit all acquisition parameters together"),
         ("setup", "🧭 Detector setup", "The detectors and their routing channels, polarisation pairs and the PIE windows: the setup the run reads"),
-        ("analysis", "🔬 Burst search & analysis", "Burst search (minimum photons, sliding window), measurement type, ALEX period and the running trace"),
+        ("analysis", "🔬 Burst search & analysis", "Burst search (algorithm, minimum photons, significance or sliding window), measurement type, ALEX period and the running trace"),
         ("correlation", "📈 Correlation (FCS)", "The live correlator: which correlations, how far the lags reach, its resolution, and keeping them with the recording"),
         ("rates", "📊 Count rates", "Which count rates are listed and shown in the top bar, the span they average over, and their unit"),
         ("tcspc", "📟 TCSPC Hardware", "Device index, routing mode, and reference clock"),

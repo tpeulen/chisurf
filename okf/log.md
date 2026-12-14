@@ -57,6 +57,7 @@
 ## 2026-12-14
 
 - **acq + emtk: the running trace's plot range can be set by hand.** emtk cabd6ce: an axis the code sets every frame (`COND_ALWAYS`) was input-locked, so wheel, drag, box zoom and the axis menu's Min/Max were refused; now the user's axis wins until a double-click or "A". Test `test_record_trace_range.py`. Installed on timeharp.
+- 2026-12-14 acq: the live burst search is a choice (Settings: Burst search): max-tree by default, Bayesian blocks, sliding window, CUSUM -- tttrlib 390906222 runs them on 0.5 s blocks with 0.25 s context (StreamingBurstAnalyzer.set_block_search). Two TimeHarp recordings (7 kHz, 43 min): live max-tree finds 96 % of the whole-file bursts at 0.25 % of a core. Installed on the TimeHarp PC (backup C:/phacq/backup/maxtree_20261214); an older tttrlib offers the sliding window only.
 
 ## 2026-11-24
 

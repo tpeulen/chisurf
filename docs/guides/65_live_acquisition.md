@@ -406,15 +406,19 @@ is never a guess.
 ![The Decay tab after a pulsed simulator run of 300 000 photons, with the burst and phasor line under the plot](../images/acq_live_decay.png)
 
 The line under the plot is two quality numbers that come free with the same
-photon pass: the **burst count and rate** from a sliding-window burst search, and
+photon pass: the **burst count and rate** from the live burst search, and
 the **phasor** (g, s) of all micro times. Both are diagnostics for alignment and
 sample quality, not analyses — a phasor that drifts during a measurement is worth
 knowing about before the measurement ends.
 
-The burst search's three numbers — **Minimum photons**, **Window photons** and
-**Window time** — with the measurement type and the running trace's span are on
-the Settings page **Burst search & analysis** (the ⚙ button on the run bar, also
-in Standard mode). Forms show explanations as one line; the full text is the line's
+The burst search — **Burst search** (Max-tree by default, Bayesian blocks,
+Sliding window or CUSUM), **Minimum photons**, and the **Minimum significance**
+or the sliding window's **Window photons** and **Window time** — with the
+measurement type and the running trace's span are on the Settings page **Burst
+search & analysis** (the ⚙ button on the run bar, also in Standard mode).
+Max-tree finds each burst at its own level above the local background, so it
+needs no rate threshold; it, Bayesian blocks and CUSUM show a burst about 0.75 s
+after it was measured. Forms show explanations as one line; the full text is the line's
 tooltip.
 
 The run bar's colours say what a button does: **Start** green, **Pause** amber,

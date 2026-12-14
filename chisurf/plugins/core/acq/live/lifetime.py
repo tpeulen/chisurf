@@ -25,7 +25,7 @@ from typing import Any
 
 import numpy as np
 
-from .setups import BurstParameters, unwrap
+from .setups import BURST_BLOCK_S, SLIDING_WINDOW, BurstParameters, unwrap
 
 #: the span of the lifetime axis after a window's start (ns)
 TAU_SPAN_NS = 12.0
@@ -66,6 +66,8 @@ def lifetime_analyzer(setup: dict | None, preset: str, burst: BurstParameters, *
     for wname, (lo, hi) in windows.items():
         a.add_window(str(wname), int(lo), int(hi))
     a.set_search(int(burst.min_photons), int(burst.window_photons), float(burst.window_time_s))
+    if burst.algorithm != SLIDING_WINDOW:  # the same bursts as the run's analyzer
+        a.set_block_search(burst.algorithm, burst.search_parameters(), *BURST_BLOCK_S)
     res_ns = float(micro_res_s) * 1e9
     hists: list[tuple] = []
 

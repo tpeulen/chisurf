@@ -1252,6 +1252,8 @@ class LaserSettingsMixin:
             self.setup_address = SETTINGS_SETUP
         burst = exp.get("burst") or {}
         self.min_photons = int(burst.get("min_photons", self.min_photons))
+        self.burst_algorithm = str(burst.get("algorithm", self.burst_algorithm))
+        self.burst_significance = float(burst.get("min_significance", self.burst_significance))
         self.window_photons = int(burst.get("window_photons", self.window_photons))
         self.window_time_ms = float(burst.get("window_time_ms", self.window_time_ms))
         if exp.get("alex_period_us"):
@@ -1315,6 +1317,8 @@ class LaserSettingsMixin:
         experiment: dict = {
             "preset": preset,
             "burst": {
+                "algorithm": self.burst_parameters().algorithm,
+                "min_significance": float(self.burst_significance),
                 "min_photons": int(self.min_photons),
                 "window_photons": int(self.window_photons),
                 "window_time_ms": float(self.window_time_ms),

@@ -392,9 +392,13 @@ channels) when you press *Use detected windows*. Method:
 
 1. Every photon is counted in its streams: each detector, and each detector in each excitation window
    (PIE: prompt green = DD, prompt red = DA, delayed red = AA).
-2. Bursts are found by the sliding-window rule — *window photons* within *window time*, at least
-   *minimum photons* — exactly as [Burst Selection](docs/guides/index.md) searches offline: re-analysing
-   the recording gives the same bursts.
+2. Bursts are found by the search chosen under **Burst search** (Settings, *Burst search & analysis*):
+   **Max-tree** (default; each burst at its own level above the local background, at least *minimum
+   photons* and *minimum significance*), **Bayesian blocks**, **CUSUM**, or the **Sliding window** —
+   *window photons* within *window time*, at least *minimum photons*. They are the searches of
+   [Burst Selection](docs/guides/index.md). Re-analysing the recording with the sliding window gives the
+   same bursts; the others see the stream in blocks of 0.5 s (a burst shows about 0.75 s after it was
+   measured), and a search of the whole file gives nearly, not exactly, the same bursts.
 3. The quantities of the type, as the batch analysis computes them — e.g. proximity ratio
    DA / (DD + DA) and stoichiometry (DD + DA) / (DD + DA + AA); with γ, β, α, δ in the setup also the
    accurate-FRET efficiency and stoichiometry ([Hellenkamp et al. 2018](https://doi.org/10.1038/s41592-018-0085-0)).

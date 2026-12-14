@@ -19,7 +19,8 @@ simulator -- in plain JSON that a person can read and edit::
                 "oscillator": {"divider": 4, "burst_lengths": [1, 1, 0, 0, 0, 0, 0, 0],
                                "output_enabled": [true, true, false, false, false, false, false, false]}},
       "experiment": {"preset": "pie", "setup": {"detectors": {...}, "windows": {...}},
-                     "burst": {"min_photons": 30, "window_photons": 10, "window_time_ms": 1.0}},
+                     "burst": {"algorithm": "maxtree", "min_photons": 30, "min_significance": 6.0,
+                               "window_photons": 10, "window_time_ms": 1.0}},
       "run": {"duration_s": 600, "name": "sample_{date}", "project_data": "link"},
       "scan": {"pixels_x": 64, "pixels_y": 64, "area_x_um": 16, "area_y_um": 16, "dwell_ms": 0.1,
                "frames": 1, "bidirectional": false, "z_planes": 1},
@@ -278,6 +279,12 @@ def validate(doc: Any) -> list[str]:
         _num(p, "experiment.burst.min_photons", burst["min_photons"], 1, 1e9, integer=True)
     if "window_photons" in burst:
         _num(p, "experiment.burst.window_photons", burst["window_photons"], 1, 1e6, integer=True)
+    if "algorithm" in burst:
+        from .setups import BURST_ALGORITHMS
+
+        _choice(p, "experiment.burst.algorithm", burst["algorithm"], tuple(BURST_ALGORITHMS))
+    if "min_significance" in burst:
+        _num(p, "experiment.burst.min_significance", burst["min_significance"], 0, 50)
     if "window_time_ms" in burst:
         _num(p, "experiment.burst.window_time_ms", burst["window_time_ms"], 1e-6, 1e6)
     trace = exp.get("trace") if isinstance(exp.get("trace"), dict) else {}

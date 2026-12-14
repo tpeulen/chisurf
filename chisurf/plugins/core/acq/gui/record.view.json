@@ -915,6 +915,17 @@
           "description": "µs-ALEX only: the laser alternation period; the first half excites the donor, the second the acceptor."
         },
         {
+          "type": "choice",
+          "attr": "burst_algorithm", "call": "burst_search_changed",
+          "label": "Burst search",
+          "options_source": "burst_algorithm_options",
+          "description": "How bursts are found. Max-tree (recommended) needs no rate threshold: each burst is found at its own level above the local background, dim and bright ones alike. Bayesian blocks places the edges most exactly but costs the most time above 100 kHz. Sliding window is the fixed rate threshold, without delay. CUSUM tests a burst rate against the background rate. All but the sliding window show a burst about 0.75 s after it was measured. Changing the search during a run starts its burst table over; the recording keeps every photon.",
+          "hidden_when": {
+            "attr": "mode",
+            "not_equals": "point"
+          }
+        },
+        {
           "type": "value",
           "attr": "min_photons", "call": "burst_search_changed",
           "label": "Minimum photons",
@@ -931,6 +942,22 @@
         },
         {
           "type": "value",
+          "attr": "burst_significance", "call": "burst_search_changed",
+          "label": "Minimum significance (σ)",
+          "kind": "float",
+          "minimum": 0.0,
+          "maximum": 50.0,
+          "step": 0.5,
+          "decimals": 1,
+          "style": "spin",
+          "description": "How far a burst's photons must exceed the local background, in standard deviations of the background. Lower finds dimmer bursts and more background clumps.",
+          "hidden_when": {
+            "attr": "burst_significance_shown",
+            "equals": false
+          }
+        },
+        {
+          "type": "value",
           "attr": "window_photons", "call": "burst_search_changed",
           "label": "Window photons",
           "kind": "int",
@@ -940,8 +967,8 @@
           "style": "spin",
           "description": "The sliding window: this many consecutive photons (m) ...",
           "hidden_when": {
-            "attr": "mode",
-            "not_equals": "point"
+            "attr": "burst_window_shown",
+            "equals": false
           }
         },
         {
@@ -956,8 +983,8 @@
           "style": "spin",
           "description": "... arriving within this time (T) belong to a burst. The same criterion as Burst Selection's sliding-window search, so the run can be re-analysed offline with identical bursts.",
           "hidden_when": {
-            "attr": "mode",
-            "not_equals": "point"
+            "attr": "burst_window_shown",
+            "equals": false
           }
         },
         {

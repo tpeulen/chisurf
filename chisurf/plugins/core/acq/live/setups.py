@@ -37,14 +37,60 @@ PRESET_LABELS = {
 }
 
 
+SLIDING_WINDOW = "sliding_window"
+#: the live burst searches, the recommended one first: ``{tttrlib name: label}``
+BURST_ALGORITHMS = {
+    "maxtree": "Max-tree",
+    "bayesian_blocks": "Bayesian blocks",
+    SLIDING_WINDOW: "Sliding window",
+    "cusum_sprt": "CUSUM",
+}
+#: those with a minimum significance
+SIGNIFICANCE_ALGORITHMS = ("maxtree", "bayesian_blocks")
+#: length and context (s) of the blocks the searches other than the sliding window see
+BURST_BLOCK_S = (0.5, 0.25)
+
+
+def burst_algorithms() -> tuple[str, ...]:
+    """The searches the installed tttrlib runs live (an older one: the sliding window only)."""
+    import tttrlib
+
+    known = getattr(tttrlib.StreamingBurstAnalyzer, "SEARCHES", (SLIDING_WINDOW,))
+    return tuple(a for a in BURST_ALGORITHMS if a in known)
+
+
 @dataclass(frozen=True)
 class BurstParameters:
-    """The sliding-window burst rule: ``window_photons`` within ``window_time_s``, at least
-    ``min_photons`` -- the three numbers burst selection's search takes."""
+    """The live burst search: at least ``min_photons``, found by ``algorithm``.
+
+    ``sliding_window``: ``window_photons`` within ``window_time_s``, photon by photon -- the
+    three numbers burst selection's search takes. The others (:data:`BURST_ALGORITHMS`) are
+    tttrlib's registered searches, run on blocks of the stream
+    (``StreamingBurstAnalyzer.set_block_search``): a burst shows up to block + context later.
+    ``min_significance`` (sigma above the local background) is max-tree's and Bayesian blocks'."""
 
     min_photons: int = 30
     window_photons: int = 10
     window_time_s: float = 1e-3
+    algorithm: str = SLIDING_WINDOW
+    min_significance: float = 6.0
+
+    def search_parameters(self) -> dict:
+        """The parameters of a block search, as tttrlib names them."""
+        if self.algorithm == "cusum_sprt":
+            return {"min_photons": int(self.min_photons)}
+        out = {"L": int(self.min_photons)}
+        if self.algorithm in SIGNIFICANCE_ALGORITHMS:
+            out["min_significance"] = float(self.min_significance)
+        return out
+
+    def record(self) -> dict:
+        """What a run's provenance keeps of the search."""
+        if self.algorithm == SLIDING_WINDOW:
+            return {"min_photons": self.min_photons, "window_photons": self.window_photons,
+                    "window_time_s": self.window_time_s}
+        return {"min_photons": self.min_photons, **self.search_parameters(),
+                "block_s": BURST_BLOCK_S[0], "context_s": BURST_BLOCK_S[1]}
 
 
 def unwrap(setup: dict) -> dict:
@@ -255,6 +301,9 @@ class Experiment:
     def analyzer(self, macro_clock_s: float, micro_res_s: float, n_micro: int):
         """The live analyzer for this experiment (tttrlib's class, or the stand-in)."""
         b = self.burst
+        search = {} if b.algorithm == SLIDING_WINDOW else {
+            "search": b.algorithm, "search_parameters": b.search_parameters(),
+            "block": BURST_BLOCK_S}
         return make_analyzer(
             self.setup,
             self.preset,
@@ -272,6 +321,7 @@ class Experiment:
             alex_windows=self.alex_windows_s if self.preset == "alex" else None,
             trace=(0.1, 600),
             decays=(min(int(n_micro), 1024), int(n_micro), False),
+            **search,
         )
 
     def describe(self) -> str:

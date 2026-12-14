@@ -300,7 +300,8 @@ class RecordSession:
             with self._trace_config_lock:
                 self._pending_trace = (window_s, bin_s)
 
-    def set_burst_search(self, min_photons: int, window_photons: int, window_time_s: float) -> None:
+    def set_burst_search(self, min_photons: int, window_photons: int, window_time_s: float,
+                         algorithm: str = "sliding_window", min_significance: float = 6.0) -> None:
         """Change the burst search during the run: the live analysis restarts on the new rule
         with the next photons (tttrlib's analyzer takes its rule once, before any photon). The
         recording is untouched; the run's bursts so far stay in the PTU for any later analysis."""
@@ -308,7 +309,8 @@ class RecordSession:
 
         from .setups import BurstParameters
 
-        burst = BurstParameters(int(min_photons), int(window_photons), float(window_time_s))
+        burst = BurstParameters(int(min_photons), int(window_photons), float(window_time_s),
+                                str(algorithm), float(min_significance))
         if burst == self.experiment.burst:
             return
         with self._trace_config_lock:
@@ -1111,9 +1113,7 @@ class RecordSession:
             parameters = {
                 "mode": "live",
                 "preset": exp.preset,
-                "min_photons": exp.burst.min_photons,
-                "window_photons": exp.burst.window_photons,
-                "window_time_s": exp.burst.window_time_s,
+                **exp.burst.record(),
                 "setup_name": exp.name,
                 "setup": exp.setup,
             }
@@ -1124,7 +1124,7 @@ class RecordSession:
                 result.ptu,
                 store_from_rows(rows, columns),
                 parameters=parameters,
-                algorithm="sliding_window",
+                algorithm=exp.burst.algorithm,
                 out_dir=container_dir(uid),
                 raw_data="sidecar",
                 run=RUN_NAME,

@@ -75,9 +75,13 @@ from chisurf.plugins.core.acq.live.scanner import (
 from chisurf.plugins.core.acq.live.session import RecordSession
 from chisurf.plugins.core.acq.live.window_check import convert_setup_windows
 from chisurf.plugins.core.acq.live.setups import (
+    BURST_ALGORITHMS,
     PRESET_LABELS,
+    SIGNIFICANCE_ALGORITHMS,
+    SLIDING_WINDOW,
     BurstParameters,
     Experiment,
+    burst_algorithms,
     default_setup,
     infer_preset,
 )
@@ -223,6 +227,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         self.min_photons = 30
         self.window_photons = 10
         self.window_time_ms = 1.0
+        #: the live burst search (setups.BURST_ALGORITHMS) and its minimum significance (sigma)
+        self.burst_algorithm = burst_algorithms()[0]
+        self.burst_significance = 6.0
         self.duration_s = 60.0
         self.run_name = ""
         self.status_text = tr("Ready")
@@ -336,16 +343,38 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         ]
         return [(n, tr(n)) for n in names]
 
+    def burst_algorithm_options(self) -> list:
+        return [(a, tr(BURST_ALGORITHMS[a])) for a in burst_algorithms()]
+
+    @property
+    def burst_window_shown(self) -> bool:
+        """The window's two numbers are the sliding window's only."""
+        return self.mode == "point" and self.burst_parameters().algorithm == SLIDING_WINDOW
+
+    @property
+    def burst_significance_shown(self) -> bool:
+        return self.mode == "point" and self.burst_parameters().algorithm in SIGNIFICANCE_ALGORITHMS
+
+    def burst_parameters(self) -> BurstParameters:
+        """The burst search as set (the sliding window where tttrlib lacks the chosen one)."""
+        known = burst_algorithms()
+        return BurstParameters(
+            int(self.min_photons), int(self.window_photons), float(self.window_time_ms) / 1e3,
+            self.burst_algorithm if self.burst_algorithm in known else SLIDING_WINDOW,
+            float(self.burst_significance),
+        )
+
     def burst_search_changed(self, _value=None) -> None:
-        """Minimum photons or the burst window changed: a running point measurement analyses
+        """The burst search or one of its numbers changed: a running point measurement analyses
         the photons from now on with the new rule (the recording goes on unchanged)."""
         session = self.session
         if session is None or self.mode != "point" or not self.running:
             return
         set_search = getattr(session, "set_burst_search", None)
         if callable(set_search):
-            set_search(int(self.min_photons), int(self.window_photons),
-                       float(self.window_time_ms) / 1e3)
+            b = self.burst_parameters()
+            set_search(b.min_photons, b.window_photons, b.window_time_s,
+                       algorithm=b.algorithm, min_significance=b.min_significance)
 
     def trace_changed(self, _value=None) -> None:
         """The running trace's span or bin changed: a running session starts its trace over."""
@@ -991,9 +1020,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         converted to the device's channels -- the same nanoseconds -- instead of applied as raw
         channel numbers of another instrument.
         """
-        burst = BurstParameters(
-            int(self.min_photons), int(self.window_photons), float(self.window_time_ms) / 1e3
-        )
+        burst = self.burst_parameters()
         if self.setup_address in ("", DEFAULT_SETUP):
             preset = self.preset if self.preset != AUTO_PRESET else self._default_preset()
             setup, name = default_setup(preset, n_micro), f"default {preset}"
@@ -1251,6 +1278,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         self.sim_e_low, self.sim_e_high, self.sim_s = 0.25, 0.75, 0.5
         self.sim_concentration = 1.0
         self.min_photons, self.window_photons, self.window_time_ms = 30, 10, 1.0
+        self.burst_algorithm, self.burst_significance = burst_algorithms()[0], 6.0
         self.setup_address = DEFAULT_SETUP
         self.sim_scheme, self.preset = "pie", AUTO_PRESET
         if self.laser is not None:
@@ -4917,6 +4945,8 @@ class RecordApp(ImApp):
             "min_photons",
             "window_photons",
             "window_time_ms",
+            "burst_algorithm",
+            "burst_significance",
             "duration_s",
             "stop_after",
             "operator_name",
