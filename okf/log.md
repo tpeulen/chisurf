@@ -54,6 +54,10 @@
 - 2026-11-26 acq: a phacq C++ device (the MultiHarp through UsbDk, the fake) is read as columns (read_events_columns: split in C++ without the GIL) and recorded with PtuWriter.write_columns; Python-implemented devices (MHLib, snAPI) and B&H cards keep the packed path (libphacq 'read and write events as columns').
 - 2026-11-26 acq: the laser's state is read at most every 100 ms (the window asked several times a frame: a Sepia query, or ~1 ms of deepcopy simulated); any change through the Laser object or the laser's settings form clears it. With emtk's heatmap-run cache, the Record window's profiled frame 29.3 -> 25.5 ms median during a simulated run.
 - 2026-11-26 acq: resume point for the native MultiHarp switch and the remaining frame cost (okf/specs/live-recording.md); tttrlib built from HEAD and installed on the TimeHarp PC (writer 60 -> 6.9 ns/event, fixes test_live_analyzer's columns); libphacq 72a35f9: the MultiHarp's sync rate and macro tick match MHLib.
+## 2026-12-14
+
+- **acq + emtk: the running trace's plot range can be set by hand.** emtk cabd6ce: an axis the code sets every frame (`COND_ALWAYS`) was input-locked, so wheel, drag, box zoom and the axis menu's Min/Max were refused; now the user's axis wins until a double-click or "A". Test `test_record_trace_range.py`. Installed on timeharp.
+
 ## 2026-11-24
 
 - PRD-163 Phase 2: the Distribution page draws with emtk.implot (PDA residual pair via ResidualPlot; quality box via emtk's new implot.drag_text, 9069079). Also committed a dormant fix: PDA fit-level distributions were never listed (getattr(fit, 'fit')).
