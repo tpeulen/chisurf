@@ -275,6 +275,10 @@ class BasicAV:
         self._upstream_av = result
 
         self.x0 = np.asarray(result.attachment_point, dtype=np.float64)
+        #: Centre of voxel (0, 0, 0). IMP.bff's lattice is fixed in space, so the
+        #: attachment point is generally *not* on a voxel centre and the grid
+        #: cannot be rebuilt from ``x0``.
+        self._grid_origin = np.asarray(result.get_grid_origin(), dtype=np.float64)
         self._bounds = (density > 0).astype(np.uint8)
         total = density.sum()
         density = density / total if total else density
@@ -322,12 +326,10 @@ class BasicAV:
         """Recompute the point cloud from the density grid."""
         from IMP.bff import density_to_points
 
-        ng = self.ng
-        # `x0` is the grid *anchor*, sitting on the middle voxel; the kernel
-        # wants the centre of voxel (0, 0, 0). The offset is the **integer**
-        # `(ng - 1) // 2`, which differs from the float corner on every even
-        # edge — and even is the normal case, not an edge case.
-        origin = self.x0 - ((ng - 1) // 2) * float(self.dg)
+        # The kernel wants the centre of voxel (0, 0, 0): IMP.bff's own, not one
+        # rebuilt from the attachment point (that moved the cloud by up to
+        # half a voxel, 2026-12-16).
+        origin = self._grid_origin
         self._points = np.ascontiguousarray(
             density_to_points(
                 np.ascontiguousarray(self.density, dtype=np.float64),
@@ -347,9 +349,8 @@ class BasicAV:
             density = kwargs.get("density", self.density)
             d = density / density.max() * 0.5
             ng, dg = self.ng, self.dg
-            offset = (ng - 1) / 2 * dg
             io.structure.density.write_open_dx(
-                filename, d, self.x0 - offset, ng, ng, ng, dg, dg, dg
+                filename, d, self._grid_origin, ng, ng, ng, dg, dg, dg
             )
         else:
             p = kwargs.get("points", self.points)
