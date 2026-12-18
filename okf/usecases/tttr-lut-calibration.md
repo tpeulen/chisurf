@@ -19,6 +19,39 @@ detector setup, and from then on every TTTR read is linearized automatically.
 
 ## Where to pick this up
 
+**Full-decay validation, hGBP1 SPC-130 (2026-12-18), read this first.** Joint VV/VH fits
+(ch8 = VV, ch0 = VH, G = 0.84-0.89 from the Rh110 tail, l1 = l2 = 0) of the whole recorded range.
+Scripts in `home:/data/reflut/scripts` (`common.py`, `jfit.py`, `selfcal2.py`, `dtscan.py`,
+`synth2.py`); per-code histograms in `home:/data/reflut/reflut_hist`. Findings, in order of weight:
+1. **The code width is ~3.87 ps, not 3.69.** 3.69 came from a tail-only scan that cannot see the
+   pulse train. With the periodic model the pre-rise leftover of the previous pulse also fixes the
+   time scale: free Rh110 tau = 4.00 at 3.86-3.87 ps on Q344C and Q344C.Q525C, and on Q344C.Q525C
+   the tau = 4.0-fixed chi2 minimum lies there too (1.08). Q525C (same codes 744-3811 as
+   Q344C.Q525C, so the same width) gives Rh110 4.15 at 3.87 ps; its Rh110 is 1.7 M photons and its
+   chi2 surface is flat, so its Rh110 or IRF is suspect, not the axis.
+2. **The convolution and fitter are right:** chisurf's periodic kernel matches an exact
+   circular convolution to 0.1 % at the peak; noisy synthetic VV/VH (tau 4.0, rho 0.12) fit back
+   to 4.006-4.008 at chi2r 1.0, also cut at 11.3 ns. A wrong tau is an input problem.
+3. **TAC-end spike (10.9-11.3 ns) is additive** (2x for Rh110, 6x for H2O): photons outside the
+   recorded range piling into the last codes. Exclude 0.5 ns before the end from every fit.
+4. **H2O ~ buffer** (scatter peak + 0.5-2 % flat + slow tail). Model per channel:
+   table x scale x (IRF (x) decay) + a x buffer curve + c, IRF = H2O scatter peak only (tail level
+   removed), IRF shift bounded +-0.3 ns. `fit_polarized` (LLTF) has none of this: no table, no
+   pulse train, start at 85 % of the rise, unbounded shift (gave -2 ns shifts).
+5. **Stage-2 table from Rh110 (tau 4.0 fixed) + half of Rh101 (tau free)**, iterated, from 0.5 ns
+   after the peak only (including the rise made the table absorb +-20-40 % IRF mismatch and slid
+   Rh101 tau 0.15 ns low), quadratic trend removed (the LUT carries it). Held-out Rh101 half
+   chi2r at 3.87 ps: Q344C 1.04, Q525C 1.83, Q344C.Q525C 1.60. **Waves remain in 0-3 ns on the
+   Q525C settings**, same in VV and VH; not separable from an IRF-shape error with two ~4 ns dyes.
+   Tried and reverted: IRF deconvolved from Rh110 (`irf_from_reference`) alternated with the table
+   (no gain; inferred Rh110 rho jumps 0.2-0.9 ns).
+6. Rh101/Rh110 tau ratio differs by day (0.985 Q344C, 0.95 on the Q525C settings): not a time-axis
+   error (that cancels in the ratio); IRF/background or sample.
+**Next:** per-setting code width from the full model built into `build_reference_tables`
+(replace the tail-only width scan); a stage-2 table estimator in tttrlib that takes several
+references with fixed/free lifetimes and the IRF-convolved periodic model; then the Q525C IRF.
+DNA needs two lifetimes plus the buffer term (it takes 33-56 % of DNA counts); not trustworthy yet.
+
 LUT from a **reference-dye decay** (no flat light) landed 2026-12-11: estimator
 `tttrlib.ReferenceDecayLinearization` (tttrlib bc9ce8a86, test
 `test/python/tttr/test_reference_decay_linearization.py`), chisurf wrapper

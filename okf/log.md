@@ -1,5 +1,6 @@
 # Update Log
 
+- 2026-12-18 — TAC LUT full-decay validation on hGBP1: SPC-130 code width is ~3.87 ps from the periodic IRF-convolved Rh110 fit (tail-only 3.69 was wrong); convolution validated on synthetic data; TAC-end spike is additive; buffer term needed; Rh110+Rh101 stage-2 table lowers held-out Rh101 chi2r but early waves remain on the Q525C settings (okf/usecases/tttr-lut-calibration.md).
 - 2026-12-11 — Two-stage TAC correction from a reference dye: smooth per-channel LUT (stretch + INL) re-bins photons, a per-channel linearization table (DNL, waves) multiplies the model; stored as channel_luts + channel_dnl in the setup, attached by the TTTR reader, bound by the fit. hGBP1 Rh101 dev/dof 1.35 -> 1.00 (Q344C), 2.78 -> 1.27-1.51 (Q525C).
 - 2026-12-11 — Reference-decay LUT, waves per channel: Rh110-thin is not a 4.0 ns reference (free τ 3.15); pooling it biased Rh101 low. Without it, Rh110 held-out halves come out straight per channel (Q344C τ 3.99/4.02, waves 0.6 %; Q525C 4.04/4.03); Rh101 Q344C 3.99/4.01, Q525C setting 3.83-3.90.
 - 2026-12-11 — Reference-decay LUT: width_window (--width-window) lets the widths take slow waves when the lifetime is known; on hGBP1 with Rh110 pooled over same-TAC days (4.5-4.9 M/channel) Rh101 dev/dof 9 -> 2.0-2.5, waves 1.9-2.5 -> 1.0-2.1 % rms.
