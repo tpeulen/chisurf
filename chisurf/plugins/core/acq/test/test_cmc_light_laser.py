@@ -1,4 +1,4 @@
-"""Tests for CMC Light laser backend integration (3-laser SCPI driver from chinalaser).
+"""Tests for CMC Light laser backend integration (3-laser SCPI driver for the tricolor laser box, from the old cmc_light repo).
 """
 import pytest
 from chisurf.plugins.core.acq.live.laser import (
@@ -14,7 +14,7 @@ from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 
 def test_cmc_light_availability():
-    """cmc_light module is discovered in dev/chinalaser and reports available."""
+    """cmc_light module is discovered (chisurf plugin, else dev/rvzingle/rvz.tricolor) and reports available."""
     ok, why = cmc_light_available()
     assert ok is True
     assert "ready" in why or "USB" in why

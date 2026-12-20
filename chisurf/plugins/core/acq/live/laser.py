@@ -912,9 +912,9 @@ def _cmc_light_module():
     except ImportError:
         pass
     for dev_path in [
-        Path("/Users/tpeulen/dev/chinalaser"),
-        Path(__file__).resolve().parents[5] / "chinalaser",
-        Path(__file__).resolve().parents[6] / "chinalaser",
+        Path("/Users/tpeulen/dev/rvzingle/rvz.tricolor"),          # old standalone repo (was dev/chinalaser, moved 2026-12-20)
+        Path(__file__).resolve().parents[5] / "rvzingle" / "rvz.tricolor",
+        Path(__file__).resolve().parents[6] / "rvzingle" / "rvz.tricolor",
     ]:
         if dev_path.exists() and (dev_path / "cmc_light").is_dir():
             s = str(dev_path)
@@ -984,7 +984,7 @@ class CmcLightBackend(LaserBackend):
     def _open_device(self, index: int) -> None:
         mod = _cmc_light_module()
         if mod is None:
-            raise LaserError("cmc_light module is not installed or available (check dev/chinalaser)")
+            raise LaserError("cmc_light module is not installed or available (check dev/rvzingle/rvz.tricolor)")
 
         src = None
         if self._simulated:
