@@ -72,12 +72,14 @@ def info(fps: str):
     positions, distances, score_sets, extra = io.read_fps_json(fps)
     from chisurf.core.structure.av import av_defaults
 
+    from chisurf.core.structure.insertion_code import residue_label, site_residue
+
     defaults = av_defaults()
     click.echo(f"Positions: {len(positions)}")
     for pname, pdef in sorted(positions.items()):
         click.echo(
             f"  {pname}: chain={pdef.get('chain_identifier', '')} "
-            f"res={pdef.get('residue_seq_number', 0)} "
+            f"res={residue_label(*site_residue(pdef))} "
             f"atom={pdef.get('atom_name', 'CA')} "
             f"L={pdef.get('linker_length', defaults['linker_length'])} "
             f"R={pdef.get('radius1', defaults['radius1'])}"

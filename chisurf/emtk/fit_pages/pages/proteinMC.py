@@ -13,6 +13,8 @@ import time
 import typing
 
 import numpy as np
+
+from chisurf.core.structure.insertion_code import residue_mask, site_residue
 from emtk import style as _style
 
 import chisurf as cs
@@ -764,13 +766,13 @@ def _resolve_position_index(structure, position: dict) -> int:
     atoms = structure.atoms
     if "chain_identifier" in position and "residue_seq_number" in position:
         chain = str(position["chain_identifier"])
-        residue = int(position["residue_seq_number"])
+        residue, icode = site_residue(position)  # 52A: number + insertion code
         atom_name = str(position.get("atom_name", "CA"))
         mask = np.ones(len(atoms), dtype=bool)
         if "chain" in atoms.dtype.names:
             mask &= np.array([_as_text(v) == chain for v in atoms["chain"]])
         if "res_id" in atoms.dtype.names:
-            mask &= atoms["res_id"] == residue
+            mask &= residue_mask(atoms, residue, icode)
         if "atom_name" in atoms.dtype.names:
             atom_mask = np.array([_as_text(v) == atom_name for v in atoms["atom_name"]])
             ca_mask = np.array([_as_text(v) == "CA" for v in atoms["atom_name"]])

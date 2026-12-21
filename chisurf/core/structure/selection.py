@@ -16,6 +16,8 @@ The grammar
 ``name CA``                 atom name
 ``resname ALA``             residue name
 ``resSeq 5``                residue number **as written in the file**
+``icode A``                 PDB insertion code (``icode ''`` = none);
+                            ``resSeq 52 and icode A`` is residue 52A
 ``resid 5``                 residue **index**, counted from zero
 ``chainid 0``               chain index, counted from zero
 ``chain A``                 chain identifier as written
@@ -42,6 +44,8 @@ from __future__ import annotations
 import re
 
 import numpy as np
+
+from chisurf.core.structure.insertion_code import has_insertion_codes, insertion_codes
 
 __all__ = ["SelectionError", "select", "selection_mask"]
 
@@ -207,18 +211,18 @@ def _tokenize(expression: str) -> list[str]:
 def _residue_index(atoms: np.ndarray) -> np.ndarray:
     """Return a residue index per atom, numbered from zero in file order.
 
-    A residue is a (chain, res_id, res_name) run: numbering by ``res_id`` alone
-    merges the residue 5 of every chain, and numbering by unique value sorts
-    them, which is not the file's order.
+    A residue is a (chain, res_id, insertion code, res_name) run: numbering by
+    ``res_id`` alone merges the residue 5 of every chain (and 52 with 52A),
+    and numbering by unique value sorts them, which is not the file's order.
     """
-    keys = np.stack(
-        [
-            atoms["chain"].astype("U4"),
-            atoms["res_id"].astype("U12"),
-            atoms["res_name"].astype("U5"),
-        ],
-        axis=1,
-    )
+    columns = [
+        atoms["chain"].astype("U4"),
+        atoms["res_id"].astype("U12"),
+        atoms["res_name"].astype("U5"),
+    ]
+    if has_insertion_codes(atoms):
+        columns.append(insertion_codes(atoms))
+    keys = np.stack(columns, axis=1)
     changed = np.ones(len(atoms), dtype=bool)
     if len(atoms) > 1:
         changed[1:] = np.any(keys[1:] != keys[:-1], axis=1)
@@ -293,6 +297,8 @@ class _Parser:
         lowered = token.lower()
         if lowered in _KEYWORDS:
             return self._keyword(lowered)
+        if lowered in ("icode", "insertion_code"):
+            return self._string_field(None)
         if lowered in _STRING_FIELDS:
             return self._string_field(_STRING_FIELDS[lowered])
         if lowered in _NUMERIC_FIELDS:
@@ -345,17 +351,20 @@ class _Parser:
             raise SelectionError("a selection field needs a value")
         return values
 
-    def _string_field(self, column: str) -> np.ndarray:
+    def _string_field(self, column: str | None) -> np.ndarray:
+        # ``None`` is the insertion code, which an atom array carries only when
+        # its file had one: read it through `insertion_codes` ("" otherwise).
+        raw = insertion_codes(self.atoms) if column is None else self.atoms[column].astype(str)
         if (comparison := self.accept(*_COMPARISONS)) is not None:
             wanted = self.take()
-            column_values = np.char.upper(self.atoms[column].astype(str))
+            column_values = np.char.upper(raw)
             if comparison == "==":
                 return column_values == wanted.strip("'\"").upper()
             if comparison == "!=":
                 return column_values != wanted.strip("'\"").upper()
             raise SelectionError(f"{comparison!r} does not apply to text")
         wanted = [value.strip("'\"").upper() for value in self._values()]
-        return np.isin(np.char.upper(self.atoms[column].astype(str)), wanted)
+        return np.isin(np.char.upper(raw), wanted)
 
     def _numeric_field(self, values: np.ndarray) -> np.ndarray:
         values = np.asarray(values)

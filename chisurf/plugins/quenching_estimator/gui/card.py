@@ -365,12 +365,18 @@ class QuestSession:
         keep = np.isin(atoms["atom_name"], ["CA", "P"])
         trace = np.asarray(atoms["xyz"])[keep]
 
-        def site(chain, residue, atom):
+        def site(attachment):
+            from chisurf.core.structure.insertion_code import parse_residue, residue_mask
+
             try:
+                # number + insertion code (52A): residue 52 is not 52A
+                residue, code = parse_residue(
+                    attachment.get("residue"), attachment.get("insertion_code")
+                )
                 mask = (
-                    (atoms["chain"] == str(chain))
-                    & (atoms["res_id"] == int(residue))
-                    & (atoms["atom_name"] == str(atom))
+                    (atoms["chain"] == str(attachment.get("chain")))
+                    & residue_mask(atoms, residue, code)
+                    & (atoms["atom_name"] == str(attachment.get("atom")))
                 )
                 hit = np.asarray(atoms["xyz"])[mask]
                 return hit[0] if len(hit) else None
@@ -378,16 +384,11 @@ class QuestSession:
                 return None
 
         project = self.form.project
-        donor = site(
-            project.get("attachment", {}).get("chain"),
-            project.get("attachment", {}).get("residue"),
-            project.get("attachment", {}).get("atom"),
-        )
+        donor = site(project.get("attachment", {}))
         acceptor = None
         dyes = project.get("fret", {}).get("dyes", [])
         if project.get("fret", {}).get("enabled") and len(dyes) > 1:
-            att = dyes[1].get("attachment", {})
-            acceptor = site(att.get("chain"), att.get("residue"), att.get("atom"))
+            acceptor = site(dyes[1].get("attachment", {}))
         return trace, donor, acceptor
 
     # ── persistence ───────────────────────────────────────────────────────

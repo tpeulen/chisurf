@@ -780,6 +780,7 @@ def build_donor_from_project(
         attachment_residue=attachment.get("residue"),
         attachment_atom=attachment.get("atom"),
         attachment_chain=attachment.get("chain"),
+        attachment_insertion_code=attachment.get("insertion_code"),
         dg=p["dg"],
         sticky_mode="surface",
         save_avs=p.get("save_avs", False),
@@ -825,6 +826,7 @@ def build_donor_from_project(
             acc_att = acceptor.get("attachment") or {}
             d.acceptor_chain = acc_att.get("chain")
             d.acceptor_residue = acc_att.get("residue")
+            d.acceptor_insertion_code = acc_att.get("insertion_code")
             d.acceptor_atom = acc_att.get("atom")
             av_param_acc = acceptor.get("av_parameter")
             if av_param_acc is not None:

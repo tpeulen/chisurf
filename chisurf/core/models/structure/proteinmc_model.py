@@ -24,6 +24,8 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from chisurf.core.structure.insertion_code import residue_mask, site_residue
+
 import chisurf.core.fitting
 from chisurf import logging
 from chisurf.core.fitting.parameter import FittingParameter
@@ -596,7 +598,7 @@ class ProteinMCModel(Model):
         """
         if "chain_identifier" in position and "residue_seq_number" in position:
             chain = str(position["chain_identifier"]).strip()
-            residue = int(position["residue_seq_number"])
+            residue, icode = site_residue(position)  # 52A: number + insertion code
             atom_name = str(position.get("atom_name", "CA")).strip()
             mask = np.ones(len(atoms), dtype=bool)
             if "chain" in atoms.dtype.names:
@@ -604,7 +606,7 @@ class ProteinMCModel(Model):
                 if np.any(chain_mask):
                     mask &= chain_mask
             if "res_id" in atoms.dtype.names:
-                mask &= atoms["res_id"] == residue
+                mask &= residue_mask(atoms, residue, icode)
             if "atom_name" in atoms.dtype.names:
                 atom_mask = np.array([_decode(v) == atom_name for v in atoms["atom_name"]])
                 selected = np.where(mask & atom_mask)[0]

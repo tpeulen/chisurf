@@ -705,6 +705,7 @@ class DonorDecay:
         attachment_residue=None,
         attachment_atom=None,
         attachment_chain=None,
+        attachment_insertion_code=None,
         dg=None,
         sticky_mode="quencher",
         save_avs=True,
@@ -742,6 +743,8 @@ class DonorDecay:
         :param attachment_residue: string
         :param attachment_atom: int
         :param attachment_chain: string
+        :param attachment_insertion_code: PDB insertion code of the attachment
+            residue (52A); None/"" for none
         :param dg: float
         :param sticky_mode:
         :param save_avs: bool
@@ -792,6 +795,7 @@ class DonorDecay:
         self.attachment_residue = attachment_residue
         self.attachment_atom = attachment_atom
         self.attachment_chain = attachment_chain
+        self.attachment_insertion_code = attachment_insertion_code
         self.diffusion_coefficient = D
         self.slow_fact = _clamp_slow_factor(slow_fact)
         # Unset grid and AV parameters are IMP.bff's declared defaults (they
@@ -849,6 +853,7 @@ class DonorDecay:
         self.fret_kappa2_value = None
         self.acceptor_chain = None
         self.acceptor_residue = None
+        self.acceptor_insertion_code = None
         self.acceptor_atom = None
         self.fret_av_parameter = None
         self._acceptor_av = None
@@ -1194,6 +1199,7 @@ class DonorDecay:
         av = AV(
             structure,
             residue_seq_number=residue,
+            insertion_code=getattr(self, "attachment_insertion_code", None),
             atom_name=attachment_atom,
             chain_identifier=chain,
             simulation_grid_resolution=dg,
@@ -1326,6 +1332,7 @@ class DonorDecay:
             av = AV(
                 self.structure,
                 residue_seq_number=residue,
+                insertion_code=getattr(self, "acceptor_insertion_code", None),
                 atom_name=atom,
                 chain_identifier=chain,
                 simulation_grid_resolution=self.dg,

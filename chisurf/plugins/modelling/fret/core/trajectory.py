@@ -11,6 +11,7 @@ import numpy as np
 
 import chisurf.plugins.core.formats
 from chisurf.core.structure import trajectory_data as md
+from chisurf.core.structure.insertion_code import site_residue
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,8 @@ class LabelPosition:
     resseq: int
     resname: str
     atom_name: str
+    #: PDB insertion code (the "A" of 52A); "" for none.
+    insertion_code: str = ""
 
 
 def parse_residue_ranges(text: str) -> list[int]:
@@ -127,7 +130,8 @@ def _residue_atoms(top, residue, index: dict[int, list] | None = None):
 def find_residue(chain, resseq: int, top=None):
     residues = _chain_residues(top, chain) if top is not None else chain.residues
     for res in residues:
-        if getattr(res, "resSeq", None) == resseq:
+        # residue 52 is the one without an insertion code, not 52A
+        if getattr(res, "resSeq", None) == resseq and not getattr(res, "insertion_code", ""):
             return res
     return None
 
@@ -303,7 +307,8 @@ def compute_efficiencies_from_fps_av(
                     simulation_type=str(cfg.get("simulation_type", "AV1")),
                     chain_identifier=str(cfg.get("chain_identifier") or "").strip() or None,
                     residue_name=str(cfg.get("residue_name") or "").strip() or None,
-                    residue_seq_number=int(cfg["residue_seq_number"]),
+                    residue_seq_number=site_residue(cfg)[0],
+                    insertion_code=site_residue(cfg)[1],
                     atom_name=str(cfg.get("atom_name") or "CA").strip() or "CA",
                     position_name=str(name),
                 )
@@ -373,10 +378,10 @@ def positions_from_fps_json(traj: md.Trajectory, fps: dict) -> list[LabelPositio
 
         chain_identifier = str(cfg.get("chain_identifier") or "").strip()
         atom_name = str(cfg.get("atom_name") or "").strip() or "CA"
-        resseq = cfg.get("residue_seq_number")
-        if resseq is None:
+        if cfg.get("residue_seq_number") is None:
             continue
-        resseq = int(resseq)
+        # number + insertion code: a site on 52A is not one on 52
+        resseq, icode = site_residue(cfg)
         resname_cfg = str(cfg.get("residue_name") or "").strip()
 
         found_atom: tuple[int, str, int, str, str] | None = None
@@ -386,6 +391,8 @@ def positions_from_fps_json(traj: md.Trajectory, fps: dict) -> list[LabelPositio
                 continue
             for res in _chain_residues(traj.topology, chain):
                 if getattr(res, "resSeq", None) != resseq:
+                    continue
+                if (getattr(res, "insertion_code", "") or "") != icode:
                     continue
                 if resname_cfg and str(res.name) != resname_cfg:
                     continue
@@ -412,6 +419,7 @@ def positions_from_fps_json(traj: md.Trajectory, fps: dict) -> list[LabelPositio
                 resseq=int(resseq_found),
                 resname=str(resname_found),
                 atom_name=str(used_atom_name),
+                insertion_code=icode,
             )
         )
 

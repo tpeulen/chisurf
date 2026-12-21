@@ -167,18 +167,22 @@ def get_info(req: InfoRequest) -> InfoResponse:
         from chisurf.core.structure.av import av_defaults
 
         defaults = av_defaults()
+        from chisurf.core.structure.insertion_code import site_insertion_code
+
         pos_list = []
         for name, d in sorted(positions.items()):
-            pos_list.append(
-                {
-                    "name": name,
-                    "chain": d.get("chain_identifier", ""),
-                    "residue": d.get("residue_seq_number", 0),
-                    "atom": d.get("atom_name", "CA"),
-                    "linker_length": d.get("linker_length", defaults["linker_length"]),
-                    "radius": d.get("radius1", defaults["radius1"]),
-                }
-            )
+            entry = {
+                "name": name,
+                "chain": d.get("chain_identifier", ""),
+                "residue": d.get("residue_seq_number", 0),
+                "atom": d.get("atom_name", "CA"),
+                "linker_length": d.get("linker_length", defaults["linker_length"]),
+                "radius": d.get("radius1", defaults["radius1"]),
+            }
+            # 52A: the code rides along only where a site has one
+            if site_insertion_code(d):
+                entry["insertion_code"] = site_insertion_code(d)
+            pos_list.append(entry)
         dist_list = []
         for name, d in sorted(distances.items()):
             dist_list.append(

@@ -25,6 +25,8 @@ import dataclasses
 
 import numpy as np
 
+from chisurf.core.structure.insertion_code import FIELD, insertion_codes
+
 from .selection import select, selection_mask
 
 __all__ = ["Atom", "Chain", "Element", "Residue", "Topology", "element"]
@@ -56,16 +58,24 @@ class Residue:
         Residue number **as written in the file**, which is not the index.
     chain : Chain
         The chain it belongs to.
+    insertion_code : str
+        PDB insertion code (``"A"`` of residue 52A); ``""`` for none.
     """
 
     index: int
     name: str
     resSeq: int
     chain: Chain
+    insertion_code: str = ""
+
+    @property
+    def label(self) -> str:
+        """The residue number as written: ``52``, ``52A``."""
+        return f"{self.resSeq}{self.insertion_code}"
 
     def __repr__(self) -> str:
         """Return the residue name and number."""
-        return f"Residue({self.name}{self.resSeq})"
+        return f"Residue({self.name}{self.label})"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -94,7 +104,7 @@ class Atom:
 
     def __repr__(self) -> str:
         """Return the atom with its residue, as PyMOL-ish shorthand."""
-        return f"Atom({self.residue.name}{self.residue.resSeq}-{self.name})"
+        return f"Atom({self.residue.name}{self.residue.label}-{self.name})"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -219,7 +229,9 @@ class Topology:
             chain_id = chr(ord("A") + index % 26)
         return Chain(index, str(chain_id))
 
-    def add_residue(self, name: str, chain: Chain, resSeq: int | None = None) -> Residue:
+    def add_residue(
+        self, name: str, chain: Chain, resSeq: int | None = None, insertion_code: str = ""
+    ) -> Residue:
         """Append a residue to *chain* and return it.
 
         Parameters
@@ -230,6 +242,8 @@ class Topology:
             The chain it belongs to.
         resSeq : int, optional
             Residue number; defaults to a one-based counter.
+        insertion_code : str, optional
+            PDB insertion code; ``""`` for none.
 
         Returns
         -------
@@ -237,7 +251,13 @@ class Topology:
         """
         index = self._next_residue
         self._next_residue += 1
-        return Residue(index, str(name), index + 1 if resSeq is None else int(resSeq), chain)
+        return Residue(
+            index,
+            str(name),
+            index + 1 if resSeq is None else int(resSeq),
+            chain,
+            str(insertion_code or "").strip(),
+        )
 
     def add_atom(self, name: str, element_: Element | str, residue: Residue) -> Atom:
         """Append an atom and return it.
@@ -255,12 +275,17 @@ class Topology:
         -------
         Atom
         """
-        from chisurf.plugins.core.formats.structure.coordinates import atom_dtype
-
         symbol = getattr(element_, "symbol", None)
         if symbol is None:
             symbol = "" if element_ is None else str(element_)
-        row = np.zeros(1, dtype=atom_dtype)
+        code = str(getattr(residue, "insertion_code", "") or "")
+        if code and FIELD not in (self._atoms.dtype.names or ()):
+            self._atoms = self._with_code_field()
+        # The row takes the array's own dtype, which has the insertion-code
+        # field when a residue with a code was added.
+        row = np.zeros(1, dtype=self._atoms.dtype)
+        if FIELD in (row.dtype.names or ()):
+            row[FIELD] = code
         index = len(self._atoms)
         row["i"] = index
         row["atom_id"] = index + 1
@@ -273,6 +298,14 @@ class Topology:
         self._atoms = np.concatenate([self._atoms, row])
         self._invalidate()
         return Atom(index, str(name), symbol, index + 1, residue)
+
+    def _with_code_field(self) -> np.ndarray:
+        """The atoms with an (empty) insertion-code field appended."""
+        descr = [(n, self._atoms.dtype.fields[n][0]) for n in self._atoms.dtype.names]
+        out = np.zeros(len(self._atoms), dtype=np.dtype(descr + [(FIELD, "U1")]))
+        for n in self._atoms.dtype.names:
+            out[n] = self._atoms[n]
+        return out
 
     # -- construction --------------------------------------------------------
     @classmethod
@@ -348,6 +381,7 @@ class Topology:
             str(self._atoms["res_name"][row]),
             int(self._atoms["res_id"][row]),
             self.chain(int(self._chains()[row])),
+            str(insertion_codes(self._atoms[row : row + 1])[0]),
         )
 
     def atom(self, index: int) -> Atom:
@@ -448,7 +482,9 @@ class Topology:
         # Compare what identifies an atom, not the coordinates: two frames of
         # the same molecule have the same topology and different positions.
         fields = ("chain", "res_id", "res_name", "atom_name", "element")
-        return all(np.array_equal(self._atoms[f], other._atoms[f]) for f in fields)
+        return all(
+            np.array_equal(self._atoms[f], other._atoms[f]) for f in fields
+        ) and np.array_equal(insertion_codes(self._atoms), insertion_codes(other._atoms))
 
     def __repr__(self) -> str:
         """Return the atom, residue and chain counts."""

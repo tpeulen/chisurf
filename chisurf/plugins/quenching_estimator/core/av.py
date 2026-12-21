@@ -6,6 +6,12 @@ from collections import OrderedDict
 
 import numpy as np
 
+from chisurf.core.structure.insertion_code import (
+    insertion_codes,
+    parse_residue,
+    residue_label,
+    residue_mask,
+)
 from chisurf.plugins.quenching_estimator.core.io import write_xyz
 from chisurf.plugins.quenching_estimator.core.structure import Structure
 
@@ -765,13 +771,17 @@ class AV:
         av_backend=None,
         link_search=None,
         radius_scale=None,
+        insertion_code=None,
     ):
         """
         Parameters
         ----------
         :param structure: Structure of str
             either string with path of pdb-file or pdb object
-        :param residue_seq_number:
+        :param residue_seq_number: the residue number, or "52A" (number and
+            PDB insertion code in one)
+        :param insertion_code: the residue's insertion code; None/"" is the
+            residue without one (52, not 52A)
         :param atom_name:
         :param chain_identifier:
         :param linker_length:
@@ -935,15 +945,17 @@ class AV:
                 raise ValueError(
                     "either attachment_atom number or residue and atom_name have to be provided."
                 )
+            # Residue identity is number + insertion code: 52 is not 52A.
+            residue_seq_number, insertion_code = parse_residue(residue_seq_number, insertion_code)
             self.attachment_residue = residue_seq_number
+            self.attachment_insertion_code = insertion_code
             self.attachment_atom = atom_name
+            in_residue = residue_mask(atoms, residue_seq_number, insertion_code)
             if chain_identifier is None:
-                attachment_atom_index = np.where(
-                    (atoms["res_id"] == residue_seq_number) & (atoms["atom_name"] == atom_name)
-                )[0]
+                attachment_atom_index = np.where(in_residue & (atoms["atom_name"] == atom_name))[0]
             else:
                 attachment_atom_index = np.where(
-                    (atoms["res_id"] == residue_seq_number)
+                    in_residue
                     & (atoms["atom_name"] == atom_name)
                     & (atoms["chain"] == chain_identifier)
                 )[0]
@@ -953,7 +965,7 @@ class AV:
                 # gave no way to tell which one was wrong.
                 site = "%s%s:%s" % (
                     "" if chain_identifier is None else "%s:" % chain_identifier,
-                    residue_seq_number,
+                    residue_label(residue_seq_number, insertion_code),
                     atom_name,
                 )
                 if len(attachment_atom_index) == 0:
@@ -973,7 +985,10 @@ class AV:
                 atom_name = _decode(atoms["atom_name"][attachment_atom_index])
             if chain_identifier is None:
                 chain_identifier = _decode(atoms["chain"][attachment_atom_index])
+            if insertion_code is None:
+                insertion_code = str(insertion_codes(atoms)[attachment_atom_index])
             self.attachment_residue = residue_seq_number
+            self.attachment_insertion_code = insertion_code
             self.attachment_atom = atom_name
 
         if verbose:

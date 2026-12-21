@@ -143,6 +143,7 @@ class Dye(ParameterGroup):
             residue_seq_number=self.attachment_residue,
             atom_name=self.attachment_atom,
             chain_identifier=self.attachment_chain,
+            insertion_code=self.attachment_insertion_code,
             simulation_grid_resolution=self.simulation_grid_resolution,
             save_av=False,
             **self.av_parameter,
@@ -199,6 +200,8 @@ class Dye(ParameterGroup):
         self.attachment_residue = kwargs.get("attachment_residue", None)
         self.attachment_atom = kwargs.get("attachment_atom", None)
         self.attachment_chain = kwargs.get("attachment_chain", None)
+        #: PDB insertion code of the attachment residue (52A); "" for none.
+        self.attachment_insertion_code = kwargs.get("attachment_insertion_code", "") or ""
 
         self.critical_distance = kwargs.get("critical_distance", 5.0)
         self.diffusion_coefficient = kwargs.get("diffusion_coefficient", 10.0)

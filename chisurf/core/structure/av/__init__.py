@@ -49,6 +49,7 @@ import chisurf.plugins.core.formats.structure
 import chisurf.plugins.core.formats.structure.coordinates
 import chisurf.core.settings
 import chisurf.core.support.common
+from chisurf.core.structure.insertion_code import parse_residue, residue_mask
 from chisurf.core.structure.av import radii as _radii
 
 package_directory = os.path.dirname(__file__)
@@ -151,11 +152,12 @@ class BasicAV:
         simulation_type: str = "AV1",
         chain_identifier: str | None = None,
         residue_name: str | None = None,
-        residue_seq_number: int | None = None,
+        residue_seq_number: int | str | None = None,
         atom_name: str | None = None,
         position_name: str | None = None,
         verbose: bool = False,
         link_search: str | None = None,
+        insertion_code: str | None = None,
         **kwargs,
     ):
         # ``None`` is "not chosen": the parameter takes IMP.bff's default
@@ -192,7 +194,12 @@ class BasicAV:
         self.verbose = verbose
         self.position_name = position_name
         self.residue_name = residue_name
+        # The residue is number + PDB insertion code (52A); "52A" may also come
+        # in one string. "" is the residue without a code.
+        if residue_seq_number is not None:
+            residue_seq_number, insertion_code = parse_residue(residue_seq_number, insertion_code)
         self.attachment_residue = residue_seq_number
+        self.attachment_insertion_code = "" if insertion_code is None else str(insertion_code)
         self.attachment_atom = atom_name
 
         self.radius1 = radius1
@@ -211,6 +218,7 @@ class BasicAV:
                 self.attachment_residue,
                 self.attachment_atom,
                 self.residue_name,
+                insertion_code=self.attachment_insertion_code,
             ),
         )
 
@@ -229,7 +237,11 @@ class BasicAV:
         # half-linker-width inflation returns an empty volume.
         atoms = self.atoms
         backbone = ("N", "CA", "C", "O")
-        site = atoms["res_id"] == self.attachment_residue
+        site = (
+            residue_mask(atoms, self.attachment_residue, self.attachment_insertion_code)
+            if self.attachment_residue is not None
+            else np.zeros(len(atoms), dtype=bool)
+        )
         keep = (
             ~site
             | (atoms["atom_name"] == self.attachment_atom)

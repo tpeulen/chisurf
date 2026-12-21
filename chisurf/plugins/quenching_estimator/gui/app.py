@@ -22,19 +22,25 @@ from __future__ import annotations
 _SITE_ATOMS = ("CB", "CA")
 
 
-def pick_site(session, target: str, chain: str, residue: int) -> str:
+def pick_site(session, target: str, chain: str, residue: int, insertion_code: str = "") -> str:
     """Make ``chain:residue`` the *target* (``"donor"`` or ``"acceptor"``) attachment site; returns the status text.
 
     The atom is CB (CA for glycine), as the Qt widget's pick used CB. Choosing the acceptor switches FRET on.
+    *insertion_code* is the residue's PDB insertion code (52A); the site carries it only when there is one.
     """
+    from chisurf.core.structure.insertion_code import parse_residue, residue_label, residue_mask
+
+    residue, insertion_code = parse_residue(residue, insertion_code)
     model = session.model
     atoms = session.structure.atoms if session.structure is not None else None
     atom = "CB"
     if atoms is not None:
-        here = (atoms["chain"] == str(chain)) & (atoms["res_id"] == int(residue))
+        here = (atoms["chain"] == str(chain)) & residue_mask(atoms, residue, insertion_code)
         names = set(atoms["atom_name"][here])
         atom = next((a for a in _SITE_ATOMS if a in names), "CB")
     site = {"chain": str(chain), "residue": int(residue), "atom": atom}
+    if insertion_code:
+        site["insertion_code"] = insertion_code
     if target == "acceptor":
         fret = model.project.setdefault("fret", {})
         fret["enabled"] = True
@@ -62,25 +68,38 @@ def pick_site(session, target: str, chain: str, residue: int) -> str:
             site["residue"],
             site["atom"],
         )
+        attachment = model.project.setdefault("attachment", {})
+        if insertion_code:
+            attachment["insertion_code"] = insertion_code
+        else:
+            attachment.pop("insertion_code", None)
         dyes = model.project.get("fret", {}).get("dyes", [])
         if dyes:
             dyes[0]["attachment"] = dict(site)
-    text = f"Selected {target}: {chain}:{residue}"
+    text = f"Selected {target}: {chain}:{residue_label(residue, insertion_code)}"
     session.say(text)
     return text
 
 
-def residues(session) -> list[tuple[str, int, str]]:
-    """``(chain, residue number, residue name)`` of the loaded structure, in file order, one per residue."""
+def residues(session) -> list[tuple]:
+    """``(chain, residue number, residue name)`` of the loaded structure, in file order, one per residue.
+
+    A residue with a PDB insertion code (52A) is its own entry, with the code as a fourth element:
+    ``(chain, 52, name, "A")``.
+    """
+    from chisurf.core.structure.insertion_code import insertion_codes
+
     if session.backbone() is None or session.structure is None:
         return []
     atoms = session.structure.atoms
+    codes = insertion_codes(atoms)
     seen, out = set(), []
-    for chain, number, name in zip(atoms["chain"], atoms["res_id"], atoms["res_name"]):
-        key = (str(chain), int(number))
+    for chain, number, name, code in zip(atoms["chain"], atoms["res_id"], atoms["res_name"], codes):
+        key = (str(chain), int(number), str(code))
         if key not in seen and str(name).strip() not in ("HOH", "WAT"):
             seen.add(key)
-            out.append((str(chain), int(number), str(name).strip()))
+            row = (str(chain), int(number), str(name).strip())
+            out.append(row + (str(code),) if code else row)
     return out
 
 
@@ -180,8 +199,10 @@ def make_app():
             self.analysis.close()
             super().close()
 
-        def pick(self, chain: str, residue: int) -> None:
-            self.status = pick_site(self.session, self.pick_target, chain, residue)
+        def pick(self, chain: str, residue: int, insertion_code: str = "") -> None:
+            self.status = pick_site(
+                self.session, self.pick_target, chain, residue, insertion_code
+            )
             self.used("pick_site")
             self.sync()
 
@@ -195,9 +216,11 @@ def make_app():
                 if atoms is None and self.session.structure is not None:
                     atoms = self.session.structure.atoms
                 if atoms is not None:
+                    from chisurf.core.structure.insertion_code import insertion_codes
+
                     chain = str(atoms["chain"][idx])
                     residue = int(atoms["res_id"][idx])
-                    self.pick(chain, residue)
+                    self.pick(chain, residue, str(insertion_codes(atoms[idx : idx + 1])[0]))
             except Exception:
                 pass
 
@@ -222,12 +245,19 @@ def make_app():
                 acc = dyes[1].get("attachment", {}) if len(dyes) > 1 else {}
                 current = att if self.pick_target == "donor" else acc
                 im.begin_child("##quest_residues", (-1, 130))
-                for chain, number, name in rows:
-                    on = str(current.get("chain")) == chain and current.get("residue") == number
-                    if im.selectable(f"{chain}:{number} {name}##res.{chain}.{number}", on):
-                        self.pick(chain, number)
+                for chain, number, name, *rest in rows:
+                    # 52A: a residue with an insertion code is shown and picked as such
+                    code = rest[0] if rest else ""
+                    label = f"{number}{code}"
+                    on = (
+                        str(current.get("chain")) == chain
+                        and current.get("residue") == number
+                        and (current.get("insertion_code") or "") == code
+                    )
+                    if im.selectable(f"{chain}:{label} {name}##res.{chain}.{label}", on):
+                        self.pick(chain, number, code)
                     im.set_item_tooltip(tr("Use this residue as the attachment site."))
-                    self.item_rects[f"res.{chain}.{number}"] = im.get_item_rect()
+                    self.item_rects[f"res.{chain}.{label}"] = im.get_item_rect()
                 im.end_child()
             super()._draw_structure()
 

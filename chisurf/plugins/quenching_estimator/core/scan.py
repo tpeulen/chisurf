@@ -17,6 +17,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable, Iterator, Mapping, MutableMapping, Optional, Tuple
 
+from chisurf.core.structure.insertion_code import site_residue
+
 __all__ = [
     "MIN_QUENCHED_FRACTION",
     "SITE_AV_PARAMETER_KEYS",
@@ -64,11 +66,15 @@ def site_project(
     """
 
     site = dict(project)
+    residue, code = site_residue(position)
     site["attachment"] = {
         "chain": position.get("chain_identifier", ""),
-        "residue": int(position.get("residue_seq_number", 0)),
+        "residue": residue,
         "atom": position.get("atom_name", "CB"),
     }
+    # 52A: the PDB insertion code, only where the site has one
+    if code:
+        site["attachment"]["insertion_code"] = code
 
     site["av_parameter"] = dict(site.get("av_parameter") or {})
     for key in SITE_AV_PARAMETER_KEYS:
@@ -96,10 +102,14 @@ def site_project(
 
 
 def _failure(name: str, position: Mapping[str, Any], error: str) -> dict[str, Any]:
-    return {
+    try:
+        residue, code = site_residue(position)
+    except ValueError:
+        residue, code = 0, ""
+    record = {
         "name": name,
         "chain": position.get("chain_identifier", ""),
-        "residue": int(position.get("residue_seq_number", 0)),
+        "residue": residue,
         "residue_name": position.get("residue_name", ""),
         "atom": position.get("atom_name", "CB"),
         "status": "failed",
@@ -114,6 +124,9 @@ def _failure(name: str, position: Mapping[str, Any], error: str) -> dict[str, An
         "dominant_quencher_fraction": None,
         "quenchers": [],
     }
+    if code:
+        record["insertion_code"] = code
+    return record
 
 
 def simulate_site(
@@ -162,7 +175,7 @@ def simulate_site(
     # the site *is* quenched, so it is made only when the light lost says so.
     quenched = 1.0 - float(result.quantum_yield_donor or 0.0) >= MIN_QUENCHED_FRACTION
     dominant = quenchers[0] if (quenchers and quenched) else None
-    return {
+    record = {
         "name": name,
         "chain": site["attachment"]["chain"],
         "residue": site["attachment"]["residue"],
@@ -179,6 +192,9 @@ def simulate_site(
         "dominant_quencher_fraction": dominant["quench_rate_fraction"] if dominant else None,
         "quenchers": quenchers,
     }
+    if site["attachment"].get("insertion_code"):
+        record["insertion_code"] = site["attachment"]["insertion_code"]
+    return record
 
 
 def scan_positions(

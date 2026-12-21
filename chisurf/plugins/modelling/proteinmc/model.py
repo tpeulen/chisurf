@@ -12,6 +12,8 @@ from typing import Any
 
 import numpy as np
 
+from chisurf.core.structure.insertion_code import residue_mask, site_residue
+
 import chisurf.core.settings
 from chisurf.core.math.rand import mc, weighted_choice
 from chisurf.core.structure import ProteinCentroid, Structure, Universe
@@ -337,13 +339,13 @@ class DirectLabelingPotential:
         atoms = self.structure.atoms
         if "chain_identifier" in position and "residue_seq_number" in position:
             chain = str(position["chain_identifier"])
-            residue = int(position["residue_seq_number"])
+            residue, icode = site_residue(position)  # 52A: number + insertion code
             atom_name = str(position.get("atom_name", "CA"))
             mask = np.ones(len(atoms), dtype=bool)
             if "chain" in _fields(atoms):
                 mask &= np.array([_as_text(v) == chain for v in atoms["chain"]])
             if "res_id" in _fields(atoms):
-                mask &= atoms["res_id"] == residue
+                mask &= residue_mask(atoms, residue, icode)
             if "atom_name" in _fields(atoms):
                 atom_mask = np.array([_as_text(v) == atom_name for v in atoms["atom_name"]])
                 fallback_ca = np.array([_as_text(v) == "CA" for v in atoms["atom_name"]])

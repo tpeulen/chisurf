@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-21
+
+- 2026-12-21 — PDB insertion codes (52A between 52 and 53) are part of a residue's identity, as in IMP.bff and labelizer.org: `chisurf/core/structure/insertion_code.py` (parse "52A", label, `residue_mask`, `site_residue`). The readers (IMP.bff table, native PDB, string PDB) append an `insertion_code` field to the atom array only when the file has a code -- files without keep chimol's dtype exactly; `write_pdb` writes column 27. fps.json positions read `insertion_code` (absent/"" = none; written only where non-empty): `find_atom_index`, BasicAV/ACV/Dye, the modelling AV door (`compute_avs_for_structure`, attachment + residue strip), trajectory label positions, proteinMC position lookup, QuEst AV/scan/sites/window picker (shows 52A). Residue 52 now means 52 without a code (before: the first atom with number 52, so a 52A site computed its AV on 52). Selections: residues split at the code, `icode A`. Identity: 33 outputs on files without codes (readers, writer, selections, topology, AVs, QuEst, fps.json round trip) byte-equal to the base. Tests: `test/structure/test_insertion_codes.py`. Not done: the coarse protein model (ProteinCentroid / residue_dict) and the QuEst site table still key residues by number; the QuEst form's residue field is a number (52A comes from fps.json or the residue list).
+
 ## 2026-12-18
 
 - 2026-12-18 — TAC LUT full-decay validation on hGBP1: SPC-130 code width is ~3.87 ps from the periodic IRF-convolved Rh110 fit (tail-only 3.69 was wrong); convolution validated on synthetic data; TAC-end spike is additive; buffer term needed; Rh110+Rh101 stage-2 table lowers held-out Rh101 chi2r but early waves remain on the Q525C settings (okf/usecases/tttr-lut-calibration.md).

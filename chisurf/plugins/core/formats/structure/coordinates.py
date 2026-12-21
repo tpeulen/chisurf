@@ -38,6 +38,14 @@ import chisurf as cs
 import chisurf.plugins.core.formats as io
 import chisurf.core.support.common
 
+from chisurf.core.structure.insertion_code import (
+    insertion_codes,
+    parse_residue,
+    residue_label,
+    residue_mask,
+    with_insertion_codes,
+)
+
 from .elements import masses_for, radii_for
 
 logger = logging.getLogger(__name__)
@@ -144,8 +152,11 @@ def write_pdb(
         # http://cupnet.net/pdb_format/
         # `%1.1s` for the chain, not `%1s`: the precision is what truncates, and
         # without it a wider chain id silently shifts every following column.
+        # Column 27 is the insertion code: blank unless the atoms carry one
+        # (52A), so a structure without insertion codes writes as before.
+        codes = insertion_codes(atoms) if atoms is not None else []
         al = [
-            "%-6s%5d %4s%1s%3s %1.1s%4d%1s   %8.3f%8.3f%8.3f%6.2f%6.2f          %2s%2s\n"
+            "%-6s%5d %4s%1s%3s %1.1s%4d%1.1s   %8.3f%8.3f%8.3f%6.2f%6.2f          %2s%2s\n"
             % (
                 "ATOM ",
                 at["atom_id"],
@@ -154,7 +165,7 @@ def write_pdb(
                 at["res_name"],
                 at["chain"],
                 at["res_id"],
-                " ",
+                code or " ",
                 at["xyz"][0],
                 at["xyz"][1],
                 at["xyz"][2],
@@ -163,7 +174,7 @@ def write_pdb(
                 at["element"],
                 "  ",
             )
-            for at in atoms
+            for at, code in zip(atoms, codes)
         ]
         # MODEL/ENDMDL are records of their own: without the newlines and the
         # serial they fused with the neighbouring ATOM lines and no reader
@@ -261,17 +272,21 @@ def find_atom_index(
     residue_name: str | None,
     verbose: bool = False,
     ignore_multiple_selections: bool = True,
+    insertion_code: str | None = None,
 ):
     """
     Find the index of an atom by a set of identifiers
 
     :param atoms:
     :param chain_identifier:
-    :param residue_seq_number:
+    :param residue_seq_number: the residue number, or ``"52A"`` (number and
+        insertion code in one)
     :param atom_name:
     :param residue_name:
     :param ignore_multiple_selections:
     :param verbose:
+    :param insertion_code: the residue's PDB insertion code; ``None``/``""``
+        is the residue without one (residue 52, not 52A)
     :return:
     """
     # Determine Labeling position
@@ -279,30 +294,29 @@ def find_atom_index(
         raise ValueError(
             "Either attachment_atom number or residue number and atom_name need to be provided."
         )
+    residue_seq_number, insertion_code = parse_residue(residue_seq_number, insertion_code)
     if verbose:
         print("find_atom_index:")
         print(f"-- Chain ID: {chain_identifier}")
         print(f"-- Residue seq. number: {residue_seq_number}")
         print(f"-- Residue name: {residue_name}")
         print(f"-- Atom name: {atom_name}")
+    # Residue identity is number + insertion code: residue 52 is not 52A.
+    in_residue = residue_mask(atoms, residue_seq_number, insertion_code)
     if chain_identifier is None or chain_identifier == "":
-        attachment_atom_index = np.where(
-            (atoms["res_id"] == residue_seq_number) & (atoms["atom_name"] == atom_name)
-        )[0]
+        attachment_atom_index = np.where(in_residue & (atoms["atom_name"] == atom_name))[0]
         if verbose:
             print(
                 f"-- WARNING no chain specified. Possible attachment atoms: {attachment_atom_index}"
             )
     else:
         attachment_atom_index = np.where(
-            (atoms["res_id"] == residue_seq_number)
-            & (atoms["atom_name"] == atom_name)
-            & (atoms["chain"] == chain_identifier)
+            in_residue & (atoms["atom_name"] == atom_name) & (atoms["chain"] == chain_identifier)
         )[0]
     if len(attachment_atom_index) != 1 and not ignore_multiple_selections:
         print("Search atom index:")
         print(f"-- Chain ID: {chain_identifier}")
-        print(f"-- Residue seq. number: {residue_seq_number}")
+        print(f"-- Residue: {residue_label(residue_seq_number, insertion_code)}")
         print(f"-- Residue name: {residue_name}")
         print(f"-- Atom name: {atom_name}")
         raise ValueError("Invalid selection of attachment atom")
@@ -385,6 +399,7 @@ def parse_string_pdb(
     """
     rows = string.splitlines()
     atoms = np.zeros(len(rows), dtype={"names": keys, "formats": formats})
+    codes: list[str] = []
     ni = 0
     for line in rows:
         if verbose:
@@ -396,6 +411,7 @@ def parse_string_pdb(
             atoms["res_name"][ni] = line[17:20].strip().upper()
             atoms["atom_name"][ni] = atom_name
             atoms["res_id"][ni] = line[22:26]
+            codes.append(line[26:27])
             atoms["atom_id"][ni] = line[6:11]
             atoms["xyz"][ni][0] = line[30:38]
             atoms["xyz"][ni][1] = line[38:46]
@@ -417,7 +433,7 @@ def parse_string_pdb(
             except KeyError:
                 print(f"Cloud not assign parameters to: {line}")
             ni += 1
-    atoms = atoms[:ni]
+    atoms = with_insertion_codes(atoms[:ni], codes)
     if verbose:
         print("Number of atoms: %s" % (ni + 1))
     return atoms
@@ -505,6 +521,10 @@ def _table_to_atoms(table) -> np.ndarray:
     # IMP's readers assign no charge, and neither did the reader this
     # replaced; the field stays zero rather than carrying a guess.
     atoms["charge"] = 0.0
+    # 52, 52A, 52B: the field is appended only when the file has a code.
+    codes = getattr(table, "insertion_code", None)
+    if codes is not None:
+        atoms = with_insertion_codes(atoms, codes)
     return atoms
 
 
@@ -520,6 +540,7 @@ _PDB_COLUMNS = {
     "res_name": (17, 20),
     "chain": (21, 22),
     "res_id": (22, 26),
+    "insertion_code": (26, 27),
     "x": (30, 38),
     "y": (38, 46),
     "z": (46, 54),
@@ -680,7 +701,8 @@ def parse_pdb_native(
     atoms["mass"] = masses
     atoms["radius"] = radii_for(atoms["element"])
     atoms["charge"] = 0.0
-    return atoms
+    codes = np.char.strip(column("insertion_code")[index]).astype("U1")
+    return with_insertion_codes(atoms, codes)
 
 
 def read_coordinates(

@@ -23,6 +23,8 @@ from functools import lru_cache
 
 import numpy as np
 
+from chisurf.core.structure.insertion_code import residue_label, site_residue
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -135,7 +137,8 @@ def compute_av(
         ``source_info`` the attachment atom is resolved by *identity*, which
         is the only way that cannot silently attach a dye to the wrong atom.
     source_info : dict, optional
-        ``chain_identifier``, ``residue_seq_number``, ``atom_name``, and an
+        ``chain_identifier``, ``residue_seq_number``, ``atom_name``, the
+        optional ``insertion_code`` (52A) and an
         optional ``allowed_sphere_radius`` (absent: FPS's ``0.5 * linker_width``).
 
     Returns
@@ -152,12 +155,14 @@ def compute_av(
     xyz = np.ascontiguousarray(np.asarray(source_xyz, dtype=np.float64)[:3])
 
     if pdb_path and source_info:
+        resseq, icode = site_residue(source_info)
         found = _find_attachment_point(
             atoms,
             str(source_info.get("chain_identifier", "")),
-            int(source_info.get("residue_seq_number", 0)),
+            resseq,
             str(source_info.get("atom_name", "CA")),
             pdb_path=pdb_path,
+            insertion_code=icode,
         )
         if found is not None:
             xyz = np.ascontiguousarray(np.asarray(found, dtype=np.float64))
@@ -251,10 +256,13 @@ def compute_avs_for_structure(
         )
 
         chain = pdef.get("chain_identifier", "")
-        resseq = pdef.get("residue_seq_number", 0)
+        # number + insertion code: a site on 52A is not one on 52
+        resseq, icode = site_residue(pdef)
         aname = pdef.get("atom_name", "CA")
 
-        source_xyz = _find_attachment_point(curr_atoms, chain, resseq, aname, pdb_path=curr_pdb)
+        source_xyz = _find_attachment_point(
+            curr_atoms, chain, resseq, aname, pdb_path=curr_pdb, insertion_code=icode
+        )
         if source_xyz is None:
             avs[pname] = AccessibleVolume(
                 points=np.zeros((0, 4), dtype=np.float64),
@@ -267,7 +275,9 @@ def compute_avs_for_structure(
             )
             continue
 
-        clean_atoms = _strip_residue_atoms(curr_atoms, chain, resseq, pdb_path=curr_pdb)
+        clean_atoms = _strip_residue_atoms(
+            curr_atoms, chain, resseq, pdb_path=curr_pdb, insertion_code=icode
+        )
 
         av = compute_av(
             atoms=clean_atoms,
@@ -318,7 +328,7 @@ def _load_pdb_records_cached(
     pdb_path: str,
     mtime_ns: int,
     size: int,
-) -> tuple[tuple[str, int, str, float, float, float], ...]:
+) -> tuple[tuple[str, int, str, float, float, float, str], ...]:
     """Load ATOM/HETATM records from a PDB file.
 
     Parameters
@@ -333,7 +343,9 @@ def _load_pdb_records_cached(
     Returns
     -------
     tuple
-        Records containing chain, residue number, atom name and xyz.
+        Records containing chain, residue number, atom name, xyz and the
+        insertion code (column 27, ``""`` for none) -- last, so ``r[3:6]``
+        stays the coordinates.
     """
     del mtime_ns, size
     rows = []
@@ -348,7 +360,7 @@ def _load_pdb_records_cached(
                 continue
             chain = line[21].strip()
             atom_name = line[12:16].strip()
-            rows.append((chain, resseq, atom_name, xyz[0], xyz[1], xyz[2]))
+            rows.append((chain, resseq, atom_name, xyz[0], xyz[1], xyz[2], line[26:27].strip()))
     if not rows:
         raise ValueError(f"No ATOM/HETATM coordinates found in '{pdb_path}'")
     return tuple(rows)
@@ -356,7 +368,7 @@ def _load_pdb_records_cached(
 
 def _cached_pdb_records(
     pdb_path: str,
-) -> tuple[tuple[str, int, str, float, float, float], ...]:
+) -> tuple[tuple[str, int, str, float, float, float, str], ...]:
     """Return cached PDB records for a path.
 
     Parameters
@@ -405,6 +417,7 @@ def _find_attachment_point(
     resseq: int,
     atom_name: str,
     pdb_path: str | None = None,
+    insertion_code: str = "",
 ) -> np.ndarray | None:
     """Find the coordinates of an attachment atom.
 
@@ -427,6 +440,9 @@ def _find_attachment_point(
         The attachment atom name (e.g., 'CA', 'CB').
     pdb_path : str, optional
         Path to the PDB file for exact matching.
+    insertion_code : str, optional
+        The residue's PDB insertion code (``"A"`` of 52A); ``""`` is the
+        residue without one.
 
     Returns
     -------
@@ -439,14 +455,15 @@ def _find_attachment_point(
         except Exception:
             logger.warning("Could not read atom records from %s", pdb_path, exc_info=True)
             return None
-        for line_chain, line_resseq, line_atom_name, x, y, z in records:
-            if line_resseq == resseq and line_atom_name == atom_name:
+        icode = (insertion_code or "").strip()
+        for line_chain, line_resseq, line_atom_name, x, y, z, line_icode in records:
+            if line_resseq == resseq and line_icode == icode and line_atom_name == atom_name:
                 if not chain or line_chain == chain:
                     return np.array([x, y, z], dtype=np.float64)
         logger.warning(
             "Attachment atom '%s:%s:%s' does not exist in %s",
             chain,
-            resseq,
+            residue_label(resseq, icode),
             atom_name,
             pdb_path,
         )
@@ -460,6 +477,7 @@ def _strip_residue_atoms(
     chain: str,
     resseq: int,
     pdb_path: str | None = None,
+    insertion_code: str = "",
 ) -> np.ndarray:
     """Remove the attachment residue's atoms from the coordinate array.
 
@@ -473,6 +491,9 @@ def _strip_residue_atoms(
         The residue sequence number of the residue to exclude.
     pdb_path : str, optional
         Path to the PDB file for exact matching of residue atoms.
+    insertion_code : str, optional
+        The residue's insertion code; ``""`` is the residue without one, so
+        stripping 52 leaves 52A in place.
 
     Returns
     -------
@@ -487,11 +508,16 @@ def _strip_residue_atoms(
     except Exception:
         return atoms
 
+    icode = (insertion_code or "").strip()
     if len(records) == atoms.shape[0]:
         keep_mask = np.asarray(
             [
-                not (line_resseq == resseq and (not chain or line_chain == chain))
-                for line_chain, line_resseq, _, _, _, _ in records
+                not (
+                    line_resseq == resseq
+                    and line_icode == icode
+                    and (not chain or line_chain == chain)
+                )
+                for line_chain, line_resseq, _, _, _, _, line_icode in records
             ],
             dtype=bool,
         )
@@ -499,8 +525,8 @@ def _strip_residue_atoms(
 
     coords_to_exclude = [
         [x, y, z]
-        for line_chain, line_resseq, _, x, y, z in records
-        if line_resseq == resseq and (not chain or line_chain == chain)
+        for line_chain, line_resseq, _, x, y, z, line_icode in records
+        if line_resseq == resseq and line_icode == icode and (not chain or line_chain == chain)
     ]
     if not coords_to_exclude:
         return atoms

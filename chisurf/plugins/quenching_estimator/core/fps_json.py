@@ -4,6 +4,8 @@ from typing import Any, Dict, Generator, Optional, Tuple, Union
 
 import numpy as np
 
+from chisurf.core.structure.insertion_code import parse_residue, residue_label
+
 
 def load_fps_json(path_or_dict: Union[Path, str, dict]) -> dict:
     """Load and parse an fps.json file or dictionary, validating its structure."""
@@ -53,12 +55,20 @@ def normalize_to_fps_positions(sites_list_or_dict: Any, project: dict) -> dict:
             raise ValueError(
                 f"Site entry at index {idx} must define a 'residue' or 'residue_seq_number'."
             )
-        res = int(res)
+        # "52A" or an explicit insertion_code: residue 52A is not 52
+        res, icode = parse_residue(res, site.get("insertion_code"))
         atom = site.get("atom", "CB") or site.get("atom_name", "CB")
         res_name = site.get("residue_name", "")
 
         # Determine the name: use name/key if present, or construct res+chain
-        name = site.get("name") or site.get("key") or f"{res}{chain}" or f"site_{idx}"
+        # A site with an insertion code takes labelizer.org's key (A52A): the
+        # number+chain name of the others ("52A" is residue 52 of chain A)
+        # cannot tell it apart.
+        name = (
+            site.get("name")
+            or site.get("key")
+            or (f"{chain}{residue_label(res, icode)}" if icode else f"{res}{chain}")
+        )
 
         av_param = project.get("av_parameter", {})
         if not isinstance(av_param, dict):
@@ -116,6 +126,9 @@ def normalize_to_fps_positions(sites_list_or_dict: Any, project: dict) -> dict:
             "min_sphere_volume_fraction": float(project.get("min_sphere_volume_fraction", 0.0)),
             "strip_mask": project.get("strip_mask", ""),
         }
+        # Written only where there is one: a site without a code reads as before.
+        if icode:
+            positions[name]["insertion_code"] = icode
 
     return {"Positions": positions}
 
