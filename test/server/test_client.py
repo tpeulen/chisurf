@@ -308,7 +308,7 @@ def test_service_error_has_error_code(zmq_server):
     with pytest.raises(RemoteError) as exc:
         client.call("fit.get", {"fit_index": 0})
     assert exc.value.error_code == "NOT_FOUND"
-    assert exc.value.jsonrpc_code == -32601
+    assert exc.value.jsonrpc_code == -32004
     client.close()
 
 
@@ -319,7 +319,7 @@ def test_service_error_has_error_code_params(zmq_server):
     with pytest.raises(RemoteError) as exc:
         client.call("parameter.get", {"parameter_name": "nonexistent", "fit_index": 0})
     assert exc.value.error_code == "NOT_FOUND"
-    assert exc.value.jsonrpc_code == -32601
+    assert exc.value.jsonrpc_code == -32004
     client.close()
 
 
@@ -348,10 +348,10 @@ def test_remote_error_structured_on_transport_error():
     from chisurf.core.api._client import RemoteError
 
     err = RemoteError(
-        "test error", error_code="NOT_FOUND", jsonrpc_code=-32601, exception_type="ValueError"
+        "test error", error_code="NOT_FOUND", jsonrpc_code=-32004, exception_type="ValueError"
     )
     assert err.error_code == "NOT_FOUND"
-    assert err.jsonrpc_code == -32601
+    assert err.jsonrpc_code == -32004
     assert err.exception_type == "ValueError"
     assert str(err) == "test error"
 

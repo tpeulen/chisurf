@@ -27,19 +27,19 @@ class TestServiceErrorHelper:
         assert result["ok"] is False
         assert result["error"] == "something went wrong"
         assert result["error_code"] == OPERATION_FAILED
-        assert result["jsonrpc_code"] == -32603
+        assert result["jsonrpc_code"] == -32007
 
     def test_service_error_not_found(self):
         result = service_error("fit not found", error_code=NOT_FOUND)
         assert result["ok"] is False
         assert result["error_code"] == NOT_FOUND
-        assert result["jsonrpc_code"] == -32601
+        assert result["jsonrpc_code"] == -32004
 
     def test_service_error_invalid_input(self):
         result = service_error("bad params", error_code=INVALID_INPUT)
         assert result["ok"] is False
         assert result["error_code"] == INVALID_INPUT
-        assert result["jsonrpc_code"] == -32602
+        assert result["jsonrpc_code"] == -32005
 
     def test_service_error_with_exception(self):
         try:
@@ -48,7 +48,7 @@ class TestServiceErrorHelper:
             result = service_error(str(e), error_code=OPERATION_FAILED, exception=e)
         assert result["ok"] is False
         assert result["error_code"] == OPERATION_FAILED
-        assert result["jsonrpc_code"] == -32603
+        assert result["jsonrpc_code"] == -32007
         assert result["exception_type"] == "ValueError"
 
     def test_service_error_custom_jsonrpc_code(self):

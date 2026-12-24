@@ -14,12 +14,16 @@ INVALID_INPUT = "INVALID_INPUT"
 OPERATION_FAILED = "OPERATION_FAILED"
 INVALID_STATE = "INVALID_STATE"
 
-# Maps service error codes to JSON-RPC error codes
+# Maps service error codes to JSON-RPC error codes: each application error its
+# own code in JSON-RPC's server range (-32000..-32099), so the code alone names
+# the error; the protocol's codes (-32601 method not found, -32602 invalid
+# params, -32603 internal error) stay for protocol errors. Shared with the
+# labelizer API (4.0.0), whose RATE_LIMITED is -32008 and UNAUTHORIZED -32001.
 _SERVICE_TO_JSONRPC = {
-    NOT_FOUND: -32601,  # METHOD_NOT_FOUND semantics: resource not found
-    INVALID_INPUT: -32602,  # INVALID_PARAMS semantics: bad input
-    OPERATION_FAILED: -32603,  # INTERNAL_ERROR semantics: operation failed
-    INVALID_STATE: -32603,  # INTERNAL_ERROR semantics: invalid state
+    NOT_FOUND: -32004,
+    INVALID_INPUT: -32005,
+    INVALID_STATE: -32006,
+    OPERATION_FAILED: -32007,
 }
 
 

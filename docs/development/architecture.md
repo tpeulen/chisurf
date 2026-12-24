@@ -140,6 +140,12 @@ Services receive a `SessionState` and return `ServiceResult` dictionaries with
 so callers can inspect `error_code`, `jsonrpc_code`, and optional
 `exception_type` fields.
 
+Each `error_code` has its own JSON-RPC `code` in the server range, so the code
+alone names the error: `NOT_FOUND` -32004, `INVALID_INPUT` -32005,
+`INVALID_STATE` -32006, `OPERATION_FAILED` -32007 (the same codes as the
+labelizer API). The protocol's own errors keep JSON-RPC's codes: method not
+found -32601, invalid params -32602, internal error -32603.
+
 ## RPC Namespaces
 
 The authoritative method registry is {src}`chisurf/server/server_methods.json`.
