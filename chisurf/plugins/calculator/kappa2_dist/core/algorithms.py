@@ -12,6 +12,7 @@ from chisurf.core.fluorescence.anisotropy.kappa2 import (
     kappasq_all,
     kappasq_all_delta,
     kappasq_dwt,
+    order_parameters,
     p_isotropic_orientation_factor,
     s2delta,
 )
@@ -50,7 +51,7 @@ def compute_kappa2_dist(**params: float | bool | str) -> dict:
     dict
         JSON-safe result with keys ``k2_scale``, ``k2_hist``, ``k2_values``,
         ``k2_mean``, ``k2_sd``, ``Rapp_mean``, ``RappSD`` (mean and SD of R_DA/R_app), ``delta_deg``,
-        ``SD2``, ``SA2``, ``delta``.
+        ``SD2``, ``SA2`` (order parameters of the cone model), ``delta``.
     """
     model_type = str(params.get("model_type", "cone"))
     r_0 = float(params.get("r_0", 0.380))
@@ -63,9 +64,7 @@ def compute_kappa2_dist(**params: float | bool | str) -> dict:
     n_bins = max(int(params.get("n_bins", 131)), 5)
     rAD_known = bool(params.get("rAD_known", False))
 
-    r0_safe = max(r_0, 1e-10)
-    sd2 = float(-np.sqrt(max(r_Dinf / r0_safe, 0.0)))
-    sa2 = float(np.sqrt(max(r_Ainf / r0_safe, 0.0)))
+    sd2, sa2 = order_parameters(r_Dinf, r_Ainf, r_0)
 
     _, delta = s2delta(
         s2_donor=sd2,
@@ -88,8 +87,8 @@ def compute_kappa2_dist(**params: float | bool | str) -> dict:
             x, k2hist, k2v = kappasq_all(sd2, sa2, n_bins=n_bins)
     elif model_type == "diffusion":
         x, k2hist, k2v = kappasq_dwt(
-            sD2=sd2,
-            sA2=sa2,
+            sD2=sd2**2,  # the trapped fractions r_inf / r_0
+            sA2=sa2**2,
             fret_efficiency=fret_efficiency,
             n_bins=n_bins,
         )

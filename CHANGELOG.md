@@ -24,6 +24,14 @@ Corrected calculations. A result computed before differs by the amount given.
   stored distributions until its structures are loaded again.
 - **`LabeledStructure.acceptor_label`** built the acceptor's accessible volume at the donor's
   site; distances and efficiencies of the class were wrong until `update()` was called.
+- **κ² Distribution, model DWT (Diffusion).** The trapped fractions are r∞/r₀ of each dye,
+  as documented. The calculator passed −√(r∞/r₀) and +√(r∞/r₀). With the default
+  anisotropies at E = 0.5 the mean κ² is 0.64 instead of 0.74 and the relative distance
+  error 0.02 instead of 0.06; with r_D∞ = 0.15, r_A∞ = 0.20 it is 0.60 instead of 1.05.
+- **κ² Distribution, model WIC (Cone).** The donor's order parameter is positive when
+  r_D∞/r₀ is above 1/4, where the negative root (below −1/2) does not exist. The distance
+  error was up to twice too large there (0.08 instead of 0.15 for r_D∞ = 0.15,
+  r_A∞ = 0.20, r₀ = 0.38), with negative κ² values. Weaker anisotropies are unchanged.
 
 ### Added
 

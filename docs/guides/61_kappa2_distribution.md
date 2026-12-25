@@ -61,7 +61,7 @@ Set **Model** to **WIC (Cone)** and enter your measured anisotropies.
 
 The calculator with a deliberately restricted pair ($r_{D\infty} = 0.15$,
 $r_{A\infty} = 0.20$). Mean $\kappa^2$ is still 0.67 — but **SD R_DA/R_app** in
-the **Orientation statistics** table is 0.16, so the distance carries a 16%
+the **Orientation statistics** table is 0.08, so the distance carries an 8%
 systematic range. The plot shows why: the distribution is broad, not the sharp
 spike a mobile pair gives.
 ```
@@ -93,8 +93,7 @@ Two routes. Only the first one narrows the distribution:
    ({doc}`23_accessible_volume`).
 2. **Measure $r_\infty^{AD}$** and tick **r_AD known**. This fixes the angle $\delta$ between the dye axes and
    removes a bias: the mean $\kappa^2$ moves away from 2/3. It hardly narrows the distribution. For the
-   anisotropies above the SD stays between 0.15 and 0.17 for $r_\infty^{AD}$ from −0.10 to 0.05, against 0.15
-   without it.
+   anisotropies above the SD stays between 0.08 and 0.09 for every possible $r_\infty^{AD}$ (−0.08 to 0.17), as without it.
 
 If you suspect the dye is *sticking* rather than uniformly restricted, use
 **DWT (Diffusion)** instead — it models a trapped fraction rather than a cone.

@@ -7,7 +7,7 @@ import pathlib
 import numpy as np
 
 from chisurf.core.dataspec import load_view_spec
-from chisurf.core.fluorescence.anisotropy.kappa2 import s2delta
+from chisurf.core.fluorescence.anisotropy.kappa2 import order_parameters, s2delta
 
 from .client import Kappa2DistClient
 
@@ -57,13 +57,11 @@ class _Kappa2DistModel:
 
     @property
     def SD2(self) -> float:
-        ratio = self.r_Dinf / max(self.r_0, 1e-10)
-        return -np.sqrt(max(ratio, 0.0))
+        return order_parameters(self.r_Dinf, self.r_Ainf, self.r_0)[0]
 
     @property
     def SA2(self) -> float:
-        ratio = self.r_Ainf / max(self.r_0, 1e-10)
-        return np.sqrt(max(ratio, 0.0))
+        return order_parameters(self.r_Dinf, self.r_Ainf, self.r_0)[1]
 
     @property
     def delta(self) -> float:

@@ -1846,7 +1846,7 @@ def fig_kappa2_models():
         scale = np.asarray(res["k2_scale"], float)
         hist = np.asarray(res["k2_hist"], float)
         centres = 0.5 * (scale[:-1] + scale[1:])
-        area = np.trapz(hist, centres)
+        area = np.trapezoid(hist, centres)
         ax.plot(centres, hist / (area if area > 0 else 1.0), lw=1.9,
                 color=colour, label=label)
         rows.append((label.split("\n")[0], res["k2_mean"], res["k2_sd"],

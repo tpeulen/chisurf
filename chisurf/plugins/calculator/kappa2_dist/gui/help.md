@@ -25,8 +25,10 @@ excited acceptor emission and from donor leakage. **If you do not have it,
 leave `r_AD known` unchecked**: the tool then drops the δ angle and returns the
 wider, honest bound instead of a falsely tight one.
 
-The order parameters follow as S² = r_∞/r₀: zero for a freely reorienting dye,
-one for a rigidly fixed one.
+The order parameters S follow from S² = r_∞/r₀: zero for a freely reorienting
+dye, ±1 for a rigidly fixed one. The donor gets the negative sign up to
+r_∞/r₀ = 1/4; an order parameter below −1/2 does not exist, so above it S is
+positive for both dyes.
 
 ## The three models
 
@@ -37,8 +39,8 @@ Setting both order parameters to zero returns κ² = 2/3 exactly, which is the
 sanity check to run when a number looks wrong.
 
 **DWT (Diffusion)** — a fraction of molecules has the dye *trapped* in a fixed
-orientation while the rest reorients freely; S² is read as that trapped
-fraction. Four sub-populations result (both free, donor trapped, acceptor
+orientation while the rest reorients freely; the trapped fraction is
+S² = r_∞/r₀. Four sub-populations result (both free, donor trapped, acceptor
 trapped, both trapped), each with its own transfer rate. Use it when you suspect
 dye sticking rather than uniform restriction.
 
