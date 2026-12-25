@@ -2010,6 +2010,10 @@ def exercise_rest(driver, plugin_id, result):
     animating = getattr(driver.app, "animating", None)
     if plugin_id in ALWAYS_ANIMATED or not callable(animating):
         return
+    # A view that is still starting on its worker (the first ChiMOL of a process) is work, not unrest.
+    from chisurf.emtk.background_build import join_all
+
+    join_all(60.0)
     end, quiet = time.monotonic() + 20.0, 0
     while quiet < 5 and time.monotonic() < end:
         time.sleep(0.02)
