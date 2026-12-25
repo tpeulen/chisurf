@@ -31,9 +31,10 @@ def _results(folder: Path | None) -> dict[str, dict]:
 
 
 def _notes(text: str) -> dict[str, str]:
-    """``{first cell: last cell}`` of every table row already in the page."""
+    """``{first cell: last cell}`` of every row in the tables between the markers."""
     notes = {}
-    for line in text.splitlines():
+    tables = re.findall(r"<!-- (\w+):start -->\n(.*?)<!-- \1:end -->", text, re.S)
+    for line in "".join(rows for _name, rows in tables).splitlines():
         cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
         if len(cells) > 2 and not set(cells[0]) <= {"-", ":"}:
             notes[cells[0].strip("`")] = cells[-1]
@@ -60,7 +61,7 @@ def _guide(result: dict) -> str:
     if result.get("tour_completed"):
         return f"to the end ({len(set(result.get('tour_indices') or []))} steps)"
     steps = len(set(result.get("tour_indices") or []))
-    return f"{steps} steps" if steps else "none by design"
+    return f"first {steps} steps" if steps else "none by design"
 
 
 def tools(click: dict, compute: dict, notes: dict) -> list[str]:
