@@ -524,6 +524,10 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
     def take_photons(self, paths, uids=()) -> int:
         """Add photon files from the workspace; remember which dataset each came from (its runs
         become that dataset's children)."""
+        from chisurf.plugins.burst.workspace_io import photon_file
+
+        # a photon stream inside a container (``m000.pto/m000.spc``) is read through the container
+        paths = [photon_file(p) or p for p in paths]
         added = self.model.add_paths([Path(p) for p in paths])
         self._remember_sources(paths, uids)
         if added:

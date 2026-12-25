@@ -447,6 +447,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
     # -- files ----------------------------------------------------------------------------------------------- #
     def add_paths(self, paths) -> int:
         """Add TTTR files and the TTTR files of folders (sorted); return how many were added."""
+        from chisurf.plugins.burst.workspace_io import photon_file
         from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 
         added = 0
@@ -458,10 +459,9 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
                     for child in path.iterdir()
                     if child.is_file() and child.suffix.lower() in TTTR_EXTENSIONS
                 )
-            elif path.is_file():
-                children = [path.resolve()]
             else:
-                children = []
+                found = photon_file(path)
+                children = [] if found is None else [found]
             for child in children:
                 if child not in self.files:
                     self.files.append(child)
