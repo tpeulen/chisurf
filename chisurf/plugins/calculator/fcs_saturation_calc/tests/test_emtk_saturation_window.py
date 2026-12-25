@@ -406,7 +406,12 @@ def test_the_physical_anchors_of_the_guide_hold(app):
     }.items():
         setattr(model, key, value)
     sat = model.saturation
-    sat._extinction.value, sat._w_r.value, sat._w_z.value, sat._D.value = 2.7e4, 250.0, 1000.0, 400.0
+    sat._extinction.value, sat._w_r.value, sat._w_z.value, sat._D.value = (
+        2.7e4,
+        250.0,
+        1000.0,
+        400.0,
+    )
 
     def veff():
         model._on_changed()
