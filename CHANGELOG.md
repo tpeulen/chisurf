@@ -80,6 +80,22 @@
 
 ### Fixed
 
+- **Polarised fits with G ≠ 1 divide the whole VH signal by G.** The engine
+  divided the ideal VH decay by G before the l1/l2 mixing, so the parallel light
+  that l2 mixes into the VH detector kept a factor of G. With IMP.bff 76101d97b
+  the TCSPC models and the MFD patterns use
+  `f_VV = f (1 + (2 - 3 l1) r)` and `f_VH = f (1 - (1 - 3 l2) r) / G`, where
+  `G = S_VV/S_VH`. Fits with G = 1 or without mixing (l1 = l2 = 0) do not change;
+  at G = 1.2, l1 = 0.03, l2 = 0.04 the curves move by up to 0.5 % (VV) and
+  1.8 % (VH).
+
+- **The Count Rate tool opens on the web page.** Its window imported the command
+  line module, which needs `click`; the page does not ship that package.
+
+- **A project with a loaded dataset could not be saved to MMFDB** when one of its
+  history events was recorded under a name with underscores (`dataset_add`): the
+  database takes only the dictionary's names (`dataset.add`).
+
 - **The RPC server could stop answering mid-session, and nothing said why.** A ZMQ context leaked by `rpc_is_available()` on its timeout path — the path it exists to answer — and by a closed client that silently reopened itself with a fresh context on the next call. Terminating a context blocks while a socket of that context is still open, and the destructor that terminates an abandoned one runs wherever the garbage collector happens to be: it ran on the server's own worker thread, in the middle of a request, and the server never answered again. Both are closed now, and a closed client stays closed until `connect()` reopens it. `test/server` went from 47 failures and a thirteen-minute hang to 694 passing in ninety seconds.
 
 - **Plugin manifests and view specs were never validated.** Both validators import `jsonschema` inside a `try`, and `jsonschema` was undeclared in every manifest — so the import failed, the `except` returned "no errors", and every document passed. It is a declared dependency now, and the validators no longer catch its absence.
@@ -120,6 +136,11 @@
   USA 116(23), 11247–11252, 2019, doi:10.1073/pnas.1821207116).
 
 ### Changed
+
+- **Accessible volumes use IMP.bff's faster link search by default.** Volumes are
+  about 4 to 8 % smaller than with the search of the FPS program and mean dye
+  positions move by up to 0.4 A; quenching estimates of a site can change a lot.
+  Set `IMP_BFF_AV_LINK_SEARCH=fps` for the previous numbers.
 
 - **`chisurf/core`'s loose single-file modules are grouped into named subpackages**, because a flat top level mixing registries, GUI-seams, helpers and CLI made the core's shape unreadable. Four groups emerge: `core/runtime/` holds the execution seams (`presentation`, `progress`, `analysis_cache`, `compat`); `core/registry/` holds the machine-readable registries (`tttrlib`, `parameter_groups`, `file_formats` with its JSON); `core/support/` holds the cross-cutting helpers (`i18n`, `http`, `decorators`, `labels`, `units`, `expressions`, `common`); and `core/plotting/` holds model-side plot data (`transforms`, the old `plot_transforms`). `cli.py` + `cli_support.py` became the `core/cli/` package — the `csc` entry point is unchanged. The de-facto core API (`data`, `datastore`, `curve`, `base`, `parameter`, `nodes`, `info`) stays at the top level. Dead code left: `core/utils.py` (a vendored Python-2-era unittest backport with zero importers anywhere) is deleted, and `core/parameter_group_registry.py` remains only as a re-export shim because the ndxplorer submodule imports that path. The move also surfaced and fixed a latent bug: the CLI's plugin discovery derived `chisurf/plugins` from `__file__` and silently found nothing from the new location — the registration tests caught it, and the path is now derived correctly. Two import-time debug scripts that dumped PNGs into the working directory on every pytest run (`test/tcspc/test_irf.py`'s pasted tail and the assertion-free `test_irf_truncation.py`) are gone.
 
