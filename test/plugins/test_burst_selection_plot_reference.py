@@ -108,6 +108,13 @@ def test_the_search_reproduces_the_metadata_of_the_frozen_run(models):
     phases = meta.pop("alex_phase_by_file")
     assert [Path(name).name for name in phases] == ["m000.spc", "m001.spc"]
     assert not any(phases.values())
+    # what the run was made with, in full; the frozen run kept no record of it
+    settings = meta.pop("settings")
+    assert settings["burst_detection"] == {
+        "min_photons": 60,
+        "photon_window": 5,
+        "time_window": 0.00015,
+    }
     assert meta == REFERENCE["metadata"]
 
 

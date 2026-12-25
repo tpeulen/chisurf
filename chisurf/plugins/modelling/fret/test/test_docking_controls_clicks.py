@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+import IMP.bff as bff
 import pytest
 from emtk import keys
 
@@ -239,11 +240,15 @@ def test_input_toolbar_and_rigid_body_controls_click_through_real_ui(inputs):
         assert session.output_dir == str(inputs["output_b"])
 
         ui.click("run")
-        assert session.running
-        ui.click("stop")
-        assert session.stop_event.is_set() and session.progress_text == "stopping..."
-        _wait_for(ui, lambda: not session.running, timeout=15)
-        assert not session.running and session.status == "stopped"
+        if hasattr(bff, "dock"):
+            assert session.running
+            ui.click("stop")
+            assert session.stop_event.is_set() and session.progress_text == "stopping..."
+            _wait_for(ui, lambda: not session.running, timeout=15)
+            assert not session.running and session.status == "stopped"
+        else:  # an IMP.bff built without IMP, which the wheel is: the run says what is missing
+            _wait_for(ui, lambda: not session.running, timeout=15)
+            assert "no docking engine" in session.status
 
         receive_structures(app, {"structures": [str(inputs["pdbs"][2])]})
         ui.draw(2)

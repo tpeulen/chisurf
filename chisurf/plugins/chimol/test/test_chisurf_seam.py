@@ -156,8 +156,7 @@ SOFT = {
     # inside a try. The direction was inverted on 2026-08-14: chimol owns
     # `ATOM_DTYPE` and the host re-exports it, so the guarded import is gone
     # entirely and there is nothing left to sever.
-    # Falls back to chimol's own secondary-structure path.
-    "analysis/ss.py",
+    # `analysis/ss.py` used to be here: chimol assigns the secondary structure itself.
     # Attaches ChiSurf's console as the prompt's router when it is importable,
     # and uses chimol's own rule when it is not -- see `chimol/repl.py`. This
     # one was found by moving the CLI out of `hosts/qt/`: it is toolkit-free, so the

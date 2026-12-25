@@ -28,5 +28,4 @@
 # Guarded by test_chisurf_seam.py, which parses the import graph rather than
 # grepping the text -- a docstring explaining that a module no longer imports
 # ChiSurf must not count as importing it.
-analysis/ss.py
 cli.py
