@@ -12,15 +12,14 @@ from pathlib import Path
 from typing import Any, Callable
 
 from chisurf.core.optical_configuration import extract_forster
+from chisurf.core.settings.path_utils import get_path
 
 from .node_types import optical_registry
 
-PRESET_DIR = Path.home() / ".chisurf" / "presets" / "lightpath_optical"
-
 
 def preset_dir() -> Path:
-    """The optical-preset folder Easy Mode reads (resolved at call time, so a test can move HOME)."""
-    return Path.home() / ".chisurf" / "presets" / "lightpath_optical"
+    """The optical-preset folder Easy Mode reads (resolved at call time, so a test can move it)."""
+    return get_path("settings") / "presets" / "lightpath_optical"
 
 
 class ResultTable:
