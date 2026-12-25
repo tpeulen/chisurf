@@ -242,17 +242,24 @@ jobs:
           rm -f "$SENTINEL"
           export CHISURF_SMOKE_TEST=1 CHISURF_SMOKE_SENTINEL="$SENTINEL" CHISURF_SMOKE_DELAY_MS=5000
           # Watchdog: kill a hung app so the job fails fast instead of timing out.
-          ( sleep 180; pkill -f "$PWD/dist/.*python" 2>/dev/null || true ) &
-          WD=$!
-          open -W --stdout "$LOG" --stderr "$LOG" "$APP" || true
-          kill "$WD" 2>/dev/null || true
-          cat "$LOG" || true
-          test -f "$SENTINEL" || {
-            echo "ERROR: ChiSurf.app did not reach startup"
-            tail -n 200 "$HOME"/.chisurf/crash_*.log "$HOME"/.chisurf/logs/*.log || true
-            exit 1
+          watched() {
+            ( sleep 180; pkill -f "$PWD/dist/.*python" || true ) >/dev/null 2>&1 &
+            local wd=$!
+            "$@" || echo "$1 ended with $?"
+            kill "$wd" 2>/dev/null || true
           }
-          echo "macOS .app started OK"
+          watched open -W --stdout "$LOG" --stderr "$LOG" "$APP"
+          cat "$LOG" || true
+          if [ -f "$SENTINEL" ]; then echo "macOS .app started OK"; exit 0; fi
+          echo "ERROR: ChiSurf.app did not reach startup"
+          tail -n 200 "$HOME"/.chisurf/crash_*.log "$HOME"/.chisurf/logs/*.log || true
+          REPORT=$(ls -t "$HOME"/Library/Logs/DiagnosticReports/* 2>/dev/null | head -n1 || true)
+          if [ -n "$REPORT" ]; then echo "--- $REPORT"; head -c 20000 "$REPORT"; echo; fi
+          # Without `open`: tells a refusal of LaunchServices from a program that does not start.
+          echo "--- started directly"
+          watched "$APP/Contents/MacOS/${APP_NAME:-ChiSurf}"
+          if [ -f "$SENTINEL" ]; then echo "The program starts; only its start through open fails."; fi
+          exit 1
         env:
           APP_NAME: ChiSurf
 
