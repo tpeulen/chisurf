@@ -57,6 +57,10 @@ is the worst-case reference, not a model of a real sample.
   distribution with the right mean still spreads distances.
 * **SD R_app/R_DA** is the number to quote. Under ~0.10 is the usual outcome for
   long flexible linkers, and it is why κ² = 2/3 has survived as a convention.
+* **Direction of the ratio.** The tool computes the mean and SD of
+  (κ²/κ²_assumed)^(1/6). This is the factor that takes the apparent distance to the
+  true one, R_DA/R_app, although the label reads R_app/R_DA: a κ² above the assumed
+  value means that the true distance is longer than the apparent one.
 * **δ (deg)** near 0 with large order parameters is the bad case: both dyes
   restricted *and* mutually aligned.
 * Changing **Bins** must not change the reported mean. If it does, the result is

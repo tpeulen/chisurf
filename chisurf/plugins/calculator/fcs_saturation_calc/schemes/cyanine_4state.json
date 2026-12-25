@@ -1,6 +1,6 @@
 {
   "name": "Cyanine 5 (4-state, isomer + triplet)",
-  "description": "Cy5 with both dark channels: trans-cis photo-isomerisation from the excited state (~3 % yield) recovering thermally on a ~1 ms timescale, and a weaker intersystem crossing to a ~5 us triplet. The millisecond isomer relaxation is what makes Cy5's FCS curve power-dependent in the same lag range as diffusion (Widengren & Schwille, J. Phys. Chem. A 104 (2000) 6416). Absorbs around 650 nm - set the excitation wavelength before reading epsilon.",
+  "description": "Cy5 with both dark channels: trans-cis photo-isomerisation from the excited state (~3 % yield) recovering thermally on a ~1 ms timescale, and a weaker intersystem crossing to a ~5 us triplet. In Cy5 the excitation light also drives the isomer back, so at FCS powers it relaxes within microseconds (Widengren & Schwille, J. Phys. Chem. A 104 (2000) 6416). This scheme leaves that out: add sigma3_1 to model it. Absorbs around 650 nm - set the excitation wavelength before reading epsilon.",
   "n_states": 4,
   "state_labels": ["S0", "S1", "P", "T1"],
   "state_names": ["Trans ground state", "Trans excited state", "Cis isomer (dark)", "Triplet state"],

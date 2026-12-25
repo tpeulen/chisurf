@@ -479,13 +479,13 @@ def test_the_optics_values_are_typed_and_reach_the_summary(drv):
     assert edit(drv, "optics_rows", 5, "value", "400")  # D
     s = sat(drv)
     assert (s.w_r_nm, s.w_z_nm, s.D_um2s) == (250.0, 1000.0, 400.0)
-    assert edit(drv, "optics_rows", 2, "value", "100000")  # epsilon
-    assert s.extinction == 100000.0
+    assert edit(drv, "optics_rows", 2, "value", "27000")  # epsilon
+    assert s.extinction == 27000.0
     tab(drv, "FCS curve")
     type_power(drv, "0.05")
-    assert "1.3" in " ".join(
+    assert "1.10" in " ".join(
         v for _l, v in drv.app.panel.info_rows() if "Volume" in _l
-    )  # the guide's 1.33 at 50 uW
+    )  # 1.106: the 1.11 of the guide at 50 uW
 
 
 def test_the_optics_limits_clamp_values_and_inverted_limits_are_refused(drv):
@@ -712,7 +712,7 @@ def operate(drv, step):
         drv.type_into("wavelength_nm", "488")
     elif key == "optics":
         if step["title"].startswith("Step 2"):
-            edit(drv, "optics_rows", 2, "value", "100000")
+            edit(drv, "optics_rows", 2, "value", "27000")
         else:
             edit(drv, "optics_rows", 3, "value", "250")
             edit(drv, "optics_rows", 4, "value", "1000")
@@ -760,7 +760,7 @@ def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_
         "Volume(P)",
         "normalize_fcs",
     ]
-    # the worked example ended where the guide said: 2 mW gives 3.3x the volume of the unsaturated Gaussian
+    # the worked example ended where the guide said: 2 mW gives 2.4x the volume of the unsaturated Gaussian
     assert model(drv).power_mW == 2.0 and model(drv).normalize_fcs
 
 

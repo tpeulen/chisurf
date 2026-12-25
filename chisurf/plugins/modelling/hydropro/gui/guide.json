@@ -8,7 +8,7 @@
     },
     {
       "title": "Start with a sphere you know",
-      "text": "<b>Load example</b> builds a sphere of radius 17 Å from atoms on a lattice and points the tool at a <b>stand-in solver</b> that applies only the Stokes–Einstein law, D = k<sub>B</sub>T/(6πηR). The answer is known: 1.19×10⁻⁶ cm²/s at 20 °C in water. The stand-in is not HYDROPRO; for real structures download the program.",
+      "text": "<b>Load example</b> builds a sphere of radius 17 Å from atoms on a lattice and points the tool at a <b>stand-in solver</b> that applies only the Stokes–Einstein law, D = k<sub>B</sub>T/(6πηR). The answer is known: 1.26×10⁻⁶ cm²/s at 20 °C in water. The example prints 1.27×10⁻⁶, because its atoms fill the volume of a sphere of 16.96 Å. The stand-in is not HYDROPRO; for real structures download the program.",
       "target": {
         "name": "load_example",
         "action": "Load example"

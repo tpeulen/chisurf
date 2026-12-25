@@ -1,8 +1,8 @@
 # Save topology
 
 Writes **frame 0** of a trajectory as a PDB: the atom names come from the
-topology, the coordinates from the trajectory. The coordinates match frame 0
-of the DCD to within 2×10⁻⁶ Å.
+topology, the coordinates from the trajectory. A PDB file holds three decimals,
+so each coordinate is that of frame 0 rounded to 0.001 Å (at most 0.0005 Å off).
 
 ## Files
 
