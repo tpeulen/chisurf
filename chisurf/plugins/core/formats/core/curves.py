@@ -96,9 +96,10 @@ def cut(path: str | pathlib.Path, layout: str = "") -> list[Slice]:
     if layout not in LAYOUTS:
         raise ValueError(f"unknown layout {layout!r}; one of {', '.join(LAYOUTS)}")
     sha = _sha256(path)
-    make = lambda i, label, counts, **kw: Slice(
-        str(path), i, label, np.asarray(counts, float), layout, sha, **kw
-    )  # noqa: E731
+
+    def make(i, label, counts, **kw):
+        return Slice(str(path), i, label, np.asarray(counts, float), layout, sha, **kw)
+
     if layout == "chisurf_vv_vh":
         from chisurf.plugins.core.formats.vv_vh import read_vv_vh
 

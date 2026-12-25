@@ -613,10 +613,10 @@ class SepiaBackend(LaserBackend):
             modes = self.oscillator_modes()
             mode = int(s.get("som_freq_trig_mode") or 0)
             base_hz, label = modes[mode] if 0 <= mode < len(modes) else (0.0, "")
-            bits = lambda name: [
-                bool(int(s.get(name) or 0) >> k & 1)  # noqa: E731
-                for k in range(SEQUENCER_OUTPUTS)
-            ]
+
+            def bits(name):
+                return [bool(int(s.get(name) or 0) >> k & 1) for k in range(SEQUENCER_OUTPUTS)]
+
             osc = OscillatorState(
                 slot=int(s.get("som_slot") or -1),
                 base_hz=float(base_hz),

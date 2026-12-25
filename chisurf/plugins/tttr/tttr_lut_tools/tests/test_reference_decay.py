@@ -192,9 +192,11 @@ def test_a_slow_detector_tail_shows_as_a_lifetime_that_moves_with_the_tail_start
     slow = reference.build_reference_table(
         _counts_slow_irf(0.02 * np.e**1.5, seed=21), DT, PERIOD, 0, N - 344, N, **kwargs
     )
-    drift = lambda t: (
-        max(t["lifetime_by_tail_delay"].values()) - min(t["lifetime_by_tail_delay"].values())
-    )  # noqa: E731
+
+    def drift(t):
+        lifetimes = t["lifetime_by_tail_delay"].values()
+        return max(lifetimes) - min(lifetimes)
+
     assert sorted(clean["lifetime_by_tail_delay"]) == [0.6, 1.1, 1.6]
     assert drift(clean) < 0.03
     assert drift(slow) > 0.1
