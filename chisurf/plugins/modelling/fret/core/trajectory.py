@@ -215,10 +215,8 @@ def compute_efficiencies(
     if atom_pairs.size == 0:
         return np.zeros((traj.n_frames, 0), dtype=np.float32)
 
-    d_nm = md.compute_distances(traj, atom_pairs, periodic=False, opt=True)
-    d_a = d_nm.astype(np.float32, copy=False) * 10.0
-    r0 = float(r0_angstrom)
-    x = d_a / r0
+    distances = md.compute_distances(traj, atom_pairs, periodic=False, opt=True)
+    x = distances.astype(np.float32, copy=False) / float(r0_angstrom)
     return (1.0 / (1.0 + x**6)).astype(np.float32, copy=False)
 
 
@@ -343,6 +341,7 @@ def compute_efficiencies_from_fps_av(
 
 
 def rmsd_matrix(traj: md.Trajectory, atom_selection: str | None = None) -> np.ndarray:
+    """The RMSD of every frame against every other after superposition, in ångströms."""
     if atom_selection:
         atom_indices = require_topology(traj).select(atom_selection)
         if atom_indices.size == 0:
@@ -353,9 +352,7 @@ def rmsd_matrix(traj: md.Trajectory, atom_selection: str | None = None) -> np.nd
     n = traj.n_frames
     out = np.empty((n, n), dtype=np.float32)
     for i in range(n):
-        out[:, i] = (
-            md.rmsd(traj, traj, frame=i, atom_indices=atom_indices).astype(np.float32) * 10.0
-        )
+        out[:, i] = md.rmsd(traj, traj, frame=i, atom_indices=atom_indices)
     return out
 
 
@@ -537,8 +534,7 @@ def compute_efficiencies_per_pair_r0(
     if r0s_angstrom.shape[0] != atom_pairs.shape[0]:
         raise ValueError("r0s must have same length as atom_pairs")
 
-    d_nm = md.compute_distances(traj, atom_pairs, periodic=False, opt=True)
-    d_a = d_nm.astype(np.float32, copy=False) * 10.0
+    distances = md.compute_distances(traj, atom_pairs, periodic=False, opt=True)
     r0 = r0s_angstrom.astype(np.float32, copy=False)
-    x = d_a / r0[None, :]
+    x = distances.astype(np.float32, copy=False) / r0[None, :]
     return (1.0 / (1.0 + x**6)).astype(np.float32, copy=False)

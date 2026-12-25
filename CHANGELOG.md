@@ -32,6 +32,10 @@ Corrected calculations. A result computed before differs by the amount given.
   r_D∞/r₀ is above 1/4, where the negative root (below −1/2) does not exist. The distance
   error was up to twice too large there (0.08 instead of 0.15 for r_D∞ = 0.15,
   r_A∞ = 0.20, r₀ = 0.38), with negative κ² values. Weaker anisotropies are unchanged.
+- **FRET pair selection without the AV backend** (and `rmsd_matrix`): distances and RMSD
+  were ten times too large, from a conversion of nanometres the program no longer uses.
+  Every efficiency was practically zero and the chosen pairs arbitrary. Runs with an
+  `fps.json` and accessible volumes took another path and did not have the error.
 
 ### Added
 
