@@ -50,7 +50,7 @@ one under **Slow reference**, and press **Use selected** each time.
 :name: fig-vv-vh-g-factor
 :width: 100%
 
-After **Load example**. $G$ = 1.202 ± 0.054 (simulated 1.2). Yellow lines: the tail; blue
+After **Load example**. $G$ = 1.202 ± 0.004 (SE; simulated 1.2). Yellow lines: the tail; blue
 lines: the background. The corrected anisotropy of the fast dye lies on zero in the tail.
 ```
 
@@ -72,9 +72,10 @@ With **BG sub** the mean of the region between the blue lines is subtracted from
 channel. Put them where there is no signal. **Shift** moves VH against VV by fractions of a
 channel. **Flip** exchanges the channels of a file that has VH first.
 
-$G$ is the ratio of the summed counts in the tail. The error shown is the scatter of the
-ratio from channel to channel, not the uncertainty of $G$, which is much smaller: in twelve
-repeats of the simulation $G$ was 1.201 ± 0.006.
+$G$ is the ratio of the summed counts in the tail. The column **Error** gives first the
+scatter of the ratio from channel to channel (SD, 0.054 in the example), then the uncertainty of
+$G$ itself (SE, 0.004, from the counted photons; in twelve repeats of the simulation $G$ was
+1.201 ± 0.006).
 
 ## 3. Mixing factors
 

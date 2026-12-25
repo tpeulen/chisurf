@@ -611,19 +611,26 @@ def _curvature_form(engine, **options):
 
 
 def _laplace_log_evidence(engine, cov: np.ndarray) -> float:
-    r"""Return the Laplace evidence at the current parameters, or 0 when undefined.
+    r"""Return the Laplace evidence at the current parameters, NaN when undefined.
 
     ``-chi2/2 + (d/2) ln(2 pi) + (1/2) ln det Sigma``. As a form's mass it makes
-    ``get_log_normalizer()`` the evidence, which marginalising leaves unchanged.
+    ``get_log_normalizer()`` the evidence, which marginalising leaves unchanged; a
+    NaN mass leaves the means and covariances as they are. (0 would be the best
+    evidence any model with residuals can have.)
     """
     try:
         chi2 = float((np.asarray(engine.model.weighted_residuals, dtype=np.float64) ** 2).sum())
-        sign, logdet = np.linalg.slogdet(cov)
-        if sign <= 0 or not np.isfinite(logdet):
-            return 0.0
-        return -0.5 * chi2 + 0.5 * (cov.shape[0] * math.log(2.0 * math.pi) + logdet)
-    except Exception:
-        return 0.0
+    except Exception as e:
+        cs.logging.warning(f"{engine.method} engine: no evidence, the residuals failed ({e})")
+        return float("nan")
+    sign, logdet = np.linalg.slogdet(cov)
+    if sign <= 0 or not np.isfinite(logdet) or not np.isfinite(chi2):
+        cs.logging.warning(
+            f"{engine.method} engine: no evidence, the "
+            + ("covariance is singular" if np.isfinite(chi2) else "residuals are not finite")
+        )
+        return float("nan")
+    return -0.5 * chi2 + 0.5 * (cov.shape[0] * math.log(2.0 * math.pi) + logdet)
 
 
 class LaplaceEngine(PosteriorEngine):
@@ -718,7 +725,7 @@ class LaplaceEngine(PosteriorEngine):
                         names=key, mean=mean, covariance=sub, method=self.method
                     )
 
-                self._log_evidence = self._laplace_evidence(cov)
+                self._log_evidence = _laplace_log_evidence(self, cov)
         finally:
             self._restore_evidence(restore)
         self._ran = True
@@ -873,21 +880,6 @@ class LaplaceEngine(PosteriorEngine):
             -0.5 * chi2 + 0.5 * (d * math.log(2.0 * math.pi) + logdet) if sign > 0 else float("nan")
         )
         return None
-
-    def _laplace_evidence(self, cov: np.ndarray) -> float:
-        r"""Return the Laplace approximation to :math:`\ln p(D)`.
-
-        ``-chi2/2 + (d/2)ln(2 pi) + (1/2)ln det Sigma`` at the optimum.
-        """
-        try:
-            chi2 = float((np.asarray(self.model.weighted_residuals, dtype=np.float64) ** 2).sum())
-            d = cov.shape[0]
-            sign, logdet = np.linalg.slogdet(cov)
-            if sign <= 0 or not np.isfinite(logdet):
-                return float("nan")
-            return -0.5 * chi2 + 0.5 * (d * math.log(2.0 * math.pi) + logdet)
-        except Exception:
-            return float("nan")
 
 
 class GaussianEngine(PosteriorEngine):

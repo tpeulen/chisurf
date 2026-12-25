@@ -149,7 +149,7 @@ Total registered parameters: **179**.
 | `rh_min` | Lower bound of the hydrodynamic-radius axis. |  |
 | `rics.aT` | Triplet/blinking fraction a_T (0–1). | RICS, triplet, blinking, fraction |
 | `rics.D` | Diffusion coefficient D in µm²/s. | RICS, diffusion, mobility |
-| `rics.frame_dur` | Frame time t_frame in ms. Converts a frame lag Delta into a lag time via tau = \|xi*t_pixel + psi*t_line + Delta*t_frame\|, so it scales every diffusion coefficient derived from frame lags (STICS/TICS/iMSD). | RICS, ICS, STICS, frame time, scan timing |
+| `rics.frame_dur` | Frame time t_frame in ms. Converts a frame lag Delta into a lag time via tau = \|xi*t_pixel + psi*t_line - Delta*t_frame\|, so it scales every diffusion coefficient derived from frame lags (STICS/TICS/iMSD). | RICS, ICS, STICS, frame time, scan timing |
 | `rics.line_dur` | Time between successive scanned lines in milliseconds. | RICS, imaging, timing, line scan |
 | `rics.n` | Average number of fluorescent molecules in the observation volume N. RICS/ICS amplitude G(0) is proportional to 1/N. | RICS, ICS, number of molecules, concentration |
 | `rics.offset` | Additive offset of the correlation function. | RICS, baseline, correlation |

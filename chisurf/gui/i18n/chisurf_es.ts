@@ -77684,7 +77684,7 @@ Lifetime τ: Poisson log-linear tail fit ({detail})</source>
         </message>
         <message>
             <source>Uncertainty / standard deviation from calibration.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Uncheck selected rows</source>
@@ -79794,6 +79794,10 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>up</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Uncertainty from the calibration. For G first the scatter of VV/VH between the channels (SD), then the uncertainty of G itself (SE).</source>
             <translation type="unfinished" />
         </message>
     </context>

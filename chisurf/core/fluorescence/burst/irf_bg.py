@@ -71,7 +71,8 @@ class DetectorIrfBackground:
     name : str
         Detector name.
     background_khz : float
-        Background count rate (kHz) from the non-burst interphoton-time tail fit.
+        Background count rate (kHz) from the non-burst interphoton-time tail fit; NaN
+        when there are too few photons for one.
     irf : numpy.ndarray
         Scatter-derived IRF: the non-burst micro-time histogram with the flat
         dark-count floor subtracted, clipped at zero and normalised to unit sum.
@@ -621,7 +622,7 @@ def extract_irf_background(
                 tail_range_ms=window,
             )
         else:
-            bg_khz = 0.0
+            bg_khz = float("nan")
 
         results[name] = DetectorIrfBackground(
             name=name,

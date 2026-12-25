@@ -19,6 +19,7 @@ from typing import Any, Mapping, MutableMapping, Optional, Sequence, Tuple
 
 import numpy as np
 
+import chisurf.logging
 from chisurf.plugins.quenching_estimator.core.av import av_defaults as _av_defaults
 from chisurf.plugins.quenching_estimator.core.dye_diffusion import (
     DonorDecay,
@@ -701,6 +702,11 @@ _TIME_RESOLVED_RESIDENCE_KEYS = (
 )
 
 
+def defined(value: Optional[float]) -> Optional[float]:
+    """*value*, or ``None`` for NaN: what a file or a browser gets for an undefined number."""
+    return None if value is None or np.isnan(value) else value
+
+
 @dataclass
 class DecaySimulationResult:
     """Container for a single QuEst decay simulation."""
@@ -721,9 +727,11 @@ class DecaySimulationResult:
     av_points: Optional[np.ndarray] = None
     acv_points: Optional[np.ndarray] = None
     job_id: Optional[str] = None
+    #: Mean arrival time of the emitted photons (ns); NaN when no photon was emitted.
     lifetime_donor: Optional[float] = None
     av_volume: Optional[float] = None
     contact_volume: Optional[float] = None
+    #: Contact over free volume; NaN when the dye is in contact everywhere.
     contact_to_free_ratio: Optional[float] = None
     aa_residence: Optional[list[dict[str, Any]]] = None
     #: ``"walk"``, ``"equilibrium"`` or ``"pde"`` (``core/ensembles.py``).
@@ -1190,11 +1198,14 @@ def simulate_project(
             return float(obj)
         return obj
 
-    try:
-        dts, phs = model.photon_trace
-        lifetime_donor = float(np.mean(dts[phs == 1])) if np.sum(phs) > 0 else 0.0
-    except Exception:
-        lifetime_donor = 0.0
+    dts, phs = model.photon_trace
+    emitted = dts[phs == 1]
+    lifetime_donor = float(np.mean(emitted)) if len(emitted) else float("nan")
+    if not len(emitted):
+        chisurf.logging.warning(
+            f"{job_name}: none of the {len(phs)} simulated excitations emitted a photon, so there "
+            "is no lifetime"
+        )
 
     ensemble_lifetimes = (
         None if model.ensemble_lifetimes is None else model.ensemble_lifetimes.as_dict()
@@ -1219,7 +1230,9 @@ def simulate_project(
     contact_volume = float(len(full_acv_points)) * dg3 if full_acv_points is not None else None
     if av_volume is not None and contact_volume is not None:
         free_av_volume = av_volume - contact_volume
-        contact_to_free_ratio = contact_volume / free_av_volume if free_av_volume > 0.0 else 0.0
+        contact_to_free_ratio = (
+            contact_volume / free_av_volume if free_av_volume > 0.0 else float("nan")
+        )
     else:
         contact_to_free_ratio = None
 
@@ -1281,10 +1294,10 @@ def simulate_project(
             "acv_points": None
             if acv_points is None
             else (acv_points.tolist() if hasattr(acv_points, "tolist") else list(acv_points)),
-            "lifetime_donor": lifetime_donor,
+            "lifetime_donor": defined(lifetime_donor),
             "av_volume": av_volume,
             "contact_volume": contact_volume,
-            "contact_to_free_ratio": contact_to_free_ratio,
+            "contact_to_free_ratio": defined(contact_to_free_ratio),
             "aa_residence": aa_residence,
             "ensemble": model.ensemble,
             "tau_x": tau_x,

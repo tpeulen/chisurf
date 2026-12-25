@@ -52,3 +52,13 @@ def test_a_table_from_a_container_starts_with_its_stored_rates(monkeypatch):
     assert (model.background_dd, model.background_da, model.background_aa) == pytest.approx(
         (1.79, 0.69, 0.43)
     )
+
+
+def test_a_rate_without_an_estimate_is_reported_and_leaves_the_channel():
+    columns = {"Duration (ms)": np.array([1.0, 2.0])}
+    (dd, da, _aa), missing = _core.subtract_background(
+        [np.array([10.0, 10.0]), np.array([10.0, 10.0]), None], (float("nan"), 1.0, 0.0), columns
+    )
+    np.testing.assert_allclose(dd, [10.0, 10.0])  # NaN counts were every burst before
+    np.testing.assert_allclose(da, [9.0, 8.0])
+    assert missing == ["Bg_G|G"]

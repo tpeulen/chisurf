@@ -103,10 +103,22 @@ Corrected calculations. A result computed before differs by the amount given.
   Simulator): photons emitted after the laser period are counted in the next one. They were
   left out, so a periodic fit of the example gave 3.30 and 2.08 ns for 3.6 and 2.2 ns; it
   now gives 3.54 and 2.15 ns. The stored example files are written again.
-- **Iso-UNRES potential** (Monte Carlo of proteins, potential energy of trajectories): the
-  energy is converted from kcal/mol to kT by division by 0.593; it was multiplied. Energies
-  are 2.84 times larger. In a Monte Carlo run with the default weight 1 the term weighs
-  that much more against the other terms; a weight of 0.35 gives the former balance.
+- **Iso-UNRES potential** (Monte Carlo of proteins, potential energy of trajectories). Four
+  errors, all in one direction: the term was far too weak.
+  - One half of the table held the standard deviations of the energies. Leu before Ile in the
+    sequence attracted with 0.01 kcal/mol, Ile before Leu with 1.58. The table is symmetric now.
+  - Like charges (15 pairs with a negative energy, among them Glu-Glu, Asp-Glu and Arg-Lys) had
+    a narrow well of up to −1.5 kcal/mol; they repel at every distance, as in UNRES.
+  - The last residue of the structure was left out.
+  - The energy is converted from kcal/mol to kT by division by 0.593; it was multiplied.
+
+  Over 90 frames of the T4 lysozyme example the mean is −298 kT; five of its frames score
+  −622, −66, −236, −228 and −235 instead of −128, 62, 1, 5 and 3. In a Monte Carlo run the
+  term now holds the side chains together; check the weight of runs that used it.
+- **Miyazawa-Jernigan potential.** The table was in the order Ala, Cys, Asp ... and read in the
+  order Cys, Met, Phe ..., so each pair scored with the energy of another one (Cys-Cys −2.72,
+  that of Ala-Ala, instead of −5.44). T4 lysozyme frames score −1121 instead of −910 on
+  average. A table of your own must be in the order given in `POTENTIAL_FILES.md`.
 - **H2MM, unmeasured rates.** A rate out of a state is listed as a bound when it predicts
   less than one event in the time spent in that state, not in all bursts. For a state with
   4 % occupancy the bound is 25 times higher (7 instead of 0.25 1/s in the DNA example).
@@ -129,8 +141,38 @@ Corrected calculations. A result computed before differs by the amount given.
   isomer back, with 0.04 of the absorption of the trans form. About 40 % of the molecules are in the
   isomer at low FCS powers instead of 97 %, and the predicted G(0) at 0.05 mW and 640 nm is 2.5
   instead of 270 times the unsaturated one.
-- **κ² from anisotropies (`AnisotropyToKappaModel`)** takes the positive order parameter for a donor
-  with r∞/r0 above 1/4. κ² came out negative there, or not at all (r∞ = 0.1 for both dyes).
+- **κ² from anisotropies (`AnisotropyToKappaModel`)** is the mean over all directions of the
+  donor-acceptor vector, ⟨κ²⟩ = ⅔ (1 + S_D S_A S_δ / 5), always between 0.6 and 0.8. The model placed
+  both cone axes on that vector, whatever the angle between them, and gave values from −2.5 to 9.
+  Contradictory anisotropies give NaN; the value read as 0.
+- **FRET calculator, plots.** p(R), p(k) and p(τ) are probability densities. The curves showed the
+  weight of each sampled distance, so the maximum of p(k) was at the rate of the mean distance
+  (0.32 1/ns in the example; the density has it at 0.19 1/ns). The numbers in the fields are unchanged.
+- **Image correlation and pair correlation: error bars.** The standard error over the frame pairs
+  (ICS) and over the time segments (pCF) divides by n − 1. Error bars grow by 41 % for two, 15 % for
+  four, 7 % for eight (the default number of pCF segments) and 1 % for fifty; χ²r falls by the
+  square of that.
+- **ALEX Suite, Simple mode: donor lifetime.** Accurate FRET assumed a donor lifetime of 4.0 ns
+  for every sample. It now takes the median of the donor-only bursts and reports it. This matters
+  with a single FRET population, where γ comes from the lifetimes: for a simulated donor of
+  2.8 ns (true γ 0.65, E 0.50) γ was 0.27 and E 0.70; now they are 0.66 and 0.49. With two or more
+  populations γ comes from the intensities and does not change. Without burst lifetimes, or with
+  fewer than 20 donor-only bursts, the intensities alone are used. What the calibration could not
+  determine is listed too.
+- **Undefined results are NaN with a message, no longer a number that looks valid:**
+  - the log evidence of a fit with a singular covariance or failed residuals (was 0, better than
+    any model with residuals);
+  - a background rate that cannot be estimated (was 0 kHz). The burst search then uses the rate of
+    the whole stream, averages leave the file out, corrections name the channel, an MFD fit stops.
+    A tail fit that does not converge gives no rate; it gave the inverse of the mean interval;
+  - the background factor of an FCS amplitude when the background is not below the count rate (was
+    1, no correction);
+  - the mean lifetime of a quenching simulation without an emitted photon (was 0 ns), and its
+    ratio of contact to free volume without a free volume (was 0).
+- **PDA: α, α_A, γ and δ** are computed from the present parameters whenever they are read. A failed
+  model update left the values of earlier parameters.
+- **FRET lines: a Gaussian distance with a width below the axis step** (about 1 Å) is a single
+  distance; E at 50 Å is 0.559, was 0.585. With a width of 0 the result was NaN. Needs IMP.bff 0.15.0a2.
 
 ### Added
 

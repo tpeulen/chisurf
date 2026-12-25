@@ -391,7 +391,7 @@ for panel in hub.tools:
     for _ in range(2):
         hub.draw(RecordingPainter(), 0, 0, 1200, 800)
     assert panel['role'] not in hub.errors, (panel['role'], hub.errors[panel['role']])
-bad = sorted(m for m in sys.modules if m == 'chisurf.gui' or m.startswith('chisurf.gui.'))
+bad = sorted(m for m in list(sys.modules) if m == 'chisurf.gui' or m.startswith('chisurf.gui.'))
 assert not bad, 'chisurf.gui imported: ' + ', '.join(bad[:5])
 hub.close()
 print('QT-FREE OK')

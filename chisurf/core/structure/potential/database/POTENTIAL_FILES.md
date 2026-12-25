@@ -13,6 +13,10 @@ This directory contains potential energy functions used for protein structure ca
 | `hb.npy` | Hydrogen bond potential matrix | HPotentialWidget (H-Bond) | (4, 800) | ✅ Active |
 | `rama_ala_pro_gly.npy` | Ramachandran plot data for Ala, Pro, Gly | RamachandranWidget | (5, 129600) | ✅ Active |
 
+The rows and columns of `unres.npy` and `mj.npy` are residue types in the order of
+`chisurf.core.structure.protein.res2id`: Cys Met Phe Ile Leu Val Trp Tyr Ala Gly Thr Ser Gln Asn
+Glu Asp His Arg Lys Pro. Both tables are symmetric.
+
 ### Additional Files (Not Currently Used)
 
 | File | Description | Status | Notes |
@@ -24,11 +28,13 @@ This directory contains potential energy functions used for protein structure ca
 | File | Description | Format | Size | Status |
 |------|-------------|--------|------|--------|
 | `hb.csv` | H-bond potential source data | CSV | 32KB | ✅ Available |
-| `mj.csv` | Miyazawa-Jernigan source data | CSV | 3.2KB | ✅ Available |
+| `mj.csv` | `mj.npy` as text | CSV | 3.2KB | ✅ Available |
 | `rama_ala_pro_gly.csv` | Ramachandran plot source data | CSV | 7.1MB | ✅ Available |
 | `mj.gnumeric` | MJ potential in Gnumeric format | Gnumeric | 5.6KB | ✅ Available |
-| `unres_1996.xlsx` | UNRES 1996 data in Excel format | Excel | 14KB | ✅ Available |
-| `cont-eng.dat` | Contact energy data | DAT | 2.5KB | ✅ Available |
+| `centroid_interaction.csv` | UNRES pair energies in kcal/mol (Liwo et al. 1997, GBV): diagonal and lower triangle; the upper triangle and row 21 are their standard deviations | CSV | 2.1KB | ✅ Available |
+| `centroid_shapes.csv` | UNRES sigma (column 0) and r0 (column 2) in Å; `unres.npy` is made from both files by `build_tools/dev_utils/make_unres_lookup.py` | CSV | 1.5KB | ✅ Available |
+| `unres_1996.xlsx` | The same two tables in Excel format | Excel | 14KB | ✅ Available |
+| `cont-eng.dat` | Miyazawa-Jernigan (1996) contact energies with residue names, the source of `mj.npy` (AAindex MIYS960101) | DAT | 2.5KB | ✅ Available |
 
 > **Note**: Unused potential files are documented in `UNUSED_FILES.md` with regeneration instructions.
 

@@ -328,3 +328,46 @@ def test_marginal_serialises_to_plain_types():
     json.dumps(payload)
     assert payload["method"] == "laplace"
     assert payload["name"] == m.name
+
+
+class _Failing:
+    @property
+    def weighted_residuals(self):
+        raise RuntimeError("no data")
+
+
+@pytest.mark.parametrize("case", ["singular", "nan residuals", "failing residuals"])
+def test_an_undefined_evidence_is_nan(case):
+    """It was 0.0, better than any model with residuals: that one is about -chi2 / 2."""
+    from types import SimpleNamespace
+
+    model = SimpleNamespace(weighted_residuals=np.ones(10))
+    covariance = np.diag([0.1, 0.2])
+    if case == "singular":
+        covariance = np.zeros((2, 2))
+    elif case == "nan residuals":
+        model = SimpleNamespace(weighted_residuals=np.full(10, np.nan))
+    else:
+        model = _Failing()
+    engine = SimpleNamespace(method="laplace", model=model)
+    assert np.isnan(E._laplace_log_evidence(engine, covariance))
+
+
+def test_the_laplace_evidence_is_the_gaussian_integral():
+    from types import SimpleNamespace
+
+    model = SimpleNamespace(weighted_residuals=np.ones(10))
+    engine = SimpleNamespace(method="laplace", model=model)
+    expected = -5.0 + np.log(2 * np.pi) + 0.5 * np.log(0.1 * 0.2)
+    assert E._laplace_log_evidence(engine, np.diag([0.1, 0.2])) == pytest.approx(expected)
+
+
+def test_a_form_without_evidence_keeps_its_moments():
+    import IMP.bff
+
+    form = IMP.bff.InferenceCanonicalForm.from_moments(
+        ["a", "b"], np.array([1.0, 2.0]), np.array([0.1, 0.0, 0.0, 0.2]), float("nan")
+    )
+    assert np.isnan(form.get_log_normalizer())
+    np.testing.assert_allclose(form.get_mean(), [1.0, 2.0])
+    np.testing.assert_allclose(form.marginal(["b"]).get_covariance(), [0.2])

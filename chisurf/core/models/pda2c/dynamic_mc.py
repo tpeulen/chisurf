@@ -392,23 +392,15 @@ class Pda2cDynamicNStateModel(Pda2cModelMixin, ModelCurve):
         prob_spectrum[0::2] = weights
         prob_spectrum[1::2] = centers
 
-        try:
-            self.nuisance.update_correction_factors()
-        except Exception:
-            pass
-
         self.pda.background_ch1 = self.nuisance.BG
         self.pda.background_ch2 = self.nuisance.BR
         self.pda.set_probability_spectrum_ch1(prob_spectrum.tolist())
 
         s1s2_model = np.asarray(self.pda.s1s2, dtype=float)
-        try:
-            shp = (getattr(self.fit.data, "pda", None) or {}).get("shape")
-            if shp is not None and len(shp) == 2:
-                ny, nx = int(shp[0]), int(shp[1])
-                s1s2_model = s1s2_model[:ny, :nx]
-        except Exception:
-            pass
+        shp = (getattr(self.fit.data, "pda", None) or {}).get("shape")
+        if shp is not None and len(shp) == 2:
+            ny, nx = int(shp[0]), int(shp[1])
+            s1s2_model = s1s2_model[:ny, :nx]
 
         y = s1s2_model.ravel(order="C")
         total_data = float(np.sum(self.fit.data.y))

@@ -69330,7 +69330,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Uncertainty / standard deviation from calibration.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Untick the selected rows (else the right-clicked one).</source>
@@ -85088,6 +85088,10 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Select a table or curve in Datasets.</source>
             <translation>Choisir un tableau ou une courbe dans Jeux de données.</translation>
+        </message>
+        <message>
+            <source>Uncertainty from the calibration. For G first the scatter of VV/VH between the channels (SD), then the uncertainty of G itself (SE).</source>
+            <translation>Incertitude issue de l'étalonnage. Pour G, d'abord la dispersion de VV/VH entre les canaux (SD), puis l'incertitude de G lui-même (SE).</translation>
         </message>
     </context>
     <context>

@@ -187,7 +187,7 @@ class AccurateFretViewModel:
         rates = [getattr(self, attr) for _constant, attr in BACKGROUND_FIELDS]
         out, missing = _core.subtract_background(channels, rates, self._columns)
         note = (
-            f" No burst duration in this table: {', '.join(missing)} not subtracted."
+            f" No burst duration or no finite rate: {', '.join(missing)} not subtracted."
             if missing
             else ""
         )

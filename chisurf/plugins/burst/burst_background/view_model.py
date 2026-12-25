@@ -333,7 +333,7 @@ class BackgroundViewModel:
                 for name, dt_ms in per_detector.items()
             }
             self.diagnostics[path] = diags
-            self.backgrounds[path] = {n: float(d.rate_khz) for n, d in diags.items()}
+            self.backgrounds[path] = {n: d.estimate_khz for n, d in diags.items()}
         window = self.fit_range()
         self._result_settings = {
             **copy.deepcopy(self._interphoton_settings),
@@ -352,10 +352,8 @@ class BackgroundViewModel:
             f"{len({n for b in self.backgrounds.values() for n in b})} detector(s) "
             f"estimated; {where}."
         )
-        # A window that misses a detector's data entirely yields a rate of
-        # exactly zero, and zero background is not a measurement -- it is a
-        # missing one, and it propagates silently into every corrected
-        # efficiency downstream. Say so where the estimate is read.
+        # A window that misses a detector's data has no rate (nan in the table).
+        # Say why where the estimate is read.
         starved = sorted(self._underdetermined())
         if starved:
             self.status += (
@@ -363,8 +361,8 @@ class BackgroundViewModel:
                 f"\u2014 widen it or lower 'Min. counts per bin'."
             )
 
-    #: Fewer tail bins than this cannot constrain an amplitude and a rate; the
-    #: fit returns a number either way, which is what makes it worth naming.
+    #: Fewer tail bins than this cannot constrain an amplitude and a rate: two
+    #: bins still give a number, which is what makes it worth naming.
     MIN_TAIL_BINS = 3
 
     def _underdetermined(self) -> set[str]:
@@ -504,9 +502,7 @@ class BackgroundViewModel:
                     rates = store_from_arrays(
                         {
                             "Detector": np.array(names, dtype=object),
-                            "Rate": np.array(
-                                [float(diags[n].rate_khz) for n in names], dtype=float
-                            ),
+                            "Rate": np.array([diags[n].estimate_khz for n in names], dtype=float),
                             "Amplitude": np.array(
                                 [float(diags[n].amplitude) for n in names], dtype=float
                             ),
@@ -632,7 +628,8 @@ class BackgroundViewModel:
         agg: dict[str, list] = {}
         for det_diags in self.diagnostics.values():
             for det, diag in det_diags.items():
-                agg.setdefault(det, []).append(float(diag.rate_khz))
+                if np.isfinite(diag.estimate_khz):
+                    agg.setdefault(det, []).append(diag.estimate_khz)
         return [
             {"detector": det, "rate": float(np.mean(rates)), "color": det_color(det)}
             for det, rates in agg.items()

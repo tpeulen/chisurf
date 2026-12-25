@@ -513,7 +513,6 @@ def apply_accurate_corrections(
     if fix:
         for parameter in _nuisance_parameters(n, list(values)):
             parameter.fixed = True
-    n.update_correction_factors()
 
 
 def _nuisance_parameters(nuisance, names: Sequence[str]):

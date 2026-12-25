@@ -203,8 +203,9 @@ class IrfBackgroundViewModel:
                     },
                 )
                 slot["irf_raw"] = slot["irf_raw"] + det.irf_raw
-                slot["bg_sum"] += det.background_khz
-                slot["bg_n"] += 1
+                if np.isfinite(det.background_khz):  # a file without an estimate does not count
+                    slot["bg_sum"] += det.background_khz
+                    slot["bg_n"] += 1
                 slot["n_bg"] += det.n_background_photons
                 slot["n_burst"] += det.n_burst_photons
             for name, pat in perm.items():
@@ -235,7 +236,7 @@ class IrfBackgroundViewModel:
             else:
                 slot["irf"] = np.zeros_like(slot["irf_raw"])
                 slot["prompt_ns"] = 0.0
-            slot["background_khz"] = slot["bg_sum"] / slot["bg_n"] if slot["bg_n"] else 0.0
+            slot["background_khz"] = slot["bg_sum"] / slot["bg_n"] if slot["bg_n"] else float("nan")
 
         if callable(cancel_check):
             cancel_check()
@@ -260,7 +261,7 @@ class IrfBackgroundViewModel:
             rows.append(
                 {
                     "detector": name,
-                    "background_khz": float(slot.get("background_khz", 0.0)),
+                    "background_khz": float(slot.get("background_khz", float("nan"))),
                     "prompt_ns": float(slot.get("prompt_ns", 0.0)),
                     "n_bg": int(slot.get("n_bg", 0)),
                     "n_burst": int(slot.get("n_burst", 0)),

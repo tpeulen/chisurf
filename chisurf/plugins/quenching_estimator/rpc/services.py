@@ -89,7 +89,7 @@ def simulation_payload(result: Any) -> dict[str, Any]:
         "donor_counts": result.donor_counts.tolist(),
         "fret_counts": _list(result.fret_counts),
         "quantum_yield_donor": result.quantum_yield_donor,
-        "lifetime_donor": getattr(result, "lifetime_donor", 0.0),
+        "lifetime_donor": _finite(result.lifetime_donor),
         "quantum_yield_fret": result.quantum_yield_fret,
         "collisions_fraction": result.collisions_fraction,
         "fret_efficiency": result.fret_efficiency,
@@ -103,7 +103,7 @@ def simulation_payload(result: Any) -> dict[str, Any]:
         "acv_points": _list(result.acv_points),
         "av_volume": result.av_volume,
         "contact_volume": result.contact_volume,
-        "contact_to_free_ratio": result.contact_to_free_ratio,
+        "contact_to_free_ratio": _finite(result.contact_to_free_ratio),
         "aa_residence": getattr(result, "aa_residence", []),
     }
 

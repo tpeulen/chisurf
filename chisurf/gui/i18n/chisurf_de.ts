@@ -69192,7 +69192,7 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Uncertainty / standard deviation from calibration.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Untick the selected rows (else the right-clicked one).</source>
@@ -84950,6 +84950,10 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Select a table or curve in Datasets.</source>
             <translation>Tabelle oder Kurve unter Datensätze wählen.</translation>
+        </message>
+        <message>
+            <source>Uncertainty from the calibration. For G first the scatter of VV/VH between the channels (SD), then the uncertainty of G itself (SE).</source>
+            <translation>Unsicherheit aus der Kalibrierung. Bei G zuerst die Streuung von VV/VH zwischen den Kanälen (SD), dann die Unsicherheit von G selbst (SE).</translation>
         </message>
     </context>
     <context>

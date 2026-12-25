@@ -6,6 +6,7 @@ a measurement of 3.6 kcps read "4.00 kcps", and a user who typed the background 
 """
 
 import numpy as np
+import pytest
 
 from chisurf.core.fluorescence.burst.tttrlib_search import estimate_background_cps
 
@@ -138,3 +139,20 @@ def test_cusum_reads_the_selecting_detectors_and_their_background(monkeypatch):
         1,
     }  # full-stream indices of detector photons
     assert found.max() < len(tttr)
+
+
+def test_without_an_estimate_the_rate_is_nan():
+    """It was 0: "no background", which every correction and burst search then used."""
+    from chisurf.core.fluorescence.burst import background
+    from chisurf.plugins.burst.alex_suite.api.auto import tail_background_cps
+
+    rate = background.estimate_background_from_interphoton_times
+    assert np.isnan(rate(np.empty(0)))
+    assert np.isnan(rate(np.array([0.5])))  # one interval: one populated bin
+    gaps = np.random.default_rng(1).exponential(1.0, 20_000)
+    assert np.isnan(rate(gaps, tail_range_ms=(500.0, 600.0)))  # a window behind the data
+    assert rate(gaps) == pytest.approx(1.0, rel=0.05)
+    assert np.isnan(background.interphoton_time_diagnostics(np.empty(0)).estimate_khz)
+    few = _TTTR(np.arange(5) * 1e-5)  # no gap between bursts
+    assert np.isnan(estimate_background_cps(few))
+    assert np.isnan(tail_background_cps(few))

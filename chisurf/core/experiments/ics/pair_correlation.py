@@ -644,7 +644,7 @@ def pcf_from_kymograph(
     mean = raw.mean(axis=0)
     # A single segment has no scatter; report zero rather than a NaN that would
     # silently disable every weighted fit downstream.
-    sem = raw.std(axis=0) / np.sqrt(float(n_seg)) if n_seg > 1 else np.zeros_like(mean)
+    sem = raw.std(axis=0, ddof=1) / np.sqrt(n_seg) if n_seg > 1 else np.zeros_like(mean)
 
     bins = log_lag_bins(lag_cap, n_linear=n_linear, per_octave=per_octave)
     tau = np.asarray([0.5 * (a + b - 1) * dt for a, b in bins], dtype=float)

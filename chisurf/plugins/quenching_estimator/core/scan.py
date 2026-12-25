@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterator, Mapping, MutableMapping, Optional, Tuple
 
 from chisurf.core.support.insertion_code import site_residue
+from chisurf.plugins.quenching_estimator.core.simulation import defined
 
 __all__ = [
     "MIN_QUENCHED_FRACTION",
@@ -182,12 +183,12 @@ def simulate_site(
         "residue_name": position.get("residue_name", ""),
         "atom": site["attachment"]["atom"],
         "status": "success",
-        "lifetime": getattr(result, "lifetime_donor", 0.0),
+        "lifetime": defined(result.lifetime_donor),
         "quantum_yield": result.quantum_yield_donor,
         "contact_fraction": result.collisions_fraction,
         "av_volume": getattr(result, "av_volume", None),
         "contact_volume": getattr(result, "contact_volume", None),
-        "contact_to_free_ratio": getattr(result, "contact_to_free_ratio", None),
+        "contact_to_free_ratio": defined(getattr(result, "contact_to_free_ratio", None)),
         "dominant_quencher": dominant["residue_name"] if dominant else None,
         "dominant_quencher_fraction": dominant["quench_rate_fraction"] if dominant else None,
         "quenchers": quenchers,

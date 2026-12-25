@@ -361,15 +361,6 @@ class Pda2cGaussianDistanceModel(Pda2cModelMixin, ModelCurve):
         QYD_val = float(QYD)
         QYA_val = float(QYA)
 
-        # Derived MFD correction factors (alpha, alpha_A, gamma, delta),
-        # computed from the detector-efficiency / crosstalk / excitation
-        # description and stored as fixed, read-only outputs on the nuisance
-        # group (similar to CPM in FCS widgets).
-        try:
-            n.update_correction_factors()
-        except Exception:
-            pass
-
         # DA species: donor excitation weight ExDG·(1-E), acceptor excitation
         # weight ExDG·E + ExAG (direct acceptor excitation). Quantum yields
         # scale the donor/acceptor emission independently.
@@ -451,14 +442,13 @@ class Pda2cGaussianDistanceModel(Pda2cModelMixin, ModelCurve):
         self.pda.set_probability_spectrum_ch1(prob_spectrum.tolist())
 
         s1s2_model = np.asarray(self.pda.s1s2, dtype=float)
-        try:
-            pda_meta = getattr(self.fit.data, "pda", None) or {}
-            shp = pda_meta.get("shape")
-            if shp is not None and len(shp) == 2:
-                ny, nx = int(shp[0]), int(shp[1])
-                s1s2_model = s1s2_model[:ny, :nx]
-        except Exception:
-            pass
+        # Not caught: a model of another shape than the data would be compared photon
+        # count by photon count with the wrong ones.
+        pda_meta = getattr(self.fit.data, "pda", None) or {}
+        shp = pda_meta.get("shape")
+        if shp is not None and len(shp) == 2:
+            ny, nx = int(shp[0]), int(shp[1])
+            s1s2_model = s1s2_model[:ny, :nx]
 
         y = s1s2_model.ravel(order="C")
 

@@ -423,7 +423,7 @@ class BurstBackgroundGui:
                 im.table_next_column()
                 im.text(str(r.get("detector", "")))
                 im.table_next_column()
-                rate = r.get("rate_khz", 0.0)
+                rate = r.get("rate_khz", "")
                 im.text(f"{rate:.3f}" if isinstance(rate, (float, np.floating)) else str(rate))
             im.end_table()
 

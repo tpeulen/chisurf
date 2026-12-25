@@ -6,7 +6,7 @@ HomoFRET links the anisotropy migration time and the rotational correlation time
 
 ## Plots
 
-The distance distribution and the induced rate (HeteroFRET) or anisotropy-time (HomoFRET) distribution redraw with every edit. The selected distribution is solid, the other one dashed. Drag a plot to pan it, scroll to zoom.
+The distance distribution and the induced rate (HeteroFRET) or anisotropy-time (HomoFRET) distribution redraw with every edit. All are probability densities (the area under a curve is a probability). The selected distribution is solid, the other one dashed. Drag a plot to pan it, scroll to zoom.
 
 ## Editing fields
 

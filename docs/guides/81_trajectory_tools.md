@@ -203,7 +203,7 @@ On the example at stride 10 (90 frames), the radius of gyration is 16.0 Å
 (15.1–17.3 Å), H-Bond scores 4.2 on average (−56.6 to 78.8; the column is
 the summed pair energy of the hb.npy table, not a count of H-bonds),
 Ramachandran scores 160 residues at −468 on average (about −2.9 per residue),
-and Miyazawa-Jernigan averages −910. H-Bond, the two contact potentials,
+Miyazawa-Jernigan averages −1121 and Iso-UNRES −298. H-Bond, the two contact potentials,
 Go-Potential and Ramachandran all score the first frame (the starting
 structure) lowest. `FrameNbr` is 1-based: at stride 10 the rows are 1, 11, 21,
 …, which are source frames 0, 10, 20.

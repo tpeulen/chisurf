@@ -253,6 +253,10 @@ def analyze(
         if not vals:
             continue
         vals_arr = np.asarray(vals, dtype=float)
+        vals_arr = vals_arr[np.isfinite(vals_arr)]
+        if vals_arr.size == 0:
+            click.echo(f"  {det}: no estimate (too few photons outside the bursts)")
+            continue
         mean = float(vals_arr.mean())
         std = float(vals_arr.std())
         click.echo(f"  {det}: {mean:.3f} +/- {std:.3f} kHz")

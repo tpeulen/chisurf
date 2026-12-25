@@ -348,3 +348,15 @@ class Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_a_computed_parameter_that_fails_is_nan_not_an_earlier_value():
+    from chisurf.core.parameter import Parameter
+
+    inputs = {"x": 2.0}
+    parameter = Parameter(value=lambda: 1.0 / inputs["x"], name="inverse")
+    assert parameter.value == 0.5
+    inputs["x"] = 0.0
+    assert parameter.value != parameter.value
+    inputs["x"] = 4.0
+    assert parameter.value == 0.25

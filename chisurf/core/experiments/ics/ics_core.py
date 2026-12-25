@@ -302,7 +302,8 @@ def compute_ics_carpet(
 
         n_pairs = raw.shape[0]
         mean = raw.mean(axis=0)
-        err = raw.std(axis=0) / max(1.0, np.sqrt(float(n_pairs)))
+        # a single pair has no scatter: zero, as for a single segment of a pCF
+        err = raw.std(axis=0, ddof=1) / np.sqrt(n_pairs) if n_pairs > 1 else np.zeros_like(mean)
         if use_fftshift:
             mean = np.fft.fftshift(mean)
             err = np.fft.fftshift(err)

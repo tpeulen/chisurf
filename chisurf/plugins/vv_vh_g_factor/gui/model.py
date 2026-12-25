@@ -786,6 +786,17 @@ class GFactorModel:
         except (ValueError, TypeError):
             pass
 
+    def _g_error_text(self) -> str:
+        """Both errors of G: the scatter of VV/VH between the channels, and the uncertainty of G."""
+        scatter = self.param_g.error_estimate
+        if scatter is None or not np.isfinite(scatter):
+            return ""
+        text = f"± {scatter:.4g} (SD)"
+        sem = self.result.get("g_factor_sem")
+        if sem is not None and np.isfinite(sem):
+            text += f", ± {float(sem):.2g} (SE)"
+        return text
+
     def parameter_rows(self) -> list[dict[str, object]]:
         """The instrumental calibration parameters as standard fitting parameter table rows."""
         self.update_fitting_parameters()
@@ -796,12 +807,7 @@ class GFactorModel:
                 "name": "G",
                 "value": float(self.param_g.value),
                 "fixed": bool(self.param_g.fixed),
-                "error": f"± {self.param_g.error_estimate:.4g}"
-                if (
-                    self.param_g.error_estimate is not None
-                    and np.isfinite(self.param_g.error_estimate)
-                )
-                else "",
+                "error": self._g_error_text(),
                 "_parameter": self.param_g,
             },
             {
