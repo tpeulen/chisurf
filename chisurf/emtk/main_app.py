@@ -733,14 +733,15 @@ class EmtkShellApp(ImApp):
         self._focus = "console"
         self.docks.focus("workspace")
         self._watermark_folded = True
-        try:
-            from chisurf.core.system_info import process_usage
+        from chisurf.core.system_info import ProcessUsage, process_usage
 
-            self._usage_at, self._usage = time.monotonic(), process_usage()
-            if self._usage is not None:
-                self._usage_history: list[tuple[float, float]] = [self._usage]
-        except Exception:
-            pass
+        #: The watermark's CPU and memory: when the last reading began, the one shown, those before
+        #: it, and one a worker has finished (:meth:`_read_usage`) that no frame has shown yet.
+        self._usage_at = time.monotonic()
+        self._usage: ProcessUsage | None = process_usage()
+        self._usage_history: list[ProcessUsage] = [self._usage] if self._usage else []
+        self._usage_read: list[ProcessUsage] = []
+        self._usage_worker: Any = None
         # Last: the session's worker imports while it starts, so nothing of the shell may still be
         # importing on this thread when it begins (see :meth:`DataDocks.start`).
         self.data.start()
@@ -2249,6 +2250,32 @@ class EmtkShellApp(ImApp):
     #: The watermark's samples of CPU and memory use (one a second), as the Qt sparklines kept.
     WATERMARK_SAMPLES = 60
 
+    def _read_usage(self) -> None:
+        """Read the CPU and memory use on a worker; a later frame shows it.
+
+        psutil reads one small file for every process of the machine to find ChiSurf's own, and
+        each read lets another thread run. Beside a console cell that computes in Python every one
+        of them cost 5 ms: the window stood for seconds, again and again.
+        """
+        import threading
+
+        from chisurf.core.system_info import process_usage
+
+        if self._usage_worker is not None and self._usage_worker.is_alive():
+            return
+
+        def read() -> None:
+            usage = process_usage()
+            if usage is not None:
+                self._usage_read[:] = [usage]
+
+        self._usage_worker = threading.Thread(target=read, name="chisurf-usage", daemon=True)
+        try:
+            self._usage_worker.start()
+        except RuntimeError:  # no threads on this host (the web page)
+            self._usage_worker = None
+            read()
+
     def _draw_workspace_background(self, rect) -> None:
         """The system-info watermark, faint in the workspace's top-right corner, under the fits.
 
@@ -2262,21 +2289,18 @@ class EmtkShellApp(ImApp):
 
         import chisurf
         from chisurf.core import info as _info_mod
-        from chisurf.core.system_info import machine_info, process_usage, system_info_lines
+        from chisurf.core.system_info import machine_info, system_info_lines
 
         self._watermark_drawn = True
         if getattr(self, "_system_lines", None) is None:
             self._system_lines = system_info_lines()
-            self._usage_at = 0.0
-            self._usage = None
-            self._usage_history = []
+        if self._usage_read:
+            self._usage = self._usage_read.pop()
+            self._usage_history = [*self._usage_history, self._usage][-self.WATERMARK_SAMPLES :]
         now = time.monotonic()
-        if now - getattr(self, "_usage_at", 0.0) >= 1.0 or getattr(self, "_usage", None) is None:
+        if now - self._usage_at >= 1.0:
             self._usage_at = now
-            self._usage = process_usage()
-            if self._usage is not None:
-                history = getattr(self, "_usage_history", [])
-                self._usage_history = (history + [self._usage])[-self.WATERMARK_SAMPLES :]
+            self._read_usage()
 
         fps = getattr(self, "_fps", 0.0)
         frame_ms = getattr(self, "_frame_ms", 0.0)
@@ -2405,7 +2429,7 @@ class EmtkShellApp(ImApp):
         draw.add_rect((gx, gy), (gx + spark_w, gy + gh), track_border, 2.0)
         history = [
             sample[spark]
-            for sample in getattr(self, "_usage_history", [])
+            for sample in self._usage_history
             if len(sample) > spark and sample[spark] is not None
         ]
         if history:
@@ -3056,7 +3080,7 @@ class EmtkShellApp(ImApp):
             # the watermark's sparklines refresh once a second -- only while it is on screen: a
             # tool over the workspace left the sample stale, and the shell woke every 50 ms for
             # good, redrawing the whole window (the main thread busy while the user did nothing)
-            usage_age = time.monotonic() - getattr(self, "_usage_at", 0.0)
+            usage_age = time.monotonic() - self._usage_at
             delays.append(max(0.05, 1.0 - usage_age))
         return min((delay for delay in delays if delay is not None), default=None)
 

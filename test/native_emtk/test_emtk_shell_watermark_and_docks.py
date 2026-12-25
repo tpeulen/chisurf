@@ -80,8 +80,10 @@ def test_watermark_live_usage_accumulates_and_advances():
 
         # Simulate 1.5 seconds elapsed to trigger usage update on subsequent frame
         shell._usage_at = time.monotonic() - 1.5
-        driver.frame(1)
-        assert len(shell._usage_history) == 2
+        end = time.monotonic() + 30.0
+        while len(shell._usage_history) < 2:  # a worker reads it, the frame after that shows it
+            assert time.monotonic() < end, "no second reading"
+            driver.frame(1)
     finally:
         shell.close()
 
