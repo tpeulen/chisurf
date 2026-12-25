@@ -248,6 +248,9 @@ def _write_ts(tree: ET.ElementTree, path: pathlib.Path) -> None:
 def merge_catalogue(path: pathlib.Path, strings: set[str], language: str) -> dict[str, int]:
     """Merge the collected *strings* into the ``.ts`` catalogue at *path* (created if absent).
 
+    A string without a translation takes the one a retired Qt form's context has on record for
+    the same text (the form was ported, its texts moved to the flat context).
+
     Parameters
     ----------
     path : pathlib.Path
@@ -261,9 +264,10 @@ def merge_catalogue(path: pathlib.Path, strings: set[str], language: str) -> dic
     -------
     dict
         Counts: ``added`` (new, unfinished), ``revived`` (obsolete again in use),
-        ``obsoleted`` (no longer collected, or a retired context), ``kept``.
+        ``obsoleted`` (no longer collected, or a retired context), ``kept``, ``reused``
+        (translation taken over from a retired context).
     """
-    counts = {"added": 0, "revived": 0, "obsoleted": 0, "kept": 0}
+    counts = {"added": 0, "revived": 0, "obsoleted": 0, "kept": 0, "reused": 0}
     if path.is_file():
         tree = ET.parse(path)
         root = tree.getroot()
@@ -276,6 +280,15 @@ def merge_catalogue(path: pathlib.Path, strings: set[str], language: str) -> dic
     if context is None:
         context = ET.SubElement(root, "context")
         ET.SubElement(context, "name").text = CONTEXT
+    retired: dict[str, set[str]] = {}
+    for ctx in root.findall("context"):
+        if ctx is context:
+            continue
+        for message in ctx.findall("message"):
+            translation = message.find("translation")
+            if translation is not None and translation.find("numerusform") is None:
+                if translation.text:
+                    retired.setdefault(message.findtext("source") or "", set()).add(translation.text)
     seen: set[str] = set()
     for ctx in root.findall("context"):
         own = ctx is context
@@ -305,6 +318,13 @@ def merge_catalogue(path: pathlib.Path, strings: set[str], language: str) -> dic
         ET.SubElement(message, "source").text = source
         ET.SubElement(message, "translation", {"type": "unfinished"})
         counts["added"] += 1
+    for message in context.findall("message"):
+        translation = message.find("translation")
+        choices = retired.get(message.findtext("source") or "", set())
+        if translation.get("type") == "unfinished" and not translation.text and len(choices) == 1:
+            translation.text = next(iter(choices))
+            translation.attrib.pop("type")
+            counts["reused"] += 1
     _write_ts(tree, path)
     return counts
 

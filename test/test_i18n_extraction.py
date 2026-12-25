@@ -226,29 +226,34 @@ def test_the_merge_keeps_adds_obsoletes_and_revives_without_qt_tools(tmp_path):
         '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n'
         '<TS version="2.1" language="de"><context><name>MainWindow</name>'
         "<message><source>Fit</source><translation>Anpassen</translation></message>"
+        '<message><source>Load</source><translation type="obsolete">Laden</translation></message>'
         "</context><context><name>chisurf</name>"
         "<message><source>Open</source><translation>Öffnen</translation></message>"
+        '<message><source>Load</source><translation type="unfinished" /></message>'
         "<message><source>Gone</source><translation>Weg</translation></message>"
         '<message><source>Back</source><translation type="obsolete">Zurück</translation></message>'
         "</context></TS>"
     )
-    counts = extractor.merge_catalogue(path, {"Open", "Back", "New"}, "de")
-    assert counts == {"added": 1, "revived": 1, "obsoleted": 2, "kept": 1}
+    strings = {"Open", "Back", "New", "Load"}
+    counts = extractor.merge_catalogue(path, strings, "de")
+    assert counts == {"added": 1, "revived": 1, "obsoleted": 2, "kept": 2, "reused": 1}
     from chisurf.emtk.i18n import read_catalog
 
     catalog = read_catalog(path)
-    assert catalog["chisurf"] == {"Open": "Öffnen", "Back": "Zurück"}
+    # "Load" was translated in the retired form: its text moved, its translation goes with it.
+    assert catalog["chisurf"] == {"Open": "Öffnen", "Back": "Zurück", "Load": "Laden"}
     assert not catalog.get("MainWindow"), "a retired Qt form context installs nothing"
     text = path.read_text(encoding="utf-8")
     assert '<translation type="obsolete">Weg</translation>' in text
     assert '<translation type="obsolete">Anpassen</translation>' in text
     assert "<source>New</source>" in text
     # A second merge with the same strings changes nothing.
-    assert extractor.merge_catalogue(path, {"Open", "Back", "New"}, "de") == {
+    assert extractor.merge_catalogue(path, strings, "de") == {
         "added": 0,
         "revived": 0,
         "obsoleted": 0,
-        "kept": 3,
+        "kept": 4,
+        "reused": 0,
     }
 
 

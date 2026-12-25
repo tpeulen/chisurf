@@ -73627,7 +73627,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>Preset</source>
-            <translation type="unfinished" />
+            <translation>Préréglage</translation>
         </message>
         <message>
             <source>Preset changed: the next run solves the graphs again.</source>
@@ -84250,67 +84250,67 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Active margin (µm)</source>
-            <translation type="unfinished" />
+            <translation>Marge active (µm)</translation>
         </message>
         <message>
             <source>Add a lifetime component (amplitude 1, lifetime 1 ns).</source>
-            <translation type="unfinished" />
+            <translation>Ajoute une composante de durée de vie (amplitude 1, durée de vie 1 ns).</translation>
         </message>
         <message>
             <source>Amplitude and lifetime (ns) of each exponential component of this species' decay.</source>
-            <translation type="unfinished" />
+            <translation>Amplitude et durée de vie (ns) de chaque composante exponentielle du déclin de cette espèce.</translation>
         </message>
         <message>
             <source>Clear pattern</source>
-            <translation type="unfinished" />
+            <translation>Effacer le motif</translation>
         </message>
         <message>
             <source>Coast safety</source>
-            <translation type="unfinished" />
+            <translation>Marge de sécurité de l'inertie</translation>
         </message>
         <message>
             <source>Decay pattern file</source>
-            <translation type="unfinished" />
+            <translation>Fichier du motif de déclin</translation>
         </message>
         <message>
             <source>Decay settings</source>
-            <translation type="unfinished" />
+            <translation>Paramètres du déclin</translation>
         </message>
         <message>
             <source>Decay…</source>
-            <translation type="unfinished" />
+            <translation>Déclin…</translation>
         </message>
         <message>
             <source>Define the per-species fluorescence decay (lifetimes / IRF) or load an existing decay pattern. Opens at the selected species.</source>
-            <translation type="unfinished" />
+            <translation>Définit le déclin de fluorescence par espèce (durées de vie / IRF) ou charge un motif de déclin existant. S'ouvre sur l'espèce sélectionnée.</translation>
         </message>
         <message>
             <source>Drop the decay-pattern file so this species uses its lifetimes again.</source>
-            <translation type="unfinished" />
+            <translation>Retire le fichier de motif de déclin : cette espèce utilise de nouveau ses durées de vie.</translation>
         </message>
         <message>
             <source>Enable the green detection channel (parallel + perpendicular).</source>
-            <translation type="unfinished" />
+            <translation>Active le canal de détection vert (parallèle + perpendiculaire).</translation>
         </message>
         <message>
             <source>Enable the red detection channel (parallel + perpendicular).</source>
-            <translation type="unfinished" />
+            <translation>Active le canal de détection rouge (parallèle + perpendiculaire).</translation>
         </message>
         <message>
             <source>Enable the yellow detection channel (parallel + perpendicular).</source>
-            <translation type="unfinished" />
+            <translation>Active le canal de détection jaune (parallèle + perpendiculaire).</translation>
         </message>
         <message>
             <source>Fluorescence lifetime of the component in ns; components with tau &lt;= 0 are skipped.</source>
-            <translation type="unfinished" />
+            <translation>Durée de vie de fluorescence de la composante en ns ; les composantes avec tau &lt;= 0 sont ignorées.</translation>
         </message>
         <message>
             <source>Focus threshold</source>
-            <translation type="unfinished" />
+            <translation>Seuil du focus</translation>
         </message>
         <message>
             <source>Full width at half maximum of the Gaussian instrument response shared by all species; 0 = no IRF convolution.</source>
-            <translation type="unfinished" />
+            <translation>Largeur à mi-hauteur de la réponse instrumentale gaussienne commune à toutes les espèces ; 0 = pas de convolution avec l'IRF.</translation>
         </message>
         <message>
             <source>Input: background count rates of G|G and R|G.</source>
@@ -84318,27 +84318,27 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Live preview of this species' micro-time decay on the simulator's TAC axis.</source>
-            <translation type="unfinished" />
+            <translation>Aperçu en direct du déclin en micro-temps de cette espèce sur l'axe TAC du simulateur.</translation>
         </message>
         <message>
             <source>Load simulation parameters from a JSON file.</source>
-            <translation type="unfinished" />
+            <translation>Charge les paramètres de simulation depuis un fichier JSON.</translation>
         </message>
         <message>
             <source>Max windows</source>
-            <translation type="unfinished" />
+            <translation>Fenêtres max.</translation>
         </message>
         <message>
             <source>Measured or saved decay pattern (.npy or text) that replaces the lifetimes for this species; empty = use the lifetimes.</source>
-            <translation type="unfinished" />
+            <translation>Motif de déclin mesuré ou enregistré (.npy ou texte) qui remplace les durées de vie de cette espèce ; vide = utiliser les durées de vie.</translation>
         </message>
         <message>
             <source>Non-radiative (k_nrad)</source>
-            <translation type="unfinished" />
+            <translation>Non radiatif (k_nrad)</translation>
         </message>
         <message>
             <source>Non-radiative transition rates between species, row -&gt; column (1/ms). Double-click a cell to edit it.</source>
-            <translation type="unfinished" />
+            <translation>Taux de transition non radiatifs entre espèces, ligne -&gt; colonne (1/ms). Double-clic sur une cellule pour la modifier.</translation>
         </message>
         <message>
             <source>On: the decay of every detector input as it is, named from the setup (a polarisation-resolved setup gives GVV, GVH, RVV, RVH: VV and VH of each colour). Off: one decay per detector of the setup, the sum of its inputs. The excitation windows (GG, GR, RG, RR are detector x window) are the vertical lines either way. Burst photons only always shows the detectors.</source>
@@ -84346,11 +84346,11 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>One row per species: molecules M, diffusion D and the parallel/perpendicular brightness q of every enabled colour. The BG row holds the per-channel background. Double-click a number to edit it; double-click the Decay cell to edit that species' lifetime spectrum.</source>
-            <translation type="unfinished" />
+            <translation>Une ligne par espèce : molécules M, diffusion D et brillance parallèle/perpendiculaire q de chaque couleur activée. La ligne BG contient le bruit de fond par canal. Double-clic sur un nombre pour le modifier ; double-clic sur la cellule Déclin pour modifier le spectre de durées de vie de l'espèce.</translation>
         </message>
         <message>
             <source>Optional throughput knobs (native tttrlib Sim* engine). Speed/accuracy trade-offs — see each tooltip. Defaults reproduce the exact fixed-step engine.</source>
-            <translation type="unfinished" />
+            <translation>Réglages de débit facultatifs (moteur natif Sim* de tttrlib). Compromis vitesse/précision – voir chaque info-bulle. Les valeurs par défaut reproduisent exactement le moteur à pas fixe.</translation>
         </message>
         <message>
             <source>PIE and µs-ALEX measurements excite the donor and the acceptor in turn. Every analysis that separates the two needs the windows in which each excitation arrives. This tool finds them in the data and holds the windows of a setup against them.</source>
@@ -84358,15 +84358,15 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Per-species molecules, diffusion and brightness; the last row is the background.</source>
-            <translation type="unfinished" />
+            <translation>Molécules, diffusion et brillance par espèce ; la dernière ligne est le bruit de fond.</translation>
         </message>
         <message>
             <source>Radiative (k_rad)</source>
-            <translation type="unfinished" />
+            <translation>Radiatif (k_rad)</translation>
         </message>
         <message>
             <source>Radiative transition rates between species, row -&gt; column (1/ms). Double-click a cell to edit it.</source>
-            <translation type="unfinished" />
+            <translation>Taux de transition radiatifs entre espèces, ligne -&gt; colonne (1/ms). Double-clic sur une cellule pour la modifier.</translation>
         </message>
         <message>
             <source>Recording …</source>
@@ -84374,35 +84374,35 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Relative amplitude of the component (negative = rise term).</source>
-            <translation type="unfinished" />
+            <translation>Amplitude relative de la composante (négative = terme de montée).</translation>
         </message>
         <message>
             <source>Remove the selected lifetime component (the last one if none is selected).</source>
-            <translation type="unfinished" />
+            <translation>Retire la composante de durée de vie sélectionnée (la dernière si aucune n'est sélectionnée).</translation>
         </message>
         <message>
             <source>Save the current simulation parameters to a JSON file.</source>
-            <translation type="unfinished" />
+            <translation>Enregistre les paramètres de simulation actuels dans un fichier JSON.</translation>
         </message>
         <message>
             <source>Show the current simulation parameters as JSON below the form.</source>
-            <translation type="unfinished" />
+            <translation>Affiche les paramètres de simulation actuels en JSON sous le formulaire.</translation>
         </message>
         <message>
             <source>Simulation Setup</source>
-            <translation type="unfinished" />
+            <translation>Configuration de la simulation</translation>
         </message>
         <message>
             <source>Species-interconversion transition rates (1/ms). Each grid is N x N, tracks the species count and reads row -&gt; column: the rate of leaving the row's species for the column's. The diagonal is not a rate.</source>
-            <translation type="unfinished" />
+            <translation>Taux de transition d'interconversion des espèces (1/ms). Chaque grille est N x N, suit le nombre d'espèces et se lit ligne -&gt; colonne : le taux de passage de l'espèce de la ligne vers celle de la colonne. La diagonale n'est pas un taux.</translation>
         </message>
         <message>
             <source>The simulation parameters exactly as the simulator receives them (read-only).</source>
-            <translation type="unfinished" />
+            <translation>Les paramètres de simulation exactement tels que le simulateur les reçoit (lecture seule).</translation>
         </message>
         <message>
             <source>View JSON</source>
-            <translation type="unfinished" />
+            <translation>Afficher le JSON</translation>
         </message>
         <message>
             <source>Where the laser pulses are</source>
@@ -84410,11 +84410,11 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Which species' decay is being edited. Switching keeps each species' edits; OK writes them all back.</source>
-            <translation type="unfinished" />
+            <translation>Le déclin de quelle espèce est modifié. Changer d'espèce conserve les modifications de chacune ; OK les écrit toutes.</translation>
         </message>
         <message>
             <source>Yellow</source>
-            <translation type="unfinished" />
+            <translation>Jaune</translation>
         </message>
         <message>
             <source>ALEX preset: each laser in turn, a dark gap after each</source>

@@ -74205,7 +74205,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Preset</source>
-            <translation type="unfinished" />
+            <translation>Предустановка</translation>
         </message>
         <message>
             <source>Preset changed: the next run solves the graphs again.</source>
