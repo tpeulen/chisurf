@@ -54,7 +54,7 @@ def estimate_irf(
     )
     irf = np.zeros(counts.size)
     irf[first:stop] = found.irf
-    model = [None] * first
+    model: list[float | None] = [None] * first
     model += [float(v) if np.isfinite(v) else None for v in found.model]
     model += [None] * (counts.size - stop)
     lifetimes = found.lifetimes * dt
