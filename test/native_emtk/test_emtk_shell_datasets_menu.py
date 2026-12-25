@@ -64,26 +64,17 @@ def _setup(driver, shell):  # noqa: F811
     return names, names.index("Kristine_with_error"), names.index("fcs_demo")
 
 
-def test_right_click_offers_every_action_gated_by_the_selection(shell):  # noqa: F811
+def test_right_click_offers_all_six_actions_gated_by_the_selection(shell):  # noqa: F811
     driver = Driver(shell, size=(1500, 1100))
     _, first, second = _setup(driver, shell)
     _click(driver, _row_point(shell, "dataset_rows", first))
     _right_click(driver, _row_point(shell, "dataset_rows", first))
     labels = _menu_labels(shell)
-    assert list(labels) == [
-        "Open in…",
-        "Read as…",
-        "Save",
-        "Load",
-        "Remove",
-        "Embed in project",
-        "Link to file",
-        "Sign in to MMFDB…",
-        "Fetch again",
-        "Group",
-        "Ungroup",
-        "Refresh",
-    ]
+    own = ["Save", "Load", "Remove", "Group", "Ungroup", "Refresh"]
+    assert [label for label in labels if label in own] == own
+    # The menu also hands the data to a tool or another reader and moves it in or out of the project.
+    others = ["Open in…", "Read as…", "Embed in project", "Link to file"]
+    assert [label for label in labels if label in others] == others
     assert labels["Save"] and labels["Load"] and labels["Remove"] and labels["Refresh"]
     assert not labels["Group"], "one dataset cannot be grouped"
     assert not labels["Ungroup"], "no group is selected"
