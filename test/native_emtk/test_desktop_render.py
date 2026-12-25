@@ -64,15 +64,38 @@ def test_native_plugin_desktop_render(plugin_id, gpu_device, caplog):
                 close()
 
 
-def test_native_help_rich_document_gpu(gpu_device, caplog):
+#: A page with one of each: an anchor, a formula, a table, a figure and a note.
+RICH_PAGE = """# Rich documentation reference
+
+(calibration)=
+## Calibration
+
+The efficiency $E$ follows a distance-dependent calibration.
+
+$$
+E = \\frac{1}{1 + (R/R_0)^6}
+$$
+
+| Parameter | Value | Unit |
+|---|---|---|
+| Distance | 42 | Å |
+| Lifetime | 3.6 | ns |
+
+![Calibration reference](reference.png)
+
+:::{note} Interpretation
+The figure, table and formula should remain readable together.
+:::
+"""
+
+
+def test_native_help_rich_document_gpu(gpu_device, caplog, tmp_path):
     from emtk.native import NativeHost
     from emtk.testing import save_png
 
-    source = (
-        Path(__file__).resolve().parents[2]
-        / "okf/plugins/emtk-references/help-rich-document/fixture/feature_reference.md"
-    )
-    assert source.is_file()
+    source = tmp_path / "feature_reference.md"
+    source.write_text(RICH_PAGE, encoding="utf-8")
+    save_png(tmp_path / "reference.png", 64, 32, bytes((70, 130, 180, 255)) * (64 * 32))
     app = load_plugin("help", locale="en", persist=False)
     assert app.model.open_page(source)
     output = Path(os.environ.get("CHISURF_NATIVE_SCREENSHOTS", "/private/tmp/chisurf-native-gpu"))

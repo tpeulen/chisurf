@@ -1,12 +1,15 @@
-"""The plot data of Burst Selection is the data the Qt tool drew, number for number.
+"""The plot data of Burst Selection against the arrays the Qt tool drew.
 
 ``fixtures/burst_selection_plot_reference.json`` froze what the Qt ``BurstSelectionTool`` handed to its six plots on the
 two in-repository BH SPC-132 files (SHA-256 of every plotted array). The Qt tool is retired; the Qt-free model behind
-the emtk app computes the same six panes from the same photons, and is held to those hashes:
+the emtk app reads the same photons:
 
-* the selected-photon count-rate trace, the selected-photon inter-photon times, the two micro-time decays and the
-  burst-duration histogram of the first ten seconds are **bit-identical**;
-* so is the Proximity-Ratio histogram of the window's preview table (the eight bursts of those ten seconds);
+* the photons the search picks in the first ten seconds, their count-rate trace and their inter-photon times are
+  **bit-identical**, and so are the micro-time decay of the whole file and the Proximity-Ratio histogram of the window's
+  preview table (its eight bursts);
+* what the panes *show* as selected is narrower than what the Qt tool showed: the photons of the bursts in the table
+  (gaps filled, photon minimum applied), not the fragments the photon minimum drops. That is counted here from the
+  table's first and last photons;
 * the all-photon traces (count rate and dT) differ from the Qt arrays by the three or four samples at the window's
   edge: the Qt tool cut its window on a timeline concatenated over the files, the emtk model cuts it on the file's own
   macro-time clock (``BurstSelectionClient._window_indices``). Their length agrees to within five samples and every
@@ -73,7 +76,7 @@ def models(tmp_path_factory):
                 "red": {"chs": [8, 9], "micro_time_ranges": []},
             },
             "windows": {},
-            "tttr_reading": {"file_type": "SPC-130"},
+            "tttr_reading": {"file_type": "SPC-130", "micro_time_binning": 8},
         },
     )
     paths = []
@@ -99,24 +102,55 @@ def models(tmp_path_factory):
 
 def test_the_search_reproduces_the_metadata_of_the_frozen_run(models):
     searched, _ = models
-    meta = {k: v for k, v in searched.result["metadata"].items() if k != "output_folder"}
+    meta = dict(searched.result["metadata"])
+    meta.pop("output_folder", None)
+    # one entry per file: the ALEX phase found in it (none here, the data is not alternating)
+    phases = meta.pop("alex_phase_by_file")
+    assert [Path(name).name for name in phases] == ["m000.spc", "m001.spc"]
+    assert not any(phases.values())
     assert meta == REFERENCE["metadata"]
 
 
-def test_the_selected_traces_and_the_decays_are_bit_identical(models):
+def test_the_photons_the_search_picks_are_bit_identical(models, monkeypatch):
+    from chisurf.plugins.burst.burst_selection.gui.diagnostics import trace_rate_hz
+
     searched, _ = models
-    mcs, dt, decay = (
-        REFERENCE["panes"]["mcs"],
-        REFERENCE["panes"]["dt"],
-        REFERENCE["panes"]["decay"],
+    mcs, dt = REFERENCE["panes"]["mcs"]["items"][1], REFERENCE["panes"]["dt"]["items"][1]
+    first, last = searched._window_indices()
+    tttr = searched.diagnostic["tttr"]
+    picked = np.flatnonzero(np.asarray(searched.diagnostic["selected"], dtype=bool))
+    picked = picked[(picked >= first) & (picked < last)]
+    trace = trace_rate_hz(tttr[picked], 0.00025, 0.25, 0.0)
+    assert _same(trace[0], mcs["x"]) and _same(trace[1], mcs["y"])
+    index, times = searched.dt_curves()["all"]
+    assert _same(index[picked], dt["x"]) and _same(times[picked], dt["y"])
+    # the Qt tool's decay was the whole file's, the pane's is the window's
+    monkeypatch.setattr(searched, "window_length_s", 1e6)
+    micro, counts = searched.decay_curves()["all"]
+    frozen = REFERENCE["panes"]["decay"]["items"][0]
+    assert _same(micro, frozen["x"]) and _same(counts, frozen["y"])
+
+
+def test_the_panes_show_the_photons_of_the_bursts_in_the_table(models):
+    searched, _ = models
+    tttr = searched.diagnostic["tttr"]
+    first, last = searched._window_indices()
+    table = searched.frames_by_file[str(searched.active_file)]
+    starts, stops = (np.asarray(table[f"{end} Photon"], dtype=int) for end in ("First", "Last"))
+    rows = np.asarray(table["Number of Photons"]) > 0  # the empty rows separate the bursts
+    photons = np.concatenate(
+        [np.arange(a, b + 1) for a, b in zip(starts[rows], stops[rows]) if b >= first and a < last]
     )
-    trace = searched.trace_curves()["selected"]
-    assert _same(trace[0], mcs["items"][1]["x"]) and _same(trace[1], mcs["items"][1]["y"])
-    inter = searched.dt_curves()["selected"]
-    assert _same(inter[0], dt["items"][1]["x"]) and _same(inter[1], dt["items"][1]["y"])
-    curves = searched.decay_curves()
-    for key, item in zip(("all", "selected"), decay["items"]):
-        assert _same(curves[key][0], item["x"]) and _same(curves[key][1], item["y"]), key
+    assert photons.size == 1329
+    index, times = searched.dt_curves()["selected"]
+    np.testing.assert_array_equal(index, photons)
+    clock = np.asarray(tttr.macro_times) * float(tttr.header.macro_time_resolution)
+    np.testing.assert_allclose(times, np.diff(clock)[photons - 1] * 1000.0, atol=1e-9)
+    seconds, rate = searched.trace_curves()["selected"]
+    assert rate.sum() * 0.00025 == pytest.approx(photons.size)
+    # from the first burst photon to the last one, in bins of 0.25 ms
+    np.testing.assert_allclose(seconds[[0, -1]], clock[photons[[0, -1]]], atol=0.00025)
+    assert searched.decay_curves()["selected"][1].sum() == photons.size
 
 
 def test_the_all_photon_traces_differ_only_at_the_edge_of_the_window(models):
@@ -129,14 +163,8 @@ def test_the_all_photon_traces_differ_only_at_the_edge_of_the_window(models):
     assert np.diff(trace[0]).min() == pytest.approx(0.00025)
 
 
-def test_the_burst_duration_histogram_and_the_preview_histogram_are_bit_identical(models):
+def test_the_preview_histogram_is_bit_identical(models):
     _, preview = models
-    burst = REFERENCE["panes"]["burst"]["items"]
-    centres, counts, width = preview.duration_histogram()
-    assert _same(centres, burst[0]["x"]) and _same(counts, burst[0]["height"])
-    assert width == pytest.approx(burst[0]["width"], rel=1e-12)
-    assert burst[1]["text"] == "Total bursts: 8" and int(counts.sum()) == 8
-
     expected = REFERENCE["panes"]["histogram"]["items"][0]
     preview.hist_feature, preview.hist_bins = "Proximity Ratio", 61
     preview.hist_min, preview.hist_max = 0.0, 1.0

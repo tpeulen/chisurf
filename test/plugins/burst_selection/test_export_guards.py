@@ -35,9 +35,27 @@ def frame():
     """
     return store_from_rows(
         [
-            {"Duration (ms)": 1.5, "Number of Photons": 120, "Proximity Ratio": 0.1},
-            {"Duration (ms)": 2.5, "Number of Photons": 240, "Proximity Ratio": 0.5},
-            {"Duration (ms)": 3.5, "Number of Photons": 360, "Proximity Ratio": 0.9},
+            {
+                "First Photon": 0,
+                "Last Photon": 119,
+                "Duration (ms)": 1.5,
+                "Number of Photons": 120,
+                "Proximity Ratio": 0.1,
+            },
+            {
+                "First Photon": 300,
+                "Last Photon": 539,
+                "Duration (ms)": 2.5,
+                "Number of Photons": 240,
+                "Proximity Ratio": 0.5,
+            },
+            {
+                "First Photon": 800,
+                "Last Photon": 1159,
+                "Duration (ms)": 3.5,
+                "Number of Photons": 360,
+                "Proximity Ratio": 0.9,
+            },
         ]
     )
 
@@ -58,8 +76,9 @@ def test_export_flr_cif_writes_non_empty_frame(model, frame, tmp_path):
     assert "Exported to" in model.status_text
     text = target.read_text()
     assert "loop_" in text
-    for column in frame.names:
-        assert f"_{column}" in text
+    for column in frame.names:  # each one is named with the item that holds it
+        assert f"'{column}' '_mmfdb_burst" in text
+    assert "1 0 119 1.5 120\n" in text
 
 
 @pytest.mark.parametrize("empty", [None, store_from_rows([])], ids=["none", "empty-store"])

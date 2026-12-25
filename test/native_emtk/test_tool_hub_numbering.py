@@ -40,7 +40,7 @@ def test_a_hub_counting_from_one_keeps_its_base():
     assert names == ["1. A", "2. B", "3. C"]
 
 
-def test_burst_analysis_rail_in_simple_counts_0_to_3():
+def test_burst_analysis_rail_in_simple_counts_0_to_4():
     from chisurf.plugins.burst.burst_analysis.gui.native import STEPS
 
     numbered = number_steps([dict(p) for p in STEPS])
@@ -51,4 +51,4 @@ def test_burst_analysis_rail_in_simple_counts_0_to_3():
         and p["name"][0].isdigit()
         and not (p.get("advanced") or p.get("background"))
     ]
-    assert simple == ["0.", "1.", "2.", "3."]
+    assert simple == ["0.", "1.", "2.", "3.", "4."]

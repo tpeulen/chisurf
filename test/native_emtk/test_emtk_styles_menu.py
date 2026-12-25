@@ -22,18 +22,20 @@ def test_styles_submenu_in_settings_menu(shell):
     driver = Driver(shell, size=(1200, 800))
     driver.frame(2)
 
-    # 1. Open Settings menu: the styles are flat, checked entries in it (d09a926fd),
-    #    followed by the "Blur behind dialogs" toggle (owner request); no submenu.
+    # 1. Settings > Themes lists the styles as checked entries; "Blur behind dialogs" is an
+    #    entry of Settings itself.
     driver.click("menu.Settings")
     driver.frame(2)
+    assert "Blur behind dialogs" in driver.painter.strings
+    driver.click("menu.styles")
+    driver.frame(2)
     strings = set(driver.painter.strings)
-    assert "Styles" not in strings
+    assert "Themes" in strings
     assert "Dark theme" not in strings
     assert "Light theme" not in strings
     for label in ("Dark Blue", "Dark", "Light", "Dark Green", "Dark Orange", "Dark Violet"):
         assert label in strings, label
     assert "Dark Blue Flat" not in strings
-    assert "Blur behind dialogs" in strings
 
     actions = shell._theme_actions()
     assert actions[-1].key == "style_modal_blur"
@@ -68,6 +70,8 @@ def test_styles_submenu_in_settings_menu(shell):
     assert menu_strokes[-1][6] == (36, 44, 38, 255)
 
     # 4. Switch to Light style live
+    driver.click("menu.styles")
+    driver.frame(2)
     driver.click("menu.style_light")
     driver.frame(2)
 

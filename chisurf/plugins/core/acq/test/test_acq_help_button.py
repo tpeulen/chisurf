@@ -4,6 +4,7 @@ import pytest
 from emtk.keys import KEY_ESCAPE
 
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
+from chisurf.plugins.emtk_layout import action_caption
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 
@@ -18,7 +19,7 @@ def test_help_button_opens_visible_help(size, tmp_path, monkeypatch):
         ui.draw(3)
         ui.click_text("❓")
         ui.draw(2)
-        ui.click_text("Help")
+        ui.click_text(action_caption("help"))
         ui.draw(3)  # ❓: Help, the guided tour, Reset layout
         assert "Record help" in ui.strings()
         assert any(len(lines) > 5 for _, lines in app.help_window.sections)
