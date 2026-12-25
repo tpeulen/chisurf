@@ -34,15 +34,26 @@ LEAVE_ALONE = re.compile(
 )
 
 
+#: What a control may answer instead of working: the status line says it in these words.
+REFUSALS = (
+    "BFF model search is unavailable",  # MCTS on a model IMP.bff has no graph for (PDA, reactions)
+    "initial model-search structure did not converge",
+)
+
+
 class _Watch(logging.Handler):
     """Errors logged while the editor is used."""
 
     def __init__(self):
         super().__init__(level=logging.ERROR)
         self.errors: list[str] = []
+        self.refused: list[str] = []
 
     def emit(self, record):
         text = record.getMessage()
+        if any(reason in text for reason in REFUSALS):
+            self.refused.append(text)
+            return
         if record.exc_info:
             text += "\n" + "".join(traceback.format_exception(*record.exc_info))[-2500:]
         self.errors.append(f"{record.name}: {text}")
@@ -76,6 +87,7 @@ def _probe(directory: Path, out: Path, case: str, report: dict) -> None:
     watch = _Watch()
     logging.getLogger().addHandler(watch)
     session = start_session(state=SessionState())
+    report["refused"] = watch.refused
     app = EmtkShellApp({}, loader=lambda plugin_id: None)
     app.data.adopt(session)
     driver = Driver(app, size=SIZE)
