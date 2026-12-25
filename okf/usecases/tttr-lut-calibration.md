@@ -47,6 +47,17 @@ Scripts in `home:/data/reflut/scripts` (`common.py`, `jfit.py`, `selfcal2.py`, `
    (no gain; inferred Rh110 rho jumps 0.2-0.9 ns).
 6. Rh101/Rh110 tau ratio differs by day (0.985 Q344C, 0.95 on the Q525C settings): not a time-axis
    error (that cancels in the ratio); IRF/background or sample.
+7. **(2026-12-25) Q525C's Rh110 is the outlier, not its axis** (`q525diag.py`, `crossday.py`,
+   `startscan.py`). Q525C and Q344C.Q525C share codes, the H2O peak code and FWHM (186 ps), and the
+   Rh101 tail (raw-code log slope 3.725/3.738, 3.665/3.672; fitted from peak+1 ns on one common
+   calibration 3.883/3.883). Only Rh110 differs: tail fits 4.05-4.09 on Q525C vs 3.97-3.99 on
+   Q344C.Q525C on the same calibration. So **calibrate Q525C with the Q344C.Q525C Rh110**; forcing
+   its own Rh110 to 4.0 would compress the Q525C axis ~2 % and bias every sample. `Q525C/Rh110-thin`
+   (36 files) is not Rh110: tail tau 6-7 ns, 30 % in the red channels; never use it.
+   The remaining day difference of the full fits is in the rise: on one calibration Rh101 fits
+   3.945 (Q525C) vs 3.784 (Q344C.Q525C) from the first bin but agrees from peak+1 ns; Q525C fits
+   push c to its 0 bound, the IRF shift to +-0.3 ns, and rho is unstable once the rise is cut. The
+   H2O scatter peak is not the right IRF at the rise; fix that before trusting full-range tau.
 **Next:** per-setting code width from the full model built into `build_reference_tables`
 (replace the tail-only width scan); a stage-2 table estimator in tttrlib that takes several
 references with fixed/free lifetimes and the IRF-convolved periodic model; then the Q525C IRF.
