@@ -39,6 +39,7 @@ Parameter sampling <parameter_sampling>
 Multiple document interface <multiple_document_interface>
 Fit plots <fit_plots>
 Parameter scan <parameter_scan>
+Saving and exporting the results <saving__exporting_the_results>
 Nuisances <nuisances>
 Equation parsing <equation_parsing>
 ```
@@ -96,20 +97,9 @@ FRET dynamics in FCS curves <fcs_fret_dynamics>
 
 ```{toctree}
 :maxdepth: 1
-:caption: Worked example — anisotropy (g-factor & depolarization)
+:caption: Worked example — anisotropy
 
-Determination of g-factor and depolarization factors <determination_of_gfactor_and_depolarization_factors_using_chisurf>
-Data input and file format <data_input_and_file_format>
-Loading the data: defining the reading parameter <loading_the_data_defining_the_reading_parameter>
-Two single files <two_single_files>
-VV/VH format <vv_vh_format>
-Loading the Alexa488 data into the anisotropy plugin <loading_the_alexa488_data_into_the_anisotropy_plugin>
-Step 1: approximating g-factor with a small fluorophore <step_1_approximating_gfactor_with_small_fluorophore>
-Step 2: joint analysis to determine g-factor, ls and lp <step_2_joint_analysis_to_determine_gfactor_ls_and_lp>
-Loading and setting up the eGFP data set <loading_and_setting_up_the_egfp_data_set>
-Setting up the joint global fit of A488 & eGFP <setting_up_the_joint_global_fit_of_a488__egfp>
-Saving & exporting the results <saving__exporting_the_results>
-Re-using the parameters to analyse the actual samples <reusing_the_parameter_to_analyse_the_actual_samples>
+g-factor and depolarisation factors from two dyes <anisotropy_g_factor>
 ```
 
 ```{toctree}

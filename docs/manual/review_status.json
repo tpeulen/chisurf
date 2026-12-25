@@ -6,11 +6,18 @@
     "sha256": "fcc69a4345f78de2f44bf4f4afbb086d627c697880929396229eaaef400884b6",
     "status": "ai-reviewed"
   },
-  "anisotropy_wizard.md": {
-    "date": "2026-10-20",
+  "anisotropy_g_factor.md": {
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "71c2b2e39ad5366054ca1132589b1ee3cc67ff4c26dfa51b9c066057b736ac52",
+    "sha256": "813b45e0f252cc70531793094ceaff5319e5737ee57c8031c15551a1cd254d32",
+    "status": "ai-reviewed"
+  },
+  "anisotropy_wizard.md": {
+    "date": "2026-12-25",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "6c3fbc646f2565cb098174a0079129703d1acac4852218d08d7d79b51d93541f",
     "status": "ai-reviewed"
   },
   "changing_visualizations.md": {
@@ -42,24 +49,10 @@
     "status": "ai-reviewed"
   },
   "data_import.md": {
-    "date": "2026-10-26",
-    "reviewer": "claude",
-    "reviewer_kind": "ai",
-    "sha256": "a4f3692efc9bc18e1f4114c3852aa34b49d3a10c62163609b2dcbfa6424a3709",
-    "status": "ai-reviewed"
-  },
-  "data_input_and_file_format.md": {
-    "date": "2026-10-06",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "3a3f0750b5e610a222df14ce4457dc9c8f1b4b5c290a912fc1b7338af4be8165",
-    "status": "ai-reviewed"
-  },
-  "determination_of_gfactor_and_depolarization_factors_using_chisurf.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "4e32346133e0b3968944b0b475894474d274c26f42e9d0a44d6884f77d86d0ae",
+    "sha256": "9797f949d13114f92d4ed0f62b803ad548f97eb4324527d0827d3a89e2575fda",
     "status": "ai-reviewed"
   },
   "discrete_fret_rate_constants.md": {
@@ -147,10 +140,10 @@
     "status": "ai-reviewed"
   },
   "index.md": {
-    "date": "2026-09-28",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "7843458c8058d06c173c32278c7c516a9dc7bfbde4608b8490099eef3040ac77",
+    "sha256": "25972f7162fade4ab01dd3d9559cb2c059dcaa8fbe2476e734f09b1fea1ee092",
     "status": "ai-reviewed"
   },
   "introduction.md": {
@@ -172,27 +165,6 @@
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "4eeee79d38b73400550779812f27c538e2779d90c8284c82a755f60ae5637082",
-    "status": "ai-reviewed"
-  },
-  "loading_and_setting_up_the_egfp_data_set.md": {
-    "date": "2026-10-13",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "88aedc067e0be82698a5ef41730c3f6fca3b98933b5a8bf8dfb3c0ba4aa87b2a",
-    "status": "ai-reviewed"
-  },
-  "loading_the_alexa488_data_into_the_anisotropy_plugin.md": {
-    "date": "2026-10-20",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "30b908b9ab785d1be7d8f80d4c304a3f14753fd4e688884ab71144f45ad0fb4c",
-    "status": "ai-reviewed"
-  },
-  "loading_the_data_defining_the_reading_parameter.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "af0d131619ad07c26b352684c6a2f17f23eaf5ee5bcaa7e1af7a379fdbc186a8",
     "status": "ai-reviewed"
   },
   "model_scores.md": {
@@ -293,13 +265,6 @@
     "sha256": "0a1969352bdaf323f3c82b8b063d25711eedf21a68a3c6d1e59a6c11cd0eee1b",
     "status": "ai-reviewed"
   },
-  "reusing_the_parameter_to_analyse_the_actual_samples.md": {
-    "date": "2026-10-13",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "700639649c63a896a1bac06b20abecacfd161444aaf243d21f204f7e502c73f0",
-    "status": "ai-reviewed"
-  },
   "saving__exporting_the_results.md": {
     "date": "2026-10-11",
     "reviewer": "agent",
@@ -314,46 +279,11 @@
     "sha256": "a02e756451b036a6908120ba501baa42998c2558c6b0af81cc165571b1d4ef64",
     "status": "ai-reviewed"
   },
-  "setting_up_the_joint_global_fit_of_a488__egfp.md": {
-    "date": "2026-10-13",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "19f5639ec57d7b5e84f91b01c8646bf776f0f51578bff0014daa6a0f4a102f95",
-    "status": "ai-reviewed"
-  },
-  "step_1_approximating_gfactor_with_small_fluorophore.md": {
-    "date": "2026-10-13",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "0109a8c8060cc3ff858414d1eadf209f53dcc60f592c63f13275d047c87dc9c2",
-    "status": "ai-reviewed"
-  },
-  "step_2_joint_analysis_to_determine_gfactor_ls_and_lp.md": {
-    "date": "2026-10-13",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "a0f291a6e10c11cceb8df4d64490e60cb150ca80403e19a82cbb0d1e3e17cdbd",
-    "status": "ai-reviewed"
-  },
-  "two_single_files.md": {
-    "date": "2026-10-06",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "6c4ac277e0ec61d5b63204850d3a67e780292f6370da9c0f3b93266b6fa1e066",
-    "status": "ai-reviewed"
-  },
-  "vv_vh_format.md": {
-    "date": "2026-10-06",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "6331baccdfe7d13653f57c79ca8e2b3f43cc5f9b9e4a58f00902ca81f8746fcf",
-    "status": "ai-reviewed"
-  },
   "wormlike_chain.md": {
-    "date": "2026-09-28",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "9ff02042feda1430f8d73546d19f7fab707a387447b226255d9612fef0d77327",
+    "sha256": "88ad08df9d3e2fa10ab7d26f0441201169d7efaeebf5d0304e109d6b1ed52c07",
     "status": "ai-reviewed"
   }
 }

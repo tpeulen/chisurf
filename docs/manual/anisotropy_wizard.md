@@ -1,73 +1,105 @@
 ---
 type: Manual Page
 title: Anisotropy Wizard
-description: The Anisotropy Wizard in ChiSurf is a guided tool designed to facilitate the setup and analysis of time-resolved fluorescence anisotropy data.
+description: Set up a joint fit of the parallel and perpendicular decay in six steps - files, IRF background, corrections, lifetimes and rotations - with all shared parameters linked.
 tags: [manual, anisotropy, wizard]
 ---
 
 # Anisotropy Wizard
 
-The Anisotropy Wizard in ChiSurf is a guided tool designed to facilitate the setup and analysis of time-resolved fluorescence anisotropy data. It ensures that relevant parameters are correctly configured and linked for accurate analysis. Before importing data, configure the reading parameters to ensure correct interpretation of the input files. Verify data reading settings before importing files to avoid misinterpretation of the dataset.
+The wizard sets up the joint fit of a parallel (VV) and a perpendicular (VH) decay: one fit per
+polarisation and a global fit over both, with lifetimes, rotations and corrections linked.
 
-This wizard helps in setting up analysis by linking relevant anisotropy parameters, correcting for sensitivity differences, and ensuring proper handling of mixing effects. The g-factor (g) is an essential correction parameter that accounts for differences in sensitivity between the VV and VH detection channels. Another crucial aspect is the mixing of anisotropy when using a high numerical aperture (NA) objective, which can introduce distortions in the measurement. Proper calibration and correction are necessary to ensure accurate anisotropy calculations. A detailed tutorial on how mixing factors and g-factors can be determined by reference measurements can be found in the Tutorial section of this manual.
+Open it with **Tools → Wizards → Anisotropy Wizard**. The six steps are listed on the left and get a
+check mark once complete. **Back** and **Next** walk them, **Guide** starts a tour, **Help** opens the
+background. Theory: {ref}`concept-anisotropy`.
 
-The wizard is **Tools → Wizards → Anisotropy Wizard** in the ribbon, a window of its own. Its
-six steps are listed on the left with a check mark once complete; **Back** and **Next** walk them,
-**Guide** starts a guided tour and **Help** opens the background text.
+## Data
 
-```{image} figures/anisotropy_wizard_data_empty.png
-:align: center
+```{figure} figures/anisotropy_wizard_two_files.png
+:width: 90%
+
+Four two-column files, one per curve.
 ```
 
-**Fig.26 Data step of the Anisotropy wizard.** One path field per curve -- *IRF VV*, *IRF VH*,
-*Data VV*, *Data VH* -- typed, chosen with **Browse**, or dropped on the window (a dropped file fills
-the next empty field); "missing" turns to "found" once the file exists. The reader settings below
-(*Two stacked VV/VH files*, *First column is time*, *Use file header*, *Bin width*, *Repetition rate*,
-*Header rows*) say how the text files are read.
+Give the instrument response (IRF) and the decay of both polarisations. Type the path, press
+**Browse**, or drop the files on the window; "missing" turns to "found" once a file exists.
 
-The first step in the analysis is reading data, which includes IRF and measurement data. The
-instrument response function (IRF) must be provided for the VV and VH channels independently; both
-IRFs are used to correct the time-resolved signals.
+- **Two files per curve pair** (time and counts): leave *Two stacked VV/VH files* off and tick *First
+  column is time (ns)*. The bin width then comes from the file.
+- **One VV/VH file** (VV followed by VH, counts only; [the format](data_import.md#import-vv-vh)): tick
+  *Two stacked VV/VH files*. One IRF file and one data file are enough. Enter the *Bin width (ns)*.
 
-```{image} figures/anisotropy_wizard_normalize_irf.png
-:align: center
+```{figure} figures/anisotropy_wizard_stacked.png
+:width: 90%
+
+Stacked files: the shipped recording in `test/data/tcspc/Jordi`, 2048 channels of 0.008 ns per
+polarisation.
 ```
 
-**Fig.26 IRF background correction (Normalize IRF step).** **Load / reload data** reads the files.
-The green box marks the background region (drag its edges in the plot, or type *Background from* /
-*Background to*); its mean is subtracted from both IRFs, which are then scaled to the same intensity.
-Raw IRFs are drawn faint, corrected ones solid. **Export corrected IRFs** writes them to a file.
+*Use file header* or *Header rows* skips a header. *Repetition rate (MHz)* is the rate at which this dye
+is excited, because the model folds the tail of the previous pulses into the period. With pulsed
+interleaved excitation that is the rate of one colour: 20 MHz for two colours at 40 MHz in total.
 
-After reading the files, the IRF is prepared for convolution: constant background is subtracted from
-the recorded IRFs and the parallel (VV) and perpendicular (VH) IRFs are normalized.
+## Normalize IRF
 
-Next, the stored defaults of the g-factor and of the anisotropy mixing are read from the user folder
-and shown in the *Corrections* step.
+```{figure} figures/anisotropy_wizard_normalize_irf.png
+:width: 90%
 
-```{image} figures/anisotropy_wizard_corrections.png
-:align: center
+The green box marks the background region of the IRF; raw IRFs are faint, corrected ones solid.
 ```
 
-**Fig.26 Corrections step.** *g-factor* corrects the different sensitivity of the VV and VH
-detection; *l1* and *l2* the polarization mixing of a high-aperture objective (zero on a low-NA
-set-up). The values are kept for the next session.
+**Load / reload data** reads the files. Drag the edges of the green box to a region without signal, or
+type *Background from* and *Background to*. The mean of the region is subtracted from both IRFs, which
+are then scaled to the same intensity. **Export corrected IRFs** writes them to a file.
 
-```{image} figures/anisotropy_wizard_components.png
-:align: center
+## Corrections
+
+```{figure} figures/anisotropy_wizard_corrections.png
+:width: 90%
+
+The Corrections step.
 ```
 
-**Fig.26 Components step: fluorescence lifetimes and rotational correlation times.** The lifetime
-spectrum (amplitude, lifetime) and the rotation spectrum (amplitude, correlation time) are shared by
-the VV and VH fits. Double-click a cell to edit it; **Add component** appends the pair typed below a
-table, **Remove selected** (or Delete) drops a row; **Save spectra** / **Load spectra** keep them in
-a `.spk.json` file.
+*g-factor* corrects the different sensitivity of the two channels, *l1* and *l2* the mixing of the
+polarisations by an objective of high aperture. Enter your calibrated values; they are kept for the next
+session. Do not accept the numbers shown at the first start unchecked, they belong to another
+instrument. On a set-up of low aperture *l1* = *l2* = 0. {doc}`anisotropy_g_factor` shows how to measure all three.
 
-After defining the lifetime and anisotropy spectra, **Create fits** in the *Finish* step adds a VV fit,
-a VH fit and a global fit to ChiSurf, with amplitudes, lifetimes, rotations and corrections linked.
+## Components
 
-```{image} figures/anisotropy_fit_windows.png
-:align: center
+```{figure} figures/anisotropy_wizard_components.png
+:width: 90%
+
+The lifetime spectrum and the rotation spectrum, shared by the VV and the VH fit.
 ```
 
-**Fig.26 Created fit windows** (after **Tile Windows**): the VH fit, the VV fit and the global fit
-that minimises both together, before fitting.
+Type an amplitude and a lifetime or a correlation time below the table and press **Add component**.
+Double-click a cell to edit it; **Remove selected** (or Delete) drops a row. **Save spectra** and **Load
+spectra** keep both tables in a `.spk.json` file.
+
+The amplitudes of the lifetimes are normalised to 1. The amplitudes of the rotations add up to the
+fundamental anisotropy $r_0$, at most 0.4 and about 0.38 for most dyes.
+
+## Finish
+
+**Create fits** adds three fits to the main window: *Lifetime - Anisotropy VV*, *Lifetime - Anisotropy
+VH* and *Global anisotropy*, which holds the two and minimises them together.
+
+```{figure} figures/anisotropy_fit_windows.png
+:width: 100%
+
+The three fit windows after **Tile Windows** (*Main* tab), before fitting.
+```
+
+Then:
+
+1. Fit VV alone (**Fit** in the **Analysis** dock). This finds the shift between IRF and decay and the
+   background.
+2. Make *Global anisotropy* the current window and press **Fit**.
+3. Judge the residuals of both polarisations. Structure at the start of the decay points to a missing
+   lifetime or to scatter; add it in both fits and link it.
+
+In each polarised fit the *Anisotropy* section holds the polarisation of the data (VM, VV or VH), $r_0$,
+*g*, *l1*, *l2* and the rotations. All other parameters are those of a
+{doc}`lifetime fit <fluorescence_lifetime>`.
