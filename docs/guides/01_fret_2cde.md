@@ -35,8 +35,10 @@ bursts below 4–10.
 
 ## In ChiSurf
 
-Open **Spectroscopy → Single-Molecule → 2CDE** on its own, or use step
-**5. Burst 2CDE** of the burst workflow. **Folder** takes a burst-analysis
+2CDE is step **2.3 Burst 2CDE** of **Spectroscopy → Single-Molecule → Burst Analysis** and
+**4.3 Burst 2CDE** of the ALEX Suite. In *Simple* mode it runs by itself once the bursts are
+there; tick *Advanced* to see the step. On its own the window opens with
+`python -m chisurf.emtk --plugin burst_2cde`. **Folder** takes a burst-analysis
 folder (the `.bur` tables and their photon files). The result keeps one row
 per burst, in order: a burst whose photon file is missing gets a missing-value
 row (zero in the legacy numeric companion), so later bursts do not shift.
@@ -55,7 +57,7 @@ FRETBursts reference, parallel over bursts). It is wrapped by the `burst_2cde`
 plugin, exposed as a `2cde compute` CLI, the `burst_2cde.jobs.compute` RPC
 service, and the guided-workflow one-liner `Bursts.two_cde(...)`.
 
-In the burst workflow (**Spectroscopy → Single-Molecule → Burst Analysis → 5. Burst 2CDE**),
+In the burst workflow (**Spectroscopy → Single-Molecule → Burst Analysis → 2.3 Burst 2CDE**),
 **the step computes as soon as you open it** — everything
 it needs was decided upstream. It runs off the GUI thread, so the window stays
 usable, and **Stop** in the toolbar interrupts it. Opening the step again does

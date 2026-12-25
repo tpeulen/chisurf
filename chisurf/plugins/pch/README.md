@@ -30,7 +30,7 @@ pch/
 
 ## Usage
 
-1. From the ChiSurf menu: **Plugins > Spectroscopy > Single-Molecule > PCH**
+1. From the ChiSurf menu: **Spectroscopy → Correlation → PCH**
 2. Drop the file on the ChiSurf window and pick its stream in the **Input** section
 3. Adjust channels, bin time, micro-time range in the Data Settings panel
 4. Click **Compute PCH** to build the histogram

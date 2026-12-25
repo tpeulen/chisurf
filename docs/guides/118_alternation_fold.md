@@ -1,6 +1,6 @@
 ---
 type: Guide
-title: Folding the µs-ALEX alternation (the default clock of time-resolved burst analyses)
+title: Folding the µs-ALEX alternation
 description: Where the "Fold ALEX alternation" setting lives (H2MM, Gopich-Szabo, BVA, SVA, burst-wise PDA, burst-wise FCS), what it changes on real µs-ALEX data, how to turn it off, and how to use the fold headless and from Python.
 tags: [guides, alex, bursts, hmm, pda, fcs]
 ---
@@ -67,8 +67,8 @@ Each command has the switch, on by default:
 
 ```bash
 csc h2mm compute <folder> --no-fold-alternation            # raw clock
-csc bva compute <folder> --fold-alternation
-csc burst-sva run "m.pto/<run>" --no-fold-alternation
+csc burst-bva compute <folder> --no-fold-alternation
+csc burst-variance run "m.pto/<run>" --analysis sva --set sva.fold_alternation=false
 ```
 
 ## Python

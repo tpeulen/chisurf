@@ -24,12 +24,12 @@ computes 2CDE and SVA itself when the run has none and uses the accurate S when 
 ## Where they are
 
 - **ALEX Suite** ([guide 66](66_alex_suite.md)): in *Simple* mode they run by themselves after
-  the files arrive (2. Results lists their choices); in *Advanced* they are steps 4.4 SVA,
-  7. Burst cleanup.
-- **Burst Analysis** (PIE): 2.4 Burst SVA runs with its defaults once the bursts are there
+  the files arrive (2. Results lists their choices); in *Advanced* they are the steps 4.2 Burst
+  variance and 7. Burst cleanup.
+- **Burst Analysis** (PIE): 2.2 Burst variance runs with its defaults once the bursts are there
   (Simple; visible in Advanced), 3.2 Burst cleanup is an optional Advanced step
   (Accurate FRET, a side tool there, first).
-- Standalone: the SVA and Burst cleanup windows open on a burst run picked in their **Input**
+- On its own: **Spectroscopy → Single-Molecule → Burst Variance** opens on a burst run picked in its **Input**
   section (or *Open in…* on a run in the Datasets view).
 
 ## 1. SVA
@@ -76,11 +76,11 @@ can be gated and sent to the [PDA histograms](120_pda_histograms.md) tool.
 ## Headless
 
 ```bash
-csc variance run "m_alex.pto/cusum_All 0.1500#60" --analysis sva   # stored as <run>/sva
+csc burst-variance run "m_alex.pto/cusum_All 0.1500#60" --analysis sva   # stored as <run>/sva
 csc burst-cleanup cleanup "m_alex.pto/cusum_All 0.1500#60"  # fences + SVA, stored as <run>/cleanup
 ```
 
-`csc variance run` prints, per analysis,
+`csc burst-variance run` prints, per analysis,
 the tested and dynamic bursts (`--as-json` adds the dispersion φ₀); its settings are those of
 `variance_analyses.yaml`, changed with `--set sva.window_ms=0.2 --set sva.quantile=0.99`. With
 those settings, the old defaults, the BmrA run above had 309 of the 15 263 bursts of

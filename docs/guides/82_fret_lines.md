@@ -26,7 +26,7 @@ populations is covered in {doc}`28_selecting_fret_populations`.
 
 ## Open the tool
 
-**Spectroscopy → FRET → FRET Line Generator**. It needs no
+**Tools → Calculators → FRET Line Generator**. It needs no
 data. The window can also run on its own:
 `python -m chisurf.plugins.fret_line`.
 
@@ -332,5 +332,5 @@ closed form (see below). The curve $E(\tau_F)$ is the same either way.
   {ref}`concept-bva` · {ref}`concept-burst-2cde`.
 - Guides: {doc}`41_accurate_fret` · {doc}`14_multiparameter_es` ·
   {doc}`28_selecting_fret_populations` · {doc}`46_ndxplorer`.
-- Tool: **FRET Line Generator** (`chisurf/plugins/fret_line/`), on the ribbon
-  at **Spectroscopy → FRET**.
+- Tool: **FRET Line Generator** (`chisurf/plugins/fret_line/`), under
+  **Tools → Calculators**.

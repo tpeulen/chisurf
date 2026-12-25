@@ -1,6 +1,6 @@
 ---
 type: Guide
-title: Burst variance (BVA, SVA and AVA in one tool)
+title: 'Burst variance: BVA, SVA and AVA in one tool'
 description: Run BVA, SVA and anisotropy variance (green, FRET-sensitised, red) on a burst run with one tool and one slicing engine — as step 2.2 of Burst Analysis and the ALEX Suite or on its own; the variance tabs, the background-aware bound, the combined SD(Sapp)–SD(Proximity Ratio) map, the stored classifier columns, ndX cuts, headless csc and the Python API.
 tags: [guides, smfret, bursts, bva, sva, ava, anisotropy, alex, pie]
 ---
@@ -27,10 +27,10 @@ and not the shot-noise line, is in [burst variance](../concepts/burst_variance.m
 
 1. Pick a burst run in the **Input** section (or *Open in…* on a run in the Datasets view).
 2. **FRET variance (BVA)** tab: `Photons per slice` (default 5) or, with *Slice by photons* off,
-   a `Slice length` in ms; `Static bound` (default 0.95).
+   a `Window length` in ms; `Static bound` (default 0.95).
 3. **Stoichiometry variance (SVA)** tab: `Window length` (default 1 ms, rounded up to whole
-   alternation periods under µs-ALEX), `Min photons per window` (5), the φ₀ population
-   (default every burst) and `Static bound` (0.95). SVA needs the acceptor-excitation detector
+   alternation periods under µs-ALEX), `Min photons per slice` (5), the stoichiometry range φ₀ is measured in (`Dispersion from … to`,
+   default every burst) and `Static bound` (0.95). SVA needs the acceptor-excitation detector
    (`R|R`). Without it SVA is skipped with a note and BVA still runs.
 4. **Anisotropy variance (AVA)** tab: tick `G|G` (donor), `R|G` (FRET-sensitised acceptor) and
    `R|R` (acceptor, PIE / ALEX); `Photons per slice` (default 10: the anisotropy of a few photons
@@ -79,9 +79,10 @@ The columns appear beside every other burst property. **Templates → BVA Static
 ## Headless
 
 ```bash
-csc variance run m.pto/<run> --as-json            # BVA, SVA, AVA; stored
-csc variance run m.pto/<run> --no-sva --photons-per-slice 10
-csc sva run m.pto/<run>                            # SVA only
+csc burst-variance list                                  # the analyses and what each needs
+csc burst-variance run m.pto/<run> --as-json             # BVA, SVA, AVA; stored
+csc burst-variance run m.pto/<run> --analysis bva --set bva.photons_per_slice=10
+csc burst-variance run m.pto/<run> --analysis sva        # SVA only
 ```
 
 ```python

@@ -7,7 +7,7 @@ tags: [guides, fret, tcspc, lifetime, anisotropy]
 
 # The FRET calculator
 
-**Tool:** *Tools → FRET-Calculator* (`fret_calculator`). **What you get:** the four linked quantities of a
+**Tool:** *Tools → Calculators → FRET Calculator* (`fret_calculator`). **What you get:** the four linked quantities of a
 donor-acceptor pair, $R$, $\tau_\mathrm{DA}$, $E$ and $k_\mathrm{FRET}$, for given $R_0$ and $\tau_{D0}$, with the
 distance and rate distributions drawn. Use it to plan an experiment ("which efficiency will a 45 Å pair give?") and
 to read a measured efficiency or lifetime as a distance. Theory: [FRET](../concepts/fret.md) and

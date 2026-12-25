@@ -1,6 +1,6 @@
 ---
 type: Concept
-title: Burst variance analysis (BVA, SVA and AVA on one engine)
+title: 'Burst variance analysis: one engine for BVA, SVA and AVA'
 description: The computation BVA, SVA and anisotropy variance (AVA) share — slicing a burst, the scatter of a two-stream photon statistic over its slices, a per-burst static bound from binomial simulations of the burst's own slices (optionally with the measured background), and the integer classifier (1 static, 0 dynamic, -1 untested) stored beside the bursts.
 tags: [concepts, bursts, bva, sva, ava, anisotropy, variance-analysis, smfret]
 anchor: concept-burst-variance
@@ -41,7 +41,7 @@ of one detector), the statistic (`ratio` or `anisotropy`), the slicing and clock
 quantile, the dispersion model, the plot axis, the stored run and operation type, and its columns.
 One generic runner (`chisurf.core.fluorescence.burst.variance.analyse_run`) computes any entry;
 the Burst variance tool builds its settings tabs and plots from the same file, and
-`csc variance run --analysis <name>` runs one. A new analysis of two photon streams, a FRET
+`csc burst-variance run <run> --analysis <name>` runs one. A new analysis of two photon streams, a FRET
 variance of a second dye pair for instance, is a new entry and its columns' vocabulary terms.
 
 ## Slices

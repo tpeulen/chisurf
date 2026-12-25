@@ -11,8 +11,7 @@ The file formats the **FCS** experiment reads, and how their columns are
 interpreted by `chisurf.plugins.core.formats.fluorescence.fcs.read_fcs` and the readers
 behind it.
 
-The readers offered in the GUI are configured in
-`chisurf/core/settings/experiment_configs.yaml`:
+The readers offered in **Read data** (Experiment **FCS**, list *File type*):
 
 | Reader | `experiment_reader` | Files |
 | --- | --- | --- |

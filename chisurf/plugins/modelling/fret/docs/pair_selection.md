@@ -1,116 +1,52 @@
-# Optimal FRET Pair Selection (Olga-style)
+# FRET pair selection
 
-This ChiSurf plugin selects an informative set of FRET pairs from a structural ensemble (trajectory) using an Olga-style greedy experiment planning algorithm.
+Which label pairs tell the conformations of a molecule apart? The tool takes a trajectory (or a set of
+structures) and a list of possible labelling sites. It predicts the FRET observable of every candidate
+pair in every frame and adds one pair after the other: each time the one after which the conformations
+that the chosen pairs cannot distinguish are, on average, most similar (lowest expected mean RMSD).
 
-The core idea is:
+Window: **Structure → FRET → Docking & Screening**, page **Pair Selection**. The step-by-step guide is
+[FRET docking and pair selection](/guides/88_fret_docking.md).
 
-- Given an ensemble (frames) and many candidate labeling pairs,
-- compute FRET efficiencies `E` for each candidate pair in each frame,
-- compute the pairwise RMSD matrix between frames,
-- greedily pick the next pair that minimizes the expected mean RMSD ("precision") under a chi-squared tail weighting.
+## Input
 
-## Where it lives
+- **Trajectory**, with a topology (PDB) for formats that need one, such as DCD and XTC.
+- **Candidate sites**, in one of two ways:
+  - an `fps.json` with labelling positions, built in ChiMOL (*ChiMOL → Tools → Labelling → Positions…*).
+    The candidates are the pairs listed in the file; without such a list, all pairs of its positions;
+  - without an `fps.json`: residue ranges (PDB numbering, e.g. `35-50,85-95`), a chain and the attachment
+    atom (`CB`; `CA` where a residue has none).
 
-- Plugin package: `chisurf.plugins.traj.fret_pair_selection`
-- GUI entry point: `wizard.py` (`FRETPairSelectionWindow`)
-- Core selection algorithm: `olga_greedy.py` (`select_informative_pairs`)
-- Trajectory + fps.json helpers: `traj_utils.py`
+## Settings
 
-## Requirements
+| Setting | Meaning |
+|---|---|
+| R0 | Förster radius of the dye pair, used for pairs without a radius of their own in the `fps.json` |
+| Use AV backend | Predict from the accessible volumes of the dyes. Off, or if a volume cannot be computed: from the distance of the attachment atoms, $E = 1/(1+(R/R_0)^6)$ |
+| Method | **Network** (default) weighs resolution against labelling, confidence, benefit and kinetics terms given under *Options*; **Olga** adds pairs by resolution only; **Sites** adds labelling sites (homo-oligomers). Network and Sites need an `fps.json` and the AV backend, otherwise Olga is used |
+| Measure | What is predicted per frame: the efficiency (`E`, `Emp`) or a distance (`RDAMean`, `RDAMeanE`, `Rmp`) |
+| Expected E error | The experimental uncertainty of the measure (Å for a distance). Conformations that differ by less cannot be told apart |
+| Max pairs | How many pairs to choose |
+| Stride | Use every n-th frame. The RMSD matrix grows with the square of the number of frames: thin out or cluster a long trajectory first |
+| RMSD atom selection | The atoms the conformations are compared on (default `name CA`) |
 
-- `mdtraj` (trajectory loading, RMSD, distances)
-- `numpy`
-- `PyQt5` / `qtpy` (GUI)
+## Output
 
-## Inputs
+The table lists the pairs in the order they were added with the expected mean RMSD after each; the plot
+shows its decay. **Export** writes both as a tab-separated file (`Pair_added`, `Pair`, `<<RMSD>>/A`).
 
-### 1) Trajectory
+## Without a window
 
-Any MDTraj-supported trajectory. For formats like DCD you typically also need a topology (PDB).
+```bash
+csc fret select-pairs --fps labeling.fps.json --pdb-dir structures/ --output pairs.tsv --max-pairs 5
+```
 
-### 2) Candidate labeling positions & candidate pairs
-
-You can define candidates in two ways:
-
-#### A) Recommended: `*.fps.json`
-
-Provide an `*.fps.json` built in ChiMOL's labelling editor (**ChiMOL › Tools › Labelling › Positions…**).
-
-This plugin currently uses the following sections:
-
-- `Positions` (required)
-  - Each position must define at least:
-    - `residue_seq_number` (PDB `resSeq`)
-    - `atom_name` (attachment atom; `CA` fallback is used if missing)
-    - `chain_identifier` (optional; if empty, first matching chain is used)
-
-- Candidate pair list is derived in this order:
-  - `Mean FRET Efficiencies` (if present): treated as a *candidate list* (`position1_name`, `position2_name`, `Forster_radius`).
-  - Otherwise, if `Distances` exists and looks like a placeholder candidate list (e.g. `distance`/`error_*` are `< 0`): use `position1_name`, `position2_name`, `Forster_radius`.
-  - Otherwise: **all pairwise combinations** of positions (Olga-style candidate pool).
-
-If a pair entry has no `Forster_radius`, the GUI `R0` value is used.
-
-#### B) Manual residue selection (fallback)
-
-If no fps.json is provided, you can enter residue ranges (PDB `resSeq`) and an attachment atom (`CB` with fallback to `CA`). Candidate pairs are then all combinations of those sites.
-
-### 3) Algorithm parameters
-
-- `Expected E error`: the assumed absolute experimental uncertainty in `E`.
-- `Max pairs`: how many pairs the greedy selection will choose.
-- `RMSD atom selection`: MDTraj atom selection string used for the RMSD matrix (default `name CA`).
-- `Stride`: trajectory subsampling; the RMSD matrix scales as `N_frames^2`, so clustering/subsampling is strongly recommended.
-
-## Outputs
-
-### GUI table
-
-- Ranked list of selected pairs
-- The corresponding "precision decay" value after each added pair (expected mean RMSD in Å)
-
-### Plot
-
-- Precision decay curve vs number of pairs added
-
-### Export
-
-Export writes a tab-separated text file with:
-
-- `Pair_added`
-- `Pair`
-- `<<RMSD>>/A`
-
-## How to run (GUI)
-
-1. Start ChiSurf
-2. Open: **Plugins → Structure → Optimal FRET Pair Selection**
-3. Load trajectory (+ topology if needed)
-4. Optionally load `*.fps.json`
-5. Click **Run selection**
-6. Optionally **Export**
-
-## Headless usage
-
-You can run the selector without the GUI using:
-
-- `chisurf.plugins.traj.fret_pair_selection.olga_greedy.select_informative_pairs(effs, rmsds, err, max_pairs, ...)`
-
-Where:
-
-- `effs` is `(n_frames, n_pairs)` float array
-- `rmsds` is `(n_frames, n_frames)` float array in Å
-
-## Notes / current limitations
-
-- When `fps.json` is provided and **Use AV backend** is enabled, the plugin computes mean FRET efficiencies by **sampling dye positions from accessible volumes (AVs)**:
-  - **Windows:** prefers **LabelLib** (`chisurf.structure.av.BasicAV`)
-  - **macOS/Linux:** prefers **IMP.bff** (`quest.lib.imp_av`)
-- If the preferred AV backend is not available, the plugin falls back to computing `E` from **attachment atom distances**:
-  - `E = 1 / (1 + (R/R0)^6)`
-- AV-based per-frame efficiencies can be computationally expensive; use **clustering / subsampling** (and ChiSurf `Stride`) for large ensembles.
+`--method`, `--measure`, `--err` and `--options` are the settings above; `--plan` writes the chosen network
+as an `fps.json`.
 
 ## References
 
-- Dimura, M. et al. Quantitative FRET studies and integrative modeling unravel the structure and dynamics of biomolecular systems. *Curr Opin Struct Biol*. 2016.
-- Dimura, M. et al. Automated and optimally FRET-assisted structural modeling. *Nat Commun*. 2020;11:5394. https://doi.org/10.1038/s41467-020-19023-1
+- Dimura, M. *et al.* Quantitative FRET studies and integrative modeling unravel the structure and dynamics
+  of biomolecular systems. *Curr. Opin. Struct. Biol.* 2016, 40, 163–185. <https://doi.org/10.1016/j.sbi.2016.11.012>
+- Dimura, M. *et al.* Automated and optimally FRET-assisted structural modeling. *Nat. Commun.* 2020, 11, 5394.
+  <https://doi.org/10.1038/s41467-020-19023-1>

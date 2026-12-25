@@ -7,7 +7,7 @@ tags: [guides, fcs, correlation, cli, headless, kinetics]
 
 # FCS saturation and focal-volume expansion
 
-**Tool:** Spectroscopy → Correlation → FCS Saturation · **CLI:** `csc fcs-saturation`
+**Tool:** Tools → Calculators → FCS Saturation · **CLI:** `csc fcs-saturation`
 (or `python -m chisurf.plugins.calculator.fcs_saturation_calc.cli.main`) ·
 **Model:** `FCS (kinetics)`
 
@@ -18,7 +18,7 @@ tool.
 
 ## 1. Open the calculator and pick a scheme
 
-Open **Spectroscopy → Correlation → FCS Saturation**. The **Photophysics and
+Open **Tools → Calculators → FCS Saturation**. The **Photophysics and
 kinetics** panel on the left holds the scheme, power, wavelength and dye; the
 **FCS predictions** tabs on the right are output (the optics table sits on the
 **State diagram** tab).

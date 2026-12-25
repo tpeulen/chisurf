@@ -1,6 +1,6 @@
 ---
 type: Guide
-title: Detecting and checking PIE / ALEX excitation windows
+title: Detecting and checking excitation windows
 description: Find the excitation pulses of a measurement, propose prompt/delayed windows, check a detector setup's windows against the data — in the Excitation Windows tool, the setup editor, during a Record run and before burst selection; headless with csc windows and the Python API.
 tags: [guides, smfret, pie, alex, setup, record]
 ---

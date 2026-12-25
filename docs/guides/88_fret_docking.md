@@ -47,6 +47,12 @@ Förster radius and the number of pairs; **Run selection** adds pairs one at a t
 the mean RMSD between the conformations the chosen pairs cannot yet distinguish. The table lists the pairs in order
 with the RMSD after each, the plot shows its decay, **Export** writes the table.
 
+**Method** decides what makes a pair good: **Olga** only how well the pairs separate the conformations; **Network** (the
+default) also how well the sites can be labelled and how much each pair adds, with the weights under **Options (JSON)**;
+**Sites** picks labelling sites instead of pairs, for homo-oligomers. **Measure** chooses the predicted observable (an
+efficiency or a distance) and **Expected E error** its experimental uncertainty. All settings are explained in
+{src}`pair_selection.md <chisurf/plugins/modelling/fret/docs/pair_selection.md>`. Headless: `csc fret select-pairs --help`.
+
 ## Related
 
 - [QuEst](80_quenching_estimator.md) (*Structure → Computation → QuEst*), [HydroPro](79_hydropro.md)

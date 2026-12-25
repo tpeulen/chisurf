@@ -13,7 +13,7 @@ The correlator uses the generated photon selection masks and the photon stream t
 :align: center
 ```
 
-**Fig.29 The Correlator step of the FCS hub** (**Tools → FCS**, step *4.
+**Fig.29 The Correlator step of the FCS hub** (**Spectroscopy → Correlation → FCS**, step *4.
 Correlator*), here on the hub's simulated two-channel example split into six
 subsets. *Correlation Channels* picks the two channels from the setup's channel
 definitions (**A**, **B**), or takes detector routing channels typed into

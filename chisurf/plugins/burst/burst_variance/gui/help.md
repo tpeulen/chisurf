@@ -17,7 +17,7 @@ gives.
   trailing partial slice is dropped), or fixed-length time slices (`Slice by photons` off).
 - **SVA** uses windows of whole alternation periods under µs-ALEX, or of `Window length` under
   PIE, so every window samples both lasers equally. Windows with fewer than
-  `Min photons per window` photons do not count.
+  `Min photons per slice` photons do not count.
 - **AVA** slices the parallel and perpendicular photons of one detector, `Photons per slice`
   (default 10) at a time; it needs separate parallel and perpendicular channels.
 
@@ -28,7 +28,7 @@ A burst with fewer than two counted slices is *untested* (class -1).
 Every tested burst is simulated as a static molecule: binomial slices with its own slice photon
 numbers and its own ratio. The `Static bound` quantile (default 0.95) of the simulated scatter is
 the burst's bound. For SVA it is scaled by √φ₀, the dispersion the population shares (φ₀ is
-measured on the bursts inside `φ₀ from S`, default: every burst). A burst above its bound is
+measured on the bursts inside `Dispersion from … to`, default: every burst). A burst above its bound is
 **dynamic** (class 0), one within it **static** (class 1). Because the bound uses the burst's own
 slices, a static burst is classified static with probability equal to the quantile, whatever its
 size. With **Background-aware bounds** the run's stored background rates are mixed into every
@@ -66,7 +66,7 @@ operations, not as columns. In ndX the *static BVA* and *static SVA* cut templat
 ## Headless
 
 ```bash
-csc variance run m.pto/<run> --setup setup.json --as-json
+csc burst-variance run m.pto/<run> --setup setup.json --as-json
 ```
 
 ```python

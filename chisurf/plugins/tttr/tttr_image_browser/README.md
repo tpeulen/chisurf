@@ -16,7 +16,7 @@ An interactive browser for folders of TTTR (time-tagged time-resolved) scan file
 
 ## Usage
 
-- Open the plugin from the ChiSurf **Imaging → Tools → Image Browser** menu.
+- Open **Spectroscopy → Imaging → Image Tools** and pick **Browser**.
 - The **Detector setup** tab is the shared setup editor; **Use setup and continue** applies it. Without a setup the
   browser lists every supported file type and draws one tile with all channels.
 - Open or drop a folder, pick a file, inspect, rate, annotate and export.

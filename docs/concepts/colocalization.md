@@ -278,7 +278,7 @@ A defensible colocalization result is not one number but a small set:
 
 ## See also
 
-- Tools in ChiSurf: **Colocalization** (**Spectroscopy → Imaging → Colocalization**, `chisurf/plugins/microscopy/img_coloc/`) computes the coefficients above, the cross-correlation profiles, intensity-resolved PCC and object-based statistics on a TIFF stack or a photon-stream image, with the Costes randomisation test. Workflow: {doc}`/guides/38_colocalization`.
+- Tools in ChiSurf: **Colocalization** (**Spectroscopy → Imaging → Image Tools → Colocalization**, `chisurf/plugins/microscopy/img_coloc/`) computes the coefficients above, the cross-correlation profiles, intensity-resolved PCC and object-based statistics on a TIFF stack or a photon-stream image, with the Costes randomisation test. Workflow: {doc}`/guides/38_colocalization`.
 
 ## References
 

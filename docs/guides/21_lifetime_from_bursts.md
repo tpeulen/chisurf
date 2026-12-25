@@ -40,7 +40,7 @@ and the line says so. See {ref}`concept-reference-dye-calibration`.
 
 ## Extracting patterns from non-burst photons
 
-**Spectroscopy ▸ Single-Molecule ▸ Burst IRF & Background** (also a step of the
+**Spectroscopy → Single-Molecule → Burst Analysis**, side tool **IRF & Background** (Advanced mode; also a step of the
 burst workflow). The window remembers its layout, not its analysis: after a fresh
 start, open the measurement, apply its detector definition and **Compute** again.
 

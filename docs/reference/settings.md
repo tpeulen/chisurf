@@ -16,7 +16,6 @@ so a key missing from it takes the shipped value.
 Settings are grouped and ordered as in the YAML files:
 
 - `settings_chisurf.yaml` – core application and analysis settings
-- `experiment_configs.yaml` – experiment type registry and readers/models
 - `settings_colors.yaml` – predefined color palette used by plotting code
 
 Only keys some code reads are documented, and only those ship.
@@ -178,11 +177,11 @@ plot defaults. Many of these are read via `chisurf.settings.gui`.
 - **`style_sheet`**  
   The active emtk style sheet: a `.css` file shipped with emtk, or one of the
   emtk `.css` style sheets in the user styles folder. Written by
-  **Settings ▸ Styles**.
+  **Settings → Themes** and by the **Styles** page of the Settings window.
 
 - **`modal_blur`**  
   Blur what lies behind a dialog (default `true`); the wash stays when off.
-  **Settings ▸ Styles ▸ Blur behind dialogs**.
+  **Settings → Blur behind dialogs**.
 
 #### 1.5.2 Embedded console
 
@@ -235,7 +234,7 @@ Fields under `gui.editor` control the integrated text editor:
 
 #### 1.5.5 Plotting defaults (`gui.plot`)
 
-How fit plots look. Edited in **Settings ▸ Plots**, which applies a change at
+How fit plots look. Edited on the **Plots** page of the Settings window (**Settings → Edit**), which applies a change at
 once and writes only what differs from the shipped values; every plot reads
 them when it draws, through `chisurf.core.plotting.appearance` (fit line plots,
 distribution plots, protein MC plots, the photon-filter wizard).
@@ -416,7 +415,7 @@ Used by: plugin manager, ribbon and menu construction, model list, updater plugi
 - **`statefulness`**  
   Whether plugin windows remember their size and position: `mode`
   (`plugin_default` lets each manifest decide) and `per_plugin`, a mapping of
-  plugin id to its own choice. Edited in **Settings ▸ Plugins**.
+  plugin id to its own choice. Edited on the **Plugins** page of the Settings window.
 
 - **`plugin_order`**  
   Optional mapping used to order plugins in menus. Keys are plugin names or
@@ -577,56 +576,17 @@ Read by `chisurf.plugins.core.formats.staging`; edited in **Settings ▸ Data lo
 
 ---
 
-## 2. `experiment_configs.yaml` (experiment registry)
+## 2. Experiments, readers and models
 
-This file defines how high‑level "experiment types" are mapped to
-reader classes and models. It is read through
-`chisurf.core.experiments.load_experiment_types()` and
-`chisurf.core.experiments.bootstrap`.
-
-### 2.1 `experiment_types`
-
-Top‑level mapping from experiment keys to display names and visibility:
-
-- **`<key>.name`**  
-  Human‑readable name shown in the GUI (e.g. `"TCSPC"`, `"FCS"`).
-
-- **`<key>.hidden`**  
-  If true, the experiment type is not shown in generic experiment selectors
-  but can still be constructed programmatically.
-
-### 2.2 Per‑experiment sections (`tcspc`, `stopped_flow`, `pda`, `deer`, `fcs`, `pcf`, `ics`, `mfd`, `pch`, `structure`, `global`)
-
-Each experiment key has:
-
-- **`readers`** – list of reader definitions:
-  - **`reader_class`**  
-    Fully‑qualified Python class path implementing the reader.
-  - **`reader_params`**  
-    Keyword arguments passed when constructing the reader
-    (e.g. `name`, `experiment_reader`, file‑type specific hints).
-
-- **`models`** – list of model class paths that can be used with this
-  experiment type (e.g. TCSPC lifetime models, FCS models, PDA models).
-
-These mappings allow new experiment types, readers, or models to be added or
-reordered without changing Python code, by editing the YAML instead.
-`controller_class`, `controller_params` and `settings_key` named the widgets of
-the retired Qt window; nothing reads them.
+Which file types and which models an experiment offers is not a setting: the list is part of the
+program ({src}`chisurf/core/registry/data_types.json`). To add a model of your own see
+{doc}`user_models`. A file `experiment_configs.yaml` left in the settings folder by an older version
+is ignored.
 
 One experiment may cover data of more than one shape — `pda` reads two-colour
 S1S2 histograms and three-colour burst tables with the same reader — so a model
 class can declare which datasets it accepts via `supports_data`, and the model
 list offered for a dataset is filtered by it.
-
-:::{note}
-The copy of this file in your settings folder is merged **on top of** the
-packaged one, so a section only your copy still knows about would shadow the
-shipped one — including the readers and models added since. Sections that were
-superseded are therefore dropped on load: `pda2c` and `pda3c` were merged into
-the single `pda` experiment, and any customization inside them is not carried
-over.
-:::
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 type: Concept
-title: Excitation windows — finding the PIE pulses and the ALEX alternation in the data
+title: Excitation windows
 description: How ChiSurf detects the excitation pulses of a PIE measurement in the micro time (and the µs-ALEX alternation in the macro time), proposes prompt/delayed windows, and checks a setup's windows against the data.
 tags: [concepts, smfret, pie, alex, setup, windows]
 ---
