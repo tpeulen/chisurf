@@ -69,6 +69,7 @@
             {
               "type": "info",
               "source": "status_text",
+              "wrap": true,
               "max_height": 160,
               "description": "What the current threshold implies and what the last run produced."
             },

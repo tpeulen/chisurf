@@ -19,7 +19,7 @@ pixi run test-gui       # tests marked gui or widget
 ```
 
 The sibling packages in `modules/` (`tttrlib`, built from C++ source, plus
-`chimol`, `imp-tricks`, `mmfdb` and `ndxplorer`) are installed by
+`chimol`, `mmfdb` and `ndxplorer`) are installed by
 `pixi run build-extensions`; `pixi run chisurf` and the `test*` tasks already
 depend on it. If imports of those modules fail, run it by hand.
 

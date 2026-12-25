@@ -2,7 +2,7 @@
 type: Concept
 title: The workflow agent — driving ChiSurf in plain words
 description: How the agent turns a request into tool calls on the live session, when it asks instead of guessing, what each safety tier allows, where provider keys live, the burst-to-distance tool chain, the MCP/ACP surfaces and the user's knowledge bundle.
-tags: [concepts, agent, assistant, burst, smfret]
+tags: [concepts, bursts, workflow, agent]
 ---
 
 # The workflow agent — driving ChiSurf in plain words

@@ -3,12 +3,13 @@ channel block shows them; not hidden in one fold per input."""
 
 from __future__ import annotations
 
-import phacq
 import pytest
 
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.core.acq.gui.record_settings import trigger_columns
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver, hermetic_env
+
+phacq = pytest.importorskip("phacq")  # the acquisition package is not public
 
 VALUES = {
     "sync_level_mv": -250,

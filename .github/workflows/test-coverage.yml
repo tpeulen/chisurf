@@ -21,6 +21,9 @@ env:
   OPENBLAS_NUM_THREADS: "1"
   MKL_NUM_THREADS: "1"
   CMAKE_BUILD_PARALLEL_LEVEL: "4"
+  # tpeulen/mmfdb's main is older than ChiSurf needs (curation, links, insertion
+  # codes); the release branch carries them until it is merged there.
+  MMFDB_REF: release-prep
 
 jobs:
   lint-typecheck:
@@ -75,7 +78,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build build-essential xvfb libgl1-mesa-dev
+          # mesa-vulkan-drivers: lavapipe, the only WebGPU adapter a runner without a GPU has
+          sudo apt-get install -y cmake ninja-build build-essential xvfb libgl1-mesa-dev \
+            mesa-vulkan-drivers
 
       # Without this, Git for Windows checks out repo symlinks (modules/mmfdb,
       # modules/tttrlib, modules/chimol) as plain text files
@@ -286,7 +291,9 @@ jobs:
       - name: Install system dependencies (Linux)
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build build-essential xvfb libgl1-mesa-dev
+          # mesa-vulkan-drivers: lavapipe, the only WebGPU adapter a runner without a GPU has
+          sudo apt-get install -y cmake ninja-build build-essential xvfb libgl1-mesa-dev \
+            mesa-vulkan-drivers
 
       - name: Checkout repository
         uses: actions/checkout@v4

@@ -2345,9 +2345,14 @@ class MleSession:
         label = dict(IRF_MODELS).get(self.settings.irf_model, self.settings.irf_model).lower()
         for det, pat in patterns.items():
             if det:
-                irf = np.asarray(pat["irf"], dtype=float)
                 bg = np.asarray(pat["bg"], dtype=float)
                 half = bg.size // 2
+                # each polarisation sums to one, as in a measured IRF: the prompt is scatter, and its
+                # own polarisation must not scale the model's VV against its VH
+                irf = np.asarray(pat["irf"], dtype=float).copy()
+                for part in (irf[:half], irf[half:]):
+                    if part.sum() > 0:
+                        part /= part.sum()
                 candidates = self.irf_candidates.setdefault(det, {})
                 photons = (
                     fused_pipeline.gated_photons(outside_hist, self.detectors[det])

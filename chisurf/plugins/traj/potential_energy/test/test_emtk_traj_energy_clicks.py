@@ -36,7 +36,6 @@ SIZE = (800, 700)
 @pytest.fixture
 def folder(tmp_path):
     """A folder holding a small peptide trajectory (pep.dcd, pep.pdb), a text file and a sub folder."""
-    pytest.importorskip("IMP.cgmol")
     _peptide_trajectory(str(tmp_path / "pep.dcd"))
     (tmp_path / "notes.txt").write_text("x")
     (tmp_path / "sub").mkdir()
@@ -197,7 +196,6 @@ def test_each_checkbox_is_clicked_off_and_on(potential, attrs):
 
 
 def test_the_parameters_of_a_type_survive_choosing_another_and_return_to_their_defaults_after_add():
-    pytest.importorskip("IMP.cgmol")
     ui = _ui()
     try:
         ui.type_into("cutoff_ca", "9.5")
@@ -266,7 +264,6 @@ def test_the_wheel_steps_a_number_field(key):
 
 
 def test_add_puts_the_potential_in_the_table_with_the_typed_weight_and_a_failure_is_shown_in_the_window():
-    pytest.importorskip("IMP.cgmol")
     ui = _ui()
     try:
         assert not ui.shown("Radius of Gyration")
@@ -301,7 +298,6 @@ def test_a_potential_that_cannot_be_built_is_reported_under_the_form_and_not_add
 
 
 def test_a_double_click_removes_the_row_and_so_does_delete_on_the_selected_row():
-    pytest.importorskip("IMP.cgmol")
     ui = _ui()
     try:
         _pick_type(ui, "Radius of Gyration")
@@ -322,7 +318,6 @@ def test_a_double_click_removes_the_row_and_so_does_delete_on_the_selected_row()
 
 
 def test_process_says_what_is_missing_before_it_asks_for_a_file(folder):
-    pytest.importorskip("IMP.cgmol")
     ui = _ui()
     try:
         ui.click("process")
@@ -369,7 +364,6 @@ def test_processing_through_the_ui_writes_the_energies_of_every_frame(trajectory
 
 
 def test_the_process_dialog_cancel_close_and_replace_buttons(folder, tmp_path):
-    pytest.importorskip("IMP.cgmol")
 
     def load(ui):
         drop(ui, folder / "pep.dcd", folder / "pep.pdb")

@@ -57,6 +57,12 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Curve 3 | `corr_show3` | bool |  |  | Compute and draw this correlation curve. |
 | Log lag axis | `corr_log_x` | bool |  |  | Logarithmic lag axis (the correlator bins are logarithmic). |
 | Update every (snapshots) | `corr_every` | int |  | 1 … 1000 (step 1) | Redraw this plot only on every N-th published snapshot (a snapshot is one data chunk batch); raise it to spare the CPU on fast streams. |
+| Correlations | `corr_combinations` | choice |  | choices: `corr_combination_options` | The setup's: every detector (its inputs together), the two detectors' cross-correlation and each polarisation pair's cross-correlation (parallel x perpendicular: free of afterpulsing). Every combination: also each input alone and every pair of inputs -- more curves, more CPU (each costs about as much as the photons it sees). Applies from the next run; the FCS dock picks which to show. |
+| Longest lag (fraction of the run) | `corr_max_lag_fraction` | float |  | 0.01 … 0.5 (step 0.05) | The longest lag shown, as a fraction of the time measured so far. Near the run's length there are hardly any photon pairs left and G(tau) turns up -- an artefact, not the sample; a tenth of the run is the usual limit. |
+| Shortest lag | `corr_min_lag_s` | choice |  | choices: `corr_min_lag_options` | The correlation's first lag: photons are binned to it before they are correlated. Below the photons' mean spacing every cascade costs a step per photon, so 1 µs makes each curve about 3x cheaper than the 40 ns macro tick (measured on the instrument PC); the default 5 µs keeps the correlation stable at 6 MHz there (45 % of a core for the setup's four curves, 1 µs: 71 %) and covers diffusion (0.1-1 ms) fully -- and below about 1 µs a detector's own curve shows its dead time and afterpulsing, not the sample. Native: for antibunching on a pair's cross-correlation. |
+| Cascades | `corr_n_casc` | int |  | 5 … 40 (step 1) | Multi-tau cascades: each doubles the lag range (with 8 lags per cascade and a 40 ns macro tick, 25 reach ~10 s). |
+| Lags per cascade | `corr_n_bins` | int |  | 4 … 32 (step 1) | Lags per cascade: the curve's resolution (more: smoother, slower). |
+| Keep the correlations with the recording | `corr_save` | bool |  |  | An integrated run (not Instrument setup) writes its correlation functions -- every curve computed -- beside the recording: &lt;recording>.correlations.json (also when the photons go into the project's .cs.pto). |
 
 ### Count rate
 
@@ -116,13 +122,11 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
 | From | `settings_address` | choice |  | choices: `settings_options` | A settings file (⚙), a profile (★) or a measurement (⏱) of the workspace. Choosing a settings file or profile loads it at once: it connects the device and the laser it names and applies its settings (the laser's emission stays off). Settings files enter ChiSurf through the drop, like every input. |
-| User mode | `ui_mode` | choice |  | choices: `ui_mode_options` | Simple: routine controls and calibrated µW. Advanced: instrument configuration and approved wizard setup. Guided: one modal instruction at a time; unrelated controls are inaccessible. |
 
 ### Source
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| Experiment | `mode` | choice |  | choices: `mode_options` | Experiment type: smFRET (point bursts & E-S), FCS (fluorescence correlation & diffusion), Polarization (single-molecule anisotropy & lifetime), or Image (fast-FLIM scan). |
 | Source | `source_kind` | choice |  | choices: `source_options` | Where the photons come from: the simulator (a MultiHarp measuring a PIE smFRET sample with a known answer — its records go through the same device path as a real measurement), a photon stream from the Datasets workspace played back at measurement speed, or a PicoQuant device connected over USB. |
 | Seed | `sim_seed` | int |  | 0 … 2147483647 (step 1) | Seeds diffusion and emission, so a run is reproducible. |
 | Photon stream | `replay_address` | choice |  | choices: `photon_options` | A photons dataset of the Datasets workspace, played back at measurement speed. Drop the file on the ChiSurf window to add it. |
@@ -188,6 +192,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
+| Base oscillator | `laser_base` | choice |  | choices: `laser_base_options` | The oscillator's base frequency (the laser's own list: the Sepia II's SOM 828 offers internal oscillators, and external triggers in its settings below). Divided by the Divider it gives the repetition rate. |
 | Divider | `laser_divider` | int |  | 1 … 65535 (step 1) | The oscillator's base frequency is divided by this to give the pulse rate the sequencer distributes. |
 
 ### Experiment setup
@@ -197,9 +202,12 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Instrument setup | `setup_address` | choice |  | choices: `setup_options` | Which detector is donor and which acceptor, and the excitation windows: a setup row of the Datasets workspace (drop a detector setup JSON on the window), or the default for the measurement type — routing channel 0 donor, 1 acceptor; PIE splits the laser period into prompt and delay halves. A setup with gamma, beta, alpha and delta gives corrected FRET efficiency and stoichiometry. |
 | Measurement type | `preset` | choice |  | choices: `preset_options` | How the setup is read: single colour, two colour, PIE, µs-ALEX, MFD or three-colour PIE. 'From the setup' takes the type the setup describes. The type decides the quantities (proximity ratio, stoichiometry, anisotropy), the live histograms and which quality checks apply. |
 | Alternation period (µs) | `alex_period_us` | float |  | 1.0 … 10000.0 (step 10.0) | µs-ALEX only: the laser alternation period; the first half excites the donor, the second the acceptor. |
+| Burst search | `burst_algorithm` | choice |  | choices: `burst_algorithm_options` | How bursts are found. Max-tree (recommended) needs no rate threshold: each burst is found at its own level above the local background, dim and bright ones alike. Bayesian blocks places the edges most exactly but costs the most time above 100 kHz. Sliding window is the fixed rate threshold, without delay. CUSUM tests a burst rate against the background rate. All but the sliding window show a burst about 0.75 s after it was measured. Changing the search during a run starts its burst table over; the recording keeps every photon. |
 | Minimum photons | `min_photons` | int |  | 5 … 10000 (step 5) | A burst needs at least this many photons (L). |
+| Minimum significance (σ) | `burst_significance` | float |  | 0.0 … 50.0 (step 0.5) | How far a burst's photons must exceed the local background, in standard deviations of the background. Lower finds dimmer bursts and more background clumps. |
 | Window photons | `window_photons` | int |  | 2 … 1000 (step 1) | The sliding window: this many consecutive photons (m) ... |
 | Window time (ms) | `window_time_ms` | float |  | 0.01 … 100.0 (step 0.05) | ... arriving within this time (T) belong to a burst. The same criterion as Burst Selection's sliding-window search, so the run can be re-analysed offline with identical bursts. |
+| smFRET limit (kHz) | `burst_max_rate_khz` | float |  | 0.0 … 100000.0 (step 50.0) | Above this detected count rate (all detectors) the sample is too bright for single molecules: the live burst selection pauses -- the costliest part of the analysis, so the window stays responsive -- and only the trace (coarser bins), FCS, decays and count rates go on; it resumes below 80 %. The recording keeps every photon. 0: never pause. |
 
 ### Running trace
 
@@ -207,6 +215,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- | --- |
 | Span (s) | `trace_window_s` | float |  | 0.01 … 600.0 (step 0.5) | How many seconds the running trace shows: the most recent ones, scrolling. Default 1 s. |
 | Bin (ms) | `trace_bin_ms` | float |  | 0.01 … 1000.0 (step 0.5) | Bin width of the running trace. Default 1 ms (bursts last a few ms). |
+| Fill the curves | `trace_fill` | bool |  |  | Fill each curve down to the baseline. Off (the default): the lines alone. A log y axis (right-click the axis: Log Scale) draws every stream upward, without fill. |
 
 ### Raster
 
@@ -247,6 +256,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- | --- |
 | Stop after | `stop_after` | bool |  |  | Off (default): measure until Stop or the backend's advertised single-acquisition limit. On: stop after Duration. The connected backend's limit is reported below; a finite hardware timer is never called unlimited. |
 | Duration (s) | `duration_s` | float |  | 0.0 … 86400.0 (step 10.0) | The run's length with Stop after ticked (s); 0 with the tick means no limit. Without the tick nothing stops the run but your Stop. |
+| Integration time (s) | `test_window_s` | float |  | 0.0 … 3600.0 (step 0.5) | Test mode (user mode Test, for setting up the instrument; nothing is written): the decays show the photons of the last this many seconds, as SymPhoTime's test integration time; 0 shows the whole test run. A device setting edited during a test run (a threshold, an edge, a channel offset, the binning) restarts the run with it at once. |
 | Name | `run_name` | str |  |  | The recording's name: its file in the project's recordings folder and its row in Datasets. |
 | Store photons | `recording_store` | choice |  | choices: `store_options` | Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.ptu when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk. |
 
@@ -254,8 +264,8 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| Operator | `operator_name` | str |  |  | Who measured: carried in the header of every recording of the session (the archive's transfer reads it). |
-| Project | `project_name` | str |  |  | The project the session belongs to, in every recording's header. |
+| Operator | `operator_name` | choice |  | choices: `operator_options` | Who measured: pick from the operators this instrument knows, or type a new name (it is kept for next time). In every recording's header (the archive's transfer reads it). Standard mode measures nothing without one. |
+| Project | `project_name` | choice |  | choices: `project_options` | The project the session belongs to: pick one, or type a new one (it is kept). In every recording's header. |
 | Sample | `sample_name` | str |  |  | What is on the microscope, in every recording's header. |
 | Experiment type | `experiment_type` | str |  |  | Free text (e.g. PIE smFRET), in every recording's header. |
 | Dyes | `dye_names` | str |  |  | The dyes in the sample (e.g. Atto488+Atto647N), in every recording's header. |
@@ -265,14 +275,6 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
 | Histogram | `plot_choice` | choice |  | choices: `plot_options` | Which of the measurement type's histograms to show: E–S (with its marginals) for PIE and ALEX, the proximity ratio for two colour, anisotropy and proximity ratio for MFD, burst size and duration for a single colour. |
-
-### Histogram range
-
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| x min | `hist_x_min` | float |  | 0.0 … 1000000.0 (step 0.01) | The histogram's x axis start (its unit); 0 shows the data's full range. |
-| x max | `hist_x_max` | float |  | 0.0 … 1000000.0 (step 0.01) | The histogram's x axis end; 0 shows the data's full range. |
-| y max | `hist_y_max` | float |  | 0.0 … 1000000000.0 (step 1.0) | The bursts axis' (and 2-D colour scale's) upper limit; 0 scales to the data. |
 
 ### Image
 
@@ -328,27 +330,21 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Width (µm) | `survey_w_um` | float |  | 0.1 … 1000.0 (step 5.0) | The area's width. |
 | Height (µm) | `survey_h_um` | float |  | 0.1 … 1000.0 (step 5.0) | The area's height. |
 
-### Trace range
-
-| Parameter | Attribute | Type | Default | Range / options | Meaning |
-| --- | --- | --- | --- | --- | --- |
-| x min (s) | `rates_x_min` | float |  | 0.0 … 1000000.0 (step 1.0) | The rate plot's start (s); 0 shows the data's full range. |
-| x max (s) | `rates_x_max` | float |  | 0.0 … 1000000.0 (step 1.0) | The rate plot's end (s); 0 shows the data's full range. |
-| y max (kHz) | `rates_y_max` | float |  | 0.0 … 1000000.0 (step 1.0) | The rate axis' upper limit (kHz); 0 scales to the data. |
-
 ### Decays
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
 | Burst photons only (off: total decay) | `decay_bursts_only` | bool |  |  | Off: live decay from all recorded photons. On: decay accumulated from photons in all accepted bursts, using tttrlib's burst-decay accumulator. This is not the last individual burst. Changing this view does not change the PTU or burst search. |
+| Every detector input (off: per detector) | `decay_per_channel` | bool |  |  | On: the decay of every detector input as it is, named from the setup (a polarisation-resolved setup gives GVV, GVH, RVV, RVH: per colour the parallel and the perpendicular channel). Off: one decay per detector of the setup, the sum of its inputs. The excitation windows (GG, GR, RG, RR are detector x window) are the vertical lines either way. Burst photons only always shows the detectors. |
 
-### Decay range
+### Count rates
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| x min (ch) | `decays_x_min` | float |  | 0.0 … 1000000.0 (step 1.0) | The decay's first channel shown; 0 shows the data's full range. |
-| x max (ch) | `decays_x_max` | float |  | 0.0 … 1000000.0 (step 1.0) | The decay's last channel shown; 0 shows the data's full range. |
-| y max | `decays_y_max` | float |  | 0.0 … 1000000000.0 (step 1.0) | The photons axis' upper limit; 0 scales to the data. |
+| Count rates | `rates_preset` | choice |  | choices: `rates_preset_options` | Every split: the sync, each detector and its inputs, the PIE channels (excitation x detection: GG, GR, RR) and, with polarisation, per channel and polarisation. The detectors and their inputs: without the PIE channels. The unit's inputs only: the sync and each input. A preset replaces a pick in the table below. |
+| Averaged over | `rate_window_s` | choice |  | choices: `rate_window_options` | The span the rates average over: the run's last seconds. Short: they follow fast changes (alignment) but scatter more; long: steadier numbers. Applies from the next run; between runs the unit's own counters are shown (about once a second). |
+| Unit | `rates_unit` | choice |  | choices: `rates_unit_options` | Automatic: Hz, kHz or MHz as fits each rate. A fixed unit lines the numbers up for comparing channels. |
+| Top bar | `rates_in_bar` | choice |  | choices: `rates_in_bar_options` | The rates in the top bar: the sync and the setup's inputs (the unit's counters, also between runs), the rates picked in the table above, or none. |
 
 ### Acquisition
 
@@ -419,6 +415,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 - Plugin package: `chisurf/plugins/core/acq/`
 - Manifest: {src}`chisurf/plugins/core/acq/manifest.json`
+- UI spec: {src}`chisurf/plugins/core/acq/gui/guided_alignment.view.json`
 - UI spec: {src}`chisurf/plugins/core/acq/gui/live_plots.view.json`
 - UI spec: {src}`chisurf/plugins/core/acq/gui/power.view.json`
 - UI spec: {src}`chisurf/plugins/core/acq/gui/record.view.json`

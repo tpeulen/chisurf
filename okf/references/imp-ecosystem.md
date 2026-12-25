@@ -447,6 +447,15 @@ subpackage probes do not establish a missing canonical provider. Quest stale
 science consumers remain the already-recorded Quest migration front.
 
 
+## imp-tricks is no longer a ChiSurf dependency (2026-12-25)
+
+ChiSurf used six functions of `IMP.cgmol` (contacts, hydrogen bonds, clashes, Go well, accessible
+area), each a thin wrapper around an IMP.bff kernel (`ContactPotentials.h`). The array conversion now
+lives in `chisurf/core/structure/potential/kernels.py` and calls IMP.bff directly, with the same
+numbers. Reason: `modules/imp-tricks` is not tracked and the published imp-tricks still imports numba,
+so no CI runner or fresh checkout could build it. The section below describes the state before.
+
+
 ## Declared structural provider and clean resources (2026-10-07)
 
 The extension build chain installs the existing imp-tricks package with

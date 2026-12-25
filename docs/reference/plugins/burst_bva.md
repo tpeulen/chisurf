@@ -38,7 +38,7 @@ This plugin's window is an EMTK app without declarative parameter sections: its 
 
 ## Theory and workflow
 
-- **Theory** — [FRET-2CDE and ALEX-2CDE](/concepts/burst_2cde.md), [Burst Variance Analysis (BVA)](/concepts/bva.md)
+- **Theory** — [FRET-2CDE and ALEX-2CDE](/concepts/burst_2cde.md)
 - **Workflow** — [Burst Variance Analysis (BVA)](/guides/08_burst_variance_analysis.md)
 
 ## Source

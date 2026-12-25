@@ -22,7 +22,7 @@ guides/figures/ndxplorer_overlay_axes.png:
   - docs/guides/46_ndxplorer.md
   recipe: >-
     From the repository root, run QT_QPA_PLATFORM=offscreen
-    PYTHONPATH=modules/ndxplorer:modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:.
+    PYTHONPATH=modules/ndxplorer:modules/mmfdb/src:modules/chinet:.
     python -c 'from qtpy.QtWidgets import QApplication; import docs.guides.make_screenshots as s;
     qapp=QApplication([]); s._grab_ndx_overlay_axes()'. Uses a temporary copy of
     modules/ndxplorer/test/mfd/burstwise_All 0.1500#30, with session autosave disabled.
@@ -1543,7 +1543,7 @@ manual/figures/fcs_correlator_step.png:
   origin: docs/guides/screenshots/manual_fcs.py::grab_correlator_steps
   recipe: 'FCS workflow (Spectroscopy -> Correlation -> FCS, fcs_correlator make_app) drawn with PilPainter 1200x800 on its simulated two-channel
     example (Files & Steps -> example, FCS merger on); correlator Ch A 0, Ch B 1, 6 splits, laurence. Rerun: CHISURF_SETTINGS_DIR=$(mktemp
-    -d) MMFDB_SETTINGS_DIR=$(mktemp -d) PYTHONPATH=modules/chimol:modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:.
+    -d) MMFDB_SETTINGS_DIR=$(mktemp -d) PYTHONPATH=modules/chimol:modules/mmfdb/src:modules/chinet:.
     python docs/guides/screenshots/manual_fcs.py grab_correlator_steps'
   pages:
   - docs/manual/correlator.md
@@ -1553,7 +1553,7 @@ manual/figures/fcs_merger_step.png:
   origin: docs/guides/screenshots/manual_fcs.py::grab_correlator_steps
   recipe: 'FCS workflow (Spectroscopy -> Correlation -> FCS, fcs_correlator make_app) drawn with PilPainter 1200x800 on its simulated two-channel
     example (Files & Steps -> example, FCS merger on); correlator Ch A 0, Ch B 1, 6 splits, laurence. Rerun: CHISURF_SETTINGS_DIR=$(mktemp
-    -d) MMFDB_SETTINGS_DIR=$(mktemp -d) PYTHONPATH=modules/chimol:modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:.
+    -d) MMFDB_SETTINGS_DIR=$(mktemp -d) PYTHONPATH=modules/chimol:modules/mmfdb/src:modules/chinet:.
     python docs/guides/screenshots/manual_fcs.py grab_correlator_steps'
   pages:
   - docs/manual/correlation_merging.md
@@ -2221,7 +2221,7 @@ guides/figures/22_trace_browser.png:
   origin: docs/guides/screenshots/guides_15_25.py::_grab_22_trace_browser
   recipe: >-
     From the repository root run CHISURF_SETTINGS_DIR=$(mktemp -d) QT_QPA_PLATFORM=offscreen
-    PYTHONPATH=docs/guides/screenshots:modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:.
+    PYTHONPATH=docs/guides/screenshots:modules/mmfdb/src:modules/chinet:.
     python docs/guides/screenshots/guides_15_25.py _grab_22_trace_browser; it opens a copy of the
     BH SPC-132 sm-DNA folder in the standalone Trace Browser (10 ms bins, m000.spc selected).
   pages:
@@ -2498,7 +2498,7 @@ guides/figures/88_docking_results.png:
   recipe: >-
     From the repository root, run QT_QPA_PLATFORM=offscreen IMP_BFF_GPU=off
     CHISURF_SETTINGS_DIR=<scratch> MMFDB_SETTINGS_DIR=<scratch> MMFDB_DATABASE_PATH=<scratch>/m.sqlite
-    PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:.
+    PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:.
     python docs/guides/screenshots/fret_docking_emtk.py. The emtk FRET window at 1200x800,
     Docking & Screening: Load example (HIV-RT, 20 distances), Runs 3, Iterations 60, Run,
     after the three runs finished. Scores vary from run to run (random starts).
@@ -2707,7 +2707,7 @@ guides/figures/burst_fusion_native_primary_window.png:
   origin: docs/guides/make_screenshots.py::_grab_burst_fusion_tool
   recipe: >-
     From the repository root, with CHISURF_SETTINGS_DIR set to a scratch folder,
-    run QT_QPA_PLATFORM=offscreen PYTHONPATH=modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:.
+    run QT_QPA_PLATFORM=offscreen PYTHONPATH=modules/mmfdb/src:modules/chinet:.
     python -c 'import sys; sys.path.insert(0, "docs/guides"); from qtpy.QtWidgets import QApplication;
     qapp = QApplication([]); import make_screenshots as s; s._grab_burst_fusion_tool()'. It drives the
     native emtk Burst Fusion window through its demo (Load example: 300 molecules, 419 bursts), sets
@@ -2979,7 +2979,7 @@ guides/figures/fret_line_tool.png:
   origin: docs/guides/make_screenshots.py::_grab_fret_line_tool
   recipe: >-
     From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
-    PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:.
+    PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:.
     python -c 'import make_screenshots as s; s._grab_fret_line_tool()'. The emtk FRET Line
     Generator at 1200x800: a static line (one Gaussian, sigma 6 A, RDA0 swept 20-120 A) and a
     dynamic line (C0 at 40 A, C1 at 70 A, fraction of C0 swept 0-1), tau_D0 4 ns, with the
@@ -3069,7 +3069,7 @@ guides/figures/image_browser_mosaic.png:
   recipe: >-
     From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
     MMFDB_SETTINGS_DIR=<scratch> MMFDB_DATABASE_PATH=<scratch>/mmfdb.sqlite
-    PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:.
+    PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:.
     python docs/guides/screenshots/image_browser_emtk.py. The emtk Image Browser at 1200x800
     with the two-detector setup (green ch 0,1; red ch 2), a copy of test/data/clsm/Leica_SP8.ptu
     (and sub/Leica_SP5.ptu) dropped as a folder, Leica_SP8.ptu clicked, two stars, an annotation
@@ -3667,7 +3667,7 @@ guides/figures/traj_tools_align.png:
   origin: docs/guides/make_screenshots.py::_grab_traj_tools
   recipe: >-
     From the repository root, run QT_QPA_PLATFORM=offscreen CHISURF_SETTINGS_DIR=<scratch>
-    PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:.
+    PYTHONPATH=docs/guides:modules/mmfdb/src:modules/chinet:.
     python -c 'import make_screenshots as s; s._grab_traj_tools()'. Each trajectory tool
     is built on its own (900x640) on the T4L NMSim ensemble (olga_t4l, 894 frames); Align after
     saving the trajectory aligned on the 162 C-alpha atoms.

@@ -2,7 +2,7 @@
 type: Guide
 title: More samples, processed the same way
 description: Burst Analysis step 4 — further measurements processed with exactly the pipeline tuned on the first one (setup, calibration, burst search, Burst MLE IRF, shifts and fit window, the optional steps), in the window and headless with BurstWorkflow.process_more.
-tags: [guides, smfret, bursts, lifetime, batch]
+tags: [guides, bursts, calibration, fitting, headless]
 ---
 
 # More samples, processed the same way

@@ -2,7 +2,7 @@
 type: Guide
 title: IRF estimation
 description: The one IRF extraction tool -- from a fluorescence decay (blind), a reference dye, a scatter or the photons outside the bursts; Burst MLE and Burst IRF & Background take their IRF from it.
-tags: [guides, tcspc, decay]
+tags: [guides, tcspc, decay, bursts, corrections]
 ---
 
 # IRF estimation

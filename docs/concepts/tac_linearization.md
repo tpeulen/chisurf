@@ -2,7 +2,7 @@
 type: Concept
 title: 'TAC linearization: code widths from flat light or from a reference decay'
 description: What a TAC lookup table corrects, how the code widths are read from a flat-light measurement, and how they are estimated from the decay of a reference dye when no flat light was recorded — with what that estimate cannot separate.
-tags: [concepts, tcspc, tttr, photons]
+tags: [concepts, tcspc, decay]
 anchor: concept-tac-linearization
 ---
 

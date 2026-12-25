@@ -253,9 +253,9 @@ its own resource catalogue, retaining explicit user data directories.
 
 ## Canonical structural provider build
 
-The extension build includes imp-tricks through its declared no-deps editable
-task. Cold isolated imports and clean wheel tests verify cgmol kernels and
-statistical-potential data. Source-tree wheels can reuse stale generated
+The structural potentials call IMP.bff directly
+(``chisurf/core/structure/potential/kernels.py``); a cold isolated import test
+verifies that no other package is needed. Source-tree wheels can reuse stale generated
 metadata; always use a clean source copy for runtime resource coverage.
 The Model-free BFF core remains the pinned provider; RMF output requires its
 explicit molecular-output/backend contract and cannot be replaced by a

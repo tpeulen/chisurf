@@ -2,7 +2,7 @@
 type: Guide
 title: 'Burst variance: BVA, SVA and AVA in one tool'
 description: Run BVA, SVA and anisotropy variance (green, FRET-sensitised, red) on a burst run with one tool and one slicing engine — as step 2.2 of Burst Analysis and the ALEX Suite or on its own; the variance tabs, the background-aware bound, the combined SD(Sapp)–SD(Proximity Ratio) map, the stored classifier columns, ndX cuts, headless csc and the Python API.
-tags: [guides, smfret, bursts, bva, sva, ava, anisotropy, alex, pie]
+tags: [guides, bursts, anisotropy, fret, corrections, headless, python, api]
 ---
 
 # Burst variance: BVA, SVA and AVA in one tool
