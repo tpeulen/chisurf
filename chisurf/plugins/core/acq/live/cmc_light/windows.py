@@ -56,9 +56,9 @@ class Window:
     y: float
     w: float
     h: float
-    draw: Callable = None  # draw(w, h) -> None, immediate mode inside the body
-    overlay: Callable = None  # overlay(painter, body_rect) -> None, painter controls on top
-    scroll: Callable = None  # scroll(rows, px, py) -> bool, True when consumed
+    draw: Callable | None = None  # draw(w, h) -> None, immediate mode inside the body
+    overlay: Callable | None = None  # overlay(painter, body_rect) -> None, painter controls on top
+    scroll: Callable | None = None  # scroll(rows, px, py) -> bool, True when consumed
     visible: bool = True
     collapsed: bool = False
     closable: bool = True
@@ -68,14 +68,14 @@ class Window:
     min_w: float = MIN_W
     min_h: float = MIN_H
     modal: bool = False
-    on_close: Callable = None
+    on_close: Callable | None = None
     io: object = None
     storage: dict = field(default_factory=dict)
-    defaults: dict = None
+    defaults: Optional[dict] = None
     desired_w: float = 0.0  # chimol: the size the user asked for; the clamp works from it
     desired_h: float = 0.0
     measure: bool = True  # the contents set the minimum size (dialogs fill any size instead)
-    content_floor: Callable = None  # () -> (w, h): extra minimum for painter-drawn contents
+    content_floor: Callable | None = None  # () -> (w, h): extra minimum for painter-drawn contents
     content_w: float = 0.0  # measured last frame: what the contents need
     content_h: float = 0.0
 

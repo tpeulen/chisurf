@@ -589,7 +589,8 @@ class ReferenceHistory:
             half = n_mad * 1.4826 * mad
             low, high = med - half, med + half
             if low <= 0.0:
-                low, _ = 0.0, clipped.append(metric)
+                low = 0.0
+                clipped.append(metric)
             bounds[metric] = {"min": low, "max": high}
         return {
             "bounds": bounds,
@@ -681,7 +682,7 @@ class ReferenceHistory:
                 "set_at_utc": entry["set_at_utc"],
             }
 
-        checks = []
+        checks: list[dict[str, Any]] = []
         for metric in METRICS:
             rule = bdoc.get(metric)
             if not rule:
@@ -775,7 +776,7 @@ class ReferenceHistory:
         vanishing.
         """
         my_key = conditions_key(mine)
-        examples = []
+        examples: list[dict] = []
         for r in records:
             if len(examples) >= 3:
                 break

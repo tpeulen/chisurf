@@ -299,7 +299,7 @@ class SimulatedPieSource(PhotonSource):
             "spacing": 0.1,
         }
         red_focus = dict(green_focus, w0=0.32, z0=2.1)
-        cfg = {
+        cfg: dict[str, Any] = {
             "settings": {
                 "dt": _DT_MS,
                 "n_ph_max": 50_000_000,
@@ -430,7 +430,7 @@ class SimulatedPieSource(PhotonSource):
         self._states = states
         focus = {"type": "gaussian3d", "w0": r.focus_w0_um, "z0": r.focus_z0_um,
                  "extent_xy": 2.0, "extent_z": 4.0, "spacing": 0.1}  # fmt: skip
-        cfg = {
+        cfg: dict[str, Any] = {
             "settings": {
                 "dt": _DT_MS,
                 "n_ph_max": 50_000_000,
@@ -593,6 +593,7 @@ class SimulatedPieSource(PhotonSource):
                     break
                 batch = self.simulate_segment(segment)
                 if self.duration_s is not None:
+                    assert batch.truth is not None  # the simulator knows it
                     limit = int(self.duration_s * 1000.0 / _MACRO_TICK_MS)
                     cut = int(np.searchsorted(batch.macro, np.uint64(limit)))
                     batch = PhotonBatch(
@@ -662,6 +663,7 @@ class SimulatedPieSource(PhotonSource):
                     return None
                 time.sleep(min(0.02, max(0.0, deadline - time.monotonic())))
                 continue
+            assert pending.truth is not None  # the simulator knows it
             out = PhotonBatch(
                 pending.macro[:cut], pending.micro[:cut], pending.channel[:cut], pending.truth[:cut]
             )

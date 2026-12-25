@@ -323,8 +323,8 @@ class ReferenceWatch:
             return None
         spreads = []
         for key in tail[-1]:
-            values = [look.get(key) for look in tail]
-            if any(v is None for v in values):
+            values = [v for v in (look.get(key) for look in tail) if v is not None]
+            if len(values) < len(tail):
                 return None
             mean = float(np.mean(values))
             spreads.append(float(np.std(values) / mean) if mean > 0 else 1.0)

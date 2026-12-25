@@ -34,7 +34,7 @@ import json
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import TYPE_CHECKING, Any, Callable, Mapping
 
 FORMAT = "chisurf-calibration-workflow"
 VERSION = 1
@@ -160,6 +160,11 @@ class StepState:
     note: str = ""
     warnings: list[str] = field(default_factory=list)
     skip_reason: str = ""
+
+    if TYPE_CHECKING:
+        #: set by the workflow that registers the step; no fields
+        _workflow: CalibrationWorkflow = field(init=False)
+        _step_id: str = field(init=False)
 
     @property
     def skipped(self) -> bool:
@@ -595,9 +600,9 @@ class CalibrationWorkflow:
         step = self._step(step_id)
         out = {}
         for spec in step.inputs:
-            result = latest.get(spec.key)
-            if result is not None and result.value is not None:
-                out[spec.key] = result.value
+            found = latest.get(spec.key)
+            if found is not None and found.value is not None:
+                out[spec.key] = found.value
         return out
 
     def adopt_suggestions(self, step_id: str) -> dict:

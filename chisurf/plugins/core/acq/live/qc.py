@@ -55,6 +55,8 @@ def _column(table: dict, prefix: str) -> np.ndarray | None:
 def _streams(table: dict, exp: Experiment, background: dict) -> tuple[dict, dict]:
     """Per-burst counts and background (counts/s) of the streams the checker reads."""
     d, a, p, q = exp.donor, exp.acceptor, exp.prompt, exp.delay
+    spec: dict[str, Any]
+    counts: dict[str, Any]
     if exp.preset in ("pie", "alex"):
         spec = {"DD": f"{p} {d}", "DA": f"{p} {a}", "AA": f"{q} {a}"}
         counts = {k: _column(table, f"S {v} (photons)") for k, v in spec.items()}

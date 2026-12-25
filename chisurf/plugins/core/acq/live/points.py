@@ -243,7 +243,7 @@ class PointRecordSession(RecordSession):
         self._pt_counts: dict[int, np.ndarray] = {}
         self._pt_micro = np.zeros(0, np.float64)
         self._pt_t0: int | None = None
-        self._last_point_trace = None
+        self._last_point_trace: dict[str, Any] | None = None
 
     def _push(self, batch) -> None:
         super()._push(batch)
@@ -445,6 +445,7 @@ class PointSequence:
                     break
                 position = self.scanner.move_to(float(x), float(y))
                 target = self.reserved_paths[i] if self.reserved_paths else None
+                ptu: Path | None
                 if target is not None:
                     import tempfile
 
@@ -483,6 +484,8 @@ class PointSequence:
                 run = session.wait()
                 if target is not None and run is not None:
                     from .image_storage import publish_point
+
+                    assert ptu is not None  # staged beside its target above
 
                     # the background hash of the recording reads the file: done before it moves
                     done = getattr(session, "_dataset_done", None)

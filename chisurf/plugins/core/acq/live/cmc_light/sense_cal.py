@@ -459,11 +459,11 @@ def measure_response(sensor, laser, k, progress=print, keep=None):
         ch = measured[0]
         laser.set_power(k + 1, max(LADDER_POWERS) if max(levels[ch][-1], default=None) else 1.0)
         check = []
-        for e in LADDER_EXPOSURES:
-            sensor.set_exposure(e)
+        for exposure in LADDER_EXPOSURES:
+            sensor.set_exposure(exposure)
             rs = _readings(sensor)
             if max(r.saturated for r in rs) == 0:
-                check.append((float(e), _median([r.ch[ch]["spot_sum"] for r in rs])))
+                check.append((float(exposure), _median([r.ch[ch]["spot_sum"] for r in rs])))
     if len(check) >= 3:
         eff = dict(report.get("exposure_table", []))
         xs = [eff.get(e, e) for e, _ in check]

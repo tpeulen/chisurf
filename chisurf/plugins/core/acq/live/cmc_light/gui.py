@@ -544,10 +544,10 @@ class LaserGui:
             seqcore.MAX_STEPS,
         )
         self.resume = None  # what the OFF button switched off, for ON
-        self.monitor_per_laser = {}  # laser index -> lux measured with the others off
-        self.monitor_note = {}
+        self.monitor_per_laser: dict = {}  # laser index -> lux measured with the others off
+        self.monitor_note: dict = {}
         self.monitor_busy = ""
-        self.diode_cal = {}  # str(laser index) -> {"w_per_au":…, "points":[[au, W],…]}
+        self.diode_cal: dict = {}  # str(laser index) -> {"w_per_au":…, "points":[[au, W],…]}
         self.dcal = None  # the calibration wizard while it is open
         self.show_diode_cal = False
         self._mcu_started_at = None  # when this GUI last started an MCU sequence (None: stopped)
@@ -2215,7 +2215,8 @@ class App:
         self.sensor = sensor_panel if sensor_panel is not None else SensorPanel(panel)
         if panel.on_scanned is None:
             panel.on_scanned = self.sensor.autoconnect
-        self.toolbar_io, self.toolbar_storage = emtk.IO(), {}
+        self.toolbar_io = emtk.IO()
+        self.toolbar_storage: dict = {}
         self.wm = WindowManager(top=MENU_H + TOOLBAR_H, state_path=state_path)
         self.items = {
             "save": MenuItem("Save settings...", "Ctrl+S"),

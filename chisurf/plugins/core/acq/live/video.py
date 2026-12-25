@@ -17,7 +17,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Protocol
+from typing import Any, Callable, Protocol
 
 import numpy as np
 
@@ -306,11 +306,11 @@ class OpenCVRecorder:
         self.path = Path(path)
         self.fps = float(fps)
         self.codec = codec
-        self._writer = None
-        self._shape = None
-        self._first_time = None
-        self._previous_image = None
-        self._previous_time = None
+        self._writer: Any = None  # cv2.VideoWriter once the first frame came
+        self._shape: tuple[int, ...] | None = None
+        self._first_time: float | None = None
+        self._previous_image: np.ndarray | None = None
+        self._previous_time: float | None = None
         self._output_index = -1
 
     def write(self, frame: VideoFrame) -> list[float]:
@@ -343,6 +343,7 @@ class OpenCVRecorder:
             emitted.append(timestamp)
             self._output_index = 0
         elif index > self._output_index:
+            assert self._previous_time is not None  # the previous image's
             while self._output_index + 1 < index:
                 self._writer.write(self._previous_image)
                 emitted.append(self._previous_time)
@@ -374,8 +375,8 @@ class TiffRecorder:
     def __init__(self, path: str | Path):
         self.path = Path(path)
         self._closed = False
-        self._shape = None
-        self._previous_time = None
+        self._shape: tuple[int, ...] | None = None
+        self._previous_time: float | None = None
 
     def write(self, frame: VideoFrame) -> list[float]:
         image = _validated_rgb(frame.image)

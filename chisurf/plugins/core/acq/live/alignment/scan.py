@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
+from typing import Any, Callable
 
 import numpy as np
 
@@ -401,7 +402,7 @@ class Group:
 
     name: str
     axes: list
-    objective: object
+    objective: Callable[..., Any]
     range_hs: float  # first scan half-range (half-steps)
     min_range_hs: float = 8.0
     n: int = 9
@@ -432,7 +433,7 @@ def align_group(g: Group, axes: dict, photons: Photons, log, follow=6):
         for name in list(active):
             ax = axes[name]
             if k == 0 and ax.lash_hs is None:
-                res = None
+                res: dict[str, Any] = {}
                 for attempt in range(follow + 1):
                     res = bidir_scan(ax, g.objective, photons, ax.position(), r, g.n, log=log)
                     if res["flat"] and attempt == 0:

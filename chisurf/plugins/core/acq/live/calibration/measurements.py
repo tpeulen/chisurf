@@ -36,7 +36,7 @@ duplicate it.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
 
 import numpy as np
 
@@ -282,7 +282,7 @@ def load_histogram(path: str | Path):
     return None
 
 
-def microtime_histogram(path: str | Path, micro_channels: int | None = None):
+def microtime_histogram(path: str | Path, micro_channels: Iterable[int] | None = None):
     """A microtime histogram from a TTTR recording (lazy tttrlib import).
 
     ``micro_channels`` selects routing channels (``None``: all events). This

@@ -390,7 +390,7 @@ class SensorPanel:
         self.history_s = 30.0  # the signal history window shown
         self.worker.history_s = self.history_s
         self.show_corrections = False
-        self.profiles = {}  # laser index -> reading taken with only that laser on
+        self.profiles: dict = {}  # laser index -> reading taken with only that laser on
         self.profiling = ""
         self.message = ""
         self.hover = None
@@ -400,7 +400,7 @@ class SensorPanel:
         self.cal_path = None
         self.cal_laser = 0  # laser used for calibration steps / power display
         self.ref_power_uw = 100.0  # reference power at the sensor, from a power meter
-        self.cal_log = deque(maxlen=6)
+        self.cal_log: deque = deque(maxlen=6)
         self.show_calibration = False
         self.cal_report = ""
         self.worker.signal_fn = lambda r, c: self.cal.signal(r, c, self.spot_photometry)

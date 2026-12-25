@@ -19,7 +19,7 @@ import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import tttrlib
@@ -28,6 +28,10 @@ from . import settings_file
 from .settings_file import CHISURF_SETTINGS_TAG
 from .setups import Experiment, default_setup
 from .sources import PhotonSource
+
+if TYPE_CHECKING:
+    from .bounded_analysis import BoundedAnalysis
+    from .fcs import LiveCorrelations
 
 _log = logging.getLogger(__name__)
 
@@ -149,6 +153,9 @@ class RecordSession:
         repeated from the file alone.
     """
 
+    #: the correlator as set on the Settings' Correlation page; given by the model before start
+    correlation_settings: dict
+
     def __init__(
         self,
         source: PhotonSource,
@@ -209,14 +216,14 @@ class RecordSession:
         self._decay_slices: list[tuple[int, int, dict[int, np.ndarray]]] = []
         #: the setup's correlations (detectors, their cross, polarisation pairs), built live;
         #: in a windowed (test) run the last completed integration interval is held for the view
-        self._correlations = None
+        self._correlations: LiveCorrelations | None = None
         self._corr_held: dict | None = None
         self._corr_start: int | None = None
         self._lock = threading.Lock()
         self._trace_config_lock = threading.Lock()
-        self._pending_trace = None
+        self._pending_trace: tuple[float, float] | None = None
         #: a burst search changed during the run (set_burst_search), applied by the worker
-        self._pending_burst = None
+        self._pending_burst: Experiment | None = None
         #: when (s of received photons) the live analysis restarted on a changed burst search
         self.analysis_restarts: list[float] = []
         #: PIE: the per-input lifetime/anisotropy histograms beside the run's (live.lifetime)
@@ -231,13 +238,13 @@ class RecordSession:
         self.bursts_paused = False
         #: (start, end) s of the run with the burst selection paused (end None: still paused)
         self.burst_pauses: list[list] = []
-        self._rate_acc = [0, None]  # photons, first tick of the current rate step
+        self._rate_acc: list[Any] = [0, None]  # photons, first tick of the current rate step
         self._trace_user = (float(trace_window_s), float(trace_bin_s))
         if self.trace is not None and self._trace_coarsening() != 1.0:  # a long window, fine bins
             self.trace.configure(
                 float(trace_window_s), float(trace_bin_s) * self._trace_coarsening()
             )
-        self._analysis = None
+        self._analysis: BoundedAnalysis | None = None
         self._last_snapshot = self.analyzer.snapshot()
         self._stop = threading.Event()
         self._source_stop_lock = threading.Lock()
@@ -246,7 +253,7 @@ class RecordSession:
         self.paused = False
         self.paused_photons = 0
         # One immutable snapshot: (count, first tick, last tick).
-        self._received = (0, None, None)
+        self._received: tuple[int, int | None, int | None] = (0, None, None)
         self._analysis_gap = False
         self.pause_error = ""
         self._last_seen_macro = 0
@@ -430,7 +437,7 @@ class RecordSession:
             return ""
         return (
             f"Burst selection paused: {self.detected_rate_hz / 1e3:.0f} kHz is above the smFRET "
-            f"limit of {self.burst_max_rate_hz / 1e3:.0f} kHz -- trace, FCS and rates only "
+            f"limit of {(self.burst_max_rate_hz or 0.0) / 1e3:.0f} kHz -- trace, FCS and rates only "
             f"(trace bins x{self._trace_coarsening():.0f}); the recording has every photon"
         )
 
@@ -524,7 +531,7 @@ class RecordSession:
         if not len(macro):
             return
         if getattr(self, "_corr_queue", None) is None:
-            self._corr_queue = queue.Queue(maxsize=16)
+            self._corr_queue: queue.Queue = queue.Queue(maxsize=16)
             self._corr_lock = threading.Lock()
             self.correlation_gaps = 0
             self._corr_thread = threading.Thread(
@@ -564,8 +571,9 @@ class RecordSession:
             try:
                 if item is None:
                     return
+                macro, channel, *kept = item
                 with self._corr_lock:
-                    self._correlate_now(*item[:2], weight=1.0 / item[2] if len(item) > 2 else 1.0)
+                    self._correlate_now(macro, channel, weight=1.0 / kept[0] if kept else 1.0)
             except Exception:  # noqa: BLE001 - a correlation that fails leaves the run alone
                 pass
             finally:
@@ -1134,7 +1142,11 @@ class RecordSession:
             ) + f"Source reported {source_dropped} overflow/loss event(s)."
         warning = self._analysis.reason if self._analysis else ""
         received, first, last = self._received
-        raw_elapsed = (last - first) * self.source.info.macro_clock_s if first is not None else 0.0
+        raw_elapsed = (
+            (last - first) * self.source.info.macro_clock_s
+            if first is not None and last is not None
+            else 0.0
+        )
         snap.update(
             running=self.running,
             received_photons=received,
@@ -1183,7 +1195,7 @@ class RecordSession:
             return result
         self._dataset_done.wait()  # the background hash (the model asks dataset_ready first)
         from chisurf.core.datastore import store_from_rows
-        from chisurf.core.experiments.linked import reader_for_kind
+        from chisurf.core.experiments.linked import BurstRunReader, reader_for_kind
         from chisurf.core.project.analysis import container_dir
         from chisurf.plugins.burst.burst_selection.api.io import write_container
 
@@ -1192,6 +1204,7 @@ class RecordSession:
         photons = self._dataset
         if photons is None:  # hashing failed in the worker: link the file plainly
             reader = reader_for_kind(self.dataset_kind)
+            assert reader is not None, f"no reader for {self.dataset_kind}"
             photons = reader.make_dataset(str(result.ptu))
             photons.data_reader = reader
         photons.name = result.ptu.name
@@ -1226,6 +1239,7 @@ class RecordSession:
             )
             result.run_address = f"{container}/{RUN_NAME}"
             runs = reader_for_kind("bursts")
+            assert isinstance(runs, BurstRunReader), "no reader for bursts"
             run = runs.make_dataset(result.run_address, result_of=uid)
             run.data_reader = runs
             datasets.append(run)

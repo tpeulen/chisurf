@@ -1,11 +1,13 @@
 """In-process simulated instrument: the real SCPI logic on fake hardware."""
 
 import time
+from typing import TYPE_CHECKING
 
 try:
     from .instrument import Instrument
 except (ImportError, ValueError):
-    from cmc_light.instrument import Instrument
+    if not TYPE_CHECKING:  # the same class, from the installed package
+        from cmc_light.instrument import Instrument
 
 DEFAULT_LASERS = [
     dict(name="blue", gpio=5, wavelength=0, color="#3a6bff"),
