@@ -60,6 +60,11 @@ jsonschema = "*"
 # tttrlib's bundled libtiff behind chisurf.plugins.core.formats.image. pillow is here for
 # pictures, not measurements: chimol's render export and the docs figure tooling.
 pillow = "*"
+# chimol's requirements (its editable install takes none): the three codecs of the chunks
+# in a .chm.pto. The same in build_tools/build_installer.py (MODULE_REQUIREMENTS).
+zstandard = "*"
+lz4 = "*"
+brotli-python = "*"
 # llama.cpp (the agent's on-device model server) is optional: see
 # [feature.agent.dependencies]. The agent works with any OpenAI-compatible
 # server without it.

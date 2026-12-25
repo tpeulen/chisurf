@@ -143,8 +143,16 @@ _BUILD_ONLY = {
     "rmf",
 }
 
+#: chimol's requirements, which its ``--no-deps`` install leaves to us.
+_CHIMOL_CODECS = dict.fromkeys(
+    ("zstandard", "lz4", "brotli-python"),
+    "a requirement of chimol, not of ChiSurf: chimol's own metadata declares it for pip, "
+    "build_installer.MODULE_REQUIREMENTS puts it into the installer",
+)
+
 #: In the dev env but deliberately not in the released package, with the reason.
 _NOT_SHIPPED = {
+    **_CHIMOL_CODECS,
     "latexify-py": "conda-forge has no Python 3.12 build; the parse-model LaTeX "
     "view falls back to its in-tree converter",
     "imp-bff": "on no conda channel; build_installer.install_pinned adds the wheel of the "
@@ -157,6 +165,7 @@ _SHIPPED_ONLY: dict[str, str] = {}
 
 #: Runtime packages a wheel cannot or need not declare, with the reason.
 _NOT_ON_PYPI = {
+    **_CHIMOL_CODECS,
     "micromamba": "a conda package manager, not a Python distribution",
 }
 
@@ -168,6 +177,12 @@ _PYPI_NAMES = {
     "wgpu-py": "wgpu",
     "pyglfw": "glfw",
 }
+
+
+def test_the_installer_carries_what_chimol_needs():
+    from build_tools.build_installer import MODULE_REQUIREMENTS
+
+    assert set(MODULE_REQUIREMENTS) == set(_CHIMOL_CODECS)
 
 
 def _pixi_dependencies() -> set[str]:

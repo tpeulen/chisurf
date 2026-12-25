@@ -189,9 +189,12 @@ requirements:
 # emtk entry point now answers `--help` without opening a window. Anything added
 # here must be headless and must terminate.
 tests:
+  # No `pip check` here: emtk, imp-bff and mmfdb are not conda packages, the installer adds
+  # them to the runtime it makes from this one, and checks that one (make_runtime).
   - python:
       imports:
         - chisurf
+      pip_check: false
 
 about:
   homepage: https://github.com/Fluorescence-Tools/ChiSurf

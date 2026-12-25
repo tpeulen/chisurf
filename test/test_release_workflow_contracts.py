@@ -204,6 +204,19 @@ def test_the_installer_builds_the_sdist_and_names_it_in_the_notice():
     assert "{imp_bff_sdist}" in notice and "same release page" in notice
 
 
+def test_the_installer_checks_every_requirement_once_it_is_complete():
+    """The conda package's test cannot: emtk, imp-bff and mmfdb come with the installer."""
+    import inspect
+
+    from build_tools import build_installer
+
+    body = inspect.getsource(build_installer.make_runtime)
+    check = body.index('"pip", "check"')
+    assert body.index("MODULES_DIR.iterdir()") < check < body.index("--strip-only")
+    recipe = (WORKFLOWS.parents[1] / "rattler-recipe" / "recipe.yaml").read_text(encoding="utf-8")
+    assert "pip_check: false" in recipe
+
+
 @pytest.mark.parametrize(
     ("version", "direct_url", "rev"),
     [

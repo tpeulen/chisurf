@@ -323,6 +323,12 @@ def bundle_vcpkg_hdf5(prefix: Path) -> None:
         print(f"[tttrlib] bundled {dll.name}", flush=True)
 
 
+#: What the modules need beyond ChiSurf's own requirements: they are installed without theirs.
+#: chimol's three codecs of the chunks in a .chm.pto; without one of them a file written with
+#: it does not draw. The same in pixi.toml [dependencies].
+MODULE_REQUIREMENTS = ("zstandard", "lz4", "brotli-python")
+
+
 def make_runtime(prefix: Path, *, conda_extras: list[str], pip_nodeps: list[str],
                  pip_withdeps: list[str]) -> Path:
     """Create a slimmed, self-contained runtime env at ``prefix`` from the
@@ -335,7 +341,7 @@ def make_runtime(prefix: Path, *, conda_extras: list[str], pip_nodeps: list[str]
     if not IS_WIN:
         channels += ["-c", "bioconda"]
     run(["micromamba", "create", "-y", "-p", prefix,
-         f"python={PYVER}", "chisurf", *conda_extras, *channels, "--no-channel-priority"])
+         f"python={PYVER}", "chisurf", *MODULE_REQUIREMENTS, *conda_extras, *channels, "--no-channel-priority"])
 
     py = prefix / ("python.exe" if IS_WIN else "bin/python")
 
@@ -360,6 +366,10 @@ def make_runtime(prefix: Path, *, conda_extras: list[str], pip_nodeps: list[str]
     # glfw is the binding the windows open with; without it emtk draws offscreen, unseen.
     run([py, "-c", "import tttrlib, IMP.bff, emtk, glfw; "
          "print(tttrlib.__version__, emtk.__version__, glfw.__version__)"])
+
+    # The runtime is complete here: every requirement of every package in it is met. The conda
+    # package's own test leaves this out, it lacks what pip has just added.
+    run([py, "-m", "pip", "check"])
 
     # Slimming is optional for correctness — isolate it in a child process so a
     # crash (e.g. a native tool segfaulting) can't fail the installer build.
