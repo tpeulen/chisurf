@@ -603,28 +603,31 @@ def seed_workspace(plugin_id, scratch, result):
 
 
 def pick_workspace_row(driver, tour, result):
-    """Hand the first seeded row over the way a user does: a click, else *Add to this tool*."""
+    """Hand a seeded row over the way a user does: a click, else *Add to this tool*.
+
+    A tool with several Input lists (the data, the IRF) shows the row in each: they are tried from
+    top to bottom until the guide's step is done.
+    """
+    driver.frame()
     for name in result.get("workspace", ()):
-        try:
-            row = driver.rect(name)
-        except LookupError:
-            continue
-        driver.click(row)
-        driver.frame(2)
-        for caption in ("Use selected", "Add to this tool"):
-            if not tour.awaiting:
-                break
-            if caption == "Add to this tool":
-                _right_click(driver, (row[0] + row[2] / 2.0, row[1] + row[3] / 2.0))
-                driver.frame()
-            try:
-                driver.click(caption)
-            except LookupError:
-                continue
+        drawn = [entry[:4] for entry in driver.painter.texts if entry[5] == name]
+        for row in dict.fromkeys(tuple(map(float, rect)) for rect in drawn):
+            driver.click(row)
             driver.frame(2)
-        if not tour.awaiting:
-            result["workspace_picked"] = name
-            return True
+            for caption in ("Use selected", "Add to this tool"):
+                if not tour.awaiting:
+                    break
+                if caption == "Add to this tool":
+                    _right_click(driver, (row[0] + row[2] / 2.0, row[1] + row[3] / 2.0))
+                    driver.frame()
+                try:
+                    driver.click(caption)
+                except LookupError:
+                    continue
+                driver.frame(2)
+            if not tour.awaiting:
+                result["workspace_picked"] = name
+                return True
     return False
 
 
