@@ -330,8 +330,9 @@ another session's uncommitted edits to `core/fio/fluorescence/burst_container.py
 
 ## Code ahead of the pins: relock before the release cut (found 2026-10-26)
 
-status: open — owner: release cut (the lock moves only then, by convention).
-`pixi.lock` pins emtk 55829995 (0.1.32) and imp-bff 127e1b104; the tree already uses newer work:
+status: relocked 2026-12-25 to emtk 22fb4bb and imp-bff 76101d97b (`EMTK_MIN_VERSION` 0.1.58);
+imp-bff moves once more before the tag — owner: release cut.
+As found: `pixi.lock` pins emtk 55829995 (0.1.32) and imp-bff 127e1b104; the tree already uses newer work:
 fret_check's report needs emtk >= 0.1.33 (`Figure(margin=)`, `hgap`/`vgap`, `ax(span=)` kept; emtk
 2b80cd2), Fedora fonts need emtk 2a9ccf9, and the IMP.bff lanes of 2026-10-26 (directory data fetch,
 standalone contact volume, portable seeded sampling) change imp-bff. Measure: on `ssh home`,
