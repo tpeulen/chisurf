@@ -31,7 +31,7 @@ class FittingParameter(chisurf.core.parameter.Parameter):
 
     def __init__(
         self,
-        value: float = 1.0,
+        value: float | typing.Callable[[], float] = 1.0,
         link: chisurf.core.parameter.Parameter | None = None,
         lb: float = float("-inf"),
         ub: float = float("inf"),
@@ -44,8 +44,8 @@ class FittingParameter(chisurf.core.parameter.Parameter):
 
         Parameters
         ----------
-        value : float, optional
-            Initial parameter value.
+        value : float or callable, optional
+            Initial parameter value, or a callable computing it at every read.
         link : Parameter, optional
             Link to another parameter.
         lb : float, optional

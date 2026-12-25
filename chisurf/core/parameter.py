@@ -667,7 +667,7 @@ class Parameter(chisurf.core.base.Base):
 
     def __init__(
         self,
-        value: float = 1.0,
+        value: float | typing.Callable[[], float] = 1.0,
         link: typing.Optional[Parameter] = None,
         lb: float = float("-inf"),
         ub: float = float("inf"),
