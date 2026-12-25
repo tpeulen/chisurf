@@ -570,15 +570,15 @@ def seed_workspace(plugin_id, scratch, result):
             names += [str(run.name), "m000.spc"]
         if "image" in kinds:
             import numpy as np
-            import tifffile
 
             from chisurf.core.plugin.workspace_input import register_result
+            from chisurf.plugins.core.formats.image import imwrite
 
             # One bright and one dim square on background; also a map in ns for a lifetime input.
             image = np.full((48, 48), 0.5, dtype=np.float32)
             image[8:20, 8:20], image[28:40, 24:42] = 4.0, 2.0
             path = Path(scratch) / "example image.tif"
-            tifffile.imwrite(path, image)
+            imwrite(path, image)
             names.append(str(register_result(str(path), kind="image").name))
         if kinds & {"decay", "correlation"}:
             import numpy as np
