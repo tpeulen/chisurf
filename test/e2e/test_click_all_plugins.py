@@ -66,8 +66,9 @@ VARIANTS = {
 }
 #: Seconds a worker may take where the usual 120 are too few on a slow machine; below pytest's 300.
 #: imaging_tools holds 17 tools with about 650 controls (105 s on a CI runner); the demo of img_flow
-#: is a simulation that runs twice (2 x 44 s on a busy server, a third of that on a runner).
-WORKER_SECONDS = {"imaging_tools": 280, "img_flow": 240}
+#: is a simulation that runs twice (2 x 44 s on a busy server, a third of that on a runner);
+#: intensity_trace and setup took 58 s and 48 s on a runner, four times that on a busy server.
+WORKER_SECONDS = {"imaging_tools": 280, "img_flow": 280, "intensity_trace": 280, "setup": 280}
 
 #: The variant this worker runs (``--variant``); ``{}`` is the base sweep.
 VARIANT: dict = {}
