@@ -14,6 +14,7 @@ from chisurf.core.optical_configuration import (
     build_easy_graph,
     extract_forster,
 )
+from chisurf.core.settings.path_utils import get_path
 
 
 class OpticalConfigurationWidget:
@@ -66,7 +67,7 @@ class OpticalConfigurationWidget:
             / "lightpath_simulator"
             / "templates"
         )
-        self.preset_directory = Path.home() / ".chisurf" / "presets" / "lightpath_optical"
+        self.preset_directory = get_path("settings") / "presets" / "lightpath_optical"
         self.templates = sorted(self.template_directory.glob("*.json")) + sorted(
             self.preset_directory.glob("*.json")
         )

@@ -150,7 +150,7 @@ def test_save_preset_asks_for_a_name_and_writes_it_where_easy_mode_reads(drv, tm
     )
     drv.draw(2)
     drv.click_text("OK")  # empty name: nothing written
-    folder = tmp_path / "home/.chisurf/presets/lightpath_optical"
+    folder = tmp_path / "settings/presets/lightpath_optical"
     assert not folder.exists() or not list(folder.glob("*.json"))
     drv.click("save_preset")
     drv.draw(2)

@@ -11927,7 +11927,7 @@ L'aperçu se met à jour en direct au fil de vos modifications.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1201" />
             <source>Blind IRF estimation from fluorescence decay data using truncated exponential fitting and Richardson-Lucy deconvolution.</source>
-            <translation>Estimation aveugle de la FRI à partir des données de déclin de fluorescence par ajustement exponentiel tronqué et déconvolution de Richardson-Lucy.</translation>
+            <translation type="obsolete">Estimation aveugle de la FRI à partir des données de déclin de fluorescence par ajustement exponentiel tronqué et déconvolution de Richardson-Lucy.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1206" />
@@ -19555,7 +19555,7 @@ Enregistrer un fichier LUT ou un settings.tttr.json (onglet ②) est optionnel �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2132" />
             <source>spatial frequency</source>
-            <translation type="obsolete">fréquence spatiale</translation>
+            <translation>fréquence spatiale</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11644" />
@@ -23931,7 +23931,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11637" />
             <source>spatial frequency (1/nm or 1/px)</source>
-            <translation>fréquence spatiale (1/nm ou 1/px)</translation>
+            <translation type="obsolete">fréquence spatiale (1/nm ou 1/px)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11690" />
@@ -27166,7 +27166,7 @@ L'interface graphique dialogue avec le moteur du navigateur d'images TTTR par RP
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="795" />
             <source>An offset that is not removed has no exponential shape to attribute to the decay — so the deconvolution attributes it to the &lt;b&gt;IRF&lt;/b&gt;, as a long flat tail.&lt;br/&gt;&lt;br/&gt;That is exactly what an instrument response cannot have, and exactly what will bias every lifetime you later fit with it. It is the most common way this method produces a confident, wrong answer.&lt;br/&gt;&lt;br/&gt;Set the &lt;b&gt;channel width&lt;/b&gt; from the acquisition too: everything downstream is in those units, and a wrong Δt gives a plausible IRF of the wrong width.</source>
-            <translation>Un décalage non retiré n'a pas de forme exponentielle à attribuer au déclin — la déconvolution l'attribue donc à la &lt;b&gt;FRI&lt;/b&gt;, sous forme de longue queue plate.&lt;br/&gt;&lt;br/&gt;C'est exactement ce qu'une réponse instrumentale ne peut pas avoir, et exactement ce qui biaisera chaque durée de vie ajustée ensuite avec elle. C'est la façon la plus courante pour cette méthode de donner une réponse fausse mais assurée.&lt;br/&gt;&lt;br/&gt;Réglez aussi la &lt;b&gt;largeur de canal&lt;/b&gt; depuis l'acquisition : tout ce qui suit est exprimé dans ces unités, et un Δt faux donne une FRI plausible de la mauvaise largeur.</translation>
+            <translation type="obsolete">Un décalage non retiré n'a pas de forme exponentielle à attribuer au déclin — la déconvolution l'attribue donc à la &lt;b&gt;FRI&lt;/b&gt;, sous forme de longue queue plate.&lt;br/&gt;&lt;br/&gt;C'est exactement ce qu'une réponse instrumentale ne peut pas avoir, et exactement ce qui biaisera chaque durée de vie ajustée ensuite avec elle. C'est la façon la plus courante pour cette méthode de donner une réponse fausse mais assurée.&lt;br/&gt;&lt;br/&gt;Réglez aussi la &lt;b&gt;largeur de canal&lt;/b&gt; depuis l'acquisition : tout ce qui suit est exprimé dans ces unités, et un Δt faux donne une FRI plausible de la mauvaise largeur.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="796" />
@@ -27947,7 +27947,7 @@ Elle peut aussi être appelée par programme via convert_bid_file(pathlike).</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1088" />
             <source>Background counts per channel subtracted before the estimate (0 = auto-estimate). Loading a file sets it to the median of the last 10 % of channels.</source>
-            <translation>Comptes de bruit de fond par voie soustraits avant l'estimation (0 = estimation auto). Charger un fichier le règle à la médiane des 10 % derniers canaux.</translation>
+            <translation type="obsolete">Comptes de bruit de fond par voie soustraits avant l'estimation (0 = estimation auto). Charger un fichier le règle à la médiane des 10 % derniers canaux.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1090" />
@@ -33769,7 +33769,7 @@ pris en charge directement depuis la CLI de ChiSurf.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3625" />
             <source>Fit the decay tail with a truncated exponential, then deconvolve it with Richardson-Lucy to obtain the IRF.</source>
-            <translation>Ajustez la queue du déclin par une exponentielle tronquée, puis déconvoluez-la avec Richardson-Lucy pour obtenir la FRI.</translation>
+            <translation type="obsolete">Ajustez la queue du déclin par une exponentielle tronquée, puis déconvoluez-la avec Richardson-Lucy pour obtenir la FRI.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3626" />
@@ -38105,7 +38105,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5380" />
             <source>Median filter size for regularization (1 = no regularization).</source>
-            <translation>Taille du filtre médian pour la régularisation (1 = aucune régularisation).</translation>
+            <translation type="obsolete">Taille du filtre médian pour la régularisation (1 = aucune régularisation).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5381" />
@@ -41385,7 +41385,7 @@ aux distributions qui se chevauchent.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6798" />
             <source>Polynomial order of the Savitzky-Golay filter.</source>
-            <translation>Ordre polynomial du filtre de Savitzky-Golay.</translation>
+            <translation type="obsolete">Ordre polynomial du filtre de Savitzky-Golay.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6799" />
@@ -44366,12 +44366,12 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7942" />
             <source>Richardson-Lucy deconvolution iterations. More iterations sharpen the IRF and amplify noise: where you stop is the regularisation. Auto-update uses 50.</source>
-            <translation>Itérations de déconvolution de Richardson-Lucy. Davantage d'itérations affinent la FRI et amplifient le bruit : l'endroit où l'on s'arrête est la régularisation. La mise à jour automatique utilise 50.</translation>
+            <translation type="obsolete">Itérations de déconvolution de Richardson-Lucy. Davantage d'itérations affinent la FRI et amplifient le bruit : l'endroit où l'on s'arrête est la régularisation. La mise à jour automatique utilise 50.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7943" />
             <source>Richardson–Lucy does not converge to a sensible answer and stop. Left running, &lt;b&gt;it converges to the noise&lt;/b&gt; — more iterations sharpen the estimate and amplify noise in the same motion, so &lt;i&gt;where you stop is the regularisation&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Increase it until the IRF stops getting narrower in a way that looks structural, and no further. RL is used here because it keeps the result non-negative — which an IRF must be — and because it degrades gracefully instead of exploding on noisy data.</source>
-            <translation>Richardson–Lucy ne converge pas vers une réponse sensée puis s'arrête. Laissé en marche, &lt;b&gt;il converge vers le bruit&lt;/b&gt; — davantage d'itérations affinent l'estimation et amplifient le bruit dans le même mouvement, donc &lt;i&gt;l'endroit où l'on s'arrête est la régularisation&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Augmentez-le jusqu'à ce que la FRI cesse de se resserrer d'une façon qui ressemble à une structure, et pas au-delà. RL est utilisé ici parce qu'il garde le résultat non négatif — ce qu'une FRI doit être — et parce qu'il se dégrade en douceur au lieu d'exploser sur des données bruitées.</translation>
+            <translation type="obsolete">Richardson–Lucy ne converge pas vers une réponse sensée puis s'arrête. Laissé en marche, &lt;b&gt;il converge vers le bruit&lt;/b&gt; — davantage d'itérations affinent l'estimation et amplifient le bruit dans le même mouvement, donc &lt;i&gt;l'endroit où l'on s'arrête est la régularisation&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Augmentez-le jusqu'à ce que la FRI cesse de se resserrer d'une façon qui ressemble à une structure, et pas au-delà. RL est utilisé ici parce qu'il garde le résultat non négatif — ce qu'une FRI doit être — et parce qu'il se dégrade en douceur au lieu d'exploser sur des données bruitées.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7944" />
@@ -44676,12 +44676,12 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8112" />
             <source>SG Poly Order</source>
-            <translation>Ordre polynomial SG</translation>
+            <translation type="obsolete">Ordre polynomial SG</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8113" />
             <source>SG Window Length</source>
-            <translation>Longueur de fenêtre SG</translation>
+            <translation type="obsolete">Longueur de fenêtre SG</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8117" />
@@ -45141,7 +45141,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8296" />
             <source>Savitzky-Golay filter window length (channels) used to find the decay maximum; the estimator makes it odd.</source>
-            <translation>Longueur de fenêtre du filtre de Savitzky-Golay (canaux) utilisée pour trouver le maximum du déclin ; l'estimateur la rend impaire.</translation>
+            <translation type="obsolete">Longueur de fenêtre du filtre de Savitzky-Golay (canaux) utilisée pour trouver le maximum du déclin ; l'estimateur la rend impaire.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8297" />
@@ -47326,7 +47326,7 @@ Détecteur : {name}. Utilisez la queue enregistrée sans interface, ou inspectez
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9138" />
             <source>Subtract the background before anything else</source>
-            <translation>Soustraire d'abord le fond, avant tout le reste</translation>
+            <translation type="obsolete">Soustraire d'abord le fond, avant tout le reste</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9139" />
@@ -50977,7 +50977,7 @@ ou d'imagerie de longue durée, qu'il rend plus faciles à analyser ensuite.</tr
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10079" />
             <source>The tail is fitted, the IRF deconvolved, and both are plotted.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. The circularity.&lt;/b&gt; An IRF estimated from a decay and then used to fit &lt;i&gt;that same decay&lt;/i&gt; gives an excellent fit no matter what, because the IRF absorbed whatever the model could not describe. &lt;b&gt;A good χ² here is not evidence.&lt;/b&gt; At minimum, fit a &lt;i&gt;different&lt;/i&gt; measurement with it.&lt;br/&gt;&lt;b&gt;2. The tail fit is an assumption.&lt;/b&gt; It assumes one clean exponential. A multi-exponential sample, an unaccounted slow component, or a fit window that starts while the decay is still rising all transfer straight into the "IRF".&lt;br/&gt;&lt;b&gt;3. Does it look like an instrument response?&lt;/b&gt; One sharp peak, fast rise, short tail. Structure, a shoulder, or a width comparable to the lifetime you are measuring is a failed deconvolution — which will still convolve happily.&lt;br/&gt;&lt;br/&gt;And if every lifetime you care about is far longer than the pulse, fit the tail directly instead: a method that needs no IRF beats one that invents one. The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
-            <translation>La queue est ajustée, la FRI déconvoluée, et les deux sont tracées.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. La circularité.&lt;/b&gt; Une FRI estimée à partir d'un déclin puis utilisée pour ajuster &lt;i&gt;ce même déclin&lt;/i&gt; donne un excellent ajustement quoi qu'il arrive, car la FRI a absorbé tout ce que le modèle ne pouvait pas décrire. &lt;b&gt;Un bon χ² ici n'est pas une preuve.&lt;/b&gt; À tout le moins, ajustez une &lt;i&gt;autre&lt;/i&gt; mesure avec elle.&lt;br/&gt;&lt;b&gt;2. L'ajustement de queue est une hypothèse.&lt;/b&gt; Il suppose une exponentielle propre. Un échantillon multi-exponentiel, une composante lente non prise en compte, ou une fenêtre d'ajustement qui commence pendant que le déclin monte passent tout droit dans la « FRI ».&lt;br/&gt;&lt;b&gt;3. Ressemble-t-elle à une réponse instrumentale ?&lt;/b&gt; Un pic net, une montée rapide, une queue courte. Une structure, un épaulement, ou une largeur comparable à la durée de vie que vous mesurez est une déconvolution ratée — qui se déconvoluera tout de même sans problème.&lt;br/&gt;&lt;br/&gt;Et si chaque durée de vie qui vous importe est bien plus longue que l'impulsion, ajustez plutôt la queue directement : une méthode qui n'a pas besoin de FRI vaut mieux qu'une qui en invente une. Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
+            <translation type="obsolete">La queue est ajustée, la FRI déconvoluée, et les deux sont tracées.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. La circularité.&lt;/b&gt; Une FRI estimée à partir d'un déclin puis utilisée pour ajuster &lt;i&gt;ce même déclin&lt;/i&gt; donne un excellent ajustement quoi qu'il arrive, car la FRI a absorbé tout ce que le modèle ne pouvait pas décrire. &lt;b&gt;Un bon χ² ici n'est pas une preuve.&lt;/b&gt; À tout le moins, ajustez une &lt;i&gt;autre&lt;/i&gt; mesure avec elle.&lt;br/&gt;&lt;b&gt;2. L'ajustement de queue est une hypothèse.&lt;/b&gt; Il suppose une exponentielle propre. Un échantillon multi-exponentiel, une composante lente non prise en compte, ou une fenêtre d'ajustement qui commence pendant que le déclin monte passent tout droit dans la « FRI ».&lt;br/&gt;&lt;b&gt;3. Ressemble-t-elle à une réponse instrumentale ?&lt;/b&gt; Un pic net, une montée rapide, une queue courte. Une structure, un épaulement, ou une largeur comparable à la durée de vie que vous mesurez est une déconvolution ratée — qui se déconvoluera tout de même sans problème.&lt;br/&gt;&lt;br/&gt;Et si chaque durée de vie qui vous importe est bien plus longue que l'impulsion, ajustez plutôt la queue directement : une méthode qui n'a pas besoin de FRI vaut mieux qu'une qui en invente une. Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10082" />
@@ -72235,7 +72235,7 @@ Tout ce formulaire constitue un unique *projet* QuEst. **Enregistrer le projet**
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; loads a seeded VV/VH decay built on an IRF centred at 0.4 ns with a FWHM of 0.18 ns and estimates it, so you can see how close the blind estimate comes before you trust it on your own measurement.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; loads a seeded bi-exponential decay (1.0 and 4.5 ns, 60:40) and reconstructs its lifetime distribution: two peaks at known places, so you can see what the method makes of them before you give it your own decay.</source>
@@ -77408,7 +77408,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; its tail is fitted with a truncated exponential and deconvolved (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scatter: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.</source>
-            <translation>Ce qu'est le déclin chargé, et donc comment l'IRF en est tirée. Aveugle : un déclin de fluorescence ; sa queue est ajustée par une exponentielle tronquée et déconvoluée (Richardson-Lucy). Colorant de référence : un colorant à une durée de vie connue (Rh110, Alexa647) ; son exponentielle polarisée est déconvoluée, la durée de vie ajustée sur sa queue, la rotation lue dans VV et VH. Diffusion : eau ou Ludox ; le prompt au-dessus du fond (et d'un tampon) est l'IRF. Hors burst (les photons hors des bursts) : une gaussienne ajustée au front montant du prompt de diffusion laisse la queue de fluorescence de côté. Burst MLE prend son IRF de la même extraction.</translation>
+            <translation type="obsolete">Ce qu'est le déclin chargé, et donc comment l'IRF en est tirée. Aveugle : un déclin de fluorescence ; sa queue est ajustée par une exponentielle tronquée et déconvoluée (Richardson-Lucy). Colorant de référence : un colorant à une durée de vie connue (Rh110, Alexa647) ; son exponentielle polarisée est déconvoluée, la durée de vie ajustée sur sa queue, la rotation lue dans VV et VH. Diffusion : eau ou Ludox ; le prompt au-dessus du fond (et d'un tampon) est l'IRF. Hors burst (les photons hors des bursts) : une gaussienne ajustée au front montant du prompt de diffusion laisse la queue de fluorescence de côté. Burst MLE prend son IRF de la même extraction.</translation>
         </message>
         <message>
             <source>VV | VH halves</source>
@@ -84415,6 +84415,66 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Yellow</source>
             <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Blind IRF estimation from a fluorescence decay: the lifetimes of its tail, then the IRF by Richardson-Lucy deconvolution.</source>
+            <translation>Estimation aveugle de l’IRF à partir d’un déclin de fluorescence : d’abord les durées de vie de sa queue, puis l’IRF par déconvolution de Richardson-Lucy.</translation>
+        </message>
+        <message>
+            <source>What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scatter: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.</source>
+            <translation>Ce qu'est le déclin chargé, et donc comment l'IRF en est tirée. Aveugle : un déclin de fluorescence ; une à trois durées de vie sont ajustées à sa queue et retirées de son prompt (Richardson-Lucy). Colorant de référence : un colorant à une durée de vie connue (Rh110, Alexa647) ; son exponentielle polarisée est déconvoluée, la durée de vie ajustée sur sa queue, la rotation lue dans VV et VH. Diffusion : eau ou Ludox ; le prompt au-dessus du fond (et d'un tampon) est l'IRF. Hors burst (les photons hors des bursts) : une gaussienne ajustée au front montant du prompt de diffusion laisse la queue de fluorescence de côté. Burst MLE prend son IRF de la même extraction.</translation>
+        </message>
+        <message>
+            <source>Fit the lifetimes of the decay's tail, then deconvolve the prompt with them (Richardson-Lucy) to obtain the IRF.</source>
+            <translation>Ajuster les durées de vie de la queue du déclin, puis déconvoluer le prompt avec elles (Richardson-Lucy) pour obtenir l’IRF.</translation>
+        </message>
+        <message>
+            <source>Lifetimes (max.)</source>
+            <translation>Durées de vie (max.)</translation>
+        </message>
+        <message>
+            <source>The most lifetimes the tail is fitted with. A further one is taken only when the counts ask for it.</source>
+            <translation>Nombre maximal de durées de vie ajustées à la queue. Une durée de plus n’est retenue que si les coups l’exigent.</translation>
+        </message>
+        <message>
+            <source>The most Richardson-Lucy deconvolution iterations. It stops earlier when the rise is described at its noise: further steps would only sharpen noise. Auto-update uses 50.</source>
+            <translation>Nombre maximal d’itérations de la déconvolution de Richardson-Lucy. Elle s’arrête plus tôt dès que la montée est décrite au bruit près : des pas de plus n’accentueraient que le bruit. La mise à jour automatique en utilise 50.</translation>
+        </message>
+        <message>
+            <source>Channels of a running median over the finished IRF (1: none). It also flattens an IRF only a few channels wide.</source>
+            <translation>Canaux d’une médiane glissante sur l’IRF obtenue (1 : aucune). Elle aplatit aussi une IRF large de quelques canaux seulement.</translation>
+        </message>
+        <message>
+            <source>Background counts per channel, when you know them. 0: fitted, from the channels before the rise and the end of the tail.</source>
+            <translation>Coups de fond par canal, si vous les connaissez. 0 : ajusté, d’après les canaux avant la montée et la fin de la queue.</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; loads a seeded VV/VH decay and estimates it. What it was made of is known: an IRF centred at 0.4 ns with a FWHM of 0.18 ns, and two lifetimes, 1.1 ns (70 %) and 3.9 ns (30 %). So you can see how close the blind estimate comes before you trust it on your own measurement.</source>
+            <translation>&lt;b&gt;Charger l’exemple&lt;/b&gt; charge un déclin VV/VH à graine fixe et l’estime. On sait de quoi il est fait : une IRF centrée à 0,4 ns, large de 0,18 ns à mi-hauteur, et deux durées de vie, 1,1 ns (70 %) et 3,9 ns (30 %). Vous voyez ainsi à quel point l’estimation aveugle s’en approche avant de lui faire confiance sur votre propre mesure.</translation>
+        </message>
+        <message>
+            <source>Leave the background to the fit, unless you know it</source>
+            <translation>Laisser le fond à l’ajustement, sauf si vous le connaissez</translation>
+        </message>
+        <message>
+            <source>At 0 the background is fitted together with the lifetimes, from the channels before the rise and the end of the tail. Type a value only when you &lt;b&gt;measured&lt;/b&gt; it (a buffer, the dark counts).&lt;br/&gt;&lt;br/&gt;The last channels alone do not tell it: in a window shorter than about five lifetimes they still hold fluorescence. Counted as background, that fluorescence shortens every lifetime, and the IRF makes up for the rest.&lt;br/&gt;&lt;br/&gt;Set the &lt;b&gt;channel width&lt;/b&gt; from the acquisition too: everything downstream is in those units, and a wrong Δt gives a plausible IRF of the wrong width.</source>
+            <translation>À 0, le fond est ajusté en même temps que les durées de vie, d’après les canaux avant la montée et la fin de la queue. N’entrez une valeur que si vous l’avez &lt;b&gt;mesurée&lt;/b&gt; (un tampon, les coups d’obscurité).&lt;br/&gt;&lt;br/&gt;Les derniers canaux seuls ne le donnent pas : dans une fenêtre plus courte qu’environ cinq durées de vie, ils contiennent encore de la fluorescence. Comptée comme fond, cette fluorescence raccourcit toutes les durées de vie, et l’IRF compense le reste.&lt;br/&gt;&lt;br/&gt;Réglez aussi la &lt;b&gt;largeur de canal&lt;/b&gt; d’après l’acquisition : tout ce qui suit est dans ces unités, et un Δt faux donne une IRF plausible de largeur fausse.</translation>
+        </message>
+        <message>
+            <source>Richardson–Lucy does not converge to a sensible answer and stop. Left running, &lt;b&gt;it converges to the noise&lt;/b&gt; — more iterations sharpen the estimate and amplify noise in the same motion, so &lt;i&gt;where you stop is the regularisation&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Here it stops by itself when the rise of the decay is described at its counting noise; the number you set is only the most it may take. Lower it when the IRF comes out ragged. RL is used because it keeps the result non-negative — which an IRF must be — and because it degrades gracefully instead of exploding on noisy data.</source>
+            <translation>Richardson–Lucy ne converge pas vers une réponse sensée pour s’y arrêter. Laissé à lui-même, &lt;b&gt;il converge vers le bruit&lt;/b&gt; : davantage d’itérations affinent l’estimation et amplifient le bruit du même geste, si bien que &lt;i&gt;l’endroit où l’on s’arrête est la régularisation&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Ici, il s’arrête de lui-même quand la montée du déclin est décrite à son bruit de comptage près ; votre nombre n’est que le maximum permis. Diminuez-le si l’IRF sort dentelée. RL est utilisé parce qu’il garde un résultat non négatif — ce qu’une IRF doit être — et parce qu’il se dégrade doucement au lieu d’exploser sur des données bruitées.</translation>
+        </message>
+        <message>
+            <source>The tail is fitted, the IRF deconvolved, and both are plotted; the lifetimes with their shares and the background stand under &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. The circularity.&lt;/b&gt; An IRF estimated from a decay and then used to fit &lt;i&gt;that same decay&lt;/i&gt; gives an excellent fit no matter what, because the IRF absorbed whatever the model could not describe. &lt;b&gt;A good χ² here is not evidence.&lt;/b&gt; At minimum, fit a &lt;i&gt;different&lt;/i&gt; measurement with it.&lt;br/&gt;&lt;b&gt;2. The tail fit is an assumption.&lt;/b&gt; It is described with one to three lifetimes, as many as the counts support. What the tail cannot show — a component as short as the IRF itself, a decay that is no sum of exponentials — goes into the "IRF".&lt;br/&gt;&lt;b&gt;3. Does it look like an instrument response?&lt;/b&gt; One sharp peak, fast rise, short tail. Structure, a shoulder, or a width comparable to the lifetime you are measuring is a failed deconvolution — which will still convolve happily.&lt;br/&gt;&lt;br/&gt;And if every lifetime you care about is far longer than the pulse, fit the tail directly instead: a method that needs no IRF beats one that invents one. The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
+            <translation>La queue est ajustée, la FRI déconvoluée, et les deux sont tracées ; les durées de vie avec leurs parts et le fond figurent sous &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. La circularité.&lt;/b&gt; Une FRI estimée à partir d'un déclin puis utilisée pour ajuster &lt;i&gt;ce même déclin&lt;/i&gt; donne un excellent ajustement quoi qu'il arrive, car la FRI a absorbé tout ce que le modèle ne pouvait pas décrire. &lt;b&gt;Un bon χ² ici n'est pas une preuve.&lt;/b&gt; À tout le moins, ajustez une &lt;i&gt;autre&lt;/i&gt; mesure avec elle.&lt;br/&gt;&lt;b&gt;2. L'ajustement de queue est une hypothèse.&lt;/b&gt; La queue est décrite par une à trois durées de vie, autant que les coups le permettent. Ce qu'elle ne peut pas montrer — une composante aussi brève que la FRI elle-même, un déclin qui n'est pas une somme d'exponentielles — passe dans la « FRI ».&lt;br/&gt;&lt;b&gt;3. Ressemble-t-elle à une réponse instrumentale ?&lt;/b&gt; Un pic net, une montée rapide, une queue courte. Une structure, un épaulement, ou une largeur comparable à la durée de vie que vous mesurez est une déconvolution ratée — qui se déconvoluera tout de même sans problème.&lt;br/&gt;&lt;br/&gt;Et si chaque durée de vie qui vous importe est bien plus longue que l'impulsion, ajustez plutôt la queue directement : une méthode qui n'a pas besoin de FRI vaut mieux qu'une qui en invente une. Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
+        </message>
+        <message>
+            <source>spatial frequency (1/nm)</source>
+            <translation>fréquence spatiale (1/nm)</translation>
+        </message>
+        <message>
+            <source>spatial frequency (1/px)</source>
+            <translation>fréquence spatiale (1/px)</translation>
         </message>
     </context>
     <context>

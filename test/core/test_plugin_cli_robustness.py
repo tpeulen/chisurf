@@ -23,7 +23,7 @@ def roots(tmp_path, monkeypatch):
     built_in.mkdir(parents=True)
     user.mkdir(parents=True)
     monkeypatch.setattr(cli_module, "__file__", str(tmp_path / "checkout/core/cli/__init__.py"))
-    monkeypatch.setattr(pathlib.Path, "home", classmethod(lambda cls: tmp_path / "home"))
+    monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(user.parent))
     return built_in, user
 
 

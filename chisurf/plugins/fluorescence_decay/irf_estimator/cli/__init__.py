@@ -19,57 +19,57 @@ from ..core.estimation import estimate_irf
 )
 @click.option("--dt", default=1.0, show_default=True, type=float, help="Time per channel in ns.")
 @click.option(
-    "--window-length",
-    default=11,
+    "--max-lifetimes",
+    default=3,
     show_default=True,
-    type=int,
-    help="Savitzky-Golay filter window length.",
-)
-@click.option(
-    "--polyorder", default=3, show_default=True, type=int, help="Savitzky-Golay polynomial order."
+    type=click.IntRange(1, 3),
+    help="The most lifetimes tried; the counts decide how many are taken.",
 )
 @click.option(
     "--rl-iterations",
     default=500,
     show_default=True,
     type=int,
-    help="Richardson-Lucy deconvolution iterations.",
+    help="The most Richardson-Lucy deconvolution iterations.",
 )
 @click.option(
     "--regularization",
     default=3,
     show_default=True,
     type=int,
-    help="Median filter regularization size.",
+    help="Channels of a running median over the IRF (1: none).",
 )
 @click.option("--output", type=click.Path(dir_okay=False), help="Output path for estimated IRF.")
 def cli(
     file_path: str,
     dt: float,
-    window_length: int,
-    polyorder: int,
+    max_lifetimes: int,
     rl_iterations: int,
     regularization: int,
     output: str | None,
 ) -> None:
     """Estimate an IRF from a VV/VH-format fluorescence decay file."""
+    from chisurf.core.fluorescence.tcspc.blind_irf import lifetime_text
+
     data = read_vv_vh(file_path)
     data = np.asarray(data, dtype=np.float32)
     intensity = data[: len(data) // 2] if len(data) % 2 == 0 else data
 
     settings = IRFEstimationSettings(
-        window_length=window_length,
-        polyorder=polyorder,
+        max_lifetimes=max_lifetimes,
         rl_iterations=rl_iterations,
         regularization=regularization,
     )
 
     result = estimate_irf(intensity, dt, settings)
 
-    click.echo(f"Estimated lifetime: {result.lifetime_ns:.4f} ns")
+    click.echo(f"Estimated lifetime: {lifetime_text(result.lifetimes_ns, result.fractions)}")
+    if len(result.lifetimes_ns) > 1:
+        click.echo(f"Mean lifetime: {result.lifetime_ns:.4f} ns")
     click.echo(f"Decay rate: {result.decay_rate_ns:.6f} ns⁻¹")
     click.echo(f"Amplitude: {result.amplitude:.2f}")
     click.echo(f"Offset: {result.offset:.2f}")
+    click.echo(f"Reduced chi-square: {result.chi2r:.3f}")
 
     if output:
         write_vv_vh(output, np.array(result.irf), np.array(result.irf))

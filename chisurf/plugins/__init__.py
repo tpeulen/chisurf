@@ -1,5 +1,4 @@
 import ast
-import ctypes
 import importlib
 import logging
 import os
@@ -8,40 +7,13 @@ import sys
 
 from chisurf.core.plugin.discovery import PackageResolver
 from chisurf.core.plugin.manifest import load_manifest
+from chisurf.core.settings.path_utils import get_path
 
 _log = logging.getLogger(__name__)
 
-# Helper to set hidden attribute on Windows
-
-
-def _set_hidden_on_windows(path: pathlib.Path) -> None:
-    if sys.platform != "win32":  # (the form type checkers read, same as os.name != "nt")
-        return
-    try:
-        FILE_ATTRIBUTE_HIDDEN = 0x2
-        GetFileAttributesW = ctypes.windll.kernel32.GetFileAttributesW
-        SetFileAttributesW = ctypes.windll.kernel32.SetFileAttributesW
-        GetFileAttributesW.argtypes = [ctypes.c_wchar_p]
-        GetFileAttributesW.restype = ctypes.c_uint32
-        SetFileAttributesW.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32]
-        SetFileAttributesW.restype = ctypes.c_int
-        attrs = GetFileAttributesW(str(path))
-        if attrs == 0xFFFFFFFF:
-            return
-        SetFileAttributesW(str(path), attrs | FILE_ATTRIBUTE_HIDDEN)
-    except Exception:
-        pass
-
-
-# Define the user plugins directory
-user_plugins_dir = pathlib.Path.home() / ".chisurf" / "plugins"
+# The user's plugins, in the settings folder (``~/.chisurf``, or CHISURF_SETTINGS_DIR)
+user_plugins_dir = get_path("settings") / "plugins"
 chisurf_user_dir = user_plugins_dir.parent
-
-# Ensure the base ~/.chisurf exists and is hidden if newly created
-base_existed = chisurf_user_dir.exists()
-chisurf_user_dir.mkdir(parents=True, exist_ok=True)
-if not base_existed:
-    _set_hidden_on_windows(chisurf_user_dir)
 
 # Ensure the plugins directory exists
 user_plugins_dir.mkdir(parents=True, exist_ok=True)

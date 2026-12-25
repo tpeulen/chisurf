@@ -217,7 +217,24 @@ def test_the_reconstruction_plot_shows_the_decay_and_the_fit_range(drv):
     strip = drv.app.reconstruction_view.rects["wres"]
     data = drv.app.reconstruction_view.rects["data"]
     assert strip[1] + strip[3] <= data[1] and strip[0] == data[0]
-    assert any(s == "G|G  measured" for s in painter.strings)
+    assert "measured" in painter.strings
+
+
+def test_the_legends_name_every_curve_in_full(drv):
+    """One detector stood before every name and "[rejected]" fell off the end: the legend read
+    "Afterpulse / con…". The complete identity is the tooltip's."""
+    strings = drv.draw(3).strings
+    assert {"Fast example", "Slow example", "Afterpulse", "Scatter"} <= set(strings)
+    assert not [s for s in strings if s.endswith("…")]
+    names = drv.app.curve_names
+    assert names("G|G", "par", "Scatter / IRF (G|G, measured)", "[rejected]") == (
+        "par Scatter",
+        "G|G par Scatter / IRF (G|G, measured) [rejected]",
+    )
+    model = drv.app.model
+    two = [dict(entry, detector=d) for entry in model.results() for d in ("G|G", "R|R")]
+    drv.app.model.results = lambda: two
+    assert names("G|G", "", "measured") == ("G|G measured", "G|G measured")
 
 
 def test_a_project_round_trips_through_save_and_load(drv, tmp_path):

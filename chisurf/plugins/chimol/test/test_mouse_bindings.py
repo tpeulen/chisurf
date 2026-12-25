@@ -122,6 +122,7 @@ def measured():
 
             moved = [k for k in before if before[k] != after[k]]
             emit(f"{{mode}}:{{bname}}:{{mname}}", ",".join(moved) or "nothing")
+            app.close()  # 17 windows at once took 3.5 GB with a software adapter
     """)
 
 
@@ -211,6 +212,7 @@ def clicked():
                 f"{{mode}}:{{bname}}:{{mname}}:menu",
                 "yes" if app.renderer._internal_gui.has_menu() else "no",
             )
+            app.close()
     """)
 
 
@@ -255,6 +257,7 @@ def test_bond_editing_cells_say_they_are_not_implemented():
                 )
             app.renderer.on_pointer_release(486.0, 330.0, button, CONTROL_MODIFIER)
             emit(label, app.renderer._internal_gui.status_text)
+            app.close()
     """)
 
     for action in ("torf", "pktb"):

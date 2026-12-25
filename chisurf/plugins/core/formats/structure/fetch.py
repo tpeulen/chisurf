@@ -51,7 +51,9 @@ def normalize_pdb_id(pdb_id: str) -> str:
 
 def default_cache_dir() -> Path:
     """Where downloaded structures are kept."""
-    return Path.home() / ".chisurf" / "structures"
+    from chisurf.core.settings.path_utils import get_path
+
+    return get_path("settings") / "structures"
 
 
 def pdb_source_url(pdb_id: str) -> str:

@@ -7,8 +7,8 @@ Burst MLE's **IRF tool** button opens this window with what its IRF came from.
 
 ## Source
 
-* **Blind** — a fluorescence decay: fit the part the IRF has stopped affecting,
-  then deconvolve what is left (below).
+* **Blind** — a fluorescence decay: fit the lifetimes of the part the IRF has
+  stopped affecting, then take them out of the prompt (below).
 * **Reference dye** — a dye with one lifetime (Rh110, Alexa647): each polarisation
   is the IRF convolved with (1 + 2r) e^(−t/τ) (VV) or (1 − r) e^(−t/τ) (VH); the
   IRF is recovered by Richardson–Lucy with that kernel. **Lifetime** 0 fits τ to
@@ -45,29 +45,45 @@ known IRF to the workspace and estimates it.
 
 The measured decay is your molecule's decay convolved with the instrument
 response. Late in the record the IRF has long since ended, so the tail is the
-*pure* exponential decay — fit it there and you know the decay without ever
-having seen the IRF.
+*pure* decay — fit it there and you know the decay without ever having seen the
+IRF.
+
+One to three lifetimes on a constant background are fitted to the tail, each
+channel weighted by its counting noise. A further lifetime is taken only when
+the counts ask for it. **Est Results** lists the lifetimes with their shares of
+the amplitude, the rates and the background (**Offset**).
 
 Knowing the decay and the measurement, the IRF is what connects them, and
 **Richardson–Lucy** deconvolution recovers it iteratively. RL is used because it
 keeps the result non-negative, which an IRF must be, and because it degrades
 gracefully rather than exploding when the data are noisy.
 
-## The three settings that decide the answer
+**Load example** is a decay of 1.1 ns (70 %) and 3.9 ns (30 %) behind an IRF of
+0.18 ns FWHM at 0.4 ns: compare what comes out.
 
-**Channel width (Δt)** must match the acquisition. Everything downstream is in
+## The settings
+
+**Time/Channel (Δt)** must match the acquisition. Everything downstream is in
 those units, and a wrong value produces a plausible IRF of the wrong width.
 
-**RL iterations is a regularisation knob, not a convergence one.** More
-iterations sharpen the estimate *and* amplify noise — Richardson–Lucy does not
-converge to a sensible answer and stop; left running it converges to the noise.
-Where you stop *is* the regularisation. Increase it until the IRF stops getting
-narrower in a way that looks structural, and no further.
+**Manual Background** 0 fits the background, from the channels before the rise
+and the end of the tail. Type a value only when you measured it. The last
+channels alone do not tell it: in a window shorter than about five lifetimes
+they still hold fluorescence.
 
-**Background must be removed first.** An offset that is not subtracted has no
-exponential shape to attribute to the decay, so the deconvolution attributes it
-to the *IRF* — as a long flat tail, which is exactly what an IRF cannot have and
-exactly what will bias every lifetime you later fit with it.
+**Lifetimes (max.)** is the most lifetimes tried. Leave it at 3; the counts
+decide how many are taken.
+
+**RL Iterations** is a limit. More iterations sharpen the estimate *and* amplify
+noise — left running, Richardson–Lucy converges to the noise. It stops by itself
+when the prompt is described at its counting noise. Lower the limit when the IRF
+comes out ragged.
+
+**Regularization** is a running median over the finished IRF. Set it to 1 for an
+IRF only a few channels wide.
+
+**Range Selection** cuts the record: leave out a reflection or a scatter peak
+that is not part of the decay. Keep some channels before the rise.
 
 ## Before believing the result
 
@@ -77,10 +93,11 @@ because the IRF absorbed whatever the model could not describe. A good χ² here
 is not evidence. If you must do it, at minimum fit a *different* measurement with
 the recovered IRF.
 
-**The tail fit is an assumption, not a measurement.** The method assumes the
-tail is a single clean exponential. If the sample is multi-exponential, or has a
-slow component you have not accounted for, or is still rising where you started
-the fit, that error is transferred wholesale into the IRF.
+**The tail fit is an assumption, not a measurement.** What the tail cannot show
+goes into the IRF: a component as short as the IRF itself, or a decay that is no
+sum of exponentials. The other way round, an IRF with a slow part (the diffusion
+tail of an avalanche diode) is read as a decay component. Look at the residuals
+above the plot; χ²ᵣ should be about 1.
 
 **Does the result look like an instrument response?** One sharp peak with a fast
 rise and a short tail. A recovered "IRF" with structure, a shoulder, or a width
@@ -100,8 +117,8 @@ one that invents one.
 
 - [Extracting the instrument response](docs/concepts/irf_extraction.md) — every
   source, the reference-dye deconvolution and its measured error.
-- {cite}`gomezsanchez2024` — the blind IRF identification this tool implements:
-  the IRF recovered from the measured decays, without a scatter measurement.
+- {cite}`gomezsanchez2024` — blind IRF identification: the IRF recovered from the
+  measured decays, without a scatter measurement, shown there for one lifetime.
 - [TCSPC and fluorescence lifetimes](docs/concepts/tcspc_lifetime.md) — the
   convolution this inverts.
 - [Lifetime and anisotropy fitting](docs/guides/10_lifetime_anisotropy_fitting.md)

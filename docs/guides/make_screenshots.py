@@ -964,14 +964,10 @@ def _grab_pto_inspector():
 
 
 def _grab_irf_estimator():
-    """A blind IRF estimate on a decay that reaches baseline.
+    """The blind IRF estimate twice: a decay of known answer, and the tool's own example.
 
-    50 ns of range at tau = 4 ns, deliberately: the method fits a *truncated*
-    exponential, and with only a few lifetimes of measured tail the offset C is
-    degenerate against the exponential -- tau comes back low and the recovered
-    IRF grows a tail that is regularisation ringing, not an instrument
-    response. The guide says so; this figure is the case where the assumption
-    holds.
+    ``irf_estimator.png``: tau = 4 ns behind a 1.18 ns Gaussian, 50 ns of range.
+    ``irf_estimator_native_window.png``: **Load example** at the window's own size.
     """
     from screenshots.emtk_shot import app_from, render, wait
 
@@ -994,6 +990,13 @@ def _grab_irf_estimator():
     app.start_estimate()
     wait(driver, lambda: app.future is None)
     render(app, "irf_estimator.png", driver=driver)
+
+    app = app_from("irf_estimator")
+    driver = Driver(app, (1100, 720))
+    driver.frame(2)
+    app.load_example()
+    driver.frame(4)
+    render(app, "irf_estimator_native_window.png", driver=driver)
 
 
 def _grab_console():

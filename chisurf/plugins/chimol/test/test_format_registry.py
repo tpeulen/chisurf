@@ -47,7 +47,10 @@ class _XyzPlugin:
     name = "xyz"
 
     def register(self, api):
-        api.add_format(FormatSpec(name="xyz", suffixes=(".xyz",), kind="structure", read=_read_xyz))
+        # chimol reads .xyz itself; the higher priority takes the suffix over
+        api.add_format(
+            FormatSpec(name="xyz", suffixes=(".xyz",), kind="structure", read=_read_xyz, priority=1)
+        )
         api.add_fetch_source(
             FetchSource(
                 name="toydb",
@@ -94,6 +97,6 @@ def test_a_plugin_format_is_read_by_its_reader_and_routed_by_load(tmp_path):
         assert FETCH.names()[0] == "toydb"
     finally:
         loaded.unload("xyz")
-    assert FORMATS.kind_of("a.xyz") is None
+    assert FORMATS.match("a.xyz").read is not _read_xyz  # chimol's own reader answers again
     assert FETCH.get("toydb") is None
     assert cmd._repository_for("toy-12") == "pdb"

@@ -609,6 +609,15 @@ def test_every_view_says_what_to_do_before_there_is_a_result(app, drv):
     )
 
 
+def test_the_frequency_axis_names_the_unit_of_the_result(app, drv, stack_a):
+    """It read "(1/nm or 1/px)" whatever the result was in, and was too long for a small plot."""
+    loaded(app, drv, stack_a)
+    measure(app, drv)
+    assert app.model._result.unit == "px"
+    strings = set(drv.draw(3).strings)
+    assert "spatial frequency (1/px)" in strings and "spatial frequency (1/nm)" not in strings
+
+
 def test_the_resolution_window_and_the_curve_are_drawn_after_a_measurement(app, drv, stack_a):
     loaded(app, drv, stack_a)
     measure(app, drv, pixel_size_nm=25.0)
@@ -617,7 +626,7 @@ def test_the_resolution_window_and_the_curve_are_drawn_after_a_measurement(app, 
         "Resolution",
         "FRC",
         "correlation",
-        "spatial frequency (1/nm or 1/px)",
+        "spatial frequency (1/nm)",
         "threshold (fixed_1/7)",
         "resolution",
     } <= strings

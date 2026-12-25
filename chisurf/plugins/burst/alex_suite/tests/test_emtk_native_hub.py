@@ -253,6 +253,40 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     assert hub.errors.get("variance") is None
 
 
+def test_a_second_conversion_keeps_the_bursts_or_lets_go_of_them(hub, settings):
+    """**Detect alternation and convert** after a search wrote the container anew: the bursts were
+    lost, the later steps still asked for them ("holds no burst table")."""
+    from chisurf.plugins.burst.alex_suite import demo as example
+    from chisurf.plugins.burst.alex_suite.api.convert import alex_to_pto
+    from chisurf.plugins.core.formats.analysis_path import list_runs
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    stream = example.make_demo(settings / "data")
+    container = alex_to_pto(stream, alex_period=example.PERIOD)
+    with Measurement.open(container, writable=True) as measurement:
+        measurement.put_table(
+            "search",
+            {"photons": [60.0, 70.0]},
+            artifact_kind="burst_table",
+            operation_type="burst_selection",
+            row_grain="burst",
+            derived_from=measurement.instrument_uid,
+        )
+    [run] = list_runs(container)
+    hub.adopt_alex_conversion({}, [container])
+    hub.context.set_burst_folder(container / run)
+
+    hub.adopt_alex_conversion({}, [alex_to_pto(stream, alex_period=example.PERIOD)])
+    assert hub.context.burst_folder == container / run and hub.step_done("selection")
+    assert list_runs(container) == [run], "the same alternation: nothing is lost"
+
+    hub.adopt_alex_conversion({}, [alex_to_pto(stream, alex_period=example.PERIOD + 8)])
+    assert hub.context.burst_folder is None and not hub.step_done("selection")
+    assert "search the bursts again" in hub.status
+    [aside] = container.parent.glob("*.stale-*.pto")
+    assert list_runs(aside) == [run]
+
+
 def test_pie_data_is_left_alone_and_searched_as_before(hub, settings):
     data = settings / "data"
     data.mkdir()

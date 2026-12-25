@@ -72,6 +72,10 @@ def estimate_handler(
                 "decay_rate_ns": result.decay_rate_ns,
                 "amplitude": result.amplitude,
                 "offset": result.offset,
+                "lifetimes_ns": result.lifetimes_ns,
+                "fractions": result.fractions,
+                "model": result.model,
+                "chi2r": result.chi2r,
             }
         )
     except Exception as exc:

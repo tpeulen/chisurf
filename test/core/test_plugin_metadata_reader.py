@@ -152,10 +152,10 @@ def user_plugin(tmp_path: pathlib.Path, monkeypatch):
     """Return a factory writing a plugin into a throw-away user plugin directory.
 
     :func:`_discover_plugin_metadata` scans ``~/.chisurf/plugins`` alongside the
-    built-in tree, so pointing ``Path.home()`` at ``tmp_path`` gives the scan a
+    built-in tree, so pointing the settings folder at ``tmp_path`` gives the scan a
     plugin whose manifest and literal we control.
     """
-    monkeypatch.setattr(pathlib.Path, "home", classmethod(lambda cls: tmp_path))
+    monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path / ".chisurf"))
 
     def _write(name: str, source: bytes, manifest: str | None = None) -> pathlib.Path:
         plugin_dir = tmp_path / ".chisurf" / "plugins" / name

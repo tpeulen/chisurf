@@ -1158,13 +1158,10 @@ guides/figures/irf_estimator.png:
   origin: docs/guides/make_screenshots.py::_grab_irf_estimator
   pages:
   - docs/guides/irf_estimation.md
-  recipe: 'QT_QPA_PLATFORM=offscreen PYTHONPATH=. python docs/guides/make_screenshots.py. A single
-    exponential (tau = 4 ns) reconvolved with a 1.18 ns FWHM Gaussian at 5 ns, 500 channels of 0.1002 ns
-    = 50 ns of range, fed in with `_process_decay_data` then `estimate_irf()`. TRAP: the range is chosen
-    so the decay reaches baseline. The method fits a *truncated* exponential, and over a few lifetimes
-    the offset C is degenerate against it -- at 4.3 lifetimes of tail the recovered tau is 23 % low and C
-    comes back at 1120 against a true 8, and the recovered IRF grows a long tail that is regularisation
-    ringing rather than instrument response. The measured table is in the guide.'
+  recipe: >-
+    PYTHONPATH=. python docs/guides/make_screenshots.py. A single exponential (tau = 4 ns) behind a
+    1.18 ns FWHM Gaussian at 5 ns, 500 channels of 0.1002 ns, 4e4 counts at the peak on 8 counts of
+    background, seed 5; loaded into the app and estimated.
 guides/figures/maxent_distribution.png:
   caption: MEM on a decay built from a known bimodal lifetime distribution, with the fit and residuals
     beside it.
@@ -2876,12 +2873,11 @@ guides/figures/intensity_trace.png:
 
 guides/figures/irf_estimator_native_window.png:
   kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
+  origin: docs/guides/make_screenshots.py::_grab_irf_estimator
   recipe: >-
-    No script draws this image. Open the tool described in docs/guides/irf_estimation.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/irf_estimator_native_window.png.
+    PYTHONPATH=. python docs/guides/make_screenshots.py. The IRF Estimator at 1100 x 720 after
+    Load example: the demo decay of plugins/fluorescence_decay/irf_estimator/demo.py (1.1 ns 70 %,
+    3.9 ns 30 %, IRF 0.18 ns FWHM at 0.4 ns, seed 5).
   pages:
   - docs/guides/irf_estimation.md
 

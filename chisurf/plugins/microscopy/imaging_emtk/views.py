@@ -72,7 +72,8 @@ def draw_series_plot(section: dict, model: Any, owner: Any) -> None:
     """A plot of the model's series (``options.source`` names a method returning a list of dicts).
 
     A series is ``{"x", "y", "name", "color", "width", "symbol", "symbol_size", "no_line", "style"}``.
-    ``options``: ``source``, ``x_label``, ``y_label``, ``log_x``, ``log_y``, ``invert_y``, ``equal``,
+    ``options``: ``source``, ``x_label`` (or ``x_label_source``, the attribute of the model that
+    knows it, a unit for example), ``y_label``, ``log_x``, ``log_y``, ``invert_y``, ``equal``,
     ``legend``, ``empty`` (the message shown while there is nothing to draw).
     """
     options = section.get("options") or {}
@@ -107,9 +108,8 @@ def draw_series_plot(section: dict, model: Any, owner: Any) -> None:
         flags |= implot.FLAGS_EQUAL
     y_flags = implot.AXIS_FLAGS_INVERT if options.get("invert_y") else 0
     if implot.begin_plot(f"##{source}", (-1.0, height), flags):
-        implot.setup_axes(
-            str(options.get("x_label", "")), str(options.get("y_label", "")), 0, y_flags
-        )
+        x_label = getattr(model, str(options.get("x_label_source", "")), options.get("x_label", ""))
+        implot.setup_axes(str(x_label), str(options.get("y_label", "")), 0, y_flags)
         if options.get("legend"):
             implot.setup_legend(implot.LOCATION_NORTH_EAST)
         if options.get("y_range"):

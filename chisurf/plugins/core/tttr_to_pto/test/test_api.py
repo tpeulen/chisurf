@@ -139,3 +139,43 @@ def test_convert_sidecar_mode(tmp_path):
     # Extraction recovers original
     extracted = api.extract(target, out_dir=tmp_path / "recovered")
     assert any(p.name == source.name for p in extracted)
+
+
+def _analysed(container):
+    """Put a small result table in *container* and return its run's name."""
+    from chisurf.plugins.core.formats.analysis_path import list_runs
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    with Measurement.open(container, writable=True) as measurement:
+        measurement.put_table(
+            "run A",
+            {"photons": [60.0, 70.0]},
+            artifact_kind="burst_table",
+            operation_type="burst_selection",
+            row_grain="burst",
+            derived_from=measurement.instrument_uid,
+        )
+    return list_runs(container)
+
+
+def test_converting_again_never_costs_an_analysis(tmp_path, caplog):
+    """A second conversion of a recording emptied the container of the first: the bursts were gone."""
+    from chisurf.plugins.core.formats.analysis_path import list_runs
+
+    raw = tmp_path / SPC.name
+    raw.write_bytes(SPC.read_bytes())
+    target = api.convert(raw)
+    runs = _analysed(target)
+    assert runs, "the container holds an analysis"
+
+    assert api.convert(raw) == target
+    assert list_runs(target) == runs, "the same photons: the container stays as it is"
+    assert sorted(p.name for p in tmp_path.glob("*.pto")) == [target.name]
+
+    raw.write_bytes(SPC2.read_bytes())  # another recording of the same name
+    with caplog.at_level("WARNING"):
+        assert api.convert(raw) == target
+    assert list_runs(target) == []
+    [aside] = tmp_path.glob("*.stale-*.pto")
+    assert list_runs(aside) == runs, "the analyses are still there, beside it"
+    assert aside.name in caplog.text

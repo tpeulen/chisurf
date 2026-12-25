@@ -365,6 +365,39 @@ def test_a_photon_stream_inside_a_container_is_searched_through_it(tmp_path):
         receive_photons(app, {"files": [f"{container}/nothing.spc"]})
 
 
+def test_the_run_of_a_container_is_shown_in_the_workspace(tmp_path, monkeypatch):
+    """A ``.pto`` keeps its runs in itself; the workspace looked for them in the project only, so a
+    search of a container left no row there and no later tool could take the bursts."""
+    from types import SimpleNamespace
+
+    from chisurf.core.plugin import workspace_input
+    from chisurf.plugins.burst.burst_selection import demo
+    from chisurf.plugins.burst.burst_selection.gui.native import register_runs
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    with Measurement.create(demo.make_demo(tmp_path), title="demo") as measurement:
+        container = Path(measurement.path).resolve()
+        measurement.put_table(
+            "search/bursts",
+            {"photons": [60.0, 70.0]},
+            artifact_kind="burst_table",
+            operation_type="burst_selection",
+            row_grain="burst",
+            derived_from=measurement.instrument_uid,
+        )
+    seen = []
+    monkeypatch.setattr(
+        workspace_input, "register_result", lambda address, **kw: seen.append((address, kw))
+    )
+    model = SimpleNamespace(
+        files=[container], container_dirs=lambda: {str(container): str(tmp_path / "project")}
+    )
+    register_runs(model, {str(container): "photons-uid"})
+    [(address, kw)] = seen
+    assert address == f"{container}/search"
+    assert kw == {"kind": "bursts", "result_of": "photons-uid"}
+
+
 def test_settings_survive_a_restart(files):
     from chisurf.plugins.burst.burst_selection.gui.native import create_app
 
