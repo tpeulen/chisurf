@@ -46,7 +46,7 @@ def compute_effective_shifts(
         Mapping ``{routing_channel: effective_shift}`` with each shift reduced
         modulo *n_mt*.
     """
-    used = sorted(set(int(c) for c in routing_channels))
+    used = [int(c) for c in np.unique(np.asarray(routing_channels))]
     effective: dict[int, int] = {}
     for ch in used:
         per_ch = int(channel_shifts.get(ch, 0)) if channel_shifts else 0

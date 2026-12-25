@@ -121,3 +121,24 @@ def test_the_cache_is_bounded(measurement, monkeypatch):
     stats = staging.tttr_cache_stats()
     assert stats["bytes"] <= 2500 * staging._BYTES_PER_PHOTON, stats
     assert stats["entries"] <= 3, stats
+
+
+def test_the_lut_gate_without_a_lut_is_no_second_copy(measurement):
+    path, opens = measurement
+    assert staging.open_tttr(str(path)) is staging.open_tttr(str(path), apply_lut=False)
+    assert opens["n"] == 1
+
+
+def test_an_unused_cache_is_let_go(measurement, monkeypatch):
+    path, _ = measurement
+    monkeypatch.setattr(staging, "_last_use", 0.0)
+    staging.open_tttr(str(path))
+    staging._release_idle()  # used just now: kept, and looked at again later
+    assert staging._TTTR_CACHE and staging._idle_timer is not None
+    monkeypatch.setattr(staging, "TTTR_CACHE_IDLE_S", 0.0)
+    staging._idle_timer.cancel()
+    derived = []
+    monkeypatch.setattr(staging, "ON_IDLE", [lambda: derived.append("cleared")])
+    staging._release_idle()
+    assert derived == ["cleared"]
+    assert not staging._TTTR_CACHE and staging._idle_timer is None

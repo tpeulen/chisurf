@@ -205,3 +205,19 @@ def test_an_spc_link_records_its_set_and_needs_it_beside(tmp_path):
     companion.unlink()
     resolution = links.resolve(link)
     assert resolution.status == "missing" and "m000.set" in resolution.reason
+
+
+def test_joining_files_leaves_the_shared_reading_of_the_first_alone(measurement):
+    """Every read of a dataset of several files appended the others to the cached stream of the
+    first: its photons grew with each call, for every tool that had the file open."""
+    from chisurf.plugins.core.formats.staging import open_tttr
+
+    second = measurement.with_name("m001.spc")
+    shutil.copy(measurement, second)
+    if measurement.with_name("m000.set").is_file():
+        shutil.copy(measurement.with_name("m000.set"), second.with_name("m001.set"))
+    single = len(open_tttr(str(measurement)))
+    dataset = PhotonStreamDataset.from_address(str(measurement))
+    dataset.meta_data["files"] = [str(measurement), str(second)]
+    assert [len(dataset.photons()) for _ in range(3)] == [2 * single] * 3
+    assert len(open_tttr(str(measurement))) == single

@@ -1360,6 +1360,7 @@ class PhotonStreamDataset(LinkedDataset):
     @classmethod
     def from_address(cls, address: str, **kwargs) -> PhotonStreamDataset:
         """Import the photon stream at *address*: read its header and channels once, link the file."""
+        from chisurf.plugins.core.formats.photon_views import photon_column
         from chisurf.plugins.core.formats.staging import open_tttr
 
         tttr = open_tttr(str(address))
@@ -1367,8 +1368,8 @@ class PhotonStreamDataset(LinkedDataset):
             header_json = tttr.header.json
         except Exception:
             header_json = ""
-        routing = np.asarray(tttr.routing_channels)
-        macro = np.asarray(tttr.macro_times)
+        routing = photon_column(tttr, "routing_channels")
+        macro = photon_column(tttr, "macro_times")
         try:
             resolution = float(tttr.header.macro_time_resolution)
         except Exception:
@@ -1387,15 +1388,10 @@ class PhotonStreamDataset(LinkedDataset):
         """Open the photon stream (``tttrlib.TTTR``); refuses an unresolved link."""
         if not self.resolved:
             raise FileNotFoundError(self.link_problem or f"{self.address} is not available")
-        from chisurf.plugins.core.formats.staging import open_tttr
+        from chisurf.plugins.core.formats.staging import open_tttr_joined
 
         files = self.meta_data.get("files")
-        if files and len(files) > 1:
-            stream = open_tttr(files[0])
-            for f in files[1:]:
-                stream.append(open_tttr(f))
-            return stream
-        return open_tttr(self.read_address)
+        return open_tttr_joined(files if files and len(files) > 1 else [self.read_address])
 
 
 def get_data(
