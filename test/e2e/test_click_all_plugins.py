@@ -2012,13 +2012,19 @@ def exercise_rest(driver, plugin_id, result):
         return
     # A view that is still starting on its worker (the first ChiMOL of a process) is work, not unrest.
     from chisurf.emtk.background_build import join_all
+    from chisurf.emtk.idle import at_work
 
     join_all(60.0)
+    limit = time.monotonic() + 80.0
     end, quiet = time.monotonic() + 20.0, 0
     while quiet < 5 and time.monotonic() < end:
         time.sleep(0.02)
         driver.frame()
         quiet = 0 if animating() else quiet + 1
+        if at_work(
+            driver.app
+        ):  # a job that runs is work too (a PSF volume: 13 s on a busy machine)
+            end = min(limit, time.monotonic() + 20.0)
     result["rests"] = quiet >= 5
     if quiet < 5:
         result["errors"].append("never rests: the tool asks for every frame while nothing happens")
