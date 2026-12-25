@@ -792,13 +792,14 @@ def test_icon_provider_choice_resets_endpoint_and_model(trio):
     model = make_model()
     model.select_key("alpha")
     model.ask_icon()
-    labels = model.icon_provider_labels()
-    assert len(labels) >= 2 and model.icon_provider_label == labels[0]
+    chosen = model.icon_provider_label
+    other = next(label for label in model.icon_provider_labels() if label != chosen)
     first = (model.icon_endpoint, model.icon_model)
+    assert all(first)  # the panel starts with a provider that has an image model
     model.icon_endpoint = "typed"
-    model.icon_provider_label = labels[1]
-    assert model.icon_endpoint != "typed" and model.icon_provider_label == labels[1]
-    model.icon_provider_label = labels[0]
+    model.icon_provider_label = other
+    assert model.icon_endpoint != "typed" and model.icon_provider_label == other
+    model.icon_provider_label = chosen
     assert (model.icon_endpoint, model.icon_model) == first
 
 
