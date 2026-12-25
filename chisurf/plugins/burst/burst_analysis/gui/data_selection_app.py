@@ -1037,7 +1037,7 @@ class BurstDataSelectionApp(TourTarget, ImApp):
                     cells["tip"] += " " + str(
                         tr(
                             "The dye's anisotropy right after the pulse is {r:+.2f} on {detectors}; a free "
-                            "dye's is positive: the VV and VH channels look swapped in the setup (step 0). "
+                            "dye's is positive: the VV and VH channels look swapped in the detector setup. "
                             "G and the rotation are wrong until they are swapped back."
                         )
                     ).format(r=r, detectors=", ".join(swapped))

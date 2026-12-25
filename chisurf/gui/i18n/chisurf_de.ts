@@ -78592,6 +78592,10 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <source>Run remaining</source>
             <translation>Rest ausführen</translation>
         </message>
+        <message>
+            <source>The dye's anisotropy right after the pulse is {r:+.2f} on {detectors}; a free dye's is positive: the VV and VH channels look swapped in the detector setup. G and the rotation are wrong until they are swapped back.</source>
+            <translation>Die Anisotropie des Farbstoffs direkt nach dem Puls ist {r:+.2f} auf {detectors}; die eines freien Farbstoffs ist positiv: die VV- und VH-Kanäle scheinen im Detektor-Setup vertauscht. G und die Rotation sind falsch, bis sie zurückgetauscht sind.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

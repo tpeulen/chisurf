@@ -78730,6 +78730,10 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>Run remaining</source>
             <translation>Exécuter le reste</translation>
         </message>
+        <message>
+            <source>The dye's anisotropy right after the pulse is {r:+.2f} on {detectors}; a free dye's is positive: the VV and VH channels look swapped in the detector setup. G and the rotation are wrong until they are swapped back.</source>
+            <translation>L'anisotropie du colorant juste après l'impulsion vaut {r:+.2f} sur {detectors} ; celle d'un colorant libre est positive : les canaux VV et VH semblent inversés dans le montage. G et la rotation sont faux tant qu'ils ne sont pas remis dans l'ordre.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

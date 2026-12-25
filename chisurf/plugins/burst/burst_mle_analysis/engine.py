@@ -2689,7 +2689,7 @@ class MleSession:
                 warnings.append(
                     f"VV and VH look swapped on {source}: the reference's anisotropy at its peak is "
                     f"{anisotropy:+.2f} (a free dye's is positive); swap the order of its channels in "
-                    "the detector setup (step 0) -- G and the rotation are wrong until then"
+                    "the detector setup -- G and the rotation are wrong until then"
                 )
         warning = "; ".join(warnings)
         entry = {
