@@ -757,7 +757,9 @@ def implot_clipped(plot):
                 continue
             lo, hi = axis.range_min, axis.range_max
             top, bottom = max(values), min(values)
-            if top >= hi or bottom <= lo:
+            # A sample on the left or right edge is drawn (bin 0 of a decay); a peak on the top is not.
+            edge = axis_name == "y" and (top == hi or bottom == lo)
+            if top > hi or bottom < lo or edge:
                 out.append(
                     f"{record.get('label')} {axis_name}: data {bottom:g}..{top:g} outside {lo:g}..{hi:g}"
                 )
@@ -2326,24 +2328,30 @@ def _native(plugin_id, result, png_path):
                     driver.frame(2)
                     result.setdefault("covering_windows_dismissed", []).append(raw_name)
                     revealed = reveal_control(driver, recorder, name)
-                    if revealed is not None:
-                        current, click_box = revealed
-                        recorder.pressed_ids.clear()
-                        recorder.contact_ids.clear()
-                        driver.click(click_box)
-                        proof = (
-                            recorder.pressed_ids
-                            if control["kind"]
-                            in {
-                                "button",
-                                "small_button",
-                                "radio_button",
-                                "selectable",
-                                "menu_item",
-                                "autoform_fold",
-                            }
-                            else recorder.pressed_ids | recorder.contact_ids
+                    if revealed is None:
+                        # Escape closed the window the control was on (a × under another window).
+                        visited.remove(name)
+                        result["skipped"].append(
+                            {"control": name, "reason": "its window closed with Escape"}
                         )
+                        continue
+                    current, click_box = revealed
+                    recorder.pressed_ids.clear()
+                    recorder.contact_ids.clear()
+                    driver.click(click_box)
+                    proof = (
+                        recorder.pressed_ids
+                        if control["kind"]
+                        in {
+                            "button",
+                            "small_button",
+                            "radio_button",
+                            "selectable",
+                            "menu_item",
+                            "autoform_fold",
+                        }
+                        else recorder.pressed_ids | recorder.contact_ids
+                    )
                 assert current["engine_id"] in proof, (
                     f"coverage: visible {raw_name!r} did not receive an actual click"
                 )
@@ -2411,6 +2419,13 @@ def _native(plugin_id, result, png_path):
             result["tab_presses"] = 20
             result["phase"] = "tour"
             checkpoint(result)
+            # A wizard the last click opened covers the tool: cancel it, as before starting a guide.
+            recorder.rows.clear()
+            driver.frame()
+            for row in list(recorder.rows):
+                if str(row.get("id", "")).endswith("wizard_cancel"):
+                    driver.click(visible_rectangle(row, _layout_size(driver)))
+                    driver.frame(2)
             tour = tour_for(app) if phase_on("tour") else False
             if tour is False:
                 pass
