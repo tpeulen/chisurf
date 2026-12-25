@@ -837,7 +837,7 @@ class Measurement:
             # A reader takes no lock, so it can meet a writer of another thread or process half
             # way through a commit and read the file as damaged. Wait for that writer (its lock)
             # and read again; a file that still cannot be opened is what the error says it is.
-            handle = cls._open_after_writer(path)
+            handle = cls.open_after_writer(path)
         self = cls(handle, Path(path), writable=writable)
         self._lock = lock
         self._instrument_uid = _primary_uid(handle)
@@ -869,7 +869,7 @@ class Measurement:
                 time.sleep(0.05)
 
     @staticmethod
-    def _open_after_writer(path: str | Path, timeout: float = 30.0):
+    def open_after_writer(path: str | Path, timeout: float = 30.0):
         """A read-only handle of *path*, opened once no writer holds the container's lock.
 
         Raises

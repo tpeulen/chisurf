@@ -109,6 +109,7 @@ def _typed_tag(tttrlib: Any, uid: int, name: str, kind: str, value: Any) -> Any:
 def _local_source(source: str, scratch: pathlib.Path) -> pathlib.Path:
     """A file path for *source*: itself, or an object of a container extracted into *scratch*."""
     from chisurf.plugins.core.formats.address import split_address
+    from chisurf.plugins.core.formats.pto import Measurement, PtoMfdbError
 
     container, member = split_address(source)
     if container is None:
@@ -118,7 +119,11 @@ def _local_source(source: str, scratch: pathlib.Path) -> pathlib.Path:
     tttrlib = _tttrlib()
     handle = tttrlib.PtoFile()
     if not handle.open(str(container)):
-        raise ProjectPtoError(f"Could not open {container}: {handle.error()}")
+        # A measurement's container is written in place: an analysis may be half way through it.
+        try:
+            handle = Measurement.open_after_writer(container)
+        except PtoMfdbError as exc:
+            raise ProjectPtoError(f"Could not open {container}: {exc}") from exc
     try:
         uid = handle.find(member)  # of several results of that name the newest
         if not uid:

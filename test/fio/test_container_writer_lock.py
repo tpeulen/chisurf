@@ -79,6 +79,38 @@ def test_a_reader_is_never_locked_out(container: Path):
             assert reader.artifacts()
 
 
+def test_embedding_in_a_project_waits_for_the_writer(container: Path, tmp_path: Path):
+    """A project that takes data out of a container half way through a commit waits for the commit."""
+    import threading
+    import time
+
+    import tttrlib
+
+    from chisurf.core.project.pto import _local_source
+    from chisurf.plugins.core.formats.address import join_address
+
+    with Measurement.open(container) as reader:
+        name = next(o.name for o in reader._f.objects())
+    whole = container.read_bytes()
+    lock = tttrlib.PtoWriteLock(str(container))
+    lock.acquire()
+    container.write_bytes(whole[:40])  # what a reader sees while the writer is at it
+
+    def finish():
+        time.sleep(0.4)
+        container.write_bytes(whole)
+        lock.release()
+
+    writer = threading.Thread(target=finish)
+    writer.start()
+    try:
+        scratch = tmp_path / "scratch"
+        scratch.mkdir()
+        assert _local_source(str(join_address(container, name)), scratch).stat().st_size > 0
+    finally:
+        writer.join()
+
+
 def test_the_lock_is_released_when_the_writer_finishes(container: Path):
     """A lock outliving its handle blocks the next writer for the process's life."""
     with Measurement.open(container, writable=True):
