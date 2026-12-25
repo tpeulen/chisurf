@@ -92,11 +92,11 @@ good FCS curve at every one of those powers, and still fits.
 :width: 100%
 
 The calculator (emtk window, FCS curve tab) on its default Rhodamine 6G scheme at 2 mW and 488 nm
-(the tool starts with ε = 80 000 M⁻¹cm⁻¹, three times the value of the real dye at 488 nm; `w_r` = 200 nm, `w_z` = 1000 nm, D = 400 µm²/s). The
+(ε = 27 000 M⁻¹cm⁻¹, `w_r` = 200 nm, `w_z` = 1000 nm, D = 400 µm²/s). The
 saturated curve (red) sits on its own one-component fit (grey) — residual below
-it — although it is 2.39× slower than the unperturbed Gaussian (blue). The
-**Info** tab reports a peak focal rate of 2392 µs⁻¹, G(0) 0.9959 →
-1.265 and `V_eff/V₀` = 3.50.
+it — although it is 2.06× slower than the unperturbed Gaussian (blue). The
+**Info** tab reports a peak focal rate of 807 µs⁻¹, G(0) 0.9959 →
+1.494 and `V_eff/V₀` = 2.67.
 ```
 
 * **FCS curve** — the unperturbed Gaussian (blue) against the saturated curve

@@ -68,6 +68,13 @@ Corrected calculations. A result computed before differs by the amount given.
   15 do not change. At 20 the mean of the model curve was 0.9 % low, at 30 it was 13 % low, and
   above about 40 the model could not reach the measured mean at all, so the brightness came out
   too high. `pch_open_system` has no `maxN` any more.
+- **FCS saturation calculator and *FCS (kinetics)*.** They start with ε = 27 000 M⁻¹cm⁻¹, the value of
+  the default dye (Rhodamine 6G) at the default 488 nm; it was 80 000. The default curve at 2 mW now
+  has V_eff/V₀ = 2.67 instead of 3.50. Saved settings and projects keep their value.
+- **Cyanine 5 scheme** (and `--scheme isomerisation`). The excitation light also drives the dark
+  isomer back, with 0.04 of the absorption of the trans form. About 40 % of the molecules are in the
+  isomer at low FCS powers instead of 97 %, and the predicted G(0) at 0.05 mW and 640 nm is 2.5
+  instead of 270 times the unsaturated one.
 
 ### Added
 

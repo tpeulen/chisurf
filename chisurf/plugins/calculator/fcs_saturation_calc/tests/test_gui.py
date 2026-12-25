@@ -89,6 +89,17 @@ def test_scheme_presets_set_state_count_labels_and_rates():
     assert tool.saturation.exc.rates_by_name()["sigma1_2"].value == 1.0
 
 
+def test_the_tool_starts_with_rhodamine_6g_at_488_nm():
+    """The default absorption belongs to the default dye and line.
+
+    PhotochemCAD: 116 000 at 530 nm, 27 400 at 488.2 nm; the tool started with 80 000.
+    """
+    tool = SaturationCalculatorTool()
+    assert tool.scheme_preset == "Rhodamine 6G (3-state, triplet)"
+    assert tool.saturation._wavelength.value == 488.0
+    assert tool.saturation.extinction == pytest.approx(27400.0, rel=0.03)
+
+
 def test_save_and_load_kinetics_scheme(tmp_path):
     """Assert saving and loading a custom kinetics scheme JSON restores all rates and parameters."""
     tool = SaturationCalculatorTool()
@@ -214,6 +225,7 @@ def test_the_residual_panel_shows_the_second_diffusion_time():
     """
     tool = SaturationCalculatorTool()
     tool.saturation._w_r.value = 200.0
+    tool.saturation._extinction.value = 80000.0
 
     tool.power_mW = 0.0
     assert tool.fcs_residual_series == [], "no saturation, nothing to show"

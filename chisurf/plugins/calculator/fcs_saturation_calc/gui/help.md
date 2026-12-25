@@ -54,9 +54,9 @@ transition starts from and the column the state it ends in; the diagonal is deri
 from the other rates and stays read-only, so what you type is always a valid
 master-equation generator.
 
-The *Cyanine 5* preset has an isomer that returns only thermally, in about 1 ms, and
-no light-driven return. To model a cyanine at FCS powers, add the rate from the
-isomer to the ground state in *K_exc*.
+In the *Cyanine 5* preset the excitation light drives the isomer back: the rate from the
+isomer to the ground state in *K_exc* is 0.04 of the absorption, measured at 638 nm.
+Another cyanine or wavelength needs its own value. Without light the isomer returns in about 1 ms.
 
 **A state that cannot absorb a photon must have Q = 0.** A ground state with
 `Q > 0` would emit outside the focus, and the effective volume would then be set

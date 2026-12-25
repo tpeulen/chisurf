@@ -5,6 +5,9 @@ is tested here is that this layer converts mW/nm/um^2 s^-1 correctly and does
 not quietly substitute a different scheme or power than it was given.
 """
 
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -146,9 +149,42 @@ def test_any_scheme_size_works(scheme, n_states):
     np.testing.assert_allclose(profile["P_states"].sum(axis=0), 1.0, rtol=1e-9)
 
 
+@pytest.mark.parametrize("source", ["api", "preset"])
+def test_light_drives_the_cy5_isomer_back(source):
+    """About half of Cy5 is in the isomer, and it relaxes in microseconds (Widengren & Schwille 2000).
+
+    With the thermal return alone 97 % were in the isomer at 1 excitation per us and the
+    calculator predicted a G(0) more than a hundred times too large.
+    """
+    if source == "api":
+        dark, exc, _ = isomerisation_scheme()
+    else:
+        scheme = json.loads(
+            (Path(__file__).parents[1] / "schemes" / "cyanine_4state.json").read_text()
+        )
+        dark, exc = np.zeros((4, 4)), np.zeros((4, 4))
+        for matrix, rates, unit in ((dark, "dark_rates", 1e6), (exc, "exc_rates", 1.0)):
+            for name, value in scheme[rates].items():
+                start, end = (int(i) - 1 for i in name.lstrip("ksigma").split("_"))
+                matrix[end, start] = value * unit
+    for k_exc in (1e6, 3e6):  # 1/s
+        rates = dark + exc * k_exc
+        generator = rates - np.diag(rates.sum(axis=0))
+        values, vectors = np.linalg.eig(generator)
+        order = np.argsort(np.abs(values))
+        population = np.real(vectors[:, order[0]])
+        population /= population.sum()
+        # balance of the two light-driven ways: 0.03 k S0 = (0.04 k + 0.001) P
+        k = k_exc * 1e-6
+        balance = 0.03 * k / (0.04 * k + 1e-3)
+        assert population[2] / population[0] == pytest.approx(balance, rel=0.01)
+        assert 0.35 < population[2] < 0.6
+        assert -1.0 / np.real(values[order[1]]) < 20e-6
+
+
 def test_isomer_scheme_relaxes_on_its_own_timescale():
-    """The millisecond isomer must show up as bunching in the millisecond range."""
-    dark, exc, q = isomerisation_scheme(isomer_lifetime_ms=1.0)
+    """A millisecond isomer must show up as bunching in the millisecond range."""
+    dark, exc, q = isomerisation_scheme(isomer_lifetime_ms=1.0, back_isomerisation=0.0)
     shared = dict(
         power_mW=2.0,
         extinction=250000.0,
