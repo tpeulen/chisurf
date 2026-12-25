@@ -367,8 +367,11 @@ def make_runtime(prefix: Path, *, conda_extras: list[str], pip_nodeps: list[str]
     bundle_vcpkg_hdf5(prefix)
     # Fail here, with a traceback, rather than at the installed app's first start.
     # glfw is the binding the windows open with; without it emtk draws offscreen, unseen.
+    # tttrlib looks for HDF5 beside itself only; on Linux AppRun names the runtime's lib folder.
+    if not (IS_MAC or IS_WIN):
+        env["LD_LIBRARY_PATH"] = str(prefix / "lib")
     run([py, "-c", "import tttrlib, IMP.bff, emtk, glfw; "
-         "print(tttrlib.__version__, emtk.__version__, glfw.__version__)"])
+         "print(tttrlib.__version__, emtk.__version__, glfw.__version__)"], env=env)
 
     # The runtime is complete here: every requirement of every package in it is met. The conda
     # package's own test leaves this out, it lacks what pip has just added.

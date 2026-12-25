@@ -116,3 +116,34 @@ def test_the_modules_are_built_for_the_runtime_not_for_the_build_environment(tmp
         build_installer.make_runtime(prefix, conda_extras=[], pip_nodeps=[], pip_withdeps=[])
     env = next(env for command, env in seen if str(module) in command)
     assert env["CONDA_PREFIX"] == str(prefix) == env["CMAKE_PREFIX_PATH"]
+
+
+def test_the_linux_runtime_is_tried_with_the_library_path_the_app_starts_with(
+    tmp_path, monkeypatch
+):
+    """tttrlib's wheel looks for HDF5 beside itself only: the finished runtime was refused."""
+    tried = []
+
+    class Tried(Exception):
+        """The import check ran; what follows needs the real environment."""
+
+    def run(command, env=None, **_kwargs):
+        if any("import tttrlib" in str(c) for c in command):
+            tried.append(env["LD_LIBRARY_PATH"])
+            raise Tried
+
+    prefix = tmp_path / "dist" / "runtime"
+    (tmp_path / "modules").mkdir()
+    for name, value in {
+        "IS_MAC": False,
+        "IS_WIN": False,
+        "run": run,
+        "MODULES_DIR": tmp_path / "modules",
+        "install_pinned": lambda *_args: COMMIT,
+        "tttrlib_cmake_args": lambda _prefix: "",
+    }.items():
+        monkeypatch.setattr(build_installer, name, value)
+    with pytest.raises(Tried):
+        build_installer.make_runtime(prefix, conda_extras=[], pip_nodeps=[], pip_withdeps=[])
+    assert tried == [str(prefix / "lib")]
+    assert 'LD_LIBRARY_PATH="$APPDIR/usr/runtime/lib' in build_installer._LINUX_APPRUN
