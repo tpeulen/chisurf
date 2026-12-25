@@ -73,7 +73,10 @@
       "type": "custom",
       "key": "data_table",
       "title": "Recipe",
-      "advanced": true,
+      "hidden_when": {
+        "attr": "advanced",
+        "equals": false
+      },
       "description": "What every sample goes through, captured from the steps as they are set now: one row per part, the details in its tooltip. Read-only: change a step, and the recipe follows.",
       "options": {
         "source": "recipe_rows",

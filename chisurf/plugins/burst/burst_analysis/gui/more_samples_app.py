@@ -108,12 +108,9 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
     advanced = False
 
     def _mode_spec(self, advanced: bool) -> dict:
-        """The spec of a mode: Simple has the samples table only, without Re-run."""
+        """The spec of a mode: Simple has no Re-run (and the recipe is hidden, ``hidden_when``)."""
         spec = copy.deepcopy(self._spec_full)
-        sections = []
         for section in spec["sections"]:
-            if section.pop("advanced", False) and not advanced:
-                continue
             options = section.get("options") or {}
             menu = []
             for item in options.get("context_menu") or []:
@@ -122,8 +119,6 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
                 menu.append(item)
             if "context_menu" in options:
                 options["context_menu"] = menu
-            sections.append(section)
-        spec["sections"] = sections
         return spec
 
     def set_advanced(self, advanced: bool) -> None:
