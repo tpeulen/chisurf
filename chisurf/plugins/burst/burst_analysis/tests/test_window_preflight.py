@@ -53,7 +53,7 @@ def test_a_setup_of_another_instrument_warns(burst_data):
     assert len(bva.warnings) == 1 and "do not match the data" in bva.warnings[0], bva.warnings
     assert bursts.two_cde().warnings == bva.warnings
     h2mm = bursts.h2mm(states=(1,), engine="em").warnings  # red is ungated here: not proposed
-    assert len(h2mm) == 1 and "detector green (2048–4095)" in h2mm[0], h2mm
+    assert len(h2mm) == 1 and "detector green (2048:4095)" in h2mm[0], h2mm
 
 
 def test_the_pie_setup_says_nothing(burst_data):

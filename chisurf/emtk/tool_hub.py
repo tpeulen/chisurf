@@ -266,6 +266,10 @@ class ToolHubApp(ImApp):
         """Whether the last mandatory step is done (a workflow hub says; a hub of tools never is)."""
         return False
 
+    def show_finish(self) -> bool:
+        """Whether the workflow offers Finish at this point."""
+        return self.finish_ready()
+
     def finish_message(self) -> str:
         return tr("Close this workflow? Its results are kept.")
 
@@ -730,7 +734,7 @@ class ToolHubApp(ImApp):
             im.end_disabled()
             im.same_line()
             if self.steps:
-                if im.button(tr("Stop") if self.fast_forwarding else ">>"):
+                if im.button(tr("Stop") if self.fast_forwarding else tr(getattr(self, "fast_forward_caption", ">>"))):
                     self.fast_forward()
                 self.item_rects["fast_forward"] = im.get_item_rect()
                 im.set_item_tooltip(
@@ -746,12 +750,12 @@ class ToolHubApp(ImApp):
             self.item_rects["next"] = im.get_item_rect()
             im.set_item_tooltip(tr("Run this step (where it has a run), then go to the next one."))
             im.end_disabled()
-            if self.finish_ready():
+            if self.show_finish():
                 im.same_line()
                 if im.button(tr("Finish")):
                     self.finish()
                 self.item_rects["finish"] = im.get_item_rect()
-                im.set_item_tooltip(tr("Every required step is done: close this workflow (asks first)."))
+                im.set_item_tooltip(tr("Finish the workflow and keep its results."))
         im.end()
         if self.child:
             self.draw_child(self._painter, self.child, *self.child_box, local_coordinates=True)

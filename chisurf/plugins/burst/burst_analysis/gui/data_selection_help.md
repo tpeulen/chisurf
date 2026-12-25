@@ -38,7 +38,7 @@ role: the **measurements** are searched for bursts (step 2); the **buffer**, an 
 
 Computed in the background as they are assigned (the step waits behind a progress card):
 
-- **Buffer** — the background rate of every detector, `B_<detector>` in kHz; Burst MLE uses the
+- **Buffer** — the background rate of every detector, `Bg_<detector>` in kHz; Burst MLE uses the
   buffer to correct a scatter IRF. The background of the lifetime fit stays the photons outside
   the bursts.
 - **IRF** — Burst MLE's measured IRF of the colour's detectors.

@@ -38,6 +38,18 @@ from chisurf.plugins.emtk_layout import action_caption, action_tooltip, button_r
 
 HERE = Path(__file__).resolve().parent
 
+
+def shown_file_name(path: Path, peers) -> str:
+    """The file's name, with its parent folder when another file has the same name.
+
+    Two measurements both called ``H2O.ptu`` are otherwise one row in the table.
+    """
+    path = Path(path)
+    name = path.name
+    if sum(Path(other).name == name for other in peers) > 1:
+        return f"{path.parent.name}/{name}"
+    return name
+
 #: The background a host paints before the first frame.
 WINDOW_BG = (30, 32, 38, 255)
 
@@ -919,7 +931,7 @@ class BurstDataSelectionApp(TourTarget, ImApp):
                         "row": row,
                         "index": index,
                         "path": str(path),
-                        "name": path.name,
+                        "name": shown_file_name(path, paths),
                         "files": "",
                         "info": "",
                         "size": _format_size(_size(path)),
@@ -1144,6 +1156,21 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         if row and isinstance(record, dict) and row != record.get("row"):
             self.move_entry(record, row)
 
+    def files_dropped(self, paths):
+        """Accept measurement files dropped on Data Selection, register them in workspace and take them."""
+        from chisurf.core.plugin.workspace_input import register_result
+
+        paths = list(paths)
+        measurements = [p for p in expand_paths(paths) if p.suffix.lower().lstrip(".") in _EXTENSIONS]
+        if measurements:
+            datasets = [register_result(str(p), kind="photons") for p in measurements]
+            uids = [str(getattr(d, "unique_identifier", "")) for d in datasets]
+            self.take_photons(measurements, uids)
+            return True
+        return False
+
+    on_files_dropped = files_dropped
+
     def _clamp_selection(self) -> None:
         n = len(self._paths())
         if self.selected_index is not None and self.selected_index >= n:
@@ -1305,6 +1332,11 @@ class BurstDataSelectionApp(TourTarget, ImApp):
             return
         rows, setup, dyes, signature = self.calibration_input()
         if signature == self._calibrated_for:
+            # Restoring or selecting a library setup can replace the G values after the
+            # calibration was restored. Reconcile the cached calibration as well as a
+            # newly computed one; apply_all_g preserves subsequent manual edits.
+            if getattr(self.source, "calibration", None):
+                self.apply_all_g()
             return
         if not rows or not setup.get("detectors"):
             self._calibrated_for = signature

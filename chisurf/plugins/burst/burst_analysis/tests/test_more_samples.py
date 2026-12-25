@@ -218,7 +218,7 @@ def test_the_step_takes_dropped_samples_and_runs_them(first):
     hub.set_advanced(False)
 
 
-def test_a_parallel_batch_equals_the_serial_one_and_stays_within_the_cores(first, tmp_path):
+def test_a_parallel_batch_equals_the_serial_one_and_stays_within_the_cores(first, tmp_path, monkeypatch):
     """Several samples in flight (their stages in one shared pool) give exactly what one after
     the other gives; the batch never runs more worker processes than the core budget, and that
     budget never exceeds the physical cores."""
@@ -237,6 +237,8 @@ def test_a_parallel_batch_equals_the_serial_one_and_stays_within_the_cores(first
         paths.append(target)
     budget = ms.core_budget()
     assert 1 <= budget <= ms.physical_cores()
+    # Available memory can change while the two runs execute; compare both with the same pool.
+    monkeypatch.setattr(ms, "core_budget", lambda: budget)
     serial = ms.process_more(recipe, paths, workers=1, register=False)
 
     me = psutil.Process()
@@ -276,6 +278,37 @@ def test_the_batch_admits_samples_by_memory():
     assert ms.concurrent_samples(["a", "b", "c"], budget=7, memory=one) == 1
     assert ms.concurrent_samples(["a", "b", "c"], budget=7, memory=10 * one) == 3
     assert ms.concurrent_samples(["a", "b", "c"], budget=2, memory=10 * one) == 2
+
+
+def test_parallel_samples_share_fit_threads_and_report_fit_progress(monkeypatch, tmp_path):
+    from chisurf.plugins.burst.burst_analysis import more_samples as ms
+    from chisurf.core.project import analysis
+
+    queue = ms.SampleQueue()
+    queue.budget = 4
+    queue._total = 3
+    sample = ms.new_sample(tmp_path / "a.ptu")
+    sample.update(status="running", _batch=True)
+    queue.samples = [sample]
+    queue._in_flight = lambda: 2
+    assert queue.share() == 2
+    monkeypatch.setattr(analysis, "container_dir", lambda uid: tmp_path)
+    monkeypatch.setattr(ms, "_search", lambda *args: (tmp_path / "run", None))
+    monkeypatch.setattr(ms, "calibration_of", lambda handle: handle)
+
+    def analyse(calibration, run, path, folder, *, pool, workers, should_stop, stage):
+        assert callable(workers) and workers() == 2
+        stage("fitting lifetimes 50/100")
+        assert queue.progress_fraction == pytest.approx(1 / 6)
+        stage("fitting lifetimes 100/100")
+        assert 0.32 < queue.progress_fraction < 1 / 3
+        return {}
+
+    monkeypatch.setattr(ms, "_analyse", analyse)
+    ms.process_sample(object(), sample, pool=object(), workers=4, share=queue.share,
+                      calibration=object())
+    sample["status"] = "done"
+    assert queue.progress_fraction == pytest.approx(1 / 3)
 
 
 def test_the_calibration_is_computed_once_per_batch_not_per_sample(first, tmp_path, monkeypatch):

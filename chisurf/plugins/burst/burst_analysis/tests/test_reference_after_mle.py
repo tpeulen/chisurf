@@ -185,14 +185,15 @@ def test_one_pipeline_leaves_one_container_with_one_linked_run(session_files):
         store, _ = read_run(containers[0], table=bursts)
         assert "Tau (G|G)" in column_names(store)
         # the run carries the background the lifetimes were fitted with: ndX's Bg_G|G is the MLE's
-        from ndxplorer.analysis.fret_background import stored_background_constants
+        from ndxplorer.analysis.fret_background import background_constant, background_sources
 
         session = mle.model.session
         session.background_of("G|G")
         assert f"{run}/background" in members
-        assert stored_background_constants(str(containers[0]), run)["Bg_G|G"] == pytest.approx(
-            session.background_info["G|G"]["rate_khz"], rel=1e-6
-        )
+        exported = session.background_rates()["G|G"]["rate_khz"]
+        run_rate = background_sources(str(containers[0]), run, fallback=False)["run"]["G|G"][0]
+        assert run_rate == pytest.approx(exported, rel=1e-6)
+        assert background_constant("G|G") == "Bg_G|G"
         assert not hub.errors, hub.errors
     finally:
         hub.close()

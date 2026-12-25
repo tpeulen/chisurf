@@ -234,6 +234,8 @@ def _signature(value: Any) -> str:
 class BurstAnalysisHubApp(ToolHubApp):
     """The burst workflow on the shared native hub; the steps share one :class:`BurstWorkflowContext`."""
 
+    fast_forward_caption = "Run remaining"
+
     #: An unsaved setup (one proposed from a file) is not restored: the library's last used opens.
     library_setup_wins = True
 
@@ -296,6 +298,17 @@ class BurstAnalysisHubApp(ToolHubApp):
             on_changed=self._hub_setup_changed,
             on_proceed=lambda: self.select("data"),
         )
+        def take_setup_photons(paths):
+            # A file dropped on Setup must have a workspace identity before Data Selection
+            # creates its analysis container; otherwise the run is orphaned under "_".
+            from chisurf.core.plugin.workspace_input import register_result
+
+            datasets = [register_result(str(path), kind="photons") for path in paths]
+            self.ensure_child("data").take_photons(
+                paths, [str(getattr(dataset, "unique_identifier", "")) for dataset in datasets]
+            )
+
+        app.on_photons_dropped = take_setup_photons
         app.page.on_used = self._used(app.tour)
         return app
 
@@ -375,9 +388,16 @@ class BurstAnalysisHubApp(ToolHubApp):
             if settings is not None:
                 optional["fusion"] = settings.to_dict()
         for role, read in (("variance", "recipe_settings"), ("two_cde", "settings"), ("h2mm", "settings_dict")):
-            model = getattr(self.children.get(role), "model", None)
-            if self.step_done(role) and callable(getattr(model, read, None)):
-                optional[role] = getattr(model, read)()
+            child = self.children.get(role)
+            if child is None and not self.advanced and role in ("variance", "two_cde"):
+                child = self.ensure_child(role)
+            model = getattr(child, "model", None)
+            getter = getattr(model, read, None) if model is not None else None
+            can_fn = getattr(model, "can_run", None)
+            can = can_fn() if callable(can_fn) else None
+            done = self.step_done(role) or (not self.advanced and can is None and role in ("variance", "two_cde"))
+            if done and callable(getter):
+                optional[role] = getter()
         return Recipe.capture(self.context, selection, session, optional)
 
     def _used(self, child_tour):
@@ -826,7 +846,9 @@ class BurstAnalysisHubApp(ToolHubApp):
             return
         # The workflow's setup is the authority: a container may carry the setup of
         # the search that wrote it, so this goes to the session AFTER the files.
+        refit = False
         if settings and self._changed(role, "setup", settings):
+            refit = bool(getattr(child.model, "burst_results", None))
             child.model.set_setup(settings)
         if patterns and self._changed(role, "patterns", id(patterns)):
             self._patterns_to_mle(child, patterns)
@@ -841,6 +863,10 @@ class BurstAnalysisHubApp(ToolHubApp):
             if callable(prepare):
                 # the IRF / buffer / reference dyes of Data Selection, else those beside the data
                 prepare(self.context.raw_files, self.context.references())
+        if refit:
+            run = getattr(child, "run_step", None)
+            if callable(run):
+                run()  # a fitted batch must be recomputed with the new setup, after preparation
 
     _to_segment_mle = _to_mle
 
@@ -1046,7 +1072,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         if role in RUN_STEPS:
             return getattr(model, "result", None) is not None
         if role == "mle":
-            return bool(getattr(model, "burst_results", None))
+            return bool(getattr(model, "burst_results", None) and getattr(model, "results_written", False))
         if role == "h2mm":
             return getattr(model, "result", None) is not None
         if role == "more":
@@ -1071,21 +1097,87 @@ class BurstAnalysisHubApp(ToolHubApp):
         """The last required step (Burst MLE) has its lifetimes."""
         return self.step_done("mle")
 
+    def show_finish(self) -> bool:
+        return bool(self.context.bur_files) or self.finish_ready()
+
     def finish_message(self) -> str:
         return (
             "Close Burst Analysis? The bursts and every result are kept in the measurements' "
             "containers of the project."
         )
 
+    def _finish_busy(self) -> bool:
+        return (
+            self._pending_next
+            or self.fast_forwarding
+            or bool(self._resync)
+            or any(not f.done() for f in getattr(self, "_background_futures", ()))
+            or any(t.is_alive() for t in getattr(self, "_background_threads", ()))
+            or any(
+                getattr(target, attr, False) is True
+                for child in self.children.values()
+                for target in (
+                    child,
+                    getattr(child, "job", None),
+                    getattr(child, "controller", None),
+                    getattr(child, "model", None),
+                )
+                if target is not None
+                for attr in ("pending", "running", "busy")
+            )
+        )
+
+    def finish(self) -> None:
+        """Fit and store the lifetime results before closing the workflow."""
+        self._finish_requested = True
+        self._finish_started = False
+        self._advance_finish()
+
+    def _advance_finish(self) -> None:
+        if not getattr(self, "_finish_requested", False):
+            return
+        if self.finish_ready():
+            if not self._finish_busy():
+                self._finish_requested = False
+                self.close_requested = True
+            self.request_frame()
+            return
+        child = self.children.get("mle")
+        if child is None:
+            self.select("mle", by_user=False)
+            child = self.children.get("mle")
+            if child is None:
+                self.request_frame()
+                return
+        if not self._finish_started:
+            self._to_mle(child)
+            self._finish_started = bool(child.run_step())
+            if not self._finish_started:
+                self._finish_requested = False
+                self.status = getattr(child.model, "status_text", "Could not start lifetime fitting.")
+                self.request_frame()
+                return
+            self.status = "Fitting and storing burst lifetimes before finishing…"
+        elif not getattr(child, "pending", False):
+            self._finish_requested = False
+            error = getattr(getattr(child, "job", None), "error", "")
+            self.status = error or getattr(child.model, "status_text", "Lifetime results were not stored.")
+        self.request_frame()
+
     def _run_in_background(self) -> None:
         """Once the bursts are there: the background is estimated (in either mode) and stored in
         each measurement's container, so ndX and the accurate-FRET correction open with measured
-        Bg_G|G / Bg_R|G / Bg_R|R; in Simple mode the steps not shown (burst variance, 2CDE) run with
-        their defaults too, so their results exist for the browser and the export."""
+        Bg_G|G / Bg_R|G / Bg_R|R; in Simple mode the steps not shown (BVA, 2CDE) run with their
+        defaults too, so their results exist for the browser and the export."""
         self._estimate_background()
         if self.advanced:
             return
-        self._run_variance_in_background()
+        runs = [Path(p) for p in (self.context.bur_files or ())]
+        if not runs and self.context.burst_folder is not None:
+            runs = [Path(self.context.burst_folder)]
+        if not runs:
+            return
+        self._run_variance_in_background(runs)
         role = "two_cde"
         if self.step_done(role):
             return
@@ -1098,6 +1190,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             if controller is None or getattr(controller, "running", False):
                 return
             from . import background_tasks
+            from ..more_samples import _stamp_args
 
             try:
                 started = background_tasks.start_two_cde(controller)
@@ -1106,19 +1199,66 @@ class BurstAnalysisHubApp(ToolHubApp):
                 started = False
             if not started:
                 controller.run(force=True, explicit=False)
+            if len(runs) > 1:
+                settings = dict(child.model.settings())
+                futures = list(getattr(self, "_background_futures", []))
+                for other_run in runs[1:]:
+                    try:
+                        fp, inps, par = _stamp_args(role, other_run, settings)
+                        fut = background_tasks.pool().submit(
+                            background_tasks.two_cde_task, str(other_run), settings, fp, inps, par
+                        )
+
+                        def _on_done(f, r=other_run):
+                            from chisurf.core.project.analysis import container_changed
+
+                            try:
+                                f.result()
+                                container_changed(r)
+                            except Exception as exc:  # noqa: BLE001 - one sample must not stop the rest
+                                logging.getLogger(__name__).warning("Batch %s failed for %s: %s", role, r, exc)
+
+                        fut.add_done_callback(_on_done)
+                        futures.append(fut)
+                    except Exception as exc:  # noqa: BLE001
+                        logging.getLogger(__name__).warning(
+                            "%s background batch task failed for %s: %s", role, other_run, exc
+                        )
+                self._background_futures = futures
         except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
             self.status = f"{role}: {type(exc).__name__}: {exc}"
 
-    def _run_variance_in_background(self) -> None:
-        """BVA, SVA and AVA with their defaults (Simple mode): the step's own model computes in its
-        thread and stores beside the bursts."""
+    def _run_variance_in_background(self, runs: list[Path] | None = None) -> None:
+        """BVA and SVA with their defaults (Simple mode): the step's own model computes the first run
+        in its thread and stores beside the bursts; further runs get the same settings in threads."""
         try:
             child = self.ensure_child("variance")
             if child is None or self.step_done("variance") or child.model.running:
                 return
             self.on_select("variance", child)
-            if child.model.can_run() is None and not child.model.running:
-                child.model.run()
+            if child.model.can_run() is not None:
+                return
+            child.model.run()
+            if runs and len(runs) > 1:
+                recipe = dict(child.model.recipe_settings())
+                setup = dict(self.context.channel_settings or {})
+                threads = list(getattr(self, "_background_threads", []))
+                for other_run in runs[1:]:
+                    def _work(r=other_run, s=setup, opts=recipe):
+                        from chisurf.core.project.analysis import container_changed
+                        from chisurf.core.fluorescence.burst import variance
+
+                        try:
+                            variance.analyse_run(str(r), s or None, opts["analyses"],
+                                                 use_background=opts["use_background"])
+                            container_changed(r)
+                        except Exception as exc:  # noqa: BLE001 - one sample must not stop the rest
+                            logging.getLogger(__name__).warning("Burst variance failed for %s: %s", r, exc)
+
+                    t = threading.Thread(target=_work, name=f"variance-{other_run.name}", daemon=True)
+                    t.start()
+                    threads.append(t)
+                self._background_threads = threads
         except Exception as exc:  # noqa: BLE001 - a background check must not stop the pipeline
             self.status = f"variance: {type(exc).__name__}: {exc}"
 
@@ -1268,6 +1408,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             base = self._base_names.get(panel["role"], panel["name"])
             badge = self.badge(panel["role"])
             panel["name"] = f"{base} {badge}" if badge else base
+        self._advance_finish()
         super().render()
 
 

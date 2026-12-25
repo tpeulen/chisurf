@@ -9,7 +9,7 @@ If you have not run one before, press **Guide** beside this button. It walks the
 numbered steps in the left list and says what each one decides.
 
 **Next** (bottom right) runs the open step where it has a run — Burst Selection
-searches — and moves on when it has finished; **>>** walks the remaining steps the
+searches — and moves on when it has finished; **Run remaining** walks the remaining steps the
 same way. **Tool help** opens the help of the step that is open. The line beside
 Back / Next names the setup, the number of files and the burst folder every later
 step reads; the rail marks a step that is done (✓), how many files or burst tables
@@ -62,7 +62,7 @@ The order is not a suggestion. Each step consumes what the one before it wrote:
 Steps only Advanced shows carry a sub-number of the step before them, so Simple
 counts 0–4 without a gap and a step has the same number in both modes.
 
-**Simple shows what a step needs, nothing more.** You press **Next** (or **>>**)
+**Simple shows what a step needs, nothing more.** You press **Next** (or **Run remaining**)
 and the pipeline runs, so Simple has no button that Next already presses:
 - **Rail:** the pipeline steps only; the side tools (Browser, Accurate FRET, Burst
   FCS, Kinetics, Background, IRF & Background) are Advanced.

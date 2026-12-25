@@ -63,6 +63,18 @@ def test_the_hub_runs_mle_ahead_and_follows_the_search_settings():
     assert mle.ahead_key == "k2", "kept for the run Next wrote"
 
 
+def test_fitting_ahead_does_not_show_the_blocking_progress_overlay():
+    from chisurf.emtk.busy_overlay import busy_state
+    from chisurf.plugins.burst.burst_mle_analysis.gui.native import MleNativeApp
+
+    app = object.__new__(MleNativeApp)
+    app.job = SimpleNamespace(busy=True, progress="Fitting the bursts searched ahead ... 23/100")
+    app._job_method = "take_ahead"
+    assert busy_state(SimpleNamespace(child=app)) is None
+    app._job_method = "run_batch"
+    assert busy_state(SimpleNamespace(child=app)).fraction == 0.23
+
+
 class _MleStep:
     """Burst MLE's app as :meth:`BurstAnalysisHubApp._to_mle` sees it: the bursts it was
     handed are queued behind the job that prepares them ahead."""
@@ -104,3 +116,39 @@ def test_bursts_attached_ahead_are_not_taken_again_while_the_attach_waits():
     hub.context.bur_files = ["m.pto/run (2)"]  # a new search is a new hand-over
     to_mle(hub, mle)
     assert mle.queued[-1] == ("take_bursts", ("m.pto/run (2)",))
+
+
+def test_new_setup_refits_an_existing_batch():
+    selection = _Selection()
+    hub = _hub(selection, None)
+    hub.context.bur_files = ["m.pto/run"]
+    hub.context.burst_folder = "m.pto"
+    hub.context.raw_files = []
+    hub._handed, hub._resync = {}, set()
+    hub._changed = BurstAnalysisHubApp._changed.__get__(hub)
+    seen = []
+    mle = SimpleNamespace(
+        ahead_key=None, pending=False,
+        model=SimpleNamespace(session=SimpleNamespace(bur_files=["m.pto/run"]),
+                              burst_results=[{"Tau": 4.0}],
+                              set_setup=lambda setup: seen.append(("setup", setup))),
+        run_step=lambda: seen.append(("refit",)),
+    )
+    hub.children["mle"] = mle
+    BurstAnalysisHubApp._to_mle(hub, mle)
+    assert [call[0] for call in seen] == ["setup", "refit"]
+
+
+def test_lifetime_step_is_not_done_until_results_are_stored():
+    from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel
+
+    model = MleViewModel()
+    model.burst_results = [{"Tau": 1.0}]
+    hub = SimpleNamespace(context=SimpleNamespace(), children={"mle": SimpleNamespace(model=model)})
+    assert not BurstAnalysisHubApp.step_done(hub, "mle")
+    model.session.export_results = lambda: []
+    model._write_results()
+    assert not BurstAnalysisHubApp.step_done(hub, "mle")
+    model.session.export_results = lambda: ["m.pto"]
+    model._write_results()
+    assert BurstAnalysisHubApp.step_done(hub, "mle")

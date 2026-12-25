@@ -64,8 +64,8 @@
       }
     },
     {
-      "title": "Next runs the step, >> runs the rest",
-      "text": "<b>Next</b> runs the open step where it has a run (Burst Selection searches) and moves on once it has finished. <b>&gt;&gt;</b> walks every remaining pipeline step in order, waiting for each; pressed again it stops after the current one. Fusion (Advanced) is never run by walking past it. Once the last required step is done, <b>Finish</b> closes the workflow (it asks first).<br/><br/>The line beside them says which setup, how many files and which burst folder the later steps read.",
+      "title": "Next runs the step, Run remaining runs the rest",
+      "text": "<b>Next</b> runs the open step where it has a run (Burst Selection searches) and moves on once it has finished. <b>Run remaining</b> walks every remaining pipeline step in order, waiting for each; pressed again it stops after the current one. Fusion (Advanced) is never run by walking past it. Once the last required step is done, <b>Finish</b> closes the workflow; an active job still asks for confirmation.<br/><br/>The line beside them says which setup, how many files and which burst folder the later steps read.",
       "target": {
         "name": "next"
       }

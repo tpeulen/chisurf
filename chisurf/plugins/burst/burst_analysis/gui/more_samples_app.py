@@ -188,6 +188,22 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
         self.wants_frame = True
         return added
 
+    def files_dropped(self, paths):
+        """Accept measurement files dropped on More Samples, register them in workspace and take them."""
+        from .data_selection_app import _EXTENSIONS, expand_paths
+        from chisurf.core.plugin.workspace_input import register_result
+
+        paths = list(paths)
+        measurements = [p for p in expand_paths(paths) if p.suffix.lower().lstrip(".") in _EXTENSIONS]
+        if measurements:
+            datasets = [register_result(str(p), kind="photons") for p in measurements]
+            uids = [str(getattr(d, "unique_identifier", "")) for d in datasets]
+            self.take_photons(measurements, uids)
+            return True
+        return False
+
+    on_files_dropped = files_dropped
+
     def sample_rows(self) -> list[dict]:
         rows = []
         for sample in self.queue.samples:
@@ -218,6 +234,10 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
     @property
     def progress(self) -> tuple[int, int]:
         return self.queue.progress
+
+    @property
+    def progress_fraction(self) -> float | None:
+        return self.queue.progress_fraction
 
     @property
     def status_text(self) -> str:

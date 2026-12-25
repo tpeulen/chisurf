@@ -43,3 +43,44 @@ def test_a_first_calibration_is_written():
     app, written = _app({"G|G": 1.0}, applied={}, computed={"G|G": 1.436})
     assert app.apply_all_g() == 1
     assert written == {"G|G": 1.436}
+
+
+def test_cached_calibration_is_reapplied_after_library_setup_restore(tmp_path, monkeypatch):
+    import copy
+    from chisurf.plugins.burst.burst_analysis import demo
+    from chisurf.plugins.burst.burst_analysis.gui.native import create_app
+
+    monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path))
+    hub = create_app()
+    try:
+        hub.setup_model.data = copy.deepcopy(demo.SETUP)
+        hub.context.channel_settings = hub.setup_model.get_settings()
+        data = hub.ensure_child("data")
+        data.source.calibration = {"colours": {"G": {"g_factor": {"G|G": {"g": 1.436}}}}}
+        data.source.applied_g = {"G|G": 1.436}
+        received = []
+        mle = SimpleNamespace(
+            ahead_key=None, pending=False,
+            model=SimpleNamespace(session=SimpleNamespace(bur_files=[]), burst_results=[],
+                                  set_setup=lambda settings: received.append(copy.deepcopy(settings))),
+        )
+        hub.children["mle"] = mle
+        # A restored result is already marked current, so no calibration job completes.
+        data._calibrated_for = data.calibration_input()[3]
+        data.poll_calibration()
+        assert hub.setup_model.data["detectors"]["G|G"]["g_factor"] == 1.436
+        assert hub.context.channel_settings["detectors"]["G|G"]["g_factor"] == 1.436
+        assert received[-1]["detectors"]["G|G"]["g_factor"] == 1.436
+        # Reopening the setup library can reset it after Data Selection was restored.
+        hub.setup_model.data["detectors"]["G|G"]["g_factor"] = 1.0
+        hub.context.channel_settings = hub.setup_model.get_settings()
+        data.poll_calibration()
+        assert hub.context.channel_settings["detectors"]["G|G"]["g_factor"] == 1.436
+        # A non-default manual edit still wins over the cached calibration.
+        hub.setup_model.data["detectors"]["G|G"]["g_factor"] = 1.2
+        hub.context.channel_settings = hub.setup_model.get_settings()
+        data.poll_calibration()
+        assert hub.context.channel_settings["detectors"]["G|G"]["g_factor"] == 1.2
+    finally:
+        hub.children.pop("mle", None)  # the test double is not a window
+        hub.close()

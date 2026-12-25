@@ -716,11 +716,9 @@ def process_sample(
     search, optional steps, Burst MLE, then the calibration report and the recipe into its
     container. Raises what the failing step raised (the caller marks the sample failed).
 
-    With *pool* (the process pool a batch shares, :func:`batch_pool`) the search, BVA and 2CDE
-    run in it. Then *share()* (default *workers*) says how many of its processes this sample may
-    count on now: one -- many samples in flight -- and everything after the search is a single
-    task of the pool; more -- few samples left -- and the stages run here, Burst MLE's chunks
-    fanned out over the pool. Without a pool, everything here and in the fit's own pool.
+    With *pool* the search, BVA and 2CDE run in the shared process pool. Burst MLE runs in
+    this sample's thread and releases the GIL; *share()* supplies its current thread budget,
+    so concurrent samples can report progress and fit without each taking all the cores.
 
     *calibration* is the batch's :class:`Calibration` (or its shared-memory handle,
     :func:`publish_calibration`): computed once and given to every sample; without, it is
@@ -729,6 +727,14 @@ def process_sample(
 
     def stage(text: str) -> None:
         sample["stage"] = text
+        prefix = "fitting lifetimes "
+        if text.startswith(prefix):
+            try:
+                done, total = (int(value) for value in text[len(prefix):].split("/", 1))
+                if total > 0:
+                    sample["_fit_fraction"] = max(0.0, min(1.0, done / total))
+            except ValueError:
+                pass
         if on_stage is not None:
             on_stage(text)
 
@@ -740,17 +746,9 @@ def process_sample(
     run, search = _search(handle, path, uid, folder, pool, should_stop)
     sample["search_model"] = search  # the caller registers the run in the workspace
     _check(should_stop)
-    now = int(share() if callable(share) else (workers or 0))
-    if pool is not None and now <= 1:
-        # many samples in flight: everything after the search is one task of the pool (its fit
-        # on one thread in that worker), so the samples' stages run side by side on every core
-        stage("analysing (one worker)")
-        sample.update(_call(pool, should_stop, analyse_task, handle, str(run), str(path),
-                            str(folder)))
-    else:
-        # few samples left: the stages here, the fit on the budget's threads in this process
-        sample.update(_analyse(calibration_of(handle), run, path, folder, pool=pool,
-                               workers=workers or None, should_stop=should_stop, stage=stage))
+    sample.update(_analyse(calibration_of(handle), run, path, folder, pool=pool,
+                           workers=share if callable(share) else workers or None,
+                           should_stop=should_stop, stage=stage))
     stage("")
     return sample
 
@@ -946,6 +944,7 @@ class SampleQueue:
         self.recipe: Recipe | None = None
         #: Worker processes of the batch running (:func:`core_budget`; 0 before one).
         self.budget = 0
+        self._memory_limited = False
         #: Called (from the worker) whenever a sample changes; a window wakes its frame loop.
         self.on_change: Callable[[], Any] | None = None
 
@@ -1005,6 +1004,16 @@ class SampleQueue:
         done = sum(1 for s in self.samples if s.get("_batch") and s["status"] in ("done", "failed"))
         return done, self._total
 
+    @property
+    def progress_fraction(self) -> float | None:
+        """Batch progress including the known fit progress of each in-flight sample."""
+        if not self._total:
+            return None
+        done, _ = self.progress
+        partial = sum(min(0.99, max(0.0, float(s.get("_fit_fraction", 0))))
+                      for s in self.samples if s.get("_batch") and s["status"] == "running")
+        return min(1.0, (done + partial) / self._total)
+
     def message(self) -> str:
         """What the queue is doing, in one line (the busy card's)."""
         running = [s for s in self.samples if s["status"] == "running"]
@@ -1012,7 +1021,12 @@ class SampleQueue:
         if not running:
             return f"{done}/{total} samples processed" if total else ""
         first = running[0]
-        return f"Sample {done + 1}/{total}: {first['name']} — {first.get('stage') or 'starting'}"
+        more = f" ({len(running)} in parallel)" if len(running) > 1 else (
+            " (memory limit: one at a time)" if self._memory_limited and any(
+                s.get("_batch") and s["status"] == "queued" for s in self.samples
+            ) else ""
+        )
+        return f"Sample {done + 1}/{total}{more}: {first['name']} — {first.get('stage') or 'starting'}"
 
     def stop(self) -> None:
         """Stop after the step each running sample is in; the samples not started stay queued."""
@@ -1056,7 +1070,7 @@ class SampleQueue:
                 sample.pop("_batch", None)
             targets = self._targets(only)
             for sample in targets:
-                sample.update(status="queued", stage="", error="", _batch=True)
+                sample.update(status="queued", stage="", error="", _batch=True, _fit_fraction=0.0)
             self._total = len(targets)
         return targets
 
@@ -1097,6 +1111,9 @@ class SampleQueue:
         budget = core_budget()
         limit = max(1, min(int(workers or budget), budget, len(targets)))
         memory = available_memory()
+        self._memory_limited = limit > 1 and concurrent_samples(
+            [sample["path"] for sample in targets], budget=limit, memory=memory
+        ) == 1
         pool = batch_pool(budget)
         self.budget = budget
         # the calibration once for the batch, in one shared block every worker reads once
@@ -1146,7 +1163,7 @@ class SampleQueue:
         samples in flight -- more each as fewer are left."""
         in_flight = getattr(self, "_in_flight", None)
         n = in_flight() if callable(in_flight) else 1
-        return max(1, int(self.budget or 1) - max(1, n) + 1)
+        return max(1, int(self.budget or 1) // max(1, n))
 
     def poll(self) -> list[dict]:
         """The samples finished since the last poll (on the caller's thread)."""

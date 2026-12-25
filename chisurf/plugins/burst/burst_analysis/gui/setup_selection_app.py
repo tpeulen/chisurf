@@ -63,6 +63,7 @@ class BurstSetupSelectionApp(SetupStepApp):
         autoload: bool = True,
     ) -> None:
         self._on_changed = on_changed
+        self.on_photons_dropped = None
         self.on_proceed = on_proceed
         self.open_last_used = settings is None and (
             model is None or not model.data.get("detectors")
@@ -184,6 +185,20 @@ class BurstSetupSelectionApp(SetupStepApp):
     def take_setup(self, path: str) -> bool:
         """Load the detector setup file *path* (a workspace ``setup`` row) into the editor."""
         return bool(self.page.files_dropped([str(path)]))
+
+    def files_dropped(self, paths):
+        """Accept measurement files at setup and queue them for Data Selection."""
+        from .data_selection_app import _EXTENSIONS, expand_paths
+
+        paths = list(paths)
+        measurements = [p for p in expand_paths(paths) if p.suffix.lower().lstrip(".") in _EXTENSIONS]
+        if measurements and callable(self.on_photons_dropped):
+            self.on_photons_dropped(measurements)
+            self.page.files_dropped([str(measurements[0])])
+            return True
+        return super().files_dropped(paths)
+
+    on_files_dropped = files_dropped
 
     def start_guide(self):
         """Start the existing workflow setup guide."""

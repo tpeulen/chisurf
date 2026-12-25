@@ -18,9 +18,20 @@ from chisurf.plugins.burst.burst_analysis import demo, samples
 from chisurf.plugins.burst.burst_analysis.gui.data_selection_app import (
     BurstDataSelectionApp,
     BurstDataSelectionModel,
+    shown_file_name,
 )
 
 SIZE = (900, 600)
+
+
+def test_duplicate_file_names_show_the_parent_folder(tmp_path):
+    first = tmp_path / "morning" / "H2O.ptu"
+    second = tmp_path / "evening" / "H2O.ptu"
+    other = tmp_path / "morning" / "sample.ptu"
+    peers = [first, second, other]
+    assert shown_file_name(first, peers) == "morning/H2O.ptu"
+    assert shown_file_name(second, peers) == "evening/H2O.ptu"
+    assert shown_file_name(other, peers) == "sample.ptu"
 
 
 @pytest.fixture(autouse=True)

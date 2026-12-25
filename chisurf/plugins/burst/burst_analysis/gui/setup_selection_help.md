@@ -8,6 +8,8 @@ one every other tool lists, and the other way round.
   **Save**, **Rename** and **Delete** act on the store.
 - **TTTR reading routine** sets the file type and reads the timing (macro- and
   micro-time resolution, binning) from a measurement.
+  Drop measurement files on Setup Selection to preview the first file and add
+  all of them to Data Selection for the next step.
 - **Detectors** lists each detector's routing channels — parallel first, then
   perpendicular — its micro-time gates, G factor and the polarisation mixing
   l1 / l2. **PIE windows** names the micro-time range of each excitation.

@@ -78,6 +78,49 @@ def settle(drv, timeout=240.0) -> None:
     drv.draw(2)
 
 
+def test_finish_closes_completed_idle_workflow_in_one_click(hub, monkeypatch):
+    monkeypatch.setattr(hub, "finish_ready", lambda: True)
+    hub.finish()
+    assert hub.close_requested
+    assert hub.dialogs.current is None
+
+
+def test_finish_waits_when_a_job_is_running(hub, monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(hub, "finish_ready", lambda: True)
+    hub.children["test_job"] = SimpleNamespace(pending=True)
+    try:
+        hub.finish()
+        assert not hub.close_requested
+        assert hub.dialogs.current is None
+        assert hub._finish_requested
+    finally:
+        hub.children.pop("test_job")
+
+
+def test_finish_starts_lifetimes_and_waits_for_the_saved_result(hub, monkeypatch):
+    from types import SimpleNamespace
+
+    state = {"done": False}
+    child = SimpleNamespace(pending=True, model=SimpleNamespace(status_text="fitting"),
+                            run_step=lambda: True)
+    hub.children["mle"] = child
+    monkeypatch.setattr(hub, "finish_ready", lambda: state["done"])
+    monkeypatch.setattr(hub, "_to_mle", lambda _child: None)
+    try:
+        hub.finish()
+        assert hub._finish_requested and hub._finish_started and not hub.close_requested
+        state["done"] = True
+        hub._advance_finish()
+        assert not hub.close_requested
+        child.pending = False
+        hub._advance_finish()
+        assert hub.close_requested
+    finally:
+        hub.children.pop("mle")
+
+
 def walk_to_bursts(hub, files) -> Driver:
     """Setup 'probe', Next, hand the photon streams over (as the Datasets workspace does), Next, Next
     (runs the search): the bursts are in the context. Advanced: every step is on the rail."""
@@ -100,6 +143,20 @@ def walk_to_bursts(hub, files) -> Driver:
     drv.click(hub.item_rects["next"])  # Next runs the search, then moves on once it is done
     settle(drv)
     return drv
+
+
+def test_measurement_drop_on_setup_queues_data_without_leaving_setup(hub, files):
+    drv = Driver(hub, (1200, 800))
+    drv.draw(3)
+    assert hub.selected == "setup"
+    assert hub.on_files_dropped([str(p) for p in files])
+    assert hub.selected == "setup"
+    assert [str(p) for p in hub.children["data"]._paths()] == [str(p) for p in files]
+    from chisurf.core.api import dataset_objects
+    sources = hub.children["data"].source.sources
+    for path in files:
+        matching = [d for d in dataset_objects() if str(getattr(d, "address", "")) == str(path)]
+        assert matching and sources[str(path)] == str(matching[0].unique_identifier)
 
 
 def test_the_rail_is_simple_unless_advanced(hub):
@@ -437,7 +494,7 @@ def test_simple_steps_show_what_the_step_needs_only(hub, files):
     assert "Import now" not in seen["data"]
     assert "Files: all" not in seen["selection"] and "Open in ndX" not in seen["selection"]
     # no buttons Next does anyway: the search, the IRF / background and the fit run on Next
-    assert "Run" not in seen["selection"].split() and "toolAction_run" not in seen["selection"]
+    assert "Run remaining" in seen["selection"] and "toolAction_run" not in seen["selection"]
     assert "Auto IRF/background" not in seen["mle"] and "Fit bursts" not in seen["mle"]
     assert "Save results" not in seen["mle"] and "Opt" not in seen["mle"].split()
     assert "Calc G" not in seen["setup"] and "Add" not in seen["setup"].split()
