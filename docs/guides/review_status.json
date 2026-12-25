@@ -290,7 +290,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "d357c778e3757fe295eee2ca04e2e5c5bbfc05c47328ac99a2d85ee2650d4c0c",
+    "sha256": "9b85f5bac55011c377060e65dd54e1fe9f95e308af4ccc5fd7f596afe0567582",
     "status": "ai-reviewed"
   },
   "22_binned_photon_traces.md": {
@@ -808,7 +808,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "29fde45a10830193228f83dc82d8468c910739f5f0764c2ecaeec90b5dba2c6e",
+    "sha256": "3f695d8397beeca92bb0f7c293b0c57563cd19544088e07ce214213d7ef97bb4",
     "status": "ai-reviewed"
   },
   "98_clsm_generator.md": {

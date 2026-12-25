@@ -29,7 +29,7 @@ right, **Guide** and **?** at the top right, the status line and **Back / >> / N
 | Top right | **?** | Explains the window. Every hosted panel has its own **Help** and **Guide** buttons as well. |
 | Bottom left | status line | `Ready`, an error that stopped a panel from opening, or the progress of the fast-forward. |
 | Bottom right | **< Back**, **Next >** | Previous / next destination in list order; greyed at the ends. |
-| Bottom right | **>>** | Fast-forward: visit every remaining destination in order (the status line counts them, `Fast-forward n/m`); press again (now **||**), press **Back** or pick a destination to stop. |
+| Bottom right | **>>** | Fast-forward: visit every remaining destination in order (the status line counts them, `Fast-forward n/m`); press again (now **\|\|**), press **Back** or pick a destination to stop. |
 
 The window opens on Getting Started and remembers the destination you left it on, and the state of every panel you
 opened (an unsaved edit, a selected row, which sections are folded) while you look at another.

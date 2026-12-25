@@ -149,3 +149,36 @@ def test_the_markup_check_can_fail():
     assert _markup_sphinx_prints_as_text("- text\n  $$a$$\n  more\n")
     assert _markup_sphinx_prints_as_text("- text\n\n  $$\n  a\n  $$\n  more\n")
     assert not _markup_sphinx_prints_as_text("- text\n\n  $$\n  a\n  $$\n\n  more\n")
+
+
+def _rows_with_the_wrong_number_of_cells(text: str) -> list[str]:
+    """Table rows an unescaped ``|`` (as in ``G|G``) splits into more cells than the header has."""
+    found, columns, code = [], None, False
+    for number, line in enumerate(text.split("\n"), 1):
+        if line.lstrip().startswith("```"):
+            code = not code
+        if code or not (line.startswith("|") and line.rstrip().endswith("|")):
+            columns = None
+            continue
+        bars = len(re.findall(r"(?<!\\)\|", line))
+        if columns is None:
+            columns = bars
+        elif bars != columns:
+            found.append(f"{number}: {bars - 1} cells, the header has {columns - 1}")
+    return found
+
+
+def test_every_table_row_has_the_columns_of_its_header():
+    bad = [
+        f"{page.relative_to(DOCS)}:{problem}"
+        for page in sorted(DOCS.rglob("*.md"))
+        if "_old_manual" not in page.parts
+        for problem in _rows_with_the_wrong_number_of_cells(page.read_text(encoding="utf-8"))
+    ]
+    assert not bad, "\n".join(bad)
+
+
+def test_the_table_check_can_fail():
+    head = "| a | b |\n|---|---|\n"
+    assert _rows_with_the_wrong_number_of_cells(head + "| `G|G` | 1 |\n")
+    assert not _rows_with_the_wrong_number_of_cells(head + "| `G\\|G` | 1 |\n")

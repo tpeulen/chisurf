@@ -379,11 +379,11 @@ Select **Fit model** before running the preview or batch:
 
 | Model | Inputs in parameter order | Interpretation |
 |---|---|---|
-| PhotonMLE | `tau`, `gamma`, `r0`, `rho` | Single lifetime with polarization, computed photon by photon. The start model of the donor (`G|G`). |
+| PhotonMLE | `tau`, `gamma`, `r0`, `rho` | Single lifetime with polarization, computed photon by photon. The start model of the donor (`G\|G`). |
 | Fit23 | `tau`, `gamma`, `r0`, `rho` | The same model fitted to the burst's VV/VH histogram. |
 | Fit24 | `tau1`, `gamma`, `tau2`, `A2`, `offset` | Two-lifetime mixture; `A2` is the effective second-component amplitude. |
 | Fit25 | `tau1`, `tau2`, `tau3`, `tau4`, `gamma` | Four editable, fixed candidate lifetimes; the result reports the winning `selected_index` (0-based). |
-| Tail fit (single-exp) | `tail_start`, `tau` | One exponential fitted to the tail of the VV+VH decay from channel `tail_start`; no IRF is deconvolved. The start model of `R|G` and `R|R`. |
+| Tail fit (single-exp) | `tail_start`, `tau` | One exponential fitted to the tail of the VV+VH decay from channel `tail_start`; no IRF is deconvolved. The start model of `R\|G` and `R\|R`. |
 
 (photonmle-or-fit23)=
 **PhotonMLE or Fit23?** Both describe one lifetime with a rotation, take the same four parameters and use the
