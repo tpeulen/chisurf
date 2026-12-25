@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import atexit
 import logging
+from typing import TYPE_CHECKING
 
 from chisurf.core.plugin.registry import PluginRegistry
 from chisurf.server.dispatcher import ServiceDispatcher
@@ -12,7 +13,8 @@ from chisurf.server.session import SessionState
 try:  # pyzmq is an optional transport; the web page runs the in-process bus
     from chisurf.server.transport.zmq import ZmqServer
 except ImportError:  # pragma: no cover - the page, and any env without pyzmq
-    ZmqServer = None
+    if not TYPE_CHECKING:
+        ZmqServer = None
 from chisurf.startup.services import AppStartupServiceManager
 
 _log = logging.getLogger(__name__)

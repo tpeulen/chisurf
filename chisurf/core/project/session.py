@@ -777,7 +777,7 @@ def _restore_linked(record: dict[str, Any], project_dir: Any, project_path: Any 
     if record.get("data_kind") == "photons":
         if not isinstance(photons, dict):
             raise ValueError("photon dataset record has no photon summary")
-        dataset = PhotonStreamDataset(
+        dataset: LinkedDataset = PhotonStreamDataset(
             address,
             header_json=str(photons.get("header_json", "")),
             channels=[int(c) for c in photons.get("channels", [])],

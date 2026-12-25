@@ -510,7 +510,7 @@ def apply_accurate_corrections(
     for key, value in values.items():
         setattr(n, key, value)
     if fix:
-        for parameter in _nuisance_parameters(n, values):
+        for parameter in _nuisance_parameters(n, list(values)):
             parameter.fixed = True
     n.update_correction_factors()
 
@@ -646,6 +646,8 @@ def fit_states(
             ]
             states.sort(key=lambda s: s["R"])
             best = StateFit(n_states, fit, states, float(fret.xDOnly), chi2r, len(starts))
+    if best is None:
+        raise ValueError("no starting distances were given")
     return best
 
 
@@ -772,4 +774,6 @@ def fit_dynamic(
                 float(lead.k_ex),
                 chi2r,
             )
+    if best is None:
+        raise ValueError("no starting exchange rates were given")
     return best

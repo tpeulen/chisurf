@@ -531,6 +531,7 @@ class DecayMLE:
             setup_kwargs["convolution_stop"] = int(settings.convolution_stop)
 
         irf = np.ascontiguousarray(settings.to_fitted(settings.irf), dtype=np.float64)
+        assert settings.background is not None  # zeros when none was given (__post_init__)
         background = settings.to_fitted(settings.background, score_only=True)
         if not settings.polarization_resolved:
             irf = irf.reshape(2, -1).sum(axis=0)

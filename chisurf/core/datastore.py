@@ -631,10 +631,10 @@ def rows_from_table(table: Any) -> list[dict[str, Any]]:
     for name in names:
         column = np.asarray(table[name])
         if column.dtype == object:
-            column = [v.item() if hasattr(v, "item") else v for v in column]
+            cells = [v.item() if hasattr(v, "item") else v for v in column]
         else:
-            column = column.tolist()
-        columns.append(column[:n])
+            cells = column.tolist()
+        columns.append(cells[:n])
     return (
         [dict(zip(names, values)) for values in zip(*columns)] if names else [{} for _ in range(n)]
     )

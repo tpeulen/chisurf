@@ -1162,6 +1162,7 @@ def prepare_burst_folder(
         from chisurf.plugins.core.formats.pto import Measurement
 
         container_path, run = split_container_path(folder)
+        assert container_path is not None  # is_container_path
         with Measurement.open(container_path, writable=False) as measurement:
             name = burst_table_name(measurement, run)
             uid = measurement._f.find(name) if name else 0

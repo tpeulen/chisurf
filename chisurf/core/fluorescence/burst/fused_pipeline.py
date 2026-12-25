@@ -331,13 +331,13 @@ def burst_table(
                 column = list(v)
             columns.append(np.array(column, dtype=object))
         else:
-            v = np.asarray(v)
+            numbers = np.asarray(v)
             if include_interleaved_zeros and n:
-                column = np.zeros(2 * n + 1, dtype=v.dtype)
-                column[1::2] = v
+                spread = np.zeros(2 * n + 1, dtype=numbers.dtype)
+                spread[1::2] = numbers
             else:
-                column = np.array(v)
-            columns.append(column)
+                spread = np.array(numbers)
+            columns.append(spread)
     return store_from_arrays(dict(zip(cols, columns)))
 
 

@@ -207,6 +207,7 @@ def _two_cde(run: str, setup: Mapping, table: Mapping, tau: float) -> dict[str, 
     from chisurf.plugins.core.formats.staging import open_tttr
 
     container, _member = split_address(str(run))
+    assert container is not None  # a burst run is in a container
     detectors = setup["detectors"]
     frame = {k: np.asarray(table[k]) for k in ("First Photon", "Last Photon")}
     # A container run indexes one photon stream (the container's): name it explicitly.
