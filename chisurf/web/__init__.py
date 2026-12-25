@@ -401,7 +401,7 @@ def bundle(tttrlib_wheel: bool = True, impbff_wheel: bool = True):
             )
     # The wheel's missing pure-Python submodules ride in the archive under our
     # own namespace; make_app() installs them into the wheel's package at boot.
-    compat = _tttrlib_compat_files()
+    compat = _tttrlib_compat_files(find_wheel("tttrlib") if tttrlib_wheel else None)
     if not compat:
         print(
             "warning: no tttrlib python submodules found to ship "
@@ -1063,16 +1063,15 @@ def make_app() -> Any:
 TTTRLIB_PYTHON_MODULES = ("ndimage.py", "signal.py", "interpolate.py", "matfile.py")
 
 
-def _tttrlib_compat_files() -> dict:
+def _tttrlib_compat_files(wheel: Optional[pathlib.Path]) -> dict:
     """The missing submodules' sources, keyed by their archive path.
 
-    The wheel is read first: the rebuilt Pyodide wheels ship the pure-Python
+    *wheel* (``None``: the page is packed without it) is read first: the rebuilt Pyodide wheels ship the pure-Python
     submodules themselves, and a build machine that has no native ``tttrlib``
     (the CI's pixi environment) still finds them. A native install is the
     fallback for wheels that ship the extension only.
     """
     files = {}
-    wheel = find_wheel("tttrlib")
     if wheel is not None:
         import zipfile
 

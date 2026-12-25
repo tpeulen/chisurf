@@ -771,6 +771,10 @@ def test_the_packed_plugin_set_imports_without_the_database_layer(tmp_path):
         "mmfdb.models",
         "mmfdb.users",
     )
+    try:  # its logger class lets it be imported once in a process; the loop drops what it imports
+        import wgpu  # noqa: F401
+    except ImportError:
+        pass
     real_import = builtins.__import__
 
     def blocked(name, *args, **kwargs):
@@ -814,6 +818,8 @@ def test_the_packed_page_imports_only_what_it_ships(tmp_path):
 
     from emtk.web.serve import DEFAULT_PYODIDE_PACKAGES, pack_zip
 
+    from chisurf.web import find_wheel
+
     bundle = _bundle()
     archive = zipfile.ZipFile(pack_zip(bundle, tmp_path / "closure.zip"))
 
@@ -839,6 +845,8 @@ def test_the_packed_page_imports_only_what_it_ships(tmp_path):
                     wheel_roots.add(top)
             elif entry.endswith(".py"):
                 wheel_roots.add(entry[:-3])
+    if find_wheel("IMP.bff") is None:
+        wheel_roots.add("IMP")  # not built here; the released page has it (deploy-web.yml)
 
     # Pyodide distribution packages, by the names they import as (the
     # distribution name and the import name are not always the same word).
