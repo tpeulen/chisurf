@@ -45,7 +45,8 @@ the bursts of all ten repeats in one histogram. The **Histogram** tab then fits
 them together ([FRET-histogram fitting](29_fret_histogram_fitting.md)).
 ```
 
-Pooling and per-file quality control from the runs `csc burst-selection analyze *.spc` wrote:
+Pooling and per-file quality control from the runs the
+[command-line search](13_burst_identification.md#burst-search-command-line) wrote:
 
 ```python
 from pathlib import Path
