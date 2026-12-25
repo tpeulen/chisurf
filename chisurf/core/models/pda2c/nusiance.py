@@ -522,7 +522,7 @@ class Pda2cFretNuisance(FittingParameterGroup):
             label_text="&alpha;<sub>D</sub>",
             fixed=True,
             is_output=True,
-            description="Output: donor excitation fraction (derived from ExDG/ExAG).",
+            description="Output: fraction of the donor photons detected in the red channel (donor-only sample).",
         )
         self._alpha_A = FittingParameter(
             value=lambda: self.correction_factors()["alpha_A"],
@@ -530,7 +530,7 @@ class Pda2cFretNuisance(FittingParameterGroup):
             label_text="&alpha;<sub>A</sub>",
             fixed=True,
             is_output=True,
-            description="Output: acceptor direct-excitation fraction (derived from ExAG/ExDG).",
+            description="Output: fraction of the acceptor photons detected in the green channel (acceptor-only sample).",
         )
         # Derived MFD correction factors (read-only outputs, like alpha):
         # gamma (acceptor/donor detection ratio) and delta (direct excitation).
@@ -548,5 +548,5 @@ class Pda2cFretNuisance(FittingParameterGroup):
             label_text="&delta;",
             fixed=True,
             is_output=True,
-            description="Output: delta correction factor (direct acceptor excitation fraction).",
+            description="Output: direct excitation of the acceptor relative to that of the donor, ExAG/ExDG.",
         )

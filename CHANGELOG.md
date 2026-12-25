@@ -98,6 +98,27 @@ Corrected calculations. A result computed before differs by the amount given.
   (ICS) and over the time segments (pCF) divides by n − 1. Error bars grow by 41 % for two, 15 % for
   four, 7 % for eight (the default number of pCF segments) and 1 % for fifty; χ²r falls by the
   square of that.
+- **ALEX Suite, Simple mode: donor lifetime.** Accurate FRET assumed a donor lifetime of 4.0 ns
+  for every sample. It now takes the median of the donor-only bursts and reports it. This matters
+  with a single FRET population, where γ comes from the lifetimes: for a simulated donor of
+  2.8 ns (true γ 0.65, E 0.50) γ was 0.27 and E 0.70; now they are 0.66 and 0.49. With two or more
+  populations γ comes from the intensities and does not change. Without burst lifetimes, or with
+  fewer than 20 donor-only bursts, the intensities alone are used. What the calibration could not
+  determine is listed too.
+- **Undefined results are NaN with a message, no longer a number that looks valid:**
+  - the log evidence of a fit with a singular covariance or failed residuals (was 0, better than
+    any model with residuals);
+  - a background rate that cannot be estimated (was 0 kHz). The burst search then uses the rate of
+    the whole stream, averages leave the file out, corrections name the channel, an MFD fit stops.
+    A tail fit that does not converge gives no rate; it gave the inverse of the mean interval;
+  - the background factor of an FCS amplitude when the background is not below the count rate (was
+    1, no correction);
+  - the mean lifetime of a quenching simulation without an emitted photon (was 0 ns), and its
+    ratio of contact to free volume without a free volume (was 0).
+- **PDA: α, α_A, γ and δ** are computed from the present parameters whenever they are read. A failed
+  model update left the values of earlier parameters.
+- **FRET lines: a Gaussian distance with a width below the axis step** (about 1 Å) is a single
+  distance; E at 50 Å is 0.559, was 0.585. With a width of 0 the result was NaN. Needs IMP.bff 0.15.0a2.
 
 ### Added
 

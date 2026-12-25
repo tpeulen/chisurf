@@ -143,6 +143,9 @@ print(eng.joint(('tau1', 'x1')).correlation)
   rather than pretending.
 - **`log_evidence`** is available from engines that integrate over the
   parameters. A profile scan maximises rather than integrates, so it has none.
+  It is NaN, with a warning in the log, when the covariance is singular or the
+  residuals are not finite. (Older versions gave 0, better than any model with
+  residuals.)
 - **`stored`** reports what has *already* been computed without computing
   anything new — which is what a summary table needs, since reading a table must
   never kick off a scan or a sampling run. `Fit.posterior_summary` is a loop

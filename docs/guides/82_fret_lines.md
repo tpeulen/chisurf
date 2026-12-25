@@ -323,11 +323,12 @@ closed form (see below). The curve $E(\tau_F)$ is the same either way.
   directly, as `lines.static_fret_line` does, gives 0.804 (60 Å: 0.330 against
   0.317). The line as a curve $E(\tau_F)$ agrees to within 0.002. Only the
   distance labels along it differ.
-* **A σ below about 1 Å in *FD (Gaussian)* is lost between the points of the
-  distance axis,** which are 5 % apart (2.6 Å at 50 Å). The model then uses the nearest axis point: E = 0.585 instead
-  of 0.559 at 50 Å, 0.292 instead of 0.298 at 60 Å. At σ = 0 no axis point may
-  be reached, and the result is NaN (50, 80 and 100 Å tested). Use
-  *FD (Discrete)* for the no-linker line.
+* **A σ below about 1 Å in *FD (Gaussian)* is a single distance.** The points of the
+  distance axis are 5 % apart (2.6 Å at 50 Å). A narrower Gaussian is shared between
+  the two points around its mean, and E is that of the single distance to within
+  0.0012 (21 to 100 Å), also at σ = 0. Older versions used the nearest point
+  (E = 0.585 instead of 0.559 at 50 Å) or gave NaN. *FD (Discrete)* has no axis and
+  no such error.
 
 ## See also
 

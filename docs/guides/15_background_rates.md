@@ -113,10 +113,10 @@ Both edges matter, for opposite reasons:
   rate comes out too high.
 - **Too high an upper edge** and the fit is dominated by the far tail, which is
   bins holding one count each. On a real ALEX calibration measurement an
-  unbounded window fitted 17–22 ms, where one detector has no counts at all, and
-  returned a background of exactly **0.00 kHz**; the same data over 1–6 ms gives
-  2.2 and 3.2 kHz. Nothing about a zero looks wrong on the plot, and every
-  corrected quantity downstream is a count minus a background.
+  unbounded window fitted 17–22 ms, where one detector has no counts at all; the
+  same data over 1–6 ms gives 2.2 and 3.2 kHz. Without counts in the window there is
+  no rate: the table shows **nan**, and no correction uses it. (Older versions showed
+  0.00 kHz, which every corrected quantity took for "no background".)
 
 Put the window where the points are still dense, and check that the fitted line
 lies on them inside the band rather than only crossing it.

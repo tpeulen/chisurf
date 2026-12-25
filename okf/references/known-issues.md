@@ -4,6 +4,31 @@ title: Known issues
 description: Open, resolved and withdrawn defects with their measurement, owner and status, newest first.
 ---
 
+## A parameter cannot store "undefined": IMP.bff's port turns NaN into 2.2e-308 (found 2026-12-25)
+
+status: open, with the owner; left as it is for IMP.bff 0.15.0a2. `GraphPort.cpp:48` replaces a written
+NaN by the smallest positive double and an infinity by the largest one, so an undefined result written
+into a `Parameter` is read back as a finite number near 0. Re-derive: `p = Parameter(value=1.0);
+p.value = float("nan"); p.value` gives 2.2250738585072014e-308. Changing the port touches every
+optimiser that relies on finite ports.
+
+A computed parameter (`value=<callable>`) does not go through the port, so ChiSurf uses one where a
+result can be undefined:
+
+- `chisurf/core/models/anisotropy_to_kappa.py`: `kappa_squared`;
+- `chisurf/core/models/pda2c/nusiance.py`: `alpha`, `alpha_A`, `gamma`, `delta`
+  (`correction_factors()`);
+- `chisurf/core/parameter.py`: a callable that raises gives NaN and one warning; it gave the port's
+  value, an earlier result or the start value.
+
+An output that is written with `parameter.value = nan` still has the defect; no list of those exists.
+
+tttrlib's `estimate_background_rate` likewise returns 0.0 without photons (kept, a test pins it);
+ChiSurf's own estimators return NaN, and `BackgroundDiagnostics.rate_khz` is 0 only without any
+inter-photon time, where `estimate_khz` is NaN.
+
+---
+
 ## Waves after the decay peak: uneven TAC codes or an instrumental ripple? (found 2026-12-11)
 
 A reference-dye LUT leaves waves after the response peak whenever they are slower than

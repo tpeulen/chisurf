@@ -42,7 +42,7 @@ front of it, and like Burst Analysis it has a **Simple** and an **Advanced** mod
 | Alternation | period, channel assignment and both laser gates measured; one `<stem>_alex.pto` for all files |
 | Burst search | CUSUM-SPRT, S/B 20, α = β = 0.05, ≥ 60 photons, dT_max 0.15 ms; background rate from the inter-photon tail (> 0.5 ms) |
 | Background | strict-selection rate of every gated stream, stored beside the run |
-| Accurate FRET | α, β, γ, δ from the donor-only, acceptor-only and FRET populations (20 bootstrap resamples), R0 52 Å unless typed |
+| Accurate FRET | α, β, γ, δ from the donor-only, acceptor-only and FRET populations (20 bootstrap resamples), R0 52 Å unless typed; the donor lifetime is the median of the donor-only bursts, and is not used when the run has no burst lifetimes or fewer than 20 such bursts (the report says which) |
 | Burst variance | BVA (slices of 5 photons) and SVA (1 ms windows of whole alternation periods), each burst against its own 95 % static bound ([burst variance](119_burst_variance.md)) |
 | Cleanup | 0.3 ≤ S ≤ 0.75 on the accurate S; Tukey fences on \|T_GX − T_RR\|, ALEX-2CDE, log photons, duration; bursts of SVA class 0 removed ([cleanup](../concepts/burst_cleanup.md)) |
 
