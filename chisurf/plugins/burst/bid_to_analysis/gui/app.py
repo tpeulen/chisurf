@@ -15,6 +15,7 @@ from emtk.view_form import draw_form
 from chisurf.core.fluorescence.excitation import WindowsPreflightMixin
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import action_button
 
 from .. import _find_tttr_by_stem, convert_bid_file
@@ -83,10 +84,10 @@ class WindowsCheck(WindowsPreflightMixin):
         return taken
 
 
-class BidToAnalysisApp(ImApp, TourTarget):
+class BidToAnalysisApp(RestsWhenIdle, ImApp, TourTarget):
     def __init__(self, setup_model=None):
         self.item_rects = {}
-        super().__init__(self._draw_ui, continuous=True)
+        super().__init__(self._draw_ui)
         self.rows = []
         self.messages = []
         self.running = False

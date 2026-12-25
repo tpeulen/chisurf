@@ -21,6 +21,7 @@ from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import action_button, window_size
 
 from .model import AnisotropyModel
@@ -55,7 +56,7 @@ def _translated(node: Any) -> Any:
     return node
 
 
-class AnisotropyApp(ImApp):
+class AnisotropyApp(RestsWhenIdle, ImApp):
     """VV/VH anisotropy decay r(t), r-infinity and a batch of files."""
 
     def __init__(self, model: AnisotropyModel | None = None) -> None:
@@ -114,7 +115,7 @@ class AnisotropyApp(ImApp):
             dock="anisotropy",
             closable=False,
         )
-        super().__init__(gui=self.render, continuous=True)
+        super().__init__(gui=self.render)
 
     # -- actions the window takes for the model --------------------------------
     def action(self, operation) -> bool:

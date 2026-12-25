@@ -21,6 +21,7 @@ from emtk.docking import DockManager, Region
 from chisurf.core.setup_channel_definition import ChannelDefinition
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
 
 from .model import LATEST, default_settings
@@ -30,7 +31,7 @@ HERE = Path(__file__).parent
 TITLE = "Setup: Channel Definition"
 
 
-class SetupChannelDefinitionApp(ImApp):
+class SetupChannelDefinitionApp(RestsWhenIdle, ImApp):
     """Detector channels, PIE windows, reading routine, LUTs and optical setup of an instrument."""
 
     def __init__(
@@ -79,7 +80,7 @@ class SetupChannelDefinitionApp(ImApp):
         #: used one only when it was not given a definition to show).
         self.autoload = autoload
         self.open_last_used = fresh if open_last_used is None else open_last_used
-        super().__init__(gui=self._render, continuous=True)
+        super().__init__(gui=self._render)
 
     # ------------------------------------------------------------------ model
     def _model_changed(self, settings: dict) -> None:

@@ -22,6 +22,7 @@ from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import action_button, window_size
 from chisurf.plugins.tttr.workspace_io import NamedWorkspaceInput
@@ -62,7 +63,7 @@ def _translate(node, locale):
     return out
 
 
-class LutToolsApp(ImApp):
+class LutToolsApp(RestsWhenIdle, ImApp):
     """The LUT Tools window: tab 1 computes LUTs, tab 2 saves and loads settings."""
 
     def __init__(self, apply_callback=None, preferences_path=None):
@@ -101,7 +102,7 @@ class LutToolsApp(ImApp):
         self.docks = DockManager(Split("h", 0.36, Region("controls"), Region("plots")))
         self.docks.add_window("controls", tr("LUT controls"), self.draw_controls, dock="controls")
         self.docks.add_window("plots", tr("TAC histograms"), self.draw_plots, dock="plots")
-        super().__init__(gui=self.render, continuous=True)
+        super().__init__(gui=self.render)
         if self.preferences_path and self.preferences_path.is_file():
             try:
                 self.restore_settings(json.loads(self.preferences_path.read_text(encoding="utf-8")))

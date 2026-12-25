@@ -13,6 +13,8 @@ from emtk import im
 from emtk.app import ImApp
 from emtk.view_form import FormState, draw_sections
 
+from chisurf.emtk.idle import RestsWhenIdle
+
 from .model import ZenodoDepositModel
 
 HERE = Path(__file__).resolve().parent
@@ -51,7 +53,7 @@ def _token_sections() -> list:
     ]
 
 
-class ZenodoTokenApp(ImApp):
+class ZenodoTokenApp(RestsWhenIdle, ImApp):
     """Settings > Zenodo: store, test or remove the upload token."""
 
     def __init__(self, model: ZenodoDepositModel | None = None) -> None:
@@ -62,7 +64,7 @@ class ZenodoTokenApp(ImApp):
         # This page is about the token: say where it is from now, not "not looked up yet".
         # The keychain is read once, off the draw thread.
         self.model.lookup_token()
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     def render(self) -> None:
         self.model.poll()

@@ -20,13 +20,14 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.excitation_windows import WindowsReview, WorkspaceInputSection
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import action_button, action_caption
 
 HERE = Path(__file__).parent
 TITLE = "Setup: Excitation Windows"
 
 
-class ExcitationWindowsApp(ImApp):
+class ExcitationWindowsApp(RestsWhenIdle, ImApp):
     """Detect PIE / µs-ALEX excitation windows and check a setup's windows against them."""
 
     window_size = (820, 820)
@@ -42,7 +43,7 @@ class ExcitationWindowsApp(ImApp):
         if workspace:
             try:
                 self.setup_input = WorkspaceInputSection(
-                    "excitation_windows", "setup", self, height=40
+                    "excitation_windows", "setup", self, height=76
                 )
             except Exception:  # noqa: BLE001 - a bare host: no setup list
                 self.setup_input = None
@@ -60,7 +61,7 @@ class ExcitationWindowsApp(ImApp):
         self.review.form.on_used = self.tour.notify_used
         self.docks = DockManager(Region("windows"), name="excitation_windows")
         self.docks.add_window("windows", TITLE, self._draw_window, dock="windows", closable=False)
-        super().__init__(gui=self._render, continuous=True)
+        super().__init__(gui=self._render)
 
     # -- inputs ---------------------------------------------------------------------------------
     def take_setup(self, address: str) -> None:

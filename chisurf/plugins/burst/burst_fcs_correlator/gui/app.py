@@ -17,6 +17,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import window_size
 
 from .controller import BurstFcsController
@@ -42,7 +43,7 @@ DIALOGS = {
 }
 
 
-class BurstFcsApp(TourTarget, ImApp):
+class BurstFcsApp(RestsWhenIdle, TourTarget, ImApp):
     """The window: controls (Inputs, Settings, Detector setup) left; correlation, distribution and curve list right."""
 
     def __init__(self, controller: BurstFcsController | None = None):
@@ -133,7 +134,7 @@ class BurstFcsApp(TourTarget, ImApp):
         )
         self.docks.add_window("curves", "Curves", self.draw_curves, dock="curves", closable=False)
         self.native_layouts = {"main": self.docks}
-        super().__init__(self._render, continuous=True)
+        super().__init__(self._render)
 
     # -- helpers ------------------------------------------------------------------------------------------ #
     def select_tab(self, name):

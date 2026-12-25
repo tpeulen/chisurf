@@ -20,6 +20,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import action_button, window_size
 
@@ -31,7 +32,7 @@ HERE = Path(__file__).parent
 _LINE_LOW, _LINE_HIGH = 101, 102
 
 
-class PchApp(ImApp):
+class PchApp(RestsWhenIdle, ImApp):
     """Photon Counting Histogram: load, compute, fit and save."""
 
     def __init__(self, model: PchModel | None = None) -> None:
@@ -69,7 +70,7 @@ class PchApp(ImApp):
         self.docks.add_window(
             "settings", "PCH settings", self.draw_settings, dock="settings", closable=False
         )
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     # ── jobs ───────────────────────────────────────────────────────────
     def start_job(self, method: str) -> bool:

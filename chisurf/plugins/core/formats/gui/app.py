@@ -13,6 +13,7 @@ from emtk.docking import DockManager, Region
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.core.plugin.workspace_input import spec_for, with_workspace_input
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import window_size
 
 from .curves import CurvesModel
@@ -20,7 +21,7 @@ from .curves import CurvesModel
 HERE = Path(__file__).parent
 
 
-class FormatsApp(ImApp):
+class FormatsApp(RestsWhenIdle, ImApp):
     def __init__(self) -> None:
         self.curves = CurvesModel()
         spec = json.loads((HERE / "curves.view.json").read_text(encoding="utf-8"))
@@ -49,7 +50,7 @@ class FormatsApp(ImApp):
             "burst_log", "Burst folder: log", self.burst_folders.draw_log, dock="main"
         )
         self.docks.focus("curves")
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     @property
     def model(self) -> CurvesModel:

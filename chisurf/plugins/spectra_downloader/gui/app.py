@@ -10,6 +10,7 @@ and logged; nothing here touches the network except what the user starts.
 
 from __future__ import annotations
 
+import functools
 import json
 from copy import deepcopy
 from pathlib import Path
@@ -505,9 +506,12 @@ class SpectraApp(TourTarget, ImApp):
             im.pop_style_color(1)
 
     def draw_overview(self):
-        self.draw_form("overview", self.overview_model())
+        self.draw_form("overview", self.overview_model)
 
+    @functools.cached_property
     def overview_model(self):
+        """What the overview form reads: kept, because a table's state (its height, its selection)
+        belongs to the model it shows -- a new model each frame never settled."""
         outer = self
 
         class Model:

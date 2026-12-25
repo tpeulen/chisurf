@@ -15,6 +15,7 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 
 from chisurf.core.plugin.workspace_input import WorkspaceInputMixin
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 
 from ..api.models import TimeWindowResult
@@ -264,7 +265,7 @@ def _layout_store():
     )
 
 
-class _StandaloneApp(TimeWindowApp):
+class _StandaloneApp(RestsWhenIdle, TimeWindowApp):
     def export_settings(self):
         """Return the window length, output folder and queued files as JSON-able preferences."""
         return {
@@ -289,7 +290,6 @@ class _StandaloneApp(TimeWindowApp):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.continuous = True
         self._job_window = DialogWindow(
             "TTTR operation", size=(320.0, 110.0), key="tw-job", fit_height=True
         )
