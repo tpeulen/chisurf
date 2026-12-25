@@ -24,7 +24,7 @@ from chisurf.plugins.emtk_test_input import Driver
 def first(tmp_path_factory):
     """The hub with the demo's first measurement fitted (Simple: BVA and 2CDE ran unseen)."""
     from chisurf.core.fluorescence import dyes
-    from chisurf.plugins.burst.burst_analysis import demo
+    from chisurf.plugins.burst.burst_analysis import sample_session as demo
     from chisurf.plugins.burst.burst_analysis.gui.native import create_app
     from chisurf.plugins.burst.burst_analysis.tests.test_emtk_native_hub import settle
 
@@ -190,10 +190,11 @@ def test_the_step_takes_dropped_samples_and_runs_them(first):
     drv.draw(2)
     step = hub.children["more"]
     # Simple: the drop target, the table and Run; Advanced: the recipe and Re-run too
-    assert len(step.spec["sections"]) == 1
+    assert step.spec["sections"][1]["hidden_when"] == {"attr": "advanced", "equals": False}
+    assert not step.advanced
     assert [m["label"] for m in step.spec["sections"][0]["options"]["context_menu"]] == ["Remove"]
     hub.set_advanced(True)
-    assert len(step.spec["sections"]) == 2
+    assert step.advanced
     assert [m["label"] for m in step.spec["sections"][0]["options"]["context_menu"]] == [
         "Re-run",
         "Remove",

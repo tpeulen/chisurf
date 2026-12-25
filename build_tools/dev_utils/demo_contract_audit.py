@@ -143,7 +143,9 @@ def _imperative_control(tree, registration_sources):
                 isinstance(node, ast.If)
                 and any(_is_button(call) for call in ast.walk(node.test))
                 and any(
-                    isinstance(call, ast.Call) and _attribute(call.func, "load_example")
+                    isinstance(call, ast.Call)
+                    # called here, or handed to a wrapper that calls it (``self.error(self.load_example)``)
+                    and any(_attribute(item, "load_example") for item in (call.func, *call.args))
                     for statement in node.body
                     for call in ast.walk(statement)
                 )
@@ -157,10 +159,19 @@ def _imperative_control(tree, registration_sources):
                 and node.module == "chisurf.plugins.emtk_layout" and node.level == 0
                 for alias in node.names if alias.name == "button_row"
             }
+            #: The rows a function builds under a name before it draws them.
+            named_rows = {}
+            for node in nodes:
+                if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.List):
+                    for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
+                        if isinstance(target, ast.Name):
+                            named_rows.setdefault(target.id, []).append(node.value)
             for assignment in nodes:
                 if not isinstance(assignment, ast.Assign):
                     continue
                 call = assignment.value
+                if isinstance(call, ast.IfExp):  # ``button_row(rows) if rows else None``
+                    call = call.body
                 remembered_row = shared_remember and (
                     isinstance(call, ast.Call) and isinstance(call.func, ast.Name)
                     and call.func.id in button_row_names and call.args
@@ -174,12 +185,14 @@ def _imperative_control(tree, registration_sources):
                 )
                 if not (remembered_row or card_row):
                     continue
+                rows = call.args[0]
+                rows = named_rows.get(rows.id, []) if isinstance(rows, ast.Name) else [rows]
                 declared_key = any(
                     isinstance(node, ast.Dict)
                     and any(isinstance(key, ast.Constant) and key.value == "key"
                             and isinstance(value, ast.Constant) and value.value == "load_example"
                             for key, value in zip(node.keys, node.values))
-                    for node in ast.walk(call.args[0])
+                    for row in rows for node in ast.walk(row)
                 )
                 result_names = {target.id for target in assignment.targets if isinstance(target, ast.Name)}
                 callback = any(

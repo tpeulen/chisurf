@@ -2,8 +2,13 @@
   "_comment": "Guided tour of Excitation Windows. Targets are item_rects names of the app and of the shared review panel.",
   "steps": [
     {
+      "title": "Where the laser pulses are",
+      "text": "PIE and µs-ALEX measurements excite the donor and the acceptor in turn. Every analysis that separates the two needs the windows in which each excitation arrives. This tool finds them in the data and holds the windows of a setup against them.",
+      "target": {}
+    },
+    {
       "title": "Start with an example",
-      "text": "<b>Load example</b> writes a simulated two-colour PIE measurement (32 ps channels, donor pulse at 2 ns, acceptor pulse at 52 ns) into the workspace and detects its windows. Your own measurements come from the workspace list above it.",
+      "text": "<b>Load example</b> writes a simulated two-colour PIE measurement (32 ps channels, donor pulse at 2 ns, acceptor pulse at 52 ns) into the workspace and detects its windows. Your own measurements come from the workspace list below it.",
       "target": {"name": "load_example"},
       "await": {"hint": "Press Load example."}
     },

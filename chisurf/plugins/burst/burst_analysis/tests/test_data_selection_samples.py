@@ -14,7 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from chisurf.plugins.burst.burst_analysis import demo, samples
+from chisurf.plugins.burst.burst_analysis import sample_session as demo
+from chisurf.plugins.burst.burst_analysis import samples
 from chisurf.plugins.burst.burst_analysis.gui.data_selection_app import (
     BurstDataSelectionApp,
     BurstDataSelectionModel,

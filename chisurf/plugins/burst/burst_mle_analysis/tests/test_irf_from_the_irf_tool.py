@@ -1,6 +1,6 @@
 """Burst MLE's IRF is the IRF Estimation tool's: one extraction, routed there, shown there.
 
-On the simulated session of Burst Analysis (``burst_analysis/demo.py``: a Gaussian IRF of known
+On the simulated session of Burst Analysis (``burst_analysis/sample_session.py``: a Gaussian IRF of known
 width, a measured water scatter and an Rh110 reference beside it) the IRF Burst MLE takes from the
 reference dye is the tool's extraction (handed to it, the tool computes the identical IRF), and it
 matches the measured scatter. The exact difference used before ``D[i] - a D[i-1]`` read the
@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from chisurf.plugins.burst.burst_analysis import demo
+from chisurf.plugins.burst.burst_analysis import sample_session as demo
 from chisurf.plugins.burst.burst_mle_analysis import engine
 from chisurf.plugins.fluorescence_decay.irf_estimator.gui.view_model import IRFViewModel
 

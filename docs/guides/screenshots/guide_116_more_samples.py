@@ -50,7 +50,7 @@ def main(out: pathlib.Path | None) -> None:
     from emtk.testing import Driver
 
     from chisurf.core.fluorescence import dyes
-    from chisurf.plugins.burst.burst_analysis import demo
+    from chisurf.plugins.burst.burst_analysis import sample_session as demo
     from chisurf.plugins.burst.burst_analysis.gui.native import create_app, receive_photons
     from emtk_shot import FIG, wait
 

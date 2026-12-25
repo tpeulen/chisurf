@@ -124,7 +124,18 @@ TUPLE_CONTROL = """class App:
 """
 
 
-@pytest.mark.parametrize("source", [LITERAL_CONTROL, TUPLE_CONTROL, ACTION_CONTROL])
+#: The example handed to a wrapper that reports what goes wrong.
+WRAPPED_CONTROL = """class App:
+    def render(self):
+        if action_button("example", tooltip="Load it"):
+            self.error(self.load_example)
+        self.item_rects["load_example"] = im.get_item_rect()
+"""
+
+
+@pytest.mark.parametrize(
+    "source", [LITERAL_CONTROL, TUPLE_CONTROL, ACTION_CONTROL, WRAPPED_CONTROL]
+)
 def test_imperative_example_control_has_a_real_registered_rectangle(source):
     """A drawn button and its actual callback can teach the tour without a form spec."""
     assert (

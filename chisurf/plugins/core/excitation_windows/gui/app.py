@@ -32,9 +32,7 @@ class ExcitationWindowsApp(ImApp):
     window_size = (820, 820)
 
     def __init__(self, setup: dict | None = None, workspace: bool = True) -> None:
-        self.review = WindowsReview(
-            setup, on_accept=self._accepted, workspace=workspace, example=load_demo
-        )
+        self.review = WindowsReview(setup, on_accept=self._accepted, workspace=workspace)
         self.setup_address = ""
         self.setup_text = tr("No setup: the windows are only detected (pick a setup to check it).")
         self.saved_text = ""
@@ -63,6 +61,20 @@ class ExcitationWindowsApp(ImApp):
         super().__init__(gui=self._render, continuous=True)
 
     # -- inputs ---------------------------------------------------------------------------------
+    def load_example(self) -> None:
+        """Write the simulated PIE measurement into the workspace and detect its windows."""
+        from chisurf.core.plugin.workspace_input import register_result
+
+        from ..demo import make_demo
+
+        path = make_demo()
+        try:
+            register_result(str(path), kind="photons", name=path.name)
+        except Exception:  # noqa: BLE001 - the review still gets the file
+            pass
+        self.review.set_measurement(str(path))
+        self.tour.notify_used("load_example")
+
     def take_setup(self, address: str) -> None:
         """Check the windows of the setup at *address* (a workspace ``setup`` row or a file)."""
         from chisurf.plugins.core.excitation_windows.api import load_setup
@@ -130,6 +142,16 @@ class ExcitationWindowsApp(ImApp):
             im.text_wrapped(self.saved_text)
 
     def _draw_strip(self) -> None:
+        if action_button(
+            "example",
+            tooltip=tr(
+                "Write a simulated two-colour PIE measurement (32 ps channels, pulses at 2 and 52 ns) "
+                "into the workspace and detect its windows."
+            ),
+        ):
+            self.load_example()
+        self.item_rects["load_example"] = im.get_item_rect()
+        im.same_line()
         width = sum(im.calc_text_size(action_caption(k))[0] + 18.0 for k in ("guide", "help"))
         im.dummy((max(im.get_content_region_avail()[0] - width - 8.0, 0.0), 1.0))
         im.same_line()
@@ -181,21 +203,6 @@ def receive_setup(app: ExcitationWindowsApp, payload: dict) -> bool:
         raise ValueError("nothing picked")
     app.take_setup(str(values[0]))
     return True
-
-
-def load_demo(review: WindowsReview) -> None:
-    """*Load example*: write the simulated PIE measurement into the workspace and hand it to
-    *review* (its receive hook, as a pick would)."""
-    from chisurf.core.plugin.workspace_input import register_result
-
-    from ..demo import make_demo
-
-    path = make_demo()
-    try:
-        register_result(str(path), kind="photons", name=path.name)
-    except Exception:  # noqa: BLE001 - the review still gets the file
-        pass
-    review.set_measurement(str(path))
 
 
 def make_app(**kwargs: Any) -> ExcitationWindowsApp:

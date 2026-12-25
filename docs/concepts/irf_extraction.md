@@ -85,7 +85,7 @@ for a 2.5 ns sample with each IRF:
 | deconvolved, VH | 0.037 | −17 ps | 2.518 ns |
 
 On the simulated session of Burst Analysis (Gaussian IRF σ = 80 ps, 64 ps bins,
-`burst_analysis/demo.py`), against its measured water scatter: VH 0.26 → 0.07
+`burst_analysis/sample_session.py`), against its measured water scatter: VH 0.26 → 0.07
 (centroid +82 → +7 ps, the 2.5 ns sample 2.405 → 2.486 ns); VV 0.05 → 0.10
 (−1 → +29 ps, 2.495 → 2.463 ns) -- the narrow Gaussian is the case the exact
 difference handles best and the stopped deconvolution leaves slightly wide.

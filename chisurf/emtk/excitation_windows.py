@@ -65,9 +65,6 @@ class WindowsReview:
     workspace : bool
         Offer the workspace's photons rows to pick the measurement from (the Excitation Windows
         plugin's ``measurement`` input: a pick is handed to its receive hook with this review).
-    example : callable, optional
-        ``example(review)`` writes a demo measurement and hands it to *review* (*Load example*;
-        hidden without one). The host that owns a demo passes it -- this panel imports no plugin.
     """
 
     def __init__(
@@ -77,7 +74,6 @@ class WindowsReview:
         on_accept: Callable[[dict, ExcitationWindows, WindowCheck], Any] | None = None,
         on_keep: Callable[[], Any] | None = None,
         workspace: bool = True,
-        example: Callable[[WindowsReview], Any] | None = None,
     ) -> None:
         from emtk.view_form import FormState
 
@@ -96,7 +92,6 @@ class WindowsReview:
         self.check: WindowCheck | None = None
         #: ``"accepted"`` / ``"kept"`` once the user decided (a dialog host closes then).
         self.done = ""
-        self.example = example
         self.input = None
         if workspace:
             try:
@@ -195,16 +190,6 @@ class WindowsReview:
         if self.on_keep is not None:
             self.on_keep()
         self.done = "kept"
-
-    @property
-    def no_example(self) -> bool:
-        """No demo to load (hides *Load example*)."""
-        return self.example is None
-
-    def load_example(self) -> None:
-        """Hand the host's demo measurement to this review (see *example*)."""
-        if self.example is not None:
-            self.example(self)
 
     # -- what the form shows --------------------------------------------------------------------
     def _judge(self, det: ExcitationWindows) -> None:

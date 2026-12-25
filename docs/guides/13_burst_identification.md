@@ -64,7 +64,7 @@ calibration report, written into each measurement's container with the bursts.
 :width: 100%
 
 Advanced mode, two-colour PIE setup: a workspace group of three dsDNA measurements, the buffer,
-a water IRF for green and Rh110 / Alexa 647 for green and red (simulated, `burst_analysis/demo.py`).
+a water IRF for green and Rh110 / Alexa 647 for green and red (simulated, `burst_analysis/sample_session.py`).
 The table shows each role's numbers; the Calibration window the dye's temperature, its D (the
 source in the tooltip) and the fitted correlation.
 ```

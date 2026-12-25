@@ -568,7 +568,7 @@ and, once the bursts exist, object `burst_calibration` in each measurement's con
 without IRF reads all IRF files; buffer for every detector); its source line names the IRF
 measurement and the buffer's `Bg_<det>`; the fit background is the buffer, else the strict background selection (2026-11-04, above).
 `context.estimated()` records what was estimated (also in the container provenance). Measured on
-the simulated session (`burst_analysis/demo.py`, known answer): G 1.150 (1.15), red 0.930 (0.92),
+the simulated session (`burst_analysis/sample_session.py`, known answer): G 1.150 (1.15), red 0.930 (0.92),
 B 1.402 kHz (1.40), green w0 +5 %, z0 -6 %, V_eff +4 % with the true D; tests `test_samples.py`,
 `test_data_selection_samples.py`. Open: (a) the header-tag dye inference reads PTU/HT3 header
 comments only -- `.pto` provenance and a linked MMFDB sample record are not read yet; (b) the
@@ -853,7 +853,7 @@ back-to-back pairs of `gui`; the trees: HEAD before / after these two commits, t
 | Burst MLE ready | 61.9 / 48.5 | 48.1 / 38.3 |
 | Burst MLE fit (8 processes -> 8 threads) | 28.3 / 24.1 | 27.2 / 24.9 |
 | **total** | **153.0 / 120.9** | **134.6 / 111.4** |
-| frames Decay / Inspected / Lifetime table (ms) | 120-84 / 147-76 / 147-81 | 106-72 / 94-68 / 99 |
+| frames Decay / Inspected / Lifetime table (ms) | 120 to 84 / 147 to 76 / 147 to 81 | 106 to 72 / 94 to 68 / 99 |
 
 | Frame (median, ms) | before | after |
 |---|---:|---:|

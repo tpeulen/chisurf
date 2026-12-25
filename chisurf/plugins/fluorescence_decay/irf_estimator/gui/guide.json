@@ -7,13 +7,6 @@
       "target": {}
     },
     {
-      "title": "Say what the decay is",
-      "text": "<b>Source</b> picks how the IRF is taken from the data. <b>Blind</b> (the rest of this tour) estimates it from a fluorescence decay. If you measured more than the sample, use that instead: a <b>Reference dye</b> of one known lifetime (Rh110, Alexa647) gives the IRF by deconvolving its polarised exponential, a <b>Scatter</b> (water, Ludox) <i>is</i> the IRF, and <b>Non-burst</b> takes the scatter prompt between the molecules of a single-molecule run.<br/><br/>Burst MLE takes its IRF from this same extraction; its <b>IRF tool</b> button opens this window with what its IRF came from.",
-      "target": {
-        "name": "source"
-      }
-    },
-    {
       "title": "Start with a decay whose IRF is known",
       "text": "<b>Load example</b> loads a seeded VV/VH decay built on an IRF centred at 0.4 ns with a FWHM of 0.18 ns and estimates it, so you can see how close the blind estimate comes before you trust it on your own measurement.",
       "target": {
@@ -21,6 +14,13 @@
       },
       "await": {
         "hint": "Press <b>🧪 Load example</b>."
+      }
+    },
+    {
+      "title": "Say what the decay is",
+      "text": "<b>Source</b> picks how the IRF is taken from the data. <b>Blind</b> (the rest of this tour) estimates it from a fluorescence decay. If you measured more than the sample, use that instead: a <b>Reference dye</b> of one known lifetime (Rh110, Alexa647) gives the IRF by deconvolving its polarised exponential, a <b>Scatter</b> (water, Ludox) <i>is</i> the IRF, and <b>Non-burst</b> takes the scatter prompt between the molecules of a single-molecule run.<br/><br/>Burst MLE takes its IRF from this same extraction; its <b>IRF tool</b> button opens this window with what its IRF came from.",
+      "target": {
+        "name": "source"
       }
     },
     {

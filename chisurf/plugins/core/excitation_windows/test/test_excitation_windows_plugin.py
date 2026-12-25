@@ -91,10 +91,30 @@ def test_the_tool_draws_and_accept_saves_a_setup(demo, tmp_path, monkeypatch):
         app.draw(painter, 0.0, 0.0, 860.0, 900.0)
     texts = " ".join(t[5] for t in painter.texts)
     assert "Use detected windows" in texts and "Detected" in texts
-    for key in ("detect", "accept", "keep", "windows_plot", "guide", "help"):
+    for key in ("load_example", "detect", "accept", "keep", "windows_plot", "guide", "help"):
         assert key in app.item_rects, key
     assert app.review.accept()
     assert saved["setup"]["windows"] == app.review.check.proposal
+
+
+def test_load_example_detects_the_windows_of_the_simulated_measurement(tmp_path, monkeypatch):
+    from chisurf.plugins.core.excitation_windows import demo as tool_demo
+    from chisurf.plugins.core.excitation_windows.gui.app import ExcitationWindowsApp
+
+    monkeypatch.setattr(tool_demo, "demo_folder", lambda: tmp_path)
+    added = []
+    monkeypatch.setattr(
+        "chisurf.core.plugin.workspace_input.register_result",
+        lambda path, **kwargs: added.append((path, kwargs["kind"])),
+    )
+    app = ExcitationWindowsApp(workspace=False)
+    app.load_example()
+    path = tool_demo.make_demo()
+    assert added == [(str(path), "photons")]
+    assert app.review.detection.kind == "pie"
+    before = path.stat().st_mtime_ns
+    assert tool_demo.make_demo() == path and path.stat().st_mtime_ns == before
+    assert tool_demo.make_demo(overwrite=True) == path and path.stat().st_mtime_ns != before
 
 
 def test_a_donor_only_measurement_offers_nothing(tmp_path):

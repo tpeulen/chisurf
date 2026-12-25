@@ -18,7 +18,7 @@ import copy
 import numpy as np
 import pytest
 
-from chisurf.plugins.burst.burst_analysis import demo
+from chisurf.plugins.burst.burst_analysis import sample_session as demo
 from chisurf.plugins.burst.burst_mle_analysis import engine
 
 

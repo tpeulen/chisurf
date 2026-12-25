@@ -19,7 +19,7 @@ import time
 
 import pytest
 
-from chisurf.plugins.burst.burst_analysis import demo
+from chisurf.plugins.burst.burst_analysis import sample_session as demo
 from chisurf.plugins.emtk_test_input import Driver
 
 
