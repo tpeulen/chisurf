@@ -175,11 +175,13 @@ $\beta_1$ over $(0, \pi/2)$ weighted by $\sin\beta_1$, and $\varphi$ over
 $(0, 2\pi)$ — and evaluating
 
 $$
-\kappa^2 = \tfrac{2}{3}\Bigl[1 + S^{(2)}_D\,\Sigma_{\beta_1}
-  + S^{(2)}_A\,\Sigma_{\beta_2}
-  + S^{(2)}_D S^{(2)}_A\bigl(\Sigma_\delta + 6\Sigma_{\beta_1}\Sigma_{\beta_2} + 1
-  + 2\Sigma_{\beta_1} + 2\Sigma_{\beta_2}
+\begin{aligned}
+\kappa^2 = \tfrac{2}{3}\Bigl[&1 + S^{(2)}_D\,\Sigma_{\beta_1}
+  + S^{(2)}_A\,\Sigma_{\beta_2} \\
+  &+ S^{(2)}_D S^{(2)}_A\bigl(\Sigma_\delta + 6\Sigma_{\beta_1}\Sigma_{\beta_2} + 1 \\
+  &+ 2\Sigma_{\beta_1} + 2\Sigma_{\beta_2}
   - 9\cos\beta_1\cos\beta_2\cos\delta\bigr)\Bigr],
+\end{aligned}
 $$
 
 writing $\Sigma_x = (3\cos^2 x - 1)/2$ for the second-rank term of each angle
