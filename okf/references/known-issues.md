@@ -29,6 +29,62 @@ inter-photon time, where `estimate_khz` is NaN.
 
 ---
 
+## acq survey screenshot test races the simulated survey (found 2026-11-25)
+
+status: resolved 2026-12-25 — the test holds the survey at the points of a later tile.
+
+`chisurf/plugins/core/acq/test/test_record_survey.py::test_the_survey_on_screen` asserts a
+mid-run survey text (`'Tile' in model.survey_text`), but the simulated 4 x 4 survey sometimes
+finishes before the check ("Survey area done: 16 tile(s) ..."). Fails about one run in three,
+alone or in the suite, independent of the code under change. Fix: hold the survey (or the
+source) at a known tile before asserting the mid-run state, rather than racing it.
+
+## Code ahead of the pins: relock before the release cut (found 2026-10-26)
+
+status: resolved 2026-12-25 — relocked to emtk 22fb4bb and imp-bff aa031e795 (`EMTK_MIN_VERSION` 0.1.58)
+— owner: release cut.
+As found: `pixi.lock` pins emtk 55829995 (0.1.32) and imp-bff 127e1b104; the tree already uses newer work:
+fret_check's report needs emtk >= 0.1.33 (`Figure(margin=)`, `hgap`/`vgap`, `ax(span=)` kept; emtk
+2b80cd2), Fedora fonts need emtk 2a9ccf9, and the IMP.bff lanes of 2026-10-26 (directory data fetch,
+standalone contact volume, portable seeded sampling) change imp-bff. Measure: on `ssh home`,
+`CHISURF_REMOTE_OVERLAYS= build_tools/remote_test.sh start` runs the locked env alone; the default run
+overlays `~/dev/emtk`. Blocks: a release built from the lock. At the cut: relock emtk and imp-bff, raise
+`EMTK_MIN_VERSION` (and pyproject/recipe/licences) to 0.1.33, re-record the chisurf references the
+portable sampling changes.
+
+## kappa2_dist's kappasq returns negative kappa-squared for reachable anisotropies (found 2026-10-25)
+
+status: resolved 2026-12-25 — The three negative values came from the donor's order parameter:
+the negative root was taken also for r_inf / r0 > 1/4, where S = (3 cos² - 1) / 2 has no value below -1/2.
+`order_parameters` (`chisurf/core/fluorescence/anisotropy/kappa2.py`) takes the positive root there, and
+the inputs give 2.54, 3.13 and 2.85 instead of -0.67, -1.28 and -1.62.
+
+`AnisotropyToKappaModel` called `kappasq` with beta1 = beta2 = 0 and the angle delta from the sensitized
+anisotropy. Both cone axes on the connecting line means delta = 0, so for any other delta the combination
+does not exist, and kappa-squared left 0 to 4 (-2.5 to 9 over the whole range of S and delta). It now
+gives the mean over all directions of the connecting line at the given delta, as the calculator's
+distribution: 2/3 (1 + S_D S_A S_delta / 5), checked with simulated dipoles. The formula
+`kappasq` itself is right (eq. 9 of Sindbert et al.); its angles must belong together.
+
+---
+
+## `AnisotropySpectrum` applied the G-factor before the mixing — resolved (2026-12-25)
+
+status: resolved 2026-12-25
+
+The engine node divided the ideal VH spectrum by ``G`` before the ``l1``/``l2``
+mixing, so the parallel light that ``l2`` mixes into the VH detector kept a stray
+factor of ``G`` (at ``G = 2``, ``l1 = l2 = 0.1`` the recovered anisotropy was wrong
+by a factor of two; at ``G = 1`` nothing changes). IMP.bff 76101d97b divides the
+mixed signal: ``f_VV = f (1 + (2 - 3 l1) r)``, ``f_VH = f (1 - (1 - 3 l2) r) / G``
+with ``G = S_VV/S_VH``. `_polarized_spectrum` of
+`chisurf/core/fluorescence/mfd/patterns.py` hands ``G`` to the node and no longer
+applies it afterwards. The polarised reference curves of
+`test/fitting/data/classic_tcspc_reference.json` were computed anew with numpy alone
+(its `_comment` holds the derivation); the fitted models reproduce them to 1e-9. At
+``g = 1.2``, ``l1 = 0.03``, ``l2 = 0.04``, ``r0 = 0.36`` the curves moved by +0.2 to
++0.5 % (VV) and -0.8 to -1.8 % (VH).
+
 ## Waves after the decay peak: uneven TAC codes or an instrumental ripple? (found 2026-12-11)
 
 status: open
@@ -52,17 +108,6 @@ Ways to tell the two sources apart:
 The full write-up, with numbers, is in tttrlib `okf/design/tac-ripple-vs-code-widths.md`
 (tttrlib e5eee1e55). Nothing is implemented in chisurf's models yet. The first step is a real
 SPC-130 check: flat light plus Rh110 at two delays.
-
-## acq survey screenshot test races the simulated survey (found 2026-11-25)
-
-status: resolved 2026-12-25 — the test holds the survey at the points of a later tile.
-
-`chisurf/plugins/core/acq/test/test_record_survey.py::test_the_survey_on_screen` asserts a
-mid-run survey text (`'Tile' in model.survey_text`), but the simulated 4 x 4 survey sometimes
-finishes before the check ("Survey area done: 16 tile(s) ..."). Fails about one run in three,
-alone or in the suite, independent of the code under change. Fix: hold the survey (or the
-source) at a known tile before asserting the mid-run state, rather than racing it.
-
 
 ## Uncommitted work held back after the 2026-11-24 targeted commits (found 2026-11-24)
 
@@ -319,6 +364,41 @@ finds a `chisurf` that "is not a package"); mmfdb
 (12 `project_browser.*` handlers missing from the manifest). Measure: run each on HEAD with
 `PYTHONPATH=<archive>`; link `tests/` into the archive or the app tests error for want of data.
 
+## Order-dependent and SDK-drift test failures in the burst / core suites (2026-11-02)
+
+status: open
+
+Found while verifying the burst setup / MLE / speed change; all reproduce with that change's
+caches switched off, so they predate it.
+
+- `test/core/test_burst_fcs_gate_boundaries.py::test_actual_burst_worker_includes_zero_microtime_photon`
+  pins tttrlib's `TTTRMask.select_microtime_ranges` at 215 photons; the installed tttrlib includes
+  the zero-microtime photon (216). The SDK contract changed -- update the pin or the tttrlib side.
+- `test/core/test_photon_dataset.py` (7 tests) and `test/core/test_project_links.py::test_embed_then_unembed...`
+  fail only when `test/core` runs as one batch (pass as a file): state leaks from an earlier test
+  (`too many values to unpack`, a patched hash helper called with 2 arguments).
+- `test/core/test_burst_fusion_detector_draft.py` (3): the draft now carries
+  `micro_time_resolution_ps: None` -- another lane's uncommitted gates work.
+- `burst_selection/tests/test_run_picker.py` (3), `burst_mle_analysis/tests/test_container_input.py`
+  (1), `burst_irf_bg/test/test_emtk_irf_bg_clicks.py` (1): order-dependent, a burst run left by an
+  earlier test is listed; pass per directory. `burst_selection/tests/test_real_data.py`: an
+  `alex_phase` key from the uncommitted ALEX work.
+- `alex_suite/tests/test_step_apps.py::test_titration_takes_burst_runs_from_the_workspace` fails
+  when `alex_suite/tests` runs as a directory (passes as a file; reproduced on a clean HEAD worktree
+  2026-11-04): burst runs left in the workspace by earlier ALEX tests are listed instead of
+  `runBursts#1`. Same family as the order-dependent run-picker failures above.
+- **tttrlib `BVA` slices over every photon of a burst, not over the donor + acceptor photons**
+  (`modules/spectroscopy/burst/src/BVA.cpp`, `make_reducer`: photon mode chunks `n_events`, the
+  last partial chunk included; an empty slice counts as PR = 0). Under PIE / µs-ALEX a "5-photon"
+  slice then holds ~2.5 FRET photons and the SD is 1.5–3x shot noise (BmrA C436A-L62C: 85 % of the
+  population looked dynamic; bursts 6/7/15/16 PR 0.677/0.639/0.75/0.671 against 0.75/0.714/0.92/0.867).
+  **Worked around in chisurf** (2026-11-16): `burst_bva.core.computation._compute_bva_tttrlib` hands
+  the engine the gated donor + acceptor photons only (`tttr[selected]`) and whole slices; guard
+  `burst_bva/tests/test_bva_gated_slices.py`, agrees with a direct computation to 3e-16 on the real
+  container. The engine itself is not fixed: tttrlib's tree carries other agents' uncommitted
+  burst-module work, so it was not rebuilt from here. SD is the population SD (ddof 0), as before;
+  a direct ddof=1 reference differs by sqrt(m/(m-1)).
+
 ## `from_setup` reads `tttr_reading.micro_time_resolution` as ns; the setup editor writes ps (found 2026-10-29)
 
 status: resolved 2026-10-29 — tttrlib e44ba1f23 (`from_setup` reads ps, with
@@ -364,19 +444,6 @@ names `countrate_All 0.1000#60` / `runBursts#1` and get `sliding_window_All 0.15
 another session's uncommitted edits to `core/fio/fluorescence/burst_container.py`,
 `core/fio/analysis_path.py` and `burst_selection/api/io.py` in the working tree.
 
-## Code ahead of the pins: relock before the release cut (found 2026-10-26)
-
-status: resolved 2026-12-25 — relocked to emtk 22fb4bb and imp-bff aa031e795 (`EMTK_MIN_VERSION` 0.1.58)
-— owner: release cut.
-As found: `pixi.lock` pins emtk 55829995 (0.1.32) and imp-bff 127e1b104; the tree already uses newer work:
-fret_check's report needs emtk >= 0.1.33 (`Figure(margin=)`, `hgap`/`vgap`, `ax(span=)` kept; emtk
-2b80cd2), Fedora fonts need emtk 2a9ccf9, and the IMP.bff lanes of 2026-10-26 (directory data fetch,
-standalone contact volume, portable seeded sampling) change imp-bff. Measure: on `ssh home`,
-`CHISURF_REMOTE_OVERLAYS= build_tools/remote_test.sh start` runs the locked env alone; the default run
-overlays `~/dev/emtk`. Blocks: a release built from the lock. At the cut: relock emtk and imp-bff, raise
-`EMTK_MIN_VERSION` (and pyproject/recipe/licences) to 0.1.33, re-record the chisurf references the
-portable sampling changes.
-
 ## tttrlib `auto_calibrate` returns zero leakage on PIE data with donor-only molecules (found 2026-10-26)
 
 status: open — owner tttrlib (calibration); found while fixing fret_check's background subtraction.
@@ -402,22 +469,6 @@ trace one page (`concepts/application_identity.md`) at 800x600 and compare, for 
 layout's `measure(run)[0]` with the recorder's `measured_bounds` width; the ~0.19 px/char excess
 suggests per-glyph rounding on the draw/record side versus a scaled whole-string advance on the
 layout side.
-
-## kappa2_dist's kappasq returns negative kappa-squared for reachable anisotropies (found 2026-10-25)
-
-status: resolved 2026-12-25 — The three negative values came from the donor's order parameter:
-the negative root was taken also for r_inf / r0 > 1/4, where S = (3 cos² - 1) / 2 has no value below -1/2.
-`order_parameters` (`chisurf/core/fluorescence/anisotropy/kappa2.py`) takes the positive root there, and
-the inputs give 2.54, 3.13 and 2.85 instead of -0.67, -1.28 and -1.62.
-
-`AnisotropyToKappaModel` called `kappasq` with beta1 = beta2 = 0 and the angle delta from the sensitized
-anisotropy. Both cone axes on the connecting line means delta = 0, so for any other delta the combination
-does not exist, and kappa-squared left 0 to 4 (-2.5 to 9 over the whole range of S and delta). It now
-gives the mean over all directions of the connecting line at the given delta, as the calculator's
-distribution: 2/3 (1 + S_D S_A S_delta / 5), checked with simulated dipoles. The formula
-`kappasq` itself is right (eq. 9 of Sindbert et al.); its angles must belong together.
-
----
 
 ## Agent's distance-distribution fit is only validated on cw data: PIE window truncation unmeasured (found 2026-10-25)
 
@@ -492,7 +543,6 @@ the working tree's own state before the rewrite began.
   promised. Whole file: 121 passed, 20 skipped. The allow-list was not
   touched.
 
-
 ## Two server/schema tests red at HEAD, outside their owners' lanes (found 2026-10-11)
 
 status: resolved 2026-10-24 — verdict sweep: test/server/test_rpc_edge_cases.py and the schema suites are green at HEAD (21/9 passed re-run). — seen while verifying W9 S2 (not caused by it; reproduced at HEAD in a clean worktree).
@@ -505,7 +555,6 @@ status: resolved 2026-10-24 — verdict sweep: test/server/test_rpc_edge_cases.p
   `python -m chisurf.core.dataspec.schema` in the `native_group` definition, which is generated from the installed
   emtk's section keys. Regenerate once the emtk pin and the installed emtk agree (see the
   [Qt retirement ledger](../subsystems/qt-retirement.md) item 12).
-
 
 ## `test_prd_mentions` is red on two files that belong to another session
 
@@ -529,7 +578,6 @@ Not to be confused with a regression from the tool-window migration: that pass
 *removed* a file from the allowlist (`chisurf_dock_tool.py`, 154 → 153 entries)
 and added none.
 
-
 ## An in-flight rename left `test_an_ambiguous_model_name_asks_for_the_full_one` red
 
 status: resolved 2026-10-24 — verdict sweep: test/agent/test_tools.py is green (agent lane 549 passed).
@@ -544,7 +592,6 @@ is the documented and correct precedence. The test is the defect, not the code:
 the fixture needs a registry where no exact match exists (`["Lifetime ",
 "Lifetime mixer"]`, as it effectively was before). Left alone here because the
 file has another instance's uncommitted edits in it.
-
 
 ## Four repository guard tests are red, none from the change that found them
 
@@ -567,7 +614,6 @@ and unused; `test_a_view_spec_follows_the_scheme[modules/ndxplorer/ndxplorer/ui/
 time; each keeps its guard from catching the next regression of its kind. Each
 is a one-line fix by whoever owns the file.
 
-
 ## Two guard tests red on 2026-09-28, from uncommitted native-port files
 
 status: resolved 2026-10-24 — verdict sweep: test_forbidden_communication.py green (28 passed) and the guard families green at HEAD.
@@ -580,7 +626,6 @@ and `test/test_prd_mentions.py::test_prd_mention_allowlist_has_no_stale_entries`
 (`calculator/kappa2_dist/gui/tool.py`,
 `tttr/tttr_time_windows/tests/test_construction_smoke.py` no longer name a
 PRD). Not edited under their owners. **Blocks:** nothing at run time.
-
 
 ## 20 file types in `chisurf/` are missing from an installed distribution
 
@@ -616,7 +661,6 @@ that is a packaging change, not a side effect of adding a shader.
 **shrinking** `KNOWN_UNCOVERED` list and fails on any *newly* uncovered type, so
 this cannot grow silently. A companion test fails when an entry becomes stale.
 The fix for each is to add a pattern to `pyproject.toml` and strike the line.
-
 
 ## Test suite: what is still red after the 2026-08-04 sweep
 
@@ -724,7 +768,6 @@ at 2.5 million, which broke three PDA rate tests
 small enough to be safe is too small to help. Any real fix has to change the
 *transform* (or use an optimiser with genuine box constraints), not the start.
 
-
 ## Microscopy parity: two native tests red on 2026-10-12, independent of the Qt-host port
 
 status: resolved 2026-10-24 — item 1 was already resolved 2026-10-13 (the test was wrong); item 2's img_flow parity file was removed in the native-lane reorganization and the successor native microscopy suites are green (rics closed-loop 11 passed). — item 1 resolved 2026-10-13: the test was wrong. It read the rects from a `RecordingPainter` frame, whose synthetic 20 px rows put Fit model at y=632. The window's real metrics (17 px rows, the driver's `MetricPainter`) put it at y=548..565, inside 600, and the 800x600 render shows it. The test now measures with the driver. Item 2 (img_flow) stays open.
@@ -743,7 +786,6 @@ pass; these fail alone, with the port's hunks not involved).
    blocked open), not a faster product; the app's greying itself is not shown to be broken.
 
 ---
-
 
 ## Two GUI test failures that predate the vector-parameter commits (test fixes 2026-09-24)
 
@@ -816,7 +858,6 @@ the process exits 139 after the summary. The earlier entry on `test/gui`
 contamination below lists the first; the second may be the same stale-wrapper
 crash at exit.
 
-
 ## Two `ParameterGroupTable*` GUI tests fail headless, unrelated to anything they test
 
 status: resolved 2026-10-24 — object removed with S6: both Qt-era files (paired_table_layout, parameter_table_wheel) are gone with the Qt retirement.
@@ -836,7 +877,6 @@ reverting anything, since the working tree is shared with other sessions.
 Found incidentally while checking chitable's own test suite for regressions
 after removing chitable's module-level pandas import; not investigated
 further because neither file was touched.
-
 
 ## `test/gui/test_chiplot.py` segfaults in the shared working tree, and not from chiplot
 
@@ -874,7 +914,6 @@ bug in the code being written. Two rules follow:
 Whoever owns the in-flight change should re-measure; until then, run
 `test/gui/test_chiplot.py` in its own pytest invocation.
 
-
 ## Native TCSPC visual-test teardown/restart (2026-10-03)
 
 status: resolved 2026-10-24 — object removed with S6: the Qt-host visual round-trip lane no longer exists (its successor collects nothing); the crash left with it.
@@ -894,7 +933,6 @@ in a fresh subprocess and asserts the child's exit status and all scientific,
 window/model-plot assertions. Neither scenario is skipped or xfailed. Keep these
 startup scenarios isolated until native-host teardown is independently fixed;
 do not weaken project round-trip assertions to mask the issue.
-
 
 ## Burst tools: five click tests red at HEAD, and the native hub's rail limits (2026-10-06)
 
@@ -4173,7 +4211,6 @@ passes here and would fail on a checkout without the addition. Whoever lands
 that dictionary rewrite should check `phi_donor` survives it; if their version
 defines an equivalent, the declaration should point at theirs instead.
 
-
 ## The background estimator's default tail window can fit an empty range
 
 status: open
@@ -4580,23 +4617,6 @@ says so instead of "filed, awaiting a fix". `FidaModel` does not go through
 `pch_mixture` (it uses the pure-Python `fida.fida_pch` generating-function
 path) and was not affected by this defect; its own axis problem is the
 separate refusal documented under PRD-121 in `okf/prds/prd-121.md`.
-
-## `AnisotropySpectrum` applied the G-factor before the mixing — resolved (2026-12-25)
-
-status: resolved 2026-12-25
-
-The engine node divided the ideal VH spectrum by ``G`` before the ``l1``/``l2``
-mixing, so the parallel light that ``l2`` mixes into the VH detector kept a stray
-factor of ``G`` (at ``G = 2``, ``l1 = l2 = 0.1`` the recovered anisotropy was wrong
-by a factor of two; at ``G = 1`` nothing changes). IMP.bff 76101d97b divides the
-mixed signal: ``f_VV = f (1 + (2 - 3 l1) r)``, ``f_VH = f (1 - (1 - 3 l2) r) / G``
-with ``G = S_VV/S_VH``. `_polarized_spectrum` of
-`chisurf/core/fluorescence/mfd/patterns.py` hands ``G`` to the node and no longer
-applies it afterwards. The polarised reference curves of
-`test/fitting/data/classic_tcspc_reference.json` were computed anew with numpy alone
-(its `_comment` holds the derivation); the fitted models reproduce them to 1e-9. At
-``g = 1.2``, ``l1 = 0.03``, ``l2 = 0.04``, ``r0 = 0.36`` the curves moved by +0.2 to
-+0.5 % (VV) and -0.8 to -1.8 % (VH).
 
 ## No `AcceptorSpectrum` producer node — the sensitized-acceptor transform is a second implementation (2026-09-02)
 
@@ -9118,37 +9138,3 @@ re-inspecting; that is its own change, with its own before/after images.
 
 ---
 
-## Order-dependent and SDK-drift test failures in the burst / core suites (2026-11-02)
-
-status: open
-
-Found while verifying the burst setup / MLE / speed change; all reproduce with that change's
-caches switched off, so they predate it.
-
-- `test/core/test_burst_fcs_gate_boundaries.py::test_actual_burst_worker_includes_zero_microtime_photon`
-  pins tttrlib's `TTTRMask.select_microtime_ranges` at 215 photons; the installed tttrlib includes
-  the zero-microtime photon (216). The SDK contract changed -- update the pin or the tttrlib side.
-- `test/core/test_photon_dataset.py` (7 tests) and `test/core/test_project_links.py::test_embed_then_unembed...`
-  fail only when `test/core` runs as one batch (pass as a file): state leaks from an earlier test
-  (`too many values to unpack`, a patched hash helper called with 2 arguments).
-- `test/core/test_burst_fusion_detector_draft.py` (3): the draft now carries
-  `micro_time_resolution_ps: None` -- another lane's uncommitted gates work.
-- `burst_selection/tests/test_run_picker.py` (3), `burst_mle_analysis/tests/test_container_input.py`
-  (1), `burst_irf_bg/test/test_emtk_irf_bg_clicks.py` (1): order-dependent, a burst run left by an
-  earlier test is listed; pass per directory. `burst_selection/tests/test_real_data.py`: an
-  `alex_phase` key from the uncommitted ALEX work.
-- `alex_suite/tests/test_step_apps.py::test_titration_takes_burst_runs_from_the_workspace` fails
-  when `alex_suite/tests` runs as a directory (passes as a file; reproduced on a clean HEAD worktree
-  2026-11-04): burst runs left in the workspace by earlier ALEX tests are listed instead of
-  `runBursts#1`. Same family as the order-dependent run-picker failures above.
-- **tttrlib `BVA` slices over every photon of a burst, not over the donor + acceptor photons**
-  (`modules/spectroscopy/burst/src/BVA.cpp`, `make_reducer`: photon mode chunks `n_events`, the
-  last partial chunk included; an empty slice counts as PR = 0). Under PIE / µs-ALEX a "5-photon"
-  slice then holds ~2.5 FRET photons and the SD is 1.5–3x shot noise (BmrA C436A-L62C: 85 % of the
-  population looked dynamic; bursts 6/7/15/16 PR 0.677/0.639/0.75/0.671 against 0.75/0.714/0.92/0.867).
-  **Worked around in chisurf** (2026-11-16): `burst_bva.core.computation._compute_bva_tttrlib` hands
-  the engine the gated donor + acceptor photons only (`tttr[selected]`) and whole slices; guard
-  `burst_bva/tests/test_bva_gated_slices.py`, agrees with a direct computation to 3e-16 on the real
-  container. The engine itself is not fixed: tttrlib's tree carries other agents' uncommitted
-  burst-module work, so it was not rebuilt from here. SD is the population SD (ddof 0), as before;
-  a direct ddof=1 reference differs by sqrt(m/(m-1)).
