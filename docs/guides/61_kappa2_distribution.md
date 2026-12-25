@@ -31,8 +31,7 @@ Three of the four inputs come from ordinary time-resolved anisotropy fits
 | `r_AD∞` | The FRET-sensitized acceptor — the hard one |
 
 Leave **r_AD known** unchecked unless you actually measured $r_\infty^{AD}$.
-Without it the tool drops the $\delta$ angle and returns a wider bound, which is
-the honest answer rather than a falsely tight one.
+Without it the tool averages over all angles $\delta$ between the two dye axes.
 
 ## Step 1 — establish the worst case
 
@@ -42,6 +41,12 @@ The mean comes back at $2/3$ — the value everyone assumes — but look at the
 plot: the distribution is broad and piles up near zero, and **SD R_app/R_DA** is
 about 0.24. That is a 24% systematic uncertainty on every distance, from
 orientation alone.
+
+:::{note}
+The tool computes $(\kappa^2/\kappa^2_\text{assumed})^{1/6}$. This is $R_{DA}/R_\text{app}$, the true distance over
+the one you reported, although the fields are labelled *R_app/R_DA*. To correct a distance, **multiply** it by the
+mean: 0.89 here means that the true distances are on average 11% shorter.
+:::
 
 This is the reference, not a model of your sample. The point of running it first
 is to see that a correct mean says nothing about the spread.
@@ -81,16 +86,16 @@ numbers rather than taking it on trust.
 
 ## Step 4 — when the bound is too wide
 
-Two routes, in increasing cost:
+Two routes. Only the first one narrows the distribution:
 
-1. **Measure $r_\infty^{AD}$** and tick **r_AD known**. Fixing the angle
-   $\delta$ between the dyes tightens the bound substantially, because the first
-   two anisotropies constrain how much each dye moves but not how the two are
-   oriented relative to each other.
-2. **Change the labelling.** A longer or more flexible linker lowers both order
-   parameters at the source. The cost is a larger positional uncertainty, which
+1. **Change the labelling.** A longer or more flexible linker lowers both order
+   parameters, and these set the spread. The cost is a larger positional uncertainty, which
    the accessible-volume model then has to carry
    ({doc}`23_accessible_volume`).
+2. **Measure $r_\infty^{AD}$** and tick **r_AD known**. This fixes the angle $\delta$ between the dye axes and
+   removes a bias: the mean $\kappa^2$ moves away from 2/3. It hardly narrows the distribution. For the
+   anisotropies above the SD stays between 0.15 and 0.17 for $r_\infty^{AD}$ from −0.10 to 0.05, against 0.15
+   without it.
 
 If you suspect the dye is *sticking* rather than uniformly restricted, use
 **DWT (Diffusion)** instead — it models a trapped fraction rather than a cone.

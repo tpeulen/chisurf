@@ -912,17 +912,20 @@ def fig_av():
     pdb = pathlib.Path(__file__).resolve().parents[2] / \
         "test/data/atomic_coordinates/pdb_files/148l.pdb"
     s = Structure(filename=str(pdb))
-    kw = dict(linker_length=20.5, linker_width=1.5, radius1=3.5, simulation_type="AV1")
-    donor = BasicAV(s, residue_seq_number=27, atom_name="CA", **kw)
-    accept = BasicAV(s, residue_seq_number=95, atom_name="CA", **kw)
+    kw = dict(linker_length=20.0, linker_width=4.5, radius1=3.5, simulation_type="AV1")
+    donor = BasicAV(s, residue_seq_number=44, atom_name="CB", **kw)
+    accept = BasicAV(s, residue_seq_number=150, atom_name="CB", **kw)
 
     p, r = donor.pRDA(accept)
-    area = np.trapezoid(p, r)
-    if area > 0:
-        p = p / area
+    # ``r`` holds the lower edges of the logarithmic bins and ``p`` the
+    # probability per bin: go to the bin centres and to a density.
+    ratio = r[1] / r[0]
+    width = r * (ratio - 1.0)
+    r = r * np.sqrt(ratio)
     R0 = 52.0
-    mean_r = float(np.trapezoid(r * p, r))
-    mean_E = float(np.trapezoid(p / (1.0 + (r / R0) ** 6), r))
+    mean_r = float(donor.dRDA(accept))
+    mean_E = float(np.sum(p / (1.0 + (r / R0) ** 6)) / np.sum(p))
+    p = p / np.sum(p) / width
 
     prot = np.asarray(s.xyz, dtype=float).reshape(-1, 3)
     dp = np.asarray(donor.points, dtype=float)[:, :3]

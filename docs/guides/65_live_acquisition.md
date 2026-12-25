@@ -48,14 +48,15 @@ photophysics — and its records take the same path a device's do.
 
 Hardware is driven through **phacq**, a separate C++/Python acquisition library
 with native drivers — no vendor libraries — for PicoQuant MultiHarp, PicoHarp
-330 and HydraHarp 500, Becker & Hickl SPC cards, and the PicoQuant Sepia II
+330, HydraHarp 400 and HydraHarp 500, Becker & Hickl SPC cards, and the PicoQuant Sepia II
 laser. The vendor-library device session of earlier versions (B&H SPCM-DLL,
 PicoQuant and BrickMic wrappers with their *Device Setup* cards) has been
 removed; there is one acquisition window, Record.
 
 **On Windows**, PicoQuant's own driver holds PicoQuant units, so phacq reaches
-them through PicoQuant's snAPI package (`pip install snAPI`) instead of its
-native driver. The device, its settings and the recordings are the same; only
+them through the PicoQuant library that talks to it: SymPhoTime's HydraHarp library for a HydraHarp 400, MHLib
+for a MultiHarp, or the snAPI package (`pip install snAPI`). snAPI does not open a USB3 HydraHarp 400. With UsbDk
+installed and `PHACQ_PICOQUANT=native` set, phacq uses its own driver for a MultiHarp on Windows too. The device, its settings and the recordings are the same; only
 the way in differs. Linux and macOS stay native. The Sepia II needs no such
 detour: on Windows phacq opens it through its own WinUSB binding.
 
@@ -114,13 +115,16 @@ The MT200 profiles were made from SymPhoTime's own profiles on that microscope
 * **PIE:** blue and red laser.
 * **CY PIE:** PIE with the red laser delayed 4 ns.
 
-They share one TCSPC setting:
+A fourth profile, **TimeHarp PC**, is for a MultiHarp 150 with the Sepia II at 25 MHz.
+
+The MT200 profiles share one TCSPC setting:
 * 32 ps bins;
 * sync CFD 350 mV, sync offset 5000 ps;
 * detectors on HydraHarp inputs 1 and 3, 250 mV, with their offsets (+130 ps and −40 ps).
 
-They differ only in the lasers. None sets a run length: runs are open-ended until
-you press **Stop**. They don't set the Sepia's oscillator
+They differ only in the lasers. None sets a run length: a run goes on until
+you press **Stop** or the device's own timer ends it (a HydraHarp 400 on Windows measures for at most 100 h, 1 h with
+an older phacq; the tooltip of **Duration** gives the limit). They don't set the Sepia's oscillator
 programme yet, because phacq does not drive the SOM 828-D yet. Choose one and press
 **Load**.
 
@@ -343,7 +347,7 @@ program, settings files and measurement types are described in the tool's own
    from: the simulator's scalar parameters (excitation mode, photon counts,
    seeds, geometry, micro time, performance) and the standard **output folder**.
    Set **Acquisition → Mode** to *Pulsed* if you want to see a decay: with CW
-   excitation every micro time is zero, so the decay is a single spike at 0 ns
+   excitation the simulator writes micro time zero for every photon, so the decay is a single spike at 0 ns
    and the phasor reads (1, 0). Every change is stored at once.
 
    ```{figure} figures/65_acquisition_settings.png
@@ -482,8 +486,8 @@ the recording (``<recording>.correlations.json``).
 time and focus radius from the Setup quality references; the G factors, dye brightness and IRF
 width from the daily references -- is a Shewhart individuals control chart: centre line and
 sigma (moving range / 1.128) from the earlier references, limits at 3 sigma, the Western
-Electric rules (beyond 3σ, 2 of 3 beyond 2σ, 4 of 5 beyond 1σ, 8 on one side, 6 rising or
-falling) and Cpk against the spec limits. A table gives each chart's centre, σ, latest value, z,
+Electric rules (one point beyond 3σ; on one side of the centre 2 of 3 beyond 2σ, 4 of 5 beyond 1σ, or 8 in a row),
+Nelson's trend rule (6 in a row rising or falling) and Cpk against the spec limits. A table gives each chart's centre, σ, latest value, z,
 Cpk and a light (red: beyond 3σ, out of spec or Cpk < 1; yellow: another rule or Cpk < 1.33).
 The quantities, limits and baseline are ``gui/quality_control.json``.
 
@@ -625,7 +629,9 @@ the answer without changing anything you can see.
 ## Using it well
 
 - Check the phasor line before trusting the decay: (1, 0) means every micro
-  time is zero — CW excitation, or a card whose TAC is not running.
+  time is zero — the simulator in CW mode, or a card whose TAC is not running. Light
+  that has no relation to the sync (a CW laser, room light, dark counts) on a running TAC gives a flat decay
+  and a phasor near (0, 0).
 - A photon stop condition overshoots by up to one chunk; for an exact count,
   cut the saved raw words afterwards.
 - Set the output folder deliberately: the standard folder of Setup → Settings →

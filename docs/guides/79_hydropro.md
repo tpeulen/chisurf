@@ -67,15 +67,16 @@ open the dialog below.
 
 3. **INDMODE**: 1 builds a sphere around every atom, 2 one sphere per residue,
    both followed by a shell calculation. 4 uses one bead per residue. Mode 1
-   is the reference, and the manual quotes under 20 s per structure. Mode 4 is for very large
-   assemblies.
+   is the reference, and the manual quotes under 20 s per structure. The shell modes stay fast for any size,
+   because they use at most about 2000 minibeads {cite}`ortega2011`: take mode 2 for very large assemblies. Mode 4
+   suits small proteins; its time grows with the cube of the number of residues.
 4. **AER**: the radius of the primary spheres. It includes the hydration layer
    and is calibrated per mode: **2.9 Å** (mode 1), **4.8 Å** (2), **6.1 Å**
    (4). Changing INDMODE does not change AER, so set both together.
 5. **NSIG**, **SIGMIN**, **SIGMAX**: the number and range of minibead radii
    for the shell extrapolation (modes 1 and 2). NSIG = −1 lets HYDROPRO choose
-   the range, and then SIGMIN and SIGMAX are not written. The defaults (6,
-   1.0–2.0 Å) are the manual's.
+   the range, and then SIGMIN and SIGMAX are not written. The defaults are 6 and
+   1.0–2.0 Å.
 
 **Solvent & macromolecule** (§3.b)
 
@@ -200,7 +201,7 @@ fitted once for all proteins. Adjusting it to match a measurement means
 predicting a different molecule. The exception is low-resolution bead models,
 for example from SAXS, as the HYDROPRO manual describes.
 
-**Treat the prediction as a lower bound for flexible proteins.** The
+**For flexible proteins the predicted $D_t$ is an upper bound** (and $\tau_D$ and $\rho$ are lower bounds). The
 calculation is for one rigid conformation. Disordered tails and linkers make
 the real protein slower.
 

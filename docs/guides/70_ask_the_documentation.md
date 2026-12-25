@@ -13,10 +13,10 @@ anchor: guide-ask-the-documentation
 together with the pages it was taken from — and one click from the answer to
 the page, so you can read the rest of it.
 
-**What you need:** a language-model provider configured in **AI Settings**
-(**File → Setup → Settings → AI Settings**, or **Provider settings…** in the Ask Docs
-pane). The same one the {ref}`assistant that operates ChiSurf <guide-ai-assistant>`
-uses; if you already set that up there is nothing more to do.
+**What you need:** nothing on a fresh install, which uses the local model. To use a hosted one, configure it in
+**AI Settings** (**File → Setup → Settings → AI Settings**, or **Provider settings…** in the Ask Docs
+pane). It is the same provider the {ref}`assistant that operates ChiSurf <guide-ai-assistant>`
+uses.
 
 ## When you need it
 
@@ -91,7 +91,8 @@ not as `$\Delta G = \ldots$`.
 ## Which model
 
 The assistant uses whatever is configured in **AI Settings**; a fresh install
-is on **Mistral**, which processes in the EU, with `mistral-large-latest`.
+runs the local model (LFM3-1.7B, {ref}`guide-ai-assistant`), so no key is needed and your question stays on your
+computer. Of the hosted providers, **Mistral** (`mistral-large-latest`) processes in the EU.
 
 The model size shows on exactly one thing: whether it goes and *reads*. Asked
 a two-word question with a misspelled name — *"rhem weller?"* — a smaller model

@@ -87,7 +87,8 @@ archive. *Upload draft* sends the package into a Zenodo **draft** and compares
 its MD5; nothing
 is published. *Check Zenodo* compares the draft with the local package at any
 time. Tick *Trial run on the Zenodo sandbox* for a test against
-sandbox.zenodo.org.
+sandbox.zenodo.org. The sandbox is a separate site: register there and make a second token, because the token of
+zenodo.org does not work on it. The *Zenodo token* tab stores the two separately.
 
 ## 3. Token
 

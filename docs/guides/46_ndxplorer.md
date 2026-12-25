@@ -264,8 +264,11 @@ equation that corrects for background takes it off the burst's **photon
 counts**, and E, S and the proximity ratio are ratios of counts:
 
 $$F_D = N_{G|G} - \mathrm{Bg}_{G|G}\,T,\quad
-F_A = N_{R|G} - \mathrm{Bg}_{R|G}\,T - \alpha F_D - \beta F_{AA},\quad
+F_A = N_{R|G} - \mathrm{Bg}_{R|G}\,T - \alpha F_D - \delta F_{AA},\quad
 F_{AA} = N_{R|R} - \mathrm{Bg}_{R|R}\,T$$
+
+In the Parameters tab the leakage $\alpha$ is the constant `alpha`, and the direct excitation $\delta$ is the constant
+`beta`. Do not enter the excitation-flux ratio $\beta$ of {doc}`41_accurate_fret` there; ndX's `r` is its inverse.
 
 (`Fg`, `Fr`, `Fy(PIE)` and their PIE/ALEX forms; the ALEX forms take the
 burst's `Tau` in seconds, × 10³). Ratios of the per-detector **count rates**
@@ -390,7 +393,7 @@ the fit started with.
 That is how a detection-correction factor is determined in the first place: fix
 the static FRET line at the donor lifetime you measured, free `gG/gR`, and the
 fit returns the $\gamma$ for which the population sits on the line. The same
-works for `alpha`, `beta`, the background rates or `PhiA`/`PhiD`.
+works for `alpha` (leakage), `beta` (direct excitation), the background rates or `PhiA`/`PhiD`.
 
 Three things worth knowing:
 

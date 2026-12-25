@@ -117,15 +117,20 @@ res_micro = d.header.micro_time_resolution       # seconds / channel
 
 # micro-time (TCSPC) histogram of one detector
 sel = d[np.where(route == 0)[0]]
-hist, edges = np.histogram(sel.micro_times, bins=d.number_of_micro_time_channels)
+n = d.header.number_of_micro_time_channels
+hist = np.bincount(sel.micro_times, minlength=n)[:n]      # one bin per TCSPC channel
+time_ns = np.arange(n) * res_micro * 1e9
 
 # export to the interoperable Photon-HDF5 format -- name the container type
 d.write("measurement.h5", "PHOTON-HDF5")
 ```
 
-The container type is what selects the format, not the extension:
-`d.write("measurement.photon-hdf5")` without it writes the input's own record
-format (SPC-130 events for an `.spc`) under that name, which no HDF5 reader
+Do not use `np.histogram(micro_times, bins=n)` for a decay: it divides the range from the first to the last
+photon into *n* bins, which are then narrower than a channel, and the decay gets regular empty bins.
+
+Name the container type when you write. Without it tttrlib goes by the extension (`.h5` and `.hdf5` give
+Photon-HDF5, `.ptu` a PTU file), and an extension it does not know keeps the input's format:
+`d.write("measurement.photon-hdf5")` writes SPC-130 events for an `.spc` under that name, which no HDF5 reader
 opens. With the type, `BH_SPC132.spc` round-trips through Photon-HDF5 with all
 183 657 photons.
 
