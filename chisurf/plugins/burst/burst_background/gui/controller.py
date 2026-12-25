@@ -283,8 +283,10 @@ class BackgroundController:
             im.set_item_tooltip(f"Remove {Path(path).name} from the analysis.")
         self._show_channels_button(remember)
         im.end_disabled()
+        im.begin_disabled(not self.running)
         if im.button(tr("Stop computation"), role="danger"):
             self.stop()
+        im.end_disabled()
         im.set_item_tooltip(tr("Cancel at the next file boundary and retain the previous results."))
         if self.status:
             im.text_wrapped(self.status)
