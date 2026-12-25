@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-25
+
+- 2026-12-25: TAC LUT on hGBP1 — Q525C shares the Q344C.Q525C time axis (same codes, H2O peak, Rh101 tail); its own Rh110 is ~2 % long and must not be used as the 4.0 ns reference; Rh110-thin is not Rh110; remaining full-fit day dependence sits in the rise (H2O IRF). Resume point in okf/usecases/tttr-lut-calibration.md.
+
 ## 2026-12-18
 
 - 2026-12-18 — TAC LUT full-decay validation on hGBP1: SPC-130 code width is ~3.87 ps from the periodic IRF-convolved Rh110 fit (tail-only 3.69 was wrong); convolution validated on synthetic data; TAC-end spike is additive; buffer term needed; Rh110+Rh101 stage-2 table lowers held-out Rh101 chi2r but early waves remain on the Q525C settings (okf/usecases/tttr-lut-calibration.md).
