@@ -86,7 +86,10 @@ def write_sample(root: str | pathlib.Path) -> pathlib.Path:
         n_r = rng.integers(20, 80, n)
         n_ph = n_g + n_r
         dur = rng.uniform(0.5, 3.0, n)
-        bur, bg4, br4, bst = [], [], [], []
+        bur: list = []
+        bg4: list = []
+        br4: list = []
+        bst: list = []
         for i in range(n):
             first, last = int(start[i]), int(start[i] + n_ph[i] - 1)
             bur.append(

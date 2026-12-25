@@ -119,9 +119,9 @@ def find_reference_measurements(
     parents : int
         How many folder levels above each measurement are searched too.
     """
-    analysed = [Path(p).resolve() for p in analysed]
+    measured = [Path(p).resolve() for p in analysed]
     folders: list[Path] = []
-    for path in analysed:
+    for path in measured:
         folder = path.parent
         for _ in range(int(parents) + 1):
             if folder not in folders:
@@ -130,7 +130,7 @@ def find_reference_measurements(
     found: dict[str, list[Path]] = {"irf": [], "dye": [], "bg": []}
     for folder in folders:
         for candidate in _measurements(folder):
-            if candidate.resolve() in analysed:
+            if candidate.resolve() in measured:
                 continue
             stem = candidate.stem
             if IRF_PATTERN.search(stem) and candidate not in found["irf"]:

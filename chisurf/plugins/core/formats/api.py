@@ -38,7 +38,7 @@ def formats() -> dict[str, dict[str, str]]:
     """What the plugin reads: ``{"curve layouts": {name: description}, "setup files": {...}}``."""
     return {
         "curve layouts": dict(LAYOUTS),
-        "setup files": {"paris_info": read_paris_info.__doc__.strip().splitlines()[0]},
+        "setup files": {"paris_info": (read_paris_info.__doc__ or "Paris").strip().splitlines()[0]},
     }
 
 

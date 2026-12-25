@@ -153,7 +153,7 @@ def write_pdb(
         # without it a wider chain id silently shifts every following column.
         # Column 27 is the insertion code: blank unless the atoms carry one
         # (52A), so a structure without insertion codes writes as before.
-        codes = insertion_codes(atoms) if atoms is not None else []
+        codes: np.ndarray | list[str] = insertion_codes(atoms) if atoms is not None else []
         al = [
             "%-6s%5d %4s%1s%3s %1.1s%4d%1.1s   %8.3f%8.3f%8.3f%6.2f%6.2f          %2s%2s\n"
             % (

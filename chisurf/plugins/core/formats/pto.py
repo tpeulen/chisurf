@@ -583,7 +583,7 @@ def _own_pids() -> set[int]:
     """This process and its child processes (the analyses' worker pool)."""
     import multiprocessing
 
-    return {os.getpid(), *(p.pid for p in multiprocessing.active_children())}
+    return {os.getpid(), *(p.pid for p in multiprocessing.active_children() if p.pid is not None)}
 
 
 #: Per thread: how long a writable open waits for another writer (:func:`queue_writers`).
@@ -2314,7 +2314,7 @@ class Measurement:
         ``path``, ``container`` and every file's ``path`` are relative to this
         container, ``resolved`` beside each gives the absolute path here.
         """
-        out = []
+        out: list[dict[str, Any]] = []
         here = self._path.parent
         while True:
             prefix = f"_mmfdb_calibration.{len(out)}."

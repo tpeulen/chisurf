@@ -91,7 +91,7 @@ def _sync_rate(header: Any) -> float:
         return 0.0
     value = tag.get("value") if isinstance(tag, dict) else tag
     try:
-        return max(0.0, float(value))
+        return max(0.0, float(value)) if value is not None else 0.0
     except (TypeError, ValueError):
         return 0.0
 

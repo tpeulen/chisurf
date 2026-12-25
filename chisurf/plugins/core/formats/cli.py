@@ -82,7 +82,7 @@ def curves(files, setup_path, map_, layout, dx, out) -> None:
         setup = (data.pop("name", "setup"), data)
     else:
         setup = api.read_setup(setup_path)
-    mapping = []
+    mapping: list[dict | None] = []
     for m in map_:
         if m == "-":
             mapping.append(None)

@@ -177,7 +177,7 @@ def write_burst_bcif(
     columns = {item: data[name]["values"] for item, name in mapping.items()}
     for item in _INTEGER & columns.keys():
         source = data[mapping[item]]
-        normalized = []
+        normalized: list[int | None] = []
         for index, value in enumerate(columns[item]):
             if (source["valid"] is not None and not source["valid"][index]) or str(index) in source[
                 "special"
@@ -202,7 +202,7 @@ def write_burst_bcif(
     detectors = settings.get("detectors") if isinstance(settings, dict) else None
     detector_ids = {}
     window_ids = {}
-    windows = {}
+    windows: dict = {}
     if isinstance(detectors, dict) and detectors:
         setup_id = "burst_setup"
         with writer.loop("_mmfdb_setup", ["setup_id", "name"]) as loop:
@@ -256,16 +256,16 @@ def write_burst_bcif(
                     )
     with writer.loop("_mmfdb_burst", items) as loop:
         for i in range(n):
-            row = {item: values[i] for item, values in columns.items()}
+            burst = {item: values[i] for item, values in columns.items()}
             for item, name in mapping.items():
                 doc = data[name]
                 if (doc["valid"] is not None and not doc["valid"][i]) or str(i) in doc["special"]:
-                    row[item] = ihm.unknown
-                elif not _binary and isinstance(row[item], float):
+                    burst[item] = ihm.unknown
+                elif not _binary and isinstance(burst[item], float):
                     # python-ihm's default text writer rounds floats to three
                     # decimals; preserve the measured value in the CIF item.
-                    row[item] = format(row[item], ".17g")
-            loop.write(id=i + 1, **row)
+                    burst[item] = format(burst[item], ".17g")
+            loop.write(id=i + 1, **burst)
     from chisurf.core.support.units import canonical
     from chisurf.plugins.core.formats.fluorescence.burstwise_import import dictionary_columns
 
@@ -277,16 +277,18 @@ def write_burst_bcif(
         ["name", "item", "units", "artifact_id", "detector_channel_id", "pie_window_id"],
     ) as loop:
         for name in names:
-            item = next((f"_mmfdb_burst.{k}" for k, v in mapping.items() if v == name), None)
-            item = item or terms.get(name, {}).get("term")
+            term: str | None = next(
+                (f"_mmfdb_burst.{k}" for k, v in mapping.items() if v == name), None
+            )
+            term = term or terms.get(name, {}).get("term")
             unit = canonical(terms.get(name, {}).get("units", "")) or None
             # Link only exact, unambiguous detector labels already present in
             # the setup. Never guess channel identity from a colour alias.
             matches = [
                 identifier for label, identifier in detector_ids.items() if f"({label})" in name
             ]
-            detector_id = matches[0] if len(matches) == 1 else None
-            window_id = None
+            of_detector: int | None = matches[0] if len(matches) == 1 else None
+            of_window: int | None = None
             gate = re.fullmatch(r"S (.+?) (.+?) \((?:photons|kHz)\) \| (\d+):(\d+)", name)
             if gate:
                 gate_name, channel, start, stop = gate.groups()
@@ -295,14 +297,14 @@ def write_burst_bcif(
                     and channel in detector_ids
                     and list(windows[gate_name]) == [int(start), int(stop)]
                 ):
-                    detector_id, window_id = detector_ids[channel], window_ids[gate_name]
+                    of_detector, of_window = detector_ids[channel], window_ids[gate_name]
             loop.write(
                 name=name,
-                item=item,
+                item=term,
                 units=unit,
                 artifact_id="burst_table",
-                detector_channel_id=detector_id,
-                pie_window_id=window_id,
+                detector_channel_id=of_detector,
+                pie_window_id=of_window,
             )
     with writer.loop(
         "_mmfdb_artifact",
@@ -355,7 +357,7 @@ def write_burst_bcif(
     writer.flush()
     target = Path(path)
     if not _binary:
-        target.write_text(output.getvalue(), encoding="utf-8")
+        target.write_text(str(output.getvalue()), encoding="utf-8")
         return target
     # python-ihm currently encodes all floating columns as float32. Preserve
     # the measured values as float64, as in the T4L BinaryCIF writer.
@@ -434,7 +436,7 @@ def read_burst_bcif(path) -> tuple[Any, dict]:
     # floating-point arrays to six digits. Read numeric indices as doubles and
     # string-encoded indices as text, preserving both T4L and ChiSurf files.
     raw = msgpack.unpackb(Path(path).read_bytes(), raw=False)
-    category = next(
+    category: dict = next(
         (
             c
             for block in raw.get("dataBlocks", [])
@@ -485,7 +487,7 @@ def read_burst_bcif(path) -> tuple[Any, dict]:
     )
     if saved:
         document = json.loads(saved["data_json"])
-        columns = {}
+        columns: dict[str, Any] = {}
         for item in document["columns"]:
             values = list(item["values"])
             for i, value in item.get("special", {}).items():

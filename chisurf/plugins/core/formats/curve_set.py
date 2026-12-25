@@ -104,6 +104,7 @@ class Curve:
         """x, or the bin starts ``k * dx``."""
         if self.x is not None:
             return np.asarray(self.x, dtype=float)
+        assert self.dx is not None  # a curve without x states its bin width (validate)
         return np.arange(np.asarray(self.y).size) * float(self.dx)
 
     @property
@@ -159,7 +160,8 @@ def channel_polarization(setup: dict, detector: str, channel: int) -> str:
 def validate(cs: CurveSet) -> None:
     """Refuse a set whose curves are incomplete or contradict its setup; fill derived
     polarisations and default units. Raises :class:`CurveSetError` naming every problem."""
-    problems, seen = [], {}
+    problems: list[str] = []
+    seen: dict = {}
     windows = set(cs.setup.get("windows") or {})
     for i, c in enumerate(cs.curves):
         where = ", ".join(
