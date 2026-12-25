@@ -298,7 +298,7 @@ Fit/model parameters, by registry key. This category holds the parameters a fitt
 | `_flr_fit_parameter.rho` | float | Rotational correlation time fitted by the fit23-family MLE, nanoseconds. |
 | `_flr_fit_parameter.rics_D` | float | Diffusion coefficient D in µm²/s. |
 | `_flr_fit_parameter.rics_aT` | float | Triplet/blinking fraction a_T (0–1). |
-| `_flr_fit_parameter.rics_frame_dur` | float | Frame time t_frame in ms. Converts a frame lag Delta into a lag time via tau = \|xi*t_pixel + psi*t_line + Delta*t_frame\|, so it scales every diffusion coefficient derived from frame lags (STICS/TICS/iMSD). |
+| `_flr_fit_parameter.rics_frame_dur` | float | Frame time t_frame in ms. Converts a frame lag Delta into a lag time via tau = \|xi*t_pixel + psi*t_line - Delta*t_frame\|, so it scales every diffusion coefficient derived from frame lags (STICS/TICS/iMSD). |
 | `_flr_fit_parameter.rics_line_dur` | float | Time between successive scanned lines in milliseconds. |
 | `_flr_fit_parameter.rics_n` | float | Average number of fluorescent molecules in the observation volume N. RICS/ICS amplitude G(0) is proportional to 1/N. |
 | `_flr_fit_parameter.rics_offset` | float | Additive offset of the correlation function. |
@@ -829,13 +829,13 @@ Output columns computed by the ndx equation engine from input columns and consta
 | `_mmfdb_derived_column.fd_fa` | float | (Fg/Fr) / (gG/gR). Donor-to-acceptor intensity ratio. |
 | `_mmfdb_derived_column.fd_fa_alex` | float | (Fg/Fr(ALEX)) / (gG/gR). ALEX donor-to-acceptor ratio. |
 | `_mmfdb_derived_column.fd_fa_pie` | float | (Fg/Fr(PIE)) / (gG/gR). PIE donor-to-acceptor ratio. |
-| `_mmfdb_derived_column.fg` | float | Number of Photons (G\|G) - Bg_G\|G x Duration (ms). The donor photons of a burst with its background (rate x the burst duration) taken off. |
+| `_mmfdb_derived_column.fg` | float | Sg - Bg_G\|G. The donor signal of a burst with its background rate taken off; not cut at 0. |
 | `_mmfdb_derived_column.fg_alex` | float | F_Dexc_Dem - Bg_G\|G x Tau (s) x 1e3. |
 | `_mmfdb_derived_column.fg_fr` | float | Fg / Fr. |
 | `_mmfdb_derived_column.fg_fr_alex` | float | Fg(ALEX) / Fr(ALEX). |
 | `_mmfdb_derived_column.fg_fr_pie` | float | Fg(PIE) / Fr(PIE). |
 | `_mmfdb_derived_column.fg_pie` | float | S prompt G\|G (photons) - Bg_G\|G x Duration (ms). |
-| `_mmfdb_derived_column.fr` | float | Number of Photons (R\|G) - Bg_R\|G x Duration (ms) - alpha*Fg. The acceptor photons of a burst under donor excitation, background and donor leakage taken off. |
+| `_mmfdb_derived_column.fr` | float | Sr - Bg_R\|G - alpha*Fg - beta*Fy. The acceptor signal of a burst under donor excitation, with background, donor leakage and, where the table has acceptor excitation, direct excitation taken off; not cut at 0. |
 | `_mmfdb_derived_column.fr_alex` | float | F_Dexc_Aem - Bg_R\|G x Tau (s) x 1e3 - alpha*Fg(ALEX) - beta*Fy(ALEX). |
 | `_mmfdb_derived_column.fr_pie` | float | S prompt R\|G (photons) - Bg_R\|G x Duration (ms) - alpha*Fg(PIE) - beta*Fy(PIE). |
 | `_mmfdb_derived_column.fret_efficiency` | float | (1 + Fd/Fa * PhiA/PhiD)^(-1). Intensity-based FRET efficiency. |
@@ -864,21 +864,21 @@ Output columns computed by the ndx equation engine from input columns and consta
 | `_mmfdb_derived_column.sapp_alex_s` | float | Signal-based apparent stoichiometry from ALEX channels. |
 | `_mmfdb_derived_column.sapp_pie_f` | float | Flux-based apparent stoichiometry from PIE channels. |
 | `_mmfdb_derived_column.sapp_pie_s` | float | Signal-based apparent stoichiometry from PIE channels. |
-| `_mmfdb_derived_column.sg` | float | Alias for G\|G Count Rate (KHz). ndx equation. |
+| `_mmfdb_derived_column.sg` | float | Number of Photons (G\|G) / Duration (ms). Donor signal under donor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers. |
 | `_mmfdb_derived_column.sg_alex` | float | F_Dexc_Dem / Tau / 1e3. ALEX donor-excitation donor-emission rate. |
-| `_mmfdb_derived_column.sg_pie` | float | Alias for S prompt G\|G (kHz). PIE donor-excitation green signal. |
+| `_mmfdb_derived_column.sg_pie` | float | S prompt G\|G (photons) / Duration (ms). PIE: donor signal under donor excitation, over the whole burst. |
 | `_mmfdb_derived_column.sg_sr` | float | Sg / Sr. |
 | `_mmfdb_derived_column.sg_sr_alex` | float | Sg(ALEX) / Sr(ALEX). |
 | `_mmfdb_derived_column.sg_sr_pie` | float | Sg(PIE) / Sr(PIE). |
 | `_mmfdb_derived_column.sigma_e` | float | \|Var(E)\|^(1/2). Standard deviation of E. |
-| `_mmfdb_derived_column.sr` | float | Alias for R\|G Count Rate (KHz). ndx equation. |
+| `_mmfdb_derived_column.sr` | float | Number of Photons (R\|G) / Duration (ms). Acceptor signal under donor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers. |
 | `_mmfdb_derived_column.sr_alex` | float | F_Dexc_Aem / Tau / 1e3. |
-| `_mmfdb_derived_column.sr_pie` | float | Alias for S prompt R\|G (kHz). PIE donor-excitation red signal. |
+| `_mmfdb_derived_column.sr_pie` | float | S prompt R\|G (photons) / Duration (ms). PIE: acceptor signal under donor excitation, over the whole burst. |
 | `_mmfdb_derived_column.stoich_alex` | float | Full ALEX stoichiometry from corrected fluxes. |
 | `_mmfdb_derived_column.stoich_pie` | float | Full PIE stoichiometry ratio from corrected PIE fluxes. |
 | `_mmfdb_derived_column.sx_alex` | float | F_Aexc_Dem / Tau / 1e3. |
 | `_mmfdb_derived_column.sy_alex` | float | F_Aexc_Aem / Tau / 1e3. |
-| `_mmfdb_derived_column.sy_pie` | float | Alias for S delayed R\|R (kHz). PIE acceptor-excitation signal. |
+| `_mmfdb_derived_column.sy_pie` | float | S delayed R\|R (photons) / Duration (ms). PIE: acceptor signal under acceptor excitation, over the whole burst. |
 | `_mmfdb_derived_column.tauDA_x` | float | (1 - E) * tauD(0). Species-weighted donor lifetime. |
 | `_mmfdb_derived_column.tau_m` | float | sqrt(1/(g corr^2 + s corr^2) - 1) / omega. Apparent modulation lifetime. |
 | `_mmfdb_derived_column.tau_m_green` | float | sqrt(1/(g corr (G\|G)^2 + s corr (G\|G)^2) - 1) / omega. Apparent modulation lifetime. |
