@@ -953,6 +953,7 @@ class SettingsPanel:
                     if changed:
                         self._drafts[label] = new_val
 
+                im.set_item_tooltip(label)
                 if changed:
                     self._invalid_fields.pop(label, None)
                     value[key] = new_val
@@ -1031,21 +1032,25 @@ class SettingsPanel:
             im.push_style_color(im.Col.BUTTON, (0.15, 0.55, 0.35, 1.0))
             if im.button(f"🔌 {tr('Connect')}##cam_conn"):
                 v.connect()
+            im.set_item_tooltip(tr("Open the camera at the address above."))
             im.pop_style_color()
         else:
             im.push_style_color(im.Col.BUTTON, (0.65, 0.25, 0.25, 1.0))
             if im.button(f"🛑 {tr('Disconnect')}##cam_disconn"):
                 v.disconnect()
+            im.set_item_tooltip(tr("Close the camera."))
             im.pop_style_color()
 
         im.same_line()
         if getattr(v, "_recorder", None) is None:
             if im.button(f"⏺ {tr('Record')}##cam_rec"):
                 v.record()
+            im.set_item_tooltip(tr("Record the camera's frames to a file."))
         else:
             im.push_style_color(im.Col.BUTTON, (0.75, 0.25, 0.25, 1.0))
             if im.button(f"⏹ {tr('Stop')}##cam_stop"):
                 v.stop_recording()
+            im.set_item_tooltip(tr("Stop recording and close the file."))
             im.pop_style_color()
 
         if v.status:
