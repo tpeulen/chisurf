@@ -327,14 +327,18 @@ class Journeys:
         self.need("app", "decay_dataset")
         app = self.shell
         docks, panel = app.data, app.data.datasets
-        rows = panel.dataset_rows()
-        names = [r.get("name") for r in rows] if rows else []
-        assert names, "dead end: the Datasets dock lists no datasets"
-        assert any(self.state["decay_name"] in str(n) for n in names), (
-            f"dead end: the sub-ensemble decay {self.state['decay_name']!r} "
-            f"is not visible in the Datasets dock (rows: {names[:6]})"
+
+        def decay_row():
+            """The decay's row, under the photons it was made of (a result unfolds its source)."""
+            rows = panel.dataset_rows() or []
+            return next((r for r in rows if self.state["decay_name"] in str(r.get("name"))), None)
+
+        record = self.wait_for(
+            decay_row, timeout=20, what=f"{self.state['decay_name']!r} in the Datasets dock"
         )
-        record = next(r for r in rows if self.state["decay_name"] in str(r.get("name")))
+        rows = panel.dataset_rows()
+        parent = str(record.get("parent") or "")
+        assert not parent or parent in panel.expanded, "dead end: the decay's row is folded away"
         panel.select_dataset(record)
         model_names = panel.model_names()
         assert model_names, "dead end: no fit model offered for a decay dataset"
@@ -367,8 +371,22 @@ class Journeys:
     def burstwise_fcs(self):
         """W3: the same container feeds the burstwise FCS tool; curves land in it."""
         self.need("app", "pto", "run")
-        hosted = self.shell.open_plugin("burst_fcs_correlator")
-        assert hosted is not None, "dead end: the shell cannot open the FCS correlator"
+        # tools take their input from the workspace: "Open in…" on the burst run's row
+        run_row = self.wait_for(
+            lambda: next(
+                (
+                    r
+                    for r in self.shell.data.datasets.datasets
+                    if r.get("kind") == "bursts"
+                    and str(self.state["pto"]) in str(r.get("address") or "")
+                ),
+                None,
+            ),
+            timeout=60,
+            what="the container's burst run in the Datasets dock",
+        )
+        hosted = self.shell.feed_from_workspace("burst_fcs_correlator", [run_row])
+        assert hosted is not None, "dead end: the FCS correlator does not take the burst run"
         self.wait_for(lambda: hosted.app is not None, timeout=60, what="the FCS tool to build")
         assert not hosted.error, f"the FCS tool failed to build: {hosted.error}"
         fcs = hosted.app
@@ -380,12 +398,6 @@ class Journeys:
         import json as _json
 
         ctrl.apply_pairs(_json.dumps([{"pair_name": "ACF_green", "chs_a": [0], "chs_b": [0]}]))
-        self._dialog_feed = [str(self.state["pto"])]
-        key = next((k for k in ("add_files", "open") if k in fcs.item_rects), None)
-        assert key, (
-            f"dead end: no add-files affordance in the FCS window ({sorted(fcs.item_rects)[:12]})"
-        )
-        self.click(fcs, key)
         self.wait_for(
             lambda: len(getattr(ctrl, "files", []) or []) > 0,
             timeout=60,
