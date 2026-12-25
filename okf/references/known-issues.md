@@ -150,6 +150,8 @@ tests). Alone, the layout module passes. Also red there:
 
 ## Light-path priors count the dye quantum yields twice when they are passed (found 2026-11-16)
 
+status: open
+
 The light-path simulator's emission matrix (dye × detector) already contains the dye quantum yields of the
 sample node (Cordes µs-ALEX path, Alexa555 QY 0.10 / Alexa647 0.33: donor channel 0.0464 = 0.10 × 0.46,
 acceptor channel 0.163 = 0.33 × 0.49). `lightpath_correction_factors(..., qy_d, qy_a)` and
