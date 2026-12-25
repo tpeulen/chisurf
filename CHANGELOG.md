@@ -66,8 +66,8 @@ Corrected calculations. A result computed before differs by the amount given.
   l1 = l2 with it. **Load example** keeps all three slow references.
 - **PCH.** The model sums over any number of molecules; it stopped at 30. Fits with `avgN` below
   15 do not change. At 20 the mean of the model curve was 0.9 % low, at 30 it was 13 % low, and
-  above about 40 the model could not reach the measured mean at all, so the brightness came out
-  too high. `pch_open_system` has no `maxN` any more.
+  it could never exceed that of 30 molecules; the fit then made the brightness too high.
+  `pch_open_system` has no `maxN` any more.
 - **FCS saturation calculator and *FCS (kinetics)*.** They start with ε = 27 000 M⁻¹cm⁻¹, the value of
   the default dye (Rhodamine 6G) at the default 488 nm; it was 80 000. The default curve at 2 mW now
   has V_eff/V₀ = 2.67 instead of 3.50. Saved settings and projects keep their value.
