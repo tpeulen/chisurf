@@ -174,3 +174,32 @@ def test_clearing_this_session_leaves_the_folders_of_other_windows(tmp_path):
     analysis.clear_containers()
     assert not own.exists() and analysis.session_dir().is_dir()
     assert (other / "unsaved.pto").read_bytes() == b"another window's results"
+
+
+def test_threads_that_ask_first_get_one_session_folder(tmp_path, monkeypatch):
+    """The Burst workflow makes the containers on a thread while the window asks for the same
+    folder: both ask for the session's folder first. Each made one of its own, the later one won,
+    and the container written into the other was never found again."""
+    import tempfile
+    import threading
+    import time
+
+    monkeypatch.setenv("CHISURF_ANALYSIS_DIR", str(tmp_path))
+    monkeypatch.setattr(analysis, "_SESSION", None)
+    make = tempfile.mkdtemp
+
+    def slow(*args, **kwargs):
+        time.sleep(0.05)  # both threads are inside before either has made its folder
+        return make(*args, **kwargs)
+
+    monkeypatch.setattr(tempfile, "mkdtemp", slow)
+    got: list[Path] = []
+    threads = [
+        threading.Thread(target=lambda: got.append(analysis.container_dir("photons")))
+        for _ in range(4)
+    ]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert len(got) == 4 and set(got) == {analysis.container_dir("photons")}

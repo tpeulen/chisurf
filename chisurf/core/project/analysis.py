@@ -17,6 +17,7 @@ from __future__ import annotations
 import logging
 import os
 import tempfile
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -44,20 +45,23 @@ __all__ = [
 EXTRA_KEY = "analysis_containers"
 
 _SESSION: Path | None = None
+#: The folder is made once, whichever thread asks first (the burst workflow makes containers on one).
+_SESSION_LOCK = threading.Lock()
 
 
 def session_dir() -> Path:
     """The working folder of this session's analysis containers (private, created once)."""
     global _SESSION
-    if _SESSION is None or not _SESSION.is_dir():
-        root = (
-            Path(os.environ.get("CHISURF_ANALYSIS_DIR") or tempfile.gettempdir())
-            / "chisurf-analysis"
-        )
-        root.mkdir(parents=True, exist_ok=True)
-        _SESSION = Path(tempfile.mkdtemp(prefix=f"{os.getpid()}-", dir=root))
-        os.chmod(_SESSION, 0o700)
-    return _SESSION
+    with _SESSION_LOCK:
+        if _SESSION is None or not _SESSION.is_dir():
+            root = (
+                Path(os.environ.get("CHISURF_ANALYSIS_DIR") or tempfile.gettempdir())
+                / "chisurf-analysis"
+            )
+            root.mkdir(parents=True, exist_ok=True)
+            _SESSION = Path(tempfile.mkdtemp(prefix=f"{os.getpid()}-", dir=root))
+            os.chmod(_SESSION, 0o700)
+        return _SESSION
 
 
 def _key(dataset_uid: str) -> str:
