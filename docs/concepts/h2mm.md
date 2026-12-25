@@ -138,9 +138,10 @@ off-diagonal one-step probabilities by the clock period gives physical rate
 constants $k_{ij}$ (s⁻¹), an interpretable kinetic scheme rather than static
 states. EM keeps every off-diagonal $A_{ij} \ge 10^{-12}$; a transition the
 data do not contain settles at (or a few times above) that floor. Any rate
-below $1/T$, with $T$ the time spent inside bursts, predicts less than one
-event in the data and is an upper bound, not a measurement: ChiSurf lists it
-as `< 1/T` and draws no arrow for it.
+$k_{ij}$ below $1/T_i$, with $T_i$ the time spent in state $i$ (its occupancy
+times the time inside bursts), predicts less than one event in the data and is
+an upper bound, not a measurement: ChiSurf lists it as `< 1/T_i` and draws no
+arrow for it.
 
 From decoding the hidden path, the **Viterbi** algorithm returns the single
 most-probable per-photon state sequence; segmenting it into maximal same-state

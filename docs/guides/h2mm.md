@@ -199,9 +199,8 @@ The plugin ships its own examples under
   csc h2mm compute ./h2mm_example --file-type auto
   ```
 
-  The file has no macro-time resolution. The efficiencies and the number of states are right, but dwell times
-  come out negative and rates are per clock tick
-  ([known defects](31_h2mm_simulation_validation.md)).
+  The clock tick of the file is 1 µs, so the true rates are 5000 and 10 000 1/s
+  ([validation](31_h2mm_simulation_validation.md)).
 
 ## See also
 

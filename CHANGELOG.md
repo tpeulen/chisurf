@@ -53,6 +53,11 @@ Corrected calculations. A result computed before differs by the amount given.
   energy is converted from kcal/mol to kT by division by 0.593; it was multiplied. Energies
   are 2.84 times larger. In a Monte Carlo run with the default weight 1 the term weighs
   that much more against the other terms; a weight of 0.35 gives the former balance.
+- **H2MM, unmeasured rates.** A rate out of a state is listed as a bound when it predicts
+  less than one event in the time spent in that state, not in all bursts. For a state with
+  4 % occupancy the bound is 25 times higher (7 instead of 0.25 1/s in the DNA example).
+- **H2MM example generator.** The file carries its clock (1 µs per tick), so rates are in
+  1/s and dwell times in ms; they were per tick.
 
 ### Added
 

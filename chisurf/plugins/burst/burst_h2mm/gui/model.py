@@ -297,7 +297,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
     def rate_rows(self) -> list[dict]:
         """Rows of the rate table: every transition i -> j with its rate and mean waiting time (empty before a fit).
 
-        A rate below :func:`.result_view.rate_bound` (less than one event in the bursts' time; the EM floor among
+        A rate below :func:`.result_view.rate_bound` (less than one event in the time spent in state i; the EM floor among
         them) was not measured: it is listed as the bound ``< bound`` (waiting time ``> 1/bound``), never as a number
         that reads like a result.
         """
@@ -317,7 +317,7 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
                     continue
                 k = float(rates[i, j])
                 if unresolved[i, j]:
-                    rate, time = f"< {bound:.2g}", f"> {1e3 / bound:.3g}"
+                    rate, time = f"< {bound[i]:.2g}", f"> {1e3 / bound[i]:.3g}"
                 else:
                     wait = (1e3 / k) if np.isfinite(k) and k > 0 else float("nan")
                     rate, time = (f"{k:.1f}" if abs(k) >= 10 else f"{k:.3g}"), f"{wait:.3g}"
@@ -329,9 +329,9 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
         ana = self.analysis
         if ana is None:
             return []
-        pops = getattr(ana, "posterior_populations", None)
-        if pops is None or len(pops) != len(ana.fret):
-            pops = ana.populations
+        from . import result_view
+
+        pops = result_view.occupancy(ana)
         return [
             {"state": f"S{i}", "efficiency": f"{float(e):.3f}", "population": f"{float(p):.3f}"}
             for i, (e, p) in enumerate(zip(ana.fret, pops))
