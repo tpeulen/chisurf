@@ -28,6 +28,7 @@ from __future__ import annotations
 import functools
 import pathlib
 import struct
+import threading
 
 import numpy as np
 
@@ -308,9 +309,12 @@ def decode(raw: bytes, gpu: bool | None = None) -> tuple[np.ndarray, int]:
     """
     if gpu is None:
         _, _, _, _, blocks = _header(raw)
-        gpu = blocks >= MIN_BLOCKS_FOR_GPU and device() is not None
+        if blocks >= MIN_BLOCKS_FOR_GPU:
+            with _GPU:
+                gpu = device() is not None
     if gpu:
-        decoded = decode_gpu(raw)
+        with _GPU:
+            decoded = decode_gpu(raw)
         if decoded is not None:
             return decoded
     return decode_cpu(raw)
@@ -386,6 +390,12 @@ def use_device(dev) -> None:
     # waste this exists to avoid.
     device.cache_clear()
     _pipeline.cache_clear()
+
+
+#: One thread at a time talks to the GPU: a game renders its music on a thread while the frame
+#: decodes an effect, and wgpu's OpenGL backend aborts the process when one thread asks for an
+#: adapter while another submits.
+_GPU = threading.RLock()
 
 
 @functools.lru_cache(maxsize=1)

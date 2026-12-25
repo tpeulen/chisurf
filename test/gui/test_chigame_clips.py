@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import threading
+import time
 import wave
 import zipfile
 
@@ -183,6 +185,33 @@ def test_no_adapter_is_a_fallback_and_not_a_failure(monkeypatch):
     assert adpcm.decode_gpu(clip) is None
     got, _ = adpcm.decode(clip)
     assert np.array_equal(got, expected), "the router has to fall through"
+
+
+def test_two_threads_never_use_the_gpu_at_once(monkeypatch):
+    """The music is rendered on a thread while a frame decodes an effect; asking for an adapter
+    while another thread submits aborts the process in wgpu's OpenGL backend."""
+    inside, overlaps = [], []
+
+    def busy(answer):
+        def call(*args):
+            inside.append(1)
+            overlaps.append(len(inside))
+            time.sleep(0.02)
+            inside.pop()
+            return answer
+
+        return call
+
+    monkeypatch.setattr(adpcm, "device", busy(object()))
+    monkeypatch.setattr(adpcm, "decode_gpu", busy((np.zeros(1, np.int16), 22050)))
+    clip = adpcm.encode(_tone(4.0), 22050)
+    monkeypatch.setattr(adpcm, "MIN_BLOCKS_FOR_GPU", 1)
+    threads = [threading.Thread(target=adpcm.decode, args=(clip,)) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert len(overlaps) == 8 and max(overlaps) == 1
 
 
 def test_the_threshold_is_the_measured_one():
