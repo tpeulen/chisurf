@@ -327,3 +327,46 @@ def test_a_plain_fit_takes_and_drops_a_curve_and_gets_a_range(session):
 
 def _index(state, uid: str) -> int:
     return next(i for i, fit in enumerate(state.fits) if str(fit.unique_identifier) == uid)
+
+
+def test_removing_a_fit_ends_the_links_into_it(session):
+    """The project could not be recorded, saved or autosaved any more: "dangling parameter link"."""
+    from chisurf.server.services import fits
+
+    _api, state = session
+    source, middle, follower = (
+        state.fits[_index(state, _fit(state, "Lifetime"))] for _number in range(3)
+    )
+    first, second, third = (
+        list(fit.model.lifetimes.parameters_all[:2]) for fit in (source, middle, follower)
+    )
+    first[1].value, second[0].value = 3.5, 0.25
+    second[1].link = first[1]
+    third[0].link, third[1].link = second
+    result = fits.remove_fits(state, fit_uids=[str(middle.unique_identifier)])
+    assert result["ok"] and middle not in state.fits
+    assert third[1].link is first[1]  # it followed the source through the removed fit
+    assert third[0].link is None and third[0].value == pytest.approx(0.25)  # this keeps its value
+    first[1].value = 4.5
+    assert third[1].value == pytest.approx(4.5)
+
+
+def test_a_fit_another_model_computes_from_is_not_removed_alone(session, monkeypatch):
+    from chisurf.server.services import fits
+
+    _api, state = session
+    used = state.fits[_index(state, _fit(state, "FRET: Gaussian distances"))]
+    user = state.fits[_index(state, _fit(state, "FRET: Gaussian distances"))]
+    models = [getattr(m, "model", None) for m in getattr(used, "grouped_fits", None) or [used]]
+    target = (getattr(user, "grouped_fits", None) or [user])[0].model
+    monkeypatch.setattr(
+        type(target),
+        "get_model_references",
+        lambda self: {"sources": models} if self is target else {},
+        raising=False,
+    )
+    refused = fits.remove_fits(state, fit_uids=[str(used.unique_identifier)])
+    assert not refused["ok"] and "computes from the fit to remove" in refused["error"]
+    assert used in state.fits
+    both = [str(used.unique_identifier), str(user.unique_identifier)]
+    assert fits.remove_fits(state, fit_uids=both)["removed_count"] == 2

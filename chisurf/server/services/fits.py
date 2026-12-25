@@ -496,7 +496,18 @@ def remove_fits(
             error_code=NOT_FOUND,
         )
 
+    from chisurf.core.fitting import removal
+
     kept = [f for i, f in enumerate(fits) if i not in to_remove]
+    removed = [f for i, f in enumerate(fits) if i in to_remove]
+    users = removal.users_of(removed, kept)
+    if users:
+        return service_error(
+            f"{', '.join(repr(name) for name in users)} computes from the fit to remove: "
+            "remove it first, or take the fit out of its sources",
+            error_code=INVALID_STATE,
+        )
+    removal.detach(removed, kept)
     state.fits[:] = kept
     if event_bus is not None:
         event_bus.publish(
