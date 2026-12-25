@@ -228,6 +228,32 @@ def test_settings_round_trip(app):
     assert manifest["entrypoints"]["emtk"] == "chisurf.plugins.chimol.app:make_app"
 
 
+def test_two_windows_opened_together_start_one_after_the_other(monkeypatch):
+    """Two viewers asking for a GPU adapter at once ended the process (OpenGL's "BadAccess")."""
+    import threading
+    import time
+
+    import chimol.hosts.native.app as native
+
+    under_way, together = [], []
+
+    class Viewer:
+        def __init__(self, **_kwargs):
+            under_way.append(self)
+            time.sleep(0.05)
+            together.append(len(under_way))
+            under_way.remove(self)
+
+    monkeypatch.setattr(native, "ChimolApp", Viewer)
+    windows = [ChimolHostApp(), ChimolHostApp(), ChimolHostApp()]
+    threads = [threading.Thread(target=window._start) for window in windows]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert together == [1, 1, 1]
+
+
 def test_help_links_resolve():
     text = (PLUGIN / "help.md").read_text(encoding="utf-8")
     import re

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -29,6 +30,9 @@ if TYPE_CHECKING:
     from chimol.hosts.native.app import ChimolApp
 
 HERE = Path(__file__).parent
+
+#: Held while a viewer is made (:meth:`ChimolHostApp._start`).
+_STARTING = threading.Lock()
 
 
 class ChimolHostApp(ImApp):
@@ -111,7 +115,10 @@ class ChimolHostApp(ImApp):
         # ChimolApp builds chimol's viewer, which is never a toolkit widget.
         from chimol.hosts.native.app import ChimolApp
 
-        app = ChimolApp(size=self._chimol_size, backend="offscreen")
+        # One viewer at a time: asking for a GPU adapter on two threads at once ends the process
+        # (wgpu tries OpenGL too, whose context belongs to one thread).
+        with _STARTING:
+            app = ChimolApp(size=self._chimol_size, backend="offscreen")
         frame = None
         if surface is not None:
             # The first frame compiles the render pipelines: pay that here too, not on the UI thread.
