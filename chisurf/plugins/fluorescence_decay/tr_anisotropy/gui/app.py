@@ -355,7 +355,7 @@ class AnisotropyApp(ImApp):
         self.form("corrections")
         im.text_wrapped(
             tr(
-                "g scales every anisotropy: a 10 % error in g is about 10 % in r(t). l1 and l2 compensate the "
+                "An error in g shifts the whole r(t): 10 % too large lowers it by about 0.035. l1 and l2 compensate the "
                 "polarization mixing of a high-aperture objective (zero on a low-NA setup)."
             )
         )

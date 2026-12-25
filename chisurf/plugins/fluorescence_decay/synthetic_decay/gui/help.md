@@ -112,8 +112,8 @@ component, `b` amplitudes summing to the fundamental anisotropy r₀:
 The anisotropy is plotted in its own panel, in both modes (in VM mode the decay
 carries no anisotropy, but the sample's r(t) is still the sample's). With shot
 noise on, the Poisson budget is shared between the channels proportionally, so
-the *pair* is a realistic observation — including the cross-talk between the
-channels' noise.
+the *pair* is a realistic observation: both channels have the counts they would
+have in one measurement, and their noise is independent.
 
 **Save** in VV/VH mode writes a VV/VH file whose footer carries g, l₁, l₂ and
 the mode, so reading it back through the VV/VH reader restores the corrections
