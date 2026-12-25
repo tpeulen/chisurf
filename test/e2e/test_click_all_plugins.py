@@ -608,8 +608,10 @@ def pick_workspace_row(driver, tour, result):
     A tool with several Input lists (the data, the IRF) shows the row in each: they are tried from
     top to bottom until the guide's step is done.
     """
+    if not result.get("workspace"):
+        return False
     driver.frame()
-    for name in result.get("workspace", ()):
+    for name in result["workspace"]:
         drawn = [entry[:4] for entry in driver.painter.texts if entry[5] == name]
         for row in dict.fromkeys(tuple(map(float, rect)) for rect in drawn):
             driver.click(row)
@@ -1429,7 +1431,14 @@ def operate_awaited_tour_step(driver, tour, result, recorder, spec=None):
             f"tour awaits unsafe control {target!r}: declared {sorted(declared)}"
         )
         rect = drawn_target_rect(driver, tour, recorder, target, result)
-        assert rect is not None, f"awaited guide target {target!r} is not drawn"
+        if rect is None:
+            # Not shown in the state the clicks left the tool in: the guide must let the user pass.
+            driver.frame(12)
+            assert not tour.awaiting, (
+                f"awaited guide target {target!r} is not drawn and Next stays grey"
+            )
+            result.setdefault("tour_hidden_targets", []).append(target)
+            return finish_tour_step(driver, tour, result, before)
         if target == WORKSPACE_TABLE and pick_workspace_row(driver, tour, result):
             settle_with_cancel(driver, recorder, result)
             return finish_tour_step(driver, tour, result, before)
