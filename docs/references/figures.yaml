@@ -2352,16 +2352,6 @@ guides/figures/26_ndx_2d_gaussians.png:
   pages:
   - docs/guides/26_2d_peak_fitting.md
 
-guides/figures/27_burst_analysis_pipeline.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/guides_26_36.py::_grab_burst_analysis_pipeline
-  recipe: >-
-    Run the script named in origin (see the function that saves 27_burst_analysis_pipeline.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
-  pages:
-  - docs/guides/27_alex_smfret_workflow.md
-
 guides/figures/29_burst_selection_gmm.png:
   kind: screenshot
   origin: docs/guides/screenshots/guides_26_36.py::_grab_burst_selection_guides
@@ -2469,16 +2459,6 @@ guides/figures/52_send_selection_menu.png:
     renderer) into the state the guide describes and writes the PNG here.
   pages:
   - docs/guides/52_send_bursts_to_analysis.md
-
-guides/figures/53_bva_unchanged.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/guides_39_53.py::_grab_53_bva_unchanged
-  recipe: >-
-    Run the script named in origin (see the function that saves 53_bva_unchanged.png);
-    it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
-    renderer) into the state the guide describes and writes the PNG here.
-  pages:
-  - docs/guides/53_reusing_results.md
 
 guides/figures/57_mfd_fit_window.png:
   kind: screenshot
@@ -2768,24 +2748,6 @@ guides/figures/burst_native_selection_verified.png:
     data that page names, and save the grab as guides/figures/burst_native_selection_verified.png.
   pages:
   - docs/guides/13_burst_identification.md
-
-guides/figures/burst_shared_mle.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/guides_26_36.py::_grab_burst_shared_setup_mle
-  recipe: >-
-    CHISURF_SETTINGS_DIR=$(mktemp -d) python docs/guides/screenshots/run.py guides_26_36
-    _grab_burst_shared_setup_mle (the native Burst Analysis hub on m000/m001.spc, setup green 0/8, red 1/9).
-  pages:
-  - docs/guides/27_alex_smfret_workflow.md
-
-guides/figures/burst_shared_setup.png:
-  kind: screenshot
-  origin: docs/guides/screenshots/guides_26_36.py::_grab_burst_shared_setup_mle
-  recipe: >-
-    CHISURF_SETTINGS_DIR=$(mktemp -d) python docs/guides/screenshots/run.py guides_26_36
-    _grab_burst_shared_setup_mle (the native Burst Analysis hub on m000/m001.spc, setup green 0/8, red 1/9).
-  pages:
-  - docs/guides/27_alex_smfret_workflow.md
 
 guides/figures/bva_native_primary_window.png:
   kind: screenshot
@@ -4636,3 +4598,457 @@ guides/figures/21_data_selection_vv_vh_swapped.png:
   recipe: >-
     The run of 21_burst_mle_shift_rows.png (without SWAP_RED): data_selection_rows_simple.png,
     Data Selection in Simple mode after the calibration of the found references.
+
+guides/figures/117_cleanup.png:
+  caption: >-
+    Clean up on the same run
+  kind: screenshot
+  origin: docs/guides/screenshots/burst_workflow_shot.py::variance
+  pages:
+  - docs/guides/117_burst_sva.md
+  recipe: >-
+    Run `CHISURF_SETTINGS_DIR=$(mktemp -d) python docs/guides/screenshots/burst_workflow_shot.py
+    variance` from the repository root; it drives the emtk window headlessly on the shipped or
+    simulated data named in the page and writes this PNG.
+
+guides/figures/117_sva.png:
+  caption: >-
+    SVA of the ALEX Suite's example (Load example
+  kind: screenshot
+  origin: docs/guides/screenshots/burst_workflow_shot.py::variance
+  pages:
+  - docs/guides/117_burst_sva.md
+  recipe: >-
+    Run `CHISURF_SETTINGS_DIR=$(mktemp -d) python docs/guides/screenshots/burst_workflow_shot.py
+    variance` from the repository root; it drives the emtk window headlessly on the shipped or
+    simulated data named in the page and writes this PNG.
+
+guides/figures/118_h2mm_fold_setting.png:
+  caption: >-
+    H2MM: the setting sits with the other options of the photon time base.
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/118_alternation_fold.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/119_burst_variance_ava.png:
+  caption: >-
+    Anisotropy variance of simulated polarisation-resolved data (static molecules, ρ = 1 ns,
+    2105 bursts)
+  kind: screenshot
+  origin: docs/guides/screenshots/burst_workflow_shot.py::variance
+  pages:
+  - docs/guides/119_burst_variance.md
+  recipe: >-
+    Run `CHISURF_SETTINGS_DIR=$(mktemp -d) python docs/guides/screenshots/burst_workflow_shot.py
+    variance` from the repository root; it drives the emtk window headlessly on the shipped or
+    simulated data named in the page and writes this PNG.
+
+guides/figures/119_burst_variance_bva.png:
+  caption: >-
+    The FRET variance tab on the ALEX Suite's example (491 bursts)
+  kind: screenshot
+  origin: docs/guides/screenshots/burst_workflow_shot.py::variance
+  pages:
+  - docs/guides/119_burst_variance.md
+  recipe: >-
+    Run `CHISURF_SETTINGS_DIR=$(mktemp -d) python docs/guides/screenshots/burst_workflow_shot.py
+    variance` from the repository root; it drives the emtk window headlessly on the shipped or
+    simulated data named in the page and writes this PNG.
+
+guides/figures/119_burst_variance_map.png:
+  caption: >-
+    The combined map of the same run, with 0.2 ms SVA windows
+  kind: screenshot
+  origin: docs/guides/screenshots/burst_workflow_shot.py::variance
+  pages:
+  - docs/guides/119_burst_variance.md
+  recipe: >-
+    Run `CHISURF_SETTINGS_DIR=$(mktemp -d) python docs/guides/screenshots/burst_workflow_shot.py
+    variance` from the repository root; it drives the emtk window headlessly on the shipped or
+    simulated data named in the page and writes this PNG.
+
+guides/figures/120_burst_ids_details.png:
+  caption: >-
+    Double-click on the Burst IDs row
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/120_pda_histograms.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/120_burst_ids_tooltip.png:
+  caption: >-
+    The Datasets workspace after an export from ndX: the burst run countrate_All 0.1500#60 of
+    the simulated µs-ALEX demo container, its Burst IDs folder, and in it the selection Burst
+    IDs
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/120_pda_histograms.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/120_pda_histograms.png:
+  caption: >-
+    The PDA histograms tool opened by ndX's Send selection to → PDA on 120 Burst IDs of a
+    simulated µs-ALEX demo run
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/120_pda_histograms.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/13_data_selection_roles.png:
+  caption: >-
+    Advanced mode, two-colour PIE setup
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/13_burst_identification.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/13_data_selection_roles_simple.png:
+  caption: >-
+    The same in Simple mode
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/13_burst_identification.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/21_background_selection.png:
+  caption: >-
+    Left, simulated
+  kind: plot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/21_lifetime_from_bursts.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/21_burst_fit_steps.png:
+  caption: >-
+    DNA13bp_3, G|G: Fit23 on the summed decay as shipped (χ²ᵣ 27.7
+  kind: plot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/21_lifetime_from_bursts.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/21_burst_mle_decay_strip.png:
+  caption: >-
+    Burst MLE on DNA13bp_3 (RVZMT150, G 1.436 from Rh110), G|G: the weighted residuals in a
+    strip over the decay (one x axis, symmetric about zero, zero a thick line), the Background
+    (fit) at the decay's
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/21_lifetime_from_bursts.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/21_burst_mle_excluded.png:
+  caption: >-
+    After Fit bursts
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/21_lifetime_from_bursts.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/21_burst_mle_irf_auto.png:
+  caption: >-
+    The IRF tab on DNA13bp_3 with Rh110_thick_1.ptu in Data Selection's reference-dye row
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/21_lifetime_from_bursts.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/21_burst_mle_irf_difference.png:
+  caption: >-
+    The same IRF by the exact difference used before (and the tab's former fields)
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/21_lifetime_from_bursts.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/21_burst_mle_irf_tuned.png:
+  caption: >-
+    After IRF tool
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/21_lifetime_from_bursts.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/21_burst_mle_residuals.png:
+  caption: >-
+    Burst MLE on DNA13bp_3 (RVZMT150, G|G, IRF from Rh110, G 1.436 from Data Selection)
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/21_lifetime_from_bursts.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/21_irf_tool_reference_fit.png:
+  caption: >-
+    The IRF tool opened from Burst MLE's IRF tool on Rh110_thick_1
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/21_lifetime_from_bursts.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/21_mle_objectives_simulated.png:
+  caption: >-
+    The four objective choices on simulated bursts (γ and ρ free)
+  kind: plot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/21_lifetime_from_bursts.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/21_mle_reference_before_after.png:
+  caption: >-
+    Fit23 on the reference dyes with the Burst MLE background
+  kind: plot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/21_lifetime_from_bursts.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/21_reference_fit_steps.png:
+  caption: >-
+    Rh110_thick_1 fitted with Fit23 itself, τ 4.00 ns fixed
+  kind: plot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/21_lifetime_from_bursts.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/27_burst_analysis_pipeline.png:
+  caption: >-
+    Step 2 after the search on the ten BH SPC-130 files of a double-labelled DNA sample
+    (burst_selection/tests/data/bh_spc132_sm_dna
+  kind: screenshot
+  origin: docs/guides/screenshots/burst_workflow_shot.py::hub
+  pages:
+  - docs/guides/27_alex_smfret_workflow.md
+  recipe: >-
+    Run `CHISURF_SETTINGS_DIR=$(mktemp -d) python docs/guides/screenshots/burst_workflow_shot.py
+    hub` from the repository root; it drives the emtk window headlessly on the shipped or
+    simulated data named in the page and writes this PNG.
+
+guides/figures/40_agent_busy.png:
+  caption: >-
+    A run in progress with While working
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/40_ai_assistant.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/41_fret_calibration_options.png:
+  caption: >-
+    ndX's FRET calibration options on the cal1 ALEX measurement
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/41_accurate_fret.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/47_ndx_microtime_histogram.png:
+  caption: >-
+    A µs-ALEX measurement converted by the ALEX Suite (005_…_alex.pto, run cusum_All 0.1500#60),
+    the FRET population gated at 0.3 < S < 0.75 (7041 of 23841 bursts) and sent with Send
+    selection to → TCSPC
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/47_ndxplorer_bridges.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/53_burst_mle_unchanged.png:
+  caption: >-
+    Spectroscopy → Single-Molecule → Burst Analysis → 3
+  kind: screenshot
+  origin: docs/guides/screenshots/burst_workflow_shot.py::hub
+  pages:
+  - docs/guides/53_reusing_results.md
+  recipe: >-
+    Run `CHISURF_SETTINGS_DIR=$(mktemp -d) python docs/guides/screenshots/burst_workflow_shot.py
+    hub` from the repository root; it drives the emtk window headlessly on the shipped or
+    simulated data named in the page and writes this PNG.
+
+guides/figures/66_alex_advanced_rail.png:
+  caption: >-
+    Advanced
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/66_alex_suite.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/66_alex_simple_results.png:
+  caption: >-
+    Simple mode on the demo measurement, no input but the file
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/66_alex_suite.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/burst_shared_mle.png:
+  caption: >-
+    Step 3 after 1
+  kind: screenshot
+  origin: docs/guides/screenshots/burst_workflow_shot.py::hub
+  pages:
+  - docs/guides/27_alex_smfret_workflow.md
+  recipe: >-
+    Run `CHISURF_SETTINGS_DIR=$(mktemp -d) python docs/guides/screenshots/burst_workflow_shot.py
+    hub` from the repository root; it drives the emtk window headlessly on the shipped or
+    simulated data named in the page and writes this PNG.
+
+guides/figures/burst_shared_setup.png:
+  caption: >-
+    Step 0 of the same analysis
+  kind: screenshot
+  origin: docs/guides/screenshots/burst_workflow_shot.py::hub
+  pages:
+  - docs/guides/27_alex_smfret_workflow.md
+  recipe: >-
+    Run `CHISURF_SETTINGS_DIR=$(mktemp -d) python docs/guides/screenshots/burst_workflow_shot.py
+    hub` from the repository root; it drives the emtk window headlessly on the shipped or
+    simulated data named in the page and writes this PNG.
+
+guides/figures/irf_estimation_advanced_from_mle.png:
+  caption: >-
+    Advanced, opened from Burst MLE: the dye's lifetime and rotation (0
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/irf_estimation.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/irf_estimation_reference_from_mle.png:
+  caption: >-
+    Opened from Burst MLE (DNA13bp_3, G|G)
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/irf_estimation.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/irf_estimator_wres.png:
+  caption: >-
+    Rh110 handed over from Burst MLE (G|G, VV then VH on one time axis)
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/irf_estimation.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/lut_reference_decay.png:
+  caption: >-
+    A simulated Rh110 decay with random ±5 % code widths, every 16th code missing, a slow trend
+    and a TAC end that widens by 60 % (the raw decay curves up)
+  kind: plot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/37_tttr_microtime_lut.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
+
+guides/figures/ndxplorer_background_parameters.png:
+  caption: >-
+    The Parameters tab on DNA13bp_3 (RVZMT150, no buffer measurement)
+  kind: screenshot
+  origin: headless capture without a kept script
+  pages:
+  - docs/guides/46_ndxplorer.md
+  recipe: >-
+    No script was kept for this image. The caption on the page names the data, the settings and
+    the state of the window; open the tool on them and capture it with
+    docs/guides/screenshots/emtk_shot.py to retake it.
