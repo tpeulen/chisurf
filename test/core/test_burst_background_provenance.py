@@ -54,27 +54,39 @@ def _run_objects(path, detectors):
         return objects
 
 
+def _artifact_ids(path, detectors):
+    """The lasting identity of each output; the object number changes when it is written last."""
+    with Measurement.open(path.with_suffix(".pto")) as measurement:
+        return {
+            obj.name: measurement.tag(obj.uid, "_mmfdb_artifact.artifact_id")
+            for obj, _ in _run_objects(path, detectors)
+        }
+
+
 def test_revisited_settings_keep_exact_parent_and_repeat_identity(measured):
-    """A → B → A cannot attach B's rate estimate to A's histogram."""
+    """A → B → A cannot attach B's rate estimate to A's histogram, and A is the newest again."""
     detectors = _detectors()
     model = _model(measured, detectors)
     model.estimate()
-    initial = {obj.name: obj.uid for obj, _ in _run_objects(measured, detectors)}
+    initial = _artifact_ids(measured, detectors)
     assert len(initial) == 2
     detectors["green"]["micro_time_ranges"] = [[0, 2048]]
     model.estimate()
-    gated = {obj.name: obj.uid for obj, _ in _run_objects(measured, detectors)}
+    gated = _artifact_ids(measured, detectors)
     assert initial["background"] != gated["background"]
     detectors["green"]["micro_time_ranges"] = [[0, 4095]]
     model.estimate()
     repeated = _run_objects(measured, detectors)
-    assert {obj.name: obj.uid for obj, _ in repeated} == initial
+    assert _artifact_ids(measured, detectors) == initial
+    uids = {obj.name: obj.uid for obj, _ in repeated}
     histogram = next(p for obj, p in repeated if obj.name.startswith("background histogram"))
-    assert histogram["parents"] == [initial["background"]]
+    assert histogram["parents"] == [uids["background"]]
     with Measurement.open(measured.with_suffix(".pto")) as measurement:
-        assert measurement.parents(initial["background"]) == measurement.instrument_uids
+        for name, uid in uids.items():
+            assert [o.uid for o in measurement.artifacts() if o.name == name][-1] == uid
+        assert measurement.parents(uids["background"]) == measurement.instrument_uids
         np.testing.assert_array_equal(
-            numeric_column(measurement.get_store(initial["background histogram green"]), "Counts"),
+            numeric_column(measurement.get_store(uids["background histogram green"]), "Counts"),
             model.diagnostics[str(measured)]["green"].counts,
         )
 
