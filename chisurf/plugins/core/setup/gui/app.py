@@ -683,6 +683,7 @@ class UnifiedSettingsApp(ImApp):
                     panel.key,
                     entry_icon(panel, panel.plugin, panel.entry),
                     height=26,
+                    tooltip=panel.description or "",
                 ):
                     self.choose(panel.key)
                 self.item_rects["dest_" + panel.key] = im.get_item_rect()

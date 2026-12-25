@@ -231,6 +231,7 @@ def draw_alignment(app, model, box) -> None:
     im.same_line()
     if im.button(tr("Clear") + "  [C]##align_clear"):
         model.clear_alignment_pins()
+    im.set_item_tooltip(tr("Forget the pinned means (C)."))
     im.same_line()
     if im.button((tr("Log") if model.alignment_log else tr("Lin")) + "  [L]##align_log"):
         model.alignment_log = not model.alignment_log
@@ -256,6 +257,7 @@ def draw_alignment(app, model, box) -> None:
     im.same_line()
     if im.button(tr("Close") + "  [Esc]##align_close"):
         model.close_alignment()
+    im.set_item_tooltip(tr("Back to the Record window (Esc)."))
     rects["align_close"] = im.get_item_rect()
 
     rates = model.alignment_rates()
@@ -273,6 +275,7 @@ def draw_alignment(app, model, box) -> None:
             f"{marker}{name}##align_row_{name}", name == chosen, size=(200.0 * big / 2, 0)
         ):
             model.alignment_sound_channel = name
+        im.set_item_tooltip(tr("The alignment sound follows this detector's rate."))
         im.same_line(spacing=12.0)
         im.text(f"{_rate(now):>12}")
         im.same_line(spacing=24.0)

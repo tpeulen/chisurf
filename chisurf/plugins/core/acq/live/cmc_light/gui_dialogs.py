@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 
 from emtk import im, style
+from emtk.i18n import tr
 
 from chisurf.plugins.emtk_layout import action_button
 
@@ -105,16 +106,16 @@ class FileDialog:
 
     def draw(self, w, h):
         result = None
-        im.text("folder:")
+        im.text(tr("folder:"))
         im.same_line()
         im.text_disabled(self.dir)
-        if im.small_button("up"):
+        if im.small_button(tr("up")):
             self.dir = os.path.dirname(self.dir) or self.dir
         im.same_line()
-        if im.small_button("home"):
+        if im.small_button(tr("home")):
             self.dir = os.path.expanduser("~")
         im.same_line()
-        if im.small_button("cmc-light folder"):
+        if im.small_button(tr("cmc-light folder")):
             os.makedirs(SETTINGS_DIR, exist_ok=True)
             self.dir = SETTINGS_DIR
         im.separator()
@@ -135,15 +136,15 @@ class FileDialog:
                 else:
                     self.filename = name
         if pages > 1:
-            if im.small_button("< prev") and self.page > 0:
+            if im.small_button(tr("< prev")) and self.page > 0:
                 self.page -= 1
             im.same_line()
             im.text_disabled("page %d / %d" % (self.page + 1, pages))
             im.same_line()
-            if im.small_button("next >") and self.page < pages - 1:
+            if im.small_button(tr("next >")) and self.page < pages - 1:
                 self.page += 1
         im.separator()
-        im.text("file name:")
+        im.text(tr("file name:"))
         im.same_line()
         im.set_next_item_width(360)
         _, name, entered = im.input_text("##fname", self.filename, "name" + self.ext) + (False,)
@@ -168,19 +169,21 @@ class FileDialog:
 # --------------------------------------------------------------------------- #
 def draw_about(w, h, identity, version):
     """Returns False when closed."""
-    im.text("cmc-light - ALEX laser source control")
+    im.text(tr("cmc-light - ALEX laser source control"))
     im.text_disabled("GUI version %s, drawn with emtk" % version)
     im.separator()
     im.text_wrapped(
-        "Three TTL-modulated lasers driven by an ESP8266 running the cmc-light "
-        "SCPI firmware. The computer either switches the lasers live, or uploads "
-        "an excitation sequence (e.g. ALEX for smFRET) that the microcontroller "
-        "plays with microsecond timing."
+        tr(
+            "Three TTL-modulated lasers driven by an ESP8266 running the cmc-light "
+            "SCPI firmware. The computer either switches the lasers live, or uploads "
+            "an excitation sequence (e.g. ALEX for smFRET) that the microcontroller "
+            "plays with microsecond timing."
+        )
     )
     im.separator()
     im.text("instrument: %s" % (identity or "not connected"))
-    im.text_disabled("SCPI over USB serial (115200) or WiFi (TCP 5025, cmc-light.local)")
-    im.text_disabled("command reference: docs/SCPI.md")
+    im.text_disabled(tr("SCPI over USB serial (115200) or WiFi (TCP 5025, cmc-light.local)"))
+    im.text_disabled(tr("command reference: docs/SCPI.md"))
     keep = not action_button("close", size=(90, 0))
     return keep
 
@@ -222,10 +225,10 @@ class HelpViewer:
         if im.radio_button("markdown source##helpsrc", self.mode == 1):
             self.mode = 1
         im.same_line()
-        if im.small_button("page up"):
+        if im.small_button(tr("page up")):
             self.scroll_pages(-1)
         im.same_line()
-        if im.small_button("page down"):
+        if im.small_button(tr("page down")):
             self.scroll_pages(1)
         im.same_line()
         keep = not action_button("close")
@@ -318,7 +321,7 @@ class Tutorial:
         im.text_wrapped(text)
         im.spacing()
         keep = True
-        if im.button("Back", (80, 0)) and self.step > 0:
+        if im.button(tr("Back"), (80, 0)) and self.step > 0:
             self.step -= 1
         im.same_line()
         last = self.step == len(TUTORIAL) - 1

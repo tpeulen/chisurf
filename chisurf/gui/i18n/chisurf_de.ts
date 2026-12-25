@@ -75329,7 +75329,7 @@ fortgesetzt werden.
         </message>
         <message>
             <source>On</source>
-            <translation type="unfinished" />
+            <translation>Ein</translation>
         </message>
         <message>
             <source>On disk only (no project open).</source>
@@ -81788,7 +81788,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Override</source>
-            <translation type="unfinished" />
+            <translation>Übergehen</translation>
         </message>
         <message>
             <source>PDA histograms</source>
@@ -83742,7 +83742,7 @@ excitation (absorption) {ex:g} nm, emission {em:g} nm</source>
         </message>
         <message>
             <source>on</source>
-            <translation type="unfinished" />
+            <translation>an</translation>
         </message>
         <message>
             <source>orange</source>
@@ -84277,6 +84277,462 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>Yellow</source>
             <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The wavelength of the laser head in this slot.</source>
+            <translation>Die Wellenlänge des Laserkopfs in diesem Steckplatz.</translation>
+        </message>
+        <message>
+            <source>The five steps of the alignment: a tick is done, a cross failed, the arrow is running.</source>
+            <translation>Die fünf Schritte der Justierung: Haken erledigt, Kreuz fehlgeschlagen, Pfeil läuft.</translation>
+        </message>
+        <message>
+            <source>What to do now.</source>
+            <translation>Was jetzt zu tun ist.</translation>
+        </message>
+        <message>
+            <source>The signal while a knob is turned, in percent of the best seen, with the best marked.</source>
+            <translation>Das Signal, während ein Knopf gedreht wird, in Prozent des besten gesehenen; das beste ist markiert.</translation>
+        </message>
+        <message>
+            <source>The last messages of the procedure.</source>
+            <translation>Die letzten Meldungen des Ablaufs.</translation>
+        </message>
+        <message>
+            <source>Connect a laser to see its heads.</source>
+            <translation>Einen Laser verbinden, um seine Köpfe zu sehen.</translation>
+        </message>
+        <message>
+            <source>⚠ COUNT RATE TOO HIGH (&gt; 1 MHz/ch) — Excitation shutter closed to protect detectors.</source>
+            <translation>⚠ ZÄHLRATE ZU HOCH (&gt; 1 MHz/Kanal) — Anregungsshutter zum Schutz der Detektoren geschlossen.</translation>
+        </message>
+        <message>
+            <source>Click to override 1 MHz protection and reopen excitation shutter.</source>
+            <translation>Klicken, um den 1-MHz-Schutz zu übergehen und den Anregungsshutter wieder zu öffnen.</translation>
+        </message>
+        <message>
+            <source>Override protection</source>
+            <translation>Schutz übergehen</translation>
+        </message>
+        <message>
+            <source>Enter keeps the name; empty takes the laser's own name again.</source>
+            <translation>Enter behält den Namen; leer nimmt wieder den eigenen Namen des Lasers.</translation>
+        </message>
+        <message>
+            <source>Double-click to rename this laser.</source>
+            <translation>Doppelklick, um diesen Laser umzubenennen.</translation>
+        </message>
+        <message>
+            <source>Per-head optical switch. On uses this head’s entered calibrated target (uncalibrated: its drive); Off stops the head and keeps its power for the next On. Global Laser off remains available while recording.</source>
+            <translation>Optischer Schalter dieses Kopfs. Ein stellt sein eingetragenes kalibriertes Ziel ein (unkalibriert: seine Ansteuerung); Aus stoppt den Kopf und behält seine Leistung für das nächste Ein. Das globale Laser aus bleibt während der Aufnahme verfügbar.</translation>
+        </message>
+        <message>
+            <source>Checked: pulsed. Unchecked: CW. Switching blocks emission; previous timing calibrations cannot be reused at a different pulse mode.</source>
+            <translation>Angekreuzt: gepulst. Nicht angekreuzt: CW. Das Umschalten sperrt die Emission; frühere Zeitkalibrierungen gelten in einem anderen Pulsmodus nicht.</translation>
+        </message>
+        <message>
+            <source>Calibrate</source>
+            <translation>Kalibrieren</translation>
+        </message>
+        <message>
+            <source>Open the manual average-power calibration panel for this laser.</source>
+            <translation>Das Panel zur manuellen Kalibrierung der mittleren Leistung dieses Lasers öffnen.</translation>
+        </message>
+        <message>
+            <source>Full pwr</source>
+            <translation>Volle Leistung</translation>
+        </message>
+        <message>
+            <source>Set laser to maximum power (1000 µW / 1 mW when calibrated, or 100% drive). Changing power may change pulse shape and invalidate timing calibrations.</source>
+            <translation>Den Laser auf maximale Leistung stellen (1000 µW / 1 mW, wenn kalibriert, sonst 100 % Ansteuerung). Eine andere Leistung kann die Pulsform ändern und Zeitkalibrierungen ungültig machen.</translation>
+        </message>
+        <message>
+            <source>Drag and release, or Ctrl-click and press Enter. Automatically turns other heads off and tunes this head using fresh diode readings. Changing power may change pulse shape and invalidate timing calibrations.</source>
+            <translation>Ziehen und loslassen, oder Strg-Klick und Enter. Schaltet die anderen Köpfe automatisch aus und regelt diesen Kopf mit frischen Diodenwerten. Eine andere Leistung kann die Pulsform ändern und Zeitkalibrierungen ungültig machen.</translation>
+        </message>
+        <message>
+            <source>No valid µW calibration: raw drive percentage. Editing the drive does not enable emission. Calibrate this head to use measured µW.</source>
+            <translation>Keine gültige µW-Kalibrierung: rohe Ansteuerung in Prozent. Das Ändern der Ansteuerung schaltet die Emission nicht ein. Für gemessene µW diesen Kopf kalibrieren.</translation>
+        </message>
+        <message>
+            <source>Load takes the settings from here: {address}</source>
+            <translation>Laden nimmt die Einstellungen von hier: {address}</translation>
+        </message>
+        <message>
+            <source>The calibration points: the diode value and the power measured at the objective.</source>
+            <translation>Die Kalibrierpunkte: der Diodenwert und die am Objektiv gemessene Leistung.</translation>
+        </message>
+        <message>
+            <source>Double-click to edit this point; right-click to edit or delete it.</source>
+            <translation>Doppelklick, um diesen Punkt zu bearbeiten; Rechtsklick, um ihn zu bearbeiten oder zu löschen.</translation>
+        </message>
+        <message>
+            <source>The two detectors correlated</source>
+            <translation>Die beiden korrelierten Detektoren</translation>
+        </message>
+        <message>
+            <source>The detector or the sum the rate is of</source>
+            <translation>Der Detektor oder die Summe, zu der die Rate gehört</translation>
+        </message>
+        <message>
+            <source>Forget the pinned means (C).</source>
+            <translation>Die gemerkten Mittelwerte vergessen (C).</translation>
+        </message>
+        <message>
+            <source>Back to the Record window (Esc).</source>
+            <translation>Zurück zum Aufnahmefenster (Esc).</translation>
+        </message>
+        <message>
+            <source>The alignment sound follows this detector's rate.</source>
+            <translation>Der Justierton folgt der Rate dieses Detektors.</translation>
+        </message>
+        <message>
+            <source>The reference dye; its diffusion coefficient at the temperature below sizes the focus.</source>
+            <translation>Der Referenzfarbstoff; sein Diffusionskoeffizient bei der Temperatur unten ergibt die Fokusgröße.</translation>
+        </message>
+        <message>
+            <source>Diffusion time of the reference dye from its FCS fit; with D(T) it gives waist and volume.</source>
+            <translation>Diffusionszeit des Referenzfarbstoffs aus seinem FCS-Fit; mit D(T) ergibt sie Taille und Volumen.</translation>
+        </message>
+        <message>
+            <source>Counts per molecule in the bright state, from the FCS fit.</source>
+            <translation>Counts pro Molekül im hellen Zustand, aus dem FCS-Fit.</translation>
+        </message>
+        <message>
+            <source>Counts per molecule averaged over all molecules, dark ones included.</source>
+            <translation>Counts pro Molekül, gemittelt über alle Moleküle, auch die dunklen.</translation>
+        </message>
+        <message>
+            <source>Fluorescence lifetime of the reference dye; empty: 4 ns.</source>
+            <translation>Fluoreszenzlebensdauer des Referenzfarbstoffs; leer: 4 ns.</translation>
+        </message>
+        <message>
+            <source>Excitation wavelength of this reference; empty: 488 nm.</source>
+            <translation>Anregungswellenlänge dieser Referenz; leer: 488 nm.</translation>
+        </message>
+        <message>
+            <source>nm  Pwr:</source>
+            <translation>nm  Leist.:</translation>
+        </message>
+        <message>
+            <source>Excitation power of this reference; empty: 5 µW.</source>
+            <translation>Anregungsleistung dieser Referenz; leer: 5 µW.</translation>
+        </message>
+        <message>
+            <source>µW</source>
+            <translation>µW</translation>
+        </message>
+        <message>
+            <source>Name of the optical configuration, kept with the reference; empty: confocal.</source>
+            <translation>Name der optischen Konfiguration, wird mit der Referenz gespeichert; leer: confocal.</translation>
+        </message>
+        <message>
+            <source>Name of the detector, kept with the reference; empty: det0.</source>
+            <translation>Name des Detektors, wird mit der Referenz gespeichert; leer: det0.</translation>
+        </message>
+        <message>
+            <source>Remove the dashed lines of the pinned means.</source>
+            <translation>Die gestrichelten Linien der gemerkten Mittelwerte entfernen.</translation>
+        </message>
+        <message>
+            <source>⚠ &gt;1 MHz/ch: Shutter closed</source>
+            <translation>⚠ &gt;1 MHz/Kanal: Shutter geschlossen</translation>
+        </message>
+        <message>
+            <source>Colour the counts linearly or by their logarithm.</source>
+            <translation>Die Counts linear oder nach ihrem Logarithmus einfärben.</translation>
+        </message>
+        <message>
+            <source>Colours of the two-dimensional histogram.</source>
+            <translation>Farben des zweidimensionalen Histogramms.</translation>
+        </message>
+        <message>
+            <source>G from the present VV and VH rates and the assumed anisotropy of the reference.</source>
+            <translation>G aus den aktuellen VV- und VH-Raten und der angenommenen Anisotropie der Referenz.</translation>
+        </message>
+        <message>
+            <source>Linear</source>
+            <translation>Linear</translation>
+        </message>
+        <message>
+            <source>Back to the preparation of this reference measurement.</source>
+            <translation>Zurück zur Vorbereitung dieser Referenzmessung.</translation>
+        </message>
+        <message>
+            <source>per laser</source>
+            <translation>pro Laser</translation>
+        </message>
+        <message>
+            <source>test diode</source>
+            <translation>Diode testen</translation>
+        </message>
+        <message>
+            <source>calibrate...</source>
+            <translation>kalibrieren...</translation>
+        </message>
+        <message>
+            <source>ALEX preset: each laser in turn, a dark gap after each</source>
+            <translation>ALEX-Vorlage: ein Laser nach dem anderen, nach jedem eine Dunkelpause</translation>
+        </message>
+        <message>
+            <source>gapless preset: lasers back to back, each its own window</source>
+            <translation>lückenlose Vorlage: Laser direkt nacheinander, jeder mit eigenem Fenster</translation>
+        </message>
+        <message>
+            <source>open Sequence table</source>
+            <translation>Sequenztabelle öffnen</translation>
+        </message>
+        <message>
+            <source>to text</source>
+            <translation>als Text</translation>
+        </message>
+        <message>
+            <source>insert row</source>
+            <translation>Zeile einfügen</translation>
+        </message>
+        <message>
+            <source>delete row</source>
+            <translation>Zeile löschen</translation>
+        </message>
+        <message>
+            <source>duplicate</source>
+            <translation>duplizieren</translation>
+        </message>
+        <message>
+            <source>up</source>
+            <translation>nach oben</translation>
+        </message>
+        <message>
+            <source>down</source>
+            <translation>nach unten</translation>
+        </message>
+        <message>
+            <source>paste</source>
+            <translation>einfügen</translation>
+        </message>
+        <message>
+            <source>load CSV...</source>
+            <translation>CSV laden...</translation>
+        </message>
+        <message>
+            <source>save CSV...</source>
+            <translation>CSV speichern...</translation>
+        </message>
+        <message>
+            <source>ALEX to table</source>
+            <translation>ALEX in die Tabelle</translation>
+        </message>
+        <message>
+            <source>gapless to table</source>
+            <translation>lückenlos in die Tabelle</translation>
+        </message>
+        <message>
+            <source>apply text</source>
+            <translation>Text anwenden</translation>
+        </message>
+        <message>
+            <source>ON</source>
+            <translation>EIN</translation>
+        </message>
+        <message>
+            <source>OFF</source>
+            <translation>AUS</translation>
+        </message>
+        <message>
+            <source>scanning serial ports for *IDN? ...</source>
+            <translation>serielle Schnittstellen werden nach *IDN? durchsucht ...</translation>
+        </message>
+        <message>
+            <source>not connected</source>
+            <translation>nicht verbunden</translation>
+        </message>
+        <message>
+            <source>start</source>
+            <translation>starten</translation>
+        </message>
+        <message>
+            <source>forget this laser</source>
+            <translation>diesen Laser vergessen</translation>
+        </message>
+        <message>
+            <source>record</source>
+            <translation>aufnehmen</translation>
+        </message>
+        <message>
+            <source>cmc-light - ALEX laser source control</source>
+            <translation>cmc-light - Steuerung der ALEX-Laserquelle</translation>
+        </message>
+        <message>
+            <source>Three TTL-modulated lasers driven by an ESP8266 running the cmc-light SCPI firmware. The computer either switches the lasers live, or uploads an excitation sequence (e.g. ALEX for smFRET) that the microcontroller plays with microsecond timing.</source>
+            <translation>Drei TTL-modulierte Laser, angesteuert von einem ESP8266 mit der SCPI-Firmware cmc-light. Der Computer schaltet die Laser entweder direkt oder lädt eine Anregungssequenz hoch (z. B. ALEX für smFRET), die der Mikrocontroller mit Mikrosekundengenauigkeit abspielt.</translation>
+        </message>
+        <message>
+            <source>SCPI over USB serial (115200) or WiFi (TCP 5025, cmc-light.local)</source>
+            <translation>SCPI über USB seriell (115200) oder WLAN (TCP 5025, cmc-light.local)</translation>
+        </message>
+        <message>
+            <source>command reference: docs/SCPI.md</source>
+            <translation>Befehlsreferenz: docs/SCPI.md</translation>
+        </message>
+        <message>
+            <source>folder:</source>
+            <translation>Ordner:</translation>
+        </message>
+        <message>
+            <source>home</source>
+            <translation>Startordner</translation>
+        </message>
+        <message>
+            <source>cmc-light folder</source>
+            <translation>cmc-light-Ordner</translation>
+        </message>
+        <message>
+            <source>file name:</source>
+            <translation>Dateiname:</translation>
+        </message>
+        <message>
+            <source>page up</source>
+            <translation>Seite zurück</translation>
+        </message>
+        <message>
+            <source>page down</source>
+            <translation>Seite weiter</translation>
+        </message>
+        <message>
+            <source>&lt; prev</source>
+            <translation>&lt; zurück</translation>
+        </message>
+        <message>
+            <source>next &gt;</source>
+            <translation>weiter &gt;</translation>
+        </message>
+        <message>
+            <source>auto range (exposure x gain)</source>
+            <translation>Bereich automatisch (Belichtung x Verstärkung)</translation>
+        </message>
+        <message>
+            <source>setup / calibration...</source>
+            <translation>Aufbau / Kalibrierung...</translation>
+        </message>
+        <message>
+            <source>corrections...</source>
+            <translation>Korrekturen...</translation>
+        </message>
+        <message>
+            <source>take dark frame</source>
+            <translation>Dunkelbild aufnehmen</translation>
+        </message>
+        <message>
+            <source>spot photometry (local background around the spot)</source>
+            <translation>Punktphotometrie (lokaler Untergrund um den Punkt)</translation>
+        </message>
+        <message>
+            <source>1 response</source>
+            <translation>1 Antwort</translation>
+        </message>
+        <message>
+            <source>2 gain</source>
+            <translation>2 Verstärkung</translation>
+        </message>
+        <message>
+            <source>laser pulse response</source>
+            <translation>Pulsantwort der Laser</translation>
+        </message>
+        <message>
+            <source>measure with the lasers off</source>
+            <translation>mit ausgeschalteten Lasern messen</translation>
+        </message>
+        <message>
+            <source>auto: measure with each laser</source>
+            <translation>automatisch: mit jedem Laser messen</translation>
+        </message>
+        <message>
+            <source>Profile each laser</source>
+            <translation>Jeden Laser profilieren</translation>
+        </message>
+        <message>
+            <source>The detector setup the curves were recorded with: which channel is which detector.</source>
+            <translation>Das Detektor-Setup, mit dem die Kurven aufgenommen wurden: welcher Kanal welcher Detektor ist.</translation>
+        </message>
+        <message>
+            <source>How the files hold their curves.</source>
+            <translation>Wie die Dateien ihre Kurven enthalten.</translation>
+        </message>
+        <message>
+            <source>Read the file with these settings (Enter).</source>
+            <translation>Die Datei mit diesen Einstellungen lesen (Enter).</translation>
+        </message>
+        <message>
+            <source>Leave this file out and go to the next one.</source>
+            <translation>Diese Datei auslassen und zur nächsten gehen.</translation>
+        </message>
+        <message>
+            <source>Skip all</source>
+            <translation>Alle überspringen</translation>
+        </message>
+        <message>
+            <source>Leave out this file and all that are waiting.</source>
+            <translation>Diese und alle wartenden Dateien auslassen.</translation>
+        </message>
+        <message>
+            <source>Setup channels…</source>
+            <translation>Setup-Kanäle…</translation>
+        </message>
+        <message>
+            <source>Import the curves by the setup channel each was recorded on.</source>
+            <translation>Die Kurven nach dem Setup-Kanal importieren, auf dem sie aufgenommen wurden.</translation>
+        </message>
+        <message>
+            <source>Save in project</source>
+            <translation>Im Projekt speichern</translation>
+        </message>
+        <message>
+            <source>Store the edited table in the measurement's container, beside the original.</source>
+            <translation>Die bearbeitete Tabelle im Container der Messung ablegen, neben dem Original.</translation>
+        </message>
+        <message>
+            <source>Save edited copy…</source>
+            <translation>Bearbeitete Kopie speichern…</translation>
+        </message>
+        <message>
+            <source>Write the edited table to a CSV file; the original stays as it is.</source>
+            <translation>Die bearbeitete Tabelle in eine CSV-Datei schreiben; das Original bleibt, wie es ist.</translation>
+        </message>
+        <message>
+            <source>The parameter table could not be read back</source>
+            <translation>Die Parametertabelle konnte nicht zurückgelesen werden</translation>
+        </message>
+        <message>
+            <source>The derived columns could not be computed; they still hold the earlier constants</source>
+            <translation>Die abgeleiteten Spalten konnten nicht berechnet werden; sie enthalten noch die früheren Konstanten</translation>
+        </message>
+        <message>
+            <source>The ndX window could not be updated</source>
+            <translation>Das ndX-Fenster konnte nicht aktualisiert werden</translation>
+        </message>
+        <message>
+            <source>The open ndX windows could not be listed</source>
+            <translation>Die offenen ndX-Fenster konnten nicht aufgelistet werden</translation>
+        </message>
+        <message>
+            <source>The contents of the measurement could not be listed</source>
+            <translation>Der Inhalt der Messung konnte nicht aufgelistet werden</translation>
+        </message>
+        <message>
+            <source>A stored calibration could not be read; an earlier one is used</source>
+            <translation>Eine gespeicherte Kalibrierung konnte nicht gelesen werden; eine frühere wird verwendet</translation>
+        </message>
+        <message>
+            <source>The stored calibration could not be read</source>
+            <translation>Die gespeicherte Kalibrierung konnte nicht gelesen werden</translation>
+        </message>
+        <message>
+            <source>The window cannot remember which parameters were restored</source>
+            <translation>Das Fenster kann sich nicht merken, welche Parameter wiederhergestellt wurden</translation>
+        </message>
+        <message>
+            <source>Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.pto when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk.</source>
+            <translation>Eigene PTU-Datei (Standard): Die Photonen bleiben als .ptu-Datei auf der Festplatte, das Projekt speichert Pfad und Prüfsumme -- die Aufnahme übersteht eine beschädigte Projektdatei, und das Archiv übernimmt sie. Einbetten: Beim Stopp der Messung wird eine Kopie in das .cs.pto des Projekts geschrieben. Während der Messung wird neben dem Projekt geschrieben, sodass die Photonen einen Absturz überstehen.</translation>
         </message>
     </context>
     <context>

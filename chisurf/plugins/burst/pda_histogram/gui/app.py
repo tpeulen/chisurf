@@ -22,6 +22,8 @@ import queue
 import threading
 from typing import Any
 
+from emtk.i18n import tr
+
 from chisurf.emtk.reader_settings import ReaderSettingsApp
 
 _log = logging.getLogger(__name__)
@@ -266,7 +268,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         """The *Bursts* chooser: whole streams, or the burst processing recorded for them."""
         from emtk import im
 
-        im.text("Bursts")
+        im.text(tr("Bursts"))
         im.same_line()
         changed, index = im.combo("##bursts", self.choice, self.bursts_options)
         tooltip = (

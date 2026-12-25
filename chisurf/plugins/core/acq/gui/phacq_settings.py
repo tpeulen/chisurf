@@ -620,6 +620,9 @@ class SettingsPanel:
                     m.settings_address = addr
                     if hasattr(m, "settings_chosen"):
                         m.settings_chosen()
+                im.set_item_tooltip(
+                    tr("Load takes the settings from here: {address}").format(address=addr)
+                )
                 if is_sel:
                     im.set_item_default_focus()
             im.end_combo()

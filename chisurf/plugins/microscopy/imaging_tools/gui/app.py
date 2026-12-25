@@ -675,7 +675,11 @@ class ImagingToolsApp(ImApp):
         if opened and self.rail.folded:
             for entry in self.entries:
                 if self.rail.item(
-                    label(entry.label), self.selected == entry.id, entry.id, entry.icon
+                    label(entry.label),
+                    self.selected == entry.id,
+                    entry.id,
+                    entry.icon,
+                    tooltip=label(entry.description) if entry.description else "",
                 ):
                     self.goto_role(entry.id)
                 self.item_rects["entry:" + entry.id] = im.get_item_rect()
