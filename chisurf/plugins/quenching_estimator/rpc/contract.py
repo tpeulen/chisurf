@@ -170,7 +170,7 @@ def contract_descriptor() -> dict[str, Any]:
         "quest_version": manifest.get("version"),
         "transport": {
             "rpc": "JSON-RPC over ChiSurf ServiceDispatcher/ZMQ",
-            "cli": "quest",
+            "cli": "csc quest",
             "api": "chisurf.plugins.quenching_estimator.api.local",
         },
         "methods": methods,

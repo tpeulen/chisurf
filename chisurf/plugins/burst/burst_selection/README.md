@@ -30,8 +30,8 @@ usage. The contract is implemented in `api/contract.py` and documented in
 Integration surfaces:
 
 - Python API: `chisurf.plugins.burst.burst_selection.api`
-- CLI: `chisurf burst-selection`
-- Contract discovery: `chisurf burst-selection contract`
+- CLI: `csc burst-selection`
+- Contract discovery: `csc burst-selection contract`
 - Canonical RPC methods:
   - `burst_selection.jobs.analyze_files`
   - `burst_selection.results.inspect_bur`

@@ -78576,6 +78576,14 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <source>Keep the photons this filter rejects instead. The channel, micro-time and dMT selections still apply.</source>
             <translation>Stattdessen die Photonen behalten, die dieser Filter verwirft. Die Auswahl nach Kanal, Mikrozeit und dMT gilt weiterhin.</translation>
         </message>
+        <message>
+            <source>N exchanging states with Gaussian distances (R, s) and a free n×n rate scheme k_ij (state i to j, Hz). Nothing about the scheme is baked in: fix the rates you do not want (a linear chain is the cycle with k13 and k31 at zero), free the ones you do, link rates that share a value. The observation time comes from the dataset — it is how the data was segmented, not a setting — so the rates are absolute and a global fit over several time-bin widths shares them.</source>
+            <translation>N austauschende Zustände mit gaußschen Abständen (R, s) und einem freien n×n-Ratenschema k_ij (Zustand i nach j, Hz). Am Schema ist nichts fest vorgegeben: Fixieren Sie die Raten, die Sie nicht wollen (eine lineare Kette ist der Zyklus mit k13 und k31 auf null), geben Sie die frei, die Sie wollen, und verknüpfen Sie Raten, die denselben Wert haben. Die Beobachtungszeit stammt aus dem Datensatz — sie ergibt sich daraus, wie die Daten segmentiert wurden, und ist keine Einstellung — daher sind die Raten absolut und ein globaler Fit über mehrere Zeitfensterbreiten teilt sie sich.</translation>
+        </message>
+        <message>
+            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population. Every entry is a fitting parameter: zero the transitions the scheme does not have, free the ones it does, link rates that share a value. All zero means no scheme. Rates are absolute — T_window must match how the data was segmented.</source>
+            <translation>Ratenschema k_ij (Zustand i nach j, Hz), ein Zustand je Abstandspopulation. Jeder Eintrag ist ein Fitparameter: Setzen Sie die Übergänge, die das Schema nicht hat, auf null, geben Sie die vorhandenen frei und verknüpfen Sie Raten, die denselben Wert haben. Alle null bedeutet kein Schema. Die Raten sind absolut — T_window muss dazu passen, wie die Daten segmentiert wurden.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

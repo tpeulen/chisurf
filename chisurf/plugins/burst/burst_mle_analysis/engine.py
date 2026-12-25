@@ -1447,11 +1447,11 @@ class MleSession:
         """The model each detector starts with, from its role in the setup.
 
         The donor (``G|G``) is ``photonmle`` (polarisation-resolved when it has a parallel and a
-        perpendicular channel), and so is the acceptor under its own laser (``R|R``). The
-        FRET-sensitised acceptor (``R|G``) sees a rise from the donor, then the acceptor's decay --
-        where a deconvolution with the IRF does not apply: the tail fit. A detector whose name
-        carries no role is judged by its place: the first is the donor, one gated on a later PIE
-        window ``photonmle``, any other the tail fit.
+        perpendicular channel). The FRET-sensitised acceptor (``R|G``) sees a rise from the donor,
+        then the acceptor's decay -- where a deconvolution with the IRF does not apply: the tail
+        fit. The acceptor under its own laser (``R|R``) starts with the tail fit too. A detector
+        whose name carries no role is judged by its place: the first is the donor, one gated on a
+        later PIE window ``photonmle``, any other the tail fit.
         """
         from chisurf.core.fluorescence.detector_names import role
 

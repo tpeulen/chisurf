@@ -80,6 +80,10 @@
 
 ### Fixed
 
+- The contracts of the plugins name the commands `csc` has (`csc burst-fusion`, `csc burst-bva`, …;
+  some named a `chisurf …` command that does not exist). The help of the PDA rate schemes no longer
+  says that linking two rates imposes detailed balance: a link makes them equal.
+
 - FCS photon filter: *invert* keeps the photons the filter rejects and no longer brings back those
   of other channels, micro times or above *max dMT* (modes *burst*, *bocpd*, *kalman*, *cusum*;
   *count_rate* already did so). A Photon-HDF5 file with one group per spot (`/photon_data0`, …) is

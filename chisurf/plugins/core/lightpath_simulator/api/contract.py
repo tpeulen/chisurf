@@ -41,7 +41,7 @@ def contract_descriptor() -> dict[str, Any]:
         "contract_version": CONTRACT_VERSION,
         "transport": {
             "rpc": "JSON-RPC over ChiSurf ServiceDispatcher/ZMQ",
-            "cli": "chisurf lightpath-simulator",
+            "cli": "csc lightpath-simulator",
             "api": "chisurf.plugins.core.lightpath_simulator.api",
         },
         "inputs": {

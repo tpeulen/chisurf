@@ -1,8 +1,8 @@
 """Headless CLI path of the burst-fusion step.
 
 Every feature needs a way to run without the GUI; these tests are that path's
-guardrail — ``csc fusion curve`` must report without writing, and
-``csc fusion fuse`` must produce a folder.
+guardrail — ``csc burst-fusion curve`` must report without writing, and
+``csc burst-fusion fuse`` must produce a folder.
 """
 
 from __future__ import annotations

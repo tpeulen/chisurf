@@ -78714,6 +78714,14 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>Keep the photons this filter rejects instead. The channel, micro-time and dMT selections still apply.</source>
             <translation>Conserver au contraire les photons que ce filtre rejette. Les sélections par canal, micro-temps et dMT s'appliquent toujours.</translation>
         </message>
+        <message>
+            <source>N exchanging states with Gaussian distances (R, s) and a free n×n rate scheme k_ij (state i to j, Hz). Nothing about the scheme is baked in: fix the rates you do not want (a linear chain is the cycle with k13 and k31 at zero), free the ones you do, link rates that share a value. The observation time comes from the dataset — it is how the data was segmented, not a setting — so the rates are absolute and a global fit over several time-bin widths shares them.</source>
+            <translation>N états en échange avec des distances gaussiennes (R, s) et un schéma de taux n×n libre k_ij (état i vers j, Hz). Rien du schéma n'est figé : fixez les taux dont vous ne voulez pas (une chaîne linéaire est le cycle avec k13 et k31 à zéro), libérez ceux que vous voulez, liez les taux qui partagent une valeur. Le temps d'observation provient du jeu de données — il découle de la façon dont les données ont été segmentées, ce n'est pas un réglage — les taux sont donc absolus et un ajustement global sur plusieurs largeurs de fenêtre temporelle les partage.</translation>
+        </message>
+        <message>
+            <source>Rate scheme k_ij (state i to j, Hz), one state per distance population. Every entry is a fitting parameter: zero the transitions the scheme does not have, free the ones it does, link rates that share a value. All zero means no scheme. Rates are absolute — T_window must match how the data was segmented.</source>
+            <translation>Schéma de taux k_ij (état i vers j, Hz), un état par population de distances. Chaque entrée est un paramètre d'ajustement : mettez à zéro les transitions absentes du schéma, libérez celles qui existent, liez les taux qui partagent une valeur. Tout à zéro signifie aucun schéma. Les taux sont absolus — T_window doit correspondre à la façon dont les données ont été segmentées.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

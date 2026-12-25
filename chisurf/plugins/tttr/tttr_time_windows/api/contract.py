@@ -64,7 +64,7 @@ def contract_descriptor() -> dict[str, Any]:
         "contract_version": "1.0.0",
         "transport": {
             "rpc": "JSON-RPC over ChiSurf ServiceDispatcher/ZMQ",
-            "cli": "chisurf tttr-time-windows",
+            "cli": "csc tttr-time-windows",
             "api": "chisurf.plugins.tttr.tttr_time_windows.api",
         },
         "inputs": {
