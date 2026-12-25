@@ -9516,7 +9516,7 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8313" />
-            <source>Scan timing and PSF. These fix the lag time tau = |xi*t_pix + psi*t_line + Delta*t_frame|, i.e. what 'time' each part of the carpet means.</source>
+            <source>Scan timing and PSF. These fix the lag time tau = |xi*t_pix + psi*t_line - Delta*t_frame|, i.e. what 'time' each part of the carpet means.</source>
             <translation type="unfinished" />
         </message>
         <message>

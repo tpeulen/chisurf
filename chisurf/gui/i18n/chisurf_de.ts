@@ -20933,8 +20933,8 @@ Mit **Aus Fit ▾** in der Werkzeugleiste lassen sich n_points, n_free und χ²r
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8313" />
-            <source>Scan timing and PSF. These fix the lag time tau = |xi*t_pix + psi*t_line + Delta*t_frame|, i.e. what 'time' each part of the carpet means.</source>
-            <translation>Scan-Zeitsteuerung und PSF. Sie legen die Lag-Zeit tau = |xi*t_pix + psi*t_line + Delta*t_frame| fest, also welche „Zeit“ jeder Teil des Teppichs bedeutet.</translation>
+            <source>Scan timing and PSF. These fix the lag time tau = |xi*t_pix + psi*t_line - Delta*t_frame|, i.e. what 'time' each part of the carpet means.</source>
+            <translation>Scan-Zeitsteuerung und PSF. Sie legen die Lag-Zeit tau = |xi*t_pix + psi*t_line - Delta*t_frame| fest, also welche „Zeit“ jeder Teil des Teppichs bedeutet.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8320" />

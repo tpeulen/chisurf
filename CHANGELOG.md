@@ -36,6 +36,12 @@ Corrected calculations. A result computed before differs by the amount given.
   were ten times too large, from a conversion of nanometres the program no longer uses.
   Every efficiency was practically zero and the chosen pairs arbitrary. Runs with an
   `fps.json` and accessible volumes took another path and did not have the error.
+- **Image correlation, flow `v_x`, `v_y`.** The fitted velocity is that of the sample, with
+  the same sign as in Flow Maps; on carpets with frame lags it had the opposite sign. In
+  RICS maps (frame lag 0) a flow fit now works; before, the term fitted only half of the
+  map and returned no flow. The lag time is |ξ·t_pixel + ψ·t_line − Δ·t_frame|: the frame
+  term had the wrong sign, which moved lag times beside the peak by up to 2·ψ·t_line.
+  Fits of RICS maps without flow do not change.
 
 ### Added
 

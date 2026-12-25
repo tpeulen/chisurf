@@ -164,7 +164,7 @@ def image_correlation(
     w_immobile : float
         Width of the immobile structure in µm.
     v_x, v_y : float
-        Flow velocity along the fast/slow scan axes in µm/s.
+        Velocity of the sample along the fast/slow scan axes in µm/s.
     shift_x, shift_y : float
         Lateral displacement in nm applied to both components, for
         cross-correlation (ccRICS).
@@ -197,19 +197,21 @@ def image_correlation(
     w_z_um = _pos(w_z, 1e-3)
     w_imm_um = _pos(w_immobile, 1e-3)
 
-    tau = lag_time(
+    delay = lag_time(
         xi,
         psi,
         delta,
         pixel_duration_us=pixel_duration,
         line_duration_ms=line_duration,
         frame_duration_ms=frame_duration,
+        signed=True,
     )
+    tau = np.abs(delay)
 
     # Lateral displacement of the correlation peak: the scan displacement in µm,
-    # corrected for flow travelled during the lag and for a fixed ccRICS shift.
-    dx = a_nm * xi * 1.0e-3 - float(v_x) * tau - float(shift_x) * 1.0e-3
-    dy = a_nm * psi * 1.0e-3 - float(v_y) * tau - float(shift_y) * 1.0e-3
+    # corrected for flow travelled during the signed lag and for a fixed ccRICS shift.
+    dx = a_nm * xi * 1.0e-3 - float(v_x) * delay - float(shift_x) * 1.0e-3
+    dy = a_nm * psi * 1.0e-3 - float(v_y) * delay - float(shift_y) * 1.0e-3
 
     msd = mean_square_displacement(tau, diffusion_coefficient, alpha)
 

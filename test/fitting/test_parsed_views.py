@@ -3,8 +3,9 @@
 The references were recorded from the classic ParseFCSModel, ParsePCFModel,
 ParseStoppedFlowModel, ImageCorrelationModel and IcsGaussian2DModel before
 they were deleted (``data/parsed_reference.json``): every catalogue entry at
-its initial values, and the image-correlation carpets with every optional term
-switched on. The views must reproduce them from the catalogues alone.
+its initial values, and the 2D Gaussian carpet. The views must reproduce them
+from the catalogues alone. The transport carpets are compared with the function
+:func:`image_correlation`: the classic model gave flow the wrong sign.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ import chisurf.core.fitting.fit as F
 from chisurf.core.experiments.ics.data import carpet_coordinates
 from chisurf.core.models.fcs.parse import ParseFCSModel
 from chisurf.core.models.ics.ics import IcsGaussian2DModel, ImageCorrelationModel
+from chisurf.core.models.ics.models import image_correlation
 from chisurf.core.models.pcf.parse import ParsePCFModel
 from chisurf.core.models.stopped_flow.parse import ParseStoppedFlowModel
 
@@ -97,9 +99,37 @@ def test_the_carpet_equations_reproduce_the_classic_carpets(record, entry, model
     problem = model.problem
     assert problem is not None, model.missing
     model.structure = entry
-    _set(problem, reference["values"])
+    values = reference["values"]
+    _set(problem, values)
     model.update()
-    np.testing.assert_allclose(model.y, reference["y"], rtol=1e-9, atol=1e-12)
+    expected = reference["y"]
+    if model_class is ImageCorrelationModel:
+        meta = reference["meta"]
+        expected = image_correlation(
+            meta["pixel_shift"],
+            meta["line_shift"],
+            np.asarray(meta["frame_lags"])[:, None, None],
+            n=values["N"],
+            diffusion_coefficient=values["D"],
+            alpha=values["alpha"],
+            offset=values["offset"],
+            pixel_duration=meta["pixel_duration_us"],
+            line_duration=meta["line_duration_ms"],
+            frame_duration=meta["frame_duration_ms"],
+            pixel_size=values["pxl_size"],
+            w_r=values["w_r"],
+            w_z=values["w_z"],
+            tau_triplet=values["tauT"],
+            a_triplet=values["aT"],
+            n_immobile=values["N_imm"],
+            w_immobile=values["w_imm"],
+            v_x=values["v_x"],
+            v_y=values["v_y"],
+            shift_x=values["sx"],
+            shift_y=values["sy"],
+            two_d="2D" in entry,
+        ).ravel()
+    np.testing.assert_allclose(model.y, expected, rtol=1e-9, atol=1e-12)
 
 
 def test_the_carpet_pixel_size_comes_from_the_data_and_is_held():

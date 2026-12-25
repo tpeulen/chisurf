@@ -20,12 +20,33 @@ from chisurf.core.models.ics.models import image_correlation, mean_square_displa
 
 # --- the lag-time identity -------------------------------------------------
 def test_lag_time_is_additive_over_the_three_axes():
-    """Tau = |xi*tp + psi*tl + Delta*tf| holds term by term and jointly."""
+    """Tau = |xi*tp + psi*tl - Delta*tf| holds term by term and jointly."""
     kw = dict(pixel_duration_us=10.0, line_duration_ms=3.0, frame_duration_ms=600.0)
     assert lag_time(1, 0, 0, **kw) == pytest.approx(1e-5)
     assert lag_time(0, 1, 0, **kw) == pytest.approx(3e-3)
     assert lag_time(0, 0, 1, **kw) == pytest.approx(0.6)
-    assert lag_time(2, 3, 4, **kw) == pytest.approx(2 * 1e-5 + 3 * 3e-3 + 4 * 0.6)
+    assert lag_time(2, 3, 4, **kw) == pytest.approx(4 * 0.6 - 2 * 1e-5 - 3 * 3e-3)
+    assert lag_time(2, 3, 4, signed=True, **kw) == pytest.approx(2 * 1e-5 + 3 * 3e-3 - 4 * 0.6)
+
+
+def test_a_carpet_element_pairs_the_displaced_pixel_with_the_later_frame():
+    """Element (xi, psi, Delta) holds I_i(r + lag) I_{i+Delta}(r), written out on noise.
+
+    This is what gives the frame term of the lag time the sign opposite to the
+    pixel and line terms.
+    """
+    stack = np.random.default_rng(0).poisson(5.0, (6, 7, 8)).astype(float)
+    carpet = compute_ics_carpet(stack, IcsSettings(frame_lags=(0, 1, 2)))
+    fluctuation = stack - stack.mean(axis=(1, 2), keepdims=True)
+    for k, delta in enumerate(carpet.frame_lags):
+        for xi, psi, value in zip(
+            carpet.pixel_shift.ravel(), carpet.line_shift.ravel(), carpet.correlation[k].ravel()
+        ):
+            pairs = [
+                (np.roll(fluctuation[i], (-int(psi), -int(xi)), (0, 1)) * fluctuation[i + delta])
+                for i in range(len(stack) - delta)
+            ]
+            assert value * stack.mean() ** 2 == pytest.approx(np.mean(pairs), abs=0.02)
 
 
 def test_lag_time_spans_six_decades_within_one_frame():
@@ -239,7 +260,7 @@ def test_neutral_values_switch_optional_terms_off():
 
 
 def test_flow_displaces_the_peak_along_the_scan_axis():
-    """Flow shifts the correlation peak; that is what a STICS drift map reads."""
+    """Flow shifts the peak, against the flow as in the carpet (see its velocity())."""
     xi = np.arange(-10, 11, dtype=float)
     psi = np.zeros_like(xi)
     kw = dict(
@@ -256,7 +277,67 @@ def test_flow_displaces_the_peak_along_the_scan_axis():
     still = image_correlation(xi, psi, 2.0, v_x=0.0, **kw)
     flowing = image_correlation(xi, psi, 2.0, v_x=2.0, **kw)
     assert int(np.argmax(still)) == 10  # centred on zero lag
-    assert int(np.argmax(flowing)) > 10  # displaced downstream
+    assert int(np.argmax(flowing)) == 10 - 4  # 2 um/s for 0.2 s, in pixels of 0.1 um
+
+
+def raster_scan(velocity, diffusion, n_frames, seed, n=48, pixel_um=0.05, waist=0.2):
+    """Expected intensity of drifting and diffusing particles, read pixel by pixel."""
+    rng = np.random.default_rng(seed)
+    pixel_time, line_time, box = 10e-6, 2e-3, 5.0
+    grid = 1.0 + np.arange(n) * pixel_um
+    r = rng.uniform(0.0, box, (150, 2))
+    stack = np.zeros((n_frames, n, n))
+    for frame in range(n_frames):
+        for line in range(n):
+            x = (r[:, 0] + velocity[0] * pixel_time * np.arange(n)[:, None]) % box
+            across = np.exp(-2.0 * (r[:, 1] - grid[line]) ** 2 / waist**2)
+            stack[frame, line] = np.exp(-2.0 * (x - grid[:, None]) ** 2 / waist**2) @ across
+            step = rng.normal(0.0, np.sqrt(2.0 * diffusion * line_time), r.shape)
+            r = (r + np.asarray(velocity) * line_time + step) % box
+    return stack
+
+
+@pytest.mark.parametrize("frame_lag, velocity", [(0, (15.0, 6.0)), (1, (2.0, -1.0))])
+def test_a_fit_returns_the_velocity_of_the_sample(frame_lag, velocity):
+    """Known truth: a simulated raster scan of particles with flow.
+
+    At Delta = 1 the fitted velocity had the wrong sign (Flow Maps gave the right
+    one). In a RICS map the flow term used the unsigned lag time, which fits only
+    half of the map, and the fit gave no flow at all.
+    """
+    from scipy.optimize import least_squares
+
+    carpet = compute_ics_carpet(
+        raster_scan(velocity, 0.15, 100, seed=1), IcsSettings(frame_lags=(0, 1))
+    )
+    near = (np.abs(carpet.pixel_shift) <= 12) & (np.abs(carpet.line_shift) <= 12)
+    data = carpet.correlation[frame_lag][near]
+
+    def residuals(p):
+        curve = image_correlation(
+            carpet.pixel_shift[near],
+            carpet.line_shift[near],
+            frame_lag,
+            n=1.0,
+            diffusion_coefficient=abs(p[1]),
+            pixel_duration=10.0,
+            line_duration=2.0,
+            frame_duration=96.0,
+            pixel_size=50.0,
+            w_r=0.2,
+            v_x=p[2],
+            v_y=p[3],
+            two_d=True,
+        )
+        return p[0] * curve + p[4] - data
+
+    fits = [
+        least_squares(residuals, [2.0 * data.max(), 0.3, sx, sy, 0.0], x_scale=[1, 0.1, 1, 1, 1])
+        for sx in (-1.0, 1.0)
+        for sy in (-1.0, 1.0)
+    ]
+    best = min(fits, key=lambda fit: fit.cost)
+    np.testing.assert_allclose(best.x[2:4], velocity, rtol=0.25)
 
 
 # --- regions must not change the amplitude ---------------------------------

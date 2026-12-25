@@ -1,5 +1,6 @@
 # Image-correlation equations over the carpet coordinates xi (pixel lag),
-# psi (line lag) and tau (lag time, s), which the ICS reader supplies with the
+# psi (line lag) and tau (lag time with its sign, s: xi*t_pixel + psi*t_line -
+# Delta*t_frame), which the ICS reader supplies with the
 # data. RICS, STICS, TICS and iMSD are distinct methods (different input, clock
 # and estimator; see docs/concepts/image_correlation.md); these entries fit the
 # correlation function the reader produced, with flow (v_x, v_y) and anomalous
@@ -7,7 +8,7 @@
 # IcsGaussian2DModel; every entry competes in model search on BIC.
 ---
 Image correlation (3D):
-  equation: offset + 0.35355339059327373/max(max(abs(N), 1e-12) + abs(N_imm), 1e-12)**2*(max(abs(N), 1e-12)*((1.0 + (aT/max(1.0 - aT, 1e-12))*exp(-tau/(max(abs(tauT), 1e-9)*0.001)))*(1.0/(1.0 + (4.0*abs(D)*tau**alpha)/max(abs(w_r), 0.001)**2))/sqrt(1.0 + (4.0*abs(D)*tau**alpha)/max(abs(w_z), 0.001)**2)*exp(-((pxl_size*xi*0.001 - v_x*tau - sx*0.001)**2 + (pxl_size*psi*0.001 - v_y*tau - sy*0.001)**2)/(max(abs(w_r), 0.001)**2 + (4.0*abs(D)*tau**alpha)))) + abs(N_imm)*exp(-((pxl_size*xi*0.001 - sx*0.001)**2 + (pxl_size*psi*0.001 - sy*0.001)**2)/max(abs(w_imm), 0.001)**2))
+  equation: offset + 0.35355339059327373/max(max(abs(N), 1e-12) + abs(N_imm), 1e-12)**2*(max(abs(N), 1e-12)*((1.0 + (aT/max(1.0 - aT, 1e-12))*exp(-abs(tau)/(max(abs(tauT), 1e-9)*0.001)))*(1.0/(1.0 + (4.0*abs(D)*abs(tau)**alpha)/max(abs(w_r), 0.001)**2))/sqrt(1.0 + (4.0*abs(D)*abs(tau)**alpha)/max(abs(w_z), 0.001)**2)*exp(-((pxl_size*xi*0.001 - v_x*tau - sx*0.001)**2 + (pxl_size*psi*0.001 - v_y*tau - sy*0.001)**2)/(max(abs(w_r), 0.001)**2 + (4.0*abs(D)*abs(tau)**alpha)))) + abs(N_imm)*exp(-((pxl_size*xi*0.001 - sx*0.001)**2 + (pxl_size*psi*0.001 - sy*0.001)**2)/max(abs(w_imm), 0.001)**2))
   initial:
     N: 1.0
     D: 2.0
@@ -92,7 +93,7 @@ Image correlation (3D):
     v_y: flow
   description: 'Image correlation over the carpet''s pixel and line lags and lag time, 3D confocal volume. Neutral terms (alpha=1, aT=0, N_imm=0, no flow) start fixed: release them for anomalous diffusion, blinking, an immobile fraction or flow.'
 Image correlation (2D membrane):
-  equation: offset + 0.5/max(max(abs(N), 1e-12) + abs(N_imm), 1e-12)**2*(max(abs(N), 1e-12)*((1.0 + (aT/max(1.0 - aT, 1e-12))*exp(-tau/(max(abs(tauT), 1e-9)*0.001)))*(1.0/(1.0 + (4.0*abs(D)*tau**alpha)/max(abs(w_r), 0.001)**2))*exp(-((pxl_size*xi*0.001 - v_x*tau - sx*0.001)**2 + (pxl_size*psi*0.001 - v_y*tau - sy*0.001)**2)/(max(abs(w_r), 0.001)**2 + (4.0*abs(D)*tau**alpha)))) + abs(N_imm)*exp(-((pxl_size*xi*0.001 - sx*0.001)**2 + (pxl_size*psi*0.001 - sy*0.001)**2)/max(abs(w_imm), 0.001)**2))
+  equation: offset + 0.5/max(max(abs(N), 1e-12) + abs(N_imm), 1e-12)**2*(max(abs(N), 1e-12)*((1.0 + (aT/max(1.0 - aT, 1e-12))*exp(-abs(tau)/(max(abs(tauT), 1e-9)*0.001)))*(1.0/(1.0 + (4.0*abs(D)*abs(tau)**alpha)/max(abs(w_r), 0.001)**2))*exp(-((pxl_size*xi*0.001 - v_x*tau - sx*0.001)**2 + (pxl_size*psi*0.001 - v_y*tau - sy*0.001)**2)/(max(abs(w_r), 0.001)**2 + (4.0*abs(D)*abs(tau)**alpha)))) + abs(N_imm)*exp(-((pxl_size*xi*0.001 - sx*0.001)**2 + (pxl_size*psi*0.001 - sy*0.001)**2)/max(abs(w_imm), 0.001)**2))
   initial:
     N: 1.0
     D: 2.0

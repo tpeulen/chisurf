@@ -71,7 +71,7 @@ all frame pairs at that lag.
 ## Scan timing
 
 The timing fields convert carpet lags into lag times through
-`tau = |xi*t_pixel + psi*t_line + Delta*t_frame|`, so they set the physical
+`tau = |xi*t_pixel + psi*t_line - Delta*t_frame|`, so they set the physical
 meaning of the whole measurement:
 
 - **Pixel dur [µs]** and **Line dur [ms]** — leave both at `0` to read them from
