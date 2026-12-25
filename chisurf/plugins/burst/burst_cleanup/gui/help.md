@@ -31,6 +31,6 @@ Headless: `csc burst-cleanup cleanup m.pto/<run>`.
 - [Burst cleanup](docs/concepts/burst_cleanup.md)
 - [Stoichiometry variance analysis](docs/concepts/sva.md)
 - [FRET-2CDE / ALEX-2CDE](docs/concepts/burst_2cde.md)
-- [Guide: SVA, burst cleanup and burst-wise PDA](docs/guides/117_burst_sva.md)
-- Kudryavtsev et al. 2012, PIE/ALEX filters: [10.1002/cphc.201100822](https://doi.org/10.1002/cphc.201100822)
-- Tomov et al. 2012, 2CDE: [10.1016/j.bpj.2011.11.4025](https://doi.org/10.1016/j.bpj.2011.11.4025)
+- [Guide: SVA and burst cleanup](docs/guides/117_burst_sva.md)
+- {cite}`kudryavtsev2012` — the PIE / ALEX filters.
+- {cite}`tomov2012` — FRET-2CDE and ALEX-2CDE.

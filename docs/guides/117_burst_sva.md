@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: SVA and burst cleanup
-description: Stoichiometry variance analysis (bursts whose S changes inside the burst), and the burst cleanup before a population analysis (Tukey fences, the SVA static region) — as steps of Burst Analysis and the ALEX Suite, headless with csc, and from Python.
+description: Stoichiometry variance analysis (bursts whose S changes inside the burst), and the burst cleanup before a population analysis (Tukey fences, the SVA class) — as steps of Burst Analysis and the ALEX Suite, headless with csc, and from Python.
 tags: [guides, smfret, bursts, alex, pie, pda]
 ---
 
@@ -34,39 +34,49 @@ computes 2CDE and SVA itself when the run has none and uses the accurate S when 
 
 ## 1. SVA
 
-```{figure} figures/117_sva_bmra.png
-:alt: SVA of BmrA C436A-L62C: S variance plot with shot-noise and phi0 curves, flagged bursts in red; flat p-value histogram
+Open the **Stoichiometry variance (SVA)** tab of the burst variance tool.
 
-SVA of a real µs-ALEX measurement (BmrA C436A-L62C, 39 356 bursts, run `cusum_All 0.1500#60`).
-Top: the SD of the window S against the burst's S; orange the shot noise, dashed φ₀ = 1.54 times
-it; red the 309 bursts of the 0.3–0.75 population above their own 99 % static bound. Bottom: the
-quasi-binomial p-values of the population — flat, with an excess near 0.
+```{figure} figures/117_sva.png
+:alt: SVA tab on the ALEX Suite example: SD of the window S against the burst's S, static bursts blue, dynamic bursts red, with the shot-noise curve and the phi0 curve
+:width: 100%
+
+SVA of the ALEX Suite's example (**Load example**; run `cusum_All 0.1500#60`, 491 bursts) with
+windows of 0.2 ms, two alternation periods. Blue: static bursts; red: the 26 bursts (5.3 %) above
+their own 95 % static bound. Orange: the mean scatter from shot noise; dashed: φ₀ = 1.24 times it.
+Blue bursts above the curves are no contradiction: the bound belongs to each burst and is wider for
+a burst with few windows.
 ```
 
 | setting | default | meaning |
 |---|---|---|
-| Periods per window | 2 | µs-ALEX: whole alternation periods per window (200 µs at 100 µs) |
-| Window length | 1 ms | a time; µs-ALEX rounds it up to whole periods (0 = use the periods; PIE then 0.2 ms) |
-| Min photons per window | 5 | fewer: the window is not counted |
-| S from … to | −0.2 – 1.2 (every burst) | the population φ₀ is measured on |
-| Static region | 0.95 | quantile of the per-burst static simulations that flags a burst |
-| Report p below | 0.01 | also counted in the summary (reported, not used to flag) |
+| Run SVA | on | |
+| Slice by photons | off | slices of a fixed photon number (**Photons per slice**, 10) instead of time windows |
+| Window length | 1 ms | under µs-ALEX rounded up to whole alternation periods |
+| Min photons per slice | 5 | a window with fewer photons is not counted |
+| Fold ALEX alternation | on | windows start at the first complete period ([the fold](118_alternation_fold.md)) |
+| Static bound | 0.95 | quantile of the simulated static bursts above which a burst is dynamic |
+| Dispersion from … to | −0.2 … 1.2 (every burst) | the range of S in which φ₀ is measured |
+| Background-aware bounds | on | the stored background rates enter the static simulation |
+
+A burst needs at least two windows. **Set the window to the bursts you have**: with the default 1 ms,
+only 17 of the 491 bursts above (about 1.2 ms long) are tested; with 0.2 ms, all of them.
 
 Stored columns: **SD(Sapp)** (the scatter of the window S) and **SVA Class** (1 static, 0
 dynamic, −1 untested). ndX shows them beside every other burst property; its *SVA Static* cut
 template gates on *SVA Class* = 1. φ₀, the quantile and the window settings are stored with the
-operation. The figure above was made with the earlier defaults (population 0.3–0.75, 99 %
-region). The [burst variance](119_burst_variance.md) tool runs SVA together with BVA on the same
-engine ([theory](../concepts/burst_variance.md)).
+operation. The [burst variance](119_burst_variance.md) guide covers the other two tabs, BVA and
+anisotropy.
 
 ## 2. Burst cleanup
 
-```{figure} figures/117_cleanup_bmra.png
-:alt: Burst cleanup: four histograms of the cut quantities inside the S selection with their Tukey fences
+```{figure} figures/117_cleanup.png
+:alt: Burst cleanup on the ALEX Suite example: histograms of |TGX-TRR|, ALEX-2CDE, log photons and duration, each with a red upper fence
+:width: 100%
 
-The cleanup of the same run: |T_GX − T_RR|, ALEX-2CDE, log photons and duration inside
-0.3 ≤ S ≤ 0.75, each with its Tukey upper fence (red). With the SVA static region it keeps
-13 275 of 15 263 bursts.
+**Clean up** on the same run: 363 bursts have 0.3 ≤ S ≤ 0.75 and 327 (90.1 %) are kept. Red: the
+upper Tukey fence of each quantity. Bursts above 0.124 ms in |T_GX − T_RR| (6), 9.9 in ALEX-2CDE
+(19) and 1.64 ms in duration (22) go, and the 5 of SVA class 0; the photon fence (895) removes
+none. A burst can fail more than one cut.
 ```
 
 Each cut can be switched off; the fence factor *k* (1.5) is shared. The keep mask goes into
@@ -81,10 +91,8 @@ csc burst-cleanup cleanup "m_alex.pto/cusum_All 0.1500#60"  # fences + SVA, stor
 ```
 
 `csc burst-variance run` prints, per analysis,
-the tested and dynamic bursts (`--as-json` adds the dispersion φ₀); its settings are those of
-`variance_analyses.yaml`, changed with `--set sva.window_ms=0.2 --set sva.quantile=0.99`. With
-those settings, the old defaults, the BmrA run above had 309 of the 15 263 bursts of
-0.3 ≤ S ≤ 0.75 outside the 99 % region (2.0 %), φ₀ = 1.54.
+the tested and dynamic bursts (`--as-json` adds the dispersion φ₀). Change a setting with `--set`,
+for example `--set sva.window_ms=0.2 --set sva.quantile=0.99`.
 
 ## Python
 

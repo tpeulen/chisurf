@@ -28,9 +28,9 @@ quality control. Each file should be background-corrected on its **own** rate
 
 **Burst Selection** (and step 2 of **Burst Analysis**) takes any number of
 files: drop a folder on the window or use **Add files** / **Add folder**, and
-**▶ Run** searches every file with the same settings, writing one `.bur` per file
-into the search's `bi4_bur/` folder beside the files (or into each file's `.pto`). Each burst row keeps its `First File`, so per-file
-provenance survives pooling. Background is a separate step
+**▶ Run** searches every file with the same settings. Each file keeps a run of its own
+(in the project; from the command line in its `.pto`), and each burst row its `First File`, so
+per-file provenance survives pooling. Background is a separate step
 ([background rates](15_background_rates.md)) and is estimated per file there.
 
 ```{figure} figures/35_burst_selection_files.png
@@ -45,18 +45,22 @@ the bursts of all ten repeats in one histogram. The **Histogram** tab then fits
 them together ([FRET-histogram fitting](29_fret_histogram_fitting.md)).
 ```
 
-Pooling and per-file quality control from the `.bur` files the search wrote:
+Pooling and per-file quality control from the runs `csc burst-selection analyze *.spc` wrote:
 
 ```python
-import glob
-import numpy as np
-from chisurf.core.datastore import numeric_column
-from chisurf.core.fluorescence.burst.photons import load_bur_dataframe
-from chisurf.plugins.burst.burst_selection.api.features import proximity_ratio
+from pathlib import Path
 
-combined = load_bur_dataframe(sorted(glob.glob("sliding_window_All 0.1500#60/bi4_bur/*.bur")))
+import numpy as np
+
+from chisurf.core.datastore import concat_stores, numeric_column
+from chisurf.plugins.burst.burst_selection.api.features import proximity_ratio
+from chisurf.plugins.core.formats.fluorescence.burst import read_burst_analysis
+
+run = "sliding_window_All 0.1500#60"                         # the name the search gave its run
+tables = [read_burst_analysis(pto / run, "PTO")[0] for pto in sorted(Path(".").glob("m*.pto"))]
+combined = concat_stores(tables)
 files = np.asarray(combined["First File"]).astype(str)
-real = numeric_column(combined, "Number of Photons") > 0      # drop separator rows
+real = numeric_column(combined, "Number of Photons") > 0
 pr = proximity_ratio(combined)
 
 per_file = {f: np.nanmedian(pr[real & (files == f)]) for f in np.unique(files[real])}

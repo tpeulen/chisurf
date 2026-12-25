@@ -19,7 +19,7 @@ concept page {ref}`concept-smfret-bursts`.
 **ALEX Suite** walks the same steps as a pipeline you press **Next** through —
 setup, files, µs-ALEX alternation (converted on arrival), burst search,
 background, accurate FRET, E–S histogram — with a simulated demo measurement to
-try it on: [Coming from ALEX-Suite](66_alex_suite.md#the-simple-workflow).
+try it on: [Coming from ALEX-Suite](66_alex_suite.md#simple-mode-drop-the-files-read-the-results).
 :::
 
 This tutorial walks the full end-to-end pipeline for freely-diffusing
@@ -29,68 +29,95 @@ typical analysis notebook is structured — but using ChiSurf's guided
 
 ## The steps
 
-1. **Load** the TTTR data (PTU/HT3/Photon-HDF5) and declare the detector setup.
-2. **Corrections** — leakage, direct excitation, γ (and β for stoichiometry).
-3. **Background** — estimate the per-detector rate from the inter-photon-time tail.
-4. **Burst search** — sliding window (min photons L, window m, threshold factor F).
-5. **E–S histogram** — the 2-D map, gating out donor-only / acceptor-only.
-6. **Select** the FRET sub-population(s), **clean** it (photophysics, multi-molecule events,
-   bursts whose stoichiometry changes inside the burst — [SVA](../concepts/sva.md),
-   [burst cleanup](../concepts/burst_cleanup.md)) and **fit** the FRET histogram (burst-wise PDA).
+1. **Load** the TTTR data (PTU, HT3, SPC, Photon-HDF5) and declare the detector setup.
+2. **Background** — the rate of every detector from the inter-photon times between the bursts.
+3. **Burst search** — a sliding window: at least *L* photons in a row, each with *m* photons
+   inside the window *T*.
+4. **Apparent E–S histogram** — the 2-D map of the raw ratios, where the donor-only, the
+   acceptor-only and the FRET populations are told apart.
+5. **Corrections** — leakage α and direct excitation δ from the donor-only and acceptor-only
+   bursts, then γ and β from the FRET populations; the result is the accurate E and S.
+6. **Select** the FRET population, **clean** it (photophysics, two molecules in one burst,
+   bursts whose stoichiometry changes inside the burst: [SVA](../concepts/sva.md),
+   [burst cleanup](../concepts/burst_cleanup.md)) and **fit** its FRET histogram with the
+   [PDA histograms](120_pda_histograms.md) tool.
 
 µs-ALEX data goes through the same steps with the alternation folded into the micro time in
-front: the **ALEX Suite** ([guide 66](66_alex_suite.md)) is this pipeline with that conversion,
-and its *Simple* mode runs all of it on dropped files without asking anything. SVA, the cleanup
-and the burst-wise PDA are steps of both pipelines ([guide 117](117_burst_sva.md)).
+front. That is the **ALEX Suite** ([guide 66](66_alex_suite.md)); its *Simple* mode runs all of
+it on the files you drop.
 
 ## In ChiSurf
 
-The guided window is **Burst Analysis** (`chisurf/plugins/burst/burst_analysis/`,
-drawn natively by {src}`chisurf/plugins/burst/burst_analysis/gui/native.py`):
-a numbered pipeline on the left — *0. Setup Selection*, *1. Data Selection*,
-*2. Burst Selection*, *3. Burst Fusion (optional)*, *4. Burst BVA*, *5. Burst 2CDE*,
-*6. Burst MLE*, *7. Burst segmentation (H2MM)*, *8. Burst segment MLE* — and the side
-tools (Browser, Accurate FRET, Burst FCS, Kinetics (GS), Background,
-IRF & Background) under *Side tools*. Each step is that tool's own window, and it
-is handed what the earlier steps produced each time it is opened: the detector
-setup of step 0 (every detector editor, the BVA / 2CDE / Kinetics channels, the
-Burst FCS pairs), the files of step 1 (Burst Selection, Background,
-IRF & Background) and the burst folder of step 2 (or the fused folder once step 3
-wrote one). **Next** runs the open step where it has a run (Burst Selection
-searches) and moves on when it is done; **>>** walks the remaining steps; the line
-beside them names the setup, the files and the burst folder the later steps read.
-*Send to MLE* in IRF & Background fills both MLE steps.
+**Spectroscopy → Single-Molecule → Burst Analysis** is a numbered list of steps on the left and
+the tool of the open step on the right. Tick **Advanced** (above the list) to see every step:
 
-The detector setup is edited in one place, **0. Setup Selection**; the later
-steps show its name and an **Edit setup…** link back there (a tool opened on its
-own keeps the full editor). An edit reaches every open step, and a step opened
-later starts from the current setup. Fit and search settings stay with their own
-step. A running job finishes on the setup it started with — re-run what an edit
-affects. Restoring the hub brings back the sources, the fused folder and the
-measured IRF/background patterns.
+| step | what it does |
+|---|---|
+| 0. Setup Selection | the detectors, micro-time windows and calibration all later steps use |
+| 1. Data Selection | the measurements, and the buffer / IRF / reference files beside them |
+| 2. Burst Selection | the burst search |
+| 2.1 Burst Fusion (optional) | joins the pieces of one transit |
+| 2.2 Burst variance | BVA, SVA and anisotropy variance ([guide 119](119_burst_variance.md)) |
+| 2.3 Burst 2CDE | FRET-2CDE / ALEX-2CDE ([guide 01](01_fret_2cde.md)) |
+| 3. Burst MLE | one lifetime per burst ([guide 21](21_lifetime_from_bursts.md)) |
+| 3.1 Burst segmentation (H2MM) | hidden states inside the bursts ([guide 19](19_h2mm_hidden_markov.md)) |
+| 3.2 Burst cleanup (optional) | removes outlier bursts ([guide 117](117_burst_sva.md)) |
+| 4. More samples | the same analysis on further samples ([guide 116](116_more_samples.md)) |
+
+*Simple* mode shows steps 0–4 without the numbered sub-steps; the variance analysis and 2CDE then
+run by themselves after the search. The side tools below the list (Advanced) — Browser, Accurate FRET,
+Burst FCS, Kinetics (GS), Background, IRF & Background — read the same bursts.
+
+Each step gets what the earlier ones produced: the setup of step 0, the files of step 1 and the
+bursts of step 2 (or the fused ones). The line at the bottom names all three. **Next** runs the
+open step if it has something to run and moves on when it is done; **Run remaining** does that for
+all steps up to the side tools; **Back** goes back without computing.
+
+1. **0. Setup Selection**: choose the stored detector setup, or define one and **Save** it.
+2. **Next**, then pick the measurements in the **Input** section of **1. Data Selection** (the
+   photon streams of the Datasets workspace), or drop the files on the window.
+3. **Next** to **2. Burst Selection**. Check the search settings and press **Next** again: it
+   searches every file and moves on.
+
+```{figure} figures/27_burst_analysis_pipeline.png
+:name: fig-27-burst-analysis-pipeline
+:width: 100%
+
+Step 2 after the search on the ten BH SPC-130 files of a double-labelled DNA sample
+(`burst_selection/tests/data/bh_spc132_sm_dna`; setup `G|G` 0/8, `R|G` 1/9). Search: sliding
+window with L = 20, m = 10, T = 0.5 ms, max dT 0.15 ms and at least 60 photons per burst (the
+`#60` in the name of the run). It finds 1130 bursts with 264 806 of the 1 791 775 photons. Top
+right: count rate of the first 10 s of `m000.spc`, all photons blue, burst photons orange. Below:
+proximity-ratio histogram of the bursts in the visible window.
+```
+
+The detector setup is edited in one place, step 0. The later steps show its name and an
+**Edit setup…** link back there; an edit reaches every open step. A running job finishes on the
+setup it started with, so run again what an edit affects.
 
 ```{figure} figures/burst_shared_setup.png
 :name: fig-burst-shared-setup
 :width: 100%
 
-Step 0 after the two-file BH workflow (`m000.spc`, `m001.spc`; green 0/8,
-red 1/9) found 198 bursts: the shared setup with its reading routine, PIE
-windows, detectors, LUTs and **Optical Setup…**, and **Proceed to Data
-Selection**.
+Step 0 of the same analysis: the reading routine, the PIE windows, the two detectors with G factor
+and mixing factors, the TAC linearisation tables and **Optical Setup…**.
 ```
+
+Opening **3. Burst MLE** takes the IRF and the background from the photons outside the bursts by
+itself; **1. Auto IRF/background** does it again and fits the pooled decay, **2. Fit bursts** then
+fits every burst.
 
 ```{figure} figures/burst_shared_mle.png
 :name: fig-burst-shared-mle
 :width: 100%
 
-The same 198-burst workflow on **6. Burst MLE** after **Auto IRF/background**: the
-pooled single-lifetime-plus-anisotropy fit (Fit23) of `G|G` gives a
-primary lifetime of 2.049 ns (2I* 2.54) in the window 15:116 at binning 32. The
-MLE controls and plot stay in the step; the detector setup is shared through
-step 0.
+Step 3 after **1. Auto IRF/background**: the model *PhotonMLE (global lifetime and anisotropy)* on
+the photons of `G|G` in the bursts of the first file, parallel then perpendicular channel. τ = 2.06 ns
+with 12 % background, 2I* = 0.87. The rotation time ends at its lower limit: with G = 1 and
+no reference measurement, the anisotropy of this short decay is not determined.
 ```
 
-For the shared definition from Python:
+The window can also be scripted, for example to hand it a detector definition:
 
 ```python
 from chisurf.plugins.burst.burst_analysis.gui.native import create_app
@@ -104,61 +131,33 @@ state = hub.export_settings()
 hub.close()
 ```
 
-Launch with `pixi run -e test python -m chisurf.emtk --plugin burst_analysis`.
-Use offscreen mode and scratch settings for headless Driver workflows; press
-Guide/Proceed/Next yourself when following the shipped tour.
-
-1. On **0. Setup Selection** choose the stored detector setup (or define one and
-   **Save** it).
-2. **Next**, then pick the measurements in **1. Data Selection**'s **Input** section (the photon streams of the Datasets workspace).
-3. **Next** to **2. Burst Selection**; check the search settings, then **Next**
-   again: it searches every file and moves on to the later steps.
-
-```{figure} figures/27_burst_analysis_pipeline.png
-:name: fig-27-burst-analysis-pipeline
-:width: 100%
-
-Burst Analysis on step 2 after **Next** ran the search on the ten BH SPC-130 files
-of a double-labelled DNA sample (`burst_selection/tests/data/bh_spc132_sm_dna`,
-setup green 0/8, red 1/9) with the sliding-window search (L = 20, m = 10,
-T = 0.5 ms, max dT 0.15 ms, bursts of at least 60 photons — the `#60` of the
-folder name): the count rate of the first 10 s of `m000.spc`, all photons
-(blue) and the selected burst photons (orange), and the proximity-ratio histogram
-of its bursts — 71 bursts in `m000.spc`, 1130 over all ten files (264 806 of
-1 791 775 photons selected). The rail shows the step badges: setup done, ten
-files, bursts ready for steps 4–8.
-```
-
 The same pipeline from Python is the `BurstWorkflow` facade, where each step is
 one line:
 
 ```python
-from chisurf.plugins.burst.burst_analysis.api.workflow import BurstWorkflow, Detector, Setup
+from chisurf.plugins.burst.burst_analysis.api.workflow import BurstWorkflow, Setup
 
 wf = BurstWorkflow.demo()                         # private MMFDB; or BurstWorkflow.connect(url, ...)
 h = wf.register("m000.spc")                       # store the measurement, get its handle
 
-# PIE on a BH SPC-130: donor- and acceptor-excitation windows split the micro time
-setup = Setup([
-    Detector("G|G", (0, 8)),
-    Detector("R|G", (1, 9), ((0, 2048),)),        # acceptor emission after donor excitation
-    Detector("R|R", (1, 9), ((2048, 4095),)),     # acceptor emission after acceptor excitation
-], file_type="SPC-130")
+setup = Setup.from_channels(green=(0, 8), red=(1, 9), file_type="SPC-130")
 bursts = wf.select_bursts(h, setup=setup, method="burst", min_photons=20)
 
-# derived observables + downstream analyses, each a one-liner:
-bursts.two_cde("G|G", "R|G")                     # dynamics filter  (tutorial 1)
-bursts.bva("G|G", "R|G")                         # variance analysis (tutorial 8)
+# further observables, one line each; donor and acceptor default to the first two detectors
+bursts.two_cde()                                  # FRET-2CDE          (guide 01)
+bursts.bva()                                      # burst variance     (guide 08)
 wf.close()
 ```
 
-Run on `m000.spc` of that dataset this finds 114 bursts, a mean FRET-2CDE of
-12.0 and a BVA dynamic fraction of 0.37. The burst table carries the photon
-count of every detector of the setup (`Number of Photons (G|G)`, …), so
-`bursts.recurrence()` reads the proximity ratio from it. The search itself runs on every photon of the
-setup's routing channels: a detector's micro-time windows gate its counts (and
-BVA, 2CDE and H2MM), not the search. `Setup.from_channels(green=(0, 8),
-red=(1, 9))` is the shorthand when no micro-time gating is needed.
+On `m000.spc` of that dataset this finds 114 bursts with a mean FRET-2CDE of 12.2; 5 % of the
+bursts are above the static bound of BVA, the rate a static population gives. The burst table holds
+the photon count of every detector of the setup (`Number of Photons (green)`, …).
+
+With PIE data, give the acceptor-excitation photons a detector of their own through micro-time
+windows: `Setup([Detector("G|G", (0, 8)), Detector("R|G", (1, 9), ((0, 2048),)),
+Detector("R|R", (1, 9), ((2048, 4095),))])`. (The DNA files above have a single laser: there is no
+acceptor excitation to separate.) The search itself uses every photon of the setup's channels; the
+micro-time windows apply to the counts, BVA, 2CDE and H2MM.
 
 The correction factors are managed by {src}`chisurf/core/fluorescence/fret/calibration.py`
 (see [tutorial 14](14_multiparameter_es.md)); the background by

@@ -145,7 +145,7 @@ tables that open in ndxplorer.
 
 ### The Burst MLE tool
 
-Step *6. Burst MLE* of **Spectroscopy ▸ Single-Molecule ▸ Burst Analysis** (no menu
+Step *3. Burst MLE* of **Spectroscopy ▸ Single-Molecule ▸ Burst Analysis** (no menu
 entry of its own; `python -m chisurf.emtk --plugin burst_mle_analysis` opens it alone).
 Tabs on the left: **Burst MLE** (input files, runs, detector, fit window and the
 editable parameter table), **IRF** (pattern settings), **IRF/BG files** (measured
@@ -416,7 +416,7 @@ search read; nothing is read twice.
 In the pipeline the IRF of each detector is taken, in this order (Auto), from:
 
 1. **A reference dye of known lifetime** (Rh110, Rh6G, Fluorescein, Alexa488,
-   Alexa647, Cy5; names and lifetimes in `chisurf/plugins/core/formats/reference_dyes.yaml`),
+   Alexa647, Cy5; their lifetimes come from the dye database; a dye without one there, such as Cy5, has it fitted to its tail),
    Data Selection's reference-dye row of the detector's colour. It comes first
    (the owner's choice): it is measured in the same conditions as the sample.
    Each polarisation of its decay is the IRF convolved with the dye's rotating
@@ -681,20 +681,19 @@ went from χ²ᵣ 212 (ρ 1.22 fixed) to 1.21 (ρ free, the burst floor). Below 
 photons a burst's ρ is biased low (−40 % at 20 photons): read it from the
 distribution or the summed decay.
 
-**2I*: P+2S** (on by default) scores the sum $C_p + 2C_s$, the rotation-free total
-intensity, with the exact likelihood of such a sum (Maus et al. 2001); off,
-the parallel and perpendicular channels are scored as two Poisson channels.
-**BIFL scatter** subtracts a soft term for the expected background photons from
-the score. Benchmarked on simulated bursts (τ 4 ns, ρ 1.2 ns, 20-600 photons,
-0-30 % background, 400 bursts each) the four combinations agree within the
-noise: median τ bias −3 to −8 % at 20 photons, within ±1 % at 600; spread
-21 → 5.5 % (0 % background) and 38 → 9.5 % (30 %). P+2S with BIFL scatter
-rejects 0.5-1 % more fits. On DNA13bp_3 (5231 bursts) Poisson and P+2S give
-the same G|G median (2.34 ns), BIFL scatter moves it (Poisson + BIFL 2.90 ns, 23
-fits not converged). BIFL scatter changes nothing on a summed decay: with the
-background pattern of unit area its term is nearly constant. So the default
-stays P+2S, BIFL off. Fixing γ to the known background fraction narrows the
-spread more than any objective (30 % background, 600 photons: 9.5 → 7.4 %).
+By default the parallel and perpendicular channels are scored as two Poisson channels.
+**2I*: P+2S** (off by default) scores the sum $C_p + 2C_s$ instead, the rotation-free
+total intensity, with the exact likelihood of such a sum; 2I* itself is the statistic of
+{cite}`maus2001`. **BIFL scatter** subtracts a soft term for the expected background
+photons from the score. Benchmarked on simulated bursts (τ 4 ns, ρ 1.2 ns, 20-600
+photons, 0-30 % background, 400 bursts each) the four combinations agree within the
+noise: median τ bias −3 to −8 % at 20 photons, within ±1 % at 600; spread 21 → 5.5 % (0
+% background) and 38 → 9.5 % (30 %). P+2S with BIFL scatter rejects 0.5-1 % more fits.
+On DNA13bp_3 (5231 bursts) Poisson and P+2S give the same G|G median (2.34 ns), BIFL
+scatter moves it (Poisson + BIFL 2.90 ns, 23 fits not converged). BIFL scatter changes
+nothing on a summed decay: with the background pattern of unit area its term is nearly
+constant. So both stay off by default. Fixing γ to the known background fraction narrows
+the spread more than any objective (30 % background, 600 photons: 9.5 → 7.4 %).
 
 **Excluded fits.** A burst whose fit is not a lifetime is written as the
 companion's skipped sentinel (NaN in the container, 0 in an export), never a
@@ -744,9 +743,9 @@ spread, rejected fits and median ρ bias against photons per burst.
 
 ## Result
 
-A single burst carries only ~10³ photons, so its decay is sparse — which is
-exactly why the fit is done by maximum likelihood rather than least squares. Read
-against the donor-only lifetime $\tau_0$, the per-burst lifetimes separate static
+A single burst carries only tens to a few hundred photons, so its decay is sparse —
+which is exactly why the fit is done by maximum likelihood rather than least squares.
+Read against the donor-only lifetime $\tau_0$, the per-burst lifetimes separate static
 from dynamic molecules.
 
 ```{figure} figures/burst_lifetime.png
@@ -768,15 +767,15 @@ all its photons together and you get a blend that belongs to neither state. On
 synthetic bursts holding a 3.6 ns and a 1.0 ns population, the all-photon fit
 lands at 2.2 ns — a number nothing in the sample has.
 
-Tick **Split by H2MM state** and each burst is additionally fitted once per
-Viterbi state, using the same IRF, background and model as the ordinary fit. It
-needs a segmentation in the same analysis folder (step 7, *Burst segmentation
-(H2MM)*); without one the option says so and the batch proceeds normally.
+Tick **Split by H2MM state** and each burst is additionally fitted once per Viterbi
+state, using the same IRF, background and model as the ordinary fit. It needs a
+segmentation of the same bursts (step 3.1, *Burst segmentation (H2MM)*, in *Advanced*);
+without one the option says so and the batch proceeds normally.
 
-In the burst workflow this is step 8, **Burst segment MLE**: the same wizard as
-step 6 with the box already ticked, placed *after* the segmentation it consumes.
-The control is shown only there — on step 6 it offered an option whose input did
-not exist yet. Run standalone, the checkbox is always available.
+In Burst Analysis: run step 3.1, go back to step 3, tick the box and press **2. Fit bursts**
+again.
+
+
 
 The results are extra **columns on the same burst row** — `Tau S0 (G|G)`,
 `Tau S1 (G|G)`, … beside the all-photon `Tau (G|G)`. That is deliberate and

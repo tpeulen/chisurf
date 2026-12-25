@@ -82,12 +82,11 @@ rate_khz = background.estimate_background_from_interphoton_times(
 The `burst-background analyze FILES -s setups.json -n <setup>` command runs the
 same estimate over many files, but with the older **fraction rule** only
 (`--tail-fraction`, fit from `max(dt)·fraction` to the end); it has no window
-option. On this file the fraction rule gives 0.25 / 0.15 kHz and a 1–6 ms window
-1.49 / 0.63 kHz, against 1.65 / 0.50 kHz for the seeded window — the rate moves
-with the window, which is why the window is the setting to check. The seeded value
+option. On this file the fraction rule gives 1.48 / 0.59 kHz with the default fraction 0.2 but
+0.25 / 0.15 kHz with 0.8, and a 1–6 ms window 1.49 / 0.63 kHz, against 1.65 / 0.50 kHz for the
+seeded window: the rate moves with the window, which is why the window is the setting to check. The seeded value
 agrees with a direct maximum-likelihood fit of a truncated exponential to the same
-intervals (1.70 / 0.51 kHz); the far-tail fraction rule fits a few one-count bins and
-is not to be trusted.
+intervals (1.70 / 0.51 kHz); a fraction near 1 fits a few one-count bins and is not to be trusted.
 
 The `burst_irf_bg` step (**IRF & Background**, the next tool in the workflow)
 additionally recovers a scatter-derived **IRF** from the same non-burst photons

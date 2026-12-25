@@ -43,12 +43,13 @@ for spot, (g_ch, r_ch) in enumerate(spot_channel_pairs):   # e.g. [((0,), (8,)),
 # shared-model fit across spots (populations common, fractions per spot)
 ```
 
-There is no dedicated multispot window: in the GUI, each spot is a detector
-pair defined under the channel definitions of **Burst Selection** (one search
-per pair), and the per-spot histograms are compared or fitted globally
-afterwards. No multispot fixture ships with ChiSurf, so this page has no
-screenshot of its own; the per-spot step is the single-spot one shown in
-[tutorial 27](27_alex_smfret_workflow.md).
+There is no dedicated multispot window: in the GUI, each spot is a detector pair defined
+under the channel definitions of **Burst Selection** (one search per pair), and the
+per-spot histograms are compared or fitted globally afterwards. Multispot files that
+keep each spot in a photon group of its own (`/photon_data0`, `/photon_data1`, … in
+Photon-HDF5) are not read: the reader takes `/photon_data` only, so split them first. No
+multispot fixture ships with ChiSurf, so this page has no screenshot of its own; the
+per-spot step is the single-spot one shown in [tutorial 27](27_alex_smfret_workflow.md).
 
 The burst table `select_bursts` returns carries the setup's per-detector
 columns (`Number of Photons (<name>)` …), so a per-spot proximity-ratio histogram

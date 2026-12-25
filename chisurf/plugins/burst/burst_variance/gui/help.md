@@ -80,4 +80,4 @@ results["sva"][""].summary()  # tested / static / dynamic
 
 - [Burst variance analysis](docs/concepts/burst_variance.md)
 - [Stoichiometry variance analysis](docs/concepts/sva.md)
-- Torella et al., Biophys. J. 100, 1568 (2011): [10.1016/j.bpj.2011.01.066](https://doi.org/10.1016/j.bpj.2011.01.066)
+- {cite}`torella2011` — burst variance analysis (BVA).

@@ -99,10 +99,10 @@ Alternatively press **From ndX** (under *Data, session and catalogue actions*)
 to take the columns of an open ndX window, so the calibration runs on exactly the bursts currently
 selected there.
 
-Reached as the *Accurate FRET* step of the **Burst Analysis** workflow, the step
-arrives ready: it takes the first `.bur` the burst-selection step wrote *and* the
-detector setup that step selected, so neither has to be picked again. Anything
-you change afterwards stays — the workflow only re-applies a setup when the
+Opened as the *Accurate FRET* side tool of **Burst Analysis**, or as step 5 of the
+**ALEX Suite**, the tool arrives ready: it takes the bursts the burst-selection step
+found *and* the detector setup that step used, so neither has to be picked again.
+Anything you change afterwards stays — the workflow only re-applies a setup when the
 upstream one actually changes.
 
 ### 2. Check the channel mapping

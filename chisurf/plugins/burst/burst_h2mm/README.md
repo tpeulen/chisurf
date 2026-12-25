@@ -73,11 +73,10 @@ stream are dropped.
 
 ## Usage
 
-**In the pipeline** — the plugin appears as step *6. Burst segmentation (H2MM)*
-in the integrated **Burst Analysis** tool; it inherits the burst folder and
-channel definitions from earlier steps. It is the step that cuts each burst into
-segments, so everything after it works one level down: step *7. Burst segment
-MLE* fits a lifetime per burst *and* state from its Viterbi assignment.
+**In the pipeline** — the plugin is step *3.1 Burst segmentation (H2MM)* (Advanced) of
+the **Burst Analysis** hub; it inherits the bursts and the channel definitions from the
+earlier steps. *Split by H2MM state* in step *3. Burst MLE* then fits a lifetime per
+burst *and* state from its Viterbi assignment.
 
 **Standalone GUI** — launch the H2MM app, pick a folder of `.bur` files, set the
 donor (G|G) and acceptor (R|G) detectors and the state range, then **Run**.

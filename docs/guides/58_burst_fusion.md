@@ -50,11 +50,10 @@ the code, not about a molecule.
 
 ## 1. Open the step
 
-In **Burst Analysis** it is step **3. Burst Fusion (optional)**, directly after
-burst selection, and it inherits that step's burst run and detector
-definition. Standalone, pick the burst run in the window's **Input** section (the
-burst runs of the Datasets workspace), or use *Open in…* on a run in the Datasets
-view.
+In **Burst Analysis** it is step **2.1 Burst Fusion (optional)** (tick *Advanced*),
+directly after burst selection, and it inherits that step's burst run and detector
+definition. Standalone, pick the burst run in the window's **Input** section (the burst
+runs of the Datasets workspace), or use *Open in…* on a run in the Datasets view.
 
 The detector definition matters: the fused burst table is regenerated from the
 photons, which needs to know which routing channels are `G|G` and `R|G`. A
@@ -212,8 +211,7 @@ that point the pipeline analyses the fused bursts. Re-running burst selection
 supersedes that and takes you back to un-fused bursts.
 
 ```{note}
-Because fusion is optional, **Next** and the **>>** fast-forward pass over this step
-without running it. Walk past it and every later step keeps analysing the folder
+Because fusion is optional, **Next** passes over this step without running it. Walk past it and every later step keeps analysing the folder
 burst selection produced; run it and they analyse the fused run. Nothing
 changes the bursts under your analysis unless you press the button.
 ```

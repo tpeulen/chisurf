@@ -9,9 +9,8 @@ tags: [guides, smfret, bursts, bva, sva, ava, anisotropy, alex, pie]
 
 **Spectroscopy → Single-Molecule → Burst Variance** runs the variance analyses on a burst run of
 a measurement container (`m.pto/<run>`) and stores two columns per analysis beside the bursts.
-In **Burst Analysis** and the **ALEX Suite** it is step **2.2 Burst variance** (4.2 in the ALEX
-rail), replacing the former BVA and SVA steps. In Simple mode it runs with its defaults on every
-burst run as soon as the bursts are there.
+It is step **2.2** of **Burst Analysis** and **4.2** of the **ALEX Suite**. In Simple mode it runs
+with its defaults on every burst run as soon as the bursts are there.
 
 | analysis | stored in | columns |
 |---|---|---|
@@ -30,7 +29,8 @@ and not the shot-noise line, is in [burst variance](../concepts/burst_variance.m
    a `Window length` in ms; `Static bound` (default 0.95).
 3. **Stoichiometry variance (SVA)** tab: `Window length` (default 1 ms, rounded up to whole
    alternation periods under µs-ALEX), `Min photons per slice` (5), the stoichiometry range φ₀ is measured in (`Dispersion from … to`,
-   default every burst) and `Static bound` (0.95). SVA needs the acceptor-excitation detector
+   default every burst) and `Static bound` (0.95). A burst needs two windows to be tested: for bursts
+   of about 1 ms, choose 0.2 ms ([guide 117](117_burst_sva.md)). SVA needs the acceptor-excitation detector
    (`R|R`). Without it SVA is skipped with a note and BVA still runs.
 4. **Anisotropy variance (AVA)** tab: tick `G|G` (donor), `R|G` (FRET-sensitised acceptor) and
    `R|R` (acceptor, PIE / ALEX); `Photons per slice` (default 10: the anisotropy of a few photons
@@ -44,24 +44,24 @@ and not the shot-noise line, is in [burst variance](../concepts/burst_variance.m
 ```{figure} figures/119_burst_variance_bva.png
 :alt: Burst variance tool: BVA settings, and SD(Proximity Ratio) against the mean proximity ratio with static bursts in blue and dynamic in red under the shot-noise line
 
-The FRET variance tab on the simulated µs-ALEX demo (`alex_suite` demo, 275 bursts): 29 of 272
-tested bursts are above their own 95 % bound (red). Blue bursts above the orange shot-noise line
+The FRET variance tab on the ALEX Suite's example (491 bursts): 36 of 451 tested bursts (8.0 %) are
+above their own 95 % bound (red). Blue bursts above the orange shot-noise line
 are static: the line is the *mean* scatter of a static molecule, not the bound.
 ```
 
 ```{figure} figures/119_burst_variance_map.png
-:alt: Combined map: SD(Sapp) against SD(Proximity Ratio), static in blue, FRET dynamics in green, photophysics in purple, both in red; SVA settings on the left
+:alt: Combined map: SD(Sapp) against SD(Proximity Ratio), static in blue, FRET dynamics in orange, photophysics in purple, both in brown; SVA settings on the left
 
-The combined map on the same run, with the SVA settings on the left. Green: dynamic in E only;
-purple: dynamic in S only; red: both.
+The combined map of the same run, with 0.2 ms SVA windows. Blue: static; orange: dynamic in E only
+(FRET dynamics); purple: dynamic in S only (photophysics); brown: both.
 ```
 
 ```{figure} figures/119_burst_variance_ava.png
 :alt: Anisotropy variance tab: SD(r) against the burst anisotropy for G|G (green) and R|G (orange), dynamic bursts in red; the settings and summary on the left
 
-Anisotropy variance of simulated polarisation-resolved data (static molecules, ρ = 1 ns, 2 105
-bursts): 4.2 % (G|G) and 5.2 % (R|G) of the tested bursts are above their 95 % bound, the rate
-a static population gives; BVA on the same bursts 3.9 %.
+Anisotropy variance of simulated polarisation-resolved data (static molecules, ρ = 1 ns, 2105
+bursts): 75 of 1796 tested bursts (4.2 %, `G|G`) and 65 of 1247 (5.2 %, `R|G`) are above their
+95 % bound, the rate a static population gives.
 ```
 
 The **Guide** button walks through the controls on a real run.
@@ -110,13 +110,15 @@ bound = bv.static_bound(0.95, 300, 11, 1.0, 0)
 classes = tttrlib.BurstVariance.classify(bv.sd, bound)   # 1 static, 0 dynamic, -1 untested
 ```
 
-`compute` takes its arguments positionally: slice mode, photons per slice, window, alignment,
-alignment offset (all in time-axis ticks), min photons per slice, min slices and ddof.
-`set_masks` takes per-photon 0/1 masks instead of channels, and `set_time_axis` a per-photon
-time axis (a folded µs-ALEX clock, or period indices with alignment 1). For an anisotropy,
-`bv.set_statistic(bv.ANISOTROPY, g_factor, l1, l2)` before `compute`, with A = parallel and
-B = perpendicular. `static_bound(q, n_mc, seed, dispersion, ddof, background_a, background_b)`
-takes background rates in photons per time-axis tick.
+The arguments of `compute` are, in this order or by name, `slice_mode`,
+`photons_per_slice`, `window_ticks`, `align_ticks`, `align_offset`, `min_photons` (per
+slice), `min_slices` and `ddof`. `set_masks` takes per-photon 0/1 masks instead of
+channels, and `set_time_axis` a per-photon time axis (a folded µs-ALEX clock, or period
+indices with alignment 1). For an anisotropy,
+`bv.set_statistic(bv.ANISOTROPY, g_factor, l1, l2)` before `compute`, with A = parallel
+and B = perpendicular.
+`static_bound(q, n_mc, seed, dispersion, ddof, background_a, background_b)` takes
+background rates in photons per time-axis tick.
 
 ## See also
 

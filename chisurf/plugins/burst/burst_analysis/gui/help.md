@@ -17,15 +17,11 @@ it holds, and (•) which analysis steps have bursts to work on.
 
 ## One shared setup
 
-In the native hub, step0 owns the complete detector definition. Burst Selection,
-both MLE steps, Background, IRF/Background, H2MM, Accurate FRET and Burst FCS
-share it; their **Edit setup…** link returns here. Same-name edits and late-created
-children use the current setup. Standalone tools retain their editor.
+Step 0 owns the detector definition. Burst Selection, Burst MLE, Background, IRF & Background,
+H2MM, Accurate FRET and Burst FCS use it; their **Edit setup…** link returns here. An edit reaches
+every open step.
 
-Running snapshot jobs keep their original inputs and receive the latest setup
-after completion. Re-run affected results. Restore retains sources, provenance,
-fused-folder selection and measured patterns; old child definitions cannot
-replace the shared authority.
+A running job finishes with the setup it started with. Run again what an edit affects.
 
 ## Why the steps are numbered
 

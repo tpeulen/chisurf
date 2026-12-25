@@ -14,7 +14,7 @@ everything that measures a burst.
 | Field | Value |
 | --- | --- |
 | Plugin id | `burst_fusion` |
-| Menu path | `Spectroscopy:Single-Molecule:Burst Fusion` (`menu_hidden`; reached as step 3 of Burst Analysis) |
+| Menu path | `Spectroscopy:Single-Molecule:Burst Fusion` (`menu_hidden`; reached as step 2.1 of Burst Analysis) |
 | Category | Spectroscopy, Single-Molecule |
 | Maturity | `active` |
 | Architecture | `client-server` + `declarative-ui` (Qt-free core, RPC service, AutoForm view) |

@@ -53,8 +53,8 @@ cutoff; drag it to read off a different level.
 ```
 
 The computation is the `tttrlib.TwoCDE` burst feature (a bit-exact port of the
-FRETBursts reference, parallel over bursts). It is wrapped by the `burst_2cde`
-plugin, exposed as a `2cde compute` CLI, the `burst_2cde.jobs.compute` RPC
+FRETBursts reference, parallel over bursts). It is wrapped by the `burst_2cde` plugin,
+exposed as the command `csc burst-2cde compute`, the `burst_2cde.jobs.compute` RPC
 service, and the guided-workflow one-liner `Bursts.two_cde(...)`.
 
 In the burst workflow (**Spectroscopy → Single-Molecule → Burst Analysis → 2.3 Burst 2CDE**),
@@ -76,8 +76,7 @@ import tttrlib
 eng = tttrlib.TwoCDE(tttr)
 eng.set_donor([0])
 eng.set_acceptor([1])
-eng.compute(burst_bounds, tau=40e-6, variant=tttrlib.TwoCDE.FRET_2CDE,
-            kernel=tttrlib.TwoCDE.LAPLACE)
+eng.compute(burst_bounds, 40e-6, tttrlib.TwoCDE.FRET_2CDE, tttrlib.TwoCDE.LAPLACE)   # tau in s
 fret_2cde = eng.two_cde          # one value per burst; NaN if a stream is empty
 ```
 
