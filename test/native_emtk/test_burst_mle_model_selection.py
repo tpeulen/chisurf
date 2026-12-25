@@ -14,6 +14,9 @@ from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.burst.burst_mle_analysis import engine, state_split
 from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel
 
+#: The time shifts, listed under every model's own parameters.
+SHIFT_NAMES = [label for _key, label in engine.SHIFT_PARAMETERS]
+
 
 @pytest.fixture
 def physical_model(tmp_path):
@@ -40,7 +43,7 @@ def physical_model(tmp_path):
 def test_physical_preview_and_worker_match_actual_facade(name, physical_model):
     """Preview and one real burst worker dispatch the chosen model to the same facade."""
     from chisurf.core.datastore import take_rows
-    from chisurf.plugins.burst.burst_mle_analysis._mp_worker import _build_fitter
+    from chisurf.core.fluorescence.mle.decay_mle import DecayMLE
 
     model = physical_model
     model.fit_model = name
@@ -48,7 +51,7 @@ def test_physical_preview_and_worker_match_actual_facade(name, physical_model):
     session = model.session
     x0, fixed = session.parameter_vector()
     cfg = session.batch_config("G|G")
-    direct = _build_fitter(cfg).fit(session.decay, x0, fixed, include_model=True)
+    direct = DecayMLE.from_batch_config(cfg).fit(session.decay, x0, fixed, include_model=True)
     np.testing.assert_array_equal(session.outcome.x, direct.x)
     np.testing.assert_array_equal(session.outcome.model, direct.model_curve)
     assert model.tau_result == direct.tau
@@ -62,8 +65,10 @@ def test_physical_preview_and_worker_match_actual_facade(name, physical_model):
         detector = row["Detector"]
         cfg = session.batch_config(detector)
         hist = session.inspect_burst(0)[detector]
-        result = _build_fitter(cfg).fit(hist, cfg["x0"], cfg["fixed"])
-        assert row[f"Tau ({detector})"] == pytest.approx(result.tau)
+        result = DecayMLE.from_batch_config(cfg).fit(hist, cfg["x0"], cfg["fixed"])
+        # a burst that could not be fitted has no lifetime in the table, not tttrlib's -1
+        expected = result.tau if result.tau > 0 else np.nan
+        assert row[f"Tau ({detector})"] == pytest.approx(expected, nan_ok=True)
         # the model is chosen per detector: only the one on screen (G|G) was switched
         if cfg["model"] == "fit25":
             assert row[f"selected_index ({detector})"] == result.result("selected_index")
@@ -118,12 +123,13 @@ def test_registered_vectors_and_per_model_edits_survive_settings(name, tmp_path)
     model = MleViewModel()
     model.fit_model = name
     names = list(parameter_names_of(name))
-    assert [r["name"] for r in model.parameter_records()] == names
+    rows = [r["name"] for r in model.parameter_records()]
+    assert rows == names + SHIFT_NAMES
     values, flags = model.session.parameter_vector()
     assert len(values) == len(flags) == len(names)
     if name == "fit23":
         np.testing.assert_array_equal(values, [4, 0.1, 0.38, 1.22])
-        np.testing.assert_array_equal(flags, [0, 0, 1, 1])  # gamma is fitted
+        np.testing.assert_array_equal(flags, [0, 0, 1, 0])  # r0 alone is held
     model.edit_parameter({"name": names[0]}, "start", 3.125)
     if name != "fit25":
         model.edit_parameter({"name": names[0]}, "fixed", True)
@@ -189,9 +195,9 @@ def test_actual_native_choice_pointer_commits_and_notifies_used():
         assert app.model.fit_model == "fit24"
         assert "fit_model" in used
         assert not tour.awaiting
-        assert [row["name"] for row in app.model.parameter_records()] == list(
-            parameter_names_of("fit24")
-        )
+        assert [row["name"] for row in app.model.parameter_records()] == [
+            *parameter_names_of("fit24"), *SHIFT_NAMES
+        ]
     finally:
         tour.stop()
         app.close()
@@ -525,9 +531,9 @@ def test_explicit_saved_timing_override_reaches_real_fit_and_settings(physical_m
     assert cfg["period"] == 102.4
     assert engine.header_time_ns(model.session.current_tttr(), model.binning) == physical
     model.refit()
-    from chisurf.plugins.burst.burst_mle_analysis._mp_worker import _build_fitter
+    from chisurf.core.fluorescence.mle.decay_mle import DecayMLE
 
-    direct = _build_fitter(cfg).fit(model.session.decay, cfg["x0"], cfg["fixed"])
+    direct = DecayMLE.from_batch_config(cfg).fit(model.session.decay, cfg["x0"], cfg["fixed"])
     np.testing.assert_array_equal(model.session.outcome.x, direct.x)
     path = tmp_path / "override.json"
     model.save_settings(path)

@@ -749,9 +749,10 @@ def extract_mle_irf_background(
     def _half(channels: list[int], gates=None) -> tuple[np.ndarray, np.ndarray]:
         """Return (irf, bg) micro-time patterns for one polarization sub-channel set.
 
-        *gates* (the detector's raw micro-time ranges) restrict both to the detector's own window:
+        *gates* (the detector's raw micro-time ranges) restrict the IRF to the detector's own window:
         a gated PIE acceptor would otherwise take the other laser's pulse -- the stronger one in
         its channels -- as its IRF, outside its fit window, and every lifetime ran to the bound.
+        The background histogram keeps the complete period for an extended fit window.
         """
         if histograms is not None:
             hist = _period_histogram_of(histograms, channels, binning, period, tttr)
@@ -761,6 +762,10 @@ def extract_mle_irf_background(
             sub = non_burst[np.where(sel)[0]]
             # one excitation period of the measurement (not the TDC range its header names)
             hist = period_histogram(sub, binning, period=period)
+        # The detector gate selects the excitation prompt for the IRF. Keep the
+        # background histogram over the full period: the lifetime fit may extend
+        # beyond that gate on channels unaffected by the other excitation pulse.
+        bg = hist.copy()
         ranges = [r for r in (gates or []) if r is not None and len(r) >= 2]
         inside = np.ones(hist.size, dtype=bool)
         if ranges and hist.size:
@@ -768,7 +773,6 @@ def extract_mle_irf_background(
             for lo, hi in ranges:
                 inside[max(0, int(lo) // binning) : max(0, int(np.ceil(int(hi) / binning)))] = True
             hist = np.where(inside, hist, 0.0)
-        bg = hist.copy()
         if hist.sum() > 0:
             baseline = float(np.quantile(hist[inside], q)) if inside.any() else 0.0
             prompt = np.where(inside, np.clip(hist - baseline, 0.0, None), 0.0)

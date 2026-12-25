@@ -282,6 +282,11 @@ class MleNativeApp(TourTarget, ImApp):
 
     # -- ahead of Next: the bursts Burst Selection searched ahead ---------------------------------- #
     @property
+    def busy_overlay(self) -> bool:
+        """Keep speculative fitting interactive; explicit jobs retain their progress overlay."""
+        return self.__dict__.get("_job_method") not in ("take_ahead", "fit_ahead")
+
+    @property
     def ahead_key(self) -> str | None:
         """The search ahead this step prepares (and fits) the bursts of, ``None``: none."""
         return self.__dict__.get("_ahead_key")
@@ -294,11 +299,13 @@ class MleNativeApp(TourTarget, ImApp):
 
         self.drop_ahead()
         self._ahead_key = str(key)
+        self._ahead_inputs = self._ahead_input_signature(settings, prepare_from, references)
         self._ahead_dropped = threading.Event()  # its own: a dropped one runs out beside the next
         self._ahead_hurry = threading.Event()  # Next: its fit takes every thread
         self._queue_job("take_ahead", tables, str(key), settings,
                         [str(p) for p in prepare_from or ()], references, self._ahead_dropped,
-                        self._ahead_hurry)
+                        self._ahead_hurry, True)
+        self._queue_job("fit_ahead", self._ahead_dropped, self._ahead_hurry)
 
     def drop_ahead(self) -> None:
         """The search settings changed: the preparation ahead is not wanted (queued, it never
@@ -307,7 +314,7 @@ class MleNativeApp(TourTarget, ImApp):
             return
         self._ahead_key = None
         queued = self.__dict__.get("_queued_jobs") or []
-        self._queued_jobs = [job for job in queued if job[0] != "take_ahead"]
+        self._queued_jobs = [job for job in queued if job[0] not in ("take_ahead", "fit_ahead")]
         dropped = self.__dict__.get("_ahead_dropped")
         if dropped is not None:
             dropped.set()  # running, it stops at its next chunk and merges nothing
@@ -320,6 +327,13 @@ class MleNativeApp(TourTarget, ImApp):
         key = self.__dict__.get("_ahead_key")
         if key is None:
             return False
+        if self.__dict__.get("_ahead_inputs") != self._ahead_input_signature(settings, prepare_from, references):
+            # The speculative fit used different calibration inputs. Never write its rows under
+            # the new setup: cancel it and prepare and fit the stored bursts with current inputs.
+            self.drop_ahead()
+            self.take_bursts(paths, settings, prepare_from, references)
+            self._fit_when_ready = True
+            return True
         self._ahead_key = None
         hurry = self.__dict__.get("_ahead_hurry")
         if hurry is not None:
@@ -327,6 +341,13 @@ class MleNativeApp(TourTarget, ImApp):
         self._queue_job("attach_ahead", [str(p) for p in paths], key, settings,
                         [str(p) for p in prepare_from or ()], references)
         return True
+
+    @staticmethod
+    def _ahead_input_signature(settings, prepare_from, references):
+        from chisurf.core.setup_channel_definition import setup_signature
+
+        return setup_signature({"settings": settings, "prepare_from": [str(p) for p in prepare_from or ()],
+                                "references": references})
 
     def _queue_job(self, method: str, *args) -> None:
         """Start *method* as the job, or after the job that is running."""
@@ -344,7 +365,7 @@ class MleNativeApp(TourTarget, ImApp):
     @property
     def pending(self) -> bool:
         """A job runs or waits: the hub's Next waits for it."""
-        return bool(self.job.busy or self.__dict__.get("_queued_jobs"))
+        return bool(self.job.busy or self.__dict__.get("_queued_jobs") or getattr(self, "_fit_when_ready", False))
 
     def run_step(self) -> bool:
         """The workflow hub's Next / fast-forward: fit the bursts -- once the hand-over and the IRF
@@ -374,6 +395,10 @@ class MleNativeApp(TourTarget, ImApp):
             return
         if getattr(self, "_fit_when_ready", False):
             self._fit_when_ready = False
+            if not self.model.input_status()[0]:
+                self._queue_job("auto_extract")
+                self._fit_when_ready = True
+                return
             self.fit_bursts()
 
     def fit_bursts(self, force: bool = False) -> None:
@@ -470,6 +495,9 @@ class MleNativeApp(TourTarget, ImApp):
                         # the time shifts are rows of Fit parameters: their reset goes with them
                         or any(b.get("action") == "reset_shifts" for b in x.get("buttons", []))
                     ]
+                if self.model.fit_model == engine.TAIL_MODEL:
+                    return [_without_attrs(section, {"micro_time_start", "micro_time_stop"})
+                            for section in self._simple_sections]
                 return self._simple_sections
             return self._pipeline_sections
         return self.sections
@@ -958,6 +986,9 @@ class MleNativeApp(TourTarget, ImApp):
 
         x, data = curves.x_full, curves.data_full
         half = data.size // 2
+        resolved = self.model.session.polarization_resolved()
+        if not resolved:
+            x, data = x[:half], data[:half]
         top = float(np.max(data)) * 3.0 if data.size and np.max(data) > 0 else 10.0
 
         def draw_data() -> None:
@@ -971,6 +1002,8 @@ class MleNativeApp(TourTarget, ImApp):
                 (IRF_FILL, "IRF range", curves.irf_windows),
             ):
                 for part, (lo, hi) in enumerate(windows):
+                    if not resolved and part > 0:
+                        continue
                     if hi <= lo:
                         continue
                     band_x = np.array([lo, hi], dtype=float) - 0.5  # whole channels
@@ -979,28 +1012,34 @@ class MleNativeApp(TourTarget, ImApp):
                     implot.plot_shaded(
                         (label if part == 0 else "") + f"##{label}{part}", band_x, band_y, yref=-np.inf
                     )
-            implot.plot_inf_lines("##VV|VH", np.array([data.size / 2.0 - 0.5]))  # the VH half
+            if resolved:
+                implot.plot_inf_lines("##VV|VH", np.array([data.size / 2.0 - 0.5]))  # the VH half
             # marker_size, not size (the spec's bar/digital size, which left every marker 4 px)
-            implot.plot_scatter("Data (VV|VH)", x, data, marker_size=1.8)
-            for lo, hi in curves.fit_windows:
+            implot.plot_scatter("Data (VV|VH)" if resolved else "Data", x, data, marker_size=1.8)
+            for lo, hi in (curves.fit_windows if resolved else curves.fit_windows[:1]):
                 seg = np.arange(lo, hi)
-                seg = seg[np.isfinite(curves.model_full[seg]) & (curves.model_full[seg] > 0)]
+                seg = seg[np.isfinite(curves.model_full[seg]) & (curves.model_full[seg] >= 0.01)]
                 # the model where it was fitted; a log axis cannot show the empty part before a tail
                 implot.plot_line("Model (fit)", seg, curves.model_full[seg])
             for label, values in (("IRF", curves.irf_full), ("Background (fit)", curves.background_full)):
                 if values is None:
                     continue
-                for lo, hi in ((0, half), (half, data.size)):  # each half its own line
+                for lo, hi in (((0, half), (half, data.size)) if resolved else ((0, half),)):  # each half its own line
                     seg = np.arange(lo, hi)
-                    seg = seg[values[seg] > 0]
+                    seg = seg[np.isfinite(values[seg]) & (values[seg] >= 0.01)]
                     implot.plot_line(label, seg, values[seg])
             self._drag_ranges(curves, half)
             if implot.is_plot_hovered():
-                im.set_tooltip(str(DECAY_TOOLTIP))
+                if self._simple() and self.model.fit_model == engine.TAIL_MODEL:
+                    im.set_tooltip(str(tr("The tail fit range is selected automatically. Switch to Advanced to adjust it.")))
+                else:
+                    im.set_tooltip(str(DECAY_TOOLTIP))
 
         # the weighted residuals in a strip over the decay, one x axis: zoom or pan one and both
         # follow (the shared residual rule: symmetric about zero, zero a thick line)
         res = np.asarray(curves.residuals_full, dtype=float)  # NaN outside the fit windows
+        if not resolved:
+            res = res[:half]
         chi2r = curves.chi2r
         title = (
             tr("Weighted residuals, χ²ᵣ = {value}").format(value=f"{chi2r:.3f}")
@@ -1016,7 +1055,7 @@ class MleNativeApp(TourTarget, ImApp):
             # the whole decay once per detector and decay length; the user's zoom is kept
             key=(self.model.session.current_detector, data.size),
             size=(w, max(140.0, h - line)),
-            x_label="Micro-time channel (VV, then VH)",
+            x_label="Micro-time channel (VV, then VH)" if resolved else "Micro-time channel",
             y_label="Photons",
             title=str(title),
             log_y=True,
@@ -1030,11 +1069,13 @@ class MleNativeApp(TourTarget, ImApp):
         """Lines on the edges of the fit window, in both halves (the VH half has the same window):
         dragging one sets Window start / stop, which the fields show; the fit runs again when the
         line is let go, not on every frame of a drag."""
+        if self._simple() and self.model.fit_model == engine.TAIL_MODEL:
+            return
         edges = []  # (setting, x of the edge in the VV half, colour)
         if curves.fit_windows:
             lo, hi = curves.fit_windows[0]
             edges += [("micro_time_start", lo - 0.5, FIT_FILL), ("micro_time_stop", hi - 0.5, FIT_FILL)]
-        self._drag_edges(edges, half, DRAG_IDS)
+        self._drag_edges(edges, half, DRAG_IDS, halves=2 if self.model.session.polarization_resolved() else 1)
 
     def _drag_edges(self, edges, half: int, first_id: int, halves: int = 2) -> None:
         """Draggable vertical lines at *edges* (``(setting, x in the VV half, colour)``), in both

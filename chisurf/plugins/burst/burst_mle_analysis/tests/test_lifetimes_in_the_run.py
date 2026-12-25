@@ -10,6 +10,7 @@ measurement, packed into a container with two runs.
 
 from __future__ import annotations
 
+import json
 import numpy as np
 import pytest
 
@@ -60,6 +61,14 @@ def test_the_batch_writes_its_lifetimes_into_the_fitted_run(hermetic_env, contai
             if str(obj.name) in members:
                 assert [names[u] for u in m.parents(obj.uid)] == [fitted]
                 assert m.tag(obj.uid, "_mmfdb_artifact.row_grain") == "burst"
+                settings = json.loads(m.tag(obj.uid, "_mmfdb_operation.settings_json"))
+                recorded = settings["_provenance"]
+                assert recorded["schema"] == "chisurf.burst_mle.inputs/1"
+                assert recorded["algorithm"] and recorded["setup"]["detectors"]
+                assert recorded["fit_configs"]["G|G"]["irf"]
+                assert recorded["fit_configs"]["G|G"]["bg"]
+        background = m.get_store(f"{FITTED}/background")
+        assert {"Rate", "Rate VV", "Rate VH", "Fit window rate"} <= set(column_names(background))
         assert not any(n.startswith(f"{OTHER}/mle") for n in names.values())
 
     store, _provenance = read_run(container, table=fitted)

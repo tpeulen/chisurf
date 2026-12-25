@@ -1,7 +1,7 @@
 """Typed harness around tttrlib's MLE decay models (fit23/24/25, PhotonMLE).
 
 tttrlib ships the canonical single-molecule / burst lifetime estimators
-``Fit23``/``Fit24``/``Fit25``/``Fit26``.  They minimise the Poisson maximum-
+``fit23``/``fit24``/``fit25``/``fit26``.  They minimise the Poisson maximum-
 likelihood statistic ``2I*`` (Maus et al., *Anal. Chem.* 2001) rather than a
 least-squares chi-square and are the correct estimators in the low-photon
 regime of burst-wise and pixel-wise fluorescence analysis.
@@ -49,6 +49,9 @@ class DecayMLEModel(str, enum.Enum):
     FIT23
         Single fluorescence lifetime with anisotropy; free parameters
         ``[tau, gamma, r0, rho]``.
+    PHOTONMLE
+        Photon-wise single-lifetime and anisotropy model with the same parameter
+        and instrument setup contract as Fit23.
     FIT24
         Bi-exponential decay; free parameters
         ``[tau1, gamma, tau2, A2, offset]``.
@@ -59,6 +62,7 @@ class DecayMLEModel(str, enum.Enum):
     """
 
     FIT23 = "fit23"
+    PHOTONMLE = "photonmle"
     FIT24 = "fit24"
     FIT25 = "fit25"
 
@@ -210,6 +214,7 @@ class DecayMLESettings:
     p2s_twoIstar: bool = False
     soft_bifl_scatter: bool = False
     fit_window: tuple[int, int] | None = None
+    polarization_resolved: bool = True
 
     def __post_init__(self) -> None:
         """Coerce arrays to contiguous ``float64`` and validate their shapes."""
@@ -274,6 +279,8 @@ class DecayMLESettings:
     def to_full(self, values: np.ndarray) -> np.ndarray:
         """The inverse of :meth:`to_fitted` for one ``VV | VH`` array: zeros past the stop."""
         values = np.asarray(values, dtype=np.float64)
+        if not self.polarization_resolved and values.size == self.fitted_channels:
+            values = np.r_[values, np.zeros_like(values)]
         if self.fit_window is None:
             return values
         n, stop = self.n_channels, self.fit_window[1]
@@ -516,11 +523,17 @@ class DecayMLE:
             soft_bifl_scatter_flag=settings.soft_bifl_scatter,
             objective="p2s_mle" if settings.p2s_twoIstar else "poisson_mle",
         )
+        if not settings.polarization_resolved:
+            setup_kwargs.update(g_factor=1.0, l1=0.0, l2=0.0, objective="poisson_mle",
+                                soft_bifl_scatter_flag=False)
         if settings.convolution_stop is not None:
             setup_kwargs["convolution_stop"] = int(settings.convolution_stop)
 
         irf = np.ascontiguousarray(settings.to_fitted(settings.irf), dtype=np.float64)
         background = settings.to_fitted(settings.background, score_only=True)
+        if not settings.polarization_resolved:
+            irf = irf.reshape(2, -1).sum(axis=0)
+            background = background.reshape(2, -1).sum(axis=0)
         if settings.fit_window is not None and background.sum() > 0.0:
             background = background / background.sum()  # the window's share is the pattern
         background = np.ascontiguousarray(background, dtype=np.float64)
@@ -528,14 +541,63 @@ class DecayMLE:
         # The model is immutable and caches what it derives from the IRF, so it
         # is built once here and shared by every fit; only the problem carries
         # per-fit state.
-        self._fit = tttrlib.DecayFit2(
-            name, tttrlib.setup_vector(name, **setup_kwargs), irf.tolist()
-        )
-        self._problem = tttrlib.DecayFitProblem(2, settings.fitted_channels, settings.dt)
+        setup = list(tttrlib.setup_vector(name, **setup_kwargs))
+        #: The model's setup vector as the burst pipeline takes it (``pipeline_entry``).
+        self.setup = list(setup)
+        if self.model == DecayMLEModel.PHOTONMLE:
+            # PhotonMLE normalizes over the selected window, including its start.
+            setup.append(float(settings.fit_window[0] if settings.fit_window else 0))
+            setup.append(float(settings.polarization_resolved))
+        self._fit = tttrlib.DecayFit2(name, setup, irf.tolist())
+        self._problem = tttrlib.DecayFitProblem(2 if settings.polarization_resolved else 1, settings.fitted_channels, settings.dt)
         self._problem.irf = tttrlib.VectorDouble(irf.tolist())
         self._problem.background = tttrlib.VectorDouble(background.tolist())
         self._n_parameters = self._fit.n_parameters(self._problem)
         self._result_names = tuple(tttrlib.result_names(name))
+
+    @classmethod
+    def from_batch_config(cls, cfg: dict) -> "DecayMLE":
+        """The estimator of one detector's batch configuration (``BurstMleSession.batch_config``).
+
+        The batch worker, the state split, the native burst pipeline and the interactive
+        preview all build through here, so their fits agree by construction.
+        """
+        return cls(
+            DecayMLESettings(
+                dt=float(cfg["dt"]),
+                irf=np.asarray(cfg["irf"], dtype=np.float64),
+                background=np.asarray(cfg["bg"], dtype=np.float64),
+                period=float(cfg["period"]),
+                g_factor=float(cfg["g_factor"]),
+                l1=float(cfg["l1"]),
+                l2=float(cfg["l2"]),
+                p2s_twoIstar=bool(cfg["p2s_twoIstar"]),
+                soft_bifl_scatter=bool(cfg["BIFL_scatter"]),
+                fit_window=cfg.get("fit_window"),
+                polarization_resolved=bool(cfg.get("polarization_resolved", True)),
+            ),
+            model=DecayMLEModel(cfg.get("model", "fit23")),
+        )
+
+    def pipeline_entry(self, initial_values: Sequence[float], fixed: Sequence[int] | None = None) -> dict:
+        """What tttrlib's ``BurstPipeline`` needs to fit with this estimator: the setup vector,
+        the fitted IRF and background halves, the full start vector, the link codes, the fitted
+        bins and where ``converged`` sits among the results."""
+        x0 = np.ascontiguousarray(initial_values, dtype=np.float64)
+        fixed_arr = (np.zeros(x0.size, dtype=np.int16) if fixed is None
+                     else np.ascontiguousarray(np.ravel(fixed), dtype=np.int16))
+        window = self.settings.fit_window
+        return {
+            "setup": list(self.setup),
+            "irf": list(self._problem.irf),
+            "background": list(self._problem.background),
+            "x0": self._parameters(x0),
+            "link": self._links(fixed_arr),
+            "fit_start": int(window[0]) if window else 0,
+            "fit_stop": int(window[1]) if window else int(self.settings.n_channels),
+            "converged_index": (self._result_names.index("converged")
+                                if "converged" in self._result_names else -1),
+        }
 
     @property
     def n_channels(self) -> int:
@@ -585,6 +647,8 @@ class DecayMLE:
         data_arr = np.ascontiguousarray(
             self.settings.to_fitted(np.ravel(data), score_only=True), dtype=np.float64
         )
+        if not self.settings.polarization_resolved:
+            data_arr = data_arr.reshape(2, -1).sum(axis=0)
         self._problem.data = tttrlib.VectorDouble(data_arr.ravel().tolist())
 
         out = self._fit.fit(self._parameters(x0), self._constraints(fixed_arr), self._problem)
@@ -615,10 +679,18 @@ class DecayMLE:
         defaults = registry_defaults_of(self.model)
         while len(values) < self._n_parameters:
             values.append(defaults[len(values)])
+        if not self.settings.polarization_resolved:
+            for key in ("r0", "rho"):
+                if key in self.parameter_names:
+                    values[self.parameter_names.index(key)] = 0.0 if key == "r0" else 1.0
         return values
 
     def _constraints(self, fixed_arr: np.ndarray):
-        """Translate the fix mask into tttrlib's link vector.
+        """The fix mask as tttrlib's constraints (:meth:`_links`)."""
+        return tttrlib.DecayFitConstraints(tttrlib.VectorInt32(self._links(fixed_arr)))
+
+    def _links(self, fixed_arr: np.ndarray) -> list[int]:
+        """Translate the fix mask into tttrlib's link codes (-1 held, 0 free).
 
         A parameter the caller did not mention is held: the vector may be longer
         than the mask (see :meth:`_parameters`), and inventing freedom for a slot
@@ -628,7 +700,11 @@ class DecayMLE:
             -1 if (i >= fixed_arr.size or int(fixed_arr[i])) else 0
             for i in range(self._n_parameters)
         ]
-        return tttrlib.DecayFitConstraints(tttrlib.VectorInt32(codes))
+        if not self.settings.polarization_resolved:
+            for key in ("r0", "rho"):
+                if key in self.parameter_names:
+                    codes[self.parameter_names.index(key)] = -1
+        return codes
 
     __call__ = fit
 
@@ -675,6 +751,8 @@ class DecayMLE:
         if data_arr.ndim != 2:
             raise ValueError("data must be a 2-D (n_rows, 2*n_channels) matrix")
         data_arr = np.ascontiguousarray(self.settings.to_fitted(data_arr, score_only=True))
+        if not self.settings.polarization_resolved:
+            data_arr = np.ascontiguousarray(data_arr.reshape(data_arr.shape[0], 2, -1).sum(axis=1))
         n_rows = int(data_arr.shape[0])
         x0_free = np.ascontiguousarray(initial_values, dtype=np.float64)
         n_free = x0_free.shape[-1] if x0_free.ndim else x0_free.size

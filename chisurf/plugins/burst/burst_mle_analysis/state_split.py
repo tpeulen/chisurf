@@ -104,7 +104,9 @@ def fit_pooled_state_decays(
     detector's photon floor is recorded with ``x=None`` rather than dropped, so the table says which state could not
     be fitted.
     """
-    from ._mp_worker import _build_fitter, _copy_shifted
+    from chisurf.core.fluorescence.mle.decay_mle import DecayMLE
+
+    from ._mp_worker import _copy_shifted
 
     out: dict[str, dict[int, dict]] = {}
     do_shift = int(shift or 0)
@@ -116,7 +118,7 @@ def fit_pooled_state_decays(
         n = int(cfg["half_len"])
         s0 = max(0, int(cfg["sb"]))
         s1 = min(n, int(cfg["eb"]))
-        fitter = _build_fitter(cfg)
+        fitter = DecayMLE.from_batch_config(cfg)
         per_state: dict[int, dict] = {}
         for state in range(arr.shape[0]):
             cp = np.asarray(arr[state, 0], dtype=np.uint32)
@@ -182,7 +184,7 @@ def state_lifetime_rows(fits: dict, model: str, param_names, *, perdet_cfg=None)
                 "Tau": g(0),
                 "2I*": entry["two_istar"],
             }
-            if det_model == "fit23":
+            if det_model in ("fit23", "photonmle"):
                 row["gamma"] = g(1)
                 row["r0"] = g(2)
                 row["rho"] = g(3)

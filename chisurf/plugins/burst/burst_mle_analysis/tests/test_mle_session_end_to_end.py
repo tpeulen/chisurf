@@ -140,13 +140,13 @@ def test_tail_fit_recovers_a_plausible_lifetime(fitted):
     reconvolved = float(fitted.outcome.x[0])
     fitted.set_model(engine.TAIL_MODEL)
     names, _values, _fixed = fitted.settings.parameter_state()
-    assert names == ["tail_start", "tau1", "tau2"]
+    assert names == ["tail_start", "tau"]
     sb, eb = fitted.micro_time_range
     tail_start = float(sb + max(1, (eb - sb) // 5))
     fitted.settings.edit_parameter("tail_start", tail_start, fixed=False)
     outcome = fitted.fit()
     assert outcome is not None, fitted.status
-    tau = float(outcome.x[names.index("tau1")])
+    tau = float(outcome.x[names.index("tau")])
     assert tau == pytest.approx(reconvolved, rel=0.35), (tau, reconvolved)
     # the model curve was drawn (no blank Intensity panel)
     assert outcome.curves.model.size == outcome.curves.data.size and outcome.curves.model.any()

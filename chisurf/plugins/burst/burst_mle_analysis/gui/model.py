@@ -52,6 +52,8 @@ SETTING_ATTRS: dict[str, tuple[type, bool]] = {
     "min_photons": (int, False),
     "p2s_twoIstar": (bool, False),
     "BIFL_scatter": (bool, False),
+    "duration_background": (bool, False),
+    "background_prior": (bool, False),
 }
 
 #: The per-detector settings "Save fit" stores on the detector setup.
@@ -67,6 +69,8 @@ SETUP_KEYS = (
     "irf_stop",
     "p2s_twoIstar",
     "BIFL_scatter",
+    "duration_background",
+    "background_prior",
     "fix_tau",
     "fix_gamma",
     "fix_r0",
@@ -116,6 +120,8 @@ class MleViewModel(RunPickerMixin):
         self._snapshot_running = threading.Event()
         self.status_text = "Add burst tables (.pto) to begin."
         self.burst_results: list[dict] = []
+        #: True only after the current batch was successfully stored with its burst run.
+        self.results_written = False
         #: The pipeline's mode (standalone: everything shown); Simple hides the H2MM split.
         self.advanced = True
         #: Fingerprint of the request :attr:`burst_results` answers (``None``: nothing held, or stopped/failed).
@@ -210,6 +216,17 @@ class MleViewModel(RunPickerMixin):
     # -- detectors ------------------------------------------------------------------------------------------- #
     def detector_names(self) -> list[str]:
         return list(self.session.detectors)
+
+    @property
+    def polarization_resolved(self) -> bool:
+        return self.session.polarization_resolved()
+
+    @polarization_resolved.setter
+    def polarization_resolved(self, value: bool) -> None:
+        self._ensure_editable()
+        self.session.detector["polarization_resolved"] = bool(value)
+        self.session.settings.polarization_resolved = self.session.polarization_resolved()
+        self._settings_changed(True)
 
     def set_setup(self, settings: dict) -> None:
         """Take the detector definition of the shared editor (every change of it). A new G, l1
@@ -412,11 +429,12 @@ class MleViewModel(RunPickerMixin):
         self.session.build_decay()
         self.session.outcome = None
         self.burst_results = []
+        self.results_written = False
         self.session.burst_results = []
         self.status_text = f"Run {chosen.name}: {self.n_bursts} bursts."
         self.notify("files")
 
-    def add_files(self, paths) -> int:
+    def add_files(self, paths, *, build_decay: bool = True) -> int:
         """Add ``.pto`` containers (a folder adds the containers under it); returns how many were new.
 
         Legacy ``.bur`` trees are no longer an input: the File:Data:Legacy Export plugin
@@ -434,7 +452,8 @@ class MleViewModel(RunPickerMixin):
             self.status_text = "No new .pto container among the given paths."
             return 0
         self.session.add_burst_files(new)
-        self.session.build_decay()
+        if build_decay:
+            self.session.build_decay()
         self.status_text = f"{len(self.session.bur_files)} burst file(s), {self.n_bursts} bursts."
         self.notify("files")
         return len(new)
@@ -462,17 +481,28 @@ class MleViewModel(RunPickerMixin):
         else from the measurements found beside *prepare_from*."""
         if self.session.bur_files:
             self.clear_files()
-        self.add_files(paths)
-        if settings:
-            self.set_setup(settings)
+        self.status_text = "Reading burst tables and photons…"
+        self.notify("progress")
+        self.add_files(paths, build_decay=not bool(prepare_from))
         if prepare_from:
+            # Preparing patterns below rereads the declared references and auto-extracts
+            # the decay and fit. Applying the full setup through set_setup here would
+            # do those expensive operations once with the old patterns, then again.
+            if settings:
+                self.session.set_definition(settings)
+            self.status_text = "Preparing reference and background patterns…"
+            self.notify("progress")
             self.prepare_patterns(prepare_from, references)
+        elif settings:
+            self.status_text = "Applying detector setup and fitting decay…"
+            self.notify("progress")
+            self.set_setup(settings)
 
     # -- the bursts searched ahead (before Next wrote them) ------------------------------------------ #
     def take_ahead(
         self, tables: dict, key: str, settings: dict | None = None, prepare_from=(),
         references: dict | None = None, dropped: threading.Event | None = None,
-        hurry: threading.Event | None = None,
+        hurry: threading.Event | None = None, prepare_only: bool = False,
     ) -> None:
         """The pipeline's hand-over ahead of Next, as one background job: the bursts Burst
         Selection found ahead (``{photon file: burst table}``, nothing written yet,
@@ -491,17 +521,49 @@ class MleViewModel(RunPickerMixin):
         try:
             if self.session.bur_files:
                 self.clear_files()
-            self.session.take_ahead(tables, key)
-            if settings:
+            self.status_text = "Reading burst tables and photons…"
+            self.notify("progress")
+            self.session.take_ahead(tables, key, settings if prepare_from else None)
+            if settings and not prepare_from:
                 self.set_setup(settings)
             if prepare_from:
+                # This job prepares patterns and refits below. Applying the full
+                # view-model setup first would prepare and fit the old inputs again.
+                self.status_text = "Preparing reference and background patterns…"
+                self.notify("progress")
                 self.prepare_patterns(prepare_from, references)
             if stopped():
                 raise InterruptedError("")
             if self.session.irf_np.get(self.session.current_detector) is not None:
+                self.status_text = "Checking the background for each detector…"
+                self.notify("progress")
                 self.session.ensure_background()  # the photons outside the bursts, once
             if not self.input_status()[0]:
                 return  # nothing to fit with yet: Next prepares and fits as usual
+            if prepare_only:
+                if self.session.decay is None:
+                    self.session.build_decay()
+                    self.refit()
+                self.status_text = "Decay prepared; fitting bursts in the background…"
+                self.notify("fit")
+                return
+            self.fit_ahead(dropped, hurry)
+        finally:
+            self._release_snapshot()
+
+    def fit_ahead(self, dropped: threading.Event | None = None,
+                  hurry: threading.Event | None = None) -> None:
+        """Fit the already prepared ahead decay in a separate background job."""
+        def stopped() -> bool:
+            return self._cancel.is_set() or (dropped is not None and dropped.is_set())
+
+        try:
+            if stopped():
+                raise InterruptedError("")
+            if not self.session.ahead_key or not self.input_status()[0]:
+                return
+            self.status_text = "Preparing the burst fit…"
+            self.notify("progress")
             fingerprint = self.session.batch_fingerprint()
             def workers() -> int:  # the window and the search ahead first, until Next waits
                 full = engine.fit_workers()
@@ -518,6 +580,7 @@ class MleViewModel(RunPickerMixin):
             except InterruptedError:
                 raise InterruptedError("") from None  # dropped: no message, nothing merged
             self.burst_results = rows
+            self.results_written = False
             self.held_fingerprint = fingerprint
             self.status_text = (
                 f"Fitted {self.n_bursts} bursts searched ahead; their lifetimes are written "
@@ -549,14 +612,31 @@ class MleViewModel(RunPickerMixin):
         self._release_snapshot()
 
     def clear_files(self) -> None:
-        self.remove_file("")
+        self._ensure_editable()
+        # A speculative session temporarily names raw photon files in
+        # bur_files. remove_file("") would keep and reload every one as a
+        # legacy burst table before clearing them.
         self.session.bur_files = []
         self.session.df_bursts = None
         self.session.tttr_paths.clear()
+        self.session.tttrs = engine.LazyTTTRs(self.session.tttr_paths, self.session.file_type,
+                                              self.session.definition)
+        self.session.__dict__.pop("_memo_cache", None)
+        self.session.__dict__.pop("_decay_all", None)
+        self.session.ahead_key = ""
+        self.session.current_index = 0
+        self.session.decay = None
+        self.session.outcome = None
         self.burst_results = []
+        self.results_written = False
         self.held_fingerprint = None
         self.restart_attention = False
         self.session.burst_results = []
+        self.session.state_lifetimes = []
+        self.session.n_states = 0
+        self.session.batch_settings_snapshot = {}
+        self.session.batch_provenance_snapshot = {}
+        self.session.batch_files_snapshot = {}
         self.status_text = "Add burst tables (.pto) to begin."
         self.notify("files")
 
@@ -571,6 +651,7 @@ class MleViewModel(RunPickerMixin):
         self.session.add_burst_files([path])
         self.session.build_decay()
         self.burst_results = []
+        self.results_written = False
         self.held_fingerprint = None
         self.restart_attention = False
         self.auto_patterns = False
@@ -1060,10 +1141,13 @@ class MleViewModel(RunPickerMixin):
         if outcome is None:
             return str(tr("No fit result yet."))
         if self.fit_model == engine.TAIL_MODEL:
-            return str(tr("Tail lifetimes: {lifetimes} ns; score: {score:.4g}.")).format(
+            text = str(tr("Tail lifetime: {lifetimes} ns; score: {score:.4g}.")).format(
                 lifetimes=" / ".join(f"{float(v):.4g}" for v in outcome.x[1:]),
                 score=outcome.two_istar,
             )
+            if not getattr(outcome.result, "converged", True):
+                text += " " + str(tr("Fit did not converge."))
+            return text
         text = str(tr("Primary lifetime: {tau:.4g} ns; 2I*: {score:.4g}.")).format(
             tau=self.tau_result, score=outcome.two_istar
         )
@@ -1080,6 +1164,16 @@ class MleViewModel(RunPickerMixin):
                 name=name, value=outcome.result.result(name)
             )
         return text
+
+    def model_result_summary(self) -> str:
+        outcome = self.session.outcome
+        if outcome is None:
+            return str(tr("No fit result yet."))
+        if self.fit_model == engine.TAIL_MODEL:
+            return self.model_result_text()
+        share = self.background_share()
+        bg = "" if share is None else f" · background {share:.1%}"
+        return f"τ {self.tau_result:.4g} ns · 2I* {outcome.two_istar:.4g}{bg}"
 
     def background_text(self, det: str | None = None, detail: bool = True) -> str:
         """What the fit background of *det* (the current detector) is, in words; *detail*
@@ -1143,11 +1237,20 @@ class MleViewModel(RunPickerMixin):
                 )
         return text
 
+    def calibration_summary(self) -> str:
+        g, _l1, _l2 = self.session.polarisation()
+        info = self.session.background_info.get(self.session.current_detector) or {}
+        rate = info.get("rate_khz")
+        bg = "" if rate is None else f" · background {rate:.4g} kHz"
+        return (f"G {g:.4f}" if self.session.polarization_resolved() else "Scalar detection") + bg
+
     def anisotropy_text(self) -> str:
         """The scatter and experimental anisotropy of the last single-lifetime (Fit23) fit, or nothing."""
         outcome = self.session.outcome
         result = getattr(outcome, "result", None)
-        if self.fit_model != "fit23" or result is None:
+        if self.fit_model not in ("fit23", "photonmle") or result is None:
+            return ""
+        if not self.session.polarization_resolved():
             return ""
         r_scatter = getattr(result, "r_scatter", float("nan"))
         r_experimental = getattr(result, "r_experimental", float("nan"))
@@ -1202,6 +1305,10 @@ class MleViewModel(RunPickerMixin):
         outcome = self.session.outcome
         rows = []
         for i, name in enumerate(names):
+            if self.fit_model == engine.TAIL_MODEL and not self.advanced and name == "tail_start":
+                continue
+            if not self.session.polarization_resolved() and name in ("r0", "rho"):
+                continue
             result = self._result(name)
             if self.fit_model == "fit25" and name.startswith("tau"):
                 result = float(
@@ -1238,6 +1345,8 @@ class MleViewModel(RunPickerMixin):
         shown = session.outcome is not None
         rows = []
         for key, label in engine.SHIFT_PARAMETERS:
+            if not session.polarization_resolved() and key != "shift_sp":
+                continue
             used = getattr(settings, key)
             rows.append({
                 "name": label,
@@ -1501,6 +1610,8 @@ class MleViewModel(RunPickerMixin):
                         except Exception:  # noqa: BLE001 - a reference this detector cannot read
                             continue
             if session.current_tttr() is not None:
+                self.status_text = "Extracting background and fitting the pooled decay…"
+                self.notify("progress")
                 session.auto_extract()  # fills what no measured file gave
                 self.auto_patterns = True
             self.status_text = self.irf_source_text() + " " + (session.status or "")
@@ -1565,6 +1676,10 @@ class MleViewModel(RunPickerMixin):
         try:
             fingerprint = self.session.batch_fingerprint()
             if not force and self.burst_results and fingerprint == self.held_fingerprint:
+                if not self.results_written:
+                    self._write_results()
+                    self.notify("batch")
+                    return
                 self.status_text = (
                     "Unchanged — kept the previous Burst MLE result (Restart fits again)"
                 )
@@ -1580,6 +1695,7 @@ class MleViewModel(RunPickerMixin):
 
             rows = self.session.run_batch(progress=progress, should_stop=self._cancel.is_set)
             self.burst_results = rows
+            self.results_written = False
             n = len(fit_view.burst_lifetimes(rows))
             self.status_text = f"Fitted {self.n_bursts} bursts ({n} lifetime series)."
             if not self._cancel.is_set():
@@ -1609,12 +1725,18 @@ class MleViewModel(RunPickerMixin):
         """After a batch: its lifetimes into the containers they were fitted from (members of the
         burst run, :func:`~..core.export.write_mle_container`); a failure is said, not raised."""
         if not self.burst_results:
+            self.results_written = False
             return
         try:
             self.session.burst_results = self.burst_results
             written = self.session.export_results()
         except Exception as exc:  # noqa: BLE001 - the fits are kept; Save results tries again
+            self.results_written = False
             self.status_text += " " + str(tr("Not written: {error}")).format(error=exc)
+            return
+        self.results_written = bool(written)
+        if not self.results_written:
+            self.status_text += " No burst lifetime tables were written."
             return
         self.status_text += " " + str(tr("Written into {count} container(s).")).format(count=len(written))
 
@@ -1623,6 +1745,7 @@ class MleViewModel(RunPickerMixin):
         into the runs they were fitted from; returns how many files were written."""
         self.session.burst_results = self.burst_results
         written = self.session.export_results()
+        self.results_written = bool(written)
         self.status_text = f"{len(written)} burst-fit file(s) written."
         self.notify("export")
         return len(written)
@@ -1724,7 +1847,10 @@ class MleViewModel(RunPickerMixin):
             "fit_model_choices",
             "model_availability",
             "model_result_text",
+            "model_result_summary",
             "calibration_text",
+            "calibration_summary",
+            "polarization_resolved",
             "file_rows",
             "irf_file_rows",
             "bg_file_rows",
@@ -1764,6 +1890,8 @@ def _window_property(name: str, index: int):
             # one edge set: the other keeps the edge it showed (the gate's)
             settings.micro_time_start = self.micro_time_start
             settings.micro_time_stop = self.micro_time_stop
+        if name == "micro_time_start" and self.advanced and settings.model == engine.TAIL_MODEL:
+            settings.model_values.setdefault(engine.TAIL_MODEL, {})["tail_start"] = float(value)
         plain.fset(self, value)
 
     return property(getter, setter)

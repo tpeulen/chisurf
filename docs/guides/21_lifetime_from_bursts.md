@@ -528,6 +528,33 @@ falls to a fifth of the non-burst one -- that floor is the molecules'
 afterpulsing, not dark counts -- but the prompt still decays, so the model is
 used.
 
+#### Background from the rate
+
+The background *fraction* γ of each burst is held at what this rate predicts
+(**Background from the rate**, setting `background_prior`, on by default, fit23
+and PhotonMLE). The γN background photons of a burst of N photons are Poisson
+with mean rate × burst duration, and that prior is part of the burst's
+likelihood: PhotonMLE's `background_count_prior`, and for fit23 soft BIFL with
+each burst's expected count. The rate is the one above (buffer, strict
+selection, model) inside the fit window, VV + VH.
+
+Without it γ is free per burst, and when the background pattern looks like the
+fluorescence (free dye in the focus, or photons outside the bursts that are
+fluorescence) γ trades off against the lifetime. *r Scatter*,
+(S − γB)/(1 − γ), then rises past r0. On HBDNA (liposomes with free
+Alexa488) the free γ of G|G had a median of 0.55--0.65 where the buffer rate
+predicts 0.14--0.18; on simulated bursts whose background is free dye of the
+same lifetime, γ spread from 0 to 0.56 burst by burst with the right median,
+and the prior keeps it within 0.12--0.15.
+
+The burst table records *Expected background* (rate × duration, photons) and
+*Background count NLL* (the prior's share of the objective, zero when γN equals
+the expected count) per burst. The run's background record says which rate was
+used and whether it held γ (`count_prior`). A held γ (γ fixed) or the
+experimental duration likelihood (*Background from burst duration*) turns the
+prior off. fit23's soft BIFL without a rate keeps its historical term, which
+weighs one photon.
+
 ```{figure} figures/21_background_selection.png
 :name: fig-21-background-selection
 :width: 100%

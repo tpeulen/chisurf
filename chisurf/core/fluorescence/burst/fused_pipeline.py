@@ -42,6 +42,11 @@ DEFAULT = True
 #: Crossings of the last calls (Python -> C++ calls and bytes handed over), for the benchmark.
 last_stats: dict = {}
 
+#: Environment switch of :func:`photon_mle_enabled`; overrides the setting.
+PHOTON_MLE_ENV = "CHISURF_BURST_PHOTON_MLE"
+#: The setting (``cs_settings["burst"]["photon_mle"]``) when present.
+PHOTON_MLE_SETTING = ("burst", "photon_mle")
+
 
 def available() -> bool:
     """Whether the installed tttrlib has the fused pipeline."""
@@ -69,6 +74,46 @@ def enabled() -> bool:
     else:
         on = bool(value)
     return on and available()
+
+
+def photon_mle_enabled() -> bool:
+    """Legacy capability probe; fitting now selects the separate model explicitly.
+
+    The environment setting is retained for callers of this probe but does not
+    replace a selected fit23 model. PhotonMLE requires its own registry entry.
+    """
+    value = os.environ.get(PHOTON_MLE_ENV)
+    if value is None:
+        try:
+            import chisurf.core.settings as _settings
+
+            value = (_settings.cs_settings.get(PHOTON_MLE_SETTING[0]) or {}).get(PHOTON_MLE_SETTING[1])
+        except Exception:  # noqa: BLE001 - no settings (a bare test process): off
+            value = None
+    if isinstance(value, str):
+        on = value.strip().lower() not in ("", "0", "false", "no", "off")
+    else:
+        on = bool(value)
+    try:
+        import tttrlib
+    except ImportError:  # pragma: no cover - tttrlib is a hard dependency
+        return False
+    return (on and hasattr(tttrlib, "PhotonMLE") and hasattr(tttrlib.BurstPipeline, "photon_mle")
+            and hasattr(tttrlib.BurstPipeline, "photon_mle_fit23_compatible"))
+
+
+def _photon_mle_part(result, d: str) -> dict:
+    """``fit_session``'s columns of detector *d* from ``BurstPipeline.photon_mle``'s output."""
+    p = f"pmle|{d}|"
+    view = result.column_view
+    return {
+        "ng_p": view(p + "n_vv").tolist(), "ng_s": view(p + "n_vh").tolist(),
+        "reason": view(p + "reason").tolist(), "objective": view(p + "two_istar").tolist(),
+        "x": np.column_stack([view(p + k) for k in ("tau", "gamma", "r0", "rho")]),
+        "r": {name: view(p + name).tolist()
+              for name in ("r_scatter", "r_experimental", "expected_background", "background_count_nll")
+              if result.has_column(p + name)},
+    }
 
 
 def _gates(ranges) -> list:
@@ -458,12 +503,36 @@ def _poll(call, pipe, should_stop=None, progress=None, every: float = 0.05):
     return box.get("value")
 
 
-def _fit_entry(det: str, cfg: dict, n: int, shift: int, timing) -> tuple[dict, typing.Any]:
-    """The pipeline's fit entry of *det* (``batch_config`` + ``half_len`` etc.), and the facade
-    ``DecayMLE`` it reproduces (``None`` for the tail fit)."""
-    import tttrlib
+def background_prior_rate(cfg: dict) -> float | None:
+    """The background rate (kHz, VV + VH in the fit window) that holds a burst's background
+    fraction, or ``None`` when gamma stays free.
 
-    from chisurf.plugins.burst.burst_mle_analysis._mp_worker import _build_fitter
+    The rate is the buffer's when one is attached, else the burst pipeline's estimate (the
+    strict background selection, else its flat + scatter model): ``batch_config`` puts it on
+    *cfg* with its source. Only a free gamma of fit23 or PhotonMLE is held, and not when the
+    duration likelihood already constrains it.
+    """
+    rate = cfg.get("background_rate_khz")
+    fixed = np.asarray(cfg.get("fixed", []), dtype=bool).ravel()
+    gamma_free = fixed.size < 2 or not bool(fixed[1])
+    if (not cfg.get("background_prior") or rate is None or cfg.get("duration_background")
+            or cfg.get("model", "fit23") not in ("fit23", "photonmle") or not gamma_free):
+        return None
+    return float(rate)
+
+
+def _fit_entry(det: str, cfg: dict, n: int, shift: int, timing, *, chs=(), binning: int = 1
+               ) -> tuple[dict, typing.Any]:
+    """The ``BurstPipeline`` entry of *det* (``batch_config`` + ``half_len`` etc.) and the
+    ``DecayMLE`` it reproduces (``None`` for the tail fit): one place for every model.
+
+    A photonmle entry is ``PhotonMLE``'s configuration (``BurstPipeline.photon_mle``), the
+    others ``BurstPipeline.fit``'s. With a background prior (:func:`background_prior_rate`)
+    PhotonMLE gets ``background_count_prior`` and the rate; a fit23 entry gets soft BIFL and
+    ``_background_rate_khz``, which :func:`fit_session` turns into each burst's expected
+    background count (rate x duration) per chunk.
+    """
+    from chisurf.core.fluorescence.mle.decay_mle import DecayMLE
 
     dt, period = timing
     window = cfg.get("fit_window")
@@ -474,30 +543,58 @@ def _fit_entry(det: str, cfg: dict, n: int, shift: int, timing) -> tuple[dict, t
         "vh_sb": int(cfg.get("vh_sb", cfg["sb"])), "vh_eb": int(cfg.get("vh_eb", cfg["eb"])),
         "shift": int(shift), "min_photons": int(cfg["min_photons"]), "mirror": bool(cfg.get("mirror")),
         "dt": float(dt), "reject_lo": int(lo), "reject_hi": int(hi),
+        "polarization_resolved": bool(cfg.get("polarization_resolved", True)),
     }
     if entry["model"] == "tail":
+        if cfg.get("tail_start") is not None:
+            entry["tail_start"] = int(cfg["tail_start"])
         return entry, None
-    fitter = _build_fitter(dict(cfg, dt=dt, period=period))
-    s = fitter.settings
-    setup_kwargs = dict(dt=s.dt, period=s.period, g_factor=s.g_factor, l1=s.l1, l2=s.l2,
-                        soft_bifl_scatter_flag=s.soft_bifl_scatter,
-                        objective="p2s_mle" if s.p2s_twoIstar else "poisson_mle")
-    if s.convolution_stop is not None:
-        setup_kwargs["convolution_stop"] = int(s.convolution_stop)
-    n_par = int(fitter._n_parameters)
-    fixed = np.asarray(cfg["fixed"]).ravel()
-    names = list(tttrlib.result_names(entry["model"]))
-    entry.update({
-        "setup": list(tttrlib.setup_vector(entry["model"], **setup_kwargs)),
-        "irf": list(fitter._problem.irf),
-        "background": list(fitter._problem.background),
-        "x0": [float(v) for v in fitter._parameters(np.asarray(cfg["x0"], dtype=np.float64))],
-        "link": [-1 if (i >= fixed.size or int(fixed[i])) else 0 for i in range(n_par)],
-        "fit_start": int(s.fit_window[0]) if s.fit_window else 0,
-        "fit_stop": int(s.fit_window[1]) if s.fit_window else int(n),
-        "converged_index": names.index("converged") if "converged" in names else -1,
-    })
+    fitter = DecayMLE.from_batch_config(dict(cfg, dt=dt, period=period))
+    entry.update(fitter.pipeline_entry(cfg["x0"], cfg["fixed"]))
+    prior = background_prior_rate(cfg)
+    if cfg.get("duration_background"):
+        rate = cfg.get("background_rate_khz")
+        if entry["model"] != "photonmle" or rate is None:
+            raise ValueError("Duration background requires PhotonMLE and a measured background rate.")
+        entry["background_duration_likelihood"] = True
+        entry["background_rate_khz"] = float(rate)
+    if entry["model"] == "photonmle":
+        return _photon_mle_config(entry, chs, period, binning, prior), fitter
+    if prior is not None and entry["model"] == "fit23":
+        entry["setup"][6] = 1.0  # soft BIFL: with a count it is the background count prior
+        entry["_background_rate_khz"] = prior
     return entry, fitter
+
+
+def _photon_mle_config(entry: dict, chs, period: float, binning: int, prior: float | None) -> dict:
+    """*entry* as ``PhotonMLE``'s configuration: the same IRF, background, setup, windows,
+    start and held parameters; rho by fit23's rule unless it is held. Soft BIFL is PhotonMLE's
+    background count prior, which needs the rate (*prior*)."""
+    link = list(entry.get("link", []))
+    held_rho = len(link) > 3 and int(link[3]) == -1
+    setup = list(entry.get("setup", []))
+    if len(setup) > 7 and int(setup[7]) != 0:
+        raise ValueError("PhotonMLE requires the global polarized Poisson objective.")
+    if len(setup) > 6 and float(setup[6]) != 0:
+        if prior is None:
+            raise ValueError("Soft BIFL with PhotonMLE needs a background rate: attach a buffer, or "
+                             "extract the background of the bursts first.")
+        setup[6] = 0.0  # PhotonMLE's own soft_bifl is fit23's legacy term; the prior replaces it
+    resolved = bool(entry.get("polarization_resolved", len(list(chs)) > 1))
+    cfg = dict(entry, setup=setup, channels=[int(c) for c in chs], period=float(period),
+               binning=int(binning), convolution_mode="fit23", fit_mode="photon",
+               conditional_window=True, polarization_resolved=resolved,
+               rho_mode="fixed" if held_rho or not resolved else "perrin")
+    if prior is not None:
+        cfg["background_count_prior"] = True
+        cfg["background_rate_khz"] = float(prior)
+    if not resolved:
+        # One detection channel: the photons are one decay. Anisotropy stays fixed.
+        cfg["mirror"] = True
+        cfg["shift"] = 0
+        cfg["vh_sb"] = int(entry.get("sb", entry.get("vh_sb", 0)))
+        cfg["vh_eb"] = int(entry.get("eb", entry.get("vh_eb", 0)))
+    return cfg
 
 
 #: Chunks of a file's bursts when the fit's thread count may change while it runs.
@@ -529,6 +626,11 @@ def fit_session(session, configs: dict, det_order: list, binning: int, *, thread
 
     if session.split_by_state:
         return None
+    if any(not cfg.get("polarization_resolved", True) and cfg.get("model") != "photonmle"
+           for cfg in configs.values()):
+        # Scalar decay models use their one-channel facade until the fused
+        # histogram fitter also supports one-channel problems.
+        return None
     from pathlib import Path
 
     from chisurf.core.datastore import column_names
@@ -546,6 +648,10 @@ def fit_session(session, configs: dict, det_order: list, binning: int, *, thread
     for fname in dict.fromkeys(first_file.tolist()):
         mask = first_file == fname
         first, last = np.ascontiguousarray(fp[mask]), np.ascontiguousarray(lp[mask])
+        # burst durations (ms): the background count prior's rate x duration
+        durations = (numeric_column(session.df_bursts, "Duration (ms)")[mask].astype(float)
+                     if "Duration (ms)" in column_names(session.df_bursts)
+                     else np.full(int(first.size), np.nan))
         tttr = session.tttrs.get(fname if identity == "_measurement_path" else Path(fname).stem)
         if tttr is None:
             out.extend(_missing_rows(BurstJob(fname, list(zip(first.tolist(), last.tolist())),
@@ -577,7 +683,16 @@ def fit_session(session, configs: dict, det_order: list, binning: int, *, thread
                 cfg = dict(configs[d], mirror=len(detectors[d].get("chs", [])) < 2)
                 if timing[0] is not None and timing[1] is not None:
                     cfg["dt"], cfg["period"] = timing
-                entry, fitter = _fit_entry(d, cfg, n, shift, (cfg["dt"], cfg["period"]))
+                entry, fitter = _fit_entry(d, cfg, n, shift, (cfg["dt"], cfg["period"]),
+                                           chs=detectors[d].get("chs", []), binning=binning)
+                if entry["model"] == "tail" and cfg.get("tail_start") is None:
+                    from chisurf.plugins.burst.burst_mle_analysis.engine import automatic_tail_start
+
+                    vv, vh = burst_histograms(tttr, first, last, detectors[d].get("chs", []), binning, n)
+                    irf = np.asarray(cfg.get("irf", []), dtype=float)
+                    prompt = irf[:n] + irf[n:2 * n] if irf.size >= 2 * n else np.array([])
+                    lo, hi = cfg.get("fit_window") or (cfg["sb"], min(cfg["eb"], n))
+                    entry["tail_start"] = automatic_tail_start(vv + vh, prompt, lo, hi)
                 entries.append(entry)
                 fitters[d] = (cfg, fitter)
             parts: dict[str, list[dict]] = {d: [] for d in dets}
@@ -585,25 +700,48 @@ def fit_session(session, configs: dict, det_order: list, binning: int, *, thread
                 t_native = time.perf_counter()
                 pipe = tttrlib.BurstPipeline(pipe_cfg)
                 result = pipe.decays(tttr, first[a:b], last[a:b], int(binning), int(n))
-                fit_text = json.dumps({"fits": entries, "n_threads": int(n_threads() or 0)})
-                _poll(lambda: pipe.fit(result, fit_text), pipe, should_stop,
-                      None if progress is None else (lambda k, _d=done + a: progress(min(total, _d + k), total)))
+                photon = {e["detector"] for e in entries if e["model"] == "photonmle"}
+                fits = []
+                for e in entries:
+                    if e["detector"] in photon:
+                        continue
+                    e = {k: v for k, v in e.items() if k != "_background_rate_khz"}
+                    rate = next(x.get("_background_rate_khz") for x in entries if x["detector"] == e["detector"])
+                    if rate is not None:
+                        # each burst's expected background photons: fit23's soft BIFL count prior
+                        e["background_counts"] = (rate * durations[a:b]).tolist()
+                    fits.append(e)
+                fit_text = json.dumps({"fits": fits, "n_threads": int(n_threads() or 0)})
+                if len(photon) < len(entries):
+                    _poll(lambda: pipe.fit(result, fit_text), pipe, should_stop,
+                          None if progress is None else (lambda k, _d=done + a: progress(min(total, _d + k), total)))
+                if photon:  # photon by photon, from the TTTR in place
+                    pmle_text = json.dumps({"fits": [e for e in entries if e["detector"] in photon],
+                                            "n_threads": int(n_threads() or 0), "fit23_compatible": False})
+                    _poll(lambda: pipe.photon_mle(result, tttr, pmle_text), pipe, should_stop, None)
                 stats["native_s"] += time.perf_counter() - t_native
                 stats["calls"] += 4 + 2 * len(dets)
                 stats["bytes_in"] += len(pipe_cfg) + len(fit_text) + int(first[a:b].nbytes + last[a:b].nbytes)
                 for d in dets:
                     cfg, fitter = fitters[d]
+                    if d in photon:
+                        parts[d].append(_photon_mle_part(result, d))
+                        continue
                     p = f"fit|{d}|"
                     n_par = 3 if fitter is None else int(fitter._n_parameters)
                     names = list(tttrlib.result_names(cfg.get("model"))) if fitter is not None else []
                     # one list per column, once: indexing a view per row and value is ~10x slower
+                    rate = next(e.get("_background_rate_khz") for e in entries if e["detector"] == d)
+                    expected = ({"expected_background": (rate * durations[a:b]).tolist()}
+                                if rate is not None else {})
                     parts[d].append({
                         "ng_p": result.column_view(p + "ng_p").tolist(),
                         "ng_s": result.column_view(p + "ng_s").tolist(),
                         "reason": result.column_view(p + "reason").tolist(),
                         "objective": result.column_view(p + "objective").tolist(),
                         "x": np.column_stack([result.column_view(f"{p}x|{i}") for i in range(n_par)]),
-                        "r": {nm: result.column_view(f"{p}r|{k}").tolist() for k, nm in enumerate(names)},
+                        "r": {**{nm: result.column_view(f"{p}r|{k}").tolist() for k, nm in enumerate(names)},
+                              **expected},
                     })
             for d in dets:
                 got = parts[d]
@@ -633,9 +771,9 @@ def fit_session(session, configs: dict, det_order: list, binning: int, *, thread
                     continue
                 r = c["r"]
                 extras = None if reason else {
-                    "r_scatter": float(r.get("r_scatter", nan_column)[i]),
-                    "r_experimental": float(r.get("r_experimental", nan_column)[i]),
-                    "selected_index": float(r.get("selected_index", nan_column)[i]),
+                    name: float(r.get(name, nan_column)[i])
+                    for name in ("r_scatter", "r_experimental", "selected_index",
+                                 "expected_background", "background_count_nll")
                 }
                 out.append(_record(fname, d, colour_of(d), cfg, None if reason else x,
                                    float(c["objective"][i]), cp, cs, reason=reason, extras=extras))
@@ -673,9 +811,33 @@ def session_background_patterns(session, tttr, strict: StrictBackground, detecto
 
 
 def _burst_runs(session) -> tuple[np.ndarray, np.ndarray]:
+    if callable(getattr(session, "burst_runs", None)):
+        return session.burst_runs()
     idx = session.burst_index_array()
     breaks = np.flatnonzero(np.diff(idx) != 1)
     return np.r_[idx[0], idx[breaks + 1]], np.r_[idx[breaks], idx[-1]]
+
+
+def burst_histograms(tttr, first, last, chs, binning: int, n_bins: int) -> tuple[np.ndarray, np.ndarray]:
+    """VV and VH histograms of the photons of the bursts ``[first, last]`` on *chs* at *binning*,
+    *n_bins* long (VV the even positions of *chs*, VH the odd ones, one channel both): Burst
+    MLE's ``vv_vh_period_histograms`` of the burst photons, from one ``decays`` call -- the
+    photons are not copied out of the measurement."""
+    import tttrlib
+
+    chs = [int(c) for c in chs]
+    cfg = json.dumps({"detectors": [{"name": "d", "chs": chs, "gates": []}],
+                      "windows": [], "search": {"algorithm": "sliding_window"},
+                      "decays": {"binning": int(binning), "n_bins": int(n_bins)},
+                      "features": False, "confidence": False})
+    pipe = tttrlib.BurstPipeline(cfg)
+    result = pipe.decays(tttr, np.ascontiguousarray(first, dtype=np.int64),
+                         np.ascontiguousarray(last, dtype=np.int64), int(binning), int(n_bins))
+    summed = np.asarray(result.decay_sum(0), dtype=np.float64)
+    vv = summed[: int(n_bins)].copy()
+    vh = vv.copy() if len(chs) < 2 else summed[int(n_bins):].copy()
+    last_stats["burst_histograms"] = {"calls": 3, "bytes_in": int(2 * 8 * len(first) + len(cfg))}
+    return vv, vh
 
 
 def outside_histograms(tttr, first, last, channels) -> dict:

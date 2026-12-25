@@ -36,7 +36,8 @@
         },
         {
           "type": "info",
-          "source": "model_result_text",
+          "source": "model_result_summary",
+          "tooltip_source": "model_result_text",
           "description": "The current fit's primary lifetime and score. Fit25 additionally reports the registered winning candidate index (0-based); candidate lifetimes remain input parameters."
         },
         {
@@ -87,8 +88,15 @@
         },
         {
           "type": "info",
-          "source": "calibration_text",
+          "source": "calibration_summary",
+          "tooltip_source": "calibration_text",
           "description": "The detector's G factor and leakages l1, l2 (set in the Detector setup tab) and the rate of its background in kHz: the buffer's, else the strict background selection's (the measurement's stretches at the background level, away from every burst), else the flat + scatter part of the photons outside the bursts; beside it the rate of all photons outside the bursts (mostly molecules below the burst threshold) and how much time the strict selection kept. The status line names what the background is and why."
+        },
+        {
+          "type": "toggle",
+          "attr": "polarization_resolved",
+          "label": "Polarization resolved",
+          "description": "Fit parallel and perpendicular detection separately. Off: combine the detector channels into one scalar lifetime observation with no anisotropy or rotational correlation parameters. A single detection channel always uses the scalar fit."
         },
         {
           "type": "value",
@@ -335,13 +343,26 @@
           "type": "toggle",
           "attr": "p2s_twoIstar",
           "label": "2I*: P+2S",
-          "description": "Score the rotation-free sum P + 2S with its exact likelihood (Maus et al. 2001) instead of VV and VH as two Poisson channels. On simulated bursts both give the same lifetime bias and spread; on by default."
+          "description": "Score the rotation-free sum P + 2S with its exact likelihood (Maus et al. 2001) instead of the default global VV/VH likelihood. PhotonMLE uses the global likelihood."
         },
         {
           "type": "toggle",
           "attr": "BIFL_scatter",
           "label": "BIFL scatter",
-          "description": "Subtract a soft term for the expected background photons from the score (soft BIFL). With the background pattern of unit area it barely changes a summed fit and shifted the per-burst median on DNA13bp_3; off by default."
+          "description": "Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23 and PhotonMLE; without one, fit23's historical term, which weighs a single photon. Off by default."
+        },
+        {
+          "type": "toggle",
+          "attr": "background_prior",
+          "label": "Background from the rate",
+          "description": "Hold a free background fraction at the background the rate predicts: the burst's background photons are Poisson with mean rate x burst duration (fit23 and PhotonMLE). The rate is the buffer's when one is attached, else the burst pipeline's background estimate. Without it the fraction trades off against the lifetime when the background looks like fluorescence (free dye), and r Scatter rises past r0. The burst table records the expected background per burst. On by default."
+        },
+        {
+          "type": "toggle",
+          "attr": "duration_background",
+          "label": "Background from burst duration",
+          "hidden_when": {"attr": "fit_model", "not_equals": "photonmle"},
+          "description": "Experimental: use the measured buffer rate and first-to-last selected-photon duration in the PhotonMLE likelihood. Requires a buffer measurement and a free background fraction. Assumes a stationary Poisson rate; burst-search selection and rate uncertainty are not yet modeled."
         },
         {
           "type": "value",

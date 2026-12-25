@@ -12,6 +12,8 @@ from __future__ import annotations
 import math
 
 import numpy as np
+
+from chisurf.core.fluorescence.mle.decay_mle import DecayMLE
 import pytest
 
 pytest.importorskip("tttrlib")
@@ -19,6 +21,12 @@ pytest.importorskip("tttrlib")
 from chisurf.plugins.burst.burst_mle_analysis import _mp_worker as worker  # noqa: E402
 
 N, DT = 96, 0.128
+
+
+def test_new_burst_settings_use_global_likelihood():
+    from chisurf.plugins.burst.burst_mle_analysis.engine import MleSettings
+
+    assert MleSettings().p2s_twoIstar is False
 
 
 def _photons(n_bursts=70, seed=0):
@@ -63,7 +71,7 @@ def _cfg(model="fit23", p2s=True, bifl=False, window=True, background=True, mirr
 
 def _per_burst(fname, bursts, rc, mt, det, cfg, shift):
     """The per-burst loop of the former process worker."""
-    fitter = worker._build_fitter(cfg)
+    fitter = DecayMLE.from_batch_config(cfg)
     n = int(cfg["half_len"])
     out = []
     for first, last in bursts:

@@ -100,10 +100,10 @@ def read_burst_container(path: Any) -> tuple[Any, Path]:
 
 
 
-def burst_photon_indices(df_bursts: Any, current_filename: str, *, as_array: bool = False):
-    """Photon indices of every burst of the file *current_filename* (a ``.bur`` file), merged and ascending."""
+def burst_photon_runs(df_bursts: Any, current_filename: str) -> tuple[np.ndarray, np.ndarray]:
+    """Inclusive, sorted, merged intervals of burst photons in the selected file."""
     if not current_filename or df_bursts is None:
-        return []
+        return np.array([], dtype=np.int64), np.array([], dtype=np.int64)
     # Read only: the table is shared with the fit's snapshot (computing the stems into a column of
     # it made every job copy the whole table first).
     if "stem" in column_names(df_bursts):
@@ -117,16 +117,28 @@ def burst_photon_indices(df_bursts: Any, current_filename: str, *, as_array: boo
     curr_stem = _burst_file_stem(current_filename)
     mask = stems == curr_stem
     if not mask.any():
-        return []
-    starts = numeric_column(df_bursts, "First Photon")[mask].astype(np.int32)
-    stops = numeric_column(df_bursts, "Last Photon")[mask].astype(np.int32)
-    idxs = np.concatenate([starts, stops + 1])
-    weights = np.concatenate(
-        [np.ones_like(starts, dtype=np.int32), -np.ones_like(stops + 1, dtype=np.int32)]
-    )
-    events = np.bincount(idxs, weights, minlength=idxs.max() + 1)
-    coverage = np.cumsum(events)[:-1] > 0
-    found = np.nonzero(coverage)[0]
+        return np.array([], dtype=np.int64), np.array([], dtype=np.int64)
+    starts = numeric_column(df_bursts, "First Photon")[mask].astype(np.int64)
+    stops = numeric_column(df_bursts, "Last Photon")[mask].astype(np.int64)
+    if np.any(starts < 0) or np.any(stops < starts):
+        raise ValueError("Burst photon intervals must have nonnegative, ordered endpoints")
+    # Merge overlaps and adjacent inclusive intervals before expanding them. A dense
+    # recording-length coverage mask can require hundreds of MB for sparse bursts.
+    order = np.argsort(starts, kind="stable")
+    starts, stops = starts[order], stops[order]
+    ends = np.maximum.accumulate(stops)
+    breaks = np.flatnonzero(starts[1:] > ends[:-1] + 1)
+    first = np.r_[0, breaks + 1]
+    last = np.r_[breaks, len(starts) - 1]
+    return starts[first], ends[last]
+
+
+def burst_photon_indices(df_bursts: Any, current_filename: str, *, as_array: bool = False):
+    """Photon indices of every burst of the file *current_filename*, merged and ascending."""
+    starts, stops = burst_photon_runs(df_bursts, current_filename)
+    if not starts.size:
+        return np.array([], dtype=np.int64) if as_array else []
+    found = np.concatenate([np.arange(a, b + 1, dtype=np.int64) for a, b in zip(starts, stops)])
     return found if as_array else found.tolist()
 
 
@@ -215,27 +227,22 @@ def vv_vh_histogram(
     normalize_counts: int = 1,
     apply_vh_shift: bool = True,
     cut: bool = True,
+    histograms: tuple[np.ndarray, np.ndarray] | None = None,
 ) -> np.ndarray:
     """The VV | VH micro-time histogram of *tttr*.
 
     *cut* zeroes everything outside the fit window and below the thresholds -- what is fitted;
-    ``False`` keeps every channel -- what is shown."""
+    ``False`` keeps every channel -- what is shown. *histograms* (:func:`vv_vh_period_histograms`
+    of the photons, or :meth:`MleSession.burst_histograms`) are used instead of histogramming
+    *tttr* again; they are not modified."""
     vv_sb, vv_eb, vh_sb, vh_eb = window_bins(
         detector_ranges, micro_time_range, binning, len(detector_chs)
     )
-
-    def photons(chs):
-        return tttr[np.where(channel_mask(tttr.routing_channels, chs))[0]]
-
-    if len(detector_chs) >= 2:
-        tp, ts = photons(detector_chs[::2]), photons(detector_chs[1::2])
-    else:
-        tp = ts = photons(detector_chs)
-    from chisurf.plugins.core.formats.micro_time import channels_per_period, period_histogram
-
-    period = channels_per_period(tttr)  # one excitation period, whatever the header's TDC range
-    cp = period_histogram(tp, binning, period=period)
-    cs_hist = period_histogram(ts, binning, period=period)
+    if histograms is None:
+        histograms = vv_vh_period_histograms(tttr, detector_chs, binning)
+    elif normalize_counts == 3:
+        raise ValueError("counts per second need the photons' own acquisition time")
+    cp, cs_hist = (np.array(h, dtype=np.float64) for h in histograms)
     if apply_vh_shift and shift != 0:
         cs_hist = np.roll(cs_hist, shift)
     if apply_vh_shift and cut:
@@ -273,6 +280,35 @@ def vv_vh_histogram(
             cs_hist /= acquisition_time
             cp /= acquisition_time
     return np.hstack([cp, cs_hist])
+
+
+def vv_vh_period_histograms(tttr: Any, detector_chs: list[int], binning: int) -> tuple[np.ndarray, np.ndarray]:
+    """VV and VH micro-time histograms of *tttr*'s photons on *detector_chs* (VV the even
+    positions, VH the odd ones; one channel is both), one excitation period long at *binning* --
+    the raw counts :func:`vv_vh_histogram` shifts, cuts and normalises."""
+
+    def photons(chs):
+        return tttr[np.where(channel_mask(tttr.routing_channels, chs))[0]]
+
+    if len(detector_chs) >= 2:
+        tp, ts = photons(detector_chs[::2]), photons(detector_chs[1::2])
+    else:
+        tp = ts = photons(detector_chs)
+    from chisurf.plugins.core.formats.micro_time import channels_per_period, period_histogram
+
+    period = channels_per_period(tttr)  # one excitation period, whatever the header's TDC range
+    return period_histogram(tp, binning, period=period), period_histogram(ts, binning, period=period)
+
+
+def period_bins(tttr: Any, binning: int) -> int:
+    """The length of :func:`~chisurf.plugins.core.formats.micro_time.period_histogram` of *tttr*'s photons
+    at *binning*: one excitation period (rounded up), at most the bins tttrlib's histogram of
+    the header's channels has (rounded down)."""
+    from chisurf.plugins.core.formats.micro_time import channels_per_period
+
+    b = max(1, int(binning))
+    channels = int(getattr(tttr.header, "number_of_micro_time_channels", 0) or 0)
+    return min(max(1, -(-channels_per_period(tttr) // b)), max(1, channels // b))
 
 
 def process_irf(
@@ -437,14 +473,29 @@ def select_fit_range(decay: np.ndarray | None, lo_frac: float = 0.02) -> tuple[i
     return onset, last
 
 
-def burst_result_columns(color: str, model: str, param_names) -> list:
+def burst_result_columns(color: str, model: str, param_names, *, polarization_resolved: bool = True) -> list:
     """Per-detector export columns for ``model`` (matches the worker rows).
 
-    ``fit23`` keeps its historical column order so the ``.b?4`` export is
-    unchanged; other MLE decay models write ``Tau`` (the best lifetime) followed
-    by one column per registry free parameter, then the flags.
+    ``fit23`` keeps its historical column order when polarization-resolved so the
+    ``.b?4`` export is unchanged; when not polarization-resolved, anisotropy
+    and parallel/perpendicular columns are omitted. Other MLE decay models write
+    ``Tau`` (the best lifetime) followed by one column per registry free
+    parameter, then the flags.
     """
-    if model == "fit23":
+    if not polarization_resolved:
+        cols = [
+            f"Number of Photons (fit window) ({color})",
+            f"Tau ({color})",
+        ]
+        if model in ("fit23", "photonmle"):
+            cols += [f"gamma ({color})", f"Expected background ({color})",
+                     f"Background count NLL ({color})"]
+        else:
+            cols += [f"{nm} ({color})" for nm in (param_names or ())]
+            cols += [f"{name} ({color})" for name in fit_result_names(model)]
+        return cols
+
+    if model in ("fit23", "photonmle"):
         return [
             "Ng-p-all",
             "Ng-s-all",
@@ -458,6 +509,9 @@ def burst_result_columns(color: str, model: str, param_names) -> list:
             f"2I*: P+2S? ({color})",
             f"r Scatter ({color})",
             f"r Experimental ({color})",
+            # the background count prior, last so the historical layout before it is unchanged
+            f"Expected background ({color})",
+            f"Background count NLL ({color})",
         ]
     cols = [
         "Ng-p-all",
@@ -472,7 +526,7 @@ def burst_result_columns(color: str, model: str, param_names) -> list:
     return cols
 
 
-def state_result_columns(color: str, model: str, param_names, n_states: int) -> list:
+def state_result_columns(color: str, model: str, param_names, n_states: int, *, polarization_resolved: bool = True) -> list:
     """The all-photon columns, then one suffixed block per state.
 
     A sub-population of a burst is a *column* of that burst's row: the burst
@@ -480,24 +534,33 @@ def state_result_columns(color: str, model: str, param_names, n_states: int) -> 
     position. The suffixed names must not collide with the all-photon ones,
     because the merge drops a duplicate name and its data with it.
     """
-    cols = burst_result_columns(color, model, param_names)
+    cols = burst_result_columns(color, model, param_names, polarization_resolved=polarization_resolved)
     for state in range(int(n_states)):
         sfx = f" S{state}"
+        if polarization_resolved:
+            cols += [
+                f"Ng-p{sfx}",
+                f"Ng-s{sfx}",
+            ]
         cols += [
-            f"Ng-p{sfx}",
-            f"Ng-s{sfx}",
             f"Number of Photons (fit window){sfx} ({color})",
-            f"2I*{sfx} ({color})",
             f"Tau{sfx} ({color})",
         ]
-        if model == "fit23":
-            cols += [f"gamma{sfx} ({color})", f"r0{sfx} ({color})", f"rho{sfx} ({color})"]
+        if polarization_resolved:
+            cols.append(f"2I*{sfx} ({color})")
+        if model in ("fit23", "photonmle"):
+            cols.append(f"gamma{sfx} ({color})")
+            if polarization_resolved:
+                cols += [f"r0{sfx} ({color})", f"rho{sfx} ({color})"]
         else:
             cols += [f"{nm}{sfx} ({color})" for nm in (param_names or ())]
             cols += [f"{name}{sfx} ({color})" for name in fit_result_names(model)]
-        cols += [f"BIFL scatter?{sfx} ({color})", f"2I*: P+2S?{sfx} ({color})"]
-        if model == "fit23":
+        if polarization_resolved:
+            cols += [f"BIFL scatter?{sfx} ({color})", f"2I*: P+2S?{sfx} ({color})"]
+        if polarization_resolved and model in ("fit23", "photonmle"):
             cols += [f"r Scatter{sfx} ({color})", f"r Experimental{sfx} ({color})"]
+        if model in ("fit23", "photonmle"):
+            cols += [f"Expected background{sfx} ({color})", f"Background count NLL{sfx} ({color})"]
     return cols
 
 
@@ -758,7 +821,7 @@ def read_burst_analysis(
 #: Name of the multi-exponential tail fit: a different estimator family (``tttrlib.DecayFitNExp``), not a MLE decay model.
 #: Bump in the same change that alters what a batch fit computes: it is part of the reuse fingerprint, so a
 #: corrected estimator makes every held result stale instead of "unchanged".
-ALGORITHM_VERSION = 2
+ALGORITHM_VERSION = 3
 
 TAIL_MODEL = "tail"
 
@@ -768,7 +831,7 @@ TAIL_MODEL = "tail"
 #: scatter model of it is taken.
 MAX_FLUORESCENCE_SHARE = 0.1
 
-#: Parameters of the tail fit: the first channel of the tail and two lifetimes (set both equal for a mono-exponential tail).
+#: Parameters of the tail fit: the first channel of the tail and one lifetime.
 TAIL_SCHEMA: dict = {
     "properties": {
         "tail_start": {
@@ -779,24 +842,16 @@ TAIL_SCHEMA: dict = {
             "fixed_default": True,
             "description": "First channel of the tail; earlier channels (the rise and the prompt) are excluded.",
         },
-        "tau1": {
-            "title": "Lifetime tau1 (ns)",
+        "tau": {
+            "title": "Lifetime tau (ns)",
             "default": 2.0,
             "minimum": 0.01,
             "maximum": 100.0,
             "fixed_default": False,
-            "description": "First tail lifetime.",
-        },
-        "tau2": {
-            "title": "Lifetime tau2 (ns)",
-            "default": 0.5,
-            "minimum": 0.01,
-            "maximum": 100.0,
-            "fixed_default": False,
-            "description": "Second tail lifetime.",
+            "description": "Tail lifetime (single exponential).",
         },
     },
-    "required": ["tail_start", "tau1", "tau2"],
+    "required": ["tail_start", "tau"],
 }
 
 
@@ -808,10 +863,10 @@ def fit_model_specs() -> dict[str, dict]:
     supported = {model.value for model in DecayMLEModel}
     specs = {name: spec for name, spec in fit_models().items() if name in supported}
     specs[TAIL_MODEL] = {
-        "label": "Tail fit (multi-exp)",
+        "label": "Tail fit (single-exp)",
         "params_schema": TAIL_SCHEMA,
-        "description": "Multi-exponential fit of the decay tail only (no IRF deconvolution); preview of the current "
-        "decay, not offered for the batch over every burst.",
+        "description": "Single-exponential fit of the decay tail only (no IRF deconvolution); used for "
+        "tail lifetime fitting in burstwise single molecule analysis.",
     }
     return specs
 
@@ -819,6 +874,8 @@ def fit_model_specs() -> dict[str, dict]:
 def validate_fit_model(name: str) -> str:
     """Reject unknown models and models requiring inputs this workflow cannot supply."""
     if name not in fit_model_specs():
+        if name == "photonmle":
+            raise ValueError("PhotonMLE requires a tttrlib build with the registered photonmle model.")
         raise ValueError(f"Model {name!r} is unavailable for IRF/background lifetime fitting.")
     return name
 
@@ -861,7 +918,28 @@ def fit_result_names(model: str) -> tuple[str, ...]:
 
 
 
-def _tail_start_bin(rc_full, mt_bins, bursts, chs, sb, eb) -> int:
+def automatic_tail_start(counts, irf, lo: int, hi: int) -> int:
+    """Start after the pooled peak plus the contiguous IRF full width at half maximum."""
+    counts = np.asarray(counts, dtype=float)
+    lo, hi = max(0, int(lo)), min(int(hi), counts.size)
+    if hi <= lo or not np.any(counts[lo:hi] > 0):
+        return lo
+    peak = lo + int(np.argmax(counts[lo:hi]))
+    margin = 1
+    irf = np.asarray(irf, dtype=float)
+    if irf.size and np.max(irf) > 0:
+        centre = int(np.argmax(irf))
+        above = irf >= 0.5 * irf[centre]
+        left = right = centre
+        while left > 0 and above[left - 1]:
+            left -= 1
+        while right + 1 < irf.size and above[right + 1]:
+            right += 1
+        margin = right - left + 1
+    return peak + margin
+
+
+def _tail_start_bin(rc_full, mt_bins, bursts, chs, sb, eb, irf=None) -> int:
     """First bin of a tail fit: one after the peak of the detector's decay pooled over the
     bursts' photons (in the window ``[sb, eb)``)."""
     chs = np.asarray(list(chs), dtype=int)
@@ -883,7 +961,7 @@ def _tail_start_bin(rc_full, mt_bins, bursts, chs, sb, eb) -> int:
     if not micro.size:
         return int(sb)
     hist = np.bincount(micro - int(sb), minlength=int(eb - sb))
-    return int(sb) + int(np.argmax(hist)) + 1
+    return int(sb) + automatic_tail_start(hist, [] if irf is None else irf, 0, len(hist))
 
 
 class _Memo(dict):
@@ -1065,7 +1143,7 @@ class LazyTTTRs(collections.abc.MutableMapping):
 class MleSettings:
     """Everything the fit and the displayed IRF depend on (one per detector)."""
 
-    model: str = "fit23"
+    model: str = field(default_factory=lambda: "photonmle" if "photonmle" in fit_model_specs() else "fit23")
     model_values: dict[str, dict[str, float]] = field(default_factory=dict)
     model_fixed: dict[str, dict[str, bool]] = field(default_factory=dict)
     tau: float = 4.0
@@ -1109,8 +1187,15 @@ class MleSettings:
     #: rate times the time in the bursts alone, which misses the afterpulsing of the burst
     #: photons and left the summed decay's tail under its floor.
     floor_from_bursts: bool = True
-    p2s_twoIstar: bool = True
+    p2s_twoIstar: bool = False
     BIFL_scatter: bool = False
+    duration_background: bool = False
+    #: Hold a free background fraction gamma at the background the rate predicts (a Poisson
+    #: prior on the burst's background photons, rate x duration): the buffer's rate when one
+    #: is attached, else the burst pipeline's (:meth:`MleSession.background_of`). Without it
+    #: gamma trades off against tau whenever the background pattern looks like fluorescence.
+    background_prior: bool = True
+    polarization_resolved: bool = True
     #: Shape of an IRF estimated from the photons outside the bursts (the last resort, see
     #: :meth:`MleSession.irf_pattern`): a skewed Gaussian follows the detector's slow edge.
     irf_model: str = "skewed"
@@ -1125,7 +1210,7 @@ class MleSettings:
             if name == TAIL_MODEL
             else list(parameter_names_of(name))
         )
-        if name == "fit23":
+        if name in ("fit23", "photonmle"):
             values = [getattr(self, key) for key in names]
             fixed = [getattr(self, f"fix_{key}") for key in names]
         else:
@@ -1140,16 +1225,23 @@ class MleSettings:
                 fixed = [
                     True if key.startswith("tau") else value for key, value in zip(names, fixed)
                 ]
+        if not self.polarization_resolved:
+            for key in ("r0", "rho"):
+                if key in names:
+                    values[names.index(key)] = 0.0 if key == "r0" else 1.0
+                    fixed[names.index(key)] = True
         return names, np.asarray(values, dtype=float), np.asarray(fixed, dtype=np.int32)
 
     def edit_parameter(self, name: str, value: Any, *, fixed: bool = False) -> None:
         """Update one declared free parameter without disturbing another model's starts."""
+        if self.model == TAIL_MODEL and name in ("tau1", "tau2"):
+            name = "tau"
         names, _, _ = self.parameter_state()
         if name not in names:
             raise ValueError(f"Unknown free parameter {name!r} for {self.model}.")
         if fixed and self.model == "fit25" and name.startswith("tau") and not bool(value):
             raise ValueError("Fit25 lifetime candidates are always fixed.")
-        if self.model == "fit23":
+        if self.model in ("fit23", "photonmle"):
             setattr(self, f"fix_{name}" if fixed else name, bool(value) if fixed else float(value))
         elif fixed:
             self.model_fixed.setdefault(self.model, {})[name] = bool(value)
@@ -1266,6 +1358,7 @@ class MleSession:
         self.state_lifetimes: list[dict] = []
         self.n_states = 0
         self.batch_settings_snapshot: dict[str, dict] = {}
+        self.batch_provenance_snapshot: dict = {}
         self._single_molecule: dict[str, bool] = {}
         self._count_rate_khz: dict[tuple, float] = {}
         self.batch_files_snapshot: dict[str, Path] = {}
@@ -1282,12 +1375,19 @@ class MleSession:
         det = self.current_detector
         if det not in self.det_settings:
             self.det_settings[det] = copy.deepcopy(self.template)
-        return self.det_settings[det]
+        return self.settings_of(det)
 
     def settings_of(self, det: str) -> MleSettings:
         if det not in self.det_settings:
             self.det_settings[det] = copy.deepcopy(self.template)
+        self.det_settings[det].polarization_resolved = self.polarization_resolved(det)
         return self.det_settings[det]
+
+    def polarization_resolved(self, det: str | None = None) -> bool:
+        if not bool(self.definition.get("polarization_resolved", True)):
+            return False
+        info = self.detectors.get(det if det is not None else self.current_detector, {})
+        return len(info.get("chs", [])) > 1 and bool(info.get("polarization_resolved", True))
 
     def set_model(self, name: str, det: str | None = None) -> None:
         """Select the model of detector *det* (every detector when ``None``), keeping each model's edits."""
@@ -1310,16 +1410,17 @@ class MleSession:
     def default_models(self) -> dict[str, str]:
         """The model each detector starts with, from its role in the setup.
 
-        The donor (``G|G``) is ``fit23`` (polarisation-resolved when it has a parallel and a
+        The donor (``G|G``) is ``photonmle`` (polarisation-resolved when it has a parallel and a
         perpendicular channel), and so is the acceptor under its own laser (``R|R``). The
         FRET-sensitised acceptor (``R|G``) sees a rise from the donor, then the acceptor's decay --
         where a deconvolution with the IRF does not apply: the tail fit. A detector whose name
         carries no role is judged by its place: the first is the donor, one gated on a later PIE
-        window ``fit23``, any other the tail fit.
+        window ``photonmle``, any other the tail fit.
         """
         from chisurf.core.fluorescence.detector_names import role
 
-        by_role = {"donor": "fit23", "acceptor_direct": "fit23", "acceptor": TAIL_MODEL}
+        default_model = "photonmle" if "photonmle" in fit_model_specs() else "fit23"
+        by_role = {"donor": default_model, "acceptor_direct": TAIL_MODEL, "acceptor": TAIL_MODEL}
         windows = [list(map(int, w)) for w in (self.definition.get("windows") or {}).values()
                    if isinstance(w, (list, tuple)) and len(w) >= 2]
         first_window = min(windows, key=lambda w: w[0]) if windows else None
@@ -1329,7 +1430,7 @@ class MleSession:
             later_window = bool(
                 first_window and gates and int(gates[0][0]) >= int(first_window[1]) - 1
             )
-            by_place = "fit23" if index == 0 or later_window else TAIL_MODEL
+            by_place = default_model if index == 0 or later_window else TAIL_MODEL
             out[name] = by_role.get(role(name), by_place)
         return out
 
@@ -1480,9 +1581,28 @@ class MleSession:
             box, name = split_container_path(run)
             if box is None or not name:
                 return False
+            if Path(box).stem in by_stem:
+                # A stem is not an identity: two measurements may have the
+                # same file name in different folders. Fall back to reading
+                # the stored runs rather than attaching to the wrong one.
+                return False
             by_stem[Path(box).stem] = (Path(box).resolve(), name, run)
+        if len({p.stem for p in self.bur_files}) != len(self.bur_files):
+            return False
         if set(by_stem) != {p.stem for p in self.bur_files}:
             return False
+        identities = np.asarray(self.df_bursts["_measurement_path"], dtype=object)
+        for photons in self.bur_files:
+            try:
+                stored, _ = read_burst_container(by_stem[photons.stem][2])
+                mask = identities == str(photons)
+                for column in ("First Photon", "Last Photon"):
+                    ahead = numeric_column(self.df_bursts, column)[mask]
+                    actual = numeric_column(stored, column)
+                    if ahead.shape != actual.shape or not np.array_equal(ahead, actual):
+                        return False
+            except (OSError, ValueError, KeyError, IndexError):
+                return False
         key = self._memo_key()
         # a table of its own: the one a job's copy shares with the window is never written into
         self.df_bursts = concat_stores([self.df_bursts])
@@ -1559,15 +1679,16 @@ class MleSession:
         df = self.df_bursts
         curr = str(Path(self.current_filename).resolve()) if self.current_filename else None
         names = column_names(df)
+        index = 0
         if "_burst_path" in names and curr:
-            sub = take_where(df, np.asarray(df["_burst_path"]) == curr)
-            if row_count(sub) > 0:
-                df, names = sub, column_names(sub)
+            matches = np.flatnonzero(np.asarray(df["_burst_path"]) == curr)
+            if matches.size:
+                index = int(matches[0])
         if "First File" not in names or row_count(df) == 0:
             return None
         if "_measurement_path" in names:
-            return self.tttrs.get(str(np.asarray(df["_measurement_path"], dtype=object)[0]))
-        return self.tttrs.get(Path(str(np.asarray(df["First File"], dtype=object)[0])).stem)
+            return self.tttrs.get(str(np.asarray(df["_measurement_path"], dtype=object)[index]))
+        return self.tttrs.get(Path(str(np.asarray(df["First File"], dtype=object)[index])).stem)
 
     def burst_indices(self) -> list[int]:
         """Return inclusive burst coverage of the complete selected BUR identity."""
@@ -1584,24 +1705,44 @@ class MleSession:
         return idx
 
     def _burst_indices(self):
+        starts, stops = self.burst_runs()
+        return np.concatenate([np.arange(a, b + 1, dtype=np.int64) for a, b in zip(starts, stops)]) if starts.size else np.array([], dtype=np.int64)
+
+    def burst_runs(self) -> tuple[np.ndarray, np.ndarray]:
+        return self._memo("burst_runs", self._burst_runs)
+
+    def _burst_runs(self) -> tuple[np.ndarray, np.ndarray]:
         table = self.df_bursts
         if table is not None and "_burst_path" in column_names(table) and self.current_filename:
             selected = str(Path(self.current_filename).resolve())
-            table = take_where(table, np.asarray(table["_burst_path"], dtype=object) == selected)
-        return burst_photon_indices(table, self.current_filename, as_array=True)
+            mask = np.asarray(table["_burst_path"], dtype=object) == selected
+            names = column_names(table)
+            needed = ("stem" if "stem" in names else "First File", "First Photon", "Last Photon")
+            table = {name: np.asarray(table[name])[mask] for name in needed if name in names}
+        return burst_photon_runs(table, self.current_filename)
 
     def measurement_files(self) -> dict[str, Path]:
         """Associate each loaded physical measurement with its exact selected burst table."""
         if self.df_bursts is None or "_measurement_path" not in column_names(self.df_bursts):
             return {p.stem: p for p in self.bur_files}
         selected = {str(path.resolve()) for path in self.bur_files}
-        return {
-            str(raw): Path(burst)
-            for raw, burst in zip(
-                self.df_bursts["_measurement_path"], self.df_bursts["_burst_path"]
-            )
-            if str(burst) in selected
-        }
+        # Opening a legacy .bur loads its whole analysis folder, whereas a
+        # container run is an individually selected input. Include every
+        # legacy table that was actually fitted from those loaded folders.
+        roots = {path.parent.parent.resolve() for path in self.bur_files if not _is_container(path)}
+        # Many thousands of bursts refer to the same run. Cache Path objects
+        # while retaining the last matching run for each measurement.
+        paths, allowed, result = {}, {}, {}
+        for raw, burst in zip(self.df_bursts["_measurement_path"], self.df_bursts["_burst_path"]):
+            burst = str(burst)
+            if burst not in allowed:
+                path = Path(burst)
+                allowed[burst] = burst in selected or (bool(roots) and path.parent.parent in roots)
+            if allowed[burst]:
+                if burst not in paths:
+                    paths[burst] = Path(burst)
+                result[str(raw)] = paths[burst]
+        return result
 
     def state_arrays_by_measurement(self) -> tuple[dict, int, str]:
         """Resolve H2MM states within each analysis, then retain complete raw-file identities."""
@@ -1665,25 +1806,37 @@ class MleSession:
 
     def irf(self) -> np.ndarray:
         s = self.settings
-        return process_irf(
+        result = process_irf(
             self.irf_np.get(self.current_detector),
             micro_time_range=self.micro_time_range,
             binning=s.micro_time_binning,
-            shift=s.shift,
+            shift=s.shift if self.polarization_resolved() else 0,
             shift_sp=s.shift_sp,
-            shift_ss=s.shift_ss,
+            shift_ss=s.shift_ss if self.polarization_resolved() else s.shift_sp,
             irf_start=s.irf_start,
             irf_stop=s.irf_stop,
             threshold_vv=s.irf_threshold_vv,
             threshold_vh=s.irf_threshold_vh,
         )
 
+        return self._detection_histogram(result)
+
+    def _detection_histogram(self, values):
+        if self.polarization_resolved():
+            return values
+        values = np.asarray(values, dtype=float).copy()
+        n = values.size // 2
+        if len(self.detector.get("chs", [])) > 1:
+            values[:n] += values[n:]
+        values[n:] = 0
+        return values
+
     def background(self) -> np.ndarray:
         """The current detector's background as the fit takes it (:meth:`background_of`): the
         counts it adds to the burst decay, VV | VH, the VH half rolled with the decay's."""
-        return process_background(
-            self.background_of(self.current_detector), self.settings.shift, self.irf()
-        )
+        return self._detection_histogram(process_background(
+            self.background_of(self.current_detector), self.settings.shift if self.polarization_resolved() else 0, self.irf()
+        ))
 
     def background_of(self, det: str) -> np.ndarray | None:
         """The background of *det*'s burst decay, in counts expected inside the bursts (``None``:
@@ -1713,8 +1866,12 @@ class MleSession:
         buffer = self.buffer_np.get(det) if self.bg_files.get(det) else None
         times = self.time_in_bursts()
         irf = self.irf_np.get(det)
+        n_background = next((np.asarray(a).size // 2 for a in (outside, buffer, irf)
+                             if a is not None and np.asarray(a).size), 0)
         key = (det, id(outside), id(strict), id(buffer), id(irf), times,
                int(self.settings_of(det).micro_time_binning),
+               self._background_window(det, n_background) if n_background else None,
+               int(self.settings_of(det).micro_time_start), int(self.settings_of(det).micro_time_stop),
                bool(self.settings_of(det).floor_from_bursts))
         cache = self.__dict__.setdefault("_background_cache", {})
         if cache.get(det, (None,))[0] == key:
@@ -1742,10 +1899,26 @@ class MleSession:
                       (times[1] - times[0]) if inside is not None else 1.0)
             )
             irf_raw = np.asarray(irf, dtype=float) if irf is not None else np.zeros_like(counts)
-            pattern, parts = flat_scatter_background(
-                counts, irf_raw, float(dt or 1.0), self._gate_window(det, counts.size // 2)
-            )
-            share = float(sum(parts["fluorescence"])) / max(float(counts.sum()), 1e-12)
+            gate = self._gate_window(det, counts.size // 2)
+            model_key = (id(strict if enough else outside), id(irf), float(dt or 1.0), gate)
+            models = self.__dict__.setdefault("_background_model_cache", {})
+            if det not in models or models[det][0] != model_key:
+                pattern, parts = flat_scatter_background(counts, irf_raw, float(dt or 1.0), gate)
+                models[det] = (model_key, pattern, parts)
+            _, base_pattern, parts = models[det]
+            pattern = base_pattern.copy()  # the selected fit window may change while dragging
+            # The prompt is estimated within the detector gate, but an explicitly
+            # wider lifetime window also needs the modeled dark-count floor.
+            n = counts.size // 2
+            support = self._background_window(det, n)
+            if gate is not None and support is not None:
+                for pol, floor in enumerate(parts["flat"]):
+                    part = pattern[pol * n:(pol + 1) * n]
+                    part[support[0]:min(gate[0], support[1])] += floor
+                    part[max(gate[1], support[0]):support[1]] += floor
+            lo, hi = gate if gate is not None else (0, n)
+            gated_counts = counts[lo:hi].sum() + counts[n + lo:n + hi].sum()
+            share = float(sum(parts["fluorescence"])) / max(float(gated_counts), 1e-12)
             info = {"flat": parts["flat"], "scatter": parts["scatter"], "fluorescence_share": share,
                     "outside_khz": float(np.sum(outside)) / max(
                         (times[1] - times[0]) if inside is not None else 1.0, 1e-12) / 1e3,
@@ -1769,7 +1942,31 @@ class MleSession:
         else:
             cache[det] = (key, None)
             return None
-        info["rate_khz"] = float(rate.sum()) / 1e3
+        st = self.settings_of(det)
+        n = rate.size // 2
+        fit_ranges = window_bins(self.detectors.get(det, {}).get("micro_time_ranges"),
+                                 (st.micro_time_start, st.micro_time_stop),
+                                 st.micro_time_binning, len(self.detectors.get(det, {}).get("chs", [])))
+        support = fit_window(fit_ranges, n)
+        if support is None:
+            selected_rate = rate.sum()
+        else:
+            lo, hi = support
+            selected_rate = rate[lo:hi].sum() + rate[n + lo:n + hi].sum()
+        # A one-channel detector is mirrored into both fit halves; it is only
+        # one physical photon stream and must not be counted twice as a rate.
+        mirrored = len(self.detectors.get(det, {}).get("chs", [])) == 1
+        info["rate_khz"] = float(selected_rate) / (2e3 if mirrored else 1e3)
+        # ndX corrects the detector's burst counts, which use its acquisition
+        # gate, not the (possibly narrower or wider) lifetime fitting window.
+        # Keep the two rates distinct and record both polarization components.
+        n = rate.size // 2
+        gate = self._gate_window(det, n)
+        lo, hi = gate if gate is not None else (0, n)
+        info["detector_rate_vv_khz"] = float(rate[lo:hi].sum()) / 1e3
+        info["detector_rate_vh_khz"] = 0.0 if mirrored else float(rate[n + lo:n + hi].sum()) / 1e3
+        info["detector_rate_khz"] = info["detector_rate_vv_khz"] + info["detector_rate_vh_khz"]
+        info["detector_gate_bins"] = [int(lo), int(hi)]
         info["seconds_inside"] = inside
         counts = rate * inside if inside is not None else rate
         counts = self._floor_of_bursts(det, counts, info)
@@ -1781,18 +1978,42 @@ class MleSession:
         """*det*'s decay of every burst photon of the current file, every channel (not cut to a
         window, the VH half not rolled): what its floor is read from (:func:`decay_floor`)."""
         tttr = self.current_tttr()
-        idx = self.burst_index_array()
         chs = self.detectors.get(det, {}).get("chs", [])
-        if tttr is None or not chs or idx.size == 0:
+        if tttr is None or not chs or not self.burst_runs()[0].size:
             return None
         binning = max(1, int(self.settings_of(det).micro_time_binning))
-        photons = self._memo("burst_tttr", lambda: tttr[idx])
         return self._memo(
             f"burst_decay_all{det}{binning}",
             lambda: np.asarray(vv_vh_histogram(
-                photons, chs, (0, 0), binning, normalize_counts=0, apply_vh_shift=False
+                tttr, chs, (0, 0), binning, normalize_counts=0, apply_vh_shift=False,
+                histograms=self.burst_histograms(chs, binning),
             ), dtype=float),
         )
+
+    def burst_histograms(self, chs, binning: int) -> tuple[np.ndarray, np.ndarray] | None:
+        """VV and VH histograms of every burst photon of the current file on *chs* at *binning*
+        (:func:`vv_vh_period_histograms` of the burst photons), kept with the bursts. With the
+        fused pipeline from the photons in place, one native pass over the bursts
+        (:func:`~chisurf.core.fluorescence.burst.fused_pipeline.burst_histograms`): the burst
+        photons are not copied out of the measurement (~150 MB a file), the same counts."""
+        tttr = self.current_tttr()
+        if tttr is None or not chs or not self.burst_runs()[0].size:
+            return None
+        chs = [int(c) for c in chs]
+        binning = max(1, int(binning))
+
+        def compute():
+            from chisurf.core.fluorescence.burst import fused_pipeline
+
+            if fused_pipeline.enabled():
+                first, last = fused_pipeline._burst_runs(self)
+                return fused_pipeline.burst_histograms(
+                    tttr, first, last, chs, binning, period_bins(tttr, binning)
+                )
+            photons = self._memo("burst_tttr", lambda: tttr[self.burst_index_array()])
+            return vv_vh_period_histograms(photons, chs, binning)
+
+        return self._memo(f"burst_histograms{chs}{binning}", compute)
 
     def _floor_of_bursts(self, det: str, counts: np.ndarray, info: dict) -> np.ndarray:
         """*counts* (the background inside the bursts, from the background rate) with its flat
@@ -1814,7 +2035,8 @@ class MleSession:
         info["floor_bursts"] = (floor[0], floor[1])
         info["floor_rate"] = (own[0], own[1]) if own is not None else None
         info["floor_bins"] = floor[2]
-        return with_floor(counts, floor[:2], gate, own[:2] if own is not None else None)
+        return with_floor(counts, floor[:2], self._background_window(det, decay.size // 2),
+                          own[:2] if own is not None else None)
 
     def time_in_bursts(self) -> tuple[float, float] | None:
         """``(seconds inside the bursts, seconds of the measurement)`` of the current file."""
@@ -1822,14 +2044,16 @@ class MleSession:
 
     def _time_in_bursts(self) -> tuple[float, float] | None:
         tttr = self.current_tttr()
-        idx = self.burst_index_array()
-        if tttr is None or idx.size == 0:
+        starts, ends = self.burst_runs()
+        if tttr is None or not starts.size:
             return None
-        macro = np.asarray(tttr.macro_times, dtype=np.float64) * float(tttr.header.macro_time_resolution)
-        breaks = np.flatnonzero(np.diff(idx) != 1)
-        starts = np.r_[idx[0], idx[breaks + 1]]
-        ends = np.r_[idx[breaks], idx[-1]]
-        return float(np.sum(macro[ends] - macro[starts])), float(macro[-1] - macro[0])
+        macro = np.asarray(tttr.macro_times)  # the photons' own (a view), not a float copy of all
+        res = float(tttr.header.macro_time_resolution)
+        def seconds(at):
+            return np.asarray(macro[at], dtype=np.float64) * res
+
+        ends_s, starts_s, span = seconds(ends), seconds(starts), seconds(np.array([0, -1]))
+        return float(np.sum(ends_s - starts_s)), float(span[1] - span[0])
 
     def background_in_bursts(self) -> np.ndarray:
         """The background as the burst decay holds it (the counts it adds to the decay shown):
@@ -1849,24 +2073,32 @@ class MleSession:
         """The decay of every burst photon of the current file and detector (``decay_of_current_file``)."""
         tttr = self.current_tttr()
         chs = self.detector.get("chs", [])
-        idx = self.burst_index_array()
-        if tttr is None or not chs or idx.size == 0:
+        if tttr is None or not chs or not self.burst_runs()[0].size:
             return None
-        photons = self._memo("burst_tttr", lambda: tttr[idx])  # cut once per file
+        binning = self.settings.micro_time_binning
         kwargs = dict(
             detector_ranges=self.detector.get("micro_time_ranges"),
-            shift=self.settings.shift,
+            shift=self.settings.shift if self.polarization_resolved() else 0,
             normalize_counts=-1,
+            histograms=self.burst_histograms(chs, binning),  # made once per file and detector
         )
-        binning = self.settings.micro_time_binning
-        rows = vv_vh_histogram(photons, chs, self.micro_time_range, binning, **kwargs)
+        rows = vv_vh_histogram(tttr, chs, self.micro_time_range, binning, **kwargs)
         self.decay = np.asarray(rows)
+        if not self.polarization_resolved():
+            self.decay = self.decay.copy()
+            if len(chs) > 1:
+                self.decay[:self.decay.size // 2] += self.decay[self.decay.size // 2:]
+            self.decay[self.decay.size // 2:] = 0.0
         #: The same decay with every channel (not cut to the fit window): what the plot shows,
         #: kept with the decay it belongs to.
         self._decay_all = (
             self.decay,
-            np.asarray(vv_vh_histogram(photons, chs, self.micro_time_range, binning, cut=False, **kwargs)),
+            np.asarray(vv_vh_histogram(tttr, chs, self.micro_time_range, binning, cut=False, **kwargs)),
         )
+        if not self.polarization_resolved():
+            if len(chs) > 1:
+                self._decay_all[1][:self.decay.size // 2] += self._decay_all[1][self.decay.size // 2:]
+            self._decay_all[1][self.decay.size // 2:] = 0.0
         return self.decay
 
     def decay_all(self, decay: np.ndarray) -> np.ndarray | None:
@@ -1884,7 +2116,7 @@ class MleSession:
         from chisurf.core.fluorescence.burst.irf_bg import strict_background_mask
 
         tttr = self.current_tttr()
-        if tttr is None or not self.burst_index_array().size:
+        if tttr is None or not self.burst_runs()[0].size:
             return {}
 
         from chisurf.core.fluorescence.burst import fused_pipeline
@@ -2045,7 +2277,7 @@ class MleSession:
     def irf_options(self, det: str) -> list[tuple[str, str, bool, str]]:
         """``(key, label, available, why not)`` of every IRF source of *det* (:data:`IRF_CHOICES`)."""
         candidates = self.irf_candidates.get(det, {})
-        have_bursts = self.current_tttr() is not None and bool(self.burst_index_array().size)
+        have_bursts = self.current_tttr() is not None and bool(self.burst_runs()[0].size)
         reasons = {
             "auto": (True, ""),
             "measurement": (
@@ -2162,6 +2394,9 @@ class MleSession:
         dye and without an edit."""
         settings = self.settings_of(det)
         edits = dict(self.shift_edits.get(det) or {})
+        if not self.polarization_resolved(det):
+            self.shift_calibration.pop(det, None)
+            return None
         base = self.shift_base(det)
         found = self._calibrated_shift(det)
         if found is None and not edits:
@@ -2384,6 +2619,8 @@ class MleSession:
         settings = self.settings
         starts = self.shift_starts(det)
         free = [k for k, _label in SHIFT_PARAMETERS if not getattr(settings, f"fix_{k}")]
+        if not self.polarization_resolved():
+            free = [key for key in free if key == "shift_sp"]
         for key, value in starts.items():
             setattr(settings, key, int(value) if key == "shift" else float(value))
         if not free or settings.model == TAIL_MODEL:
@@ -2473,7 +2710,7 @@ class MleSession:
 
         missing = [d for d in self.detectors if np.asarray(self.bg_np.get(d, [])).size == 0]
         tttr = self.current_tttr()
-        if not missing or tttr is None or not self.burst_index_array().size:
+        if not missing or tttr is None or not self.burst_runs()[0].size:
             return []
         from chisurf.core.fluorescence.burst import fused_pipeline
 
@@ -2519,8 +2756,8 @@ class MleSession:
         binning = max(1, int(self.settings.micro_time_binning))
         tttr = self.current_tttr()
         row = vv_vh_histogram(
-            tttr[self.burst_index_array()], info.get("chs", []), (0, 0), binning,
-            normalize_counts=0, apply_vh_shift=False,
+            tttr, info.get("chs", []), (0, 0), binning, normalize_counts=0, apply_vh_shift=False,
+            histograms=self.burst_histograms(info.get("chs", []), binning),
         )
         half = row.size // 2
         dt = float(tttr.header.micro_time_resolution) * 1e9 * binning
@@ -2542,9 +2779,9 @@ class MleSession:
 
         info = self.detectors[det]
         binning = max(1, int(self.settings.micro_time_binning))
-        photons = self.current_tttr()[self.burst_index_array()]
         row = vv_vh_histogram(
-            photons, info.get("chs", []), (0, 0), binning, normalize_counts=0, apply_vh_shift=False
+            self.current_tttr(), info.get("chs", []), (0, 0), binning, normalize_counts=0,
+            apply_vh_shift=False, histograms=self.burst_histograms(info.get("chs", []), binning),
         )
         half = row.size // 2
         return irf_from_decay([row[:half], row[half:]], window=self._gate_window(det, half)).irf
@@ -2557,6 +2794,17 @@ class MleSession:
             return None
         lo, hi = int(gates[0][0]) // binning, int(np.ceil(int(gates[0][1]) / binning))
         return (lo, min(hi, n_bins) if n_bins else hi)
+
+    def _background_window(self, det: str, n_bins: int) -> tuple[int, int] | None:
+        """The original gate plus any explicitly extended fit window, within one period."""
+        gate = self._gate_window(det, n_bins)
+        if gate is None:
+            return None
+        settings = self.settings_of(det)
+        lo, hi = int(settings.micro_time_start), int(settings.micro_time_stop)
+        if hi > lo >= 0:
+            return max(0, min(gate[0], lo)), min(n_bins, max(gate[1], hi))
+        return gate
 
     # -- measured IRF / background files --------------------------------------------------------------------- #
     def _open_pattern_tttr(self, path: Path) -> Any:
@@ -2854,10 +3102,7 @@ class MleSession:
         dt, period = self.timing_ns(tttr, self.settings.micro_time_binning)
         gf, l1, l2 = self.polarisation()
         irf = self.irf().astype(np.float64, copy=True)
-        bg = self.background().astype(np.float64, copy=True)
-        total = float(bg.sum())
-        if total > 0.0:
-            bg = bg / total
+        bg = self.background().astype(np.float64, copy=True)  # DecayMLESettings area-normalises it
         settings = DecayMLESettings(
             dt=dt,
             period=period,
@@ -2869,6 +3114,7 @@ class MleSession:
             p2s_twoIstar=self.settings.p2s_twoIstar,
             soft_bifl_scatter=self.settings.BIFL_scatter,
             fit_window=fit_window(self.window_ranges(), irf.size // 2),
+            polarization_resolved=self.polarization_resolved(),
         )
         return DecayMLE(settings, model=DecayMLEModel(self.settings.model))
 
@@ -2940,7 +3186,7 @@ class MleSession:
             model,
             self.irf(),
             self.fitted_background(d, res, list(fit.parameter_names)),
-            self.window_ranges(),
+            self.window_ranges() if self.polarization_resolved() else (*self.window_ranges()[:2], 0, 0),
             tail=self.settings.model == "tail",
             diverged=diverged,
             irf_range=(self.settings.irf_start, self.settings.irf_stop),
@@ -3002,7 +3248,22 @@ class MleSession:
         if dt is None or period is None:
             self.status = "Cannot fit: the file has no timing (channel width, excitation period)."
             return None
-        tail_start = int(round(float(x0[0])))
+        ranges = self.window_ranges()
+        if self.polarization_resolved():
+            window = fit_window(ranges, n)
+            lo, hi = window if window is not None else (0, n)
+        else:
+            lo, hi = max(0, int(ranges[0])), min(n, int(ranges[1]))
+        tail_start = max(lo, int(round(float(x0[0]))))
+        # A saved or explicitly edited tail start is authoritative. Otherwise,
+        # start after the observed prompt instead of fitting its rising edge.
+        if "tail_start" not in self.settings.model_values.get(TAIL_MODEL, {}):
+            irf = np.asarray(self.irf_np.get(self.current_detector, []), dtype=float)
+            prompt = irf[:n] + irf[n:2 * n] if irf.size >= 2 * n else np.array([])
+            tail_start = automatic_tail_start(total, prompt, lo, hi)
+        if tail_start >= hi:
+            self.status = "Cannot fit: tail start is outside the fit window."
+            return None
         lifetimes = [float(v) for v in x0[1:]]
         options = tttrlib.DecayFitNExpOptions()
         options.dt = float(dt)
@@ -3010,17 +3271,18 @@ class MleSession:
         options.tail_start = tail_start
         options.include_model = True
         res = tttrlib.DecayFitNExp.fit(
-            total.tolist(),
-            [0.0] * n,
-            bg_total.tolist(),
+            total[:hi].tolist(),
+            [0.0] * hi,
+            bg_total[:hi].tolist(),
             lifetimes,
             [1.0 / len(lifetimes)] * len(lifetimes),
             [int(v) for v in np.asarray(fixed)[1:]],
             options,
         )
-        model_total = np.asarray(res.model, dtype=float)
-        if model_total.size != n:
-            model_total = np.zeros(n)
+        fitted_model = np.asarray(res.model, dtype=float)
+        model_total = np.zeros(n)
+        if fitted_model.size == hi:
+            model_total[:hi] = fitted_model
         model_total[:tail_start] = 0.0  # before the tail the model is not defined
         share = float(d[:n].sum() / total.sum()) if total.sum() > 0 else 0.5
         model = np.hstack([model_total * share, model_total * (1.0 - share)])
@@ -3032,7 +3294,7 @@ class MleSession:
             model,
             irf,
             self.background_in_bursts(),
-            self.window_ranges(),
+            (tail_start, hi, tail_start, hi) if self.polarization_resolved() else (tail_start, hi, 0, 0),
             tail=True,
             diverged=False,
             data_all=self.decay_all(self.decay),
@@ -3040,7 +3302,8 @@ class MleSession:
             n_free=int(np.count_nonzero(~np.asarray(fixed, dtype=bool))),
         )
         self.outcome = FitOutcome(x, score, list(TAIL_SCHEMA["properties"]), curves, model, d, res)
-        self.status = "" if np.isfinite(score) else "Tail fit failed: non-finite score"
+        self.status = ("Tail fit failed: non-finite score" if not np.isfinite(score) else
+                       "Tail fit did not converge; lifetimes may be unreliable." if not res.converged else "")
         return self.outcome
 
     # -- batch ------------------------------------------------------------------------------------------------- #
@@ -3057,9 +3320,9 @@ class MleSession:
                 self.irf_np.get(det),
                 micro_time_range=(sb, eb),
                 binning=st.micro_time_binning,
-                shift=st.shift,
+                shift=st.shift if self.polarization_resolved(det) else 0,
                 shift_sp=st.shift_sp,
-                shift_ss=st.shift_ss,
+                shift_ss=st.shift_ss if self.polarization_resolved(det) else st.shift_sp,
                 irf_start=st.irf_start,
                 irf_stop=st.irf_stop,
                 threshold_vv=st.irf_threshold_vv,
@@ -3070,25 +3333,56 @@ class MleSession:
         )
         raw_bg = self.background_of(det)
         raw_bg = np.asarray(raw_bg if raw_bg is not None else np.array([]), dtype=float)
-        bg = process_background(raw_bg, st.shift, irf) if raw_bg.size else raw_bg
+        bg = process_background(raw_bg, st.shift if self.polarization_resolved(det) else 0, irf) if raw_bg.size else raw_bg
         names, x0, fixed = st.parameter_state()
         # The setup's detector gates (step 0's PIE windows) bound the fit as they bound the preview decay.
         vv_sb, vv_eb, vh_sb, vh_eb = window_bins(
             info.get("micro_time_ranges"), (sb, eb), st.micro_time_binning, len(info.get("chs", []))
         )
+        selected_window = fit_window((vv_sb, vv_eb, vh_sb, vh_eb), irf.size // 2)
+        duration_rate = None
+        if st.duration_background:
+            if st.model != "photonmle":
+                raise ValueError("Duration background requires the PhotonMLE model.")
+            if st.fix_gamma:
+                raise ValueError("Duration background requires a free background fraction.")
+            if not self.bg_files.get(det) or det not in self.buffer_np:
+                raise ValueError(f"Duration background for {det} requires a measured buffer file.")
+            rate_pattern = process_background(np.asarray(self.buffer_np[det], dtype=float), st.shift, irf)
+            n = irf.size // 2
+            if rate_pattern.size != 2 * n or not np.all(np.isfinite(rate_pattern)) or np.any(rate_pattern < 0):
+                raise ValueError(f"Invalid measured background pattern for {det}.")
+            lo, hi = selected_window if selected_window else (0, n)
+            duration_rate = (rate_pattern[max(lo, vv_sb):min(hi, vv_eb)].sum() +
+                             rate_pattern[n + max(lo, vh_sb):n + min(hi, vh_eb)].sum()) / 1000.0
+            if len(info.get("chs", [])) < 2:  # one physical stream, mirrored for the fit
+                duration_rate /= 2.0
+            bg = rate_pattern
+        # The rate a background count prior holds gamma at: the buffer's, else the pipeline's
+        # estimate (background_of: strict selection, else its flat + scatter model).
+        info_bg = self.background_info.get(det) or {}
+        prior_rate = info_bg.get("rate_khz") if raw_bg.size else None
+        prior = bool(st.background_prior) and st.model in ("fit23", "photonmle")
         return {
-            "fit_window": fit_window((vv_sb, vv_eb, vh_sb, vh_eb), irf.size // 2),
+            "fit_window": selected_window,
+            "tail_start": (int(x0[0]) if st.model == TAIL_MODEL and
+                           "tail_start" in st.model_values.get(TAIL_MODEL, {}) else None),
             "sb": int(vv_sb),
             "eb": int(vv_eb),
             "vh_sb": int(vh_sb),
             "vh_eb": int(vh_eb),
             "dt": float(dt),
             "period": float(period),
-            "g_factor": float(info.get("g_factor", 1.0)),
-            "l1": float(info.get("l1", 0.0)),
-            "l2": float(info.get("l2", 0.0)),
-            "p2s_twoIstar": bool(st.p2s_twoIstar),
-            "BIFL_scatter": bool(st.BIFL_scatter),
+            "g_factor": float(info.get("g_factor", 1.0)) if st.polarization_resolved else 1.0,
+            "l1": float(info.get("l1", 0.0)) if st.polarization_resolved else 0.0,
+            "l2": float(info.get("l2", 0.0)) if st.polarization_resolved else 0.0,
+            "p2s_twoIstar": bool(st.p2s_twoIstar) if st.polarization_resolved else False,
+            "BIFL_scatter": bool(st.BIFL_scatter) if st.polarization_resolved else False,
+            "duration_background": bool(st.duration_background),
+            "background_rate_khz": (float(duration_rate) if duration_rate is not None
+                                    else None if prior_rate is None else float(prior_rate)),
+            "background_rate_source": "buffer" if duration_rate is not None else info_bg.get("source", ""),
+            "background_prior": prior,
             "min_photons": int(st.min_photons),
             "state_min_photons": int(self.state_min_photons),
             "x0": x0,
@@ -3096,6 +3390,7 @@ class MleSession:
             "irf": np.asarray(irf, dtype=np.float64),
             "bg": np.asarray(bg, dtype=np.float64),
             "model": st.model,
+            "polarization_resolved": self.polarization_resolved(det),
             "param_names": names,
         }
 
@@ -3166,6 +3461,42 @@ class MleSession:
         )
         for det, cfg in configs.items():
             cfg["half_len"] = max(1, cfg["irf"].size // 2) if cfg["irf"].size else max(1, period_bins)
+        # Capture the effective inputs, not merely the UI starts: the fitted
+        # patterns, gates and polarisation may be calibrated or estimated.
+        from chisurf.core.runtime import analysis_cache
+        from chisurf.plugins.core.formats.lut_context import get_active_setup_lut
+        from chisurf.plugins.core.formats.staging import LUT_DITHER_SEED
+        from chisurf.plugins.burst.burst_analysis.calibration_report import file_entry
+        import importlib
+
+        luts, shifts, apply_lut = get_active_setup_lut()
+
+        calibration_paths = dict.fromkeys(str(p) for group in (self.irf_files, self.bg_files)
+                                          for paths in group.values() for p in paths)
+        for records in self.reference_records.values():
+            for record in records:
+                if record.get("path"):
+                    calibration_paths[str(record["path"])] = None
+        native = importlib.import_module("tttrlib._tttrlib")
+        native_dir = Path(native.__file__).parent
+        native_modules = list(native_dir.glob("*tttrlib_burst.*"))
+        provenance = {
+            "schema": "chisurf.burst_mle.inputs/1",
+            "algorithm": analysis_cache.algorithm_tag("burst_mle", ALGORITHM_VERSION, "decay_mle", "tttrlib"),
+            "setup": self.definition_payload(),
+            "fit_configs": configs,
+            "photon_reading": {"channel_luts": luts if apply_lut else {}, "channel_shifts": shifts,
+                               "apply_lut": bool(apply_lut), "dither_seed": LUT_DITHER_SEED},
+            "implementation_files": [file_entry(p) for p in (
+                __file__,
+                Path(__file__).parents[3] / "core/fluorescence/mle/decay_mle.py",
+                native.__file__, *native_modules,
+            ) if Path(p).exists()],
+            "calibration_files": [file_entry(p) for p in calibration_paths],
+            "split_by_state": bool(self.split_by_state),
+            "state_min_photons": int(self.state_min_photons),
+        }
+        provenance = json.loads(json.dumps(provenance, cls=NumpyEncoder))
         from chisurf.core.fluorescence.burst import fused_pipeline
 
         if fused_pipeline.enabled():
@@ -3180,8 +3511,14 @@ class MleSession:
                 self.n_states = 0
                 self.burst_results = results
                 self.batch_settings_snapshot = copy.deepcopy(self.channel_settings())
+                self.batch_provenance_snapshot = provenance
                 self.batch_files_snapshot = self.measurement_files()
                 return results
+        if any(cfg.get("duration_background") for cfg in configs.values()):
+            raise ValueError(
+                "Duration background requires the native photon burst pipeline and is not "
+                "available for state-split fits."
+            )
         rc_max_seen = max(
             (int(np.max(info["chs"])) for info in self.detectors.values() if info.get("chs")),
             default=0,
@@ -3234,9 +3571,14 @@ class MleSession:
                 if configs[det].get("model") == TAIL_MODEL:
                     # where this detector's tail starts: after the peak of its decay, pooled
                     # over every burst photon of the file (a burst alone is too thin)
-                    perdet[det]["tail_bin"] = _tail_start_bin(
-                        rc_full, mt_bins, bursts, chs, configs[det]["sb"], configs[det]["eb"]
-                    )
+                    perdet[det]["tail_bin"] = (configs[det]["tail_start"]
+                        if configs[det].get("tail_start") is not None else _tail_start_bin(
+                            rc_full, mt_bins, bursts, chs, configs[det]["sb"],
+                            min(configs[det]["eb"], configs[det]["half_len"]),
+                            np.asarray(configs[det]["irf"])[:configs[det]["half_len"]] +
+                            np.asarray(configs[det]["irf"])[configs[det]["half_len"]:]
+                            if np.asarray(configs[det]["irf"]).size == 2 * configs[det]["half_len"] else None
+                        ))
                 timing = self.timing_ns(tttr, binning)
                 if timing[0] is not None and timing[1] is not None:
                     perdet[det]["dt"], perdet[det]["period"] = timing
@@ -3262,6 +3604,7 @@ class MleSession:
             self.status = "; ".join(errors[:3])
         self.burst_results = results
         self.batch_settings_snapshot = copy.deepcopy(self.channel_settings())
+        self.batch_provenance_snapshot = provenance
         self.batch_files_snapshot = self.measurement_files()
         return results
 
@@ -3274,17 +3617,42 @@ class MleSession:
         """Write the ``b?4`` tables of the last batch beside the burst folders."""
         if self.ahead_key:
             raise ValueError("The bursts were searched ahead: there is no run to write into yet.")
+        from collections import Counter
+
         files_by_stem = self.batch_files_snapshot or self.measurement_files()
+        settings = self.batch_settings_snapshot or self.channel_settings()
+        # Each detector must have one result row for every burst of every
+        # measurement. A partial batch cannot be written as a successful run:
+        # companions are joined to the burst table by row position.
+        if self.df_bursts is not None and settings:
+            names = column_names(self.df_bursts)
+            identity_column = "_measurement_path" if "_measurement_path" in names else "First File"
+            if identity_column in names:
+                per_file = Counter(str(value) for value in self.df_bursts[identity_column])
+                expected = {(identity, det): count for identity, count in per_file.items()
+                            for det in settings}
+                actual = Counter((str(row.get("First File", "")), row.get("Detector"))
+                                 for row in self.burst_results)
+                mismatch = [(key, count, actual.get(key, 0)) for key, count in expected.items()
+                            if actual.get(key, 0) != count]
+                extra = [key for key in actual if key not in expected]
+                if mismatch or extra:
+                    raise ValueError("Incomplete burst lifetime results: "
+                                     f"{mismatch[:3] or extra[:3]}")
         rows = []
+        unmapped = set()
         for row in self.burst_results:
             identity = str(row["First File"])
             stem = identity if identity in files_by_stem else Path(identity).stem
             if stem in files_by_stem:
                 rows.append(dict(row, **{"First Stem": stem}))
+            else:
+                unmapped.add(identity)
+        if unmapped:
+            raise ValueError(f"Cannot identify the burst run for lifetime results: {sorted(unmapped)[:3]}")
         if not rows:
             raise ValueError("No burst-fit rows to save: run the batch first.")
         det_meta = {}
-        settings = self.batch_settings_snapshot or self.channel_settings()
         for det, payload in settings.items():
             st = MleSettings(**payload)
             names, _, _ = st.parameter_state()
@@ -3294,13 +3662,28 @@ class MleSession:
             det_meta[det] = (
                 color,
                 letter_of(det),
-                state_result_columns(color, st.model, names, self.n_states),
+                state_result_columns(
+                    color,
+                    st.model,
+                    names,
+                    self.n_states,
+                    polarization_resolved=self.polarization_resolved(det),
+                ),
             )
         # once per measurement, not per burst: parsing a path per row took 2.6 s of a 5.5 k-burst
         # export, on the thread every other sample of a batch waits for
         boxed = {stem: _is_container(path) for stem, path in files_by_stem.items()}
         in_container = [r for r in rows if boxed[r["First Stem"]]]
         legacy = [r for r in rows if not boxed[r["First Stem"]]]
+        for subset, index, kind in ((in_container, 0, "container artifact"), (legacy, 1, "legacy file")):
+            used: dict[str, str] = {}
+            for det in dict.fromkeys(str(row.get("Detector")) for row in subset):
+                if det not in det_meta:
+                    raise ValueError(f"No lifetime export settings for detector {det}")
+                label = str(det_meta[det][index])
+                if label in used and used[label] != det:
+                    raise ValueError(f"Detectors {used[label]} and {det} have the same {kind} name {label}")
+                used[label] = det
         paths: list[Path] = []
         if legacy:
             written = write_b4_tables(legacy, files_by_stem, det_meta, settings, tick=tick)
@@ -3326,7 +3709,7 @@ class MleSession:
             containers = write_container_tables(
                 [dict(r, **{"First Stem": address(str(r["First File"]))}) for r in in_container],
                 det_meta,
-                settings,
+                {**settings, "_provenance": copy.deepcopy(self.batch_provenance_snapshot)},
                 state_rows=self.state_lifetimes or None,
                 experiment=self.experiment_payload(),
                 background=self.background_rates(),
@@ -3356,8 +3739,15 @@ class MleSession:
             if info.get("rate_khz") is None:
                 continue
             seconds = (self.strict_background or {}).get("seconds") if info.get("source") == "strict" else None
-            out[det] = {"rate_khz": float(info["rate_khz"]), "source": names.get(info.get("source"), ""),
-                        "seconds": seconds}
+            out[det] = {"rate_khz": float(info.get("detector_rate_khz", info["rate_khz"])),
+                        "rate_vv_khz": info.get("detector_rate_vv_khz"),
+                        "rate_vh_khz": info.get("detector_rate_vh_khz"),
+                        "gate_bins": info.get("detector_gate_bins"),
+                        "fit_window_rate_khz": float(info["rate_khz"]),
+                        "source": names.get(info.get("source"), ""), "seconds": seconds,
+                        # gamma held at rate x duration (the background count prior) or free
+                        "count_prior": bool(self.settings_of(det).background_prior)
+                        and self.settings_of(det).model in ("fit23", "photonmle")}
         return out
 
     def experiment_payload(self) -> dict:
@@ -3372,6 +3762,10 @@ class MleSession:
                                     if self.background_of(d) is not None}),
                 )
             }
+            times = self.time_in_bursts()
+            detectors[det]["background_units"] = (
+                "counts" if times is not None and times[1] > times[0] else "counts_per_second"
+            )
         return {"format": "chisurf-burst-experiment", "version": 1, "detectors": detectors}
 
     def settings_payload(self) -> dict:

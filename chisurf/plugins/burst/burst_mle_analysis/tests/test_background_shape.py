@@ -98,6 +98,32 @@ def test_without_a_strict_selection_the_background_is_a_flat_plus_scatter_model(
     assert info["rate_khz"] < 0.5 * info["outside_khz"]
 
 
+def test_extending_fit_window_extends_model_background_floor_and_invalidates_cache():
+    s = _session(scatter=5000.0)
+    original = s.background_of("G|G")
+    assert original[GATE[1]:350].sum() == 0
+    st = s.settings_of("G|G")
+    st.micro_time_start, st.micro_time_stop = 25, 350
+    extended = s.background_of("G|G")
+    assert extended is not original
+    for offset in (0, N):
+        assert np.all(extended[offset + GATE[1]:offset + 350] > 0)
+        assert extended[offset + 350:offset + N].sum() == 0
+    st.micro_time_start, st.micro_time_stop = -1, -1
+    np.testing.assert_allclose(s.background_of("G|G"), original)
+
+
+def test_explicit_lifetime_window_can_extend_past_pie_gate():
+    vv = np.arange(N, dtype=float) + 1
+    vh = vv * 2
+    out = engine.vv_vh_histogram(None, [0, 1], (25, 350), 1,
+                                 detector_ranges=[list(GATE)], normalize_counts=0,
+                                 histograms=(vv, vh))
+    np.testing.assert_array_equal(out[250:350], vv[250:350])
+    np.testing.assert_array_equal(out[N + 250:N + 350], vh[250:350])
+    assert out[350] == 0 and out[N + 350] == 0
+
+
 def test_a_buffer_measurement_is_the_shape_and_the_rate():
     s = _session()
     buffer = np.zeros(2 * N)
@@ -120,6 +146,30 @@ def test_a_strict_selection_of_background_photons_is_the_background_as_it_is():
     s.strict_background = {"seconds": 400.0, "total_seconds": 1010.0, "fraction": 0.4, "warning": ""}
     np.testing.assert_allclose(s.background_of("G|G"), strict / 400.0 * 10.0)
     assert s.background_info["G|G"]["source"] == "strict"
+
+
+def test_exported_background_sums_both_channels_in_detector_gate_not_fit_window():
+    s = _session()
+    pattern = np.r_[np.full(N, 2.0), np.full(N, 5.0)]
+    s.bg_files["G|G"] = [Path("buffer.ptu")]
+    s.buffer_np["G|G"] = pattern
+    st = s.settings_of("G|G")
+    st.micro_time_start, st.micro_time_stop = 50, 100
+    rate = s.background_rates()["G|G"]
+    assert rate["rate_vv_khz"] == pytest.approx(250 * 2 / 1000)
+    assert rate["rate_vh_khz"] == pytest.approx(250 * 5 / 1000)
+    assert rate["rate_khz"] == pytest.approx(250 * 7 / 1000)
+    assert rate["fit_window_rate_khz"] == pytest.approx(50 * 7 / 1000)
+
+
+def test_one_physical_channel_is_not_double_counted_when_mirrored():
+    s = _session()
+    s.detectors["G|G"]["chs"] = [0]
+    s.bg_files["G|G"] = [Path("buffer.ptu")]
+    s.buffer_np["G|G"] = np.full(2 * N, 3.0)
+    rate = s.background_rates()["G|G"]
+    assert rate["rate_khz"] == pytest.approx(250 * 3 / 1000)
+    assert rate["rate_vh_khz"] == 0.0
 
 
 def test_a_strict_selection_that_still_holds_molecules_falls_back_to_the_model():

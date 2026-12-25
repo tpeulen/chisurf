@@ -485,13 +485,14 @@ def test_each_input_section_feeds_its_own_input(monkeypatch, app, burst_table):
 
 
 def test_the_detector_calibration_and_the_anisotropies_are_drawn(fitted):
-    """G, l1, l2 and the background rate of the detector, and rScatter / rExp of the Fit23 fit, are shown as text."""
+    """The compact summary is visible and its detailed values remain available for a tooltip."""
     window, drv = fitted
     shown = " ".join(texts(drv.draw(3)))
-    assert "r scatter" in shown and "r experimental" in shown
-    # beside the detector (the IRF tab holds only where the IRF comes from)
-    assert "G 1.0000, l1 0.0308, l2 0.0368." in shown
-    assert "Background rate:" in shown and "kHz" in shown
+    assert "G 1.0000" in shown
+    assert "background" in shown and "kHz" in shown
+    assert "r scatter" in window.model.model_result_text()
+    assert "Background rate:" in window.model.calibration_text()
+    assert "l1 0.0308, l2 0.0368" in window.model.calibration_text()
 
 
 def test_the_current_file_and_the_inspected_bursts_file_are_named(fitted):

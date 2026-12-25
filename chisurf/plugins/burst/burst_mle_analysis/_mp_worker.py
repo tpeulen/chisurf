@@ -82,38 +82,6 @@ def _burst_slice(first_ph, last_ph) -> slice:
     return slice(int(first_ph), int(last_ph) + 1)
 
 
-def _build_fitter(cfg):
-    """Build the estimator for this detector's configuration.
-
-    The batch worker and the interactive preview build through the same
-    ``DecayMLE`` facade, so batch results match the live preview by construction
-    rather than by both of them independently reproducing the same setup. The
-    facade also area-normalises the background, so gamma is a true 0..1 fraction
-    (see okf/subsystems/mle-lifetime-fitting.md); it is no longer done here.
-    """
-    from chisurf.core.fluorescence.mle.decay_mle import (
-        DecayMLE,
-        DecayMLEModel,
-        DecayMLESettings,
-    )
-
-    return DecayMLE(
-        DecayMLESettings(
-            dt=float(cfg["dt"]),
-            irf=np.asarray(cfg["irf"], dtype=np.float64),
-            background=np.asarray(cfg["bg"], dtype=np.float64),
-            period=float(cfg["period"]),
-            g_factor=float(cfg["g_factor"]),
-            l1=float(cfg["l1"]),
-            l2=float(cfg["l2"]),
-            p2s_twoIstar=bool(cfg["p2s_twoIstar"]),
-            soft_bifl_scatter=bool(cfg["BIFL_scatter"]),
-            fit_window=cfg.get("fit_window"),
-        ),
-        model=DecayMLEModel(cfg.get("model", "fit23")),
-    )
-
-
 def _state_suffix(state):
     """How a sub-population is named in a column. ``None`` = all photons."""
     return "" if state is None else f" S{int(state)}"
@@ -197,7 +165,7 @@ def reject_reason(cfg, x, converged: float | None = None, two_istar: float | Non
     span = (int(hi) - int(lo)) * dt
     if span > 0 and tau > span:
         return 5
-    if cfg.get("model", "fit23") == "fit23" and x.size > 1 and np.isfinite(x[1]) and x[1] >= GAMMA_BOUND:
+    if cfg.get("model", "fit23") in ("fit23", "photonmle") and x.size > 1 and np.isfinite(x[1]) and x[1] >= GAMMA_BOUND:
         return 6
     return 0
 
@@ -241,34 +209,38 @@ def _record(fname, det, color, cfg, x, two_istar, cp_sum, cs_sum, state=None, ex
 
     extras = extras or {}
 
+    resolved = bool(cfg.get("polarization_resolved", True))
     sfx = _state_suffix(state)
     rec = {f"Fit rejected{sfx} ({color})": int(reason)}
     if state is None:
         rec["First File"] = fname
         rec["Detector"] = det
-        rec["Ng-p-all"] = cp_sum
-        rec["Ng-s-all"] = cs_sum
+        if resolved:
+            rec["Ng-p-all"] = cp_sum
+            rec["Ng-s-all"] = cs_sum
     else:
-        rec[f"Ng-p{sfx}"] = cp_sum
-        rec[f"Ng-s{sfx}"] = cs_sum
-    # The all-photon 2I* column has two spaces after the star — historical, and
-    # part of the .b?4 format, so it is preserved exactly rather than tidied.
-    two_istar_key = f"2I*  ({color})" if state is None else f"2I*{sfx} ({color})"
-    rec.update(
-        {
-            f"Number of Photons (fit window){sfx} ({color})": cp_sum + cs_sum,
-            two_istar_key: two_istar,
-            f"Tau{sfx} ({color})": g(tau_index),
-            f"BIFL scatter?{sfx} ({color})": int(cfg["BIFL_scatter"]),
-            f"2I*: P+2S?{sfx} ({color})": int(cfg["p2s_twoIstar"]),
-        }
-    )
-    if cfg.get("model", "fit23") == "fit23":
+        if resolved:
+            rec[f"Ng-p{sfx}"] = cp_sum
+            rec[f"Ng-s{sfx}"] = cs_sum
+    rec[f"Number of Photons (fit window){sfx} ({color})"] = cp_sum + cs_sum
+    rec[f"Tau{sfx} ({color})"] = g(tau_index)
+    if resolved:
+        # The all-photon 2I* column has two spaces after the star — historical, and
+        # part of the .b?4 format, so it is preserved exactly rather than tidied.
+        two_istar_key = f"2I*  ({color})" if state is None else f"2I*{sfx} ({color})"
+        rec[two_istar_key] = two_istar
+        rec[f"BIFL scatter?{sfx} ({color})"] = int(cfg["BIFL_scatter"])
+        rec[f"2I*: P+2S?{sfx} ({color})"] = int(cfg["p2s_twoIstar"])
+    if cfg.get("model", "fit23") in ("fit23", "photonmle"):
         rec[f"gamma{sfx} ({color})"] = g(1)
-        rec[f"r0{sfx} ({color})"] = g(2)
-        rec[f"rho{sfx} ({color})"] = g(3)
-        rec[f"r Scatter{sfx} ({color})"] = float(extras.get("r_scatter", float("nan")))
-        rec[f"r Experimental{sfx} ({color})"] = float(extras.get("r_experimental", float("nan")))
+        # the background count prior: rate x duration, and its share of the objective
+        rec[f"Expected background{sfx} ({color})"] = float(extras.get("expected_background", float("nan")))
+        rec[f"Background count NLL{sfx} ({color})"] = float(extras.get("background_count_nll", float("nan")))
+        if resolved:
+            rec[f"r0{sfx} ({color})"] = g(2)
+            rec[f"rho{sfx} ({color})"] = g(3)
+            rec[f"r Scatter{sfx} ({color})"] = float(extras.get("r_scatter", float("nan")))
+            rec[f"r Experimental{sfx} ({color})"] = float(extras.get("r_experimental", float("nan")))
     else:
         for i, nm in enumerate(cfg.get("param_names") or ()):
             rec[f"{nm}{sfx} ({color})"] = (
@@ -367,7 +339,7 @@ def _fit_chunk(job: BurstJob, det: str, fitter, bursts, state) -> list[dict]:
     n = int(cfg["half_len"])
     color = colour_of(det)
     cp, cs = burst_counts(job.rc, job.mt, bursts, cfg["class_lut"], n, job.states, state)
-    if cfg.get("mirror"):
+    if cfg.get("mirror") and cfg.get("polarization_resolved", True):
         cs = cp
     s0, s1 = max(0, int(cfg["sb"])), min(n, int(cfg["eb"]))
     t0 = max(0, int(cfg.get("vh_sb", cfg["sb"])))
@@ -450,6 +422,8 @@ def fit_jobs(jobs: list[BurstJob], threads: int = 1, *, should_stop=None, progre
     """
     from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
+    from chisurf.core.fluorescence.mle.decay_mle import DecayMLE
+
     fitters: dict = {}
     tasks = []  # (job index, det, state, start, bursts)
     for j, job in enumerate(jobs):
@@ -459,7 +433,7 @@ def fit_jobs(jobs: list[BurstJob], threads: int = 1, *, should_stop=None, progre
             cfg = job.perdet[det]
             key = (id(job.perdet), det)
             if key not in fitters:
-                fitters[key] = None if cfg.get("model") == "tail" else _build_fitter(cfg)
+                fitters[key] = None if cfg.get("model") == "tail" else DecayMLE.from_batch_config(cfg)
             for state in [None] + list(range(int(job.n_states))):
                 for start in range(0, len(job.bursts), CHUNK_ROWS):
                     tasks.append((j, det, state, start, job.bursts[start : start + CHUNK_ROWS]))

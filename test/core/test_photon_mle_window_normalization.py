@@ -1,0 +1,32 @@
+"""The selected fit window normalizes both signal and background."""
+import numpy as np
+import pytest
+import tttrlib
+
+from chisurf.core.fluorescence.mle.decay_mle import DecayMLE, DecayMLEModel, DecayMLESettings
+
+
+@pytest.mark.skipif(not tttrlib.decay_fit_is_registered("photonmle"), reason="PhotonMLE unavailable")
+def test_photon_fit_recovers_lifetime_and_model_across_windows():
+    n, dt = 512, 0.032
+    prompt = np.exp(-0.5 * ((np.arange(n) - 40) / 3) ** 2)
+    prompt /= prompt.sum()
+    irf = np.tile(prompt, 2)
+    background = np.ones(2 * n) / (2 * n)
+    setup = tttrlib.setup_vector("fit23", dt=dt, period=n * dt, g_factor=1)
+    forward = tttrlib.DecayFit2("fit23", setup, irf.tolist())
+    problem = tttrlib.DecayFitProblem(2, n, dt)
+    problem.irf = tttrlib.VectorDouble(irf.tolist())
+    problem.background = tttrlib.VectorDouble(background.tolist())
+    expected = np.asarray(forward.model_curve([3.0, 0.15, 0.38, 4.2], problem))
+    data = np.random.default_rng(2).poisson(1_000_000 * expected / expected.sum())
+    for stop in (295, 364, 443):
+        settings = DecayMLESettings(dt=dt, period=n * dt, irf=irf, background=background,
+                                 fit_window=(32, stop))
+        fit = DecayMLE(settings, model=DecayMLEModel.PHOTONMLE)
+        result = fit.fit(data, [3.0, 0.1, 0.38, 4.2], fixed=[0, 0, 1, 1], include_model=True)
+        assert result.x[0] == pytest.approx(3.0, rel=0.015)
+        observed = np.r_[data[32:stop], data[n + 32:n + stop]]
+        predicted = np.r_[result.model_curve[32:stop], result.model_curve[n + 32:n + stop]]
+        assert predicted.sum() == pytest.approx(observed.sum(), rel=1e-6)
+        assert np.mean((observed - predicted) ** 2 / np.maximum(predicted, 1)) < 1.2

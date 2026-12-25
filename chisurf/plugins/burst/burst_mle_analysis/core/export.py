@@ -50,6 +50,8 @@ _UNIT_BY_PREFIX: tuple[tuple[str, str], ...] = (
     ("Ng-s", "photons"),
     ("2I*", "dimensionless"),
     ("gamma", "dimensionless"),
+    ("Expected background", "photons"),
+    ("Background count NLL", "dimensionless"),
     ("r0", "dimensionless"),
     ("r Scatter", "dimensionless"),
     ("r Experimental", "dimensionless"),
@@ -212,6 +214,7 @@ def write_mle_container(
                 m, run, rates, {d: str(background[d].get("source") or "") for d in rates},
                 seconds={d: float(background[d].get("seconds") or np.nan) for d in rates},
                 parameters={"by": "burst MLE", **({"settings": dict(parameters)} if parameters else {})},
+                details=background,
             )
     for detector, table in tables.items():
         if table is None:
@@ -283,7 +286,8 @@ def write_mle_container(
             # attaches it to the photon stream it calibrated, which is the
             # narrowest true statement available.
             derived_from=(),
-            units={"Channel": "dimensionless", "IRF": "counts", "Background": "counts_per_second"},
+            units={"Channel": "dimensionless", "IRF": "counts",
+                   "Background": entry.get("background_units", "counts_per_second")},
             out_dir=out_dir,
         )
     return written

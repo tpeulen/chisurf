@@ -99,5 +99,13 @@ H2MM step in the same analysis folder.
 
 ## Further reading
 
+For detection without polarization resolution, a single detector channel uses a
+scalar lifetime fit automatically. Turn off **Polarization resolved** to combine
+several detector channels into one observation. This applies to combined VV+VH
+detection as well as VM detection. PhotonMLE and the fit23/24/25 models then fit
+one decay histogram, count each detected photon once, and do not infer
+anisotropy or rotational correlation times. The IRF and background are combined
+over the same channels. A single scalar IRF time shift remains available.
+
 * [Fluorescence lifetime from photon bursts](docs/guides/21_lifetime_from_bursts.md)
 * [TCSPC: fluorescence-lifetime fitting](docs/concepts/tcspc_lifetime.md)

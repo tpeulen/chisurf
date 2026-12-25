@@ -44,3 +44,9 @@ def test_a_gated_detector_takes_its_own_pulse_as_irf():
     assert abs(peak("red") - 150) < 15
     assert abs(peak("yellow") - 2150) < 15
     assert abs(peak("ungated") - 2150) < 15  # without a gate: the stronger pulse, as before
+    # The other pulse is kept in the background histogram.  A lifetime window
+    # that extends past the gate must see the measured background there.
+    for name in ("red", "yellow"):
+        bg = np.asarray(patterns[name]["bg"])
+        half = bg.size // 2
+        assert bg[:2000].sum() > 0 and bg[2000:half].sum() > 0
