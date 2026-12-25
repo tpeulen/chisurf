@@ -117,7 +117,7 @@ class CountRateViewModel:
         reason = self.can_compute()
         if reason is not None:
             raise ValueError(reason)
-        from ..cli import count_photons
+        from ..counting import count_photons
 
         channels = self._channels()
 
@@ -136,7 +136,7 @@ class CountRateViewModel:
             if self.setup is not None:
                 from chisurf.core.fluorescence.excitation import windows_message
 
-                from ..cli import window_check
+                from ..counting import window_check
 
                 window_checks[path] = window_check(tttr, self.setup)
                 line = windows_message(window_checks[path])

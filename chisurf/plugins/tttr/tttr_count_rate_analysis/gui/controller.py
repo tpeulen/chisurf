@@ -27,7 +27,7 @@ from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS, open_tttr
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 from chisurf.plugins.tttr.workspace_io import NamedWorkspaceInput
 
-from ..cli import window_check
+from ..counting import window_check
 from .app import CountRateApp
 from .view_model import CountRateViewModel
 
