@@ -25,8 +25,6 @@ import json
 import logging
 import pathlib
 import re
-import sqlite3
-import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -249,23 +247,6 @@ def migrate_json_to_mmfdb(
     return setup_count > 0
 
 
-def _retry_while_locked(write: Callable[[], None], timeout: float = 10.0) -> None:
-    """Run ``write`` again while another process holds the database, for ``timeout`` seconds.
-
-    SQLite's own busy timeout does not cover a transaction that has read before it writes: it is
-    refused at once with "database is locked" when another process wrote in between. The rows are
-    written by key, so writing them again is harmless.
-    """
-    end = time.monotonic() + timeout
-    while True:
-        try:
-            return write()
-        except sqlite3.OperationalError as exc:
-            if "locked" not in str(exc) or time.monotonic() > end:
-                raise
-            time.sleep(0.05)
-
-
 def save_setups(
     setups_data: dict,
     config: SetupTypeConfig,
@@ -291,8 +272,7 @@ def save_setups(
         if db is None:
             print(f"Error: MMFDB unavailable for {config.description}; nothing was saved.")
             return False
-
-        def write() -> None:
+        try:
             user_id = (resolve_user_fn or resolve_active_user_id)()
             payloads = (setups_data or {}).get("setups") or {}
             if replace:
@@ -311,9 +291,6 @@ def save_setups(
                         save_setup_row(db, config, name, row_data, user_id=user_id, is_public=sp)
             if isinstance(setups_data, dict) and "last_used" in setups_data:
                 set_last_used(db, config, str(setups_data.get("last_used") or ""))
-
-        try:
-            _retry_while_locked(write)
             return True
         except Exception as e:
             print(f"Error saving {config.setup_type} setups to MMFDB: {e}")

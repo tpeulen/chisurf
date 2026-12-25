@@ -4,9 +4,7 @@
   "sections": [
     {"type": "info", "key": "status", "source": "status_text", "wrap": true,
      "description": "What was read, mapped or written last."},
-    {"type": "panel", "title": "Setup",
-     "description": "The detectors the curves belong to: a setup you have, or one read from an info file.",
-     "sections": [
+    {"type": "panel", "title": "Setup", "description": "The detector setup the curves were recorded with: which channel is which detector.", "sections": [
       {"type": "choice", "attr": "setup_name", "label": "Detector setup", "options_source": "setup_options",
        "description": "The setup the decays were measured with: its detectors and their routing channels, parallel first (chs[0::2] VV, chs[1::2] VH)."},
       {"type": "value", "attr": "info_path", "label": "Paris info file", "kind": "file",
@@ -15,9 +13,7 @@
         {"action": "read_info_file", "label": "Read setup from info file",
          "description": "Take the setup the info file states and select it."}]}
     ]},
-    {"type": "panel", "title": "Files",
-     "description": "How the files hold their curves.",
-     "sections": [
+    {"type": "panel", "title": "Files", "description": "How the files hold their curves.", "sections": [
       {"type": "choice", "attr": "layout", "label": "Layout", "options_source": "layout_options",
        "description": "How a file holds its curves. auto: a ChiSurf VV/VH footer names its channels, otherwise every value column is one curve. halves: one column, the first half VV, the second VH."},
       {"type": "value", "attr": "dx", "label": "Bin width", "kind": "float",

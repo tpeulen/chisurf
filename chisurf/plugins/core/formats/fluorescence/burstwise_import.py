@@ -494,19 +494,16 @@ def convert_measurement(
 def _create_container(container, raws, title, raw_data):
     """Create the measurement's container referencing every raw file once.
 
-    ``Measurement.create`` names its file after the first raw stem; the
-    deposition unit is the measurement, so the file is renamed to
-    ``<measurement>.mmfdb.pto`` after the handle is closed.
+    The deposition unit is the measurement: the file is ``<measurement>.mmfdb.pto``, not named
+    after the first raw file, whose own container may lie in the same folder.
     """
     from chisurf.plugins.core.formats.pto import Measurement, is_measurement
 
     container = Path(container)
     if is_measurement(container):
         return
-    with Measurement.create(raws, out_dir=container.parent, title=title, raw_data=raw_data) as m:
-        created = Path(m.path)
-    if created != container:
-        created.replace(container)
+    with Measurement.create(raws, path=container, title=title, raw_data=raw_data):
+        pass
 
 
 def _compact_container(container):

@@ -14,6 +14,7 @@ from collections.abc import Callable
 from typing import Any
 
 import numpy as np
+from emtk.i18n import tr
 
 from chisurf.core.fluorescence.imaging import load_image_stack
 
@@ -259,6 +260,13 @@ class FrcViewModel:
         return _core.write_csv(self._result, path)
 
     # ── view sources named by frc.view.json ──
+    @property
+    def frequency_label(self) -> str:
+        """The caption of the frequency axis, in the unit of the result."""
+        if getattr(self._result, "unit", "px") == "nm":
+            return tr("spatial frequency (1/nm)")
+        return tr("spatial frequency (1/px)")
+
     def frc_series(self) -> list[dict]:
         """Return the FRC curve, its threshold and the crossing as plot series."""
         result = self._result

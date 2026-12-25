@@ -10,7 +10,8 @@ database could not open any tool that reads detector setups.
 from __future__ import annotations
 
 import json
-import sqlite3
+import threading
+import time
 
 import pytest
 
@@ -83,39 +84,33 @@ def test_load_setups_removes_the_imported_legacy_file(tmp_path, monkeypatch):
     assert not legacy.exists()
 
 
-def test_a_save_waits_while_another_process_holds_the_database(tmp_path):
+def test_a_save_waits_while_another_program_writes(tmp_path):
     """Two programs started on one fresh settings folder: one save was lost, "database is locked"."""
     path = str(tmp_path / "shared.db")
     _fresh_db(tmp_path).close()
-    attempts = []
+    writing, done = threading.Event(), []
 
-    def save_row(db, name, data, **kwargs):
-        attempts.append(name)
-        if len(attempts) == 1:
-            raise sqlite3.OperationalError("database is locked")
-        setup_store.save_setup_row(db, CONFIG, name, data, **kwargs)
+    def other_program():
+        with mmfdb.MFDatabase(path) as db, db.transaction():
+            db.save_setup(setup_id="other", name="Other", description="", configuration={})
+            writing.set()
+            time.sleep(0.5)
+        done.append(time.monotonic())
 
+    thread = threading.Thread(target=other_program)
+    thread.start()
+    assert writing.wait(10)
     saved = setup_store.save_setups(
         {"setups": {"Mine": SETUP}, "last_used": "Mine"},
         CONFIG,
-        save_row_fn=save_row,
         get_db_fn=lambda: mmfdb.MFDatabase(path),
         resolve_user_fn=lambda: "new_user",
     )
+    finished = time.monotonic()
+    thread.join(10)
     assert saved is True
-    assert attempts == ["Mine", "Mine"]
+    assert done and done[0] <= finished, "the save did not have to wait: nothing was tested"
     db = mmfdb.MFDatabase(path)
     assert setup_store.load_mmfdb_setups(db, CONFIG, "new_user")["last_used"] == "Mine"
+    assert "Other" in {row["name"] for row in db.list_setups()}
     db.close()
-
-
-def test_any_other_database_error_is_not_repeated():
-    calls = []
-
-    def write():
-        calls.append(1)
-        raise sqlite3.OperationalError("no such table: mmfdb_setup")
-
-    with pytest.raises(sqlite3.OperationalError):
-        setup_store._retry_while_locked(write)
-    assert len(calls) == 1

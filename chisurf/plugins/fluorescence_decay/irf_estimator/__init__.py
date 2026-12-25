@@ -1,7 +1,7 @@
 """IRF Estimator Plugin.
 
-Blind IRF estimation from fluorescence decay data using truncated exponential
-fitting and Richardson-Lucy deconvolution.
+Blind IRF estimation from a fluorescence decay: the lifetimes of its tail, then the IRF by
+Richardson-Lucy deconvolution.
 """
 
 from __future__ import annotations

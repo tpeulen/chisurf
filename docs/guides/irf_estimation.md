@@ -14,32 +14,18 @@ See {ref}`concept-tcspc-lifetime` for the IRF and the reconvolution model it fee
 
 ## Overview
 
-IRF estimation infers the instrument response function (IRF) blindly from a
-measured fluorescence decay, without a separate IRF measurement: a truncated
-exponential is fitted to the decay tail, and the IRF is recovered from the decay
-by Richardson–Lucy deconvolution with that exponential. This works for a sample with
-**one lifetime**. Any faster component ends up in the recovered IRF.
+The tool takes the instrument response function (IRF) from what was measured: a reference dye, a
+scatter, the photons outside the bursts, or, when there is nothing else, from the fluorescence decay
+itself (**blind**). For a blind estimate one to three lifetimes are fitted to the decay's tail, and
+its prompt is deconvolved with them (Richardson–Lucy). The idea, that the tail fixes the
+exponential and the rest of the decay then gives the IRF, is that of the blind IRF identification of
+{cite}`gomezsanchez2024`, who show it for one lifetime.
 
 Two entry points:
 
 - the **IRF Estimation** tool (**Spectroscopy → Decay → IRF Estimation**,
   `chisurf/plugins/fluorescence_decay/irf_estimator/`);
-- the `IRFEstimator` class (`chisurf.core.fluorescence.tcspc`) for scripts.
-
-### Reference
-
-The method is the blind IRF identification of {cite}`gomezsanchez2024`: the tail of a
-mono-exponential decay fixes the exponential, and the rest of the decay then gives the IRF. The paper
-solves the last step by polynomial division, least squares or Fourier division. The pipeline used
-here (Savitzky–Golay search for the limits, truncated exponential, Richardson–Lucy deconvolution
-with a median filter) is that of the Python package
-[birfi](https://github.com/VicidominiLab/birfi).
-
-The core is `chisurf/core/fluorescence/tcspc/irf_estimation.py`. It handles
-several detector channels at once (they share one decay rate). `run()` computes
-the whole estimate in tttrlib's compiled engine (`tttrlib.blind_irf_estimate`);
-the step-by-step methods below run the same pipeline in Python and keep its
-intermediates.
+- the function `blind_irf` (`chisurf.core.fluorescence.tcspc.blind_irf`) for scripts.
 
 ## Sources: one extraction for every tool
 
@@ -51,7 +37,7 @@ extracts an IRF of its own ([theory](../concepts/irf_extraction.md)):
 
 | Source | What the data is | How the IRF is taken |
 |---|---|---|
-| Blind | a fluorescence decay | truncated exponential + Richardson–Lucy (below) |
+| Blind | a fluorescence decay | the lifetimes of its tail, then Richardson–Lucy (below) |
 | Reference dye | a dye of one known lifetime (Rh110, Alexa647) | its polarised exponential deconvolved (Richardson–Lucy); τ from the tail of VV + 2VH, ρ from VV and VH |
 | Scatter | water, Ludox | the prompt above the floor (and a buffer) |
 | Non-burst | the photons outside the bursts | a (skewed) Gaussian fitted to the prompt's rising edge |
@@ -111,28 +97,54 @@ difference IRF[i] = D[i] − exp(−Δt/τ)·D[i−1] used before was 0.16 (TV) 
 IRF and moved a 2.5 ns sample to 2.63 ns; the deconvolution is 0.03 off and
 gives 2.50 ns. Details in the [concept](../concepts/irf_extraction.md).
 
-## Algorithm Pipeline
+## How the blind estimate works
 
-1. **Decay Boundary Detection**: Uses Savitzky-Golay filtering to identify decay start (t0) and end (t1)
-2. **Exponential Fitting**: Fits truncated exponential model to decay region
-3. **Kernel Generation**: Creates normalized deconvolution kernel from fitted parameters
-4. **Richardson-Lucy Deconvolution**: Iteratively deconvolves IRF from measured data
-5. **Regularization**: Applies median filtering for noise reduction
+1. **The tail.** It starts where the response is over. It ends with the data, at the next pulse's
+   rise, or where the counts climb towards the edge of the time window. A rise counts only when it
+   is larger than the counting noise.
+2. **Its lifetimes.** A sum of exponentials on a constant background is fitted, each channel weighted
+   by its Poisson noise. It begins with one lifetime; a second and a third are taken only when the
+   fit improves by more than two further parameters cost (BIC). Channels before the rise belong to
+   the fit: they hold the background and, when the window is as long as the pulse period, the end of
+   the previous decay.
+3. **The IRF.** The same exponentials, started at the pulse, are what the IRF was smeared with.
+   Richardson–Lucy deconvolution takes them out of the prompt. The IRF is zero where the tail has
+   begun, and the iteration stops when the prompt is described at its counting noise.
 
 ```{figure} figures/irf_estimator.png
 :name: fig-irf-estimator
 :width: 100%
 
-The **IRF Estimator** plugin on a simulated decay whose answer is known — a
-single exponential at $\tau = 4.0$ ns reconvolved with a Gaussian instrument
-response of 1.18 ns FWHM centred at 5.0 ns. The recovered IRF (**green**) peaks
-at 5 ns with about the right width; the ragged tail beyond it is
-Richardson-Lucy ringing at the one-count level, not instrument response. The
-orange **forward model** is the check that matters: it is the estimated IRF
-reconvolved with the fitted exponential, so where it lies on the measured decay
-(**blue**) the estimate reproduces the data — across the whole 50 ns here. The
-fitted offset comes back at 10 counts against a true 8.
+The **IRF Estimator** plugin on a simulated decay whose answer is known: $\tau = 4.0$ ns behind a
+Gaussian instrument response of 1.18 ns FWHM centred at 5.0 ns, 8 counts of background. The
+recovered IRF (**green**) sits at 5 ns with the right width. The orange **forward model** is the IRF
+convolved with the fitted decay plus the background; it lies on the measured decay (**blue**), and
+the residuals above show no structure.
 ```
+
+### How far to trust it
+
+Simulated decays of known answer, Gaussian IRF, eight sets of photons each. The mismatch is half the
+summed difference of the two normalised IRFs (0: the same, 1: nothing in common).
+
+| Decay | Peak counts | Lifetimes found | IRF mismatch |
+|---|---|---|---|
+| 1.1 ns (70 %) + 3.9 ns (30 %), 10 ns window (**Load example**) | 10 000 | 1.07–1.13 and 3.81–3.97 ns | 0.03 |
+| 2.5 ns or 3.9 ns, 10 ns window | 10 000 | within 0.02 ns | 0.03 |
+| 0.3, 1.5 and 4.0 ns | 200 000 | 0.24–0.31, 1.46–1.52, 3.99–4.01 ns | below 0.05 |
+| a decay of a burst selection | 300 | within 12 % | 0.16, centre within 40 ps |
+
+Against measured IRFs of the same instrument the mismatch is 0.03 for a bright decay with one main
+lifetime (4.06 ns; a fit with the measured IRF gives 4.20 ns) and 0.09 to 0.4 for quenched samples
+and broad IRFs.
+
+What it cannot do:
+
+- **A component as short as the IRF** cannot be told from it. It ends up in the IRF, or the IRF in it.
+- **An IRF with a slow part** (the diffusion tail of an avalanche diode) is read as a decay component
+  for the same reason. Only a measured IRF shows it.
+- **An IRF estimated from a decay is no check of a fit to that decay.** It has taken up whatever the
+  model lacks. Use it on another measurement.
 
 ### In the window
 
@@ -140,9 +152,8 @@ fitted offset comes back at 10 counts against a true 8.
 :name: fig-irf-estimator-native-window
 :width: 100%
 
-The native estimator at its declared first-use size on the independent
-Gaussian/exponential reference. Peak recovery does not imply an unbiased
-lifetime: the displayed estimate is about 3.62 ns for a 4 ns input.
+**Load example**: a decay of 1.1 ns (70 %) and 3.9 ns (30 %) behind an IRF of 0.18 ns FWHM at
+0.4 ns. **Est Results** lists both lifetimes with their shares and the background.
 ```
 
 The standalone native estimator declares **1100 × 720** pixels on first use.
@@ -152,11 +163,8 @@ preferences retain geometry and docks, while a reopened analysis starts empty:
 load the decay and estimate again. Check **Time/Channel (ns)** when the input has
 no time metadata; the fallback is 1 ns per channel, not a measured calibration.
 
-The estimated IRF peak and the fitted lifetime are distinct checks. In the
-known 4 ns exponential/Gaussian reference, the peak is near 5.11 ns but the blind
-fit returns about 3.62 ns. Inspect the reconvolved forward curve and residual
-agreement as well as the recovered peak; an estimated IRF alone does not prove
-that a measured decay fits the assumed exponential model.
+**Manual Background** 0 leaves the background to the fit. Type a value only when you measured it.
+The last channels of a short window do not tell it, they still hold fluorescence.
 
 1. Pick the decay in the **Input** section, which lists the decays of the Datasets workspace. Drop a
    file on the ChiSurf window to add one. **Load example** loads a simulated decay with a known IRF.
@@ -193,314 +201,43 @@ fit's weighted residuals ($\chi^2_r = 1.398$). The strip is symmetric about
 its thick zero line; each half's residuals sit above their own decay.
 ```
 
-## Usage
-
-### Basic Usage
+## In a script
 
 ```python
-from chisurf.core.fluorescence.tcspc import IRFEstimator
 import numpy as np
+from chisurf.core.fluorescence.tcspc.blind_irf import blind_irf
 
-# Load or create your decay data
-time = np.linspace(0, 50, 500)
-dt = time[1] - time[0]
-decay_data = your_measured_decay  # shape: (n_time, n_channels)
+counts = np.loadtxt("decay.txt")       # counts per channel, as measured
+dt = 0.0141                            # ns per channel
+found = blind_irf(counts)
 
-# Estimate IRF
-estimator = IRFEstimator(decay_data, dt=dt)
-irf = estimator.run()  # 500 RL iterations by default
+print(found.lifetimes * dt)            # ns, ascending
+print(found.fractions)                 # their shares of the amplitude at the pulse
+print(found.background, found.chi2r)   # counts per channel, reduced chi-square
+irf = found.irf / found.irf.sum()      # on the channels of the decay
 ```
 
-`run()` returns the IRF only; `estimator.params` (lifetime, amplitude, offset)
-is filled by the step-by-step pipeline below.
-
-### Step-by-Step Usage
-
-```python
-from chisurf.core.fluorescence.tcspc import IRFEstimator
-
-# Create estimator
-estimator = IRFEstimator(data, dt=0.1)
-
-# Step 1: Find decay boundaries
-estimator.find_t0_t1(window_length=11, polyorder=3)
-
-# Step 2: Fit exponential decay
-estimator.fit_exponential(method='L-BFGS-B', max_iter=1000)
-
-# Step 3: Generate fitted curves
-estimator.generate_data_fit()
-
-# Step 4: Generate deconvolution kernel
-estimator.generate_kernel()
-
-# Step 5: Perform Richardson-Lucy deconvolution
-estimator.richardson_lucy_deconvolution(iterations=30, regularization=3)
-
-# Access IRF and the fitted exponential
-irf = estimator.irf
-print(f"Estimated lifetime: {1.0 / estimator.params['k']:.2f} ns")
-print(f"Background offset: {estimator.params['C'][0]:.2f}")
-```
-
-### Multi-Channel Data
-
-```python
-# Data shape: (n_time, n_channels)
-multi_channel_data = np.column_stack([decay1, decay2, decay3])
-
-estimator = IRFEstimator(multi_channel_data, dt=0.1)
-irf = estimator.run()
-
-# IRF will have same shape as input: (n_time, n_channels)
-```
-
-### Visualization
-
-The two diagnostic plots show the step pipeline's intermediates (the boundary
-markers, the fitted exponential, the kernel), so they follow the step-by-step
-calls above. `run()` hands the whole estimate to the photon library's engine in
-one call and keeps none of them.
-
-```python
-estimator.find_t0_t1(window_length=11, polyorder=3)
-estimator.fit_exponential()
-estimator.generate_data_fit()
-estimator.generate_kernel()
-estimator.richardson_lucy_deconvolution(iterations=200, regularization=3)
-
-fig1, ax1 = estimator.plot_raw_and_fit()      # raw data, fit, fitting interval
-fig2, ax2 = estimator.plot_forward_model()    # IRF ⊗ exp vs measured data
-fig1.save("raw_and_fit.png")                  # in a notebook the figure shows inline
-```
-
-## API Reference
-
-### IRFEstimator Class
-
-#### Constructor
-
-```python
-IRFEstimator(data, dt=1.0)
-```
-
-**Parameters:**
-- `data` (np.ndarray): 1D or 2D array of fluorescence decay data
-  - 1D: shape (n_time,) - single channel
-  - 2D: shape (n_time, n_channels) - multiple channels
-- `dt` (float): Time step between samples (default: 1.0)
-
-#### Methods
-
-##### `find_t0_t1(window_length=11, polyorder=3, persistence=5, threshold=0.05)`
-
-Estimate decay start (t0) and end (t1) indices using Savitzky-Golay filtering.
-
-**Parameters:**
-- `window_length` (int): SG filter window length (must be odd)
-- `polyorder` (int): Polynomial order for SG filter
-- `persistence` (int): Number of consecutive positive derivative samples for t1
-- `threshold` (float): Minimum amplitude threshold for t1 (fraction of range)
-
-##### `fit_exponential(offset=0, method='L-BFGS-B', max_iter=1000)`
-
-Fit truncated exponential curves to decay data.
-
-**Parameters:**
-- `offset` (int): Shift applied to t0 when selecting fitting data
-- `method` (str): Scipy optimization method
-- `max_iter` (int): Maximum optimization iterations
-
-##### `generate_data_fit()`
-
-Generate fitted exponential curves using estimated parameters.
-
-##### `generate_kernel()`
-
-Build normalized deconvolution kernel from fitted exponential.
-
-##### `richardson_lucy_deconvolution(iterations=30, eps=1e-4, regularization=3)`
-
-Perform Richardson-Lucy deconvolution.
-
-**Parameters:**
-- `iterations` (int): Number of RL iterations (default: 30 when the step is called
-  directly; `run()` passes 500 via its own `rl_iterations`)
-- `eps` (float): Small value to avoid division by zero
-- `regularization` (int): Median filter window size (default: 3, set to 1 to disable)
-
-##### `run(window_length=11, polyorder=3, persistence=5, threshold=0.05, fit_method='L-BFGS-B', fit_max_iter=1000, rl_iterations=500, regularization=3)`
-
-Execute the full IRF estimation pipeline (boundaries → exponential fit → kernel →
-deconvolution) in tttrlib's engine (`tttrlib.blind_irf_estimate`).
-
-**Parameters:** the engine takes `window_length`, `polyorder`, `rl_iterations`
-and `regularization`. `persistence`, `threshold`, `fit_method` and
-`fit_max_iter` are accepted but not passed on — the engine uses its own
-boundary and fit settings. Note the renames against the step methods:
-`rl_iterations` (not `iterations`).
-
-**Returns:** np.ndarray - Estimated IRF (shape: [n_time, n_channels]), also
-stored as `irf`. `params`, `data_fit` and `kernel` stay unset.
-
-##### `plot_raw_and_fit(ax=None)`
-
-Plot raw data and fitted exponential curves, one panel per channel on shared
-axes. Needs `generate_data_fit()` first.
-
-**Returns:** `(fig, ax)` -- an `emtk.figure.Figure` (`fig.save(path)` writes a
-PNG; no GUI toolkit needed) and its panels.
-
-##### `plot_forward_model(ax=None)`
-
-Plot forward model (IRF ⊗ exponential) vs measured data. Needs
-`richardson_lucy_deconvolution()` first.
-
-**Returns:** `(fig, ax)`, as above.
-
-#### Attributes
-
-- `data` (np.ndarray): Input decay data
-- `time` (np.ndarray): Time vector
-- `dt` (float): Time step
-- `num_samples` (int): Number of time points
-- `num_channels` (int): Number of channels
-- `t0` (np.ndarray): Per-channel decay start indices
-- `t1` (np.ndarray): Per-channel decay end indices
-- `params` (dict): Fitted parameters {"A", "C", "k"}
-  - `A`: Amplitude (per channel)
-  - `C`: Constant offset (per channel)
-  - `k`: Decay rate (shared across channels)
-- `data_fit` (np.ndarray): Fitted exponential curves
-- `kernel` (np.ndarray): Deconvolution kernel
-- `irf` (np.ndarray): Estimated IRF
-
-
-## Utility Functions
-
-### `generate_truncated_exponential(t, params)`
-
-Generate truncated exponential curve.
-
-**Parameters:**
-- `t` (np.ndarray): Time points
-- `params` (dict): {"A", "k", "C", "t0"}
-
-**Returns:** np.ndarray - Model values
-
-### `estimate_lifetime(x, y, t0, t1)`
-
-Estimate lifetime from centroid of decay region.
-
-**Parameters:**
-- `x` (np.ndarray): Time points
-- `y` (np.ndarray): Signal values
-- `t0` (int): Start index
-- `t1` (int): End index
-
-**Returns:** float - Estimated lifetime
-
-### `median_filter_nd(x, window_size=3, axes=None, mode='reflect')`
-
-Apply N-dimensional median filter.
-
-### `pad_array(x, pad_left, pad_right, axis, mode='reflect')`
-
-Pad array along one axis.
-
-### `partial_convolution_fft(signal, kernel, axis=0)`
-
-Perform FFT-based convolution along specified axis.
-
-## Examples
-
-{src}`test/tcspc/test_irf_estimation.py` exercises the basic estimate, the
-step-by-step pipeline and multi-channel data. The tool's own controls are
-described under [In the window](#in-the-window) above.
-
-## Technical Details
-
-### Richardson-Lucy Algorithm
-
-The Richardson-Lucy algorithm iteratively refines the IRF estimate:
-
-```
-x_{n+1} = x_n * [(y / (x_n ⊗ h)) ⊗ h_reversed]
-```
-
-where:
-- `x_n` is the current IRF estimate
-- `y` is the measured data
-- `h` is the deconvolution kernel
-- `⊗` denotes convolution
-
-### Regularization
-
-Median filtering is applied after each RL iteration to reduce noise amplification:
-- Window size 3 (default) provides good balance
-- Set to 1 to disable regularization
-- Larger windows provide more smoothing but may over-regularize
-
-### Optimization
-
-`fit_exponential` minimizes with `chisurf.core.math.numerics.minimize`:
-- Method: L-BFGS-B (bounded optimization)
-- Bounds: A > 0, C ≥ 0, k > 0
-- Loss: Mean squared error across all channels
-
-## Limitations
-
-1. **Needs a mono-exponential decay**, for example of a reference dye. With several lifetimes the faster
-   ones are pushed into the IRF, which comes out too broad, and every fit made with it is biased.
-2. **Shared Decay Rate**: All channels share the same decay rate k
-3. **Requires Clear Decay**: Needs sufficient signal-to-noise ratio
-4. **Needs the decay to reach baseline.** Step 2 fits a *truncated* exponential,
-   and over a short window the offset $C$ is degenerate against the exponential
-   itself: both can absorb the same counts. Measured on simulated decays with a
-   known answer ($\tau = 3.8$ ns), the recovered lifetime and offset are:
-
-   | Measured tail | Recovered $\tau$ | Recovered $C$ (true 8) |
-   |---|---|---|
-   | 4.3 $\tau$ (true 3.8 ns) | 2.94 ns (−23 %) | 1125 |
-   | 8.7 $\tau$ (true 3.8 ns) | 3.19 ns (−16 %) | 30 |
-   | 12.5 $\tau$ (true 4.0 ns) | 3.62 ns (−9 %) | 10 |
-
-   Those come from `estimate_irf`, so they are what this tool gives you. `IRFEstimator` called directly with
-   the time per channel can stop at another value (4.0 ns in the last row), because the tool fits on
-   a grid of 1 per channel. Neither is reliable to better than about 10 %.
-
-   The **IRF position** is recovered correctly in every one of those cases —
-   it is $\tau$ and $C$ that degrade. So a short window still gives you a
-   usable IRF *position*, but do not read the lifetime off it, and treat a
-   recovered IRF with a long tail as a symptom of this rather than of the
-   instrument. Use the forward-model overlay as the check: if it does not lie
-   on the measured decay, the estimate has not converged on the data.
-
-## References
-
-### Primary Reference
-
-{cite}`gomezsanchez2024` — the blind IRF identification algorithm the tool implements.
-
-### Algorithm References
-
-- **Richardson, W. H. (1972).** "Bayesian-Based Iterative Method of Image Restoration." _Journal of the Optical Society of America_, 62(1), 55-59.
-- **Lucy, L. B. (1974).** "An iterative technique for the rectification of observed distributions." _The Astronomical Journal_, 79, 745-754.
-- **Savitzky, A.; Golay, M. J. E. (1964).** "Smoothing and Differentiation of Data by Simplified Least Squares Procedures." _Analytical Chemistry_, 36(8), 1627-1639.
-
-## Testing
+Do not subtract a background or normalise the counts first: the fit weights them by their
+counting noise, and the background is part of its model.
+
+| Argument | Meaning |
+|---|---|
+| `max_lifetimes` | the most lifetimes tried, 1 to 3 (default 3) |
+| `background` | counts per channel when known; fitted otherwise |
+| `iterations` | the most Richardson–Lucy steps (default 500) |
+| `smooth` | channels of a running median over the finished IRF (default 1: none) |
+
+`found.model` is the IRF convolved with the decay plus the background, in counts (NaN where no data
+were used), and `found.tail` the fit of the tail with the channels it used. A decay without a
+usable tail (fewer than ten channels, or one that does not fall) raises `ValueError`.
+`fit_tail(counts)` returns the tail's lifetimes alone, without any deconvolution.
+
+Two polarisations are estimated one after the other; each has its own response.
+
+From the command line:
 
 ```bash
-pytest test/tcspc/test_irf_estimation.py -v
+csc irf-estimator --file decay_vvvh.dat --dt 0.0141 --output irf_vvvh.dat
 ```
 
-## See also
-
-- Concept: {ref}`concept-tcspc-lifetime` — what the IRF is and how reconvolution
-  uses it.
-- Fitting decays once the IRF is known:
-  [lifetime & anisotropy fitting](10_lifetime_anisotropy_fitting.md).
-- Measuring the IRF and background from the data instead of inferring it:
-  [background rates](15_background_rates.md).
-- Micro-time axis quality, which limits any IRF estimate:
-  [TAC linearization](37_tttr_microtime_lut.md).
+{src}`test/tcspc/test_blind_irf.py` holds the decays of known answer behind the table above.

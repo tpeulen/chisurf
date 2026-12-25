@@ -92,7 +92,7 @@ def draw_laser_cards(app, model, state, width):
             )
         )
         im.pop_style_color()
-        if im.small_button("Override protection##laser_cards_override"):
+        if im.small_button(tr("Override protection") + "##laser_cards_override"):
             model.overcount_override = True
             model.overcount_alert = False
             model.set_shutter("Excitation", True)
@@ -107,7 +107,7 @@ def draw_laser_cards(app, model, state, width):
             im.set_next_item_width(min(150.0, max(80.0, width - 40.0)))
             cur_edit = getattr(app, "_editing_laser_name_val", name)
             changed, new_val = im.input_text(f"##rename_{slot}", cur_edit)
-            im.set_item_tooltip(tr("The laser's new name; Enter takes it. Empty: its own name."))
+            im.set_item_tooltip(tr("Enter keeps the name; empty takes the laser's own name again."))
             if changed:
                 app._editing_laser_name_val = new_val
             state.rects[f"laser_rename_{slot}"] = im.get_item_rect()
@@ -198,7 +198,9 @@ def draw_laser_cards(app, model, state, width):
                 value = app._head_edits.pop(slot)
                 _request(model, slot, value)
             im.set_item_tooltip(
-                "Drag and release, or Ctrl-click and press Enter. Automatically turns other heads off and tunes this head using fresh diode readings. Changing power may change pulse shape and invalidate timing calibrations."
+                tr(
+                    "Drag and release, or Ctrl-click and press Enter. Automatically turns other heads off and tunes this head using fresh diode readings. Changing power may change pulse shape and invalidate timing calibrations."
+                )
                 + th_tip
             )
             if busy:
@@ -230,7 +232,9 @@ def draw_laser_cards(app, model, state, width):
                     app, model, lambda slot=slot, value=value: _set_drive(model, slot, value)
                 )
             im.set_item_tooltip(
-                "No valid µW calibration: raw drive percentage. Editing the drive does not enable emission. Calibrate this head to use measured µW."
+                tr(
+                    "No valid µW calibration: raw drive percentage. Editing the drive does not enable emission. Calibrate this head to use measured µW."
+                )
                 + th_tip
             )
             if busy:
@@ -286,7 +290,9 @@ def draw_laser_cards(app, model, state, width):
         # the last power message (a refused On, a calibration note) is the switch's tooltip,
         # not a paragraph under the cards
         im.set_item_tooltip(
-            "Per-head optical switch. On uses this head’s entered calibrated target (uncalibrated: its drive); Off stops the head and keeps its power for the next On. Global Laser off remains available while recording."
+            tr(
+                "Per-head optical switch. On uses this head’s entered calibrated target (uncalibrated: its drive); Off stops the head and keeps its power for the next On. Global Laser off remains available while recording."
+            )
             + (f"\n\n{model.power_message}" if model.power_message else "")
         )
         simple = not model.ui.instrument_detail  # Simple (user_modes.json): the power and On only
@@ -305,7 +311,7 @@ def draw_laser_cards(app, model, state, width):
                 )
             )
             im.same_line()
-            if im.small_button("Calibrate"):
+            if im.small_button(tr("Calibrate")):
                 model.power_selected_slot = slot
                 app.power_panel.model.laser_name = name
                 app.focus_dock("power_calibration")
@@ -314,7 +320,7 @@ def draw_laser_cards(app, model, state, width):
                 tr("Open the manual average-power calibration panel for this laser.")
             )
             im.same_line()
-            if im.small_button("Full pwr"):
+            if im.small_button(tr("Full pwr")):
                 max_target = points[-1][1] if points else 1000.0
                 if points:
                     app._head_targets[slot] = max_target

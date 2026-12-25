@@ -179,8 +179,7 @@ def test_time_per_channel_is_typed_and_rescales_the_axis(loaded):
 @pytest.mark.parametrize(
     "key,typed,expected,low,high",
     [
-        ("window_length", "21", 21, 5, 500),
-        ("polyorder", "4", 4, 1, 10),
+        ("max_lifetimes", "2", 2, 1, 3),
         ("rl_iterations", "300", 300, 5, 2000),
         ("regularization", "7", 7, 1, 51),
         ("manual_background", "12.5", 12.5, 0.0, 100000.0),
@@ -197,7 +196,7 @@ def test_each_parameter_is_typed_clamped_to_its_range(loaded, key, typed, expect
 
 @pytest.mark.parametrize(
     "key,step",
-    [("window_length", 2), ("polyorder", 1), ("rl_iterations", 10), ("regularization", 2)],
+    [("rl_iterations", 10), ("regularization", 2)],
 )
 def test_the_spin_arrows_step_each_parameter(loaded, key, step):
     start = getattr(loaded.app.model, key)
@@ -480,11 +479,16 @@ def test_a_handed_over_file_sets_label_time_axis_and_the_enabled_actions():
         app.close()
 
 
-def test_a_file_sets_the_background_from_its_tail_floor(tail_file):
+def test_a_loaded_file_leaves_the_background_to_the_fit(tail_file):
+    """The end of a short window is still decay: its median counted 320 counts of it as
+    background where there were 2. Only a background the user types is fixed."""
     app = IRFEstimatorApp()
     try:
         _receive(app, tail_file)
-        assert 7.0 <= app.model.manual_background <= 10.0  # the floor the file was written with
+        assert app.model.manual_background == 0.0
+        app.start_estimate()
+        _wait(app)
+        assert app.model.result.offset == pytest.approx(8.0, abs=1.5)  # what the file has
     finally:
         app.close()
 
@@ -579,7 +583,7 @@ def test_auto_update_reestimates_quickly_with_50_iterations(monkeypatch):
     app = _loaded()
     try:
         app.model.rl_iterations = 20
-        app.form_model.window_length = 15  # no IRF yet, auto-update off: nothing
+        app.form_model.max_lifetimes = 1  # no IRF yet, auto-update off: nothing
         assert app.future is None
         app.start_estimate()
         _wait(app)
@@ -588,7 +592,7 @@ def test_auto_update_reestimates_quickly_with_50_iterations(monkeypatch):
         monkeypatch.setattr(
             app_module, "estimate_irf", lambda *a: seen.append(a[2].rl_iterations) or real(*a)
         )
-        app.form_model.window_length = 17  # auto-update off: nothing
+        app.form_model.max_lifetimes = 2  # auto-update off: nothing
         assert app.future is None
         _click(app, "auto_update_enabled")
         assert app.model.auto_update_enabled and app.future is None  # switching it on: no estimate

@@ -220,7 +220,8 @@ declared γ = 0.65, α = 0.08, β = 1.40, δ = 0.06, E = 0.30 / 0.75; see
 The two independent $\gamma$ estimates (E–S fit 0.636, FRET line 0.663, declared
 0.65) agreeing within their few-per-cent uncertainty is the consistency check worth
 doing on every new sample; set **gamma from** to `combined` in the
-**Procedure** panel to average them, or to `lifetime`/`es` to force one route.
+**Procedure** panel for the plain mean of the two routes, not weighted by precision, or to
+`lifetime`/`es` to force one route.
 
 ### 7. Read the plots
 
@@ -307,14 +308,16 @@ which does the whole thing in one click on the loaded measurement:
 
 1. it reads the burst columns out of the window;
 2. it **starts from the constants that window already has** — backgrounds,
-   quantum yields, Förster radius and `tauD0` stay yours; only what the data can
-   improve is changed;
+   quantum yields and Förster radius stay yours; only what the data can
+   improve is changed. `tauD0` stays yours unless it is a default nobody changed; then the
+   donor-only lifetime is used and the report says so. Factors the data do not determine
+   are listed and kept;
 3. it runs the same automatic calibration and writes the posterior back into
    ndX's MFD constants (`gG/gR`, `alpha`, `beta`, `r`, …), recomputing its
    derived columns;
-4. it adds the accurate per-burst columns — `FRET efficiency (accurate)`,
-   `Stoichiometry (accurate)`, `R_DA (accurate)`, `Off static FRET line` and
-   `Population` — so they can be plotted and gated like any other column.
+4. it adds the per-burst values as columns that can be plotted and gated like any other.
+   The columns are `FRET efficiency`, `Stoichiometry`, `R_DA`, `Off static FRET line` and
+   `Population`. The first two replace the columns of these names.
 
 Before it runs, an options dialog asks three things. **Determine** chooses which
 factors (α, δ, γ, β, R₀) the calibration may write; the others keep the
@@ -326,7 +329,9 @@ populations)* or *None*; sources the measurement does not store are greyed.
 **Populations ▸ Gating dimensions** chooses what the populations are told apart
 by: S, E and the lifetime and anisotropy dimensions, labelled after the
 detector column they read — *τ (G|G)*, *τ (R|R)*, *r (G|G)*, *r (R|R)* — and
-disabled when the table has no such column.
+disabled when the table has no such column. **Population finder** (*HDBSCAN*, the
+default, or *Gaussian mixture*) acts only when a dimension besides S is ticked.
+Otherwise a Gaussian mixture in S separates the classes.
 
 ![ndX's FRET calibration options on the cal1 ALEX measurement: Run is the default, Buffer greyed (no buffer measurement stored), the three Bg_<detector> rates it will use under the list; the lifetime and anisotropy dimensions greyed, as cal1 has no Tau or r columns](figures/41_fret_calibration_options.png)
 
@@ -358,11 +363,19 @@ is plain JSON, so it can be read, diffed and mailed without this program.
 Loading never changes anything silently: it shows which constants would change,
 and from what to what, before applying them.
 
-Step 4 is not redundant. ndX's own `Fr` subtracts leakage (`alpha`) and, when the table
-has an acceptor-excitation signal, direct excitation (`beta`); without that signal it
-falls back to an equation **without the direct-excitation term**. The injected column
-carries the calibration it was made with, whichever equation ndX could evaluate. ndX's
-own columns and equations are left untouched, so nothing is corrected twice.
+Calibrations stored with 'Global likelihood' (21 Nov to 25 Dec 2026) are recognised on
+loading: their uncertainties and model selection were not computed. Calibrate again.
+
+### What the window shows after a calibration
+
+The window computes E and S from the photons over the burst duration with the same
+constants, including direct excitation and each population's gamma, so they equal the
+calibrated values. Only a burst with fewer photons in a detector than its background
+differs: the calibration takes that signal as 0, the window does not. Nothing is cut at
+0 or 1, so a population without FRET scatters around 0. E is missing where no corrected
+signal is left, as in acceptor-only bursts; where next to nothing is left it can lie far
+outside 0 to 1, so gate on S first. Direct excitation is corrected when the table has an
+acceptor-excitation signal.
 
 A dialog reports what changed — every constant with its old and new value, the
 factors with their uncertainties, and the populations that were found.

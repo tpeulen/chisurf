@@ -3440,7 +3440,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1201" />
             <source>Blind IRF estimation from fluorescence decay data using truncated exponential fitting and Richardson-Lucy deconvolution.</source>
-            <translation>Estimativa cega do IRF a partir de dados de decaimento com ajuste exponencial truncado e deconvolução de Richardson-Lucy.</translation>
+            <translation type="obsolete">Estimativa cega do IRF a partir de dados de decaimento com ajuste exponencial truncado e deconvolução de Richardson-Lucy.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1202" />
@@ -16222,7 +16222,7 @@ Guardar um ficheiro LUT ou um settings.tttr.json (separador ②) é opcional: s�
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11634" />
             <source>spatial frequency (1/nm or 1/px)</source>
-            <translation>frequência espacial (1/nm ou 1/px)</translation>
+            <translation type="obsolete">frequência espacial (1/nm ou 1/px)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11641" />
@@ -20457,7 +20457,7 @@ Guardar um ficheiro LUT ou um settings.tttr.json (separador ②) é opcional: s�
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="795" />
             <source>An offset that is not removed has no exponential shape to attribute to the decay — so the deconvolution attributes it to the &lt;b&gt;IRF&lt;/b&gt;, as a long flat tail.&lt;br/&gt;&lt;br/&gt;That is exactly what an instrument response cannot have, and exactly what will bias every lifetime you later fit with it. It is the most common way this method produces a confident, wrong answer.&lt;br/&gt;&lt;br/&gt;Set the &lt;b&gt;channel width&lt;/b&gt; from the acquisition too: everything downstream is in those units, and a wrong Δt gives a plausible IRF of the wrong width.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="796" />
@@ -21390,7 +21390,7 @@ It can also be called programmatically via convert_bid_file(pathlike).</source>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1088" />
             <source>Background counts per channel subtracted before the estimate (0 = auto-estimate). Loading a file sets it to the median of the last 10 % of channels.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1089" />
@@ -29914,7 +29914,7 @@ formats directly from the ChiSurf CLI.</source>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3625" />
             <source>Fit the decay tail with a truncated exponential, then deconvolve it with Richardson-Lucy to obtain the IRF.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3626" />
@@ -35629,7 +35629,7 @@ for detecting states in noisy data with overlapping distributions.</source>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5380" />
             <source>Median filter size for regularization (1 = no regularization).</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5381" />
@@ -40302,7 +40302,7 @@ with g / l1 / l2 / backgrounds / VH-VV shift as live controls</source>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6798" />
             <source>Polynomial order of the Savitzky-Golay filter.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6799" />
@@ -44410,12 +44410,12 @@ Detector: {name}. Use the stored tail headlessly, or inspect the full calculator
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7942" />
             <source>Richardson-Lucy deconvolution iterations. More iterations sharpen the IRF and amplify noise: where you stop is the regularisation. Auto-update uses 50.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7943" />
             <source>Richardson–Lucy does not converge to a sensible answer and stop. Left running, &lt;b&gt;it converges to the noise&lt;/b&gt; — more iterations sharpen the estimate and amplify noise in the same motion, so &lt;i&gt;where you stop is the regularisation&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Increase it until the IRF stops getting narrower in a way that looks structural, and no further. RL is used here because it keeps the result non-negative — which an IRF must be — and because it degrades gracefully instead of exploding on noisy data.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7944" />
@@ -45005,12 +45005,12 @@ Detector: {name}. Use the stored tail headlessly, or inspect the full calculator
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8112" />
             <source>SG Poly Order</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8113" />
             <source>SG Window Length</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8116" />
@@ -45725,7 +45725,7 @@ Detector: {name}. Use the stored tail headlessly, or inspect the full calculator
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8296" />
             <source>Savitzky-Golay filter window length (channels) used to find the decay maximum; the estimator makes it odd.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8297" />
@@ -48720,7 +48720,7 @@ Detector: {name}. Use the stored tail headlessly, or inspect the full calculator
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9136" />
             <source>Subtract the background before anything else</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9137" />
@@ -52821,7 +52821,7 @@ single-molecule or imaging experiments, making them more manageable for subseque
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10077" />
             <source>The tail is fitted, the IRF deconvolved, and both are plotted.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. The circularity.&lt;/b&gt; An IRF estimated from a decay and then used to fit &lt;i&gt;that same decay&lt;/i&gt; gives an excellent fit no matter what, because the IRF absorbed whatever the model could not describe. &lt;b&gt;A good χ² here is not evidence.&lt;/b&gt; At minimum, fit a &lt;i&gt;different&lt;/i&gt; measurement with it.&lt;br/&gt;&lt;b&gt;2. The tail fit is an assumption.&lt;/b&gt; It assumes one clean exponential. A multi-exponential sample, an unaccounted slow component, or a fit window that starts while the decay is still rising all transfer straight into the "IRF".&lt;br/&gt;&lt;b&gt;3. Does it look like an instrument response?&lt;/b&gt; One sharp peak, fast rise, short tail. Structure, a shoulder, or a width comparable to the lifetime you are measuring is a failed deconvolution — which will still convolve happily.&lt;br/&gt;&lt;br/&gt;And if every lifetime you care about is far longer than the pulse, fit the tail directly instead: a method that needs no IRF beats one that invents one. The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10078" />
@@ -63646,7 +63646,7 @@ so a run started here can be finished anywhere.
         </message>
         <message>
             <source>Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.ptu when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Set the dyes' D and S (fit parameters) for time-resolved κ²: entered, from residual anisotropy, or from r(t).</source>
@@ -69065,7 +69065,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; loads a seeded VV/VH decay built on an IRF centred at 0.4 ns with a FWHM of 0.18 ns and estimates it, so you can see how close the blind estimate comes before you trust it on your own measurement.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; loads a seeded bi-exponential decay (1.0 and 4.5 ns, 60:40) and reconstructs its lifetime distribution: two peaks at known places, so you can see what the method makes of them before you give it your own decay.</source>
@@ -78040,7 +78040,7 @@ Lifetime τ: Poisson log-linear tail fit ({detail})</source>
         </message>
         <message>
             <source>What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; its tail is fitted with a truncated exponential and deconvolved (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scatter: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>What the record holds now: every item with its file count and size.</source>
@@ -79137,7 +79137,7 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>Assign the file's curves to the detectors of a setup instead.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Checked: pulsed. Unchecked: CW. Switching blocks emission; previous timing calibrations cannot be reused at a different pulse mode.</source>
@@ -79149,7 +79149,7 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>Click: the sound follows this channel (marked ♪).</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Connect a laser to see its heads.</source>
@@ -79157,15 +79157,15 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>Count rate per molecule averaged over bright and dark states. Empty: the bright one is taken.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Count rate per molecule in the bright state, from the FCS fit without the dark fraction.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Double-click edits this point; right-click for more.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Double-click to rename this laser.</source>
@@ -79173,19 +79173,19 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>Forget the rates to beat (C).</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Forget the reference rates.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>G from the VV and VH counts above and the anisotropy of the reference dye.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>How counts map to colours: linearly or by their logarithm.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>How the files hold their curves.</source>
@@ -79193,15 +79193,15 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>Leave out this file and all that wait behind it.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Leave the alignment view (Esc).</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Leave this file out and go on with the next one.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>OFF</source>
@@ -79213,7 +79213,7 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>Objective, pinhole and filters, in your words: references are compared for the same optics.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Open the manual average-power calibration panel for this laser.</source>
@@ -79229,11 +79229,11 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>Read the file with these settings.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Repeat this reference measurement.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>SCPI over USB serial (115200) or WiFi (TCP 5025, cmc-light.local)</source>
@@ -79257,7 +79257,7 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>Shown while a knob is to be turned: which one, and when to stop.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Skip all</source>
@@ -79265,59 +79265,59 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>Store the edited table in its measurement, beside the original.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The colour map of the 2D histogram.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The detector the reference was measured on.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The detectors the curves belong to: a setup you have, or one read from an info file.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The excitation wavelength of this measurement. Empty: 488 nm.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The laser power at the objective. Empty: 5 µW.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The laser's new name; Enter takes it. Empty: its own name.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The last messages of the alignment.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The measured points: the diode's value and the power read at the objective. Double-click edits a point.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The reference dye's diffusion time through the focus, from the FCS fit.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The reference dye's fluorescence lifetime.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The reference dye; its diffusion coefficient gives the size of the focus.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The steps of the alignment: ✔ done, ▶ running, ✘ failed, ○ still to come.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The two channels that are correlated</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The wavelength of the laser head in this slot.</source>
@@ -79329,7 +79329,7 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>What is counted: the sync, a detector, an input or a PIE channel</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>What to do now.</source>
@@ -79341,7 +79341,7 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>Write the edited table to a CSV file.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>apply text</source>
@@ -79421,6 +79421,379 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>⚠ COUNT RATE TOO HIGH (&gt; 1 MHz/ch) — Excitation shutter closed to protect detectors.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8313" />
+            <source>Scan timing and PSF. These fix the lag time tau = |xi*t_pix + psi*t_line + Delta*t_frame|, i.e. what 'time' each part of the carpet means.</source>
+            <translation type="obsolete">Temporização do varrimento e PSF. Definem o atraso tau = |xi*t_pix + psi*t_line + Delta*t_frame|, ou seja, que «tempo» significa cada parte.</translation>
+        </message>
+        <message>
+            <source>Blind IRF estimation from a fluorescence decay: the lifetimes of its tail, then the IRF by Richardson-Lucy deconvolution.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scatter: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Fit the lifetimes of the decay's tail, then deconvolve the prompt with them (Richardson-Lucy) to obtain the IRF.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Lifetimes (max.)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The most lifetimes the tail is fitted with. A further one is taken only when the counts ask for it.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The most Richardson-Lucy deconvolution iterations. It stops earlier when the rise is described at its noise: further steps would only sharpen noise. Auto-update uses 50.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Channels of a running median over the finished IRF (1: none). It also flattens an IRF only a few channels wide.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Background counts per channel, when you know them. 0: fitted, from the channels before the rise and the end of the tail.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; loads a seeded VV/VH decay and estimates it. What it was made of is known: an IRF centred at 0.4 ns with a FWHM of 0.18 ns, and two lifetimes, 1.1 ns (70 %) and 3.9 ns (30 %). So you can see how close the blind estimate comes before you trust it on your own measurement.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Leave the background to the fit, unless you know it</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>At 0 the background is fitted together with the lifetimes, from the channels before the rise and the end of the tail. Type a value only when you &lt;b&gt;measured&lt;/b&gt; it (a buffer, the dark counts).&lt;br/&gt;&lt;br/&gt;The last channels alone do not tell it: in a window shorter than about five lifetimes they still hold fluorescence. Counted as background, that fluorescence shortens every lifetime, and the IRF makes up for the rest.&lt;br/&gt;&lt;br/&gt;Set the &lt;b&gt;channel width&lt;/b&gt; from the acquisition too: everything downstream is in those units, and a wrong Δt gives a plausible IRF of the wrong width.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Richardson–Lucy does not converge to a sensible answer and stop. Left running, &lt;b&gt;it converges to the noise&lt;/b&gt; — more iterations sharpen the estimate and amplify noise in the same motion, so &lt;i&gt;where you stop is the regularisation&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Here it stops by itself when the rise of the decay is described at its counting noise; the number you set is only the most it may take. Lower it when the IRF comes out ragged. RL is used because it keeps the result non-negative — which an IRF must be — and because it degrades gracefully instead of exploding on noisy data.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The tail is fitted, the IRF deconvolved, and both are plotted; the lifetimes with their shares and the background stand under &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. The circularity.&lt;/b&gt; An IRF estimated from a decay and then used to fit &lt;i&gt;that same decay&lt;/i&gt; gives an excellent fit no matter what, because the IRF absorbed whatever the model could not describe. &lt;b&gt;A good χ² here is not evidence.&lt;/b&gt; At minimum, fit a &lt;i&gt;different&lt;/i&gt; measurement with it.&lt;br/&gt;&lt;b&gt;2. The tail fit is an assumption.&lt;/b&gt; It is described with one to three lifetimes, as many as the counts support. What the tail cannot show — a component as short as the IRF itself, a decay that is no sum of exponentials — goes into the "IRF".&lt;br/&gt;&lt;b&gt;3. Does it look like an instrument response?&lt;/b&gt; One sharp peak, fast rise, short tail. Structure, a shoulder, or a width comparable to the lifetime you are measuring is a failed deconvolution — which will still convolve happily.&lt;br/&gt;&lt;br/&gt;And if every lifetime you care about is far longer than the pulse, fit the tail directly instead: a method that needs no IRF beats one that invents one. The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>spatial frequency (1/nm)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>spatial frequency (1/px)</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>spatial frequency</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>1 response</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>2 gain</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>&lt; prev</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>A stored calibration could not be read; an earlier one is used</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Back to the Record window (Esc).</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Back to the preparation of this reference measurement.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Calibrate</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Colour the counts linearly or by their logarithm.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Colours of the two-dimensional histogram.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Counts per molecule averaged over all molecules, dark ones included.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Counts per molecule in the bright state, from the FCS fit.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Diffusion time of the reference dye from its FCS fit; with D(T) it gives waist and volume.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Double-click to edit this point; right-click to edit or delete it.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Drag and release, or Ctrl-click and press Enter. Automatically turns other heads off and tunes this head using fresh diode readings. Changing power may change pulse shape and invalidate timing calibrations.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Enter keeps the name; empty takes the laser's own name again.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Excitation power of this reference; empty: 5 µW.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Excitation wavelength of this reference; empty: 488 nm.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Fluorescence lifetime of the reference dye; empty: 4 ns.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Forget the pinned means (C).</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Full pwr</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>G from the present VV and VH rates and the assumed anisotropy of the reference.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Import the curves by the setup channel each was recorded on.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Leave out this file and all that are waiting.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Leave this file out and go to the next one.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Linear</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Load takes the settings from here: {address}</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Name of the detector, kept with the reference; empty: det0.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Name of the optical configuration, kept with the reference; empty: confocal.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>No valid µW calibration: raw drive percentage. Editing the drive does not enable emission. Calibrate this head to use measured µW.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Override protection</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Per-head optical switch. On uses this head’s entered calibrated target (uncalibrated: its drive); Off stops the head and keeps its power for the next On. Global Laser off remains available while recording.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Read the file with these settings (Enter).</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Remove the dashed lines of the pinned means.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Select a table or curve in Datasets.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.pto when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Store the edited table in the measurement's container, beside the original.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The alignment sound follows this detector's rate.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The calibration points: the diode value and the power measured at the objective.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The contents of the measurement could not be listed</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The derived columns could not be computed; they still hold the earlier constants</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The detector or the sum the rate is of</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The detector setup the curves were recorded with: which channel is which detector.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The five steps of the alignment: a tick is done, a cross failed, the arrow is running.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The last messages of the procedure.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The ndX window could not be updated</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The open ndX windows could not be listed</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The parameter table could not be read back</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The reference dye; its diffusion coefficient at the temperature below sizes the focus.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The signal while a knob is turned, in percent of the best seen, with the best marked.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The stored calibration could not be read</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The two detectors correlated</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>The window cannot remember which parameters were restored</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Write the edited table to a CSV file; the original stays as it is.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>auto: measure with each laser</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>calibrate...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>clear</source>
+            <translation>limpar</translation>
+        </message>
+        <message>
+            <source>cmc-light folder</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>corrections...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>delete row</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>down</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>duplicate</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>home</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>insert row</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>laser pulse response</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>load CSV...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>measure with the lasers off</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>next &gt;</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>page down</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>page up</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>paste</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>per laser</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>save CSV...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>setup / calibration...</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>take dark frame</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>test diode</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>up</source>
             <translation type="unfinished" />
         </message>
     </context>

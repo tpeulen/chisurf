@@ -1169,7 +1169,9 @@ class SimplePowerPanel:
                     clicked, _ = im.selectable(
                         label, is_selected, im.SelectableFlags.SPAN_ALL_COLUMNS
                     )
-                    im.set_item_tooltip(tr("Double-click edits this point; right-click for more."))
+                    im.set_item_tooltip(
+                        tr("Double-click to edit this point; right-click to edit or delete it.")
+                    )
                     if clicked:
                         model.select_row(row)
                     if im.is_item_hovered() and im.is_mouse_double_clicked(0):

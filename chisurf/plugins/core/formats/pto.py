@@ -646,6 +646,7 @@ class Measurement:
         raw_path: str | Path | Sequence[str | Path],
         *,
         out_dir: str | Path | None = None,
+        path: str | Path | None = None,
         title: str = "",
         artifact_kind: str = "tttr_photon_stream",
         raw_data: str = "embed",
@@ -677,6 +678,12 @@ class Measurement:
             Directory for the container. Defaults to beside the first
             (lexically) instrument file, which is wrong for read-only source
             media and right everywhere else.
+        path : str or Path, optional
+            The container itself, for one that is not named after its first
+            instrument file (an export, an import). Creating the default name
+            and renaming it would empty the container the measurement already
+            has in that folder. Used instead of *out_dir*. Whatever is there
+            is written over.
         title : str, optional
             Human title. Defaults to the first instrument file's stem.
         artifact_kind : str, optional
@@ -719,9 +726,12 @@ class Measurement:
                 raise PtoMfdbError(f"no such instrument file: {raw}")
 
         first = raw_paths[0]
-        target_dir = Path(out_dir) if out_dir is not None else first.parent
-        target_dir.mkdir(parents=True, exist_ok=True)
-        target = target_dir / (first.stem + SUFFIX)
+        if path is not None:
+            target = Path(path)
+        else:
+            target_dir = Path(out_dir) if out_dir is not None else first.parent
+            target = target_dir / (first.stem + SUFFIX)
+        target.parent.mkdir(parents=True, exist_ok=True)
 
         tttrlib = _tttrlib()
         handle = tttrlib.PtoFile()
@@ -1098,6 +1108,10 @@ class Measurement:
     ) -> int:
         """Write a table, replacing any earlier run with the same settings.
 
+        Runs of one analysis with *other* settings are kept beside each other under the same
+        name, in the order they were written: the last one is the newest, and the one a reader
+        takes when asked by name.
+
         Parameters
         ----------
         name : str
@@ -1160,10 +1174,16 @@ class Measurement:
 
         existing = self._find_run(operation_type, run, artifact_kind, name)
         tttrlib = _tttrlib()
-        if existing:
+        if existing and self._is_newest(existing, name):
             if not tttrlib.pto_update_store(self._f, existing, store):
                 raise PtoMfdbError(f"could not update {name}: {self._f.error()}")
             uid = existing
+            if not self._is_newest(uid, name):  # it grew and went into a gap further in front
+                uid = self._rewrite_as_newest(uid, artifact_kind, name, store, reserve)
+        elif existing:
+            # Settings A, then B, then A again: rewritten in place, A would stay before B and
+            # every reader would take B for the newest result.
+            uid = self._rewrite_as_newest(existing, artifact_kind, name, store, reserve)
         else:
             # A quarter of the payload, which is what the docstring has always
             # said. The code said `rows * 64` -- 64 bytes of slack per row, on
@@ -1175,10 +1195,7 @@ class Measurement:
             # A fraction of the payload is the honest rule: slack exists so a
             # slightly larger *re-run* fits where the old one was, and "slightly
             # larger" is proportional to the result, not to its row count.
-            slack = reserve if reserve is not None else max(8192, _payload_bytes(store) // 4)
-            uid = tttrlib.pto_add_store(self._f, artifact_kind, name, store, slack)
-            if not uid:
-                raise PtoMfdbError(f"could not write {name}: {self._f.error()}")
+            uid = self._add_store(artifact_kind, name, store, reserve)
 
         self._describe(
             uid,
@@ -1377,9 +1394,7 @@ class Measurement:
         self._require_writable()
         text = metadata if isinstance(metadata, str) else _metadata_to_cif(metadata)
         payload = text.encode("utf-8")
-        uid = self._f.add("sample_metadata", "cif", name, payload)
-        if not uid:
-            raise PtoMfdbError(f"could not write {name}: {self._f.error()}")
+        uid = self._add_bytes("sample_metadata", "cif", name, payload)
         self._describe(
             uid,
             data_format="cif",
@@ -1411,11 +1426,11 @@ class Measurement:
         Returns
         -------
         str
-            The block as written. Empty when the container carries none, which
-            means the measurement was never described — not that it has no
-            sample.
+            The block as written, of several the one written last. Empty when
+            the container carries none, which means the measurement was never
+            described — not that it has no sample.
         """
-        for obj in self._f.objects():
+        for obj in reversed(self._f.objects()):
             if obj.kind == "sample_metadata":
                 return bytes(self._f.read(obj.uid)).decode("utf-8", "replace")
         return ""
@@ -1461,9 +1476,7 @@ class Measurement:
             _check_term(operation_type, _OPERATION_TYPE)
 
         payload = bytes(data)
-        uid = self._f.add(artifact_kind, data_format, name, payload)
-        if not uid:
-            raise PtoMfdbError(f"could not write {name}: {self._f.error()}")
+        uid = self._add_bytes(artifact_kind, data_format, name, payload)
 
         self._describe(
             uid,
@@ -2062,6 +2075,58 @@ class Measurement:
             if column.name() == name:
                 return str(column.attribute("item") or "")
         return ""
+
+    def _add_store(self, artifact_kind: str, name: str, store: Any, reserve: int | None) -> int:
+        """Add *store* as the last object; its UID."""
+        slack = reserve if reserve is not None else max(8192, _payload_bytes(store) // 4)
+        uid = _tttrlib().pto_add_store(self._f, artifact_kind, name, store, slack)
+        if not uid:
+            raise PtoMfdbError(f"could not write {name}: {self._f.error()}")
+        return uid
+
+    def _is_newest(self, uid: int, name: str) -> bool:
+        """Whether no other object called *name* lies behind *uid* in the file.
+
+        A reopened container lists its objects by their place in the file, so the place decides
+        which of several results of one name a reader takes for the newest.
+        """
+        place = self._f.object(uid).offset
+        return all(o.offset <= place for o in self._f.objects() if o.name == name)
+
+    def _add_bytes(self, artifact_kind: str, data_format: str, name: str, payload: bytes) -> int:
+        """Add *payload* behind every earlier object called *name*; its UID."""
+        uid = self._f.add(artifact_kind, data_format, name, payload)
+        if uid and not self._is_newest(uid, name):
+            # It went into a gap in front of an earlier one. With more room than any gap has it
+            # goes to the end of the file.
+            self._f.remove(uid)
+            room = max(gap.bytes for gap in self._f.free_extents())
+            uid = self._f.add(artifact_kind, data_format, name, payload, room)
+        if not uid:
+            raise PtoMfdbError(f"could not write {name}: {self._f.error()}")
+        return uid
+
+    def _rewrite_as_newest(
+        self, existing: int, artifact_kind: str, name: str, store: Any, reserve: int | None
+    ) -> int:
+        """Replace object *existing* by *store*, written last; its new UID.
+
+        The artifact id stays, and what was derived from the object names the new one as parent.
+        """
+        tttrlib = _tttrlib()
+        artifact_id = str(self.tag(existing, _ARTIFACT_ID) or "")
+        children = [obj.uid for obj in self._f.objects() if existing in self.parents(obj.uid)]
+        self._f.remove(existing)
+        uid = self._add_store(artifact_kind, name, store, reserve)
+        self._text(uid, _ARTIFACT_ID, artifact_id)
+        if children:
+            tags = tttrlib.PtoTagVector()
+            for tag in self._f.tags():
+                if tag.target in children and tag.type == tttrlib.PtoType_UID and tag.u == existing:
+                    tag.u = uid
+                tags.append(tag)
+            self._f.set_tags(tags)
+        return uid
 
     def _find_run(self, operation_type: str, run: str, artifact_kind: str, name: str) -> int:
         """Return the UID of the same output of an earlier identical run, or 0.

@@ -786,3 +786,30 @@ def test_a_measurement_with_no_stored_parameters_is_left_alone(tmp_path):
     ndx = _window(alpha=0.42)
     assert restore_calibration_from_container(ndx, tmp_path / "absent.pto") == {}
     assert ndx.constants["alpha"] == pytest.approx(0.42)
+
+
+def test_the_default_population_finder_is_ndx_s():
+    """The bridge took the Gaussian mixture where ndX and its documentation say HDBSCAN."""
+    import inspect
+
+    default = inspect.signature(optimize_calibration_from_ndx).parameters["population_method"]
+    assert default.default == CalibrationOptions().population_method == "hdbscan"
+
+
+def test_a_window_that_cannot_be_updated_says_so(caplog):
+    """The constants were written but the columns kept the old ones, and nobody said it."""
+    from types import SimpleNamespace
+
+    ndx, shown = _window(), []
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("no such column")
+
+    ndx.data_source.compute_columns = fail
+    ndx.update_plots = fail
+    ndx.app = SimpleNamespace(show_status=shown.append)
+    result = optimize_calibration_from_ndx(ndx, n_bootstrap=0)
+    assert result["ok"]
+    assert result["report"].count("no such column") == 2, result["report"][-300:]
+    assert len(shown) >= 2 and all("no such column" in text for text in shown)
+    assert "no such column" in caplog.text

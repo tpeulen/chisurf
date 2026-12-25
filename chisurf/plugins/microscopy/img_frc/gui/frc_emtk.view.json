@@ -239,7 +239,7 @@
           "description": "The correlation between the two halves, ring by ring, against the threshold curve. It starts at 1 — the coarse structure is perfectly reproducible — and decays into the noise. Where it falls through the threshold, marked with a diamond, is the finest detail the image supports; its inverse is the resolution.",
           "options": {
             "source": "frc_series",
-            "x_label": "spatial frequency (1/nm or 1/px)",
+            "x_label_source": "frequency_label",
             "y_label": "correlation",
             "legend": true,
             "y_range": [

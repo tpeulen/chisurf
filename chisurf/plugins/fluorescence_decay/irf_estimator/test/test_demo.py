@@ -3,13 +3,16 @@
 import numpy as np
 import pytest
 
+from chisurf.plugins.fluorescence_decay.irf_estimator.core.estimation import estimate_irf
 from chisurf.plugins.fluorescence_decay.irf_estimator.demo import (
     BIN_NS,
     LIFETIMES_NS,
     N_BINS,
     TRUE_IRF,
+    WEIGHTS,
     demo_folder,
     make_demo,
+    synthetic_decay,
 )
 from chisurf.plugins.fluorescence_decay.irf_estimator.gui.app import make_app
 
@@ -26,14 +29,31 @@ def test_make_demo_writes_a_vvvh_decay():
 
 
 def test_load_example_estimates_the_irf():
-    """The affordance loads the decay and estimates; the lifetime lands near 1.1 ns."""
+    """The affordance loads the decay and estimates it: both lifetimes, their shares, the
+    background, and a decay that describes the data.
+
+    One exponential was fitted before, to a part of the rise and the tail: 1.1 ns came out for
+    the mixture, the 3.9 ns component as a background of 1165 counts (it is 2), χ²ᵣ 205.
+    """
     app = make_app()
     model = app.model
     model.load_example()
     result = model.result
     assert result is not None
-    assert abs(result.lifetime_ns - LIFETIMES_NS[0]) < 0.35
+    assert result.lifetimes_ns == pytest.approx(LIFETIMES_NS, rel=0.05)
+    assert result.fractions == pytest.approx(WEIGHTS, abs=0.03)
+    assert result.lifetime_ns == pytest.approx(np.dot(WEIGHTS, LIFETIMES_NS), rel=0.03)
+    assert result.offset < 25.0
+    assert 0.8 < result.chi2r < 1.25
     assert model.status
+
+
+def test_the_example_does_not_owe_its_answer_to_one_lucky_seed():
+    """The same decay with other photons gives the same lifetimes."""
+    for seed in range(6):
+        result = estimate_irf(synthetic_decay(seed), BIN_NS)
+        assert result.lifetimes_ns == pytest.approx(LIFETIMES_NS, rel=0.08), seed
+        assert result.fractions == pytest.approx(WEIGHTS, abs=0.05), seed
 
 
 def test_the_estimated_irf_recovers_the_demos_known_irf():
@@ -53,9 +73,10 @@ def test_the_estimated_irf_recovers_the_demos_known_irf():
         # every result row is a number with its unit; the lifetime and the rate agree
         rows = dict(model.result_rows())
         assert set(rows) == {"Lifetime (τ)", "Decay Rate (k)", "Amplitude (A)", "Offset (C)"}
-        tau = float(rows["Lifetime (τ)"].split()[0])
-        rate = float(rows["Decay Rate (k)"].split()[0])
-        assert rows["Lifetime (τ)"].endswith(" ns") and rows["Decay Rate (k)"].endswith(" ns⁻¹")
-        assert tau * rate == pytest.approx(1.0, rel=1e-3)
+        assert rows["Decay Rate (k)"].endswith(" ns⁻¹")
+        rates = [float(part) for part in rows["Decay Rate (k)"].split(" ns")[0].split(" + ")]
+        assert [1.0 / k for k in rates] == pytest.approx(model.result.lifetimes_ns, rel=1e-3)
+        for tau in model.result.lifetimes_ns:
+            assert f"{tau:.2f}" in rows["Lifetime (τ)"]
     finally:
         app.close()

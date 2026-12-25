@@ -414,7 +414,11 @@ class TableViewerApp(ImApp):
 
     @property
     def status(self):
-        return self.active_tab.status if self.active_tab else "Select a table or curve in Datasets."
+        return (
+            self.active_tab.status
+            if self.active_tab
+            else tr("Select a table or curve in Datasets.")
+        )
 
     @property
     def address(self):
@@ -485,15 +489,16 @@ class TableViewerApp(ImApp):
                         self.active_tab = tab
                         im.text_wrapped(tab.status)
                         self.item_rects["status"] = im.get_item_rect()
-                        save = copy = False
+                        save_in_project = save_copy = False
                         if not tab.read_only and tab.container_path is not None:
-                            save = im.button(tr("Save in project"))
+                            save_in_project = im.button(tr("Save in project"))
                             im.set_item_tooltip(
                                 tr(
-                                    "Store the edited table in its measurement, beside the original."
+                                    "Store the edited table in the measurement's container, beside "
+                                    "the original."
                                 )
                             )
-                        if save:
+                        if save_in_project:
                             try:
                                 address = tab.save_in_project()
                             except Exception as exc:
@@ -513,10 +518,13 @@ class TableViewerApp(ImApp):
                                     self.message += f" Could not add it to Datasets: {exc}"
                             self.request_frame()
                         if not tab.read_only:
-                            copy = im.button(tr("Save edited copy…"))
-                            self.item_rects["save_copy"] = im.get_item_rect()
-                            im.set_item_tooltip(tr("Write the edited table to a CSV file."))
-                        if copy:
+                            save_copy = im.button(tr("Save edited copy…"))
+                            im.set_item_tooltip(
+                                tr(
+                                    "Write the edited table to a CSV file; the original stays as it is."
+                                )
+                            )
+                        if save_copy:
                             self.dialog = FileDialog(
                                 "Save edited table",
                                 mode="save",
@@ -525,6 +533,8 @@ class TableViewerApp(ImApp):
                             )
                             self.dialog_window = DialogWindow("Save edited table", size=(720, 520))
                             self.tour.notify_used("save_copy")
+                        if not tab.read_only:
+                            self.item_rects["save_copy"] = im.get_item_rect()
                         if self.message:
                             im.text_wrapped(self.message)
                         x, y = im.get_cursor_screen_pos()

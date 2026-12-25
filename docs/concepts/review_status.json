@@ -17,7 +17,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "479a20dd9a38c44706a841b5760de5a0dea5f0ad0d8576246e2a34b66e269a56",
+    "sha256": "b535cf084c2c1b10df9c6844d4522cb72156bd4a479e7ed7e058644256f7c026",
     "status": "ai-reviewed"
   },
   "alternation_fold.md": {
@@ -80,7 +80,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "4dcff3f391e926345caad1a69cc2f8aa39b0d7aa6e84eaaf9056ec5e83ecc270",
+    "sha256": "d7527d40e2c638a1a19bddd69ee86986d0f892d6f7f50b517048d8d336f6bdcd",
     "status": "ai-reviewed"
   },
   "bva.md": {
@@ -217,10 +217,10 @@
     "status": "ai-reviewed"
   },
   "flrcif_vocabulary.md": {
-    "date": "2026-10-26",
-    "reviewer": "claude",
+    "date": "2026-12-25",
+    "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "671e8fb4321b1eb3a3b74d582f3eeb98c7a5e76dfa3b142f749824efd50ce1da",
+    "sha256": "6bcc9a31ba74e670a2d7e1e532d28b2e11f1804260dcb8378fc0dcec4cd0f1c1",
     "status": "ai-reviewed"
   },
   "frap.md": {
@@ -318,14 +318,14 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "b1d8a13c72e77ea68cf9fb7416b382206e0d21f03904ed7f6a7540079e459ce4",
+    "sha256": "b2391bffd46854d81cd12d5f28051fe94804a3ed1682981ad00acfa47da552f5",
     "status": "ai-reviewed"
   },
   "kappa2_orientation.md": {
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a1f5f1dac2f54d1841f0324a4a4ce87a491093328db73db7a2fd903b5ec4a11c",
+    "sha256": "2b3cdac93b4e3038fce759eacf42a72e256c61591a75dd93e763bbe4e998ee73",
     "status": "ai-reviewed"
   },
   "legacy_export.md": {
@@ -444,14 +444,14 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "4ea33090d8375f91b286507bc3b8e42685117cced8a868e739a4c8e9a4df4f5f",
+    "sha256": "59861138da273d5cf7ab177f807c90bd0fc32a2870337f1ca910e72738b73a33",
     "status": "ai-reviewed"
   },
   "pda3c.md": {
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "8ecb9579e4e2d8c6c46553efbc85338d6361b1c3be2487bae41f42f538fb3c08",
+    "sha256": "cab4f0f732d890377baa7a70a6bc8d9fd313c6fd67759be3ae661e90dc937902",
     "status": "ai-reviewed"
   },
   "photon_by_photon_kinetics.md": {

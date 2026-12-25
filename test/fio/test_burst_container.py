@@ -635,3 +635,20 @@ def test_h2mm_writes_bursts_and_dwells_at_their_own_grains(measurement: Path):
         # A compacted burst index is fine now: the join is declared, not counted.
         assert row_count(m.get_store("h2mm")) == 20
         assert m.verify() == []
+
+
+def test_an_import_leaves_the_measurements_own_container_alone(tmp_path):
+    """The import of a burst folder began ``<first raw file>.pto`` in its output folder and renamed
+    it to its own name: the container the measurement had there was gone, analyses included."""
+    from chisurf.plugins.core.formats.fluorescence import burstwise_import
+
+    raw = tmp_path / "m000.ptu"
+    raw.write_bytes(b"photons")
+    own = tmp_path / "m000.pto"
+    own.write_bytes(b"the user's analyses")
+    imported = tmp_path / "sample.mmfdb.pto"
+
+    burstwise_import._create_container(imported, [raw], "sample", "sidecar")
+
+    assert own.read_bytes() == b"the user's analyses"
+    assert imported.is_file()

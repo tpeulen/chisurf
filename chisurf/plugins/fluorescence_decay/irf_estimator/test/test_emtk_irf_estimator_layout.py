@@ -58,8 +58,7 @@ def dock_right(ui):
 
 FIELDS = [
     "dt",
-    "window_length",
-    "polyorder",
+    "max_lifetimes",
     "rl_iterations",
     "regularization",
     "manual_background",

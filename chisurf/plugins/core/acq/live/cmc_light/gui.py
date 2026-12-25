@@ -1233,7 +1233,7 @@ class LaserGui:
         im.begin_disabled(connected)
         self.dropdown("device", labels[self.target], drop_w - 50, labels, self.target, select)
         im.same_line()
-        if im.button(tr("Scan"), (44, 0)):
+        if im.button(tr("Scan"), (0, 0)):
             self.rescan()
         im.same_line()
         if is_tcp:
@@ -1249,14 +1249,14 @@ class LaserGui:
         im.end_disabled()
         im.same_line()
         if not connected:
-            if im.button(tr("Connect"), (80, 0)):
+            if im.button(tr("Connect"), (0, 0)):
                 if is_tcp:
                     target = "tcp://%s:%d" % (self.tcp_host, self.tcp_port)
                 else:
                     target = self.targets[self.target]
                 self._connect(target)
         else:
-            if im.button(tr("Disconnect"), (80, 0)):
+            if im.button(tr("Disconnect"), (0, 0)):
                 self.worker.submit(self.worker._disconnect, "disconnect")
         row.__exit__(None, None, None)
         if connected:
@@ -1353,14 +1353,14 @@ class LaserGui:
         )
         im.same_line()
         im.begin_disabled(bool(self.worker.busy) or self.src is None)
-        if im.small_button("per laser"):
+        if im.small_button(tr("per laser")):
             self.measure_per_laser()
         im.same_line()
-        if im.small_button("test diode"):
+        if im.small_button(tr("test diode")):
             self.strobe_test()
         im.end_disabled()
         im.same_line()
-        if im.small_button("calibrate..."):
+        if im.small_button(tr("calibrate...")):
             self.diode_cal_open()
         if self.monitor_busy:
             im.same_line()
@@ -1875,35 +1875,35 @@ class LaserGui:
     def draw_table(self, w, h):
         """Sequence table window: toolbar; the spreadsheet itself is an overlay below it."""
         sheet = self.sheet
-        if im.small_button("insert row"):
+        if im.small_button(tr("insert row")):
             sheet.insert_row()
         im.same_line()
-        if im.small_button("delete row"):
+        if im.small_button(tr("delete row")):
             sheet.delete_row()
         im.same_line()
-        if im.small_button("duplicate"):
+        if im.small_button(tr("duplicate")):
             sheet.duplicate_row()
         im.same_line()
-        if im.small_button("up"):
+        if im.small_button(tr("up")):
             sheet.move_row(-1)
         im.same_line()
-        if im.small_button("down"):
+        if im.small_button(tr("down")):
             sheet.move_row(1)
         im.same_line()
         if action_button("copy", id="sheet_copy"):
             if sheet.clipboard_set:
                 sheet.clipboard_set(sheet.copy_text())
         im.same_line()
-        if im.small_button("paste"):
+        if im.small_button(tr("paste")):
             if sheet.clipboard_get:
                 try:
                     sheet.message = "pasted %d rows" % sheet.paste_text(sheet.clipboard_get() or "")
                 except ValueError as e:
                     sheet.message = "paste: %s" % e
-        if im.small_button("load CSV..."):
+        if im.small_button(tr("load CSV...")):
             self.open_steps_dialog("load")
         im.same_line()
-        if im.small_button("save CSV..."):
+        if im.small_button(tr("save CSV...")):
             self.open_steps_dialog("save")
         im.same_line()
         period = sum(int(d) for d, _ in self.custom)
@@ -2827,6 +2827,9 @@ def run(autoconnect=None, debug=False):
     from emtk import clipboard
     from emtk.native import NativeHost
 
+    from chisurf.emtk.i18n import install
+
+    install()
     panel = LaserGui(DeviceWorker(debug=debug), autoconnect=autoconnect)
     app_ctl = StandaloneApp(panel, state_path=os.path.join(SETTINGS_DIR, "cmc-light.ini"))
     panel.sheet.clipboard_get = clipboard.paste

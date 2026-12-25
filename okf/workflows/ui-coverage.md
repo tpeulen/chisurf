@@ -61,7 +61,7 @@ python test/e2e/coverage_table.py okf/workflows/ui-coverage.md \
 | `acq` | yes | 14 | 0 | first 3 steps | passed / passed | Tooltips added (7e98d6d34); the laser's Use button was cut at 800x600 (8ba24af15). No instrument was used: simulator only |
 | `agent` | yes | 3 | 0 | none by design | passed / passed | No guide on purpose; `gui/guide.json` and `help.md` in the plugin are orphaned (left) |
 | `ai_settings` | yes | 16 | 1: ♻ Reset | first 4 steps | passed / passed |  |
-| `alex_suite` | yes, 7 pages | 40 | 16: Use selected, 🧪 Load example, Next, 🚦 Detect alternation and convert, 📖 Guide, ❓ Help, +9 | first 3 steps | passed / failed | Status said "Unknown panel: mle" once bursts were found: fixed (b5ae0f2c7). The E–S page was then not swept again by the compute variant |
+| `alex_suite` | yes, 7 pages | 40 | 16: Use selected, 🧪 Load example, Next, 🚦 Detect alternation and convert, 📖 Guide, ❓ Help, +9 | first 3 steps | passed / passed | Status said "Unknown panel: mle" once bursts were found: fixed (b5ae0f2c7). **Detect alternation and convert** after a search emptied the container with all its bursts: fixed (db35dc124). Compute variant run alone: passed |
 | `batch_analysis` | yes, 6 pages | 9 | 6: Next, 🧪 Load example, Refresh, Use selected, Refresh fits, Run batch | first 3 steps | passed / passed |  |
 | `bid_to_analysis` | yes, 4 pages | 35 | 6: 🧪 Load example, Use selected, Plot, Process, Add, Auto-detect | first 3 steps | passed / passed |  |
 | `boarding` | yes, 7 pages | 47 | 5: Next, Refresh, Create missing files, Plot, Apply | first 2 steps | passed / passed |  |
@@ -91,7 +91,7 @@ python test/e2e/coverage_table.py okf/workflows/ui-coverage.md \
 | `fcs_calculator` | yes | 17 | 1: Apply Dref | first 4 steps | passed / passed |  |
 | `fcs_channel_preset` | yes | 6 | 1: Apply | to the end (4 steps) | passed / passed |  |
 | `fcs_correlator` | yes, 4 pages | 53 | 7: Use selected, 🧪 Load example, Next, Correlate, Apply, 🚀 Add to ChiSurf | first 3 steps | passed / passed |  |
-| `fcs_filter_calculator` | yes | 16 | 9: Auto-fit, Compute filters, 🧪 Load example, From correlator, Add lifetime, Add spectrum, +3 | first 3 steps | passed / passed | Legend names longer than the plot (left, `gui/scientific.py:110`) |
+| `fcs_filter_calculator` | yes | 16 | 9: Auto-fit, Compute filters, 🧪 Load example, From correlator, Add lifetime, Add spectrum, +3 | first 3 steps | passed / passed | Legend names longer than the plot: fixed (bc14387ab) |
 | `fcs_merger` | yes | 6 | 3: 🧪 Load example, Use selected, 🚀 Add to ChiSurf | first 3 steps | passed / passed |  |
 | `fcs_saturation` | yes | 17 | 1: Compute | first 3 steps | passed / passed |  |
 | `flc-2d` | yes | 33 | 2: 🧪 Load example, ▶ Run | first 3 steps | passed / passed | Load example froze the window: fixed (7c3f295ff) |
@@ -109,20 +109,20 @@ python test/e2e/coverage_table.py okf/workflows/ui-coverage.md \
 | `img_coloc` | yes | 73 | 3: 🧪 Load example, ▶ Run, Estimate background | first 3 steps | passed / passed | More dock tabs than fit their captions (left) |
 | `img_drift` | yes | 6 | 2: 🧪 Load example, Measure | first 3 steps | passed / passed |  |
 | `img_flow` | yes | 16 | 0 | first 3 steps | passed / failed | Compute variant: the job passes 30 s on a loaded machine without a Stop (not judged) |
-| `img_frc` | yes | 19 | 3: 🧪 Load example, Measure, Reset view | first 3 steps | passed / passed | Load example froze the window: fixed (7c3f295ff). x label "spatial frequency (1/nm or 1/px)" cut in a narrow plot and names two units although the result knows which (left, `gui/frc_emtk.view.json:242`) |
+| `img_frc` | yes | 19 | 3: 🧪 Load example, Measure, Reset view | first 3 steps | passed / passed | Load example froze the window: fixed (7c3f295ff). The x label was cut and named two units: fixed (bc14387ab) |
 | `img_pixel_intensity` | yes | 2 | 2: ▶ Run, Create imaging HDF5 | first 3 steps | passed / passed |  |
 | `img_pixel_micro_time` | yes | 3 | 2: ▶ Run, Add mean micro-time to HDF5 | first 3 steps | passed / passed |  |
 | `img_pixel_mle` | yes, 2 pages | 27 | 1: Use selected | first 3 steps | passed / passed |  |
-| `img_pixel_nb` | yes | 58 | 0 | first 3 steps | passed / failed | Compute variant: Cancel needed more than 5 s on a loaded machine (not judged) |
+| `img_pixel_nb` | yes | 58 | 0 | first 3 steps | passed / passed | Compute variant: run alone: passed (24 s) |
 | `img_pixel_phasor` | yes | 41 | 2: ▶ Run, Add phasor to HDF5 | first 3 steps | passed / passed | More dock tabs than fit their captions (left) |
 | `img_tracking` | yes | 31 | 2: 🧪 Load example, Reset view | first 3 steps | passed / passed | Stop enabled while nothing plays: fixed (65dfe5a66) |
 | `intensity_trace` | yes | 41 | 2: 🧪 Load example, Processing | first 3 steps | passed / passed |  |
-| `irf_estimator` | yes | 15 | 2: 🧪 Load example, 🔮 Estimate IRF | first 4 steps | passed / passed | "w.res." stayed English: fixed (7bf606575). On its own example the estimate is wrong: tau 1.106 ns, chi2r 262; true 1.1 + 3.9 ns, FWHM 0.18 ns (left) |
+| `irf_estimator` | yes | 15 | 2: 🧪 Load example, 🔮 Estimate IRF | first 4 steps | passed / passed | "w.res." stayed English: fixed (7bf606575). The estimate was wrong on its own example (one lifetime, 1.106 ns, chi2r 262): new estimate gives 1.13 and 3.99 ns, chi2r 1.12; true 1.1 and 3.9 ns (897843d15, adaa7a571) |
 | `kappa2_dist` | yes | 12 | 2: Compute, 🧪 Load example | first 3 steps | passed / passed |  |
 | `legacy_export` | yes | 12 | 2: 🧪 Load example, Refresh | first 3 steps | passed / passed |  |
 | `lightpath_simulator` | yes, 5 pages | 31 | 4: Add to Graph, Reset to Default, Fit, Calculate Emission Intensity | first 3 steps | passed / passed |  |
 | `lltf` | yes, 5 pages | 24 | 3: 🧪 Load example, ▶ Fit, Use selected | first 3 steps | passed / passed |  |
-| `maxent_decay` | yes | 32 | 2: 🧪 Load example, Run MEM | first 3 steps | passed / failed | Compute variant: sampling still ran after 90 s (not judged) |
+| `maxent_decay` | yes | 32 | 2: 🧪 Load example, Run MEM | first 3 steps | passed / passed | Compute variant: run alone with a long limit: passed (84 s) |
 | `metadata_editor` | yes | 7 | 2: Add entry, Apply | first 3 steps | passed / passed |  |
 | `mfd_prepare` | yes | 2 | 0 | first 3 steps | passed / passed | Guide stopped when no run was picked: the sweep now offers one |
 | `microtime_histogram` | yes, 1 pages | 27 | 3: Generate synthetic demo, ▶ Compute, Use selected | first 3 steps | passed / passed |  |
@@ -244,44 +244,35 @@ python test/e2e/coverage_table.py okf/workflows/ui-coverage.md \
 | Plot pages of the fit window | drawn by the model editor sweep for each fit | passed; w.res. and a.corr. stayed English: fixed (7bf606575) |
 | Fit: run, range, IRF, background, L-curve, MCTS, sampling, link, remove | model editor sweep, `test/server/test_model_sections_service.py` | plain fits refused an IRF: fixed (a2eb11b33); a removed fit left links behind and no change was recorded any more: fixed (97829d8b9); the L-curve's corner button failed: fixed (cccbeb822) |
 | Project: record, autosave, save, reload | release scenario, journeys, `test/project` | limited width and added species of PDA models were not saved: fixed (b8061fa26) |
-| Drop of photon files and containers | workspace and container journeys | Burst Selection refused the photons of a dropped `.pto`: fixed (7b81c3c8c) |
+| Drop of photon files and containers | workspace and container journeys | Burst Selection refused the photons of a dropped `.pto`: fixed (7b81c3c8c); the burst run of a `.pto` got no row in the workspace: fixed (36a8cedce) |
 
 # Left, with place
 
 | What a user sees | Place |
 |---|---|
-| A dialog that fits its height to its text redraws for good when it lands on half a pixel | emtk `emtk/dialog_window.py`, `_place` |
-| The status says "Reinitialization Complete: answered None" | emtk `emtk/message_dialog.py:310` |
-| The IRF estimator misses its own example: 1.106 ns, chi2r 262 instead of 1.1 and 3.9 ns | `chisurf/plugins/fluorescence_decay/irf_estimator` |
-| FRC plot: cut axis label that names two units | `chisurf/plugins/microscopy/img_frc/gui/frc_emtk.view.json:242` |
 | Docking without engine: "RuntimeError:" before the sentence | `chisurf/plugins/modelling/fret` |
 | VV/VH anisotropy: "ValueError:" before the sentence when only one curve is picked | `chisurf/plugins/vv_vh_anisotropy` |
-| Legend names wider than the plot | `chisurf/plugins/fcs/fcs_filter_calculator/gui/scientific.py:110` |
 | Dock captions cut where many docks share a bar (colocalization, pixel phasor) | `img_coloc`, `img_pixel_phasor` |
 | MCTS is offered for models without a graph and answers with a refusal | `chisurf/emtk/fit_docks.py` |
-| Remove fit in the Analysis dock does not ask | `chisurf/emtk/fit_docks.py:896` |
-| `~/.chisurf` is used although `CHISURF_SETTINGS_DIR` names another folder | `chisurf/plugins/__init__.py:37`, `chisurf/core/cli/__init__.py:231`, `chisurf/core/agent/user_okf.py:24`, `chisurf/core/agent/local_model.py:315` |
+| Remove fit in the Analysis dock does not ask (the owner decides) | `chisurf/emtk/fit_docks.py:896` |
 | Four objects with duplicate keys in a form | `chisurf/plugins/tttr/tttr_lut_tools`, `lut_compute.view.json` |
 | Guide and help of the AI agent that no window opens | `chisurf/plugins/core/agent/gui/guide.json`, `help.md` |
-| Two legs of the container journey still look for controls that moved (decay row folded under its photons, no "add files" in burst FCS) | `test/e2e/test_pto_journeys.py`, `fit_the_decay`, `burstwise_fcs`; the workspace journeys cover both ways |
 
-# Window tests that fail, on release-prep as well
+# Fixed after the first round
 
-Found by running the tests of every tool this branch touched. Each fails in the same way on
-`release-prep` 35d90713a, on macOS and on Linux; each was run alone.
-
-| Test | Cause |
+| What a user saw | Commit |
 |---|---|
-| `test_emtk_styles_menu.py` | Expects the styles flat in Settings; they are in a submenu since b1e53246a |
-| `test_emtk_shell_datasets_stretch.py` `[size0-0.7]` | At 1100x720 the two tables take 185 of 274 px (0.675, asked 0.70). To decide: layout or limit |
-| `test_burst_guard_translations.py` (2) | The header editor has no `on_open` any more; a help text of the BID tool is not among those drawn |
-| `test_burst_mle_window_contract.py` | Expects the models without `photonmle` |
-| `test_tool_hub_numbering.py` | Expects steps 0 to 3 in burst analysis; there are 0 to 4 |
-| `test_tour_titles_translated.py` (2) | Expects a first guide step "Load a VV/VH file" that is not shown |
-| `test_tttr_guide_await.py` (2) | The guides of header editor and splitter do not wait where the test expects it (not analysed) |
-| `test_emtk_shell_whole_gaps.py`, log dock | "TAC range clipped" is listed twice, expected once (not analysed: may be a real double entry) |
-| `test_datasets_remove_burst_run.py` (2 of 3) | Waits in vain for two burst runs under their photons, and for a removed 2CDE analysis to go; the third test passes (not analysed: may be a real defect of Remove in the workspace) |
-| `quenching_estimator/test/test_inference_site_model.py`, pinned geometry | Values differ by 7e-6 to 7e-5 from the pinned ones, limit 1e-8 |
+| The IRF estimator gave one wrong lifetime with four decimals | 897843d15, adaa7a571, ec976974f |
+| Converting a recording again emptied its container: every burst run and analysis in it was lost | db35dc124 |
+| The burst run of a `.pto` was not shown in the workspace, so no later tool could take it | 36a8cedce |
+| `~/.chisurf` was used although `CHISURF_SETTINGS_DIR` names another folder (seven places) | adb694a22 |
+| FRC axis and filter legends were cut; the FRC axis named two units | bc14387ab |
+| A dialog on half a pixel redrew for good; the status said "answered None" | emtk b6800bc, d65ec91 |
+| Two windows asking for the GPU at the same time ended the program (Linux) | emtk 22fb4bb |
+
+The ten window test files that failed on `release-prep` 35d90713a all pass on 236f73ab2.
+
+# Tests that fail for a reason of the machine
 
 Only on the Linux server: `test_web_release.py`, `test_web_docs.py` (no tttrlib wheel for Pyodide
 there), `test_chigame_audio.py` (speed, 3.7 s for 2 s), `test_reference_decay.py` of the LUT tools

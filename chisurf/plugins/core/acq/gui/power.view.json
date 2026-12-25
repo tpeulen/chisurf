@@ -10,7 +10,7 @@
       {"action":"add_point", "label":"Add measured point", "role":"primary", "description":"Add this diode/µW pair to this laser's calibration (automatically saved)."},
       {"action":"new_set", "label":"Start new set", "description":"Clear this laser's in-memory measured points before replacing an expired calibration."}
     ]},
-    {"type":"custom", "key":"power_points", "description":"The measured points: the diode's value and the power read at the objective. Double-click edits a point.", "options":{
+    {"type":"custom", "key":"power_points", "description": "The calibration points: the diode value and the power measured at the objective.", "options":{
       "source":"rows", "row_key":"id", "selected_call":"select_row", "height":220,
       "columns":[{"key":"raw", "title":"Diode value"}, {"key":"uw", "title":"Objective power (µW)"}]
     }}

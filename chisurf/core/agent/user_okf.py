@@ -20,8 +20,12 @@ INDEX_FILENAME = "index.md"
 
 
 def okf_root(home: Path | None = None) -> Path:
-    """The user's OKF bundle root: ``~/.chisurf/okf`` (overridable for tests)."""
-    return (home or Path.home()) / ".chisurf" / OKF_DIRNAME
+    """The user's OKF bundle root: ``okf`` in the settings folder (*home*: another user's)."""
+    if home is not None:
+        return home / ".chisurf" / OKF_DIRNAME
+    from chisurf.core.settings.path_utils import get_path
+
+    return get_path("settings") / OKF_DIRNAME
 
 
 def _ensure_bundle(root: Path) -> None:

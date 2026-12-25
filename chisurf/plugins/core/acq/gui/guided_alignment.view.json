@@ -2,12 +2,9 @@
   "_comment": "Guided alignment panel (gui/guided_alignment.py). One instruction at a time; the meter appears only while a knob is to be turned. Buttons are enabled by the model (enabled(action)).",
   "title": "Guided alignment",
   "sections": [
-    {"type": "custom", "key": "steps", "height": 34,
-     "description": "The steps of the alignment: ✔ done, ▶ running, ✘ failed, ○ still to come."},
-    {"type": "custom", "key": "instruction", "height": 120,
-     "description": "What to do now."},
-    {"type": "custom", "key": "meter", "height": 150,
-     "description": "Shown while a knob is to be turned: which one, and when to stop."},
+    {"type": "custom", "key": "steps", "description": "The five steps of the alignment: a tick is done, a cross failed, the arrow is running.", "height": 34},
+    {"type": "custom", "key": "instruction", "description": "What to do now.", "height": 120},
+    {"type": "custom", "key": "meter", "description": "The signal while a knob is turned, in percent of the best seen, with the best marked.", "height": 150},
     {"type": "button_row", "buttons": [
       {"action": "start", "label": "Start alignment", "role": "primary", "description": "Runs the whole alignment. You only do what the panel asks."},
       {"action": "answer_ok", "label": "OK, done", "description": "Confirm the step the panel asked for."},
@@ -15,7 +12,6 @@
       {"action": "knob_stuck", "label": "Nothing helps", "description": "The meter does not move whatever you do. The panel will tell you what to do next."},
       {"action": "abort", "label": "Stop", "role": "danger", "description": "Stops the alignment. The motors stay where they are."}
     ]},
-    {"type": "custom", "key": "log", "height": 160,
-     "description": "The last messages of the alignment."}
+    {"type": "custom", "key": "log", "description": "The last messages of the procedure.", "height": 160}
   ]
 }

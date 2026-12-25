@@ -250,8 +250,8 @@ scale-invariant) to keep the Jacobian well-conditioned.
   `chisurf/core/models/tcspc/nusiance.py` (scatter, constant/measured background,
   lamp background, IRF handling, `rescale_w_bg` amplitude scaling).
 - **IRF helpers** — `chisurf/core/fluorescence/tcspc/irf.py` (synthetic IRF,
-  rising-edge/prompt detection) and `irf_estimation.py` (Richardson–Lucy IRF
-  extraction).
+  rising-edge/prompt detection) and `blind_irf.py` (the response and the lifetimes of a
+  decay estimated together, without a measured IRF).
 - **Weighting** — `counting_noise` and
   `combined_counting_noise_parallel_perpendicular` in the `tcspc` package
   (`__init__.py`); analysis-range selection via `get_analysis_range`.

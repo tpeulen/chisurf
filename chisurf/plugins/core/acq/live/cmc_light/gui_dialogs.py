@@ -109,13 +109,13 @@ class FileDialog:
         im.text(tr("folder:"))
         im.same_line()
         im.text_disabled(self.dir)
-        if im.small_button("up"):
+        if im.small_button(tr("up")):
             self.dir = os.path.dirname(self.dir) or self.dir
         im.same_line()
-        if im.small_button("home"):
+        if im.small_button(tr("home")):
             self.dir = os.path.expanduser("~")
         im.same_line()
-        if im.small_button("cmc-light folder"):
+        if im.small_button(tr("cmc-light folder")):
             os.makedirs(SETTINGS_DIR, exist_ok=True)
             self.dir = SETTINGS_DIR
         im.separator()
@@ -136,12 +136,12 @@ class FileDialog:
                 else:
                     self.filename = name
         if pages > 1:
-            if im.small_button("< prev") and self.page > 0:
+            if im.small_button(tr("< prev")) and self.page > 0:
                 self.page -= 1
             im.same_line()
             im.text_disabled("page %d / %d" % (self.page + 1, pages))
             im.same_line()
-            if im.small_button("next >") and self.page < pages - 1:
+            if im.small_button(tr("next >")) and self.page < pages - 1:
                 self.page += 1
         im.separator()
         im.text(tr("file name:"))
@@ -225,10 +225,10 @@ class HelpViewer:
         if im.radio_button("markdown source##helpsrc", self.mode == 1):
             self.mode = 1
         im.same_line()
-        if im.small_button("page up"):
+        if im.small_button(tr("page up")):
             self.scroll_pages(-1)
         im.same_line()
-        if im.small_button("page down"):
+        if im.small_button(tr("page down")):
             self.scroll_pages(1)
         im.same_line()
         keep = not action_button("close")

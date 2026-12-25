@@ -80,7 +80,8 @@ def test_species_gamma_becomes_a_vector_constant():
         write_constants=lambda values: None,
         write_vector=lambda name, vector: written.setdefault(name, vector),
     )
-    assert set(written) == {"gamma"} and written["gamma"]["default"] == gamma["default"]
+    # gG/gR is the same factors in the form ndX's equations correct with
+    assert set(written) == {"gamma", "gG/gR"} and written["gamma"]["default"] == gamma["default"]
 
 
 def test_shared_gamma_stays_scalar():

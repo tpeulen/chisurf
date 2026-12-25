@@ -1,6 +1,7 @@
 """Tooltip audits retain real omissions while excluding identifiers and reference source."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -220,6 +221,7 @@ def test_shipped_tooltip_contract_has_no_new_or_stale_debt():
         if line.strip() and not line.startswith("#")
     }
     report = audit_tree(ROOT, revision="HEAD")
+    assert not (report["absent"] and os.environ.get("CI")), "check out the submodules"
     assert report["files"].get("json", 0) > 50
     assert report["files"].get("python", 0) > 50
     new, stale = baseline_delta(report, allowed)

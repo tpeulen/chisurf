@@ -11939,7 +11939,7 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1201" />
             <source>Blind IRF estimation from fluorescence decay data using truncated exponential fitting and Richardson-Lucy deconvolution.</source>
-            <translation>Blinde IRF-Schätzung aus Fluoreszenzzerfallsdaten mittels abgeschnittener Exponentialanpassung und Richardson-Lucy-Entfaltung.</translation>
+            <translation type="obsolete">Blinde IRF-Schätzung aus Fluoreszenzzerfallsdaten mittels abgeschnittener Exponentialanpassung und Richardson-Lucy-Entfaltung.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1206" />
@@ -19582,7 +19582,7 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2132" />
             <source>spatial frequency</source>
-            <translation type="obsolete">Ortsfrequenz</translation>
+            <translation>Raumfrequenz</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11644" />
@@ -23868,7 +23868,7 @@ Die Oberfläche spricht über RPC mit dem Backend des TTTR-Bildbrowsers, um Date
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11637" />
             <source>spatial frequency (1/nm or 1/px)</source>
-            <translation>Raumfrequenz (1/nm oder 1/px)</translation>
+            <translation type="obsolete">Raumfrequenz (1/nm oder 1/px)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11690" />
@@ -27083,7 +27083,7 @@ Die Oberfläche spricht über RPC mit dem Backend des TTTR-Bildbrowsers, um Date
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="795" />
             <source>An offset that is not removed has no exponential shape to attribute to the decay — so the deconvolution attributes it to the &lt;b&gt;IRF&lt;/b&gt;, as a long flat tail.&lt;br/&gt;&lt;br/&gt;That is exactly what an instrument response cannot have, and exactly what will bias every lifetime you later fit with it. It is the most common way this method produces a confident, wrong answer.&lt;br/&gt;&lt;br/&gt;Set the &lt;b&gt;channel width&lt;/b&gt; from the acquisition too: everything downstream is in those units, and a wrong Δt gives a plausible IRF of the wrong width.</source>
-            <translation>Ein Offset, der nicht entfernt wird, hat keine exponentielle Form, die dem Zerfall zugeordnet werden könnte. Daher ordnet die Dekonvolution ihn der &lt;b&gt;IRF&lt;/b&gt; zu, als langen flachen Ausläufer.&lt;br/&gt;&lt;br/&gt;Genau das kann eine Instrumentenantwort nicht haben, und genau das verzerrt jede Lebensdauer, die Sie später damit anpassen. Es ist die häufigste Art, wie diese Methode eine sichere, falsche Antwort liefert.&lt;br/&gt;&lt;br/&gt;Setzen Sie auch die &lt;b&gt;Kanalbreite&lt;/b&gt; aus der Aufnahme: Alles Weitere ist in diesen Einheiten, und ein falsches Δt ergibt eine plausible IRF mit der falschen Breite.</translation>
+            <translation type="obsolete">Ein Offset, der nicht entfernt wird, hat keine exponentielle Form, die dem Zerfall zugeordnet werden könnte. Daher ordnet die Dekonvolution ihn der &lt;b&gt;IRF&lt;/b&gt; zu, als langen flachen Ausläufer.&lt;br/&gt;&lt;br/&gt;Genau das kann eine Instrumentenantwort nicht haben, und genau das verzerrt jede Lebensdauer, die Sie später damit anpassen. Es ist die häufigste Art, wie diese Methode eine sichere, falsche Antwort liefert.&lt;br/&gt;&lt;br/&gt;Setzen Sie auch die &lt;b&gt;Kanalbreite&lt;/b&gt; aus der Aufnahme: Alles Weitere ist in diesen Einheiten, und ein falsches Δt ergibt eine plausible IRF mit der falschen Breite.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="796" />
@@ -27864,7 +27864,7 @@ Es kann auch programmatisch über convert_bid_file(pathlike) aufgerufen werden.<
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1088" />
             <source>Background counts per channel subtracted before the estimate (0 = auto-estimate). Loading a file sets it to the median of the last 10 % of channels.</source>
-            <translation>Vor der Schätzung abgezogene Hintergrundzählungen pro Kanal (0 = automatische Schätzung). Beim Laden einer Datei wird der Median der letzten 10 % der Kanäle eingetragen.</translation>
+            <translation type="obsolete">Vor der Schätzung abgezogene Hintergrundzählungen pro Kanal (0 = automatische Schätzung). Beim Laden einer Datei wird der Median der letzten 10 % der Kanäle eingetragen.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1090" />
@@ -33686,7 +33686,7 @@ Formaten.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3625" />
             <source>Fit the decay tail with a truncated exponential, then deconvolve it with Richardson-Lucy to obtain the IRF.</source>
-            <translation>Den Zerfallsschwanz mit einer abgeschnittenen Exponentialfunktion anpassen und ihn dann mit Richardson-Lucy entfalten, um die IRF zu erhalten.</translation>
+            <translation type="obsolete">Den Zerfallsschwanz mit einer abgeschnittenen Exponentialfunktion anpassen und ihn dann mit Richardson-Lucy entfalten, um die IRF zu erhalten.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3626" />
@@ -38022,7 +38022,7 @@ mit überlappenden Verteilungen zu erkennen.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5380" />
             <source>Median filter size for regularization (1 = no regularization).</source>
-            <translation>Medianfilter-Größe für die Regularisierung (1 = keine Regularisierung).</translation>
+            <translation type="obsolete">Medianfilter-Größe für die Regularisierung (1 = keine Regularisierung).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5381" />
@@ -41302,7 +41302,7 @@ mit überlappenden Verteilungen zu erkennen.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6798" />
             <source>Polynomial order of the Savitzky-Golay filter.</source>
-            <translation>Polynomordnung des Savitzky-Golay-Filters.</translation>
+            <translation type="obsolete">Polynomordnung des Savitzky-Golay-Filters.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6799" />
@@ -44273,12 +44273,12 @@ Detektor: {name}. Den gespeicherten Ausläufer ohne Oberfläche verwenden oder d
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7942" />
             <source>Richardson-Lucy deconvolution iterations. More iterations sharpen the IRF and amplify noise: where you stop is the regularisation. Auto-update uses 50.</source>
-            <translation>Iterationen der Richardson-Lucy-Entfaltung. Mehr Iterationen schärfen die IRF und verstärken das Rauschen: Wo Sie aufhören, ist die Regularisierung. Die automatische Aktualisierung verwendet 50.</translation>
+            <translation type="obsolete">Iterationen der Richardson-Lucy-Entfaltung. Mehr Iterationen schärfen die IRF und verstärken das Rauschen: Wo Sie aufhören, ist die Regularisierung. Die automatische Aktualisierung verwendet 50.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7943" />
             <source>Richardson–Lucy does not converge to a sensible answer and stop. Left running, &lt;b&gt;it converges to the noise&lt;/b&gt; — more iterations sharpen the estimate and amplify noise in the same motion, so &lt;i&gt;where you stop is the regularisation&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Increase it until the IRF stops getting narrower in a way that looks structural, and no further. RL is used here because it keeps the result non-negative — which an IRF must be — and because it degrades gracefully instead of exploding on noisy data.</source>
-            <translation>Richardson–Lucy konvergiert nicht von selbst zu einer sinnvollen Antwort und hört nicht auf. Läuft es weiter, &lt;b&gt;konvergiert es gegen das Rauschen&lt;/b&gt;: Mehr Iterationen schärfen die Schätzung und verstärken das Rauschen in einem Zug, daher ist &lt;i&gt;der Punkt, an dem Sie aufhören, die Regularisierung&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Erhöhen Sie sie, bis die IRF nicht mehr auf eine strukturell wirkende Weise schmaler wird, und nicht weiter. RL wird hier verwendet, weil es das Ergebnis nichtnegativ hält, was eine IRF sein muss, und weil es bei verrauschten Daten sanft degradiert, statt zu explodieren.</translation>
+            <translation type="obsolete">Richardson–Lucy konvergiert nicht von selbst zu einer sinnvollen Antwort und hört nicht auf. Läuft es weiter, &lt;b&gt;konvergiert es gegen das Rauschen&lt;/b&gt;: Mehr Iterationen schärfen die Schätzung und verstärken das Rauschen in einem Zug, daher ist &lt;i&gt;der Punkt, an dem Sie aufhören, die Regularisierung&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Erhöhen Sie sie, bis die IRF nicht mehr auf eine strukturell wirkende Weise schmaler wird, und nicht weiter. RL wird hier verwendet, weil es das Ergebnis nichtnegativ hält, was eine IRF sein muss, und weil es bei verrauschten Daten sanft degradiert, statt zu explodieren.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7944" />
@@ -44583,12 +44583,12 @@ Detektor: {name}. Den gespeicherten Ausläufer ohne Oberfläche verwenden oder d
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8112" />
             <source>SG Poly Order</source>
-            <translation>SG-Polynomordnung</translation>
+            <translation type="obsolete">SG-Polynomordnung</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8113" />
             <source>SG Window Length</source>
-            <translation>SG-Fensterlänge</translation>
+            <translation type="obsolete">SG-Fensterlänge</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8117" />
@@ -45048,7 +45048,7 @@ Detektor: {name}. Den gespeicherten Ausläufer ohne Oberfläche verwenden oder d
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8296" />
             <source>Savitzky-Golay filter window length (channels) used to find the decay maximum; the estimator makes it odd.</source>
-            <translation>Fensterlänge des Savitzky-Golay-Filters (Kanäle), der zur Bestimmung des Zerfallsmaximums verwendet wird; der Schätzer macht sie ungerade.</translation>
+            <translation type="obsolete">Fensterlänge des Savitzky-Golay-Filters (Kanäle), der zur Bestimmung des Zerfallsmaximums verwendet wird; der Schätzer macht sie ungerade.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8297" />
@@ -47233,7 +47233,7 @@ Detektor: {name}. Den gespeicherten Ausläufer ohne Oberfläche verwenden oder d
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9138" />
             <source>Subtract the background before anything else</source>
-            <translation>Zuerst den Hintergrund abziehen</translation>
+            <translation type="obsolete">Zuerst den Hintergrund abziehen</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9139" />
@@ -50878,7 +50878,7 @@ Dieses Werkzeug ist besonders wertvoll für große Datensätze aus lang andauern
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10079" />
             <source>The tail is fitted, the IRF deconvolved, and both are plotted.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. The circularity.&lt;/b&gt; An IRF estimated from a decay and then used to fit &lt;i&gt;that same decay&lt;/i&gt; gives an excellent fit no matter what, because the IRF absorbed whatever the model could not describe. &lt;b&gt;A good χ² here is not evidence.&lt;/b&gt; At minimum, fit a &lt;i&gt;different&lt;/i&gt; measurement with it.&lt;br/&gt;&lt;b&gt;2. The tail fit is an assumption.&lt;/b&gt; It assumes one clean exponential. A multi-exponential sample, an unaccounted slow component, or a fit window that starts while the decay is still rising all transfer straight into the "IRF".&lt;br/&gt;&lt;b&gt;3. Does it look like an instrument response?&lt;/b&gt; One sharp peak, fast rise, short tail. Structure, a shoulder, or a width comparable to the lifetime you are measuring is a failed deconvolution — which will still convolve happily.&lt;br/&gt;&lt;br/&gt;And if every lifetime you care about is far longer than the pulse, fit the tail directly instead: a method that needs no IRF beats one that invents one. The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
-            <translation>Der Schwanz wird angepasst, das IRF entfaltet, und beides wird aufgetragen.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. Die Zirkularität.&lt;/b&gt; Ein IRF, das aus einem Zerfall geschätzt und dann zur Anpassung &lt;i&gt;genau dieses Zerfalls&lt;/i&gt; verwendet wird, ergibt in jedem Fall eine ausgezeichnete Anpassung, denn das IRF hat alles aufgenommen, was das Modell nicht beschreiben konnte. &lt;b&gt;Ein guter χ²-Wert ist hier kein Beleg.&lt;/b&gt; Passen Sie mindestens eine &lt;i&gt;andere&lt;/i&gt; Messung damit an.&lt;br/&gt;&lt;b&gt;2. Die Schwanzanpassung ist eine Annahme.&lt;/b&gt; Sie setzt eine saubere Exponentialkurve voraus. Eine mehrexponentielle Probe, eine nicht berücksichtigte langsame Komponente oder ein Anpassungsfenster, das beginnt, während der Zerfall noch ansteigt, gehen direkt in das „IRF“ ein.&lt;br/&gt;&lt;b&gt;3. Sieht es wie eine Instrumentantwort aus?&lt;/b&gt; Ein scharfer Peak, schneller Anstieg, kurzer Schwanz. Struktur, eine Schulter oder eine Breite, die der gemessenen Lebensdauer nahekommt, ist eine gescheiterte Entfaltung, die sich trotzdem bereitwillig faltet.&lt;br/&gt;&lt;br/&gt;Und wenn jede Lebensdauer, die Sie interessiert, weit länger als der Puls ist, passen Sie stattdessen den Schwanz direkt an: Ein Verfahren ohne IRF ist besser als eines, das ein IRF erfindet. Die Schaltfläche &lt;b&gt;?&lt;/b&gt; enthält den Rest.</translation>
+            <translation type="obsolete">Der Schwanz wird angepasst, das IRF entfaltet, und beides wird aufgetragen.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. Die Zirkularität.&lt;/b&gt; Ein IRF, das aus einem Zerfall geschätzt und dann zur Anpassung &lt;i&gt;genau dieses Zerfalls&lt;/i&gt; verwendet wird, ergibt in jedem Fall eine ausgezeichnete Anpassung, denn das IRF hat alles aufgenommen, was das Modell nicht beschreiben konnte. &lt;b&gt;Ein guter χ²-Wert ist hier kein Beleg.&lt;/b&gt; Passen Sie mindestens eine &lt;i&gt;andere&lt;/i&gt; Messung damit an.&lt;br/&gt;&lt;b&gt;2. Die Schwanzanpassung ist eine Annahme.&lt;/b&gt; Sie setzt eine saubere Exponentialkurve voraus. Eine mehrexponentielle Probe, eine nicht berücksichtigte langsame Komponente oder ein Anpassungsfenster, das beginnt, während der Zerfall noch ansteigt, gehen direkt in das „IRF“ ein.&lt;br/&gt;&lt;b&gt;3. Sieht es wie eine Instrumentantwort aus?&lt;/b&gt; Ein scharfer Peak, schneller Anstieg, kurzer Schwanz. Struktur, eine Schulter oder eine Breite, die der gemessenen Lebensdauer nahekommt, ist eine gescheiterte Entfaltung, die sich trotzdem bereitwillig faltet.&lt;br/&gt;&lt;br/&gt;Und wenn jede Lebensdauer, die Sie interessiert, weit länger als der Puls ist, passen Sie stattdessen den Schwanz direkt an: Ein Verfahren ohne IRF ist besser als eines, das ein IRF erfindet. Die Schaltfläche &lt;b&gt;?&lt;/b&gt; enthält den Rest.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10082" />
@@ -72097,7 +72097,7 @@ fortgesetzt werden.
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; loads a seeded VV/VH decay built on an IRF centred at 0.4 ns with a FWHM of 0.18 ns and estimates it, so you can see how close the blind estimate comes before you trust it on your own measurement.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; loads a seeded bi-exponential decay (1.0 and 4.5 ns, 60:40) and reconstructs its lifetime distribution: two peaks at known places, so you can see what the method makes of them before you give it your own decay.</source>
@@ -75329,7 +75329,7 @@ fortgesetzt werden.
         </message>
         <message>
             <source>On</source>
-            <translation type="unfinished" />
+            <translation>Ein</translation>
         </message>
         <message>
             <source>On disk only (no project open).</source>
@@ -77270,7 +77270,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; its tail is fitted with a truncated exponential and deconvolved (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scatter: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.</source>
-            <translation>Was die geladene Abklingkurve ist und wie die IRF daraus gewonnen wird. Blind: eine Fluoreszenzabklingkurve; ihr Ende wird mit einer abgeschnittenen Exponentialfunktion angepasst und entfaltet (Richardson-Lucy). Referenzfarbstoff: ein Farbstoff mit einer bekannten Lebensdauer (Rh110, Alexa647); seine polarisierte Exponentialfunktion wird entfaltet, die Lebensdauer aus dem Abklingende angepasst, die Rotation aus VV und VH gelesen. Streuung: Wasser oder Ludox; der Prompt über dem Untergrund (und einem Puffer) ist die IRF. Nicht-Burst (die Photonen außerhalb der Bursts): eine Gauß-Funktion, an die ansteigende Flanke des Streu-Prompts angepasst, lässt das Fluoreszenzende zurück. Burst MLE nimmt seine IRF aus derselben Extraktion.</translation>
+            <translation type="obsolete">Was die geladene Abklingkurve ist und wie die IRF daraus gewonnen wird. Blind: eine Fluoreszenzabklingkurve; ihr Ende wird mit einer abgeschnittenen Exponentialfunktion angepasst und entfaltet (Richardson-Lucy). Referenzfarbstoff: ein Farbstoff mit einer bekannten Lebensdauer (Rh110, Alexa647); seine polarisierte Exponentialfunktion wird entfaltet, die Lebensdauer aus dem Abklingende angepasst, die Rotation aus VV und VH gelesen. Streuung: Wasser oder Ludox; der Prompt über dem Untergrund (und einem Puffer) ist die IRF. Nicht-Burst (die Photonen außerhalb der Bursts): eine Gauß-Funktion, an die ansteigende Flanke des Streu-Prompts angepasst, lässt das Fluoreszenzende zurück. Burst MLE nimmt seine IRF aus derselben Extraktion.</translation>
         </message>
         <message>
             <source>VV | VH halves</source>
@@ -78870,7 +78870,7 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
         </message>
         <message>
             <source>Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.ptu when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Set the dyes' D and S (fit parameters) for time-resolved κ²: entered, from residual anisotropy, or from r(t).</source>
@@ -81788,7 +81788,7 @@ Holds the static and dynamic regimes as its limits.</source>
         </message>
         <message>
             <source>Override</source>
-            <translation type="unfinished" />
+            <translation>Übergehen</translation>
         </message>
         <message>
             <source>PDA histograms</source>
@@ -83742,7 +83742,7 @@ excitation (absorption) {ex:g} nm, emission {em:g} nm</source>
         </message>
         <message>
             <source>on</source>
-            <translation type="unfinished" />
+            <translation>an</translation>
         </message>
         <message>
             <source>orange</source>
@@ -84279,212 +84279,132 @@ s (κ): structure parameter (z0 / w0)</source>
             <translation>Gelb</translation>
         </message>
         <message>
-            <source>ALEX preset: each laser in turn, a dark gap after each</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>ALEX to table</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <source>Assign the file's curves to the detectors of a setup instead.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Checked: pulsed. Unchecked: CW. Switching blocks emission; previous timing calibrations cannot be reused at a different pulse mode.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Click to override 1 MHz protection and reopen excitation shutter.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Click: the sound follows this channel (marked ♪).</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Connect a laser to see its heads.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Count rate per molecule averaged over bright and dark states. Empty: the bright one is taken.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Count rate per molecule in the bright state, from the FCS fit without the dark fraction.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Double-click edits this point; right-click for more.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Double-click to rename this laser.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Forget the rates to beat (C).</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Forget the reference rates.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>G from the VV and VH counts above and the anisotropy of the reference dye.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>How counts map to colours: linearly or by their logarithm.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>How the files hold their curves.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Leave out this file and all that wait behind it.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Leave the alignment view (Esc).</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Leave this file out and go on with the next one.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>OFF</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>ON</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Objective, pinhole and filters, in your words: references are compared for the same optics.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Open the manual average-power calibration panel for this laser.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Open this tool on data: right-click photons, a burst run or Burst IDs in the Datasets and choose Open in… → PDA histograms, or in ndX use Send selection to → PDA.</source>
             <translation type="unfinished" />
         </message>
         <message>
-            <source>Profile each laser</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
             <source>Read the file with these settings.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Repeat this reference measurement.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>SCPI over USB serial (115200) or WiFi (TCP 5025, cmc-light.local)</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Save edited copy…</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Save in project</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Set laser to maximum power (1000 µW / 1 mW when calibrated, or 100% drive). Changing power may change pulse shape and invalidate timing calibrations.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Setup channels…</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Shown while a knob is to be turned: which one, and when to stop.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Skip all</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Store the edited table in its measurement, beside the original.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The colour map of the 2D histogram.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The detector the reference was measured on.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The detectors the curves belong to: a setup you have, or one read from an info file.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The excitation wavelength of this measurement. Empty: 488 nm.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The laser power at the objective. Empty: 5 µW.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The laser's new name; Enter takes it. Empty: its own name.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The last messages of the alignment.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The measured points: the diode's value and the power read at the objective. Double-click edits a point.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The reference dye's diffusion time through the focus, from the FCS fit.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The reference dye's fluorescence lifetime.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The reference dye; its diffusion coefficient gives the size of the focus.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The steps of the alignment: ✔ done, ▶ running, ✘ failed, ○ still to come.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>The two channels that are correlated</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>The wavelength of the laser head in this slot.</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>Three TTL-modulated lasers driven by an ESP8266 running the cmc-light SCPI firmware. The computer either switches the lasers live, or uploads an excitation sequence (e.g. ALEX for smFRET) that the microcontroller plays with microsecond timing.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>What is counted: the sync, a detector, an input or a PIE channel</source>
-            <translation type="unfinished" />
-        </message>
-        <message>
-            <source>What to do now.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Which photons enter the histograms. Listed are the Burst IDs exported from ndX and the burst runs recorded in the measurement container of the chosen photons, newest first; the whole streams only when nothing was processed.</source>
@@ -84492,87 +84412,544 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Write the edited table to a CSV file.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
-            <source>apply text</source>
-            <translation type="unfinished" />
+            <source>Blind IRF estimation from a fluorescence decay: the lifetimes of its tail, then the IRF by Richardson-Lucy deconvolution.</source>
+            <translation>Blinde IRF-Schätzung aus einer Fluoreszenzabklingkurve: erst die Lebensdauern ihres Endes, dann die IRF durch Richardson-Lucy-Entfaltung.</translation>
         </message>
         <message>
-            <source>auto range (exposure x gain)</source>
-            <translation type="unfinished" />
+            <source>What the loaded decay is, and so how the IRF is taken from it. Blind: a fluorescence decay; one to three lifetimes are fitted to its tail and taken out of its prompt (Richardson-Lucy). Reference dye: a dye of one known lifetime (Rh110, Alexa647); its polarised exponential is deconvolved, the lifetime fitted to its tail, the rotation read from VV and VH. Scatter: water or Ludox; the prompt is the IRF after the floor (and a buffer). Non-burst (the photons outside the bursts): a Gaussian fitted to the scatter prompt's rising edge, leaving the fluorescent tail behind. Burst MLE takes its IRF from the same extraction.</source>
+            <translation>Was die geladene Abklingkurve ist und wie die IRF daraus gewonnen wird. Blind: eine Fluoreszenzabklingkurve; an ihr Ende werden eine bis drei Lebensdauern angepasst und aus ihrem Prompt herausgerechnet (Richardson-Lucy). Referenzfarbstoff: ein Farbstoff mit einer bekannten Lebensdauer (Rh110, Alexa647); seine polarisierte Exponentialfunktion wird entfaltet, die Lebensdauer aus dem Abklingende angepasst, die Rotation aus VV und VH gelesen. Streuung: Wasser oder Ludox; der Prompt über dem Untergrund (und einem Puffer) ist die IRF. Nicht-Burst (die Photonen außerhalb der Bursts): eine Gauß-Funktion, an die ansteigende Flanke des Streu-Prompts angepasst, lässt das Fluoreszenzende zurück. Burst MLE nimmt seine IRF aus derselben Extraktion.</translation>
         </message>
         <message>
-            <source>cmc-light - ALEX laser source control</source>
-            <translation type="unfinished" />
+            <source>Fit the lifetimes of the decay's tail, then deconvolve the prompt with them (Richardson-Lucy) to obtain the IRF.</source>
+            <translation>Die Lebensdauern des Abklingendes anpassen und den Prompt damit entfalten (Richardson-Lucy): Das ergibt die IRF.</translation>
         </message>
         <message>
-            <source>command reference: docs/SCPI.md</source>
-            <translation type="unfinished" />
+            <source>Lifetimes (max.)</source>
+            <translation>Lebensdauern (max.)</translation>
         </message>
         <message>
-            <source>file name:</source>
-            <translation type="unfinished" />
+            <source>The most lifetimes the tail is fitted with. A further one is taken only when the counts ask for it.</source>
+            <translation>Höchstzahl der Lebensdauern, mit denen das Ende angepasst wird. Eine weitere wird nur genommen, wenn die Zählungen sie verlangen.</translation>
         </message>
         <message>
-            <source>folder:</source>
-            <translation type="unfinished" />
+            <source>The most Richardson-Lucy deconvolution iterations. It stops earlier when the rise is described at its noise: further steps would only sharpen noise. Auto-update uses 50.</source>
+            <translation>Höchstzahl der Iterationen der Richardson-Lucy-Entfaltung. Sie endet früher, sobald der Anstieg bis auf sein Rauschen beschrieben ist: Weitere Schritte würden nur Rauschen schärfen. Die automatische Aktualisierung verwendet 50.</translation>
         </message>
         <message>
-            <source>forget this laser</source>
-            <translation type="unfinished" />
+            <source>Channels of a running median over the finished IRF (1: none). It also flattens an IRF only a few channels wide.</source>
+            <translation>Kanäle eines gleitenden Medians über die fertige IRF (1: keiner). Er flacht auch eine IRF ab, die nur wenige Kanäle breit ist.</translation>
         </message>
         <message>
-            <source>gapless preset: lasers back to back, each its own window</source>
-            <translation type="unfinished" />
+            <source>Background counts per channel, when you know them. 0: fitted, from the channels before the rise and the end of the tail.</source>
+            <translation>Hintergrundzählungen pro Kanal, wenn Sie sie kennen. 0: angepasst, aus den Kanälen vor dem Anstieg und dem Ende des Abklingens.</translation>
         </message>
         <message>
-            <source>gapless to table</source>
-            <translation type="unfinished" />
+            <source>&lt;b&gt;Load example&lt;/b&gt; loads a seeded VV/VH decay and estimates it. What it was made of is known: an IRF centred at 0.4 ns with a FWHM of 0.18 ns, and two lifetimes, 1.1 ns (70 %) and 3.9 ns (30 %). So you can see how close the blind estimate comes before you trust it on your own measurement.</source>
+            <translation>&lt;b&gt;Beispiel laden&lt;/b&gt; lädt eine VV/VH-Abklingkurve mit festem Startwert und schätzt sie. Woraus sie besteht, ist bekannt: eine IRF bei 0,4 ns mit einer Halbwertsbreite von 0,18 ns und zwei Lebensdauern, 1,1 ns (70 %) und 3,9 ns (30 %). So sehen Sie, wie nahe die blinde Schätzung kommt, bevor Sie ihr bei Ihrer eigenen Messung vertrauen.</translation>
         </message>
         <message>
-            <source>nm  Pwr:</source>
-            <translation type="unfinished" />
+            <source>Leave the background to the fit, unless you know it</source>
+            <translation>Den Hintergrund der Anpassung überlassen, außer Sie kennen ihn</translation>
         </message>
         <message>
-            <source>not connected</source>
-            <translation type="unfinished" />
+            <source>At 0 the background is fitted together with the lifetimes, from the channels before the rise and the end of the tail. Type a value only when you &lt;b&gt;measured&lt;/b&gt; it (a buffer, the dark counts).&lt;br/&gt;&lt;br/&gt;The last channels alone do not tell it: in a window shorter than about five lifetimes they still hold fluorescence. Counted as background, that fluorescence shortens every lifetime, and the IRF makes up for the rest.&lt;br/&gt;&lt;br/&gt;Set the &lt;b&gt;channel width&lt;/b&gt; from the acquisition too: everything downstream is in those units, and a wrong Δt gives a plausible IRF of the wrong width.</source>
+            <translation>Bei 0 wird der Hintergrund zusammen mit den Lebensdauern angepasst, aus den Kanälen vor dem Anstieg und dem Ende des Abklingens. Tragen Sie nur dann einen Wert ein, wenn Sie ihn &lt;b&gt;gemessen&lt;/b&gt; haben (ein Puffer, die Dunkelzählungen).&lt;br/&gt;&lt;br/&gt;Die letzten Kanäle allein verraten ihn nicht: In einem Fenster, das kürzer ist als etwa fünf Lebensdauern, enthalten sie noch Fluoreszenz. Als Hintergrund gezählt, verkürzt diese Fluoreszenz jede Lebensdauer, und die IRF gleicht den Rest aus.&lt;br/&gt;&lt;br/&gt;Setzen Sie auch die &lt;b&gt;Kanalbreite&lt;/b&gt; aus der Aufnahme: Alles Weitere ist in diesen Einheiten, und ein falsches Δt ergibt eine plausible IRF mit der falschen Breite.</translation>
         </message>
         <message>
-            <source>open Sequence table</source>
-            <translation type="unfinished" />
+            <source>Richardson–Lucy does not converge to a sensible answer and stop. Left running, &lt;b&gt;it converges to the noise&lt;/b&gt; — more iterations sharpen the estimate and amplify noise in the same motion, so &lt;i&gt;where you stop is the regularisation&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Here it stops by itself when the rise of the decay is described at its counting noise; the number you set is only the most it may take. Lower it when the IRF comes out ragged. RL is used because it keeps the result non-negative — which an IRF must be — and because it degrades gracefully instead of exploding on noisy data.</source>
+            <translation>Richardson–Lucy konvergiert nicht von selbst zu einer sinnvollen Antwort und hört dann auf. Läuft es weiter, &lt;b&gt;konvergiert es gegen das Rauschen&lt;/b&gt;: Mehr Iterationen schärfen die Schätzung und verstärken das Rauschen in einem Zug, daher ist &lt;i&gt;der Punkt, an dem Sie aufhören, die Regularisierung&lt;/i&gt;.&lt;br/&gt;&lt;br/&gt;Hier endet es von selbst, sobald der Anstieg der Abklingkurve bis auf ihr Zählrauschen beschrieben ist; Ihre Zahl ist nur die Obergrenze. Verringern Sie sie, wenn die IRF zerklüftet herauskommt. RL wird verwendet, weil es das Ergebnis nichtnegativ hält, was eine IRF sein muss, und weil es bei verrauschten Daten sanft nachlässt, statt zu explodieren.</translation>
         </message>
         <message>
-            <source>record</source>
-            <translation type="unfinished" />
+            <source>The tail is fitted, the IRF deconvolved, and both are plotted; the lifetimes with their shares and the background stand under &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. The circularity.&lt;/b&gt; An IRF estimated from a decay and then used to fit &lt;i&gt;that same decay&lt;/i&gt; gives an excellent fit no matter what, because the IRF absorbed whatever the model could not describe. &lt;b&gt;A good χ² here is not evidence.&lt;/b&gt; At minimum, fit a &lt;i&gt;different&lt;/i&gt; measurement with it.&lt;br/&gt;&lt;b&gt;2. The tail fit is an assumption.&lt;/b&gt; It is described with one to three lifetimes, as many as the counts support. What the tail cannot show — a component as short as the IRF itself, a decay that is no sum of exponentials — goes into the "IRF".&lt;br/&gt;&lt;b&gt;3. Does it look like an instrument response?&lt;/b&gt; One sharp peak, fast rise, short tail. Structure, a shoulder, or a width comparable to the lifetime you are measuring is a failed deconvolution — which will still convolve happily.&lt;br/&gt;&lt;br/&gt;And if every lifetime you care about is far longer than the pulse, fit the tail directly instead: a method that needs no IRF beats one that invents one. The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
+            <translation>Der Schwanz wird angepasst, das IRF entfaltet, und beides wird aufgetragen; die Lebensdauern mit ihren Anteilen und der Hintergrund stehen unter &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. Die Zirkularität.&lt;/b&gt; Ein IRF, das aus einem Zerfall geschätzt und dann zur Anpassung &lt;i&gt;genau dieses Zerfalls&lt;/i&gt; verwendet wird, ergibt in jedem Fall eine ausgezeichnete Anpassung, denn das IRF hat alles aufgenommen, was das Modell nicht beschreiben konnte. &lt;b&gt;Ein guter χ²-Wert ist hier kein Beleg.&lt;/b&gt; Passen Sie mindestens eine &lt;i&gt;andere&lt;/i&gt; Messung damit an.&lt;br/&gt;&lt;b&gt;2. Die Schwanzanpassung ist eine Annahme.&lt;/b&gt; Der Schwanz wird mit einer bis drei Lebensdauern beschrieben, so vielen, wie die Zählungen tragen. Was er nicht zeigen kann (eine Komponente, so kurz wie das IRF selbst, oder ein Zerfall, der keine Summe von Exponentialfunktionen ist), geht in das „IRF“ ein.&lt;br/&gt;&lt;b&gt;3. Sieht es wie eine Instrumentantwort aus?&lt;/b&gt; Ein scharfer Peak, schneller Anstieg, kurzer Schwanz. Struktur, eine Schulter oder eine Breite, die der gemessenen Lebensdauer nahekommt, ist eine gescheiterte Entfaltung, die sich trotzdem bereitwillig faltet.&lt;br/&gt;&lt;br/&gt;Und wenn jede Lebensdauer, die Sie interessiert, weit länger als der Puls ist, passen Sie stattdessen den Schwanz direkt an: Ein Verfahren ohne IRF ist besser als eines, das ein IRF erfindet. Die Schaltfläche &lt;b&gt;?&lt;/b&gt; enthält den Rest.</translation>
         </message>
         <message>
-            <source>scanning serial ports for *IDN? ...</source>
-            <translation type="unfinished" />
+            <source>spatial frequency (1/nm)</source>
+            <translation>Raumfrequenz (1/nm)</translation>
         </message>
         <message>
-            <source>spot photometry (local background around the spot)</source>
-            <translation type="unfinished" />
+            <source>spatial frequency (1/px)</source>
+            <translation>Raumfrequenz (1/px)</translation>
         </message>
         <message>
-            <source>start</source>
-            <translation type="unfinished" />
+            <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8313" />
+            <source>Scan timing and PSF. These fix the lag time tau = |xi*t_pix + psi*t_line + Delta*t_frame|, i.e. what 'time' each part of the carpet means.</source>
+            <translation type="obsolete">Scan-Zeitsteuerung und PSF. Sie legen die Lag-Zeit tau = |xi*t_pix + psi*t_line + Delta*t_frame| fest, also welche „Zeit“ jeder Teil des Teppichs bedeutet.</translation>
         </message>
         <message>
-            <source>to text</source>
-            <translation type="unfinished" />
+            <source>Open the &lt;b&gt;Decay&lt;/b&gt; tab, after choosing a region in the &lt;b&gt;Regions&lt;/b&gt; tab. You get the data, the fitted model, the IRF and the background on a log axis, with the &lt;b&gt;weighted residuals&lt;/b&gt; above sharing the time axis — so a systematic deviation lines up with the channel that caused it. It is the same panel the burst-wise MLE draws, because a region and a burst are the same measurement under different membership rules.&lt;br/&gt;&lt;br/&gt;Check the fitted τ against the demo's 1.0, 3.6, 2.2 and 0.6 ns. The long ones come back low (about 3.3 for 3.6 ns). That comes from the simulation: it does not carry late photons into the next 8.2 ns period, while the fit is periodic and expects them there. A real measurement does not show this bias.</source>
+            <translation type="obsolete">Öffnen Sie den Reiter &lt;b&gt;Zerfall&lt;/b&gt;, nachdem Sie im Reiter &lt;b&gt;Bereiche&lt;/b&gt; einen Bereich gewählt haben. Sie erhalten die Daten, das angepasste Modell, die IRF und den Hintergrund auf einer logarithmischen Achse, wobei die &lt;b&gt;gewichteten Residuen&lt;/b&gt; darüber die Zeitachse teilen – so liegt eine systematische Abweichung auf dem Kanal, der sie verursacht. Es ist dasselbe Bedienfeld, das die burstweise MLE zeigt, denn ein Bereich und ein Burst sind dieselbe Messung unter verschiedenen Zugehörigkeitsregeln.&lt;br/&gt;&lt;br/&gt;Vergleichen Sie das angepasste τ mit den 1.0, 3.6, 2.2 und 0.6 ns der Demo. Die langen kommen zu niedrig zurück (etwa 3.3 statt 3.6 ns). Das liegt an der Simulation: Sie überträgt späte Photonen nicht in die nächste Periode von 8.2 ns, während die Anpassung periodisch ist und sie dort erwartet. Eine echte Messung zeigt diese Abweichung nicht.</translation>
         </message>
         <message>
-            <source>µW</source>
-            <translation type="unfinished" />
+            <source>Rhodamine 6G absorbs maximally near 530 nm with ε ≈ 116 000 M⁻¹cm⁻¹, but we are exciting at 488 nm, where it is only about &lt;b&gt;27 000 M⁻¹cm⁻¹&lt;/b&gt;, a quarter of the peak.&lt;br/&gt;&lt;br/&gt;If your dye is in the repository, pick it in the &lt;b&gt;Dye (MMFDB)&lt;/b&gt; list on the left and ε(488 nm) is read straight off its stored absorption spectrum. If it is not listed, leave the list empty and double-click the &lt;b&gt;Value&lt;/b&gt; cell of the &lt;b&gt;ε&lt;/b&gt; row in this &lt;i&gt;Optics and measurement&lt;/i&gt; table, type &lt;b&gt;27000&lt;/b&gt; and press Enter.&lt;br/&gt;&lt;br/&gt;Using the catalogued &lt;i&gt;peak&lt;/i&gt; ε instead is the most common way to get an excitation rate badly wrong — for a dye excited well off its maximum it can be a factor of hundreds.</source>
+            <translation type="obsolete">Rhodamine 6G absorbiert maximal nahe 530 nm mit ε ≈ 116 000 M⁻¹cm⁻¹, wir regen jedoch bei 488 nm an, wo es nur etwa &lt;b&gt;27 000 M⁻¹cm⁻¹&lt;/b&gt; beträgt, ein Viertel des Maximums.&lt;br/&gt;&lt;br/&gt;Wenn Ihr Farbstoff im Archiv enthalten ist, wählen Sie ihn links in der Liste &lt;b&gt;Farbstoff (MMFDB)&lt;/b&gt; aus; ε(488 nm) wird dann direkt aus dessen gespeichertem Absorptionsspektrum abgelesen. Ist er nicht aufgelistet, lassen Sie die Liste leer, doppelklicken Sie in dieser Tabelle &lt;i&gt;Optik und Messung&lt;/i&gt; auf die Zelle &lt;b&gt;Wert&lt;/b&gt; der Zeile &lt;b&gt;ε&lt;/b&gt;, geben Sie &lt;b&gt;27000&lt;/b&gt; ein und drücken Sie Enter.&lt;br/&gt;&lt;br/&gt;Den katalogisierten &lt;i&gt;Maximalwert&lt;/i&gt; von ε stattdessen zu verwenden, ist der häufigste Weg, eine Anregungsrate gründlich falsch zu bestimmen; bei einem Farbstoff, der weit abseits seines Maximums angeregt wird, kann der Fehler einen Faktor von Hunderten betragen.</translation>
         </message>
         <message>
-            <source>⚠ &gt;1 MHz/ch: Shutter closed</source>
-            <translation type="unfinished" />
+            <source>The wavelength of the laser head in this slot.</source>
+            <translation>Die Wellenlänge des Laserkopfs in diesem Steckplatz.</translation>
+        </message>
+        <message>
+            <source>The five steps of the alignment: a tick is done, a cross failed, the arrow is running.</source>
+            <translation>Die fünf Schritte der Justierung: Haken erledigt, Kreuz fehlgeschlagen, Pfeil läuft.</translation>
+        </message>
+        <message>
+            <source>What to do now.</source>
+            <translation>Was jetzt zu tun ist.</translation>
+        </message>
+        <message>
+            <source>The signal while a knob is turned, in percent of the best seen, with the best marked.</source>
+            <translation>Das Signal, während ein Knopf gedreht wird, in Prozent des besten gesehenen; das beste ist markiert.</translation>
+        </message>
+        <message>
+            <source>The last messages of the procedure.</source>
+            <translation>Die letzten Meldungen des Ablaufs.</translation>
+        </message>
+        <message>
+            <source>Connect a laser to see its heads.</source>
+            <translation>Einen Laser verbinden, um seine Köpfe zu sehen.</translation>
         </message>
         <message>
             <source>⚠ COUNT RATE TOO HIGH (&gt; 1 MHz/ch) — Excitation shutter closed to protect detectors.</source>
-            <translation type="unfinished" />
+            <translation>⚠ ZÄHLRATE ZU HOCH (&gt; 1 MHz/Kanal) — Anregungsshutter zum Schutz der Detektoren geschlossen.</translation>
+        </message>
+        <message>
+            <source>Click to override 1 MHz protection and reopen excitation shutter.</source>
+            <translation>Klicken, um den 1-MHz-Schutz zu übergehen und den Anregungsshutter wieder zu öffnen.</translation>
+        </message>
+        <message>
+            <source>Override protection</source>
+            <translation>Schutz übergehen</translation>
+        </message>
+        <message>
+            <source>Enter keeps the name; empty takes the laser's own name again.</source>
+            <translation>Enter behält den Namen; leer nimmt wieder den eigenen Namen des Lasers.</translation>
+        </message>
+        <message>
+            <source>Double-click to rename this laser.</source>
+            <translation>Doppelklick, um diesen Laser umzubenennen.</translation>
+        </message>
+        <message>
+            <source>Per-head optical switch. On uses this head’s entered calibrated target (uncalibrated: its drive); Off stops the head and keeps its power for the next On. Global Laser off remains available while recording.</source>
+            <translation>Optischer Schalter dieses Kopfs. Ein stellt sein eingetragenes kalibriertes Ziel ein (unkalibriert: seine Ansteuerung); Aus stoppt den Kopf und behält seine Leistung für das nächste Ein. Das globale Laser aus bleibt während der Aufnahme verfügbar.</translation>
+        </message>
+        <message>
+            <source>Checked: pulsed. Unchecked: CW. Switching blocks emission; previous timing calibrations cannot be reused at a different pulse mode.</source>
+            <translation>Angekreuzt: gepulst. Nicht angekreuzt: CW. Das Umschalten sperrt die Emission; frühere Zeitkalibrierungen gelten in einem anderen Pulsmodus nicht.</translation>
+        </message>
+        <message>
+            <source>Calibrate</source>
+            <translation>Kalibrieren</translation>
+        </message>
+        <message>
+            <source>Open the manual average-power calibration panel for this laser.</source>
+            <translation>Das Panel zur manuellen Kalibrierung der mittleren Leistung dieses Lasers öffnen.</translation>
+        </message>
+        <message>
+            <source>Full pwr</source>
+            <translation>Volle Leistung</translation>
+        </message>
+        <message>
+            <source>Set laser to maximum power (1000 µW / 1 mW when calibrated, or 100% drive). Changing power may change pulse shape and invalidate timing calibrations.</source>
+            <translation>Den Laser auf maximale Leistung stellen (1000 µW / 1 mW, wenn kalibriert, sonst 100 % Ansteuerung). Eine andere Leistung kann die Pulsform ändern und Zeitkalibrierungen ungültig machen.</translation>
+        </message>
+        <message>
+            <source>Drag and release, or Ctrl-click and press Enter. Automatically turns other heads off and tunes this head using fresh diode readings. Changing power may change pulse shape and invalidate timing calibrations.</source>
+            <translation>Ziehen und loslassen, oder Strg-Klick und Enter. Schaltet die anderen Köpfe automatisch aus und regelt diesen Kopf mit frischen Diodenwerten. Eine andere Leistung kann die Pulsform ändern und Zeitkalibrierungen ungültig machen.</translation>
+        </message>
+        <message>
+            <source>No valid µW calibration: raw drive percentage. Editing the drive does not enable emission. Calibrate this head to use measured µW.</source>
+            <translation>Keine gültige µW-Kalibrierung: rohe Ansteuerung in Prozent. Das Ändern der Ansteuerung schaltet die Emission nicht ein. Für gemessene µW diesen Kopf kalibrieren.</translation>
+        </message>
+        <message>
+            <source>Load takes the settings from here: {address}</source>
+            <translation>Laden nimmt die Einstellungen von hier: {address}</translation>
+        </message>
+        <message>
+            <source>The calibration points: the diode value and the power measured at the objective.</source>
+            <translation>Die Kalibrierpunkte: der Diodenwert und die am Objektiv gemessene Leistung.</translation>
+        </message>
+        <message>
+            <source>Double-click to edit this point; right-click to edit or delete it.</source>
+            <translation>Doppelklick, um diesen Punkt zu bearbeiten; Rechtsklick, um ihn zu bearbeiten oder zu löschen.</translation>
+        </message>
+        <message>
+            <source>The two detectors correlated</source>
+            <translation>Die beiden korrelierten Detektoren</translation>
+        </message>
+        <message>
+            <source>The detector or the sum the rate is of</source>
+            <translation>Der Detektor oder die Summe, zu der die Rate gehört</translation>
+        </message>
+        <message>
+            <source>Forget the pinned means (C).</source>
+            <translation>Die gemerkten Mittelwerte vergessen (C).</translation>
+        </message>
+        <message>
+            <source>Back to the Record window (Esc).</source>
+            <translation>Zurück zum Aufnahmefenster (Esc).</translation>
+        </message>
+        <message>
+            <source>The alignment sound follows this detector's rate.</source>
+            <translation>Der Justierton folgt der Rate dieses Detektors.</translation>
+        </message>
+        <message>
+            <source>The reference dye; its diffusion coefficient at the temperature below sizes the focus.</source>
+            <translation>Der Referenzfarbstoff; sein Diffusionskoeffizient bei der Temperatur unten ergibt die Fokusgröße.</translation>
+        </message>
+        <message>
+            <source>Diffusion time of the reference dye from its FCS fit; with D(T) it gives waist and volume.</source>
+            <translation>Diffusionszeit des Referenzfarbstoffs aus seinem FCS-Fit; mit D(T) ergibt sie Taille und Volumen.</translation>
+        </message>
+        <message>
+            <source>Counts per molecule in the bright state, from the FCS fit.</source>
+            <translation>Counts pro Molekül im hellen Zustand, aus dem FCS-Fit.</translation>
+        </message>
+        <message>
+            <source>Counts per molecule averaged over all molecules, dark ones included.</source>
+            <translation>Counts pro Molekül, gemittelt über alle Moleküle, auch die dunklen.</translation>
+        </message>
+        <message>
+            <source>Fluorescence lifetime of the reference dye; empty: 4 ns.</source>
+            <translation>Fluoreszenzlebensdauer des Referenzfarbstoffs; leer: 4 ns.</translation>
+        </message>
+        <message>
+            <source>Excitation wavelength of this reference; empty: 488 nm.</source>
+            <translation>Anregungswellenlänge dieser Referenz; leer: 488 nm.</translation>
+        </message>
+        <message>
+            <source>nm  Pwr:</source>
+            <translation>nm  Leist.:</translation>
+        </message>
+        <message>
+            <source>Excitation power of this reference; empty: 5 µW.</source>
+            <translation>Anregungsleistung dieser Referenz; leer: 5 µW.</translation>
+        </message>
+        <message>
+            <source>µW</source>
+            <translation>µW</translation>
+        </message>
+        <message>
+            <source>Name of the optical configuration, kept with the reference; empty: confocal.</source>
+            <translation>Name der optischen Konfiguration, wird mit der Referenz gespeichert; leer: confocal.</translation>
+        </message>
+        <message>
+            <source>Name of the detector, kept with the reference; empty: det0.</source>
+            <translation>Name des Detektors, wird mit der Referenz gespeichert; leer: det0.</translation>
+        </message>
+        <message>
+            <source>Remove the dashed lines of the pinned means.</source>
+            <translation>Die gestrichelten Linien der gemerkten Mittelwerte entfernen.</translation>
+        </message>
+        <message>
+            <source>⚠ &gt;1 MHz/ch: Shutter closed</source>
+            <translation>⚠ &gt;1 MHz/Kanal: Shutter geschlossen</translation>
+        </message>
+        <message>
+            <source>Colour the counts linearly or by their logarithm.</source>
+            <translation>Die Counts linear oder nach ihrem Logarithmus einfärben.</translation>
+        </message>
+        <message>
+            <source>Colours of the two-dimensional histogram.</source>
+            <translation>Farben des zweidimensionalen Histogramms.</translation>
+        </message>
+        <message>
+            <source>G from the present VV and VH rates and the assumed anisotropy of the reference.</source>
+            <translation>G aus den aktuellen VV- und VH-Raten und der angenommenen Anisotropie der Referenz.</translation>
+        </message>
+        <message>
+            <source>Linear</source>
+            <translation>Linear</translation>
+        </message>
+        <message>
+            <source>Back to the preparation of this reference measurement.</source>
+            <translation>Zurück zur Vorbereitung dieser Referenzmessung.</translation>
+        </message>
+        <message>
+            <source>per laser</source>
+            <translation>pro Laser</translation>
+        </message>
+        <message>
+            <source>test diode</source>
+            <translation>Diode testen</translation>
+        </message>
+        <message>
+            <source>calibrate...</source>
+            <translation>kalibrieren...</translation>
+        </message>
+        <message>
+            <source>ALEX preset: each laser in turn, a dark gap after each</source>
+            <translation>ALEX-Vorlage: ein Laser nach dem anderen, nach jedem eine Dunkelpause</translation>
+        </message>
+        <message>
+            <source>gapless preset: lasers back to back, each its own window</source>
+            <translation>lückenlose Vorlage: Laser direkt nacheinander, jeder mit eigenem Fenster</translation>
+        </message>
+        <message>
+            <source>open Sequence table</source>
+            <translation>Sequenztabelle öffnen</translation>
+        </message>
+        <message>
+            <source>to text</source>
+            <translation>als Text</translation>
+        </message>
+        <message>
+            <source>insert row</source>
+            <translation>Zeile einfügen</translation>
+        </message>
+        <message>
+            <source>delete row</source>
+            <translation>Zeile löschen</translation>
+        </message>
+        <message>
+            <source>duplicate</source>
+            <translation>duplizieren</translation>
+        </message>
+        <message>
+            <source>up</source>
+            <translation>nach oben</translation>
+        </message>
+        <message>
+            <source>down</source>
+            <translation>nach unten</translation>
+        </message>
+        <message>
+            <source>paste</source>
+            <translation>einfügen</translation>
+        </message>
+        <message>
+            <source>load CSV...</source>
+            <translation>CSV laden...</translation>
+        </message>
+        <message>
+            <source>save CSV...</source>
+            <translation>CSV speichern...</translation>
+        </message>
+        <message>
+            <source>ALEX to table</source>
+            <translation>ALEX in die Tabelle</translation>
+        </message>
+        <message>
+            <source>gapless to table</source>
+            <translation>lückenlos in die Tabelle</translation>
+        </message>
+        <message>
+            <source>apply text</source>
+            <translation>Text anwenden</translation>
+        </message>
+        <message>
+            <source>ON</source>
+            <translation>EIN</translation>
+        </message>
+        <message>
+            <source>OFF</source>
+            <translation>AUS</translation>
+        </message>
+        <message>
+            <source>scanning serial ports for *IDN? ...</source>
+            <translation>serielle Schnittstellen werden nach *IDN? durchsucht ...</translation>
+        </message>
+        <message>
+            <source>not connected</source>
+            <translation>nicht verbunden</translation>
+        </message>
+        <message>
+            <source>start</source>
+            <translation>starten</translation>
+        </message>
+        <message>
+            <source>forget this laser</source>
+            <translation>diesen Laser vergessen</translation>
+        </message>
+        <message>
+            <source>record</source>
+            <translation>aufnehmen</translation>
+        </message>
+        <message>
+            <source>cmc-light - ALEX laser source control</source>
+            <translation>cmc-light - Steuerung der ALEX-Laserquelle</translation>
+        </message>
+        <message>
+            <source>Three TTL-modulated lasers driven by an ESP8266 running the cmc-light SCPI firmware. The computer either switches the lasers live, or uploads an excitation sequence (e.g. ALEX for smFRET) that the microcontroller plays with microsecond timing.</source>
+            <translation>Drei TTL-modulierte Laser, angesteuert von einem ESP8266 mit der SCPI-Firmware cmc-light. Der Computer schaltet die Laser entweder direkt oder lädt eine Anregungssequenz hoch (z. B. ALEX für smFRET), die der Mikrocontroller mit Mikrosekundengenauigkeit abspielt.</translation>
+        </message>
+        <message>
+            <source>SCPI over USB serial (115200) or WiFi (TCP 5025, cmc-light.local)</source>
+            <translation>SCPI über USB seriell (115200) oder WLAN (TCP 5025, cmc-light.local)</translation>
+        </message>
+        <message>
+            <source>command reference: docs/SCPI.md</source>
+            <translation>Befehlsreferenz: docs/SCPI.md</translation>
+        </message>
+        <message>
+            <source>folder:</source>
+            <translation>Ordner:</translation>
+        </message>
+        <message>
+            <source>home</source>
+            <translation>Startordner</translation>
+        </message>
+        <message>
+            <source>cmc-light folder</source>
+            <translation>cmc-light-Ordner</translation>
+        </message>
+        <message>
+            <source>file name:</source>
+            <translation>Dateiname:</translation>
+        </message>
+        <message>
+            <source>page up</source>
+            <translation>Seite zurück</translation>
+        </message>
+        <message>
+            <source>page down</source>
+            <translation>Seite weiter</translation>
+        </message>
+        <message>
+            <source>&lt; prev</source>
+            <translation>&lt; zurück</translation>
+        </message>
+        <message>
+            <source>next &gt;</source>
+            <translation>weiter &gt;</translation>
+        </message>
+        <message>
+            <source>auto range (exposure x gain)</source>
+            <translation>Bereich automatisch (Belichtung x Verstärkung)</translation>
+        </message>
+        <message>
+            <source>setup / calibration...</source>
+            <translation>Aufbau / Kalibrierung...</translation>
+        </message>
+        <message>
+            <source>corrections...</source>
+            <translation>Korrekturen...</translation>
+        </message>
+        <message>
+            <source>take dark frame</source>
+            <translation>Dunkelbild aufnehmen</translation>
+        </message>
+        <message>
+            <source>spot photometry (local background around the spot)</source>
+            <translation>Punktphotometrie (lokaler Untergrund um den Punkt)</translation>
+        </message>
+        <message>
+            <source>1 response</source>
+            <translation>1 Antwort</translation>
+        </message>
+        <message>
+            <source>2 gain</source>
+            <translation>2 Verstärkung</translation>
+        </message>
+        <message>
+            <source>laser pulse response</source>
+            <translation>Pulsantwort der Laser</translation>
+        </message>
+        <message>
+            <source>measure with the lasers off</source>
+            <translation>mit ausgeschalteten Lasern messen</translation>
+        </message>
+        <message>
+            <source>auto: measure with each laser</source>
+            <translation>automatisch: mit jedem Laser messen</translation>
+        </message>
+        <message>
+            <source>Profile each laser</source>
+            <translation>Jeden Laser profilieren</translation>
+        </message>
+        <message>
+            <source>The detector setup the curves were recorded with: which channel is which detector.</source>
+            <translation>Das Detektor-Setup, mit dem die Kurven aufgenommen wurden: welcher Kanal welcher Detektor ist.</translation>
+        </message>
+        <message>
+            <source>How the files hold their curves.</source>
+            <translation>Wie die Dateien ihre Kurven enthalten.</translation>
+        </message>
+        <message>
+            <source>Read the file with these settings (Enter).</source>
+            <translation>Die Datei mit diesen Einstellungen lesen (Enter).</translation>
+        </message>
+        <message>
+            <source>Leave this file out and go to the next one.</source>
+            <translation>Diese Datei auslassen und zur nächsten gehen.</translation>
+        </message>
+        <message>
+            <source>Skip all</source>
+            <translation>Alle überspringen</translation>
+        </message>
+        <message>
+            <source>Leave out this file and all that are waiting.</source>
+            <translation>Diese und alle wartenden Dateien auslassen.</translation>
+        </message>
+        <message>
+            <source>Setup channels…</source>
+            <translation>Setup-Kanäle…</translation>
+        </message>
+        <message>
+            <source>Import the curves by the setup channel each was recorded on.</source>
+            <translation>Die Kurven nach dem Setup-Kanal importieren, auf dem sie aufgenommen wurden.</translation>
+        </message>
+        <message>
+            <source>Save in project</source>
+            <translation>Im Projekt speichern</translation>
+        </message>
+        <message>
+            <source>Store the edited table in the measurement's container, beside the original.</source>
+            <translation>Die bearbeitete Tabelle im Container der Messung ablegen, neben dem Original.</translation>
+        </message>
+        <message>
+            <source>Save edited copy…</source>
+            <translation>Bearbeitete Kopie speichern…</translation>
+        </message>
+        <message>
+            <source>Write the edited table to a CSV file; the original stays as it is.</source>
+            <translation>Die bearbeitete Tabelle in eine CSV-Datei schreiben; das Original bleibt, wie es ist.</translation>
+        </message>
+        <message>
+            <source>The parameter table could not be read back</source>
+            <translation>Die Parametertabelle konnte nicht zurückgelesen werden</translation>
+        </message>
+        <message>
+            <source>The derived columns could not be computed; they still hold the earlier constants</source>
+            <translation>Die abgeleiteten Spalten konnten nicht berechnet werden; sie enthalten noch die früheren Konstanten</translation>
+        </message>
+        <message>
+            <source>The ndX window could not be updated</source>
+            <translation>Das ndX-Fenster konnte nicht aktualisiert werden</translation>
+        </message>
+        <message>
+            <source>The open ndX windows could not be listed</source>
+            <translation>Die offenen ndX-Fenster konnten nicht aufgelistet werden</translation>
+        </message>
+        <message>
+            <source>The contents of the measurement could not be listed</source>
+            <translation>Der Inhalt der Messung konnte nicht aufgelistet werden</translation>
+        </message>
+        <message>
+            <source>A stored calibration could not be read; an earlier one is used</source>
+            <translation>Eine gespeicherte Kalibrierung konnte nicht gelesen werden; eine frühere wird verwendet</translation>
+        </message>
+        <message>
+            <source>The stored calibration could not be read</source>
+            <translation>Die gespeicherte Kalibrierung konnte nicht gelesen werden</translation>
+        </message>
+        <message>
+            <source>The window cannot remember which parameters were restored</source>
+            <translation>Das Fenster kann sich nicht merken, welche Parameter wiederhergestellt wurden</translation>
+        </message>
+        <message>
+            <source>Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.pto when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk.</source>
+            <translation>Eigene PTU-Datei (Standard): Die Photonen bleiben als .ptu-Datei auf der Festplatte, das Projekt speichert Pfad und Prüfsumme -- die Aufnahme übersteht eine beschädigte Projektdatei, und das Archiv übernimmt sie. Einbetten: Beim Stopp der Messung wird eine Kopie in das .cs.pto des Projekts geschrieben. Während der Messung wird neben dem Projekt geschrieben, sodass die Photonen einen Absturz überstehen.</translation>
+        </message>
+        <message>
+            <source>clear</source>
+            <translation>leeren</translation>
+        </message>
+        <message>
+            <source>Select a table or curve in Datasets.</source>
+            <translation>Tabelle oder Kurve unter Datensätze wählen.</translation>
         </message>
     </context>
     <context>

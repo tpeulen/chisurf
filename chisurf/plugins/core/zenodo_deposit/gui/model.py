@@ -621,7 +621,9 @@ class ZenodoDepositModel:
         except Exception:  # noqa: BLE001 - no settings: the default store
             root = Path("objects")
         if not root.is_absolute():
-            root = Path.home() / ".chisurf" / "flr" / root
+            from chisurf.core.settings.path_utils import get_path
+
+            root = get_path("settings") / "flr" / root
         return root / p
 
     def add_from_mmfdb(self) -> None:

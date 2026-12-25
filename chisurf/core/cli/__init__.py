@@ -223,19 +223,20 @@ def _discover_plugin_metadata() -> Iterable[dict[str, object]]:
 
     This function performs a pure filesystem + AST scan over the built-in
     plugin tree (``chisurf/plugins``) and the user plugin directory
-    (``~/.chisurf/plugins``). It never imports ``chisurf.plugins`` or any
+    (``plugins`` in the settings folder). It never imports ``chisurf.plugins`` or any
     individual plugin modules, so CLI startup does not trigger any GUI
     initialization or heavy dependencies.
     """
+    from chisurf.core.plugin.discovery import PackageResolver
+    from chisurf.core.settings.path_utils import get_path
+
     built_in_root = pathlib.Path(__file__).resolve().parents[2] / "plugins"
-    user_root = pathlib.Path.home() / ".chisurf" / "plugins"
+    user_root = get_path("settings") / "plugins"
 
     search_roots = [
         ("built-in", built_in_root),
         ("user", user_root),
     ]
-
-    from chisurf.core.plugin.discovery import PackageResolver
 
     importlib.invalidate_caches()
     packages = PackageResolver([root for _, root in search_roots])

@@ -229,10 +229,9 @@ def draw_alignment(app, model, box) -> None:
     rects["align_pin"] = im.get_item_rect()
     im.set_item_tooltip(tr("The running means now become the rates to beat (Space)."))
     im.same_line()
-    clear = im.button(tr("Clear") + "  [C]##align_clear")
-    im.set_item_tooltip(tr("Forget the rates to beat (C)."))
-    if clear:
+    if im.button(tr("Clear") + "  [C]##align_clear"):
         model.clear_alignment_pins()
+    im.set_item_tooltip(tr("Forget the pinned means (C)."))
     im.same_line()
     if im.button((tr("Log") if model.alignment_log else tr("Lin")) + "  [L]##align_log"):
         model.alignment_log = not model.alignment_log
@@ -256,11 +255,10 @@ def draw_alignment(app, model, box) -> None:
         else tr("No sound on this computer.")
     )
     im.same_line()
-    close = im.button(tr("Close") + "  [Esc]##align_close")
-    rects["align_close"] = im.get_item_rect()
-    im.set_item_tooltip(tr("Leave the alignment view (Esc)."))
-    if close:
+    if im.button(tr("Close") + "  [Esc]##align_close"):
         model.close_alignment()
+    im.set_item_tooltip(tr("Back to the Record window (Esc)."))
+    rects["align_close"] = im.get_item_rect()
 
     rates = model.alignment_rates()
     pinned = st["pinned"]
@@ -273,12 +271,11 @@ def draw_alignment(app, model, box) -> None:
         pin = pinned.get(name)
         im.push_font_scale(big)
         marker = "♪ " if name == chosen else "  "
-        picked = im.selectable(
+        if im.selectable(
             f"{marker}{name}##align_row_{name}", name == chosen, size=(200.0 * big / 2, 0)
-        )
-        im.set_item_tooltip(tr("Click: the sound follows this channel (marked ♪)."))
-        if picked:
+        ):
             model.alignment_sound_channel = name
+        im.set_item_tooltip(tr("The alignment sound follows this detector's rate."))
         im.same_line(spacing=12.0)
         im.text(f"{_rate(now):>12}")
         im.same_line(spacing=24.0)

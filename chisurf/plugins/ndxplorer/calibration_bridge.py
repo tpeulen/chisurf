@@ -26,6 +26,9 @@ from collections.abc import Sequence
 import numpy as np
 
 from chisurf.core.fluorescence.fret.calibration import CalibrationFit, CalibrationParameters
+from chisurf.core.support.i18n import tr
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "calibration_to_ndx_constants",
@@ -55,6 +58,54 @@ _NDX_FACTORS = (
     "phi_a",
     "phi_d",
 )
+
+
+def _failed(ndx, what: str, exc: Exception, problems: list | None = None) -> None:
+    """Report a step that failed: in the log, in the window's status line and in *problems*."""
+    text = f"{what}: {exc or type(exc).__name__}"
+    logger.warning("%s", text, exc_info=exc)
+    if problems is not None:
+        problems.append(text)
+    show_status = getattr(getattr(ndx, "app", None), "show_status", None)
+    if callable(show_status):
+        show_status(text)
+
+
+def _remember_constants(ndx, editor, problems: list | None = None) -> None:
+    """Tell the window that the constants in its parameter table are the applied ones."""
+    try:
+        ndx._prev_constants = dict(editor.dict)
+    except Exception as exc:
+        _failed(ndx, tr("The parameter table could not be read back"), exc, problems)
+
+
+def _recompute(ndx, problems: list | None = None) -> None:
+    """Compute the window's derived columns with its constants."""
+    data_source = getattr(ndx, "data_source", None)
+    if data_source is None or not hasattr(data_source, "compute_columns"):
+        return
+    try:
+        data_source.compute_columns(
+            constants=getattr(ndx, "constants", None), equations=getattr(ndx, "equations", None)
+        )
+    except Exception as exc:
+        _failed(
+            ndx,
+            tr("The derived columns could not be computed; they still hold the earlier constants"),
+            exc,
+            problems,
+        )
+
+
+def _refresh(ndx, name: str, problems: list | None = None) -> None:
+    """Call the window's *name* (``update_plots``, ...) when it has one."""
+    method = getattr(ndx, name, None)
+    if not callable(method):
+        return
+    try:
+        method()
+    except Exception as exc:
+        _failed(ndx, tr("The ndX window could not be updated"), exc, problems)
 
 
 def calibration_to_ndx_constants(calibration) -> dict:
@@ -151,8 +202,8 @@ def find_ndx_windows() -> list:
                     src = ChiSurfNdxSource(app)
                     app._chisurf_native_source = src
                 found.append(src)
-        except Exception:
-            pass
+        except Exception as exc:
+            _failed(None, tr("The open ndX windows could not be listed"), exc)
     return found
 
 
@@ -164,7 +215,8 @@ def _artifacts(measurement):
     """
     try:
         return list(reversed(list(measurement.artifacts())))
-    except Exception:
+    except Exception as exc:
+        _failed(None, tr("The contents of the measurement could not be listed"), exc)
         return []
 
 
@@ -235,7 +287,12 @@ def calibration_from_container(source) -> dict:
                     continue
                 try:
                     store = measurement.get_store(obj.uid)
-                except Exception:
+                except Exception as exc:
+                    _failed(
+                        None,
+                        tr("A stored calibration could not be read; an earlier one is used"),
+                        exc,
+                    )
                     continue
                 names = [store.column(i).name() for i in range(store.n_columns())]
                 # By the declared schema, not by guessing the headers: the same
@@ -258,8 +315,8 @@ def calibration_from_container(source) -> dict:
                     if finite.size:
                         factors[factor] = float(finite[0])
                 break
-    except Exception:
-        logging.debug("could not read a calibration from %s", path, exc_info=True)
+    except Exception as exc:
+        _failed(None, tr("The stored calibration could not be read"), exc)
         return {}
     return factors
 
@@ -362,33 +419,19 @@ def restore_calibration_from_container(ndx, source=None) -> dict:
             merged.update(saved)
             ndx.constants = merged
         if editor is not None and callable(apply_values):
-            try:
-                ndx._prev_constants = dict(editor.dict)
-            except Exception:
-                pass
+            _remember_constants(ndx, editor)
         applied.update(saved)
-        data_source = getattr(ndx, "data_source", None)
-        if data_source is not None and hasattr(data_source, "compute_columns"):
-            try:
-                data_source.compute_columns(
-                    constants=ndx.constants, equations=getattr(ndx, "equations", None)
-                )
-            except Exception:
-                pass
+        _recompute(ndx)
         for refresh in ("update_plots", "refresh_column_selectors"):
-            method = getattr(ndx, refresh, None)
-            if callable(method):
-                try:
-                    method()
-                except Exception:
-                    pass
+            _refresh(ndx, refresh)
     seen[key] = stored
     try:
         ndx._restored_parameters = seen
-    except Exception:
-        pass
+    except Exception as exc:
+        # the next visit applies the stored parameters again, over what was tuned since
+        _failed(ndx, tr("The window cannot remember which parameters were restored"), exc)
 
-    logging.info(
+    logger.info(
         "restored from %s: %s",
         pathlib.Path(str(source)).name,
         ", ".join(
@@ -418,7 +461,13 @@ def _vector_values(editor, vectors) -> dict:
 
 
 def _push_constants(
-    ndx, mapping: dict, *, recompute: bool = True, vectors: dict | None = None, result=None
+    ndx,
+    mapping: dict,
+    *,
+    recompute: bool = True,
+    vectors: dict | None = None,
+    result=None,
+    problems: list | None = None,
 ) -> dict:
     """Write ndX constants into a window: its parameter table, then its mapping.
 
@@ -433,7 +482,8 @@ def _push_constants(
     scalars through the same table, as the emtk app applies them. A calibration
     *result*, when given, first turns a stale vector of a factor it wrote as one
     value back into a scalar
-    (:func:`ndxplorer.core.constants_group.replace_shared_factors`).
+    (:func:`ndxplorer.core.constants_group.replace_shared_factors`). What the window
+    could not do is reported (:func:`_failed`) and appended to *problems*.
     """
     editor = getattr(ndx, "parameter_control", None)
     replace = getattr(editor, "replace_shared_factors", None)
@@ -456,25 +506,10 @@ def _push_constants(
         constants.update(mapping)
         ndx.constants = constants
     if editor is not None and callable(apply_values):
-        try:
-            ndx._prev_constants = dict(editor.dict)
-        except Exception:
-            pass
+        _remember_constants(ndx, editor, problems)
     if recompute:
-        data_source = getattr(ndx, "data_source", None)
-        if data_source is not None and hasattr(data_source, "compute_columns"):
-            try:
-                data_source.compute_columns(
-                    constants=ndx.constants, equations=getattr(ndx, "equations", None)
-                )
-            except Exception:
-                pass
-        update_plots = getattr(ndx, "update_plots", None)
-        if callable(update_plots):
-            try:
-                update_plots()
-            except Exception:
-                pass
+        _recompute(ndx, problems)
+        _refresh(ndx, "update_plots", problems)
     return mapping
 
 
@@ -496,7 +531,7 @@ def optimize_calibration_from_ndx(
     inject_columns: bool = True,
     species_factors: str = "auto",
     dimensions: Sequence[str] | None = None,
-    population_method: str = "gmm",
+    population_method: str = "hdbscan",
     recompute: bool = True,
     progress=None,
 ) -> dict:
@@ -516,9 +551,10 @@ def optimize_calibration_from_ndx(
     names the factors written (all by default), ``species_factors`` ("off",
     "auto", "on") whether the FRET populations get their own gamma,
     ``dimensions`` the gating dimensions (``[]``: the stoichiometry gating),
-    ``population_method`` how the populations are found ("likelihood" by default,
-    or "hdbscan" / "gmm"), ``recompute`` refreshes the window's derived columns
-    and plots.
+    ``population_method`` how the populations are found when a dimension besides S
+    is given ("hdbscan", the default, or "gmm"), ``recompute`` refreshes the
+    window's derived columns and plots. What the window could not do ends the
+    ``report`` as a ``!`` line.
 
     Returns
     -------
@@ -598,9 +634,17 @@ def optimize_calibration_from_ndx(
     if result.get("new_columns"):
         refresh_column_selectors(ndx)
     written = set(result["constants"])
+    problems: list = []
     applied = _push_constants(
-        ndx, result["constants"], recompute=recompute, vectors=result.get("vectors"), result=result
+        ndx,
+        result["constants"],
+        recompute=recompute,
+        vectors=result.get("vectors"),
+        result=result,
+        problems=problems,
     )
+    if problems:
+        result["report"] += "".join(f"\n  ! {problem}" for problem in problems)
     result["constants"] = {k: v for k, v in applied.items() if k in written}
     return result
 
@@ -610,8 +654,7 @@ def refresh_column_selectors(ndx) -> None:
 
     Writing a column into the data source does not tell the window about it,
     so an injected column would exist but be unplottable until the next reload.
-    Best-effort and silent: a window that does not expose the hook simply keeps
-    its current selectors.
+    A window that does not expose the hook simply keeps its current selectors.
 
     Parameters
     ----------
@@ -620,19 +663,9 @@ def refresh_column_selectors(ndx) -> None:
     """
     data_source = getattr(ndx, "data_source", None)
     for name in ("update_parameter_names", "refresh_axis_comboboxes_preserving_selection"):
-        hook = getattr(ndx, name, None)
-        if callable(hook):
-            try:
-                hook()
-            except Exception:
-                pass
+        _refresh(ndx, name)
     # Some builds cache the names on the data source itself.
-    refresh = getattr(data_source, "update_parameter_names", None)
-    if callable(refresh):
-        try:
-            refresh()
-        except Exception:
-            pass
+    _refresh(data_source, "update_parameter_names")
 
 
 def ndx_columns(data_source) -> dict:
@@ -774,20 +807,8 @@ def push_unmixed_columns_to_ndx(
 
     refresh_column_selectors(ndx)
     if recompute:
-        if data_source is not None and hasattr(data_source, "compute_columns"):
-            try:
-                data_source.compute_columns(
-                    constants=getattr(ndx, "constants", None),
-                    equations=getattr(ndx, "equations", None),
-                )
-            except Exception:
-                pass
-        update = getattr(ndx, "update_plots", None)
-        if callable(update):
-            try:
-                update()
-            except Exception:
-                pass
+        _recompute(ndx)
+        _refresh(ndx, "update_plots")
 
     return injected
 

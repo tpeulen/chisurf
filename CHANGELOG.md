@@ -156,6 +156,42 @@ Corrected calculations. A result computed before differs by the amount given.
 
 ### Fixed
 
+- **Analyses in a `.pto` file were lost in three cases.** Converting a recording a second time
+  emptied its container; now it is kept when the photons are the same, and otherwise moved aside as
+  `<name>.stale-<time>.pto`. Importing a folder of burst files, and exporting tables with their
+  measurement, removed the container `<first raw file>.pto` from the output folder if there was one.
+
+- ndX calibration from ChiSurf: when the window cannot compute its columns or update its plots with
+  the new constants, or a stored calibration cannot be read, the log, the status line and the
+  calibration report say so; it was silent. The population finder is HDBSCAN by default, as in ndX.
+  (`plugins/ndxplorer/calibration_bridge.py`)
+
+- The buttons, messages and tooltips of the laser window, the laser cards, the live-acquisition
+  calibration table, the drop dialog and the table viewer that were English in every language are
+  translated (German, French), and every control has a tooltip. The Record window, and labels the
+  laser window draws through its own helpers, are still partly English. Record: *Embed* stores the
+  photons in `.cs.pto`, not `.cs.ptu`, as its help said.
+
+- A repeated analysis of the same bursts (SVA, BVA, 2CDE, ...) with other settings is read as its
+  newest result everywhere: the burst table joined the oldest one while the burst cleanup read the
+  newest. Going back to earlier settings rewrites that result and makes it the newest again; what
+  was derived from it keeps its parent. A result that a gap in the container would take in front
+  of an earlier one of the same name is written behind it; the same holds for pictures, summaries
+  and the description of the sample. (`core/formats/pto.py`; the join is ndXplorer's
+  `io/pto_reader.py`)
+
+- **A replayed burst selection repeats the search that ran.** The MMFDB record of a burst selection
+  held the numbers of the count-rate search but not which search ran, so a replay always ran the
+  count-rate search: with the sliding window, max-tree or any other search it gave other bursts than
+  the run it repeats. Every record of a burst search (the measurement's `.pto`, the `Info` file of a
+  legacy folder, MMFDB, the result returned to the CLI, RPC and Python) now names the search and
+  holds all of its settings, defaults written out, and the windows and detectors; replay,
+  `reproduce_burst_search` and what-if replays read them. An older record without a search is
+  replayed as the count-rate search with the settings of that time, and the log says so; if its
+  metadata name the search, that one runs. The assistant's burst analysis and the live acquisition
+  record their search the same way. The container's operation also names the algorithm, which was
+  always empty. (`burst_selection/api/record.py`)
+
 - Saving a detector or FCS setup waits while another ChiSurf process writes to the same database;
   the save was lost with "database is locked".
 

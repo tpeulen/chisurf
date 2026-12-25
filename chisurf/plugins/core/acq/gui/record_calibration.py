@@ -1024,11 +1024,10 @@ class ReferenceWizard:
                 im.text_colored(_AMBER, "▲ " + tr("Not done — fix the sample and measure again"))
             im.text_wrapped(flow.get("message", ""))
             if not flow.get("ok"):
-                again = im.button(tr("Measure again") + "##ref_flow_again", role="primary")
-                self.form.rects["ref_flow_again"] = im.get_item_rect()
-                im.set_item_tooltip(tr("Repeat this reference measurement."))
-                if again:
+                if im.button(tr("Measure again") + "##ref_flow_again", role="primary"):
                     self.model.ref_flow_again()
+                im.set_item_tooltip(tr("Back to the preparation of this reference measurement."))
+                self.form.rects["ref_flow_again"] = im.get_item_rect()
         for text, met in watch.lines() if watch else []:
             if met:
                 im.text_colored(_GREEN, "✓ " + text)

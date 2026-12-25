@@ -8,8 +8,7 @@ from typing import Any
 class IRFEstimationSettings:
     """Settings for IRF estimation."""
 
-    window_length: int = 11
-    polyorder: int = 3
+    max_lifetimes: int = 3
     rl_iterations: int = 500
     regularization: int = 3
     manual_background: float = 0.0
@@ -19,7 +18,12 @@ class IRFEstimationSettings:
 
 @dataclass
 class IRFEstimationResult:
-    """Result of an IRF estimation run."""
+    """Result of an IRF estimation run.
+
+    ``lifetime_ns`` is the decay's lifetime or, with several, their mean weighted by
+    ``fractions`` (the amplitudes at the pulse, summing to one). ``model`` is the IRF convolved
+    with the decay plus the background, in counts; ``None`` where no data were used.
+    """
 
     irf: list[float]
     params: dict[str, Any]
@@ -29,6 +33,10 @@ class IRFEstimationResult:
     decay_rate_ns: float
     amplitude: float
     offset: float
+    lifetimes_ns: list[float] = field(default_factory=list)
+    fractions: list[float] = field(default_factory=list)
+    model: list[float | None] = field(default_factory=list)
+    chi2r: float = float("nan")
 
 
 @dataclass

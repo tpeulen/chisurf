@@ -259,9 +259,9 @@ for as long as the burst lasts, so its background photons in a detector are
 `Bg_<detector>` × `Duration (ms)` (kHz × ms = photons) — the burst's duration,
 the window every detector's photons of the burst were counted in (a detector's
 own `Duration (<det>) (ms)` is the span between its first and last photon: 0 for
-one photon, −1 for none, not a time a background accumulates over). Every
-equation that corrects for background takes it off the burst's **photon
-counts**, and E, S and the proximity ratio are ratios of counts:
+one photon, −1 for none, not a time a background accumulates over). The
+background is taken off the burst's **photon counts**, and E, S and the
+proximity ratio are ratios of counts:
 
 $$F_D = N_{G|G} - \mathrm{Bg}_{G|G}\,T,\quad
 F_A = N_{R|G} - \mathrm{Bg}_{R|G}\,T - \alpha F_D - \delta F_{AA},\quad
@@ -270,10 +270,12 @@ F_{AA} = N_{R|R} - \mathrm{Bg}_{R|R}\,T$$
 In the Parameters tab the leakage $\alpha$ is the constant `alpha`, and the direct excitation $\delta$ is the constant
 `beta`. Do not enter the excitation-flux ratio $\beta$ of {doc}`41_accurate_fret` there; ndX's `r` is its inverse.
 
-(`Fg`, `Fr`, `Fy(PIE)` and their PIE/ALEX forms; the ALEX forms take the
-burst's `Tau` in seconds, × 10³). Ratios of the per-detector **count rates**
+The window's `Fg`, `Fr` and `Fy` are these three divided by the burst's
+duration $T$, in kHz; the duration cancels in the ratios. Values are not cut at
+0; a settings folder saved before 25 Dec 2026 takes the shipped definitions on
+loading. Ratios of the per-detector **count rates**
 are not ratios of counts: each rate is divided by its own detector's photon
-span. On simulated bursts with a known background (E = 0.30, S = 0.50,
+span. A table without photon numbers has nothing else and uses them. On simulated bursts with a known background (E = 0.30, S = 0.50,
 `test_background_rates.py`) the shipped equations give E 0.300 / S 0.500; the
 earlier rate-minus-placeholder form (`Bg` 1.2, `Br` 0.6 kHz) gave E 0.32 /
 S 0.53, and even with the true rates the rate ratios gave E 0.31.
@@ -295,7 +297,7 @@ run's bursts, the tooltip naming the run and the 2410 s of background it kept.
 ```
 
 A settings folder written before these definitions (`~/.ndxplorer` from an
-older ndX) takes the shipped definitions of ndX's equations on load, and its
+ndX before 25 Dec 2026) takes the shipped definitions of ndX's equations on load, and its
 retired constants (`Bg`, `Br`, `By`, `B_<detector>`, `n_bg`, `g_bg`, `s_bg`)
 are dropped; the user's own equations and values stay.
 

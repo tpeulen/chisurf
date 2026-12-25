@@ -15,6 +15,8 @@ import pathlib
 from collections.abc import Callable
 from typing import Any
 
+from emtk.i18n import tr
+
 MEMORY_FILE = "formats_reader_memory.json"
 _VALUE_TYPES = {"value", "choice", "toggle", "slider", "combo", "radio", "spin"}
 
@@ -321,7 +323,6 @@ class DropSettings:
             return
         from emtk import im, im_core
         from emtk.dialog_window import DialogWindow
-        from emtk.i18n import tr
         from emtk.keys import KEY_ENTER, KEY_RETURN
         from emtk.view_form import FormState, draw_form
 
@@ -343,13 +344,13 @@ class DropSettings:
         im.separator()
         chosen = None
         for key, label, tip in (
-            ("load", tr("Load"), tr("Read the file with these settings.")),
-            ("skip", tr("Skip"), tr("Leave this file out and go on with the next one.")),
-            ("skip_all", tr("Skip all"), tr("Leave out this file and all that wait behind it.")),
+            ("load", tr("Load"), tr("Read the file with these settings (Enter).")),
+            ("skip", tr("Skip"), tr("Leave this file out and go to the next one.")),
+            ("skip_all", tr("Skip all"), tr("Leave out this file and all that are waiting.")),
             (
                 "channels",
                 tr("Setup channels…"),
-                tr("Assign the file's curves to the detectors of a setup instead."),
+                tr("Import the curves by the setup channel each was recorded on."),
             ),
         ):
             if key == "channels" and not callable(self.map_channels):

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import re
 from dataclasses import dataclass, field
@@ -19,6 +20,7 @@ from chisurf.core.datastore import write_csv_table
 
 from .contract import CONTRACT_VERSION
 from .models import AnalysisRequest, AnalysisResult
+from .record import recorded_settings, search_name
 from .serialization import to_jsonable
 
 if TYPE_CHECKING:
@@ -444,7 +446,9 @@ class BurstMMFDBPipeline:
 
 
 def extract_burst_parameters(request: AnalysisRequest) -> dict[str, Any]:
-    """Extract scalar burst parameters for ``mmfdb_parameter`` rows.
+    """Extract the burst parameters for ``mmfdb_parameter`` rows.
+
+    :func:`.transformer.settings_from_parameters` is the inverse.
 
     Parameters
     ----------
@@ -454,7 +458,7 @@ def extract_burst_parameters(request: AnalysisRequest) -> dict[str, Any]:
     Returns
     -------
     dict
-        Scalar parameter names and numeric values.
+        The search and all of its settings, and the scalar ones as numbers of their own.
 
     """
     photon_filter = request.settings.photon_filter
@@ -462,7 +466,21 @@ def extract_burst_parameters(request: AnalysisRequest) -> dict[str, Any]:
     count_rate = photon_filter.count_rate_filter
     delta = photon_filter.delta_macro_time_filter
     gmm = request.settings.gmm
+    recorded = recorded_settings(request.settings)
     params: dict[str, Any] = {
+        "search": search_name(photon_filter),
+        # Everything the run depends on: a replay reads this, and lays the scalar parameters
+        # below over it (they are what a "what if" replay overrides).
+        "search_settings": json.dumps(
+            {
+                **{key: recorded[key] for key in ("photon_filter", "burst_detection", "gmm")},
+                "filetype": request.filetype,
+                "windows": to_jsonable(request.windows),
+                "detectors": to_jsonable(request.detectors),
+            },
+            sort_keys=True,
+            default=str,
+        ),
         "min_photons": burst_detection.min_photons,
         "photon_window": burst_detection.photon_window,
         "time_window": burst_detection.time_window,
@@ -515,15 +533,16 @@ def build_burst_metadata(
 
     """
     rows = _rows_for_input(result, input_path)
+    recorded = recorded_settings(request.settings)
     metadata = {
         "plugin": "burst_selection",
         "contract_version": CONTRACT_VERSION,
         "input_file": _normalize_path(input_path),
         "output_role": "burst_table",
         "n_bursts": len(rows),
-        "photon_filter": to_jsonable(request.settings.photon_filter),
-        "burst_detection": to_jsonable(request.settings.burst_detection),
-        "gmm": to_jsonable(request.settings.gmm),
+        "photon_filter": recorded["photon_filter"],
+        "burst_detection": recorded["burst_detection"],
+        "gmm": recorded["gmm"],
         "windows": to_jsonable(request.windows),
         "detectors": to_jsonable(request.detectors),
         "selected_setup": request.selected_setup,

@@ -258,7 +258,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Duration (s) | `duration_s` | float |  | 0.0 … 86400.0 (step 10.0) | The run's length with Stop after ticked (s); 0 with the tick means no limit. Without the tick nothing stops the run but your Stop. |
 | Integration time (s) | `test_window_s` | float |  | 0.0 … 3600.0 (step 0.5) | Test mode (user mode Test, for setting up the instrument; nothing is written): the decays show the photons of the last this many seconds, as SymPhoTime's test integration time; 0 shows the whole test run. A device setting edited during a test run (a threshold, an edge, a channel offset, the binning) restarts the run with it at once. |
 | Name | `run_name` | str |  |  | The recording's name: its file in the project's recordings folder and its row in Datasets. |
-| Store photons | `recording_store` | choice |  | choices: `store_options` | Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.ptu when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk. |
+| Store photons | `recording_store` | choice |  | choices: `store_options` | Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.pto when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk. |
 
 ### Session
 
