@@ -56,8 +56,9 @@ lines: the background. The corrected anisotropy of the fast dye lies on zero in 
 
 Then check the table *Reference parameters*. Double-click to edit the rotation time
 **rho**, the lifetime **tau** and **r0** of each reference; **Tail match** marks the one used
-for $G$. Always enter the lifetime of the slow reference: the value the tool estimates from the
-decay includes the delay of the pulse and is too long. In *Instrumental parameters* set **dt**, the width of a channel in ns.
+for $G$. Enter the lifetime of the slow reference when it is known. Otherwise the tool estimates it
+from the mean time after the maximum of the decay, corrected for the end of the window: 3.96 ns for
+4 ns in the example. That is right for one lifetime only. In *Instrumental parameters* set **dt**, the width of a channel in ns.
 
 ## 2. Match the tails
 
@@ -82,10 +83,11 @@ applied. To use your own, type them and tick **Fixed**; type 0 for an objective 
 aperture.
 
 ```{warning}
-The example solves $l_1$ and $l_2$ separately from several slow references. That does not work
-well: twelve repeats gave $l_1$ = 0.037 ± 0.008 and $l_2$ = 0.036 ± 0.005, simulated were 0.020
-and 0.045. The errors in the table are far too small. One common value is determined much better: 0.034, where the
-true mean is 0.033.
+The example solves $l_1$ and $l_2$ separately from three slow references. That does not work
+well: the table shows $l_1$ = 0.026 ± 0.028 and $l_2$ = 0.038 ± 0.012, simulated were 0.020
+and 0.045. One common value is determined much better: 0.034 ± 0.002, where the true mean is 0.033.
+When a separate solution falls outside 0 to 0.5, the common value is used. The errors include the counts
+and the error of $G$, not those of the lifetimes, rotation times and $r_0$ you enter.
 ```
 
 ## 4. Apply it to samples

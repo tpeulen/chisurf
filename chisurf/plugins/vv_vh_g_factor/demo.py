@@ -3,10 +3,10 @@
 ``make_demo(folder)`` writes four stacked VV/VH files (:func:`chisurf.plugins.core.formats.write_vv_vh`, ``dt`` in the
 header): ``gfactor_fast.dat`` (a dye that depolarises within the pulse, rho 0.2 ns), ``gfactor_slow.dat``
 (a slow protein, rho 16 ns) and two batch decays (rho 8 ns and 30 ns). Every decay has one lifetime of
-4 ns convolved with a Gaussian pulse at 5 ns, r0 0.38, no polarisation mixing (l1 = l2 = 0), a constant
+4 ns convolved with a Gaussian pulse at 5 ns, r0 0.38, polarisation mixing l1 = 0.020 and l2 = 0.045, a constant
 background of 3 counts per bin in each channel, the VH channel detected with ``1 / G`` the efficiency of
 VV, and Poisson noise. The answer is therefore known: tail matching on the fast reference must return
-``G`` (1.2) and the slow reference a mixing estimate near zero. Nothing here is a measurement.
+``G`` (1.2) and the slow references a common mixing factor near 0.033. Nothing here is a measurement.
 """
 
 from __future__ import annotations

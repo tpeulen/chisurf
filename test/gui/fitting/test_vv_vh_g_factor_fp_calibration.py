@@ -40,10 +40,17 @@ def test_solve_linked_l_from_steady_state_recovers_reference() -> None:
     assert l_est == pytest.approx(l_ref, rel=1e-12, abs=1e-12)
 
 
-def test_estimate_lifetime_first_moment_returns_weighted_mean() -> None:
-    t = [0.0, 1.0, 2.0, 3.0]
-    i = [0.0, 2.0, 2.0, 0.0]
+@pytest.mark.parametrize("window_ns", [12.5, 25.0, 50.0])
+def test_the_lifetime_estimate_leaves_out_the_pulse_delay_and_the_window_end(window_ns) -> None:
+    """4 ns behind a pulse at 5 ns; the mean over the whole window gave 8.85 ns."""
+    dt = 0.05
+    t = np.arange(round(window_ns / dt)) * dt
+    pulse = np.exp(-0.5 * ((t - 5.0) / 0.1) ** 2)
+    decay = np.convolve(pulse, np.exp(-t / 4.0))[: t.size]
 
-    tau = estimate_lifetime_first_moment(np.array(t), np.array(i))
+    assert estimate_lifetime_first_moment(t, decay) == pytest.approx(4.0, rel=0.02)
 
-    assert tau == pytest.approx(0.5, rel=1e-12, abs=1e-12)
+
+def test_a_signal_that_does_not_decay_has_no_lifetime() -> None:
+    assert np.isnan(estimate_lifetime_first_moment(np.arange(50.0), np.full(50, 3.0)))
+    assert np.isnan(estimate_lifetime_first_moment(np.arange(50.0), np.zeros(50)))

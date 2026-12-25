@@ -58,6 +58,12 @@ Corrected calculations. A result computed before differs by the amount given.
   4 % occupancy the bound is 25 times higher (7 instead of 0.25 1/s in the DNA example).
 - **H2MM example generator.** The file carries its clock (1 µs per tick), so rates are in
   1/s and dwell times in ms; they were per tick.
+- **VV/VH G-factor calculator.** The errors of l1 and l2 come from the counts and the error of
+  G; they were the scatter between the references, for the example 0.001 instead of 0.028 (l1)
+  and 0.012 (l2), or 0.002 for a common value. The automatic lifetime of the slow reference is
+  counted from the maximum of the decay and corrected for the end of the window: 3.96 instead of
+  8.85 ns for 4 ns. With ρ = 16 ns that moves the expected anisotropy from 0.245 to 0.304, and
+  l1 = l2 with it. **Load example** keeps all three slow references.
 
 ### Added
 
