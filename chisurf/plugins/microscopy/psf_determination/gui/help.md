@@ -21,11 +21,12 @@ widths in nanometres.
 
 * **The x, y and z profile tabs**: the data points should follow the red Gaussian. A flat top or a shoulder means a
   bead cluster, a saturated bead or a bead that is not sub-resolution.
-* **The axial ratio** sigma-z over sigma-xy is a property of the objective and the medium (about 3 to 5 for a
-  high-NA oil objective). A ratio far from that means a wrong z step, or a refractive-index mismatch that stretches z.
+* **The axial ratio** sigma-z over sigma-xy is a property of the objective and the medium (about 2.5 to 3 for a
+  high-NA oil or water objective, larger at low NA; the generated example has 5). A ratio far from that means a wrong z step, or a refractive-index mismatch that stretches z.
 * **The spread over beads**: Fit all gives one value per bead; the scatter is the honest error of the PSF width.
   A single bead is an anecdote.
-* **Bead size**: a 100 nm bead widens a 200 nm PSF noticeably; the fitted width is the convolution of both.
+* **Bead size**: the fitted width is the convolution of bead and PSF. A 100 nm bead widens a 200 nm PSF by about 3 %,
+  a 200 nm bead by about 13 %.
 
 ## Settings
 

@@ -40,7 +40,7 @@
               "n_col": 1,
               "sections": [
                 {"type": "toggle", "attr": "auto_background", "label": "Auto background",
-                 "description": "Estimate each channel's background as a low intensity quantile of that channel and subtract it. Background offsets bias Pearson and, much more strongly, Manders' overlap coefficient, so subtracting them is not optional for comparable numbers."},
+                 "description": "Estimate each channel's background as a low intensity quantile of that channel and subtract it. A constant offset does not change Pearson over all pixels, but it changes Manders' overlap coefficient and, through the thresholds, M1 and M2: subtract it before comparing numbers."},
                 {"type": "value", "attr": "background_quantile", "label": "Quantile", "kind": "float", "minimum": 0.0, "maximum": 0.5, "step": 0.01, "decimals": 3,
                  "description": "Quantile used by the automatic background estimate. 0.05 (the lower 5 %) is the conventional choice: low enough to sit in dark/out-of-cell pixels, high enough not to be a single outlier."},
                 {"type": "value", "attr": "background_a", "label": "Background A", "kind": "float", "decimals": 4,

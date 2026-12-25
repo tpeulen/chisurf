@@ -101,8 +101,8 @@ here has an ALEX-only format.
 run and pool by hand.
 
 That matters in practice: an analysis started in this window can be continued in
-**Burst Analysis** — which additionally offers 2CDE, burst-wise lifetime fits,
-H2MM segmentation and burst fusion — and brought back, with no conversion.
+**Burst Analysis** — which additionally offers burst-wise lifetime fits (PIE data
+only) and H2MM segmentation — and brought back, with no conversion.
 
 ## The three things worth doing carefully
 

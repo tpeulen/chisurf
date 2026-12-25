@@ -3,8 +3,10 @@
 Number & Brightness (N&B) measures, pixel by pixel, **how many molecules** are in
 the observation volume and **how bright each one is**, from the frame-to-frame
 fluctuations of an image stack (Digman et al. 2008). It needs many frames of the
-same field, recorded fast enough that molecules move between frames and slow
-enough that they do not move within one pixel dwell.
+same field. The pixel dwell must be short compared with the time a molecule stays
+in the focus, so that the fluctuation is not averaged out within one dwell. The
+frame time must be long compared with it, so that the molecules have exchanged when
+the same pixel is measured again.
 
 ## What is computed
 

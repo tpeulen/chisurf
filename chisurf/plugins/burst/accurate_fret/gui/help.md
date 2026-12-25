@@ -9,7 +9,7 @@ the efficiency means anything outside your own setup:
 | leakage | α | donor emission detected on R|G |
 | direct excitation | δ | acceptor excited by the donor laser |
 | detection | γ | different detection efficiency **and** quantum yield of the two dyes |
-| excitation flux | β | different green/red excitation power (stoichiometry only) |
+| excitation | β | different excitation rates of the two dyes, acceptor over donor: laser intensities **and** absorption cross-sections, β = (σ_A\|R/σ_D\|G)·(I_Aex/I_Dex) (stoichiometry only) |
 
 With them the accurate efficiency and stoichiometry are
 
@@ -63,10 +63,10 @@ the two numbers in the report is the cheapest consistency check there is.
 
 The *static* line is where a structurally homogeneous population must lie: every
 molecule at the same mean distance, blurred only by the dye linkers. It is not
-the straight `E = 1 − τ/τ_D(0)` diagonal — averaging over the linker
-distribution makes the efficiency (which follows the species-averaged lifetime)
-drop faster than the measured fluorescence-averaged lifetime, and the line bends
-upwards. The *dynamic* line connects two limiting distances the molecule
+the straight `E = 1 − τ/τ_D(0)` diagonal: averaging over the linker
+distribution lowers the species-averaged lifetime, which sets the efficiency,
+more than the measured fluorescence-averaged lifetime. *E* is therefore higher
+than the diagonal, and the line bends upwards. The *dynamic* line connects two limiting distances the molecule
 interconverts between during the burst.
 
 Read the E–lifetime plot like this:
@@ -85,7 +85,10 @@ offset.
 * **τ_D(0)** — measure it on a donor-only sample. It anchors the line at
   `E = 0`; an error here tilts the entire lifetime-based calibration.
 * **Linker width** — sets the curvature of the static line. 6 Å is typical.
-* **R0** — affects only the distance, never the efficiency.
+* **R0** — converts *E* into a distance. It does not enter the intensity-based *E*,
+  but together with the linker width (in Å) it shapes the static FRET line, and
+  through the line it enters the lifetime-route γ: 70 Å instead of 52 Å changes that γ
+  by about 10 % at τ = 2 ns and 23 % at 1 ns (τ_D(0) = 4 ns, 6 Å linker width).
 * **Background** — `Bg_G|G`, `Bg_R|G`, `Bg_R|R`: the rate (kHz) of each detector, taken off
   every burst as rate × its duration *T*. Burst Analysis fills them with the background it
   estimated for the measurement. Uncorrected background biases the low-efficiency

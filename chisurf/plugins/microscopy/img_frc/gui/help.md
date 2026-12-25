@@ -39,9 +39,9 @@ resolution at all; correlating it with a smoothed copy measures the smoothing.
 * Without a **pixel size** the answer is in pixels. The conversion is linear, so
   an uncertain pixel size makes an equally uncertain resolution.
 * **No crossing** is a real answer, not an error. Either the halves agree at
-  every frequency the sampling can show — the image is oversampled relative to
-  its resolution — or they agree nowhere, which means too few photons or a split
-  whose halves were not independent.
+  every frequency the sampling can show — the image is undersampled relative to
+  its resolution, and finer pixels are needed to see the limit — or they agree
+  nowhere, which means too few photons or a split whose halves were not independent.
 * The resolution is a property of *this acquisition*, not of the microscope.
   More frames, a brighter label or a longer dwell all move it.
 

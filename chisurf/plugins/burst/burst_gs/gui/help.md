@@ -61,10 +61,12 @@ and the one a correlation measurement would report.
 a little better, because it always has more parameters.
 
 **Cross-check with H2MM.** Fits the same photons with the discrete-time H2MM
-engine. The two share no code and parameterise time differently — H2MM fits a
-per-tick transition *probability*, this fits a *rate* — so agreement is real
-evidence. Disagreement beyond a few per cent is worth chasing before believing
-either.
+engine. The two share no code, but they maximise the same likelihood: H2MM fits a
+per-tick transition *probability* and this tool a *rate*, with
+A = exp(K · tick). Agreement shows that the fit converged and the clock tick is
+right. It does not test what both assume: no background, equal brightness of the
+states, exponential dwell times. Disagreement beyond a few per cent points to a
+fit that did not converge or a wrong tick.
 
 ## The transition-time scan
 

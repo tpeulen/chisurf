@@ -29,9 +29,11 @@ when:
   factor this tool reports.
 * **Diffusion time inflated.** A wider emission profile takes longer to cross,
   so apparent `τ_D` rises with power while `D` has not changed.
-* **Extra relaxation terms.** Dark-state cycling adds bunching at the lags of
-  those states' lifetimes — microseconds for a triplet, milliseconds for a
-  cyanine isomer, which lands right on top of diffusion.
+* **Extra relaxation terms.** Dark-state cycling adds bunching at the relaxation
+  time 1/(k_on + k_off) of the dark state. It is shorter than the lifetime of the
+  state and becomes shorter with power: microseconds for a triplet, and also for a
+  cyanine isomer, because the excitation light drives both the isomerisation and
+  the way back {cite}`widengren2000`.
 
 ---
 
@@ -39,16 +41,22 @@ when:
 
 Nothing here is specific to triplets. A scheme is three arrays:
 
-* **K_dark[to, from]** — every power-independent rate: fluorescence decay,
+* **K_dark** — every power-independent rate: fluorescence decay,
   intersystem crossing, isomerisation, thermal recovery, energy transfer.
-* **K_exc[to, from]** — relative excitation cross-sections, multiplied by the
+* **K_exc** — relative excitation cross-sections, multiplied by the
   local excitation rate.
 * **Q** — the relative brightness of each state.
 
 Two states (ground + excited) is the minimum and six the maximum; a new scheme
 starts as the three-state singlet/triplet case because that is what most dyes
-do — a default, not an assumption. Diagonals are derived from the column sums and
-stay read-only, so what you type is always a valid master-equation generator.
+do — a default, not an assumption. In the two tables the row is the state a
+transition starts from and the column the state it ends in; the diagonal is derived
+from the other rates and stays read-only, so what you type is always a valid
+master-equation generator.
+
+The *Cyanine 5* preset has an isomer that returns only thermally, in about 1 ms, and
+no light-driven return. To model a cyanine at FCS powers, add the rate from the
+isomer to the ground state in *K_exc*.
 
 **A state that cannot absorb a photon must have Q = 0.** A ground state with
 `Q > 0` would emit outside the focus, and the effective volume would then be set
@@ -62,7 +70,7 @@ calculator warns when a scheme does this.
 | Field | Meaning |
 | --- | --- |
 | **Excitation λ** | Laser wavelength (nm). Sets the photon energy — the same power delivers 33 % more photons at 650 nm than at 488 nm. |
-| **Dye (MMFDB)** | Type-to-search over ~700 entries, matching any part of the name. Reads ε **at the excitation wavelength** off the stored absorption spectrum. |
+| **Dye (MMFDB)** | Type-to-search over the dyes of the repository that have an absorption spectrum, matching any part of the name. A dye that is not listed needs ε typed by hand. Reads ε **at the excitation wavelength** off the stored absorption spectrum. |
 | **Laser Power** | Total average power at the objective back aperture (mW). Type a value, use the arrows, or drag the **logarithmic** *Power (log)* slider below it to watch the curve respond; results are cached, so revisiting a power is instant. |
 | **w_r, w_z** | 1/e² beam waists (nm) — calibration, from a dye standard at low power. |
 | **D** | Diffusion coefficient (µm²/s). |
@@ -114,10 +122,13 @@ frames all of it again.
    series extrapolated to zero, not from a correction. This tool tells you how
    far from zero you are.
 2. **Calibrate at low power.** Fit `w_r` from a standard (Rhodamine 6G,
-   D ≈ 400 µm²/s at 25 °C) below 0.1 mW, then fix it.
-3. **Watch the dark-state timescale.** A microsecond triplet is separable from
-   millisecond diffusion; a millisecond isomer is not, and will be absorbed into
-   your diffusion term if you do not model it.
+   D ≈ 400 µm²/s at 25 °C) at a few microwatts, or extrapolate a power series to
+   zero, then fix it. At 0.1 mW with 488 nm the volume of Rhodamine 6G is already
+   20 % too large, more when the dye is excited at its maximum.
+3. **Watch the dark-state timescale.** A dark state that relaxes in microseconds is
+   separable from millisecond diffusion. One that relaxes as slowly as the molecule
+   diffuses is not, and will be absorbed into your diffusion term if you do not model
+   it.
 4. **Fitting?** The same physics is the `FCS (kinetics)` model. Use *Full* mode
    when the amplitude matters — *Fast* mode omits the volume expansion.
 5. **Session persistence.** **Save session** (and closing the window) writes

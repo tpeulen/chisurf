@@ -152,7 +152,7 @@ spread of `Rapp`.
 
 ## 4. Into the distance
 
-`R_app / R_DA = (kappa^2 / kappa^2_assumed)^(1/6)`, and the sixth root is the
+`R_DA / R_app = (kappa^2 / kappa^2_assumed)^(1/6)`, and the sixth root is the
 saving grace: even a factor-of-two error in kappa^2 moves the distance by only
 12 %. Report it as a range:
 

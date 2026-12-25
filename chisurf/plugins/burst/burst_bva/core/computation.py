@@ -275,7 +275,11 @@ def compute_bva(
         store_from_arrays({c["column"]: result.source(c["source"]) for c in declared})
     )
     try:
-        out.bva_diagnostics = result.parameters
+        photons = result.mean_slice_photons[np.isfinite(result.mean_slice_photons)]
+        out.bva_diagnostics = {
+            **result.parameters,
+            "median_slice_photons": float(np.median(photons)) if photons.size else float("nan"),
+        }
     except AttributeError:  # a store type without instance attributes
         pass
     if progress_window:

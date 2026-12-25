@@ -25,7 +25,8 @@ an interior density expressed through modified Bessel functions:
     a = k1 T = K (1 - p1),   b = k2 T = K p1,
 
 with steady-state occupancy ``p1`` of state 1 and a single dimensionless
-exchange parameter ``K = (k1 + k2) T`` (mean number of transitions per window).
+exchange parameter ``K = (k1 + k2) T``, the window in units of the relaxation time
+``1 / (k1 + k2)``. The mean number of transitions per window is ``2 p1 (1 - p1) K``.
 
 Rate, not shape parameter
 -------------------------
@@ -187,8 +188,8 @@ def two_state_occupation_quadrature(p1: float, k_ex: float, n_nodes: int = 1024)
     p1 : float
         Steady-state occupancy of state 1.
     k_ex : float
-        Dimensionless exchange rate ``(k1 + k2) * T``, i.e. the mean number of
-        transitions per observation window. Zero is the static limit.
+        Dimensionless exchange rate ``(k1 + k2) * T``, the observation window in
+        units of the relaxation time. Zero is the static limit.
     n_nodes : int
         Grid size of the Fourier inversion. The error in ``E[f]`` falls as
         ``1/n_nodes``; the default is accurate to ~2e-4 at strong exchange.

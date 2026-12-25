@@ -398,7 +398,7 @@ def test_every_preset_is_a_shipped_scheme_file_and_its_series_equal_the_core(app
 
 
 def test_the_physical_anchors_of_the_guide_hold(app):
-    """The worked example: no excitation gives the Gaussian, 0.05 mW 1.33x, 2 mW about 3.3x (guide steps 4 to 6)."""
+    """The worked example: no excitation gives the Gaussian, 0.05 mW 1.11x, 2 mW about 2.4x (guide steps 4 to 6)."""
     model = app.model
     for key, value in {
         "scheme_preset": "Rhodamine 6G (3-state, triplet)",
@@ -406,7 +406,7 @@ def test_the_physical_anchors_of_the_guide_hold(app):
     }.items():
         setattr(model, key, value)
     sat = model.saturation
-    sat._extinction.value, sat._w_r.value, sat._w_z.value, sat._D.value = 1e5, 250.0, 1000.0, 400.0
+    sat._extinction.value, sat._w_r.value, sat._w_z.value, sat._D.value = 2.7e4, 250.0, 1000.0, 400.0
 
     def veff():
         model._on_changed()
@@ -415,12 +415,12 @@ def test_the_physical_anchors_of_the_guide_hold(app):
     model.power_mW = 0.0
     assert "1.000" in plain(model.info_text())
     model.power_mW = 0.05
-    assert "1.3" in plain(model.info_text()).split("Volume expansion")[1][:30]
+    assert "1.10" in plain(model.info_text()).split("Volume expansion")[1][:30]
     model.power_mW = 2.0
     ratio = float(
         re.search(r"Volume expansion V_?eff/V_?0:\s*([\d.]+)", plain(model.info_text())).group(1)
     )
-    assert 3.0 < ratio < 3.6
+    assert 2.3 < ratio < 2.45
 
 
 # -- the AutoForm spec (view.json) and the emtk spec declare the same controls ------------------------------------------------------------------------ #

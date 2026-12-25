@@ -26,6 +26,8 @@ so with the defaults — D₁ = 8 µm²/ms and D₂ = 0.5 µm²/ms — the two s
 through the focus in **2.8 µs** and **45 µs**. That 16-fold separation is chosen
 to make the demo unambiguous; by Stokes–Einstein it is a 16-fold difference in
 hydrodynamic radius, which is a much bigger difference than most real pairs.
+D₂ (500 µm²/s) is about that of a free dye in water; D₁ (8000 µm²/s) is about twenty
+times faster than any real dye.
 
 ## What the filters do, and what they cannot do
 
@@ -88,7 +90,5 @@ measurement hard on real samples.
 - [FCS correlation](docs/concepts/fcs_correlation.md) — where τ_D comes from.
 - [Diffusion by FCS](docs/guides/09_diffusion_fcs.md)
 - [Simulating TTTR data](docs/guides/18_tttr_simulation.md) — the engine underneath.
-- Böhmer, Wahl, Rahn, Erdmann & Enderlein, *Time-resolved fluorescence
-  correlation spectroscopy*, *Chem. Phys. Lett.* **353**, 439 (2002),
-  [10.1016/S0009-2614(01)01470-X](https://doi.org/10.1016/S0009-2614(01)01470-X)
+- {cite}`boehmer2002` — the lifetime filters.
 - {cite}`felekyan2012`

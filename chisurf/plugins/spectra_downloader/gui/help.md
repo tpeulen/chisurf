@@ -23,7 +23,7 @@ It computes nothing itself. R₀ from a donor–acceptor pair is computed by the
 |---|---|---|
 | FPbase | fluorescent proteins, some dyes, detectors | data free of copyright; attribute the original authors |
 | Chroma | filters, dichroics, dye excitation/emission | no data licence published; vendor data |
-| Thorlabs | filters, one APD (via the `thor2` R package) | no licence declared |
+| Thorlabs | filters, one APD (via the `thor2` R package) | the package is GPL-2; no data licence from the vendor |
 | PhotochemCAD | 331 compounds with ε and quantum yield | © Lindsey, Taniguchi, Du; no licence declared |
 | ATTO-TEC | ATTO dyes, recovered from the Internet Archive | vendor data |
 

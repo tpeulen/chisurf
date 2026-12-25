@@ -34,7 +34,7 @@ def compute_kappa2_dist(**params: float | bool | str) -> dict:
         r_ADinf : float
             Residual anisotropy of FRET-sensitised acceptor (default 0.005).
         kappa2_true : float
-            Assumed orientation factor for R_app / R_DA (default 0.667).
+            Assumed orientation factor for R_DA / R_app (default 0.667).
         fret_efficiency : float
             FRET efficiency used for the DWT model (default 0.001).
         step : float
@@ -49,7 +49,7 @@ def compute_kappa2_dist(**params: float | bool | str) -> dict:
     -------
     dict
         JSON-safe result with keys ``k2_scale``, ``k2_hist``, ``k2_values``,
-        ``k2_mean``, ``k2_sd``, ``Rapp_mean``, ``RappSD``, ``delta_deg``,
+        ``k2_mean``, ``k2_sd``, ``Rapp_mean``, ``RappSD`` (mean and SD of R_DA/R_app), ``delta_deg``,
         ``SD2``, ``SA2``, ``delta``.
     """
     model_type = str(params.get("model_type", "cone"))

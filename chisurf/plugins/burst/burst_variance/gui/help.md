@@ -57,7 +57,7 @@ operations, not as columns. In ndX the *static BVA* and *static SVA* cut templat
 ## Plots
 
 - **FRET variance (BVA)**: SD(Proximity Ratio) against the mean proximity ratio; red = dynamic.
-- **Stoichiometry variance (SVA)**: SD(Sapp) against S, with the shot-noise curve and φ₀ times it.
+- **Stoichiometry variance (SVA)**: SD(Sapp) against S, with the shot-noise curve and √φ₀ times it.
 - **Anisotropy variance (AVA)**: SD(r) against the burst's anisotropy, one colour per detector;
   the dynamic bursts highlighted.
 - **Combined map**: SD(Sapp) against SD(Proximity Ratio). Bursts dynamic in E only (green) are

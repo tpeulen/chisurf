@@ -57,6 +57,14 @@ ACCENT_RED = (214, 39, 40, 255)
 #: arrows step, the bounds are the Qt tool's spin ranges (applied on commit).
 PARAM_SECTIONS = [
     {
+        "type": "toggle",
+        "attr": "slice_by_photons",
+        "label": "Slice by photons",
+        "call": "on_param_edited",
+        "description": "On: slices of a fixed number of photons of the two streams (the trailing "
+        "partial slice is dropped). Off: windows of a fixed time.",
+    },
+    {
         "type": "value",
         "attr": "window_length",
         "label": "Min window length:",

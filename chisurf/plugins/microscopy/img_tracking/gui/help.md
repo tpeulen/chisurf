@@ -41,10 +41,11 @@ assignment rather than nearest-neighbour, because when two particles approach
 each other both can claim the same neighbour and the answer would depend on
 iteration order.
 
-**`Max step` is the whole safety margin.** Set it from the physics — a Brownian
-particle moves about `sqrt(4·D·dt)` per frame — never from what makes the tracks
-look longest. Too large and distinct particles get joined; too small and every
-trajectory shatters.
+**`Max step` is the whole safety margin.** Set it from the physics, never from what
+makes the tracks look longest. The rms step of a Brownian particle is
+`sqrt(4·D·dt)` per frame, and 37 % of the steps are longer. Use two to three times
+the rms step: twice loses 2 % of the steps, three times about 0.01 %. Too large and
+distinct particles get joined; too small and every trajectory shatters.
 
 **Crowding is what breaks tracking**, not the algorithm. When particles come
 within the linking distance of one another the assignment is genuinely
@@ -105,15 +106,18 @@ from the real thing.
 ## Units
 
 Leave **Pixel size** and **Frame interval** at 1 to work in pixels and frames.
-Set them and `D` comes out in µm²/s and `σ` in µm. Nothing else changes.
+Set them and `D` comes out in µm²/s and `σ` in µm. With a fitted `α` other than 1
+the unit of `D` is µm²/s^α, and values with different `α` cannot be compared
+directly.
 
 ## Caveats
 
 * Tracking runs on **one channel**. Combining channels first would blur the spots
   it has to localise; colocalisation between channels is a different question.
-* **Short tracks are biased, not merely noisy.** A particle is likelier to be
-  found twice in a row if it happened to stay put, so the shortest tracks
-  over-represent the slowest motion. That is what `Min track length` is for.
+* **Track length and mobility are correlated.** Fast particles exceed `Max step` or
+  leave the focal plane sooner, so short tracks over-represent fast motion and long
+  tracks slow motion. `Min track length` lowers the noise per track but removes fast
+  particles preferentially: check that `D` does not change with it.
 * **Gap closing asserts that nothing else could have been there.** Keep
   `Max gap` small and check what changing it does to `D`.
 * A **drifting sample** looks like directed motion. Correct drift first

@@ -42,7 +42,7 @@
     },
     {
       "title": "Laplace or Gaussian, and why you might switch",
-      "text": "<b>Laplace</b> is Tomov's original and what a comparison against the literature must use.<br/><br/><b>Gaussian</b> estimates the local rate more accurately and depends far less on where it is evaluated \u2014 the Laplace kernel, sampled <i>at</i> the photon positions, always sits on its own peak and over-estimates the rate.<br/><br/>Below the fields: the donor and acceptor <b>routing channels</b>. Get them backwards and the analysis still completes and still looks plausible.",
+      "text": "<b>Laplace</b> is Tomov's original and what a comparison against the literature must use, together with the paper's τ: 45 µs for FRET-2CDE and 75 µs for ALEX-2CDE (the default here is 100 µs).<br/><br/><b>Gaussian</b> estimates the local rate more accurately and depends far less on where it is evaluated \u2014 the Laplace kernel, sampled <i>at</i> the photon positions, always sits on its own peak and over-estimates the rate.<br/><br/>Below the fields: the donor and acceptor <b>routing channels</b>. Get them backwards and the analysis still completes and still looks plausible.",
       "target": {
         "name": "twocde_kernel"
       }

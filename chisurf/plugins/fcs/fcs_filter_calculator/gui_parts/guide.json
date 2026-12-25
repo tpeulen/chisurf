@@ -30,8 +30,8 @@
       }
     },
     {
-      "title": "The limit you cannot buy your way out of",
-      "text": "Two lifetimes within roughly <b>20 %</b> of each other cannot be separated, no matter how many photons you collect.<br/><br/>What happens instead is worse than failure: the filter amplitudes blow up and the \"separated\" curves are amplified noise that looks perfectly clean. Watch the component list — if the fitted lifetimes crowd together, stop and reconsider the model rather than adding photons.",
+      "title": "Similar lifetimes are expensive",
+      "text": "Two lifetimes within roughly <b>20 %</b> of each other are very expensive to separate: the filter values reach about ±25 to ±30, and the variance of the weighted counts is 30 to 50 times that of the plain ones.<br/><br/>More photons reduce this noise, but not the error of a wrong pattern: an IRF shift or a slightly wrong reference lifetime is amplified just as much. Watch the component list — if the fitted lifetimes crowd together, reconsider the model before adding photons.",
       "target": {
         "tab": "Decay sources"
       }
@@ -48,7 +48,7 @@
     },
     {
       "title": "Filters go negative, and that is correct",
-      "text": "A filter value is <b>not a probability</b>. Negative weights are how the method <i>subtracts</i> a component's expected contribution from the part of the decay it shares with another — that subtraction is the separation.<br/><br/>The number to watch is the <b>magnitude</b>. Values in the tens or hundreds mean an ill-conditioned separation, not a sensitive one. And a filter set that never goes negative usually means the patterns were never distinguishable in the first place.",
+      "text": "A filter value is <b>not a probability</b>. Negative weights are how the method <i>subtracts</i> a component's expected contribution from the part of the decay it shares with another — that subtraction is the separation.<br/><br/>The number to watch is the <b>magnitude</b>. Values in the tens or hundreds mean an ill-conditioned separation, not a sensitive one. Only patterns that do not overlap at all, such as two PIE windows, give filters that stay between 0 and 1.",
       "target": {
         "action": "Unmix"
       }

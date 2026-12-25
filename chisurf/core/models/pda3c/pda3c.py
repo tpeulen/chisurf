@@ -451,7 +451,7 @@ class Pda3cSetup(FittingParameterGroup):
             fixed=True,
             description="Observation window duration (s), used by the multistate Szabo-Gopich route.",
         )
-        # Mean number of state transitions per observation window. Zero is
+        # Observation window in units of the relaxation time. Zero is
         # the static limit, so the dynamic model nests the static one.
         self._k_ex = FittingParameter(
             value=1.0,
@@ -461,7 +461,7 @@ class Pda3cSetup(FittingParameterGroup):
             ub=1e4,
             bounds_on=True,
             fixed=True,
-            description="Mean number of state transitions per observation window (0 = static limit).",
+            description="Observation window in units of the relaxation time, (k12 + k21)*T (0 = static limit).",
         )
         self._labeling_fraction = FittingParameter(
             value=1.0,
@@ -491,7 +491,7 @@ class Pda3cSetup(FittingParameterGroup):
 
     @property
     def k_ex(self) -> float:
-        """Mean number of state transitions per observation window."""
+        """Observation window in units of the relaxation time, ``(k12 + k21) * T``."""
         return max(float(self._k_ex.value), 0.0)
 
     @property

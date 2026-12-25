@@ -103,11 +103,11 @@ def test_every_edit_recomputes_the_statistics_table_and_the_plot(app):
     type_into(app, "r_Dinf", "0.3")
     after = {r["quantity"]: r["value"] for r in app.kappa2_gui.result_rows()}
     assert (
-        after["SD R_app/R_DA"] != before["SD R_app/R_DA"]
+        after["SD R_DA/R_app"] != before["SD R_DA/R_app"]
         and after["SD₂ (donor)"] != before["SD₂ (donor)"]
     )
     shown = draw(app).strings
-    assert after["SD R_app/R_DA"] in shown  # the table cell shows the new value
+    assert after["SD R_DA/R_app"] in shown  # the table cell shows the new value
 
 
 def test_clicking_away_commits_a_typed_value(app):
