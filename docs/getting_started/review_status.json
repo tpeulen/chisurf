@@ -7,10 +7,10 @@
     "status": "ai-reviewed"
   },
   "settings.md": {
-    "date": "2026-10-19",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a034d0a8852e6b031976993a9793db9a1fc8b82dcd9f864d6a943c0e48045528",
+    "sha256": "c6c7219f4ab459efc172621ef6a0adef091247feaf153c50215366e1e1694e4c",
     "status": "ai-reviewed"
   }
 }

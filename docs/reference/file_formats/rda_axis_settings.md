@@ -15,7 +15,7 @@ the `fret` section of `settings_chisurf.yaml`:
 | `rda_min` | lower bound of the grid, Å | 1 |
 | `rda_max` | upper bound of the grid, Å | 130 |
 | `rda_resolution` | number of grid points | 96 |
-| `rda_scale` | `log` (`numpy.logspace`) or `lin` (`numpy.linspace`); `log` when missing | `log` |
+| `rda_scale` | `log` (`numpy.logspace`) or `lin` (`numpy.linspace`); `log` when missing | not in the file, so `log` |
 
 At start-up they are read into `chisurf.core.settings.fret` and built into
 `chisurf.core.fluorescence.rda_axis`.

@@ -27,7 +27,7 @@ Give the instrument response (IRF) and the decay of both polarisations. Type the
 
 - **Two files per curve pair** (time and counts): leave *Two stacked VV/VH files* off and tick *First
   column is time (ns)*. The bin width then comes from the file.
-- **One VV/VH file** (VV followed by VH, counts only; [the format](data_import.md#import-vv-vh)): tick
+- **One VV/VH file** (VV followed by VH, counts only; {ref}`the format <import-vv-vh>`): tick
   *Two stacked VV/VH files*. One IRF file and one data file are enough. Enter the *Bin width (ns)*.
 
 ```{figure} figures/anisotropy_wizard_stacked.png

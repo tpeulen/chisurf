@@ -58,7 +58,7 @@ component (σ = 0.24, weight 0.19) absorbs the flat background between them.
 ```
 
 The same fit without the GUI, on the runs the
-[command-line search](13_burst_identification.md#burst-search-command-line) wrote into
+{ref}`command-line search <burst-search-command-line>` wrote into
 the `.pto` containers, uses ChiSurf's own `GaussianMixture` (the class `fit_gmm` in
 {src}`chisurf/plugins/burst/burst_selection/api/features.py` uses):
 

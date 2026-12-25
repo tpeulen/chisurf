@@ -18,7 +18,8 @@ Settings are grouped and ordered as in the YAML files:
 - `settings_chisurf.yaml` – core application and analysis settings
 - `settings_colors.yaml` – predefined color palette used by plotting code
 
-Only keys some code reads are documented, and only those ship.
+The keys described here are the ones the program reads. The file also ships some keys that nothing reads any more;
+they are listed in {ref}`Keys without effect <keys-without-effect>`.
 
 ---
 
@@ -183,6 +184,19 @@ plot defaults. Many of these are read via `chisurf.settings.gui`.
   Blur what lies behind a dialog (default `true`); the wash stays when off.
   **Settings → Blur behind dialogs**.
 
+- **`use_ribbon_interface`**  
+  Show the ribbon (shipped `true`); off leaves the menus.
+
+- **`theme`**  
+  Colour theme of the window, `dark` (shipped) or `light`.
+
+- **`fonts`**  
+  Faces, sizes and magnification of the window, edited under **Settings → Fonts**; every key is described in
+  {doc}`/getting_started/settings`.
+
+- **`acquisition.output_path`**  
+  Standard folder of new recordings. Empty (shipped): `acquisition` in the working folder.
+
 #### 1.5.2 Embedded console
 
 The console is ChiSurf's own ({src}`chisurf/core/console/settings.py`).
@@ -227,12 +241,13 @@ Fields under `gui.editor` control the integrated text editor:
   Default language mode (e.g. `Python`) used by the editor for syntax
   highlighting.
 
-#### 1.5.4 Fit‑models browser
+- **`color_scheme`**  
+  Name of the editor's colour scheme (shipped `ChiSurf`).
 
-- **`fit_models.n_columns`**  
-  Number of columns used to arrange fit models in the model‑selection dialog.
+- **`caret_line_visible`**, **`enable_lsp`**  
+  Highlight the line of the caret; use the language server for completion and errors.
 
-#### 1.5.5 Plotting defaults (`gui.plot`)
+#### 1.5.4 Plotting defaults (`gui.plot`)
 
 How fit plots look. Edited on the **Plots** page of the Settings window (**Settings → Edit**), which applies a change at
 once and writes only what differs from the shipped values; every plot reads
@@ -269,8 +284,8 @@ distribution plots, protein MC plots, the photon-filter wizard).
   Show the legend and the axis names on new fit plots.
 
 - **`node_graph`**  
-  Grid and node size of the node graphs (Global View, the light path, the
-  provenance inspector, the node editor).
+  Grid (`show_grid`, `grid_spacing`, `grid_line_width`, `grid_opacity`) and `node_size` of the node graphs
+  (Global View, the light path, the provenance inspector, the node editor).
 
 Retired keys -- `backend` (emtk is the only renderer), `pyqtgraph_config` (the
 options of the removed pyqtgraph renderer) and `hideTitle` (read by no plot) --
@@ -570,9 +585,30 @@ Read by `chisurf.plugins.core.formats.staging`; edited in **Settings ▸ Data lo
 - **`drop_guards`**  
   The "stop asking" choices of the drop prompts, keyed by prompt name.
 
+- **`project_photons`**  
+  How a photon file dropped into the workspace enters the project: `link` (shipped) records path, size and checksum,
+  `embed` copies the file into the project. The *Add as* choice of the Datasets panel sets it.
+
 - **`max_plot_points`**  
   Point budget of one raw per-photon plot (a time trace), across all its
   curves.
+
+---
+
+### 1.14 `burst` (burst pipeline)
+
+- **`fused_pipeline`**  
+  Run burst search, burst table, background and per-burst fits as one compiled tttrlib call per stage (shipped
+  `true`). The environment variable `CHISURF_FUSED_BURST_PIPELINE` overrides it.
+
+---
+
+(keys-without-effect)=
+### 1.15 Keys without effect
+
+These keys of `gui` belonged to the earlier Qt window. They are still in the shipped file, but changing them does
+nothing: `application_font_size` (use `fonts`), `table`, `fit_models`, `dock_tab_colors`,
+`fit_progress_close_delay_ms`, `memory_widget_update_interval_ms`, `collapsible_box`, `ribbon` and `dev_mode`.
 
 ---
 

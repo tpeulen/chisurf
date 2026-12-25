@@ -110,9 +110,9 @@ correlation_amplitude = correlation[:, 1] + 1.0
 Thus each correlation row in the file has at least:
 
 - **Column 3**: lag time `τ` in seconds → converted to **milliseconds**.
-- **Column 4**: `G(τ) - 1`
-  - The reader adds `+1.0` to get `G(τ)` as stored in
-    `correlation_amplitudes`.
+- **Column 4**: `G(τ)`, which goes to 1 at long lag times. The parser subtracts 1
+  and `read_zeiss_fcs` adds it again, so `correlation_amplitudes` holds the values
+  of the file.
 
 For single-curve files (`openFCS_Single`), correlation rows look like:
 
@@ -122,7 +122,7 @@ corr.append((float(row[0]), float(row[1]) - 1))
 ```
 
 So the **first column** is lag time in **ms** and the **second column** is
-`G(τ) - 1`.
+`G(τ)`, treated the same way.
 
 ### Intensity trace section
 
@@ -153,8 +153,8 @@ The trace column is already a **rate** (kHz), so the mean count rate is the
 *mean* of that column. Summing it and dividing by the duration divides by the
 number of bins per unit time — a factor set only by how the trace happened to
 be binned — and the resulting count rate feeds the noise model, silently
-rescaling every weight derived from it. This applies to every FCS reader that
-derives a count rate from a trace.
+rescaling every weight derived from it. The `china-mat` reader still does this
+([below](#fcs-china-mat)).
 ```
 
 ### One file, many curves
@@ -239,7 +239,13 @@ So in each intensity matrix (`IntA`, `IntB`):
 The reader derives:
 
 - `acquisition_time`: last time point of the intensity trace.
-- `mean_count_rate`: `sum(intensity) / (acquisition_time * 1000.0)`.
+- `mean_count_rate`: `sum(intensity) / (acquisition_time * 1000.0)`, meant in kHz.
+
+```{warning}
+This is right only for a trace with 1 s bins. The shipped `Alexa488.mat` has 0.1 s
+bins and a mean of 51 kHz; the reader reports 513 kHz. The curve itself is not
+affected, but its noise weights are computed from this count rate.
+```
 
 These are used with the correlation data to compute
 `correlation_amplitude_weights` via `chisurf.core.fluorescence.fcs.noise`.
@@ -287,7 +293,9 @@ From the `openCSV` docstring and parsing logic:
     rate below.
 
 Internally, the reader stores the correlation as an array of `(τ_ms, G(τ))`
-with time converted to milliseconds.
+with time converted to milliseconds. The amplitudes are used as stored: PyCorrFit
+curves go to **0** at long lag times, the curves of the other readers on this page
+usually to 1. Start the offset `b` of the fit model at 0 for them.
 
 ### Trace sections
 
