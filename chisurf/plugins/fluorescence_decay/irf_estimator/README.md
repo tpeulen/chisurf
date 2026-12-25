@@ -33,8 +33,7 @@ median over the IRF, 1: none) are the settings of the window.
 
 ## Files
 
-VV/VH text files: the first half is the parallel, the second half the perpendicular channel. A saved
-IRF holds the same curve in both.
+VV/VH text files: the first half is VV, the second half VH. A saved IRF holds the same curve in both.
 
 ## Layout
 
