@@ -25,6 +25,7 @@ from typing import Any, Callable, Optional, Sequence
 import numpy as np
 
 from chisurf.core.plotting.residuals import symmetric_limit
+from chisurf.core.support.i18n import tr
 
 __all__ = [
     "WRES_FRACTION",
@@ -231,7 +232,7 @@ class ResidualPlot:
                     if trace.colour is not None:
                         implot.set_next_line_style(trace.colour, 1.5)
                     implot.plot_line(
-                        trace.label,
+                        tr(trace.label),
                         np.asarray(trace.x, dtype=float),
                         np.asarray(trace.y, dtype=float),
                     )
@@ -242,7 +243,7 @@ class ResidualPlot:
                 if wres_label:
                     corner = implot.get_plot_pos()
                     implot.get_plot_draw_list().add_text(
-                        (corner[0] + 5.0, corner[1] + 2.0), zero_line_colour(), wres_label
+                        (corner[0] + 5.0, corner[1] + 2.0), zero_line_colour(), tr(wres_label)
                     )
                 if wres_tooltip and implot.is_plot_hovered():
                     im.set_tooltip(wres_tooltip)
