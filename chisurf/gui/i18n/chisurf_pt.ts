@@ -73682,7 +73682,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Open the &lt;b&gt;Decay&lt;/b&gt; tab, after choosing a region in the &lt;b&gt;Regions&lt;/b&gt; tab. You get the data, the fitted model, the IRF and the background on a log axis, with the &lt;b&gt;weighted residuals&lt;/b&gt; above sharing the time axis — so a systematic deviation lines up with the channel that caused it. It is the same panel the burst-wise MLE draws, because a region and a burst are the same measurement under different membership rules.&lt;br/&gt;&lt;br/&gt;Check the fitted τ against the demo's 1.0, 3.6, 2.2 and 0.6 ns. The long ones come back low (about 3.3 for 3.6 ns). That comes from the simulation: it does not carry late photons into the next 8.2 ns period, while the fit is periodic and expects them there. A real measurement does not show this bias.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Open the &lt;b&gt;Fit&lt;/b&gt; tab (after the run has finished).</source>
@@ -75190,7 +75190,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Rhodamine 6G absorbs maximally near 530 nm with ε ≈ 116 000 M⁻¹cm⁻¹, but we are exciting at 488 nm, where it is only about &lt;b&gt;27 000 M⁻¹cm⁻¹&lt;/b&gt;, a quarter of the peak.&lt;br/&gt;&lt;br/&gt;If your dye is in the repository, pick it in the &lt;b&gt;Dye (MMFDB)&lt;/b&gt; list on the left and ε(488 nm) is read straight off its stored absorption spectrum. If it is not listed, leave the list empty and double-click the &lt;b&gt;Value&lt;/b&gt; cell of the &lt;b&gt;ε&lt;/b&gt; row in this &lt;i&gt;Optics and measurement&lt;/i&gt; table, type &lt;b&gt;27000&lt;/b&gt; and press Enter.&lt;br/&gt;&lt;br/&gt;Using the catalogued &lt;i&gt;peak&lt;/i&gt; ε instead is the most common way to get an excitation rate badly wrong — for a dye excited well off its maximum it can be a factor of hundreds.</source>
-            <translation type="unfinished" />
+            <translation type="obsolete" />
         </message>
         <message>
             <source>Rich text; &lt;b&gt; and &lt;i&gt; are honoured by the tour card.</source>
@@ -79117,6 +79117,14 @@ Found beside {measurement} by its name and put into this row; move it to another
         </message>
         <message>
             <source>🧹 Lint</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Open the &lt;b&gt;Decay&lt;/b&gt; tab, after choosing a region in the &lt;b&gt;Regions&lt;/b&gt; tab. You get the data, the fitted model, the IRF and the background on a log axis, with the &lt;b&gt;weighted residuals&lt;/b&gt; above sharing the time axis — so a systematic deviation lines up with the channel that caused it. It is the same panel the burst-wise MLE draws, because a region and a burst are the same measurement under different membership rules.&lt;br/&gt;&lt;br/&gt;Check the fitted τ against the demo's 1.0, 3.6, 2.2 and 0.6 ns; they agree within 3 %.</source>
+            <translation type="unfinished" />
+        </message>
+        <message>
+            <source>Rhodamine 6G absorbs maximally near 530 nm with ε ≈ 116 000 M⁻¹cm⁻¹, but we are exciting at 488 nm, where it is only about &lt;b&gt;27 000 M⁻¹cm⁻¹&lt;/b&gt;, a quarter of the peak.&lt;br/&gt;&lt;br/&gt;If your dye is in the repository, pick it in the &lt;b&gt;Dye (MMFDB)&lt;/b&gt; list on the left and ε(488 nm) is read straight off its stored absorption spectrum. If it is not listed, leave the list empty and enter the value yourself: double-click the &lt;b&gt;Value&lt;/b&gt; cell of the &lt;b&gt;ε&lt;/b&gt; row in this &lt;i&gt;Optics and measurement&lt;/i&gt; table, type it and press Enter. For this example the row already holds &lt;b&gt;27000&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;Using the catalogued &lt;i&gt;peak&lt;/i&gt; ε instead is the most common way to get an excitation rate badly wrong — for a dye excited well off its maximum it can be a factor of hundreds.</source>
             <translation type="unfinished" />
         </message>
     </context>
