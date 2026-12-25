@@ -94,8 +94,9 @@ def test_default_detector_setups_store_in_mmfdb(tmp_path):
 
     assert row is not None
     assert loaded["last_used"] == "BH SPC-130"
-    assert loaded["setups"]["BH SPC-130"]["detectors"]["green"]["chs"] == [0, 8]
-    assert loaded["setups"]["BH SPC-130"]["detectors"]["red"]["chs"] == [1, 9]
+    # the historic names are read as emission|excitation: green is G|G, red R|G
+    detectors = loaded["setups"]["BH SPC-130"]["detectors"]
+    assert detectors["G|G"]["chs"] == [0, 8] and detectors["R|G"]["chs"] == [1, 9]
     assert not (tmp_path / "detector_setups.json").exists()
 
 
