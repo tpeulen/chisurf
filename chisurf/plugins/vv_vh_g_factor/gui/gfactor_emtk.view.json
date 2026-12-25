@@ -386,7 +386,7 @@
           "description": "VV/VH decays picked in the Input section; remove or clear them without deleting their files.",
           "options": {
             "target": "batch_files",
-            "add_tip": "Choose VV/VH decay files to add.",
+            "workspace": true,
             "empty": "No VV/VH decays queued. Pick them in the Input section."
           }
         },
