@@ -4538,24 +4538,22 @@ says so instead of "filed, awaiting a fix". `FidaModel` does not go through
 path) and was not affected by this defect; its own axis problem is the
 separate refusal documented under PRD-121 in `okf/prds/prd-121.md`.
 
-## `AnisotropySpectrum` applies the G-factor before the mixing (2026-09-02)
+## `AnisotropySpectrum` applied the G-factor before the mixing — resolved (2026-12-25)
 
-status: open
+status: resolved
 
-Found porting the MFD patterns onto the graph's producer nodes (PRD-128).
-The engine node's polarised mixing applies ``G`` in a different slot than
-the Schaffer form the MFD side derives from: at ``G = 1`` the two spellings
-are algebraically identical for every ``l1``/``l2``, away from it they are
-not (at ``G = 2``, ``l1 = l2 = 0.1`` the recovered anisotropy differs by a
-factor of two). `chisurf/core/fluorescence/mfd/patterns.py`
-(`_polarized_spectrum`) works around it by driving the node at ``g = 1``
-and applying ``G`` afterwards as a perpendicular-channel gain — one
-multiplication, not a second copy of the algebra. **Not corrected in the
-node** because `AnisotropySpectrum` must stay bit-identical to
-`chisurf.core.fluorescence.anisotropy.decay.calculcate_spectrum`, which the
-fitted TCSPC models are pinned against; fixing the ordering is an
-engine-side change that must move both together, with the VV/VH parity
-tests re-based in the same commit.
+The engine node divided the ideal VH spectrum by ``G`` before the ``l1``/``l2``
+mixing, so the parallel light that ``l2`` mixes into the VH detector kept a stray
+factor of ``G`` (at ``G = 2``, ``l1 = l2 = 0.1`` the recovered anisotropy was wrong
+by a factor of two; at ``G = 1`` nothing changes). IMP.bff 76101d97b divides the
+mixed signal: ``f_VV = f (1 + (2 - 3 l1) r)``, ``f_VH = f (1 - (1 - 3 l2) r) / G``
+with ``G = S_VV/S_VH``. `_polarized_spectrum` of
+`chisurf/core/fluorescence/mfd/patterns.py` hands ``G`` to the node and no longer
+applies it afterwards. The polarised reference curves of
+`test/fitting/data/classic_tcspc_reference.json` were computed anew with numpy alone
+(its `_comment` holds the derivation); the fitted models reproduce them to 1e-9. At
+``g = 1.2``, ``l1 = 0.03``, ``l2 = 0.04``, ``r0 = 0.36`` the curves moved by +0.2 to
++0.5 % (VV) and -0.8 to -1.8 % (VH).
 
 ## No `AcceptorSpectrum` producer node — the sensitized-acceptor transform is a second implementation (2026-09-02)
 

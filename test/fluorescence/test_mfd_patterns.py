@@ -423,14 +423,10 @@ def test_a_multiexponential_donor_adds_rates_rather_than_scaling_lifetimes():
 def test_the_polarised_split_does_not_depend_on_the_g_factor(g_factor, l1, l2):
     """The recovered anisotropy is a property of the dye, not of the detectors.
 
-    ``AnisotropySpectrum``'s ``g`` port divides its *ideal* perpendicular spectrum
-    **before** the ``l₁``/``l₂`` mixing, which leaves the mixing terms carrying a
-    stray factor of ``G``; at ``G = 2``, ``l₁ = l₂ = 0.1`` that is a factor-of-two
-    error in the recovered anisotropy. So the node is driven at ``g = 1`` — where
-    its union-of-ideal-pairs form is *identically* the Schaffer/Eggeling amplitude
-    form — and ``G`` is applied afterwards to the whole perpendicular channel,
-    which is what a detection sensitivity is. This test is what pins that choice:
-    it fails on the node's own ordering.
+    ``G`` divides the whole perpendicular channel, after the ``l₁``/``l₂`` mixing,
+    which is what a detection sensitivity does. A node that divides the *ideal*
+    perpendicular spectrum before the mixing fails here: at ``G = 2``,
+    ``l₁ = l₂ = 0.1`` that is a factor-of-two error in the recovered anisotropy.
     """
     from chisurf.core.fluorescence.mfd.patterns import (
         perrin_anisotropy,

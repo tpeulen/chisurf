@@ -260,32 +260,14 @@ def _polarized_spectrum(
     harmonic mean of the time constants. So a polarisation is a spectrum
     transform, and this is the node that owns it.
 
-    .. rubric:: Why ``g`` is deliberately not handed to the node
-
-    The node's ``g`` port divides its *ideal* perpendicular spectrum **before**
-    the ``l₁``/``l₂`` channel mixing. That ordering makes the mixing terms carry
-    a stray factor of ``G``, and the result then disagrees with the Schaffer /
-    Eggeling amplitude form that
-    :func:`chisurf.core.fluorescence.anisotropy.decay.vm_rt_to_vv_vh`, tttrlib's
-    ``DecayFit23`` and this module's own round-trip tests all use::
+    The node's spectra are the Schaffer / Eggeling amplitude form, which
+    :func:`chisurf.core.fluorescence.anisotropy.decay.vm_rt_to_vv_vh` and tttrlib's
+    ``DecayFit23`` use as well::
 
         f_VV = f · (1 + (2 − 3 l₁) r),   f_VH = f · (1 − (1 − 3 l₂) r) / G
 
-    At ``G = 1`` the two spellings are *identical* for every ``l₁``, ``l₂``:
-    ``(1 − l₁)(1 + 2r) + l₁(1 − r) = 1 + (2 − 3 l₁) r`` and
-    ``l₂(1 + 2r) + (1 − l₂)(1 − r) = 1 − (1 − 3 l₂) r``. Away from it they are
-    not — at ``G = 2``, ``l₁ = l₂ = 0.1`` the recovered anisotropy differs by a
-    factor of two.
-
-    So the node is driven at ``g = 1``, where it *is* the Schaffer form, and
-    ``G`` is applied afterwards as what it physically is: a detection
-    sensitivity scaling the whole VH channel, after the mixing that
-    happens in front of the detector. That is one multiplication of a channel
-    gain, not a second copy of the spectrum algebra. The node's own ordering is
-    a defect recorded in ``okf/references/known-issues.md``; it is not corrected
-    here because ``AnisotropySpectrum`` must stay bit-identical to
-    :func:`chisurf.core.fluorescence.anisotropy.decay.calculcate_spectrum`,
-    which the fitted TCSPC models are pinned against.
+    ``G`` is a detection sensitivity: it divides everything the VH detector collects,
+    also the parallel light ``l₂`` mixes into it.
 
     Parameters
     ----------
@@ -294,8 +276,7 @@ def _polarized_spectrum(
     rho : float
         Rotational correlation time, ns.
     optics : Optics
-        Supplies ``l1``, ``l2`` and ``r0_anisotropy``. ``g_factor`` is *not*
-        read here — see above.
+        Supplies ``g_factor``, ``l1``, ``l2`` and ``r0_anisotropy``.
     polarization : {'vv', 'vh'}
         Which detection channel to build.
 
@@ -312,7 +293,7 @@ def _polarized_spectrum(
     node.set_polarization_name(polarization)
     node.get_input_port("lifetime_spectrum").set_values_array(_interleave(amplitudes, lifetimes))
     node.get_input_port("r0").set_value(float(optics.r0_anisotropy))
-    node.get_input_port("g").set_value(1.0)
+    node.get_input_port("g").set_value(float(optics.g_factor))
     node.get_input_port("l1").set_value(float(optics.l1))
     node.get_input_port("l2").set_value(float(optics.l2))
     node.get_input_port("b0").set_value(1.0)
@@ -901,9 +882,7 @@ def polarized_patterns(
         f_VV = f · (1 + (2 − 3 l₁) r),   f_VH = f · (1 − (1 − 3 l₂) r) / G
 
     ``G`` is a *detection sensitivity*, so it divides the whole perpendicular
-    channel rather than only its depolarization term, and it is applied here rather
-    than through the node's ``g`` port — :func:`_polarized_spectrum` says why, and
-    says what goes wrong if it is not.
+    channel rather than only its depolarization term.
 
     .. rubric:: Folding the product, not the folded decay
 
@@ -940,11 +919,9 @@ def polarized_patterns(
     vv = response._unnormalized_decay(
         *_polarized_spectrum(amplitudes, lifetimes, rho, optics, "vv")
     )
-    # The VH detector is 1/G as sensitive, and that applies to
-    # everything it collects -- including the parallel light l2 mixed into it.
     vh = response._unnormalized_decay(
         *_polarized_spectrum(amplitudes, lifetimes, rho, optics, "vh")
-    ) / float(optics.g_factor)
+    )
 
     total = vv.sum() + vh.sum()
     p_parallel = float(vv.sum() / total) if total > 0 else 0.5
