@@ -47,8 +47,8 @@ def test_the_assistant_session_carries_the_full_registry():
         assert expected in names, f"the assistant cannot reach {expected}"
 
 
-def test_every_tour_target_is_a_drawn_control_and_guide_opens_the_tour(tmp_path, monkeypatch):
-    """The Agent panel draws Guide and ?, and each guide.json target is a recorded control."""
+def test_the_agent_panel_has_clean_chrome_without_classic_help_buttons(tmp_path, monkeypatch):
+    """The Agent panel keeps chrome minimal: no classic help/guide buttons; the agent assists directly."""
     monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path))
     from emtk.testing import Driver
 
@@ -58,14 +58,13 @@ def test_every_tour_target_is_a_drawn_control_and_guide_opens_the_tour(tmp_path,
     try:
         driver = Driver(app, (760, 720))
         driver.frame(3)
-        guide = json.loads(
-            (Path(__file__).parents[3] / "chisurf/plugins/core/agent/gui/guide.json").read_text()
-        )
-        targets = {s["target"]["name"] for s in guide["steps"] if s.get("target")}
-        assert targets <= set(app.item_rects), targets - set(app.item_rects)
-        assert {"guide", "help"} <= set(app.item_rects)
-        driver.click(app.item_rects["guide"])
-        driver.frame(2)
-        assert app.tour.active
+        drawn = [t[5].strip() for t in driver.painter.texts]
+        # Classic help / guide buttons are not drawn; conversational agent assists directly
+        assert "📖 Guide" not in drawn
+        assert "❓ Help" not in drawn
+        assert "💡 Things to ask" not in drawn
+        # Key controls are recorded for accessibility and test drivers
+        for control in ("transcript", "input", "provider", "mode"):
+            assert control in app.item_rects
     finally:
         app.close()

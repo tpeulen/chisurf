@@ -102,7 +102,7 @@ def test_the_measurement_has_a_donor_only_and_a_fret_population(bursts):
 
 
 @pytest.fixture(scope="module")
-def analysis(bursts, tmp_path_factory):
+def analysis(bursts, tmp_path_factory, clean_module_session):
     """Run the whole chain once: decays, IRF, fits, efficiency."""
     from chisurf.core.fluorescence.burst.irf_bg import extract_irf_background
 
@@ -223,3 +223,114 @@ def test_the_workflow_prompt_loads_the_skill():
         )
     ]
     assert "fret-from-bursts" in matched
+
+
+def test_alex_burst_analysis_skill_routing():
+    """Requesting to process ALEX data and open in ndx routes to alex-burst-analysis."""
+    from chisurf.core.agent.skills import SkillLibrary
+
+    library = SkillLibrary.discover()
+    prompt = (
+        "process ALEX data in /data/measurements/alex/resting "
+        "and open in ndx. do a accurate fret calibration and display FRET eff vs Stoich 2d plot."
+    )
+    matched = [skill.name for skill in library.match(prompt)]
+    assert "alex-burst-analysis" in matched
+
+
+def test_open_in_ndxplorer_tool():
+    """The open_in_ndxplorer tool loads burst directories or files into ndX."""
+    from chisurf.core.agent.context import AgentContext
+    from chisurf.core.agent.tools.burst import open_in_ndxplorer
+
+    ctx = AgentContext()
+    res = open_in_ndxplorer(ctx, str(BUR_DIR.parent))
+    assert res["ok"] is True
+    assert res["tool"] == "ndxplorer"
+    assert res["n_bursts"] > 0
+    assert "First Photon" in res["columns"]
+
+
+def test_load_data_refuses_burst_folder():
+    """load_data prevents loading burst directories as decay curves."""
+    from chisurf.core.agent.context import AgentContext
+    from chisurf.core.agent.tools.data import load_data
+    from chisurf.core.agent.spec import ToolError
+
+    ctx = AgentContext()
+    with pytest.raises(ToolError, match="burst analysis folder"):
+        load_data(ctx, directory=str(BUR_DIR.parent))
+
+
+def test_process_alex_data_tool(tmp_path):
+    """process_alex_data loads photon streams (.sm) and links burst files with provenance."""
+    from chisurf.core.agent.context import AgentContext
+    from chisurf.core.agent.tools.burst import process_alex_data
+
+    # Create dummy .sm file and matching _apbs_alex.csv file
+    sm_file = tmp_path / "001_sample.sm"
+    sm_file.write_bytes(b"dummy photon content")
+
+    csv_file = tmp_path / "001_sample_apbs_alex.csv"
+    csv_file.write_text("Epr,Sraw\n0.5,0.6\n")
+
+    ctx = AgentContext(working_directory=str(tmp_path))
+    res = process_alex_data(ctx, str(tmp_path), open_ndx=False)
+    assert res["ok"] is True
+    assert res["n_photon_streams"] == 1
+    assert res["n_burst_runs"] == 1
+    # Check parent-child provenance
+    photon_uid = res["photons"][0]["uid"]
+    burst_result_of = res["bursts"][0]["result_of"]
+    assert burst_result_of == photon_uid
+
+    # Verify inspect_bursts works immediately on the cached data
+    from chisurf.core.agent.tools.burst import inspect_bursts
+    inspected = inspect_bursts(ctx)
+    assert inspected["ok"] is True
+    assert inspected["n_bursts"] >= 1
+
+
+def test_calibrate_accurate_fret_tool():
+    """calibrate_accurate_fret calibrates a real ALEX measurement and reports factors."""
+    import os
+    from pathlib import Path
+    data_dir = Path(os.environ.get("CHISURF_TEST_ALEX_DATA") or "no-such-folder")
+    if not data_dir.is_dir():
+        pytest.skip("set CHISURF_TEST_ALEX_DATA to a folder of ALEX measurements")
+
+    from chisurf.core.agent.context import AgentContext
+    from chisurf.core.agent.tools.burst import process_alex_data, calibrate_accurate_fret
+
+    ctx = AgentContext(working_directory=str(data_dir))
+    proc = process_alex_data(ctx, str(data_dir), open_ndx=False)
+    assert proc["ok"] is True
+
+    calib = calibrate_accurate_fret(ctx, path=str(data_dir), open_ndx=False)
+    assert calib["ok"] is True
+    factors = calib["factors"]
+    assert "gamma" in factors
+    assert "alpha" in factors
+    assert "delta" in factors
+    assert "beta" in factors
+    assert factors["gamma"] > 0
+    assert calib["n_bursts"] > 0
+
+    # Also test process_alex_data with calibrate=True
+    proc_calib = process_alex_data(ctx, str(data_dir), open_ndx=False, calibrate=True)
+    assert proc_calib["ok"] is True
+    assert "calibration" in proc_calib
+    assert proc_calib["calibration"]["ok"] is True
+    assert "gamma" in proc_calib["calibration"]["factors"]
+
+    # Test calibrate_accurate_fret with open ndx window and no path argument
+    from chisurf.plugins.ndxplorer.gui.app import make_app
+    app = make_app(session_autosave=False)
+    app.open_path(str(data_dir))
+    calib_ndx = calibrate_accurate_fret(ctx)
+    assert calib_ndx["ok"] is True
+    assert calib_ndx["axes_updated"] is True
+    assert calib_ndx["x_axis"] == "FRET efficiency"
+    assert calib_ndx["y_axis"] == "Stoichiometry"
+    app.close()
+

@@ -36,6 +36,9 @@ _PERSIST_FIELDS = frozenset(
         "max_tokens",
         "command",
         "acp_backend_provider",
+        "busy_mode",
+        "grill",
+        "use_memory",
     }
 )
 
@@ -75,6 +78,9 @@ class AISettingsModel:
     max_tokens: int
     command: str
     acp_backend_provider: str
+    busy_mode: str
+    grill: bool
+    use_memory: bool
 
     def __init__(self) -> None:
         # Guards read by __setattr__; set before any persisted attribute exists.
@@ -194,6 +200,19 @@ class AISettingsModel:
         return [("", "Selected HTTP provider")] + [
             (key, label) for key, label in self.available_providers() if key != "acp"
         ]
+
+    def available_busy_modes(self) -> list[tuple[str, str]]:
+        """``(key, label)`` pairs for the while-working agent behavior."""
+        return [
+            ("interrupt", "Interrupt"),
+            ("queue", "Queue"),
+            ("steer", "Steer"),
+        ]
+
+    def set_busy_mode(self, mode: str) -> None:
+        """Update while-busy mode."""
+        if mode in ("interrupt", "queue", "steer"):
+            self.busy_mode = mode
 
     def enabled(self, name: str) -> bool:
         """Whether the action *name* may start now: a request runs one at a time."""
@@ -355,6 +374,9 @@ class AISettingsModel:
                     "max_tokens": int(self.max_tokens),
                     "command": str(self.command),
                     "acp_backend_provider": str(self.acp_backend_provider),
+                    "busy_mode": str(self.busy_mode),
+                    "grill": bool(self.grill),
+                    "use_memory": bool(self.use_memory),
                 }
             )
             if ok and base_url != self.base_url:
@@ -403,6 +425,9 @@ class AISettingsModel:
             self.max_tokens = int(settings.get("max_tokens", 4096))
             self.command = str(settings.get("command", "") or "")
             self.acp_backend_provider = str(settings.get("acp_backend_provider", "") or "")
+            self.busy_mode = str(settings.get("busy_mode", "interrupt") or "interrupt")
+            self.grill = bool(settings.get("grill", True))
+            self.use_memory = bool(settings.get("use_memory", True))
         finally:
             self._loading = False
 

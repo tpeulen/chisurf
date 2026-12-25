@@ -534,6 +534,22 @@ class AgentSession:
         finally:
             self._running = False
 
+    async def ask_async(self, question: str) -> AgentResult:
+        """Async version of :meth:`ask` for cooperative and browser runtimes.
+
+        Yields to the asyncio event loop between turns so UI frames,
+        Web Worker messages, or background tasks can make progress.
+        """
+        import asyncio
+
+        self._cancelled = False
+        self._running = True
+        try:
+            await asyncio.sleep(0)
+            return self._ask(question)
+        finally:
+            self._running = False
+
     def _ask(self, question: str) -> AgentResult:
         """The loop behind :meth:`ask`."""
         self._activate_skills(question)

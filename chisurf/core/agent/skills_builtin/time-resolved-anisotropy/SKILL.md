@@ -23,6 +23,9 @@ or determined via tail-matching or reference dye of known zero residual anisotro
 
 The experimental anisotropy decay $r(t)$ is defined as:
 $$r(t) = \frac{I_{VV}(t) - G \cdot I_{VH}(t)}{I_{VV}(t) + 2 G \cdot I_{VH}(t)}$$
+With a high-NA objective the polarisation mixing factors $l_1, l_2$ enter the denominator,
+$(1-3l_2) I_{VV} + (2-3l_1) G I_{VH}$ (ChiSurf's `rt_curves`; $G = S_\parallel/S_\perp$, the VV/VH tail ratio of a
+fast rotor). The routing channel that is VV must be checked, not assumed (`tcspc-pol-resolved`, step 1).
 
 ### 1.2 Rotational Models
 

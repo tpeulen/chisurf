@@ -164,6 +164,28 @@ class ShellGuiHost:
         if data is not None:
             self._call(data.refresh)
 
+    def highlight_widget(self, widget_id: str, duration_ms: int = 1500) -> None:
+        """Pulse-highlight *widget_id* in the shell."""
+        overlay = getattr(self.shell, "_agent_overlay", None)
+        if overlay is not None:
+            self._call(lambda: overlay.highlight(widget_id, duration_ms=duration_ms))
+
+    def show_agent_cursor(self, x: float, y: float) -> None:
+        """Move the animated agent cursor to (*x*, *y*)."""
+        overlay = getattr(self.shell, "_agent_overlay", None)
+        if overlay is not None:
+            self._call(lambda: overlay.move_cursor_to(x, y))
+
+    def show_progress(self, tool_name: str, step: int, total: int) -> None:
+        """Update the agent progress panel."""
+        overlay = getattr(self.shell, "_agent_overlay", None)
+        if overlay is not None:
+            self._call(
+                lambda: overlay.set_progress(
+                    [(tool_name, "running"), (f"Step {step}/{total}", "pending")]
+                )
+            )
+
 
 def attach_to_shell(context: Any, shell: Any = None) -> bool:
     """Give an agent *context* the open shell as its window; ``False`` when there is none.
@@ -180,7 +202,7 @@ def attach_to_shell(context: Any, shell: Any = None) -> bool:
         shell = active_shell()
     if shell is None:
         return False
-    context.extras[GUI_HOST] = ShellGuiHost(shell)
+    context.extras[GUI_HOST] = getattr(shell, "_web_gui_host", None) or ShellGuiHost(shell)
     follower = GuiFollower(context)
     downstream = context.event_callback
 

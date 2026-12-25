@@ -7,10 +7,19 @@
     "Thomas-Otavio Peulen"
   ],
   "categories": [
-    "Tools"
+    "Tools",
+    "Settings"
   ],
   "icon": "🤖",
   "menu_hidden": true,
+  "settings_panel": {
+    "key": "ai",
+    "label": "AI Settings",
+    "description": "Configure AI providers, models and editor integration.",
+    "icon": "🤖",
+    "order": 50,
+    "entry": "chisurf.plugins.ai_settings.gui.app:make_ai_settings_app"
+  },
   "statefulness": {
     "enabled": true,
     "window": {

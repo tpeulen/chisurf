@@ -152,14 +152,26 @@ def _table_summary(bursts: Any, corrected: dict | None) -> dict[str, Any]:
     summary: dict[str, Any] = {
         "n_bursts": int(bursts.n),
         "columns": sorted(columns),
-        "photon_count": _quantiles(columns["Number of Photons"]),
-        "duration_ms": _quantiles(columns["Duration (ms)"]),
-        "E": _quantiles(columns["Proximity ratio"]),
     }
-    if "Stoichiometry" in columns:
-        summary["S"] = _quantiles(columns["Stoichiometry"])
+    for k in ("Number of Photons", "Total Photons", "Photons", "n_photons", "N"):
+        if k in columns and columns[k] is not None:
+            summary["photon_count"] = _quantiles(columns[k])
+            break
+    for k in ("Duration (ms)", "Duration", "duration_ms", "duration"):
+        if k in columns and columns[k] is not None:
+            summary["duration_ms"] = _quantiles(columns[k])
+            break
+    for k in ("Proximity ratio", "Epr", "FRET efficiency", "E"):
+        if k in columns and columns[k] is not None:
+            summary["E"] = _quantiles(columns[k])
+            break
+    for k in ("Stoichiometry", "Sraw", "S"):
+        if k in columns and columns[k] is not None:
+            summary["S"] = _quantiles(columns[k])
+            break
     if corrected:
-        summary["E_corrected"] = _quantiles(corrected["E"])
+        if "E" in corrected and corrected["E"] is not None:
+            summary["E_corrected"] = _quantiles(corrected["E"])
         if corrected.get("S") is not None:
             summary["S_corrected"] = _quantiles(corrected["S"])
     return summary
@@ -757,6 +769,18 @@ def open_in_ndxplorer(context: AgentContext, path: str) -> dict[str, Any]:
                 "type": "boolean",
                 "description": "Whether to open the burst data in NDXplorer after loading. Default true.",
             },
+            "calibrate": {
+                "type": "boolean",
+                "description": "Whether to immediately perform accurate FRET calibration and display the 2D plot. Default false.",
+            },
+            "x": {
+                "type": "string",
+                "description": "Parameter name for x-axis when calibrated or plotted (default 'FRET efficiency').",
+            },
+            "y": {
+                "type": "string",
+                "description": "Parameter name for y-axis when calibrated or plotted (default 'Stoichiometry').",
+            },
         },
         "required": ["path"],
     },
@@ -766,6 +790,9 @@ def process_alex_data(
     context: AgentContext,
     path: str,
     open_ndx: bool = True,
+    calibrate: bool = False,
+    x: str = "FRET efficiency",
+    y: str = "Stoichiometry",
 ) -> dict[str, Any]:
     """Load ALEX photon streams (.sm) and burst runs with provenance, and open NDXplorer."""
     resolved = context.resolve_path(str(path))
@@ -886,12 +913,75 @@ def process_alex_data(
 
     # Open NDXplorer if requested
     ndx_result = None
+    ndx_target = str(resolved if resolved.is_dir() else (burst_files[0] if burst_files else resolved))
     if open_ndx:
-        ndx_target = str(resolved if resolved.is_dir() else (burst_files[0] if burst_files else resolved))
         try:
             ndx_result = open_in_ndxplorer(context, ndx_target)
         except Exception as exc:
             logger.warning("could not open in NDXplorer: %s", exc)
+
+    # Cache loaded bursts in context.extras for inspect_bursts and select_species
+    try:
+        import sys
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[4] / "modules" / "ndxplorer"
+        if root.is_dir() and str(root) not in sys.path:
+            sys.path.insert(0, str(root))
+        from ndxplorer.io.loading import read
+
+        cached_source = read(ndx_target)
+        if cached_source is not None and len(cached_source) > 0:
+            cached_cols = {
+                c_name: np.asarray(
+                    cached_source.column_values(c_name)
+                    if hasattr(cached_source, "column_values")
+                    else cached_source.get_column(c_name),
+                    dtype=float,
+                )
+                for c_name in getattr(cached_source, "parameter_names", [])
+            }
+            class _BurstTableWrapper:
+                def __init__(self, cols_dict):
+                    self._cols = cols_dict
+                    self.n = len(next(iter(cols_dict.values()))) if cols_dict else 0
+                    self.E = cols_dict.get("Proximity ratio", cols_dict.get("Epr", cols_dict.get("E", cols_dict.get("FRET efficiency"))))
+                    self.S = cols_dict.get("Stoichiometry", cols_dict.get("Sraw", cols_dict.get("S")))
+                def columns(self):
+                    return self._cols
+
+            context.extras[_CACHE_KEY] = {
+                "path": str(resolved),
+                "experiment": "ALEX",
+                "bursts": _BurstTableWrapper(cached_cols),
+                "corrected": None,
+                "columns": cached_cols,
+                "run_path": str(resolved),
+                "selection": None,
+                "settings": {},
+            }
+    except Exception as exc:
+        logger.debug("could not cache alex burst data for inspect_bursts: %s", exc)
+
+    # Sync GUI host if available
+    host = context.extras.get("gui")
+    if host is not None and hasattr(host, "sync"):
+        try:
+            host.sync()
+        except Exception:
+            pass
+
+    calib_result = None
+    if calibrate:
+        try:
+            calib_result = calibrate_accurate_fret(
+                context,
+                path=str(resolved),
+                x=x,
+                y=y,
+                open_ndx=False,
+            )
+        except Exception as exc:
+            logger.warning("automatic accurate FRET calibration failed: %s", exc)
 
     n_bursts = ndx_result.get("n_bursts", 0) if ndx_result else 0
     msg = (
@@ -901,9 +991,12 @@ def process_alex_data(
     )
     if ndx_result:
         msg += f"Opened in NDXplorer ({n_bursts} bursts)."
+    if calib_result and calib_result.get("ok"):
+        msg += f" Calibrated accurate FRET: gamma={calib_result['factors'].get('gamma', 1.0):.4f}, plot={x} vs {y}."
 
-    return {
+    res = {
         "ok": True,
+        "path": str(resolved),
         "directory": str(target_dir),
         "n_photon_streams": len(registered_photons),
         "n_burst_runs": len(registered_bursts),
@@ -911,6 +1004,386 @@ def process_alex_data(
         "bursts": registered_bursts,
         "ndxplorer": ndx_result,
         "message": msg,
+    }
+    if calib_result:
+        res["calibration"] = calib_result
+    return res
+
+
+@registry.add(
+    name="calibrate_accurate_fret",
+    description=(
+        "Perform an accurate FRET calibration on single-molecule burst data (ALEX, PIE, smFRET).\n"
+        "Automatically determines correction factors with bootstrap uncertainties:\n"
+        "  - alpha: donor spectral crosstalk / leakage into acceptor channel\n"
+        "  - delta: direct acceptor excitation by donor excitation laser\n"
+        "  - gamma: detection efficiency and fluorescence quantum yield ratio (g_A * Phi_A) / (g_D * Phi_D)\n"
+        "  - beta: excitation efficiency ratio\n"
+        "Pushes calibrated factors into NDXplorer (ndX), updates constants and derived equations, "
+        "and sets the 2D histogram plot (e.g. 'FRET efficiency' vs 'Stoichiometry').\n"
+        "Use whenever the user asks for 'accurate fret calibration', 'calibrate fret', "
+        "or wants to display the calibrated FRET efficiency vs Stoichiometry 2D plot."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "path": {
+                "type": "string",
+                "description": "Path to burst data directory or file. If omitted, uses the active NDXplorer window or session data.",
+            },
+            "donor_lifetime": {
+                "type": "number",
+                "description": "Unquenched donor lifetime tau_D(0) in ns (default 4.0 ns).",
+            },
+            "forster_radius": {
+                "type": "number",
+                "description": "Förster distance R0 in Angstroms (default 52.0 A).",
+            },
+            "x": {
+                "type": "string",
+                "description": "Parameter name for the x-axis in NDXplorer (default 'FRET efficiency').",
+            },
+            "y": {
+                "type": "string",
+                "description": "Parameter name for the y-axis in NDXplorer (default 'Stoichiometry').",
+            },
+            "open_ndx": {
+                "type": "boolean",
+                "description": "Ensure NDXplorer is open and displaying the calibrated plot. Default true.",
+            },
+        },
+    },
+    safety=SAFETY_WRITE,
+)
+def calibrate_accurate_fret(
+    context: AgentContext,
+    path: str | None = None,
+    donor_lifetime: float = 4.0,
+    forster_radius: float = 52.0,
+    x: str = "FRET efficiency",
+    y: str = "Stoichiometry",
+    open_ndx: bool = True,
+) -> dict[str, Any]:
+    """Calibrate accurate FRET factors (gamma, alpha, delta, beta) and update NDXplorer."""
+    from chisurf.plugins.ndxplorer.calibration_bridge import (
+        find_ndx_windows,
+        optimize_calibration_from_ndx,
+    )
+    from chisurf.plugins.ndxplorer.gui.app import open_in_ndx, ChiSurfNdxSource
+
+    resolved = None
+    if path:
+        resolved = context.resolve_path(str(path))
+    elif _CACHE_KEY in context.extras and context.extras[_CACHE_KEY].get("path"):
+        resolved = context.resolve_path(str(context.extras[_CACHE_KEY]["path"]))
+
+    windows = find_ndx_windows()
+    bridge = windows[-1] if windows else None
+
+    if resolved is None:
+        if bridge is not None:
+            model = getattr(getattr(bridge, "app", None), "model", None)
+            bridge_path = getattr(model, "path", None) or getattr(model, "working_path", None)
+            if bridge_path:
+                try:
+                    p = context.resolve_path(str(bridge_path))
+                    if p.exists():
+                        resolved = p
+                except Exception:
+                    pass
+            if resolved is None:
+                ds = getattr(bridge, "data_source", None)
+                if ds is not None:
+                    paths = getattr(ds, "source_paths", ()) or ()
+                    for sp in paths:
+                        try:
+                            p = context.resolve_path(str(sp))
+                            if p.exists():
+                                resolved = p
+                                break
+                        except Exception:
+                            pass
+                    if resolved is None:
+                        prov = getattr(ds, "provenance", None) or {}
+                        c_path = prov.get("container_path")
+                        if c_path:
+                            try:
+                                p = context.resolve_path(str(c_path))
+                                if p.exists():
+                                    resolved = p
+                            except Exception:
+                                pass
+        if resolved is None and hasattr(context, "datasets") and context.datasets:
+            for d in reversed(context.datasets):
+                d_path = getattr(d, "path", None) or getattr(d, "address", None) or getattr(d, "filename", None)
+                if d_path:
+                    try:
+                        p = context.resolve_path(str(d_path))
+                        if p.exists():
+                            resolved = p
+                            break
+                    except Exception:
+                        pass
+
+    if bridge is None and resolved is not None and open_ndx:
+        try:
+            app = open_in_ndx(str(resolved))
+            if hasattr(app, "calibration_bridge"):
+                bridge = app.calibration_bridge
+            elif hasattr(app, "_chisurf_native_source"):
+                bridge = app._chisurf_native_source
+            else:
+                bridge = ChiSurfNdxSource(app)
+        except Exception as exc:
+            logger.warning("could not open ndX window for calibration: %s", exc)
+
+    if bridge is not None:
+        calib_res = optimize_calibration_from_ndx(
+            bridge,
+            donor_lifetime=donor_lifetime,
+            forster_radius=forster_radius,
+            recompute=True,
+        )
+        if not calib_res.get("ok"):
+            if resolved is not None:
+                logger.info("ndX in-window calibration failed (%s); falling back to direct file calibration", calib_res.get("error"))
+                bridge = None
+            else:
+                raise ToolError(f"accurate FRET calibration failed: {calib_res.get('error', 'unknown error')}")
+
+        if bridge is not None:
+    
+            factors = calib_res.get("factors") or {}
+            uncertainties = calib_res.get("uncertainties") or {}
+            populations = calib_res.get("populations") or []
+            report = calib_res.get("report") or ""
+    
+            app = getattr(bridge, "app", None)
+            x_set = False
+            y_set = False
+            if app is not None and hasattr(app, "model"):
+                try:
+                    app.model.set_parameter("x", x)
+                    app.model.set_parameter("y", y)
+                    app.model.auto_range("x")
+                    app.model.auto_range("y")
+                    app.model.invalidate()
+                    if hasattr(app, "request_frame"):
+                        app.request_frame()
+                    x_set = True
+                    y_set = True
+                except Exception as exc:
+                    logger.warning("could not set axes on ndx app: %s", exc)
+    
+            data_source = getattr(bridge, "data_source", None)
+            if data_source is not None:
+                try:
+                    cols = {
+                        name: np.asarray(
+                            data_source.column_values(name)
+                            if hasattr(data_source, "column_values")
+                            else data_source.get_column(name),
+                            dtype=float,
+                        )
+                        for name in getattr(data_source, "parameter_names", [])
+                    }
+                    class _CalibratedWrapper:
+                        def __init__(self, c):
+                            self._c = c
+                            self.n = len(next(iter(c.values()))) if c else 0
+                            self.E = c.get(x, c.get("FRET efficiency", c.get("Proximity ratio", c.get("Epr"))))
+                            self.S = c.get(y, c.get("Stoichiometry", c.get("Sraw")))
+                        def columns(self):
+                            return self._c
+    
+                    context.extras[_CACHE_KEY] = {
+                        "path": str(resolved or getattr(bridge, "path", "ndx")),
+                        "experiment": "ALEX",
+                        "bursts": _CalibratedWrapper(cols),
+                        "corrected": {
+                            "E": cols.get(x, cols.get("FRET efficiency")),
+                            "S": cols.get(y, cols.get("Stoichiometry")),
+                        },
+                        "columns": cols,
+                        "run_path": str(resolved or "ndx"),
+                        "selection": None,
+                        "settings": {"factors": factors},
+                    }
+                except Exception as exc:
+                    logger.debug("could not update cache after calibration: %s", exc)
+    
+            host = context.extras.get("gui")
+            if host is not None and hasattr(host, "sync"):
+                try:
+                    host.sync()
+                except Exception:
+                    pass
+    
+            n_bursts = len(data_source) if data_source is not None else 0
+            msg = (
+                f"Accurate FRET calibration completed on {n_bursts} bursts.\n"
+                f"Factors: gamma = {factors.get('gamma', 1.0):.4f} ± {uncertainties.get('gamma', 0.0):.4f}, "
+                f"alpha = {factors.get('alpha', 0.0):.4f} ± {uncertainties.get('alpha', 0.0):.4f}, "
+                f"delta = {factors.get('delta', 0.0):.4f} ± {uncertainties.get('delta', 0.0):.4f}, "
+                f"beta = {factors.get('beta', 1.0):.4f} ± {uncertainties.get('beta', 0.0):.4f}.\n"
+                f"Found {len(populations)} population(s).\n"
+                f"NDXplorer 2D histogram plot configured: {x} vs {y}."
+            )
+    
+            return {
+                "ok": True,
+                "factors": {k: _round(float(v), 4) for k, v in factors.items()},
+                "uncertainties": {k: _round(float(v), 4) for k, v in uncertainties.items() if v is not None and np.isfinite(v)},
+                "populations": populations,
+                "n_bursts": n_bursts,
+                "x_axis": x,
+                "y_axis": y,
+                "axes_updated": x_set and y_set,
+                "report": report,
+                "message": msg,
+            }
+    
+    if resolved is None:
+        raise ToolError("no open NDXplorer window and no burst path specified for calibration")
+
+    from chisurf.plugins.burst.accurate_fret.core import calibrate as accurate_calibrate, guess_columns
+    import sys
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[4] / "modules" / "ndxplorer"
+    if root.is_dir() and str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from ndxplorer.io.loading import read
+
+    target_source = read(str(resolved))
+    if target_source is None or len(target_source) == 0:
+        raise ToolError(f"no burst data found at {resolved}")
+
+    cols = {
+        name: np.asarray(
+            target_source.column_values(name)
+            if hasattr(target_source, "column_values")
+            else target_source.get_column(name),
+            dtype=float,
+        )
+        for name in getattr(target_source, "parameter_names", [])
+    }
+    mapping = guess_columns(list(cols.keys()))
+    i_dd = cols.get(mapping.get("i_dd"))
+    i_da = cols.get(mapping.get("i_da"))
+    i_aa = cols.get(mapping.get("i_aa"))
+    tau_f = cols.get(mapping.get("tau_f"))
+
+    if i_dd is None or i_da is None:
+        raise ToolError(f"could not identify donor and acceptor channels from columns: {list(cols.keys())}")
+
+    cal_result = accurate_calibrate(
+        i_dd,
+        i_da,
+        i_aa=i_aa,
+        tau_f=tau_f,
+        donor_lifetime=donor_lifetime,
+        forster_radius=forster_radius,
+    )
+    factors = cal_result.factors
+    uncertainties = cal_result.calibration.uncertainties
+    populations = cal_result.calibration.populations
+    report = cal_result.calibration.report()
+
+    # If ndX is open, push calibration and configure axes
+    windows = find_ndx_windows()
+    if windows:
+        w_bridge = windows[-1]
+        try:
+            from chisurf.plugins.ndxplorer.calibration_bridge import push_calibration_to_ndx
+            push_calibration_to_ndx(w_bridge, cal_result.calibration)
+            w_app = getattr(w_bridge, "app", None)
+            if w_app is not None and hasattr(w_app, "model"):
+                w_app.model.set_parameter("x", x)
+                w_app.model.set_parameter("y", y)
+                w_app.model.auto_range("x")
+                w_app.model.auto_range("y")
+                w_app.model.invalidate()
+                if hasattr(w_app, "request_frame"):
+                    w_app.request_frame()
+        except Exception as exc:
+            logger.debug("could not push direct calibration to ndx: %s", exc)
+
+    return {
+        "ok": True,
+        "factors": {k: _round(float(v), 4) for k, v in factors.items()},
+        "uncertainties": {k: _round(float(v), 4) for k, v in uncertainties.items() if v is not None and np.isfinite(v)},
+        "populations": populations,
+        "n_bursts": len(target_source),
+        "report": report,
+        "message": (
+            f"Accurate FRET calibration completed on {len(target_source)} bursts.\n"
+            f"gamma = {factors.get('gamma', 1.0):.4f}, alpha = {factors.get('alpha', 0.0):.4f}, "
+            f"delta = {factors.get('delta', 0.0):.4f}, beta = {factors.get('beta', 1.0):.4f}."
+        ),
+    }
+
+
+@registry.add(
+    name="set_ndxplorer_plot",
+    description=(
+        "Configure the 2D or 1D histogram plot in the active NDXplorer window.\n"
+        "Sets the active parameters plotted on the x and y axes (e.g. 'FRET efficiency' vs 'Stoichiometry', "
+        "or 'Epr' vs 'Sraw', or duration vs count rate) and refreshes the display."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "x": {
+                "type": "string",
+                "description": "Parameter name for the x-axis (e.g. 'FRET efficiency', 'Epr', 'Duration (ms)').",
+            },
+            "y": {
+                "type": "string",
+                "description": "Parameter name for the y-axis (e.g. 'Stoichiometry', 'Sraw', 'Number of Photons').",
+            },
+            "z": {
+                "type": "string",
+                "description": "Optional parameter name for the z-axis / gate.",
+            },
+        },
+        "required": ["x", "y"],
+    },
+    safety=SAFETY_WRITE,
+)
+def set_ndxplorer_plot(
+    context: AgentContext,
+    x: str,
+    y: str,
+    z: str | None = None,
+) -> dict[str, Any]:
+    """Set the x, y (and optional z) parameters of the active NDXplorer plot."""
+    from chisurf.plugins.ndxplorer.calibration_bridge import find_ndx_windows
+
+    windows = find_ndx_windows()
+    if not windows:
+        raise ToolError("no active NDXplorer window found. Run process_alex_data or open_in_ndxplorer first.")
+
+    bridge = windows[-1]
+    app = getattr(bridge, "app", None)
+    if app is None or not hasattr(app, "model"):
+        raise ToolError("active NDXplorer window has no accessible view model")
+
+    app.model.set_parameter("x", str(x))
+    app.model.set_parameter("y", str(y))
+    if z:
+        app.model.set_parameter("z", str(z))
+    app.model.auto_range("x")
+    app.model.auto_range("y")
+    app.model.invalidate()
+    if hasattr(app, "request_frame"):
+        app.request_frame()
+
+    return {
+        "ok": True,
+        "x": str(x),
+        "y": str(y),
+        "z": str(z) if z else None,
+        "message": f"Updated NDXplorer plot axes to {x} (x) vs {y} (y).",
     }
 
 

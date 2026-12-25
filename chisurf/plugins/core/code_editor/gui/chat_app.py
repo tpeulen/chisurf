@@ -137,12 +137,15 @@ class ChatModel:
         self.model_name = "default"
         self.temperature = 0.2
         self.input_text = ""
+        # Agent behavior settings (configured globally on AI Settings page)
+        from chisurf.core.settings import ai_settings
+        _agent_cfg = ai_settings.get_agent_settings() if hasattr(ai_settings, "get_agent_settings") else {}
         #: What Enter does while the agent works (see :data:`BUSY_MODES`).
-        self.busy_mode = "interrupt"
+        self.busy_mode = _agent_cfg.get("busy_mode", "interrupt")
         #: Interview the user before an analysis (``AgentConfig.grill``).
-        self.grill = True
+        self.grill = _agent_cfg.get("grill", True)
         #: Recall and keep memories in the user's shared Mnemosyne store.
-        self.use_memory = True
+        self.use_memory = _agent_cfg.get("use_memory", True)
         #: Prompts sent before, oldest first; Up/Down in the input step through them.
         self.prompt_history: list[str] = []
         self.prompt_nav = PromptHistory(self.prompt_history, limit=PROMPT_HISTORY_LIMIT)
@@ -613,6 +616,10 @@ class ChatModel:
         self._agent_key = None
         return True
 
+    def use_example(self, prompt: str) -> None:
+        """Place *prompt* into the input box ready for the user to edit or send."""
+        self.chat_gui.use_example(prompt)
+
     def export_settings(self) -> dict:
         return {
             "provider": self.provider,
@@ -984,9 +991,9 @@ class ChatGui:
 
         # 3. The input bar sits at the bottom and grows with the wrapped prompt (up to six
         #    lines); the transcript fills the rest.
-        input_box_h = 52.0
+        input_box_h = 36.0
         input_total_h = (
-            chat_input_bar_height(self.model.input_text, width, input_height=input_box_h) + 8.0
+            chat_input_bar_height(self.model.input_text, width, input_height=input_box_h) + 4.0
         )
 
         rem_h = im.get_content_region_avail()[1]
@@ -1004,6 +1011,7 @@ class ChatGui:
             on_insert_code=self._on_insert_code,
             on_replace_code=self._on_replace_code,
             on_link=self._open_link,
+            default_font=True,
         )
         self.remember("transcript")
 
@@ -1075,40 +1083,7 @@ class ChatGui:
         if changed_m:
             self.model.set_mode(MODES[new_m_idx])
 
-        if im.small_button("Provider settings…"):
-            if self.provider_settings is None:
-                # (was AISettingsGui, which no longer exists: this button raised ImportError)
-                from chisurf.plugins.ai_settings.gui.app import AISettingsApp
-
-                self.provider_settings = AISettingsApp()
-            self.provider_settings.select_provider(self.model.provider)
-            self.provider_settings_open = True
-        im.set_item_tooltip(
-            tr("Configure API endpoint, masked credential, models, sampling or the ACP command")
-        )
-        self.remember("provider_settings")
         im.end_disabled()
-        self._draw_switches()
-        if im.small_button(tr("💡 Things to ask") + "##chat_examples"):
-            im.open_popup("chat_examples")
-        im.set_item_tooltip(
-            tr("Example prompts shipped with ChiSurf and tested against a real model")
-        )
-        self.remember("examples")
-        if self.toolbar_extra is not None:
-            im.same_line()
-            self.toolbar_extra()
-        if im.begin_popup("chat_examples"):
-            from chisurf.core.agent.example_prompts import starter_prompts
-
-            examples = starter_prompts(limit=10)
-            if not examples:
-                im.menu_item(tr("(no examples available)"), enabled=False)
-            for index, example in enumerate(examples):
-                if im.menu_item(f"{example.title}##example_{index}"):
-                    self.use_example(example.prompt)
-                im.set_item_tooltip(" ".join(example.explanation.split()))
-            im.end_popup()
         im.separator()
 
     def _draw_switches(self) -> None:
@@ -1205,6 +1180,7 @@ class ChatApp(ImApp):
         self.chat_gui = ChatGui(model=model, editor_ref=editor_ref)
         #: Control rectangles by id: the tour's targets and the driver's click names.
         self.item_rects: dict[str, tuple[float, float, float, float]] = {}
+        self.chat_gui.remember = self.remember
         self.tour = None
         self.help_window = None
         super().__init__(gui=self._render, continuous=False)
@@ -1230,6 +1206,10 @@ class ChatApp(ImApp):
         if action_button("help"):
             self.help_window.show()
         self.remember("help")
+
+    def use_example(self, prompt: str) -> None:
+        """Place *prompt* into the input box ready for the user to edit or send."""
+        self.chat_gui.use_example(prompt)
 
     def export_settings(self) -> dict:
         return self.chat_gui.model.export_settings()

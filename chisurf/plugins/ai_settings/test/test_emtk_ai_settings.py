@@ -669,12 +669,13 @@ def test_sign_in_opens_the_providers_key_page_and_says_when_there_is_none(env):
 # --------------------------------------------------------------------------- #
 # 7. layout: sections and their fold state, labels beside the fields
 # --------------------------------------------------------------------------- #
-def test_the_three_sections_have_the_fold_state_of_the_model_view_spec(env):
+def test_the_sections_have_the_fold_state_of_the_model_view_spec(env):
     panels = [s for s in walk(spec()["sections"]) if s.get("collapsible")]
     assert [(p["title"], p["collapsed"]) for p in panels] == [
         ("API Configuration", False),
         ("Models", False),
         ("Generation Settings", True),
+        ("Agent Behavior", False),
     ]
     ref = [s for s in walk(json.loads(MODEL_SPEC_FILE.read_text())["sections"]) if s.get("collapsible")]
     assert [(p["title"], p["collapsed"]) for p in ref] == [

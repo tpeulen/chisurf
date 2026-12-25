@@ -175,8 +175,9 @@ def test_the_assistant_offers_the_agent_controls(app, driver):
         driver.click("🤖 Agent")
     app.editor_gui.docks.focus("agent")
     drawn = " ".join(_drawn(driver))
-    for label in ("Things to ask", "Send"):
+    for label in ("ChiSurf tools", "Send"):
         assert label in drawn, label
+    assert "Things to ask" not in drawn
     assert "Wiki" not in drawn
 
 

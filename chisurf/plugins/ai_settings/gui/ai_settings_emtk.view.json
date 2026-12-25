@@ -230,6 +230,35 @@
               ]
             }
           ]
+        },
+        {
+          "type": "panel",
+          "title": "Agent Behavior",
+          "collapsible": true,
+          "collapsed": false,
+          "description": "How the agent interacts, interviews before analysis, and handles concurrent input.",
+          "sections": [
+            {
+              "type": "choice",
+              "attr": "busy_mode",
+              "label": "While working",
+              "call": "set_busy_mode",
+              "options_source": "available_busy_modes",
+              "description": "What Enter does while the agent works: Interrupt stops the run and sends the new message; Queue sends it when the run ends; Steer hands it to the running agent after its next tool call."
+            },
+            {
+              "type": "toggle",
+              "attr": "grill",
+              "label": "Grill first",
+              "description": "Before an analysis the agent asks about the choices that change the result (files, gates, models, correction factors, output), up to three rounds. Off: it asks once, and only when a request is ambiguous."
+            },
+            {
+              "type": "toggle",
+              "attr": "use_memory",
+              "label": "Use memory (Mnemosyne)",
+              "description": "Recall what earlier sessions learned (preferences, fixes, dataset settings) and keep new lessons, in the memory your other agents share."
+            }
+          ]
         }
       ]
     },

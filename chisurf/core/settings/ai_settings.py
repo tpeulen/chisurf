@@ -5,6 +5,7 @@ import logging
 import os
 import pathlib
 import sys
+from typing import Any
 
 from chisurf.core.settings.path_utils import get_path
 
@@ -244,6 +245,12 @@ def get_api_settings(provider: str | None = None) -> dict:
     # Ensure we have the provider field
     result["provider"] = provider
 
+    # Agent behavior settings
+    agent_behavior = all_settings.get("agent_behavior", {})
+    result["busy_mode"] = str(agent_behavior.get("busy_mode", "interrupt"))
+    result["grill"] = bool(agent_behavior.get("grill", True))
+    result["use_memory"] = bool(agent_behavior.get("use_memory", True))
+
     # The docstring has always promised "settings file > environment variables >
     # defaults", but the environment step was never implemented -- so a user who
     # exported MISTRAL_API_KEY saw an empty key box here, triage reported "no LLM
@@ -327,7 +334,32 @@ def save_api_settings(settings: dict, provider: str | None = None) -> bool:
             else DEFAULT_PROVIDER
         )
 
+    # Update agent behavior settings
+    agent_behavior = all_settings.setdefault("agent_behavior", {})
+    if "busy_mode" in settings:
+        agent_behavior["busy_mode"] = str(settings["busy_mode"])
+    if "grill" in settings:
+        agent_behavior["grill"] = bool(settings["grill"])
+    if "use_memory" in settings:
+        agent_behavior["use_memory"] = bool(settings["use_memory"])
+
     return _write_settings_file(settings_path, all_settings)
+
+
+def get_agent_settings() -> dict[str, Any]:
+    """Return the agent behavior settings ({'busy_mode': ..., 'grill': ..., 'use_memory': ...})."""
+    settings = get_api_settings()
+    return {
+        "busy_mode": settings.get("busy_mode", "interrupt"),
+        "grill": settings.get("grill", True),
+        "use_memory": settings.get("use_memory", True),
+    }
+
+
+def save_agent_settings(settings: dict[str, Any]) -> bool:
+    """Save the agent behavior settings."""
+    return save_api_settings(settings)
+
 
 
 def _write_settings_file(settings_path, all_settings) -> bool:

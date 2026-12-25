@@ -33,7 +33,7 @@ GUI_HOST = "gui"
 #: Tools whose results change the fits a window shows.
 FIT_TOOLS = MODEL_TOOLS
 #: Tools whose results change the datasets a window shows.
-DATA_TOOLS = {"load_data", "extract_subensemble_decay"}
+DATA_TOOLS = {"load_data", "extract_subensemble_decay", "process_alex_data", "calibrate_accurate_fret"}
 #: Tools that write a file the user should see.
 FILE_TOOLS = {"write_file"}
 
@@ -63,6 +63,18 @@ class GuiHost(Protocol):
 
     def sync(self) -> None:
         """Refresh the window's view of the session's datasets and fits."""
+        ...
+
+    def highlight_widget(self, widget_id: str, duration_ms: int = 1500) -> None:
+        """Pulse-highlight *widget_id* in the application window."""
+        ...
+
+    def show_agent_cursor(self, x: float, y: float) -> None:
+        """Move the animated agent cursor to (*x*, *y*)."""
+        ...
+
+    def show_progress(self, tool_name: str, step: int, total: int) -> None:
+        """Update the agent progress panel."""
         ...
 
 
@@ -291,7 +303,16 @@ class GuiFollower:
         name = str(payload.get("tool") or "")
         if event == "tool.started":
             self._arguments[name] = dict(payload.get("arguments") or {})
+            if hasattr(host, "show_progress"):
+                step = getattr(self, "_step_count", 0) + 1
+                self._step_count = step
+                try:
+                    host.show_progress(name, step, step + 1)
+                except Exception:
+                    pass
             return
+        if event == "agent.completed":
+            self._step_count = 0
         if event != "tool.completed" or not payload.get("ok", True):
             return
         arguments = self._arguments.pop(name, {})

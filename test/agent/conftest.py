@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import pathlib
 
@@ -32,9 +33,9 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(skip)
 
 
-@pytest.fixture()
-def clean_session():
-    """Empty ``chisurf.imported_datasets`` and ``chisurf.fits`` around a test."""
+@contextlib.contextmanager
+def empty_session():
+    """Empty ``chisurf.imported_datasets`` and ``chisurf.fits``, and hand them back after."""
     datasets = list(getattr(cs, "imported_datasets", []))
     fits = list(getattr(cs, "fits", []))
     cs.imported_datasets[:] = []
@@ -44,6 +45,20 @@ def clean_session():
     finally:
         cs.imported_datasets[:] = datasets
         cs.fits[:] = fits
+
+
+@pytest.fixture()
+def clean_session():
+    """An empty session around a test."""
+    with empty_session():
+        yield
+
+
+@pytest.fixture(scope="module")
+def clean_module_session():
+    """An empty session around a module, for a fixture that analyses once for all its tests."""
+    with empty_session():
+        yield
 
 
 @pytest.fixture()

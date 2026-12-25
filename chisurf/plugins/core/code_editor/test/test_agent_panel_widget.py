@@ -147,33 +147,14 @@ class TestAssistant:
 
         json.dumps(build_default_registry().to_openai_tools())
 
-    def test_the_assistant_offers_the_shipped_example_prompts(self):
-        """A new user's hardest question is what to ask it: Things to ask lists the starters."""
-        from chisurf.core.agent.example_prompts import starter_prompts
-
-        app = ChatApp()
-        try:
-            driver = Driver(app, (600, 700))
-            driver.frame(2)
-            driver.click("💡 Things to ask")
-            drawn = [t[5].strip() for t in driver.frame(2).texts]
-            assert starter_prompts(limit=1)[0].title in drawn
-        finally:
-            app.close()
-
-    def test_choosing_an_example_fills_the_input(self):
+    def test_use_example_fills_the_input(self):
         """It is put in the box to edit, not sent behind the user's back."""
         from chisurf.core.agent.example_prompts import starter_prompts
 
         app = ChatApp()
         try:
-            driver = Driver(app, (600, 700))
-            driver.frame(2)
-            driver.click("💡 Things to ask")
             example = starter_prompts(limit=1)[0]
-            row = next(t[5] for t in driver.frame(2).texts if t[5].strip() == example.title)
-            driver.click(row)
-            driver.frame(2)
+            app.use_example(example.prompt)
             assert app.chat_gui.model.input_text == example.prompt.strip()
             assert not app.chat_gui.model.is_generating
         finally:
@@ -211,19 +192,15 @@ class TestTheGreetingFollowsTheMode:
         finally:
             app.close()
 
-    def test_provider_settings_open_the_ai_settings_form(self):
-        """The Provider settings… button hosts the AI settings form (it raised ImportError)."""
-        app = ChatApp()
-        try:
-            driver = Driver(app, (700, 800))
-            driver.frame(2)
-            driver.click("Provider settings…")
-            drawn = [t[5] for t in driver.frame(2).texts]
-            assert app.chat_gui.provider_settings_open
-            assert app.chat_gui.provider_settings is not None
-            assert "Use settings and close" in drawn
-        finally:
-            app.close()
+    def test_ai_settings_integrated_in_chisurf_settings(self):
+        """AI settings are managed through global ChiSurf settings (panel 'ai')."""
+        from chisurf.plugins.core.setup.gui.model import all_panels
+
+        panels = all_panels()
+        ai_panel = next((p for p in panels if p.key == "ai"), None)
+        assert ai_panel is not None, "AI settings panel must be registered in ChiSurf Settings"
+        assert ai_panel.plugin == "ai_settings"
+        assert "ai_settings" in (ai_panel.entry or "")
 
 
 class TestClarificationAndBadges:
@@ -525,17 +502,18 @@ class TestGrillAndMemorySwitches:
         chat._apply_session_options(session)
         assert session.memory is not None
 
-    def test_the_panel_shows_the_switches(self):
-        app = ChatApp()
-        try:
-            driver = Driver(app, (640, 700))
-            drawn = [t[5] for t in driver.frame(2).texts]
-            for caption in ("While working:", "Interrupt", "Grill first", "Use memory (Mnemosyne)"):
-                assert caption in drawn, caption
-            driver.click("Grill first")
-            assert app.chat_gui.model.grill is False
-        finally:
-            app.close()
+    def test_the_switches_in_ai_settings_and_model(self):
+        from chisurf.plugins.ai_settings.gui.model import AISettingsModel
+        ai_model = AISettingsModel()
+        assert hasattr(ai_model, "busy_mode")
+        assert hasattr(ai_model, "grill")
+        assert hasattr(ai_model, "use_memory")
+        assert ("interrupt", "Interrupt") in ai_model.available_busy_modes()
+
+        chat = ChatModel()
+        assert chat.busy_mode in ("interrupt", "queue", "steer")
+        assert isinstance(chat.grill, bool)
+        assert isinstance(chat.use_memory, bool)
 
 
 class TestTheInputBox:

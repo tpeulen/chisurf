@@ -1042,6 +1042,12 @@ def make_app() -> Any:
     saver = WebSettingsSaver(None, store)
     app = EmtkShellApp(session_factory=start_web_session, post_show=False, settings_sink=saver)
     saver.app = app
+    try:
+        from chisurf.web.agent import setup_web_agent
+
+        setup_web_agent(app)
+    except Exception as exc:  # noqa: BLE001
+        _log.warning("could not setup web agent: %s", exc)
     if saved:
         apply_settings(app, saved)
     saver.listen_to_page()
