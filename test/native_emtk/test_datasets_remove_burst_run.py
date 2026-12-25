@@ -17,12 +17,14 @@ from emtk.testing import Driver
 
 from chisurf.core.datastore import store_from_arrays
 from chisurf.core.project import analysis
+from chisurf.emtk.fit_docks import _dataset_display_name
 from chisurf.plugins.core.formats.analysis_path import list_runs
 from test.native_emtk.test_emtk_shell_fits import DATASETS_KEY, SHOTS, _settle
 
 PTU = Path(__file__).resolve().parents[1] / "data" / "clsm" / "Leica_SP5.ptu"
 RUN = "cusum_sprt_All 0.1500#30"
 FUSED = f"{RUN} fused p0.50"
+SHOWN = _dataset_display_name({"name": RUN, "kind": "bursts"})  # as Datasets writes the run
 
 pytestmark = pytest.mark.skipif(not PTU.exists(), reason="no instrument test data")
 
@@ -124,7 +126,7 @@ def test_a_run_is_a_child_and_delete_removes_it_with_its_fusion_from_the_pto(she
 
     def nested():
         rows = _tree(shell)
-        run, fused, cde = rows.get(RUN), rows.get(FUSED), rows.get("Burst 2CDE")
+        run, fused, cde = rows.get(SHOWN), rows.get(FUSED), rows.get("Burst 2CDE")
         # a tree: the search under its photons, its 2CDE and the fusion under the search
         return (
             bool(run and fused and cde)
@@ -137,9 +139,7 @@ def test_a_run_is_a_child_and_delete_removes_it_with_its_fusion_from_the_pto(she
     driver.frame(4)
     driver.screenshot(SHOTS / "datasets_runs_nested.png")
 
-    run_row = next(
-        r for r in _rows(shell, "bursts") if r["name"].startswith(RUN) and "fused" not in r["name"]
-    )
+    run_row = _tree(shell)[SHOWN]
     shell.data.datasets.remove_dataset(run_row)  # the Delete key on the run row
     dialogs = shell.project.dialogs
     question = dialogs.current
@@ -199,7 +199,7 @@ def test_deleting_an_analysis_of_a_run_keeps_the_run(shell, tmp_path):
     shell.project.dialogs.answer(key="yes")
     _settle(
         driver,
-        lambda: set(_tree(shell)) == {RUN, FUSED} and not shell.data.busy,
+        lambda: set(_tree(shell)) == {SHOWN, FUSED} and not shell.data.busy,
         "the 2CDE removed",
     )
     assert [n["label"] for n in analysis.analysis_graph(container)] == [RUN, FUSED]
