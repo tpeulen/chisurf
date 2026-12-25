@@ -12724,8 +12724,8 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8313" />
-            <source>Scan timing and PSF. These fix the lag time tau = |xi*t_pix + psi*t_line + Delta*t_frame|, i.e. what 'time' each part of the carpet means.</source>
-            <translation>Тайминг скана и PSF. Они задают лаг tau = |xi*t_pix + psi*t_line + Delta*t_frame|, т. е. какому «времени» отвечает каждая часть карты.</translation>
+            <source>Scan timing and PSF. These fix the lag time tau = |xi*t_pix + psi*t_line - Delta*t_frame|, i.e. what 'time' each part of the carpet means.</source>
+            <translation>Тайминг скана и PSF. Они задают лаг tau = |xi*t_pix + psi*t_line - Delta*t_frame|, т. е. какому «времени» отвечает каждая часть карты.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8315" />

@@ -26,7 +26,7 @@ the workflow, {doc}`the scan-precision guide </guides/45_scan_precision>`.
 A raster scan writes time into space. The pixel at fast-axis lag $\xi$ and
 slow-axis lag $\psi$ from a reference pixel was recorded at a delay
 
-$$\tau(\xi, \psi, \Delta) = |\xi\, t_\mathrm{p} + \psi\, t_\mathrm{l} + \Delta\, t_\mathrm{f}|,$$
+$$\tau(\xi, \psi, \Delta) = |\xi\, t_\mathrm{p} + \psi\, t_\mathrm{l} - \Delta\, t_\mathrm{f}|,$$
 
 with $t_\mathrm{p}$, $t_\mathrm{l}$ and $t_\mathrm{f}$ the pixel, line and frame
 times {cite}`digman2005,digman2005b`. The correlation carpet $G(\xi, \psi, \Delta)$ is therefore a correlation

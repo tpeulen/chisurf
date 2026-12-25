@@ -23,6 +23,10 @@ import numpy as np
 
 from chisurf.core.datastore import write_csv_table
 
+#: Seconds per macro-time tick of the written file: bursts of 0.6 ms at 200 kHz, with the
+#: transition probabilities of :func:`default_model` rates of 5000 and 10 000 1/s.
+TICK_S = 1e-6
+
 
 def default_model():
     """Return the two-state ground-truth model used by the examples."""
@@ -52,7 +56,7 @@ def generate_example_data(
     n_bursts, burst_len : int
         Number of bursts and photons per burst.
     mean_dt : int
-        Mean inter-photon time (macro-time ticks).
+        Mean inter-photon time (macro-time ticks of :data:`TICK_S`).
     seed : int
         RNG seed.
     model : H2mmModel, optional
@@ -84,6 +88,7 @@ def generate_example_data(
     # with it — invisible in a fitted rate, ruinous in a dwell time.
     tttr_path = out_dir / "sim_smfret.photon.h5"
     tttr, frame = pack_simulated_bursts(times, streams, filename=tttr_path.name)
+    tttr.header.set_macro_time_resolution(TICK_S)
     tttr.write_hdf_file(str(tttr_path))
 
     bur_path = out_dir / "sim_smfret.bur"

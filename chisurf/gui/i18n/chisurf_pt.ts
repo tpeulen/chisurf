@@ -12844,8 +12844,8 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8313" />
-            <source>Scan timing and PSF. These fix the lag time tau = |xi*t_pix + psi*t_line + Delta*t_frame|, i.e. what 'time' each part of the carpet means.</source>
-            <translation>Temporização do varrimento e PSF. Definem o atraso tau = |xi*t_pix + psi*t_line + Delta*t_frame|, ou seja, que «tempo» significa cada parte.</translation>
+            <source>Scan timing and PSF. These fix the lag time tau = |xi*t_pix + psi*t_line - Delta*t_frame|, i.e. what 'time' each part of the carpet means.</source>
+            <translation>Temporização do varrimento e PSF. Definem o atraso tau = |xi*t_pix + psi*t_line - Delta*t_frame|, ou seja, que «tempo» significa cada parte.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8315" />

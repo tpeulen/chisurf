@@ -135,7 +135,10 @@ def test_rows_merge_and_file_follow_from_the_chunks(folder):
             mean["x"], np.mean([c["x"] for c in used], axis=0)[1:], rtol=1e-12
         )
         np.testing.assert_allclose(mean["y"], ys.mean(axis=0)[1:], rtol=1e-12)
-        np.testing.assert_allclose(mean["ey"], (ys.std(axis=0) / np.sqrt(5))[1:], rtol=1e-12)
+        # standard error of the mean of five curves, from the sample deviation (n - 1)
+        np.testing.assert_allclose(
+            mean["ey"], (ys.std(axis=0, ddof=1) / np.sqrt(5))[1:], rtol=1e-12
+        )
         assert mean["duration"] == 50.0
         assert mean["count_rate"] == pytest.approx(np.mean([c["count_rate"] for c in used]))
         assert mean["count_rate"] > 1.0

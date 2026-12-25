@@ -160,9 +160,9 @@ class H2mmAnalysis:
     dwell_decoder : str
         Decoder that produced :attr:`dwell_path`.
     observed_time_s : float
-        Time inside the analysed bursts (s). A transition rate well below
-        ``1 / observed_time_s`` predicts less than one event in the data, so it is
-        a bound, not a measurement (``nan`` when unknown).
+        Time inside the analysed bursts (s, ``nan`` when unknown). Times the
+        occupancy of a state it is the time spent there; a rate out of the state
+        below one event in that time is a bound, not a measurement.
     n_streams : int
         Number of photon streams in the fitted data.
     base_time_s : float

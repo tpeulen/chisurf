@@ -2,6 +2,82 @@
 
 ## [Unreleased]
 
+### Results that change
+
+Corrected calculations. A result computed before differs by the amount given.
+
+- **FCS: modelled error bars.** The noise model `suren`, used for every curve without
+  its own uncertainties, divided its term "shot noise times signal" by the number of
+  channels squared instead of by channels times counts per channel (Koppel 1974). Error
+  bars were up to 1.4 times too small around and above the diffusion time; the first
+  lags are unchanged. χ²r of fits to such curves falls, and parameters move slightly.
+- **FCS: error of merged curves.** The merger divides by n − 1, as the correlator does.
+  Error bars grow by 5 % for ten curves, 22 % for three, 41 % for two.
+- **FCS: China `.mat` files.** The mean count rate is the mean of the trace. It was too
+  large by one over the bin width in seconds (10 times for the 0.1 s bins of the
+  instrument), and for the cross-correlation it is now per detector. This also corrects
+  the error bars and the counts per molecule.
+- **Accessible volumes: P(R_DA).** `pRDA` pairs each probability with the centre of its
+  bin. The default axis gave the lower edge, 2.6 % too short; the decay model *FRET:
+  Structure fit* used the upper edge, 2.6 % too long (transfer rates 14 % too low).
+  `dRDA`, `dRDAE` and `dRmp` did not have the error. A saved structure fit keeps its
+  stored distributions until its structures are loaded again.
+- **`LabeledStructure.acceptor_label`** built the acceptor's accessible volume at the donor's
+  site; distances and efficiencies of the class were wrong until `update()` was called.
+- **κ² Distribution, model DWT (Diffusion).** The trapped fractions are r∞/r₀ of each dye,
+  as documented. The calculator passed −√(r∞/r₀) and +√(r∞/r₀). With the default
+  anisotropies at E = 0.5 the mean κ² is 0.64 instead of 0.74 and the relative distance
+  error 0.02 instead of 0.06; with r_D∞ = 0.15, r_A∞ = 0.20 it is 0.60 instead of 1.05.
+- **κ² Distribution, model WIC (Cone).** The donor's order parameter is positive when
+  r_D∞/r₀ is above 1/4, where the negative root (below −1/2) does not exist. The distance
+  error was up to twice too large there (0.08 instead of 0.15 for r_D∞ = 0.15,
+  r_A∞ = 0.20, r₀ = 0.38), with negative κ² values. Weaker anisotropies are unchanged.
+- **FRET pair selection without the AV backend** (and `rmsd_matrix`): distances and RMSD
+  were ten times too large, from a conversion of nanometres the program no longer uses.
+  Every efficiency was practically zero and the chosen pairs arbitrary. Runs with an
+  `fps.json` and accessible volumes took another path and did not have the error.
+- **Image correlation, flow `v_x`, `v_y`.** The fitted velocity is that of the sample, with
+  the same sign as in Flow Maps; on carpets with frame lags it had the opposite sign. In
+  RICS maps (frame lag 0) a flow fit now works; before, the term fitted only half of the
+  map and returned no flow. The lag time is |ξ·t_pixel + ψ·t_line − Δ·t_frame|: the frame
+  term had the wrong sign, which moved lag times beside the peak by up to 2·ψ·t_line.
+  Fits of RICS maps without flow do not change.
+- **FRET calculator, Gaussian distances.** The average runs over ±3.5σ instead of ±1.5σ,
+  which had a real width of 0.74σ. Far from R₀ the efficiency changes: 70 Å with σ = 12 Å
+  and R₀ = 52 Å gives E = 0.197 instead of 0.176; near R₀ it stays within 0.005.
+- **Simulated confocal lifetime images** (Spot Finder and Region MLE examples, CLSM
+  Simulator): photons emitted after the laser period are counted in the next one. They were
+  left out, so a periodic fit of the example gave 3.30 and 2.08 ns for 3.6 and 2.2 ns; it
+  now gives 3.54 and 2.15 ns. The stored example files are written again.
+- **Iso-UNRES potential** (Monte Carlo of proteins, potential energy of trajectories): the
+  energy is converted from kcal/mol to kT by division by 0.593; it was multiplied. Energies
+  are 2.84 times larger. In a Monte Carlo run with the default weight 1 the term weighs
+  that much more against the other terms; a weight of 0.35 gives the former balance.
+- **H2MM, unmeasured rates.** A rate out of a state is listed as a bound when it predicts
+  less than one event in the time spent in that state, not in all bursts. For a state with
+  4 % occupancy the bound is 25 times higher (7 instead of 0.25 1/s in the DNA example).
+- **H2MM example generator.** The file carries its clock (1 µs per tick), so rates are in
+  1/s and dwell times in ms; they were per tick.
+- **VV/VH G-factor calculator.** The errors of l1 and l2 come from the counts and the error of
+  G; they were the scatter between the references, for the example 0.001 instead of 0.028 (l1)
+  and 0.012 (l2), or 0.002 for a common value. The automatic lifetime of the slow reference is
+  counted from the maximum of the decay and corrected for the end of the window: 3.96 instead of
+  8.85 ns for 4 ns. With ρ = 16 ns that moves the expected anisotropy from 0.245 to 0.304, and
+  l1 = l2 with it. **Load example** keeps all three slow references.
+- **PCH.** The model sums over any number of molecules; it stopped at 30. Fits with `avgN` below
+  15 do not change. At 20 the mean of the model curve was 0.9 % low, at 30 it was 13 % low, and
+  it could never exceed that of 30 molecules; the fit then made the brightness too high.
+  `pch_open_system` has no `maxN` any more.
+- **FCS saturation calculator and *FCS (kinetics)*.** They start with ε = 27 000 M⁻¹cm⁻¹, the value of
+  the default dye (Rhodamine 6G) at the default 488 nm; it was 80 000. The default curve at 2 mW now
+  has V_eff/V₀ = 2.67 instead of 3.50. Saved settings and projects keep their value.
+- **Cyanine 5 scheme** (and `--scheme isomerisation`). The excitation light also drives the dark
+  isomer back, with 0.04 of the absorption of the trans form. About 40 % of the molecules are in the
+  isomer at low FCS powers instead of 97 %, and the predicted G(0) at 0.05 mW and 640 nm is 2.5
+  instead of 270 times the unsaturated one.
+- **κ² from anisotropies (`AnisotropyToKappaModel`)** takes the positive order parameter for a donor
+  with r∞/r0 above 1/4. κ² came out negative there, or not at all (r∞ = 0.1 for both dyes).
+
 ### Added
 
 - **Every fixed-structure fit with a complete BFF graph can now declare the

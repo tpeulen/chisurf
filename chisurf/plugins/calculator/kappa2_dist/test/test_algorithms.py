@@ -106,3 +106,61 @@ def test_the_cone_model_with_a_known_delta_also_averages_two_thirds():
     result = compute_kappa2_dist(model_type="cone", rAD_known=True, **ANISOTROPIES)
     assert result["k2_mean"] == pytest.approx(2.0 / 3.0, abs=0.05)
     assert result["k2_sd"] > 0.05, "a restrained-delta cone model should carry real spread"
+
+
+@pytest.mark.parametrize("r_acceptor", [0.10, 0.20, 0.30])
+@pytest.mark.parametrize("r_donor", [0.05, 0.095, 0.15, 0.30])
+def test_restricted_dyes_never_give_a_negative_orientation_factor(r_donor, r_acceptor):
+    """kappa^2 is a mean of squares, and <P2(cos)> lies between -1/2 and 1.
+
+    The donor's order parameter was the negative root at any anisotropy: below
+    -1/2 for r_inf / r_0 > 1/4, with kappa^2 down to -0.9 and a distance error up
+    to twice too large.
+    """
+    result = compute_kappa2_dist(
+        model_type="cone", r_0=0.38, r_Dinf=r_donor, r_Ainf=r_acceptor, r_ADinf=0.005
+    )
+    assert -0.5 <= result["SD2"] <= 1.0
+    assert result["SD2"] ** 2 == pytest.approx(r_donor / 0.38)
+    assert min(result["k2_values"]) >= 0.0
+    assert sum(result["k2_hist"]) == len(result["k2_values"]), "samples outside 0..4"
+
+
+@pytest.mark.parametrize("r_donor, r_acceptor", [(0.05, 0.10), (0.15, 0.20)])
+def test_the_trap_model_averages_the_efficiency_of_trapped_and_free_dyes(r_donor, r_acceptor):
+    """Against the model written out: a dye is trapped with probability r_inf / r_0.
+
+    A trapped dye keeps r_0 and its orientation, a free one averages over all of
+    them. The calculator passed order parameters, -sqrt and +sqrt of that ratio.
+    """
+    r_0, efficiency, n = 0.38, 0.5, 200_000
+    donor_trapped, acceptor_trapped = r_donor / r_0, r_acceptor / r_0
+    rng = np.random.default_rng(11)
+    donor, acceptor = rng.standard_normal((2, n, 3))
+    donor /= np.linalg.norm(donor, axis=1)[:, None]
+    acceptor /= np.linalg.norm(acceptor, axis=1)[:, None]
+    both = ((donor * acceptor).sum(axis=1) - 3.0 * donor[:, 0] * acceptor[:, 0]) ** 2
+    donor_only = (1.0 + 3.0 * donor[:, 0] ** 2) / 3.0  # averaged over the free acceptor
+    acceptor_only = (1.0 + 3.0 * acceptor[:, 0] ** 2) / 3.0
+    distance6 = 1.0 / efficiency - 1.0  # (R / R0)^6 for kappa^2 = 2/3
+
+    def transfer(kappa2):
+        return kappa2 / (kappa2 + 2.0 / 3.0 * distance6)
+
+    mean = (
+        (1 - donor_trapped) * (1 - acceptor_trapped) * efficiency
+        + donor_trapped * acceptor_trapped * transfer(both)
+        + donor_trapped * (1 - acceptor_trapped) * transfer(donor_only)
+        + (1 - donor_trapped) * acceptor_trapped * transfer(acceptor_only)
+    )
+    expected = 2.0 / 3.0 * distance6 * mean / (1.0 - mean)
+
+    result = compute_kappa2_dist(
+        model_type="diffusion",
+        r_0=r_0,
+        r_Dinf=r_donor,
+        r_Ainf=r_acceptor,
+        fret_efficiency=efficiency,
+    )
+    assert result["k2_mean"] == pytest.approx(expected.mean(), abs=0.01)
+    assert result["k2_sd"] == pytest.approx(expected.std(), rel=0.05)

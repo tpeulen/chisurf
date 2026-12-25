@@ -21,9 +21,11 @@ from ..core.calculations import (
     compute_rt,
     compute_steady_state_anisotropy,
     estimate_lifetime_first_moment,
+    mixing_factor_errors,
     perrin_steady_state_anisotropy,
     shift_interp_on_axis,
     solve_linked_l_from_steady_state,
+    solve_mixing_factors,
 )
 
 
@@ -202,20 +204,21 @@ class GFactorModel:
         # Polarization mixing l1, l2
         l1_val = self.l1
         l2_val = self.l2
-        l_sd = self.fp_result.get("l_sd") if self.fp_result else None
+        l1_sd = self.fp_result.get("l1_sd") if self.fp_result else None
+        l2_sd = self.fp_result.get("l2_sd") if self.fp_result else None
         self.param_l1.value = float(l1_val) if (l1_val is not None and np.isfinite(l1_val)) else 0.0
         self.param_l1.fixed = bool(self.manual_l)
         self.param_l1.error_estimate = (
-            float(l_sd)
-            if (l_sd is not None and np.isfinite(l_sd) and not self.manual_l)
+            float(l1_sd)
+            if (l1_sd is not None and np.isfinite(l1_sd) and not self.manual_l)
             else float("nan")
         )
 
         self.param_l2.value = float(l2_val) if (l2_val is not None and np.isfinite(l2_val)) else 0.0
         self.param_l2.fixed = bool(self.manual_l)
         self.param_l2.error_estimate = (
-            float(l_sd)
-            if (l_sd is not None and np.isfinite(l_sd) and not self.manual_l)
+            float(l2_sd)
+            if (l2_sd is not None and np.isfinite(l2_sd) and not self.manual_l)
             else float("nan")
         )
 
@@ -1044,13 +1047,14 @@ class GFactorModel:
                 }
             )
         if self.l1 is not None and np.isfinite(self.l1):
-            l_sd = self.fp_result.get("l_sd") if self.fp_result else None
+            l1_sd = self.fp_result.get("l1_sd") if self.fp_result else None
+            l2_sd = self.fp_result.get("l2_sd") if self.fp_result else None
             l1_val = f"{float(self.l1):.5f}"
-            if l_sd is not None and np.isfinite(l_sd) and not self.manual_l:
-                l1_val += f" ± {float(l_sd):.5f}"
+            if l1_sd is not None and np.isfinite(l1_sd) and not self.manual_l:
+                l1_val += f" ± {float(l1_sd):.5f}"
             l2_val = f"{float(self.l2):.5f}"
-            if l_sd is not None and np.isfinite(l_sd) and not self.manual_l:
-                l2_val += f" ± {float(l_sd):.5f}"
+            if l2_sd is not None and np.isfinite(l2_sd) and not self.manual_l:
+                l2_val += f" ± {float(l2_sd):.5f}"
             mix_tip = (
                 f"Polarization mixing factor l1 = {float(self.l1):.5g}. "
                 f"Fit-free estimate from Perrin relation "
@@ -1271,6 +1275,8 @@ class GFactorModel:
         self.load(files["fast"], role="fast", rho_ns=0.2, tau_ns=float(DEMO["tau_ns"]))
         self.region = [200.0, 350.0]
         self.compute()
+        # The sample first: a file loaded again takes the new role, and batch1 is also a reference.
+        self.load(files["batch1"], role="sample")
         self.load(
             files["batch1"],
             role="slow",
@@ -1289,10 +1295,6 @@ class GFactorModel:
             rho_ns=float(DEMO["decays"][1][1]),
             tau_ns=float(DEMO["tau_ns"]),
         )
-        if "batch1" in files:
-            self.load(files["batch1"], role="sample")
-        else:
-            self.load(files["fast"], role="sample")
         for key in ("batch1", "batch2"):
             if str(files[key]) not in self.batch_files:
                 self.batch_files.append(str(files[key]))
@@ -1389,7 +1391,9 @@ class GFactorModel:
         if not slow_entries:
             return
 
-        estimates = []
+        estimates: list[tuple[float, float, float, float]] = []
+        variances: list[tuple[float, float]] = []
+        separate_r: list[float] = []
         tau_ests = []
         taus_used = []
         r_expecteds = []
@@ -1412,8 +1416,9 @@ class GFactorModel:
             entry["bg_vh"] = float(bs_e)
             if not self.background:
                 bp_e, bs_e = (0.0, 0.0)
-            p_e = np.clip(par_e[:n_e] - bp_e, 0, None)
-            s_e = np.clip(interp_e[:n_e] - bs_e, 0, None)
+            # not clipped at zero: that would add the positive half of the noise to the sums
+            p_e = par_e[:n_e] - bp_e
+            s_e = interp_e[:n_e] - bs_e
             t_est = estimate_lifetime_first_moment(time_e, p_e + 2 * g * s_e) * self.fp_dt_ns
             if self.manual_tau:
                 tau_e = self.tau_override
@@ -1452,6 +1457,20 @@ class GFactorModel:
             taus_used.append(float(tau_e))
             r_expecteds.append(float(exp_e))
             estimates.append((l_val, float(p_e.sum()), float(s_e.sum()), float(exp_e)))
+            bg_bins = max(abs(float(np.diff(self.background_region)[0])), 1.0)
+            variances.append(
+                (
+                    float(np.sum(par_e[:n_e]) + n_e**2 * bp_e / bg_bins),
+                    float(np.sum(interp_e) + n_e**2 * bs_e / bg_bins),
+                )
+            )
+            separate_r.append(
+                perrin_steady_state_anisotropy(
+                    tau_ns=entry.get("tau_ns") or self.tau_override,
+                    rho_ns=entry.get("rho_ns", self.fp_rho_ns),
+                    r0=entry.get("r0", self.fp_r0),
+                )
+            )
 
         # Also compute Perrin target and l for all other reference standards so table is complete
         for d in self.decays:
@@ -1473,8 +1492,8 @@ class GFactorModel:
                 d["bg_vh"] = float(bs_d)
                 if not self.background:
                     bp_d, bs_d = (0.0, 0.0)
-                p_d = np.clip(par_d[:n_d] - bp_d, 0, None)
-                s_d = np.clip(interp_d[:n_d] - bs_d, 0, None)
+                p_d = par_d[:n_d] - bp_d
+                s_d = interp_d[:n_d] - bs_d
                 t_est_d = estimate_lifetime_first_moment(time_d, p_d + 2 * g * s_d) * self.fp_dt_ns
                 tau_d = d.get("tau_ns") or t_est_d
                 rho_d = d.get("rho_ns", 0.2)
@@ -1491,14 +1510,12 @@ class GFactorModel:
             return
 
         if len(slow_entries) == 1:
-            l, sp_val, ss_val, expected = estimates[0]
+            l, _, _, expected = estimates[0]
             tau_est = tau_ests[0]
             tau = taus_used[0]
         else:
             valid_ls = [e[0] for e in estimates if np.isfinite(e[0]) and 0 <= e[0] <= 0.5]
             l = float(np.mean(valid_ls)) if valid_ls else estimates[0][0]
-            sp_val = float(np.mean([e[1] for e in estimates]))
-            ss_val = float(np.mean([e[2] for e in estimates]))
             expected = float(np.mean(r_expecteds))
             tau_est = float(np.mean(tau_ests))
             tau = float(np.mean(taus_used))
@@ -1513,43 +1530,18 @@ class GFactorModel:
         warning = "One steady-state observable determines only the linked estimate l1 = l2."
         l1_val: float | None = None
         l2_val: float | None = None
+        sums = np.array([e[1:3] for e in estimates])
+        sum_variances = np.array(variances)
+        r_linked = np.array(r_expecteds)
+        r_separate = np.array(separate_r)
+        usable = (r_separate > 0) & np.all(sums > 0, axis=1)
+        separate = False
 
         if not self.link_l1_l2 and len(slow_entries) >= 2:
-            A_sys, b_sys = [], []
-            for entry in slow_entries:
-                pair = entry.get("data")
-                if pair is None:
-                    continue
-                par_e, perp_e = pair[::-1] if self.flip else pair
-                n_e = min(len(par_e), len(perp_e))
-                time_e = np.arange(n_e, dtype=float)
-                shifted_e = time_e + self.shift
-                interp_e = np.interp(time_e, shifted_e, perp_e, left=0.0, right=0.0)
-                bp_e, bs_e = (
-                    compute_background_levels(
-                        par_e, perp_e, time_e, shifted_e, self.background_region
-                    )
-                    if self.background
-                    else (0.0, 0.0)
-                )
-                p_e = np.clip(par_e[:n_e] - bp_e, 0, None)
-                s_e = np.clip(interp_e[:n_e] - bs_e, 0, None)
-                sp_e = float(p_e.sum())
-                ss_e = float(s_e.sum())
-                rho_e = entry.get("rho_ns", self.fp_rho_ns)
-                tau_e = entry.get("tau_ns") or self.tau_override
-                r0_e = entry.get("r0", self.fp_r0)
-                r_e = perrin_steady_state_anisotropy(tau_ns=tau_e, rho_ns=rho_e, r0=r0_e)
-                if r_e > 0 and sp_e > 0 and ss_e > 0:
-                    row = [g * ss_e, sp_e]
-                    val = (1.0 / 3.0) * (sp_e + 2.0 * g * ss_e - (sp_e - g * ss_e) / r_e)
-                    norm = row[0] + row[1]
-                    if norm > 0:
-                        A_sys.append([row[0] / norm, row[1] / norm])
-                        b_sys.append(val / norm)
-            if len(A_sys) >= 2:
-                sol, _, _, _ = np.linalg.lstsq(A_sys, b_sys, rcond=None)
+            if np.count_nonzero(usable) >= 2:
+                sol = solve_mixing_factors(sums[usable], r_separate[usable], g, True)
                 if 0 <= sol[0] <= 0.5 and 0 <= sol[1] <= 0.5:
+                    separate = True
                     l1_val = float(sol[0])
                     l2_val = float(sol[1])
                     l = float((sol[0] + sol[1]) / 2.0)
@@ -1576,20 +1568,21 @@ class GFactorModel:
                 l1_val = float(l)
                 l2_val = float(l)
 
-        l_sd = None
-        if l1_val is not None and np.isfinite(l1_val) and 0 <= l1_val <= 0.5:
-            if len(slow_entries) > 1 and len(valid_ls) > 1:
-                l_sd = float(np.std(valid_ls, ddof=1) / np.sqrt(len(valid_ls)))
-            elif sp_val > 0 and ss_val > 0 and expected > 0:
-                u = sp_val
-                v = g * ss_val
-                denom = 3.0 * (u + v) ** 2
-                if denom > 0:
-                    scale = (1.0 + 2.0 / expected) / denom
-                    dl_du = -v * scale
-                    dl_dv = u * scale
-                    var_l = (dl_du**2) * sp_val + (dl_dv**2) * (g**2) * ss_val
-                    l_sd = float(np.sqrt(max(var_l, 0.0)))
+        l1_sd = l2_sd = None
+        if not self.manual_l and l1_val is not None:
+            used = usable if separate else np.ones(len(sums), dtype=bool)
+            l1_sd, l2_sd = mixing_factor_errors(
+                sums[used],
+                sum_variances[used],
+                (r_separate if separate else r_linked)[used],
+                g,
+                0.0 if self.manual_g else float(self.result.get("g_factor_sem") or 0.0),
+                separate,
+            )
+            if not separate and len(slow_entries) > 1 and len(valid_ls) > 1:
+                # references that disagree more than their counts explain
+                scatter = float(np.std(valid_ls, ddof=1) / np.sqrt(len(valid_ls)))
+                l1_sd = l2_sd = max(l1_sd, scatter)
 
         self.fp_result = {
             "tau_estimate_ns": float(tau_est),
@@ -1597,7 +1590,8 @@ class GFactorModel:
             "r_expected": float(expected),
             "l1": l1_val,
             "l2": l2_val,
-            "l_sd": l_sd,
+            "l1_sd": l1_sd,
+            "l2_sd": l2_sd,
             "warning": warning,
         }
 

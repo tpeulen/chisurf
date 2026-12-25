@@ -43,6 +43,21 @@ def test_molecules_land_at_their_pixels():
         assert window.sum() > 0  # photons landed in the molecule's neighbourhood
 
 
+def test_photons_emitted_after_the_period_are_counted_in_the_next_one():
+    """A periodic decay is continuous across the pulse: exp(-T/tau) = 13 % arrive late.
+
+    Before the pulse (channel 10) the decay of the previous pulse goes on where the
+    last channels stopped. The late photons used to be left out.
+    """
+    tau, dt = 4.0, 0.032
+    sim = simulate_clsm_molecules([Molecule(4, 4, tau)], n_pixel=8, dwell=10.0, brightness=4e4)
+    photons = np.asarray(sim.tttr.event_types) == 0
+    counts = np.bincount(np.asarray(sim.tttr.micro_times)[photons], minlength=sim.n_micro)
+    before, last = counts[:5].sum(), counts[-5:].sum()
+    assert last > 1000
+    assert before / last == pytest.approx(np.exp(-5 * dt / tau), abs=4.0 * np.sqrt(2.0 / last))
+
+
 def test_accepts_tuple_dict_and_dataclass_molecules():
     sim = simulate_clsm_molecules(
         [(4, 4, 1.5), {"ix": 20, "iy": 20, "tau": 3.0}, Molecule(28, 6, 2.0)],

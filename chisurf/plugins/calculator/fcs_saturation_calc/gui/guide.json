@@ -19,11 +19,10 @@
     },
     {
       "title": "Step 2 — ε at 488 nm, not ε at the peak",
-      "text": "Rhodamine 6G absorbs maximally near 530 nm with ε ≈ 116 000 M⁻¹cm⁻¹, but we are exciting at 488 nm, where it is only about <b>27 000 M⁻¹cm⁻¹</b>, a quarter of the peak.<br/><br/>If your dye is in the repository, pick it in the <b>Dye (MMFDB)</b> list on the left and ε(488 nm) is read straight off its stored absorption spectrum. If it is not listed, leave the list empty and double-click the <b>Value</b> cell of the <b>ε</b> row in this <i>Optics and measurement</i> table, type <b>27000</b> and press Enter.<br/><br/>Using the catalogued <i>peak</i> ε instead is the most common way to get an excitation rate badly wrong — for a dye excited well off its maximum it can be a factor of hundreds.",
+      "text": "Rhodamine 6G absorbs maximally near 530 nm with ε ≈ 116 000 M⁻¹cm⁻¹, but we are exciting at 488 nm, where it is only about <b>27 000 M⁻¹cm⁻¹</b>, a quarter of the peak.<br/><br/>If your dye is in the repository, pick it in the <b>Dye (MMFDB)</b> list on the left and ε(488 nm) is read straight off its stored absorption spectrum. If it is not listed, leave the list empty and enter the value yourself: double-click the <b>Value</b> cell of the <b>ε</b> row in this <i>Optics and measurement</i> table, type it and press Enter. For this example the row already holds <b>27000</b>.<br/><br/>Using the catalogued <i>peak</i> ε instead is the most common way to get an excitation rate badly wrong — for a dye excited well off its maximum it can be a factor of hundreds.",
       "target": {
         "name": "optics"
       },
-      "await": true,
       "tab": "State diagram"
     },
     {

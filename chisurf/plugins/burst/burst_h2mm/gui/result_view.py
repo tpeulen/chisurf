@@ -61,26 +61,33 @@ def floor_rate(ana: Any) -> float:
     return MIN_TRANS / base if base > 0 else float("nan")
 
 
-def rate_bound(ana: Any) -> float:
-    """The smallest rate (1/s) the data can show: one event in the time spent inside bursts, ``1 / T``.
+def occupancy(ana: Any) -> np.ndarray:
+    """The fraction of photons in each state: from the posterior, else from the decoded path."""
+    for name in ("posterior_populations", "populations"):
+        populations = getattr(ana, name, None)
+        if populations is not None and len(populations) == len(ana.fret):
+            populations = np.asarray(populations, dtype=np.float64)
+            if np.all(np.isfinite(populations)):
+                return populations
+    return np.ones(len(ana.fret))
 
-    A rate below it predicts less than one transition in the whole data set, so the fit has not measured it -- most
-    such rates sit at the EM floor (:func:`floor_rate`), the others a few times above it. They are bounds,
-    ``k < 1 / T``. Without the burst time the floor (with its margin) is the bound; ``nan`` without either.
+
+def rate_bound(ana: Any) -> np.ndarray:
+    """The smallest rate (1/s) out of each state that the data can show: one event in the time spent there.
+
+    The expected number of transitions i -> j is ``k_ij T_i``, with ``T_i`` the occupancy of state i times the time
+    inside bursts. A rate below ``1 / T_i`` predicts less than one transition in the whole data set, so the fit has
+    not measured it -- most such rates sit at the EM floor (:func:`floor_rate`), the others a few times above it.
+    Without the burst time the floor (with its margin) is the bound; ``nan`` without either.
     """
-    total = float(getattr(ana, "observed_time_s", float("nan")))
-    floor = FLOOR_MARGIN * floor_rate(ana)
-    if np.isfinite(total) and total > 0:
-        return max(1.0 / total, floor) if np.isfinite(floor) else 1.0 / total
-    return floor
+    time_in_state = occupancy(ana) * float(getattr(ana, "observed_time_s", float("nan")))
+    with np.errstate(divide="ignore"):
+        return np.fmax(1.0 / time_in_state, FLOOR_MARGIN * floor_rate(ana))
 
 
 def rates_unresolved(ana: Any, rates: np.ndarray) -> np.ndarray:
     """Boolean mask of the entries of *rates* below :func:`rate_bound` (not measured)."""
-    bound = rate_bound(ana)
-    if not np.isfinite(bound):
-        return np.zeros(np.shape(rates), dtype=bool)
-    return np.asarray(rates, dtype=np.float64) < bound
+    return np.asarray(rates, dtype=np.float64) < rate_bound(ana)[:, None]
 
 
 def transition_points(ana: Any) -> tuple[np.ndarray, np.ndarray] | None:

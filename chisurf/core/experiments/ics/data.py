@@ -42,6 +42,7 @@ def lag_time(
     pixel_duration_us: float = 11.1,
     line_duration_ms: float = 3.33,
     frame_duration_ms: float = 0.0,
+    signed: bool = False,
 ) -> np.ndarray:
     r"""Return the physical lag time of a correlation carpet point, in seconds.
 
@@ -54,11 +55,14 @@ def lag_time(
         \tau(\xi, \psi, \Delta)
             = \left| \xi\,\tau_\mathrm{p}
                    + \psi\,\tau_\mathrm{l}
-                   + \Delta\,\tau_\mathrm{f} \right|
+                   - \Delta\,\tau_\mathrm{f} \right|
 
     with the pixel dwell time :math:`\tau_\mathrm{p}`, the line time
-    :math:`\tau_\mathrm{l}` and the frame time :math:`\tau_\mathrm{f}`. Every
-    named method is a choice of which term dominates:
+    :math:`\tau_\mathrm{l}` and the frame time :math:`\tau_\mathrm{f}`. The
+    frame term has the other sign because the carpet pairs pixel
+    :math:`r + (\xi, \psi)` of frame :math:`i` with pixel :math:`r` of frame
+    :math:`i + \Delta`: a frame lag delays the second pixel, a pixel or line lag
+    the first. Every named method is a choice of which term dominates:
 
     ==========  ==========================  ==================================
     Method      Region of the carpet        Lag time it probes
@@ -84,6 +88,10 @@ def lag_time(
     frame_duration_ms : float
         Frame time :math:`\tau_\mathrm{f}`, in milliseconds. When zero, frame
         lags contribute nothing and the result is the pure RICS lag time.
+    signed : bool
+        Return the time before the absolute value is taken: positive when the
+        displaced pixel is read later than the reference, negative when earlier.
+        Directed motion moves the correlation peak to :math:`v` times this time.
 
     Returns
     -------
@@ -104,11 +112,12 @@ def lag_time(
     tau_p = float(pixel_duration_us) * 1.0e-6
     tau_l = float(line_duration_ms) * 1.0e-3
     tau_f = float(frame_duration_ms) * 1.0e-3
-    return np.abs(
+    tau = (
         np.asarray(pixel_shift, dtype=float) * tau_p
         + np.asarray(line_shift, dtype=float) * tau_l
-        + np.asarray(frame_shift, dtype=float) * tau_f
+        - np.asarray(frame_shift, dtype=float) * tau_f
     )
+    return tau if signed else np.abs(tau)
 
 
 def _gauss_peak(
@@ -264,6 +273,7 @@ class IcsTiming:
         pixel_shift: np.ndarray | float,
         line_shift: np.ndarray | float,
         frame_shift: np.ndarray | float = 0.0,
+        signed: bool = False,
     ) -> np.ndarray:
         """Return :func:`lag_time` evaluated with this timing.
 
@@ -275,6 +285,8 @@ class IcsTiming:
             Lag along the slow (line) scan axis, in lines.
         frame_shift : numpy.ndarray or float
             Lag in whole frames.
+        signed : bool
+            Keep the sign, see :func:`lag_time`.
 
         Returns
         -------
@@ -288,6 +300,7 @@ class IcsTiming:
             pixel_duration_us=self.pixel_duration_us,
             line_duration_ms=self.line_duration_ms,
             frame_duration_ms=self.frame_duration_ms,
+            signed=signed,
         )
 
     def to_dict(self) -> dict[str, float]:
@@ -811,7 +824,8 @@ def carpet_coordinates(meta: dict[str, Any]) -> dict[str, np.ndarray] | None:
 
     A correlation carpet ``(n_lags, ny, nx)`` is fitted as one flat vector,
     and a model of it is a function of where each value sits: the pixel lag
-    ``xi``, the line lag ``psi`` and the physical lag time ``tau`` (seconds).
+    ``xi``, the line lag ``psi`` and the lag time ``tau`` (seconds), with its sign:
+    flow displaces the peak by ``v * tau``, diffusion broadens it by ``abs(tau)``.
     The scan timing lives here, in the data, because it decides what "time"
     each part of the carpet means -- it is not something a fit adjusts.
 
@@ -837,7 +851,7 @@ def carpet_coordinates(meta: dict[str, Any]) -> dict[str, np.ndarray] | None:
     frame_lags = np.zeros(1) if lags is None else np.atleast_1d(np.asarray(lags, dtype=float))
     xi3 = np.broadcast_to(xi[None, ...], (frame_lags.size,) + xi.shape)
     psi3 = np.broadcast_to(psi[None, ...], (frame_lags.size,) + psi.shape)
-    tau = IcsTiming.from_meta(meta).lag_time(xi3, psi3, frame_lags[:, None, None])
+    tau = IcsTiming.from_meta(meta).lag_time(xi3, psi3, frame_lags[:, None, None], signed=True)
     tau = np.broadcast_to(np.asarray(tau, dtype=float), xi3.shape)
     return {
         "xi": np.ascontiguousarray(xi3, dtype=float).ravel(),

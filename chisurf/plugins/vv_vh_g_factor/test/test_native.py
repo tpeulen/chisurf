@@ -1,6 +1,7 @@
 """Native G calibration uses canonical formulas and complete batch export."""
 
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -132,10 +133,52 @@ def test_load_example_recovers_the_simulated_g_and_mixing(tmp_path):
         model.fp_result["l2"] is not None
         and abs(model.fp_result["l2"] - DEMO.get("l2", 0.0)) < 0.05
     )
+    # batch1 is a slow reference and the sample shown; loading it as the sample took the reference away
+    references = {Path(d["path"]).name for d in model.decays if d["role"] == "slow"}
+    assert references == {"gfactor_slow.dat", "gfactor_batch1.dat", "gfactor_batch2.dat"}
+    assert model.sample_file == str(files["batch1"])
     assert len(model.batch_files) == 2
     model.compute_batch()
     r_fast_rotor, r_slow_rotor = (row["r_inf"] for row in model.batch_results)
     assert r_fast_rotor < r_slow_rotor  # rho 8 ns depolarises more than rho 30 ns by the tail
+
+
+def test_the_quoted_errors_are_the_scatter_of_repeated_calibrations(monkeypatch):
+    """G, l1 and l2 of 60 simulated calibrations scatter by the errors that are quoted.
+
+    The error of l1 and l2 was the scatter between the references: 0.001 where repeats
+    of the example scatter by 0.03 (l1) and 0.013 (l2), or 0.002 with l1 = l2.
+    """
+    from chisurf.plugins.vv_vh_g_factor import demo
+    from chisurf.plugins.vv_vh_g_factor.core.calculations import (
+        calculate_g_factor_core,
+        mixing_factor_errors,
+        perrin_steady_state_anisotropy,
+        solve_mixing_factors,
+    )
+
+    names, rotation = ("batch1", "batch2", "slow"), (8.0, 30.0, 16.0)
+    r = np.array([perrin_steady_state_anisotropy(4.0, rho, 0.38) for rho in rotation])
+    values, errors = [], []
+    for seed in range(60):
+        monkeypatch.setitem(demo.DEMO, "seed", seed)
+        decays = demo.simulate()
+        result = calculate_g_factor_core(
+            *decays["fast"], [200.0, 350.0], use_bg=True, bg_region_bounds=[25.0, 76.0]
+        )
+        g, g_error = result["g_factor"], result["g_factor_sem"]
+        counts = np.array([[x.sum() for x in decays[k]] for k in names])
+        level = np.array([[x[25:76].mean() for x in decays[k]] for k in names])
+        n = len(decays["fast"][0])
+        sums, variances = counts - n * level, counts + n**2 * level / 51
+        value, error = [g], [g_error]
+        for separate in (True, False):
+            value += solve_mixing_factors(sums, r, g, separate)
+            error += mixing_factor_errors(sums, variances, r, g, g_error, separate)
+        values.append(value)
+        errors.append(error)
+    # 60 repeats fix a standard deviation to 9 %
+    np.testing.assert_allclose(np.mean(errors, axis=0), np.std(values, axis=0, ddof=1), rtol=0.3)
 
 
 def test_the_tour_waits_for_load_example_and_a_real_click_releases_it(tmp_path):

@@ -361,6 +361,20 @@ def calculate_g_factor_core(
             len(parallel_region),
         )
 
+    # Counting statistics of the two sums and of the subtracted background levels
+    n_tail = len(parallel_region)
+    subtract = use_bg and g_factor_corrected is not None
+    relative_variance = 0.0
+    for counts, level, level_bins in (
+        (parallel_region, bg_parallel_avg, bg_parallel.size if subtract else 1),
+        (perpendicular_region, bg_perpendicular_avg, bg_perpendicular.size if subtract else 1),
+    ):
+        net = float(np.sum(counts)) - (n_tail * level if subtract else 0.0)
+        variance = float(np.sum(counts))
+        if subtract:
+            variance += n_tail**2 * level / max(level_bins, 1)
+        relative_variance += variance / net**2 if net > 0 else np.inf
+
     # Determine final g-factor
     g_factor: float | None
     if use_bg and g_factor_corrected is not None:
@@ -372,6 +386,7 @@ def calculate_g_factor_core(
 
     return {
         "g_factor": g_factor,
+        "g_factor_sem": g_factor * float(np.sqrt(relative_variance)) if g_factor else None,
         "g_factor_uncorrected": g_factor_uncorrected,
         "g_factor_stddev_uncorrected": g_factor_stddev_uncorrected,
         "g_factor_corrected": g_factor_corrected,
@@ -406,32 +421,45 @@ def perrin_steady_state_anisotropy(tau_ns: float, rho_ns: float, r0: float = 0.3
 
 
 def estimate_lifetime_first_moment(time_axis: np.ndarray, intensity: np.ndarray) -> float:
-    """Estimate the intensity-weighted first moment of the time axis (proxy lifetime).
+    """Estimate the fluorescence lifetime from the first moment of the decay after its maximum.
+
+    Behind a short pulse a decay is exponential, so its mean time after any channel is the
+    lifetime. It is counted from the maximum, which leaves out the delay of the pulse in the
+    window, and corrected for the end of the window: over a length ``T`` the mean of an
+    exponential is ``tau - T / (exp(T / tau) - 1)``.
 
     Parameters
     ----------
     time_axis : array-like
         Channel time axis.
     intensity : array-like
-        Intensity values aligned with ``time_axis``.
+        Background-corrected intensity aligned with ``time_axis`` (negative noise included:
+        clipping it at zero would add a tail).
 
     Returns
     -------
     float
-        First moment in channel units, or NaN if the weighted sum is non-positive.
+        Lifetime in the units of ``time_axis``, or NaN when the signal does not decay.
     """
     t = np.asarray(time_axis, dtype=float)
     i = np.asarray(intensity, dtype=float)
-    valid = np.isfinite(t) & np.isfinite(i) & (i > 0.0)
-    if not np.any(valid):
+    valid = np.isfinite(t) & np.isfinite(i)
+    t, i = t[valid], i[valid]
+    if t.size == 0 or i.max() <= 0.0:
         return np.nan
-    tv = t[valid]
-    iv = i[valid]
-    w = float(np.sum(iv))
-    if w <= 0.0:
+    start = int(np.argmax(i))
+    t, i = t[start:] - t[start], i[start:]
+    total = float(np.sum(i))
+    if total <= 0.0:
         return np.nan
-    t0 = float(tv[0])
-    return float(np.sum((tv - t0) * iv) / w)
+    mean = float(np.sum(t * i) / total)
+    window = float(t[-1])
+    if not 0.0 < mean < 0.5 * window:
+        return np.nan
+    tau = mean
+    for _ in range(200):
+        tau = mean + window / np.expm1(min(window / tau, 700.0))
+    return float(tau)
 
 
 def solve_linked_l_from_steady_state(
@@ -472,6 +500,93 @@ def solve_linked_l_from_steady_state(
     num_val = sp - g * ss
     val = d - num_val / r
     return float(val / (3.0 * den_ss))
+
+
+def solve_mixing_factors(
+    sums: np.ndarray, r_expected: np.ndarray, g_factor: float, separate: bool
+) -> tuple[float, float]:
+    """Solve l1 and l2 from the summed counts of references with known anisotropy.
+
+    Every reference gives one equation, ``l1 g S_VH + l2 S_VV = (S_VV + 2 g S_VH -
+    (S_VV - g S_VH) / r) / 3``.
+
+    Parameters
+    ----------
+    sums : numpy.ndarray
+        Background-corrected ``(S_VV, S_VH)`` per reference, shape ``(n, 2)``.
+    r_expected : numpy.ndarray
+        Steady-state anisotropy of each reference.
+    g_factor : float
+        Detector tail ratio VV/VH.
+    separate : bool
+        Solve l1 and l2 by least squares (at least two references); else set them equal and
+        average the physical estimates (0 to 0.5) of the references.
+
+    Returns
+    -------
+    tuple of float
+        ``(l1, l2)``.
+    """
+    if separate:
+        weighted = np.array([[g_factor * ss, sp] for sp, ss in sums])
+        right = [
+            (sp + 2.0 * g_factor * ss - (sp - g_factor * ss) / r) / 3.0
+            for (sp, ss), r in zip(sums, r_expected)
+        ]
+        norm = weighted.sum(axis=1)
+        l1, l2 = np.linalg.lstsq(weighted / norm[:, None], right / norm, rcond=None)[0]
+        return float(l1), float(l2)
+    estimates = [
+        solve_linked_l_from_steady_state(sp, ss, g_factor, r)
+        for (sp, ss), r in zip(sums, r_expected)
+    ]
+    physical = [value for value in estimates if np.isfinite(value) and 0 <= value <= 0.5]
+    linked = float(np.mean(physical)) if physical else estimates[0]
+    return linked, linked
+
+
+def mixing_factor_errors(
+    sums: np.ndarray,
+    variances: np.ndarray,
+    r_expected: np.ndarray,
+    g_factor: float,
+    g_error: float,
+    separate: bool,
+) -> tuple[float, float]:
+    """Standard errors of :func:`solve_mixing_factors` from the counts and the error of G.
+
+    The error of G is common to all references and usually the larger part. Errors of the
+    expected anisotropies (lifetime, rotation time, r0) are not included.
+
+    Parameters
+    ----------
+    sums, r_expected, g_factor, separate
+        As for :func:`solve_mixing_factors`.
+    variances : numpy.ndarray
+        Variances of ``sums``, same shape.
+    g_error : float
+        Standard error of ``g_factor``.
+
+    Returns
+    -------
+    tuple of float
+        Standard errors of ``(l1, l2)``.
+    """
+    sums = np.asarray(sums, dtype=float)
+    total = np.zeros(2)
+    for index in np.ndindex(sums.shape):
+        step = float(np.sqrt(variances[index]))
+        shifted = [sums.copy(), sums.copy()]
+        shifted[0][index] += step
+        shifted[1][index] -= step
+        up, down = (solve_mixing_factors(x, r_expected, g_factor, separate) for x in shifted)
+        total += ((np.array(up) - np.array(down)) / 2.0) ** 2
+    up, down = (
+        solve_mixing_factors(sums, r_expected, g_factor + sign * g_error, separate)
+        for sign in (1.0, -1.0)
+    )
+    total += ((np.array(up) - np.array(down)) / 2.0) ** 2
+    return float(np.sqrt(total[0])), float(np.sqrt(total[1]))
 
 
 def compute_steady_state_anisotropy(

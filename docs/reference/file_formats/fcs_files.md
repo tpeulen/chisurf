@@ -156,8 +156,7 @@ The trace column is already a **rate** (kHz), so the mean count rate is the
 *mean* of that column. Summing it and dividing by the duration divides by the
 number of bins per unit time — a factor set only by how the trace happened to
 be binned — and the resulting count rate feeds the noise model, silently
-rescaling every weight derived from it. The `china-mat` reader still does this
-({ref}`below <fcs-china-mat>`).
+rescaling every weight derived from it.
 ```
 
 ### One file, many curves
@@ -238,18 +237,13 @@ intensity_time = m[k][:, 0]
 So in each intensity matrix (`IntA`, `IntB`):
 
 - **Column 0**: time points (units as stored in the `.mat` file).
-- **Columns 1..N-1**: count-rate traces for individual measurements.
+- **Columns 1..N-1**: count-rate traces in Hz for individual measurements.
 
 The reader derives:
 
 - `acquisition_time`: last time point of the intensity trace.
-- `mean_count_rate`: `sum(intensity) / (acquisition_time * 1000.0)`, meant in kHz.
-
-```{warning}
-This is right only for a trace with 1 s bins. The shipped `Alexa488.mat` has 0.1 s
-bins and a mean of 51 kHz; the reader reports 513 kHz. The curve itself is not
-affected, but its noise weights are computed from this count rate.
-```
+- `mean_count_rate`: the mean of the trace in kHz; for `AAxB` the mean of the two
+  detectors.
 
 These are used with the correlation data to compute
 `correlation_amplitude_weights` via `chisurf.core.fluorescence.fcs.noise`.

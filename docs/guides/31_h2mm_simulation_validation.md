@@ -97,11 +97,6 @@ times.
 - At `exchange_rate=0.5` (500 s⁻¹) the facade simulation above is *not*
   recovered: BIC picks three states, one at E = 0.44 holding 96 % of the
   photons and two at E = 1.00 with rates of order 10⁵ s⁻¹.
-- The plugin's example generator (`examples/generate_example_data.py`) writes
-  its Photon-HDF5 file without a macro-time resolution. tttrlib reports −1 for
-  it and the H2MM service uses that as the time base, so dwell times and the
-  state path come out negative and the rates are per tick. The figure above
-  was made from the same model written with a 1 µs tick.
 :::
 
 ## Result

@@ -107,8 +107,9 @@ P(k) = \sum_{n=0}^{\infty} \mathrm{Poisson}(n;N)\;
 $$
 
 That is exactly
-{src}`chisurf/core/models/pch/pch.py#pch_open_system`: a Poisson-weighted stack of repeated
-convolutions of $p^{(1)}$ with itself.
+{src}`chisurf/core/models/pch/pch.py#pch_open_system`: the sum over all $n$, evaluated without a cut
+by the recursion of the compound Poisson distribution,
+$k\,P(k) = N\sum_{j=1}^{k} j\,p^{(1)}(j)\,P(k-j)$ with $P(0)=e^{-N(1-p^{(1)}(0))}$.
 
 ## Multiple species
 
@@ -121,7 +122,7 @@ P(k) = P_1 \ast P_2 \ast \cdots \ast P_S \,(k),
 $$
 
 each $P_s$ being an open-system PCH with its own $(\epsilon_s, N_s)$. ChiSurf's
-{src}`chisurf/core/models/pch/pch.py#pch_mixture` builds this with FFT convolutions, and the fit returns per-species
+{src}`chisurf/core/models/pch/pch.py#pch_mixture` evaluates this in one recursion, and the fit returns per-species
 brightness $\epsilon_s$, occupancy $N_s$, and amplitude fractions.
 
 ## FIDA: the generating-function route
@@ -195,10 +196,7 @@ Pushing $T$ down has its own limit: once $\langle k\rangle \ll 1$ the histogram 
 almost all zeros and ones and carries little shape, so precision comes only from very
 many bins. With a typical confocal $\tau_D \approx 200\ \mu\mathrm{s}$ for a small dye,
 $T \approx \tau_D/10 = 20\ \mu\mathrm{s}$ with $\langle k\rangle$ of order 0.1–5 is a
-reasonable working point. The PCH model sums occupancies up to 30 molecules in its
-reference volume, so keep `avgN` below about 15, i.e.
-$\langle k\rangle \lesssim 2.4\,\epsilon T$; above that the model curve loses its
-normalization. Dilute, or use FIDA. Fitting the same data at two or three bin times is
+reasonable working point. Fitting the same data at two or three bin times is
 the cheapest sanity check available: a brightness that drifts systematically with $T$
 means the assumption is being violated.
 

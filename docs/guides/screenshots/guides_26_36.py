@@ -82,8 +82,7 @@ def _grab_h2mm_simulated():
              for _ in range(400)]
     streams = h2mm.simulate_bursts(default_model(), times, seed=8)
     tttr, frame = pack_simulated_bursts(times, streams, filename="sim_smfret.photon.h5")
-    # The example generator writes no macro-time resolution; tttrlib's -1 would
-    # become the time base (negative dwell times). Declare 1 us.
+    # The tick of the plugin's example generator.
     tttr.header.set_macro_time_resolution(1e-6)
     tttr.write_hdf_file(str(folder / "sim_smfret.photon.h5"))
     write_csv_table(folder / "sim_smfret.bur", frame)

@@ -921,11 +921,14 @@ def _lifetime_species(tttrlib, tau: float, irf: np.ndarray, dt: float, q):
 
     The decay pattern comes from the single canonical generator
     ``chisurf.core.fluorescence.decay.synthetic_decay`` (rather than a local
-    exp/convolve), so all simulators share one decay model.
+    exp/convolve), so all simulators share one decay model. The micro-time window is
+    the laser period: a photon emitted later is counted in the next one.
     """
     from chisurf.core.fluorescence.decay import synthetic_decay
 
-    pattern = synthetic_decay(int(irf.size), float(tau), bin_width=float(dt), irf=irf)
+    pattern = synthetic_decay(
+        int(irf.size), float(tau), bin_width=float(dt), irf=irf, period=irf.size * float(dt)
+    )
     species = tttrlib.SimSpecies()
     species.D = 0.0
     species.q = tttrlib.VectorDouble([float(v) for v in q])

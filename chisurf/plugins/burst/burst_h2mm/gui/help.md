@@ -119,8 +119,8 @@ per-dwell table as (number of exits from the state) / (total time in the state,
 *Is Edge* dwells included).
 
 **`< x` in the Rates table is a transition the data do not show.** A rate below
-one event in the time spent inside the bursts (`x` = 1 / that time) cannot be
-measured; most such rates sit at the 1e-12-per-tick floor EM keeps every transition
+one event in the time spent in the state it leaves (`x` = 1 / that time, the
+occupancy of the state times the time inside the bursts) cannot be measured; most such rates sit at the 1e-12-per-tick floor EM keeps every transition
 probability above. They are listed as bounds (`< x` 1/s, waiting time `> 1/x`) and
 the kinetic scheme on *Dwell FRET* draws no arrow for them.
 

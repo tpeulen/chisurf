@@ -1,10 +1,8 @@
 import logging
 
-import numpy as np
-
 import chisurf.core.models
 from chisurf.core.fitting.parameter import FittingParameter
-from chisurf.core.fluorescence.anisotropy.kappa2 import kappasq, s2delta
+from chisurf.core.fluorescence.anisotropy.kappa2 import kappasq, order_parameters, s2delta
 
 logger = logging.getLogger(__name__)
 
@@ -47,10 +45,9 @@ class AnisotropyToKappaModel(chisurf.core.fitting.parameter.FittingParameterGrou
     def _update_model(self):
         """Update the calculated kappa^2 value based on current anisotropy values."""
         try:
-            # S2 = +/- sqrt(r_inf / r0)
-            # Standard convention for donor and acceptor
-            s2_donor = -np.sqrt(max(0.0, self.r_donor.value / self.r0))
-            s2_acceptor = np.sqrt(max(0.0, self.r_acceptor.value / self.r0))
+            s2_donor, s2_acceptor = order_parameters(
+                self.r_donor.value, self.r_acceptor.value, self.r0
+            )
 
             # Calculate delta angle between symmetry axes
             _, delta = s2delta(

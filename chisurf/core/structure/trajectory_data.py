@@ -12,9 +12,8 @@ trajectories too large to hold at once.
 
 Units
 -----
-**Nanometres**, matching the trajectory objects this replaces, so ported call
-sites keep their factors of ten exactly where they were. The DCD reader
-underneath works in Ångström and :func:`load` converts once, visibly.
+**Ångströms** everywhere, as stored in the PDB, mmCIF and DCD files. Nothing is
+rescaled on reading, so no call site needs a factor of ten.
 
 Notes
 -----
@@ -87,7 +86,7 @@ class Trajectory:
     Parameters
     ----------
     xyz : array_like
-        ``(n_frames, n_atoms, 3)`` in nanometres. A single ``(n_atoms, 3)``
+        ``(n_frames, n_atoms, 3)`` in ångströms. A single ``(n_atoms, 3)``
         frame is accepted and promoted.
     topology : Topology, optional
         Atom descriptions. Optional so geometry-only work needs no structure
@@ -307,7 +306,7 @@ def rmsd(
     Returns
     -------
     numpy.ndarray
-        ``(target.n_frames,)`` RMSD in the trajectory's units (nanometres).
+        ``(target.n_frames,)`` RMSD in the trajectory's units (ångströms).
     """
     indices = (
         np.arange(target.n_atoms)

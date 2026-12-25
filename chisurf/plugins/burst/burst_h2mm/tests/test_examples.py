@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pathlib
 
+import numpy as np
 import pytest
 
 from chisurf.plugins.burst.burst_h2mm.api.models import H2mmSettings, StreamSettings
@@ -41,6 +42,13 @@ def test_generate_and_analyze_example_dataset(tmp_path):
     e = sorted(result.fret)
     assert e[0] < 0.4 < e[1]
 
+    # The file carries its clock, so the rates are in 1/s: 0.005 and 0.010 per 1 us tick.
+    # Without one a tick counted as a second and the rates came out a million times lower.
+    analysis = bundle.analysis
+    low, high = np.argsort(analysis.fret)
+    assert analysis.trans_rates[low, high] == pytest.approx(5000.0, rel=0.3)
+    assert analysis.trans_rates[high, low] == pytest.approx(10000.0, rel=0.3)
+
     # The defined output set is written and openable.
     out_dir = tmp_path / "h2mm"
     write_result_tables(result, bundle, out_dir, files=True)
@@ -66,8 +74,6 @@ def test_packing_simulated_bursts_keeps_the_photons_it_was_given():
     propagator reads it as the chain relaxing to equilibrium at the end of every
     burst.
     """
-    import numpy as np
-
     from chisurf.plugins.burst.burst_h2mm.core.photons import (
         StreamDef,
         bursts_from_dataframe,

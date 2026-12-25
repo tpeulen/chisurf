@@ -65,7 +65,7 @@ def test_the_widget_pch_kernel_uses_the_three_dimensional_gaussian():
 
     k_vals = np.arange(60, dtype=float)
     for brightness in (0.5, 1.0):
-        p = pch_open_system(k_vals, brightness, 0.5, maxN=12)
+        p = pch_open_system(k_vals, brightness, 0.5)
         p = p / p.sum()
         mean = float((k_vals * p).sum())
         var = float((k_vals**2 * p).sum()) - mean**2
