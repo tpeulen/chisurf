@@ -138,7 +138,7 @@ def test_saved_pto_population_is_delivered_to_real_pda_receiver(monkeypatch, tmp
     from ndxplorer.core.gates import GateList
 
     from chisurf.core.plugin import handoff
-    from chisurf.plugins.burst.pda_histogram.gui.app import receive_burst_ids
+    from chisurf.plugins.burst.pda_histogram.gui.app import create_app, receive_burst_ids
     from chisurf.plugins.ndxplorer.gui.app import open_burst_selection
     from chisurf.plugins.ndxplorer.selection_provenance import (
         persist_burst_selection,
@@ -174,7 +174,10 @@ def test_saved_pto_population_is_delivered_to_real_pda_receiver(monkeypatch, tmp
     selected = document["burst_slices"]
 
     taken = []
-    target = SimpleNamespace(take_files=lambda files, slices, label: taken.append((files, slices)))
+    target = create_app()
+    monkeypatch.setattr(
+        target, "take_files", lambda files, slices, label: taken.append((files, slices))
+    )
     monkeypatch.setattr(handoff, "available", lambda *_: True)
     monkeypatch.setattr(
         handoff,
@@ -182,6 +185,7 @@ def test_saved_pto_population_is_delivered_to_real_pda_receiver(monkeypatch, tmp
         lambda _plugin, _kind, payload, **_kw: receive_burst_ids(target, payload),
     )
     open_burst_selection(app, "pda", gates.selections(), selected, artifact)
+    target.close()
     [(files, slices)] = taken
     assert list(slices.values()) == [[(20, 29)]] and files == list(slices)
     assert document["mask"] == [False, True, False]

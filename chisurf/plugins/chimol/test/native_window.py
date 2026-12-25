@@ -47,6 +47,16 @@ PDB_1RTD = PDB_DIR / "1rtd.pdb"
 #: test used to get from ``QApplication.processEvents``.
 _LIVE: weakref.WeakSet[NativeWindow] = weakref.WeakSet()
 
+#: Windows opened since :func:`take_opened` was last asked.
+_OPENED: list[weakref.ref[NativeWindow]] = []
+
+
+def take_opened() -> list[weakref.ref[NativeWindow]]:
+    """The windows opened since the last call, for the caller to close (``conftest.py``)."""
+    opened = list(_OPENED)
+    _OPENED.clear()
+    return opened
+
 
 def process_events(frames: int = 1) -> None:
     """Draw *frames* frames on every live window.
@@ -111,6 +121,7 @@ class NativeWindow:
         self.messages: list[str] = []
         self.errors: list[str] = []
         _LIVE.add(self)
+        _OPENED.append(weakref.ref(self))
 
     # -- what the Qt window called these -------------------------------------
 

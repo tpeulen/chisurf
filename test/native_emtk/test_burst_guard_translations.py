@@ -47,7 +47,6 @@ def test_bid_output_help_reaches_translated_sink_without_changing_conversion_set
         sources = (
             "Add a numeric suffix instead of reusing an existing output folder.",
             "Archive generated analysis files while keeping the output folder.",
-            "Explicit output destination; empty uses the BID stem beside its TTTR measurement.",
         )
         translations, observed = translated_tooltip_sink(monkeypatch, owner, sources)
         Driver(app, (1100, 720)).draw(3)
@@ -88,28 +87,24 @@ def test_h2mm_tuple_help_is_translated_at_actual_controls_without_changing_fit_o
 
 def test_header_editor_new_help_and_labels_translate_without_mutating_real_tags(monkeypatch):
     """Translated header actions keep their remembered targets and real tag data."""
-    from types import SimpleNamespace
-
     from chisurf.plugins.tttr.tttr_header_edit.gui import app as owner
-    from chisurf.plugins.tttr.tttr_header_edit.gui.view_model import HeaderEditorViewModel
+    from chisurf.plugins.tttr.tttr_header_edit.gui.native import create_app
 
-    model = HeaderEditorViewModel()
-    opened = []
-    app = owner.HeaderEditorApp(
-        tool=SimpleNamespace(model=model), on_open=lambda: opened.append(True)
-    )
+    app = create_app()
+    model = app.model
+    saved = []
+    app.header_gui.on_save = lambda: saved.append(True)
     before = copy.deepcopy(model.tags)
     sources = (
-        "Open a TTTR file (PTU / HT3 / SPC / HDF5) and read its header.",
         "Append a new header tag with a placeholder name.",
         "Header tag name; names must not be empty.",
     )
     translations, observed = translated_tooltip_sink(monkeypatch, owner, sources)
-    i18n.add_translations("burst-contract", {"Open…": "Localized open"})
+    i18n.add_translations("burst-contract", {"💾 Save as PTU": "💾 Localized save"})
     driver = Driver(app, (1100, 800))
     painter = driver.draw(3)
     assert set(translations.values()) <= set(observed)
-    assert "📂  Localized open" in painter.strings
-    driver.click("open")
-    assert opened == [True]
+    assert "💾 Localized save" in painter.strings
+    driver.click(app.header_gui.item_rects["save"])
+    assert saved == [True]
     assert model.tags == before

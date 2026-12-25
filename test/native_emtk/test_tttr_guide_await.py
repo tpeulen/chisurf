@@ -54,6 +54,26 @@ def next_step(driver, tour):
     driver.click("Next ►" if tour.step_idx < len(tour.steps) - 1 else "Finish ✓")
 
 
+def pick_stream(section, path):
+    """Pick *path*'s photon stream in the Input *section*, as a click on its row does."""
+    from chisurf.core.plugin.workspace_input import register_result
+    from test.gui.curve_workspace import pick
+
+    pick(section, register_result(str(path), kind="photons", name=Path(path).name))
+
+
+def example_step(driver, tour, job, rects):
+    """The introduction waits for nothing; the next step for Load example."""
+    driver.draw(2)
+    assert (tour.step_idx, tour.awaiting) == (0, False)
+    next_step(driver, tour)
+    waiting(driver, tour)
+    driver.click(rects["load_example"])
+    assert not tour.awaiting
+    settle(job, driver)
+    next_step(driver, tour)
+
+
 def assert_events(source, outputs):
     """Compare event arrays independently of the editor and splitter models."""
     original = tttrlib.TTTR(str(source))
@@ -65,7 +85,7 @@ def assert_events(source, outputs):
         )
 
 
-def test_header_tour_waits_for_open_add_save_and_preserves_photons(source, tmp_path):
+def test_header_tour_waits_for_example_pick_add_save_and_preserves_photons(source, tmp_path):
     """Real clicks acknowledge the tour; an actual saved PTU retains all source events."""
     from chisurf.plugins.tttr.tttr_header_edit.gui.native import create_app
 
@@ -77,10 +97,11 @@ def test_header_tour_waits_for_open_add_save_and_preserves_photons(source, tmp_p
         driver.draw(2)
         driver.click(gui.item_rects["guide"])
         assert app.dialog is None and not app.job.running
+        example_step(driver, gui.tour, app.job, gui.item_rects)
+        assert app.model.opened_path not in ("", str(source))
         waiting(driver, gui.tour)
-        driver.click(gui.item_rects["open"])
+        pick_stream(app, source)
         assert not gui.tour.awaiting
-        choose(app, source)
         settle(app.job, driver)
         assert app.model.opened_path == str(source)
         next_step(driver, gui.tour)
@@ -104,7 +125,9 @@ def test_header_tour_waits_for_open_add_save_and_preserves_photons(source, tmp_p
         app.close()
 
 
-def test_splitter_tour_waits_for_both_pickers_and_run_without_changing_events(source, tmp_path):
+def test_splitter_tour_waits_for_example_input_output_and_run_without_changing_events(
+    source, tmp_path
+):
     """The tour runs no work itself; actual Run writes unchanged event chunks."""
     from chisurf.plugins.tttr.tttr_splitter.gui.controller import create_app
 
@@ -116,10 +139,11 @@ def test_splitter_tour_waits_for_both_pickers_and_run_without_changing_events(so
         driver.draw(2)
         driver.click(gui.item_rects["guide"])
         assert tool.dialog is None and not tool.job.running
+        example_step(driver, gui.tour, tool.job, gui.item_rects)
+        assert tool._model.input_file not in ("", str(source))
         waiting(driver, gui.tour)
-        driver.click(gui.item_rects["input"])
+        pick_stream(tool.split_input, source)
         assert not gui.tour.awaiting
-        choose(tool, source)
         settle(tool.job, driver)
         assert tool._model.input_file == str(source)
         next_step(driver, gui.tour)
@@ -133,13 +157,13 @@ def test_splitter_tour_waits_for_both_pickers_and_run_without_changing_events(so
         tool._model.reset_macro_times = False
         next_step(driver, gui.tour)
         driver.draw(2)
-        assert (gui.tour.step_idx, gui.tour.awaiting) == (2, False), (
+        assert (gui.tour.step_idx, gui.tour.awaiting) == (4, False), (
             gui.tour.step_idx,
             gui.tour.awaiting,
         )
         next_step(driver, gui.tour)
         driver.draw(2)
-        assert gui.tour.step_idx == 3, gui.tour.step_idx
+        assert gui.tour.step_idx == 5, gui.tour.step_idx
         waiting(driver, gui.tour)
         driver.click(gui.item_rects["run"])
         assert not gui.tour.awaiting

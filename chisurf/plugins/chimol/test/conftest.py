@@ -38,10 +38,12 @@ in time.
 
 from __future__ import annotations
 
+import functools
 import os
 import shutil
 import tempfile
 
+import native_window
 import pytest
 
 #: Set at import time, for the reason in the module docstring. ``setdefault``
@@ -62,6 +64,36 @@ for _var in ("CHIMOL_SETTINGS_DIR", "CHISURF_SETTINGS_DIR"):
     if not os.environ.get(_var):
         os.environ[_var] = _SETTINGS_TMP
         _OWNED.append(_var)
+
+
+def _close(windows) -> None:
+    for ref in windows:
+        window = ref()
+        if window is not None:
+            window.close()
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_fixture_setup(fixturedef, request):
+    """A window that a fixture opened is closed with the fixture, whatever its scope.
+
+    Most tests open one and leave it. Its GPU device is a few megabytes on a graphics card and
+    about 200 with the software adapter of a CI machine, where the suite ran out of memory.
+    """
+    result = yield
+    windows = native_window.take_opened()
+    if windows:
+        fixturedef.addfinalizer(functools.partial(_close, windows))
+    return result
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item):
+    """A window that the test itself opened is closed after it."""
+    try:
+        return (yield)
+    finally:
+        _close(native_window.take_opened())
 
 
 @pytest.fixture(scope="session", autouse=True)
