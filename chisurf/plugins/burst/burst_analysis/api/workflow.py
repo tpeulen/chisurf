@@ -1433,6 +1433,7 @@ class BurstWorkflow:
                 n_ph_max=min_photons, time_window=time_window
             ),
             delta_macro_time_filter=DeltaMacroTimeFilterSettings(dT_min=0.0),
+            max_gap=4,
         )
         settings.burst_detection = BurstDetectionSettings(
             min_photons=min_photons, photon_window=photon_window, time_window=time_window

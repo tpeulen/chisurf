@@ -285,6 +285,7 @@ def _run_burst_search(source: pathlib.Path, settings: dict, search: dict) -> pat
     analysis_settings.photon_filter.microtime_ranges = [(0, int(settings["micro_time_channels"]))]
     analysis_settings.photon_filter.delta_macro_time_filter.dT_max_active = False
     analysis_settings.photon_filter.delta_macro_time_filter.dT_min_active = False
+    analysis_settings.photon_filter.max_gap = 4
 
     analyze_file(
         source,

@@ -68,7 +68,7 @@ class DeltaMacroTimeFilterSettings:
 
     dT_min: float = 1e-4
     dT_max: float = 0.15
-    dT_min_active: bool = True
+    dT_min_active: bool = False
     dT_max_active: bool = True
 
 
@@ -99,19 +99,23 @@ class TttrlibSearchSettings:
     registry default, so an empty dict is a valid, fully specified request.
     """
 
-    algorithm: str = "maxtree"
+    algorithm: str = "sliding_window"
     parameters: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
 class PhotonFilterSettings:
-    """Photon pre-filter settings used before burst detection."""
+    """Photon pre-filter settings used before burst detection.
+
+    The defaults are the Burst Selection window's: tttrlib's sliding-window search, photons
+    closer than 0.15 ms, gaps of up to 3 photons filled.
+    """
 
     #: ``None`` (a GUI/RPC caller with nothing set) is normalised to ``[]`` = all photons
     channels: list[int] | None = field(default_factory=list)
     microtime_ranges: list[tuple[int, int]] | None = field(default_factory=list)
     filter_active: bool = True
-    used_filter: BurstFilterMode = BurstFilterMode.COUNT_RATE
+    used_filter: BurstFilterMode = BurstFilterMode.TTTRLIB
     count_rate_filter: CountRateFilterSettings = field(default_factory=CountRateFilterSettings)
     bocpd_filter: BocpdFilterSettings = field(default_factory=BocpdFilterSettings)
     kalman_filter: KalmanFilterSettings = field(default_factory=KalmanFilterSettings)
@@ -122,7 +126,7 @@ class PhotonFilterSettings:
         default_factory=DeltaMacroTimeFilterSettings
     )
     invert_filter: bool = False
-    max_gap: int = 4
+    max_gap: int = 3
     use_gap_fill: bool = True
 
     def __post_init__(self) -> None:

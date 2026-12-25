@@ -80,6 +80,14 @@
 
 ### Fixed
 
+- `csc burst-selection analyze`, the RPC jobs and `AnalysisSettings()` search as the Burst Selection
+  window does (sliding window; 1130 bursts in the ten example files). They used a count-rate filter
+  (4611 bursts); `--search count_rate` still selects it. Values of `--settings-file` are only
+  replaced by options given on the command line.
+
+- The Burst Selection window shows the names in *First File* and *Last File* (they were NaN), and
+  with several files its histogram and counts take the bursts of the shown file only.
+
 - Help reader: a `\|` inside a table cell is a bar and no longer starts a new column (23 pages
   showed shifted columns), and narrow columns keep their longest word.
 

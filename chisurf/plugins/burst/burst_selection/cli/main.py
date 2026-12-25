@@ -8,6 +8,7 @@ from typing import Any
 import click
 
 from chisurf.core.datastore import column_names, read_csv_table
+from chisurf.core.fluorescence.burst import tttrlib_search
 from chisurf.core.fluorescence.burst.table import read_burst_table
 
 from ..api.contract import (
@@ -16,7 +17,7 @@ from ..api.contract import (
     contract_descriptor,
 )
 from ..api.features import extract_features, fit_gmm
-from ..api.models import AnalysisSettings
+from ..api.models import AnalysisSettings, BurstFilterMode, TttrlibSearchSettings
 from ..api.selection import analyze_request
 from ..api.serialization import settings_from_dict
 
@@ -29,23 +30,69 @@ def load_json_file(path: str | None) -> dict[str, Any]:
         return json.load(handle)
 
 
+#: Searches of ChiSurf itself, beside the ones tttrlib registers.
+_OWN_SEARCHES = (BurstFilterMode.COUNT_RATE.value, BurstFilterMode.LEE.value)
+
+
+def _search_name(settings: AnalysisSettings) -> str:
+    """The search of *settings* as ``--search`` names it."""
+    used = BurstFilterMode(settings.photon_filter.used_filter)
+    if used == BurstFilterMode.TTTRLIB:
+        return settings.photon_filter.tttrlib_search.algorithm
+    return used.value
+
+
 def create_settings(
-    settings_file: str | None,
-    min_photons: int,
-    photon_window: int,
-    time_window: float,
-    n_ph_max: int,
-    count_rate_window: float,
-    output_formats: list[str],
+    settings_file: str | None = None,
+    min_photons: int | None = None,
+    photon_window: int | None = None,
+    time_window: float | None = None,
+    n_ph_max: int | None = None,
+    count_rate_window: float | None = None,
+    output_formats: list[str] | None = None,
+    search: str | None = None,
 ) -> AnalysisSettings:
-    """Create analysis settings from CLI options and an optional JSON file."""
+    """Analysis settings: the defaults, then *settings_file*, then the options given (not ``None``)."""
     settings = settings_from_dict(load_json_file(settings_file) or {})
-    settings.burst_detection.min_photons = min_photons
-    settings.burst_detection.photon_window = photon_window
-    settings.burst_detection.time_window = time_window
-    settings.photon_filter.count_rate_filter.n_ph_max = n_ph_max
-    settings.photon_filter.count_rate_filter.time_window = count_rate_window
-    settings.output_formats = output_formats
+    photon_filter = settings.photon_filter
+    count_rate = {"n_ph_max": n_ph_max, "time_window": count_rate_window}
+    count_rate = {k: v for k, v in count_rate.items() if v is not None}
+    if search is None and count_rate:
+        search = BurstFilterMode.COUNT_RATE.value
+    if search is not None and search != _search_name(settings):
+        registered = tttrlib_search.algorithms()
+        if search in registered:
+            photon_filter.used_filter = BurstFilterMode.TTTRLIB
+            photon_filter.tttrlib_search = TttrlibSearchSettings(algorithm=search)
+        elif search in _OWN_SEARCHES:
+            photon_filter.used_filter = BurstFilterMode(search)
+        else:
+            known = ", ".join([*registered, *_OWN_SEARCHES])
+            raise click.UsageError(f"Unknown search {search!r}. Known: {known}.")
+    if count_rate and photon_filter.used_filter != BurstFilterMode.COUNT_RATE:
+        raise click.UsageError("--n-ph-max and --count-rate-window need --search count_rate.")
+    for name, value in count_rate.items():
+        setattr(photon_filter.count_rate_filter, name, value)
+
+    if min_photons is not None:
+        settings.burst_detection.min_photons = min_photons
+    window = {"m": photon_window, "T": time_window}
+    window = {k: v for k, v in window.items() if v is not None}
+    if window and photon_filter.used_filter == BurstFilterMode.TTTRLIB:
+        algorithm = photon_filter.tttrlib_search.algorithm
+        known = tttrlib_search.defaults(algorithm)
+        if any(name not in known for name in window):
+            raise click.UsageError(
+                f"The search {algorithm} has no photon window or time window; set its parameters "
+                "in --settings-file."
+            )
+        photon_filter.tttrlib_search.parameters.update(window)
+    if photon_window is not None:
+        settings.burst_detection.photon_window = photon_window
+    if time_window is not None:
+        settings.burst_detection.time_window = time_window
+    if output_formats:
+        settings.output_formats = output_formats
     return settings
 
 
@@ -68,7 +115,9 @@ def cli(ctx: click.Context, version: bool) -> None:
 @click.argument("files", nargs=-1, type=click.Path(exists=True, dir_okay=False))
 @click.option("--filetype", default=None, help="Explicit TTTR file type for tttrlib.")
 @click.option(
-    "--settings-file", type=click.Path(exists=True), help="JSON file with analysis settings."
+    "--settings-file",
+    type=click.Path(exists=True),
+    help="JSON file with analysis settings; an option given on the command line wins over it.",
 )
 @click.option(
     "--output-dir", type=click.Path(file_okay=False), help="Directory for generated .bur files."
@@ -77,34 +126,42 @@ def cli(ctx: click.Context, version: bool) -> None:
     "--format",
     "output_formats",
     multiple=True,
-    default=("pto",),
-    show_default=True,
-    help="'pto' writes the bursts into the measurement's own "
+    help="Default pto. 'pto' writes the bursts into the measurement's own "
     "container beside the photons; 'bur' also writes the legacy "
     "companion folder, for tools that read it.",
 )
 @click.option(
-    "--min-photons", default=60, show_default=True, type=int, help="Minimum photons per burst."
+    "--search",
+    default=None,
+    help="Burst search: a name of tttrlib's registry (sliding_window, maxtree, cusum_sprt, ...), "
+    "count_rate or lee. Default sliding_window, as in the Burst Selection window.",
 )
 @click.option(
-    "--photon-window", default=10, show_default=True, type=int, help="Photon window size."
+    "--min-photons", default=None, type=int, help="Minimum photons per burst. Default 60."
+)
+@click.option(
+    "--photon-window",
+    default=None,
+    type=int,
+    help="Photons per window of the sliding-window search. Default 10.",
 )
 @click.option(
     "--time-window",
-    default=1e-3,
-    show_default=True,
+    default=None,
     type=float,
-    help="Burst time window in seconds.",
+    help="Window duration of the sliding-window search, in seconds. Default 0.0005.",
 )
 @click.option(
-    "--n-ph-max", default=60, show_default=True, type=int, help="Count-rate filter maximum photons."
+    "--n-ph-max",
+    default=None,
+    type=int,
+    help="Count-rate filter: photons per window; selects --search count_rate. Default 60.",
 )
 @click.option(
     "--count-rate-window",
-    default=1e-3,
-    show_default=True,
+    default=None,
     type=float,
-    help="Count-rate filter window in seconds.",
+    help="Count-rate filter: window in seconds; selects --search count_rate. Default 0.001.",
 )
 @click.option("--windows-json", type=click.Path(exists=True), help="PIE windows JSON file.")
 @click.option(
@@ -153,11 +210,12 @@ def analyze(
     settings_file: str | None,
     output_dir: str | None,
     output_formats: list[str],
-    min_photons: int,
-    photon_window: int,
-    time_window: float,
-    n_ph_max: int,
-    count_rate_window: float,
+    search: str | None,
+    min_photons: int | None,
+    photon_window: int | None,
+    time_window: float | None,
+    n_ph_max: int | None,
+    count_rate_window: float | None,
     windows_json: str | None,
     detectors_json: str | None,
     use_mmfdb: bool,
@@ -187,6 +245,7 @@ def analyze(
         n_ph_max=n_ph_max,
         count_rate_window=count_rate_window,
         output_formats=list(output_formats),
+        search=search,
     )
 
     detector_values = load_json_file(detectors_json)
