@@ -149,7 +149,7 @@ def accurate_fret(run: str, forster_radius: float, bootstrap: int) -> tuple[dict
     -------
     tuple
         ``(factors, note)``: the correction factors, and what was used for the donor
-        lifetime and the background.
+        lifetime and the background with the calibration's own messages.
     """
     from chisurf.plugins.burst.accurate_fret import core
     from chisurf.plugins.ndxplorer.calibration_bridge import background_from_container
@@ -187,7 +187,7 @@ def accurate_fret(run: str, forster_radius: float, bootstrap: int) -> tuple[dict
     result = calibrate(None, float("nan"))
     tau_f, donor_lifetime = column("tau_f"), float("nan")
     if tau_f is None:
-        note = "no burst lifetimes, gamma from the intensities"
+        note = "no burst lifetimes, calibrated from the intensities"
     else:
         donor_only = tau_f[(result.labels == -1) & np.isfinite(tau_f) & (tau_f > 0)]
         if donor_only.size < MIN_DONOR_ONLY:
@@ -205,6 +205,8 @@ def accurate_fret(run: str, forster_radius: float, bootstrap: int) -> tuple[dict
     missing += [name for name, _detector in core.BACKGROUND_RATES if name not in stored]
     if missing:
         note += f"; no background or no burst duration for {', '.join(missing)}, none subtracted"
+    # what the calibration could not determine, a retained gamma among it
+    note += "".join(f"; {message}" for message in result.calibration.messages)
     core.write_container(
         run,
         result,

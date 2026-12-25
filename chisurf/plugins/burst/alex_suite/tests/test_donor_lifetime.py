@@ -60,3 +60,17 @@ def test_too_few_donor_only_bursts_give_no_lifetime(calibrated, table, monkeypat
     monkeypatch.setattr(auto, "MIN_DONOR_ONLY", 10**6)
     _factors, note, stored = calibrated(table)
     assert stored["donor_lifetime"] is None and "too few" in note
+
+
+def test_one_fret_population_gets_its_gamma_from_the_right_lifetime(calibrated):
+    """gamma comes from the lifetimes then: with 4.0 ns it was 0.27, and E 0.70 instead of 0.5."""
+    truth = SmfretParameters(
+        efficiencies=(0.5,), n_photons=400_000, seed=3, tau_d0=2.8, r0=52.0, alex_period=0.1
+    )
+    bursts = dict(simulate_smfret(truth).burst_table(min_photons=50))
+    factors, _note, stored = calibrated(bursts)
+    assert stored["donor_lifetime"] == pytest.approx(2.8, abs=0.1)
+    assert factors["gamma"] == pytest.approx(truth.gamma, abs=0.05)
+    # without lifetimes nothing determines it, and the report says so
+    _factors, note, _stored = calibrated({k: v for k, v in bursts.items() if k != "tau_f"})
+    assert "gamma could not be determined" in note
