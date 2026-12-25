@@ -60,6 +60,9 @@ def test_run_stores_both_analyses_beside_the_bursts(run):
     assert sva["tested"] > 20, sva
     for name in ("bva", "sva"):
         assert variance.analysis(name)["label"] in app.model.summary_text
+    # bursts too short for two windows are not silently left out
+    assert f"{n - sva['tested']} of {n} bursts untested" in app.model.summary_text
+    assert ("shorter Window length" in app.model.summary_text) == (sva["tested"] < n / 2)
     for tab in range(len(app.plot_tabs)):
         app.model.tab = tab
         drv.draw(2)

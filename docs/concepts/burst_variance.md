@@ -162,7 +162,7 @@ change is then photophysics, not distance.
 
 - The bound models shot noise (with SVA's shared $\varphi_0$, and the measured background when
   given). Detector dead time and a gate that cuts a lifetime tail add scatter it does not model.
-- Measured on the simulated µs-ALEX demo (static molecules, 275 bursts): the doubly labelled
+- Measured on the simulated µs-ALEX demo (static molecules, 275 bursts of a count-rate search): the doubly labelled
   population ($0.2 \le S \le 0.8$) is inside the 95 % BVA bound at the expected rate (5 of 96
   dynamic). The excess of the whole run (27 of 272) sits in the donor-only bursts (6 of 20) and
   in short bursts SVA cannot test. The demo's background (0.73 kHz per gated detector, about
@@ -174,9 +174,10 @@ change is then photophysics, not distance.
 - Slices are counted after gating: a slice of $n$ photons has $n$ photons of A ∪ B, not $n$
   photons of the raw stream.
 - Time windows drop the partial last window, so a burst shorter than two windows is untested.
-  On the demo, SVA's default 1 ms windows test 117 of 275 bursts; two alternation periods
-  (0.2 ms) test only 52, because short windows rarely hold 5 photons. BVA's 5-photon slices
-  test 272.
+  On the demo, searched with the defaults (462 bursts), SVA's default 1 ms windows test 53
+  bursts, two alternation periods (0.2 ms) all of them. The dimmer, longer bursts of a
+  count-rate search (275) show the other limit: 1 ms windows test 119, 0.2 ms only 58, because
+  short windows rarely hold 5 photons. The tool says how many bursts it could not test.
 
 ## See also
 

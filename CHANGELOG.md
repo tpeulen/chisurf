@@ -80,6 +80,10 @@
 
 ### Fixed
 
+- Burst variance says how many bursts were too short to be tested, and that a shorter *Window
+  length* tests more when most were (the default window of 1 ms leaves out most bursts of about 1
+  ms).
+
 - The AI assistant asks `gpt-6-luna` by default with OpenAI and OpenRouter; OpenAI switches the
   former defaults `gpt-4o` and `gpt-4o-mini` off on 14 January 2027. A model the provider no longer
   has is reported with what to do (choose another one in Settings → AI). A saved model setting is
