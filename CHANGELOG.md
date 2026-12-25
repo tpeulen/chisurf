@@ -42,6 +42,9 @@ Corrected calculations. A result computed before differs by the amount given.
   map and returned no flow. The lag time is |ξ·t_pixel + ψ·t_line − Δ·t_frame|: the frame
   term had the wrong sign, which moved lag times beside the peak by up to 2·ψ·t_line.
   Fits of RICS maps without flow do not change.
+- **FRET calculator, Gaussian distances.** The average runs over ±3.5σ instead of ±1.5σ,
+  which had a real width of 0.74σ. Far from R₀ the efficiency changes: 70 Å with σ = 12 Å
+  and R₀ = 52 Å gives E = 0.197 instead of 0.176; near R₀ it stays within 0.005.
 
 ### Added
 

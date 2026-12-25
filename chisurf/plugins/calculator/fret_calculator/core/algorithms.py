@@ -41,7 +41,7 @@ def distance_distribution(
     sigma: float,
     distribution: str = "gaussian",
     n_points: int = 64,
-    m_sigma: float | None = None,
+    m_sigma: float = 3.5,
     bins: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return ``(distances, weights)`` for a donor-acceptor distance distribution.
@@ -62,14 +62,10 @@ def distance_distribution(
         It is strictly non-negative and vanishes as ``r²`` at contact, so it is
         the appropriate choice for distances — especially around zero distance.
 
-    The returned weights are normalised to sum to one.
+    The returned weights are normalised to sum to one. Unless ``bins`` is given, the
+    distances span ``mean`` ± ``m_sigma`` · ``sigma``, cut off at contact.
     """
     s = max(float(sigma), 1e-9)
-    if m_sigma is None:
-        # The Gaussian keeps its historical ±1.5σ window (and stays away from the
-        # near-zero region where FRET rates diverge); the chi distribution uses a
-        # wider window so its skewed tail is captured.
-        m_sigma = 3.5 if distribution == "chi" else 1.5
     if bins is None:
         # Sample where the distribution carries weight. For plotting a fixed,
         # wider grid can be supplied via ``bins`` so the curve is shown in context.
