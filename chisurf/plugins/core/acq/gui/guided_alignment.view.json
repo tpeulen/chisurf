@@ -8,7 +8,7 @@
     {"type": "button_row", "buttons": [
       {"action": "start", "label": "Start alignment", "role": "primary", "description": "Runs the whole alignment. You only do what the panel asks."},
       {"action": "answer_ok", "label": "OK, done", "description": "Confirm the step the panel asked for."},
-      {"action": "knob_done", "label": "Meter says STOP: done", "role": "primary", "description": "You turned the knob until the meter said STOP."},
+      {"action": "knob_done", "label": "Meter says STOP: done", "role": "success", "description": "You turned the knob until the meter said STOP."},
       {"action": "knob_stuck", "label": "Nothing helps", "description": "The meter does not move whatever you do. The panel will tell you what to do next."},
       {"action": "abort", "label": "Stop", "role": "danger", "description": "Stops the alignment. The motors stay where they are."}
     ]},

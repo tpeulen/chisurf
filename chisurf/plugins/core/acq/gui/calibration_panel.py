@@ -70,6 +70,7 @@ from chisurf.plugins.core.acq.live.power_calibration import (
     PowerCalibration,
     ReferencePoint,
 )
+from chisurf.plugins.emtk_layout import ACTIONS
 
 __all__ = ["CalibrationPanel", "CalibrationPanelModel", "make_app", "main"]
 
@@ -1327,8 +1328,8 @@ SECTIONS = [
                     },
                     {
                         "action": "save_all",
-                        "label": tr("Save"),
-                        "icon": "💾",
+                        "label": tr(ACTIONS["save"].label),
+                        "icon": ACTIONS["save"].icon,
                         "role": "primary",
                         "description": "Write the adopted calibrations, the inventory and "
                         "the limits.",

@@ -10,6 +10,8 @@ import os
 
 from emtk import im, style
 
+from chisurf.plugins.emtk_layout import action_button
+
 SETTINGS_DIR = os.path.join(os.path.expanduser("~"), "Documents", "cmc-light")
 
 
@@ -156,7 +158,7 @@ class FileDialog:
             else:
                 result = self.path()
         im.same_line()
-        if im.button("Cancel", (90, 0)):
+        if action_button("cancel", size=(90, 0)):
             result = False
         if self.error:
             im.text_colored(style.TEXT_DANGER, self.error)
@@ -179,7 +181,7 @@ def draw_about(w, h, identity, version):
     im.text("instrument: %s" % (identity or "not connected"))
     im.text_disabled("SCPI over USB serial (115200) or WiFi (TCP 5025, cmc-light.local)")
     im.text_disabled("command reference: docs/SCPI.md")
-    keep = not im.button("Close", (90, 0))
+    keep = not action_button("close", size=(90, 0))
     return keep
 
 
@@ -226,7 +228,7 @@ class HelpViewer:
         if im.small_button("page down"):
             self.scroll_pages(1)
         im.same_line()
-        keep = not im.small_button("Close")
+        keep = not action_button("close")
         _, cy = im.get_cursor_screen_pos()
         self.content_top = cy + 4.0  # the App draws the view below this line
         return keep
@@ -326,6 +328,6 @@ class Tutorial:
             else:
                 self.step += 1
         im.same_line()
-        if im.button("Close", (80, 0)):
+        if action_button("close", size=(80, 0)):
             keep = False
         return keep

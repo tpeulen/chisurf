@@ -92,6 +92,7 @@
         {
           "action": "stop_recording",
           "label": "⏹ Stop",
+          "role": "danger",
           "description": "Finish the video recording while keeping the preview open."
         }
       ]

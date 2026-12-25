@@ -21,6 +21,8 @@ from collections import deque
 
 from emtk import im, style
 
+from chisurf.plugins.emtk_layout import action_button
+
 try:
     from cmc_light.sense import CHANNELS, RANGE_STATES, SenseError, Sensor, find_sensors
 except ImportError:
@@ -1070,7 +1072,7 @@ class SensorPanel:
         if im.small_button("laser pulse response"):
             self.measure_pulses()
         im.same_line()
-        if im.small_button("reset##cal"):
+        if action_button("reset", id="cal_reset", tooltip="Forget the calibration of the sensor."):
             self.reset_calibration()
         _, self.ref_power_uw = self.laser.num(
             "ref_uw", "3 absolute: power at the sensor", self.ref_power_uw, 1e-6, 1e6, 90, float

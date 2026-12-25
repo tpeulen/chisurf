@@ -62,6 +62,7 @@ from chisurf.plugins.core.acq.live.instrument_sim import (
     laser_diode_power_fraction,
     laser_diode_threshold,
 )
+from chisurf.plugins.emtk_layout import action_button
 
 HERE = Path(__file__).parent
 
@@ -1157,11 +1158,11 @@ class SimplePowerPanel:
                     )
                     if changed_u:
                         model._edit_uw = new_uw
-                    if im.button(f"Save##save_edit_{row_id}"):
+                    if action_button("save", id=f"save_edit_{row_id}"):
                         model.update_point(row_id, model._edit_raw, model._edit_uw)
                         model._editing_point_id = None
                     im.same_line()
-                    if im.button(f"Cancel##cancel_edit_{row_id}"):
+                    if action_button("cancel", id=f"cancel_edit_{row_id}"):
                         model._editing_point_id = None
                 else:
                     label = f"{float(row['raw']):.1f}##pt_{row_id}"

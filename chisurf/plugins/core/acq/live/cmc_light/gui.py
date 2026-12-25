@@ -20,6 +20,8 @@ import traceback
 
 from emtk import im, style
 
+from chisurf.plugins.emtk_layout import action_button
+
 try:
     from cmc_light import preview_edit, seqcore, steps_text
     from cmc_light.client import LaserSource
@@ -1629,7 +1631,7 @@ class LaserGui:
                 if im.button("skip##dcal"):
                     self._dcal_goto(w["step"] + 1)
             im.same_line()
-            if im.button("cancel##dcal"):
+            if action_button("cancel", id="dcal_cancel"):
                 self.diode_cal_cancel()
         if w["points"]:
             im.separator()
@@ -1887,7 +1889,7 @@ class LaserGui:
         if im.small_button("down"):
             sheet.move_row(1)
         im.same_line()
-        if im.small_button("copy"):
+        if action_button("copy", id="sheet_copy"):
             if sheet.clipboard_set:
                 sheet.clipboard_set(sheet.copy_text())
         im.same_line()
@@ -2810,42 +2812,35 @@ class App:
         return True
 
 
+class StandaloneApp(App):
+    """The laser window with a window of its own, not inside the Record tool."""
+
+    def next_frame_in(self) -> float:
+        """The readings arrive from the device's threads, without an event: 20 frames a second."""
+        return 0.05
+
+
 def run(autoconnect=None, debug=False):
-    from emtk.qt_host import ControlHost
-    from qtpy import QtCore, QtWidgets
-
-    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
-    panel = LaserGui(DeviceWorker(debug=debug), autoconnect=autoconnect)
+    """Open the laser window on its own; returns when it is closed."""
     from cmc_light.gui_dialogs import SETTINGS_DIR
+    from emtk import clipboard
+    from emtk.native import NativeHost
 
-    app_ctl = App(panel, state_path=os.path.join(SETTINGS_DIR, "cmc-light.ini"))
-    host = ControlHost(app_ctl)
-    app_ctl.on_exit = host.close
-    clip = app.clipboard()
-    panel.sheet.clipboard_get = clip.text
-    panel.sheet.clipboard_set = clip.setText
-    host.setWindowTitle("cmc-light - ALEX laser source")
-    host.setMouseTracking(True)
+    panel = LaserGui(DeviceWorker(debug=debug), autoconnect=autoconnect)
+    app_ctl = StandaloneApp(panel, state_path=os.path.join(SETTINGS_DIR, "cmc-light.ini"))
+    panel.sheet.clipboard_get = clipboard.paste
+    panel.sheet.clipboard_set = clipboard.copy
     geom = app_ctl.wm.main_window or {}
-    screen = app.primaryScreen().availableGeometry()
-    host.resize(
-        int(geom.get("w", min(1700, screen.width()))), int(geom.get("h", min(950, screen.height())))
-    )
-    if "x" in geom and "y" in geom:
-        host.move(int(geom["x"]), int(geom["y"]))
-
-    def remember_main_window():
-        g = host.geometry()
-        app_ctl.wm.main_window = dict(x=host.x(), y=host.y(), w=g.width(), h=g.height())
-        app_ctl.wm.persist()  # window layout and main window size, like imgui.ini
-
-    app.aboutToQuit.connect(remember_main_window)
-    timer = QtCore.QTimer()
-    timer.timeout.connect(host.update)
-    timer.start(50)
-    host.show()
+    size = (int(geom.get("w", 1700)), int(geom.get("h", 950)))
+    host = NativeHost(app_ctl, size=size, title="cmc-light - ALEX laser source")
+    app_ctl.on_exit = host.close
     try:
-        return app.exec_() if hasattr(app, "exec_") else app.exec()
+        host.run()
+        return 0
     finally:
+        _x, _y, width, height = app_ctl._size
+        if width > 0 and height > 0:  # window layout and main window size, like imgui.ini
+            app_ctl.wm.main_window = dict(x=0, y=0, w=width, h=height)
+            app_ctl.wm.persist()
         panel.worker.close()
         app_ctl.sensor.worker.close()

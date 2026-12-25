@@ -69,6 +69,7 @@
       "buttons": [
         {
           "label": "Compute S1S2 histograms",
+          "role": "primary",
           "action": "load",
           "description": "Cut the checked inputs (photon streams, Burst IDs, burst tables) into S1S2 histograms with the settings above: one dataset of the PDA experiment per time window."
         },

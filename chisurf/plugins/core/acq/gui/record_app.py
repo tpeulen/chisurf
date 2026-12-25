@@ -91,6 +91,7 @@ from chisurf.plugins.core.acq.live.sources import (
     SourceUnavailable,
 )
 from chisurf.plugins.core.acq.live.window_check import convert_setup_windows
+from chisurf.plugins.emtk_layout import action_caption
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_SETUP = "default"
@@ -4239,7 +4240,7 @@ class RecordApp(ImApp):
         if not need or right is None or items is None:
             return text
         room = right - need - 12.0 - items - (im.get_cursor_pos_x()) - 8.0
-        room = max(room, im.calc_text_size("Recording …")[0])
+        room = max(room, im.calc_text_size(tr("Recording …"))[0])
         if im.calc_text_size(text)[0] <= room:
             return text
         while text and im.calc_text_size(text + "…")[0] > room:
@@ -4406,7 +4407,7 @@ class RecordApp(ImApp):
             self.form.rects["bar_help"] = self.form.rects["reset_layout"] = im.get_item_rect()
             im.set_item_tooltip(tr("Help, the guided tour, Reset layout."))
             if im.begin_popup("##help_popup"):
-                if im.selectable(tr("Help") + "##help_open"):
+                if im.selectable(action_caption("help") + "##help_open"):
                     self.help_window.show()
                     im.close_current_popup()
                 im.set_item_tooltip(tr("What every window and control does."))
@@ -5060,9 +5061,9 @@ class RecordApp(ImApp):
             # no pairs in the setup: the routing channels the calibration helper names (the
             # per-input decays, or the analysis' decays of that name)
             decays = snap.get("burst_decays" if model.decay_bursts_only else "decays") or {}
-            par, perp = int(model.pol_par_channel), int(model.pol_perp_channel)
-            decay_par = np.asarray(hists.get(par, decays.get(str(par), ())), dtype=float)
-            decay_perp = np.asarray(hists.get(perp, decays.get(str(perp), ())), dtype=float)
+            vv, vh = int(model.pol_par_channel), int(model.pol_perp_channel)
+            decay_par = np.asarray(hists.get(vv, decays.get(str(vv), ())), dtype=float)
+            decay_perp = np.asarray(hists.get(vh, decays.get(str(vh), ())), dtype=float)
 
         i_par = float(np.sum(decay_par)) if decay_par.size > 0 else 0.0
         i_perp = float(np.sum(decay_perp)) if decay_perp.size > 0 else 0.0
