@@ -192,7 +192,7 @@ polarisation        chisurf/plugins/vv_vh_g_factor/backend/services.py  2  # pol
 polarisation_ident  chisurf/plugins/vv_vh_g_factor/core/calculations.py  30  # code identifier (i_par, n_perp, par/perp keys); rename is not local, follow-up
 polarisation_ident  chisurf/plugins/vv_vh_g_factor/demo.py  4  # code identifier (i_par, n_perp, par/perp keys); rename is not local, follow-up
 polarisation        chisurf/plugins/vv_vh_g_factor/gui/model.py  9  # polarisation: not reworded in this round (identifier, docstring or legacy spelling read); port when the file is touched
-polarisation_ident  chisurf/plugins/vv_vh_g_factor/gui/model.py  21  # code identifier (i_par, n_perp, par/perp keys); rename is not local, follow-up
+polarisation_ident  chisurf/plugins/vv_vh_g_factor/gui/model.py  17  # code identifier (i_par, n_perp, par/perp keys); rename is not local, follow-up
 range               chisurf/server/jobs.py  1  # a value interval or id join, not a data range
 range               chisurf/startup/services.py  1  # a value interval or id join, not a data range
 hdf5                docs/concepts/imaging_flim_phasor.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
@@ -219,7 +219,6 @@ detector            docs/guides/20_ebfret_binned_hmm.md  1  # a colour of someth
 detector            docs/guides/21_lifetime_from_bursts.md  1  # a colour of something drawn or a current UI label; reword with the UI
 hdf5                docs/guides/24_scan_images.md  3  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/27_alex_smfret_workflow.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
-hdf5                docs/guides/31_h2mm_simulation_validation.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/34_exporting_burst_data.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/36_multispot.md  1  # documents an HDF5 file feature that still exists; strike when the feature goes
 hdf5                docs/guides/39_parameter_uncertainty.md  7  # documents an HDF5 file feature that still exists; strike when the feature goes
@@ -339,3 +338,4 @@ hdf5                okf/usecases/trajectory-preparation.md  11  # OKF concept pr
 polarisation        okf/usecases/vv-vh-g-factor-calibration.md  2  # OKF concept prose written before the rule; port when the concept is next touched
 hdf5                okf/workflows/build-and-env.md  14  # OKF concept prose written before the rule; port when the concept is next touched
 hdf5                okf/workflows/imp-local-build.md  1  # OKF concept prose written before the rule; port when the concept is next touched
+hdf5                okf/workflows/ui-coverage.md  3  # quotes the captions of the imaging tools' buttons, which still write HDF5; changes with them

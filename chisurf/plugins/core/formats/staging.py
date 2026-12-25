@@ -425,7 +425,7 @@ LUT_DITHER_SEED = 42
 
 
 def _photon_groups(path: Path) -> list[str]:
-    """The numbered photon groups (``/photon_data0``, ...) of a multispot Photon-HDF5 file."""
+    """The numbered photon groups (``/photon_data0``, ...) of a multispot file."""
     with open(path, "rb") as file:
         if file.read(8) != b"\x89HDF\r\n\x1a\n":
             return []

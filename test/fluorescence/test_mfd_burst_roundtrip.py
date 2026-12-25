@@ -76,7 +76,10 @@ def test_the_pipeline_writes_a_folder_the_mfd_reader_accepts(produced):
     data = load_mfd_data(produced, min_green_photons=20)
     preparation = data.preparation
 
-    assert len(preparation) > 100
+    # Every burst the search wrote (one line per burst, a line of zeros after each).
+    with (produced / "bi4_bur" / "m000.bur").open() as table:
+        written = (sum(1 for line in table if line.strip()) - 1) // 2
+    assert len(preparation) == written > 50
     assert set(preparation.channels) >= {"green", "red"}
     # Every detector reproduced from the photons — including the two that share
     # routing channels and differ only by micro-time window.
