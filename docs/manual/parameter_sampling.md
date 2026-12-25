@@ -54,7 +54,13 @@ autocorrelation time of every parameter. **Read the warnings before the numbers*
 converged still gives a confident-looking standard deviation.
 
 In a script without the window, {src}`sample_fit <chisurf/core/fitting/fit.py#sample_fit>` does the same for
-a fit object and returns the report. Called directly, it uses `ensemble` unless you name a method.
+a fit object and returns the report. Called directly, it uses `ensemble` unless you name a method:
+
+```python
+from chisurf.core.fitting.fit import sample_fit
+
+report = sample_fit(fit, "/output/directory", method="blocked", steps=1000, n_runs=4)
+```
 
 The sampler is chosen with `method`:
 

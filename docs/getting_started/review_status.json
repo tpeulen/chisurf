@@ -1,9 +1,9 @@
 {
   "index.md": {
-    "date": "2026-10-26",
-    "reviewer": "claude",
+    "date": "2026-12-25",
+    "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "03579363789ebec7e6a107a6d8c53c9d9eff5c804cbcd54e92ea5db65a4350f9",
+    "sha256": "dc8732157b8ee7f0b5578b471a556099bc389b5ee6593b86db92e966551f8f29",
     "status": "ai-reviewed"
   },
   "settings.md": {

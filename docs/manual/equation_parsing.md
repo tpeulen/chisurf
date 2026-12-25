@@ -28,7 +28,9 @@ same as for the lifetime models ({doc}`nuisances`).
 1. Create a fit with *Parse-Model*.
 2. Pick an equation under **Model**, or type your own in **f(x)**. `x` is the time in ns. Example:
    `a1*exp(-x/tau1) + a2*exp(-x/tau2)`.
-3. In the *Convolution* section set **Type** to *full*. The fast types work only for lifetime models.
+3. In the *Convolution* section load the IRF. The equation is convolved with it for **one laser pulse**. **Type** and
+   **Convolve** have no effect for this model, although *per* is shown. Use a parsed equation only if the decay
+   ends before the next pulse; for longer decays use a lifetime model with *per*.
 4. Set start values and press **Fit**.
 
 IRF, background and corrections work as for the lifetime models ({doc}`nuisances`).

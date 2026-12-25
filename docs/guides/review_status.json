@@ -42,7 +42,7 @@
     "status": "ai-reviewed"
   },
   "07_rcm_calibration.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "c182269a4cd1c676a48250584f4ef1aeadf0c232d986e2464340b1e82bb8f5c5",
@@ -322,7 +322,7 @@
     "status": "ai-reviewed"
   },
   "26_2d_peak_fitting.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "262852ac96764cd1e7287b3a3ede8a48583973865e9c6a613e9783814f970554",

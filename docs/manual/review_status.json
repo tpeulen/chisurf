@@ -56,7 +56,7 @@
     "status": "ai-reviewed"
   },
   "discrete_fret_rate_constants.md": {
-    "date": "2026-09-28",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "69a0f37e9d4c3e7e04b8e42ebab387d4fb297b5a3c959a57689bea2960ced205",
@@ -66,7 +66,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "bcb336244a845accb05ee70543431e51c8b4df4bae59c2ca45356c3910be3e9a",
+    "sha256": "2270db83fe8ebca4952966493d77dd823be04eda750e5180a4d286d5c96d34ee",
     "status": "ai-reviewed"
   },
   "fcalculator.md": {
@@ -126,10 +126,10 @@
     "status": "ai-reviewed"
   },
   "fluorescence_lifetime.md": {
-    "date": "2026-09-28",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "ad0f97b32bdda83891eb68d62a38c74b94ae2f05750d256ab9220f57d99cba50",
+    "sha256": "475e5203e6b7367ad93eb135cc4a8dfc3a17fcd02bcb17fbb3085350c72ee2a3",
     "status": "ai-reviewed"
   },
   "fret_lines.md": {
@@ -192,7 +192,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "72200c965330adf2711fe6f67d3ab75923c6405936b57d36904fbb7c1b88d228",
+    "sha256": "3a45d7ae57a3213a85ded25a385c66a87e994af79859b83ec62e09c4510e58d6",
     "status": "ai-reviewed"
   },
   "overview.md": {
@@ -227,7 +227,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "f03fe58402dcc4b54e2a6e4c7618ac5c5ee9c89174c04811cb6037212d7b8f1a",
+    "sha256": "35b44b80c1dfafc03c5177b2e286529d7119e055381d435448b96f8140e340ba",
     "status": "ai-reviewed"
   },
   "parameter_scan.md": {

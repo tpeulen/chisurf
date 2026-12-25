@@ -332,7 +332,7 @@ they sit on is reviewed.
 | 310 | Double-labelled cells | ratio, divided by the DNA value, meaning | [docs/manual/fcs_live_cell.md](/manual/fcs_live_cell.md) |
 | 311 | Fit interface | Control, What it does | [docs/manual/fit_interface.md](/manual/fit_interface.md) |
 | 312 | Fit Plots | Control, What it does | [docs/manual/fit_plots.md](/manual/fit_plots.md) |
-| 313 | Convolution modes | Mode, Use it for | [docs/manual/fluorescence_lifetime.md](/manual/fluorescence_lifetime.md) |
+| 313 | Convolution modes | Type, Use it for | [docs/manual/fluorescence_lifetime.md](/manual/fluorescence_lifetime.md) |
 | 314 | Arranging the windows | Command, What it does | [docs/manual/multiple_document_interface.md](/manual/multiple_document_interface.md) |
 | 315 | From the console | `method`, When to use it | [docs/manual/parameter_sampling.md](/manual/parameter_sampling.md) |
 | 316 | Parameters | Column, Meaning | [docs/manual/parameters.md](/manual/parameters.md) |
