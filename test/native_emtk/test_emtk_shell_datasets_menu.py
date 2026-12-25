@@ -70,7 +70,11 @@ def test_right_click_offers_all_six_actions_gated_by_the_selection(shell):  # no
     _click(driver, _row_point(shell, "dataset_rows", first))
     _right_click(driver, _row_point(shell, "dataset_rows", first))
     labels = _menu_labels(shell)
-    assert list(labels) == ["Save", "Load", "Remove", "Group", "Ungroup", "Refresh"]
+    own = ["Save", "Load", "Remove", "Group", "Ungroup", "Refresh"]
+    assert [label for label in labels if label in own] == own
+    # The menu also hands the data to a tool or another reader and moves it in or out of the project.
+    others = ["Open in…", "Read as…", "Embed in project", "Link to file"]
+    assert [label for label in labels if label in others] == others
     assert labels["Save"] and labels["Load"] and labels["Remove"] and labels["Refresh"]
     assert not labels["Group"], "one dataset cannot be grouped"
     assert not labels["Ungroup"], "no group is selected"

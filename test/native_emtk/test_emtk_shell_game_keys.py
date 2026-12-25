@@ -64,7 +64,9 @@ def test_tetris_in_the_shell_moves_once_per_tap_and_stops_after_a_hold():
         assert app.game.x == 3, "nothing keeps landing after the key went up"
         driver.hold_key(KEY_LEFT, 1.0)
         after_hold = app.game.x
-        assert after_hold == 0, "a held direction repeats to the wall"
+        assert after_hold < 3, "a held direction repeats"
+        driver.press(KEY_LEFT)  # where the wall is depends on the random piece's empty columns
+        assert app.game.x == after_hold, "a held direction repeats to the wall"
         app.game.x = 5
         driver.frame(60)
         assert app.game.x == 5, "the repeat stops when the key goes up"
