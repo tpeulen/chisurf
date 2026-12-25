@@ -54,7 +54,7 @@ def test_the_defaults_are_the_photon_filter_pages(model):  # noqa: F811
         assert retired not in labels, retired
 
 
-def test_detector_selection_keeps_its_pie_gate(model):
+def test_detector_selection_keeps_its_pie_gate(model):  # noqa: F811 - the fixture
     model.detectors = {
         "G|G": {"chs": [0], "micro_time_ranges": [[10, 100]]},
         "R|G": {"chs": [1], "micro_time_ranges": [[10, 100]]},
@@ -74,7 +74,7 @@ def test_detector_selection_keeps_its_pie_gate(model):
     assert model.analysis_settings().photon_filter.microtime_ranges == [(0, 0)]
 
 
-def test_dcbs_uses_donor_excitation_detectors_in_both_modes(model):
+def test_dcbs_uses_donor_excitation_detectors_in_both_modes(model):  # noqa: F811 - the fixture
     import tttrlib
     from chisurf.plugins.burst.burst_selection.api.selection import apply_photon_filters
 
@@ -108,7 +108,7 @@ def test_dcbs_uses_donor_excitation_detectors_in_both_modes(model):
     assert model.analysis_settings().photon_filter.tttrlib_search.parameters["min_groups"] == 3
 
 
-def test_multiple_detectors_keep_each_gate_and_round_trip(model):
+def test_multiple_detectors_keep_each_gate_and_round_trip(model):  # noqa: F811 - the fixture
     import tttrlib
     from chisurf.core.fluorescence.burst.tttrlib_search import _detector_mask
     model.detectors = {"G|G": {"chs": [0], "micro_time_ranges": [[0, 50]]},
@@ -581,7 +581,7 @@ def test_the_count_rate_trace_draws_all_before_selected_and_respects_the_toggles
     assert _Trace.calls == [[2]]
 
 
-def test_slider_uses_completed_search_outside_old_diagnostic_window(model, monkeypatch):
+def test_slider_uses_completed_search_outside_old_diagnostic_window(model, monkeypatch):  # noqa: F811 - the fixture
     from chisurf.core.datastore import store_from_arrays
 
     _diagnostic(model, _Trace(), [True, True, False, False, False])
@@ -660,7 +660,7 @@ def test_the_decay_curves_compute_only_the_enabled_layers(model):  # noqa: F811
     assert y.tolist() == [1.0] and x.tolist() == [1.0e9]
 
 
-def test_time_slider_updates_dt_and_decay_from_completed_bursts(model, monkeypatch):
+def test_time_slider_updates_dt_and_decay_from_completed_bursts(model, monkeypatch):  # noqa: F811 - the fixture
     from chisurf.core.datastore import store_from_arrays
 
     class Photons:
@@ -690,7 +690,7 @@ def test_time_slider_updates_dt_and_decay_from_completed_bursts(model, monkeypat
     assert model.dt_curves()["selected"][0].tolist() == [4, 5]
 
 
-def test_slider_reuses_macro_times_and_limits_selection_to_visible_photons(model, monkeypatch):
+def test_slider_reuses_macro_times_and_limits_selection_to_visible_photons(model, monkeypatch):  # noqa: F811 - the fixture
     class Photons:
         header = _Header(0.001)
         reads = 0

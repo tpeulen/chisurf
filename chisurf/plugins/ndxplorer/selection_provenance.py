@@ -181,7 +181,10 @@ def _gate_text(gate: dict) -> str:
     kind = str(gate.get("kind") or gate.get("type") or "")
     columns = " × ".join(str(c) for c in gate.get("columns") or [])
     if kind == "Interval" or "lower" in gate:
-        fmt = (lambda v: f"{v:.4g}" if isinstance(v, (int, float)) else str(v))
+
+        def fmt(v):
+            return f"{v:.4g}" if isinstance(v, (int, float)) else str(v)
+
         text = f"{gate.get('column') or gate.get('name') or 'column'} {fmt(gate.get('lower'))} .. {fmt(gate.get('upper'))}"
     elif kind == "G2D":
         text = f"2-D Gaussian {float(gate.get('sigma') or 1.0):g}σ on {columns}"

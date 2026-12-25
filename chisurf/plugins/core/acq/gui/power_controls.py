@@ -501,8 +501,6 @@ class AveragePowerMixin:
                 if h.slot != slot and abs(float(h.intensity_pct) - snapshot.get(h.slot, -1.)) > 1e-6:
                     raise ValueError(f'{h.name} changed while the request was prepared; nothing was changed.')
 
-            ctx = self.diode_context
-
             def safe():
                 if self.power_selected_slot != slot or self.power_laser_name() != name:
                     return False

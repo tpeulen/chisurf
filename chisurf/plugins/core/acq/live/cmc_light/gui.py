@@ -1510,7 +1510,6 @@ class LaserGui:
                 return
             n = src.n_channels
             before_on = [src.emission(k + 1) for k in range(n)]
-            before_source = src.source()
             was_exclusive = src.exclusive()
             self.monitor_busy = "measuring..."
             try:
@@ -1553,7 +1552,6 @@ class LaserGui:
                 return
             n = src.n_channels
             before_on = [src.emission(k + 1) for k in range(n)]
-            before_source = src.source()
             self.monitor_busy = "testing the diode..."
             try:
                 src.abort()

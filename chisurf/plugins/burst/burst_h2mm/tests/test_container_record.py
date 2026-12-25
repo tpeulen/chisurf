@@ -20,7 +20,6 @@ def recorded(tmp_path_factory):
     from .test_export import _dataset_via_tttrlib
 
     out = tmp_path_factory.mktemp("rec")
-    raw = out / "m.ptu"
     # any photon file makes the container; the H2MM tables only need its identity
     import shutil
     from pathlib import Path

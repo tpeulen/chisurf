@@ -166,7 +166,6 @@ class Sensor:
                 port.timeout = normal
 
     def _hello_attempts(self):
-        port = getattr(self.link, "serial", None)
         idn = ""
         for attempt in range(3):
             try:

@@ -334,7 +334,6 @@ def test_drive_change_on_other_head_calculates_offset_and_adjusts_without_zeroin
         assert m.request_power_target(200.), m.power_message
         settle(m)
         m.laser.set_head(200, intensity_pct=50.)   # manual edit on Green: 50% drive (offset ~232.4)
-        events = list(m.laser.events)
         m.power_selected_slot = 300
         assert m.request_power_target(300.), m.power_message   # Adjusting Red works!
         settle(m)

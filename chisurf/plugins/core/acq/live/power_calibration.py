@@ -578,7 +578,6 @@ class PowerCalibration:
             problems.append("references: none measured yet; read the meter at two or more "
                             "intensities")
         for i, p in enumerate(self.points, 1):
-            where = f"reference {i} (raw {p.raw:g})"
             if not math.isfinite(p.raw):
                 problems.append(f"reference {i}: raw reading is not a number")
             if not math.isfinite(p.uw):

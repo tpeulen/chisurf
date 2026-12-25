@@ -2744,8 +2744,6 @@ _DOCK_ACCENTS = {
 
 
 def _layout():
-    from emtk.docking import Region, Split
-
     return Split("h", 0.30, Region("settings"), Region("main", workspace=True))
 
 
@@ -3071,8 +3069,6 @@ class RecordApp(ImApp):
     window_title = "ChiSurf Record"
 
     def __init__(self, model: RecordModel | None = None) -> None:
-        from emtk.docking import DockManager, Region, Split
-
         self.model = model or RecordModel()
         if not self.model.source_changed():
             self.model.status_detail = tr('Could not initialize the selected source. Disconnect existing instrument connections first.')
@@ -4821,7 +4817,6 @@ class RecordApp(ImApp):
 
     # -- one frame ---------------------------------------------------------------------------------
     def render(self) -> None:
-        started = getattr(self, "_frame_started", None)
         self._frame_started = time.monotonic()
         try:
             self._render_frame()

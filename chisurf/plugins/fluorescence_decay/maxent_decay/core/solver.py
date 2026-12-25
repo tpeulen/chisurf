@@ -670,7 +670,10 @@ def solve_anisotropy_mem(
     model = additive + design @ (p_all * scale)
     p = p_all[:grid_columns]
     wres = np.where(active, (y - model) / sigma, 0.0)
-    dof = lambda part: max(int(active[part].sum()), 1)
+
+    def dof(part):
+        return max(int(active[part].sum()), 1)
+
     half = slice(0, n), slice(n, 2 * n)
     fraction = p / p.sum() if p.sum() > 0 else p
     grid2d = fraction.reshape(tau.size, rho.size)
