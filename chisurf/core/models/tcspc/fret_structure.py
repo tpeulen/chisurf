@@ -56,9 +56,7 @@ LABEL_DEFAULTS = {
 def av_distance_distribution(structure, axis, **labels) -> np.ndarray:
     """The distance distribution of a structure's two labels, on ``axis``.
 
-    The histogram has one value per axis interval; it is placed on the upper
-    edge of each interval (index 1 onward), as ChiSurf's structure model
-    placed it, so the array is as long as the axis.
+    One value per axis point: the probability of the distances closest to it.
     """
     from chisurf.core.structure.av import ACV
 
@@ -92,9 +90,7 @@ def av_distance_distribution(structure, axis, **labels) -> np.ndarray:
             + " no accessible volume: no dye position is reachable from the attachment atom "
             "at this linker length and width"
         )
-    counts, _ = volumes[1].pRDA(volumes[2], rda_axis=axis, same_size=False)
-    p = np.zeros(len(axis))
-    p[1 : 1 + len(counts)] = counts
+    p, _ = volumes[1].pRDA(volumes[2], rda_axis=axis)
     return p
 
 

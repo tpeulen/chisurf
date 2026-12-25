@@ -17,6 +17,13 @@ Corrected calculations. A result computed before differs by the amount given.
   large by one over the bin width in seconds (10 times for the 0.1 s bins of the
   instrument), and for the cross-correlation it is now per detector. This also corrects
   the error bars and the counts per molecule.
+- **Accessible volumes: P(R_DA).** `pRDA` pairs each probability with the centre of its
+  bin. The default axis gave the lower edge, 2.6 % too short; the decay model *FRET:
+  Structure fit* used the upper edge, 2.6 % too long (transfer rates 14 % too low).
+  `dRDA`, `dRDAE` and `dRmp` did not have the error. A saved structure fit keeps its
+  stored distributions until its structures are loaded again.
+- **`LabeledStructure.acceptor_label`** built the acceptor's accessible volume at the donor's
+  site; distances and efficiencies of the class were wrong until `update()` was called.
 
 ### Added
 

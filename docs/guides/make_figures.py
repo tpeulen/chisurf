@@ -917,11 +917,8 @@ def fig_av():
     accept = BasicAV(s, residue_seq_number=150, atom_name="CB", **kw)
 
     p, r = donor.pRDA(accept)
-    # ``r`` holds the lower edges of the logarithmic bins and ``p`` the
-    # probability per bin: go to the bin centres and to a density.
-    ratio = r[1] / r[0]
-    width = r * (ratio - 1.0)
-    r = r * np.sqrt(ratio)
+    # ``p`` is the probability per point of the logarithmic axis: go to a density.
+    width = np.gradient(r)
     R0 = 52.0
     mean_r = float(donor.dRDA(accept))
     mean_E = float(np.sum(p / (1.0 + (r / R0) ** 6)) / np.sum(p))
