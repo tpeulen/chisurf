@@ -272,7 +272,10 @@ class Scenario:
             model.status_text
         )
         tables = self._tables(operation="photon_hmm")
-        assert tables and all(rows == demo.N_BURSTS for rows in tables.values()), tables
+        rows = {name.rpartition("/")[2]: count for name, count in tables.items()}
+        # one row per burst; beside it the dwells, the state of every photon and the states' decays
+        assert rows["h2mm"] == demo.N_BURSTS and rows["h2mm dwells"] >= demo.N_BURSTS, tables
+        assert rows["h2mm states"] > 0 and rows["h2mm state decays"] > 0, tables
         return {"status": model.status_text, "tables": tables}
 
     def sub_ensemble_decay(self):
@@ -339,18 +342,17 @@ class Scenario:
         }
         self.results["run_picker"]["observed"] = observed
         operations = {r["operation"] for r in rows}
-        # Burst search, MLE (with its IRFs), H2MM and burst-wise FCS: one run each, the
-        # sub-ensemble decay sits under the search it was selected from.
-        assert len(rows) == 4, f"the picker lists {len(rows)} runs: {observed['rows']}"
+        # Burst search, H2MM and burst-wise FCS: one run each. The lifetimes (with their IRFs) and
+        # the sub-ensemble decay belong to the search whose bursts they are and sit under it.
+        assert len(rows) == 3, f"the picker lists {len(rows)} runs: {observed['rows']}"
         assert operations >= {
             "burst_selection",
-            "burst_lifetime_fitting",
             "photon_hmm",
             "burst_correlation",
         }, operations
         assert all(r["run_name"] for r in rows), observed["rows"]  # no "(top level)" row
         for name, chain in lineage.items():
-            if name.split("/")[-1] in ("mle green", "mle red", "h2mm", "burst fcs"):
+            if name.split("/")[-1] in ("mle G|G", "mle R|G", "h2mm", "burst fcs"):
                 assert chain[1].endswith(".bur"), (name, chain)  # through the search
         return observed
 
