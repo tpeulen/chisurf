@@ -35,6 +35,8 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import Any, Iterable, MutableMapping
 
+import numpy as np
+
 from chisurf.plugins.quenching_estimator.core.av import (
     DEFAULT_ALLOWED_SPHERE_RADIUS,
     DEFAULT_RADIUS_SCALE,
@@ -772,7 +774,9 @@ class ProjectFormModel:
     def _describe(result: Any) -> str:
         parts = [
             f"QY = {result.quantum_yield_donor:.3f}",
-            f"⟨τ⟩ = {result.lifetime_donor:.2f} ns",
+            f"⟨τ⟩ = {result.lifetime_donor:.2f} ns"
+            if np.isfinite(result.lifetime_donor)
+            else "⟨τ⟩ undefined, no photon was emitted",
         ]
         if result.fret_efficiency is not None:
             parts.append(f"E = {result.fret_efficiency:.3f}")

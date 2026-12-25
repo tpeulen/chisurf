@@ -181,3 +181,22 @@ def test_an_imp_bff_without_the_detailed_balance_solver_is_named(fields, monkeyp
     monkeypatch.setattr(bff, "GridDiffusionSolver", old_solver)
     with pytest.raises(ImportError, match="detailed-balance GridDiffusionSolver"):
         pde_solver(f)
+
+
+def test_a_dye_that_emits_nothing_has_no_lifetime():
+    """It was 0.0 ns, the lifetime of a perfectly quenched dye."""
+    import json
+    from dataclasses import replace
+
+    from chisurf.plugins.quenching_estimator.core.simulation import defined
+    from chisurf.plugins.quenching_estimator.rpc.services import simulation_payload
+
+    project = _project(0.3, "equilibrium", n_photons=20_000)
+    assert np.isfinite(simulate_project(project, render_data=False).lifetime_donor)
+    project["n_photons"] = 0
+    result = simulate_project(project, render_data=False)
+    assert np.isnan(result.lifetime_donor)
+    payload = simulation_payload(replace(result, contact_to_free_ratio=float("nan")))
+    assert payload["lifetime_donor"] is None and payload["contact_to_free_ratio"] is None
+    json.dumps(payload["lifetime_donor"], allow_nan=False)
+    assert defined(float("nan")) is None and defined(None) is None and defined(2.5) == 2.5
