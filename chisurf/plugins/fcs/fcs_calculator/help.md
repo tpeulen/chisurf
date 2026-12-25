@@ -34,10 +34,11 @@ w_xy, and w_xy comes from a **calibration measurement on a dye of known D** —
 which is what the reference-dye panel is for. Every quantity downstream of that
 calibration inherits its error:
 
-- **rₕ** scales as 1/D, so a 10 % error in the calibration is 10 % in rₕ;
-- **V_eff** goes as **w_xy³**, so the same 10 % is **33 %** in V_eff;
-- **c** is proportional to 1/V_eff, so concentrations from FCS carry that 33 %
-  too — before any other source of error.
+- a waist **w_xy** that is 10 % too large gives a D that is 21 % too large and an rₕ
+  17 % too small (they go with w_xy²), a **V_eff** that is **33 %** too large (it goes as
+  **w_xy³**) and a concentration that is 25 % too low (**c** is proportional to 1/V_eff);
+- a **reference D** that is 10 % too large enters through w_xy² = 4·D_ref·τ_ref: D is
+  10 % too large, rₕ 9 % too small, V_eff 15 % too large and c 13 % too low.
 
 That cubic is the reason FCS concentrations are routinely quoted with more
 confidence than they deserve. If the number that matters is a concentration,
@@ -46,8 +47,8 @@ the calibration is the measurement, not a preliminary.
 **S is the other half of V_eff, and it is usually a guess.** A typical confocal
 S is 3–6, and the fitted value is poorly determined because the axial dimension
 barely shows in the correlation curve. V_eff is linear in S, so choosing 5 when
-the truth is 3 is a 67 % error in every volume and concentration that follows.
-Fit it if the data support it, use a calibrated value if not, and quote it.
+the truth is 3 makes every volume 67 % too large and every concentration 40 % too
+small. Fit it if the data support it, use a calibrated value if not, and quote it.
 
 ## Temperature and viscosity
 
@@ -67,10 +68,11 @@ uncorrected reference against a corrected measurement is a silent systematic.
 ## Shape: rₕ is not a radius
 
 Stokes–Einstein gives the radius of the **sphere that would diffuse the way your
-molecule does**. For anything elongated, that number is larger than the
-molecule's own dimensions — an extended protein reports an rₕ far above the
-radius of gyration of its own structure, and reading it as "size" overstates the
-molecule.
+molecule does**. For anything elongated, that number is larger than the radius of
+a sphere of the same volume, but smaller than half the length of the molecule:
+read as a compact sphere, it overstates the mass and understates the extent.
+Compared with the radius of gyration, Rg/rₕ is 0.775 for a solid sphere, about
+1.5 for a random coil and larger still for a long rod.
 
 The shape panel inverts the relation properly for the case you name:
 
@@ -93,7 +95,8 @@ None of these is a measurement of shape. They convert a measured D into a size
 - **Was the reference dye scaled to your conditions?** 25 °C water is rarely
   where you are working.
 - **Does the shape assumption match the molecule?** For anything non-globular,
-  the sphere model overstates the size, and it does so silently.
+  the sphere model overstates the volume (and with it the mass) and understates
+  the length, and it does so silently.
 
 Export the state to JSON when a number goes into a figure. The relations are
 cheap to recompute; the assumptions behind them are what you will want back in

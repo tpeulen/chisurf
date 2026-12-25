@@ -4,7 +4,7 @@
     {"type":"panel","title":"Settings", "description": "All 2D-FLCS settings: correlation, inversion, IRF, dynamics, kinetics and simulator.","collapsed":false,"sections":[
       {"type":"panel","title":"2D-FDC", "description": "Two-dimensional fluorescence decay correlation: lag, window, micro-time range and binning.","collapsed":false,"sections":[
     {"type":"value","attr":"dT_ms","label":"lag","kind":"float","decimals":3,"minimum":0.0,"maximum":1000000.0,"step":0.1,"description":"Macro-time lag dT at which the 2D fluorescence-decay correlation is built. Pick a value within the dynamics timescale to see lifetime cross-peaks."},
-    {"type":"value","attr":"ddT_ms","label":"win","kind":"float","decimals":3,"minimum":0.0,"maximum":1000000.0,"step":0.1,"description":"Half-width of the macro-time lag window (ddT). Wider = more photon pairs but coarser lag resolution."},
+    {"type":"value","attr":"ddT_ms","label":"win","kind":"float","decimals":3,"minimum":0.0,"maximum":1000000.0,"step":0.1,"description":"Full width of the macro-time lag window (ddT): pairs from lag - win/2 to lag + win/2 count. Wider = more photon pairs but coarser lag resolution."},
     {"type":"value","attr":"tmin_ns","label":"tmin","kind":"float","decimals":3,"minimum":0.0,"maximum":1000.0,"description":"Lower micro-time gate (ns) for the decay axis."},
     {"type":"value","attr":"tmax_ns","label":"tmax","kind":"float","decimals":3,"minimum":0.0,"maximum":1000.0,"description":"Upper micro-time gate (ns) for the decay axis."},
         {"type":"value","attr":"max_bins","label":"bins","kind":"int","minimum":16,"maximum":256,"description":"Block-rebin the 2D-FDC down to this many bins before inversion (speed vs resolution)."}

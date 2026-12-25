@@ -24,12 +24,15 @@ Two consequences that surprise people:
 
 **Filter values go negative.** They are not probabilities. A negative weight is
 how the method *subtracts* a component's expected contribution from a region of
-the decay it shares with another. A filter that never goes negative usually means
-the patterns are not actually distinguishable.
+the decay it shares with another. Only patterns that do not overlap at all (for
+example two PIE windows) give filters that stay between 0 and 1. Any overlap makes
+them negative somewhere, and the more alike the patterns are, the larger the
+excursions of both signs.
 
-**The filters depend only on the patterns, not on the data.** Once the component
-decays are fixed, the filters follow. That is why everything on this page is
-about getting the patterns right.
+**The filters depend on the patterns and on the mixed decay.** The mixed decay sets
+the weight of each micro-time channel (its counting noise); the patterns decide
+what is separated. An error in a pattern goes straight into the species curves,
+which is why everything on this page is about getting the patterns right.
 
 ## Where the patterns come from
 
@@ -50,9 +53,11 @@ measured separately, under the same optics.
 ## The three things that decide the answer
 
 **The patterns must be genuinely different.** Two lifetimes within about 20 % of
-each other cannot be separated no matter how many photons you collect. The filter
-amplitudes blow up and the "separated" curves are amplified noise that looks like
-a clean result.
+each other are very expensive to separate. For 4.0 and 3.3 ns the filter values reach
+about ±25 to ±30, and the variance of a species' weighted count is 30 to 50 times that
+of the photons counted without a filter. More photons reduce this noise, but not the
+error of a wrong pattern: a small IRF shift or a slightly wrong reference lifetime is
+amplified just as much.
 
 **The IRF and the fit range.** The patterns are compared over a micro-time range
 you choose. Include the rise and you are partly fitting the IRF; start too late

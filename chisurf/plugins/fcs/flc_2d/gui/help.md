@@ -31,8 +31,9 @@ the kinetics.
 
 ## The lag is the question you are asking
 
-`lag` (dT) and `win` (ddT, its half-width) select which photon pairs are
-histogrammed. **A lag far below the exchange time shows no cross-peaks**, because
+`lag` (dT) and `win` (ddT, the full width of the window around it) select which
+photon pairs are histogrammed: from lag − win/2 to lag + win/2, with the defaults
+(1 ms and 2 ms) from 0 to 2 ms. **A lag far below the exchange time shows no cross-peaks**, because
 almost nothing has interconverted yet; a lag far above it shows the cross-peaks
 saturated, since the pair has forgotten which state it started in. Neither is
 wrong — they are different questions — but a single lag is never an answer about
@@ -138,5 +139,4 @@ Two steps of the original workflow are not panels here yet; they run headless.
 - [FCS correlation](docs/concepts/fcs_correlation.md) — what the lag axis means.
 - [TCSPC and fluorescence lifetimes](docs/concepts/tcspc_lifetime.md) — why the IRF matters.
 - {cite}`ishii2013`
-- Böhmer, Wahl, Rahn, Erdmann & Enderlein, *Chem. Phys. Lett.* **353**, 439
-  (2002), [10.1016/S0009-2614(01)01470-X](https://doi.org/10.1016/S0009-2614(01)01470-X)
+- {cite}`boehmer2002` — the lifetime filters.

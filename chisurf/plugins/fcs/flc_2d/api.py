@@ -364,7 +364,7 @@ def two_d_fdc_scan(
     dT_ticks
         Lag values (macro ticks) to evaluate.
     ddT
-        Lag-window half-width source (macro ticks).
+        Full width of the lag window (macro ticks).
     tMin, tMax
         Micro-time gate (channels).
     logt_imax

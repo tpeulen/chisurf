@@ -25,7 +25,7 @@
     },
     {
       "title": "The lag is the question you are asking",
-      "text": "<b>lag</b> selects which photon pairs are histogrammed, and <b>win</b> is its half-width.<br/><br/>The default lag is <b>1 ms</b> — one twenty-fifth of the 25 ms exchange time you just set. Almost nothing has interconverted in that time, so the map <i>should</i> come out nearly pure diagonal. That is not a failure; it is the right answer to the question you asked.<br/><br/>Raise the lag toward 25 ms and the cross-peaks appear. <b>A single lag never answers a question about kinetics</b> — build the map at several and watch them grow.<br/><br/>A wider window buys photon pairs at the cost of lag resolution. On real data that trade is usually worth taking: the map starves of pairs long before it starves of resolution.",
+      "text": "<b>lag</b> selects which photon pairs are histogrammed, and <b>win</b> is the full width of the window around it: pairs from lag − win/2 to lag + win/2 count.<br/><br/>The default lag is <b>1 ms</b> — one twenty-fifth of the 25 ms exchange time you just set. Almost nothing has interconverted in that time, so the map <i>should</i> come out nearly pure diagonal. That is not a failure; it is the right answer to the question you asked.<br/><br/>Raise the lag toward 25 ms and the cross-peaks appear. <b>A single lag never answers a question about kinetics</b> — build the map at several and watch them grow.<br/><br/>A wider window buys photon pairs at the cost of lag resolution. On real data that trade is usually worth taking: the map starves of pairs long before it starves of resolution.",
       "target": {
         "attr": "dT_ms"
       }
