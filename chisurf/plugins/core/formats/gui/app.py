@@ -13,7 +13,8 @@ from emtk.docking import DockManager, Region
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.core.plugin.workspace_input import spec_for, with_workspace_input
-from chisurf.plugins.emtk_layout import window_size
+from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.plugins.emtk_layout import action_button, window_size
 
 from .curves import CurvesModel
 
@@ -49,6 +50,16 @@ class FormatsApp(ImApp):
             "burst_log", "Burst folder: log", self.burst_folders.draw_log, dock="main"
         )
         self.docks.focus("curves")
+        self.help_window = EmTkHelpWindow(
+            title="Formats — Help", resource=HERE / "help.md", owner=self
+        )
+        self.tour = EmTkGuidedTour(
+            steps=HERE / "guide.json",
+            owner=self,
+            wait_for_controls=True,
+            get_target_rect=self.form.rects.get,
+        )
+        self.form.on_used = self.tour.notify_used
         super().__init__(self.render, continuous=True)
 
     @property
@@ -59,10 +70,21 @@ class FormatsApp(ImApp):
         self.burst_folders.poll()
         vp = im.get_main_viewport()
         self.form.rects.clear()
-        self.docks.draw((*vp.pos, *vp.size))
-        self.burst_folders.draw_overlays((*vp.pos, *vp.size))
+        box = (*vp.pos, *vp.size)
+        self.docks.draw(box)
+        self.burst_folders.draw_overlays(box)
+        # one help window and one tour per tool; only an opened one draws anything
+        for tool in (self, self.burst_folders):
+            tool.help_window.draw(box)
+            tool.tour.draw(*vp.size)
 
     def draw_curves(self, box) -> None:
+        if action_button("guide"):
+            self.tour.start()
+        im.same_line()
+        if action_button("help"):
+            self.help_window.show()
+        im.separator()
         draw_sections(self.curve_sections, self.curves, self.form, titles=True)
 
     def on_files_dropped(self, paths) -> bool:

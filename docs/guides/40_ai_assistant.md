@@ -18,7 +18,7 @@ It is not a chatbot bolted onto the side: it drives the same session you are
 looking at, so anything it creates appears in your windows and is saved in
 your project. How it decides, what it may touch and what it reports:
 {doc}`../concepts/workflow_agent`. The panel is the **Agent** plugin
-(`chisurf/plugins/core/agent/`), opened from the Tools menu.
+(`chisurf/plugins/core/agent/`), opened with **Help → AI Agent**.
 
 :::{note}
 If your question is *"what does this mean?"* rather than *"do this for me"*,
@@ -65,7 +65,7 @@ text protocol and are noticeably less reliable. The defaults are
 base URL, ChiSurf uses it and starts nothing — so a server you run yourself
 works as it is:
 
-```bash
+```text
 llama-server -hf LiquidAI/LFM3-1.7B-GGUF:Q4_K_M --jinja --port 8080 \
     --temp 0.1 --top-k 50 --repeat-penalty 1.1
 # or Ollama: base URL http://127.0.0.1:11434/v1, model hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M
@@ -102,12 +102,9 @@ scenario is built and checked), against a real model when
 | *“Using python, tell me the total number of photons in each loaded measurement.”* | Runs a short script inside the live session — the escape hatch for anything the built-in tools do not do. |
 | *“Save all of this so I can carry on tomorrow.”* | Writes the whole session — data, fits and parameters — to a project file that reopens in ChiSurf. |
 
-They are also offered as one-click starters in the assistant panel, so a new
-user does not have to guess what the thing can do.
-
 ## Using it in the GUI
 
-Open **🤖 Agent** from the Tools menu. The same panel is docked in the code
+Open **AI Agent** from the Help menu. The same panel is docked in the code
 editor (*Tools → System → Code Editor*, then **🤖 Agent**). The provider
 selector picks the backend; the green dot says it is configured (hover for
 why not). The mode selector decides how much it may touch:
@@ -155,7 +152,8 @@ brings back the request sent before (again for older ones), ↓ on the last line
 goes forward and, past the newest, returns what you were typing. The last 200
 requests are kept with the panel's settings.
 
-**While it works** the input stays open. The **While working** selector (or
+**While it works** the input stays open. The setting **While working** (*File →
+Setup → Settings → AI Settings*, box *Agent Behavior*; or
 typing `/busy interrupt`, `/busy queue`, `/busy steer`) decides what Enter does
 then: **Interrupt** (default) stops the run and sends the new message once it
 has stopped; **Queue** shows the message as *queued* and sends it when the run
@@ -163,7 +161,7 @@ ends; **Steer** hands it to the running agent, which reads it after its next
 tool call without stopping. **Stop** always interrupts and drops the queue. An
 ACP agent cannot be steered; there the message is queued.
 
-**Grill first** (on by default) makes the agent interview you before an
+**Grill first** (same box, on by default) makes the agent interview you before an
 analysis — see the walkthrough below. **Use memory (Mnemosyne)** (on by default)
 gives it the long-term memory your other agents share; see
 [What it remembers about you](#what-it-remembers-about-you).
@@ -185,8 +183,8 @@ The assistant in **ChiSurf tools** mode, having been asked for lifetimes in
 ordinary words. The `[System]` lines between the question and the answer are the
 actual tool calls — `load_data`, `create_fit`, `run_fit` — with what each returned,
 so the reduced chi-squares are visible *before* the prose that interprets them.
-The two selectors above the conversation choose the provider and the mode;
-**Provider settings…** opens the provider form.
+The two selectors above the conversation choose the provider and the mode; the
+provider's address, model and key are in *File → Setup → Settings → AI Settings*.
 
 The conversation shown was placed rather than generated: a live answer depends
 on which model the machine has configured, so the figure could not otherwise be

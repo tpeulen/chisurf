@@ -1,0 +1,24 @@
+[
+  {
+    "title": "Table Viewer",
+    "text": "Shows the numbers behind a dataset. Select a table or a curve in <b>Datasets</b> and open it here; every dataset gets its own tab."
+  },
+  {
+    "title": "The table",
+    "text": "Type in the filter box to see only matching rows, click a column title to sort, right click it to choose the columns to show.",
+    "target": "table"
+  },
+  {
+    "title": "Editing",
+    "text": "Double click a cell to change it. Only the copy in this window changes; the line above the table then says <b>edited locally; not saved</b>.",
+    "target": "status"
+  },
+  {
+    "title": "Keep the changes",
+    "text": "Writes a new CSV and, beside it, a record of every change. The original data stay as they are. For a table of a measurement file, <b>Save in project</b> adds the edited table to the project instead.",
+    "target": "save_copy",
+    "await": {
+      "hint": "Press <b>Save edited copy…</b>; you can cancel the file window."
+    }
+  }
+]

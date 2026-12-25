@@ -421,6 +421,11 @@ _DRAWS_HELP = re.compile(
 #: add to it. (globalview draws its help since its emtk port.)
 _HELP_NOT_DRAWN: set[str] = set()
 
+#: Tools without the two buttons by design. The Agent panel is one: it is itself where a user asks
+#: for help (``test_agent_panel::test_the_agent_panel_has_clean_chrome_without_classic_help_buttons``);
+#: its page and tour are read in the documentation browser.
+_NO_BUTTONS_BY_DESIGN = {"chisurf/plugins/core/agent/gui"}
+
 
 def test_shipped_help_is_drawn():
     """A tool that ships ``help.md``/``guide.json`` also draws the buttons.
@@ -444,7 +449,7 @@ def test_shipped_help_is_drawn():
             if "test" not in path.relative_to(root).parts[:-1]
         )
         draws = bool(_DRAWS_HELP.search(text))
-        if not draws and plugin.relative not in _HELP_NOT_DRAWN:
+        if not draws and plugin.relative not in _HELP_NOT_DRAWN | _NO_BUTTONS_BY_DESIGN:
             missing.append(plugin.relative)
         if draws and plugin.relative in _HELP_NOT_DRAWN:
             stale.append(plugin.relative)
