@@ -22,6 +22,8 @@ import queue
 import threading
 from typing import Any
 
+from emtk.i18n import tr
+
 from chisurf.emtk.reader_settings import ReaderSettingsApp
 
 _log = logging.getLogger(__name__)
@@ -266,10 +268,10 @@ class PdaHistogramApp(ReaderSettingsApp):
         """The *Bursts* chooser: whole streams, or the burst processing recorded for them."""
         from emtk import im
 
-        im.text("Bursts")
+        im.text(tr("Bursts"))
         im.same_line()
         changed, index = im.combo("##bursts", self.choice, self.bursts_options)
-        tooltip = (
+        tooltip = tr(
             "Which photons enter the histograms. Listed are the Burst IDs exported from ndX "
             "and the burst runs recorded in the measurement container of the chosen photons, "
             "newest first; the whole streams only when nothing was processed."
@@ -293,7 +295,7 @@ class PdaHistogramApp(ReaderSettingsApp):
     @property
     def data_hint(self) -> str:
         """Where the data comes from, shown while nothing was handed over."""
-        return (
+        return tr(
             "Open this tool on data: right-click photons, a burst run or Burst IDs in the "
             "Datasets and choose Open in… → PDA histograms, or in ndX use Send selection to → PDA."
         )

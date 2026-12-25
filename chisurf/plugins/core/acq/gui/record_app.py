@@ -3939,6 +3939,9 @@ class RecordApp(ImApp):
             curr_dye_idx = dye_keys.index(qc.dye) if qc.dye in dye_keys else 0
             im.set_next_item_width(160.0)
             ch_d, new_d = im.combo("##cal_dye_combo", curr_dye_idx, dye_lbls)
+            im.set_item_tooltip(
+                tr("The reference dye; its diffusion coefficient gives the size of the focus.")
+            )
             if ch_d:
                 qc.dye = dye_keys[new_d]
 
@@ -3970,8 +3973,11 @@ class RecordApp(ImApp):
             im.table_next_column()
             im.set_next_item_width(100.0)
             _, qc.diffusion_ms = im.input_text("##cal_tau_d", str(qc.diffusion_ms))
+            im.set_item_tooltip(
+                tr("The reference dye's diffusion time through the focus, from the FCS fit.")
+            )
             im.same_line()
-            im.text("ms")
+            im.text(tr("ms"))
 
             # Row 4: Structure parameter s (kappa)
             im.table_next_row()
@@ -4006,6 +4012,11 @@ class RecordApp(ImApp):
             im.table_next_column()
             im.set_next_item_width(100.0)
             _, qc.brightness_khz = im.input_text("##cal_cpm_bright", str(qc.brightness_khz))
+            im.set_item_tooltip(
+                tr(
+                    "Count rate per molecule in the bright state, from the FCS fit without the dark fraction."
+                )
+            )
 
             im.table_next_row()
             im.table_next_column()
@@ -4013,6 +4024,11 @@ class RecordApp(ImApp):
             im.table_next_column()
             im.set_next_item_width(100.0)
             _, qc.cpm_total_khz = im.input_text("##cal_cpm_total", str(qc.cpm_total_khz))
+            im.set_item_tooltip(
+                tr(
+                    "Count rate per molecule averaged over bright and dark states. Empty: the bright one is taken."
+                )
+            )
 
             # Row 8: Lifetime
             im.table_next_row()
@@ -4021,6 +4037,7 @@ class RecordApp(ImApp):
             im.table_next_column()
             im.set_next_item_width(100.0)
             _, qc.lifetime_ns = im.input_text("##cal_lifetime", str(qc.lifetime_ns))
+            im.set_item_tooltip(tr("The reference dye's fluorescence lifetime."))
 
             # Row 9: Laser & Power
             im.table_next_row()
@@ -4029,13 +4046,15 @@ class RecordApp(ImApp):
             im.table_next_column()
             im.set_next_item_width(60.0)
             _, qc.laser_nm = im.input_text("##cal_laser_nm", str(qc.laser_nm))
+            im.set_item_tooltip(tr("The excitation wavelength of this measurement. Empty: 488 nm."))
             im.same_line()
-            im.text("nm  Pwr:")
+            im.text(tr("nm  Pwr:"))
             im.same_line()
             im.set_next_item_width(60.0)
             _, qc.power_uw = im.input_text("##cal_pwr_uw", str(qc.power_uw))
+            im.set_item_tooltip(tr("The laser power at the objective. Empty: 5 µW."))
             im.same_line()
-            im.text("µW")
+            im.text(tr("µW"))
 
             # Row 10: Optics & Detector
             im.table_next_row()
@@ -4044,9 +4063,15 @@ class RecordApp(ImApp):
             im.table_next_column()
             im.set_next_item_width(70.0)
             _, qc.optics = im.input_text("##cal_optics", str(qc.optics))
+            im.set_item_tooltip(
+                tr(
+                    "Objective, pinhole and filters, in your words: references are compared for the same optics."
+                )
+            )
             im.same_line()
             im.set_next_item_width(70.0)
             _, qc.detector = im.input_text("##cal_det", str(qc.detector))
+            im.set_item_tooltip(tr("The detector the reference was measured on."))
 
             im.end_table()
 
@@ -4425,10 +4450,10 @@ class RecordApp(ImApp):
                 im.same_line()
                 im.push_style_color(im.Col.TEXT, _style.TEXT_DANGER)
                 im.align_text_to_frame_padding()
-                im.text("⚠ >1 MHz/ch: Shutter closed")
+                im.text(tr("⚠ >1 MHz/ch: Shutter closed"))
                 im.pop_style_color()
                 im.same_line()
-                if im.button("Override##bar_overcount_override"):
+                if im.button(tr("Override") + "##bar_overcount_override"):
                     model.overcount_override = True
                     model.overcount_alert = False
                     model.set_shutter("Excitation", True)
@@ -4759,9 +4784,13 @@ class RecordApp(ImApp):
                 _, model.hist_scale = im.combo(
                     tr("Intensity"), model.hist_scale, ("Linear", "Log counts")
                 )
+                im.set_item_tooltip(
+                    tr("How counts map to colours: linearly or by their logarithm.")
+                )
                 im.same_line()
                 im.set_next_item_width(max(65.0, min(105.0, width * 0.23)))
                 _, model.hist_colormap = im.combo(tr("Map"), model.hist_colormap, maps)
+                im.set_item_tooltip(tr("The colour map of the 2D histogram."))
                 im.same_line()
                 im.set_next_item_width(max(65.0, min(90.0, width * 0.19)))
                 _, model.hist_count_cap = im.input_float(tr("Cap"), model.hist_count_cap)
@@ -5148,7 +5177,11 @@ class RecordApp(ImApp):
             can_calc = i_par > 0 and i_perp > 0
             if not can_calc:
                 im.begin_disabled()
-            if im.button(tr("Calculate G from live counts")):
+            calculate = im.button(tr("Calculate G from live counts"))
+            im.set_item_tooltip(
+                tr("G from the VV and VH counts above and the anisotropy of the reference dye.")
+            )
+            if calculate:
                 from chisurf.plugins.core.acq.live.calibration.measurements import g_factor
 
                 val, detail = g_factor(i_vv=i_par, i_vh=i_perp, r_assumed=model.pol_ref_r)
@@ -5402,7 +5435,9 @@ class RecordApp(ImApp):
         reference = getattr(model, "rate_reference_khz", None) or {}
         if reference:
             im.same_line()
-            if im.small_button(tr("Clear") + "##align_clear"):
+            clear = im.small_button(tr("Clear") + "##align_clear")
+            im.set_item_tooltip(tr("Forget the reference rates."))
+            if clear:
                 model.clear_rate_reference()
             im.same_line()
             now = model.rate_means_khz(1.0)

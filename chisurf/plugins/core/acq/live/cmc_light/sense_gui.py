@@ -20,6 +20,7 @@ import time
 from collections import deque
 
 from emtk import im, style
+from emtk.i18n import tr
 
 from chisurf.plugins.emtk_layout import action_button
 
@@ -875,15 +876,15 @@ class SensorPanel:
             lambda i: setattr(self, "target", i),
         )
         im.same_line()
-        if im.button("Scan##sensor_scan", (44, 0)):
+        if im.button(tr("Scan") + "##sensor_scan", (44, 0)):
             self.rescan()
         im.end_disabled()
         im.same_line()
         if not connected:
-            if im.button("Connect##sensor_connect", (80, 0)):
+            if im.button(tr("Connect") + "##sensor_connect", (80, 0)):
                 self.worker.auto_connect = self.targets[self.target] != SIMULATOR
                 self.connect(self.targets[self.target])
-        elif im.button("Disconnect##sensor_disconnect", (90, 0)):
+        elif im.button(tr("Disconnect") + "##sensor_disconnect", (90, 0)):
             worker.auto_connect = False  # an explicit disconnect stays disconnected
             worker.submit(worker.disconnect, "disconnect sensor")
         if connected:
@@ -898,7 +899,7 @@ class SensorPanel:
 
         # range
         changed = False
-        c, self.auto_range = im.checkbox("auto range (exposure x gain)", self.auto_range)
+        c, self.auto_range = im.checkbox(tr("auto range (exposure x gain)"), self.auto_range)
         changed |= c
         if not self.auto_range:
             c1, self.exposure = labelled_slider(
@@ -1053,7 +1054,7 @@ class SensorPanel:
         if im.small_button("take dark frame"):
             self.acquire_dark()
         c, self.spot_photometry = im.checkbox(
-            "spot photometry (local background around the spot)", self.spot_photometry
+            tr("spot photometry (local background around the spot)"), self.spot_photometry
         )
         im.separator()
         label("laser", col=90)
@@ -1254,7 +1255,7 @@ class SensorPanel:
                 im.same_line()
             _, self.show[c] = im.checkbox("%s##show%s" % (c, c), self.show[c])
         im.same_line()
-        if im.button("Profile each laser"):
+        if im.button(tr("Profile each laser")):
             self.profile_each_laser()
         if self.profiles:
             im.same_line()

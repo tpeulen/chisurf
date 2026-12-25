@@ -13,6 +13,7 @@ from emtk import im
 from emtk.app import ImApp
 from emtk.dialog_window import DialogWindow
 from emtk.file_dialog import FileDialog
+from emtk.i18n import tr
 from emtk.widgets.data_table import TableBinding, TableModel, draw_table
 
 from chisurf.core.datastore import column_names, column_values
@@ -484,11 +485,15 @@ class TableViewerApp(ImApp):
                         self.active_tab = tab
                         im.text_wrapped(tab.status)
                         self.item_rects["status"] = im.get_item_rect()
-                        if (
-                            not tab.read_only
-                            and tab.container_path is not None
-                            and im.button("Save in project")
-                        ):
+                        save = copy = False
+                        if not tab.read_only and tab.container_path is not None:
+                            save = im.button(tr("Save in project"))
+                            im.set_item_tooltip(
+                                tr(
+                                    "Store the edited table in its measurement, beside the original."
+                                )
+                            )
+                        if save:
                             try:
                                 address = tab.save_in_project()
                             except Exception as exc:
@@ -507,7 +512,11 @@ class TableViewerApp(ImApp):
                                 except Exception as exc:
                                     self.message += f" Could not add it to Datasets: {exc}"
                             self.request_frame()
-                        if not tab.read_only and im.button("Save edited copy…"):
+                        if not tab.read_only:
+                            copy = im.button(tr("Save edited copy…"))
+                            self.item_rects["save_copy"] = im.get_item_rect()
+                            im.set_item_tooltip(tr("Write the edited table to a CSV file."))
+                        if copy:
                             self.dialog = FileDialog(
                                 "Save edited table",
                                 mode="save",
@@ -516,8 +525,6 @@ class TableViewerApp(ImApp):
                             )
                             self.dialog_window = DialogWindow("Save edited table", size=(720, 520))
                             self.tour.notify_used("save_copy")
-                        if not tab.read_only:
-                            self.item_rects["save_copy"] = im.get_item_rect()
                         if self.message:
                             im.text_wrapped(self.message)
                         x, y = im.get_cursor_screen_pos()

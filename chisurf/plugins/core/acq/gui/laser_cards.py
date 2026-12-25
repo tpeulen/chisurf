@@ -1,6 +1,7 @@
 """One visible control block per connected head; never a head selector."""
 
 from emtk import SliderFlags, im, style
+from emtk.i18n import tr
 
 from chisurf.plugins.core.acq.live.laser import laser_diode_threshold
 
@@ -75,7 +76,7 @@ def draw_laser_cards(app, model, state, width):
     model.power_poll(force=not bool(model._power_heads))
     heads = list(model._power_heads)
     if not heads:
-        im.text_disabled("Connect a laser to see its heads.")
+        im.text_disabled(tr("Connect a laser to see its heads."))
         return
     if not hasattr(app, "_head_targets"):
         app._head_targets = {}
@@ -86,14 +87,16 @@ def draw_laser_cards(app, model, state, width):
     if getattr(model, "overcount_alert", False) and not getattr(model, "advanced", False):
         im.push_style_color(im.Col.TEXT, style.TEXT_DANGER)
         im.text(
-            "⚠ COUNT RATE TOO HIGH (> 1 MHz/ch) — Excitation shutter closed to protect detectors."
+            tr(
+                "⚠ COUNT RATE TOO HIGH (> 1 MHz/ch) — Excitation shutter closed to protect detectors."
+            )
         )
         im.pop_style_color()
         if im.small_button("Override protection##laser_cards_override"):
             model.overcount_override = True
             model.overcount_alert = False
             model.set_shutter("Excitation", True)
-        im.set_item_tooltip("Click to override 1 MHz protection and reopen excitation shutter.")
+        im.set_item_tooltip(tr("Click to override 1 MHz protection and reopen excitation shutter."))
         im.separator()
     for head in heads:
         slot = head.slot
@@ -104,6 +107,7 @@ def draw_laser_cards(app, model, state, width):
             im.set_next_item_width(min(150.0, max(80.0, width - 40.0)))
             cur_edit = getattr(app, "_editing_laser_name_val", name)
             changed, new_val = im.input_text(f"##rename_{slot}", cur_edit)
+            im.set_item_tooltip(tr("The laser's new name; Enter takes it. Empty: its own name."))
             if changed:
                 app._editing_laser_name_val = new_val
             state.rects[f"laser_rename_{slot}"] = im.get_item_rect()
@@ -123,7 +127,7 @@ def draw_laser_cards(app, model, state, width):
             if im.is_item_hovered() and im.is_mouse_double_clicked(0):
                 app._editing_laser_name_slot = slot
                 app._editing_laser_name_val = name
-            im.set_item_tooltip("Double-click to rename this laser.")
+            im.set_item_tooltip(tr("Double-click to rename this laser."))
         try:
             points = model.power_book._record(name)
         except ValueError:
@@ -236,7 +240,7 @@ def draw_laser_cards(app, model, state, width):
         im.same_line()  # the switch on the power's row
         if busy:
             im.begin_disabled()
-        changed, enabled = im.checkbox("On", on)
+        changed, enabled = im.checkbox(tr("On"), on)
         state.rects[f"laser_on_{slot}"] = im.get_item_rect()
         if changed:
             if enabled:
@@ -289,14 +293,16 @@ def draw_laser_cards(app, model, state, width):
         if busy and simple:
             im.end_disabled()
         if not simple:  # Advanced: the head's other switches on the next row
-            changed, pulsed = im.checkbox("Pulsed", head.pulsed)
+            changed, pulsed = im.checkbox(tr("Pulsed"), head.pulsed)
             state.rects[f"laser_pulsed_{slot}"] = im.get_item_rect()
             if changed:
                 _confirm_or_apply(
                     app, model, lambda slot=slot, pulsed=pulsed: _set_pulsed(model, slot, pulsed)
                 )
             im.set_item_tooltip(
-                "Checked: pulsed. Unchecked: CW. Switching blocks emission; previous timing calibrations cannot be reused at a different pulse mode."
+                tr(
+                    "Checked: pulsed. Unchecked: CW. Switching blocks emission; previous timing calibrations cannot be reused at a different pulse mode."
+                )
             )
             im.same_line()
             if im.small_button("Calibrate"):
@@ -304,7 +310,9 @@ def draw_laser_cards(app, model, state, width):
                 app.power_panel.model.laser_name = name
                 app.focus_dock("power_calibration")
             state.rects[f"laser_calibrate_{slot}"] = im.get_item_rect()
-            im.set_item_tooltip("Open the manual average-power calibration panel for this laser.")
+            im.set_item_tooltip(
+                tr("Open the manual average-power calibration panel for this laser.")
+            )
             im.same_line()
             if im.small_button("Full pwr"):
                 max_target = points[-1][1] if points else 1000.0
@@ -319,7 +327,9 @@ def draw_laser_cards(app, model, state, width):
                     _confirm_or_apply(app, model, lambda slot=slot: _set_drive(model, slot, 100.0))
             state.rects[f"laser_full_{slot}"] = im.get_item_rect()
             im.set_item_tooltip(
-                "Set laser to maximum power (1000 µW / 1 mW when calibrated, or 100% drive). Changing power may change pulse shape and invalidate timing calibrations."
+                tr(
+                    "Set laser to maximum power (1000 µW / 1 mW when calibrated, or 100% drive). Changing power may change pulse shape and invalidate timing calibrations."
+                )
             )
             if busy:
                 im.end_disabled()

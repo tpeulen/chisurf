@@ -616,7 +616,9 @@ class SettingsPanel:
         if im.begin_combo(tr("From##phacq_from"), cur_label):
             for addr, lbl in opts:
                 is_sel = addr == cur_addr
-                if im.selectable(lbl, is_sel):
+                picked = im.selectable(lbl, is_sel)
+                im.set_item_tooltip(str(addr or lbl))
+                if picked:
                     m.settings_address = addr
                     if hasattr(m, "settings_chosen"):
                         m.settings_chosen()

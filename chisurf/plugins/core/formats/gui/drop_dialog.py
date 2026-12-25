@@ -321,6 +321,7 @@ class DropSettings:
             return
         from emtk import im, im_core
         from emtk.dialog_window import DialogWindow
+        from emtk.i18n import tr
         from emtk.keys import KEY_ENTER, KEY_RETURN
         from emtk.view_form import FormState, draw_form
 
@@ -341,11 +342,15 @@ class DropSettings:
             im.text(self.status)
         im.separator()
         chosen = None
-        for key, label in (
-            ("load", "Load"),
-            ("skip", "Skip"),
-            ("skip_all", "Skip all"),
-            ("channels", "Setup channels…"),
+        for key, label, tip in (
+            ("load", tr("Load"), tr("Read the file with these settings.")),
+            ("skip", tr("Skip"), tr("Leave this file out and go on with the next one.")),
+            ("skip_all", tr("Skip all"), tr("Leave out this file and all that wait behind it.")),
+            (
+                "channels",
+                tr("Setup channels…"),
+                tr("Assign the file's curves to the detectors of a setup instead."),
+            ),
         ):
             if key == "channels" and not callable(self.map_channels):
                 continue
@@ -353,6 +358,7 @@ class DropSettings:
                 im.same_line()
             if im.button(f"{label}##drop.{key}", role="primary" if key == "load" else None):
                 chosen = key
+            im.set_item_tooltip(tip)
             self.rects[key] = im.get_item_rect()
         self.window.end()
         if im_core.get_io().key in (KEY_ENTER, KEY_RETURN) and chosen is None:

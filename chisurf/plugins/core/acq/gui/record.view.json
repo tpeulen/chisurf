@@ -2146,7 +2146,8 @@
           "description": "Every correlation the setup allows. Compute: the live correlator computes it (from the next run); a preset above starts again from its set. Each curve costs about as much CPU as the photons it sees. Colour: the curve's colour in the FCS plot and its legend.",
           "options": {"source": "corr_choice_rows", "fit_rows": true, "selection_note": false,
                       "row_key": "id", "editable": true, "edited_call": "edit_corr_cell",
-                      "columns": [{"key": "curve", "title": "Correlation", "width": 220, "editable": false},
+                      "columns": [{"key": "curve", "title": "Correlation", "width": 220, "editable": false,
+                                   "tooltip": "The two channels that are correlated"},
                                   {"key": "computed", "title": "Compute", "width": 70,
                                    "tooltip": "Computed by the live correlator from the next run"},
                                   {"key": "colour", "title": "Colour", "width": 130,
@@ -2231,7 +2232,8 @@
                 "key": "rate",
                 "title": "Count rate",
                 "width": 150,
-                "editable": false
+                "editable": false,
+                "tooltip": "What is counted: the sync, a detector, an input or a PIE channel"
               },
               {
                 "key": "table",
