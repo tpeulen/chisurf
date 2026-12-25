@@ -189,5 +189,8 @@ def test_a_feature_the_detectors_do_not_have_falls_back_to_duration(tmp_path, mo
         assert app.model.hist_feature == FALLBACK_FEATURE
         assert any("is not defined for these detectors" in x for x in strings), strings
         assert any(x.startswith(f"{FALLBACK_FEATURE}: ") for x in strings), strings
+        # and the range is the one of the durations: the bursts shown are the ones a decay takes
+        durations = app.model.feature_data(FALLBACK_FEATURE)
+        assert (app.model.hist_min, app.model.hist_max) == (durations.min(), durations.max())
     finally:
         app.close()

@@ -1172,6 +1172,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
                 self._feature_note = f"{m.hist_feature} is not defined for these detectors: showing {FALLBACK_FEATURE}."
                 m.hist_feature = FALLBACK_FEATURE
                 self._hist_feature_seen = FALLBACK_FEATURE
+                m.auto_range()  # the 0-1 of a ratio holds no duration: a decay of the bursts "shown" was empty
                 n_all = m.feature_data(m.hist_feature).size
         data = m.window_feature_data(m.hist_feature)
         if data.size == 0:
