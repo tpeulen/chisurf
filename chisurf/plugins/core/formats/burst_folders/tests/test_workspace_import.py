@@ -98,11 +98,10 @@ def test_receive_enclosing_folder_resolves_and_detects_beside(tmp_path):
     try:
         receive_folder(app, {"folder": str(workspace)})
         assert Path(app.model.folder).resolve() == burstwise.resolve()
-        assert app.model.sources() == {"Split_DNA-000000": workspace / "DNA.ptu"}   # found beside
+        assert app.model.sources() == {"Split_DNA-000000": workspace / "DNA.ptu"}  # found beside
         assert len(app.model.inventory.get("tables", {})) == 1
     finally:
         app.close()
-
 
 
 def test_locating_the_folder_of_the_measurement_files_finds_them_and_is_remembered(tmp_path):
@@ -116,7 +115,7 @@ def test_locating_the_folder_of_the_measurement_files_finds_them_and_is_remember
         receive_folder(app, {"folder": str(folder)})
         missing = app.model.missing_sources()
         assert missing
-        app.convert()                                    # refused, with the warning
+        app.convert()  # refused, with the warning
         assert app.future is None and "locate the folder" in app.status
         located = tmp_path / "raw"
         located.mkdir()
@@ -130,7 +129,7 @@ def test_locating_the_folder_of_the_measurement_files_finds_them_and_is_remember
         other.restore_settings(app.export_settings())
         other.model.folder = app.model.folder
         other.scan()
-        assert other.model.missing_sources() == []       # the next folder of this kind: found at once
+        assert other.model.missing_sources() == []  # the next folder of this kind: found at once
         other.close()
     finally:
         app.close()

@@ -28,9 +28,16 @@ def _stream(rng, n_bursts=60):
         acceptor_excitation = rng.random(n) < 0.5
         mt = np.where(acceptor_excitation, rng.integers(100, 200, n), rng.integers(0, 100, n))
         # donor excitation: acceptor detector (ch 1) with p = 0.6; acceptor excitation: ch 1 mostly
-        ch = np.where(acceptor_excitation, (rng.random(n) < 0.95).astype(int), (rng.random(n) < 0.6).astype(int))
-        macro.append(times); micro.append(mt); routing.append(ch)
-        first.append(index); last.append(index + n - 1)
+        ch = np.where(
+            acceptor_excitation,
+            (rng.random(n) < 0.95).astype(int),
+            (rng.random(n) < 0.6).astype(int),
+        )
+        macro.append(times)
+        micro.append(mt)
+        routing.append(ch)
+        first.append(index)
+        last.append(index + n - 1)
         index += n
         t = int(times[-1]) + 10_000
     stream = tttrlib.TTTR()
@@ -48,10 +55,21 @@ def test_bva_agrees_with_slices_of_the_gated_photons():
 
     rng = np.random.default_rng(1)
     stream, first, last = _stream(rng)
-    table = {"First Photon": first, "Last Photon": last,
-             "First File": np.array(["m"] * first.size, dtype=object)}
-    out = compute_bva(table, {"m": stream}, [0], [(0, 99)], [1], [(0, 99)],
-                      minimum_window_length=0.0, number_of_photons_per_slice=5)
+    table = {
+        "First Photon": first,
+        "Last Photon": last,
+        "First File": np.array(["m"] * first.size, dtype=object),
+    }
+    out = compute_bva(
+        table,
+        {"m": stream},
+        [0],
+        [(0, 99)],
+        [1],
+        [(0, 99)],
+        minimum_window_length=0.0,
+        number_of_photons_per_slice=5,
+    )
     mean = np.asarray(out["Proximity Ratio Mean"], dtype=float)
     sd = np.asarray(out["SD(Proximity Ratio)"], dtype=float)
     micro, routing = np.asarray(stream.micro_times), np.asarray(stream.routing_channels)

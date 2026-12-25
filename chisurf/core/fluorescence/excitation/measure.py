@@ -124,7 +124,9 @@ def detect_alex_windows(
     macro = np.asarray(macro_times).astype(np.int64)
     rc = np.asarray(routing_channels)
     out = ExcitationWindows(
-        kind="unclear", domain="macro", resolution_s=float(macro_resolution_s),
+        kind="unclear",
+        domain="macro",
+        resolution_s=float(macro_resolution_s),
         n_photons=int(macro.size),
     )
     groups = _groups(rc, detectors)
@@ -137,7 +139,9 @@ def detect_alex_windows(
     try:
         tick = float(macro_resolution_s) or 1.0
         m = alex.measure_alex_period(
-            macro, rc, channel_groups=list(groups.values()),
+            macro,
+            rc,
+            channel_groups=list(groups.values()),
             min_period=max(16, int(ALEX_PERIOD_RANGE_S[0] / tick)),
             max_period=max(64, int(ALEX_PERIOD_RANGE_S[1] / tick)),
         )
@@ -158,7 +162,10 @@ def detect_alex_windows(
                 f"(contrast {float(roles['contrast']):.2f})"
             )
         w = alex.auto_alex_windows(
-            phase, rc, donor_channels=roles["donor"], acceptor_channels=roles["acceptor"],
+            phase,
+            rc,
+            donor_channels=roles["donor"],
+            acceptor_channels=roles["acceptor"],
             alex_period=period,
         )
     except ValueError as exc:
@@ -172,12 +179,22 @@ def detect_alex_windows(
     donor, acceptor = name_of(roles["donor"]), name_of(roles["acceptor"])
     out.kind, out.n_channels, out.confidence = "alex", period, float(m["confidence"])
     out.donor_detectors, out.acceptor_detectors = [donor], [a for a in names if a != donor]
-    for label, key, role, excites in (("prompt", "green", "donor", names),
-                                      ("delayed", "red", "acceptor", [acceptor])):
+    for label, key, role, excites in (
+        ("prompt", "green", "donor", names),
+        ("delayed", "red", "acceptor", [acceptor]),
+    ):
         lo, hi = (int(x) for x in w[key])
         out.windows[label] = [lo, hi]
-        out.pulses.append(Pulse(rise=lo, peak=(lo + ((hi - lo) % period) // 2) % period,
-                                core_stop=hi, excites=list(excites), role=role, window=label))
+        out.pulses.append(
+            Pulse(
+                rise=lo,
+                peak=(lo + ((hi - lo) % period) // 2) % period,
+                core_stop=hi,
+                excites=list(excites),
+                role=role,
+                window=label,
+            )
+        )
     f = period * out.resolution_s
     out.message = (
         f"µs-ALEX: alternation period {period} ticks ({f * 1e6:.2f} µs, contrast "
@@ -213,9 +230,15 @@ def detect_windows(
     det = detectors or tttrlib.setup_detectors(setup) or None
     if kind in ("auto", "pie"):
         hists, res, n = histograms_from_tttr(tttr, det, max_photons=max_photons)
-        pie = detect_pie_windows(hists, res, n_channels=n) if n > 8 else ExcitationWindows(
-            "unclear", resolution_s=res, n_channels=n,
-            message="No micro time in this measurement (no TCSPC: not PIE).",
+        pie = (
+            detect_pie_windows(hists, res, n_channels=n)
+            if n > 8
+            else ExcitationWindows(
+                "unclear",
+                resolution_s=res,
+                n_channels=n,
+                message="No micro time in this measurement (no TCSPC: not PIE).",
+            )
         )
         if kind == "pie" or pie.kind == "pie" or (pie.kind == "single" and len(hists) < 2):
             return pie
@@ -280,15 +303,22 @@ def check_setup(
     if detection.domain == "macro":
         windows = s.get("alex_windows") or {}
     check = check_windows(
-        windows, detection, windows_resolution_s=windows_resolution_s, histogram=histogram,
-        gates=gates, histograms=dict(histograms) if histograms else None,
+        windows,
+        detection,
+        windows_resolution_s=windows_resolution_s,
+        histogram=histogram,
+        gates=gates,
+        histograms=dict(histograms) if histograms else None,
         gate_channels=tttrlib.setup_detectors(s),
     )
     if detection.domain == "micro" and not windows_resolution_s and (windows or gates):
-        check.issues.append(Issue(
-            "resolution_unknown", "info",
-            "The windows do not say which channel width they are in (an analysis stored before "
-            "ChiSurf recorded it, or a setup without its reading routine's micro-time "
-            "resolution): applied as raw channels of the data.",
-        ))
+        check.issues.append(
+            Issue(
+                "resolution_unknown",
+                "info",
+                "The windows do not say which channel width they are in (an analysis stored before "
+                "ChiSurf recorded it, or a setup without its reading routine's micro-time "
+                "resolution): applied as raw channels of the data.",
+            )
+        )
     return check

@@ -53,6 +53,7 @@ def make_resolver(
             # instrument files sit next to the burstwise folder (its parent),
             # occasionally inside it — check both
             import re
+
             unsplit = re.sub(r"^Split_", "", stem, flags=re.IGNORECASE)
             unsplit = re.sub(r"-\d+$", "", unsplit)
             stems_to_try = [stem]

@@ -46,8 +46,9 @@ def _curve(s1s2, ps, name="pda", n_min=10):
         "col_indices": np.indices(s1s2.shape)[1].ravel().tolist(),
     }
     y = s1s2.ravel()
-    return chisurf.core.data.DataCurve(name=name, x=np.arange(y.size), y=y,
-                                       ey=np.sqrt(np.maximum(y, 1.0)), pda=pda)
+    return chisurf.core.data.DataCurve(
+        name=name, x=np.arange(y.size), y=y, ey=np.sqrt(np.maximum(y, 1.0)), pda=pda
+    )
 
 
 def _simulate(construct, condition, rng, windows=20000):
@@ -73,8 +74,9 @@ def test_the_node_computes_chisurfs_s1s2_for_one_gaussian_state():
     fit = Fit(model_class=Pda2cGaussianDistanceModel, data=data)
     model = fit.model
     factors = dict(alpha=0.07, beta=0.8, gamma=1.3, delta=0.06)
-    apply_accurate_corrections(model, **factors, background_green_khz=1.5,
-                               background_red_khz=0.8, window_length=1e-3)
+    apply_accurate_corrections(
+        model, **factors, background_green_khz=1.5, background_red_khz=0.8, window_length=1e-3
+    )
     model.fret_parameters.forster_radius = R0
     model.fret_parameters.xDOnly = 0.04
     model.distances._means[0].value = 50.0
@@ -91,8 +93,13 @@ def test_the_node_computes_chisurfs_s1s2_for_one_gaussian_state():
     pn.set_values_array(np.ascontiguousarray(np.asarray(data.pda["ps"], dtype=float)))
     node.bind_dataset("photon_numbers", pn)
     node.get_input_port("distance_distribution").value = list(np.ravel(np.column_stack([p, r])))
-    values = {"forster_radius": R0, "x_donly": 0.04, "background_ch1": 1.5,
-              "background_ch2": 0.8, **accurate_detection(**factors)}
+    values = {
+        "forster_radius": R0,
+        "x_donly": 0.04,
+        "background_ch1": 1.5,
+        "background_ch2": 0.8,
+        **accurate_detection(**factors),
+    }
     for key, value in values.items():
         node.get_input_port(key).value = value
     node.update()
@@ -106,11 +113,13 @@ def study():
     rng = np.random.default_rng(11)
     items = [
         global_pda.PdaDataset(_simulate(c, k, rng), c, k, alpha=0.0, beta=1.0, gamma=1.0, delta=0.0)
-        for c in TRUE_R for k in TRUE_X
+        for c in TRUE_R
+        for k in TRUE_X
     ]
     starts = {"S234C": [45.0, 60.0, 70.0], "G227C": [60.0, 40.0, 50.0]}
-    return global_pda.build(items, forster_radius=R0, max_states=3, donor_only=False,
-                            distance_starts=starts)
+    return global_pda.build(
+        items, forster_radius=R0, max_states=3, donor_only=False, distance_starts=starts
+    )
 
 
 def test_the_search_finds_two_states_and_the_global_parameters(study, tmp_path):

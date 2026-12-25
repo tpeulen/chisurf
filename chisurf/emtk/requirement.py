@@ -56,8 +56,10 @@ def check_emtk(minimum: str = EMTK_MIN_VERSION) -> dict:
     try:
         import emtk
 
-        info = {"version": getattr(emtk, "__version__", "unknown"),
-                "path": getattr(emtk, "__file__", None)}
+        info = {
+            "version": getattr(emtk, "__version__", "unknown"),
+            "path": getattr(emtk, "__file__", None),
+        }
     except ImportError as error:
         raise EmtkTooOld(
             f"ChiSurf needs emtk >= {minimum}, but emtk cannot be imported ({error}).\n"

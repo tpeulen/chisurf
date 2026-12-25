@@ -17,7 +17,9 @@ PLUGIN = Path(__file__).resolve().parents[1]
 
 def test_the_manifest_opens_the_native_app_and_names_no_qt_window(app):
     manifest = json.loads((PLUGIN / "manifest.json").read_text(encoding="utf-8"))
-    assert "gui" not in manifest["entrypoints"], "the shells host the emtk app; there is no other entry"
+    assert "gui" not in manifest["entrypoints"], (
+        "the shells host the emtk app; there is no other entry"
+    )
     module, factory = manifest["entrypoints"]["emtk"].split(":")
     import importlib
 
@@ -64,9 +66,9 @@ def test_the_module_helpers_for_the_headless_consumers():
 
 def test_the_window_has_no_drop_route(app):
     """Dropped files go to the workspace through the shell; graphs open with Load only."""
-    assert not hasattr(type(app), "on_paths_dropped") or getattr(type(app), "on_paths_dropped") is getattr(
-        type(app).__mro__[1], "on_paths_dropped", None
-    )
+    assert not hasattr(type(app), "on_paths_dropped") or getattr(
+        type(app), "on_paths_dropped"
+    ) is getattr(type(app).__mro__[1], "on_paths_dropped", None)
 
 
 def test_the_catalogue_auto_loads_on_the_first_frame(app, monkeypatch):

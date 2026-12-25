@@ -21,6 +21,7 @@ REPO = next(p for p in HERE.parents if (p / "pyproject.toml").exists())
 PAGE = REPO / "docs" / "concepts" / "fret.md"
 EMOJI = re.compile("[\U0001f000-\U0001ffff☀-➿️]")
 
+
 def expected_home_links(toc, root: Path) -> list[tuple[str, str]]:
     """The start page's links ``(file name, title)``: *Start here*, then one per top section.
 

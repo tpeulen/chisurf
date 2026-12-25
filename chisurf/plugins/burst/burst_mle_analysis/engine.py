@@ -98,8 +98,6 @@ def read_burst_container(path: Any) -> tuple[Any, Path]:
     return table, container
 
 
-
-
 def burst_photon_runs(df_bursts: Any, current_filename: str) -> tuple[np.ndarray, np.ndarray]:
     """Inclusive, sorted, merged intervals of burst photons in the selected file."""
     if not current_filename or df_bursts is None:
@@ -282,7 +280,9 @@ def vv_vh_histogram(
     return np.hstack([cp, cs_hist])
 
 
-def vv_vh_period_histograms(tttr: Any, detector_chs: list[int], binning: int) -> tuple[np.ndarray, np.ndarray]:
+def vv_vh_period_histograms(
+    tttr: Any, detector_chs: list[int], binning: int
+) -> tuple[np.ndarray, np.ndarray]:
     """VV and VH micro-time histograms of *tttr*'s photons on *detector_chs* (VV the even
     positions, VH the odd ones; one channel is both), one excitation period long at *binning* --
     the raw counts :func:`vv_vh_histogram` shifts, cuts and normalises."""
@@ -297,7 +297,9 @@ def vv_vh_period_histograms(tttr: Any, detector_chs: list[int], binning: int) ->
     from chisurf.plugins.core.formats.micro_time import channels_per_period, period_histogram
 
     period = channels_per_period(tttr)  # one excitation period, whatever the header's TDC range
-    return period_histogram(tp, binning, period=period), period_histogram(ts, binning, period=period)
+    return period_histogram(tp, binning, period=period), period_histogram(
+        ts, binning, period=period
+    )
 
 
 def period_bins(tttr: Any, binning: int) -> int:
@@ -421,7 +423,9 @@ def decay_floor(
 
 
 def with_floor(
-    pattern: np.ndarray, floor: tuple[float, float], gate: tuple[int, int] | None,
+    pattern: np.ndarray,
+    floor: tuple[float, float],
+    gate: tuple[int, int] | None,
     reference: tuple[float, float] | None = None,
 ) -> np.ndarray:
     """*pattern* (a background in counts, VV | VH) with its flat part replaced by *floor*
@@ -473,7 +477,9 @@ def select_fit_range(decay: np.ndarray | None, lo_frac: float = 0.02) -> tuple[i
     return onset, last
 
 
-def burst_result_columns(color: str, model: str, param_names, *, polarization_resolved: bool = True) -> list:
+def burst_result_columns(
+    color: str, model: str, param_names, *, polarization_resolved: bool = True
+) -> list:
     """Per-detector export columns for ``model`` (matches the worker rows).
 
     ``fit23`` keeps its historical column order when polarization-resolved so the
@@ -488,8 +494,11 @@ def burst_result_columns(color: str, model: str, param_names, *, polarization_re
             f"Tau ({color})",
         ]
         if model in ("fit23", "photonmle"):
-            cols += [f"gamma ({color})", f"Expected background ({color})",
-                     f"Background count NLL ({color})"]
+            cols += [
+                f"gamma ({color})",
+                f"Expected background ({color})",
+                f"Background count NLL ({color})",
+            ]
         else:
             cols += [f"{nm} ({color})" for nm in (param_names or ())]
             cols += [f"{name} ({color})" for name in fit_result_names(model)]
@@ -526,7 +535,9 @@ def burst_result_columns(color: str, model: str, param_names, *, polarization_re
     return cols
 
 
-def state_result_columns(color: str, model: str, param_names, n_states: int, *, polarization_resolved: bool = True) -> list:
+def state_result_columns(
+    color: str, model: str, param_names, n_states: int, *, polarization_resolved: bool = True
+) -> list:
     """The all-photon columns, then one suffixed block per state.
 
     A sub-population of a burst is a *column* of that burst's row: the burst
@@ -534,7 +545,9 @@ def state_result_columns(color: str, model: str, param_names, n_states: int, *, 
     position. The suffixed names must not collide with the all-photon ones,
     because the merge drops a duplicate name and its data with it.
     """
-    cols = burst_result_columns(color, model, param_names, polarization_resolved=polarization_resolved)
+    cols = burst_result_columns(
+        color, model, param_names, polarization_resolved=polarization_resolved
+    )
     for state in range(int(n_states)):
         sfx = f" S{state}"
         if polarization_resolved:
@@ -727,8 +740,12 @@ def burst_histogram(
     from chisurf.plugins.core.formats.micro_time import channels_per_period, period_histogram
 
     period = channels_per_period(burst)
-    cp = period_histogram(burst[np.where(channel_mask(burst.routing_channels, pchs))[0]], binning, period=period)
-    cs_hist = period_histogram(burst[np.where(channel_mask(burst.routing_channels, schs))[0]], binning, period=period)
+    cp = period_histogram(
+        burst[np.where(channel_mask(burst.routing_channels, pchs))[0]], binning, period=period
+    )
+    cs_hist = period_histogram(
+        burst[np.where(channel_mask(burst.routing_channels, schs))[0]], binning, period=period
+    )
     if sb > 0:
         cp[:sb] = 0
         cs_hist[:sb] = 0
@@ -764,13 +781,19 @@ IRF_CHOICES = [
 ]
 
 #: The IRF tool's source kinds (:data:`...extraction.AUTO_ORDER`) as Burst MLE's choices.
-_CHOICE_OF_SOURCE = {"reference": "reference", "scatter": "measurement", "non_burst": "outside", "blind": "estimate"}
+_CHOICE_OF_SOURCE = {
+    "reference": "reference",
+    "scatter": "measurement",
+    "non_burst": "outside",
+    "blind": "estimate",
+}
 
 IRF_MODELS = [
     ("gaussian", "Gaussian"),
     ("skewed", "Skewed Gaussian"),
     ("experimental", "Experimental"),
 ]
+
 
 def read_burst_analysis(
     paris_path: Path, pattern: str = "**/*.bur"
@@ -875,7 +898,9 @@ def validate_fit_model(name: str) -> str:
     """Reject unknown models and models requiring inputs this workflow cannot supply."""
     if name not in fit_model_specs():
         if name == "photonmle":
-            raise ValueError("PhotonMLE requires a tttrlib build with the registered photonmle model.")
+            raise ValueError(
+                "PhotonMLE requires a tttrlib build with the registered photonmle model."
+            )
         raise ValueError(f"Model {name!r} is unavailable for IRF/background lifetime fitting.")
     return name
 
@@ -915,7 +940,6 @@ def fit_result_names(model: str) -> tuple[str, ...]:
         return ()
     properties = fit_models()[model].get("results_schema", {}).get("properties", {})
     return tuple(name for name in properties if name == "selected_index")
-
 
 
 def automatic_tail_start(counts, irf, lo: int, hi: int) -> int:
@@ -1143,7 +1167,9 @@ class LazyTTTRs(collections.abc.MutableMapping):
 class MleSettings:
     """Everything the fit and the displayed IRF depend on (one per detector)."""
 
-    model: str = field(default_factory=lambda: "photonmle" if "photonmle" in fit_model_specs() else "fit23")
+    model: str = field(
+        default_factory=lambda: "photonmle" if "photonmle" in fit_model_specs() else "fit23"
+    )
     model_values: dict[str, dict[str, float]] = field(default_factory=dict)
     model_fixed: dict[str, dict[str, bool]] = field(default_factory=dict)
     tau: float = 4.0
@@ -1421,8 +1447,11 @@ class MleSession:
 
         default_model = "photonmle" if "photonmle" in fit_model_specs() else "fit23"
         by_role = {"donor": default_model, "acceptor_direct": TAIL_MODEL, "acceptor": TAIL_MODEL}
-        windows = [list(map(int, w)) for w in (self.definition.get("windows") or {}).values()
-                   if isinstance(w, (list, tuple)) and len(w) >= 2]
+        windows = [
+            list(map(int, w))
+            for w in (self.definition.get("windows") or {}).values()
+            if isinstance(w, (list, tuple)) and len(w) >= 2
+        ]
         first_window = min(windows, key=lambda w: w[0]) if windows else None
         out = {}
         for index, (name, info) in enumerate(self.detectors.items()):
@@ -1625,7 +1654,8 @@ class MleSession:
         # (``MleViewModel.__copy__``), and a dropped job must leave them as they were
         self.burst_results = [
             dict(row, **{"First File": renamed[str(row.get("First File"))]})
-            if str(row.get("First File")) in renamed else row
+            if str(row.get("First File")) in renamed
+            else row
             for row in self.burst_results
         ]
         if self.burst_results:
@@ -1706,7 +1736,11 @@ class MleSession:
 
     def _burst_indices(self):
         starts, stops = self.burst_runs()
-        return np.concatenate([np.arange(a, b + 1, dtype=np.int64) for a, b in zip(starts, stops)]) if starts.size else np.array([], dtype=np.int64)
+        return (
+            np.concatenate([np.arange(a, b + 1, dtype=np.int64) for a, b in zip(starts, stops)])
+            if starts.size
+            else np.array([], dtype=np.int64)
+        )
 
     def burst_runs(self) -> tuple[np.ndarray, np.ndarray]:
         return self._memo("burst_runs", self._burst_runs)
@@ -1834,9 +1868,13 @@ class MleSession:
     def background(self) -> np.ndarray:
         """The current detector's background as the fit takes it (:meth:`background_of`): the
         counts it adds to the burst decay, VV | VH, the VH half rolled with the decay's."""
-        return self._detection_histogram(process_background(
-            self.background_of(self.current_detector), self.settings.shift if self.polarization_resolved() else 0, self.irf()
-        ))
+        return self._detection_histogram(
+            process_background(
+                self.background_of(self.current_detector),
+                self.settings.shift if self.polarization_resolved() else 0,
+                self.irf(),
+            )
+        )
 
     def background_of(self, det: str) -> np.ndarray | None:
         """The background of *det*'s burst decay, in counts expected inside the bursts (``None``:
@@ -1866,13 +1904,27 @@ class MleSession:
         buffer = self.buffer_np.get(det) if self.bg_files.get(det) else None
         times = self.time_in_bursts()
         irf = self.irf_np.get(det)
-        n_background = next((np.asarray(a).size // 2 for a in (outside, buffer, irf)
-                             if a is not None and np.asarray(a).size), 0)
-        key = (det, id(outside), id(strict), id(buffer), id(irf), times,
-               int(self.settings_of(det).micro_time_binning),
-               self._background_window(det, n_background) if n_background else None,
-               int(self.settings_of(det).micro_time_start), int(self.settings_of(det).micro_time_stop),
-               bool(self.settings_of(det).floor_from_bursts))
+        n_background = next(
+            (
+                np.asarray(a).size // 2
+                for a in (outside, buffer, irf)
+                if a is not None and np.asarray(a).size
+            ),
+            0,
+        )
+        key = (
+            det,
+            id(outside),
+            id(strict),
+            id(buffer),
+            id(irf),
+            times,
+            int(self.settings_of(det).micro_time_binning),
+            self._background_window(det, n_background) if n_background else None,
+            int(self.settings_of(det).micro_time_start),
+            int(self.settings_of(det).micro_time_stop),
+            bool(self.settings_of(det).floor_from_bursts),
+        )
         cache = self.__dict__.setdefault("_background_cache", {})
         if cache.get(det, (None,))[0] == key:
             return cache[det][1]
@@ -1886,17 +1938,22 @@ class MleSession:
             tttr = self.current_tttr()
             dt, _period = (
                 self.timing_ns(tttr, self.settings_of(det).micro_time_binning)
-                if tttr is not None else (None, None)
+                if tttr is not None
+                else (None, None)
             )
             enough = strict is not None and np.sum(strict) > 0 and not selection.get("warning")
             # the kept photons over the kept time, corrected for the background's own fast
             # fluctuations the local-rate cut dropped (StrictBackground.rate_scale)
             counts, seconds = (
-                (np.asarray(strict, dtype=float),
-                 float(selection["seconds"]) / float(selection.get("rate_scale") or 1.0))
+                (
+                    np.asarray(strict, dtype=float),
+                    float(selection["seconds"]) / float(selection.get("rate_scale") or 1.0),
+                )
                 if enough
-                else (np.asarray(outside, dtype=float),
-                      (times[1] - times[0]) if inside is not None else 1.0)
+                else (
+                    np.asarray(outside, dtype=float),
+                    (times[1] - times[0]) if inside is not None else 1.0,
+                )
             )
             irf_raw = np.asarray(irf, dtype=float) if irf is not None else np.zeros_like(counts)
             gate = self._gate_window(det, counts.size // 2)
@@ -1913,16 +1970,21 @@ class MleSession:
             support = self._background_window(det, n)
             if gate is not None and support is not None:
                 for pol, floor in enumerate(parts["flat"]):
-                    part = pattern[pol * n:(pol + 1) * n]
-                    part[support[0]:min(gate[0], support[1])] += floor
-                    part[max(gate[1], support[0]):support[1]] += floor
+                    part = pattern[pol * n : (pol + 1) * n]
+                    part[support[0] : min(gate[0], support[1])] += floor
+                    part[max(gate[1], support[0]) : support[1]] += floor
             lo, hi = gate if gate is not None else (0, n)
-            gated_counts = counts[lo:hi].sum() + counts[n + lo:n + hi].sum()
+            gated_counts = counts[lo:hi].sum() + counts[n + lo : n + hi].sum()
             share = float(sum(parts["fluorescence"])) / max(float(gated_counts), 1e-12)
-            info = {"flat": parts["flat"], "scatter": parts["scatter"], "fluorescence_share": share,
-                    "outside_khz": float(np.sum(outside)) / max(
-                        (times[1] - times[0]) if inside is not None else 1.0, 1e-12) / 1e3,
-                    "selection": dict(selection)}
+            info = {
+                "flat": parts["flat"],
+                "scatter": parts["scatter"],
+                "fluorescence_share": share,
+                "outside_khz": float(np.sum(outside))
+                / max((times[1] - times[0]) if inside is not None else 1.0, 1e-12)
+                / 1e3,
+                "selection": dict(selection),
+            }
             if enough and share <= MAX_FLUORESCENCE_SHARE:
                 rate = counts / max(seconds, 1e-12)
                 info["source"] = "strict"
@@ -1931,7 +1993,8 @@ class MleSession:
                 info["source"] = "model"
                 info["reason"] = (
                     f"the strict selection holds fluorescence ({share:.0%} of its photons)"
-                    if enough else (selection.get("warning") or "no strict selection")
+                    if enough
+                    else (selection.get("warning") or "no strict selection")
                 )
                 info["model_of"] = "strict" if enough else "outside"
                 if inside is not None:
@@ -1944,15 +2007,18 @@ class MleSession:
             return None
         st = self.settings_of(det)
         n = rate.size // 2
-        fit_ranges = window_bins(self.detectors.get(det, {}).get("micro_time_ranges"),
-                                 (st.micro_time_start, st.micro_time_stop),
-                                 st.micro_time_binning, len(self.detectors.get(det, {}).get("chs", [])))
+        fit_ranges = window_bins(
+            self.detectors.get(det, {}).get("micro_time_ranges"),
+            (st.micro_time_start, st.micro_time_stop),
+            st.micro_time_binning,
+            len(self.detectors.get(det, {}).get("chs", [])),
+        )
         support = fit_window(fit_ranges, n)
         if support is None:
             selected_rate = rate.sum()
         else:
             lo, hi = support
-            selected_rate = rate[lo:hi].sum() + rate[n + lo:n + hi].sum()
+            selected_rate = rate[lo:hi].sum() + rate[n + lo : n + hi].sum()
         # A one-channel detector is mirrored into both fit halves; it is only
         # one physical photon stream and must not be counted twice as a rate.
         mirrored = len(self.detectors.get(det, {}).get("chs", [])) == 1
@@ -1964,7 +2030,7 @@ class MleSession:
         gate = self._gate_window(det, n)
         lo, hi = gate if gate is not None else (0, n)
         info["detector_rate_vv_khz"] = float(rate[lo:hi].sum()) / 1e3
-        info["detector_rate_vh_khz"] = 0.0 if mirrored else float(rate[n + lo:n + hi].sum()) / 1e3
+        info["detector_rate_vh_khz"] = 0.0 if mirrored else float(rate[n + lo : n + hi].sum()) / 1e3
         info["detector_rate_khz"] = info["detector_rate_vv_khz"] + info["detector_rate_vh_khz"]
         info["detector_gate_bins"] = [int(lo), int(hi)]
         info["seconds_inside"] = inside
@@ -1984,10 +2050,18 @@ class MleSession:
         binning = max(1, int(self.settings_of(det).micro_time_binning))
         return self._memo(
             f"burst_decay_all{det}{binning}",
-            lambda: np.asarray(vv_vh_histogram(
-                tttr, chs, (0, 0), binning, normalize_counts=0, apply_vh_shift=False,
-                histograms=self.burst_histograms(chs, binning),
-            ), dtype=float),
+            lambda: np.asarray(
+                vv_vh_histogram(
+                    tttr,
+                    chs,
+                    (0, 0),
+                    binning,
+                    normalize_counts=0,
+                    apply_vh_shift=False,
+                    histograms=self.burst_histograms(chs, binning),
+                ),
+                dtype=float,
+            ),
         )
 
     def burst_histograms(self, chs, binning: int) -> tuple[np.ndarray, np.ndarray] | None:
@@ -2035,8 +2109,12 @@ class MleSession:
         info["floor_bursts"] = (floor[0], floor[1])
         info["floor_rate"] = (own[0], own[1]) if own is not None else None
         info["floor_bins"] = floor[2]
-        return with_floor(counts, floor[:2], self._background_window(det, decay.size // 2),
-                          own[:2] if own is not None else None)
+        return with_floor(
+            counts,
+            floor[:2],
+            self._background_window(det, decay.size // 2),
+            own[:2] if own is not None else None,
+        )
 
     def time_in_bursts(self) -> tuple[float, float] | None:
         """``(seconds inside the bursts, seconds of the measurement)`` of the current file."""
@@ -2049,6 +2127,7 @@ class MleSession:
             return None
         macro = np.asarray(tttr.macro_times)  # the photons' own (a view), not a float copy of all
         res = float(tttr.header.macro_time_resolution)
+
         def seconds(at):
             return np.asarray(macro[at], dtype=np.float64) * res
 
@@ -2087,18 +2166,22 @@ class MleSession:
         if not self.polarization_resolved():
             self.decay = self.decay.copy()
             if len(chs) > 1:
-                self.decay[:self.decay.size // 2] += self.decay[self.decay.size // 2:]
-            self.decay[self.decay.size // 2:] = 0.0
+                self.decay[: self.decay.size // 2] += self.decay[self.decay.size // 2 :]
+            self.decay[self.decay.size // 2 :] = 0.0
         #: The same decay with every channel (not cut to the fit window): what the plot shows,
         #: kept with the decay it belongs to.
         self._decay_all = (
             self.decay,
-            np.asarray(vv_vh_histogram(tttr, chs, self.micro_time_range, binning, cut=False, **kwargs)),
+            np.asarray(
+                vv_vh_histogram(tttr, chs, self.micro_time_range, binning, cut=False, **kwargs)
+            ),
         )
         if not self.polarization_resolved():
             if len(chs) > 1:
-                self._decay_all[1][:self.decay.size // 2] += self._decay_all[1][self.decay.size // 2:]
-            self._decay_all[1][self.decay.size // 2:] = 0.0
+                self._decay_all[1][: self.decay.size // 2] += self._decay_all[1][
+                    self.decay.size // 2 :
+                ]
+            self._decay_all[1][self.decay.size // 2 :] = 0.0
         return self.decay
 
     def decay_all(self, decay: np.ndarray) -> np.ndarray | None:
@@ -2135,19 +2218,28 @@ class MleSession:
 
         strict = self._memo(f"strict_background{self._strict_key()}", select)
         self.strict_background = {
-            "seconds": strict.seconds, "total_seconds": strict.total_seconds,
-            "fraction": strict.fraction, "rate_khz": strict.rate_khz,
-            "threshold_khz": strict.threshold_khz, "iterations": strict.iterations,
-            "photons": strict.photons, "warning": strict.warning, "rate_scale": strict.rate_scale,
+            "seconds": strict.seconds,
+            "total_seconds": strict.total_seconds,
+            "fraction": strict.fraction,
+            "rate_khz": strict.rate_khz,
+            "threshold_khz": strict.threshold_khz,
+            "iterations": strict.iterations,
+            "photons": strict.photons,
+            "warning": strict.warning,
+            "rate_scale": strict.rate_scale,
         }
         dets = list(detectors) if detectors is not None else list(self.detectors)
         if strict.photons and isinstance(strict, fused_pipeline.StrictBackground):
-            for det, bg in fused_pipeline.session_background_patterns(self, tttr, strict, dets).items():
+            for det, bg in fused_pipeline.session_background_patterns(
+                self, tttr, strict, dets
+            ).items():
                 self.bg_strict_np[det] = np.asarray(bg, dtype=float)
         elif strict.photons:
             patterns = extract_mle_irf_background(
-                tttr, {d: self.detectors[d] for d in dets},
-                micro_time_binning=self.settings.micro_time_binning, mask=strict.mask,
+                tttr,
+                {d: self.detectors[d] for d in dets},
+                micro_time_binning=self.settings.micro_time_binning,
+                mask=strict.mask,
                 irf_model="experimental",
             )
             for det, pat in patterns.items():
@@ -2168,11 +2260,14 @@ class MleSession:
         for det in self.detectors:
             irf = np.ascontiguousarray(self.irf_np.get(det, []), dtype=float)
             judged = bool(irf.size and np.any(irf))
-            parts.append((
-                det, tuple(int(c) for c in self.detectors[det].get("chs", [])),
-                self._gate_window(det, irf.size // 2 if judged else None),
-                hashlib.sha1(irf.tobytes()).hexdigest() if judged else "",
-            ))
+            parts.append(
+                (
+                    det,
+                    tuple(int(c) for c in self.detectors[det].get("chs", [])),
+                    self._gate_window(det, irf.size // 2 if judged else None),
+                    hashlib.sha1(irf.tobytes()).hexdigest() if judged else "",
+                )
+            )
         return tuple(parts)
 
     def _background_shaped(self, tttr: Any):
@@ -2184,8 +2279,11 @@ class MleSession:
         routing = np.asarray(tttr.routing_channels)
         micro = np.asarray(tttr.micro_times) // binning
         dt, _period = self.timing_ns(tttr, binning)
-        judged = {d: np.asarray(self.irf_np[d], dtype=float) for d in self.detectors
-                  if np.asarray(self.irf_np.get(d, [])).size and np.any(self.irf_np[d])}
+        judged = {
+            d: np.asarray(self.irf_np[d], dtype=float)
+            for d in self.detectors
+            if np.asarray(self.irf_np.get(d, [])).size and np.any(self.irf_np[d])
+        }
         if not judged:
             return None
 
@@ -2194,14 +2292,20 @@ class MleSession:
                 chs = self.detectors[det].get("chs", [])
                 half = irf.size // 2
                 parts = [chs[::2], chs[1::2]] if len(chs) > 1 else [chs, chs]
-                hist = np.hstack([
-                    np.bincount(np.clip(micro[mask & channel_mask(routing, p)], 0, half - 1),
-                                minlength=half)[:half].astype(float)
-                    for p in parts
-                ])
+                hist = np.hstack(
+                    [
+                        np.bincount(
+                            np.clip(micro[mask & channel_mask(routing, p)], 0, half - 1),
+                            minlength=half,
+                        )[:half].astype(float)
+                        for p in parts
+                    ]
+                )
                 if hist.sum() <= 0:
                     continue
-                _, found = flat_scatter_background(hist, irf, float(dt or 1.0), self._gate_window(det, half))
+                _, found = flat_scatter_background(
+                    hist, irf, float(dt or 1.0), self._gate_window(det, half)
+                )
                 if sum(found["fluorescence"]) > MAX_FLUORESCENCE_SHARE * hist.sum():
                     return False
             return True
@@ -2223,7 +2327,8 @@ class MleSession:
         outside_hist = None
         if fused_pipeline.enabled():  # histograms of the photons outside the bursts, natively
             patterns, outside_hist = fused_pipeline.session_outside_patterns(
-                self, tttr, self.detectors, irf_model=self.settings.irf_model, with_histograms=True)
+                self, tttr, self.detectors, irf_model=self.settings.irf_model, with_histograms=True
+            )
         else:
             idx = self.burst_index_array()
             in_burst = np.zeros(len(tttr), dtype=bool)
@@ -2254,11 +2359,15 @@ class MleSession:
                         irf,
                         f"photons outside the bursts ({label})",
                         {
-                            "kind": "non_burst", "vv": bg[:half], "vh": bg[half:],
-                            "model": self.settings.irf_model, "baseline_quantile": 0.2,
+                            "kind": "non_burst",
+                            "vv": bg[:half],
+                            "vh": bg[half:],
+                            "model": self.settings.irf_model,
+                            "baseline_quantile": 0.2,
                             "window": self._gate_window(det, half),
                             "name": "photons outside the bursts",
-                            "dt_ns": float(tttr.header.micro_time_resolution) * 1e9
+                            "dt_ns": float(tttr.header.micro_time_resolution)
+                            * 1e9
                             * max(1, int(self.settings.micro_time_binning)),
                         },
                         photons,
@@ -2288,7 +2397,10 @@ class MleSession:
                 "reference" in candidates,
                 "No reference dye of known lifetime seen by this detector in Data Selection.",
             ),
-            "outside": ("outside" in candidates, "No photons outside the bursts in this detector's gate."),
+            "outside": (
+                "outside" in candidates,
+                "No photons outside the bursts in this detector's gate.",
+            ),
             "estimate": (have_bursts, "No bursts loaded."),
         }
         return [(key, label, *reasons[key]) for key, label in IRF_CHOICES]
@@ -2311,7 +2423,8 @@ class MleSession:
         outside = candidates.get("outside")
         enough = outside is not None and outside[3] >= MIN_IRF_COUNTS
         order += [
-            key for key in (_CHOICE_OF_SOURCE[kind] for kind in AUTO_ORDER)
+            key
+            for key in (_CHOICE_OF_SOURCE[kind] for kind in AUTO_ORDER)
             if key != "outside" or enough
         ]
         for key in order:
@@ -2350,7 +2463,9 @@ class MleSession:
         detector pair under two PIE windows. The G factor, the IRF's shape and the detectors'
         timing are properties of the detection side, so one reference calibrates them all."""
         chs = [int(c) for c in self.detectors.get(det, {}).get("chs", [])]
-        return [d for d, info in self.detectors.items() if [int(c) for c in info.get("chs", [])] == chs]
+        return [
+            d for d, info in self.detectors.items() if [int(c) for c in info.get("chs", [])] == chs
+        ]
 
     def window_offset(self, det: str, source: str) -> int:
         """Bins from *source*'s PIE window to *det*'s (at the current binning): where *det*'s
@@ -2455,9 +2570,12 @@ class MleSession:
         tau = group[0]["tau_ns"]
         two = len(self.detectors[det].get("chs", [])) > 1
         clean = process_irf(
-            irf, micro_time_range=(settings.micro_time_start, settings.micro_time_stop),
-            binning=settings.micro_time_binning, irf_start=settings.irf_start,
-            irf_stop=settings.irf_stop, threshold_vv=settings.irf_threshold_vv,
+            irf,
+            micro_time_range=(settings.micro_time_start, settings.micro_time_stop),
+            binning=settings.micro_time_binning,
+            irf_start=settings.irf_start,
+            irf_stop=settings.irf_stop,
+            threshold_vv=settings.irf_threshold_vv,
             threshold_vh=settings.irf_threshold_vh,
         )
         half = clean.size // 2
@@ -2465,7 +2583,10 @@ class MleSession:
             clean = np.hstack([np.roll(clean[:half], -offset), np.roll(clean[half:], -offset)])
         names = ", ".join(Path(r["path"]).name for r in group)
         # the polarisation factors of the detection side: the calibrating detector's
-        g, l1, l2 = (float(self.detectors[source].get(k, d)) for k, d in (("g_factor", 1.0), ("l1", 0.0), ("l2", 0.0)))
+        g, l1, l2 = (
+            float(self.detectors[source].get(k, d))
+            for k, d in (("g_factor", 1.0), ("l1", 0.0), ("l2", 0.0))
+        )
         rho = None
         r0 = float(group[0].get("r0") or R0)
         if two:
@@ -2477,12 +2598,32 @@ class MleSession:
                 rho = reference_rotation(vv, vh, dt, guess, window=window, r0=r0)
         import hashlib
 
-        key = (dye, names, hashlib.sha1(clean.tobytes()).hexdigest(), tuple(window or ()), g, l1, l2, tau, rho, r0)
+        key = (
+            dye,
+            names,
+            hashlib.sha1(clean.tobytes()).hexdigest(),
+            tuple(window or ()),
+            g,
+            l1,
+            l2,
+            tau,
+            rho,
+            r0,
+        )
         found = self._shift_cache.get(key)
         if found is None:
             found = calibrate_shifts(
-                [vv, vh] if two else [vv], [clean[:half], clean[half:]] if two else [clean[:half]],
-                dt, tau_ns=tau, rho_ns=rho, window=window, name=names, g_factor=g, l1=l1, l2=l2, r0=r0,
+                [vv, vh] if two else [vv],
+                [clean[:half], clean[half:]] if two else [clean[:half]],
+                dt,
+                tau_ns=tau,
+                rho_ns=rho,
+                window=window,
+                name=names,
+                g_factor=g,
+                l1=l1,
+                l2=l2,
+                r0=r0,
             )
             if len(self._shift_cache) > 32:
                 self._shift_cache.clear()
@@ -2490,8 +2631,16 @@ class MleSession:
         #: what the shifts were calibrated from, for a fit at shifts set by hand
         self._shift_inputs = getattr(self, "_shift_inputs", {})
         self._shift_inputs[det] = {
-            "parts": [vv, vh] if two else [vv], "irfs": [clean[:half], clean[half:]] if two else [clean[:half]],
-            "dt": dt, "tau": found.tau_ns, "rho": rho, "r0": r0, "window": window, "g": g, "l1": l1, "l2": l2,
+            "parts": [vv, vh] if two else [vv],
+            "irfs": [clean[:half], clean[half:]] if two else [clean[:half]],
+            "dt": dt,
+            "tau": found.tau_ns,
+            "rho": rho,
+            "r0": r0,
+            "window": window,
+            "g": g,
+            "l1": l1,
+            "l2": l2,
         }
         rates = [r.get("rate_khz") for r in group if r.get("rate_khz") is not None]
         reference_rate = float(np.mean(rates)) if rates else None
@@ -2524,29 +2673,51 @@ class MleSession:
                 )
         warning = "; ".join(warnings)
         entry = {
-            "reference_rate_khz": reference_rate, "burst_rate_khz": burst_rate, "warning": warning,
-            "shift_vv": found.shift_vv, "shift_vh": found.shift_vh, "dye": dye, "files": names,
-            "single_molecule": bool(sm), "tau_ns": found.tau_ns, "tau_known": found.tau_known,
-            "tau_source": group[0]["tau_source"], "rho_ns": rho, "text": found.text,
-            "tau_listed_ns": tau_info.get("listed"), "tau_tail_ns": tau_info.get("tail"),
-            "tau_consistent": tau_info.get("consistent", True), "anisotropy_peak": anisotropy,
+            "reference_rate_khz": reference_rate,
+            "burst_rate_khz": burst_rate,
+            "warning": warning,
+            "shift_vv": found.shift_vv,
+            "shift_vh": found.shift_vh,
+            "dye": dye,
+            "files": names,
+            "single_molecule": bool(sm),
+            "tau_ns": found.tau_ns,
+            "tau_known": found.tau_known,
+            "tau_source": group[0]["tau_source"],
+            "rho_ns": rho,
+            "text": found.text,
+            "tau_listed_ns": tau_info.get("listed"),
+            "tau_tail_ns": tau_info.get("tail"),
+            "tau_consistent": tau_info.get("consistent", True),
+            "anisotropy_peak": anisotropy,
             "r0": r0,
             "source": "single-molecule reference dye" if sm else "reference dye",
             # the detector whose window saw the dye, and how far det's window is from it
-            "calibrated_on": source, "offset_bins": offset,
+            "calibrated_on": source,
+            "offset_bins": offset,
         }
         fit = found.fit
         if fit is not None:
             #: the dye fitted with the burst model at these shifts (the IRF tool's reference_fit):
             #: the data, model and weighted residuals the IRF tab, the IRF tool and the
             #: calibration report show, and the G the reference asks for
-            entry.update({
-                "fit_chi2r": fit.chi2r, "fit_g": fit.g_factor, "fit_g_fitted": fit.g_fitted,
-                "fit_chi2r_g_free": fit.chi2r_g_free, "fit_window": fit.window,
-                "fit_data": fit.data, "fit_model": fit.model, "fit_residuals": fit.residuals,
-                "fit_text": fit.text,
-            })
-            if abs(fit.g_fitted - fit.g_factor) > 0.05 * fit.g_fitted and fit.chi2r > 2.0 * fit.chi2r_g_free:
+            entry.update(
+                {
+                    "fit_chi2r": fit.chi2r,
+                    "fit_g": fit.g_factor,
+                    "fit_g_fitted": fit.g_fitted,
+                    "fit_chi2r_g_free": fit.chi2r_g_free,
+                    "fit_window": fit.window,
+                    "fit_data": fit.data,
+                    "fit_model": fit.model,
+                    "fit_residuals": fit.residuals,
+                    "fit_text": fit.text,
+                }
+            )
+            if (
+                abs(fit.g_fitted - fit.g_factor) > 0.05 * fit.g_fitted
+                and fit.chi2r > 2.0 * fit.chi2r_g_free
+            ):
                 g_warning = (
                     f"the reference asks for G {fit.g_fitted:.3f}, the setup has {fit.g_factor:.3f} "
                     f"(chi2_r {fit.chi2r:.1f} against {fit.chi2r_g_free:.2f}): apply the G of Data Selection"
@@ -2566,10 +2737,18 @@ class MleSession:
 
         try:
             fit = reference_fit(
-                inputs["parts"], inputs["irfs"], inputs["dt"], tau_ns=inputs["tau"],
-                rho_ns=inputs["rho"] if len(inputs["parts"]) > 1 else None, g_factor=inputs["g"],
-                l1=inputs["l1"], l2=inputs["l2"], window=inputs["window"], r0=inputs.get("r0", R0),
-                shifts=(entry["shift_vv"], entry["shift_vh"]), hold_shifts=True,
+                inputs["parts"],
+                inputs["irfs"],
+                inputs["dt"],
+                tau_ns=inputs["tau"],
+                rho_ns=inputs["rho"] if len(inputs["parts"]) > 1 else None,
+                g_factor=inputs["g"],
+                l1=inputs["l1"],
+                l2=inputs["l2"],
+                window=inputs["window"],
+                r0=inputs.get("r0", R0),
+                shifts=(entry["shift_vv"], entry["shift_vh"]),
+                hold_shifts=True,
             )
         except Exception:  # noqa: BLE001 - the calibrated fit stays the record
             return
@@ -2600,8 +2779,12 @@ class MleSession:
         """*det*'s shifts before any calibration or edit (kept from the first time asked)."""
         settings = self.settings_of(det)
         return self._shift_base.setdefault(
-            det, {"shift_sp": float(settings.shift_sp), "shift_ss": float(settings.shift_ss),
-                  "shift": int(settings.shift)},
+            det,
+            {
+                "shift_sp": float(settings.shift_sp),
+                "shift_ss": float(settings.shift_ss),
+                "shift": int(settings.shift),
+            },
         )
 
     def shift_starts(self, det: str) -> dict:
@@ -2609,8 +2792,11 @@ class MleSession:
         else the calibrated one, else :meth:`shift_base` -- what the fit holds them at when fixed."""
         entry = self.shift_calibration.get(det)
         if entry:
-            return {"shift_sp": float(entry["shift_vv"]), "shift_ss": float(entry["shift_vh"]),
-                    "shift": int(entry.get("shift", self.shift_base(det)["shift"]))}
+            return {
+                "shift_sp": float(entry["shift_vv"]),
+                "shift_ss": float(entry["shift_vh"]),
+                "shift": int(entry.get("shift", self.shift_base(det)["shift"])),
+            }
         return dict(self.shift_base(det))
 
     def _refine_shifts(self) -> dict:
@@ -2631,7 +2817,9 @@ class MleSession:
 
         def score() -> float:
             out = self._fit_once()
-            return float(out.two_istar) if out is not None and np.isfinite(out.two_istar) else np.inf
+            return (
+                float(out.two_istar) if out is not None and np.isfinite(out.two_istar) else np.inf
+            )
 
         if "shift" in free:
             best = (np.inf, int(starts["shift"]))
@@ -2676,7 +2864,9 @@ class MleSession:
             if self.reference_records.get(det) or self.shift_edits.get(det):
                 self.calibrate_shift(det)
 
-    def take_tuned_irf(self, det: str, irf: np.ndarray, text: str, inputs: dict | None = None) -> bool:
+    def take_tuned_irf(
+        self, det: str, irf: np.ndarray, text: str, inputs: dict | None = None
+    ) -> bool:
         """The IRF the IRF tool computed for *det* (sent back from its window): used from now on
         (:attr:`irf_choice` ``tuned``) until another source is chosen. ``False`` when it does not
         fit this detector's decay (another binning)."""
@@ -2689,7 +2879,11 @@ class MleSession:
         if offset:  # extracted in the window of the detection pair that saw the dye: to det's
             half = irf.size // 2
             irf = np.hstack([np.roll(irf[:half], offset), np.roll(irf[half:], offset)])
-        self.irf_candidates.setdefault(det, {})["tuned"] = (irf, f"IRF tool (tuned): {text}", source)
+        self.irf_candidates.setdefault(det, {})["tuned"] = (
+            irf,
+            f"IRF tool (tuned): {text}",
+            source,
+        )
         self.irf_choice[det] = "tuned"
         self.apply_irf_choice(det)
         return True
@@ -2719,7 +2913,11 @@ class MleSession:
 
         if fused_pipeline.enabled():  # histograms of the photons outside the bursts, natively
             patterns = fused_pipeline.session_outside_patterns(
-                self, tttr, {d: self.detectors[d] for d in missing}, irf_model=self.settings.irf_model)
+                self,
+                tttr,
+                {d: self.detectors[d] for d in missing},
+                irf_model=self.settings.irf_model,
+            )
         else:
             in_burst = np.zeros(len(tttr), dtype=bool)
             in_burst[self.burst_index_array()] = True
@@ -2759,14 +2957,23 @@ class MleSession:
         binning = max(1, int(self.settings.micro_time_binning))
         tttr = self.current_tttr()
         row = vv_vh_histogram(
-            tttr, info.get("chs", []), (0, 0), binning, normalize_counts=0, apply_vh_shift=False,
+            tttr,
+            info.get("chs", []),
+            (0, 0),
+            binning,
+            normalize_counts=0,
+            apply_vh_shift=False,
             histograms=self.burst_histograms(info.get("chs", []), binning),
         )
         half = row.size // 2
         dt = float(tttr.header.micro_time_resolution) * 1e9 * binning
         inputs = {
-            "kind": "blind", "vv": row[:half], "vh": row[half:], "dt_ns": dt,
-            "window": self._gate_window(det, half), "name": "the burst decay",
+            "kind": "blind",
+            "vv": row[:half],
+            "vh": row[half:],
+            "dt_ns": dt,
+            "window": self._gate_window(det, half),
+            "name": "the burst decay",
         }
         return self.blind_irf(det), "the burst decay (blind estimate, skewed Gaussian)", inputs
 
@@ -2783,8 +2990,13 @@ class MleSession:
         info = self.detectors[det]
         binning = max(1, int(self.settings.micro_time_binning))
         row = vv_vh_histogram(
-            self.current_tttr(), info.get("chs", []), (0, 0), binning, normalize_counts=0,
-            apply_vh_shift=False, histograms=self.burst_histograms(info.get("chs", []), binning),
+            self.current_tttr(),
+            info.get("chs", []),
+            (0, 0),
+            binning,
+            normalize_counts=0,
+            apply_vh_shift=False,
+            histograms=self.burst_histograms(info.get("chs", []), binning),
         )
         half = row.size // 2
         return irf_from_decay([row[:half], row[half:]], window=self._gate_window(det, half)).irf
@@ -2792,7 +3004,9 @@ class MleSession:
     def _gate_window(self, det: str, n_bins: int | None = None) -> tuple[int, int] | None:
         """The ``[start, stop)`` bins of *det*'s gate at the current binning (``None``: no gate)."""
         binning = max(1, int(self.settings.micro_time_binning))
-        gates = [r for r in (self.detectors[det].get("micro_time_ranges") or []) if r and len(r) >= 2]
+        gates = [
+            r for r in (self.detectors[det].get("micro_time_ranges") or []) if r and len(r) >= 2
+        ]
         if not gates:
             return None
         lo, hi = int(gates[0][0]) // binning, int(np.ceil(int(gates[0][1]) / binning))
@@ -2849,7 +3063,9 @@ class MleSession:
         # rates (counts per second) of several buffer files are averaged: their sum is no rate
         return np.mean(rows, axis=0) if normalize == 3 else np.sum(rows, axis=0)
 
-    def _reference_counts(self, det: str, path: Path) -> tuple[np.ndarray, np.ndarray, float, float]:
+    def _reference_counts(
+        self, det: str, path: Path
+    ) -> tuple[np.ndarray, np.ndarray, float, float]:
         """VV and VH counts of one reference measurement on *det*'s channels, its acquisition time
         [s] and the width of one bin [ns]."""
         info = self.detectors[det]
@@ -2863,7 +3079,9 @@ class MleSession:
             from chisurf.plugins.core.formats import write_vv_vh
 
             chs = "".join(map(str, info.get("chs", [])))
-            write_vv_vh(f"{Path(path).with_suffix('').as_posix()}_{chs}.dat", vv=row[:half], vh=row[half:])
+            write_vv_vh(
+                f"{Path(path).with_suffix('').as_posix()}_{chs}.dat", vv=row[:half], vh=row[half:]
+            )
         header = tttr.header
         macro = np.asarray(tttr.macro_times, dtype=np.float64) * float(header.macro_time_resolution)
         seconds = float(macro[-1] - macro[0]) if macro.size else 0.0
@@ -2923,7 +3141,12 @@ class MleSession:
             names = ", ".join(p.name for p in scatter)
             found.append(irf_from_scatter([vv, vh], buffer=scaled, window=window, name=names))
             sources[found[-1].text] = {
-                "kind": "scatter", "vv": vv, "vh": vh, "dt_ns": dt, "window": window, "name": names,
+                "kind": "scatter",
+                "vv": vv,
+                "vh": vh,
+                "dt_ns": dt,
+                "window": window,
+                "name": names,
                 "buffer": scaled,
             }
         records = []
@@ -2949,23 +3172,39 @@ class MleSession:
             tau, tau_info = reference_lifetime(vv, None if one else vh, dt, listed, window=window)
             for p, (a, b, _t, _dt) in zip(group, counts):
                 dye_entry = reference_dye(p)
-                records.append({
-                    "path": str(p), "dye": name, "vv": a, "vh": b, "dt_ns": dt, "window": window,
-                    "single_molecule": self._single_molecule.get(str(p), False),
-                    "rate_khz": self._count_rate_khz.get((str(p), det)),
-                    "tau_ns": tau, "tau_info": tau_info,
-                    "tau_source": dye_entry.get("tau_source") or {},
-                    "detector": source, "offset_bins": offset,
-                })
+                records.append(
+                    {
+                        "path": str(p),
+                        "dye": name,
+                        "vv": a,
+                        "vh": b,
+                        "dt_ns": dt,
+                        "window": window,
+                        "single_molecule": self._single_molecule.get(str(p), False),
+                        "rate_khz": self._count_rate_khz.get((str(p), det)),
+                        "tau_ns": tau,
+                        "tau_info": tau_info,
+                        "tau_source": dye_entry.get("tau_source") or {},
+                        "detector": source,
+                        "offset_bins": offset,
+                    }
+                )
             # the detector pair's G, once computed (Data Selection's tail ratio; 1 is "not yet"):
             # with it the dye's initial anisotropy is taken from the data when the ideal one fails
             g_pair = float(self.detectors[source].get("g_factor", 1.0) or 1.0)
             got = irf_from_reference(
-                vv, None if one else vh, dt, tau_ns=tau, listed_tau_ns=listed, window=window,
-                name=names, dye=name, g_factor=None if g_pair == 1.0 else g_pair,
+                vv,
+                None if one else vh,
+                dt,
+                tau_ns=tau,
+                listed_tau_ns=listed,
+                window=window,
+                name=names,
+                dye=name,
+                g_factor=None if g_pair == 1.0 else g_pair,
                 tau_how=tau_info.get("how") or "given",
             )
-            for record in records[-len(group):]:  # the rotation the IRF was deconvolved with
+            for record in records[-len(group) :]:  # the rotation the IRF was deconvolved with
                 record["rho_ns"], record["r0"] = got.info.get("rho_ns"), got.info.get("r0")
             if offset:
                 got = dataclasses.replace(
@@ -2976,11 +3215,20 @@ class MleSession:
                 )
             found.append(got)
             sources[found[-1].text] = {
-                "kind": "reference", "vv": vv, "vh": vh, "dt_ns": dt, "window": window,
-                "name": names, "dye": name, "listed_tau_ns": listed,
-                "calibrated_on": source, "offset_bins": offset,
+                "kind": "reference",
+                "vv": vv,
+                "vh": vh,
+                "dt_ns": dt,
+                "window": window,
+                "name": names,
+                "dye": name,
+                "listed_tau_ns": listed,
+                "calibrated_on": source,
+                "offset_bins": offset,
                 # the dye as the IRF was deconvolved with it: the IRF tool extracts the same
-                "tau_ns": tau, "tau_how": tau_info.get("how"), "r0": got.info.get("r0"),
+                "tau_ns": tau,
+                "tau_how": tau_info.get("how"),
+                "r0": got.info.get("r0"),
             }
         self.reference_records[det] = records
         candidates = self.irf_candidates.setdefault(det, {})
@@ -3193,7 +3441,9 @@ class MleSession:
             model,
             self.irf(),
             self.fitted_background(d, res, list(fit.parameter_names)),
-            self.window_ranges() if self.polarization_resolved() else (*self.window_ranges()[:2], 0, 0),
+            self.window_ranges()
+            if self.polarization_resolved()
+            else (*self.window_ranges()[:2], 0, 0),
             tail=self.settings.model == "tail",
             diverged=diverged,
             irf_range=(self.settings.irf_start, self.settings.irf_stop),
@@ -3266,7 +3516,7 @@ class MleSession:
         # start after the observed prompt instead of fitting its rising edge.
         if "tail_start" not in self.settings.model_values.get(TAIL_MODEL, {}):
             irf = np.asarray(self.irf_np.get(self.current_detector, []), dtype=float)
-            prompt = irf[:n] + irf[n:2 * n] if irf.size >= 2 * n else np.array([])
+            prompt = irf[:n] + irf[n : 2 * n] if irf.size >= 2 * n else np.array([])
             tail_start = automatic_tail_start(total, prompt, lo, hi)
         if tail_start >= hi:
             self.status = "Cannot fit: tail start is outside the fit window."
@@ -3301,7 +3551,9 @@ class MleSession:
             model,
             irf,
             self.background_in_bursts(),
-            (tail_start, hi, tail_start, hi) if self.polarization_resolved() else (tail_start, hi, 0, 0),
+            (tail_start, hi, tail_start, hi)
+            if self.polarization_resolved()
+            else (tail_start, hi, 0, 0),
             tail=True,
             diverged=False,
             data_all=self.decay_all(self.decay),
@@ -3309,8 +3561,13 @@ class MleSession:
             n_free=int(np.count_nonzero(~np.asarray(fixed, dtype=bool))),
         )
         self.outcome = FitOutcome(x, score, list(TAIL_SCHEMA["properties"]), curves, model, d, res)
-        self.status = ("Tail fit failed: non-finite score" if not np.isfinite(score) else
-                       "Tail fit did not converge; lifetimes may be unreliable." if not res.converged else "")
+        self.status = (
+            "Tail fit failed: non-finite score"
+            if not np.isfinite(score)
+            else "Tail fit did not converge; lifetimes may be unreliable."
+            if not res.converged
+            else ""
+        )
         return self.outcome
 
     # -- batch ------------------------------------------------------------------------------------------------- #
@@ -3340,7 +3597,11 @@ class MleSession:
         )
         raw_bg = self.background_of(det)
         raw_bg = np.asarray(raw_bg if raw_bg is not None else np.array([]), dtype=float)
-        bg = process_background(raw_bg, st.shift if self.polarization_resolved(det) else 0, irf) if raw_bg.size else raw_bg
+        bg = (
+            process_background(raw_bg, st.shift if self.polarization_resolved(det) else 0, irf)
+            if raw_bg.size
+            else raw_bg
+        )
         names, x0, fixed = st.parameter_state()
         # The setup's detector gates (step 0's PIE windows) bound the fit as they bound the preview decay.
         vv_sb, vv_eb, vh_sb, vh_eb = window_bins(
@@ -3355,13 +3616,21 @@ class MleSession:
                 raise ValueError("Duration background requires a free background fraction.")
             if not self.bg_files.get(det) or det not in self.buffer_np:
                 raise ValueError(f"Duration background for {det} requires a measured buffer file.")
-            rate_pattern = process_background(np.asarray(self.buffer_np[det], dtype=float), st.shift, irf)
+            rate_pattern = process_background(
+                np.asarray(self.buffer_np[det], dtype=float), st.shift, irf
+            )
             n = irf.size // 2
-            if rate_pattern.size != 2 * n or not np.all(np.isfinite(rate_pattern)) or np.any(rate_pattern < 0):
+            if (
+                rate_pattern.size != 2 * n
+                or not np.all(np.isfinite(rate_pattern))
+                or np.any(rate_pattern < 0)
+            ):
                 raise ValueError(f"Invalid measured background pattern for {det}.")
             lo, hi = selected_window if selected_window else (0, n)
-            duration_rate = (rate_pattern[max(lo, vv_sb):min(hi, vv_eb)].sum() +
-                             rate_pattern[n + max(lo, vh_sb):n + min(hi, vh_eb)].sum()) / 1000.0
+            duration_rate = (
+                rate_pattern[max(lo, vv_sb) : min(hi, vv_eb)].sum()
+                + rate_pattern[n + max(lo, vh_sb) : n + min(hi, vh_eb)].sum()
+            ) / 1000.0
             if len(info.get("chs", [])) < 2:  # one physical stream, mirrored for the fit
                 duration_rate /= 2.0
             bg = rate_pattern
@@ -3372,8 +3641,11 @@ class MleSession:
         prior = bool(st.background_prior) and st.model in ("fit23", "photonmle")
         return {
             "fit_window": selected_window,
-            "tail_start": (int(x0[0]) if st.model == TAIL_MODEL and
-                           "tail_start" in st.model_values.get(TAIL_MODEL, {}) else None),
+            "tail_start": (
+                int(x0[0])
+                if st.model == TAIL_MODEL and "tail_start" in st.model_values.get(TAIL_MODEL, {})
+                else None
+            ),
             "sb": int(vv_sb),
             "eb": int(vv_eb),
             "vh_sb": int(vh_sb),
@@ -3386,9 +3658,16 @@ class MleSession:
             "p2s_twoIstar": bool(st.p2s_twoIstar) if st.polarization_resolved else False,
             "BIFL_scatter": bool(st.BIFL_scatter) if st.polarization_resolved else False,
             "duration_background": bool(st.duration_background),
-            "background_rate_khz": (float(duration_rate) if duration_rate is not None
-                                    else None if prior_rate is None else float(prior_rate)),
-            "background_rate_source": "buffer" if duration_rate is not None else info_bg.get("source", ""),
+            "background_rate_khz": (
+                float(duration_rate)
+                if duration_rate is not None
+                else None
+                if prior_rate is None
+                else float(prior_rate)
+            ),
+            "background_rate_source": "buffer"
+            if duration_rate is not None
+            else info_bg.get("source", ""),
             "background_prior": prior,
             "min_photons": int(st.min_photons),
             "state_min_photons": int(self.state_min_photons),
@@ -3419,12 +3698,12 @@ class MleSession:
         return analysis_cache.fingerprint(
             list(self.bur_files),
             params,
-            extra=analysis_cache.algorithm_tag("burst_mle", ALGORITHM_VERSION, "decay_mle", "tttrlib"),
+            extra=analysis_cache.algorithm_tag(
+                "burst_mle", ALGORITHM_VERSION, "decay_mle", "tttrlib"
+            ),
         )
 
-    def run_batch(
-        self, progress=None, max_workers=None, should_stop=None
-    ) -> list[dict]:
+    def run_batch(self, progress=None, max_workers=None, should_stop=None) -> list[dict]:
         """Fit every burst of every loaded file and detector, in this process.
 
         One ``DecayMLE.fit_many`` call per chunk of bursts (:func:`._mp_worker.fit_jobs`) on
@@ -3467,7 +3746,9 @@ class MleSession:
             -(-channels_per_period(first_tttr) // max(1, binning)) if first_tttr is not None else 1
         )
         for det, cfg in configs.items():
-            cfg["half_len"] = max(1, cfg["irf"].size // 2) if cfg["irf"].size else max(1, period_bins)
+            cfg["half_len"] = (
+                max(1, cfg["irf"].size // 2) if cfg["irf"].size else max(1, period_bins)
+            )
         # Capture the effective inputs, not merely the UI starts: the fitted
         # patterns, gates and polarisation may be calibrated or estimated.
         import importlib
@@ -3479,8 +3760,12 @@ class MleSession:
 
         luts, shifts, apply_lut = get_active_setup_lut()
 
-        calibration_paths = dict.fromkeys(str(p) for group in (self.irf_files, self.bg_files)
-                                          for paths in group.values() for p in paths)
+        calibration_paths = dict.fromkeys(
+            str(p)
+            for group in (self.irf_files, self.bg_files)
+            for paths in group.values()
+            for p in paths
+        )
         for records in self.reference_records.values():
             for record in records:
                 if record.get("path"):
@@ -3490,16 +3775,27 @@ class MleSession:
         native_modules = list(native_dir.glob("*tttrlib_burst.*"))
         provenance = {
             "schema": "chisurf.burst_mle.inputs/1",
-            "algorithm": analysis_cache.algorithm_tag("burst_mle", ALGORITHM_VERSION, "decay_mle", "tttrlib"),
+            "algorithm": analysis_cache.algorithm_tag(
+                "burst_mle", ALGORITHM_VERSION, "decay_mle", "tttrlib"
+            ),
             "setup": self.definition_payload(),
             "fit_configs": configs,
-            "photon_reading": {"channel_luts": luts if apply_lut else {}, "channel_shifts": shifts,
-                               "apply_lut": bool(apply_lut), "dither_seed": LUT_DITHER_SEED},
-            "implementation_files": [file_entry(p) for p in (
-                __file__,
-                Path(__file__).parents[3] / "core/fluorescence/mle/decay_mle.py",
-                native.__file__, *native_modules,
-            ) if Path(p).exists()],
+            "photon_reading": {
+                "channel_luts": luts if apply_lut else {},
+                "channel_shifts": shifts,
+                "apply_lut": bool(apply_lut),
+                "dither_seed": LUT_DITHER_SEED,
+            },
+            "implementation_files": [
+                file_entry(p)
+                for p in (
+                    __file__,
+                    Path(__file__).parents[3] / "core/fluorescence/mle/decay_mle.py",
+                    native.__file__,
+                    *native_modules,
+                )
+                if Path(p).exists()
+            ],
             "calibration_files": [file_entry(p) for p in calibration_paths],
             "split_by_state": bool(self.split_by_state),
             "state_min_photons": int(self.state_min_photons),
@@ -3511,8 +3807,13 @@ class MleSession:
             # decays and fits of every burst natively, from the photons in place
             # (okf/architecture/fused-burst-pipeline.md); None: a split by state, the path below
             results = fused_pipeline.fit_session(
-                self, configs, det_order, binning, threads=max_workers or fit_workers(),
-                should_stop=should_stop, progress=progress,
+                self,
+                configs,
+                det_order,
+                binning,
+                threads=max_workers or fit_workers(),
+                should_stop=should_stop,
+                progress=progress,
             )
             if results is not None:
                 self.state_lifetimes = []
@@ -3579,20 +3880,39 @@ class MleSession:
                 if configs[det].get("model") == TAIL_MODEL:
                     # where this detector's tail starts: after the peak of its decay, pooled
                     # over every burst photon of the file (a burst alone is too thin)
-                    perdet[det]["tail_bin"] = (configs[det]["tail_start"]
-                        if configs[det].get("tail_start") is not None else _tail_start_bin(
-                            rc_full, mt_bins, bursts, chs, configs[det]["sb"],
+                    perdet[det]["tail_bin"] = (
+                        configs[det]["tail_start"]
+                        if configs[det].get("tail_start") is not None
+                        else _tail_start_bin(
+                            rc_full,
+                            mt_bins,
+                            bursts,
+                            chs,
+                            configs[det]["sb"],
                             min(configs[det]["eb"], configs[det]["half_len"]),
-                            np.asarray(configs[det]["irf"])[:configs[det]["half_len"]] +
-                            np.asarray(configs[det]["irf"])[configs[det]["half_len"]:]
-                            if np.asarray(configs[det]["irf"]).size == 2 * configs[det]["half_len"] else None
-                        ))
+                            np.asarray(configs[det]["irf"])[: configs[det]["half_len"]]
+                            + np.asarray(configs[det]["irf"])[configs[det]["half_len"] :]
+                            if np.asarray(configs[det]["irf"]).size == 2 * configs[det]["half_len"]
+                            else None,
+                        )
+                    )
                 timing = self.timing_ns(tttr, binning)
                 if timing[0] is not None and timing[1] is not None:
                     perdet[det]["dt"], perdet[det]["period"] = timing
             states_full = state_arrays.get(fname) if n_states > 0 else None
-            jobs.append(BurstJob(fname, bursts, rc_full, mt_bins, det_order, perdet, shift,
-                                 states_full, int(n_states) if states_full is not None else 0))
+            jobs.append(
+                BurstJob(
+                    fname,
+                    bursts,
+                    rc_full,
+                    mt_bins,
+                    det_order,
+                    perdet,
+                    shift,
+                    states_full,
+                    int(n_states) if states_full is not None else 0,
+                )
+            )
         # The pooled per-state fit comes first: its lifetimes are the numbers to quote and the
         # start values of every per-burst fit of that state.
         self.state_lifetimes = []
@@ -3601,13 +3921,22 @@ class MleSession:
 
             model = self.settings_of(det_order[0]).model if det_order else self.template.model
             self.state_lifetimes, _seeded, self.status = state_split.pooled_state_fits(
-                jobs, det_order, model, ["tau", "gamma", "r0", "rho"], shift,
+                jobs,
+                det_order,
+                model,
+                ["tau", "gamma", "r0", "rho"],
+                shift,
                 should_stop=should_stop,
             )
         errors: list[str] = []
         workers = max_workers() if callable(max_workers) else max_workers
-        results = fit_jobs(jobs, workers or fit_workers(), should_stop=should_stop,
-                           progress=progress, errors=errors)
+        results = fit_jobs(
+            jobs,
+            workers or fit_workers(),
+            should_stop=should_stop,
+            progress=progress,
+            errors=errors,
+        )
         if errors:  # a chunk failed: named, its bursts kept as rejected rows
             self.status = "; ".join(errors[:3])
         self.burst_results = results
@@ -3637,16 +3966,25 @@ class MleSession:
             identity_column = "_measurement_path" if "_measurement_path" in names else "First File"
             if identity_column in names:
                 per_file = Counter(str(value) for value in self.df_bursts[identity_column])
-                expected = {(identity, det): count for identity, count in per_file.items()
-                            for det in settings}
-                actual = Counter((str(row.get("First File", "")), row.get("Detector"))
-                                 for row in self.burst_results)
-                mismatch = [(key, count, actual.get(key, 0)) for key, count in expected.items()
-                            if actual.get(key, 0) != count]
+                expected = {
+                    (identity, det): count
+                    for identity, count in per_file.items()
+                    for det in settings
+                }
+                actual = Counter(
+                    (str(row.get("First File", "")), row.get("Detector"))
+                    for row in self.burst_results
+                )
+                mismatch = [
+                    (key, count, actual.get(key, 0))
+                    for key, count in expected.items()
+                    if actual.get(key, 0) != count
+                ]
                 extra = [key for key in actual if key not in expected]
                 if mismatch or extra:
-                    raise ValueError("Incomplete burst lifetime results: "
-                                     f"{mismatch[:3] or extra[:3]}")
+                    raise ValueError(
+                        f"Incomplete burst lifetime results: {mismatch[:3] or extra[:3]}"
+                    )
         rows = []
         unmapped = set()
         for row in self.burst_results:
@@ -3657,7 +3995,9 @@ class MleSession:
             else:
                 unmapped.add(identity)
         if unmapped:
-            raise ValueError(f"Cannot identify the burst run for lifetime results: {sorted(unmapped)[:3]}")
+            raise ValueError(
+                f"Cannot identify the burst run for lifetime results: {sorted(unmapped)[:3]}"
+            )
         if not rows:
             raise ValueError("No burst-fit rows to save: run the batch first.")
         det_meta = {}
@@ -3683,14 +4023,19 @@ class MleSession:
         boxed = {stem: _is_container(path) for stem, path in files_by_stem.items()}
         in_container = [r for r in rows if boxed[r["First Stem"]]]
         legacy = [r for r in rows if not boxed[r["First Stem"]]]
-        for subset, index, kind in ((in_container, 0, "container artifact"), (legacy, 1, "legacy file")):
+        for subset, index, kind in (
+            (in_container, 0, "container artifact"),
+            (legacy, 1, "legacy file"),
+        ):
             used: dict[str, str] = {}
             for det in dict.fromkeys(str(row.get("Detector")) for row in subset):
                 if det not in det_meta:
                     raise ValueError(f"No lifetime export settings for detector {det}")
                 label = str(det_meta[det][index])
                 if label in used and used[label] != det:
-                    raise ValueError(f"Detectors {used[label]} and {det} have the same {kind} name {label}")
+                    raise ValueError(
+                        f"Detectors {used[label]} and {det} have the same {kind} name {label}"
+                    )
                 used[label] = det
         paths: list[Path] = []
         if legacy:
@@ -3746,16 +4091,23 @@ class MleSession:
             info = self.background_info.get(det) or {}
             if info.get("rate_khz") is None:
                 continue
-            seconds = (self.strict_background or {}).get("seconds") if info.get("source") == "strict" else None
-            out[det] = {"rate_khz": float(info.get("detector_rate_khz", info["rate_khz"])),
-                        "rate_vv_khz": info.get("detector_rate_vv_khz"),
-                        "rate_vh_khz": info.get("detector_rate_vh_khz"),
-                        "gate_bins": info.get("detector_gate_bins"),
-                        "fit_window_rate_khz": float(info["rate_khz"]),
-                        "source": names.get(info.get("source"), ""), "seconds": seconds,
-                        # gamma held at rate x duration (the background count prior) or free
-                        "count_prior": bool(self.settings_of(det).background_prior)
-                        and self.settings_of(det).model in ("fit23", "photonmle")}
+            seconds = (
+                (self.strict_background or {}).get("seconds")
+                if info.get("source") == "strict"
+                else None
+            )
+            out[det] = {
+                "rate_khz": float(info.get("detector_rate_khz", info["rate_khz"])),
+                "rate_vv_khz": info.get("detector_rate_vv_khz"),
+                "rate_vh_khz": info.get("detector_rate_vh_khz"),
+                "gate_bins": info.get("detector_gate_bins"),
+                "fit_window_rate_khz": float(info["rate_khz"]),
+                "source": names.get(info.get("source"), ""),
+                "seconds": seconds,
+                # gamma held at rate x duration (the background count prior) or free
+                "count_prior": bool(self.settings_of(det).background_prior)
+                and self.settings_of(det).model in ("fit23", "photonmle"),
+            }
         return out
 
     def experiment_payload(self) -> dict:
@@ -3766,8 +4118,14 @@ class MleSession:
                 key: np.asarray(source.get(det, []), dtype=float).ravel().tolist()
                 for key, source in (
                     ("irf", self.irf_np),
-                    ("background", {d: self.background_of(d) for d in self.detectors
-                                    if self.background_of(d) is not None}),
+                    (
+                        "background",
+                        {
+                            d: self.background_of(d)
+                            for d in self.detectors
+                            if self.background_of(d) is not None
+                        },
+                    ),
                 )
             }
             times = self.time_in_bursts()
@@ -3812,7 +4170,9 @@ class MleSession:
         self.bg_one_for_all = bool(payload.get("bg_one_for_all", self.bg_one_for_all))
         self.save_vv_vhs = bool(payload.get("save_vv_vhs", self.save_vv_vhs))
         self.shift_edits = {
-            str(d): dict(v) for d, v in (payload.get("shift_edits") or {}).items() if isinstance(v, dict)
+            str(d): dict(v)
+            for d, v in (payload.get("shift_edits") or {}).items()
+            if isinstance(v, dict)
         }
         for kind, key in (("bg", "bg_files"), ("irf", "irf_files")):
             files, _np, _normalize, _one = self._pattern_store(kind)

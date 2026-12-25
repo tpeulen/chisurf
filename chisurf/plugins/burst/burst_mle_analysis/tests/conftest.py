@@ -141,4 +141,3 @@ def pto_bursts(sample_copy):
         if raw.is_file():
             write_container(raw, read_bur_file(bur), parameters={"run": 1}, run=PTO_RUN)
     return sample_copy
-

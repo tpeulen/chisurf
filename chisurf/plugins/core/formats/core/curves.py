@@ -21,13 +21,21 @@ from chisurf.plugins.core.formats.curve_set import Curve, CurveSet, CurveSetErro
 
 LAYOUTS: dict[str, str] = {
     "columns": "Numeric columns. A strictly increasing first column is the x axis (a linear one "
-               "also gives the bin width); every other column is one curve.",
+    "also gives the bin width); every other column is one curve.",
     "halves": "One column holding two curves, the first half then the second (VV then VH, as "
-              "Paris/Margarita write them).",
+    "Paris/Margarita write them).",
     "chisurf_vv_vh": "A ChiSurf VV/VH file: its footer names the channels.",
 }
 
-__all__ = ["LAYOUTS", "Slice", "cut", "import_curves", "is_paris_info", "read_paris_info", "sniff_layout"]
+__all__ = [
+    "LAYOUTS",
+    "Slice",
+    "cut",
+    "import_curves",
+    "is_paris_info",
+    "read_paris_info",
+    "sniff_layout",
+]
 
 
 @dataclass
@@ -52,7 +60,9 @@ def _footer(path: pathlib.Path) -> dict:
     from chisurf.plugins.core.formats.vv_vh import _parse_footer_metadata
 
     text = path.read_text(encoding="utf-8", errors="replace")
-    return _parse_footer_metadata("\n".join(ln for ln in text.splitlines() if ln.lstrip().startswith("#")))
+    return _parse_footer_metadata(
+        "\n".join(ln for ln in text.splitlines() if ln.lstrip().startswith("#"))
+    )
 
 
 def sniff_layout(path: str | pathlib.Path) -> str:
@@ -86,27 +96,52 @@ def cut(path: str | pathlib.Path, layout: str = "") -> list[Slice]:
     if layout not in LAYOUTS:
         raise ValueError(f"unknown layout {layout!r}; one of {', '.join(LAYOUTS)}")
     sha = _sha256(path)
-    make = lambda i, label, counts, **kw: Slice(str(path), i, label, np.asarray(counts, float), layout, sha, **kw)  # noqa: E731
+    make = lambda i, label, counts, **kw: Slice(
+        str(path), i, label, np.asarray(counts, float), layout, sha, **kw
+    )  # noqa: E731
     if layout == "chisurf_vv_vh":
         from chisurf.plugins.core.formats.vv_vh import read_vv_vh
 
         channels, meta = read_vv_vh(path, split=True, return_metadata=True)
-        dt = float(meta["dt"]) if isinstance(meta.get("dt"), (int, float)) and meta["dt"] > 0 else None
-        return [make(i, name, counts, dt_ns=dt, polarization=name if name in cs_mod.POLARIZATIONS else "", meta=meta)
-                for i, (name, counts) in enumerate(channels.items())]
+        dt = (
+            float(meta["dt"])
+            if isinstance(meta.get("dt"), (int, float)) and meta["dt"] > 0
+            else None
+        )
+        return [
+            make(
+                i,
+                name,
+                counts,
+                dt_ns=dt,
+                polarization=name if name in cs_mod.POLARIZATIONS else "",
+                meta=meta,
+            )
+            for i, (name, counts) in enumerate(channels.items())
+        ]
     data = _table(path)
     if layout == "halves":
         if data.shape[0] != 1 or data.shape[1] % 2:
-            raise ValueError(f"{path.name}: 'halves' needs one column with an even number of rows "
-                             f"(found {data.shape[0]} columns, {data.shape[1]} rows)")
+            raise ValueError(
+                f"{path.name}: 'halves' needs one column with an even number of rows "
+                f"(found {data.shape[0]} columns, {data.shape[1]} rows)"
+            )
         n = data.shape[1] // 2
-        return [make(0, "first half", data[0, :n], polarization="VV"),
-                make(1, "second half", data[0, n:], polarization="VH")]
-    x = data[0] if data.shape[0] > 1 and data.shape[1] > 2 and np.all(np.diff(data[0]) > 0) else None
+        return [
+            make(0, "first half", data[0, :n], polarization="VV"),
+            make(1, "second half", data[0, n:], polarization="VH"),
+        ]
+    x = (
+        data[0]
+        if data.shape[0] > 1 and data.shape[1] > 2 and np.all(np.diff(data[0]) > 0)
+        else None
+    )
     if x is None:
         return [make(i, f"column {i + 1}", c) for i, c in enumerate(data)]
     dt = _time_axis(x)
-    return [make(i, f"column {i + 2}", c, dt_ns=dt, x=None if dt else x) for i, c in enumerate(data[1:])]
+    return [
+        make(i, f"column {i + 2}", c, dt_ns=dt, x=None if dt else x) for i, c in enumerate(data[1:])
+    ]
 
 
 def is_paris_info(path: str | pathlib.Path) -> bool:
@@ -144,8 +179,11 @@ def read_paris_info(path: str | pathlib.Path) -> tuple[str, dict]:
             blocks.setdefault(block, {}).setdefault(key, value)
 
     def channels(colour):
-        found = [(int(m.group(1)), int(float(v))) for k, v in items.items()
-                 if (m := re.fullmatch(rf"{colour} ch#\.\[(\d+)\]", k))]
+        found = [
+            (int(m.group(1)), int(float(v)))
+            for k, v in items.items()
+            if (m := re.fullmatch(rf"{colour} ch#\.\[(\d+)\]", k))
+        ]
         return [c for _i, c in sorted(found)]
 
     def number(text, default):
@@ -158,20 +196,29 @@ def read_paris_info(path: str | pathlib.Path) -> tuple[str, dict]:
     l2 = number(items.get("Japan. corr. factors.[1]"), 0.0)
     g_channels = [int(number(items.get(f"G-factor channels.[{i}]"), 0)) for i in (0, 1)]
     detectors = {}
-    for colour, name, g_block in (("green", dn.DONOR, "green"), ("red", dn.ACCEPTOR, "red"),
-                                  ("yellow", dn.ACCEPTOR_DIRECT, "red")):
+    for colour, name, g_block in (
+        ("green", dn.DONOR, "green"),
+        ("red", dn.ACCEPTOR, "red"),
+        ("yellow", dn.ACCEPTOR_DIRECT, "red"),
+    ):
         chs = channels(colour)
         if chs:
-            detectors[name] = {"chs": chs, "micro_time_ranges": [],
-                               "g_factor": number(blocks.get(g_block, {}).get("G-factor"), 1.0),
-                               "l1": l1, "l2": l2}
+            detectors[name] = {
+                "chs": chs,
+                "micro_time_ranges": [],
+                "g_factor": number(blocks.get(g_block, {}).get("G-factor"), 1.0),
+                "l1": l1,
+                "l2": l2,
+            }
             if any(g_channels):
                 detectors[name]["g_factor_channels"] = g_channels
     if not detectors:
         raise ValueError(f"{path.name}: no 'green/red/yellow ch#' entries; not a Paris info file")
-    reading = {"micro_time_resolution": number(items.get("TAC cal."), 0.0),
-               "macro_time_resolution": number(items.get("Macro Time cal."), 0.0),
-               "micro_time_binning": 1}
+    reading = {
+        "micro_time_resolution": number(items.get("TAC cal."), 0.0),
+        "macro_time_resolution": number(items.get("Macro Time cal."), 0.0),
+        "micro_time_binning": 1,
+    }
     return path.stem, {"detectors": detectors, "windows": {}, "tttr_reading": reading}
 
 
@@ -183,8 +230,14 @@ def _channels(m: dict) -> list[dict]:
     return []
 
 
-def import_curves(slices: list[Slice], mapping: list[dict | None], setup_name: str, setup: dict,
-                  samples: dict[str, str], dx: float | None = None) -> CurveSet:
+def import_curves(
+    slices: list[Slice],
+    mapping: list[dict | None],
+    setup_name: str,
+    setup: dict,
+    samples: dict[str, str],
+    dx: float | None = None,
+) -> CurveSet:
     """A curve set of *slices*; ``mapping[i]`` says what slice ``i`` is -- ``kind`` (default
     ``tcspc_decay``), ``sample``, ``role``, its setup ``channels`` (or one ``detector`` +
     ``routing_channel``), optional ``window`` and ``description`` -- or is ``None`` to leave it out.
@@ -215,12 +268,25 @@ def import_curves(slices: list[Slice], mapping: list[dict | None], setup_name: s
         channels = _channels(m)
         if s.polarization and len(channels) == 1:
             channels[0]["polarization"] = s.polarization
-        curves.append(Curve(
-            s.counts, str(m.get("kind") or "tcspc_decay"), str(m["sample"]), str(m["role"]),
-            x=s.x, dx=float(step) if step else None,
-            channels=channels, window=str(m.get("window") or ""), description=dict(m.get("description") or {}),
-            source={"file": pathlib.Path(s.file).name, "sha256": s.sha256, "layout": s.layout, "slice": s.index},
-        ))
+        curves.append(
+            Curve(
+                s.counts,
+                str(m.get("kind") or "tcspc_decay"),
+                str(m["sample"]),
+                str(m["role"]),
+                x=s.x,
+                dx=float(step) if step else None,
+                channels=channels,
+                window=str(m.get("window") or ""),
+                description=dict(m.get("description") or {}),
+                source={
+                    "file": pathlib.Path(s.file).name,
+                    "sha256": s.sha256,
+                    "layout": s.layout,
+                    "slice": s.index,
+                },
+            )
+        )
     if problems:
         raise CurveSetError("; ".join(problems))
     out = CurveSet(setup_name, setup, dict(samples), curves)

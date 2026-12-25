@@ -124,8 +124,16 @@ def expected_emission(dye, detector):
     return qy * QE * float(np.sum(emission * _channels(x)[detector]) / np.sum(emission))
 
 
-DEFAULT_TYPES = ["light_source", "sample", "splitter", "filter", "detector", "filter", "detector",
-                 "forster_radius"]
+DEFAULT_TYPES = [
+    "light_source",
+    "sample",
+    "splitter",
+    "filter",
+    "detector",
+    "filter",
+    "detector",
+    "forster_radius",
+]
 
 
 # -- numbers: the simulation against the planted spectra --------------------------------------------------- #
@@ -141,19 +149,28 @@ def test_the_simulation_reproduces_the_planted_spectra(app, catalogue):
     assert excitation["rows"] == list(LASERS) and excitation["columns"] == list(DYES)
     for i, laser in enumerate(LASERS):
         for j, dye in enumerate(DYES):
-            assert excitation["values"][i][j] == pytest.approx(expected_excitation(laser, dye), rel=1e-9)
+            assert excitation["values"][i][j] == pytest.approx(
+                expected_excitation(laser, dye), rel=1e-9
+            )
 
     emission = matrices["emission"]
-    assert emission["rows"] == list(DYES) and emission["columns"] == ["Green Channel", "Red Channel"]
+    assert emission["rows"] == list(DYES) and emission["columns"] == [
+        "Green Channel",
+        "Red Channel",
+    ]
     for i, dye in enumerate(DYES):
         for j, detector in enumerate(emission["columns"]):
-            assert emission["values"][i][j] == pytest.approx(expected_emission(dye, detector), rel=1e-6)
+            assert emission["values"][i][j] == pytest.approx(
+                expected_emission(dye, detector), rel=1e-6
+            )
 
     # what a detector sees is the excitation times the emission probability of that channel
     detected = matrices["detected"]
     assert detected["rows"] == [f"{laser} | {dye}" for laser in LASERS for dye in DYES]
-    signals = {(s["laser"], s["detector"], s["dye"]): s["intensity"]
-               for s in app.controller.result["detector_signals"]}
+    signals = {
+        (s["laser"], s["detector"], s["dye"]): s["intensity"]
+        for s in app.controller.result["detector_signals"]
+    }
     for i, row in enumerate(detected["rows"]):
         laser, dye = row.split(" | ")
         for j, detector in enumerate(detected["columns"]):
@@ -164,8 +181,14 @@ def test_the_simulation_reproduces_the_planted_spectra(app, catalogue):
             assert detected["values"][i][j] == pytest.approx(expected, rel=1e-6)
             assert signals[(laser, detector, dye)] == pytest.approx(expected, rel=1e-6)
     # each dye lands in its own channel; the leak into the other one is orders of magnitude below
-    assert signals[("488 nm", "Green Channel", "Atto 488")] > 1e5 * signals[("488 nm", "Red Channel", "Atto 488")]
-    assert signals[("640 nm", "Red Channel", "Atto 647N")] > 1e9 * signals[("640 nm", "Green Channel", "Atto 647N")]
+    assert (
+        signals[("488 nm", "Green Channel", "Atto 488")]
+        > 1e5 * signals[("488 nm", "Red Channel", "Atto 488")]
+    )
+    assert (
+        signals[("640 nm", "Red Channel", "Atto 647N")]
+        > 1e9 * signals[("640 nm", "Green Channel", "Atto 647N")]
+    )
 
 
 def test_the_result_tables_show_the_simulated_numbers(app, catalogue):

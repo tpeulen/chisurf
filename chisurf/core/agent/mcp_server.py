@@ -169,11 +169,10 @@ class McpServer:
 
         uri = str(params.get("uri", ""))
         if uri not in self.RESOURCES:
-            raise ToolError(
-                f"unknown resource {uri!r}; served: {sorted(self.RESOURCES)}"
-            )
-        return {"contents": [{"uri": uri, "mimeType": "text/markdown", "text": _resource_text(uri)}]}
-
+            raise ToolError(f"unknown resource {uri!r}; served: {sorted(self.RESOURCES)}")
+        return {
+            "contents": [{"uri": uri, "mimeType": "text/markdown", "text": _resource_text(uri)}]
+        }
 
     def _tool_list(self) -> list[dict[str, Any]]:
         return [

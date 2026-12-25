@@ -83,9 +83,7 @@ class LaserInventory:
         try:
             return self._installed[int(wavelength_nm)]
         except KeyError:
-            raise NotInstalled(
-                f"{wavelength_nm} nm is not verified installed"
-            ) from None
+            raise NotInstalled(f"{wavelength_nm} nm is not verified installed") from None
 
     def select(self, wavelength_nm: int) -> int:
         """The wizard's selection: refused unless the head is verified installed."""
@@ -97,14 +95,14 @@ class LaserInventory:
         return int(wavelength_nm)
 
     # -- the user's verification acts
-    def verify_installed(self, wavelength_nm: int, *, evidence: str, note: str = "") -> InstallationRecord:
+    def verify_installed(
+        self, wavelength_nm: int, *, evidence: str, note: str = ""
+    ) -> InstallationRecord:
         nm = int(wavelength_nm)
         if nm not in AVAILABLE_LASERS_NM:
             raise ValueError(f"{nm} nm is not one of the available lasers {AVAILABLE_LASERS_NM}")
         if not str(evidence).strip():
-            raise ValueError(
-                "verification needs the hardware-configuration readback as evidence"
-            )
+            raise ValueError("verification needs the hardware-configuration readback as evidence")
         rec = InstallationRecord(
             wavelength_nm=nm, evidence=str(evidence), verified_at=_now_iso(), note=note
         )
@@ -116,9 +114,7 @@ class LaserInventory:
         if nm not in self._installed:
             raise NotInstalled(f"{nm} nm is not installed")
         del self._installed[nm]
-        self.exchange_log.append(
-            {"wavelength_nm": nm, "note": note, "at": _now_iso()}
-        )
+        self.exchange_log.append({"wavelength_nm": nm, "note": note, "at": _now_iso()})
 
     # -- persistence (the wizard's host owns the file)
     def save(self, path: str | Path) -> None:

@@ -24,9 +24,7 @@ def cli() -> None:
 )
 @click.option("--output-dir", "-o", default="", help="Output directory.")
 @click.option("--channels-p", default="0", help="VV routing channels (comma-separated).")
-@click.option(
-    "--channels-s", default="2", help="VH routing channels (comma-separated)."
-)
+@click.option("--channels-s", default="2", help="VH routing channels (comma-separated).")
 @click.option("--mt-start", default=0, type=int, help="Micro-time start bin.")
 @click.option("--mt-stop", default=256, type=int, help="Micro-time stop bin.")
 @click.option("--mt-binning", default=1, type=int, help="Micro-time binning factor.")

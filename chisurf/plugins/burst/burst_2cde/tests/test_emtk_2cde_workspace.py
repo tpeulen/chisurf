@@ -52,7 +52,9 @@ def test_a_burst_run_picked_in_the_input_section_runs_and_registers_its_table(
         # the 2CDE table is an analysis of the run in its container: listed as the run's child (the
         # workspace nests every analysis under what it was computed from), and read with the run
         # by ndX's reader
-        children = [d for d in dataset_objects() if getattr(d, "result_of", "") == run.unique_identifier]
+        children = [
+            d for d in dataset_objects() if getattr(d, "result_of", "") == run.unique_identifier
+        ]
         assert [str(d.address).rpartition("/")[2] for d in children] == ["2cde fret"], children
         from chisurf.plugins.burst.burst_2cde.core.computation import COLUMN_FRET_2CDE
         from test.gui.burst_workspace import run_columns
@@ -76,13 +78,20 @@ def test_old_result_is_flagged_and_new_result_records_stream_version(tmp_path):
         name = burst_table_name(measurement, run_name)
         parent = measurement._f.find(name)
         measurement.put_table(
-            "old 2cde", {"FRET-2CDE": [1.0]}, artifact_kind="burst_table",
-            operation_type="burst_2cde", row_grain="burst", parameters={"variant": "fret"},
+            "old 2cde",
+            {"FRET-2CDE": [1.0]},
+            artifact_kind="burst_table",
+            operation_type="burst_2cde",
+            row_grain="burst",
+            parameters={"variant": "fret"},
             derived_from=parent,
         )
         measurement.put_table(
-            "new 2cde", {"ALEX-2CDE": [1.0]}, artifact_kind="burst_table",
-            operation_type="burst_2cde", row_grain="burst",
+            "new 2cde",
+            {"ALEX-2CDE": [1.0]},
+            artifact_kind="burst_table",
+            operation_type="burst_2cde",
+            row_grain="burst",
             parameters={"variant": "alex", "stream_algorithm_version": STREAM_ALGORITHM_VERSION},
             derived_from=parent,
         )

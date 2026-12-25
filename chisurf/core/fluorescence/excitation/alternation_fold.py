@@ -158,8 +158,9 @@ class AlternationFold:
         return cls(period, tuple((int(offset) + k * length) % period for k in range(n_slots)))
 
     @classmethod
-    def from_windows(cls, period: int, windows: Iterable[Sequence[int]],
-                     n_lasers: int = 2) -> AlternationFold:
+    def from_windows(
+        cls, period: int, windows: Iterable[Sequence[int]], n_lasers: int = 2
+    ) -> AlternationFold:
         """Slots placed so every inclusive excitation window lies inside one.
 
         Overlapping windows merge (one laser is listed once per detector). With as many equal
@@ -221,8 +222,10 @@ class AlternationFold:
                 return tttrlib.AlternationFold(self.period, list(self.slot_starts))
             flat = [v % self.period for a, b in self.windows for v in (a, b)]
             native = tttrlib.AlternationFold.from_windows(self.period, flat)
-            same = (list(native.get_slot_starts()) == list(self.slot_starts)
-                    and int(native.get_common_window_length()) == self._common)
+            same = (
+                list(native.get_slot_starts()) == list(self.slot_starts)
+                and int(native.get_common_window_length()) == self._common
+            )
             return native if same else None
         except (ImportError, AttributeError, TypeError, RuntimeError, ValueError):
             return None
@@ -251,8 +254,12 @@ class AlternationFold:
             raise ValueError("micro time exceeds the alternation period: not an alternation phase")
         native = self.native_fold()
         if native is not None and hasattr(native, "fold_with_phases"):
-            return np.asarray(native.fold_with_phases(
-                np.ascontiguousarray(t, np.uint64), np.ascontiguousarray(phi, np.uint16)), np.int64)
+            return np.asarray(
+                native.fold_with_phases(
+                    np.ascontiguousarray(t, np.uint64), np.ascontiguousarray(phi, np.uint16)
+                ),
+                np.int64,
+            )
         return self._fold_numpy(t, phi)
 
     def _fold_numpy(self, t, phi) -> np.ndarray:
@@ -300,12 +307,15 @@ class AlternationFold:
 
     def provenance(self) -> dict:
         """What the folded clock was, for a result's provenance record."""
-        return {"fold_alternation": True, "alternation_period": self.period,
-                "alternation_slot_starts": list(self.slot_starts),
-                "alternation_slot_length": self.slot_length,
-                "alternation_windows": [list(w) for w in self.windows],
-                "alternation_common_window": self.common_window_length,
-                "alternation_tick_scale": self.tick_scale}
+        return {
+            "fold_alternation": True,
+            "alternation_period": self.period,
+            "alternation_slot_starts": list(self.slot_starts),
+            "alternation_slot_length": self.slot_length,
+            "alternation_windows": [list(w) for w in self.windows],
+            "alternation_common_window": self.common_window_length,
+            "alternation_tick_scale": self.tick_scale,
+        }
 
 
 def fold_provenance(fold: AlternationFold | None, requested: bool = True) -> dict:
@@ -316,8 +326,11 @@ def fold_provenance(fold: AlternationFold | None, requested: bool = True) -> dic
     """
     if fold is not None:
         return {**fold.provenance(), "fold_alternation_requested": bool(requested)}
-    return {"fold_alternation": False, "fold_alternation_requested": bool(requested),
-            "alternation_tick_scale": 1.0}
+    return {
+        "fold_alternation": False,
+        "fold_alternation_requested": bool(requested),
+        "alternation_tick_scale": 1.0,
+    }
 
 
 def alternation_period_of(tttr) -> int:
@@ -408,7 +421,8 @@ def alternation_fold_for(
             logging.getLogger(__name__).warning(
                 "this µs-ALEX container was converted before the header carried the alternation "
                 "period (micro-time resolution >= macro-time resolution); the alternation is NOT "
-                "folded out -- re-convert it with the ALEX Creator / ALEX Suite")
+                "folded out -- re-convert it with the ALEX Creator / ALEX Suite"
+            )
     if p < 2:
         return None
     w = [(int(a), int(b)) for a, b in (windows or []) if (int(a), int(b)) != _UNGATED]

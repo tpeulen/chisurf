@@ -40,25 +40,48 @@ def test_the_streams_follow_the_variant():
 def _run(folder, **settings):
     from chisurf.plugins.burst.burst_2cde.backend.services import compute_2cde_handler
 
-    out = compute_2cde_handler(analysis_folder=str(folder), write_output=False,
-                               settings={"file_type": "PTU", **settings})
+    out = compute_2cde_handler(
+        analysis_folder=str(folder), write_output=False, settings={"file_type": "PTU", **settings}
+    )
     assert out.get("ok", True) is not False, out
     return (out.get("result") or out)["warnings"]
 
 
 def test_ranges_of_another_instrument_warn(folder):
-    lines = _run(folder, donor_channels=[0], donor_micro_time_ranges=[WRONG_DONOR],
-                 acceptor_channels=[1], acceptor_micro_time_ranges=[FULL])
+    lines = _run(
+        folder,
+        donor_channels=[0],
+        donor_micro_time_ranges=[WRONG_DONOR],
+        acceptor_channels=[1],
+        acceptor_micro_time_ranges=[FULL],
+    )
     assert len(lines) == 1 and "do not match the data" in lines[0], lines
 
 
 def test_ranges_that_hold_the_pulses_say_nothing(folder):
-    assert _run(folder, donor_channels=[0], donor_micro_time_ranges=[FULL],
-                acceptor_channels=[1], acceptor_micro_time_ranges=[FULL]) == []
-    assert _run(folder, variant="alex", donor_channels=[0, 1], donor_micro_time_ranges=[PROMPT],
-                acceptor_channels=[1], acceptor_micro_time_ranges=[PROMPT],
-                acceptor_excitation_channels=[1],
-                acceptor_excitation_micro_time_ranges=[DELAYED]) == []
+    assert (
+        _run(
+            folder,
+            donor_channels=[0],
+            donor_micro_time_ranges=[FULL],
+            acceptor_channels=[1],
+            acceptor_micro_time_ranges=[FULL],
+        )
+        == []
+    )
+    assert (
+        _run(
+            folder,
+            variant="alex",
+            donor_channels=[0, 1],
+            donor_micro_time_ranges=[PROMPT],
+            acceptor_channels=[1],
+            acceptor_micro_time_ranges=[PROMPT],
+            acceptor_excitation_channels=[1],
+            acceptor_excitation_micro_time_ranges=[DELAYED],
+        )
+        == []
+    )
 
 
 def test_the_cli_prints_the_warning(folder):
@@ -66,9 +89,20 @@ def test_the_cli_prints_the_warning(folder):
 
     from chisurf.plugins.burst.burst_2cde.cli.main import cli
 
-    args = ["compute", str(folder), "--file-type", "PTU", "--donor-channels", "0",
-            "--acceptor-channels", "1", "--donor-mtr-start", str(WRONG_DONOR[0]),
-            "--donor-mtr-end", str(WRONG_DONOR[1])]
+    args = [
+        "compute",
+        str(folder),
+        "--file-type",
+        "PTU",
+        "--donor-channels",
+        "0",
+        "--acceptor-channels",
+        "1",
+        "--donor-mtr-start",
+        str(WRONG_DONOR[0]),
+        "--donor-mtr-end",
+        str(WRONG_DONOR[1]),
+    ]
     result = CliRunner().invoke(cli, args)
     assert result.exit_code == 0, result.output
     assert "warning: Detector gates do not match the data" in result.output

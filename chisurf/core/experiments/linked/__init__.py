@@ -63,7 +63,9 @@ class LinkedDataReader(ExperimentReader):
         super().__init__(*args, **kwargs)
         self.filename = str(filename or "")
 
-    def make_dataset(self, address: str, link: dict | None = None) -> chisurf.core.data.LinkedDataset:
+    def make_dataset(
+        self, address: str, link: dict | None = None
+    ) -> chisurf.core.data.LinkedDataset:
         """The linked dataset of *address* (*link*: its link record when already hashed)."""
         return chisurf.core.data.LinkedDataset(str(address), data_kind=self.data_kind, link=link)
 
@@ -90,7 +92,9 @@ class PhotonStreamReader(LinkedDataReader):
 
     data_kind = "photons"
 
-    def make_dataset(self, address: str, link: dict | None = None) -> chisurf.core.data.LinkedDataset:
+    def make_dataset(
+        self, address: str, link: dict | None = None
+    ) -> chisurf.core.data.LinkedDataset:
         return chisurf.core.data.PhotonStreamDataset.from_address(str(address), link=link)
 
 
@@ -112,7 +116,9 @@ class ImageStackReader(LinkedDataReader):
 
     data_kind = "image"
 
-    def make_dataset(self, address: str, link: dict | None = None) -> chisurf.core.data.LinkedDataset:
+    def make_dataset(
+        self, address: str, link: dict | None = None
+    ) -> chisurf.core.data.LinkedDataset:
         return chisurf.core.data.ImageDataset.from_address(str(address), link=link)
 
 
@@ -149,4 +155,3 @@ def reader_for_kind(kind: str) -> LinkedDataReader | None:
         if isinstance(reader, LinkedDataReader) and reader.data_kind == kind:
             return reader
     return None
-

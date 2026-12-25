@@ -67,7 +67,9 @@ def test_fitted_ahead_then_attached_is_the_run_read_and_fitted(inputs, tmp_path)
     assert len(got) == len(want) > 0
     for a, b in zip(want, got):
         assert list(a) == list(b)
-        assert all(_same(a[k], b[k]) for k in a), {k: (a[k], b[k]) for k in a if not _same(a[k], b[k])}
+        assert all(_same(a[k], b[k]) for k in a), {
+            k: (a[k], b[k]) for k in a if not _same(a[k], b[k])
+        }
     assert ahead.measurement_files() == from_run.measurement_files()
     assert ahead.export_results()
 
@@ -88,8 +90,9 @@ def test_ahead_does_not_attach_duplicate_measurement_names(inputs, tmp_path):  #
     second = tmp_path / "two" / "sample.ptu"
     session = engine.MleSession()
     session.take_ahead({str(first): table, str(second): table}, key="search")
-    assert not session.attach_run([tmp_path / "one" / "sample.pto" / "run",
-                                   tmp_path / "two" / "sample.pto" / "run"])
+    assert not session.attach_run(
+        [tmp_path / "one" / "sample.pto" / "run", tmp_path / "two" / "sample.pto" / "run"]
+    )
     assert session.ahead_key == "search"
 
 
@@ -113,16 +116,24 @@ def test_export_refuses_partial_file_or_detector_results_before_writing(monkeypa
 
     session = engine.MleSession()
     session.df_bursts = {"_measurement_path": np.array(["first", "first", "second"])}
-    session.batch_files_snapshot = {"first": Path("/tmp/first.pto/run"),
-                                    "second": Path("/tmp/second.pto/run")}
-    session.batch_settings_snapshot = {"G|G": dataclasses.asdict(engine.MleSettings()),
-                                       "R|G": dataclasses.asdict(engine.MleSettings())}
+    session.batch_files_snapshot = {
+        "first": Path("/tmp/first.pto/run"),
+        "second": Path("/tmp/second.pto/run"),
+    }
+    session.batch_settings_snapshot = {
+        "G|G": dataclasses.asdict(engine.MleSettings()),
+        "R|G": dataclasses.asdict(engine.MleSettings()),
+    }
     session.burst_results = [
         {"First File": "first", "Detector": detector}
-        for detector in ("G|G", "R|G") for _ in range(2)
+        for detector in ("G|G", "R|G")
+        for _ in range(2)
     ] + [{"First File": "second", "Detector": "G|G"}]
-    monkeypatch.setattr(engine, "write_container_tables", lambda *_args, **_kwargs:
-                        pytest.fail("an incomplete batch must not write any tables"))
+    monkeypatch.setattr(
+        engine,
+        "write_container_tables",
+        lambda *_args, **_kwargs: pytest.fail("an incomplete batch must not write any tables"),
+    )
     with pytest.raises(ValueError, match="Incomplete burst lifetime results"):
         session.export_results()
 
@@ -192,6 +203,7 @@ def test_the_app_fits_ahead_and_writes_after_next(inputs):  # noqa: F811
     session.settings.micro_time_stop = reference.settings.micro_time_stop
     written = []
     real = engine.MleSession.export_results
+
     def export(self, tick=None):
         paths = real(self, tick)  # raises when no row names a loaded run
         written.append(len(paths))
@@ -210,7 +222,10 @@ def test_the_app_fits_ahead_and_writes_after_next(inputs):  # noqa: F811
         import copy as _copy
 
         snapshot = _copy.copy(app.model)
-        assert snapshot.burst_results is held and snapshot.session.burst_results is app.model.session.burst_results
+        assert (
+            snapshot.burst_results is held
+            and snapshot.session.burst_results is app.model.session.burst_results
+        )
         app.model.release_snapshot()
         assert app.attach_ahead([run])
         _run_jobs(app)
@@ -258,7 +273,7 @@ def test_prepared_decay_is_visible_while_ahead_fitting_runs(inputs, monkeypatch)
         while not entered.is_set() and time.monotonic() < deadline:
             app.job.poll()
             app._fit_if_waiting()
-            time.sleep(.01)
+            time.sleep(0.01)
         assert entered.is_set()
         assert app.job.busy and app.model.session.decay is not None
         assert not app.busy_overlay
@@ -292,7 +307,9 @@ def test_ahead_fit_is_discarded_if_reference_g_changes_before_attach(monkeypatch
     current = {"detectors": {"G|G": {"g_factor": 1.436}}}
     references = {"reference": {"G|G": ["rh110.ptu"]}}
     try:
-        app.take_ahead({"measurement.ptu": object()}, "search", old, ["measurement.ptu"], references)
+        app.take_ahead(
+            {"measurement.ptu": object()}, "search", old, ["measurement.ptu"], references
+        )
         app.attach_ahead(["measurement.pto/run"], current, ["measurement.ptu"], references)
         assert [method for method, _ in queued] == ["take_ahead", "fit_ahead", "take_bursts"]
         assert app._ahead_dropped.is_set()

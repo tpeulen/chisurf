@@ -111,8 +111,9 @@ def label(text, col=None, dim=False, colour=None, last=False):
     x, y = im.get_cursor_screen_pos()
     tw, th = im.calc_text_size(text)[:2]
     fh = im.get_frame_height()
-    im.get_window_draw_list().add_text((x, y + max(0.0, (fh - th) / 2.0)),
-                                       colour or (DIM_COL if dim else TEXT_COL), text)
+    im.get_window_draw_list().add_text(
+        (x, y + max(0.0, (fh - th) / 2.0)), colour or (DIM_COL if dim else TEXT_COL), text
+    )
     im.dummy(tw, fh)
     if last:
         return
@@ -155,8 +156,9 @@ def log_slider(key, value, lo, hi, width, text, allow_zero=False):
         pos = math.log10(max(lo, min(hi, max(1, int(value)))))
     im.set_next_item_width(width)
     # emtk formats the display with fmt % value: embed the text, swallow the value
-    changed, e = im.slider_float("##" + key, pos, zero_e if allow_zero else lo_e, hi_e,
-                                 text.replace("%", "%%") + "%.0s")
+    changed, e = im.slider_float(
+        "##" + key, pos, zero_e if allow_zero else lo_e, hi_e, text.replace("%", "%%") + "%.0s"
+    )
     if not changed:
         return False, value
     if allow_zero and e < lo_e - 0.15:
@@ -166,7 +168,9 @@ def log_slider(key, value, lo, hi, width, text, allow_zero=False):
     return new != value, new
 
 
-def labelled_slider(label_text, key, value, lo, hi, width=240, allow_zero=False, fmt=None, col=None):
+def labelled_slider(
+    label_text, key, value, lo, hi, width=240, allow_zero=False, fmt=None, col=None
+):
     label(label_text, col)
     text = "off" if allow_zero and value <= 0 else (fmt or fmt_us)(value)
     return log_slider(key, value, lo, hi, width, text, allow_zero)
@@ -186,8 +190,9 @@ class NumField:
     def __init__(self):
         self.buf = {}  # key -> [text, last committed value]
 
-    def __call__(self, key, label_text, value, lo, hi, width=110.0, kind=int, fmt="%g", live=True,
-                 col=None):
+    def __call__(
+        self, key, label_text, value, lo, hi, width=110.0, kind=int, fmt="%g", live=True, col=None
+    ):
         label(label_text, col)
         entry = self.buf.get(key)
         if entry is None or entry[1] != value:
@@ -275,8 +280,8 @@ def probe(port, timeout=0.6):
 class DeviceWorker:
     """Owns the instrument; runs calls off the GUI thread."""
 
-    POLL_S = 0.5        # the whole status: ~10 round trips over USB
-    FAST_POLL_S = 0.1   # what changes while a sequence plays: 2 round trips
+    POLL_S = 0.5  # the whole status: ~10 round trips over USB
+    FAST_POLL_S = 0.1  # what changes while a sequence plays: 2 round trips
     RECONNECT_S = 3.0  # how often to look for a board that was unplugged
 
     def __init__(self, debug=False):
@@ -291,7 +296,7 @@ class DeviceWorker:
         self.found: dict = {}  # port -> idn
         self.pause_poll = False  # the computer player owns the link: no status queries
         self.monitor_present = None  # None: not asked yet
-        self.connected_to = ""    # what connect() was last called with
+        self.connected_to = ""  # what connect() was last called with
         self.reconnect_to = None  # a port that vanished, to look for again
         self.on_reconnected = None
         self._next_try = 0.0
@@ -391,8 +396,10 @@ class DeviceWorker:
         except Exception as e:  # show it, keep running
             self.error = "%s: %s" % (label or "device", e)
             if "Invalid argument" in str(e) or "Device not configured" in str(e):
-                self.error += ("  -- the macOS CH340 USB driver is stuck: run "
-                               "scripts/usb_reset_ch340.py or re-plug the cable")
+                self.error += (
+                    "  -- the macOS CH340 USB driver is stuck: run "
+                    "scripts/usb_reset_ch340.py or re-plug the cable"
+                )
             print("[cmc-light] ERROR in %s: %s" % (label or "device job", e), flush=True)
             traceback.print_exc(file=sys.stdout)
             sys.stdout.flush()
@@ -457,7 +464,9 @@ class DeviceWorker:
     def scan(self):
         found = {}
         in_use = getattr(getattr(self.src, "t", None), "serial", None)
-        in_use = getattr(in_use, "port", None) or getattr(getattr(getattr(self.src, "t", None), "inner", None), "serial", None)
+        in_use = getattr(in_use, "port", None) or getattr(
+            getattr(getattr(self.src, "t", None), "inner", None), "serial", None
+        )
         in_use = in_use if isinstance(in_use, str) else getattr(in_use, "port", None)
         for port in list_ports():
             if port == in_use and self.src is not None:
@@ -474,7 +483,7 @@ class DeviceWorker:
         if target == SIMULATOR:
             src = LaserSource.simulated(debug=self.debug)
         elif target.startswith("tcp://"):
-            host, _, port = target[len("tcp://"):].partition(":")
+            host, _, port = target[len("tcp://") :].partition(":")
             src = LaserSource.open_tcp(host, int(port or 5025), debug=self.debug)
         else:
             src = LaserSource.open(target, debug=self.debug)
@@ -487,8 +496,12 @@ class DeviceWorker:
 class LaserGui:
     """All GUI state; ``draw()`` is one immediate-mode frame."""
 
-    def __init__(self, worker: DeviceWorker | None = None, autoconnect: str | None = None,
-                 scan_ports: bool | None = None):
+    def __init__(
+        self,
+        worker: DeviceWorker | None = None,
+        autoconnect: str | None = None,
+        scan_ports: bool | None = None,
+    ):
         self.worker = worker or DeviceWorker()
         self.targets = [SIMULATOR]
         self.target = 0
@@ -506,26 +519,36 @@ class LaserGui:
         self.power = [100.0] * n  # percent
         self.pwm_period = 1000
         self.min_pulse = 20
-        self.power_mode = "cycles"  # sequences: "cycles" = whole windows lit (no gaps), "pwm" = PWM inside
+        self.power_mode = (
+            "cycles"  # sequences: "cycles" = whole windows lit (no gaps), "pwm" = PWM inside
+        )
         self.mode = 0  # 0 computer-driven (CW), 1 programmed sequence (SEQ)
         # preset parameters: the presets only write the Sequence table (the one sequence)
         self.on_us = 1000
         self.gap_us = 100
         self.window_us = [1000] * n  # per-laser on-window for the no-gap preset
         # custom steps: [duration, [on per laser..., sync]] - the last column is the sync output
-        self.custom = [[1000, [True, False, False, False]], [1000, [False, True, False, False]],
-                       [1000, [False, False, True, False]]]
+        self.custom = [
+            [1000, [True, False, False, False]],
+            [1000, [False, True, False, False]],
+            [1000, [False, False, True, False]],
+        ]
         self.custom_text = ""
         from cmc_light.spreadsheet import StepSheet
 
-        self.sheet = StepSheet(self.custom_rows, lambda rows: setattr(self, "custom", rows),
-                               self.lanes, hex_rgb, seqcore.MAX_STEPS)
+        self.sheet = StepSheet(
+            self.custom_rows,
+            lambda rows: setattr(self, "custom", rows),
+            self.lanes,
+            hex_rgb,
+            seqcore.MAX_STEPS,
+        )
         self.resume = None  # what the OFF button switched off, for ON
         self.monitor_per_laser = {}  # laser index -> lux measured with the others off
         self.monitor_note = {}
         self.monitor_busy = ""
-        self.diode_cal = {}      # str(laser index) -> {"w_per_au":…, "points":[[au, W],…]}
-        self.dcal = None         # the calibration wizard while it is open
+        self.diode_cal = {}  # str(laser index) -> {"w_per_au":…, "points":[[au, W],…]}
+        self.dcal = None  # the calibration wizard while it is open
         self.show_diode_cal = False
         self._mcu_started_at = None  # when this GUI last started an MCU sequence (None: stopped)
         self.show_table = True
@@ -537,10 +560,10 @@ class LaserGui:
         self.pwm_warning = ""
         self.steps_path = None
         self._mode_pending = 0
-        self.stopped = False     # OFF was pressed: nothing is sent until ON
-        self._sync_sig = None    # what the table last looked like
-        self._sync_sent = None   # what the instrument was last given
-        self._sync_at = None     # when the table stopped changing
+        self.stopped = False  # OFF was pressed: nothing is sent until ON
+        self._sync_sig = None  # what the table last looked like
+        self._sync_sent = None  # what the instrument was last given
+        self._sync_at = None  # when the table stopped changing
         self._enable_pushed_at = 0.0
         self._mode_done_at = 0.0
         # dialogs (drawn by emtk over the panel)
@@ -576,6 +599,7 @@ class LaserGui:
             if current in self.targets:
                 self.target = self.targets.index(current)
             self.scanned = True
+
         self.worker.submit(job, "scan")
 
     def target_label(self, t):
@@ -587,33 +611,53 @@ class LaserGui:
 
     def _autoconnect(self):
         """Scan the serial ports; connect the first cmc-light found, else the simulator."""
+
         def job():
             self.worker.scan()
             found = sorted(p for p, idn in self.worker.found.items() if idn.startswith("CMC,LIGHT"))
-            if not found:  # a port can be busy for a moment (a previous session closing): retry once
+            if (
+                not found
+            ):  # a port can be busy for a moment (a previous session closing): retry once
                 time.sleep(1.0)
                 self.worker.scan()
-                found = sorted(p for p, idn in self.worker.found.items() if idn.startswith("CMC,LIGHT"))
-            others = [p for p in list_ports() if p not in found and not self.worker.found.get(p, "").startswith("CMC,SENSE")]
+                found = sorted(
+                    p for p, idn in self.worker.found.items() if idn.startswith("CMC,LIGHT")
+                )
+            others = [
+                p
+                for p in list_ports()
+                if p not in found and not self.worker.found.get(p, "").startswith("CMC,SENSE")
+            ]
             self.targets = [SIMULATOR] + found + others
             self.scanned = True
             target = found[0] if found else SIMULATOR
             if not found:
                 print("[cmc-light] no cmc-light instrument on USB: using the simulator", flush=True)
-                self.message = "no instrument found on USB: simulator (Scan + Connect when plugged in)"
+                self.message = (
+                    "no instrument found on USB: simulator (Scan + Connect when plugged in)"
+                )
             self.worker.on_reconnected = self._on_connected(target)
             self.worker.connect(target, self._on_connected(target))
-            if self.on_scanned is not None:  # e.g. the light sensor picks its port from the same scan
+            if (
+                self.on_scanned is not None
+            ):  # e.g. the light sensor picks its port from the same scan
                 self.on_scanned(dict(self.worker.found))
+
         self.worker.submit(job, "scan + connect")
 
     def _connect(self, target):
         self.worker.on_reconnected = self._on_connected(target)  # same set-up after a re-plug
-        self.worker.submit(lambda: self.worker.connect(target, self._on_connected(target)), "connect")
+        self.worker.submit(
+            lambda: self.worker.connect(target, self._on_connected(target)), "connect"
+        )
 
     def _on_connected(self, target):
         def connected(src):
-            if target not in self.targets and not target.startswith("tcp://") and target != SIMULATOR:
+            if (
+                target not in self.targets
+                and not target.startswith("tcp://")
+                and target != SIMULATOR
+            ):
                 self.targets.append(target)
             if target in self.targets:
                 self.target = self.targets.index(target)
@@ -627,6 +671,7 @@ class LaserGui:
             src.set_power_mode("CYCLes" if self.power_mode == "cycles" else "PWM")
             self.mode = 1 if src.source() == "SEQ" else 0
             self.resync()  # this instrument has not been given the table yet
+
         return connected
 
     def lanes(self):
@@ -691,7 +736,9 @@ class LaserGui:
         if kind == "gapless" and self.power_mode != "cycles":
             self.set_power_mode("cycles")  # gapless means no dark time inside windows
         self.message = "%s preset written to the Sequence table (%d steps)" % (
-            "ALEX" if kind == "alex" else "gapless", len(self.custom))
+            "ALEX" if kind == "alex" else "gapless",
+            len(self.custom),
+        )
 
     def cycles(self):
         """Cycles for the requested run time (0 = endless)."""
@@ -715,9 +762,14 @@ class LaserGui:
             mode="SEQ" if self.mode else "CW",
             alex=dict(on_us=int(self.on_us), gap_us=int(self.gap_us)),
             no_gaps_window_us=[int(v) for v in self.window_us],
-            custom_steps=[dict(duration_us=int(d), lasers=[k + 1 for k, on in enumerate(m[:len(self.channels)]) if on],
-                               sync=bool(len(m) > len(self.channels) and m[len(self.channels)]))
-                          for d, m in self.custom],
+            custom_steps=[
+                dict(
+                    duration_us=int(d),
+                    lasers=[k + 1 for k, on in enumerate(m[: len(self.channels)]) if on],
+                    sync=bool(len(m) > len(self.channels) and m[len(self.channels)]),
+                )
+                for d, m in self.custom
+            ],
             run_time_s=float(self.run_s),
             diode_cal={k: dict(v) for k, v in self.diode_cal.items()},
             tcp_host=self.tcp_host,
@@ -748,7 +800,9 @@ class LaserGui:
             values = list(values or [])
             return [values[k] if k < len(values) else default for k in range(n)]
 
-        self.power = [min(100.0, max(0.0, float(v))) for v in per_channel(d.get("power_percent"), 100.0)]
+        self.power = [
+            min(100.0, max(0.0, float(v))) for v in per_channel(d.get("power_percent"), 100.0)
+        ]
         self.pwm_period = int(d.get("pwm_period_us", self.pwm_period))
         self.min_pulse = int(d.get("min_pulse_us", self.min_pulse))
         if d.get("power_mode") in seqcore.POWER_MODES:
@@ -760,14 +814,24 @@ class LaserGui:
         self.window_us = [int(v) for v in per_channel(d.get("no_gaps_window_us"), 1000)]
         steps = d.get("custom_steps")
         if steps:
-            self.custom = [[int(s["duration_us"]), [(k + 1) in s.get("lasers", []) for k in range(n)]
-                            + [bool(s.get("sync", False))]] for s in steps][: seqcore.MAX_STEPS]
+            self.custom = [
+                [
+                    int(s["duration_us"]),
+                    [(k + 1) in s.get("lasers", []) for k in range(n)]
+                    + [bool(s.get("sync", False))],
+                ]
+                for s in steps
+            ][: seqcore.MAX_STEPS]
         elif d.get("preset") in ("alex", "no_gaps"):  # files from before the table was the sequence
             self.apply_preset("alex" if d["preset"] == "alex" else "gapless")
         self.run_s = float(d.get("run_time_s", 0.0))
-        self.diode_cal = {str(k): dict(w_per_au=float(v.get("w_per_au", 0.0)),
-                                       points=[[float(a), float(b)] for a, b in v.get("points", [])])
-                          for k, v in (d.get("diode_cal") or {}).items()}
+        self.diode_cal = {
+            str(k): dict(
+                w_per_au=float(v.get("w_per_au", 0.0)),
+                points=[[float(a), float(b)] for a, b in v.get("points", [])],
+            )
+            for k, v in (d.get("diode_cal") or {}).items()
+        }
         for k, mw in (d.get("monitor_mw_per_lux") or {}).items():  # settings from before the wizard
             self.diode_cal.setdefault(str(k), dict(w_per_au=float(mw) * 1e-3, points=[]))
         self.tcp_host = d.get("tcp_host", self.tcp_host)
@@ -799,7 +863,7 @@ class LaserGui:
     def push_enable(self, k):
         self._enable_pushed_at = time.monotonic()
         if self.enabled[k]:
-            self.resume = None   # switched on by hand: OFF/ON starts over
+            self.resume = None  # switched on by hand: OFF/ON starts over
             self.stopped = False  # and the table plays again
 
         def job():
@@ -807,6 +871,7 @@ class LaserGui:
             if self.src:
                 self.src.set_emission(k + 1, self.enabled[k])
             self._enable_sent()
+
         self.worker.set_latest(("en", k), job)
 
     def check_playable(self, pwm_period=None, min_pulse=None, powers=None):
@@ -818,8 +883,9 @@ class LaserGui:
         steps = self.steps()  # the table is what plays, whatever the instrument is doing
         gpios = list(range(4, 4 + n))  # any distinct pins: timing does not depend on them
         try:
-            seqcore.compile_program(steps, gpios, list(self.enabled), pw, per, mn,
-                                    power_mode=self.power_mode)
+            seqcore.compile_program(
+                steps, gpios, list(self.enabled), pw, per, mn, power_mode=self.power_mode
+            )
         except ValueError as e:
             return str(e)
         return ""
@@ -837,6 +903,7 @@ class LaserGui:
                 self.src.set_pwm_period(per)
                 self.src.set_min_pulse(mn)
                 self.src.set_power_mode(pmode)
+
         self.worker.set_latest("pwm", job)
 
     def set_power_mode(self, key):
@@ -860,14 +927,20 @@ class LaserGui:
             finally:
                 self._mode_pending -= 1
                 self._mode_done_at = time.monotonic()
+
         self.worker.submit(job, "mode")
 
     SETTLE_S = 0.15  # a change has to stand this long before it is sent (drags, typing)
 
     def mcu_signature(self):
         """Everything the instrument needs to play the table. When this changes, upload."""
-        return (tuple(self.steps()), self.cycles(), self.power_mode,
-                int(self.pwm_period), int(self.min_pulse))
+        return (
+            tuple(self.steps()),
+            self.cycles(),
+            self.power_mode,
+            int(self.pwm_period),
+            int(self.min_pulse),
+        )
 
     def sync_sequence(self, force=False):
         """Keep the MCU playing what the table says, without anyone pressing anything.
@@ -913,8 +986,11 @@ class LaserGui:
             self.message = "no laser is ticked 'on' in Laser power: the sequence would emit nothing"
         if send_enables:
             with self.worker.lock:  # the start job sends the enables; drop queued single ones
-                self.worker.latest = {key: fn for key, fn in self.worker.latest.items()
-                                      if not (isinstance(key, tuple) and key[0] == "en")}
+                self.worker.latest = {
+                    key: fn
+                    for key, fn in self.worker.latest.items()
+                    if not (isinstance(key, tuple) and key[0] == "en")
+                }
             self._enable_pushed_at = time.monotonic()
 
         def job():
@@ -929,6 +1005,7 @@ class LaserGui:
             src.set_cycles(cycles)
             src.set_sync_width(0)  # the sync output comes from the table's sync column only
             src.start()
+
         self.worker.submit(job, "start")
 
     def show_on_button(self):
@@ -953,7 +1030,8 @@ class LaserGui:
             self.push_enable(k)
         self.message = "restored: %s on%s" % (
             ", ".join(c["name"] for c, on in zip(self.channels, self.enabled) if on) or "no laser",
-            "" if not resume["playing"] else ", sequence restarted")
+            "" if not resume["playing"] else ", sequence restarted",
+        )
 
     def mcu_playing(self):
         """The MCU plays a sequence: as polled, or just started here (the poll may still be old)."""
@@ -972,13 +1050,17 @@ class LaserGui:
         self.enabled = [False] * len(self.channels)
         self._enable_pushed_at = time.monotonic()
         with self.worker.lock:  # drop queued "on" commands so they cannot run after the stop
-            self.worker.latest = {key: fn for key, fn in self.worker.latest.items()
-                                  if not (isinstance(key, tuple) and key[0] == "en")}
+            self.worker.latest = {
+                key: fn
+                for key, fn in self.worker.latest.items()
+                if not (isinstance(key, tuple) and key[0] == "en")
+            }
 
         def job():
             if self.src:
                 self.src.all_off()
             self._enable_sent()
+
         self.worker.submit(job, "all off")
 
     # -- frame ------------------------------------------------------------- #
@@ -1005,7 +1087,9 @@ class LaserGui:
         self._mode_status()
         if self.worker.busy:
             im.same_line()
-            label("(%s...)" % self.worker.busy, dim=True, last=not (self.worker.error or self.message))
+            label(
+                "(%s...)" % self.worker.busy, dim=True, last=not (self.worker.error or self.message)
+            )
         if self.worker.error:
             im.same_line()
             label(self.worker.error[:160], colour=(255, 110, 110, 255), last=True)
@@ -1092,8 +1176,14 @@ class LaserGui:
         folder = os.path.dirname(self.steps_path) if self.steps_path else None
         name = os.path.basename(self.steps_path) if self.steps_path else "sequence.csv"
         # not-input: the panel's own excitation sequence (CSV), tool state, not measurement data
-        self.file_dialog = FileDialog(mode=mode, directory=folder, filename=name, ext=".csv",
-                                      what="sequence (CSV)", purpose="steps")
+        self.file_dialog = FileDialog(
+            mode=mode,
+            directory=folder,
+            filename=name,
+            ext=".csv",
+            what="sequence (CSV)",
+            purpose="steps",
+        )
 
     def save_steps_csv(self, path):
         text = steps_text.format_csv(self.steps(), self.lane_names())
@@ -1108,9 +1198,13 @@ class LaserGui:
         with open(path, newline="") as f:
             steps = steps_text.parse_csv(f.read(), self.lane_names())
         if len(steps) > seqcore.MAX_STEPS:
-            raise ValueError("%d steps, the instrument holds at most %d" % (len(steps), seqcore.MAX_STEPS))
+            raise ValueError(
+                "%d steps, the instrument holds at most %d" % (len(steps), seqcore.MAX_STEPS)
+            )
         self.custom = self.rows_from_steps(steps)
-        self.num.buf = {k: v for k, v in self.num.buf.items() if not k.startswith(("dur", "period"))}
+        self.num.buf = {
+            k: v for k, v in self.num.buf.items() if not k.startswith(("dur", "period"))
+        }
         self.steps_path = path
 
     def start_tutorial(self):
@@ -1202,8 +1296,9 @@ class LaserGui:
             im.pop_id()
         label("PWM period", col=90)
         per = self.pwm_period
-        c1, per = log_slider("pwm", per, 20, 1000000, 260,
-                             "%s  (%.3g kHz)" % (fmt_us(per), 1000.0 / per))
+        c1, per = log_slider(
+            "pwm", per, 20, 1000000, 260, "%s  (%.3g kHz)" % (fmt_us(per), 1000.0 / per)
+        )
         label("min pulse", col=90)
         mn = self.min_pulse
         c2, mn = log_slider("minp", mn, 1, 10000, 150, fmt_us(mn))
@@ -1216,21 +1311,28 @@ class LaserGui:
                 self.pwm_period, self.min_pulse = per, mn
                 self.push_pwm()
         label("low power", col=90)
-        for idx, (key, choice) in enumerate((("cycles", "whole windows (no gaps)"),
-                                              ("pwm", "PWM inside windows"))):
+        for idx, (key, choice) in enumerate(
+            (("cycles", "whole windows (no gaps)"), ("pwm", "PWM inside windows"))
+        ):
             if idx:
                 im.same_line()
-            if im.radio_button(choice + "##pmode%d" % idx, self.power_mode == key) \
-                    and self.power_mode != key:
+            if (
+                im.radio_button(choice + "##pmode%d" % idx, self.power_mode == key)
+                and self.power_mode != key
+            ):
                 self.set_power_mode(key)
         if self.pwm_warning:
             wrapped(self.pwm_warning, (255, 150, 90, 255))
         if self.power_mode == "cycles":
-            wrapped("Sequences: a laser below 100 % lights its whole windows in that fraction "
-                             "of the periods (averaged over 10-100 periods). CW always uses PWM.")
+            wrapped(
+                "Sequences: a laser below 100 % lights its whole windows in that fraction "
+                "of the periods (averaged over 10-100 periods). CW always uses PWM."
+            )
         else:
-            wrapped("Power < 100 % is pulse-width modulation of the TTL line within each "
-                             "on-window; 'achieved' is the duty after timing quantisation.")
+            wrapped(
+                "Power < 100 % is pulse-width modulation of the TTL line within each "
+                "on-window; 'achieved' is the duty after timing quantisation."
+            )
         self._monitor()
 
     def _monitor(self):
@@ -1249,9 +1351,13 @@ class LaserGui:
         total = None
         if lux is not None and len(lit) == 1:  # one laser: its own calibration applies
             total = self.diode_power(lit[0], lux)
-        label(("%s  (%.2f a.u.)" % (fmt_power(total), lux)) if total is not None else
-              ("%.2f a.u. total" % lux if lux is not None else "no reading"),
-              dim=lux is None, colour=(150, 220, 150, 255) if total is not None else None)
+        label(
+            ("%s  (%.2f a.u.)" % (fmt_power(total), lux))
+            if total is not None
+            else ("%.2f a.u. total" % lux if lux is not None else "no reading"),
+            dim=lux is None,
+            colour=(150, 220, 150, 255) if total is not None else None,
+        )
         im.same_line()
         im.begin_disabled(bool(self.worker.busy) or self.src is None)
         if im.small_button("per laser"):
@@ -1276,12 +1382,21 @@ class LaserGui:
                 watts = self.diode_power(k, value)
                 im.color_button("##md%d" % k, hex_rgb(ch["color"]), 0, (12, 12))
                 im.same_line()
-                label("%-6s %8.2f a.u.%s%s" % (
-                    ch["name"], value, "   = %s" % fmt_power(watts) if watts is not None else "",
-                    "   %s" % self.monitor_note.get(k, "")), last=True)
-        wrapped("Arbitrary units: the sensor weights light like the eye does, so a reading compares "
-                "a laser with itself, not one colour with another. **calibrate...** turns a.u. into "
-                "watts for one laser, from readings of a power meter.")
+                label(
+                    "%-6s %8.2f a.u.%s%s"
+                    % (
+                        ch["name"],
+                        value,
+                        "   = %s" % fmt_power(watts) if watts is not None else "",
+                        "   %s" % self.monitor_note.get(k, ""),
+                    ),
+                    last=True,
+                )
+        wrapped(
+            "Arbitrary units: the sensor weights light like the eye does, so a reading compares "
+            "a laser with itself, not one colour with another. **calibrate...** turns a.u. into "
+            "watts for one laser, from readings of a power meter."
+        )
 
     # -- power diode calibration ------------------------------------------------ #
     # The diode reads arbitrary units weighted like the human eye, so one laser's
@@ -1294,9 +1409,19 @@ class LaserGui:
     def diode_cal_open(self):
         self.show_diode_cal = True
         if self.dcal is None:
-            self.dcal = dict(laser=0, levels=list(self.DCAL_LEVELS), step=None, au=None,
-                             dark=0.0, points=[], entry=1.0, unit=2, status="", busy=False,
-                             before=None)
+            self.dcal = dict(
+                laser=0,
+                levels=list(self.DCAL_LEVELS),
+                step=None,
+                au=None,
+                dark=0.0,
+                points=[],
+                entry=1.0,
+                unit=2,
+                status="",
+                busy=False,
+                before=None,
+            )
 
     def diode_cal_close(self):
         if self.dcal is not None and self.dcal.get("before") is not None:
@@ -1331,9 +1456,11 @@ class LaserGui:
                 return
             n = src.n_channels
             try:
-                w["before"] = dict(on=[src.emission(i + 1) for i in range(n)],
-                                   power=[src.power(i + 1) for i in range(n)],
-                                   exclusive=src.exclusive())
+                w["before"] = dict(
+                    on=[src.emission(i + 1) for i in range(n)],
+                    power=[src.power(i + 1) for i in range(n)],
+                    exclusive=src.exclusive(),
+                )
                 src.abort()
                 src.set_source("CW")
                 src.set_exclusive(True)  # only the laser being calibrated may emit
@@ -1343,6 +1470,7 @@ class LaserGui:
                 self._dcal_apply(src, k, levels[0])
             finally:
                 w["busy"] = False
+
         self.worker.submit(job, "diode calibration")
 
     def _dcal_read(self, src, n=5):
@@ -1377,6 +1505,7 @@ class LaserGui:
                     self._dcal_apply(src, k, level)
             finally:
                 w["busy"] = False
+
         self.worker.submit(job, "diode calibration")
 
     def diode_cal_record(self):
@@ -1406,7 +1535,12 @@ class LaserGui:
             self.diode_cal[str(k)] = dict(w_per_au=factor, points=[[au, watt] for au, watt in pts])
             name = self.channels[k]["name"]
             w["status"] = "%s: %s per a.u. from %d reading%s, worst miss %.0f %%" % (
-                name, fmt_power(factor), len(pts), "" if len(pts) == 1 else "s", 100 * worst)
+                name,
+                fmt_power(factor),
+                len(pts),
+                "" if len(pts) == 1 else "s",
+                100 * worst,
+            )
             self.message = "power diode calibrated for %s: %s per a.u." % (name, fmt_power(factor))
         w.update(step=None, au=None, busy=True)
 
@@ -1415,6 +1549,7 @@ class LaserGui:
                 self._dcal_restore(self.src, w)
             finally:
                 w["busy"] = False
+
         self.worker.submit(job, "diode calibration")
 
     def diode_cal_cancel(self):
@@ -1426,6 +1561,7 @@ class LaserGui:
                 self._dcal_restore(self.src, w)
             finally:
                 w["busy"] = False
+
         self.worker.submit(job, "diode calibration")
 
     def diode_power(self, k, au):
@@ -1441,9 +1577,11 @@ class LaserGui:
             self.diode_cal_open()
             w = self.dcal
         running = w["step"] is not None
-        wrapped("Put the power meter where the laser goes, and read it there. The wizard drives "
-                "one laser at a time (the others stay off) and asks for the meter's reading at a "
-                "few powers; a.u. become watts for that laser only.")
+        wrapped(
+            "Put the power meter where the laser goes, and read it there. The wizard drives "
+            "one laser at a time (the others stay off) and asks for the meter's reading at a "
+            "few powers; a.u. become watts for that laser only."
+        )
         im.separator()
         label("laser", col=80)
         for k, ch in enumerate(self.channels):
@@ -1454,8 +1592,11 @@ class LaserGui:
             im.end_disabled()
         im.same_line()
         cal = self.diode_cal.get(str(w["laser"]))
-        label("calibrated: %s per a.u." % fmt_power(cal["w_per_au"]) if cal else "not calibrated",
-              dim=not cal, last=True)
+        label(
+            "calibrated: %s per a.u." % fmt_power(cal["w_per_au"]) if cal else "not calibrated",
+            dim=not cal,
+            last=True,
+        )
 
         if not running:
             im.begin_disabled(self.src is None or bool(w["busy"]))
@@ -1466,12 +1607,18 @@ class LaserGui:
             if cal and im.button("forget this laser##dcal"):
                 self.diode_cal.pop(str(w["laser"]), None)
             im.same_line()
-            label("%d power levels: %s %%" % (
-                len(w["levels"]), ", ".join("%g" % v for v in w["levels"])), dim=True, last=True)
+            label(
+                "%d power levels: %s %%"
+                % (len(w["levels"]), ", ".join("%g" % v for v in w["levels"])),
+                dim=True,
+                last=True,
+            )
         else:
             name = self.channels[w["laser"]]["name"]
-            im.text("step %d of %d: %s at %g %% power" % (
-                w["step"] + 1, len(w["levels"]), name, w["levels"][w["step"]]))
+            im.text(
+                "step %d of %d: %s at %g %% power"
+                % (w["step"] + 1, len(w["levels"]), name, w["levels"][w["step"]])
+            )
             if w["busy"] or w["au"] is None:
                 label("measuring the diode...", colour=(255, 190, 90, 255), last=True)
             else:
@@ -1504,6 +1651,7 @@ class LaserGui:
 
     def measure_per_laser(self):
         """Each laser's own power: the others must be dark while it is measured."""
+
         def job():
             src = self.src
             if src is None:
@@ -1533,7 +1681,8 @@ class LaserGui:
                     src.set_emission(k + 1, False)
                 self.monitor_per_laser, self.monitor_note = out, note
                 self.message = "power diode: " + ", ".join(
-                    "%s %.1f a.u." % (self.channels[k]["name"], v) for k, v in sorted(out.items()))
+                    "%s %.1f a.u." % (self.channels[k]["name"], v) for k, v in sorted(out.items())
+                )
             finally:
                 self.monitor_busy = ""
                 src.set_exclusive(was_exclusive)
@@ -1541,11 +1690,13 @@ class LaserGui:
                 self.enabled = list(before_on)
                 self._enable_pushed_at = time.monotonic()
                 self.resync()  # the table goes back to the MCU
+
         self.worker.submit(job, "power per laser")
 
     def strobe_test(self):
         """Switch the lasers on and off and see whether the diode follows: a working diode
         reads clearly more with light than without."""
+
         def job():
             src = self.src
             if src is None:
@@ -1567,14 +1718,18 @@ class LaserGui:
                 src.all_off()
                 d, l = sorted(dark)[1], sorted(lit)[1]
                 ok = l > d + max(1.0, 0.2 * max(1.0, d))
-                self.message = ("power diode %s: %.2f a.u. dark, %.2f a.u. with all lasers on"
-                                % ("works" if ok else "sees no change", d, l))
+                self.message = "power diode %s: %.2f a.u. dark, %.2f a.u. with all lasers on" % (
+                    "works" if ok else "sees no change",
+                    d,
+                    l,
+                )
             finally:
                 self.monitor_busy = ""
                 src.set_emissions({k + 1: on for k, on in enumerate(before_on)})
                 self.enabled = list(before_on)
                 self._enable_pushed_at = time.monotonic()
                 self.resync()  # the table goes back to the MCU
+
         self.worker.submit(job, "diode test")
 
     def _mode_status(self):
@@ -1582,8 +1737,7 @@ class LaserGui:
         OFF stops it, ON starts it again."""
         st = self.worker.status
         dev = st.get("source")
-        if dev in ("CW", "SEQ") and not self._mode_pending \
-                and st.get("t0", 0) > self._mode_done_at:
+        if dev in ("CW", "SEQ") and not self._mode_pending and st.get("t0", 0) > self._mode_done_at:
             self.mode = 1 if dev == "SEQ" else 0
         running = st.get("running")
         if self.stopped:
@@ -1607,17 +1761,33 @@ class LaserGui:
         if st:
             tm = st.get("timing", {})
             p = tm.get("period_us") or 1
-            label("%s  cycles %d  %.3f ms  edges %d  late max %d us" % (
-                "RUNNING" if running else "idle", st.get("cycles", 0), p / 1000.0,
-                tm.get("edges", 0), tm.get("late_max_us", 0)), dim=not running, last=True)
+            label(
+                "%s  cycles %d  %.3f ms  edges %d  late max %d us"
+                % (
+                    "RUNNING" if running else "idle",
+                    st.get("cycles", 0),
+                    p / 1000.0,
+                    tm.get("edges", 0),
+                    tm.get("late_max_us", 0),
+                ),
+                dim=not running,
+                last=True,
+            )
             if not running and not any(self.enabled):  # wrapped: it must not widen the window
-                wrapped("Nothing to play: tick a laser 'on' in Laser power.",
-                        (230, 190, 90, 255))
+                wrapped("Nothing to play: tick a laser 'on' in Laser power.", (230, 190, 90, 255))
         else:
             label("not connected", dim=True, last=True)
-        _, run_ms = labelled_slider("run time", "s_run", int(self.run_s * 1000), 100, 3_600_000,
-                                    200, allow_zero=True,
-                                    fmt=lambda v: "%g s" % (v / 1000.0), col=110)
+        _, run_ms = labelled_slider(
+            "run time",
+            "s_run",
+            int(self.run_s * 1000),
+            100,
+            3_600_000,
+            200,
+            allow_zero=True,
+            fmt=lambda v: "%g s" % (v / 1000.0),
+            col=110,
+        )
         if run_ms != int(self.run_s * 1000):
             self.run_s = run_ms / 1000.0
         im.same_line()
@@ -1626,8 +1796,10 @@ class LaserGui:
         cyc = self.cycles()
         label("endless" if cyc == 0 else "= %d cycles" % cyc, dim=True, last=True)
         im.separator()
-        wrapped("The Sequence table is the sequence (steps %s .. %s, played by the MCU). "
-                "Changing a preset below rewrites the table right away." % (fmt_us(lo), fmt_us(hi)))
+        wrapped(
+            "The Sequence table is the sequence (steps %s .. %s, played by the MCU). "
+            "Changing a preset below rewrites the table right away." % (fmt_us(lo), fmt_us(hi))
+        )
         self._step_editor(n, names)
         self._total_period_field(n)
         im.separator()
@@ -1635,8 +1807,9 @@ class LaserGui:
         c1, self.on_us = labelled_slider("on-window", "s_on", self.on_us, lo, hi, 200, col=110)
         im.same_line()
         c2, self.on_us = self.num("on", "us", self.on_us, lo, hi, 80)
-        c3, self.gap_us = labelled_slider("dark gap", "s_gap", self.gap_us, lo, hi, 200,
-                                          allow_zero=True, col=110)
+        c3, self.gap_us = labelled_slider(
+            "dark gap", "s_gap", self.gap_us, lo, hi, 200, allow_zero=True, col=110
+        )
         im.same_line()
         c4, self.gap_us = self.num("gap", "us", self.gap_us, 0, hi, 80)
         if im.button("ALEX to table") or c1 or c2 or c3 or c4:
@@ -1647,8 +1820,9 @@ class LaserGui:
         for k in range(n):
             im.color_button("##w%d" % k, hex_rgb(self.channels[k]["color"]), 0, (14, 14))
             im.same_line()
-            c1, self.window_us[k] = labelled_slider(names[k], "s_win%d" % k,
-                                                    self.window_us[k], lo, hi, 200, col=110)
+            c1, self.window_us[k] = labelled_slider(
+                names[k], "s_win%d" % k, self.window_us[k], lo, hi, 200, col=110
+            )
             im.same_line()
             c2, self.window_us[k] = self.num("win%d" % k, "us", self.window_us[k], lo, hi, 80)
             changed = changed or c1 or c2
@@ -1660,7 +1834,9 @@ class LaserGui:
         period = seqcore.period_us(self.steps())
         lo, hi = self.duration_limits()
         m = max(1, len(self.custom))
-        changed, new = labelled_slider("total period", "s_period", period, max(m, lo * m), hi, 200, col=110)
+        changed, new = labelled_slider(
+            "total period", "s_period", period, max(m, lo * m), hi, 200, col=110
+        )
         im.same_line()
         c2, new2 = self.num("period", "us (Return)", period, m, 60000000, 90, live=False)
         if c2:
@@ -1684,8 +1860,9 @@ class LaserGui:
         text_w = max(160.0, min(420.0, im.get_content_region_avail()[0] - 10.0))
         im.set_next_item_width(text_w)
         with flex(text_w - 160.0):
-            _, self.custom_text, entered = text_field("##seqtext", self.custom_text,
-                                                      "e.g. 1000 B+S; 100 -; 500 G+R; 2ms 1+3")
+            _, self.custom_text, entered = text_field(
+                "##seqtext", self.custom_text, "e.g. 1000 B+S; 100 -; 500 G+R; 2ms 1+3"
+            )
         if im.button("apply text") or entered:
             try:
                 steps = steps_text.parse(self.custom_text, names)
@@ -1758,12 +1935,22 @@ class LaserGui:
             factor = 1
             if any(dith):
                 gp = list(range(4, 4 + len(enabled)))
-                factor = seqcore.compile_program(steps, gp, list(enabled), powers, self.pwm_period,
-                                                 self.min_pulse, power_mode=pmode)["cycle_factor"]
+                factor = seqcore.compile_program(
+                    steps,
+                    gp,
+                    list(enabled),
+                    powers,
+                    self.pwm_period,
+                    self.min_pulse,
+                    power_mode=pmode,
+                )["cycle_factor"]
             _, intervals, duty = seqcore.channel_intervals(
-                steps, enabled, powers, self.pwm_period, self.min_pulse, factor, pmode)
+                steps, enabled, powers, self.pwm_period, self.min_pulse, factor, pmode
+            )
             period = seqcore.period_us(steps)
-            if factor > 1:  # dithered lasers: show their whole windows, shade = share of lit periods
+            if (
+                factor > 1
+            ):  # dithered lasers: show their whole windows, shade = share of lit periods
                 wins = preview_edit.laser_windows(steps, len(enabled))
                 intervals = [wins[k] if dith[k] else intervals[k][:] for k in range(len(enabled))]
         except Exception as e:
@@ -1771,7 +1958,9 @@ class LaserGui:
             self._pv = None
             return
         if not any(self.enabled):
-            im.text_colored((230, 190, 90, 255), "no laser is switched 'on' - nothing will be emitted")
+            im.text_colored(
+                (230, 190, 90, 255), "no laser is switched 'on' - nothing will be emitted"
+            )
         periods = 2
         lane_h, label_w = 22.0, 70.0
         x0, y0 = im.get_cursor_screen_pos()
@@ -1801,7 +1990,9 @@ class LaserGui:
                     shade = (60, 64, 76, 255) if idx % 2 == 0 else (48, 52, 62, 255)
                     if mask == 0:
                         shade = (30, 32, 38, 255)
-                    active = (drag and drag[0] == "move" and drag[1] == idx) or (hover == ("move", idx))
+                    active = (drag and drag[0] == "move" and drag[1] == idx) or (
+                        hover == ("move", idx)
+                    )
                     if active:
                         shade = (70, 110, 170, 255)
                     dl.add_rect_filled((a + 1, y + 3), (max(a + 2, b - 1), y + lane_h - 3), shade)
@@ -1809,10 +2000,16 @@ class LaserGui:
             for jdx, tb in preview_edit.boundaries(durations):
                 for p in range(periods):
                     x = xpos(p * period + tb)
-                    active = (drag and drag[0] == "edge" and drag[1] == jdx) or hover == ("edge", jdx)
+                    active = (drag and drag[0] == "edge" and drag[1] == jdx) or hover == (
+                        "edge",
+                        jdx,
+                    )
                     col = (255, 210, 90, 255) if active else (150, 160, 180, 255)
-                    dl.add_rect_filled((x - 2, y + 2), (x + 2, y + y0 - y0 + lane_h * n_lanes - 2), col) \
-                        if active else dl.add_rect_filled((x - 1, y + 2), (x + 1, y + lane_h - 2), col)
+                    dl.add_rect_filled(
+                        (x - 2, y + 2), (x + 2, y + y0 - y0 + lane_h * n_lanes - 2), col
+                    ) if active else dl.add_rect_filled(
+                        (x - 1, y + 2), (x + 1, y + lane_h - 2), col
+                    )
         for row, (k, ch) in enumerate(lanes):
             y = y0 + (row + step_lane) * lane_h
             dl.add_text((x0, y + 3), (200, 200, 200, 255), ch["name"])
@@ -1826,8 +2023,14 @@ class LaserGui:
                     active = drag and drag[0].startswith("lwin") and drag[1] == k
                     dl.add_rect_filled((a, y + 3), (max(a + 1, b), y + lane_h - 3), light)
                     if active or (hover and hover[0].startswith("lwin") and hover[1] == k):
-                        dl.add_rect((a, y + 3), (max(a + 1, b), y + lane_h - 3), (255, 210, 90, 255))
-                lit_col = col if factor == 1 or not dith[k] else hex_rgb(ch["color"], int(90 + 165 * duty[k]))
+                        dl.add_rect(
+                            (a, y + 3), (max(a + 1, b), y + lane_h - 3), (255, 210, 90, 255)
+                        )
+                lit_col = (
+                    col
+                    if factor == 1 or not dith[k]
+                    else hex_rgb(ch["color"], int(90 + 165 * duty[k]))
+                )
                 for a_us, b_us in intervals[k]:  # what is actually lit (PWM for power < 100 %)
                     if a_us >= period:
                         break
@@ -1843,29 +2046,60 @@ class LaserGui:
             for p in range(periods):
                 for a_us, b_us in lit:
                     a, b = xpos(p * period + a_us), xpos(p * period + b_us)
-                    dl.add_rect_filled((a, y + 8), (max(a + 1, b), y + lane_h - 4), (230, 230, 230, 255))
+                    dl.add_rect_filled(
+                        (a, y + 8), (max(a + 1, b), y + lane_h - 4), (230, 230, 230, 255)
+                    )
                 for a_us, b_us in step_sync:  # sync steps can be dragged like laser bars
                     a, b = xpos(p * period + a_us), xpos(p * period + b_us)
-                    active = (drag and drag[0].startswith("lwin") and drag[1] == n) or \
-                        (hover and hover[0].startswith("lwin") and hover[1] == n)
+                    active = (drag and drag[0].startswith("lwin") and drag[1] == n) or (
+                        hover and hover[0].startswith("lwin") and hover[1] == n
+                    )
                     if active:
-                        dl.add_rect((a, y + 3), (max(a + 1, b), y + lane_h - 3), (255, 210, 90, 255))
+                        dl.add_rect(
+                            (a, y + 3), (max(a + 1, b), y + lane_h - 3), (255, 210, 90, 255)
+                        )
         for p in range(periods + 1):
             x = xpos(p * period)
             dl.add_line((x, y0), (x, y0 + n_lanes * lane_h), (120, 120, 120, 255))
         with flex(width - 160.0):  # the lanes stretch with the window
             im.dummy(label_w + width, n_lanes * lane_h + 4)
         hint = "; drag a bar to move a laser (or sync), its ends to change its length; bars may overlap"
-        wrapped("%d periods of %.3f ms; achieved power: %s%s" % (
-            periods, period / 1000.0, ", ".join("%.0f %%" % (100 * d) for d in duty), hint))
+        wrapped(
+            "%d periods of %.3f ms; achieved power: %s%s"
+            % (periods, period / 1000.0, ", ".join("%.0f %%" % (100 * d) for d in duty), hint)
+        )
         if factor > 1:
-            wrapped("whole windows: %s lit in that share of every %d periods (no gaps inside a window)"
-                             % (", ".join("%s %d/%d" % (self.channels[k]["name"], round(duty[k] * factor), factor)
-                                          for k in range(len(dith)) if dith[k]), factor))
-        self._pv = dict(xs=xs, y0=y0, lane_h=lane_h, n_lanes=n_lanes, step_lane=step_lane, steps=steps,
-                        sync_lane=sync_lane,
-                        scale=scale, period=period, periods=periods, durations=durations,
-                        intervals=intervals, editable=editable, width=width) if editable else None
+            wrapped(
+                "whole windows: %s lit in that share of every %d periods (no gaps inside a window)"
+                % (
+                    ", ".join(
+                        "%s %d/%d" % (self.channels[k]["name"], round(duty[k] * factor), factor)
+                        for k in range(len(dith))
+                        if dith[k]
+                    ),
+                    factor,
+                )
+            )
+        self._pv = (
+            dict(
+                xs=xs,
+                y0=y0,
+                lane_h=lane_h,
+                n_lanes=n_lanes,
+                step_lane=step_lane,
+                steps=steps,
+                sync_lane=sync_lane,
+                scale=scale,
+                period=period,
+                periods=periods,
+                durations=durations,
+                intervals=intervals,
+                editable=editable,
+                width=width,
+            )
+            if editable
+            else None
+        )
 
     # -- dragging in the timing preview ----------------------------------------- #
     def _pv_target(self, px, py):
@@ -1906,7 +2140,9 @@ class LaserGui:
         target = self._pv_target(px, py)
         if target is None:
             return False
-        base_steps = [(d, sum(1 << k for k, b in enumerate(on) if b)) for d, on in self.custom_rows()]
+        base_steps = [
+            (d, sum(1 << k for k, b in enumerate(on) if b)) for d, on in self.custom_rows()
+        ]
         self._pv_drag = (target[0], target[1], px, [d for d, _ in self.custom], target, base_steps)
         return True
 
@@ -1926,7 +2162,9 @@ class LaserGui:
             if kind == "lwin_move":
                 wins = preview_edit.move_window(wins, target[1], target[2], dt, period, lo)
             else:
-                wins = preview_edit.resize_window(wins, target[1], target[2], target[3], dt, period, lo)
+                wins = preview_edit.resize_window(
+                    wins, target[1], target[2], target[3], dt, period, lo
+                )
             steps = preview_edit.steps_from_windows(wins, period, lo)
             self.custom = self.rows_from_steps(steps)
             return
@@ -1998,14 +2236,29 @@ class App:
             "help": MenuItem("Help", "F1"),
         }
         it = self.items
-        self.menubar = MenuBar([
-            Menu("File", [it["save"], it["load"], None, it["exit"]]),
-            Menu("View", [it["win_connection"], it["win_lasers"], it["win_sequence"],
-                          it["win_table"], it["win_preview"], None, it["win_sensor"], it["win_beam"],
-                          it["win_calibration"], it["win_corrections"],
-                          None, it["reset_layout"]]),
-            Menu("Help", [it["about"], it["tutorial"], None, it["help"]]),
-        ])
+        self.menubar = MenuBar(
+            [
+                Menu("File", [it["save"], it["load"], None, it["exit"]]),
+                Menu(
+                    "View",
+                    [
+                        it["win_connection"],
+                        it["win_lasers"],
+                        it["win_sequence"],
+                        it["win_table"],
+                        it["win_preview"],
+                        None,
+                        it["win_sensor"],
+                        it["win_beam"],
+                        it["win_calibration"],
+                        it["win_corrections"],
+                        None,
+                        it["reset_layout"],
+                    ],
+                ),
+                Menu("Help", [it["about"], it["tutorial"], None, it["help"]]),
+            ]
+        )
         self._size = (0.0, 0.0, 0.0, 0.0)
         self._built = False
         self._user_layout = False  # True once the user pressed anywhere: the layout is theirs
@@ -2023,36 +2276,183 @@ class App:
         right_w = max(360.0, w - right_x)
         avail = h - top
         add = self.wm.add
-        add(Window("connection", "Connection", 0.0, top, left_w, 130.0 - GAP, draw=p.draw_connection))
-        add(Window("lasers", "Laser power", 0.0, top + 130.0, left_w, 240.0 - GAP, draw=p.draw_lasers,
-                   min_w=380.0))
-        add(Window("preview", "Timing preview", 0.0, top + 370.0, left_w,
-                   max(160.0, avail - 370.0), draw=p.draw_preview))
+        add(
+            Window(
+                "connection", "Connection", 0.0, top, left_w, 130.0 - GAP, draw=p.draw_connection
+            )
+        )
+        add(
+            Window(
+                "lasers",
+                "Laser power",
+                0.0,
+                top + 130.0,
+                left_w,
+                240.0 - GAP,
+                draw=p.draw_lasers,
+                min_w=380.0,
+            )
+        )
+        add(
+            Window(
+                "preview",
+                "Timing preview",
+                0.0,
+                top + 370.0,
+                left_w,
+                max(160.0, avail - 370.0),
+                draw=p.draw_preview,
+            )
+        )
         seq_h = max(300.0, avail * 0.55)
-        add(Window("sequence", "Sequence programmer", right_x, top, right_w, seq_h - GAP,
-                   draw=p.draw_sequence, min_w=380.0))
-        add(Window("table", "Sequence table", right_x, top + seq_h, right_w,
-                   max(200.0, avail - seq_h), draw=p.draw_table, overlay=self._table_overlay,
-                   scroll=self._table_scroll, on_close=self._close_table, min_w=380.0))
+        add(
+            Window(
+                "sequence",
+                "Sequence programmer",
+                right_x,
+                top,
+                right_w,
+                seq_h - GAP,
+                draw=p.draw_sequence,
+                min_w=380.0,
+            )
+        )
+        add(
+            Window(
+                "table",
+                "Sequence table",
+                right_x,
+                top + seq_h,
+                right_w,
+                max(200.0, avail - seq_h),
+                draw=p.draw_table,
+                overlay=self._table_overlay,
+                scroll=self._table_scroll,
+                on_close=self._close_table,
+                min_w=380.0,
+            )
+        )
         sp = self.sensor
-        add(Window("sensor", "Light sensor", w - 560.0, top, 560.0, 380.0, draw=sp.draw_sensor, min_w=420.0))
-        add(Window("beam", "Beam profile", w - 560.0, top + 384.0, 560.0, 420.0, draw=sp.draw_beam, min_w=420.0))
-        add(Window("calibration", "Sensor setup", max(0.0, w - 620.0), top + 60.0, 560.0, 400.0,
-                   draw=sp.draw_calibration, visible=False, on_close=self._close_calibration))
-        add(Window("corrections", "Corrections", max(0.0, w - 660.0), top + 120.0, 520.0, 430.0,
-                   draw=sp.draw_corrections, visible=False, on_close=self._close_corrections))
-        add(Window("diodecal", "Power diode calibration", 60.0, top + 100.0, 540.0, 320.0,
-                   draw=p.draw_diode_cal, visible=False, on_close=self._close_diode_cal))
+        add(
+            Window(
+                "sensor",
+                "Light sensor",
+                w - 560.0,
+                top,
+                560.0,
+                380.0,
+                draw=sp.draw_sensor,
+                min_w=420.0,
+            )
+        )
+        add(
+            Window(
+                "beam",
+                "Beam profile",
+                w - 560.0,
+                top + 384.0,
+                560.0,
+                420.0,
+                draw=sp.draw_beam,
+                min_w=420.0,
+            )
+        )
+        add(
+            Window(
+                "calibration",
+                "Sensor setup",
+                max(0.0, w - 620.0),
+                top + 60.0,
+                560.0,
+                400.0,
+                draw=sp.draw_calibration,
+                visible=False,
+                on_close=self._close_calibration,
+            )
+        )
+        add(
+            Window(
+                "corrections",
+                "Corrections",
+                max(0.0, w - 660.0),
+                top + 120.0,
+                520.0,
+                430.0,
+                draw=sp.draw_corrections,
+                visible=False,
+                on_close=self._close_corrections,
+            )
+        )
+        add(
+            Window(
+                "diodecal",
+                "Power diode calibration",
+                60.0,
+                top + 100.0,
+                540.0,
+                320.0,
+                draw=p.draw_diode_cal,
+                visible=False,
+                on_close=self._close_diode_cal,
+            )
+        )
         dialog = dict(visible=False, measure=False)  # dialogs fill whatever size they get
-        add(Window("file", "File", (w - 580) / 2, top + 40.0, 580.0, 440.0,
-                   draw=p.draw_file_dialog, modal=True, on_close=self._close_file, **dialog))
-        add(Window("about", "About cmc-light", (w - 520) / 2, top + 60.0, 520.0, 280.0,
-                   draw=p.draw_about, modal=True, on_close=self._close_about, **dialog))
-        add(Window("tutorial", "Tutorial", max(0.0, w - 470.0), max(top, h - 290.0), 460.0, 270.0,
-                   draw=p.draw_tutorial, on_close=self._close_tutorial, **dialog))
-        add(Window("help", "Help", max(0.0, w - 700.0), top, 690.0, max(320.0, avail),
-                   draw=p.draw_help, overlay=self._help_overlay, scroll=self._help_scroll,
-                   on_close=self._close_help, **dialog))
+        add(
+            Window(
+                "file",
+                "File",
+                (w - 580) / 2,
+                top + 40.0,
+                580.0,
+                440.0,
+                draw=p.draw_file_dialog,
+                modal=True,
+                on_close=self._close_file,
+                **dialog,
+            )
+        )
+        add(
+            Window(
+                "about",
+                "About cmc-light",
+                (w - 520) / 2,
+                top + 60.0,
+                520.0,
+                280.0,
+                draw=p.draw_about,
+                modal=True,
+                on_close=self._close_about,
+                **dialog,
+            )
+        )
+        add(
+            Window(
+                "tutorial",
+                "Tutorial",
+                max(0.0, w - 470.0),
+                max(top, h - 290.0),
+                460.0,
+                270.0,
+                draw=p.draw_tutorial,
+                on_close=self._close_tutorial,
+                **dialog,
+            )
+        )
+        add(
+            Window(
+                "help",
+                "Help",
+                max(0.0, w - 700.0),
+                top,
+                690.0,
+                max(320.0, avail),
+                draw=p.draw_help,
+                overlay=self._help_overlay,
+                scroll=self._help_scroll,
+                on_close=self._close_help,
+                **dialog,
+            )
+        )
         for key in ("file", "about", "tutorial", "help"):
             self.wm.get(key).visible = False  # dialogs never reopen from a saved layout
         self._built = True
@@ -2073,7 +2473,9 @@ class App:
         left_w = max([win.content_w for win in left] + [w * 0.30])
         mid_w = max(win.content_w for win in middle)
         sensor_w = max([win.content_w for win in right] + [SENSOR_COLUMN_W])
-        if w >= left_w + mid_w + SENSOR_COLUMN_W + 2 * GAP:  # a fixed rule: the layout must not flip
+        if (
+            w >= left_w + mid_w + SENSOR_COLUMN_W + 2 * GAP
+        ):  # a fixed rule: the layout must not flip
             mid_w = max(mid_w, w - left_w - sensor_w - 2 * GAP)
             sensor_x = left_w + mid_w + 2 * GAP
         else:
@@ -2160,11 +2562,16 @@ class App:
     def _sync_windows(self):
         """Dialog windows follow the panel's flags; menu ticks follow visibility."""
         p, wm = self.panel, self.wm
-        for key, wanted in (("file", p.file_dialog is not None), ("about", p.show_about),
-                            ("tutorial", p.tutorial is not None), ("help", p.show_help),
-                            ("table", p.show_table), ("calibration", self.sensor.show_calibration),
-                            ("corrections", self.sensor.show_corrections),
-                            ("diodecal", p.show_diode_cal)):
+        for key, wanted in (
+            ("file", p.file_dialog is not None),
+            ("about", p.show_about),
+            ("tutorial", p.tutorial is not None),
+            ("help", p.show_help),
+            ("table", p.show_table),
+            ("calibration", self.sensor.show_calibration),
+            ("corrections", self.sensor.show_corrections),
+            ("diodecal", p.show_diode_cal),
+        ):
             win = wm.get(key)
             if wanted and not win.visible:
                 wm.show(key)
@@ -2172,8 +2579,17 @@ class App:
                 win.visible = False
         if p.file_dialog is not None:
             wm.get("file").title = p.file_dialog.title
-        for key in ("connection", "lasers", "sequence", "preview", "table", "sensor", "beam",
-                    "calibration", "corrections"):
+        for key in (
+            "connection",
+            "lasers",
+            "sequence",
+            "preview",
+            "table",
+            "sensor",
+            "beam",
+            "calibration",
+            "corrections",
+        ):
             self.items["win_" + key].checked = wm.get(key).visible
 
     # -- commands ------------------------------------------------------------- #
@@ -2219,8 +2635,9 @@ class App:
         self._sync_windows()
         self.menubar.set_viewport(x + w, y + h)
         painter.fill_rect(x, y + MENU_H, w, TOOLBAR_H, (32, 34, 42, 255))
-        with emtk.frame(painter, (x, y + MENU_H, w, TOOLBAR_H), io=self.toolbar_io,
-                        storage=self.toolbar_storage):
+        with emtk.frame(
+            painter, (x, y + MENU_H, w, TOOLBAR_H), io=self.toolbar_io, storage=self.toolbar_storage
+        ):
             im.begin("toolbar", (x, y + MENU_H, w, TOOLBAR_H), im.WindowFlags.NO_TITLE_BAR)
             modal = self.wm.modal_window() is not None
             im.begin_disabled(modal)
@@ -2358,16 +2775,24 @@ class App:
         from emtk.events import CONTROL_MODIFIER, META_MODIFIER
 
         if modifiers & (CONTROL_MODIFIER | META_MODIFIER) and (
-                text.lower() in ("s", "o", "q") or key in (83, 79, 81)):
+            text.lower() in ("s", "o", "q") or key in (83, 79, 81)
+        ):
             name = {"s": "save", "o": "load", "q": "exit"}.get(text.lower()) or {
-                83: "save", 79: "load", 81: "exit"}[key]
+                83: "save",
+                79: "load",
+                81: "exit",
+            }[key]
             self.command(name)
             return True
         if key == keys.KEY_F1:
             self.command("help")
             return True
         top = self.wm.top_window()
-        if top is not None and top.key == "table" and self.panel.sheet.key(key, qt_key_text(key, text), modifiers):
+        if (
+            top is not None
+            and top.key == "table"
+            and self.panel.sheet.key(key, qt_key_text(key, text), modifiers)
+        ):
             return True
         if top is not None and top.key == "help" and key in (keys.KEY_PAGE_UP, keys.KEY_PAGE_DOWN):
             if self.panel.help is not None:
@@ -2381,7 +2806,12 @@ class App:
             if self._menu_open():
                 self.menubar.close()
                 return True
-            if top is not None and top.closable and top.visible and top.key in ("file", "about", "tutorial", "help"):
+            if (
+                top is not None
+                and top.closable
+                and top.visible
+                and top.key in ("file", "about", "tutorial", "help")
+            ):
                 self.wm.close(top)
                 self._sync_windows()
                 return True
@@ -2409,7 +2839,9 @@ def run(autoconnect=None, debug=False):
     host.setMouseTracking(True)
     geom = app_ctl.wm.main_window or {}
     screen = app.primaryScreen().availableGeometry()
-    host.resize(int(geom.get("w", min(1700, screen.width()))), int(geom.get("h", min(950, screen.height()))))
+    host.resize(
+        int(geom.get("w", min(1700, screen.width()))), int(geom.get("h", min(950, screen.height())))
+    )
     if "x" in geom and "y" in geom:
         host.move(int(geom["x"]), int(geom["y"]))
 

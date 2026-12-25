@@ -38,8 +38,16 @@ def _old_kernels(n, dt_ns, tau_ns, rho_ns, r0=ex.R0):
     return decay + 2.0 * rotating, decay - rotating
 
 
-def _old_rl(data, kernel, *, mask=None, iterations=None, floor=0.0, observed=None,
-            max_iterations=ex.MAX_ITERATIONS):
+def _old_rl(
+    data,
+    kernel,
+    *,
+    mask=None,
+    iterations=None,
+    floor=0.0,
+    observed=None,
+    max_iterations=ex.MAX_ITERATIONS,
+):
     y = np.clip(np.asarray(data, dtype=float), 0.0, None)
     m = np.ones_like(y) if mask is None else np.asarray(mask, dtype=float)
     k = np.asarray(kernel, dtype=float)
@@ -85,8 +93,10 @@ def _dye(seed=7, tau=4.0, rho=0.2, photons=6e5, floor=200.0):
     rng = np.random.default_rng(seed)
     vv, vh = _decay_of(tau, rho=rho)
     total = vv.sum() + vh.sum()
-    return (rng.poisson(vv / total * photons + floor).astype(float),
-            rng.poisson(vh / total * photons + floor).astype(float))
+    return (
+        rng.poisson(vv / total * photons + floor).astype(float),
+        rng.poisson(vh / total * photons + floor).astype(float),
+    )
 
 
 # -- the pieces ------------------------------------------------------------------------------- #
@@ -96,7 +106,9 @@ def test_the_kernels_are_the_ones_binned_per_call(rho):
         np.testing.assert_array_equal(got, old)
     got = ex.polarised_kernels(N, DT, 4.0, rho)[0]
     got[:] = 0.0  # a caller's kernel is its own: the kept decay is not touched
-    np.testing.assert_array_equal(ex.polarised_kernels(N, DT, 4.0, rho)[0], _old_kernels(N, DT, 4.0, rho)[0])
+    np.testing.assert_array_equal(
+        ex.polarised_kernels(N, DT, 4.0, rho)[0], _old_kernels(N, DT, 4.0, rho)[0]
+    )
 
 
 @pytest.mark.parametrize("iterations", [None, 100, 37])
@@ -109,13 +121,20 @@ def test_richardson_lucy_is_bit_identical(iterations):
         floor = float(np.quantile(counts[20:600], 0.1))
         y = np.clip(counts - floor, 0.0, None) * mask
         np.testing.assert_array_equal(
-            ex.richardson_lucy(y, kernel, mask=mask, iterations=iterations, floor=floor, observed=counts),
-            _old_rl(y, kernel, mask=mask, iterations=iterations, floor=floor, observed=counts))
+            ex.richardson_lucy(
+                y, kernel, mask=mask, iterations=iterations, floor=floor, observed=counts
+            ),
+            _old_rl(y, kernel, mask=mask, iterations=iterations, floor=floor, observed=counts),
+        )
     # no mask, a kernel shorter and one longer than the data
-    np.testing.assert_array_equal(ex.richardson_lucy(vv, kv[:300], iterations=iterations),
-                                  _old_rl(vv, kv[:300], iterations=iterations))
-    np.testing.assert_array_equal(ex.richardson_lucy(vv[:500], kv, iterations=iterations),
-                                  _old_rl(vv[:500], kv, iterations=iterations))
+    np.testing.assert_array_equal(
+        ex.richardson_lucy(vv, kv[:300], iterations=iterations),
+        _old_rl(vv, kv[:300], iterations=iterations),
+    )
+    np.testing.assert_array_equal(
+        ex.richardson_lucy(vv[:500], kv, iterations=iterations),
+        _old_rl(vv[:500], kv, iterations=iterations),
+    )
 
 
 def test_rows_deconvolved_together_are_the_rows_alone():
@@ -174,9 +193,20 @@ def test_a_dye_below_the_ideal_anisotropy_is_extracted_as_trial_by_trial():
     def one(r0):
         rho = ex.reference_rotation(vv, vh, DT, 1.0, window=(10, 600), r0=r0)
         kv, kh = ex.polarised_kernels(N, DT, 1.0, rho, r0)
-        parts = [ex.reference_irf(vv, kv, window=(10, 600)), ex.reference_irf(vh, kh, window=(10, 600))]
-        fit = ex.reference_fit([vv, vh], [ex._normalised(p) for p in parts], DT, tau_ns=1.0,
-                               rho_ns=rho, r0=r0, g_factor=1.0, window=(10, 600)).chi2r
+        parts = [
+            ex.reference_irf(vv, kv, window=(10, 600)),
+            ex.reference_irf(vh, kh, window=(10, 600)),
+        ]
+        fit = ex.reference_fit(
+            [vv, vh],
+            [ex._normalised(p) for p in parts],
+            DT,
+            tau_ns=1.0,
+            rho_ns=rho,
+            r0=r0,
+            g_factor=1.0,
+            window=(10, 600),
+        ).chi2r
         return fit, r0, rho, parts
 
     trials = [one(r) for r in (ex.R0, *[s for s in ex.R0_STEPS if s < ex.R0])]

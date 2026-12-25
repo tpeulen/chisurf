@@ -28,6 +28,7 @@ from test.native_emtk.forster_spectra_fixture import (  # noqa: E402
 
 SIZE = (760, 520)
 
+
 def _expected_r0(qy: float) -> float:
     donor = DYES["Dye488"]
     acceptor = DYES["Dye594"]

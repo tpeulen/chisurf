@@ -132,7 +132,9 @@ def test_a_reference_dye_gives_the_irf_first_and_a_scatter_is_selectable(inputs,
     assert session.set_pattern_files("irf", "synthetic", [dye]) == ["synthetic"]
     source = session.irf_source["synthetic"]
     # the database's 4 ns, the tail agreeing within 5 % (else the tail's, said so)
-    assert source.startswith("Rh110_ref.ptu (Rh110, ") and ("ns listed" in source or "ns from its tail" in source)
+    assert source.startswith("Rh110_ref.ptu (Rh110, ") and (
+        "ns listed" in source or "ns from its tail" in source
+    )
     assert float(source.split("Rh110, ")[1].split(" ns")[0]) == pytest.approx(4.0, rel=0.05)
     irf = session.irf_np["synthetic"]
     half = irf.size // 2
@@ -222,8 +224,8 @@ def test_the_tail_fit_is_offered_and_recovers_the_planted_lifetime(inputs):
     # identifiable; check the predicted decay, not one arbitrary lifetime.
     start = int(outcome.x[0])
     stop = session.micro_time_range[1]
-    observed = outcome.data[:len(outcome.data) // 2][start:stop]
-    predicted = outcome.model[:len(outcome.model) // 2][start:stop]
+    observed = outcome.data[: len(outcome.data) // 2][start:stop]
+    predicted = outcome.model[: len(outcome.model) // 2][start:stop]
     assert np.mean((observed - predicted) ** 2 / np.maximum(predicted, 1)) < 3
     if not outcome.result.converged:
         assert "did not converge" in session.status
@@ -253,8 +255,8 @@ def test_tail_fit_uses_only_selected_window(monkeypatch):
     monkeypatch.setattr(session, "timing_ns", lambda *_: (dt, n * dt))
     result = session._fit_tail(data, np.array([20, 2.5]), np.array([1, 0]))
     assert result is not None
-    assert result.x[0] == lo + 1 and result.x[1] == pytest.approx(2.5, rel=.02)
-    assert np.mean((result.model[lo + 1:hi] - data[lo + 1:hi]) ** 2 / data[lo + 1:hi]) < 1
+    assert result.x[0] == lo + 1 and result.x[1] == pytest.approx(2.5, rel=0.02)
+    assert np.mean((result.model[lo + 1 : hi] - data[lo + 1 : hi]) ** 2 / data[lo + 1 : hi]) < 1
     prompt = np.zeros(n)
     prompt[8:13] = [0.1, 0.6, 1.0, 0.6, 0.1]
     session.irf_np["scalar"] = np.r_[prompt, np.zeros(n)]
@@ -471,11 +473,20 @@ def test_the_irf_from_selector_picks_a_source_and_greys_the_missing_ones(app, in
     assert m.irf_from == "auto", "a greyed source cannot be picked"
     drv.click_text("Estimate from the data")
     drv.draw(2)
-    assert m.irf_from == "estimate" and m.session.irf_source["synthetic"].startswith("the burst decay")
+    assert m.irf_from == "estimate" and m.session.irf_source["synthetic"].startswith(
+        "the burst decay"
+    )
     assert not np.array_equal(m.session.irf_np["synthetic"], before)
     assert m.fit_curves is not None
     shown = " ".join(texts(drv.draw(2)))
-    for gone in ("IRF model", "VH shift", "IRF start", "IRF stop", "VV background level", "Use the estimate"):
+    for gone in (
+        "IRF model",
+        "VH shift",
+        "IRF start",
+        "IRF stop",
+        "VV background level",
+        "Use the estimate",
+    ):
         assert gone not in shown, gone
 
 

@@ -238,7 +238,11 @@ def test_mle_h2mm_fcs_are_runs_of_their_own_derived_from_the_burst_table(
 
     rows = run_rows_for(box, operation="")
     assert len(rows) == 3 and all(r["run_name"] for r in rows), rows
-    assert sorted(r["operation"] for r in rows) == ["burst_correlation", "burst_selection", "photon_hmm"], rows
+    assert sorted(r["operation"] for r in rows) == [
+        "burst_correlation",
+        "burst_selection",
+        "photon_hmm",
+    ], rows
     with Measurement.open(box, writable=False) as m:
         assert f"{RUN}/mle G|G" in [obj.name for obj in m.artifacts()]
     with Measurement.open(box, writable=False) as m:

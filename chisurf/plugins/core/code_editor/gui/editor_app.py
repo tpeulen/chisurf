@@ -2278,7 +2278,9 @@ class CodeEditorGui:
             self._cached_skills_library = None
             self.model.open_file(new_path)
             self.skills_window.hide()
-        im.set_item_tooltip(tr("Create a new skill template in your user folder and open in editor"))
+        im.set_item_tooltip(
+            tr("Create a new skill template in your user folder and open in editor")
+        )
 
         im.same_line()
         if im.button(tr("🔄") + "##refresh_skills"):
@@ -2297,7 +2299,8 @@ class CodeEditorGui:
         for group_name, skills in groups.items():
             if query:
                 matching = [
-                    s for s in skills
+                    s
+                    for s in skills
                     if query in s.name.lower()
                     or query in s.description.lower()
                     or any(query in t.lower() for t in s.triggers)

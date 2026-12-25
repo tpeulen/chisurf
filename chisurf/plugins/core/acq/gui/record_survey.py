@@ -67,15 +67,21 @@ class SurveyMixin:
         return [("spiral", tr("Spiral out from the start")), ("serpentine", tr("Serpentine rows"))]
 
     def survey_learning_options(self) -> list:
-        return [("every", tr("Every tile (slowest)")), ("first", tr("First tile only")),
-                ("recheck", tr("First tile, re-check line triggers"))]
+        return [
+            ("every", tr("Every tile (slowest)")),
+            ("first", tr("First tile only")),
+            ("recheck", tr("First tile, re-check line triggers")),
+        ]
 
     def _set_scanner_learning(self, mode: int) -> None:
         if self.scanner is not None and hasattr(self.scanner, "learning"):
             self.scanner.learning = int(mode)
 
     def survey_centre_options(self) -> list:
-        return [("stage", tr("Where I focused (the last image)")), ("area", tr("The area's centre"))]
+        return [
+            ("stage", tr("Where I focused (the last image)")),
+            ("area", tr("The area's centre")),
+        ]
 
     @property
     def survey_custom_hidden(self) -> bool:
@@ -95,8 +101,12 @@ class SurveyMixin:
         (x0, x1), (y0, y1) = self._stage_range()
         if self.survey_area_kind == "piezo":
             return x0, y0, x1 - x0, y1 - y0
-        return (float(self.survey_x0_um), float(self.survey_y0_um), float(self.survey_w_um),
-                float(self.survey_h_um))
+        return (
+            float(self.survey_x0_um),
+            float(self.survey_y0_um),
+            float(self.survey_w_um),
+            float(self.survey_h_um),
+        )
 
     def _start_position(self, ask_stage: bool = True) -> tuple[float, float] | None:
         """Where the user focused: the centre of the last image taken (the scanner parks at the
@@ -118,15 +128,25 @@ class SurveyMixin:
     def survey_plan(self, ask_stage: bool = True) -> list:
         from chisurf.plugins.core.acq.live.survey import plan_tiles
 
-        return plan_tiles(self.survey_area(), (float(self.scan_area_x_um),
-                                               float(self.scan_area_y_um)),
-                          overlap_um=float(self.survey_overlap_um), stage=self._stage_range(),
-                          order=self.survey_order, start_um=self._start_position(ask_stage))
+        return plan_tiles(
+            self.survey_area(),
+            (float(self.scan_area_x_um), float(self.scan_area_y_um)),
+            overlap_um=float(self.survey_overlap_um),
+            stage=self._stage_range(),
+            order=self.survey_order,
+            start_um=self._start_position(ask_stage),
+        )
 
     def _preview_key_now(self) -> tuple:
-        return (self.survey_area(), float(self.scan_area_x_um), float(self.scan_area_y_um),
-                float(self.survey_overlap_um), self.survey_order, self.survey_centre,
-                self._start_position(ask_stage=False))
+        return (
+            self.survey_area(),
+            float(self.scan_area_x_um),
+            float(self.scan_area_y_um),
+            float(self.survey_overlap_um),
+            self.survey_order,
+            self.survey_centre,
+            self._start_position(ask_stage=False),
+        )
 
     def survey_preview(self) -> list:
         """The tiles the overview shows: the running survey's, else the plan of the options now
@@ -166,11 +186,18 @@ class SurveyMixin:
         self.survey_tiles = tiles
         self.survey_rows, self.survey_log, self.survey_saved = [], [], ""
         self.clear_points()
-        self._survey = {"next": 0, "phase": "next", "t0": time.monotonic(), "abort": False,
-                        "id": time.strftime("survey_%Y%m%d_%H%M%S"),
-                        "tile": None, "empty_run": 0, "origin": (self.scan_x0_um,
-                                                                 self.scan_y0_um),
-                        "container": None, "taken": []}
+        self._survey = {
+            "next": 0,
+            "phase": "next",
+            "t0": time.monotonic(),
+            "abort": False,
+            "id": time.strftime("survey_%Y%m%d_%H%M%S"),
+            "tile": None,
+            "empty_run": 0,
+            "origin": (self.scan_x0_um, self.scan_y0_um),
+            "container": None,
+            "taken": [],
+        }
         self._set_scanner_learning(LEARNING.get(str(self.survey_learning), 2))
         # once for the whole survey (a tile's run leaves them alone while a survey runs)
         self._shutters_at_start()
@@ -244,10 +271,14 @@ class SurveyMixin:
         scan = self.image_scan or self.scan_settings()
         pixel = max(scan.pixel_um)
         found, n = self.find_molecules()
-        keep, skipped = keep_picks([(x, y) for x, y, _ in found], tile,
-                                   guard_um=float(self.survey_guard_px) * pixel,
-                                   taken=sv["taken"], same_um=2.0 * pixel,
-                                   stage=self._stage_range())
+        keep, skipped = keep_picks(
+            [(x, y) for x, y, _ in found],
+            tile,
+            guard_um=float(self.survey_guard_px) * pixel,
+            taken=sv["taken"],
+            same_um=2.0 * pixel,
+            stage=self._stage_range(),
+        )
         cap = int(self.autopick_max) if int(self.autopick_max) > 0 else len(keep)
         if int(self.survey_max_molecules) > 0:
             cap = min(cap, int(self.survey_max_molecules) - len(self.survey_rows))
@@ -257,9 +288,11 @@ class SurveyMixin:
         if len(keep) < max(1, int(self.survey_min_molecules)):
             tile.state = "empty"
             sv["empty_run"] += 1
-            self._survey_note(tr("Tile {i}: {n} spot(s), {k} to measure{why}: empty, passed.")
-                              .format(i=tile.index + 1, n=n, k=len(keep),
-                                      why=f" ({why} left out)" if why else ""))
+            self._survey_note(
+                tr("Tile {i}: {n} spot(s), {k} to measure{why}: empty, passed.").format(
+                    i=tile.index + 1, n=n, k=len(keep), why=f" ({why} left out)" if why else ""
+                )
+            )
             sv["phase"] = "next"
             return
         sv["empty_run"] = 0
@@ -269,12 +302,16 @@ class SurveyMixin:
             self.add_point(x, y, "auto", bright)
         if not self.measure_points():
             tile.state, tile.note = "failed", self.points_text
-            self._survey_note(tr("Tile {i}: the points did not start: {e}").format(
-                i=tile.index + 1, e=self.points_text))
+            self._survey_note(
+                tr("Tile {i}: the points did not start: {e}").format(
+                    i=tile.index + 1, e=self.points_text
+                )
+            )
             sv["phase"] = "next"
             return
-        self._survey_note(tr("Tile {i}: measuring {k} of {n} spot(s).").format(
-            i=tile.index + 1, k=len(keep), n=n))
+        self._survey_note(
+            tr("Tile {i}: measuring {k} of {n} spot(s).").format(i=tile.index + 1, k=len(keep), n=n)
+        )
         sv["phase"] = "points"
 
     def _survey_collect(self, tile) -> None:
@@ -290,8 +327,9 @@ class SurveyMixin:
             self.survey_rows.append({"tile": tile.index, "molecule": m, "point": dict(p)})
         tile.measured = measured
         tile.state = "done"
-        self._survey_note(tr("Tile {i}: {k} molecule(s) measured.").format(
-            i=tile.index + 1, k=measured))
+        self._survey_note(
+            tr("Tile {i}: {k} molecule(s) measured.").format(i=tile.index + 1, k=measured)
+        )
         self._survey_store()
 
     def _survey_next(self) -> None:
@@ -305,8 +343,9 @@ class SurveyMixin:
             reason = tr("area done")
         elif int(self.survey_max_tiles) > 0 and done >= int(self.survey_max_tiles):
             reason = tr("{n} tiles done").format(n=done)
-        elif int(self.survey_max_molecules) > 0 and \
-                len(self.survey_rows) >= int(self.survey_max_molecules):
+        elif int(self.survey_max_molecules) > 0 and len(self.survey_rows) >= int(
+            self.survey_max_molecules
+        ):
             reason = tr("{n} molecules measured").format(n=len(self.survey_rows))
         elif float(self.survey_max_minutes) > 0 and elapsed >= 60 * float(self.survey_max_minutes):
             reason = tr("time is up")
@@ -327,13 +366,18 @@ class SurveyMixin:
                 sv["phase"] = "image"
                 return
             tile.state, tile.note = "failed", self.status_detail
-            self._survey_note(tr("Tile {i} failed: {e}").format(i=tile.index + 1,
-                                                                 e=self.status_detail))
+            self._survey_note(
+                tr("Tile {i} failed: {e}").format(i=tile.index + 1, e=self.status_detail)
+            )
         return self._survey_finish(tr("area done"))
 
     def _tile_info(self, tile) -> dict:
-        return {"survey_id": self._survey["id"], "tile": tile.index,
-                "tile_x0_um": tile.x0_um, "tile_y0_um": tile.y0_um}
+        return {
+            "survey_id": self._survey["id"],
+            "tile": tile.index,
+            "tile_x0_um": tile.x0_um,
+            "tile_y0_um": tile.y0_um,
+        }
 
     def _learned(self) -> int | None:
         """How many times the scanner has learned a pattern (libphacq pi ``learned``)."""
@@ -349,9 +393,12 @@ class SurveyMixin:
 
         info = self._tile_info(tile)
         self._point_context = dict(info)
-        self._run_tags = tile_tags(info, tiles=len(self.survey_tiles),
-                                   learning=str(self.survey_learning) if self.scanner else "",
-                                   learned_before=self._learned())
+        self._run_tags = tile_tags(
+            info,
+            tiles=len(self.survey_tiles),
+            learning=str(self.survey_learning) if self.scanner else "",
+            learned_before=self._learned(),
+        )
 
     def _record_tile(self, tile) -> None:
         """The tile's image is a dataset: record it in the survey (its container names the
@@ -361,9 +408,14 @@ class SurveyMixin:
         tile.image_uid = str(self.image_uid or "")
         tile.image_name = Path(str(self.image_ptu)).name if self.image_ptu else ""
         try:
-            write_survey_tile(self.image_ptu, tile.image_uid, self._tile_info(tile),
-                              tiles=len(self.survey_tiles), state="imaged",
-                              learned_after=self._learned())
+            write_survey_tile(
+                self.image_ptu,
+                tile.image_uid,
+                self._tile_info(tile),
+                tiles=len(self.survey_tiles),
+                state="imaged",
+                learned_after=self._learned(),
+            )
         except Exception:  # noqa: BLE001 - the header carries it anyway
             _log.exception("recording tile %s", tile.index)
 
@@ -376,13 +428,14 @@ class SurveyMixin:
             if t.state == "current":
                 t.state = "done" if t.measured else "pending"
         self._survey_store(sv)
-        self._set_scanner_learning(0)   # a single image learns as always
+        self._set_scanner_learning(0)  # a single image learns as always
         self._shutters_at_end()
         self._preview_key = self._preview_key_now()  # the overview keeps the survey's tiles
         done = sum(1 for t in self.survey_tiles if t.state in ("done", "empty"))
         elapsed = time.monotonic() - sv["t0"]
         self.survey_text = tr("Survey {why}: {t} tile(s), {m} molecule(s) in {s:.0f} s.").format(
-            why=reason, t=done, m=len(self.survey_rows), s=elapsed)
+            why=reason, t=done, m=len(self.survey_rows), s=elapsed
+        )
         self._survey_note(self.survey_text)
         self.status_text = self.survey_text
         self.status_detail = self.survey_saved or "\n".join(self.survey_log[-5:])
@@ -398,12 +451,16 @@ class SurveyMixin:
         eta = elapsed / done * (n - done) if done else float("nan")
         self.survey_fraction = done / max(1, n)
         tile = sv["tile"]
-        self.survey_text = tr(
-            "Tile {i}/{n} · {m} molecule(s) · {e} elapsed · ETA {r}").format(
-            i=(tile.index + 1) if tile is not None else 0, n=n, m=len(self.survey_rows),
-            e=_hms(elapsed), r=_hms(eta) if np.isfinite(eta) else "–")
+        self.survey_text = tr("Tile {i}/{n} · {m} molecule(s) · {e} elapsed · ETA {r}").format(
+            i=(tile.index + 1) if tile is not None else 0,
+            n=n,
+            m=len(self.survey_rows),
+            e=_hms(elapsed),
+            r=_hms(eta) if np.isfinite(eta) else "–",
+        )
         self.status_text = tr("Survey: tile {i}/{n}").format(
-            i=(tile.index + 1) if tile is not None else 0, n=n)
+            i=(tile.index + 1) if tile is not None else 0, n=n
+        )
         self.status_detail = self.survey_text
 
     # -- results -----------------------------------------------------------------------------------
@@ -425,9 +482,14 @@ class SurveyMixin:
         out = []
         for r in self.survey_rows:
             p = r.get("point") or {}
-            out.append({"point_uid": p.get("dataset_uid"),
-                        "point_name": Path(str(p.get("ptu", ""))).name,
-                        "image_uid": p.get("image_uid"), "image_name": p.get("image")})
+            out.append(
+                {
+                    "point_uid": p.get("dataset_uid"),
+                    "point_name": Path(str(p.get("ptu", ""))).name,
+                    "image_uid": p.get("image_uid"),
+                    "image_name": p.get("image"),
+                }
+            )
         return out
 
     def survey_lookups(self) -> dict:
@@ -435,8 +497,10 @@ class SurveyMixin:
         from chisurf.plugins.core.acq.live.provenance import lookup
 
         refs = self._survey_refs()
-        return {"point_datasets": lookup(refs, "point")[0],
-                "image_datasets": lookup(refs, "image")[0]}
+        return {
+            "point_datasets": lookup(refs, "point")[0],
+            "image_datasets": lookup(refs, "image")[0],
+        }
 
     def _survey_store(self, sv: dict | None = None) -> None:
         """The survey with its first tile's image (rewritten after every tile): the table of
@@ -451,31 +515,52 @@ class SurveyMixin:
             return
         source, uid = container
         area = self.survey_area()
-        parameters = {"analysis": "survey", "area_um": list(area),
-                      "tile_um": [float(self.scan_area_x_um), float(self.scan_area_y_um)],
-                      "overlap_um": float(self.survey_overlap_um), "order": self.survey_order}
+        parameters = {
+            "analysis": "survey",
+            "area_um": list(area),
+            "tile_um": [float(self.scan_area_x_um), float(self.scan_area_y_um)],
+            "overlap_um": float(self.survey_overlap_um),
+            "order": self.survey_order,
+        }
         try:
-            provenance.write_survey_tiles(source, uid, str(sv.get("id", "")), self.survey_tiles,
-                                          parameters)
+            provenance.write_survey_tiles(
+                source, uid, str(sv.get("id", "")), self.survey_tiles, parameters
+            )
             if not self.survey_rows:
                 return
             path = provenance._put(
-                str(source), uid, "survey_molecules.table", self.survey_table(),
-                artifact_kind="analysis_result", operation_type="survey", row_grain="molecule",
-                parameters={**parameters, "survey_id": str(sv.get("id", "")),
-                            **self.survey_lookups()},
-                units=provenance.MOLECULE_UNITS)
+                str(source),
+                uid,
+                "survey_molecules.table",
+                self.survey_table(),
+                artifact_kind="analysis_result",
+                operation_type="survey",
+                row_grain="molecule",
+                parameters={
+                    **parameters,
+                    "survey_id": str(sv.get("id", "")),
+                    **self.survey_lookups(),
+                },
+                units=provenance.MOLECULE_UNITS,
+            )
             self.survey_saved = tr("{n} molecule(s) stored with the first tile: {where}").format(
-                n=len(self.survey_rows), where=Path(path).name)
+                n=len(self.survey_rows), where=Path(path).name
+            )
         except Exception as exc:  # noqa: BLE001 - shown; the recordings are kept
             _log.exception("storing the survey")
             self.survey_saved = tr("Survey table not stored: {e}").format(e=exc)
 
     def survey_enabled(self, action: str) -> bool | None:
         if action == "survey_start":
-            return not self.running and self.mode == "image" and self.source_kind != "replay" \
-                and (self.source_kind != "device" or (self.device is not None
-                                                      and self.scanner is not None))
+            return (
+                not self.running
+                and self.mode == "image"
+                and self.source_kind != "replay"
+                and (
+                    self.source_kind != "device"
+                    or (self.device is not None and self.scanner is not None)
+                )
+            )
         return None
 
     def wait_survey(self, timeout: float = 600.0) -> None:
@@ -495,9 +580,13 @@ def _hms(seconds: float) -> str:
 
 def survey_tile_colour(state: str) -> tuple[int, int, int, int]:
     """The overview's fill of a tile in *state*."""
-    return {"pending": (60, 60, 66, 255), "current": (230, 160, 40, 255),
-            "done": (60, 170, 80, 255), "empty": (95, 95, 110, 255),
-            "failed": (200, 60, 60, 255)}.get(state, (60, 60, 66, 255))
+    return {
+        "pending": (60, 60, 66, 255),
+        "current": (230, 160, 40, 255),
+        "done": (60, 170, 80, 255),
+        "empty": (95, 95, 110, 255),
+        "failed": (200, 60, 60, 255),
+    }.get(state, (60, 60, 66, 255))
 
 
 def draw_survey_map(model: Any, width: float, height: float) -> None:
@@ -520,8 +609,9 @@ def draw_survey_map(model: Any, width: float, height: float) -> None:
     for t in tiles:
         a = at(t.x0_um, t.y0_um)
         b = at(t.x0_um + t.width_um, t.y0_um + t.height_um)
-        draw.add_rect_filled((a[0] + 0.5, a[1] + 0.5), (b[0] - 0.5, b[1] - 0.5),
-                             survey_tile_colour(t.state))
+        draw.add_rect_filled(
+            (a[0] + 0.5, a[1] + 0.5), (b[0] - 0.5, b[1] - 0.5), survey_tile_colour(t.state)
+        )
     if len(tiles) > 1:
         centres = [at(t.x0_um + t.width_um / 2, t.y0_um + t.height_um / 2) for t in tiles]
         for p, q in zip(centres[:-1], centres[1:]):

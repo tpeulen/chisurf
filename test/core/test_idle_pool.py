@@ -73,8 +73,15 @@ def test_workers_end_when_their_parent_dies(tmp_path):
         "    os._exit(0)\n"
     )
     env = dict(os.environ, PYTHONPATH=os.pathsep.join([os.getcwd(), *sys.path]))
-    out = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=120,
-                         env=env, cwd=os.getcwd())
+    out = subprocess.run(
+        [sys.executable, str(script)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        env=env,
+        cwd=os.getcwd(),
+    )
     worker = int(out.stdout.strip().splitlines()[-1])
-    assert _wait(lambda: not psutil.pid_exists(worker) or psutil.Process(worker).status() == "zombie"), \
-        "the worker outlived its parent"
+    assert _wait(
+        lambda: not psutil.pid_exists(worker) or psutil.Process(worker).status() == "zombie"
+    ), "the worker outlived its parent"

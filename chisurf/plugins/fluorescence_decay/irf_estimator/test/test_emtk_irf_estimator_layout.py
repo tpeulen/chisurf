@@ -93,9 +93,7 @@ def test_parameter_fields_start_in_one_caption_column_and_are_short(ui):
 
 
 def test_toolbar_buttons_do_not_overlap_and_the_estimate_button_is_in_view(ui):
-    assert_disjoint(
-        ui.app.item_rects, ["load_example", "request_save", "request_transfer"]
-    )
+    assert_disjoint(ui.app.item_rects, ["load_example", "request_save", "request_transfer"])
     assert (
         ui.app.item_rects["request_estimate"][1] + ui.app.item_rects["request_estimate"][3]
         <= ui.size[1]

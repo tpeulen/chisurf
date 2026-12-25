@@ -152,7 +152,9 @@ def test_the_state_scan_in_the_window_equals_the_direct_scan(direct, ui, files):
     assert list(m._scan.n_states) == list(ref._scan.n_states)
     np.testing.assert_allclose(m._scan.bic, ref._scan.bic)
     np.testing.assert_allclose(m._scan.aic, ref._scan.aic)
-    assert (m._scan.best_bic, m._scan.best_aic) == (ref._scan.best_bic, ref._scan.best_aic) == (3, 3)
+    assert (
+        (m._scan.best_bic, m._scan.best_aic) == (ref._scan.best_bic, ref._scan.best_aic) == (3, 3)
+    )
 
 
 def test_the_table_rows_show_what_the_html_tables_show(direct, ui, files):

@@ -50,7 +50,9 @@ def _manifest_paths(root: Path) -> list[Path]:
     found = []
     for folder, dirs, files in os.walk(root):
         dirs[:] = [
-            d for d in dirs if d not in _NOT_PLUGINS and not d.startswith(".") and "cookiecutter" not in d
+            d
+            for d in dirs
+            if d not in _NOT_PLUGINS and not d.startswith(".") and "cookiecutter" not in d
         ]
         if "manifest.json" in files:
             found.append(Path(folder) / "manifest.json")

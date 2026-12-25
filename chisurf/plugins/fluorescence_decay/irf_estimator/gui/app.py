@@ -441,7 +441,9 @@ class IRFEstimatorApp(ImApp):
         m = self.model
         wres = m.residual_series()
         axis = m.channel_axis
-        extent = (float(axis[0]), float(axis[-1])) if axis is not None and len(axis) else (0.0, 1000.0)
+        extent = (
+            (float(axis[0]), float(axis[-1])) if axis is not None and len(axis) else (0.0, 1000.0)
+        )
 
         def draw_data():
             if m.decay_data_original is None:  # nothing loaded: sensible empty axes, not 1e-4 .. 1

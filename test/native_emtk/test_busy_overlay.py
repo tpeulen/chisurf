@@ -62,8 +62,12 @@ def test_a_long_message_wraps_inside_the_card_and_the_bar_moves_down(tmp_path):
         "IRF from the scatter measurement, background from the photons outside the bursts; "
         "the decays are binned by the setup's micro-time binning."
     )
-    tool = SimpleNamespace(running=True, progress_fraction=0.4, job=SimpleNamespace(progress=message),
-                           stop=lambda: None)
+    tool = SimpleNamespace(
+        running=True,
+        progress_fraction=0.4,
+        job=SimpleNamespace(progress=message),
+        stop=lambda: None,
+    )
     overlay = BusyOverlay(delay_s=0.0)
     assert overlay.update(tool, now=1.0)
     painter = PixelPainter(800, 500)
@@ -80,15 +84,18 @@ def test_a_long_message_wraps_inside_the_card_and_the_bar_moves_down(tmp_path):
 
 
 def test_a_counted_progress_line_fills_the_bar_and_stop_is_a_centred_danger_button():
-    """"Fitting bursts ... 16011/16604" is a fraction (the bar fills instead of sliding), and
+    """ "Fitting bursts ... 16011/16604" is a fraction (the bar fills instead of sliding), and
     Stop is drawn in the danger colours with its label centred (it was left-aligned grey)."""
     from emtk.painter import ALIGN_CENTER
     from emtk.testing import RecordingPainter
 
     from chisurf.emtk.busy_overlay import _STOP, _STOP_HOVER
 
-    tool = SimpleNamespace(running=True, job=SimpleNamespace(progress="Fitting bursts ... 16011/16604"),
-                           stop=lambda: None)
+    tool = SimpleNamespace(
+        running=True,
+        job=SimpleNamespace(progress="Fitting bursts ... 16011/16604"),
+        stop=lambda: None,
+    )
     assert busy_state(tool).fraction == 16011 / 16604
     overlay = BusyOverlay(delay_s=0.0)
     overlay.update(tool, now=1.0)

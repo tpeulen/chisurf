@@ -109,7 +109,7 @@ def number_steps(panels: list[dict]) -> list[dict]:
             continue
         if main is None:
             main = int(found.group(0).strip().split(".")[0]) - 1
-        bare = name[found.end():]
+        bare = name[found.end() :]
         if panel.get("advanced") or panel.get("background"):
             sub += 1
             panel["name"] = f"{max(main, 0)}.{sub} {bare}"
@@ -734,7 +734,11 @@ class ToolHubApp(ImApp):
             im.end_disabled()
             im.same_line()
             if self.steps:
-                if im.button(tr("Stop") if self.fast_forwarding else tr(getattr(self, "fast_forward_caption", ">>"))):
+                if im.button(
+                    tr("Stop")
+                    if self.fast_forwarding
+                    else tr(getattr(self, "fast_forward_caption", ">>"))
+                ):
                     self.fast_forward()
                 self.item_rects["fast_forward"] = im.get_item_rect()
                 im.set_item_tooltip(
@@ -814,7 +818,9 @@ class ToolHubApp(ImApp):
         matching = {p["role"] for p in self.matching_panels()}
         for panel in self.panels:
             if panel.get("separator"):
-                if not self.filter and self.shown(panel):  # an Advanced group has an Advanced caption
+                if not self.filter and self.shown(
+                    panel
+                ):  # an Advanced group has an Advanced caption
                     if panel.get("name"):
                         im.text_disabled(tr(panel["name"]))
                     else:
@@ -855,7 +861,9 @@ class ToolHubApp(ImApp):
             name = tr(panel["name"]) + _marker(panel)
             if not enabled:
                 name += " " + self.disabled_reason(panel["role"])
-            if self.rail.item(name, self.selected == panel["role"], panel["role"], panel.get("icon")):
+            if self.rail.item(
+                name, self.selected == panel["role"], panel["role"], panel.get("icon")
+            ):
                 self.select(panel["role"])
             im.end_disabled()
             self.item_rects["nav." + panel["role"]] = im.get_item_rect()

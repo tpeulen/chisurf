@@ -415,8 +415,11 @@ def _detector_definition(
     entry = reading_settings(analysis.folder, source_name)
     recorded = dict(entry.get("settings") or {})
     resolved_detectors = detectors if detectors is not None else recorded.get("detectors") or {}
-    resolved_windows = (as_micro_time_windows(windows) if windows is not None
-                        else stored_micro_time_windows(recorded))
+    resolved_windows = (
+        as_micro_time_windows(windows)
+        if windows is not None
+        else stored_micro_time_windows(recorded)
+    )
     resolution = recorded.get("macro_time_resolution") or entry.get("macro_time_resolution")
     container = entry.get("container_type")
     if not resolved_detectors:
@@ -474,9 +477,7 @@ def window_warning(tttr, name: str, windows, detectors) -> str | None:
     from chisurf.core.fluorescence.excitation import windows_message, windows_preflight
 
     try:
-        message = windows_message(
-            windows_preflight(tttr, windows, detectors=dict(detectors or {}))
-        )
+        message = windows_message(windows_preflight(tttr, windows, detectors=dict(detectors or {})))
     except Exception:  # noqa: BLE001 - a check that cannot run says nothing
         logger.debug("burst fusion: window pre-flight failed for %s", name, exc_info=True)
         return None

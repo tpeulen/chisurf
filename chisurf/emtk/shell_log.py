@@ -59,6 +59,7 @@ class LogRecords(logging.Handler):
             msg = record.getMessage()
             if record.exc_info:
                 import traceback
+
                 exc_str = "".join(traceback.format_exception(*record.exc_info)).strip()
                 msg = f"{msg}\n{exc_str}" if msg else exc_str
             row = {

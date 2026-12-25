@@ -4,7 +4,9 @@ import pytest
 from chisurf.plugins.burst.burst_mle_analysis.engine import MleSession
 
 
-@pytest.mark.parametrize("channels,explicit,want", [([0], None, False), ([0, 1], None, True), ([0, 1], False, False)])
+@pytest.mark.parametrize(
+    "channels,explicit,want", [([0], None, False), ([0, 1], None, True), ([0, 1], False, False)]
+)
 def test_scalar_detection_selection_and_parameter_constraints(channels, explicit, want):
     info = {"chs": channels}
     if explicit is not None:
@@ -33,12 +35,16 @@ def test_scalar_facade_uses_one_native_channel_and_counts_once():
     from chisurf.core.fluorescence.mle.decay_mle import DecayMLE, DecayMLEModel, DecayMLESettings
 
     n = 64
-    irf = np.zeros(2 * n); irf[3] = irf[n + 3] = 1
-    settings = DecayMLESettings(dt=.1, period=6.4, irf=irf,
-                            background=np.ones(2 * n), polarization_resolved=False)
+    irf = np.zeros(2 * n)
+    irf[3] = irf[n + 3] = 1
+    settings = DecayMLESettings(
+        dt=0.1, period=6.4, irf=irf, background=np.ones(2 * n), polarization_resolved=False
+    )
     fitter = DecayMLE(settings, DecayMLEModel.FIT23)
-    data = np.zeros(2 * n); data[5] = 40; data[n + 8] = 60
-    fitter.fit(data, [2, .1, .38, 1], fixed=[1, 1, 1, 1], include_model=True)
+    data = np.zeros(2 * n)
+    data[5] = 40
+    data[n + 8] = 60
+    fitter.fit(data, [2, 0.1, 0.38, 1], fixed=[1, 1, 1, 1], include_model=True)
     assert fitter._problem.n_channels == 1
     assert np.asarray(fitter._problem.data).sum() == 100
 
@@ -50,7 +56,9 @@ def test_scalar_burst_columns_omit_anisotropy_and_parallel_perp():
         state_result_columns,
     )
 
-    cols = burst_result_columns("G|G", "fit23", ["tau", "gamma", "r0", "rho"], polarization_resolved=False)
+    cols = burst_result_columns(
+        "G|G", "fit23", ["tau", "gamma", "r0", "rho"], polarization_resolved=False
+    )
     assert "Tau (G|G)" in cols
     assert "gamma (G|G)" in cols
     assert "Ng-p-all" not in cols
@@ -63,7 +71,9 @@ def test_scalar_burst_columns_omit_anisotropy_and_parallel_perp():
     assert "BIFL scatter? (G|G)" not in cols
     assert "2I*: P+2S? (G|G)" not in cols
 
-    state_cols = state_result_columns("G|G", "fit23", ["tau", "gamma", "r0", "rho"], 2, polarization_resolved=False)
+    state_cols = state_result_columns(
+        "G|G", "fit23", ["tau", "gamma", "r0", "rho"], 2, polarization_resolved=False
+    )
     assert "Ng-p S0" not in state_cols
     assert "r0 S0 (G|G)" not in state_cols
     assert "Tau S0 (G|G)" in state_cols
@@ -86,4 +96,3 @@ def test_scalar_burst_columns_omit_anisotropy_and_parallel_perp():
     assert "BIFL scatter? (G|G)" not in rec
     assert "2I*: P+2S? (G|G)" not in rec
     assert rec["Tau (G|G)"] == pytest.approx(2.5)
-

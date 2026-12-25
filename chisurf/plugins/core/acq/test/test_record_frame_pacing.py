@@ -20,7 +20,8 @@ def test_the_window_is_paced_idle_and_while_a_run_goes_on(tmp_path, monkeypatch)
     app = RecordApp(model)
     try:
         ui = Driver(app, (1500, 950))
-        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
+        ui.app.model.load_example()
+        ui.draw(2)  # Advanced/Test only (Simple has no button)
         ui.draw(3)
         assert not app.animating()
         assert 0 < app.next_frame_in() <= ra.IDLE_FRAME_INTERVAL_S

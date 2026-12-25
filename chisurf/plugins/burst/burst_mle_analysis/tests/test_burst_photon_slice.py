@@ -39,14 +39,18 @@ def test_burst_coverage_merges_unsorted_overlapping_and_adjacent_intervals():
         burst_photon_runs,
     )
 
-    table = {"stem": np.array(["sample"] * 6 + ["other"]),
-             "First Photon": np.array([20, 2, 5, 4, 30, 29, 100]),
-             "Last Photon": np.array([22, 4, 9, 6, 30, 29, 102])}
+    table = {
+        "stem": np.array(["sample"] * 6 + ["other"]),
+        "First Photon": np.array([20, 2, 5, 4, 30, 29, 100]),
+        "Last Photon": np.array([22, 4, 9, 6, 30, 29, 102]),
+    }
     first, last = burst_photon_runs(table, "sample.bur")
     np.testing.assert_array_equal(first, [2, 20, 29])
     np.testing.assert_array_equal(last, [9, 22, 30])
-    np.testing.assert_array_equal(burst_photon_indices(table, "sample.bur", as_array=True),
-                                  list(range(2, 10)) + [20, 21, 22, 29, 30])
+    np.testing.assert_array_equal(
+        burst_photon_indices(table, "sample.bur", as_array=True),
+        list(range(2, 10)) + [20, 21, 22, 29, 30],
+    )
     assert burst_photon_indices(table, "missing.bur") == []
 
 
@@ -57,13 +61,17 @@ def test_burst_coverage_matches_dense_mask_for_random_intervals():
     for _ in range(25):
         starts = rng.integers(0, 300, size=40)
         stops = starts + rng.integers(0, 25, size=starts.size)
-        table = {"stem": np.repeat("sample", starts.size),
-                 "First Photon": starts, "Last Photon": stops}
+        table = {
+            "stem": np.repeat("sample", starts.size),
+            "First Photon": starts,
+            "Last Photon": stops,
+        }
         expected = np.zeros(int(stops.max()) + 1, dtype=bool)
         for start, stop in zip(starts, stops):
-            expected[start:stop + 1] = True
-        np.testing.assert_array_equal(burst_photon_indices(table, "sample.bur", as_array=True),
-                                      np.flatnonzero(expected))
+            expected[start : stop + 1] = True
+        np.testing.assert_array_equal(
+            burst_photon_indices(table, "sample.bur", as_array=True), np.flatnonzero(expected)
+        )
 
 
 def _cfg(min_photons=1):

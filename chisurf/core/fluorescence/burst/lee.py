@@ -19,6 +19,7 @@ milliseconds. Checked against Paris burst tables of an 8-channel HT3 MFD measure
 (m = 30, s0 = 10 ms, threshold 0.07 ms, min. 60, +/- 7): 146 bursts vs 145, 116
 with identical first/last photon, the others within a few photons at one edge.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -38,9 +39,15 @@ def lee_filter(dt: np.ndarray, m: int = 30, s0: float = 10.0) -> np.ndarray:
     return mu + var / (var + s0 * s0) * (dt - mu)
 
 
-def lee_bursts(macro_times_ms: np.ndarray, *, m: int = 30, s0: float = 10.0,
-               threshold: float = 0.1, min_photons: int = 60,
-               plus_minus: int = 7) -> np.ndarray:
+def lee_bursts(
+    macro_times_ms: np.ndarray,
+    *,
+    m: int = 30,
+    s0: float = 10.0,
+    threshold: float = 0.1,
+    min_photons: int = 60,
+    plus_minus: int = 7,
+) -> np.ndarray:
     """Burst start/stop photon indices (inclusive), shape ``(n, 2)``.
 
     ``macro_times_ms`` are the arrival times (ms) of the photons the search uses.
@@ -51,7 +58,7 @@ def lee_bursts(macro_times_ms: np.ndarray, *, m: int = 30, s0: float = 10.0,
         return np.empty((0, 2), dtype=np.int64)
     below = lee_filter(np.diff(t), m, s0) < threshold
     edges = np.flatnonzero(np.diff(np.r_[0, below.astype(np.int8), 0]))
-    starts, stops = edges[::2], edges[1::2]          # Δt run a..b-1 -> photons a..b
+    starts, stops = edges[::2], edges[1::2]  # Δt run a..b-1 -> photons a..b
     core = stops - starts + 1
     keep = core >= min_photons
     first = np.maximum(starts[keep] - plus_minus + 1, 0)
@@ -64,29 +71,45 @@ def lee_burst_mask(macro_times_ms: np.ndarray, **kw) -> np.ndarray:
     n = len(macro_times_ms)
     mask = np.zeros(n, dtype=bool)
     for a, b in lee_bursts(macro_times_ms, **kw):
-        mask[a:b + 1] = True
+        mask[a : b + 1] = True
     return mask
 
 
 def tttrlib_has_lee() -> bool:
     """Whether the installed tttrlib provides the 'lee' burst search."""
     import tttrlib
+
     try:
         return "lee" in tttrlib.TTTR.burst_search_algorithms()
     except AttributeError:
         return False
 
 
-def tttrlib_lee_mask(tttr, *, m: int = 30, s0: float = 10.0, threshold: float = 0.1,
-                     min_photons: int = 60, plus_minus: int = 7):
+def tttrlib_lee_mask(
+    tttr,
+    *,
+    m: int = 30,
+    s0: float = 10.0,
+    threshold: float = 0.1,
+    min_photons: int = 60,
+    plus_minus: int = 7,
+):
     """Photon mask of tttrlib's 'lee' search (``s0``, ``threshold`` in ms); ``None`` when
     the installed tttrlib does not provide it."""
     if not tttrlib_has_lee():
         return None
-    bursts = np.asarray(tttr.burst_search_by_name(
-        "lee", L=int(min_photons), m=int(m), threshold=float(threshold) * 1e-3,
-        s0=float(s0) * 1e-3, plus_minus=int(plus_minus)), dtype=np.int64).reshape(-1, 2)
+    bursts = np.asarray(
+        tttr.burst_search_by_name(
+            "lee",
+            L=int(min_photons),
+            m=int(m),
+            threshold=float(threshold) * 1e-3,
+            s0=float(s0) * 1e-3,
+            plus_minus=int(plus_minus),
+        ),
+        dtype=np.int64,
+    ).reshape(-1, 2)
     mask = np.zeros(len(tttr), dtype=bool)
     for a, b in bursts:
-        mask[a:b + 1] = True
+        mask[a : b + 1] = True
     return mask

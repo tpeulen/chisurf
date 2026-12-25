@@ -146,7 +146,12 @@ def test_auto_irf_background_click_equals_the_engine_and_draws_its_curves(monkey
     np.testing.assert_allclose(drawn, curves.model[curves.model > 0])
     # the fit window and the IRF range are highlighted, each once in the legend, per half
     bands = [c[1] for c in spy.calls if c[0] == "plot_shaded"]
-    assert bands == ["Fit window##Fit window0", "##Fit window1", "IRF range##IRF range0", "##IRF range1"]
+    assert bands == [
+        "Fit window##Fit window0",
+        "##Fit window1",
+        "IRF range##IRF range0",
+        "##IRF range1",
+    ]
     lines = sorted({c[1] for c in spy.calls if c[0] != "plot_shaded" and not c[1].startswith("##")})
     assert lines == ["Background (fit)", "Data (VV|VH)", "IRF", "Model (fit)", "w.res."]
     # in the strip over the decay, the weighted residuals of the fit windows: (data - model) /
@@ -207,8 +212,11 @@ def test_the_parameter_table_edits_a_start_value_and_a_fixed_flag(fitted):
     painter = drv.draw(2)
     start = drv.text_rect(painter, "Start")
     cell = [
-        t[:4] for t in painter.texts
-        if t[5] == "4" and t[0] < start[0] + start[2] + 40 and t[0] + t[2] > start[0] - 80
+        t[:4]
+        for t in painter.texts
+        if t[5] == "4"
+        and t[0] < start[0] + start[2] + 40
+        and t[0] + t[2] > start[0] - 80
         and t[1] > start[1]
     ][0]
     drv.click((cell[0], cell[1], cell[2], cell[3]), clicks=2)
@@ -287,11 +295,7 @@ def test_the_batch_rows_equal_the_engines_batch(batch):
     again = session.run_batch()
     mine = np.sort(
         np.array(
-            [
-                r["Tau (G|G)"]
-                for r in again
-                if "Tau (G|G)" in r and np.isfinite(r["Tau (G|G)"])
-            ]
+            [r["Tau (G|G)"] for r in again if "Tau (G|G)" in r and np.isfinite(r["Tau (G|G)"])]
         )
     )
     theirs = np.sort(
@@ -400,7 +404,9 @@ def test_guide_targets_are_drawn_and_the_awaited_steps_are_released_by_presses(a
             "irf_from",
         ):  # in the plot tabs / the files tab / the IRF tab (drawn when its step shows it)
             assert key in app.item_rects or key in app.form.rects, key
-    irf_step = next(i for i, step in enumerate(steps) if step.get("target", {}).get("name") == "irf_from")
+    irf_step = next(
+        i for i, step in enumerate(steps) if step.get("target", {}).get("name") == "irf_from"
+    )
     app.start_guide()
     app.tour.start(irf_step)  # the step shows the IRF tab, where the selector is
     drv.draw(3)

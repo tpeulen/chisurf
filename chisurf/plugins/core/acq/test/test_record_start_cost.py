@@ -10,8 +10,12 @@ from chisurf.plugins.core.acq.gui.record_app import RecordModel, _same_setting
 
 class StubDevice:
     def __init__(self):
-        self.held = {"sync_divider": 2, "sync_level_mv": -250.0, "sync_offset_ps": 5000.0,
-                     "binning": 0}
+        self.held = {
+            "sync_divider": 2,
+            "sync_level_mv": -250.0,
+            "sync_offset_ps": 5000.0,
+            "binning": 0,
+        }
         self.sent = []
 
     def settings(self):
@@ -28,13 +32,17 @@ class StubDevice:
 def test_start_sends_only_what_changed(tmp_path):
     model = RecordModel(output_dir=tmp_path, realtime=False)
     dev = StubDevice()
-    model.device_values = {"sync_divider": 2.0, "sync_level_mv": -250, "sync_offset_ps": 5000,
-                           "binning": 0}
+    model.device_values = {
+        "sync_divider": 2.0,
+        "sync_level_mv": -250,
+        "sync_offset_ps": 5000,
+        "binning": 0,
+    }
     model.apply_device_settings(dev, None)
-    assert dev.sent == []                                  # all held already: nothing sent
+    assert dev.sent == []  # all held already: nothing sent
     model.device_values["sync_level_mv"] = -300
     model.apply_device_settings(dev, None)
-    assert dev.sent == [{"sync_level_mv": -300}]           # only the change
+    assert dev.sent == [{"sync_level_mv": -300}]  # only the change
     assert dev.held["sync_level_mv"] == -300
 
 

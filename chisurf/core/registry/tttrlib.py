@@ -271,8 +271,14 @@ def entry_form_view_for(
     """
     if not entry.get("params_schema"):
         raise ValueError(f"{entry.get('name', '?')} publishes no parameters, so it has no form")
-    return GroupedEntryView("", str(entry.get("name", "")), values=values, on_change=on_change,
-                            entry=entry, folded=folded)
+    return GroupedEntryView(
+        "",
+        str(entry.get("name", "")),
+        values=values,
+        on_change=on_change,
+        entry=entry,
+        folded=folded,
+    )
 
 
 def _linked_property(spec: typing.Mapping) -> tuple[str, str, str] | None:

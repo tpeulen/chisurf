@@ -3,6 +3,7 @@
 The full procedure against a simulated instrument (firmware, mechanics, light path, photons) is tested in the
 rvzingle digital twin (cad/twin, rvz_twin/core/guided_study.py); here only what needs no twin.
 """
+
 from __future__ import annotations
 
 import time
@@ -23,6 +24,7 @@ SIZE = (760, 720)
 
 class FakePhotons:
     """count rates from a function of a knob position, Poisson noise; no motors"""
+
     def __init__(self, rate_of, rng=None):
         self.rate_of, self.seconds = rate_of, 0.0
         self.rng = rng or np.random.default_rng(0)
@@ -30,8 +32,14 @@ class FakePhotons:
     def read(self, dt):
         self.seconds += dt
         rates = self.rate_of()
-        ch = np.concatenate([np.full(self.rng.poisson(r * dt), i) for i, r in enumerate(rates)]).astype(int)
-        return {"channel": ch, "macro": np.sort(self.rng.integers(0, int(dt * 1e8), len(ch))), "macro_ns": 10.0}
+        ch = np.concatenate(
+            [np.full(self.rng.poisson(r * dt), i) for i, r in enumerate(rates)]
+        ).astype(int)
+        return {
+            "channel": ch,
+            "macro": np.sort(self.rng.integers(0, int(dt * 1e8), len(ch))),
+            "macro_ns": 10.0,
+        }
 
 
 class Knob:
@@ -41,7 +49,7 @@ class Knob:
 
 def test_meter_leads_a_person_to_the_top():
     knob = Knob(-0.4)
-    ph = FakePhotons(lambda: [20e3 * np.exp(-(knob.x / 0.25) ** 2) + 300, 300, 300, 300])
+    ph = FakePhotons(lambda: [20e3 * np.exp(-((knob.x / 0.25) ** 2)) + 300, 300, 300, 300])
     meter = Meter(Instrument({}, ph), ("s_short",), dwell=0.3)
     d, reads = 0.04, 0
     while reads < 80:
@@ -53,7 +61,7 @@ def test_meter_leads_a_person_to_the_top():
             d = -d
         knob.x += d
     assert m["advice"] == "STOP"
-    assert abs(knob.x) < 0.15                       # within 30 % of the width of the peak: > 70 % of the top
+    assert abs(knob.x) < 0.15  # within 30 % of the width of the peak: > 70 % of the top
 
 
 def test_meter_says_other_knob_when_nothing_changes():
@@ -79,16 +87,18 @@ class Silent(Operator):
 
 
 def test_no_signal_is_diagnosed_not_aligned():
-    ph = FakePhotons(lambda: [400, 400, 400, 400])              # dark counts only
+    ph = FakePhotons(lambda: [400, 400, 400, 400])  # dark counts only
     inst = Instrument({}, ph, {"dark_hz": 1200.0, "power_uw": 2.0}, power_monitor=lambda: 2.0)
-    rep = GuidedAlignment(inst, Silent("No"), {}).run([])        # the operator says the dye is not on
+    rep = GuidedAlignment(inst, Silent("No"), {}).run([])  # the operator says the dye is not on
     assert not rep["ok"]
     assert "no dye signal" in rep["steps"][-1]["message"]
-    rep = GuidedAlignment(inst, Silent("Yes"), {}).run([])       # it is on: the motors search (here: none)
+    rep = GuidedAlignment(inst, Silent("Yes"), {}).run(
+        []
+    )  # it is on: the motors search (here: none)
     assert not rep["ok"]
     msgs = [st["message"] for st in rep["steps"]]
     assert any("no signal found by the motors" in m for m in msgs)
-    assert rep["steps"][-1]["name"] == "restore"                  # a failed search leaves the motors as they were
+    assert rep["steps"][-1]["name"] == "restore"  # a failed search leaves the motors as they were
 
 
 def test_laser_off_is_named():
@@ -120,9 +130,13 @@ def test_panel_runs_a_procedure_with_a_question_and_a_knob(env):
         op.say("preflight: motors ready", "ok")
         seen["ask"] = op.ask("Put the dye on.", ("OK",))
         n = iter(range(1000))
-        seen["adjust"] = op.adjust(KnobTask("S1-X", "detector cube S1", ("s_short",)),
-                                   lambda: (time.sleep(0.01), {"value": 1.0, "best": 1.0,
-                                                               "percent": 100.0 - next(n) % 3, "advice": "STOP"})[1])
+        seen["adjust"] = op.adjust(
+            KnobTask("S1-X", "detector cube S1", ("s_short",)),
+            lambda: (
+                time.sleep(0.01),
+                {"value": 1.0, "best": 1.0, "percent": 100.0 - next(n) % 3, "advice": "STOP"},
+            )[1],
+        )
         op.say("verify: PASS", "ok")
         return {"ok": True, "steps": []}
 

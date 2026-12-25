@@ -106,7 +106,11 @@ def _workspace(demo_files):
     from chisurf.core.plugin.workspace_input import _api, register_result
 
     folder = demo_files["measurement"].parent
-    group = [demo_files["measurement"], folder / "sample_dsDNA_2.ptu", folder / "sample_dsDNA_3.ptu"]
+    group = [
+        demo_files["measurement"],
+        folder / "sample_dsDNA_2.ptu",
+        folder / "sample_dsDNA_3.ptu",
+    ]
     start = len(_api().list_datasets())
     for path in group:
         register_result(path, kind="photons", name=path.stem)
@@ -130,7 +134,10 @@ def _drag(app, name, row, drop=True):
 def test_rows_are_made_from_the_setup_and_follow_it(demo_files):
     app, model, holder = _app({})
     _draw(app)
-    assert [r["row"] for r in app.assignment_rows() if r["parent"] == ""] == ["measurement", "buffer"]
+    assert [r["row"] for r in app.assignment_rows() if r["parent"] == ""] == [
+        "measurement",
+        "buffer",
+    ]
     holder["setup"] = copy.deepcopy(demo.SETUP_PIE)
     model.add_paths([demo_files["red"]], "reference:R")
     model.add_paths([demo_files["irf"]])  # guessed: an IRF, the first colour
@@ -224,9 +231,29 @@ def test_the_role_table_shows_the_setup_quality_in_both_modes_and_g_is_applied(d
     app, model, _ = _app(setup, on_apply_g=apply)
     app.set_advanced(False)
     keys = [c["key"] for c in app.spec["sections"][0]["options"]["columns"]]
-    assert keys == ["name", "files", "dye", "g", "veff", "taud", "w0", "s", "cpm", "bg", "fwhm", "info"]
+    assert keys == [
+        "name",
+        "files",
+        "dye",
+        "g",
+        "veff",
+        "taud",
+        "w0",
+        "s",
+        "cpm",
+        "bg",
+        "fwhm",
+        "info",
+    ]
     assert not app.docks.is_shown("calibration")
-    model.add_paths([demo_files["reference"], demo_files["buffer"], demo_files["irf"], demo_files["measurement"]])
+    model.add_paths(
+        [
+            demo_files["reference"],
+            demo_files["buffer"],
+            demo_files["irf"],
+            demo_files["measurement"],
+        ]
+    )
     _settle(app)
     assert applied["G|G"] == pytest.approx(demo.TRUTH["g_factor"], rel=0.02)
     rows = {r["key"]: r for r in app.assignment_rows()}
@@ -245,7 +272,10 @@ def test_the_role_table_shows_the_setup_quality_in_both_modes_and_g_is_applied(d
     _settle(app)
     assert applied == {} and setup["detectors"]["G|G"]["g_factor"] == 1.05
     assert app.hand_edited_g() == ["G|G"]
-    assert next(r for r in app.assignment_rows() if r["key"] == "row:reference:G")["info"] == "hand-edited"
+    assert (
+        next(r for r in app.assignment_rows() if r["key"] == "row:reference:G")["info"]
+        == "hand-edited"
+    )
     app.set_advanced(True)
     keys = [c["key"] for c in app.spec["sections"][0]["options"]["columns"]]
     assert "size" in keys and "status" in keys
@@ -337,7 +367,12 @@ def test_the_hub_hands_measurements_on_and_keeps_the_calibration(demo_files, tmp
         data = hub.ensure_child("data")
         data.source.auto_import = False
         data.source.add_paths(
-            [demo_files["measurement"], demo_files["buffer"], demo_files["irf"], demo_files["reference"]]
+            [
+                demo_files["measurement"],
+                demo_files["buffer"],
+                demo_files["irf"],
+                demo_files["reference"],
+            ]
         )
         assert hub.context.raw_files == [Path(demo_files["measurement"]).resolve()]
         assert hub.context.samples[str(Path(demo_files["irf"]).resolve())] == "irf"
@@ -348,7 +383,9 @@ def test_the_hub_hands_measurements_on_and_keeps_the_calibration(demo_files, tmp
             data.poll_calibration()
         volume = hub.context.confocal_volume("G")
         assert volume["veff_fl"] > 0
-        assert hub.setup_model.data["confocal_volume"]["G"]["veff_fl"] == pytest.approx(volume["veff_fl"])
+        assert hub.setup_model.data["confocal_volume"]["G"]["veff_fl"] == pytest.approx(
+            volume["veff_fl"]
+        )
         g = hub.context.calibration["colours"]["G"]["g_factor"]["G|G"]["g"]
         # written into the setup as computed, in Advanced too
         assert hub.setup_model.data["detectors"]["G|G"]["g_factor"] == pytest.approx(g)
@@ -361,7 +398,9 @@ def test_the_hub_hands_measurements_on_and_keeps_the_calibration(demo_files, tmp
         hub.close()
 
 
-def test_the_calibration_report_is_complete_and_round_trips_through_the_container(demo_files, tmp_path):
+def test_the_calibration_report_is_complete_and_round_trips_through_the_container(
+    demo_files, tmp_path
+):
     from chisurf.plugins.burst.burst_analysis.calibration_report import (
         SCHEMA,
         build_report,
@@ -378,13 +417,18 @@ def test_the_calibration_report_is_complete_and_round_trips_through_the_containe
     }
     result = samples.calibrate(rows, demo.SETUP)
     context = BurstWorkflowContext(channel_settings=copy.deepcopy(demo.SETUP), samples=dict(rows))
-    report = build_report(result, rows, demo.SETUP, estimated=context.estimated(), applied_g={"G|G": 1.15})
+    report = build_report(
+        result, rows, demo.SETUP, estimated=context.estimated(), applied_g={"G|G": 1.15}
+    )
     assert report["schema"] == SCHEMA
     roles = {f["role"]: f for f in report["files"]}
     assert set(roles) == {"measurement", "buffer", "irf:G", "reference:G"}
     import hashlib
 
-    assert roles["buffer"]["sha256"] == hashlib.sha256(Path(demo_files["buffer"]).read_bytes()).hexdigest()
+    assert (
+        roles["buffer"]["sha256"]
+        == hashlib.sha256(Path(demo_files["buffer"]).read_bytes()).hexdigest()
+    )
     green = report["colours"]["G"]
     assert green["dye"]["dye"] == "Rhodamine 110" and "Kapusta" in green["D_citation"]
     fit = green["volume_fit"]

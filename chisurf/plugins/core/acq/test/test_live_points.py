@@ -62,15 +62,19 @@ class BleachingMolecule(PhotonSource):
         n = self.rng.poisson(rate * self.batch_s)
         t = np.sort(self.rng.uniform(t0, t1, n))
         macro = (self._macro0 + t / CLOCK).astype(np.uint64)
-        return PhotonBatch(macro, self.rng.integers(0, 2000, n).astype(np.uint16),
-                           self.rng.integers(0, 2, n).astype(np.int8))
+        return PhotonBatch(
+            macro,
+            self.rng.integers(0, 2000, n).astype(np.uint16),
+            self.rng.integers(0, 2, n).astype(np.int8),
+        )
 
 
 def test_the_detector_calls_the_bleaching_step():
     rng = np.random.default_rng(0)
     det = BleachDetector(background_kcps=2.0)
-    t = np.sort(np.concatenate([rng.uniform(0, 1.2, int(1.2 * 62e3)),
-                                rng.uniform(1.2, 4, int(2.8 * 2e3))]))
+    t = np.sort(
+        np.concatenate([rng.uniform(0, 1.2, int(1.2 * 62e3)), rng.uniform(1.2, 4, int(2.8 * 2e3))])
+    )
     called = None
     for lo in np.arange(0, 4, 0.1):
         chunk = t[(t >= lo) & (t < lo + 0.1)]
@@ -80,7 +84,7 @@ def test_the_detector_calls_the_bleaching_step():
     assert called is not None
     assert det.level_kcps == pytest.approx(62, rel=0.1)
     assert abs(det.bleached_at_s - 1.2) <= 0.1
-    assert called < 1.2 + det.hold_s + 0.2   # stops soon after the step, not at the end
+    assert called < 1.2 + det.hold_s + 0.2  # stops soon after the step, not at the end
 
 
 def test_no_call_while_the_molecule_shines():
@@ -111,10 +115,16 @@ def test_points_in_turn_each_until_bleached(tmp_path):
     source = BleachingMolecule(bleach_s=[0.6, 1.5, 0.9])
     stage = FakeStage()
     seen = []
-    seq = PointSequence(stage, source, _scan(points, 3000), out_dir=tmp_path, name="mol",
-                        until_bleached=True,
-                        bleach=lambda: BleachDetector(background_kcps=2.0),
-                        on_point=seen.append)
+    seq = PointSequence(
+        stage,
+        source,
+        _scan(points, 3000),
+        out_dir=tmp_path,
+        name="mol",
+        until_bleached=True,
+        bleach=lambda: BleachDetector(background_kcps=2.0),
+        on_point=seen.append,
+    )
     results = seq.run()
     assert stage.moves == points
     assert source.starts == 3 and len(results) == 3 and seen == results
@@ -129,8 +139,13 @@ def test_points_for_their_full_time_and_the_point_in_the_header(tmp_path):
     from chisurf.plugins.core.acq.live import settings_file
 
     source = BleachingMolecule(bleach_s=[0.3])
-    seq = PointSequence(FakeStage(), source, _scan([(10.0, 20.0), (11.0, 21.0)], 800),
-                        out_dir=tmp_path, name="fixed")
+    seq = PointSequence(
+        FakeStage(),
+        source,
+        _scan([(10.0, 20.0), (11.0, 21.0)], 800),
+        out_dir=tmp_path,
+        name="fixed",
+    )
     results = seq.run()
     assert [r.run.stop_reason for r in results] == ["duration reached"] * 2
     assert all(r.bleached_at_s is None for r in results)
@@ -164,8 +179,9 @@ def test_the_pi_stage_through_phacq():
         pytest.skip("this phacq has no pi driver")
     stage = PiScanner("sim:", learn_s=0.5)
     assert stage.move_to(59.375, 35.0) == pytest.approx((59.375, 35.0))
-    raster = ScanSettings(pixels_x=32, pixels_y=16, area_x_um=8, area_y_um=4, x0_um=10,
-                          y0_um=10, dwell_ms=1.0)
+    raster = ScanSettings(
+        pixels_x=32, pixels_y=16, area_x_um=8, area_y_um=4, x0_um=10, y0_um=10, dwell_ms=1.0
+    )
     assert stage.configure(raster) == []
     assert stage.device.get_parameter("lines") == 16
     assert stage.device.get_parameter("line_pitch_um") == pytest.approx(0.25)
@@ -173,5 +189,5 @@ def test_the_pi_stage_through_phacq():
     while stage.status()["running"]:
         pass
     stage.stop()
-    assert stage.position() == pytest.approx((50.0, 50.0))   # parked at the centre
+    assert stage.position() == pytest.approx((50.0, 50.0))  # parked at the centre
     stage.close()

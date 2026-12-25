@@ -48,10 +48,12 @@ def archive(tmp_path):
 def listen(phases):
     def callback(progress: Progress) -> None:
         phases.append(progress)
+
     return callback
 
 
 # -- the happy path ------------------------------------------------------------
+
 
 def test_copy_verifies_every_file_and_reports_it(tmp_path):
     session, root = make_session(tmp_path), archive(tmp_path)
@@ -59,8 +61,13 @@ def test_copy_verifies_every_file_and_reports_it(tmp_path):
     report = transfer.run()
     assert report.ok and not report.failures()
     copied = {result.rel: result for result in report.files}
-    assert set(copied) == {"CF532_1.ptu", "CF532_1.pck", "CF532_1_OFCS.pqres",
-                           "GroupMeas_1/Trace_1.ptu", "WSLogfile.sptl"}
+    assert set(copied) == {
+        "CF532_1.ptu",
+        "CF532_1.pck",
+        "CF532_1_OFCS.pqres",
+        "GroupMeas_1/Trace_1.ptu",
+        "WSLogfile.sptl",
+    }
     for result in report.files:
         assert result.status == "copied"
         assert result.destination.exists()
@@ -102,6 +109,7 @@ def test_a_raising_progress_callback_cannot_break_the_transfer(tmp_path):
 
 # -- idempotence, resume, conflicts ---------------------------------------------
 
+
 def test_rerun_skips_every_identical_file(tmp_path):
     session, root = make_session(tmp_path), archive(tmp_path)
     first = SessionTransfer(session, root).run()
@@ -136,12 +144,13 @@ def test_a_different_destination_file_is_a_conflict_and_never_overwritten(tmp_pa
     statuses = {result.rel: result for result in second.files}
     assert statuses["CF532_1_OFCS.pqres"].status == "conflict"
     assert "never overwritten" in statuses["CF532_1_OFCS.pqres"].error
-    assert victim.read_bytes() == b"different data from someone else"   # untouched
-    assert statuses["CF532_1.ptu"].status == "skipped-identical"        # the rest resumes
+    assert victim.read_bytes() == b"different data from someone else"  # untouched
+    assert statuses["CF532_1.ptu"].status == "skipped-identical"  # the rest resumes
     assert not second.ok
 
 
 # -- transient network errors ---------------------------------------------------
+
 
 def test_a_dropped_share_is_retried_and_the_run_recovers(tmp_path, monkeypatch):
     session, root = make_session(tmp_path), archive(tmp_path)
@@ -158,13 +167,13 @@ def test_a_dropped_share_is_retried_and_the_run_recovers(tmp_path, monkeypatch):
     report = SessionTransfer(session, root, attempts=3, retry_delay_s=0.0).run()
     assert report.ok
     by_rel = {result.rel: result for result in report.files}
-    assert by_rel["CF532_1.pck"].attempts == 2      # the first copy hit the dropped share
-    assert by_rel["CF532_1.ptu"].attempts == 1      # everything after it was untouched
+    assert by_rel["CF532_1.pck"].attempts == 2  # the first copy hit the dropped share
+    assert by_rel["CF532_1.ptu"].attempts == 1  # everything after it was untouched
 
 
 def test_a_permanent_failure_fails_one_file_and_still_transfers_the_rest(tmp_path, monkeypatch):
     session, root = make_session(tmp_path), archive(tmp_path)
-    real_copy = SessionTransfer._copy_stream        # captured before the patch
+    real_copy = SessionTransfer._copy_stream  # captured before the patch
 
     def broken(self, source, part, progress):
         if source.name == "CF532_1.ptu":
@@ -197,6 +206,7 @@ def test_a_source_still_being_written_is_reported_not_copied(tmp_path, monkeypat
 
 # -- the destination may be gone -------------------------------------------------
 
+
 def test_disconnected_share_fails_loudly(tmp_path, monkeypatch):
     session = make_session(tmp_path)
     monkeypatch.setattr(transfer_module, "is_reachable", lambda path: False)
@@ -206,11 +216,11 @@ def test_disconnected_share_fails_loudly(tmp_path, monkeypatch):
 
 def test_missing_destination_root_is_never_created(tmp_path):
     session = make_session(tmp_path)
-    root = tmp_path / "microtime200"          # Z: without the share: not a directory
-    assert is_reachable(root)                 # the drive answers (POSIX root here)
+    root = tmp_path / "microtime200"  # Z: without the share: not a directory
+    assert is_reachable(root)  # the drive answers (POSIX root here)
     with pytest.raises(NotADirectoryError):
         SessionTransfer(session, root).run()
-    assert not root.exists()                  # and nothing was silently created
+    assert not root.exists()  # and nothing was silently created
 
 
 def test_destination_root_inside_the_source_is_refused(tmp_path):
@@ -229,12 +239,13 @@ def test_custom_session_name_lands_under_the_root(tmp_path):
 
 # -- verified relocation (move) --------------------------------------------------
 
+
 def test_move_deletes_the_source_only_after_verification(tmp_path):
     session, root = make_session(tmp_path), archive(tmp_path)
     report = SessionTransfer(session, root).move()
     assert report.ok and report.moved
     assert all(result.status == "moved" for result in report.files)
-    assert not session.exists()                                  # relocation complete
+    assert not session.exists()  # relocation complete
     for result in report.files:
         assert result.destination.exists()
         assert result.sha256 == sha_of(result.destination)
@@ -246,16 +257,16 @@ def test_move_is_cancelled_when_the_source_changed_after_the_copy(tmp_path, monk
 
     def copy_then_someone_appends(self, source, part, progress):
         copied = real_copy(self, source, part, progress)
-        with open(source, "ab") as handle:      # a live writer touches the source mid-move
+        with open(source, "ab") as handle:  # a live writer touches the source mid-move
             handle.write(b"late byte")
         return copied
 
     monkeypatch.setattr(SessionTransfer, "_copy_stream", copy_then_someone_appends)
     report = SessionTransfer(session, root).move()
     assert report.moved is False
-    assert all(result.status == "copied" for result in report.files)   # the copy itself is fine
+    assert all(result.status == "copied" for result in report.files)  # the copy itself is fine
     assert any("move cancelled" in result.error for result in report.files)
-    assert all(result.source.exists() for result in report.files)      # every source kept
+    assert all(result.source.exists() for result in report.files)  # every source kept
 
 
 def test_move_stops_at_an_undeletable_file_and_keeps_the_rest(tmp_path, monkeypatch):
@@ -272,7 +283,7 @@ def test_move_stops_at_an_undeletable_file_and_keeps_the_rest(tmp_path, monkeypa
     assert report.moved is False
     by_rel = {result.rel: result for result in report.files}
     assert "move incomplete" in by_rel["CF532_1.ptu"].error
-    assert session.exists()                                       # whatever stayed, stayed
+    assert session.exists()  # whatever stayed, stayed
 
 
 def test_plain_run_never_deletes_anything(tmp_path):
@@ -284,6 +295,7 @@ def test_plain_run_never_deletes_anything(tmp_path):
 
 
 # -- configuration ----------------------------------------------------------------
+
 
 @pytest.mark.parametrize("verify", ["size", "none"])
 def test_lighter_verification_still_transfers_and_resumes(tmp_path, verify):

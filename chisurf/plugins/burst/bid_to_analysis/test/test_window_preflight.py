@@ -16,8 +16,10 @@ pytest.importorskip("tttrlib")
 
 from chisurf.plugins.burst.bid_to_analysis import convert_bid_file  # noqa: E402
 
-DETECTORS = {"green": {"chs": [0], "micro_time_ranges": []},
-             "red": {"chs": [1], "micro_time_ranges": []}}
+DETECTORS = {
+    "green": {"chs": [0], "micro_time_ranges": []},
+    "red": {"chs": [1], "micro_time_ranges": []},
+}
 WRONG = {"prompt": [0, 2048], "delayed": [2048, 4095]}
 RIGHT = {"prompt": [50, 1613], "delayed": [1613, 3125]}
 INTERVALS = np.array([[100, 180], [900, 1010], [5000, 5120]])
@@ -46,6 +48,7 @@ def pie_bid(tmp_path):
 @pytest.fixture
 def donor_only_bid(tmp_path):
     from chisurf.core.fluorescence.simulation import pie_demo as d
+
     path = tmp_path / "data" / "donor_only.ptu"
     d.make_demo(path.parent, donor_only=True, name=path.name, n_photons=100_000)
     return _with_selection(path)

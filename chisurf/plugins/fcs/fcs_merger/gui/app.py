@@ -368,9 +368,7 @@ class MergerApp(ImApp):
             im.text_wrapped(self.model.status)
         m = self.model
         if m.correlations and not any(m.use):
-            im.text_disabled(
-                tr("No curve ticked: the merge averages all of them.")
-            )
+            im.text_disabled(tr("No curve ticked: the merge averages all of them."))
 
     def draw_files(self, box):
         self.item_rects["files"] = tuple(box)

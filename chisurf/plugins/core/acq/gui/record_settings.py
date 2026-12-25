@@ -57,14 +57,35 @@ def trigger_columns(values: dict) -> list[dict]:
     """The trigger table's columns for a device holding *values*: only what it has."""
     columns = [{"key": "input", "title": "Input", "width": 120}]
     if any(k.startswith("sync_level_mv") or k.startswith("input_level_mv") for k in values):
-        columns.append({"key": "level_mv", "title": "Level (mV)", "format": "%.0f", "width": 80,
-                        "editable": True})
+        columns.append(
+            {
+                "key": "level_mv",
+                "title": "Level (mV)",
+                "format": "%.0f",
+                "width": 80,
+                "editable": True,
+            }
+        )
     if any(k.startswith("sync_edge") or k.startswith("input_edge") for k in values):
-        columns.append({"key": "edge", "title": "Edge", "width": 75, "editable": True,
-                        "choices": [{"value": v, "label": t} for v, t in EDGE_CHOICES]})
+        columns.append(
+            {
+                "key": "edge",
+                "title": "Edge",
+                "width": 75,
+                "editable": True,
+                "choices": [{"value": v, "label": t} for v, t in EDGE_CHOICES],
+            }
+        )
     if any(k.startswith("sync_offset_ps") or k.startswith("input_offset_ps") for k in values):
-        columns.append({"key": "offset_ps", "title": "Offset (ps)", "format": "%.0f", "width": 85,
-                        "editable": True})
+        columns.append(
+            {
+                "key": "offset_ps",
+                "title": "Offset (ps)",
+                "format": "%.0f",
+                "width": 85,
+                "editable": True,
+            }
+        )
     return columns
 
 
@@ -76,10 +97,18 @@ def draw_trigger_table(model, state, width: float, key: str = "trigger_rows") ->
     values = getattr(model, "device_values", None) or {}
     if getattr(model, "device", None) is None or len(trigger_columns(values)) < 2:
         return
-    spec = {"type": "custom", "key": "data_table", "options": {
-        "source": "trigger_rows", "fit_rows": True, "editable": True,
-        "edited_call": "edit_trigger", "selection_note": False,
-        "columns": trigger_columns(values)}}
+    spec = {
+        "type": "custom",
+        "key": "data_table",
+        "options": {
+            "source": "trigger_rows",
+            "fit_rows": True,
+            "editable": True,
+            "edited_call": "edit_trigger",
+            "selection_note": False,
+            "columns": trigger_columns(values),
+        },
+    }
     binding = state.tables.get(key)
     if binding is None or binding.section != spec:
         binding = state.tables[key] = TableBinding(spec, model)
@@ -142,8 +171,11 @@ class LaserSettingsMixin:
         """The head table / sequencer program: for a laser without direct controls (the simulated
         one). A Sepia II through libphacq is set with its own controls, which act at once. Not in
         Simple: there the cards' power and On are the laser control."""
-        return (self.laser_connected and self.laser_form is None
-                and getattr(self, "ui_mode", "") != "simple")
+        return (
+            self.laser_connected
+            and self.laser_form is None
+            and getattr(self, "ui_mode", "") != "simple"
+        )
 
     def _sepia_status(self, fresh: bool = False) -> tuple[bool, str]:
         """Whether a Sepia II is there, checked at most every two seconds and never while a laser
@@ -155,9 +187,12 @@ class LaserSettingsMixin:
             from .refreshed import Refreshed
 
             self._sepia_refresh = Refreshed(
-                laser_mod.sepia_available, initial=(False, tr("checking…")), hardware=True,
+                laser_mod.sepia_available,
+                initial=(False, tr("checking…")),
+                hardware=True,
                 skip=lambda: self.laser_connected,
-                on_change=getattr(self, "request_frame", None))
+                on_change=getattr(self, "request_frame", None),
+            )
         # a frame takes the last check; an action (connect, load) checks now
         self._sepia_seen = self._sepia_refresh.now() if fresh else self._sepia_refresh.get()
         return self._sepia_seen
@@ -170,9 +205,14 @@ class LaserSettingsMixin:
             from .refreshed import Refreshed
 
             self._cmc_refresh = Refreshed(
-                laser_mod.cmc_light_available, initial=(False, tr("checking…")), hardware=True,
-                skip=lambda: self.laser_connected and getattr(self.laser, "kind", "") == "cmc_light",
-                on_change=getattr(self, "request_frame", None))
+                laser_mod.cmc_light_available,
+                initial=(False, tr("checking…")),
+                hardware=True,
+                skip=lambda: (
+                    self.laser_connected and getattr(self.laser, "kind", "") == "cmc_light"
+                ),
+                on_change=getattr(self, "request_frame", None),
+            )
         self._cmc_seen = self._cmc_refresh.now() if fresh else self._cmc_refresh.get()
         return self._cmc_seen
 
@@ -208,13 +248,19 @@ class LaserSettingsMixin:
             from .refreshed import Refreshed
 
             self._laser_devices_refresh = Refreshed(
-                self._laser_device_rows, initial=self._laser_device_rows_offline(), hardware=True,
-                on_change=getattr(self, "request_frame", None))
+                self._laser_device_rows,
+                initial=self._laser_device_rows_offline(),
+                hardware=True,
+                on_change=getattr(self, "request_frame", None),
+            )
         rows = self._laser_devices_refresh.get()
 
         def _connected(backend: str, address: str) -> bool:
-            return self.laser_connected and self.laser_kind == backend and (
-                not address or self.laser_address == address)
+            return (
+                self.laser_connected
+                and self.laser_kind == backend
+                and (not address or self.laser_address == address)
+            )
 
         # which row is in use is answered live, over the cached rows
         return [dict(e, connected=_connected(e["backend"], e["address"])) for e in rows]
@@ -222,10 +268,20 @@ class LaserSettingsMixin:
     def _laser_device_rows_offline(self) -> list[dict]:
         """The rows that need no hardware (shown until the first enumeration has landed)."""
         return [
-            {"key": "auto", "backend": "auto", "address": "",
-             "label": tr("Detect automatically"), "detail": tr("hardware, else the simulator")},
-            {"key": "simulated", "backend": "simulated", "address": "",
-             "label": tr("Simulated laser"), "detail": tr("pulses in step with the simulation")},
+            {
+                "key": "auto",
+                "backend": "auto",
+                "address": "",
+                "label": tr("Detect automatically"),
+                "detail": tr("hardware, else the simulator"),
+            },
+            {
+                "key": "simulated",
+                "backend": "simulated",
+                "address": "",
+                "label": tr("Simulated laser"),
+                "detail": tr("pulses in step with the simulation"),
+            },
         ]
 
     def _laser_device_rows(self) -> list[dict]:
@@ -234,27 +290,47 @@ class LaserSettingsMixin:
         entries: list[dict] = self._laser_device_rows_offline()
         try:
             from chisurf.plugins.core.acq.live import devices as devices_mod
+
             for entry in devices_mod.attached_devices(("sepia",)):
-                entries.append({
-                    "key": entry.key, "backend": "sepia", "address": entry.serial,
-                    "label": tr("Sepia II"), "detail": entry.label})
+                entries.append(
+                    {
+                        "key": entry.key,
+                        "backend": "sepia",
+                        "address": entry.serial,
+                        "label": tr("Sepia II"),
+                        "detail": entry.label,
+                    }
+                )
         except Exception:  # noqa: BLE001 - enumeration must never break the dock
             pass
         try:
             from chisurf.plugins.core.acq.live import devices as devices_mod
+
             for entry in devices_mod.attached_devices(("obis", "ni")):
-                entries.append({
-                    "key": entry.key, "backend": entry.driver, "address": entry.serial,
-                    "label": entry.label, "detail": entry.label})
+                entries.append(
+                    {
+                        "key": entry.key,
+                        "backend": entry.driver,
+                        "address": entry.serial,
+                        "label": entry.label,
+                        "detail": entry.label,
+                    }
+                )
         except Exception:  # noqa: BLE001 - drivers not installed yet: no rows, no error
             pass
         mod = laser_mod._cmc_light_module()
         if mod is not None:
             try:
                 for port, idn in mod.find_instruments(timeout=0.1):
-                    entries.append({
-                        "key": f"cmc_light:{port}", "backend": "cmc_light", "address": port,
-                        "label": tr("CMC Light"), "detail": f"{idn} @ {port}"})
+                    entries.append(
+                        {
+                            "key": f"cmc_light:{port}",
+                            "backend": "cmc_light",
+                            "address": port,
+                            "label": tr("CMC Light"),
+                            "detail": f"{idn} @ {port}",
+                        }
+                    )
             except Exception:  # noqa: BLE001 - a missing CMC firmware must not break the list
                 pass
         return entries
@@ -291,8 +367,9 @@ class LaserSettingsMixin:
         if self.laser_kind == "cmc_sim":
             return laser_mod.open_laser("cmc_sim")
         if self.laser_kind in ("cmc", "cmc_light"):
-            return laser_mod.open_laser(self.laser_kind, allow_simulated=True,
-                                        port=self.laser_address or "")
+            return laser_mod.open_laser(
+                self.laser_kind, allow_simulated=True, port=self.laser_address or ""
+            )
         if self.laser_kind in ("sepia", "sepia2"):
             return laser_mod.open_laser(self.laser_kind, serial=self.laser_address or "")
         if self.laser_kind == "obis":
@@ -356,9 +433,13 @@ class LaserSettingsMixin:
 
         self._laser_sent = dict(dev.settings())
         # open: the laser's switches are the quick controls
-        self.laser_form = devices.settings_form(dev, self._laser_sent,
-                                                on_change=self.laser_settings_edited, folded=False,
-                                                advanced=self.advanced)
+        self.laser_form = devices.settings_form(
+            dev,
+            self._laser_sent,
+            on_change=self.laser_settings_edited,
+            folded=False,
+            advanced=self.advanced,
+        )
 
     def _laser_follow_device(self) -> None:
         """The laser's controls show the laser's values (read-only ones included), in place."""
@@ -459,11 +540,17 @@ class LaserSettingsMixin:
             osc = st.oscillator
             if osc is None:
                 return
-            want = {int(h["slot"]) for h in (self.laser_program or {}).get("heads") or []
-                    if h.get("enabled", True)}
+            want = {
+                int(h["slot"])
+                for h in (self.laser_program or {}).get("heads") or []
+                if h.get("enabled", True)
+            }
             for h in st.heads:
-                if h.slot in want and 0 <= h.output < len(osc.output_enabled) \
-                        and not osc.output_enabled[h.output]:
+                if (
+                    h.slot in want
+                    and 0 <= h.output < len(osc.output_enabled)
+                    and not osc.output_enabled[h.output]
+                ):
                     self.laser.set_head(h.slot, enabled=True)
         except Exception:  # noqa: BLE001 - a laser that cannot say: emission on as before
             pass
@@ -475,7 +562,9 @@ class LaserSettingsMixin:
         heads = ", ".join(
             f"{h.name} {h.wavelength_nm:.0f} nm" if h.wavelength_nm else h.name for h in st.heads
         )
-        on = self._emission_on = not st.emission_blocked and not getattr(self.laser, "heads_stopped", False)
+        on = self._emission_on = not st.emission_blocked and not getattr(
+            self.laser, "heads_stopped", False
+        )
         self._laser_rate_hz = self.laser.capture().get("repetition_rate_hz")
         self.laser_text = (
             tr("Emission ON") if on else tr("Applied, emission off")
@@ -687,8 +776,9 @@ class LaserSettingsMixin:
         if now - getattr(self, "_settings_rows_at", -1e9) > 2.0:
             self._settings_rows_at = now
             rows = [("", tr("Choose settings or a measurement"))]
-            rows += [(f"profile:{path}", f"★ {name}") for path, name in
-                     settings_file.shipped_profiles()]
+            rows += [
+                (f"profile:{path}", f"★ {name}") for path, name in settings_file.shipped_profiles()
+            ]
             rows += [
                 (f"setup:{d.address}", f"⚙ {getattr(d, 'name', '') or Path(d.address).name}")
                 for d in workspace_datasets("setup")
@@ -711,24 +801,36 @@ class LaserSettingsMixin:
         n = n or sum(1 for k in values if k.startswith("input_offset_ps["))
         setup = None
         try:
-            setup = (self.session.experiment.setup if self.session is not None
-                     else self.setup_editor_setup())
+            setup = (
+                self.session.experiment.setup
+                if self.session is not None
+                else self.setup_editor_setup()
+            )
         except Exception:  # noqa: BLE001 - no setup: every input
             setup = None
         names = channel_names(setup)
-        used = sorted({int(c) for d in (unwrap(setup or {}).get("detectors") or {}).values()
-                       for c in (d or {}).get("chs") or []})
-        chans = [c for c in (used or range(n)) if any(
-            f"{k}".replace("{ch}", str(c)) in values for _s, k in TRIGGER_KEYS.values())]
+        used = sorted(
+            {
+                int(c)
+                for d in (unwrap(setup or {}).get("detectors") or {}).values()
+                for c in (d or {}).get("chs") or []
+            }
+        )
+        chans = [
+            c
+            for c in (used or range(n))
+            if any(f"{k}".replace("{ch}", str(c)) in values for _s, k in TRIGGER_KEYS.values())
+        ]
         rows = []
-        for label, ch in [("Sync", None)] + [(f"Input {c + 1}" + (f" ({names[c]})" if c in names
-                                                                  else ""), c) for c in chans]:
+        for label, ch in [("Sync", None)] + [
+            (f"Input {c + 1}" + (f" ({names[c]})" if c in names else ""), c) for c in chans
+        ]:
             row = {"input": label, "_ch": ch}
             for col, (sync_key, input_key) in TRIGGER_KEYS.items():
                 name = sync_key if ch is None else input_key.format(ch=ch)
                 if name in values:
                     row[col] = values[name]
-            if len(row) > 2:   # a device without a sync trigger has no Sync row
+            if len(row) > 2:  # a device without a sync trigger has no Sync row
                 rows.append(row)
         return rows
 
@@ -754,19 +856,28 @@ class LaserSettingsMixin:
         if not rates:
             return []
         try:
-            setup = (self.session.experiment.setup if self.session is not None
-                     else self.setup_editor_setup())
+            setup = (
+                self.session.experiment.setup
+                if self.session is not None
+                else self.setup_editor_setup()
+            )
         except Exception:  # noqa: BLE001 - no setup: every input
             setup = None
         names = channel_names(setup)
         inputs = rates[1:]
-        used = sorted({int(c) for d in (unwrap(setup or {}).get("detectors") or {}).values()
-                       for c in (d or {}).get("chs") or [] if 0 <= int(c) < len(inputs)})
+        used = sorted(
+            {
+                int(c)
+                for d in (unwrap(setup or {}).get("detectors") or {}).values()
+                for c in (d or {}).get("chs") or []
+                if 0 <= int(c) < len(inputs)
+            }
+        )
         out = [("Sync", float(rates[0]))]
         for c in used or range(len(inputs)):
             name = names.get(c)
             out.append((f"{name} ({c + 1})" if name else f"Ch. {c + 1}", float(inputs[c])))
-        bar = getattr(self, "bar_rates", None)   # Settings: Count rates -- inputs, the pick, none
+        bar = getattr(self, "bar_rates", None)  # Settings: Count rates -- inputs, the pick, none
         return bar(out) if callable(bar) else out
 
     # -- alignment: count rates against a pinned mean (Test mode) ---------------------------------
@@ -784,7 +895,7 @@ class LaserSettingsMixin:
         for name, counts in (trace.get("counts") or {}).items():
             c = np.asarray(counts, dtype=float)
             if c.size > 1:
-                c = c[:-1]            # the last bin is still filling
+                c = c[:-1]  # the last bin is still filling
             if c.size:
                 out[str(name)] = float(c[-n:].mean() / width / 1e3)
         return out
@@ -804,17 +915,22 @@ class LaserSettingsMixin:
     @property
     def settings_tooltip(self) -> str:
         """The loaded settings (file and what was applied): the From list's tooltip."""
-        return "\n".join(x for x in (getattr(self, "settings_text", ""),
-                                     getattr(self, "settings_detail", "")) if x)
+        return "\n".join(
+            x
+            for x in (getattr(self, "settings_text", ""), getattr(self, "settings_detail", ""))
+            if x
+        )
 
     @property
     def settings_loaded(self) -> bool:
         """Settings loaded as they should: the From list's tooltip says which, no line needed."""
-        return str(getattr(self, "settings_text", "")).startswith(tr("Settings: {name}").split("{", 1)[0])
+        return str(getattr(self, "settings_text", "")).startswith(
+            tr("Settings: {name}").split("{", 1)[0]
+        )
 
     @property
     def simple_ui(self) -> bool:
-        return not self.ui.instrument_detail   # user_modes.json
+        return not self.ui.instrument_detail  # user_modes.json
 
     @property
     def laser_settings_hidden(self) -> bool:
@@ -834,12 +950,12 @@ class LaserSettingsMixin:
 
     @property
     def measurement_buttons_hidden(self) -> bool:
-        """"Use settings of this measurement" only for a measurement picked under From."""
+        """ "Use settings of this measurement" only for a measurement picked under From."""
         return self._picked()[0] != "photons"
 
     @property
     def proposed_windows_hidden(self) -> bool:
-        """"Use its windows" only once a measurement proposed windows."""
+        """ "Use its windows" only once a measurement proposed windows."""
         return not self.proposed_windows
 
     def _picked(self) -> tuple[str, str]:
@@ -856,8 +972,11 @@ class LaserSettingsMixin:
         return re.sub(r"[^0-9a-z]+", "_", str(name).lower()).strip("_")
 
     def _shutter_names(self, role: str | None = None) -> list[str]:
-        return [str(sh["name"]) for sh in (self.shutter_section or {}).get("shutters") or []
-                if role is None or str(sh.get("role", "")) == role]
+        return [
+            str(sh["name"])
+            for sh in (self.shutter_section or {}).get("shutters") or []
+            if role is None or str(sh.get("role", "")) == role
+        ]
 
     def connect_shutters(self, section: dict) -> bool:
         """Open the shutters a ``shutters`` section defines -- phacq's ``shutters`` driver, a
@@ -867,8 +986,9 @@ class LaserSettingsMixin:
         try:
             import phacq
 
-            self.shutters = phacq.DriverRegistry.instance().driver("shutters").open(
-                json.dumps(section))
+            self.shutters = (
+                phacq.DriverRegistry.instance().driver("shutters").open(json.dumps(section))
+            )
         except Exception as exc:  # noqa: BLE001 - shown; a run still records
             self.shutters, self.shutter_text = None, str(exc)
             return False
@@ -880,9 +1000,13 @@ class LaserSettingsMixin:
     def _shutter_form_from_device(self) -> None:
         from chisurf.plugins.core.acq.live import devices
 
-        self.shutter_form = devices.settings_form(self.shutters, dict(self.shutters.settings()),
-                                                  on_change=self.shutter_settings_edited,
-                                                  folded=False, advanced=self.advanced)
+        self.shutter_form = devices.settings_form(
+            self.shutters,
+            dict(self.shutters.settings()),
+            on_change=self.shutter_settings_edited,
+            folded=False,
+            advanced=self.advanced,
+        )
 
     def advanced_changed(self, _value: bool | None = None) -> None:
         """Simple / Advanced, for every piece of hardware at once: the device's settings, the
@@ -905,8 +1029,10 @@ class LaserSettingsMixin:
             return
         from chisurf.plugins.core.acq.live import devices
 
-        notes = devices.apply_settings(self.shutters, {
-            k: v for k, v in self.shutter_form.params().items() if k.startswith("open_")})
+        notes = devices.apply_settings(
+            self.shutters,
+            {k: v for k, v in self.shutter_form.params().items() if k.startswith("open_")},
+        )
         if notes:
             self.shutter_text = tr("Shutters: {e}").format(e="; ".join(notes))
 
@@ -930,8 +1056,9 @@ class LaserSettingsMixin:
         if self.shutters is None:
             return False
         try:
-            self.shutters.apply({"open_" + self._shutter_key(n): bool(v)
-                                 for n, v in states.items()})
+            self.shutters.apply(
+                {"open_" + self._shutter_key(n): bool(v) for n, v in states.items()}
+            )
         except Exception as exc:  # noqa: BLE001 - shown on the status line
             self.shutter_text = tr("Shutters: {e}").format(e=exc)
             return False
@@ -967,8 +1094,9 @@ class LaserSettingsMixin:
         laser is not touched: the shutter keeps the light off the sample."""
         if self.shutters is None:
             return
-        names = (self.shutter_section or {}).get("close_at_end") or \
-            self._shutter_names("excitation")
+        names = (self.shutter_section or {}).get("close_at_end") or self._shutter_names(
+            "excitation"
+        )
         self._set_shutters({n: False for n in names})
 
     def _shutter_value(self, key: str):
@@ -981,8 +1109,7 @@ class LaserSettingsMixin:
 
     def run_header_tags(self) -> dict:
         """PTU header tags of the laser, the shutters and the power diode for the run to start."""
-        tags = laser_mod.ptu_tags(self.laser if self.laser_connected else None,
-                                  self.laser_program)
+        tags = laser_mod.ptu_tags(self.laser if self.laser_connected else None, self.laser_program)
         if self.shutters is not None:
             for name in self._shutter_names():
                 state = self._shutter_value("reported_" + self._shutter_key(name))
@@ -993,7 +1120,7 @@ class LaserSettingsMixin:
                 tags["ChiSurf_PowerDiodeRaw"] = float(raw)
                 au = self._shutter_value("diode_au")
                 if au is not None:
-                    tags["UsrPowerDiode"] = float(au)      # SymPhoTime's name and unit (a.u.)
+                    tags["UsrPowerDiode"] = float(au)  # SymPhoTime's name and unit (a.u.)
         return tags
 
     def _progress(self, fraction: float | None, text: str) -> None:
@@ -1019,8 +1146,9 @@ class LaserSettingsMixin:
                 self.connecting = False
                 self._progress(None, "")
 
-        self._connect_thread = threading.Thread(target=work, name="record-load-settings",
-                                                daemon=True)
+        self._connect_thread = threading.Thread(
+            target=work, name="record-load-settings", daemon=True
+        )
         self._connect_thread.start()
         return True
 
@@ -1048,16 +1176,21 @@ class LaserSettingsMixin:
         if getattr(self, "device", None) is not None:
             driver, _, serial = str(self.device_index).partition(":")
             info = self.device.information()
-            here = [devices_mod.DeviceEntry(driver, serial or str(info.serial_number),
-                                            "", str(info.model))]
+            here = [
+                devices_mod.DeviceEntry(
+                    driver, serial or str(info.serial_number), "", str(info.model)
+                )
+            ]
         else:
             here = devices_mod.attached_devices()
         if not here or devices_mod.match_device(section, here) is not None:
             return doc
         wanted = " ".join(str(section.get(k) or "") for k in ("model", "serial")).strip()
-        notes.append(tr("Device settings not applied: they are for {want}, and {have} is "
-                        "attached.").format(want=wanted or section.get("driver") or "?",
-                                            have=", ".join(e.label for e in here)))
+        notes.append(
+            tr("Device settings not applied: they are for {want}, and {have} is attached.").format(
+                want=wanted or section.get("driver") or "?", have=", ".join(e.label for e in here)
+            )
+        )
         return {k: v for k, v in doc.items() if k != "device"}
 
     def attached_profile(self) -> str:
@@ -1099,8 +1232,7 @@ class LaserSettingsMixin:
                 section = settings_file.load(address).get("device") or {}
             except settings_file.SettingsError:
                 section = None
-            if section is not None and (
-                    not section or devices_mod.device_for(section) is not None):
+            if section is not None and (not section or devices_mod.device_for(section) is not None):
                 return True
         picked = self.attached_profile()
         if picked:
@@ -1143,7 +1275,7 @@ class LaserSettingsMixin:
         name = str(getattr(ds, "name", "") or Path(address).name)
         ok = self.adopt_settings(doc, name, missing)
         self.proposed_windows = None
-        if getattr(self, '_instrument_sim', None) is not None:
+        if getattr(self, "_instrument_sim", None) is not None:
             return ok
         laser = doc.get("laser") or {}
         if laser.get("oscillator"):
@@ -1164,43 +1296,61 @@ class LaserSettingsMixin:
             self.settings_text, self.settings_detail = tr("Settings not valid"), "\n".join(problems)
             return False
         notes: list[str] = []
-        if getattr(self, '_instrument_sim', None) is not None:
+        if getattr(self, "_instrument_sim", None) is not None:
             # Profiles describe real hardware; loading one in simulation must not
             # replace the rig's laser/clock, excitation setup or open hardware.
-            safe_doc = {k: v for k, v in doc.items()
-                        if k not in ('device', 'laser', 'scanner', 'shutters', 'simulator')}
-            experiment = dict(safe_doc.get('experiment') or {})
-            for key in ('preset', 'setup', 'alex_period_us', 'alex_windows_s'):
+            safe_doc = {
+                k: v
+                for k, v in doc.items()
+                if k not in ("device", "laser", "scanner", "shutters", "simulator")
+            }
+            experiment = dict(safe_doc.get("experiment") or {})
+            for key in ("preset", "setup", "alex_period_us", "alex_windows_s"):
                 experiment.pop(key, None)
-            safe_doc['experiment'] = experiment
+            safe_doc["experiment"] = experiment
             self._form_from(safe_doc)
             self.settings_name = name
-            self.settings_text = tr('Settings: {name}').format(name=name)
-            self.settings_detail = tr('SIMULATION ONLY: settings were read without connecting or changing hardware.')
+            self.settings_text = tr("Settings: {name}").format(name=name)
+            self.settings_detail = tr(
+                "SIMULATION ONLY: settings were read without connecting or changing hardware."
+            )
             return True
         doc = self._without_foreign_device(doc, notes)
         self._form_from(doc)
         # A settings file is meant for the hardware: connect what it names and is not yet
         # connected (a failure is a note; the form still holds the values).
-        if doc.get("device") and getattr(self, "device", None) is None \
-                and getattr(self, "source_kind", "device") == "device":
+        if (
+            doc.get("device")
+            and getattr(self, "device", None) is None
+            and getattr(self, "source_kind", "device") == "device"
+        ):
             from chisurf.plugins.core.acq.live import devices as devices_mod
 
             section = doc["device"]
-            self._progress(0.15, tr("Looking for {name}…").format(
-                name=" ".join(str(section.get(k) or "") for k in ("model", "serial")).strip()
-                or tr("the device")))
+            self._progress(
+                0.15,
+                tr("Looking for {name}…").format(
+                    name=" ".join(str(section.get(k) or "") for k in ("model", "serial")).strip()
+                    or tr("the device")
+                ),
+            )
             entry = devices_mod.device_for(section)
             if entry is None:
                 wanted = " ".join(str(section.get(k) or "") for k in ("model", "serial")).strip()
-                notes.append(tr("Device not connected: {name} is not attached.").format(
-                    name=wanted or section.get("driver") or tr("the file's device")))
+                notes.append(
+                    tr("Device not connected: {name} is not attached.").format(
+                        name=wanted or section.get("driver") or tr("the file's device")
+                    )
+                )
             else:
                 self.device_index = entry.key
                 self._progress(0.3, tr("Connecting to {name}…").format(name=entry.label))
                 if not self.connect_device():
-                    notes.append(tr("Device not connected: {why}").format(
-                        why=getattr(self, "device_text", "") or entry.label))
+                    notes.append(
+                        tr("Device not connected: {why}").format(
+                            why=getattr(self, "device_text", "") or entry.label
+                        )
+                    )
         laser_doc = doc.get("laser") or {}
         real = str(laser_doc.get("backend", "")).startswith("sepia") and self.laser_kind == "auto"
         sepia_ok, sepia_why = self._sepia_status(fresh=True) if real else (True, "")
@@ -1210,8 +1360,11 @@ class LaserSettingsMixin:
         elif laser_doc and not self.laser_connected:
             self._progress(0.6, tr("Connecting the laser…"))
             if not self.connect_laser():
-                notes.append(tr("Laser not connected: {why}").format(
-                    why=self.laser_detail or self.laser_text))
+                notes.append(
+                    tr("Laser not connected: {why}").format(
+                        why=self.laser_detail or self.laser_text
+                    )
+                )
         if isinstance(doc.get("scanner"), dict) and getattr(self, "scanner", None) is None:
             # the sample scanner: opening it moves nothing
             self._progress(0.65, tr("Connecting the scanner…"))
@@ -1288,7 +1441,7 @@ class LaserSettingsMixin:
             self.laser_divider = int((self.laser_program.get("oscillator") or {}).get("divider", 1))
             self.laser_applied = False
         if doc.get("laser_custom_names"):
-            if not hasattr(self, 'laser_custom_names'):
+            if not hasattr(self, "laser_custom_names"):
                 self.laser_custom_names = {}
             self.laser_custom_names.update(doc["laser_custom_names"])
         sim = doc.get("simulator") or {}
@@ -1338,9 +1491,12 @@ class LaserSettingsMixin:
             device={
                 "backend": "phacq",
                 **(
-                    {"driver": self.device_index.partition(":")[0],
-                     "serial": self.device_index.partition(":")[2]}
-                    if self.device_index else {}
+                    {
+                        "driver": self.device_index.partition(":")[0],
+                        "serial": self.device_index.partition(":")[2],
+                    }
+                    if self.device_index
+                    else {}
                 ),
                 "settings": dict(self.device_values),
             },
@@ -1360,8 +1516,11 @@ class LaserSettingsMixin:
                 from chisurf.plugins.core.acq.live.scanning import SCAN_PANEL_KEYS
 
                 held = dict(self.scanner.device.settings())
-                scanner["settings"] = {k: held[k] for k in ("learn_s", "turn_ms", "flyback_ms")
-                                       if k in held and k not in SCAN_PANEL_KEYS}
+                scanner["settings"] = {
+                    k: held[k]
+                    for k in ("learn_s", "turn_ms", "flyback_ms")
+                    if k in held and k not in SCAN_PANEL_KEYS
+                }
             doc["scanner"] = scanner
         if self.laser_program:
             doc["laser"] = dict(self.laser_program)
@@ -1436,8 +1595,7 @@ class LaserSettingsMixin:
         if action == "laser_emission_on":
             return self.laser_connected and self.laser_applied and not self._emission_on
         if action == "load_settings":
-            return self._picked()[0] in ("setup", "profile") and not running \
-                and not self.connecting
+            return self._picked()[0] in ("setup", "profile") and not running and not self.connecting
         if action == "use_measurement_settings":
             return self._picked()[0] == "photons" and not running
         if action == "use_proposed_windows":
@@ -1449,10 +1607,13 @@ class LaserSettingsMixin:
     # -- settings files from the file system (the Load … chooser) -------------------------------
     def can_load_settings_file(self) -> bool:
         """Settings application cannot race acquisition, loading or a power servo."""
-        servo=getattr(self,'power_servo',None)
-        return not (getattr(self,'running',False) or self.connecting
-                    or getattr(self,'ui_mode','')=='guided'
-                    or (servo is not None and servo.active))
+        servo = getattr(self, "power_servo", None)
+        return not (
+            getattr(self, "running", False)
+            or self.connecting
+            or getattr(self, "ui_mode", "") == "guided"
+            or (servo is not None and servo.active)
+        )
 
     def request_settings_file(self) -> bool:
         """The *Load …* action: ask the app to open the settings file chooser.
@@ -1511,8 +1672,9 @@ class LaserSettingsMixin:
                 self.connecting = False
                 self._progress(None, "")
 
-        self._connect_thread = threading.Thread(target=work, name="record-load-settings-file",
-                                                daemon=True)
+        self._connect_thread = threading.Thread(
+            target=work, name="record-load-settings-file", daemon=True
+        )
         self._connect_thread.start()
         return True
 
@@ -1520,9 +1682,11 @@ class LaserSettingsMixin:
         """(unguarded body of :meth:`load_settings_path`): read, validate, adopt."""
         if path.suffix.lower() not in (".json", ".ptu", ".pto", ".pus"):
             self.settings_text = tr("Unsupported file type")
-            self.settings_detail = (f"{path.name}: choose a .json settings file, a "
-                                    ".ptu/.pto measurement or a SymPhoTime .pus configuration. "
-                                    "Other files are not opened.")
+            self.settings_detail = (
+                f"{path.name}: choose a .json settings file, a "
+                ".ptu/.pto measurement or a SymPhoTime .pus configuration. "
+                "Other files are not opened."
+            )
             return False
         try:
             missing: list[str] = []
@@ -1533,9 +1697,7 @@ class LaserSettingsMixin:
             problems = settings_file.validate(doc)
             if problems:
                 raise settings_file.SettingsError(problems, str(path))
-            storage = (
-                StorageConfig.from_document(doc) if "storage" in doc else None
-            )
+            storage = StorageConfig.from_document(doc) if "storage" in doc else None
             # adopt runs inside the guard: a raise here is status text, never a wedged frame
             if not self.adopt_settings(doc, path.name, missing):
                 return False
@@ -1545,12 +1707,12 @@ class LaserSettingsMixin:
         except Exception as exc:  # noqa: BLE001 - shown: an unreadable container or header
             self.settings_text, self.settings_detail = tr("No settings in it"), str(exc)
             return False
-        if storage is not None and getattr(self, '_instrument_sim', None) is None:
+        if storage is not None and getattr(self, "_instrument_sim", None) is None:
             self.output_dir = Path(storage.local_directory)
             self.archive_directory = storage.archive_directory
         elif storage is not None:
-            self.settings_detail += tr(' Profile storage is not used during simulation.')
+            self.settings_detail += tr(" Profile storage is not used during simulation.")
         #: where this file came from (the workspace pick in :attr:`settings_address` is not it)
         self.settings_file_path = str(path)
-        self.settings_address = ''
+        self.settings_address = ""
         return True

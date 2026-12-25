@@ -1,5 +1,5 @@
-"""Tests for the comprehensive Phacq Settings dock (grouped settings & JSON editor).
-"""
+"""Tests for the comprehensive Phacq Settings dock (grouped settings & JSON editor)."""
+
 from __future__ import annotations
 
 import json
@@ -143,8 +143,9 @@ def test_settings_dock_renders_laser_chooser(tmp_path):
         # instrument is measuring), so the selection itself is patched out.
         picked: list[str] = []
         orig = RecordModel.select_laser_device
-        RecordModel.select_laser_device = (
-            lambda self, key: (picked.append(key), (True, "picked"))[1])
+        RecordModel.select_laser_device = lambda self, key: (picked.append(key), (True, "picked"))[
+            1
+        ]
         try:
             ui.click_text("Use", last=True)
             ui.draw(2)
@@ -209,11 +210,27 @@ def test_phacq_json_editor_mode_and_apply(tmp_path):
             "device": {"index": "Simulation", "mode": "T3"},
             "sync": {"divider": 8, "level_mv": -75, "edge": 0, "offset_ps": 150},
             "inputs": {
-                "channel_0": {"enabled": True, "level_mv": -60, "edge": 0, "offset_ps": 200, "dead_time_ps": 850},
-                "channel_1": {"enabled": False, "level_mv": -50, "edge": 0, "offset_ps": 0, "dead_time_ps": 800},
+                "channel_0": {
+                    "enabled": True,
+                    "level_mv": -60,
+                    "edge": 0,
+                    "offset_ps": 200,
+                    "dead_time_ps": 850,
+                },
+                "channel_1": {
+                    "enabled": False,
+                    "level_mv": -50,
+                    "edge": 0,
+                    "offset_ps": 0,
+                    "dead_time_ps": 800,
+                },
             },
             "timing": {"binning": 3, "offset_ns": 5},
-            "scanner": {"raster_start_marker": 3, "raster_stop_marker": 4, "marker_holdoff_ns": 100},
+            "scanner": {
+                "raster_start_marker": 3,
+                "raster_stop_marker": 4,
+                "marker_holdoff_ns": 100,
+            },
         }
         panel._json_text = json.dumps(custom_cfg, indent=2)
         panel._apply_grouped_data(custom_cfg)
@@ -365,4 +382,3 @@ def test_settings_dock_left_groups_and_right_settings_navigation(tmp_path):
         assert "Camera" in filtered_strings
     finally:
         app.close()
-

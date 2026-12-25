@@ -34,6 +34,7 @@ def demo(tmp_path_factory):
 def donor_only(tmp_path_factory):
     """The demo without its acceptor pulse: routing-1 photons after 51 ns dropped."""
     from chisurf.core.fluorescence.simulation import pie_demo as d
+
     path = tmp_path_factory.mktemp("donly") / "donor_only.ptu"
     d.make_demo(path.parent, donor_only=True, name=path.name, n_photons=100_000)
     return path
@@ -101,9 +102,17 @@ def test_the_window_shows_the_warning_and_offers_no_replacement(demo, tmp_path):
 
     class Rpc:
         def call(self, method, params):
-            return {"ok": True, "result": {"report": "prepared", "n_bursts": 3, "channels": ["G|G"],
-                                           "verified_channels": ["G|G"], "summary": {},
-                                           "warnings": [warning]}}
+            return {
+                "ok": True,
+                "result": {
+                    "report": "prepared",
+                    "n_bursts": 3,
+                    "channels": ["G|G"],
+                    "verified_channels": ["G|G"],
+                    "summary": {},
+                    "warnings": [warning],
+                },
+            }
 
     model = MfdPrepareModel(client=MfdPrepareClient(rpc_client=Rpc()))
     model.folder = str(tmp_path)
@@ -126,14 +135,23 @@ def test_manifest_streams_convert_for_each_measurement_binning():
     )
 
     def source(width, micro):
-        return SimpleNamespace(header=SimpleNamespace(micro_time_resolution=width),
-                               routing_channels=np.array([0, 0]), micro_times=np.array(micro))
-    tttrs = {'fine': source(8e-12, [10, 30]), 'coarse': source(16e-12, [5, 15])}
-    frame = pd.DataFrame([('fine', 0, 1), ('coarse', 0, 1)],
-                         columns=['First File', 'First Photon', 'Last Photon'])
-    records = {key: {'micro_time_resolution_ps': 8.0} for key in tttrs}
+        return SimpleNamespace(
+            header=SimpleNamespace(micro_time_resolution=width),
+            routing_channels=np.array([0, 0]),
+            micro_times=np.array(micro),
+        )
+
+    tttrs = {"fine": source(8e-12, [10, 30]), "coarse": source(16e-12, [5, 15])}
+    frame = pd.DataFrame(
+        [("fine", 0, 1), ("coarse", 0, 1)], columns=["First File", "First Photon", "Last Photon"]
+    )
+    records = {key: {"micro_time_resolution_ps": 8.0} for key in tttrs}
     means, counts = _mean_micro_time_from_photons(
-        frame, [StreamDef('G|G', [0], [(8, 19)])], tttrs,
-        PhotonIndexConvention(inclusive=True, agreement=1.0), records)
+        frame,
+        [StreamDef("G|G", [0], [(8, 19)])],
+        tttrs,
+        PhotonIndexConvention(inclusive=True, agreement=1.0),
+        records,
+    )
     assert counts[:, 0].tolist() == [1, 1]
     assert means[:, 0].tolist() == pytest.approx([0.08, 0.08])

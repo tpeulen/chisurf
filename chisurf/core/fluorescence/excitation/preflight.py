@@ -76,8 +76,9 @@ def windows_preflight(
         return None
     if det.n_channels <= 8 and not s.get("windows"):
         return None
-    hists, _, _ = histograms_from_tttr(tttr, setup_detectors(s) or None,
-                                       max_photons=PREFLIGHT_PHOTONS)
+    hists, _, _ = histograms_from_tttr(
+        tttr, setup_detectors(s) or None, max_photons=PREFLIGHT_PHOTONS
+    )
     return check_setup(s, detection=det, histograms=hists)
 
 
@@ -99,14 +100,22 @@ def _windows_line(check: WindowCheck) -> str | None:
         fixed = {d: g for d, g in check.proposal_gates.items() if g != check.gates.get(d)}
         gates = ", ".join(f"{d} " + " ".join(f"{a}:{b}" for a, b in g) for d, g in fixed.items())
         first = next(i.message for i in check.issues if i.code in _GATE_CODES)
-        return (f"Detector gates do not match the data: {first}"
-                + (f" Detected gates: {gates}." if gates else "")
-                + (" One excitation pulse in the micro time (donor-only or not PIE): the PIE "
-                   "windows were not checked." if det.kind == "single" and check.windows else ""))
+        return (
+            f"Detector gates do not match the data: {first}"
+            + (f" Detected gates: {gates}." if gates else "")
+            + (
+                " One excitation pulse in the micro time (donor-only or not PIE): the PIE "
+                "windows were not checked."
+                if det.kind == "single" and check.windows
+                else ""
+            )
+        )
     if not det.alternating:
         if det.kind == "single" and check.windows:
-            return ("One excitation pulse in the micro time (donor-only or not PIE): the PIE "
-                    "windows were not checked against the data.")
+            return (
+                "One excitation pulse in the micro time (donor-only or not PIE): the PIE "
+                "windows were not checked against the data."
+            )
         return None
     if not check.mismatch:
         return None
@@ -114,12 +123,22 @@ def _windows_line(check: WindowCheck) -> str | None:
     proposal = ", ".join(f"{k} {v[0]}:{v[1]}" for k, v in found.items())
     fixed = {d: g for d, g in check.proposal_gates.items() if g != check.gates.get(d)}
     if fixed:
-        proposal += ("; " if proposal else "") + "gates " + ", ".join(
-            f"{d} " + " ".join(f"{a}:{b}" for a, b in g) for d, g in fixed.items())
-    what = ("Detector gates" if codes & _GATE_CODES and not codes - _GATE_CODES - _EITHER_CODES
-            or (not check.windows and check.gates) else "PIE windows")
-    return (f"{what} do not match the data: {check.summary} Detected windows: {proposal} "
-            "(Excitation Windows / setup editor: Auto-detect).")
+        proposal += (
+            ("; " if proposal else "")
+            + "gates "
+            + ", ".join(f"{d} " + " ".join(f"{a}:{b}" for a, b in g) for d, g in fixed.items())
+        )
+    what = (
+        "Detector gates"
+        if codes & _GATE_CODES
+        and not codes - _GATE_CODES - _EITHER_CODES
+        or (not check.windows and check.gates)
+        else "PIE windows"
+    )
+    return (
+        f"{what} do not match the data: {check.summary} Detected windows: {proposal} "
+        "(Excitation Windows / setup editor: Auto-detect)."
+    )
 
 
 def apply_check(setup: Mapping, check: WindowCheck) -> dict:
@@ -144,8 +163,10 @@ def apply_check(setup: Mapping, check: WindowCheck) -> dict:
             if name in detectors:
                 detectors[name]["micro_time_ranges"] = [list(r) for r in ranges]
         out["detectors"] = detectors
-    out["tttr_reading"] = {**(out.get("tttr_reading") or {}),
-                           "micro_time_resolution": det.resolution_s * 1e12}
+    out["tttr_reading"] = {
+        **(out.get("tttr_reading") or {}),
+        "micro_time_resolution": det.resolution_s * 1e12,
+    }
     return out
 
 

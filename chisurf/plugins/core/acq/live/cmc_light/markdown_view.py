@@ -85,8 +85,12 @@ def parse_blocks(md):
             m = re.match(r"^([-*+]|\d+[.)])\s+(.*)$", s)
             marker = "•" if m.group(1) in "-*+" else m.group(1)
             item = [m.group(2)]
-            while i + 1 < len(lines) and lines[i + 1].startswith(("  ", "\t")) and lines[i + 1].strip() \
-                    and not re.match(r"^\s*([-*+]|\d+[.)])\s", lines[i + 1]):
+            while (
+                i + 1 < len(lines)
+                and lines[i + 1].startswith(("  ", "\t"))
+                and lines[i + 1].strip()
+                and not re.match(r"^\s*([-*+]|\d+[.)])\s", lines[i + 1])
+            ):
                 i += 1
                 item.append(lines[i].strip())
             blocks.append(("li", (marker, " ".join(item))))
@@ -275,8 +279,16 @@ class MarkdownView:
                     scaled = self._scale(p, scale)
                     words = [(0.0, t, "bold") for t in [text]]
                     for rx, word, _ in words:
-                        p.text(x0 + rx, top, w, lh * scale, align, word,
-                               HEADING if level <= 2 else TEXT, True)
+                        p.text(
+                            x0 + rx,
+                            top,
+                            w,
+                            lh * scale,
+                            align,
+                            word,
+                            HEADING if level <= 2 else TEXT,
+                            True,
+                        )
                     if scaled:
                         self._scale(p, 1.0)
                 elif kind == "line":
@@ -306,8 +318,12 @@ class MarkdownView:
                         wrapped_cells = []
                         for c in range(len(widths)):
                             cell = row[c] if c < len(row) else ""
-                            wrapped = self._wrap_runs(p, inline_runs(cell), widths[c] - 10.0,
-                                                      lambda s, st: p.text_width(s) + (2.0 if st == "code" else 0.0))
+                            wrapped = self._wrap_runs(
+                                p,
+                                inline_runs(cell),
+                                widths[c] - 10.0,
+                                lambda s, st: p.text_width(s) + (2.0 if st == "code" else 0.0),
+                            )
                             wrapped_cells.append(wrapped)
                             height = max(height, len(wrapped))
                         row_h = lh * height + 2.0

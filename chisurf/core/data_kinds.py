@@ -201,7 +201,9 @@ def kind_of(dataset: Any) -> str | None:
             return "structure"
     except ImportError:  # pragma: no cover - the structure layer always ships
         pass
-    experiment = getattr(getattr(dataset, "experiment", None), "name", None) or getattr(dataset, "experiment", "")
+    experiment = getattr(getattr(dataset, "experiment", None), "name", None) or getattr(
+        dataset, "experiment", ""
+    )
     k = kind_of_experiment(str(experiment or ""))
     if k:
         return k

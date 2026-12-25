@@ -695,7 +695,8 @@ class ShellProject:
                     tr("Quit"),
                     # the app's own name: PhAcq, ChiMol ... run alone with --app, else ChiSurf
                     tr("Quit {app}?").format(
-                        app=getattr(self.shell, "app_name", None) or "ChiSurf"),
+                        app=getattr(self.shell, "app_name", None) or "ChiSurf"
+                    ),
                     lambda yes: yes and then(),
                     default=False,
                 )
@@ -1095,6 +1096,7 @@ class ShellProject:
                         self.data.datasets.selected = {}
                         if hasattr(self.data.datasets, "_shown"):
                             from chisurf.emtk.fit_docks import _Rows
+
                             self.data.datasets._shown = ((), _Rows())
                     if hasattr(self.data, "_known_datasets"):
                         self.data._known_datasets.clear()

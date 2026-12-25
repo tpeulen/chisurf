@@ -148,7 +148,9 @@ def test_cli_convert_end_to_end(tmp_path: pathlib.Path):
     from chisurf.plugins.core.formats.pto import Measurement
 
     with Measurement.open(container) as m:
-        tables = {o.name.rsplit("/", 1)[-1]: o.uid for o in m.artifacts(artifact_kind="burst_table")}
+        tables = {
+            o.name.rsplit("/", 1)[-1]: o.uid for o in m.artifacts(artifact_kind="burst_table")
+        }
         assert {"bursts", "mle_green", "mle_red"} <= set(tables), tables
         for name in ("bursts", "mle_green", "mle_red"):
             assert m.get_store(tables[name]).n_rows() == 6, name

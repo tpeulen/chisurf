@@ -864,7 +864,12 @@ def test_every_cell_text_parses_to_the_expected_detector(make):
         for quantity in ("chs", "micro_time_ranges"):
             assert mine[quantity] == expected[name][quantity], (name, key, text)
         for quantity in ("g_factor", "l1", "l2"):
-            assert mine[quantity] == pytest.approx(expected[name][quantity]), (name, key, text, quantity)
+            assert mine[quantity] == pytest.approx(expected[name][quantity]), (
+                name,
+                key,
+                text,
+                quantity,
+            )
         assert mine.get("g_factor_channels") == expected[name].get("g_factor_channels")
 
 

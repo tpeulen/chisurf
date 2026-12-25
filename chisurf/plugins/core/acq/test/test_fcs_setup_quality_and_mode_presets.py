@@ -2,6 +2,7 @@
 across days, dye library confocal volume calculations, laser name inline editing,
 and experiment mode presets in JSON.
 """
+
 from __future__ import annotations
 
 import json
@@ -79,7 +80,9 @@ def test_fcs_curve_fitting_supports_0_1_2_bunching_and_s_parameter():
     s = 5.0
     s2 = s * s
     n_bright = 2.5
-    diff = (1.0 / n_bright) * (1.0 / (1.0 + tau / tau_d)) * (1.0 / np.sqrt(1.0 + tau / (s2 * tau_d)))
+    diff = (
+        (1.0 / n_bright) * (1.0 / (1.0 + tau / tau_d)) * (1.0 / np.sqrt(1.0 + tau / (s2 * tau_d)))
+    )
 
     # 0 bunching model
     g0 = diff
@@ -141,7 +144,7 @@ def test_fcs_dock_reports_cpm_bright_and_total_and_setup_controls(tmp_path):
 def test_dye_library_confocal_volume_and_stokes_einstein():
     """Confocal waist w0 and effective volume V_eff are computed correctly from dye diffusion."""
     # Rh110 at 22 °C, tau_D = 0.3 ms, s = 5.0
-    D_T, w0_nm, veff_fl = compute_confocal_parameters('Rh110', 22.0, 0.3, 5.0)
+    D_T, w0_nm, veff_fl = compute_confocal_parameters("Rh110", 22.0, 0.3, 5.0)
     assert D_T > 400.0
     assert 200.0 < w0_nm < 900.0
     # Confocal volume for typical objective
@@ -151,7 +154,7 @@ def test_dye_library_confocal_volume_and_stokes_einstein():
 def test_setup_quality_table_layout_pull_from_fcs_and_bounds_alert(tmp_path):
     """Setup quality dock displays an aligned table, removes bg note, and alerts on bounds."""
     model = RecordModel(output_dir=tmp_path, realtime=False)
-    model.ui_mode = 'advanced'
+    model.ui_mode = "advanced"
     model.ui_mode_changed()
     app = RecordApp(model)
     qc = app.setup_quality
@@ -169,13 +172,13 @@ def test_setup_quality_table_layout_pull_from_fcs_and_bounds_alert(tmp_path):
     assert float(qc.brightness_khz) == pytest.approx(22.5, abs=0.01)
 
     # Save baseline reference
-    qc.lifetime_ns = '4.0'
-    qc.laser_nm = '488'
-    qc.power_uw = '5'
+    qc.lifetime_ns = "4.0"
+    qc.laser_nm = "488"
+    qc.power_uw = "5"
     assert qc.save_reference()
 
     # Save second reference with degraded brightness (>20% drop)
-    qc.brightness_khz = '15.0'
+    qc.brightness_khz = "15.0"
     qc.save_reference()
 
     out_of_bounds, reason = qc.check_quality_bounds()
@@ -184,7 +187,7 @@ def test_setup_quality_table_layout_pull_from_fcs_and_bounds_alert(tmp_path):
 
     ui = Driver(app, SIZE)
     try:
-        app.focus_dock('setup_quality')
+        app.focus_dock("setup_quality")
         ui.draw(3)
         strings = " ".join(ui.strings())
         assert "Call for maintenance" in strings
@@ -215,15 +218,18 @@ def test_laser_name_inline_editing_and_settings_persistence(tmp_path):
 def test_laser_calibration_auto_read_diode_and_auto_save(tmp_path):
     """Laser calibration auto-reads diode and auto-saves on point add/delete/update."""
     from chisurf.plugins.core.acq.gui.power_controls import SimplePowerPanelModel
+
     record = RecordModel(output_dir=tmp_path)
     panel = SimplePowerPanelModel(record)
-    panel.laser_name = '488 nm'
+    panel.laser_name = "488 nm"
 
     # Auto-read simulated diode
     class DummyShutters:
         def get_parameter(self, name, default=-1):
-            return 125.0 if name in ('diode_mean', 'diode_raw') else default
-        def close(self): pass
+            return 125.0 if name in ("diode_mean", "diode_raw") else default
+
+        def close(self):
+            pass
 
     record.shutters = DummyShutters()
     assert panel.raw == 125.0
@@ -232,17 +238,17 @@ def test_laser_calibration_auto_read_diode_and_auto_save(tmp_path):
     panel.uw = 15.0
     assert panel.add_point()
     # Should be auto-saved and present in book
-    points = record.power_book.points('488 nm')
+    points = record.power_book.points("488 nm")
     assert len(points) == 1
     assert list(points[0]) == [125.0, 15.0]
 
     # Update point
     assert panel.update_point(0, 130.0, 16.0)
-    assert list(record.power_book.points('488 nm')[0]) == [130.0, 16.0]
+    assert list(record.power_book.points("488 nm")[0]) == [130.0, 16.0]
 
     # Delete point
-    assert panel.delete_point({'id': 0})
-    assert len(record.power_book.points('488 nm')) == 0
+    assert panel.delete_point({"id": 0})
+    assert len(record.power_book.points("488 nm")) == 0
     record.close()
 
 

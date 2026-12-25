@@ -11,10 +11,15 @@ from chisurf.emtk.tool_hub import number_steps
 from chisurf.plugins.burst.alex_suite.gui.native import STEPS
 
 #: The hub's rail (Advanced, numbered as the hub numbers it) without its separators.
-ALEX_PANELS = [panel for panel in number_steps([dict(p) for p in STEPS]) if not panel.get("separator")]
+ALEX_PANELS = [
+    panel for panel in number_steps([dict(p) for p in STEPS]) if not panel.get("separator")
+]
 #: The main steps (``4.1 ...`` sub-steps -- Fusion, BVA, 2CDE, SVA -- left out).
-MAIN = [p for p in ALEX_PANELS if p["name"][:1].isdigit() and ". " in p["name"]
-        and "." not in p["name"].split(". ", 1)[0]]
+MAIN = [
+    p
+    for p in ALEX_PANELS
+    if p["name"][:1].isdigit() and ". " in p["name"] and "." not in p["name"].split(". ", 1)[0]
+]
 
 
 def _numbered() -> list[str]:

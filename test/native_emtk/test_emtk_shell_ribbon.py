@@ -205,8 +205,14 @@ def test_an_idle_frame_keeps_the_ribbon_buttons(shell):
     first = shell.ribbon.tabs()
     driver.frame(2)
     assert shell.ribbon.tabs() is first and shell.ribbon.ribbon.tabs is first
-    save = next(b for t in first if t.title == "File" for g in t.groups for b in g.buttons
-                if b.key == "action.save_project")
+    save = next(
+        b
+        for t in first
+        if t.title == "File"
+        for g in t.groups
+        for b in g.buttons
+        if b.key == "action.save_project"
+    )
     assert not save.is_enabled()  # no session yet: asked live, every frame
     shell.project.recent.insert(0, "/tmp/a.cs.pto")
     try:

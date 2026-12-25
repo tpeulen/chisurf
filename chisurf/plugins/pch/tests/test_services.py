@@ -100,6 +100,8 @@ def test_the_fit_is_poisson_weighted_and_its_chi2_is_meaningful():
     assert res["avg_Ns"][0] == pytest.approx(0.8, rel=0.03)
     assert 0.2 < res["reduced_chi2"] < 3.0, res["reduced_chi2"]
     assert res["dof"] == int((counts > 0).sum()) - 2, "empty bins carry no degree of freedom"
+
+
 def test_selected_bursts_count_complete_bins_without_gaps(monkeypatch):
     from types import SimpleNamespace
 

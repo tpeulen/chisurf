@@ -9,13 +9,25 @@ import chisurf.emtk  # noqa: F401 - installs the policy
 from chisurf.emtk.action_colours import policy
 
 
-@pytest.mark.parametrize("label, declared, drawn", [
-    ("▶ Start", "primary", "success"), ("Run batch", None, "success"), ("▶  Fit", "primary", "success"),
-    ("Compute PCH", "primary", "success"), ("Pause analysis", None, "warning"),
-    ("⏹ Stop", None, "danger"), ("Delete object", None, "danger"), ("🗑 Clear", None, "danger"),
-    ("Fit view", None, None), ("Save as…", "primary", "primary"), ("Load", None, None),
-    ("Remove fit", "danger", "danger"), ("Run", "default", "default"), ("Start##bar_x", None, "success"),
-])
+@pytest.mark.parametrize(
+    "label, declared, drawn",
+    [
+        ("▶ Start", "primary", "success"),
+        ("Run batch", None, "success"),
+        ("▶  Fit", "primary", "success"),
+        ("Compute PCH", "primary", "success"),
+        ("Pause analysis", None, "warning"),
+        ("⏹ Stop", None, "danger"),
+        ("Delete object", None, "danger"),
+        ("🗑 Clear", None, "danger"),
+        ("Fit view", None, None),
+        ("Save as…", "primary", "primary"),
+        ("Load", None, None),
+        ("Remove fit", "danger", "danger"),
+        ("Run", "default", "default"),
+        ("Start##bar_x", None, "success"),
+    ],
+)
 def test_the_rule(label, declared, drawn):
     assert policy(label, declared) == drawn
 

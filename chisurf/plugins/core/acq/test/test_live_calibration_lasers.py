@@ -21,11 +21,10 @@ from chisurf.plugins.core.acq.live.calibration.lasers import (
 
 # -- the inventory: available is NOT installed ----------------------------------------------------
 
+
 def test_available_models_are_the_owner_s_four_lines():
     assert AVAILABLE_LASERS_NM == (488, 530, 640, 730)
-    assert AVAILABLE_LASERS_NM == tuple(
-        int(w) for w in power_calibration.LASER_WAVELENGTHS_NM
-    )
+    assert AVAILABLE_LASERS_NM == tuple(int(w) for w in power_calibration.LASER_WAVELENGTHS_NM)
 
 
 def test_a_fresh_inventory_verifies_nothing():
@@ -87,10 +86,18 @@ def test_the_inventory_survives_a_round_trip(tmp_path):
 
 # -- the delegation: one owner of the conversion maths --------------------------------------------
 
+
 def test_the_companion_module_owns_the_calibration_lifecycle():
     # the names the workflow delegates to exist there, with the owner's policy
-    for name in ("PowerCalibration", "CalibrationSet", "EmissionState", "ConfigIdentity",
-                 "ReferencePoint", "DarkOffset", "LIFETIME_MONTHS"):
+    for name in (
+        "PowerCalibration",
+        "CalibrationSet",
+        "EmissionState",
+        "ConfigIdentity",
+        "ReferencePoint",
+        "DarkOffset",
+        "LIFETIME_MONTHS",
+    ):
         assert hasattr(power_calibration, name), name
     assert power_calibration.LIFETIME_MONTHS == 3
 
@@ -105,8 +112,11 @@ def test_a_workflow_result_round_trips_through_the_companion_module(tmp_path):
     wf.set_value("laser_selection", "laser_nm", 488)
     wf.set_value("laser_selection", "laser_name", "LDH-488")
     wf.confirm("laser_selection", note="verified installed")
-    wf.set_value("verify_setup", "config_heads", json.dumps({"heads": [
-        {"name": "LDH-488", "wavelength_nm": 488.0, "serial": "488-1234"}]}))
+    wf.set_value(
+        "verify_setup",
+        "config_heads",
+        json.dumps({"heads": [{"name": "LDH-488", "wavelength_nm": 488.0, "serial": "488-1234"}]}),
+    )
     wf.confirm("verify_setup")
     emission = json.dumps([{"laser": "LDH-488", "on": True, "verified": True}])
     all_off = json.dumps([{"laser": "LDH-488", "on": False, "verified": True}])
@@ -126,11 +136,15 @@ def test_a_workflow_result_round_trips_through_the_companion_module(tmp_path):
     wf.set_value("power_points", "mode", "pulsed")
     wf.set_value("power_points", "pattern", "20 MHz PIE pattern")
     wf.set_value("power_points", "optical_path", "RDM455/532/640")
-    wf.set_points("power_points", "points", [
-        {"drive": 5.0, "meter_uw": 12.0, "diode_raw": 8.0},
-        {"drive": 10.0, "meter_uw": 24.0, "diode_raw": 16.0},
-        {"drive": 20.0, "meter_uw": 48.0, "diode_raw": 32.0},
-    ])
+    wf.set_points(
+        "power_points",
+        "points",
+        [
+            {"drive": 5.0, "meter_uw": 12.0, "diode_raw": 8.0},
+            {"drive": 10.0, "meter_uw": 24.0, "diode_raw": 16.0},
+            {"drive": 20.0, "meter_uw": 48.0, "diode_raw": 32.0},
+        ],
+    )
     wf.confirm("power_points")
     wf.set_value("power_summary", "note", "adopted")
     wf.confirm("power_summary")
@@ -141,12 +155,21 @@ def test_a_workflow_result_round_trips_through_the_companion_module(tmp_path):
     conv = cal.convert(
         16.0,
         conditions=power_calibration.LaserConditions(
-            "LDH-488", 488.0, repetition_rate_hz=40e6, mode="pulsed",
-            pattern="20 MHz PIE pattern", optical_path="RDM455/532/640"),
+            "LDH-488",
+            488.0,
+            repetition_rate_hz=40e6,
+            mode="pulsed",
+            pattern="20 MHz PIE pattern",
+            optical_path="RDM455/532/640",
+        ),
         emission=power_calibration.EmissionState.from_dict(json.loads(emission)),
         config=power_calibration.ConfigIdentity.from_dict(
-            json.loads(json.dumps({"heads": [
-                {"name": "LDH-488", "wavelength_nm": 488.0, "serial": "488-1234"}]}))),
+            json.loads(
+                json.dumps(
+                    {"heads": [{"name": "LDH-488", "wavelength_nm": 488.0, "serial": "488-1234"}]}
+                )
+            )
+        ),
     )
     assert conv.valid and conv.uw == pytest.approx(24.0)
     # and the companion store accepts the document unchanged

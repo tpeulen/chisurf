@@ -718,7 +718,6 @@ class FilterApp(TourTarget, ImApp):
             wres_tooltip=tr("Weighted residuals (measured - reconstruction) / sigma."),
         )
 
-
     def render(self):
         self.job.poll()
         self.setup.poll()

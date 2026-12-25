@@ -735,8 +735,6 @@ class LightPathApp(TourTarget, ImApp):
         else:
             super().release()
 
-
-
     def close(self):
         self.controller.close()
 

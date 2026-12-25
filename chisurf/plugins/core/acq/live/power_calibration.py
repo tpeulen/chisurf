@@ -50,10 +50,21 @@ from datetime import date
 from pathlib import Path
 
 __all__ = [
-    "CALIBRATION_SCHEMA", "LASER_WAVELENGTHS_NM", "LIFETIME_MONTHS",
-    "CalibrationSet", "ConfigIdentity", "Conversion", "DarkOffset", "EmissionState",
-    "HeadIdentity", "Key", "LaserConditions", "LaserEmission", "LinearFit",
-    "PowerCalibration", "ReferencePoint",
+    "CALIBRATION_SCHEMA",
+    "LASER_WAVELENGTHS_NM",
+    "LIFETIME_MONTHS",
+    "CalibrationSet",
+    "ConfigIdentity",
+    "Conversion",
+    "DarkOffset",
+    "EmissionState",
+    "HeadIdentity",
+    "Key",
+    "LaserConditions",
+    "LaserEmission",
+    "LinearFit",
+    "PowerCalibration",
+    "ReferencePoint",
 ]
 
 #: File schema of a saved :class:`CalibrationSet`.
@@ -90,8 +101,10 @@ def _norm(text: str) -> str:
 
 def _require(d: dict, key: str, where: str):
     if key not in d:
-        raise ValueError(f"{where}: missing {key!r} -- a calibration records what was "
-                         f"measured, nothing is defaulted")
+        raise ValueError(
+            f"{where}: missing {key!r} -- a calibration records what was "
+            f"measured, nothing is defaulted"
+        )
     return d[key]
 
 
@@ -137,34 +150,43 @@ class LaserConditions:
         if _norm(self.laser) != _norm(other.laser):
             out.append(f"laser: calibration {self.laser}, now {other.laser}")
         if abs(self.wavelength_nm - other.wavelength_nm) > _WL_TOLERANCE_NM:
-            out.append(f"wavelength: calibration {self.wavelength_nm:g} nm, "
-                       f"now {other.wavelength_nm:g} nm")
+            out.append(
+                f"wavelength: calibration {self.wavelength_nm:g} nm, now {other.wavelength_nm:g} nm"
+            )
         a, b = self.repetition_rate_hz, other.repetition_rate_hz
         if (a is None) != (b is None):
             out.append("repetition rate: one side states none")
-        elif a is not None and not math.isclose(a, b or 0.0, rel_tol=_REP_RATE_REL_TOL,
-                                                abs_tol=1.0):
+        elif a is not None and not math.isclose(
+            a, b or 0.0, rel_tol=_REP_RATE_REL_TOL, abs_tol=1.0
+        ):
             out.append(f"repetition rate: calibration {a:g} Hz, now {b:g} Hz")
         if _norm(self.mode) != _norm(other.mode):
             out.append(f"mode: calibration {self.mode!r}, now {other.mode!r}")
         if _norm(self.pattern) != _norm(other.pattern):
             out.append(f"pulse pattern: calibration {self.pattern!r}, now {other.pattern!r}")
         if _norm(self.optical_path) != _norm(other.optical_path):
-            out.append(f"optical path: calibration {self.optical_path!r}, "
-                       f"now {other.optical_path!r}")
+            out.append(
+                f"optical path: calibration {self.optical_path!r}, now {other.optical_path!r}"
+            )
         return out
 
     def to_dict(self) -> dict:
         return {
-            "laser": self.laser, "wavelength_nm": self.wavelength_nm,
-            "repetition_rate_hz": self.repetition_rate_hz, "mode": self.mode,
-            "pattern": self.pattern, "optical_path": self.optical_path,
+            "laser": self.laser,
+            "wavelength_nm": self.wavelength_nm,
+            "repetition_rate_hz": self.repetition_rate_hz,
+            "mode": self.mode,
+            "pattern": self.pattern,
+            "optical_path": self.optical_path,
         }
 
     @classmethod
     def from_dict(cls, d: dict) -> LaserConditions:
-        _check_keys(d, {"laser", "wavelength_nm", "repetition_rate_hz", "mode", "pattern",
-                        "optical_path"}, "conditions")
+        _check_keys(
+            d,
+            {"laser", "wavelength_nm", "repetition_rate_hz", "mode", "pattern", "optical_path"},
+            "conditions",
+        )
         rep = _require(d, "repetition_rate_hz", "conditions")
         if rep is not None and (isinstance(rep, bool) or not isinstance(rep, (int, float))):
             raise ValueError(f"conditions: 'repetition_rate_hz' must be a number, got {rep!r}")
@@ -199,11 +221,16 @@ class EmissionState:
     lasers: tuple[LaserEmission, ...] = ()
 
     def __post_init__(self):
-        object.__setattr__(self, "lasers", tuple(
-            l if isinstance(l, LaserEmission) else LaserEmission(str(l[0]), bool(l[1]),
-                                                                 bool(l[2]))
-            for l in self.lasers
-        ))
+        object.__setattr__(
+            self,
+            "lasers",
+            tuple(
+                l
+                if isinstance(l, LaserEmission)
+                else LaserEmission(str(l[0]), bool(l[1]), bool(l[2]))
+                for l in self.lasers
+            ),
+        )
 
     def confirmed_single(self, laser: str) -> tuple[bool, str]:
         """Whether *laser* alone was emitting, everything verified; else why not."""
@@ -211,8 +238,10 @@ class EmissionState:
             return False, "no emission state recorded: the photodiode sums every laser"
         unverified = [e.laser for e in self.lasers if not e.verified]
         if unverified:
-            return False, (f"emission readback unverified for {', '.join(unverified)}: "
-                           f"every laser's state must be confirmed by readback")
+            return False, (
+                f"emission readback unverified for {', '.join(unverified)}: "
+                f"every laser's state must be confirmed by readback"
+            )
         key = _norm(laser)
         named = [e for e in self.lasers if _norm(e.laser) == key]
         if not named:
@@ -230,8 +259,10 @@ class EmissionState:
             return False, "no emission state recorded: the photodiode sums every laser"
         unverified = [e.laser for e in self.lasers if not e.verified]
         if unverified:
-            return False, (f"emission readback unverified for {', '.join(unverified)}: "
-                           f"every laser's state must be confirmed by readback")
+            return False, (
+                f"emission readback unverified for {', '.join(unverified)}: "
+                f"every laser's state must be confirmed by readback"
+            )
         on = [e.laser for e in self.lasers if e.on]
         if on:
             return False, f"{', '.join(on)} was emitting: the dark offset needs every laser blocked"
@@ -287,9 +318,11 @@ class ConfigIdentity:
         object.__setattr__(self, "heads", tuple(self.heads))
 
     def includes(self, laser: str, wavelength_nm: float) -> bool:
-        return any(_norm(h.name) == _norm(laser)
-                   and abs(h.wavelength_nm - wavelength_nm) <= _WL_TOLERANCE_NM
-                   for h in self.heads)
+        return any(
+            _norm(h.name) == _norm(laser)
+            and abs(h.wavelength_nm - wavelength_nm) <= _WL_TOLERANCE_NM
+            for h in self.heads
+        )
 
     def missing_from(self, state: EmissionState) -> list[str]:
         return state.covers(*(h.name for h in self.heads))
@@ -306,11 +339,15 @@ class ConfigIdentity:
             else:
                 ha, hb = a[key], b[key]
                 if abs(ha.wavelength_nm - hb.wavelength_nm) > _WL_TOLERANCE_NM:
-                    out.append(f"{ha.name}: wavelength changed from {ha.wavelength_nm:g} "
-                               f"to {hb.wavelength_nm:g} nm")
+                    out.append(
+                        f"{ha.name}: wavelength changed from {ha.wavelength_nm:g} "
+                        f"to {hb.wavelength_nm:g} nm"
+                    )
                 if ha.serial != hb.serial:
-                    out.append(f"{ha.name}: serial number changed from {ha.serial or '?'} "
-                               f"to {hb.serial or '?'}")
+                    out.append(
+                        f"{ha.name}: serial number changed from {ha.serial or '?'} "
+                        f"to {hb.serial or '?'}"
+                    )
         return out
 
     def identity(self) -> str:
@@ -318,8 +355,12 @@ class ConfigIdentity:
         return hashlib.sha256("\n".join(lines).encode()).hexdigest()[:12]
 
     def to_dict(self) -> dict:
-        return {"heads": [{"name": h.name, "wavelength_nm": h.wavelength_nm, "serial": h.serial}
-                          for h in self.heads]}
+        return {
+            "heads": [
+                {"name": h.name, "wavelength_nm": h.wavelength_nm, "serial": h.serial}
+                for h in self.heads
+            ]
+        }
 
     @classmethod
     def from_dict(cls, d: dict) -> ConfigIdentity:
@@ -331,9 +372,13 @@ class ConfigIdentity:
             if not isinstance(h, dict):
                 raise ValueError(f"{where}: expected an object")
             _check_keys(h, {"name", "wavelength_nm", "serial"}, where)
-            heads.append(HeadIdentity(_text(h, "name", where),
-                                      _number(h, "wavelength_nm", where),
-                                      str(h.get("serial") or "")))
+            heads.append(
+                HeadIdentity(
+                    _text(h, "name", where),
+                    _number(h, "wavelength_nm", where),
+                    str(h.get("serial") or ""),
+                )
+            )
         return cls(tuple(heads))
 
 
@@ -362,16 +407,32 @@ class ReferencePoint:
 
     def to_dict(self) -> dict:
         return {
-            "raw": self.raw, "uw": self.uw, "emission": self.emission.to_dict(),
-            "meter": self.meter, "meter_calibrated": self.meter_calibrated,
+            "raw": self.raw,
+            "uw": self.uw,
+            "emission": self.emission.to_dict(),
+            "meter": self.meter,
+            "meter_calibrated": self.meter_calibrated,
             "measured": self.measured,
-            "intensity_pct": self.intensity_pct, "note": self.note,
+            "intensity_pct": self.intensity_pct,
+            "note": self.note,
         }
 
     @classmethod
     def from_dict(cls, d: dict) -> ReferencePoint:
-        _check_keys(d, {"raw", "uw", "emission", "meter", "meter_calibrated", "measured",
-                        "intensity_pct", "note"}, "reference")
+        _check_keys(
+            d,
+            {
+                "raw",
+                "uw",
+                "emission",
+                "meter",
+                "meter_calibrated",
+                "measured",
+                "intensity_pct",
+                "note",
+            },
+            "reference",
+        )
         emission = _require(d, "emission", "reference")
         if not isinstance(emission, (dict, list)):
             raise ValueError("reference: 'emission' must record the verified laser states")
@@ -379,7 +440,8 @@ class ReferencePoint:
         if pct is not None and (isinstance(pct, bool) or not isinstance(pct, (int, float))):
             raise ValueError(f"reference: 'intensity_pct' must be a number, got {pct!r}")
         return cls(
-            raw=_number(d, "raw", "reference"), uw=_number(d, "uw", "reference"),
+            raw=_number(d, "raw", "reference"),
+            uw=_number(d, "uw", "reference"),
             emission=EmissionState.from_dict(emission),
             meter=str(d.get("meter") or ""),
             meter_calibrated=str(d.get("meter_calibrated") or ""),
@@ -402,8 +464,12 @@ class DarkOffset:
     note: str = ""
 
     def to_dict(self) -> dict:
-        return {"raw": self.raw, "emission": self.emission.to_dict(),
-                "measured": self.measured, "note": self.note}
+        return {
+            "raw": self.raw,
+            "emission": self.emission.to_dict(),
+            "measured": self.measured,
+            "note": self.note,
+        }
 
     @classmethod
     def from_dict(cls, d: dict) -> DarkOffset:
@@ -411,9 +477,12 @@ class DarkOffset:
         emission = _require(d, "emission", "dark offset")
         if not isinstance(emission, (dict, list)):
             raise ValueError("dark offset: 'emission' must record the verified laser states")
-        return cls(raw=_number(d, "raw", "dark offset"),
-                   emission=EmissionState.from_dict(emission),
-                   measured=str(d.get("measured") or ""), note=str(d.get("note") or ""))
+        return cls(
+            raw=_number(d, "raw", "dark offset"),
+            emission=EmissionState.from_dict(emission),
+            measured=str(d.get("measured") or ""),
+            note=str(d.get("note") or ""),
+        )
 
 
 @dataclass(frozen=True)
@@ -428,8 +497,10 @@ class Key:
         return cls(str(laser).strip(), float(wavelength_nm))
 
     def matches(self, other: Key, tol_nm: float = _WL_TOLERANCE_NM) -> bool:
-        return _norm(self.laser) == _norm(other.laser) \
+        return (
+            _norm(self.laser) == _norm(other.laser)
             and abs(self.wavelength_nm - other.wavelength_nm) <= tol_nm
+        )
 
     def __str__(self) -> str:
         return f"{self.laser} {self.wavelength_nm:g} nm"
@@ -494,8 +565,15 @@ class PowerCalibration:
     """The calibration of one laser head at one wavelength, measured in one verified
     configuration, valid for its conditions, for three calendar months."""
 
-    def __init__(self, laser: str, wavelength_nm: float, *, conditions: LaserConditions | None = None,
-                 config: ConfigIdentity | None = None, calibrated: str = "") -> None:
+    def __init__(
+        self,
+        laser: str,
+        wavelength_nm: float,
+        *,
+        conditions: LaserConditions | None = None,
+        config: ConfigIdentity | None = None,
+        calibrated: str = "",
+    ) -> None:
         self.key = Key.of(laser, wavelength_nm)
         self.conditions = conditions or LaserConditions(self.key.laser, self.key.wavelength_nm)
         self.config = config or ConfigIdentity()
@@ -535,34 +613,42 @@ class PowerCalibration:
         on = at or date.today()
         problems: list[str] = []
         if not self.calibrated.strip():
-            problems.append("calibration date: not recorded; the expiry needs the day it "
-                            "was measured")
+            problems.append(
+                "calibration date: not recorded; the expiry needs the day it was measured"
+            )
         else:
             try:
                 date.fromisoformat(self.calibrated)
             except ValueError:
-                problems.append(f"calibration date {self.calibrated!r}: not an ISO date "
-                                f"(YYYY-MM-DD)")
+                problems.append(
+                    f"calibration date {self.calibrated!r}: not an ISO date (YYYY-MM-DD)"
+                )
         c = self.conditions
         if c.repetition_rate_hz is None:
-            problems.append("repetition rate: not recorded; a calibration holds only for "
-                            "the rate it was measured at")
+            problems.append(
+                "repetition rate: not recorded; a calibration holds only for "
+                "the rate it was measured at"
+            )
         if not c.mode.strip():
             problems.append("operating mode: not recorded (pulsed, cw, ...)")
-        if _norm(c.laser) != _norm(self.key.laser) \
-                or abs(c.wavelength_nm - self.key.wavelength_nm) > _WL_TOLERANCE_NM:
-            problems.append(f"conditions name {c.laser} at {c.wavelength_nm:g} nm but this "
-                            f"calibration is {self.key}")
+        if (
+            _norm(c.laser) != _norm(self.key.laser)
+            or abs(c.wavelength_nm - self.key.wavelength_nm) > _WL_TOLERANCE_NM
+        ):
+            problems.append(
+                f"conditions name {c.laser} at {c.wavelength_nm:g} nm but this "
+                f"calibration is {self.key}"
+            )
         if not self.config.heads:
-            problems.append("configuration: not recorded (which heads were connected, "
-                            "verified by hardware readback)")
+            problems.append(
+                "configuration: not recorded (which heads were connected, "
+                "verified by hardware readback)"
+            )
         elif not self.config.includes(self.key.laser, self.key.wavelength_nm):
-            problems.append(f"configuration: {self.key} is not among the verified "
-                            f"connected heads")
+            problems.append(f"configuration: {self.key} is not among the verified connected heads")
         dark = self.dark
         if dark is None:
-            problems.append("dark offset: not measured yet; block the emission and read "
-                            "the diode")
+            problems.append("dark offset: not measured yet; block the emission and read the diode")
         else:
             if not math.isfinite(dark.raw):
                 problems.append("dark offset: raw reading is not a number")
@@ -575,46 +661,61 @@ class PowerCalibration:
             if missing:
                 problems.append(f"dark offset: no verified readback for {', '.join(missing)}")
         if not self.points:
-            problems.append("references: none measured yet; read the meter at two or more "
-                            "intensities")
+            problems.append(
+                "references: none measured yet; read the meter at two or more intensities"
+            )
         for i, p in enumerate(self.points, 1):
             if not math.isfinite(p.raw):
                 problems.append(f"reference {i}: raw reading is not a number")
             if not math.isfinite(p.uw):
                 problems.append(f"reference {i}: the meter reading is not a number")
             elif p.uw <= 0:
-                problems.append(f"reference {i}: the meter read {p.uw:g} µW; a reference "
-                                f"needs a positive power")
-            if dark is not None and math.isfinite(dark.raw) and math.isfinite(p.raw) \
-                    and p.raw <= dark.raw:
-                problems.append(f"reference {i}: raw {p.raw:g} is not above the dark "
-                                f"offset ({dark.raw:g})")
+                problems.append(
+                    f"reference {i}: the meter read {p.uw:g} µW; a reference needs a positive power"
+                )
+            if (
+                dark is not None
+                and math.isfinite(dark.raw)
+                and math.isfinite(p.raw)
+                and p.raw <= dark.raw
+            ):
+                problems.append(
+                    f"reference {i}: raw {p.raw:g} is not above the dark offset ({dark.raw:g})"
+                )
             ok, why = p.emission.confirmed_single(self.key.laser)
             if not ok:
                 problems.append(f"reference {i}: {why}")
             missing = self.config.missing_from(p.emission)
             if missing:
-                problems.append(f"reference {i}: no verified readback for "
-                                f"{', '.join(missing)}")
-        pts = sorted((p for p in self.points if math.isfinite(p.raw) and math.isfinite(p.uw)),
-                     key=lambda p: p.raw)
+                problems.append(f"reference {i}: no verified readback for {', '.join(missing)}")
+        pts = sorted(
+            (p for p in self.points if math.isfinite(p.raw) and math.isfinite(p.uw)),
+            key=lambda p: p.raw,
+        )
         for a, b in zip(pts, pts[1:]):
-            if math.isclose(a.raw, b.raw, rel_tol=0.0, abs_tol=1e-9) \
-                    and not math.isclose(a.uw, b.uw, rel_tol=1e-9, abs_tol=1e-12):
-                problems.append(f"reference conflict: two references at raw {a.raw:g} read "
-                                f"{a.uw:g} and {b.uw:g} µW")
+            if math.isclose(a.raw, b.raw, rel_tol=0.0, abs_tol=1e-9) and not math.isclose(
+                a.uw, b.uw, rel_tol=1e-9, abs_tol=1e-12
+            ):
+                problems.append(
+                    f"reference conflict: two references at raw {a.raw:g} read "
+                    f"{a.uw:g} and {b.uw:g} µW"
+                )
         uniq: list[ReferencePoint] = []
         for p in pts:
             if not uniq or not math.isclose(uniq[-1].raw, p.raw, rel_tol=0.0, abs_tol=1e-9):
                 uniq.append(p)
         for a, b in zip(uniq, uniq[1:]):
             if b.uw < a.uw:
-                problems.append(f"references are not monotonic: raw {b.raw:g} reads less "
-                                f"power ({b.uw:g} µW) than raw {a.raw:g} ({a.uw:g} µW)")
+                problems.append(
+                    f"references are not monotonic: raw {b.raw:g} reads less "
+                    f"power ({b.uw:g} µW) than raw {a.raw:g} ({a.uw:g} µW)"
+                )
         expires = self.expires_on()
         if expires is not None and on >= expires:
-            problems.append(f"the calibration expired on {expires.isoformat()}; measure a "
-                            f"fresh reference for this laser")
+            problems.append(
+                f"the calibration expired on {expires.isoformat()}; measure a "
+                f"fresh reference for this laser"
+            )
         return problems
 
     def warnings(self, at: date | None = None) -> list[str]:
@@ -630,14 +731,17 @@ class PowerCalibration:
             if not p.measured.strip():
                 out.append(f"{where}: no measurement date recorded")
         if len(self.points) == 1:
-            out.append("only one reference: the curve rests on the dark reading and that "
-                       "single point")
+            out.append(
+                "only one reference: the curve rests on the dark reading and that single point"
+            )
         expires = self.expires_on()
         if expires is not None:
             days = (expires - on).days
             if 0 <= days <= _EXPIRY_WARNING_DAYS:
-                out.append(f"the calibration expires on {expires.isoformat()} "
-                           f"({days} days); plan a fresh measurement")
+                out.append(
+                    f"the calibration expires on {expires.isoformat()} "
+                    f"({days} days); plan a fresh measurement"
+                )
         return out
 
     @property
@@ -684,14 +788,23 @@ class PowerCalibration:
             return None
         slope = sum(a * b for a, b in zip(cx, ys)) / sxx
         residuals = [y - slope * x for x, y in zip(cx, ys)]
-        return LinearFit(slope, len(residuals),
-                         max(abs(r) for r in residuals),
-                         math.sqrt(sum(r * r for r in residuals) / len(residuals)))
+        return LinearFit(
+            slope,
+            len(residuals),
+            max(abs(r) for r in residuals),
+            math.sqrt(sum(r * r for r in residuals) / len(residuals)),
+        )
 
     # -- conversion -------------------------------------------------------------------------
-    def convert(self, raw: float, *, conditions: LaserConditions | None = None,
-                emission: EmissionState | None = None, config: ConfigIdentity | None = None,
-                on: date | None = None) -> Conversion:
+    def convert(
+        self,
+        raw: float,
+        *,
+        conditions: LaserConditions | None = None,
+        emission: EmissionState | None = None,
+        config: ConfigIdentity | None = None,
+        on: date | None = None,
+    ) -> Conversion:
         """A raw diode reading to µW -- only for the laser, conditions, verified configuration
         and verified emission state it was calibrated for. Every µW this returns is inside the
         measured range; beyond it the number comes back marked ``extrapolated``/invalid."""
@@ -699,35 +812,56 @@ class PowerCalibration:
         raw = float(raw)
         problems = self.validate(at=on)
         if self.dark is None or not self.points:
-            return Conversion(raw, None, False, "uncalibrated",
-                              "; ".join(problems) or f"{self.key} is not calibrated")
+            return Conversion(
+                raw,
+                None,
+                False,
+                "uncalibrated",
+                "; ".join(problems) or f"{self.key} is not calibrated",
+            )
         if problems:
             expires = self.expires_on()
             if self.is_expired(on) and expires is not None:
-                return self._refusal(raw, "expired", f"the calibration expired on "
-                                      f"{expires.isoformat()}; measure a fresh "
-                                      f"reference for this laser")
+                return self._refusal(
+                    raw,
+                    "expired",
+                    f"the calibration expired on "
+                    f"{expires.isoformat()}; measure a fresh "
+                    f"reference for this laser",
+                )
             return self._refusal(raw, "invalid", "; ".join(problems))
         if conditions is None:
-            return self._refusal(raw, "conditions-unknown",
-                                 "state the operating conditions (laser, wavelength, "
-                                 "repetition rate, mode, optical path) to claim a power: "
-                                 "the photodiode sums every laser")
+            return self._refusal(
+                raw,
+                "conditions-unknown",
+                "state the operating conditions (laser, wavelength, "
+                "repetition rate, mode, optical path) to claim a power: "
+                "the photodiode sums every laser",
+            )
         if diffs := conditions.differences(self.conditions):
             return self._refusal(raw, "conditions-mismatch", "; ".join(diffs))
         if config is None:
-            return self._refusal(raw, "configuration-unknown",
-                                 "state the verified configuration (which heads are "
-                                 "connected) to claim a power")
+            return self._refusal(
+                raw,
+                "configuration-unknown",
+                "state the verified configuration (which heads are connected) to claim a power",
+            )
         if diffs := config.differences(self.config):
-            return self._refusal(raw, "config-changed",
-                                 "the configuration changed since the calibration ("
-                                 + "; ".join(diffs) + "); recalibrate this laser")
+            return self._refusal(
+                raw,
+                "config-changed",
+                "the configuration changed since the calibration ("
+                + "; ".join(diffs)
+                + "); recalibrate this laser",
+            )
         if emission is None:
-            return self._refusal(raw, "emission-unknown",
-                                 "no verified emission state: the photodiode sums every "
-                                 "laser, so every other laser must be confirmed off by "
-                                 "readback")
+            return self._refusal(
+                raw,
+                "emission-unknown",
+                "no verified emission state: the photodiode sums every "
+                "laser, so every other laser must be confirmed off by "
+                "readback",
+            )
         ok, why = emission.confirmed_single(self.key.laser)
         if not ok:
             return self._refusal(raw, "emission-unverified", why)
@@ -736,22 +870,41 @@ class PowerCalibration:
         fit = self.linear_fit()
         uncertainty = fit.max_residual_uw if fit else None
         if kind == "below":
-            return Conversion(raw, None, False, "below-dark",
-                              f"raw {raw:g} is below the measured dark offset ({xs[0]:g}); "
-                              f"no light above dark to convert")
+            return Conversion(
+                raw,
+                None,
+                False,
+                "below-dark",
+                f"raw {raw:g} is below the measured dark offset ({xs[0]:g}); "
+                f"no light above dark to convert",
+            )
         if value is None:
-            return self._refusal(raw, "invalid", "the reading sits outside the measured "
-                                 "anchors in a way they do not cover")
+            return self._refusal(
+                raw,
+                "invalid",
+                "the reading sits outside the measured anchors in a way they do not cover",
+            )
         if kind == "extrapolated":
-            return Conversion(raw, value, False, "extrapolated",
-                              f"raw {raw:g} is beyond the highest measured reference "
-                              f"({xs[-1]:g}); the calibration says nothing there",
-                              uncertainty)
+            return Conversion(
+                raw,
+                value,
+                False,
+                "extrapolated",
+                f"raw {raw:g} is beyond the highest measured reference "
+                f"({xs[-1]:g}); the calibration says nothing there",
+                uncertainty,
+            )
         return Conversion(raw, value, True, kind, "", uncertainty)
 
-    def raw_for(self, uw: float, *, conditions: LaserConditions | None = None,
-                emission: EmissionState | None = None, config: ConfigIdentity | None = None,
-                on: date | None = None) -> Conversion:
+    def raw_for(
+        self,
+        uw: float,
+        *,
+        conditions: LaserConditions | None = None,
+        emission: EmissionState | None = None,
+        config: ConfigIdentity | None = None,
+        on: date | None = None,
+    ) -> Conversion:
         """The inverse: a target power to the raw diode reading, under the same gates and the
         same measured band. In the returned :class:`Conversion`, ``uw`` carries the raw
         reading."""
@@ -759,49 +912,83 @@ class PowerCalibration:
         uw = float(uw)
         problems = self.validate(at=on)
         if self.dark is None or not self.points:
-            return Conversion(uw, None, False, "uncalibrated",
-                              "; ".join(problems) or f"{self.key} is not calibrated")
+            return Conversion(
+                uw,
+                None,
+                False,
+                "uncalibrated",
+                "; ".join(problems) or f"{self.key} is not calibrated",
+            )
         if problems:
             expires = self.expires_on()
             if self.is_expired(on) and expires is not None:
-                return self._refusal(uw, "expired", f"the calibration expired on "
-                                      f"{expires.isoformat()}; measure a fresh "
-                                      f"reference for this laser")
+                return self._refusal(
+                    uw,
+                    "expired",
+                    f"the calibration expired on "
+                    f"{expires.isoformat()}; measure a fresh "
+                    f"reference for this laser",
+                )
             return self._refusal(uw, "invalid", "; ".join(problems))
         if conditions is None:
-            return self._refusal(uw, "conditions-unknown",
-                                 "state the operating conditions (laser, wavelength, "
-                                 "repetition rate, mode, optical path) to claim a power")
+            return self._refusal(
+                uw,
+                "conditions-unknown",
+                "state the operating conditions (laser, wavelength, "
+                "repetition rate, mode, optical path) to claim a power",
+            )
         if diffs := conditions.differences(self.conditions):
             return self._refusal(uw, "conditions-mismatch", "; ".join(diffs))
         if config is None:
-            return self._refusal(uw, "configuration-unknown",
-                                 "state the verified configuration (which heads are "
-                                 "connected) to claim a power")
+            return self._refusal(
+                uw,
+                "configuration-unknown",
+                "state the verified configuration (which heads are connected) to claim a power",
+            )
         if diffs := config.differences(self.config):
-            return self._refusal(uw, "config-changed",
-                                 "the configuration changed since the calibration ("
-                                 + "; ".join(diffs) + "); recalibrate this laser")
+            return self._refusal(
+                uw,
+                "config-changed",
+                "the configuration changed since the calibration ("
+                + "; ".join(diffs)
+                + "); recalibrate this laser",
+            )
         if emission is None:
-            return self._refusal(uw, "emission-unknown",
-                                 "no verified emission state: the photodiode sums every "
-                                 "laser, so every other laser must be confirmed off by "
-                                 "readback")
+            return self._refusal(
+                uw,
+                "emission-unknown",
+                "no verified emission state: the photodiode sums every "
+                "laser, so every other laser must be confirmed off by "
+                "readback",
+            )
         ok, why = emission.confirmed_single(self.key.laser)
         if not ok:
             return self._refusal(uw, "emission-unverified", why)
         xs, ys = self._anchors()
         value, kind = _interpolate(ys, xs, uw)  # the anchors, µW -> raw
         if kind == "below":
-            return Conversion(uw, None, False, "negative-power",
-                              f"a negative power ({uw:g} µW) has no raw reading")
+            return Conversion(
+                uw,
+                None,
+                False,
+                "negative-power",
+                f"a negative power ({uw:g} µW) has no raw reading",
+            )
         if value is None:
-            return self._refusal(uw, "invalid", "the target sits outside the measured "
-                                 "anchors in a way they do not cover")
+            return self._refusal(
+                uw,
+                "invalid",
+                "the target sits outside the measured anchors in a way they do not cover",
+            )
         if kind == "extrapolated":
-            return Conversion(uw, value, False, "extrapolated",
-                              f"{uw:g} µW is beyond the highest measured reference "
-                              f"({ys[-1]:g} µW); the calibration says nothing there")
+            return Conversion(
+                uw,
+                value,
+                False,
+                "extrapolated",
+                f"{uw:g} µW is beyond the highest measured reference "
+                f"({ys[-1]:g} µW); the calibration says nothing there",
+            )
         return Conversion(uw, value, True, kind, "")
 
     def require_uw(self, raw: float, **kwargs) -> float:
@@ -825,9 +1012,11 @@ class PowerCalibration:
     # -- storage ----------------------------------------------------------------------------
     def to_dict(self) -> dict:
         return {
-            "laser": self.key.laser, "wavelength_nm": self.key.wavelength_nm,
+            "laser": self.key.laser,
+            "wavelength_nm": self.key.wavelength_nm,
             "calibrated": self.calibrated,
-            "conditions": self.conditions.to_dict(), "config": self.config.to_dict(),
+            "conditions": self.conditions.to_dict(),
+            "config": self.config.to_dict(),
             "dark": self.dark.to_dict() if self.dark is not None else None,
             "points": [p.to_dict() for p in self.points],
         }
@@ -836,22 +1025,33 @@ class PowerCalibration:
     def from_dict(cls, d: dict) -> PowerCalibration:
         if not isinstance(d, dict):
             raise ValueError("calibration: expected an object")
-        _check_keys(d, {"laser", "wavelength_nm", "calibrated", "conditions", "config",
-                        "dark", "points"}, "calibration")
+        _check_keys(
+            d,
+            {"laser", "wavelength_nm", "calibrated", "conditions", "config", "dark", "points"},
+            "calibration",
+        )
         if "calibrated" not in d or not str(d.get("calibrated") or "").strip():
-            raise ValueError("calibration: missing 'calibrated' -- the calibration date is "
-                             "required")
+            raise ValueError(
+                "calibration: missing 'calibrated' -- the calibration date is required"
+            )
         conditions = d.get("conditions")
         if not isinstance(conditions, dict):
-            raise ValueError("calibration: missing 'conditions' -- the conditions it was "
-                             "measured at are required")
+            raise ValueError(
+                "calibration: missing 'conditions' -- the conditions it was "
+                "measured at are required"
+            )
         cfg = d.get("config")
         if not isinstance(cfg, dict):
-            raise ValueError("calibration: missing 'config' -- the verified configuration "
-                             "is required")
-        cal = cls(_text(d, "laser", "calibration"), _number(d, "wavelength_nm", "calibration"),
-                  conditions=LaserConditions.from_dict(conditions),
-                  config=ConfigIdentity.from_dict(cfg), calibrated=str(d["calibrated"]))
+            raise ValueError(
+                "calibration: missing 'config' -- the verified configuration is required"
+            )
+        cal = cls(
+            _text(d, "laser", "calibration"),
+            _number(d, "wavelength_nm", "calibration"),
+            conditions=LaserConditions.from_dict(conditions),
+            config=ConfigIdentity.from_dict(cfg),
+            calibrated=str(d["calibrated"]),
+        )
         dark = d.get("dark")
         if dark is not None:
             if not isinstance(dark, dict):
@@ -879,17 +1079,22 @@ class CalibrationSet:
     def add(self, calibration: PowerCalibration) -> None:
         self._calibrations.append(calibration)
 
-    def matches(self, laser: str, wavelength_nm: float,
-                conditions: LaserConditions | None = None) -> list[PowerCalibration]:
+    def matches(
+        self, laser: str, wavelength_nm: float, conditions: LaserConditions | None = None
+    ) -> list[PowerCalibration]:
         key = Key.of(laser, wavelength_nm)
         out = [c for c in self._calibrations if c.key.matches(key)]
         if conditions is not None:
             out = [c for c in out if not c.conditions.differences(conditions)]
         return out
 
-    def calibration_for(self, laser: str, wavelength_nm: float,
-                        conditions: LaserConditions | None = None,
-                        create: bool = False) -> PowerCalibration | None:
+    def calibration_for(
+        self,
+        laser: str,
+        wavelength_nm: float,
+        conditions: LaserConditions | None = None,
+        create: bool = False,
+    ) -> PowerCalibration | None:
         """The calibration for a laser, its conditions stated; ``None`` when ambiguous (say
         the conditions) or absent (``create`` starts an empty one -- a new laser begins with
         no references)."""
@@ -908,14 +1113,18 @@ class CalibrationSet:
         on = on or date.today()
         out = []
         for wl in LASER_WAVELENGTHS_NM:
-            if not any(abs(c.key.wavelength_nm - wl) <= _WL_TOLERANCE_NM
-                       and c.usable_at(on) for c in self._calibrations):
+            if not any(
+                abs(c.key.wavelength_nm - wl) <= _WL_TOLERANCE_NM and c.usable_at(on)
+                for c in self._calibrations
+            ):
                 out.append(wl)
         return tuple(out)
 
     def to_dict(self) -> dict:
-        return {"schema": CALIBRATION_SCHEMA,
-                "calibrations": [c.to_dict() for c in self._calibrations]}
+        return {
+            "schema": CALIBRATION_SCHEMA,
+            "calibrations": [c.to_dict() for c in self._calibrations],
+        }
 
     @classmethod
     def from_dict(cls, d: dict) -> CalibrationSet:
@@ -929,8 +1138,10 @@ class CalibrationSet:
         except ValueError:
             raise ValueError(f"schema: {schema!r} is not a power-calibration file") from None
         if version > 1:
-            raise ValueError(f"schema: version {schema!r} is newer than this ChiSurf reads "
-                             f"({CALIBRATION_SCHEMA})")
+            raise ValueError(
+                f"schema: version {schema!r} is newer than this ChiSurf reads "
+                f"({CALIBRATION_SCHEMA})"
+            )
         book = cls()
         for c in d.get("calibrations") or []:
             book.add(PowerCalibration.from_dict(c))

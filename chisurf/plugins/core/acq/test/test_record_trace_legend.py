@@ -15,10 +15,26 @@ from emtk.testing import RecordingPainter
 from chisurf.plugins.core.acq.gui.record_app import _plot_mirrored_trace
 
 GREEN, RED = (0.0, 1.0, 0.0, 1.0), (1.0, 0.0, 0.0, 1.0)
-TRACE = {"t": np.arange(40.0), "bin_s": 1.0, "streams": [
-    {"name": "DD", "counts": np.arange(40) % 7, "sign": 1, "colour": GREEN, "run_mean_per_bin": 3.0},
-    {"name": "AA", "counts": np.arange(40) % 5, "sign": -1, "colour": RED, "run_mean_per_bin": 2.0},
-]}
+TRACE = {
+    "t": np.arange(40.0),
+    "bin_s": 1.0,
+    "streams": [
+        {
+            "name": "DD",
+            "counts": np.arange(40) % 7,
+            "sign": 1,
+            "colour": GREEN,
+            "run_mean_per_bin": 3.0,
+        },
+        {
+            "name": "AA",
+            "counts": np.arange(40) % 5,
+            "sign": -1,
+            "colour": RED,
+            "run_mean_per_bin": 2.0,
+        },
+    ],
+}
 
 
 def _frame(storage, then=None):
@@ -33,8 +49,12 @@ def _frame(storage, then=None):
 
 
 def _entries(label):
-    return [it for plot in pools()["plots"].values() for it in plot.items.by_id.values()
-            if it.label == label]
+    return [
+        it
+        for plot in pools()["plots"].values()
+        for it in plot.items.by_id.values()
+        if it.label == label
+    ]
 
 
 def _drawn(painter, rgb, part):
@@ -51,7 +71,7 @@ def test_hiding_a_stream_in_the_legend_hides_its_fill_and_its_line():
         for rgb in ((0, 255, 0), (255, 0, 0)):
             assert _drawn(shown, rgb, "fill") and _drawn(shown, rgb, "line")
         assert len(legend) == 1, "one legend entry for the fill and the outline"
-        legend[0].show = False                      # what the click on the entry does
+        legend[0].show = False  # what the click on the entry does
         hidden = _frame(storage)
         assert not _drawn(hidden, (0, 255, 0), "fill")
         assert not _drawn(hidden, (0, 255, 0), "line"), "the outline must go with the fill"

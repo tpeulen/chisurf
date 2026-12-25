@@ -64,7 +64,9 @@ class WllamaProvider:
                 raise LLMError("Wllama bridge is not ready")
 
             js_messages = to_js(list(messages), dict_converter=js.Object.fromEntries)
-            js_tools = to_js(list(tools or []), dict_converter=js.Object.fromEntries) if tools else None
+            js_tools = (
+                to_js(list(tools or []), dict_converter=js.Object.fromEntries) if tools else None
+            )
 
             # Dispatch completion to JS bridge
             result = bridge.chatCompletion(

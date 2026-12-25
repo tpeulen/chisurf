@@ -103,8 +103,9 @@ def test_finish_starts_lifetimes_and_waits_for_the_saved_result(hub, monkeypatch
     from types import SimpleNamespace
 
     state = {"done": False}
-    child = SimpleNamespace(pending=True, model=SimpleNamespace(status_text="fitting"),
-                            run_step=lambda: True)
+    child = SimpleNamespace(
+        pending=True, model=SimpleNamespace(status_text="fitting"), run_step=lambda: True
+    )
     hub.children["mle"] = child
     monkeypatch.setattr(hub, "finish_ready", lambda: state["done"])
     monkeypatch.setattr(hub, "_to_mle", lambda _child: None)
@@ -153,6 +154,7 @@ def test_measurement_drop_on_setup_queues_data_without_leaving_setup(hub, files)
     assert hub.selected == "setup"
     assert [str(p) for p in hub.children["data"]._paths()] == [str(p) for p in files]
     from chisurf.core.api import dataset_objects
+
     sources = hub.children["data"].source.sources
     for path in files:
         matching = [d for d in dataset_objects() if str(getattr(d, "address", "")) == str(path)]
@@ -168,8 +170,18 @@ def test_the_rail_is_simple_unless_advanced(hub):
     roles = [p["role"] for p in STEPS if not p.get("separator")]
     assert "segment_mle" not in roles
     pipeline = roles[: roles.index("more") + 1]
-    assert pipeline == ["setup", "data", "selection", "fusion", "variance", "two_cde", "mle", "h2mm",
-                        "cleanup", "more"]
+    assert pipeline == [
+        "setup",
+        "data",
+        "selection",
+        "fusion",
+        "variance",
+        "two_cde",
+        "mle",
+        "h2mm",
+        "cleanup",
+        "more",
+    ]
     assert hub.shown_roles()[:5] == ["setup", "data", "selection", "mle", "more"]
     hub.set_advanced(True)
     assert hub.shown_roles()[: len(pipeline)] == pipeline
@@ -223,8 +235,11 @@ def test_the_workflow_hands_every_step_its_input(hub, files):
     run = analysis_path(ctx)  # the search's run, named as the search names it
     assert run.parent.name == "m000.pto" and run.name.startswith("sliding_window_All 0.1500#60")
     assert c["variance"].model.run_path == str(run)
-    assert {d: v["chs"] for d, v in c["variance"].model.setup["detectors"].items()
-            if d in ("G|G", "R|G")} == {"G|G": [0, 1], "R|G": [8, 9]}
+    assert {
+        d: v["chs"]
+        for d, v in c["variance"].model.setup["detectors"].items()
+        if d in ("G|G", "R|G")
+    } == {"G|G": [0, 1], "R|G": [8, 9]}
     assert c["two_cde"].model.folder == str(run)
     assert (c["two_cde"].model.donor_channels_text, c["two_cde"].model.file_type) == (
         "0,1",
@@ -403,7 +418,14 @@ def test_the_pipeline_selection_shows_no_legacy_exports(hub, files):
     drv.draw(3)
     selection = hub.children["selection"]
     shown = set(selection.item_rects) | set(selection.form.rects)
-    for key in ("export_cif", "metadata", "load_example", "toolAction_clear", "zip_output", "remove_folder"):
+    for key in (
+        "export_cif",
+        "metadata",
+        "load_example",
+        "toolAction_clear",
+        "zip_output",
+        "remove_folder",
+    ):
         assert key not in shown, key
     # the files / runs / Run tab is the standalone tool's: in the pipeline step 1 has the files
     # and Next runs, so it is hidden in Simple and Advanced alike
@@ -458,7 +480,11 @@ def test_fast_forward_runs_the_simple_pipeline_to_fitted_lifetimes(hub, files):
         child = hub.children[role]
         assert hub.step_done(role), (role, child.model.status_text)
         assert "background" in child.model.status_text or "failed" not in child.model.status_text
-    assert hub.step_done("selection") and hub.step_done("mle"), (hub.status, mle.model.status_text, mle.job.error)
+    assert hub.step_done("selection") and hub.step_done("mle"), (
+        hub.status,
+        mle.model.status_text,
+        mle.job.error,
+    )
     assert mle.model.n_bursts == 198
     assert len(mle.model.burst_results) == 198 * 2  # a row per burst and detector
     assert not hub.errors, hub.errors
@@ -485,8 +511,13 @@ def test_simple_steps_show_what_the_step_needs_only(hub, files):
         hub.select(role)
         drv.draw(3)
         child = hub.children[role]
-        seen[role] = " ".join(drv.draw(2).strings) + " " + " ".join(
-            set(getattr(child, "item_rects", {})) | set(getattr(getattr(child, "form", None), "rects", {}) or {})
+        seen[role] = (
+            " ".join(drv.draw(2).strings)
+            + " "
+            + " ".join(
+                set(getattr(child, "item_rects", {}))
+                | set(getattr(getattr(child, "form", None), "rects", {}) or {})
+            )
         )
     for role, text in seen.items():
         assert "Proceed to" not in text, role

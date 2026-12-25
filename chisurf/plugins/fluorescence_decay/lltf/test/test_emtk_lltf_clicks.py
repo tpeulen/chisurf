@@ -189,7 +189,9 @@ def test_the_decay_and_irf_come_from_the_workspace_not_a_dialog_or_a_drop(ui, mo
     m = ui.app.model
     assert (m.decay_file, m.irf_file) == (str(DECAY), str(IRF))
     assert ui.shown("Using 5-44_D0.dat, IRF_D0.dat")
-    decay_uid = next(r["uid"] for r in ui.app.input.workspace_input_rows() if r["name"] == DECAY.name)
+    decay_uid = next(
+        r["uid"] for r in ui.app.input.workspace_input_rows() if r["name"] == DECAY.name
+    )
     assert ui.app.source_uid == decay_uid
 
 

@@ -125,7 +125,11 @@ def _require_emtk() -> None:
 
 #: Imported on a worker while the main thread starts the window system (:func:`_start_window_system`):
 #: what the launch imports before the splash can draw.
-SPLASH_IMPORTS = ("chisurf.core.settings.path_utils", "chisurf.emtk.main_app", "chisurf.emtk.splash")
+SPLASH_IMPORTS = (
+    "chisurf.core.settings.path_utils",
+    "chisurf.emtk.main_app",
+    "chisurf.emtk.splash",
+)
 
 
 def _start_window_system(args: list[str]) -> None:

@@ -35,10 +35,14 @@ _CLASS_STYLE = {
 }
 
 
-
 #: The background rates (kHz) and the fields holding them, in the order of the
 #: channels I_DD, I_DA, I_AA: named after their detectors as ndX names them.
-BACKGROUND_FIELDS = (("Bg_G|G", "background_dd"), ("Bg_R|G", "background_da"), ("Bg_R|R", "background_aa"))
+BACKGROUND_FIELDS = (
+    ("Bg_G|G", "background_dd"),
+    ("Bg_R|G", "background_da"),
+    ("Bg_R|R", "background_aa"),
+)
+
 
 class AccurateFretViewModel:
     """State and logic of the accurate-FRET calibration tool (no Qt)."""
@@ -183,7 +187,9 @@ class AccurateFretViewModel:
         rates = [getattr(self, attr) for _constant, attr in BACKGROUND_FIELDS]
         out, missing = _core.subtract_background(channels, rates, self._columns)
         note = (
-            f" No burst duration in this table: {', '.join(missing)} not subtracted." if missing else ""
+            f" No burst duration in this table: {', '.join(missing)} not subtracted."
+            if missing
+            else ""
         )
         return out, note
 
@@ -195,7 +201,8 @@ class AccurateFretViewModel:
 
         words = tuple(DETECTOR_ROLE_WORDS)
         return any(
-            column_detector(str(name)) is not None or any(word in str(name).lower() for word in words)
+            column_detector(str(name)) is not None
+            or any(word in str(name).lower() for word in words)
             for name in self._columns
         )
 
@@ -308,7 +315,9 @@ class AccurateFretViewModel:
             low = str(window).strip().lower()
             channel = by_role.get(detector_role(str(window)))
             if channel is None:
-                channel = next((c for c, words in keywords.items() if any(w in low for w in words)), None)
+                channel = next(
+                    (c for c, words in keywords.items() if any(w in low for w in words)), None
+                )
             if channel is not None:
                 # The photon count of that detector first: the bare name also matches
                 # "First Photon (G|G)", the burst's first photon index, which is no intensity.
@@ -464,8 +473,11 @@ class AccurateFretViewModel:
         if not (self.background_dd or self.background_da or self.background_aa):
             self.take_stored_background()  # estimated after the table was read
         (i_dd, i_da, i_aa), background_note = self._background_subtracted(
-            [self._channel(self.column_i_dd), self._channel(self.column_i_da),
-             self._channel(self.column_i_aa)]
+            [
+                self._channel(self.column_i_dd),
+                self._channel(self.column_i_da),
+                self._channel(self.column_i_aa),
+            ]
         )
         tau_f = self._channel(self.column_tau_f)
         if progress:

@@ -81,18 +81,28 @@ def test_records_round_trip_all_fields_including_conditions_and_provenance(tmp_p
     (out,) = rh.ReferenceHistory(path).records()
     for key, value in fields.items():
         assert out[key] == value, key
-    assert out["key"] == rh.conditions_key({
-        "laser_nm": 640.0, "power_uw": 25.0, "power_verified": True,
-        "excitation_mode": "pulsed",
-        "rep_rate_mhz": 40.0, "optical_configuration": "MT200 confocal, 640 branch",
-        "detector": "SPAD-1", "dye": "Rhodamine 6G", "temperature_c": 23.0,
-        "waist_um": 0.5, "filter_set": "HQ700/80",
-    })
+    assert out["key"] == rh.conditions_key(
+        {
+            "laser_nm": 640.0,
+            "power_uw": 25.0,
+            "power_verified": True,
+            "excitation_mode": "pulsed",
+            "rep_rate_mhz": 40.0,
+            "optical_configuration": "MT200 confocal, 640 branch",
+            "detector": "SPAD-1",
+            "dye": "Rhodamine 6G",
+            "temperature_c": 23.0,
+            "waist_um": 0.5,
+            "filter_set": "HQ700/80",
+        }
+    )
 
 
 def test_timestamp_accepts_timezone_offset_and_datetime_and_normalises_to_utc(store):
     a = store.add(**rec(timestamp_utc="2026-10-30T14:00:00+02:00"))
-    b = store.add(**rec(timestamp_utc=datetime(2026, 10, 30, 9, 30, tzinfo=timezone(-5 * timedelta(hours=1)))))
+    b = store.add(
+        **rec(timestamp_utc=datetime(2026, 10, 30, 9, 30, tzinfo=timezone(-5 * timedelta(hours=1))))
+    )
     assert a["timestamp_utc"] == "2026-10-30T12:00:00+00:00"
     assert b["timestamp_utc"] == "2026-10-30T14:30:00+00:00"
 
@@ -106,7 +116,9 @@ def test_naive_timestamp_is_rejected(store):
 
 
 def test_uid_is_unique_per_record(store):
-    uids = {store.add(**rec(timestamp_utc=f"2026-10-30T12:00:{s:02d}+00:00"))["uid"] for s in range(5)}
+    uids = {
+        store.add(**rec(timestamp_utc=f"2026-10-30T12:00:{s:02d}+00:00"))["uid"] for s in range(5)
+    }
     assert len(uids) == 5
 
 
@@ -120,20 +132,34 @@ def test_empty_store_reads_as_no_records_and_creates_no_file(tmp_path):
 @pytest.mark.parametrize(
     "over",
     [
-        {"tau_diff_s": 0.0}, {"tau_diff_s": -1e-4}, {"tau_diff_s": float("nan")},
-        {"tau_diff_s": float("inf")}, {"tau_diff_s": None},
-        {"brightness_cps": 0.0}, {"brightness_cps": -1.0}, {"brightness_cps": float("nan")},
+        {"tau_diff_s": 0.0},
+        {"tau_diff_s": -1e-4},
+        {"tau_diff_s": float("nan")},
+        {"tau_diff_s": float("inf")},
+        {"tau_diff_s": None},
+        {"brightness_cps": 0.0},
+        {"brightness_cps": -1.0},
+        {"brightness_cps": float("nan")},
         {"brightness_cps": None},
-        {"laser_nm": 0.0}, {"laser_nm": float("nan")}, {"laser_nm": None},
-        {"power_uw": 0.0}, {"power_uw": -1.0}, {"power_uw": None},
+        {"laser_nm": 0.0},
+        {"laser_nm": float("nan")},
+        {"laser_nm": None},
+        {"power_uw": 0.0},
+        {"power_uw": -1.0},
+        {"power_uw": None},
         {"power_verified": "yes"},
-        {"dye": ""}, {"dye": "   "}, {"detector": ""},
-        {"excitation_mode": ""}, {"excitation_mode": "pulsed", "rep_rate_mhz": None},
+        {"dye": ""},
+        {"dye": "   "},
+        {"detector": ""},
+        {"excitation_mode": ""},
+        {"excitation_mode": "pulsed", "rep_rate_mhz": None},
         {"excitation_mode": "pulsed", "rep_rate_mhz": 0.0},
         {"excitation_mode": "cw", "rep_rate_mhz": 20.0},
         {"optical_configuration": ""},
-        {"background_cps": -1.0}, {"background_cps": float("nan")},
-        {"temperature_c": "warm"}, {"temperature_c": float("nan")},
+        {"background_cps": -1.0},
+        {"background_cps": float("nan")},
+        {"temperature_c": "warm"},
+        {"temperature_c": float("nan")},
         {"timestamp_utc": "yesterday"},
         {"conditions": {"laser_nm": 488.0}},  # shadows a core condition
         {"conditions": {"tags": ["a", "b"]}},  # non-scalar condition value
@@ -165,7 +191,9 @@ def test_corrupt_store_is_reported_explicitly_and_never_overwritten(tmp_path):
     assert not list(tmp_path.glob("*.tmp"))
 
 
-@pytest.mark.parametrize("doc", [{"schema": "something-else"}, {"schema": rh.SCHEMA, "version": 999}])
+@pytest.mark.parametrize(
+    "doc", [{"schema": "something-else"}, {"schema": rh.SCHEMA, "version": 999}]
+)
 def test_foreign_or_newer_store_is_reported_and_never_overwritten(tmp_path, doc):
     path = tmp_path / "references.json"
     path.write_text(json.dumps(doc))
@@ -258,7 +286,11 @@ def test_set_bounds_round_trip_and_overwrite(store):
     conditions = {"laser_nm": 640.0}
     store.set_bounds(conditions, BOUNDS, kind="spec", note="vendor datasheet")
     entry = store.get_bounds(conditions)
-    assert entry["bounds"] == BOUNDS and entry["kind"] == "spec" and entry["note"] == "vendor datasheet"
+    assert (
+        entry["bounds"] == BOUNDS
+        and entry["kind"] == "spec"
+        and entry["note"] == "vendor datasheet"
+    )
     assert entry["set_at_utc"].endswith("+00:00")
     store.set_bounds(conditions, {"tau_diff_s": {"max": 4e-4}}, kind="reference")
     assert list(store.all_bounds()) == [rh.conditions_key(conditions)]
@@ -291,11 +323,13 @@ def test_nonsense_bounds_are_rejected(store, bounds):
 
 def test_derived_reference_bounds_come_from_the_stored_records_only(store):
     for i in range(8):
-        store.add(**rec(
-            timestamp_utc=f"2026-10-30T12:00:{i:02d}+00:00",
-            tau_diff_s=4.0e-4 + i * 1.0e-6,
-            brightness_cps=2.0e4 + i * 100.0,
-        ))
+        store.add(
+            **rec(
+                timestamp_utc=f"2026-10-30T12:00:{i:02d}+00:00",
+                tau_diff_s=4.0e-4 + i * 1.0e-6,
+                brightness_cps=2.0e4 + i * 100.0,
+            )
+        )
     out = store.reference_bounds(rec())
     assert out["info"]["source"] == "derived_from_history" and out["info"]["n"] == 8
     assert "MAD" in out["info"]["method"]
@@ -343,11 +377,20 @@ def test_outside_bounds_recommends_inspection_and_is_never_proof_of_fault(store)
 
 def test_a_deviation_from_history_free_bounds_is_labelled_as_derived(store):
     for i in range(8):
-        store.add(**rec(timestamp_utc=f"2026-10-30T12:00:{i:02d}+00:00",
-                        tau_diff_s=4.0e-4 + i * 1.0e-6, brightness_cps=2.0e4 + i * 100.0))
+        store.add(
+            **rec(
+                timestamp_utc=f"2026-10-30T12:00:{i:02d}+00:00",
+                tau_diff_s=4.0e-4 + i * 1.0e-6,
+                brightness_cps=2.0e4 + i * 100.0,
+            )
+        )
     derived = store.reference_bounds(rec())
-    store.set_bounds(rec(), derived["bounds"], kind="reference",
-                     note=f"derived from {derived['info']['n']} stored records")
+    store.set_bounds(
+        rec(),
+        derived["bounds"],
+        kind="reference",
+        note=f"derived from {derived['info']['n']} stored records",
+    )
     verdict = store.evaluate(rec(tau_diff_s=9.0e-4))
     assert verdict["status"] == "recommend_inspection"
     assert verdict["bounds_provenance"]["kind"] == "reference"
@@ -416,8 +459,13 @@ def test_evaluate_excludes_the_stored_record_itself(store):
 def test_history_summary_carries_the_comparable_spread(store):
     store.set_bounds(rec(), BOUNDS)
     for i in range(3):
-        store.add(**rec(timestamp_utc=f"2026-10-30T12:00:{i:02d}+00:00",
-                        tau_diff_s=4.0e-4 + i * 1.0e-5))
+        store.add(
+            **rec(timestamp_utc=f"2026-10-30T12:00:{i:02d}+00:00", tau_diff_s=4.0e-4 + i * 1.0e-5)
+        )
     stats = store.evaluate(rec())["history"]["metrics"]["tau_diff_s"]
-    assert stats["n"] == 3 and stats["min"] == pytest.approx(4.0e-4) and stats["max"] == pytest.approx(4.2e-4)
+    assert (
+        stats["n"] == 3
+        and stats["min"] == pytest.approx(4.0e-4)
+        and stats["max"] == pytest.approx(4.2e-4)
+    )
     assert math.isfinite(stats["median"])

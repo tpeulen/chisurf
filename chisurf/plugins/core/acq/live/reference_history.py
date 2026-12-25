@@ -180,9 +180,7 @@ def _iso_utc(value: Any, name: str = "timestamp_utc") -> str:
     else:
         raise InvalidMeasurement(f"{name} must be an ISO-8601 string or a datetime, got {value!r}")
     if dt.tzinfo is None or dt.tzinfo.utcoffset(dt) is None:
-        raise InvalidMeasurement(
-            f"{name} must carry a timezone (a UTC instant), got {value!r}"
-        )
+        raise InvalidMeasurement(f"{name} must carry a timezone (a UTC instant), got {value!r}")
     return dt.astimezone(datetime.timezone.utc).isoformat()
 
 
@@ -261,18 +259,28 @@ def _measurement(fields: dict, *, complete: bool = True) -> dict:
         return fields.get(name)
 
     if complete:
-        missing = [name for name in MEASUREMENT_FIELDS if name not in _OPTIONAL_FIELDS
-                   and field(name) is None]
+        missing = [
+            name
+            for name in MEASUREMENT_FIELDS
+            if name not in _OPTIONAL_FIELDS and field(name) is None
+        ]
         if missing:
             raise InvalidMeasurement(f"missing field(s): {', '.join(missing)}")
 
     m: dict[str, Any] = {}
-    m["timestamp_utc"] = (None if field("timestamp_utc") is None
-                          else _iso_utc(field("timestamp_utc")))
-    m["laser_nm"] = (None if field("laser_nm") is None
-                     else _finite_float(field("laser_nm"), "laser_nm", positive=True))
-    m["power_uw"] = (None if field("power_uw") is None
-                     else _finite_float(field("power_uw"), "power_uw", positive=True))
+    m["timestamp_utc"] = (
+        None if field("timestamp_utc") is None else _iso_utc(field("timestamp_utc"))
+    )
+    m["laser_nm"] = (
+        None
+        if field("laser_nm") is None
+        else _finite_float(field("laser_nm"), "laser_nm", positive=True)
+    )
+    m["power_uw"] = (
+        None
+        if field("power_uw") is None
+        else _finite_float(field("power_uw"), "power_uw", positive=True)
+    )
     verified = field("power_verified")
     if verified is not None and not isinstance(verified, bool):
         raise InvalidMeasurement(
@@ -280,8 +288,11 @@ def _measurement(fields: dict, *, complete: bool = True) -> dict:
             "calibrated reading taken with this one laser isolated (all other lasers off)"
         )
     m["power_verified"] = verified
-    mode = None if field("excitation_mode") is None else _text(field("excitation_mode"),
-                                                               "excitation_mode")
+    mode = (
+        None
+        if field("excitation_mode") is None
+        else _text(field("excitation_mode"), "excitation_mode")
+    )
     m["excitation_mode"] = mode
     rep_rate = field("rep_rate_mhz")
     if mode == "cw":
@@ -294,21 +305,33 @@ def _measurement(fields: dict, *, complete: bool = True) -> dict:
         m["rep_rate_mhz"] = None
     else:
         m["rep_rate_mhz"] = _finite_float(rep_rate, "rep_rate_mhz", positive=True)
-    m["optical_configuration"] = (None if field("optical_configuration") is None
-                                  else _text(field("optical_configuration"),
-                                             "optical_configuration"))
+    m["optical_configuration"] = (
+        None
+        if field("optical_configuration") is None
+        else _text(field("optical_configuration"), "optical_configuration")
+    )
     m["detector"] = None if field("detector") is None else _text(field("detector"), "detector")
     m["dye"] = None if field("dye") is None else _text(field("dye"), "dye")
-    m["tau_diff_s"] = (None if field("tau_diff_s") is None
-                       else _finite_float(field("tau_diff_s"), "tau_diff_s", positive=True))
-    m["brightness_cps"] = (None if field("brightness_cps") is None
-                           else _finite_float(field("brightness_cps"), "brightness_cps",
-                                              positive=True))
-    m["temperature_c"] = (None if field("temperature_c") is None
-                          else _finite_float(field("temperature_c"), "temperature_c"))
-    m["background_cps"] = (None if field("background_cps") is None
-                           else _finite_float(field("background_cps"), "background_cps",
-                                              nonnegative=True))
+    m["tau_diff_s"] = (
+        None
+        if field("tau_diff_s") is None
+        else _finite_float(field("tau_diff_s"), "tau_diff_s", positive=True)
+    )
+    m["brightness_cps"] = (
+        None
+        if field("brightness_cps") is None
+        else _finite_float(field("brightness_cps"), "brightness_cps", positive=True)
+    )
+    m["temperature_c"] = (
+        None
+        if field("temperature_c") is None
+        else _finite_float(field("temperature_c"), "temperature_c")
+    )
+    m["background_cps"] = (
+        None
+        if field("background_cps") is None
+        else _finite_float(field("background_cps"), "background_cps", nonnegative=True)
+    )
     m["conditions"] = _extras(field("conditions"))
     provenance = field("provenance")
     if provenance is None:
@@ -327,9 +350,16 @@ def _measurement(fields: dict, *, complete: bool = True) -> dict:
     return m
 
 
-_OPTIONAL_FIELDS = frozenset({
-    "rep_rate_mhz", "temperature_c", "background_cps", "conditions", "provenance", "notes",
-})
+_OPTIONAL_FIELDS = frozenset(
+    {
+        "rep_rate_mhz",
+        "temperature_c",
+        "background_cps",
+        "conditions",
+        "provenance",
+        "notes",
+    }
+)
 
 
 def _combined_conditions(measurement: dict) -> dict:
@@ -367,9 +397,7 @@ def _validated_bounds(bounds: Any) -> dict:
     out = {}
     for metric, rule in bounds.items():
         if metric not in METRICS:
-            raise InvalidBounds(
-                f"unknown metric {metric!r}; the tracked metrics are {METRICS}"
-            )
+            raise InvalidBounds(f"unknown metric {metric!r}; the tracked metrics are {METRICS}")
         if not isinstance(rule, dict) or not rule:
             raise InvalidBounds(f"bounds of {metric} must be a mapping with 'min' and/or 'max'")
         clean = {}
@@ -439,9 +467,7 @@ class ReferenceHistory:
                 f"file by hand -- this module never overwrites it"
             ) from exc
         if not isinstance(doc, dict) or doc.get("schema") != SCHEMA:
-            raise StoreError(
-                f"{self.path} is not a {SCHEMA} store; refusing to modify it"
-            )
+            raise StoreError(f"{self.path} is not a {SCHEMA} store; refusing to modify it")
         if doc.get("version") != VERSION:
             raise StoreError(
                 f"{self.path} was written by schema version {doc.get('version')!r}, this module "
@@ -457,8 +483,9 @@ class ReferenceHistory:
         tmp = None
         try:
             text = json.dumps(doc, indent=2, allow_nan=False) + "\n"
-            fd, tmp = tempfile.mkstemp(dir=str(self.path.parent),
-                                       prefix=self.path.name + ".", suffix=".tmp")
+            fd, tmp = tempfile.mkstemp(
+                dir=str(self.path.parent), prefix=self.path.name + ".", suffix=".tmp"
+            )
             with os.fdopen(fd, "w", encoding="utf-8") as fh:
                 fh.write(text)
                 fh.flush()
@@ -466,7 +493,9 @@ class ReferenceHistory:
             os.replace(tmp, self.path)
             tmp = None
         except (OSError, TypeError, ValueError) as exc:
-            raise StoreError(f"cannot write the reference-history store {self.path}: {exc}") from exc
+            raise StoreError(
+                f"cannot write the reference-history store {self.path}: {exc}"
+            ) from exc
         finally:
             if tmp is not None and os.path.exists(tmp):
                 os.unlink(tmp)
@@ -501,8 +530,9 @@ class ReferenceHistory:
         return [copy.deepcopy(r) for r in self._load()["records"] if r.get("key") == key]
 
     # -- user-established bounds --
-    def set_bounds(self, conditions: dict, bounds: dict, *, kind: str = "reference",
-                   note: str = "") -> dict:
+    def set_bounds(
+        self, conditions: dict, bounds: dict, *, kind: str = "reference", note: str = ""
+    ) -> dict:
         """Establish spec or reference bounds for exactly these conditions.
 
         *kind* is ``"spec"`` (hard limits, e.g. a datasheet) or ``"reference"`` (the usual range
@@ -514,8 +544,12 @@ class ReferenceHistory:
         if not isinstance(note, str):
             raise InvalidBounds(f"note must be a string, got {note!r}")
         doc = self._load_copy()
-        entry = {"kind": kind, "note": note, "set_at_utc": _now_utc_iso(),
-                 "bounds": _validated_bounds(bounds)}
+        entry = {
+            "kind": kind,
+            "note": note,
+            "set_at_utc": _now_utc_iso(),
+            "bounds": _validated_bounds(bounds),
+        }
         doc["bounds"][conditions_key(_conditions_of(conditions))] = entry
         self._flush(doc)
         return copy.deepcopy(entry)
@@ -529,8 +563,9 @@ class ReferenceHistory:
         return copy.deepcopy(self._load()["bounds"])
 
     # -- bounds derived from the user's own records --
-    def reference_bounds(self, conditions: dict, *, n_mad: float = 3.0,
-                         min_history: int = 8) -> dict:
+    def reference_bounds(
+        self, conditions: dict, *, n_mad: float = 3.0, min_history: int = 8
+    ) -> dict:
         """Reference bounds derived from the stored records comparable to *conditions*.
 
         The method is a robust median spread, ``median ± n_mad × 1.4826 × MAD`` per metric;
@@ -568,8 +603,9 @@ class ReferenceHistory:
         }
 
     # -- the verdict --
-    def evaluate(self, measurement: dict, bounds: dict | None = None, *,
-                 min_history: int = 3) -> dict:
+    def evaluate(
+        self, measurement: dict, bounds: dict | None = None, *, min_history: int = 3
+    ) -> dict:
         """Judge *measurement* against established bounds; never invents a threshold.
 
         Returns a verdict dict whose ``status`` is one of
@@ -601,10 +637,10 @@ class ReferenceHistory:
                 "checks": [],
                 "missing": missing,
                 "why": "metadata missing for a comparable, verified verdict: "
-                       + ", ".join(missing)
-                       + ". Conditions must state the laser wavelength, the verified calibrated "
-                         "isolated power, the excitation mode and timing (rep rate when pulsed), "
-                         "the optical configuration, the detector and the dye.",
+                + ", ".join(missing)
+                + ". Conditions must state the laser wavelength, the verified calibrated "
+                "isolated power, the excitation mode and timing (rep rate when pulsed), "
+                "the optical configuration, the detector and the dye.",
                 "history": history,
                 "caveat": CAVEAT,
             }
@@ -613,9 +649,9 @@ class ReferenceHistory:
                 "status": "unverified",
                 "checks": [],
                 "why": "the laser power is not a verified, calibrated, isolated reading taken "
-                       "with this laser alone: a total-diode reading taken with several lasers "
-                       "on cannot establish an individual laser's power, so no spec verdict is "
-                       "issued",
+                "with this laser alone: a total-diode reading taken with several lasers "
+                "on cannot establish an individual laser's power, so no spec verdict is "
+                "issued",
                 "history": history,
                 "caveat": CAVEAT,
             }
@@ -632,14 +668,18 @@ class ReferenceHistory:
                     "bounds": None,
                     "bounds_provenance": {"source": "none"},
                     "why": "no spec or reference bounds are established for these conditions; "
-                           "establish them with set_bounds() or pass bounds explicitly -- this "
-                           "module ships no thresholds and invents none",
+                    "establish them with set_bounds() or pass bounds explicitly -- this "
+                    "module ships no thresholds and invents none",
                     "history": history,
                     "caveat": CAVEAT,
                 }
             bdoc = entry["bounds"]
-            provenance = {"source": "stored", "kind": entry["kind"], "note": entry["note"],
-                          "set_at_utc": entry["set_at_utc"]}
+            provenance = {
+                "source": "stored",
+                "kind": entry["kind"],
+                "note": entry["note"],
+                "set_at_utc": entry["set_at_utc"],
+            }
 
         checks = []
         for metric in METRICS:
@@ -652,8 +692,15 @@ class ReferenceHistory:
                 level, deviation = "above_max", value - rule["max"]
             elif "min" in rule and value < rule["min"]:
                 level, deviation = "below_min", rule["min"] - value
-            checks.append({"metric": metric, "value": value, "bounds": dict(rule),
-                           "level": level, "deviation": deviation})
+            checks.append(
+                {
+                    "metric": metric,
+                    "value": value,
+                    "bounds": dict(rule),
+                    "level": level,
+                    "deviation": deviation,
+                }
+            )
         outside = [c for c in checks if c["level"] != "within"]
         if outside:
             status = "recommend_inspection"
@@ -662,9 +709,11 @@ class ReferenceHistory:
                 f"({c['value']:.6g})"
                 for c in outside
             )
-            recommendation = (f"Inspect or maintain the instrument: {detail}. This is a "
-                              f"maintenance/inspection recommendation, not scientific proof of "
-                              f"an instrument fault.")
+            recommendation = (
+                f"Inspect or maintain the instrument: {detail}. This is a "
+                f"maintenance/inspection recommendation, not scientific proof of "
+                f"an instrument fault."
+            )
         else:
             status = "within_reference"
             recommendation = ""
@@ -681,8 +730,9 @@ class ReferenceHistory:
         }
 
     # -- history reporting --
-    def _history_block(self, m: dict, combined: dict, min_history: int, *,
-                       uid: str | None = None) -> dict:
+    def _history_block(
+        self, m: dict, combined: dict, min_history: int, *, uid: str | None = None
+    ) -> dict:
         doc = self._load()
         records = doc["records"]
         key = conditions_key(_combined_conditions(m))
@@ -690,12 +740,16 @@ class ReferenceHistory:
         n = len(peers)
         if n == 0:
             sufficiency = "none"
-            why = ("no records stored yet" if not records else
-                   f"{len(records)} record(s) stored, none comparable to these conditions")
+            why = (
+                "no records stored yet"
+                if not records
+                else f"{len(records)} record(s) stored, none comparable to these conditions"
+            )
         elif n < min_history:
             sufficiency = "insufficient"
-            why = (f"{n} comparable record(s) of the {min_history} needed for a "
-                   f"history-backed context")
+            why = (
+                f"{n} comparable record(s) of the {min_history} needed for a history-backed context"
+            )
         else:
             sufficiency = "ok"
             why = f"{n} comparable record(s)"
@@ -735,8 +789,13 @@ class ReferenceHistory:
             differs = sorted(
                 {name for name in set(theirs) | set(mine) if theirs.get(name) != mine.get(name)}
             )
-            examples.append({"uid": r.get("uid"), "timestamp_utc": r.get("timestamp_utc"),
-                             "differs_on": differs})
+            examples.append(
+                {
+                    "uid": r.get("uid"),
+                    "timestamp_utc": r.get("timestamp_utc"),
+                    "differs_on": differs,
+                }
+            )
         return examples
 
 

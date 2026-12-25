@@ -194,7 +194,13 @@ def settings_from_setup(setup: dict) -> dict:
     phase = setup.get("alex_phase") or {}
     phase_windows = phase.get("windows_s") or {}
     tick = float(phase.get("macro_time_resolution_s") or 0)
-    if tick and phase.get("period_s") and phase_windows.get("prompt") and phase_windows.get("delayed"):
+    if (
+        tick
+        and phase.get("period_s")
+        and phase_windows.get("prompt")
+        and phase_windows.get("delayed")
+    ):
+
         def ticks(seconds):
             value = float(seconds) / tick
             nearest = round(value)
@@ -202,11 +208,13 @@ def settings_from_setup(setup: dict) -> dict:
 
         prompt_phase = tuple(ticks(x) for x in phase_windows["prompt"])
         delayed_phase = tuple(ticks(x) for x in phase_windows["delayed"])
-        result.update(alternation_period_ticks=ticks(phase["period_s"]),
-                      donor_macro_phase_ranges=[prompt_phase],
-                      acceptor_macro_phase_ranges=[prompt_phase],
-                      acceptor_excitation_macro_phase_ranges=[delayed_phase],
-                      acceptor_excitation_channels=result.get("acceptor_channels", []))
+        result.update(
+            alternation_period_ticks=ticks(phase["period_s"]),
+            donor_macro_phase_ranges=[prompt_phase],
+            acceptor_macro_phase_ranges=[prompt_phase],
+            acceptor_excitation_macro_phase_ranges=[delayed_phase],
+            acceptor_excitation_channels=result.get("acceptor_channels", []),
+        )
         return result
     windows = setup.get("windows") or {}
     prompt, delayed = windows.get("prompt"), windows.get("delayed")
@@ -214,8 +222,9 @@ def settings_from_setup(setup: dict) -> dict:
 
     def gated(detector, window):
         gates = detector.get("micro_time_ranges") or [window]
-        intersections = [(max(int(a), int(window[0])), min(int(b), int(window[1])))
-                         for a, b in gates]
+        intersections = [
+            (max(int(a), int(window[0])), min(int(b), int(window[1]))) for a, b in gates
+        ]
         return [(a, b) for a, b in intersections if a < b]
 
     if prompt:
@@ -265,7 +274,9 @@ def setup_from_run(address: str | Path) -> dict:
         sources = manifest.get("sources") or []
         records = [s.get("settings") or {} for s in sources]
         if records and any(r != records[0] for r in records[1:]):
-            raise ValueError("Burst sources have different detector setups; select one run at a time")
+            raise ValueError(
+                "Burst sources have different detector setups; select one run at a time"
+            )
         recorded = records[0] if records else {}
     full_setup = recorded.get("channel_settings") or {}
     if full_setup.get("detectors"):
@@ -278,8 +289,12 @@ def setup_from_run(address: str | Path) -> dict:
     if width:
         reading["micro_time_resolution"] = width
         reading["micro_time_resolution_unit"] = "ps"
-    return {"windows": windows, "detectors": detectors, "tttr_reading": reading,
-            "alex_phase": recorded.get("alex_phase") or {}}
+    return {
+        "windows": windows,
+        "detectors": detectors,
+        "tttr_reading": reading,
+        "alex_phase": recorded.get("alex_phase") or {},
+    }
 
 
 def stale_results(address: str | Path) -> list[str]:

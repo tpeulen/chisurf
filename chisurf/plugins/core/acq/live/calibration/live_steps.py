@@ -48,7 +48,9 @@ def analysis(name: str):
 
 
 def _channels(run: dict) -> dict[int, np.ndarray]:
-    return {int(c): np.asarray(h, dtype=float) for c, h in (run.get("channel_decays") or {}).items()}
+    return {
+        int(c): np.asarray(h, dtype=float) for c, h in (run.get("channel_decays") or {}).items()
+    }
 
 
 def _names(run: dict) -> dict[int, str]:
@@ -110,7 +112,7 @@ def _shape(h: np.ndarray, peak: int, half: int) -> np.ndarray:
     lo, hi = peak - half, peak + half + 1
     out = np.zeros(2 * half + 1)
     a, b = max(lo, 0), min(hi, h.size)
-    out[a - lo:b - lo] = h[a:b]
+    out[a - lo : b - lo] = h[a:b]
     total = out.sum()
     return out / total if total > 0 else out
 
@@ -119,8 +121,13 @@ def used_channels(run: dict) -> list[int]:
     """The setup's detector inputs (all channels with photons when the setup names none)."""
     from ..setups import unwrap
 
-    chs = sorted({int(c) for d in (unwrap(run.get("setup") or {}).get("detectors") or {}).values()
-                  for c in (d or {}).get("chs") or []})
+    chs = sorted(
+        {
+            int(c)
+            for d in (unwrap(run.get("setup") or {}).get("detectors") or {}).values()
+            for c in (d or {}).get("chs") or []
+        }
+    )
     return chs or sorted(c for c, h in _channels(run).items() if h.sum() > 0)
 
 
@@ -143,7 +150,9 @@ def irf_shapes(run: dict, reference: dict | None = None) -> tuple[dict, list[str
         h = hists.get(ch)
         found = False
         if h is not None and h.sum() > 0 and res > 0:
-            spans = {str(k): (int(v[0]), int(v[1])) for k, v in windows.items()} or {"": (0, h.size)}
+            spans = {str(k): (int(v[0]), int(v[1])) for k, v in windows.items()} or {
+                "": (0, h.size)
+            }
             for wname, (lo, hi) in spans.items():
                 part = np.asarray(h[lo:hi], float)
                 if part.size < 8:
@@ -155,32 +164,44 @@ def irf_shapes(run: dict, reference: dict | None = None) -> tuple[dict, list[str
                 if top < max(20.0, 5.0 * np.sqrt(offset + 1.0)) or peak in (0, y.size - 1):
                     continue
                 fwhm = _width_at(y, peak, top / 2.0) * res
-                if fwhm < 4.0 * res:   # a few bins above the rest: noise, not a response
+                if fwhm < 4.0 * res:  # a few bins above the rest: noise, not a response
                     continue
                 found = True
                 fw10 = _width_at(y, peak, top / 10.0) * res
                 # side peaks: local maxima beyond 2 FWHM of the main one (reflections, afterpulses)
                 far = max(2, int(round(2 * fwhm / res)))
                 mask = np.ones(y.size, bool)
-                mask[max(0, peak - far):peak + far + 1] = False
+                mask[max(0, peak - far) : peak + far + 1] = False
                 smooth = np.convolve(y, np.ones(3) / 3.0, mode="same")
                 side = float(smooth[mask].max() / top) if mask.any() else 0.0
                 label = f"{_label(run, ch)} {wname}".strip()
-                row = {"channel": ch, "window": [lo, hi] if wname else None,
-                       "offset_per_bin": offset, "peak_counts": top,
-                       "peak_ns": (lo + peak) * res, "fwhm_ns": fwhm, "fw10_ns": fw10,
-                       "side_peak": side, "shift_ns": None, "shape_dev": None,
-                       "histogram": part.tolist()}
+                row = {
+                    "channel": ch,
+                    "window": [lo, hi] if wname else None,
+                    "offset_per_bin": offset,
+                    "peak_counts": top,
+                    "peak_ns": (lo + peak) * res,
+                    "fwhm_ns": fwhm,
+                    "fw10_ns": fw10,
+                    "side_peak": side,
+                    "shift_ns": None,
+                    "shape_dev": None,
+                    "histogram": part.tolist(),
+                }
                 ref = (reference or {}).get(label) if isinstance(reference, dict) else None
                 if isinstance(ref, dict) and ref.get("histogram"):
-                    r = np.clip(np.asarray(ref["histogram"], float)
-                                - float(ref.get("offset_per_bin", 0.0)), 0.0, None)
+                    r = np.clip(
+                        np.asarray(ref["histogram"], float) - float(ref.get("offset_per_bin", 0.0)),
+                        0.0,
+                        None,
+                    )
                     if r.max() > 0:
                         rpeak = int(np.argmax(r))
                         row["shift_ns"] = (peak - rpeak) * res
                         half = max(4, int(round(3 * fw10 / res)))
-                        row["shape_dev"] = float(0.5 * np.abs(_shape(y, peak, half)
-                                                              - _shape(r, rpeak, half)).sum())
+                        row["shape_dev"] = float(
+                            0.5 * np.abs(_shape(y, peak, half) - _shape(r, rpeak, half)).sum()
+                        )
                 out[label] = row
         if not found:
             missing.append(_label(run, ch))
@@ -204,7 +225,9 @@ def background(run: dict, params: dict) -> tuple[dict, str]:
     t = float(run.get("elapsed_s") or 0.0)
     if t <= 0:
         return {}, "no acquisition time"
-    out = {_label(run, ch): {"rate_hz": float(h.sum()) / t} for ch, h in sorted(_channels(run).items())}
+    out = {
+        _label(run, ch): {"rate_hz": float(h.sum()) / t} for ch, h in sorted(_channels(run).items())
+    }
     return out, "Background: " + ", ".join(f"{k} {v['rate_hz']:.0f} Hz" for k, v in out.items())
 
 
@@ -220,15 +243,21 @@ def dnl(run: dict, params: dict) -> tuple[dict, str]:
         core = h[first:last]
         mean = float(core.mean())
         if mean < min_counts:
-            out[_label(run, ch)] = {"lut": None,
-                                    "detail": f"{mean:.0f} counts per bin; measure until {min_counts:g}"}
+            out[_label(run, ch)] = {
+                "lut": None,
+                "detail": f"{mean:.0f} counts per bin; measure until {min_counts:g}",
+            }
             parts.append(f"{_label(run, ch)} too few counts")
             continue
         lut = np.ones_like(h)
         lut[first:last] = core / mean
         worst = float(np.max(np.abs(lut[first:last] - 1.0)) * 100.0)
-        out[_label(run, ch)] = {"lut": lut.tolist(), "range": [first, last],
-                                "max_deviation_pct": worst, "mean_counts_per_bin": mean}
+        out[_label(run, ch)] = {
+            "lut": lut.tolist(),
+            "range": [first, last],
+            "max_deviation_pct": worst,
+            "mean_counts_per_bin": mean,
+        }
         parts.append(f"{_label(run, ch)} ±{worst:.1f} %")
     return out, "DNL: " + ", ".join(parts) if parts else "no photons"
 
@@ -241,7 +270,7 @@ def g_factor(run: dict, params: dict) -> tuple[dict, str]:
     r = float(params.get("r_assumed", 0.0))
     out, parts = {}, []
     if not setup.get("polarization_resolved"):
-        return {}, ""   # nothing to say beside the other analyses of the step
+        return {}, ""  # nothing to say beside the other analyses of the step
     for name, det in (setup.get("detectors") or {}).items():
         chs = [int(c) for c in (det or {}).get("chs") or []]
         if len(chs) != 2:
@@ -264,8 +293,9 @@ def tail_lifetime(run: dict, params: dict) -> tuple[dict, str]:
         if h.sum() <= 0 or res <= 0 or (only is not None and ch not in only):
             continue
         peak = int(np.argmax(h)) * res
-        tau, why = measurements.tail_lifetime_ns(h, res, start_ns=peak + after,
-                                                 stop_ns=peak + after + span)
+        tau, why = measurements.tail_lifetime_ns(
+            h, res, start_ns=peak + after, stop_ns=peak + after + span
+        )
         out[_label(run, ch)] = {"tau_ns": tau, "detail": why}
         parts.append(f"{_label(run, ch)} {tau:.2f} ns" if tau else f"{_label(run, ch)} -")
     return out, "Lifetime: " + ", ".join(parts) if parts else "no photons"
@@ -339,5 +369,12 @@ def run_analysis(name: str, run: dict, params: dict | None = None) -> tuple[dict
         return {}, f"analysis failed: {exc}"
 
 
-__all__ = ["ANALYSES", "analysis", "check_spec", "irf_shapes", "run_analyses", "run_analysis",
-           "used_channels"]
+__all__ = [
+    "ANALYSES",
+    "analysis",
+    "check_spec",
+    "irf_shapes",
+    "run_analyses",
+    "run_analysis",
+    "used_channels",
+]

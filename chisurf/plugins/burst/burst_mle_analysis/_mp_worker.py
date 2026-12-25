@@ -161,17 +161,23 @@ def reject_reason(cfg, x, converged: float | None = None, two_istar: float | Non
     if tau <= 0.5 * dt or tau <= 0.0:
         return 4
     window = cfg.get("fit_window")
-    lo, hi = (window if window else (cfg.get("sb", 0), cfg.get("eb", 0)))
+    lo, hi = window if window else (cfg.get("sb", 0), cfg.get("eb", 0))
     span = (int(hi) - int(lo)) * dt
     if span > 0 and tau > span:
         return 5
-    if cfg.get("model", "fit23") in ("fit23", "photonmle") and x.size > 1 and np.isfinite(x[1]) and x[1] >= GAMMA_BOUND:
+    if (
+        cfg.get("model", "fit23") in ("fit23", "photonmle")
+        and x.size > 1
+        and np.isfinite(x[1])
+        and x[1] >= GAMMA_BOUND
+    ):
         return 6
     return 0
 
 
-def _record(fname, det, color, cfg, x, two_istar, cp_sum, cs_sum, state=None, extras=None,
-            reason=0):
+def _record(
+    fname, det, color, cfg, x, two_istar, cp_sum, cs_sum, state=None, extras=None, reason=0
+):
     """One result row, laid out by the fitted model.
 
     ``fit23`` keeps its historical column set (tau/gamma/r0/rho + the two
@@ -234,13 +240,19 @@ def _record(fname, det, color, cfg, x, two_istar, cp_sum, cs_sum, state=None, ex
     if cfg.get("model", "fit23") in ("fit23", "photonmle"):
         rec[f"gamma{sfx} ({color})"] = g(1)
         # the background count prior: rate x duration, and its share of the objective
-        rec[f"Expected background{sfx} ({color})"] = float(extras.get("expected_background", float("nan")))
-        rec[f"Background count NLL{sfx} ({color})"] = float(extras.get("background_count_nll", float("nan")))
+        rec[f"Expected background{sfx} ({color})"] = float(
+            extras.get("expected_background", float("nan"))
+        )
+        rec[f"Background count NLL{sfx} ({color})"] = float(
+            extras.get("background_count_nll", float("nan"))
+        )
         if resolved:
             rec[f"r0{sfx} ({color})"] = g(2)
             rec[f"rho{sfx} ({color})"] = g(3)
             rec[f"r Scatter{sfx} ({color})"] = float(extras.get("r_scatter", float("nan")))
-            rec[f"r Experimental{sfx} ({color})"] = float(extras.get("r_experimental", float("nan")))
+            rec[f"r Experimental{sfx} ({color})"] = float(
+                extras.get("r_experimental", float("nan"))
+            )
     else:
         for i, nm in enumerate(cfg.get("param_names") or ()):
             rec[f"{nm}{sfx} ({color})"] = (
@@ -257,8 +269,6 @@ def _record(fname, det, color, cfg, x, two_istar, cp_sum, cs_sum, state=None, ex
         for name in fit_result_names(cfg["model"]):
             rec[f"{name}{sfx} ({color})"] = float(extras.get(name, float("nan")))
     return rec
-
-
 
 
 # -- the fit of every burst: DecayMLE.fit_many on threads ---------------------------------------- #
@@ -355,7 +365,9 @@ def _fit_chunk(job: BurstJob, det: str, fitter, bursts, state) -> list[dict]:
         floor = int(cfg.get("state_min_photons") or cfg["min_photons"])
     fitted = np.flatnonzero(cp_sum + cs_sum >= floor)
     rows = [
-        _record(job.fname, det, color, cfg, None, float("nan"), int(a), int(b), state=state, reason=1)
+        _record(
+            job.fname, det, color, cfg, None, float("nan"), int(a), int(b), state=state, reason=1
+        )
         for a, b in zip(cp_sum.tolist(), cs_sum.tolist())
     ]
     if not fitted.size:
@@ -371,8 +383,18 @@ def _fit_chunk(job: BurstJob, det: str, fitter, bursts, state) -> list[dict]:
         for i, tau in zip(fitted.tolist(), taus.tolist()):
             x = np.array([float(start), tau, np.nan])
             reason = reject_reason(cfg, x)
-            rows[i] = _record(job.fname, det, color, cfg, None if reason else x, float("nan"),
-                              int(cp_sum[i]), int(cs_sum[i]), state=state, reason=reason)
+            rows[i] = _record(
+                job.fname,
+                det,
+                color,
+                cfg,
+                None if reason else x,
+                float("nan"),
+                int(cp_sum[i]),
+                int(cs_sum[i]),
+                state=state,
+                reason=reason,
+            )
         return rows
     # a state's fits start from that state's pooled lifetime when one was fitted
     # (state_split.seed_state_fits): at the panel's one guess every state is pulled to it
@@ -387,10 +409,21 @@ def _fit_chunk(job: BurstJob, det: str, fitter, bursts, state) -> list[dict]:
         two_istar = float(batch.twoIstar[k])
         reason = reject_reason(cfg, x, float(converged[k]), two_istar)
         rows[i] = _record(
-            job.fname, det, color, cfg, None if reason else x, two_istar,
-            int(cp_sum[i]), int(cs_sum[i]), state=state, reason=reason,
-            extras=None if reason else {
-                "r_scatter": float(r_scatter[k]), "r_experimental": float(r_experimental[k]),
+            job.fname,
+            det,
+            color,
+            cfg,
+            None if reason else x,
+            two_istar,
+            int(cp_sum[i]),
+            int(cs_sum[i]),
+            state=state,
+            reason=reason,
+            extras=None
+            if reason
+            else {
+                "r_scatter": float(r_scatter[k]),
+                "r_experimental": float(r_experimental[k]),
                 "selected_index": float(selected[k]),
             },
         )
@@ -401,15 +434,30 @@ def _missing_rows(job: BurstJob) -> list[dict]:
     """The rows of a measurement whose photons could not be read: cp = cs = -1, the historical
     "no data" sentinel (photon count -2)."""
     return [
-        _record(job.fname, det, colour_of(det), job.perdet.get(det, {}), None, float("nan"), -1, -1,
-                reason=1)
+        _record(
+            job.fname,
+            det,
+            colour_of(det),
+            job.perdet.get(det, {}),
+            None,
+            float("nan"),
+            -1,
+            -1,
+            reason=1,
+        )
         for _burst in job.bursts
         for det in job.det_order
     ]
 
 
-def fit_jobs(jobs: list[BurstJob], threads: int = 1, *, should_stop=None, progress=None,
-             errors: list | None = None) -> list[dict]:
+def fit_jobs(
+    jobs: list[BurstJob],
+    threads: int = 1,
+    *,
+    should_stop=None,
+    progress=None,
+    errors: list | None = None,
+) -> list[dict]:
     """Fit every burst of every job and detector: one row per ``(burst, detector)``, in job and
     burst order, a state split's columns in the same row.
 
@@ -433,7 +481,9 @@ def fit_jobs(jobs: list[BurstJob], threads: int = 1, *, should_stop=None, progre
             cfg = job.perdet[det]
             key = (id(job.perdet), det)
             if key not in fitters:
-                fitters[key] = None if cfg.get("model") == "tail" else DecayMLE.from_batch_config(cfg)
+                fitters[key] = (
+                    None if cfg.get("model") == "tail" else DecayMLE.from_batch_config(cfg)
+                )
             for state in [None] + list(range(int(job.n_states))):
                 for start in range(0, len(job.bursts), CHUNK_ROWS):
                     tasks.append((j, det, state, start, job.bursts[start : start + CHUNK_ROWS]))
@@ -446,8 +496,9 @@ def fit_jobs(jobs: list[BurstJob], threads: int = 1, *, should_stop=None, progre
     ex = ThreadPoolExecutor(max_workers=max(1, int(threads)), thread_name_prefix="burst-fit")
     try:
         pending = {
-            ex.submit(_fit_chunk, jobs[j], det, fitters[(id(jobs[j].perdet), det)], bursts, state):
-            (j, det, state, start, bursts)
+            ex.submit(
+                _fit_chunk, jobs[j], det, fitters[(id(jobs[j].perdet), det)], bursts, state
+            ): (j, det, state, start, bursts)
             for j, det, state, start, bursts in tasks
         }
         while pending:
@@ -462,8 +513,21 @@ def fit_jobs(jobs: list[BurstJob], threads: int = 1, *, should_stop=None, progre
                     if errors is not None:
                         errors.append(f"{jobs[j].fname} ({det}) failed: {exc}")
                     cfg = jobs[j].perdet[det]
-                    rows = [_record(jobs[j].fname, det, colour_of(det), cfg, None, float("nan"),
-                                    0, 0, state=state, reason=3) for _b in bursts]
+                    rows = [
+                        _record(
+                            jobs[j].fname,
+                            det,
+                            colour_of(det),
+                            cfg,
+                            None,
+                            float("nan"),
+                            0,
+                            0,
+                            state=state,
+                            reason=3,
+                        )
+                        for _b in bursts
+                    ]
                 parts[(j, det, state, start)] = rows
                 done += len(bursts) / units[j]
                 if progress is not None:
@@ -504,8 +568,15 @@ def pool_state_counts(job: BurstJob) -> dict:
         arr = np.zeros((int(job.n_states), 2, n), dtype=np.int64)
         for state in range(int(job.n_states)):
             for start in range(0, len(job.bursts), 4 * CHUNK_ROWS):
-                cp, cs = burst_counts(job.rc, job.mt, job.bursts[start : start + 4 * CHUNK_ROWS],
-                                      cfg["class_lut"], n, job.states, state)
+                cp, cs = burst_counts(
+                    job.rc,
+                    job.mt,
+                    job.bursts[start : start + 4 * CHUNK_ROWS],
+                    cfg["class_lut"],
+                    n,
+                    job.states,
+                    state,
+                )
                 if cfg.get("mirror"):
                     cs = cp
                 arr[state, 0] += cp.sum(axis=0)
@@ -520,7 +591,9 @@ def _shared_job(names, bursts, det_order, perdet, fname="", shift=0, state_info=
     ``(rc_name, rc_shape, rc_dtype, mt_name, mt_shape, mt_dtype)``); close the blocks after."""
     rc_name, rc_shape, rc_dtype, mt_name, mt_shape, mt_dtype = names
     if rc_name is None or mt_name is None:
-        return BurstJob(fname, list(bursts), None, None, list(det_order), perdet or {}, int(shift or 0)), []
+        return BurstJob(
+            fname, list(bursts), None, None, list(det_order), perdet or {}, int(shift or 0)
+        ), []
     blocks = [_shm.SharedMemory(name=rc_name), _shm.SharedMemory(name=mt_name)]
     rc = np.ndarray(rc_shape, dtype=np.dtype(rc_dtype), buffer=blocks[0].buf)
     mt = np.ndarray(mt_shape, dtype=np.dtype(mt_dtype), buffer=blocks[1].buf)
@@ -529,8 +602,9 @@ def _shared_job(names, bursts, det_order, perdet, fname="", shift=0, state_info=
         st_name, st_shape, st_dtype, n_states = state_info
         blocks.append(_shm.SharedMemory(name=st_name))
         states = np.ndarray(st_shape, dtype=np.dtype(st_dtype), buffer=blocks[2].buf)
-    job = BurstJob(fname, list(bursts), rc, mt, list(det_order), perdet, int(shift or 0), states,
-                   int(n_states))
+    job = BurstJob(
+        fname, list(bursts), rc, mt, list(det_order), perdet, int(shift or 0), states, int(n_states)
+    )
     return job, blocks
 
 
@@ -541,10 +615,29 @@ def process_one_file_worker(args):
     args = (fname, bursts, rc_name, rc_shape, rc_dtype_str, mt_name, mt_shape, mt_dtype_str,
             det_order, perdet_cfg, shift_int, state_info)
     """
-    (fname, bursts, rc_name, rc_shape, rc_dtype, mt_name, mt_shape, mt_dtype, det_order, perdet,
-     shift, state_info) = args
-    job, blocks = _shared_job((rc_name, rc_shape, rc_dtype, mt_name, mt_shape, mt_dtype), bursts,
-                              det_order, perdet, fname, shift, state_info)
+    (
+        fname,
+        bursts,
+        rc_name,
+        rc_shape,
+        rc_dtype,
+        mt_name,
+        mt_shape,
+        mt_dtype,
+        det_order,
+        perdet,
+        shift,
+        state_info,
+    ) = args
+    job, blocks = _shared_job(
+        (rc_name, rc_shape, rc_dtype, mt_name, mt_shape, mt_dtype),
+        bursts,
+        det_order,
+        perdet,
+        fname,
+        shift,
+        state_info,
+    )
     try:
         return fit_jobs([job]), len(bursts)
     finally:
@@ -558,12 +651,27 @@ def pool_states_worker(args):
     args = (bursts, rc_name, rc_shape, rc_dtype_str, mt_name, mt_shape, mt_dtype_str,
             det_order, perdet_cfg, state_info)
     """
-    (bursts, rc_name, rc_shape, rc_dtype, mt_name, mt_shape, mt_dtype, det_order, perdet,
-     state_info) = args
+    (
+        bursts,
+        rc_name,
+        rc_shape,
+        rc_dtype,
+        mt_name,
+        mt_shape,
+        mt_dtype,
+        det_order,
+        perdet,
+        state_info,
+    ) = args
     if state_info is None:
         return {}
-    job, blocks = _shared_job((rc_name, rc_shape, rc_dtype, mt_name, mt_shape, mt_dtype), bursts,
-                              det_order, perdet, state_info=state_info)
+    job, blocks = _shared_job(
+        (rc_name, rc_shape, rc_dtype, mt_name, mt_shape, mt_dtype),
+        bursts,
+        det_order,
+        perdet,
+        state_info=state_info,
+    )
     try:
         return pool_state_counts(job)
     finally:

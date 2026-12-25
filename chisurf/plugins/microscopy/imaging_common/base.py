@@ -230,7 +230,13 @@ class ImagingMapViewModel:
             return None
         chs = list(win.get("chs", [0]) or [0])
         mtr = list(win.get("micro_time_ranges") or [])
-        sig = (self.filename, self.display_window, tuple(chs), tuple(tuple(r) for r in mtr), win.get("micro_time_resolution_ps"))
+        sig = (
+            self.filename,
+            self.display_window,
+            tuple(chs),
+            tuple(tuple(r) for r in mtr),
+            win.get("micro_time_resolution_ps"),
+        )
 
         def build():
             from chisurf.core.fluorescence.imaging import cached_clsm, clsm_intensity_counts

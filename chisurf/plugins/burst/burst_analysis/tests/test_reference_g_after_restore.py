@@ -61,9 +61,13 @@ def test_cached_calibration_is_reapplied_after_library_setup_restore(tmp_path, m
         data.source.applied_g = {"G|G": 1.436}
         received = []
         mle = SimpleNamespace(
-            ahead_key=None, pending=False,
-            model=SimpleNamespace(session=SimpleNamespace(bur_files=[]), burst_results=[],
-                                  set_setup=lambda settings: received.append(copy.deepcopy(settings))),
+            ahead_key=None,
+            pending=False,
+            model=SimpleNamespace(
+                session=SimpleNamespace(bur_files=[]),
+                burst_results=[],
+                set_setup=lambda settings: received.append(copy.deepcopy(settings)),
+            ),
         )
         hub.children["mle"] = mle
         # A restored result is already marked current, so no calibration job completes.

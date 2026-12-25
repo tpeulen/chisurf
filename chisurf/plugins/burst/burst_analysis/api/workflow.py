@@ -161,7 +161,9 @@ class Setup:
 
     @classmethod
     def from_channels(
-        cls, *, file_type: str | None = None,
+        cls,
+        *,
+        file_type: str | None = None,
         micro_time_resolution_ps: float | None = None,
         windows: dict[str, tuple[int, int]] | None = None,
         **channels: Sequence[int],
@@ -173,8 +175,12 @@ class Setup:
             Setup.from_channels(green=(0, 8), red=(1, 9), yellow=(2, 10))
         """
         detectors = [Detector(name, tuple(chs)) for name, chs in channels.items()]
-        return cls(detectors=detectors, file_type=file_type,
-                   micro_time_resolution_ps=micro_time_resolution_ps, windows=dict(windows or {}))
+        return cls(
+            detectors=detectors,
+            file_type=file_type,
+            micro_time_resolution_ps=micro_time_resolution_ps,
+            windows=dict(windows or {}),
+        )
 
     # -- helpers --------------------------------------------------------
 
@@ -709,7 +715,9 @@ class Bursts:
         detectors = preflight_detectors(streams, self.setup.summary_detectors())
         key = repr((sorted(detectors.items()), self.setup.micro_time_resolution_ps))
         if key not in self._window_checks:
-            self._window_checks[key] = window_warnings(self._tttrs, gates_record(detectors, self.setup.micro_time_resolution_ps), detectors)
+            self._window_checks[key] = window_warnings(
+                self._tttrs, gates_record(detectors, self.setup.micro_time_resolution_ps), detectors
+            )
         return list(self._window_checks[key])
 
     def irf_background(
@@ -746,6 +754,7 @@ class Bursts:
         pooled: dict[str, Any] = {}
         for tttr in self._tttrs.values():
             from chisurf.core.fluorescence.burst.background import _applied_detectors
+
             applied = _applied_detectors(tttr, detectors, self.setup.micro_time_resolution_ps)
             per_det = extract_irf_background(
                 tttr,
@@ -876,21 +885,29 @@ class Bursts:
         detector_defs = self.setup.summary_detectors()
         ordered = {name: detector_defs[name] for name in (donor_name, acceptor_name)}
         ordered.update({name: det for name, det in detector_defs.items() if name not in ordered})
-        resolved = settings_from_setup({
-            "detectors": ordered,
-            "windows": self.setup.windows,
-            "tttr_reading": {"micro_time_resolution": self.setup.micro_time_resolution_ps},
-        })
+        resolved = settings_from_setup(
+            {
+                "detectors": ordered,
+                "windows": self.setup.windows,
+                "tttr_reading": {"micro_time_resolution": self.setup.micro_time_resolution_ps},
+            }
+        )
         if aex and self.setup.windows.get("delayed"):
             lo, hi = self.setup.windows["delayed"]
-            aex_ranges = [(max(start, lo), min(end, hi - 1))
-                          for start, end in aex.bva_ranges()
-                          if max(start, lo) <= min(end, hi - 1)]
+            aex_ranges = [
+                (max(start, lo), min(end, hi - 1))
+                for start, end in aex.bva_ranges()
+                if max(start, lo) <= min(end, hi - 1)
+            ]
             if not aex_ranges:
-                raise ValueError("acceptor-excitation detector gate does not overlap delayed excitation")
+                raise ValueError(
+                    "acceptor-excitation detector gate does not overlap delayed excitation"
+                )
             resolved["alex_acceptor_channel_ranges"] = {c: aex_ranges for c in aex.routing_channels}
         else:
-            aex_ranges = aex.bva_ranges() if aex else resolved.get("acceptor_excitation_micro_time_ranges")
+            aex_ranges = (
+                aex.bva_ranges() if aex else resolved.get("acceptor_excitation_micro_time_ranges")
+            )
         table = compute_2cde(
             self.table.copy(),
             self._tttrs,
@@ -898,8 +915,9 @@ class Bursts:
             donor_micro_time_ranges=resolved.get("donor_micro_time_ranges", d.bva_ranges()),
             acceptor_channels=list(a.routing_channels),
             acceptor_micro_time_ranges=resolved.get("acceptor_micro_time_ranges", a.bva_ranges()),
-            acceptor_excitation_channels=(list(aex.routing_channels) if aex else
-                                           resolved.get("acceptor_excitation_channels")),
+            acceptor_excitation_channels=(
+                list(aex.routing_channels) if aex else resolved.get("acceptor_excitation_channels")
+            ),
             acceptor_excitation_micro_time_ranges=aex_ranges,
             micro_time_resolution_ps=self.setup.micro_time_resolution_ps,
             alex_donor_channel_ranges=resolved.get("alex_donor_channel_ranges"),
@@ -1023,12 +1041,17 @@ class Bursts:
         # Physical time base: seconds per (folded, under µs-ALEX) tick, for real dwell/rate units.
         first_tttr = next(iter(self._tttrs.values()))
         stream_defs = self.setup.stream_defs()
-        folds = alternation_folds(self._tttrs, stream_defs, self.setup.micro_time_resolution_ps,
-                                  fold_alternation)
+        folds = alternation_folds(
+            self._tttrs, stream_defs, self.setup.micro_time_resolution_ps, fold_alternation
+        )
         base_time_s = float(first_tttr.header.macro_time_resolution) * fold_tick_scale(folds)
         photons = bursts_from_dataframe(
-            self.table, self._tttrs, stream_defs, min_photons=min_photons,
-            micro_time_resolution_ps=self.setup.micro_time_resolution_ps, folds=folds,
+            self.table,
+            self._tttrs,
+            stream_defs,
+            min_photons=min_photons,
+            micro_time_resolution_ps=self.setup.micro_time_resolution_ps,
+            folds=folds,
         )
         result = analyze(
             photons,
@@ -1427,7 +1450,9 @@ class BurstWorkflow:
             # (`Number of Photons (<name>)` ...), which recurrence and the
             # proximity ratio are computed from.
             detectors=setup.summary_detectors(),
-            windows=gates_record(setup.summary_detectors(), setup.micro_time_resolution_ps, setup.windows),
+            windows=gates_record(
+                setup.summary_detectors(), setup.micro_time_resolution_ps, setup.windows
+            ),
             settings=settings,
         )
         result = analyze_request(request)

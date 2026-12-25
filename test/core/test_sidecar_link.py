@@ -35,7 +35,7 @@ def test_a_link_made_from_var_is_read_from_private_var(tmp_path):
     photons = Path("/private/tmp") / f"chisurf-link-test-{os.getpid()}.ptu"
     photons.write_bytes(b"x")
     try:
-        written_from = Path(str(container)[len("/private"):])
+        written_from = Path(str(container)[len("/private") :])
         link = Path(os.path.relpath(photons, written_from))
         assert _follow_link(container, link) == photons
         assert _follow_link(written_from, link) == photons

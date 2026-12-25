@@ -1525,12 +1525,14 @@ def normalize_list_results(data: Any) -> list[dict[str, Any]]:
     clean: list[dict[str, Any]] = []
     for rec in records:
         if isinstance(rec, dict) and rec.get("name"):
-            clean.append({
-                "name": str(rec.get("name", "")),
-                "version": str(rec.get("version", "")),
-                "channel": _channel_name(rec.get("channel", "")),
-                "build": str(rec.get("build_string") or rec.get("build") or ""),
-            })
+            clean.append(
+                {
+                    "name": str(rec.get("name", "")),
+                    "version": str(rec.get("version", "")),
+                    "channel": _channel_name(rec.get("channel", "")),
+                    "build": str(rec.get("build_string") or rec.get("build") or ""),
+                }
+            )
     return clean
 
 
@@ -1596,7 +1598,9 @@ class PackageManager:
                     continue
                 for sub in [bin_dir, "condabin", ""]:
                     candidate = os.path.join(r, sub, exe_name) if sub else os.path.join(r, exe_name)
-                    if os.path.isfile(candidate) and (self.system == "windows" or os.access(candidate, os.X_OK)):
+                    if os.path.isfile(candidate) and (
+                        self.system == "windows" or os.access(candidate, os.X_OK)
+                    ):
                         found[s] = candidate
                         break
                 if s in found:
@@ -1612,7 +1616,9 @@ class PackageManager:
             if s not in found:
                 for d in search_dirs:
                     candidate = os.path.join(d, exe_name)
-                    if os.path.isfile(candidate) and (self.system == "windows" or os.access(candidate, os.X_OK)):
+                    if os.path.isfile(candidate) and (
+                        self.system == "windows" or os.access(candidate, os.X_OK)
+                    ):
                         found[s] = candidate
                         break
 
@@ -1897,10 +1903,16 @@ class PackageManager:
         solver = shutil.which("mamba") or shutil.which("conda")
         if not solver and self._pkg_exe_cache and os.path.isabs(self._pkg_exe_cache):
             solver = self._pkg_exe_cache
-        if not solver or not os.path.isfile(solver) or "micromamba" in os.path.basename(solver).lower():
+        if (
+            not solver
+            or not os.path.isfile(solver)
+            or "micromamba" in os.path.basename(solver).lower()
+        ):
             return False, "No conda/mamba solver available to bootstrap micromamba"
 
-        ok, out, err, _ = self._popen([solver, "install", "-y", "-p", target, "-c", "conda-forge", "micromamba"])
+        ok, out, err, _ = self._popen(
+            [solver, "install", "-y", "-p", target, "-c", "conda-forge", "micromamba"]
+        )
         if ok:
             self._pkg_exe_cache = None
             exe = self.pkg_exe()

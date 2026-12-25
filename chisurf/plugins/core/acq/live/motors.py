@@ -10,6 +10,7 @@ MotorAxis adds what the firmware does not do:
 - soft limits in half-steps from the reference position;
 - a refusal to move a DOUBTFUL axis until it is referenced (SETPOS) or explicitly allowed.
 """
+
 from __future__ import annotations
 
 import re
@@ -26,6 +27,7 @@ class SerialTransport:
 
     def __init__(self, port, timeout=1.0):
         import serial
+
         self.ser = serial.Serial(port, 115200, timeout=timeout)
         self.ser.reset_input_buffer()
 
@@ -72,8 +74,17 @@ class StepperBox:
         if rep != "OK":
             raise MotorError(f"{line!r} -> {rep!r}")
 
-    ERRORS = {1: "argument", 2: "busy", 3: "supply", 4: "queue full", 5: "register", 6: "shift chain",
-              7: "stall", 8: "supply lost", 9: "flash"}
+    ERRORS = {
+        1: "argument",
+        2: "busy",
+        3: "supply",
+        4: "queue full",
+        5: "register",
+        6: "shift chain",
+        7: "stall",
+        8: "supply lost",
+        9: "flash",
+    }
 
     def move(self, motor, half_steps, check=True):
         """queue a relative move. 'OK' only means accepted into the queue: the firmware applies it at the next tick
@@ -114,15 +125,21 @@ class StepperBox:
         kv = dict(re.findall(r"(\w+)=(\S+)", rep))
         if not kv:
             raise MotorError(f"STATUS -> {rep!r}")
-        return BoxStatus(int(kv["status"], 16), int(kv["error"]), int(kv["active"], 16), int(kv["waiting"], 16),
-                         int(kv["doubtful"], 16), int(kv["supply_mV"]))
+        return BoxStatus(
+            int(kv["status"], 16),
+            int(kv["error"]),
+            int(kv["active"], 16),
+            int(kv["waiting"], 16),
+            int(kv["doubtful"], 16),
+            int(kv["supply_mV"]),
+        )
 
     def wait(self, timeout=120.0, poll=0.05):
         t = 0.0
         while t < timeout:
             st = self.check()
             if not st.busy:
-                self.t.sleep(0.03)                  # the 20 ms hold after the last step
+                self.t.sleep(0.03)  # the 20 ms hold after the last step
                 return st
             self.t.sleep(poll)
             t += poll
@@ -132,17 +149,18 @@ class StepperBox:
 @dataclass
 class MotorAxis:
     """one named axis. approach = +1: every move ends with a positive run of at least `overshoot` half-steps"""
+
     name: str
     box: StepperBox
     motor: int
     approach: int = +1
-    overshoot: int = 120                    # raised by the alignment when it measures more lash on this axis
-    lash_hs: float | None = None            # lash measured by a forward / backward scan (None: not yet)
-    speed_hs_s: int = 400                   # firmware default; lowered for a stiff axis
+    overshoot: int = 120  # raised by the alignment when it measures more lash on this axis
+    lash_hs: float | None = None  # lash measured by a forward / backward scan (None: not yet)
+    speed_hs_s: int = 400  # firmware default; lowered for a stiff axis
     lo: int = -40000
     hi: int = 40000
     allow_doubtful: bool = False
-    _preloaded: bool = False                # the lash is taken up in the approach direction (after our own move)
+    _preloaded: bool = False  # the lash is taken up in the approach direction (after our own move)
 
     def position(self):
         return self.box.positions()[self.motor - 1]
@@ -153,7 +171,7 @@ class MotorAxis:
     def reference(self, value=0):
         """declare the current position (clears DOUBTFUL)"""
         self.box.setpos(self.motor, value)
-        self.box.t.sleep(0.01)                      # requests are applied at the next 250 us tick
+        self.box.t.sleep(0.01)  # requests are applied at the next 250 us tick
 
     def move_to(self, target, wait=True):
         """backlash-aware absolute move (half-steps)"""

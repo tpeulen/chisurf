@@ -144,24 +144,32 @@ class BvaViewModel(WindowsPreflightMixin):
 
         settings = dict(settings or {})
         from tttrlib import setup_micro_time_resolution
+
         width = setup_micro_time_resolution(settings)
         self.micro_time_resolution_ps = width * 1e12 if width else None
         found = fret_detectors(settings)
         detectors = dict(settings.get("detectors") or {})
-        self.setup_detectors = {str(k): dict(v) for k, v in detectors.items() if isinstance(v, dict)}
+        self.setup_detectors = {
+            str(k): dict(v) for k, v in detectors.items() if isinstance(v, dict)
+        }
         names = list(self.pair_names)
         for i, role in enumerate(("donor", "acceptor")):
             if role in found:
-                names[i] = next((n for n, d in self.setup_detectors.items() if d == found[role]),
-                                names[i])
+                names[i] = next(
+                    (n for n, d in self.setup_detectors.items() if d == found[role]), names[i]
+                )
         self.pair_names = (names[0], names[1])
         for role in ("donor", "acceptor"):
             if role in found:
                 d = found[role]
                 setattr(self, f"{role}_channels_text", ",".join(str(c) for c in d.get("chs", [])))
                 # the setup's gates are [start, stop); BVA applies inclusive ranges
-                setattr(self, f"{role}_micro_time_ranges",
-                        ranges_to_inclusive(d.get("micro_time_ranges")) or [burst_streams.FULL_MICRO_TIME])
+                setattr(
+                    self,
+                    f"{role}_micro_time_ranges",
+                    ranges_to_inclusive(d.get("micro_time_ranges"))
+                    or [burst_streams.FULL_MICRO_TIME],
+                )
         file_type = (settings.get("tttr_reading") or {}).get("file_type")
         if file_type:
             self.file_type = file_type
@@ -201,13 +209,14 @@ class BvaViewModel(WindowsPreflightMixin):
                     acceptor: (self.acceptor_channels, self.acceptor_micro_time_ranges),
                 },
                 self.setup_detectors,
-            )
+            ),
         }
 
     def take_preflight_setup(self, setup: dict) -> None:
         """The user took the detected gates: they become the donor and acceptor ranges of the
         next run (inclusive, as BVA applies them)."""
         from tttrlib import setup_micro_time_resolution
+
         width = setup_micro_time_resolution(setup)
         self.micro_time_resolution_ps = width * 1e12 if width else None
         detectors = setup.get("detectors") or {}
@@ -216,10 +225,15 @@ class BvaViewModel(WindowsPreflightMixin):
             if gates:
                 setattr(self, f"{role}_micro_time_ranges", ranges_to_inclusive(gates))
         self.windows_warnings, self._checked = [], None
-        self.status_text = "Micro-time ranges from the data: " + "; ".join(
-            f"{role} " + ", ".join(f"{lo}:{hi}" for lo, hi in getattr(self, f"{role}_micro_time_ranges"))
-            for role in ("donor", "acceptor")
-        ) + "."
+        self.status_text = (
+            "Micro-time ranges from the data: "
+            + "; ".join(
+                f"{role} "
+                + ", ".join(f"{lo}:{hi}" for lo, hi in getattr(self, f"{role}_micro_time_ranges"))
+                for role in ("donor", "acceptor")
+            )
+            + "."
+        )
         self.notify("channel")
 
     def check_windows(self, tttrs: Any) -> tuple[str, dict]:
@@ -321,7 +335,9 @@ class BvaViewModel(WindowsPreflightMixin):
         if classes is None:
             return np.zeros(0), np.zeros(0)
         dyn = classes == 0
-        return variance.stored(columns, "bva", "mean")[dyn], variance.stored(columns, "bva", "sd")[dyn]
+        return variance.stored(columns, "bva", "mean")[dyn], variance.stored(columns, "bva", "sd")[
+            dyn
+        ]
 
     @staticmethod
     def average_histogram(

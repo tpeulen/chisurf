@@ -59,9 +59,14 @@ class WindowCheckMixin:
         windows = dict(exp.setup.get("windows") or {})
         from tttrlib import setup_detectors, setup_gates
 
-        if not self.live_windows.update(snap, windows, info.micro_res_s, info.n_micro,
-                                        gates=setup_gates(exp.setup),
-                                        gate_channels=setup_detectors(exp.setup)):
+        if not self.live_windows.update(
+            snap,
+            windows,
+            info.micro_res_s,
+            info.n_micro,
+            gates=setup_gates(exp.setup),
+            gate_channels=setup_detectors(exp.setup),
+        ):
             return
         self._show_check()
 
@@ -79,7 +84,10 @@ class WindowCheckMixin:
             return
         macro, channels = get()
         if not self.live_windows.update_alex(
-            macro, channels, info.macro_clock_s, exp.alex_period_s,
+            macro,
+            channels,
+            info.macro_clock_s,
+            exp.alex_period_s,
             windows_s=getattr(exp, "alex_windows_s", None),
             detectors=setup_detectors(exp.setup) or None,
         ):
@@ -98,7 +106,8 @@ class WindowCheckMixin:
             self.window_check_level = "info" if det.kind == "single" else ""
             self.window_check_text = (
                 tr("One excitation pulse seen — donor-only or not PIE; windows not checked.")
-                if det.kind == "single" else ""
+                if det.kind == "single"
+                else ""
             )
             self.window_check_detail = det.message
             return
@@ -117,10 +126,15 @@ class WindowCheckMixin:
         unit = tr(" ticks") if det.domain == "macro" else ""
         self.window_check_detail = "\n".join(
             # the first finding is the warning line itself
-            [f"[{i.severity}] {i.message}" for i in check.issues
-             if i.message not in self.window_check_text]
-            + [tr("Detected: ") + ", ".join(f"{k} {v[0]}:{v[1]}{unit}"
-                                           for k, v in check.proposal.items())]
+            [
+                f"[{i.severity}] {i.message}"
+                for i in check.issues
+                if i.message not in self.window_check_text
+            ]
+            + [
+                tr("Detected: ")
+                + ", ".join(f"{k} {v[0]}:{v[1]}{unit}" for k, v in check.proposal.items())
+            ]
         )
 
     @property
@@ -163,7 +177,8 @@ class WindowCheckMixin:
         self.alex_windows_override = {k: (v[0] * tick, v[1] * tick) for k, v in windows.items()}
         self.status_text = tr("ALEX period and windows from the data")
         self.status_detail = f"{self.alex_period_us:.2f} µs; " + ", ".join(
-            f"{k} {v[0] * 1e6:.1f}:{v[1] * 1e6:.1f} µs" for k, v in self.alex_windows_override.items()
+            f"{k} {v[0] * 1e6:.1f}:{v[1] * 1e6:.1f} µs"
+            for k, v in self.alex_windows_override.items()
         )
 
     def _take_windows(self, windows: dict, resolution_s: float, gates: dict | None = None) -> None:

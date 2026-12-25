@@ -1,5 +1,6 @@
 """The formats window, curve import dock: files dropped, a setup read from an info file, rows mapped in
 the table, the decay set written and read back; every section draws."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -12,8 +13,10 @@ from emtk.testing import RecordingPainter  # noqa: E402
 from chisurf.plugins.core.formats.curve_set import read_curves_container  # noqa: E402
 from chisurf.plugins.core.formats.gui.app import create_app, receive_curves  # noqa: E402
 
-INFO = ("\toutput setup\tTAC cal.:\t64.00000000E-3\n\toutput setup\tgreen ch#.[0]:\t1\n"
-        "\toutput setup\tgreen ch#.[1]:\t0\n\toutput setup\tred ch#.[0]:\t3\n\toutput setup\tred ch#.[1]:\t2\n")
+INFO = (
+    "\toutput setup\tTAC cal.:\t64.00000000E-3\n\toutput setup\tgreen ch#.[0]:\t1\n"
+    "\toutput setup\tgreen ch#.[1]:\t0\n\toutput setup\tred ch#.[0]:\t3\n\toutput setup\tred ch#.[1]:\t2\n"
+)
 
 
 @pytest.fixture(autouse=True)
@@ -60,8 +63,11 @@ def test_drop_map_write(tmp_path):
     assert m.write() is not None, m.status_text
     back = read_curves_container(tmp_path / "out.pto")
     assert np.array_equal(back.curves[0].y, vv) and np.array_equal(back.curves[1].y, vh)
-    assert [(d.detector, d.routing_channel, d.polarization) for d in back.curves] == [("G|G", 1, "VV"), ("G|G", 0, "VH")]
-    assert m.write() is None and "exists" in m.status_text          # never replaced
+    assert [(d.detector, d.routing_channel, d.polarization) for d in back.curves] == [
+        ("G|G", 1, "VV"),
+        ("G|G", 0, "VH"),
+    ]
+    assert m.write() is None and "exists" in m.status_text  # never replaced
     draw(app)
 
 
@@ -72,12 +78,15 @@ def test_a_wrong_mapping_is_not_written(tmp_path):
     np.savetxt(f, np.arange(64.0))
     app = create_app()
     m = app.model
-    m.info_path = str(info); m.read_info_file()
+    m.info_path = str(info)
+    m.read_info_file()
     m.layout, m.dx = "halves", 0.1
     m.add_paths([str(f)])
-    m.edited(m.rows[0], "channel", "R|G/2")                         # first half is VV, ch 2 is VH
+    m.edited(m.rows[0], "channel", "R|G/2")  # first half is VV, ch 2 is VH
     m.output_path = str(tmp_path / "bad.pto")
-    assert m.write() is None and "makes it VH" in m.status_text and not (tmp_path / "bad.pto").exists()
+    assert (
+        m.write() is None and "makes it VH" in m.status_text and not (tmp_path / "bad.pto").exists()
+    )
 
 
 def test_workspace_hand_off_adds_files(tmp_path):
@@ -88,7 +97,6 @@ def test_workspace_hand_off_adds_files(tmp_path):
     assert len(app.model.rows) == 1 and app.model.slices[0].dt_ns == pytest.approx(0.05)
     with pytest.raises(ValueError):
         receive_curves(app, {"curves": [str(tmp_path / "missing.dat")]})
-
 
 
 def test_a_hand_off_without_files_opens_the_curve_dock_empty():

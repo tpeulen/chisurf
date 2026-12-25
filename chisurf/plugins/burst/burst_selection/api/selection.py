@@ -65,11 +65,15 @@ def _recorded_alex(tttr) -> dict:
         windows = experiment.get("alex_windows_s")
         period = experiment.get("alex_period_us")
         if experiment.get("preset") == "alex" and period and windows:
-            return {"period_s": float(period) * 1e-6, "windows_s": windows,
-                    "macro_time_resolution_s": float(tttr.header.macro_time_resolution)}
+            return {
+                "period_s": float(period) * 1e-6,
+                "windows_s": windows,
+                "macro_time_resolution_s": float(tttr.header.macro_time_resolution),
+            }
     except (AttributeError, KeyError, StopIteration, TypeError, ValueError):
         pass
     return {}
+
 
 #: Which filter ran -> its `_mmfdb_operation.algorithm` term.
 #:
@@ -166,7 +170,9 @@ def _run_burst_search(
     # visible; the user can upgrade tttrlib or pick a built-in mode explicitly.
     if used_filter == BurstFilterMode.TTTRLIB and not tttrlib_search.is_available():
         if tttrlib_search.SEARCH_DETECTORS in (settings.tttrlib_search.parameters or {}):
-            raise RuntimeError("Detector-scoped burst search requires a tttrlib burst-search registry.")
+            raise RuntimeError(
+                "Detector-scoped burst search requires a tttrlib burst-search registry."
+            )
         import chisurf
 
         chisurf.logging.warning(
@@ -393,7 +399,8 @@ def apply_photon_filters(
     # post-masking those intervals by detector would split bursts and discard
     # the other colours that downstream analysis must count.
     detector_search = (
-        settings.filter_active and settings.used_filter == BurstFilterMode.TTTRLIB
+        settings.filter_active
+        and settings.used_filter == BurstFilterMode.TTTRLIB
         and tttrlib_search.SEARCH_DETECTORS in (settings.tttrlib_search.parameters or {})
     )
 
@@ -838,7 +845,6 @@ def analyze_file(
     return result
 
 
-
 #: Upper bound on the processes a batch search uses; ``CHISURF_BURST_WORKERS=1`` searches the files
 #: one after the other.
 MAX_SEARCH_WORKERS = 8
@@ -879,7 +885,9 @@ def _search_workers(request: AnalysisRequest, legacy_output_folder: Path | None)
 def _first_resolution(request: AnalysisRequest) -> float | None:
     """The first file's macro-time resolution, which a batch reports every duration in."""
     try:
-        return float(load_tttr(request.files[0], filetype=request.filetype).header.macro_time_resolution)
+        return float(
+            load_tttr(request.files[0], filetype=request.filetype).header.macro_time_resolution
+        )
     except Exception:  # noqa: BLE001 - each file then reports in its own
         return None
 
@@ -937,11 +945,13 @@ def _store_file(path, request: AnalysisRequest, table, alex_phase: dict) -> dict
     # A project's analysis container links the photons; the project decides whether the photon
     # dataset itself is linked or embedded.
     raw_data = "sidecar" if str(path) in request.container_dirs else "embed"
-    parameters = {**to_jsonable(request.settings),
-                  "micro_time_windows": request.windows,
-                  "detectors": request.detectors,
-                  "channel_settings": request.channel_settings,
-                  "alex_phase": alex_phase or {}}
+    parameters = {
+        **to_jsonable(request.settings),
+        "micro_time_windows": request.windows,
+        "detectors": request.detectors,
+        "channel_settings": request.channel_settings,
+        "alex_phase": alex_phase or {},
+    }
     # A search with other settings is a new analysis ("... (2)"), never hidden under
     # the run of the same name; the same settings again replace that run.
     run = new_run_name(path, legacy_output_folder_name(request.settings), parameters, out_dir)
@@ -1162,7 +1172,11 @@ def analyze_request(
     else:
         for file_index, path in enumerate(request.files):
             result, stored = _search_file(
-                path, request, bur_output_dir, legacy_output_folder, batch_macro_time_resolution,
+                path,
+                request,
+                bur_output_dir,
+                legacy_output_folder,
+                batch_macro_time_resolution,
                 keep_table=keep_tables,
             )
             if batch_macro_time_resolution is None and "macro_time_resolution" in result.metadata:

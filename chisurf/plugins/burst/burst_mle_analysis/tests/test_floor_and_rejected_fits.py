@@ -79,8 +79,12 @@ def test_reject_reason(x, converged, code):
 def test_the_lifetime_table_excludes_rejected_fits():
     from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel
 
-    rows = [{"Tau (G|G)": 3.0, "Fit rejected (G|G)": 0}, {"Tau (G|G)": 4.0, "Fit rejected (G|G)": 0},
-            {"Tau (G|G)": np.nan, "Fit rejected (G|G)": 5}, {"Tau (G|G)": np.nan, "Fit rejected (G|G)": 1}]
+    rows = [
+        {"Tau (G|G)": 3.0, "Fit rejected (G|G)": 0},
+        {"Tau (G|G)": 4.0, "Fit rejected (G|G)": 0},
+        {"Tau (G|G)": np.nan, "Fit rejected (G|G)": 5},
+        {"Tau (G|G)": np.nan, "Fit rejected (G|G)": 1},
+    ]
     assert fit_view.rejected_fits(rows) == {"G|G": {5: 1, 1: 1}}
     model = MleViewModel.__new__(MleViewModel)
     model.burst_results = rows

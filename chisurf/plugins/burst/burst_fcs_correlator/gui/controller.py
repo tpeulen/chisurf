@@ -17,6 +17,7 @@ from .view_model import _BurstFcsModel
 #: The schema this tool's saved settings and pairs files carry (setups of the Datasets workspace).
 SETTINGS_SCHEMA = "chisurf.tool/burst_fcs_correlator/1"
 
+
 class BurstFcsController(RunPickerMixin):
     """Files, pairs and computation of the window.
 
@@ -295,8 +296,10 @@ class BurstFcsController(RunPickerMixin):
         from collections import Counter
 
         available, wanted = Counter(map(tuple, ranges)), Counter(map(tuple, selected))
-        if any(n > available[pair] or (available[pair] > 1 and n != available[pair])
-               for pair, n in wanted.items()):
+        if any(
+            n > available[pair] or (available[pair] > 1 and n != available[pair])
+            for pair, n in wanted.items()
+        ):
             raise ValueError("Selected burst ranges do not uniquely match the source burst run.")
         indices = [i for i, pair in enumerate(ranges) if tuple(pair) in wanted]
         return [ranges[i] for i in indices], indices, count
@@ -307,7 +310,9 @@ class BurstFcsController(RunPickerMixin):
 
     def _compute(self, files, pairs, settings, roots, parameters, indices, total_counts):
         curves, rows, counts = [], [], {}
-        for done, ((raw, ranges), root, source_indices, count) in enumerate(zip(files, roots, indices, total_counts)):
+        for done, ((raw, ranges), root, source_indices, count) in enumerate(
+            zip(files, roots, indices, total_counts)
+        ):
             self.check_cancel()
             self.progress = done / max(len(files), 1)
             produced = core.correlate_burst_file(

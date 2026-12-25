@@ -35,16 +35,29 @@ def _pol(det: dict, setup: dict, key: str, default: float) -> float:
     return float((det or {}).get(key, setup.get(key, default)))
 
 
-def lifetime_analyzer(setup: dict | None, preset: str, burst: BurstParameters, *,
-                      macro_clock_s: float, micro_res_s: float, donor: str, acceptor: str,
-                      prompt: str = "prompt", delay: str = "delayed"):
+def lifetime_analyzer(
+    setup: dict | None,
+    preset: str,
+    burst: BurstParameters,
+    *,
+    macro_clock_s: float,
+    micro_res_s: float,
+    donor: str,
+    acceptor: str,
+    prompt: str = "prompt",
+    delay: str = "delayed",
+):
     """The per-input analyzer for a PIE setup, or ``None`` when there is nothing to add
     (no windows, no donor in the prompt window, no micro-time resolution, no tttrlib)."""
     setup = unwrap(setup or {})
     detectors = setup.get("detectors") or {}
     windows = setup.get("windows") or {}
-    if preset not in ("pie",) or prompt not in windows or donor not in detectors \
-            or not micro_res_s > 0:
+    if (
+        preset not in ("pie",)
+        or prompt not in windows
+        or donor not in detectors
+        or not micro_res_s > 0
+    ):
         return None
     try:
         import tttrlib
@@ -87,15 +100,22 @@ def lifetime_analyzer(setup: dict | None, preset: str, burst: BurstParameters, *
         if tag in pairs and window in windows:
             par, perp = pairs[tag]
             det = detectors.get(donor if tag == "G" else acceptor) or {}
-            a.add_anisotropy(f"r {tag}", f"{window} {par}", f"{window} {perp}",
-                             _pol(det, setup, "g_factor", 1.0), _pol(det, setup, "l1", 0.0),
-                             _pol(det, setup, "l2", 0.0), False)
+            a.add_anisotropy(
+                f"r {tag}",
+                f"{window} {par}",
+                f"{window} {perp}",
+                _pol(det, setup, "g_factor", 1.0),
+                _pol(det, setup, "l1", 0.0),
+                _pol(det, setup, "l2", 0.0),
+                False,
+            )
             if tag == "G" or acceptor in detectors and delay in windows:
                 lo, hi = tau_axis(window)
                 hists.append((f"r {tag}", 40, -0.2, 0.6, f"<t> {tag} (ns)", 50, lo, hi))
     for h in hists:
-        a.add_histogram(h[0], int(h[1]), float(h[2]), float(h[3]),
-                        h[4], int(h[5]), float(h[6]), float(h[7]))
+        a.add_histogram(
+            h[0], int(h[1]), float(h[2]), float(h[3]), h[4], int(h[5]), float(h[6]), float(h[7])
+        )
     return a if hists else None
 
 
@@ -109,10 +129,17 @@ class LiveLifetimes:
     @classmethod
     def for_session(cls, experiment, info) -> LiveLifetimes | None:
         try:
-            a = lifetime_analyzer(experiment.setup, experiment.preset, experiment.burst,
-                                  macro_clock_s=info.macro_clock_s, micro_res_s=info.micro_res_s,
-                                  donor=experiment.donor, acceptor=experiment.acceptor,
-                                  prompt=experiment.prompt, delay=experiment.delay)
+            a = lifetime_analyzer(
+                experiment.setup,
+                experiment.preset,
+                experiment.burst,
+                macro_clock_s=info.macro_clock_s,
+                micro_res_s=info.micro_res_s,
+                donor=experiment.donor,
+                acceptor=experiment.acceptor,
+                prompt=experiment.prompt,
+                delay=experiment.delay,
+            )
         except Exception:  # noqa: BLE001 - a setup it cannot read adds no histograms
             return None
         return cls(a) if a is not None else None

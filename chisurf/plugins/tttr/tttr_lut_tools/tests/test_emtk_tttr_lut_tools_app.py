@@ -190,7 +190,9 @@ def test_hand_tuned_region_normalize_threshold_and_wrap(env, photons):
     after = model.corrected_plot()[1]
     assert len(after) == 2048
     assert after.sum() == min(int(model.preview_photons), int(raw.sum()))
-    np.testing.assert_allclose(model.ws.compute.current_table["NTAC_fract"], lut_of(effective, 2048))
+    np.testing.assert_allclose(
+        model.ws.compute.current_table["NTAC_fract"], lut_of(effective, 2048)
+    )
     assert model.info_text == info_of(0, effective, 1200, 1900, 2048)
 
 
@@ -202,7 +204,9 @@ def test_every_channel_selected_gives_its_own_lut(env, photons):
         model.channel_changed()
         counts = channel_counts(photons, channel, model.ws.compute.n_bins)
         ntac = int(model.ntac_required)
-        np.testing.assert_allclose(model.ws.compute.current_table["NTAC_fract"], lut_of(counts, ntac))
+        np.testing.assert_allclose(
+            model.ws.compute.current_table["NTAC_fract"], lut_of(counts, ntac)
+        )
         start, stop = int(model.linear_start), int(model.linear_stop)
         assert model.info_text == info_of(channel, counts, start, stop, ntac)
 

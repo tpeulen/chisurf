@@ -93,15 +93,18 @@ class ScanPointsMixin:
     def connect_scanner(self, section: dict | None = None) -> bool:
         """Open the scanner *section* names (default: the loaded settings' section, else the
         Advanced address). Nothing moves until a scan or a point measurement."""
-        if getattr(self, '_instrument_sim', None) is not None:
-            self.scanner_text = tr('Select the device source before connecting a scanner.')
+        if getattr(self, "_instrument_sim", None) is not None:
+            self.scanner_text = tr("Select the device source before connecting a scanner.")
             return False
         from chisurf.plugins.core.acq.live.scanning import open_scanner
 
         if self.scanner is not None:
             return False
-        section = dict(section or self.scanner_section
-                       or {"driver": "pi", "address": str(self.scanner_address)})
+        section = dict(
+            section
+            or self.scanner_section
+            or {"driver": "pi", "address": str(self.scanner_address)}
+        )
         try:
             self.scanner = open_scanner(section)
         except Exception as exc:  # noqa: BLE001 - shown; imaging needs the scanner
@@ -110,10 +113,14 @@ class ScanPointsMixin:
         self.scanner_section = section
         self.scanner_address = str(section.get("address", ""))
         info = self.scanner.device.information()
-        where = tr("simulator") if self.scanner_address.startswith("sim:") else \
-            (self.scanner_address or tr("first on USB"))
+        where = (
+            tr("simulator")
+            if self.scanner_address.startswith("sim:")
+            else (self.scanner_address or tr("first on USB"))
+        )
         self.scanner_text = tr("Scanner: {model} ({where})").format(
-            model=f"{info.vendor} {info.model}".strip(), where=where)
+            model=f"{info.vendor} {info.model}".strip(), where=where
+        )
         self._scanner_form_from_device()
         return True
 
@@ -135,8 +142,13 @@ class ScanPointsMixin:
         dev = self.scanner.device
         self._scanner_sent = dict(dev.settings())
         self.scanner_form = devices.settings_form(
-            dev, self._scanner_sent, on_change=self.scanner_settings_edited, folded=False,
-            advanced=self.advanced, exclude=SCAN_PANEL_KEYS)
+            dev,
+            self._scanner_sent,
+            on_change=self.scanner_settings_edited,
+            folded=False,
+            advanced=self.advanced,
+            exclude=SCAN_PANEL_KEYS,
+        )
 
     def scanner_settings_edited(self) -> None:
         """An edit in the scanner's form (learning, turnaround, the stage position): sent now."""
@@ -171,19 +183,29 @@ class ScanPointsMixin:
         return float((x_um - scan.x0_um) / sx), float((y_um - scan.y0_um) / sy)
 
     # -- picking ---------------------------------------------------------------------------------
-    def add_point(self, x_um: float, y_um: float, origin: str = "click",
-                  brightness: float | None = None) -> dict:
+    def add_point(
+        self, x_um: float, y_um: float, origin: str = "click", brightness: float | None = None
+    ) -> dict:
         """A point at stage *(x_um, y_um)*, with what traces it back: the image it was picked on
         (file, dataset uid, raster, pixel), how it was picked, the survey and tile."""
         scan = self.image_scan or self.scan_settings()
         px, py = self.image_um_to_pixel(x_um, y_um)
-        row = {"index": self._next_point, "x_um": float(x_um), "y_um": float(y_um),
-               "origin": origin, "brightness": brightness, "status": "",
-               "pixel_x": px, "pixel_y": py, "image_x0_um": float(scan.x0_um),
-               "image_y0_um": float(scan.y0_um), "image_pixel_um": float(scan.pixel_um[0]),
-               "image": Path(str(self.image_ptu)).name if self.image_ptu else "",
-               "image_path": str(self.image_ptu or ""),
-               "image_uid": str(self.image_uid or "")}
+        row = {
+            "index": self._next_point,
+            "x_um": float(x_um),
+            "y_um": float(y_um),
+            "origin": origin,
+            "brightness": brightness,
+            "status": "",
+            "pixel_x": px,
+            "pixel_y": py,
+            "image_x0_um": float(scan.x0_um),
+            "image_y0_um": float(scan.y0_um),
+            "image_pixel_um": float(scan.pixel_um[0]),
+            "image": Path(str(self.image_ptu)).name if self.image_ptu else "",
+            "image_path": str(self.image_ptu or ""),
+            "image_uid": str(self.image_uid or ""),
+        }
         if origin == "auto":
             row.update(self._last_pick)
         row.update(self._point_context)
@@ -240,8 +262,10 @@ class ScanPointsMixin:
         n = len(self.points)
         done = sum(1 for p in self.points if p["index"] in self.molecules)
         self.points_text = (
-            tr("Click the image to pick a point, or Auto-pick.") if n == 0 else
-            tr("{n} point(s), {d} measured.").format(n=n, d=done))
+            tr("Click the image to pick a point, or Auto-pick.")
+            if n == 0
+            else tr("{n} point(s), {d} measured.").format(n=n, d=done)
+        )
 
     def point_rows(self) -> list[dict]:
         """The points table: one row per point, a measured molecule's results in it."""
@@ -314,21 +338,32 @@ class ScanPointsMixin:
             return [], 0
         flow = builtin_workflow(AUTOPICK_WORKFLOW)
         known = SpotFinderSettings.__dataclass_fields__
-        settings = SpotFinderSettings(**{k: v for k, v in flow["settings"].items() if k in known},
-                                      workflow=AUTOPICK_WORKFLOW)
+        settings = SpotFinderSettings(
+            **{k: v for k, v in flow["settings"].items() if k in known}, workflow=AUTOPICK_WORKFLOW
+        )
         from chisurf.plugins.core.acq.live.provenance import settings_hash
 
-        self._last_pick = {"workflow": AUTOPICK_WORKFLOW,
-                           "settings_hash": settings_hash(flow["settings"])}
+        self._last_pick = {
+            "workflow": AUTOPICK_WORKFLOW,
+            "settings_hash": settings_hash(flow["settings"]),
+        }
         result = detect(np.asarray(image, float), settings)
         if not result.n_regions:
             return [], 0
         table = result.table
         names = column_names(table)
-        ys = numeric_column(table, "region.centroid_weighted_y" if
-                            "region.centroid_weighted_y" in names else "region.centroid_y")
-        xs = numeric_column(table, "region.centroid_weighted_x" if
-                            "region.centroid_weighted_x" in names else "region.centroid_x")
+        ys = numeric_column(
+            table,
+            "region.centroid_weighted_y"
+            if "region.centroid_weighted_y" in names
+            else "region.centroid_y",
+        )
+        xs = numeric_column(
+            table,
+            "region.centroid_weighted_x"
+            if "region.centroid_weighted_x" in names
+            else "region.centroid_x",
+        )
         bright = numeric_column(table, "region.intensity_sum")
         keep = bright >= float(self.autopick_min)
         if float(self.autopick_max_brightness) > 0:
@@ -364,9 +399,9 @@ class ScanPointsMixin:
             self.add_point(x, y, "auto", bright)
             taken.append((x, y))
             added += 1
-        self.points_text = tr(
-            "Auto-pick ({flow}): {n} molecule(s) added of {found} found.").format(
-            flow=AUTOPICK_WORKFLOW.replace("_", " "), n=added, found=n)
+        self.points_text = tr("Auto-pick ({flow}): {n} molecule(s) added of {found} found.").format(
+            flow=AUTOPICK_WORKFLOW.replace("_", " "), n=added, found=n
+        )
         return added
 
     # -- point measurements ------------------------------------------------------------------------
@@ -394,15 +429,23 @@ class ScanPointsMixin:
         if self.source_kind == "simulator":
             from chisurf.plugins.core.acq.live.scanner import PointSimSource
 
-            source = PointSimSource(scanner, self.image_scan or self.scan_settings(),
-                                    self.imaging_sample(), self.realism(),
-                                    bleach_s=float(self.img_bleach_s), speed=float(self.speed),
-                                    realtime=self.realtime)
+            source = PointSimSource(
+                scanner,
+                self.image_scan or self.scan_settings(),
+                self.imaging_sample(),
+                self.realism(),
+                bleach_s=float(self.img_bleach_s),
+                speed=float(self.speed),
+                realtime=self.realtime,
+            )
             if self.simulation_connected:
                 from chisurf.plugins.core.acq.live.instrument_sim import (
                     SimulatedImagingIllumination,
                 )
-                return SimulatedImagingIllumination(self._instrument_sim, source, seed=self.sim_seed)
+
+                return SimulatedImagingIllumination(
+                    self._instrument_sim, source, seed=self.sim_seed
+                )
             return source
         raise RuntimeError(tr("Point measurements need the simulator or a TCSPC device."))
 
@@ -427,8 +470,9 @@ class ScanPointsMixin:
         try:
             scanner = self._point_scanner()
             if scanner is None or not hasattr(scanner, "move_to"):
-                raise RuntimeError(tr("Connect the scanner first: it parks the focus on each "
-                                      "point."))
+                raise RuntimeError(
+                    tr("Connect the scanner first: it parks the focus on each point.")
+                )
             source = self._point_source(scanner)
             experiment = self.make_experiment(source.info.n_micro)
         except Exception as exc:  # noqa: BLE001 - shown; nothing moved
@@ -437,16 +481,22 @@ class ScanPointsMixin:
             return False
         from chisurf.plugins.core.acq.live.image_storage import point_paths
 
-        directories = [Path(p["image_path"]).parent / "traces" if p.get("image_path")
-                       else recording_dir(self.output_dir) for p in self.points]
+        directories = [
+            Path(p["image_path"]).parent / "traces"
+            if p.get("image_path")
+            else recording_dir(self.output_dir)
+            for p in self.points
+        ]
         try:
             reserved_paths = point_paths(directories, name)
         except OSError as exc:
             self.status_text = tr("Cannot measure points")
             self.status_detail = self.points_text = str(exc)
             return False
-        scan = ScanSettings(points=[(p["x_um"], p["y_um"]) for p in self.points],
-                            point_ms=float(self.point_time_s) * 1e3)
+        scan = ScanSettings(
+            points=[(p["x_um"], p["y_um"]) for p in self.points],
+            point_ms=float(self.point_time_s) * 1e3,
+        )
         background = float(self.bleach_background_kcps)
         if not background and self.source_kind == "simulator":
             real = self.realism()
@@ -467,14 +517,22 @@ class ScanPointsMixin:
                     pass
             tags.append(point_tags(item))
         self.sequence = PointSequence(
-            scanner, source, scan, out_dir=recording_dir(self.output_dir), name=name,
+            scanner,
+            source,
+            scan,
+            out_dir=recording_dir(self.output_dir),
+            name=name,
             reserved_paths=reserved_paths,
             point_tags=tags,
             until_bleached=bool(self.until_bleached),
             bleach=lambda: BleachDetector(background_kcps=background),
-            session_kwargs={"experiment": experiment, "settings": self._run_settings(),
-                            "embed": self.recording_store == "embed",
-                            "header_tags": self.run_header_tags()})
+            session_kwargs={
+                "experiment": experiment,
+                "settings": self._run_settings(),
+                "embed": self.recording_store == "embed",
+                "header_tags": self.run_header_tags(),
+            },
+        )
         self._handled_points = 0
         self._sequence_finished = False
         self._run_shutters(True)
@@ -501,19 +559,21 @@ class ScanPointsMixin:
                 if p["index"] == index:
                     p["status"] = tr("running")
         results = list(seq.results)
-        for result in results[self._handled_points:]:
+        for result in results[self._handled_points :]:
             self._point_done(result)
         self._handled_points = len(results)
         n = max(1, len(seq.scan.points))
-        elapsed = (time.monotonic() - current.started_at) if current is not None and \
-            current.started_at else 0.0
+        elapsed = (
+            (time.monotonic() - current.started_at)
+            if current is not None and current.started_at
+            else 0.0
+        )
         part = min(1.0, elapsed / max(1e-3, seq.scan.point_ms * 1e-3)) if current else 0.0
         self.points_fraction = min(1.0, (len(results) + part) / n)
         if seq.running:
             self.points_text = tr("Point {k} of {n}…").format(k=min(len(results) + 1, n), n=n)
             return
-        if not self._sequence_finished and all(not t.is_alive()
-                                               for t in self._analysis_threads):
+        if not self._sequence_finished and all(not t.is_alive() for t in self._analysis_threads):
             self._sequence_finished = True
             self._run_shutters(False)
             self._record_points()
@@ -523,9 +583,13 @@ class ScanPointsMixin:
             for p in self.points:
                 if p["status"] in (tr("waiting"), tr("running")):
                     p["status"] = tr("not measured")
-            self.status_text = (tr("Point recording error: {k} of {n}") if seq.error else
-                                tr("Stopped: {k} of {n} points") if stopped else
-                                tr("Points done: {k} of {n}")).format(k=len(results), n=n)
+            self.status_text = (
+                tr("Point recording error: {k} of {n}")
+                if seq.error
+                else tr("Stopped: {k} of {n} points")
+                if stopped
+                else tr("Points done: {k} of {n}")
+            ).format(k=len(results), n=n)
             self.status_detail = seq.error or self.molecules_saved
             self.points_text = self.status_text
             self.points_fraction = 1.0
@@ -536,8 +600,11 @@ class ScanPointsMixin:
         if row is None:
             return
         reason = result.run.stop_reason if result.run is not None else "error"
-        row["status"] = {"bleached": tr("bleached"), "duration reached": tr("done"),
-                         "stopped": tr("stopped")}.get(reason, reason)
+        row["status"] = {
+            "bleached": tr("bleached"),
+            "duration reached": tr("done"),
+            "stopped": tr("stopped"),
+        }.get(reason, reason)
         session = result.session
         if session is not None:
             try:
@@ -599,8 +666,15 @@ class ScanPointsMixin:
         from chisurf.plugins.core.acq.live.provenance import lookup
 
         table = molecule_rows([self.molecules[p["index"]] for p in points])
-        refs = [{"point_uid": p.get("dataset_uid"), "point_name": Path(str(p.get("ptu", ""))).name,
-                 "image_uid": p.get("image_uid"), "image_name": p.get("image")} for p in points]
+        refs = [
+            {
+                "point_uid": p.get("dataset_uid"),
+                "point_name": Path(str(p.get("ptu", ""))).name,
+                "image_uid": p.get("image_uid"),
+                "image_name": p.get("image"),
+            }
+            for p in points
+        ]
         point_sets, table["point_dataset"] = lookup(refs, "point")
         image_sets, table["image_dataset"] = lookup(refs, "image")
         return table, {"point_datasets": point_sets, "image_datasets": image_sets}
@@ -628,21 +702,33 @@ class ScanPointsMixin:
             return
         groups = self._points_by_image(points)
         if not groups:
-            self.molecules_saved = tr("Molecules not stored: the image is not a dataset of the "
-                                      "project.")
+            self.molecules_saved = tr(
+                "Molecules not stored: the image is not a dataset of the project."
+            )
             return
         try:
             for (source, uid), image_points in groups.items():
                 table, lookups = self.molecule_table(image_points)
                 container = _put(
-                    str(source), uid, "molecules.table", table, artifact_kind="analysis_result",
-                    operation_type="trace_segmentation", row_grain="molecule",
-                    parameters={"analysis": "point_traces", "autopick": AUTOPICK_WORKFLOW,
-                                "point_time_s": float(self.point_time_s),
-                                "until_bleached": bool(self.until_bleached), **lookups},
-                    units=MOLECULE_UNITS)
+                    str(source),
+                    uid,
+                    "molecules.table",
+                    table,
+                    artifact_kind="analysis_result",
+                    operation_type="trace_segmentation",
+                    row_grain="molecule",
+                    parameters={
+                        "analysis": "point_traces",
+                        "autopick": AUTOPICK_WORKFLOW,
+                        "point_time_s": float(self.point_time_s),
+                        "until_bleached": bool(self.until_bleached),
+                        **lookups,
+                    },
+                    units=MOLECULE_UNITS,
+                )
             self.molecules_saved = tr("{n} molecule(s) stored with the image: {where}").format(
-                n=sum(map(len, groups.values())), where=Path(container).name)
+                n=sum(map(len, groups.values())), where=Path(container).name
+            )
         except Exception as exc:  # noqa: BLE001 - shown; the recordings are kept
             _log.exception("storing the molecules")
             self.molecules_saved = tr("Molecules not stored: {e}").format(e=exc)

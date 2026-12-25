@@ -77,7 +77,10 @@ def test_a_run_finds_the_dynamic_bursts_and_writes_one_companion(folder, tmp_pat
         assert ours[~dynamic].max() < 20 < 30 < ours[dynamic].min()
         params = json.loads(json.dumps(app.model.fingerprint_params()))
         assert params.get("micro_time_resolution_ps") is None
-        assert {k: params[k] for k in ("variant", "kernel", "tau_us", "donor_channels", "acceptor_channels")} == {
+        assert {
+            k: params[k]
+            for k in ("variant", "kernel", "tau_us", "donor_channels", "acceptor_channels")
+        } == {
             "variant": "fret",
             "kernel": "laplace",
             "tau_us": 100.0,

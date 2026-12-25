@@ -18,6 +18,7 @@ from chisurf.plugins.core.acq.live.calibration import measurements as m
 
 # -- the water IRF ------------------------------------------------------------------------------
 
+
 def _gaussian_hist(sigma_ns, bin_ns, n_bins=2000, peak=10000.0, mu_ns=20.0):
     t = (np.arange(n_bins) + 0.5) * bin_ns
     return peak * np.exp(-0.5 * ((t - mu_ns) / sigma_ns) ** 2)
@@ -47,6 +48,7 @@ def test_irf_fwhm_refuses_an_empty_histogram_or_a_peak_at_the_edge():
 
 
 # -- the tail-fit lifetime ----------------------------------------------------------------------
+
 
 def test_tail_lifetime_recovers_a_noise_free_single_exponential():
     bin_ns, tau_ns = 0.02, 3.0
@@ -81,6 +83,7 @@ def test_tail_lifetime_refuses_an_empty_or_inverted_window():
 
 # -- the buffer background ------------------------------------------------------------------------
 
+
 def test_background_rate_khz_is_photons_over_time():
     value, _ = m.background_rate_khz(photons=60000, acquisition_time_s=60.0)
     assert value == pytest.approx(1.0)
@@ -92,6 +95,7 @@ def test_background_rate_refuses_nonpositive_time():
 
 
 # -- the polarisation factor ---------------------------------------------------------------------
+
 
 def test_g_factor_of_a_fast_rotating_reference_is_the_intensity_ratio():
     value, _ = m.g_factor(i_par=1800.0, i_perp=1000.0, r_assumed=0.0)
@@ -110,11 +114,19 @@ def test_g_factor_refuses_nonpositive_perpendicular_counts():
     assert value is None and detail
 
 
-@pytest.mark.parametrize("parallel, perpendicular, anisotropy", [
-    (-1, 1, 0), (0, 1, 0), (1, -1, 0), (1, 1, -0.5),
-    (1, 1, -0.6), (1, 1, 1), (1, 1, float('nan')),
-    (1e308, 1e-308, 0),
-])
+@pytest.mark.parametrize(
+    "parallel, perpendicular, anisotropy",
+    [
+        (-1, 1, 0),
+        (0, 1, 0),
+        (1, -1, 0),
+        (1, 1, -0.5),
+        (1, 1, -0.6),
+        (1, 1, 1),
+        (1, 1, float("nan")),
+        (1e308, 1e-308, 0),
+    ],
+)
 def test_g_factor_rejects_invalid_reference_inputs(parallel, perpendicular, anisotropy):
     value, detail = m.g_factor(i_par=parallel, i_perp=perpendicular, r_assumed=anisotropy)
     assert value is None and detail
@@ -126,6 +138,7 @@ def test_apparent_anisotropy_reports_the_uncorrected_value():
 
 
 # -- PIE gamma from one doubly-labelled sample ----------------------------------------------------
+
 
 def _pie_forward(e, gamma, beta, alpha, delta, f_aa=10000.0):
     """Truth-to-raw forward model of the three PIE streams of one 1:1 molecule.

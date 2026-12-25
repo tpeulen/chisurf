@@ -1,4 +1,5 @@
 """An older tttrlib must not silently run the non-equivalent photon scorer."""
+
 import sys
 from types import SimpleNamespace
 
@@ -13,19 +14,24 @@ def test_photon_mle_requires_fit23_compatibility(monkeypatch):
     class OldPipeline:
         photon_mle = object()
 
-    monkeypatch.setitem(sys.modules, "tttrlib", SimpleNamespace(PhotonMLE=object(), BurstPipeline=OldPipeline))
+    monkeypatch.setitem(
+        sys.modules, "tttrlib", SimpleNamespace(PhotonMLE=object(), BurstPipeline=OldPipeline)
+    )
     assert not fused_pipeline.photon_mle_enabled()
 
     class CompatiblePipeline(OldPipeline):
         photon_mle_fit23_compatible = object()
 
-    monkeypatch.setitem(sys.modules, "tttrlib", SimpleNamespace(PhotonMLE=object(),
-                                                               BurstPipeline=CompatiblePipeline))
+    monkeypatch.setitem(
+        sys.modules,
+        "tttrlib",
+        SimpleNamespace(PhotonMLE=object(), BurstPipeline=CompatiblePipeline),
+    )
     assert fused_pipeline.photon_mle_enabled()
 
 
 def test_photon_model_uses_global_fit_and_rejects_other_objectives():
-    entry = {"setup": [.08, 10.24, 1.0, 0., 0., -1., 0., 0.], "link": [0, 0, -1, 0]}
+    entry = {"setup": [0.08, 10.24, 1.0, 0.0, 0.0, -1.0, 0.0, 0.0], "link": [0, 0, -1, 0]}
     cfg = fused_pipeline._photon_mle_config(entry, [0, 1], 10.24, 1, None)
     assert cfg["fit_mode"] == "photon" and cfg["convolution_mode"] == "fit23"
     assert "background_count_prior" not in cfg
@@ -43,8 +49,16 @@ def test_photon_model_uses_global_fit_and_rejects_other_objectives():
 
 
 def test_one_detection_channel_fixes_anisotropy():
-    entry = {"setup": [.08, 10.24, 1.0, 0., 0., -1., 0., 0.], "link": [0, 0, 0, 0],
-             "polarization_resolved": False, "sb": 4, "eb": 40, "vh_sb": 0, "vh_eb": 0, "shift": 3}
+    entry = {
+        "setup": [0.08, 10.24, 1.0, 0.0, 0.0, -1.0, 0.0, 0.0],
+        "link": [0, 0, 0, 0],
+        "polarization_resolved": False,
+        "sb": 4,
+        "eb": 40,
+        "vh_sb": 0,
+        "vh_eb": 0,
+        "shift": 3,
+    }
     cfg = fused_pipeline._photon_mle_config(entry, [0], 10.24, 1, None)
     assert cfg["polarization_resolved"] is False
     assert cfg["rho_mode"] == "fixed"

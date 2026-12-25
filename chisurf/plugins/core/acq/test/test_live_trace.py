@@ -72,9 +72,7 @@ def test_two_colour_and_single_colour_traces():
 
 
 def test_a_reconfigured_trace_starts_over_and_bins_are_cheap():
-    streams = trace_streams(
-        {"detectors": {"G|G": {"chs": [0]}, "R|G": {"chs": [1]}}}, "two_color"
-    )
+    streams = trace_streams({"detectors": {"G|G": {"chs": [0]}, "R|G": {"chs": [1]}}}, "two_color")
     trace = LiveTrace(streams, macro_clock_s=1e-8, window_s=1.0, bin_s=1e-3)
     macro = np.arange(0, 3e8, 1000, dtype=np.int64)  # 3 s, one photon per 10 us
     ch = (np.arange(macro.size) % 2).astype(np.int64)

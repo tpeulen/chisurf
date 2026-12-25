@@ -41,7 +41,11 @@ def test_run_stores_both_analyses_beside_the_bursts(run):
         assert c["column"] in table, c["column"]
         assert np.asarray(table[c["column"]]).size == n, "one row per burst, untested included"
     # the demo's detectors are one channel each: AVA says so instead of storing anything
-    assert not any(c["column"] in table for d in variance.detectors_of("ava") for c in variance.columns_of("ava", d))
+    assert not any(
+        c["column"] in table
+        for d in variance.detectors_of("ava")
+        for c in variance.columns_of("ava", d)
+    )
     assert any("not polarisation resolved" in note for note in app.model.notes)
     for name in (variance.column("bva", "classes"), variance.column("sva", "classes")):
         classes = set(np.unique(np.asarray(table[name], float)).tolist())
@@ -90,10 +94,23 @@ def test_cli_prints_and_stores(run, tmp_path):
     setup_file.write_text(json.dumps(setup))
     out = CliRunner().invoke(cli, ["run", address, "--setup", str(setup_file), "--as-json"])
     assert out.exit_code == 0, out.output
-    summary = json.loads(out.output[out.output.index("{"):])
+    summary = json.loads(out.output[out.output.index("{") :])
     assert summary["bva"]["tested"] > 0 and summary["sva"]["tested"] > 0
-    out = CliRunner().invoke(cli, ["run", address, "--setup", str(setup_file), "--analysis", "bva",
-                                   "--set", "bva.photons_per_slice=10", "--no-store", "--as-json"])
+    out = CliRunner().invoke(
+        cli,
+        [
+            "run",
+            address,
+            "--setup",
+            str(setup_file),
+            "--analysis",
+            "bva",
+            "--set",
+            "bva.photons_per_slice=10",
+            "--no-store",
+            "--as-json",
+        ],
+    )
     assert out.exit_code == 0, out.output
-    only = json.loads(out.output[out.output.index("{"):])
+    only = json.loads(out.output[out.output.index("{") :])
     assert "bva" in only and "sva" not in only

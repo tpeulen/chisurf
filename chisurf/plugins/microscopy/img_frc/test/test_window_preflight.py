@@ -57,8 +57,14 @@ def pie_scan(path: Path, *, donor_only: bool = False) -> Path:
     header = out.header
     header.set_macro_time_resolution(d.MACRO_S)
     header.set_micro_time_resolution(d.RESOLUTION_S)
-    for name in ("ImgHdr_LineStart", "ImgHdr_LineStop", "ImgHdr_Frame", "ImgHdr_PixX",
-                 "ImgHdr_PixY", "ImgHdr_BiDirect"):
+    for name in (
+        "ImgHdr_LineStart",
+        "ImgHdr_LineStop",
+        "ImgHdr_Frame",
+        "ImgHdr_PixX",
+        "ImgHdr_PixY",
+        "ImgHdr_BiDirect",
+    ):
         header.set_tag(name, int(scan.header.tag(name)["value"]), 0x10000008)
     path.parent.mkdir(parents=True, exist_ok=True)
     assert out.write(str(path), "PTU"), path

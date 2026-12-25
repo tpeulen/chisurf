@@ -119,8 +119,14 @@ def bleaching_steps(states: np.ndarray, levels: np.ndarray) -> tuple[int, int | 
     return steps, (last_start if last_state == dimmest and steps else None)
 
 
-def analyse_point(ptu: str | Path, index: int, point, *, window_ms: float = WINDOW_MS,
-                  max_states: int = MAX_STATES) -> MoleculeResult:
+def analyse_point(
+    ptu: str | Path,
+    index: int,
+    point,
+    *,
+    window_ms: float = WINDOW_MS,
+    max_states: int = MAX_STATES,
+) -> MoleculeResult:
     """Analyse one point's recording (see the module notes)."""
     from chisurf.plugins.tttr.intensity_trace.model import IntensityTraceModel
 
@@ -137,8 +143,11 @@ def analyse_point(ptu: str | Path, index: int, point, *, window_ms: float = WIND
         out.message = "too short to analyse"
         return out
     # the state count the BIC prefers (at most one state per two bins)
-    curve = [(n, b) for n, b in trace.bic_curve(max_states=min(max_states, counts.shape[0] // 2))
-             if np.isfinite(b)]
+    curve = [
+        (n, b)
+        for n, b in trace.bic_curve(max_states=min(max_states, counts.shape[0] // 2))
+        if np.isfinite(b)
+    ]
     trace.n_states = int(min(curve, key=lambda nb: nb[1])[0]) if curve else 1
     while True:
         trace.run_hmm()
@@ -150,8 +159,9 @@ def analyse_point(ptu: str | Path, index: int, point, *, window_ms: float = WIND
             break
         trace.n_states -= 1
     total = counts.sum(axis=1)
-    levels = np.asarray([total[states == s].mean() if np.any(states == s) else 0.0
-                         for s in range(trace.n_states)])
+    levels = np.asarray(
+        [total[states == s].mean() if np.any(states == s) else 0.0 for s in range(trace.n_states)]
+    )
     out.n_states = int(trace.n_states)
     out.state_khz = [float(v / window_s / 1e3) for v in levels]
     out.path_khz = levels[states] / window_s / 1e3
@@ -162,8 +172,11 @@ def analyse_point(ptu: str | Path, index: int, point, *, window_ms: float = WIND
     first = states == states[0]
     first &= np.arange(len(states)) < (start if start is not None else len(states))
     if counts.shape[1] >= 2 and np.any(first):
-        background = (counts[states == states[-1]].mean(axis=0)
-                      if start is not None else np.zeros(counts.shape[1]))
+        background = (
+            counts[states == states[-1]].mean(axis=0)
+            if start is not None
+            else np.zeros(counts.shape[1])
+        )
         donor, acceptor = (counts[first].mean(axis=0) - background)[:2]
         if donor + acceptor > 0:
             out.efficiency = float(np.clip(acceptor / (donor + acceptor), -0.2, 1.2))
@@ -227,8 +240,9 @@ def molecule_rows(results: list[MoleculeResult]) -> dict[str, np.ndarray]:
         "efficiency": np.asarray([num(r.efficiency) for r in results], float),
         "stoichiometry": np.asarray([num(r.stoichiometry) for r in results], float),
         "lifetime_ns": np.asarray([num(r.lifetime_ns) for r in results], float),
-        "brightest_khz": np.asarray([max(r.state_khz) if r.state_khz else float("nan")
-                                     for r in results], float),
+        "brightest_khz": np.asarray(
+            [max(r.state_khz) if r.state_khz else float("nan") for r in results], float
+        ),
     }
 
 

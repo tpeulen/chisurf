@@ -49,7 +49,5 @@ def test_actions_are_two_rows_with_no_orphan(drawn):
 def test_icons_and_texts(drawn):
     app, painter, size = drawn
     assert_icons_clear(painter)
-    assert_inside(
-        app.item_rects, size, names=["run", "restart", "stop", "clear", "guide", "help"]
-    )
+    assert_inside(app.item_rects, size, names=["run", "restart", "stop", "clear", "guide", "help"])
     assert_texts_apart(painter, region=(0.0, 0.0, 330.0, size[1]))

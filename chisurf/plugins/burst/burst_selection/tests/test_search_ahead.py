@@ -38,8 +38,10 @@ class _Client:
             self.gate.wait(5.0)
             if progress_callback is not None:
                 progress_callback(i + 1, len(paths), str(path))
-        return {"dataframes": {str(p): [] for p in paths},
-                "metadata": {"n_files": len(paths), "n_bursts": len(self.calls)}}
+        return {
+            "dataframes": {str(p): [] for p in paths},
+            "metadata": {"n_files": len(paths), "n_bursts": len(self.calls)},
+        }
 
 
 def test_a_wanted_search_starts_once_the_settings_are_still_and_is_kept():
@@ -189,7 +191,9 @@ def test_a_g_factor_calibrated_after_the_search_ahead_keeps_its_bursts(step, mon
 def test_the_display_range_is_above_the_plots_in_simple_mode(step):
     drv = Driver(step, (1200, 800))
     drv.draw(3)
-    assert not any(n.startswith("window_") for n in step.form.rects)  # not in Filter settings any more
+    assert not any(
+        n.startswith("window_") for n in step.form.rects
+    )  # not in Filter settings any more
     for tab in ("Count rate", "Inter-photon time", "Micro-time decay"):
         drv.click_text(tab)
         drv.draw(2)

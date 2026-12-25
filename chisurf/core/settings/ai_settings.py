@@ -361,7 +361,6 @@ def save_agent_settings(settings: dict[str, Any]) -> bool:
     return save_api_settings(settings)
 
 
-
 def _write_settings_file(settings_path, all_settings) -> bool:
     """Write the settings JSON atomically, readable only by this user.
 

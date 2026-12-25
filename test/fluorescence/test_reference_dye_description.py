@@ -29,7 +29,9 @@ def _alexa_like(tau=1.15, rho=1.0, r0=0.15, g=1.5, seed=5):
     fine = _fine_irf()
     r = r0 * np.exp(-t / rho)
     out = [
-        np.real(np.fft.ifft(np.fft.fft(fine) * np.fft.fft(pol * np.exp(-t / tau)))).reshape(N, OS).sum(1)
+        np.real(np.fft.ifft(np.fft.fft(fine) * np.fft.fft(pol * np.exp(-t / tau))))
+        .reshape(N, OS)
+        .sum(1)
         for pol in (1 + 2 * r, (1 - r) / g)
     ]
     total = sum(o.sum() for o in out)
@@ -61,7 +63,12 @@ def test_the_initial_anisotropy_is_the_datas_when_the_ideal_one_fails():
     assert found.info["r0"] == pytest.approx(0.15, abs=0.051)
     assert "r0" in found.text
     cal = calibrate_shifts(
-        [vv, vh], found.halves, DT, tau_ns=tau, rho_ns=found.info["rho_ns"], r0=found.info["r0"],
+        [vv, vh],
+        found.halves,
+        DT,
+        tau_ns=tau,
+        rho_ns=found.info["rho_ns"],
+        r0=found.info["r0"],
         g_factor=1.5,
     )
     assert cal.fit.chi2r < 1.5, cal.fit.text
@@ -72,7 +79,12 @@ def test_the_initial_anisotropy_is_the_datas_when_the_ideal_one_fails():
     assert worse.fit.chi2r > 2 * cal.fit.chi2r
     # deconvolved with one lifetime and fitted with another: no calibration at all
     mixed = calibrate_shifts(
-        [vv, vh], found.halves, DT, tau_ns=1.0, rho_ns=found.info["rho_ns"], r0=found.info["r0"],
+        [vv, vh],
+        found.halves,
+        DT,
+        tau_ns=1.0,
+        rho_ns=found.info["rho_ns"],
+        r0=found.info["r0"],
         g_factor=1.5,
     )
     assert mixed.fit.chi2r > 3 * cal.fit.chi2r

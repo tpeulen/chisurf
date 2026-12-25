@@ -198,8 +198,11 @@ def alternation_folds(
 
     out = {}
     for ff, tttr in tttrs.items():
-        windows = [r for s in streams
-                   for r in ranges_in_data(s.micro_time_ranges, micro_time_resolution_ps, tttr)]
+        windows = [
+            r
+            for s in streams
+            for r in ranges_in_data(s.micro_time_ranges, micro_time_resolution_ps, tttr)
+        ]
         out[ff] = alternation_fold_for(tttr, windows, setup=setup, enabled=enabled)
     return out
 
@@ -307,8 +310,14 @@ def extract_burst_photons(
     cycles: dict[str, np.ndarray] = {}
     data_streams = {}
     for ff, tttr in tttrs.items():
-        data_streams[ff] = [StreamDef(s.name, s.channels, ranges_in_data(
-            s.micro_time_ranges, micro_time_resolution_ps, tttr)) for s in streams]
+        data_streams[ff] = [
+            StreamDef(
+                s.name,
+                s.channels,
+                ranges_in_data(s.micro_time_ranges, micro_time_resolution_ps, tttr),
+            )
+            for s in streams
+        ]
         fold = folds.get(ff)
         micro = np.asarray(tttr.micro_times)
         cache[ff] = (
@@ -319,8 +328,11 @@ def extract_burst_photons(
         if fold is not None:
             # whole periods and the aligned common window only (AlternationFold.interior /
             # in_common_window): elsewhere one excitation is gated and the other is not
-            cycles[ff] = np.where(fold.in_common_window(micro), fold.cycles(tttr.macro_times, micro),
-                                  np.iinfo(np.int64).min)
+            cycles[ff] = np.where(
+                fold.in_common_window(micro),
+                fold.cycles(tttr.macro_times, micro),
+                np.iinfo(np.int64).min,
+            )
 
     times_out: list[np.ndarray] = []
     streams_out: list[np.ndarray] = []

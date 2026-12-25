@@ -62,7 +62,12 @@ def _bur(n: int, name: str):
     files = np.array(["0"] * (2 * n + 1), dtype=object)
     files[1::2] = name
     return store_from_arrays(
-        {"First Photon": first, "Last Photon": last, "Number of Photons": last - first, "First File": files}
+        {
+            "First Photon": first,
+            "Last Photon": last,
+            "Number of Photons": last - first,
+            "First File": files,
+        }
     )
 
 
@@ -96,7 +101,9 @@ def _runs_of(raw: Path, uid: str) -> Path:
 
 
 def _tree(shell):
-    return {r["name"]: r for r in shell.data.datasets.datasets if r.get("kind") in ("bursts", "table")}
+    return {
+        r["name"]: r for r in shell.data.datasets.datasets if r.get("kind") in ("bursts", "table")
+    }
 
 
 def _rows(shell, kind):
@@ -130,7 +137,9 @@ def test_a_run_is_a_child_and_delete_removes_it_with_its_fusion_from_the_pto(she
     driver.frame(4)
     driver.screenshot(SHOTS / "datasets_runs_nested.png")
 
-    run_row = next(r for r in _rows(shell, "bursts") if r["name"].startswith(RUN) and "fused" not in r["name"])
+    run_row = next(
+        r for r in _rows(shell, "bursts") if r["name"].startswith(RUN) and "fused" not in r["name"]
+    )
     shell.data.datasets.remove_dataset(run_row)  # the Delete key on the run row
     dialogs = shell.project.dialogs
     question = dialogs.current
@@ -166,7 +175,9 @@ def test_cancel_removes_nothing(shell, tmp_path):
     shell.data.datasets.selection = [r for r in _rows(shell, "bursts") if "fused" in r["name"]]
     shell.data.datasets.selected = shell.data.datasets.selection[0]
     shell.data.datasets.remove_selected()
-    assert "computed from it" not in shell.project.dialogs.current.message  # a leaf: nothing else goes
+    assert (
+        "computed from it" not in shell.project.dialogs.current.message
+    )  # a leaf: nothing else goes
     shell.project.dialogs.answer(key="no")
     driver.frame(10)
     assert list_runs(container) == [RUN, FUSED] and len(_rows(shell, "bursts")) == 2
@@ -186,5 +197,9 @@ def test_deleting_an_analysis_of_a_run_keeps_the_run(shell, tmp_path):
     shell.data.datasets.remove_dataset(_tree(shell)["Burst 2CDE"])
     assert "computed from it" not in shell.project.dialogs.current.message
     shell.project.dialogs.answer(key="yes")
-    _settle(driver, lambda: set(_tree(shell)) == {RUN, FUSED} and not shell.data.busy, "the 2CDE removed")
+    _settle(
+        driver,
+        lambda: set(_tree(shell)) == {RUN, FUSED} and not shell.data.busy,
+        "the 2CDE removed",
+    )
     assert [n["label"] for n in analysis.analysis_graph(container)] == [RUN, FUSED]

@@ -52,9 +52,7 @@ class ProteinMCPlot(Plot):
         lw = appearance.line_width()
         self.rmsd_curve = native.Trace("rmsd", colour=appearance.curve_color("irf"), width=lw)
         self.drmsd_curve = native.Trace("drmsd", colour=appearance.curve_color("data"), width=lw)
-        self.energy_curve = native.Trace(
-            "energy", colour=appearance.curve_color("model"), width=lw
-        )
+        self.energy_curve = native.Trace("energy", colour=appearance.curve_color("model"), width=lw)
         self.fret_curve = native.Trace("fret", colour=appearance.curve_color("model"), width=lw)
         #: The current frame, marked on every panel.
         self.frame_line = native.Trace("##frame", colour=FRAME_CURSOR, width=1.0, kind="vline")

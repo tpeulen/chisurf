@@ -74,7 +74,11 @@ def test_a_reference_added_after_burst_mle_opened_brings_its_g_and_new_shifts(se
         _wait(drv, lambda: not selection.running and hub.context.bur_files, "the burst search")
         hub.select("mle")
         mle = hub.children["mle"]
-        _wait(drv, lambda: not mle.pending and mle.model.session.irf_np.get("G|G") is not None, "MLE ready")
+        _wait(
+            drv,
+            lambda: not mle.pending and mle.model.session.irf_np.get("G|G") is not None,
+            "MLE ready",
+        )
         # the step's jobs run on a snapshot whose session comes back: always read it anew
         assert mle.model.session.detectors["G|G"]["g_factor"] == 1.0
         assert "G|G" not in mle.model.session.shift_calibration  # no reference yet
@@ -82,14 +86,21 @@ def test_a_reference_added_after_burst_mle_opened_brings_its_g_and_new_shifts(se
         # the reference dye, added to Data Selection while Burst MLE is open
         receive_photons(hub, {"files": [str(session_files["reference"])], "datasets": []})
         assert hub.context.references()["reference"]["G|G"]
-        _wait(drv, lambda: (data.source.calibration or {}).get("colours"), "Data Selection's calibration")
+        _wait(
+            drv,
+            lambda: (data.source.calibration or {}).get("colours"),
+            "Data Selection's calibration",
+        )
         g = hub.setup_model.data["detectors"]["G|G"]["g_factor"]
         assert g == pytest.approx(demo.TRUTH["g_factor"], rel=0.02)
         hub.select("mle")  # the owner's next click
         _wait(
             drv,
-            lambda: not mle.pending and mle.model.session.detectors["G|G"]["g_factor"] == pytest.approx(g)
-            and "G|G" in mle.model.session.shift_calibration,
+            lambda: (
+                not mle.pending
+                and mle.model.session.detectors["G|G"]["g_factor"] == pytest.approx(g)
+                and "G|G" in mle.model.session.shift_calibration
+            ),
             "the G and the shift calibration in Burst MLE",
         )
         shift = mle.model.session.shift_calibration["G|G"]
@@ -156,11 +167,17 @@ def test_one_pipeline_leaves_one_container_with_one_linked_run(session_files):
         data.source.auto_import = False
         data.take_photons([session_files["measurement"]], ["dataset-one"])
         assert hub.context.references()["reference"]["G|G"]  # Rh110 proposed from beside it
-        _wait(drv, lambda: (data.source.calibration or {}).get("colours"), "Data Selection's calibration")
+        _wait(
+            drv,
+            lambda: (data.source.calibration or {}).get("colours"),
+            "Data Selection's calibration",
+        )
         drv.click(hub.item_rects["fast_forward"])
         mle = None
         end = time.monotonic() + 300
-        while time.monotonic() < end and not (hub.step_done("mle") and not hub.children["mle"].pending):
+        while time.monotonic() < end and not (
+            hub.step_done("mle") and not hub.children["mle"].pending
+        ):
             drv.draw(1)
             time.sleep(0.05)
         mle = hub.children["mle"]
@@ -175,9 +192,13 @@ def test_one_pipeline_leaves_one_container_with_one_linked_run(session_files):
         run = split_container_path(hub.context.burst_folder)[1]
         with Measurement.open(containers[0], writable=False) as m:
             names = {o.uid: str(o.name) for o in m._f.objects()}
-            bursts = next(n for n in names.values() if n.startswith(f"{run}/") and n.endswith(".bur"))
+            bursts = next(
+                n for n in names.values() if n.startswith(f"{run}/") and n.endswith(".bur")
+            )
             members = {n for n in names.values() if n.startswith(f"{run}/")}
-            assert f"{run}/mle G|G" in members and f"{run}/burst_calibration" in members, sorted(names.values())
+            assert f"{run}/mle G|G" in members and f"{run}/burst_calibration" in members, sorted(
+                names.values()
+            )
             for obj in m._f.objects():
                 if str(obj.name) in (f"{run}/mle G|G", f"{run}/burst_calibration"):
                     assert [names[u] for u in m.parents(obj.uid)] == [bursts]

@@ -19,6 +19,7 @@ def _safe_load(stream):
     """``yaml.safe_load`` through :data:`_SafeLoader`."""
     return yaml.load(stream, Loader=_SafeLoader)
 
+
 from .path_utils import get_path
 
 

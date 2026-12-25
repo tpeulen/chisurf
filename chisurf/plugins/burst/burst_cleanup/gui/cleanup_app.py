@@ -34,8 +34,16 @@ class CleanupModel(RunStepModel):
     """Cleanup settings, the run, the stored mask and the histograms."""
 
     NEEDS_DETECTORS = ("G|G", "R|G", "R|R")
-    SETTINGS = ("s_lo", "s_hi", "cut_tgx_trr", "cut_alex_2cde", "cut_photons", "cut_duration",
-                "cut_sva", "fence_k")
+    SETTINGS = (
+        "s_lo",
+        "s_hi",
+        "cut_tgx_trr",
+        "cut_alex_2cde",
+        "cut_photons",
+        "cut_duration",
+        "cut_sva",
+        "fence_k",
+    )
 
     def __init__(self) -> None:
         super().__init__()
@@ -81,7 +89,11 @@ class CleanupModel(RunStepModel):
         ]
         for name, value in s["thresholds"].items():
             removed = s["removed_by"].get(name, 0)
-            rule = f"outside the {100 * value:g} % static region" if name == "SVA" else f"> {value:.4g}"
+            rule = (
+                f"outside the {100 * value:g} % static region"
+                if name == "SVA"
+                else f"> {value:.4g}"
+            )
             lines.append(f"  {name}: {rule}, removes {removed}")
         self.summary_text = "\n".join(lines)
 
@@ -103,13 +115,15 @@ class CleanupModel(RunStepModel):
             log = entry.get("scale") == "log"
             if log:
                 v = v[v > 0]
-            out.append({
-                "name": entry["column"],
-                "values": np.log10(v) if log else v,
-                "fence": r.thresholds.get(entry["column"]),
-                "log": log,
-                "cut": entry["column"] in r.thresholds,
-            })
+            out.append(
+                {
+                    "name": entry["column"],
+                    "values": np.log10(v) if log else v,
+                    "fence": r.thresholds.get(entry["column"]),
+                    "log": log,
+                    "cut": entry["column"] in r.thresholds,
+                }
+            )
         return out
 
 
@@ -151,7 +165,9 @@ class CleanupApp(RunStepApp):
 
     def _histogram(self, hist: dict, w: float, h: float) -> None:
         values = hist["values"]
-        if implot.begin_plot(f"{hist['name']}##fence_{hist['name']}", (w, h), implot.FLAGS_NO_LEGEND):
+        if implot.begin_plot(
+            f"{hist['name']}##fence_{hist['name']}", (w, h), implot.FLAGS_NO_LEGEND
+        ):
             label = f"log10 {hist['name']}" if hist["log"] else hist["name"]
             implot.setup_axes(tr(label), tr("Bursts"))
             if values.size:
@@ -163,20 +179,27 @@ class CleanupApp(RunStepApp):
                 lo = float(min(values.min(), 0.0)) if not hist["log"] else float(values.min())
                 counts, edges = np.histogram(values, bins=60, range=(lo, float(hi)))
                 centres = 0.5 * (edges[:-1] + edges[1:])
-                implot.setup_axes_limits(lo, float(hi), 0.0, float(counts.max()) * 1.1 + 1,
-                                         implot.COND_ALWAYS)
+                implot.setup_axes_limits(
+                    lo, float(hi), 0.0, float(counts.max()) * 1.1 + 1, implot.COND_ALWAYS
+                )
                 implot.set_next_fill_style(BLUE)
-                implot.plot_bars("selection", centres, counts.astype(float),
-                                 bar_size=float(edges[1] - edges[0]))
+                implot.plot_bars(
+                    "selection", centres, counts.astype(float), bar_size=float(edges[1] - edges[0])
+                )
                 if hist["cut"] and shown_fence is not None and np.isfinite(shown_fence):
                     implot.set_next_line_style(RED, 2.0)
-                    implot.plot_line("fence", np.array([shown_fence, shown_fence]),
-                                     np.array([0.0, float(counts.max()) * 1.1 + 1]))
+                    implot.plot_line(
+                        "fence",
+                        np.array([shown_fence, shown_fence]),
+                        np.array([0.0, float(counts.max()) * 1.1 + 1]),
+                    )
             implot.end_plot()
-        im.set_item_tooltip(tr(
-            "The quantity's histogram inside the S selection. The red line is the Tukey upper fence "
-            "Q3 + k IQR: the bursts right of it are removed."
-        ))
+        im.set_item_tooltip(
+            tr(
+                "The quantity's histogram inside the S selection. The red line is the Tukey upper fence "
+                "Q3 + k IQR: the bursts right of it are removed."
+            )
+        )
 
 
 def create_app(**_kwargs) -> CleanupApp:

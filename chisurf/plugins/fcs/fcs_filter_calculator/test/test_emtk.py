@@ -200,9 +200,7 @@ def test_native_selects_authoritative_saved_detector_setup(monkeypatch):
     from chisurf.plugins.fcs.fcs_filter_calculator.gui.app import create_app
 
     def refresh(store):
-        store.setups = {
-            "Instrument A": {"detectors": {"G|G": {"chs": [2, 3]}}, "tttr_reading": {}}
-        }
+        store.setups = {"Instrument A": {"detectors": {"G|G": {"chs": [2, 3]}}, "tttr_reading": {}}}
         return ["Instrument A"]
 
     monkeypatch.setattr(ChannelDefinition, "refresh_setups", refresh)

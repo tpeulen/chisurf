@@ -267,7 +267,9 @@ class AnalysisRequest:
 
     files: list[str]
     filetype: str | None = None
-    windows: dict[str, Any] = field(default_factory=lambda: {"windows": {}, "gates": {}, "micro_time_resolution_ps": None})
+    windows: dict[str, Any] = field(
+        default_factory=lambda: {"windows": {}, "gates": {}, "micro_time_resolution_ps": None}
+    )
     detectors: dict[str, dict[str, Any]] = field(default_factory=dict)
     channel_settings: dict[str, Any] = field(default_factory=dict)
     settings: AnalysisSettings = field(default_factory=AnalysisSettings)

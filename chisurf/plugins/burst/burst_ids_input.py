@@ -33,7 +33,7 @@ def selection_payload(ids: Any) -> dict:
     artifacts = []
     for address in addresses:
         container = str(container_of(address))
-        name = str(address)[len(container):].lstrip("/\\")
+        name = str(address)[len(container) :].lstrip("/\\")
         doc = read_burst_selection(container, name)
         run = str(doc.get("source") or container)
         if run not in runs:
@@ -105,7 +105,7 @@ def entry_slices(entry: dict) -> dict:
     if entry["kind"] == "burst_ids":
         return selection_payload([entry["address"]])["burst_slices"]
     container = container_of(entry["address"])
-    run = str(entry["address"])[len(str(container)):].lstrip("/\\")
+    run = str(entry["address"])[len(str(container)) :].lstrip("/\\")
     return burst_run_slices(Path(str(container)), run)
 
 
@@ -150,10 +150,21 @@ def associated_bursts(address: Any) -> list[dict]:
             tooltip = burst_selection_tooltip(choice)
         except Exception:  # noqa: BLE001 - listed without its summary
             tooltip = choice
-        choices.append({"kind": "burst_ids", "address": choice,
-                        "label": f"Burst IDs: {tooltip.splitlines()[0]}", "tooltip": tooltip})
+        choices.append(
+            {
+                "kind": "burst_ids",
+                "address": choice,
+                "label": f"Burst IDs: {tooltip.splitlines()[0]}",
+                "tooltip": tooltip,
+            }
+        )
     for run in reversed(list_runs(container) or []):
-        choices.append({"kind": "run", "address": f"{container}/{run}",
-                        "label": f"Burst run: {run}",
-                        "tooltip": f"Every burst of the burst run {run} in {container.name}."})
+        choices.append(
+            {
+                "kind": "run",
+                "address": f"{container}/{run}",
+                "label": f"Burst run: {run}",
+                "tooltip": f"Every burst of the burst run {run} in {container.name}.",
+            }
+        )
     return choices

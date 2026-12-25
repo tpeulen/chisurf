@@ -40,7 +40,6 @@ def _three_colour_curve():
 
 def test_the_configuration_holds_a_single_pda_experiment():
 
-
     config = packaged_experiment_config()
     pda_sections = [k for k in config if k.startswith("pda")]
     assert pda_sections == ["pda"]

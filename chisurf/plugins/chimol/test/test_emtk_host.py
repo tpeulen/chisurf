@@ -78,7 +78,10 @@ def test_hosted_frame_uses_the_host_pixel_ratio(app):
     app.draw(painter, 0, 0, 900, 620)
     assert app._chimol.renderer._canvas.get_pixel_ratio() == 2.0
     assert app._frame.shape == (2 * (620 - ChimolHostApp.STATUS_H), 2 * 900, 4)
-    assert app._to_frame(450, (620 - ChimolHostApp.STATUS_H) / 2) == (450, (620 - ChimolHostApp.STATUS_H) / 2)
+    assert app._to_frame(450, (620 - ChimolHostApp.STATUS_H) / 2) == (
+        450,
+        (620 - ChimolHostApp.STATUS_H) / 2,
+    )
 
 
 def test_native_playback_advances_without_input(app):

@@ -1,4 +1,5 @@
 """Measurement drops on setup feed the next workflow step."""
+
 from types import SimpleNamespace
 
 from chisurf.plugins.burst.burst_analysis.gui.setup_selection_app import BurstSetupSelectionApp

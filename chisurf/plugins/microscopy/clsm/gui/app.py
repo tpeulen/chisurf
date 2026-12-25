@@ -130,7 +130,8 @@ class ClsmApp(TourTarget, ImApp):
 
         #: Photon data and saved settings come from the Datasets workspace (Input sections).
         self.inputs = {
-            name: NamedWorkspaceInput("clsm", name, self, height=72) for name in ("data", "settings")
+            name: NamedWorkspaceInput("clsm", name, self, height=72)
+            for name in ("data", "settings")
         }
         self.inputs["data"].workspace_input_on_used = lambda _key: self.tour.notify_used(
             "Open TTTR / imaging"
@@ -581,8 +582,10 @@ class ClsmApp(TourTarget, ImApp):
             self.choose("save_settings")
         im.text_disabled(tr("Load settings"))
         im.set_item_tooltip(
-            tr("Pick saved settings (a setup row of the Datasets workspace) to restore acquisition, "
-               "brush and representation settings plus region geometry.")
+            tr(
+                "Pick saved settings (a setup row of the Datasets workspace) to restore acquisition, "
+                "brush and representation settings plus region geometry."
+            )
         )
         self.draw_input("settings", "Load settings")
         im.end_disabled()
@@ -692,7 +695,6 @@ class ClsmApp(TourTarget, ImApp):
             self.job.busy
             or self._future is not None
             or self._decay_deadline is not None
-
             or super().animating()
         )
 

@@ -157,8 +157,13 @@ class BurstSetupSelectionApp(SetupStepApp):
     #: What Simple leaves out of the page: setup management, the reading routine, the LUTs, the
     #: JSON / LUT / light-path tools and the page's own help (the hub has Help).
     SIMPLE_HIDDEN = (
-        "setup_actions", "tttr_reading", "lut", "definition_tools", "help",
-        "add_inputs", "detector_actions",  # no Add / Calc G / Delete: the setup is shown, not edited
+        "setup_actions",
+        "tttr_reading",
+        "lut",
+        "definition_tools",
+        "help",
+        "add_inputs",
+        "detector_actions",  # no Add / Calc G / Delete: the setup is shown, not edited
     )
 
     def set_advanced(self, advanced: bool) -> None:
@@ -191,7 +196,9 @@ class BurstSetupSelectionApp(SetupStepApp):
         from .data_selection_app import _EXTENSIONS, expand_paths
 
         paths = list(paths)
-        measurements = [p for p in expand_paths(paths) if p.suffix.lower().lstrip(".") in _EXTENSIONS]
+        measurements = [
+            p for p in expand_paths(paths) if p.suffix.lower().lstrip(".") in _EXTENSIONS
+        ]
         if measurements and callable(self.on_photons_dropped):
             self.on_photons_dropped(measurements)
             self.page.files_dropped([str(measurements[0])])

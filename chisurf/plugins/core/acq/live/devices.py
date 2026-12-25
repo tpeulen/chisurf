@@ -104,7 +104,9 @@ def attached_devices(drivers: tuple[str, ...] = TCSPC_DRIVERS) -> list[DeviceEnt
         except Exception:  # noqa: BLE001 - a driver without hardware access lists nothing
             continue
         for info in found:
-            out.append(DeviceEntry(name, str(info.serial_number), str(info.vendor), str(info.model)))
+            out.append(
+                DeviceEntry(name, str(info.serial_number), str(info.vendor), str(info.model))
+            )
     return out
 
 
@@ -173,8 +175,9 @@ def open_device(entry: DeviceEntry | str, *, mode=None):
         driver, _, serial = str(entry).partition(":")
     dev = _registry().driver(driver).open(serial)
     if driver != "sepia":  # a laser driver has no measurement mode
-        dev.initialize(mode if mode is not None else time_tag_mode(driver),
-                       phacq.ReferenceClock.Internal)
+        dev.initialize(
+            mode if mode is not None else time_tag_mode(driver), phacq.ReferenceClock.Internal
+        )
     dev.phacq_driver = driver  # where it came from, for the settings file
     return dev
 
@@ -185,8 +188,15 @@ def device_label(dev) -> str:
     return " ".join(x for x in (info.vendor, info.model, info.serial_number) if x)
 
 
-def settings_form(dev, values: dict | None = None, on_change=None, *, folded: bool = True,
-                  advanced: bool = True, exclude: tuple = ()):
+def settings_form(
+    dev,
+    values: dict | None = None,
+    on_change=None,
+    *,
+    folded: bool = True,
+    advanced: bool = True,
+    exclude: tuple = (),
+):
     """The device's complete settings form: every setting phacq describes, grouped as the driver
     groups them (sync, inputs one panel each, timing, markers ...).
 
@@ -219,14 +229,14 @@ def settings_form(dev, values: dict | None = None, on_change=None, *, folded: bo
         schema = simple_schema(schema)
     if exclude:
         params = dict(schema.get("params_schema") or {})
-        params["properties"] = {k: v for k, v in (params.get("properties") or {}).items()
-                                if k not in exclude}
+        params["properties"] = {
+            k: v for k, v in (params.get("properties") or {}).items() if k not in exclude
+        }
         if "required" in params:
             params["required"] = [k for k in params["required"] if k in params["properties"]]
         schema = {**schema, "params_schema": params}
     if not advanced or exclude:
-        current = {k: v for k, v in current.items()
-                   if k in schema["params_schema"]["properties"]}
+        current = {k: v for k, v in current.items() if k in schema["params_schema"]["properties"]}
     return entry_form_view_for(schema, values=current, on_change=on_change, folded=folded)
 
 
@@ -246,7 +256,8 @@ def apply_settings(dev, values: dict) -> list[str]:
     *values* reached the device and the message names the offending setting."""
     props = dev.schema()["params_schema"]["properties"]
     editable = {
-        k: v for k, v in values.items()
+        k: v
+        for k, v in values.items()
         if k in props and not props[k].get("readOnly") and v is not None
     }
     unknown = sorted(set(values) - set(props))
@@ -283,8 +294,9 @@ class DeviceSource(PhotonSource):
     stops_itself = True
     drain_after_stop = True
 
-    def __init__(self, device, *, duration_s: float | None = None,
-                 chunk_events: int = _CHUNK_EVENTS):
+    def __init__(
+        self, device, *, duration_s: float | None = None, chunk_events: int = _CHUNK_EVENTS
+    ):
         if not PHACQ:
             raise SourceUnavailable("libphacq is not installed")
         self.device = device
@@ -297,8 +309,11 @@ class DeviceSource(PhotonSource):
         micro = float(info.base_resolution_ps) * 1e-12
         if info.macro_resolution_ps > 0:  # a macro clock of its own (B&H FIFO, T2)
             macro = float(info.macro_resolution_ps) * 1e-12
-            n_micro = 4096 if getattr(device, "phacq_driver", "") == "bh" else max(
-                1, int(round(macro / micro)) if micro else 1)
+            n_micro = (
+                4096
+                if getattr(device, "phacq_driver", "") == "bh"
+                else max(1, int(round(macro / micro)) if micro else 1)
+            )
         else:  # T3: the macro time counts sync periods
             if self.sync_rate_hz > 0:
                 macro = self._divider() / self.sync_rate_hz
@@ -316,7 +331,9 @@ class DeviceSource(PhotonSource):
         self.no_sync = info.macro_resolution_ps <= 0 and self.sync_rate_hz <= 0
         self.info = SourceInfo(
             name=device_label(device) + (" (no sync)" if self.no_sync else ""),
-            macro_clock_s=macro, micro_res_s=micro, n_micro=n_micro,
+            macro_clock_s=macro,
+            micro_res_s=micro,
+            n_micro=n_micro,
         )
         self._stop = threading.Event()
         self._stop_lock = threading.Lock()
@@ -368,8 +385,13 @@ class DeviceSource(PhotonSource):
         return self._done.is_set()
 
     def status(self) -> dict[str, Any]:
-        return {"queued": 0, "dropped": int(self._gaps), "stalls": 0, "error": self._error,
-                "count_rates_hz": list(self.count_rates_hz)}
+        return {
+            "queued": 0,
+            "dropped": int(self._gaps),
+            "stalls": 0,
+            "error": self._error,
+            "count_rates_hz": list(self.count_rates_hz),
+        }
 
     @property
     def _columns(self) -> bool:
@@ -379,9 +401,11 @@ class DeviceSource(PhotonSource):
         read_events_raw; the columns would go through their per-event read_events), nor a
         B&H card (its recorder also writes the .spc from the packed records)."""
         dev = self.device
-        return (hasattr(dev, "read_events_columns")
-                and type(dev).read_events_raw is getattr(phacq.Device, "read_events_raw", None)
-                and getattr(dev, "phacq_driver", "") != "bh")
+        return (
+            hasattr(dev, "read_events_columns")
+            and type(dev).read_events_raw is getattr(phacq.Device, "read_events_raw", None)
+            and getattr(dev, "phacq_driver", "") != "bh"
+        )
 
     def _read_columns(self, timeout: float) -> PhotonBatch | None:
         try:
@@ -469,8 +493,10 @@ class DeviceSource(PhotonSource):
         spc = None
         if getattr(self.device, "phacq_driver", "") == "bh":
             # B&H's own files beside the PTU: .spc (FIFO_32) and its .set (the card's settings)
-            spc = (phacq.SpcWriter(str(Path(path).with_suffix(".spc")),
-                                   self.info.macro_clock_s, True), Path(path).with_suffix(".set"))
+            spc = (
+                phacq.SpcWriter(str(Path(path).with_suffix(".spc")), self.info.macro_clock_s, True),
+                Path(path).with_suffix(".set"),
+            )
         return _PtuRecorder(writer, self, spc, title=name)
 
 
@@ -497,8 +523,10 @@ _INPUT_TAGS = {
 
 #: A CFD unit's (HydraHarp 400) levels under SymPhoTime's tag names.
 _SYNC_CFD_TAGS = {"sync_level_mv": "HWSync_CFDLevel", "sync_zero_cross_mv": "HWSync_CFDZeroCross"}
-_INPUT_CFD_TAGS = {"input_level_mv": "HWInpChan_CFDLevel",
-                   "input_zero_cross_mv": "HWInpChan_CFDZeroCross"}
+_INPUT_CFD_TAGS = {
+    "input_level_mv": "HWInpChan_CFDLevel",
+    "input_zero_cross_mv": "HWInpChan_CFDZeroCross",
+}
 
 
 def hardware_tags(dev) -> list[tuple[str, Any, int]]:
@@ -567,7 +595,9 @@ class _PtuRecorder:
         rate = float(self.source.sync_rate_hz)
         if rate <= 0:
             # no sync at the start: the rate now, else the provisional macro step's
-            rate = self.source._sync_rate() or self.source._divider() / self.source.info.macro_clock_s
+            rate = (
+                self.source._sync_rate() or self.source._divider() / self.source.info.macro_clock_s
+            )
         self.writer.close(acq_s, rate)
         if self.spc is not None:
             self.spc[0].close()

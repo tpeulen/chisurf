@@ -204,9 +204,7 @@ class LightPathController:
             green_f.config["probe_id"] = green_filter
         green_d = node("detector", (1110.0, 430.0), "green_detector")
         green_d.config["detector_name"] = "Green Channel"
-        forster = node(
-            "forster_radius", (300.0, 560.0)
-        )  # below the sample node, not over it
+        forster = node("forster_radius", (300.0, 560.0))  # below the sample node, not over it
         for n in (source, sample, splitter, red_f, red_d, green_f, green_d, forster):
             document.add_node(n)
         for src, sp, dst, dp in (

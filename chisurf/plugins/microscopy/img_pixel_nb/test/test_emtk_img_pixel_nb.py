@@ -173,17 +173,22 @@ def test_every_setting_reaches_the_computation(app, drv, with_demo, changes):
     m = app.model
     m.select_file(str(with_demo))
     C.run(app, drv)
-    before = {name: getattr(m, name)().copy() for name in ("b_map", "n_map", "epsilon_map", "number_map")}
+    before = {
+        name: getattr(m, name)().copy() for name in ("b_map", "n_map", "epsilon_map", "number_map")
+    }
     for k, v in changes.items():
         setattr(m, k, v)
     assert m.needs_recompute()
     C.run(app, drv)
     changed = {
-        name: not np.allclose(getattr(m, name)(), ref, equal_nan=True) for name, ref in before.items()
+        name: not np.allclose(getattr(m, name)(), ref, equal_nan=True)
+        for name, ref in before.items()
     }
     if set(changes) == {"gamma"}:
         assert changed == {"b_map": False, "n_map": False, "epsilon_map": True, "number_map": True}
-        np.testing.assert_allclose(m.epsilon_map(), before["epsilon_map"] / changes["gamma"], rtol=1e-9)
+        np.testing.assert_allclose(
+            m.epsilon_map(), before["epsilon_map"] / changes["gamma"], rtol=1e-9
+        )
     else:
         assert all(changed.values()), changed
 

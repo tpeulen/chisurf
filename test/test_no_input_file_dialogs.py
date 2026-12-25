@@ -36,8 +36,16 @@ DROP_HOOKS = {"files_dropped", "on_files_dropped", "on_paths_dropped", "take_dro
 #: Helpers that open a file dialog for their caller; asked for an input when called with an open
 #: or folder mode (a save mode is fine).
 DIALOG_HELPERS = {
-    "choose_file", "ask", "open_file_dialog", "choose_open", "choose_folder", "_ask_path",
-    "ask_path", "_open_dialog", "open_dialog", "_dialog",
+    "choose_file",
+    "ask",
+    "open_file_dialog",
+    "choose_open",
+    "choose_folder",
+    "_ask_path",
+    "ask_path",
+    "_open_dialog",
+    "open_dialog",
+    "_dialog",
 }
 INPUT_MODES = {"open", "folder"}
 #: Card tools (chisurf/emtk/card_shell.py) open an input file through these, without a mode.
@@ -157,9 +165,7 @@ NOT_INPUT = {
     "chisurf/plugins/core/project_browser/gui/app.py": (
         "Project archives imported into / exported from the project database: project management (as Open Project), not data an analysis reads."
     ),
-    "chisurf/plugins/core/setup/gui/acq_app.py": (
-        "The acquisition output folder, an output."
-    ),
+    "chisurf/plugins/core/setup/gui/acq_app.py": ("The acquisition output folder, an output."),
     "chisurf/plugins/core/setup/gui/app.py": (
         "ChiSurf's own configuration file (application settings), not measurement data."
     ),
@@ -230,9 +236,12 @@ def findings_of(path: pathlib.Path, *, pragmas: list[int] | None = None) -> set[
         if not isinstance(node, ast.Call):
             continue
         name = _name(node.func)
-        if name in ("FileDialog", *DIALOG_HELPERS, *CARD_OPEN_HELPERS, *CARD_DATABASE_HELPERS) and _pragma(
-            lines, node.lineno
-        ):
+        if name in (
+            "FileDialog",
+            *DIALOG_HELPERS,
+            *CARD_OPEN_HELPERS,
+            *CARD_DATABASE_HELPERS,
+        ) and _pragma(lines, node.lineno):
             if pragmas is not None:
                 pragmas.append(node.lineno)
             continue

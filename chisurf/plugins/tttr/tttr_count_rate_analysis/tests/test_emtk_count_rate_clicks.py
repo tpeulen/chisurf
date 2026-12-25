@@ -35,6 +35,8 @@ def file_cells():
     photons = len(data)
     time_s = float(data.macro_times[-1]) * data.header.macro_time_resolution
     return ["all", f"{photons / time_s / 1e3:.2f}", "0.00", str(photons), f"{time_s:.3f}"]
+
+
 ALL = {"all": [{"detector_chs": None, "micro_time_range": None, "window_range": None}]}
 
 
@@ -142,9 +144,7 @@ def test_clear_button_empties_the_queue_and_the_results(ui, monkeypatch, folder)
 
 
 # -- Calculate, Save, Stop ----------------------------------------------------------------------------------
-def test_calculate_button_fills_the_table_and_the_plot_with_the_files_row(
-    ui, monkeypatch, folder
-):
+def test_calculate_button_fills_the_table_and_the_plot_with_the_files_row(ui, monkeypatch, folder):
     real_state(ui, monkeypatch, folder)
     assert ui.drawn("press Calculate to draw the count rates")
     ui.click("Calculate")

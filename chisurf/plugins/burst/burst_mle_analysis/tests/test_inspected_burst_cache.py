@@ -13,12 +13,16 @@ from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel
 def test_the_inspected_histogram_is_made_once_per_burst_and_window(monkeypatch):
     model = MleViewModel()
     session = model.session
-    session.df_bursts = {"First Photon": np.arange(5.0), "Last Photon": np.arange(5.0) + 1,
-                         "First File": np.array(["a.ptu"] * 5, dtype=object)}
+    session.df_bursts = {
+        "First Photon": np.arange(5.0),
+        "Last Photon": np.arange(5.0) + 1,
+        "First File": np.array(["a.ptu"] * 5, dtype=object),
+    }
     session.tttrs = {"a": object()}
     made = []
-    monkeypatch.setattr(session, "inspect_burst",
-                        lambda idx: made.append(idx) or {"G|G": np.full(4, float(idx))})
+    monkeypatch.setattr(
+        session, "inspect_burst", lambda idx: made.append(idx) or {"G|G": np.full(4, float(idx))}
+    )
     for _ in range(3):  # three frames, one burst
         assert model.inspected_burst()["G|G"][0] == 0.0
     assert made == [0]

@@ -77,8 +77,12 @@ def cli():
     "msgpack state sidecar, beside each source measurement",
 )
 @click.option("--no-photons", is_flag=True, help="Skip the per-photon (ndX) table output")
-@click.option("--fold-alternation/--no-fold-alternation", default=True, show_default=True,
-              help="µs-ALEX: fold the laser alternation out of the arrival times (no effect on PIE/TCSPC).")
+@click.option(
+    "--fold-alternation/--no-fold-alternation",
+    default=True,
+    show_default=True,
+    help="µs-ALEX: fold the laser alternation out of the arrival times (no effect on PIE/TCSPC).",
+)
 @click.option("--output", "-o", type=click.Path(), help="Output directory (default <folder>/h2mm)")
 def compute(
     analysis_folder,

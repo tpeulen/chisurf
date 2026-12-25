@@ -71,12 +71,15 @@ def photon_record(workflow, files: list[str], filter_model=None) -> dict[str, An
         for entry in record["inputs"]:
             key = str(pathlib.Path(entry["path"]).resolve())
             entry["photon_ranges"] = [list(pair) for pair in workflow.burst_ranges.get(key, [])]
-        record["burst_selection"] = {"artifact": workflow.selection_artifact,
-                                     "label": workflow.selection_label,
-                                     "bounds": "inclusive", "timestamps": "original",
-                                     "normalization": "exact discrete selected-window exposure when supported",
-                                     "selection_conditioned": True,
-                                     "selection_bias": "windows were selected from the photon stream"}
+        record["burst_selection"] = {
+            "artifact": workflow.selection_artifact,
+            "label": workflow.selection_label,
+            "bounds": "inclusive",
+            "timestamps": "original",
+            "normalization": "exact discrete selected-window exposure when supported",
+            "selection_conditioned": True,
+            "selection_bias": "windows were selected from the photon stream",
+        }
     return record
 
 

@@ -62,7 +62,6 @@ WRES_TOOLTIP = tr(
 DRAG_IDS = 720
 
 
-
 def _pipeline_drop(section: dict) -> bool:
     """A part of the spec the pipeline step does without: its bursts are Burst Selection's (no file
     list, no example to load) and the models it cannot offer are not worth a line each."""
@@ -80,7 +79,9 @@ def _without_attrs(section: dict, attrs: set) -> dict:
         return section
     return dict(
         section,
-        sections=[_without_attrs(s, attrs) for s in section["sections"] if s.get("attr") not in attrs],
+        sections=[
+            _without_attrs(s, attrs) for s in section["sections"] if s.get("attr") not in attrs
+        ],
     )
 
 
@@ -98,6 +99,7 @@ def pipeline_sections(sections: list) -> list:
                 section["description"] = "The fit model of every detector's burst fit."
         out.append(section)
     return out
+
 
 class MleNativeApp(TourTarget, ImApp):
     """Immediate-mode burst-MLE app: files, detector editor, settings, fit, batch, plots."""
@@ -230,19 +232,25 @@ class MleNativeApp(TourTarget, ImApp):
         whether each shift is fixed (the calibration itself is made again from the references)."""
         session = self.model.session
         fixed = {
-            det: {f"fix_{k}": bool(getattr(session.settings_of(det), f"fix_{k}"))
-                  for k, _label in engine.SHIFT_PARAMETERS}
+            det: {
+                f"fix_{k}": bool(getattr(session.settings_of(det), f"fix_{k}"))
+                for k, _label in engine.SHIFT_PARAMETERS
+            }
             for det in session.detectors
         }
-        return {"shift_edits": {d: dict(v) for d, v in session.shift_edits.items() if v},
-                "shift_fixed": fixed}
+        return {
+            "shift_edits": {d: dict(v) for d, v in session.shift_edits.items() if v},
+            "shift_fixed": fixed,
+        }
 
     def restore_settings(self, state: dict[str, Any] | None) -> None:
         """Take back :meth:`export_settings` (edits stay over the calibration until reset)."""
         state = state or {}
         session = self.model.session
         session.shift_edits = {
-            str(d): dict(v) for d, v in (state.get("shift_edits") or {}).items() if isinstance(v, dict)
+            str(d): dict(v)
+            for d, v in (state.get("shift_edits") or {}).items()
+            if isinstance(v, dict)
         }
         for det, flags in (state.get("shift_fixed") or {}).items():
             if str(det) not in session.detectors:  # applied when the setup brings the detector
@@ -263,7 +271,9 @@ class MleNativeApp(TourTarget, ImApp):
         buffer / scatter beside the data, else IRF and background from the non-burst photons."""
         if self.job.busy:
             return False
-        self.model.status_text = "Looking for buffer and scatter measurements, preparing IRF and background ..."
+        self.model.status_text = (
+            "Looking for buffer and scatter measurements, preparing IRF and background ..."
+        )
         return bool(self._start_job("prepare_patterns", [str(p) for p in analysed], references))
 
     def take_bursts(
@@ -291,8 +301,14 @@ class MleNativeApp(TourTarget, ImApp):
         """The search ahead this step prepares (and fits) the bursts of, ``None``: none."""
         return self.__dict__.get("_ahead_key")
 
-    def take_ahead(self, tables: dict, key: str, settings: dict | None = None, prepare_from=(),
-                   references: dict | None = None) -> None:
+    def take_ahead(
+        self,
+        tables: dict,
+        key: str,
+        settings: dict | None = None,
+        prepare_from=(),
+        references: dict | None = None,
+    ) -> None:
         """Prepare and fit the bursts of a search ahead in the background (:meth:`.model.
         MleViewModel.take_ahead`), before Next wrote them; another one replaces it."""
         import threading
@@ -302,9 +318,17 @@ class MleNativeApp(TourTarget, ImApp):
         self._ahead_inputs = self._ahead_input_signature(settings, prepare_from, references)
         self._ahead_dropped = threading.Event()  # its own: a dropped one runs out beside the next
         self._ahead_hurry = threading.Event()  # Next: its fit takes every thread
-        self._queue_job("take_ahead", tables, str(key), settings,
-                        [str(p) for p in prepare_from or ()], references, self._ahead_dropped,
-                        self._ahead_hurry, True)
+        self._queue_job(
+            "take_ahead",
+            tables,
+            str(key),
+            settings,
+            [str(p) for p in prepare_from or ()],
+            references,
+            self._ahead_dropped,
+            self._ahead_hurry,
+            True,
+        )
         self._queue_job("fit_ahead", self._ahead_dropped, self._ahead_hurry)
 
     def drop_ahead(self) -> None:
@@ -319,15 +343,18 @@ class MleNativeApp(TourTarget, ImApp):
         if dropped is not None:
             dropped.set()  # running, it stops at its next chunk and merges nothing
 
-    def attach_ahead(self, paths, settings: dict | None = None, prepare_from=(),
-                     references: dict | None = None) -> bool:
+    def attach_ahead(
+        self, paths, settings: dict | None = None, prepare_from=(), references: dict | None = None
+    ) -> bool:
         """Next wrote the bursts searched ahead as the runs *paths*: the state prepared ahead
         becomes theirs and its lifetimes are written (or, when it is not theirs, they are taken
         as usual). ``False`` when nothing was prepared ahead."""
         key = self.__dict__.get("_ahead_key")
         if key is None:
             return False
-        if self.__dict__.get("_ahead_inputs") != self._ahead_input_signature(settings, prepare_from, references):
+        if self.__dict__.get("_ahead_inputs") != self._ahead_input_signature(
+            settings, prepare_from, references
+        ):
             # The speculative fit used different calibration inputs. Never write its rows under
             # the new setup: cancel it and prepare and fit the stored bursts with current inputs.
             self.drop_ahead()
@@ -338,16 +365,27 @@ class MleNativeApp(TourTarget, ImApp):
         hurry = self.__dict__.get("_ahead_hurry")
         if hurry is not None:
             hurry.set()  # the user waits for the fit ahead now: every thread, from its next chunk
-        self._queue_job("attach_ahead", [str(p) for p in paths], key, settings,
-                        [str(p) for p in prepare_from or ()], references)
+        self._queue_job(
+            "attach_ahead",
+            [str(p) for p in paths],
+            key,
+            settings,
+            [str(p) for p in prepare_from or ()],
+            references,
+        )
         return True
 
     @staticmethod
     def _ahead_input_signature(settings, prepare_from, references):
         from chisurf.core.setup_channel_definition import setup_signature
 
-        return setup_signature({"settings": settings, "prepare_from": [str(p) for p in prepare_from or ()],
-                                "references": references})
+        return setup_signature(
+            {
+                "settings": settings,
+                "prepare_from": [str(p) for p in prepare_from or ()],
+                "references": references,
+            }
+        )
 
     def _queue_job(self, method: str, *args) -> None:
         """Start *method* as the job, or after the job that is running."""
@@ -365,7 +403,11 @@ class MleNativeApp(TourTarget, ImApp):
     @property
     def pending(self) -> bool:
         """A job runs or waits: the hub's Next waits for it."""
-        return bool(self.job.busy or self.__dict__.get("_queued_jobs") or getattr(self, "_fit_when_ready", False))
+        return bool(
+            self.job.busy
+            or self.__dict__.get("_queued_jobs")
+            or getattr(self, "_fit_when_ready", False)
+        )
 
     def run_step(self) -> bool:
         """The workflow hub's Next / fast-forward: fit the bursts -- once the hand-over and the IRF
@@ -496,8 +538,10 @@ class MleNativeApp(TourTarget, ImApp):
                         or any(b.get("action") == "reset_shifts" for b in x.get("buttons", []))
                     ]
                 if self.model.fit_model == engine.TAIL_MODEL:
-                    return [_without_attrs(section, {"micro_time_start", "micro_time_stop"})
-                            for section in self._simple_sections]
+                    return [
+                        _without_attrs(section, {"micro_time_start", "micro_time_stop"})
+                        for section in self._simple_sections
+                    ]
                 return self._simple_sections
             return self._pipeline_sections
         return self.sections
@@ -573,7 +617,9 @@ class MleNativeApp(TourTarget, ImApp):
                     run=Path(str(files[0])).name if files else tr("none yet")
                 )
             )
-            im.set_item_tooltip(tr("The bursts of step 2; run another search there to fit other bursts."))
+            im.set_item_tooltip(
+                tr("The bursts of step 2; run another search there to fit other bursts.")
+            )
         else:
             im.begin_disabled(running)
             self._draw_input("bursts")
@@ -582,111 +628,111 @@ class MleNativeApp(TourTarget, ImApp):
         has_results = bool(self.model.burst_results)
         ready, _n = self.model.input_status()
         buttons = [
-                {
-                    "label": "Clear",
-                    "key": "clear_files",
-                    "enabled": has_data and not running,
-                    "tip": "Remove all burst files and the results."
-                    if has_data
-                    else "No burst files to remove.",
-                },
-                {
-                    "label": "1. Auto IRF/background",
-                    "key": "auto",
-                    "enabled": has_data and not running,
-                    "tip": "Pick the binning and fit window and estimate a Gaussian IRF and the background from the photons "
-                    "outside the bursts, then fit. A measured IRF and background give better lifetimes."
-                    if has_data
-                    else "Add burst files first.",
-                },
-                {
-                    "label": "Refit",
-                    "key": "toolAction_restart",
-                    "enabled": ready and not running,
-                    "tip": "Fit the current decay again with the current settings."
-                    if ready
-                    else "Needs an IRF and a background.",
-                },
-                {
-                    "label": str(tr("Opt")),
-                    "key": "optimize",
-                    "enabled": ready and not running,
-                    "tip": str(
-                        tr(
-                            "Optimise the VH shift, the sub-bin shifts, the IRF window and the IRF thresholds "
-                            "(Opt iterations in the IRF tab) for the lowest 2I*, then refit. The result is never "
-                            "worse than the current settings."
-                        )
+            {
+                "label": "Clear",
+                "key": "clear_files",
+                "enabled": has_data and not running,
+                "tip": "Remove all burst files and the results."
+                if has_data
+                else "No burst files to remove.",
+            },
+            {
+                "label": "1. Auto IRF/background",
+                "key": "auto",
+                "enabled": has_data and not running,
+                "tip": "Pick the binning and fit window and estimate a Gaussian IRF and the background from the photons "
+                "outside the bursts, then fit. A measured IRF and background give better lifetimes."
+                if has_data
+                else "Add burst files first.",
+            },
+            {
+                "label": "Refit",
+                "key": "toolAction_restart",
+                "enabled": ready and not running,
+                "tip": "Fit the current decay again with the current settings."
+                if ready
+                else "Needs an IRF and a background.",
+            },
+            {
+                "label": str(tr("Opt")),
+                "key": "optimize",
+                "enabled": ready and not running,
+                "tip": str(
+                    tr(
+                        "Optimise the VH shift, the sub-bin shifts, the IRF window and the IRF thresholds "
+                        "(Opt iterations in the IRF tab) for the lowest 2I*, then refit. The result is never "
+                        "worse than the current settings."
                     )
-                    if ready
-                    else str(tr("Needs an IRF and a background.")),
-                },
-                {
-                    "label": "2. Fit bursts",
-                    "key": "toolAction_run",
-                    "enabled": has_data and ready and not running,
-                    "tip": "Fit every burst of every file and detector by maximum likelihood (worker processes)."
-                    if ready
-                    else "Needs burst files and an IRF and a background: press Auto IRF/background first.",
-                },
-                {
-                    "label": action_caption("restart"),
-                    "key": "burst_restart",
-                    "enabled": has_results and ready and not running,
-                    # A skipped run points at Restart (the other tools' flag_attention).
-                    "colours": (
-                        (0.78, 0.47, 0.08, 1.0),
-                        (0.86, 0.55, 0.16, 1.0),
-                        (0.70, 0.40, 0.05, 1.0),
+                )
+                if ready
+                else str(tr("Needs an IRF and a background.")),
+            },
+            {
+                "label": "2. Fit bursts",
+                "key": "toolAction_run",
+                "enabled": has_data and ready and not running,
+                "tip": "Fit every burst of every file and detector by maximum likelihood (worker processes)."
+                if ready
+                else "Needs burst files and an IRF and a background: press Auto IRF/background first.",
+            },
+            {
+                "label": action_caption("restart"),
+                "key": "burst_restart",
+                "enabled": has_results and ready and not running,
+                # A skipped run points at Restart (the other tools' flag_attention).
+                "colours": (
+                    (0.78, 0.47, 0.08, 1.0),
+                    (0.86, 0.55, 0.16, 1.0),
+                    (0.70, 0.40, 0.05, 1.0),
+                )
+                if self.model.restart_attention
+                else None,
+                "tip": "Fit every burst again, even when the files and settings are unchanged."
+                if has_results
+                else "Nothing to restart: press Fit bursts first.",
+            },
+            {
+                "label": "Stop",
+                "key": "Stop",
+                "enabled": running,
+                "tip": "Stop the running fit."
+                if running
+                else "Nothing is running; a fit in progress can be stopped here.",
+            },
+            {
+                "label": "Save results",
+                "key": "save_results",
+                "enabled": has_results and not running,
+                "tip": "Write the per-burst fits as b?4 tables beside the burst folders."
+                if has_results
+                else "Fit the bursts first.",
+            },
+            {
+                "label": str(tr("Save fit")),
+                "key": "save_fit",
+                "enabled": not running,
+                "tip": str(
+                    tr(
+                        "Store this detector's window, IRF thresholds, shifts, 2I*/BIFL options and fix flags "
+                        "on the selected detector setup; they are applied again whenever the detector is selected."
                     )
-                    if self.model.restart_attention
-                    else None,
-                    "tip": "Fit every burst again, even when the files and settings are unchanged."
-                    if has_results
-                    else "Nothing to restart: press Fit bursts first.",
-                },
-                {
-                    "label": "Stop",
-                    "key": "Stop",
-                    "enabled": running,
-                    "tip": "Stop the running fit."
-                    if running
-                    else "Nothing is running; a fit in progress can be stopped here.",
-                },
-                {
-                    "label": "Save results",
-                    "key": "save_results",
-                    "enabled": has_results and not running,
-                    "tip": "Write the per-burst fits as b?4 tables beside the burst folders."
-                    if has_results
-                    else "Fit the bursts first.",
-                },
-                {
-                    "label": str(tr("Save fit")),
-                    "key": "save_fit",
-                    "enabled": not running,
-                    "tip": str(
-                        tr(
-                            "Store this detector's window, IRF thresholds, shifts, 2I*/BIFL options and fix flags "
-                            "on the selected detector setup; they are applied again whenever the detector is selected."
-                        )
-                    ),
-                },
-                {
-                    "label": "Save settings",
-                    "key": "save_settings",
-                    "tip": "Write the settings and the detector definition to a JSON file.",
-                },
-                {
-                    "label": action_caption("guide"),
-                    "key": "guide",
-                    "tip": action_tooltip("guide"),
-                },
-                {
-                    "label": action_caption("help"),
-                    "key": "help",
-                    "tip": action_tooltip("help"),
-                },
+                ),
+            },
+            {
+                "label": "Save settings",
+                "key": "save_settings",
+                "tip": "Write the settings and the detector definition to a JSON file.",
+            },
+            {
+                "label": action_caption("guide"),
+                "key": "guide",
+                "tip": action_tooltip("guide"),
+            },
+            {
+                "label": action_caption("help"),
+                "key": "help",
+                "tip": action_tooltip("help"),
+            },
         ]
         simple = self._simple()
         if simple:
@@ -788,10 +834,16 @@ class MleNativeApp(TourTarget, ImApp):
             im.text_wrapped(tr("Discard the IRF tuned in the IRF tool?"))
             pressed = button_row(
                 [
-                    {"label": str(tr("Discard")), "key": "irf_discard",
-                     "tip": str(tr("Use the source just picked; the tuned IRF is forgotten."))},
-                    {"label": str(tr("Keep")), "key": "irf_keep",
-                     "tip": str(tr("Keep the IRF tuned in the IRF tool."))},
+                    {
+                        "label": str(tr("Discard")),
+                        "key": "irf_discard",
+                        "tip": str(tr("Use the source just picked; the tuned IRF is forgotten.")),
+                    },
+                    {
+                        "label": str(tr("Keep")),
+                        "key": "irf_keep",
+                        "tip": str(tr("Keep the IRF tuned in the IRF tool.")),
+                    },
                 ],
                 remember=self.remember,
             )
@@ -801,22 +853,25 @@ class MleNativeApp(TourTarget, ImApp):
                 m.confirm_irf_from(False)
         im.text_wrapped(m.irf_status())  # the reference fit's chi2 made it longer than the panel
         im.set_item_tooltip(m.irf_status_tooltip())
-        if button_row(
-            [
-                {
-                    "label": str(tr("IRF tool")),
-                    "key": "irf_tool",
-                    "enabled": m.session.irf_inputs.get(m.session.current_detector) is not None,
-                    "tip": str(
-                        tr(
-                            "Open the IRF in the IRF tool: how it was made, from what, and every "
-                            "setting of it. What you compute there comes back here and is fitted."
-                        )
-                    ),
-                }
-            ],
-            remember=self.remember,
-        ) == "irf_tool":
+        if (
+            button_row(
+                [
+                    {
+                        "label": str(tr("IRF tool")),
+                        "key": "irf_tool",
+                        "enabled": m.session.irf_inputs.get(m.session.current_detector) is not None,
+                        "tip": str(
+                            tr(
+                                "Open the IRF in the IRF tool: how it was made, from what, and every "
+                                "setting of it. What you compute there comes back here and is fitted."
+                            )
+                        ),
+                    }
+                ],
+                remember=self.remember,
+            )
+            == "irf_tool"
+        ):
             self.open_in_irf_tool()
         im.end_disabled()
         self._irf_plot()
@@ -844,9 +899,13 @@ class MleNativeApp(TourTarget, ImApp):
 
         info = session.detectors.get(det, {})
         payload = dict(
-            source, detector=det, origin="Burst MLE", reply=reply,
+            source,
+            detector=det,
+            origin="Burst MLE",
+            reply=reply,
             # the reference fit there uses the polarisation factors the bursts are fitted with
-            g_factor=float(info.get("g_factor", 1.0)), l1=float(info.get("l1", 0.0)),
+            g_factor=float(info.get("g_factor", 1.0)),
+            l1=float(info.get("l1", 0.0)),
             l2=float(info.get("l2", 0.0)),
         )
         shift = session.shift_calibration.get(det)
@@ -871,9 +930,7 @@ class MleNativeApp(TourTarget, ImApp):
         session = self.model.session
         raw = np.asarray(session.irf_np.get(session.current_detector, []), dtype=float)
         if raw.size < 2 or not raw.any():
-            im.text_wrapped(
-                tr("The IRF is drawn here once the bursts are in.")
-            )
+            im.text_wrapped(tr("The IRF is drawn here once the bursts are in."))
             return
         clean = np.asarray(session.irf(), dtype=float)
         half = raw.size // 2
@@ -1010,28 +1067,42 @@ class MleNativeApp(TourTarget, ImApp):
                     band_y = np.full(2, top)
                     implot.set_next_fill_style(colour[:3] + (255,), colour[3] / 255.0)
                     implot.plot_shaded(
-                        (label if part == 0 else "") + f"##{label}{part}", band_x, band_y, yref=-np.inf
+                        (label if part == 0 else "") + f"##{label}{part}",
+                        band_x,
+                        band_y,
+                        yref=-np.inf,
                     )
             if resolved:
                 implot.plot_inf_lines("##VV|VH", np.array([data.size / 2.0 - 0.5]))  # the VH half
             # marker_size, not size (the spec's bar/digital size, which left every marker 4 px)
             implot.plot_scatter("Data (VV|VH)" if resolved else "Data", x, data, marker_size=1.8)
-            for lo, hi in (curves.fit_windows if resolved else curves.fit_windows[:1]):
+            for lo, hi in curves.fit_windows if resolved else curves.fit_windows[:1]:
                 seg = np.arange(lo, hi)
                 seg = seg[np.isfinite(curves.model_full[seg]) & (curves.model_full[seg] >= 0.01)]
                 # the model where it was fitted; a log axis cannot show the empty part before a tail
                 implot.plot_line("Model (fit)", seg, curves.model_full[seg])
-            for label, values in (("IRF", curves.irf_full), ("Background (fit)", curves.background_full)):
+            for label, values in (
+                ("IRF", curves.irf_full),
+                ("Background (fit)", curves.background_full),
+            ):
                 if values is None:
                     continue
-                for lo, hi in (((0, half), (half, data.size)) if resolved else ((0, half),)):  # each half its own line
+                for lo, hi in (
+                    ((0, half), (half, data.size)) if resolved else ((0, half),)
+                ):  # each half its own line
                     seg = np.arange(lo, hi)
                     seg = seg[np.isfinite(values[seg]) & (values[seg] >= 0.01)]
                     implot.plot_line(label, seg, values[seg])
             self._drag_ranges(curves, half)
             if implot.is_plot_hovered():
                 if self._simple() and self.model.fit_model == engine.TAIL_MODEL:
-                    im.set_tooltip(str(tr("The tail fit range is selected automatically. Switch to Advanced to adjust it.")))
+                    im.set_tooltip(
+                        str(
+                            tr(
+                                "The tail fit range is selected automatically. Switch to Advanced to adjust it."
+                            )
+                        )
+                    )
                 else:
                     im.set_tooltip(str(DECAY_TOOLTIP))
 
@@ -1074,8 +1145,13 @@ class MleNativeApp(TourTarget, ImApp):
         edges = []  # (setting, x of the edge in the VV half, colour)
         if curves.fit_windows:
             lo, hi = curves.fit_windows[0]
-            edges += [("micro_time_start", lo - 0.5, FIT_FILL), ("micro_time_stop", hi - 0.5, FIT_FILL)]
-        self._drag_edges(edges, half, DRAG_IDS, halves=2 if self.model.session.polarization_resolved() else 1)
+            edges += [
+                ("micro_time_start", lo - 0.5, FIT_FILL),
+                ("micro_time_stop", hi - 0.5, FIT_FILL),
+            ]
+        self._drag_edges(
+            edges, half, DRAG_IDS, halves=2 if self.model.session.polarization_resolved() else 1
+        )
 
     def _drag_edges(self, edges, half: int, first_id: int, halves: int = 2) -> None:
         """Draggable vertical lines at *edges* (``(setting, x in the VV half, colour)``), in both

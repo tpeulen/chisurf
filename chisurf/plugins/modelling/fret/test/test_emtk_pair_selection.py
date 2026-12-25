@@ -324,7 +324,9 @@ def test_workspace_picks_fill_the_path_rows(inputs, row):
     try:
         ui.draw(3)
         assert "pair_inputs" in app.item_rects and f"{row}_browse" not in app.item_rects
-        pick = {"trajectory": "small.dcd", "topology": "topol.pdb", "fps_json": "hiv_rt.fps.json"}[row]
+        pick = {"trajectory": "small.dcd", "topology": "topol.pdb", "fps_json": "hiv_rt.fps.json"}[
+            row
+        ]
         if row == "topology":
             receive_pair_inputs(app, {"files": [str(inputs / "small.dcd")]})
         receive_pair_inputs(app, {"files": [str(inputs / pick)]})
@@ -332,6 +334,7 @@ def test_workspace_picks_fill_the_path_rows(inputs, row):
         assert getattr(app.session, row) == str(inputs / pick)
     finally:
         app.close()
+
 
 def test_a_path_row_is_read_only(inputs):
     ui = ready(inputs)

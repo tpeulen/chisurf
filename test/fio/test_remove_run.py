@@ -40,11 +40,18 @@ def _bur(n: int, name: str):
     files = np.array(["0"] * (2 * n + 1), dtype=object)
     files[1::2] = name
     return store_from_arrays(
-        {"First Photon": first, "Last Photon": last, "Number of Photons": last - first, "First File": files}
+        {
+            "First Photon": first,
+            "Last Photon": last,
+            "Number of Photons": last - first,
+            "First File": files,
+        }
     )
 
 
-def _write(raw: Path, run: str, parents=(), table="bi4_bur/m000.bur", operation="burst_selection") -> None:
+def _write(
+    raw: Path, run: str, parents=(), table="bi4_bur/m000.bur", operation="burst_selection"
+) -> None:
     write_burst_artifact(
         raw,
         _bur(4, raw.name),
@@ -69,7 +76,13 @@ def box(tmp_path: Path) -> Path:
     _write(raw, OLD)
     _write(raw, NEW)
     _write(raw, OLD, [BURSTS], table="2cde fret", operation="burst_2cde")
-    _write(raw, OLD, [BURSTS, f"{OLD}/2cde fret"], table="lifetimes", operation="burst_lifetime_fitting")
+    _write(
+        raw,
+        OLD,
+        [BURSTS, f"{OLD}/2cde fret"],
+        table="lifetimes",
+        operation="burst_lifetime_fitting",
+    )
     _write(raw, FUSED, [BURSTS])
     _write(raw, OF_FUSED, [f"{FUSED}/bi4_bur/m000.bur"])
     return container_for(raw)
@@ -92,7 +105,10 @@ def test_the_graph_hangs_every_analysis_under_what_it_was_computed_from(box):
 
 def test_the_dependents_are_everything_computed_from_it_through_any_chain(box):
     assert _labels(dependents(run_path(box, OLD))) == [
-        "Burst 2CDE", "Burst lifetime fitting", FUSED, OF_FUSED
+        "Burst 2CDE",
+        "Burst lifetime fitting",
+        FUSED,
+        OF_FUSED,
     ]
     assert _labels(dependents(run_path(box, f"{OLD}/2cde fret"))) == ["Burst lifetime fitting"]
     assert _labels(dependents(run_path(box, NEW))) == []

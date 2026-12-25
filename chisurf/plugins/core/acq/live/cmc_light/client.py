@@ -1,20 +1,20 @@
 """Python interface to the cmc-light ALEX source (SCPI over USB serial or WiFi).
 
-    from cmc_light import LaserSource
+from cmc_light import LaserSource
 
-    with LaserSource.open("/dev/cu.wchusbserial10") as src:   # or LaserSource.simulated()
-        src.set_power(1, 0.6)                 # blue at 60 % relative power
-        src.set_power(3, 0.3)                 # red at 30 %
-        for ch in (1, 2, 3):
-            src.set_emission(ch, True)
-        src.load_alex(on_us=500, gap_us=50)   # 500 us per laser, 50 us dark
-        src.set_sync_width(100)               # marker pulse on the sync output
-        src.start()
-        ...
-        src.abort()
+with LaserSource.open("/dev/cu.wchusbserial10") as src:   # or LaserSource.simulated()
+    src.set_power(1, 0.6)                 # blue at 60 % relative power
+    src.set_power(3, 0.3)                 # red at 30 %
+    for ch in (1, 2, 3):
+        src.set_emission(ch, True)
+    src.load_alex(on_us=500, gap_us=50)   # 500 us per laser, 50 us dark
+    src.set_sync_width(100)               # marker pulse on the sync output
+    src.start()
+    ...
+    src.abort()
 
-    LaserSource.open_tcp("cmc-light.local")   # raw SCPI socket, TCP port 5025
-    find_instruments()                         # [(serial port, *IDN? reply), ...]
+LaserSource.open_tcp("cmc-light.local")   # raw SCPI socket, TCP port 5025
+find_instruments()                         # [(serial port, *IDN? reply), ...]
 """
 
 import re
@@ -42,6 +42,7 @@ class SerialTransport:
     link = "USB"
     # measured: 8..18 ms per command incl. error check (docs/SCPI.md, help "Timing limits")
     live_interval_s = 0.020
+
     def __init__(self, port, baudrate=115200, timeout=1.0):
         import serial
 
@@ -56,10 +57,15 @@ class SerialTransport:
         try:
             s.open()
         except Exception as e:
-            if "exclusive" in str(e).lower() or "resource temporarily unavailable" in str(e).lower() \
-                    or getattr(e, "errno", None) in (11, 35):
-                raise OSError("%s is in use by another program (close other cmc-light windows "
-                              "or serial terminals)" % port) from e
+            if (
+                "exclusive" in str(e).lower()
+                or "resource temporarily unavailable" in str(e).lower()
+                or getattr(e, "errno", None) in (11, 35)
+            ):
+                raise OSError(
+                    "%s is in use by another program (close other cmc-light windows "
+                    "or serial terminals)" % port
+                ) from e
             raise
         self.serial = s
 
@@ -131,6 +137,7 @@ class TcpTransport:
 class SimTransport:
     link = "simulator"
     live_interval_s = 0.0
+
     def __init__(self, instrument=None):
         try:
             from .sim import make_instrument
@@ -276,8 +283,9 @@ class LaserSource:
             return r
         except (TimeoutError, OSError) as e:
             self._resync()
-            raise CommunicationError("%s: %s (link resynchronised, command may not have run)"
-                                     % (cmd, e))
+            raise CommunicationError(
+                "%s: %s (link resynchronised, command may not have run)" % (cmd, e)
+            )
 
     def errors(self):
         out = []
@@ -295,8 +303,10 @@ class LaserSource:
         if not ERROR_LINE.match(r):
             # a late reply to an earlier command: the stream is out of step
             self._resync()
-            raise CommunicationError("reply out of step (got %r where an error line was "
-                                     "expected); link resynchronised" % r)
+            raise CommunicationError(
+                "reply out of step (got %r where an error line was "
+                "expected); link resynchronised" % r
+            )
         return r
 
     def _raise_errors(self, cmd):
@@ -339,8 +349,10 @@ class LaserSource:
         """Switch several lasers in one SCPI line: {channel: on}. One round trip."""
         if not states:
             return
-        line = ";".join("SOURce%d:AM:STATe %s" % (ch, "ON" if on else "OFF")
-                        for ch, on in sorted(states.items()))
+        line = ";".join(
+            "SOURce%d:AM:STATe %s" % (ch, "ON" if on else "OFF")
+            for ch, on in sorted(states.items())
+        )
         with self.lock:
             if check:
                 self.write(line)
@@ -482,9 +494,11 @@ class LaserSource:
 
     def wlan(self):
         ssid = self.query("SYSTem:COMMunicate:WLAN:SSID?")
-        return dict(ssid=ssid[1:-1].replace('""', '"'),
-                    mode=self.query("SYSTem:COMMunicate:WLAN:MODE?"),
-                    address=self.query("SYSTem:COMMunicate:WLAN:ADDRess?"))
+        return dict(
+            ssid=ssid[1:-1].replace('""', '"'),
+            mode=self.query("SYSTem:COMMunicate:WLAN:MODE?"),
+            address=self.query("SYSTem:COMMunicate:WLAN:ADDRess?"),
+        )
 
     # -- local preview -----------------------------------------------------
     @staticmethod

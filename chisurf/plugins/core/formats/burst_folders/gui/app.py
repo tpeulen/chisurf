@@ -240,16 +240,25 @@ class BurstwiseImportApp(ImApp, TourTarget):
         if missing:
             im.text_colored(
                 tr("⚠ No TTTR file found for {n} measurement(s): {stems}").format(
-                    n=len(missing), stems=", ".join(missing[:6]) + (" …" if len(missing) > 6 else "")
+                    n=len(missing),
+                    stems=", ".join(missing[:6]) + (" …" if len(missing) > 6 else ""),
                 ),
                 (0.95, 0.6, 0.1, 1.0),
             )
-            im.text_wrapped(tr("Bursts are imported only with their photons. Locate the folder that "
-                               "holds the measurement files."))
+            im.text_wrapped(
+                tr(
+                    "Bursts are imported only with their photons. Locate the folder that "
+                    "holds the measurement files."
+                )
+            )
             if im.button(tr("📂  Locate folder…"), role="primary"):
                 self.locate_folder()
-            im.set_item_tooltip(tr("Choose the folder with the TTTR files; it is searched by the file "
-                                   "names the .mti recorded and by the measurement names, and remembered."))
+            im.set_item_tooltip(
+                tr(
+                    "Choose the folder with the TTTR files; it is searched by the file "
+                    "names the .mti recorded and by the measurement names, and remembered."
+                )
+            )
             self.remember("locate_folder")
 
         # Source resolution options
@@ -266,7 +275,10 @@ class BurstwiseImportApp(ImApp, TourTarget):
                 "beside the folder."
             )
         )
-        if im.get_line_avail() >= im.calc_text_size(tr("Resolve via .mti prefix mapping"))[0] + 40.0:
+        if (
+            im.get_line_avail()
+            >= im.calc_text_size(tr("Resolve via .mti prefix mapping"))[0] + 40.0
+        ):
             im.same_line()
         if im.radio_button(
             tr("Resolve via .mti prefix mapping"), self.model.resolver_mode == "mti"
@@ -435,10 +447,15 @@ class BurstwiseImportApp(ImApp, TourTarget):
         from emtk.dialog_window import DialogWindow
         from emtk.file_dialog import FileDialog
 
-        start = self.model.search_dirs[0] if self.model.search_dirs else (
-            str(Path(self.model.folder).parent) if self.model.folder else None)
+        start = (
+            self.model.search_dirs[0]
+            if self.model.search_dirs
+            else (str(Path(self.model.folder).parent) if self.model.folder else None)
+        )
         self.folder_dialog = FileDialog(tr("Locate the TTTR files"), mode="folder", directory=start)
-        self.folder_window = DialogWindow(tr("Locate the folder with the TTTR files"), size=(760, 540), modal=True)
+        self.folder_window = DialogWindow(
+            tr("Locate the folder with the TTTR files"), size=(760, 540), modal=True
+        )
         self.folder_window.show()
 
     def draw_overlays(self, box) -> None:
@@ -544,10 +561,11 @@ def receive_folder(app: BurstwiseImportApp, payload: dict) -> None:
     if not (folder / "bi4_bur").is_dir() and not (folder / "bur").is_dir():
         try:
             candidates = [
-                d for d in folder.iterdir()
-                if d.is_dir() and not d.name.startswith(".") and (
-                    (d / "bi4_bur").is_dir() or (d / "bur").is_dir()
-                )
+                d
+                for d in folder.iterdir()
+                if d.is_dir()
+                and not d.name.startswith(".")
+                and ((d / "bi4_bur").is_dir() or (d / "bur").is_dir())
             ]
             if candidates:
                 burstwise = [d for d in candidates if d.name.lower().startswith("burstwise")]

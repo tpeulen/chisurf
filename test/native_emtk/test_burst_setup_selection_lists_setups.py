@@ -26,7 +26,10 @@ def store(monkeypatch):
     """A store of two setups, RVZMT150 the last used one; nothing on disk or in the MMFDB."""
 
     def read_setups_payload(self):
-        return {"setups": {name: dict(data) for name, data in STORED.items()}, "last_used": "RVZMT150"}
+        return {
+            "setups": {name: dict(data) for name, data in STORED.items()},
+            "last_used": "RVZMT150",
+        }
 
     def refresh_setups(self):
         return self.apply_setups_payload(read_setups_payload(self))
@@ -77,7 +80,7 @@ def test_a_handed_in_definition_keeps_every_stored_setup_selectable(store, prepa
 
 
 def test_photons_handed_to_the_hub_take_the_last_used_setup_not_a_proposal(store, monkeypatch):
-    """"Open in… Burst Analysis" opens the Data step before step 0 ever drew: the file's photons must
+    """ "Open in… Burst Analysis" opens the Data step before step 0 ever drew: the file's photons must
     still get the library's last used setup (RVZMT150), not detectors proposed from its header."""
     from chisurf.plugins.burst.burst_analysis.gui.native import create_app
 

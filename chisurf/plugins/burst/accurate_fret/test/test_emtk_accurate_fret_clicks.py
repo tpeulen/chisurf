@@ -222,7 +222,9 @@ def test_calibrate_click_is_refused_with_the_reason_until_a_table_is_loaded_then
     # the factors planted in the simulated bursts
     assert float(factors["α"]) == pytest.approx(ALPHA, abs=0.01)
     assert float(factors["γ"]) == pytest.approx(GAMMA, abs=0.05)
-    assert factors["α"] in painter.strings and "α" in painter.strings  # the factor table cell shows it
+    assert (
+        factors["α"] in painter.strings and "α" in painter.strings
+    )  # the factor table cell shows it
 
 
 def test_the_stop_button_cancels_a_running_calibration_and_keeps_the_previous_state(

@@ -394,14 +394,18 @@ def _check_gates(tttr, detectors, warnings, micro_time_resolution_ps=None) -> No
         return
     from chisurf.core.fluorescence.burst.streams import gates_record, window_warnings
 
-    warnings.extend(window_warnings({"": tttr}, gates_record(detectors, micro_time_resolution_ps), detectors))
+    warnings.extend(
+        window_warnings({"": tttr}, gates_record(detectors, micro_time_resolution_ps), detectors)
+    )
 
 
 def _applied_detectors(tttr, detectors, micro_time_resolution_ps):
     from chisurf.core.fluorescence.burst.streams import gates_record
     from chisurf.core.fluorescence.excitation import applied_windows
 
-    return applied_windows(gates_record(detectors, micro_time_resolution_ps), detectors, tttr)["detectors"]
+    return applied_windows(gates_record(detectors, micro_time_resolution_ps), detectors, tttr)[
+        "detectors"
+    ]
 
 
 def _detector_interphoton_times(tttr, det_info, dt_scale):

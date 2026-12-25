@@ -42,8 +42,9 @@ def _checked_timestamp(previous: float | None, timestamp: float) -> None:
         if timestamp < previous:
             raise ValueError("Video frame timestamps must not move backwards.")
         if timestamp - previous > MAX_RECORDING_GAP_S:
-            raise ValueError(f"Video capture gap exceeds {MAX_RECORDING_GAP_S:.0f} seconds; "
-                             "recording stopped.")
+            raise ValueError(
+                f"Video capture gap exceeds {MAX_RECORDING_GAP_S:.0f} seconds; recording stopped."
+            )
 
 
 @dataclass(frozen=True)
@@ -77,7 +78,8 @@ def _opencv():
         import cv2
     except ImportError as exc:
         raise OpenCVUnavailable(
-            "Video capture requires the optional OpenCV Python package.") from exc
+            "Video capture requires the optional OpenCV Python package."
+        ) from exc
     return cv2
 
 
@@ -137,9 +139,17 @@ class MatrixVisionSource:
             count = ctypes.c_uint()
             self._call("DMR_GetDeviceCount", ctypes.byref(count))
             if self.index < 0 or self.index >= count.value:
-                raise RuntimeError(f"Matrix Vision device {self.index} is unavailable ({count.value} found).")
-            self._call("DMR_GetDevice", ctypes.byref(self._device), 1, ctypes.c_char_p(b"*"),
-                       self.index, ctypes.c_char(b"*"))
+                raise RuntimeError(
+                    f"Matrix Vision device {self.index} is unavailable ({count.value} found)."
+                )
+            self._call(
+                "DMR_GetDevice",
+                ctypes.byref(self._device),
+                1,
+                ctypes.c_char_p(b"*"),
+                self.index,
+                ctypes.c_char(b"*"),
+            )
             self._call("DMR_OpenDevice", self._device, ctypes.byref(self._driver))
             self._opened = True
         except Exception:
@@ -154,19 +164,40 @@ class MatrixVisionSource:
         self._call("DMR_ImageRequestWaitFor", self._driver, 2000, 0, ctypes.byref(request))
         try:
             result = (ctypes.c_int * 2)()
-            self._call("DMR_GetImageRequestResultEx", self._driver, request, result,
-                       ctypes.c_size_t(ctypes.sizeof(result)), 0, 0)
+            self._call(
+                "DMR_GetImageRequestResultEx",
+                self._driver,
+                request,
+                result,
+                ctypes.c_size_t(ctypes.sizeof(result)),
+                0,
+                0,
+            )
             if result[0] != 0:
                 raise RuntimeError(f"Matrix Vision capture failed ({result[0]}).")
             bpp, channels, height, width, size, fmt = (ctypes.c_int() for _ in range(6))
             pointer = ctypes.c_void_p()
-            self._call("DMR_GetImageRequestBufferData", self._driver, request,
-                       ctypes.byref(bpp), ctypes.byref(channels), ctypes.byref(height),
-                       ctypes.byref(width), ctypes.byref(size), ctypes.byref(fmt),
-                       ctypes.byref(pointer))
-            if (fmt.value != 1 or bpp.value != 1 or channels.value != 1
-                    or width.value <= 0 or height.value <= 0
-                    or size.value != width.value * height.value or not pointer.value):
+            self._call(
+                "DMR_GetImageRequestBufferData",
+                self._driver,
+                request,
+                ctypes.byref(bpp),
+                ctypes.byref(channels),
+                ctypes.byref(height),
+                ctypes.byref(width),
+                ctypes.byref(size),
+                ctypes.byref(fmt),
+                ctypes.byref(pointer),
+            )
+            if (
+                fmt.value != 1
+                or bpp.value != 1
+                or channels.value != 1
+                or width.value <= 0
+                or height.value <= 0
+                or size.value != width.value * height.value
+                or not pointer.value
+            ):
                 raise RuntimeError("Matrix Vision source returned an unsupported image format.")
             pixels = np.frombuffer(ctypes.string_at(pointer, size.value), dtype=np.uint8)
             image = np.repeat(pixels.reshape(height.value, width.value, 1), 3, axis=2)
@@ -227,8 +258,11 @@ class OpenCVSource:
         if self._capture is not None:
             raise RuntimeError("Video source is already open.")
         cv2 = _opencv()
-        cap = (cv2.VideoCapture(self.address) if self.backend is None
-               else cv2.VideoCapture(self.address, self.backend))
+        cap = (
+            cv2.VideoCapture(self.address)
+            if self.backend is None
+            else cv2.VideoCapture(self.address, self.backend)
+        )
         if not cap.isOpened():
             cap.release()
             raise RuntimeError(f"Could not open video source {self.address!r}.")
@@ -266,7 +300,9 @@ class OpenCVRecorder:
 
     def __init__(self, path: str | Path, *, fps: float, codec: str = "MJPG"):
         if fps <= 0 or len(codec) != 4:
-            raise ValueError("Video recording needs a positive frame rate and four-character codec.")
+            raise ValueError(
+                "Video recording needs a positive frame rate and four-character codec."
+            )
         self.path = Path(path)
         self.fps = float(fps)
         self.codec = codec
@@ -283,8 +319,12 @@ class OpenCVRecorder:
             if self.path.exists():
                 raise FileExistsError(self.path)
             cv2 = _opencv()
-            writer = cv2.VideoWriter(str(self.path), cv2.VideoWriter_fourcc(*self.codec),
-                                     self.fps, (image.shape[1], image.shape[0]))
+            writer = cv2.VideoWriter(
+                str(self.path),
+                cv2.VideoWriter_fourcc(*self.codec),
+                self.fps,
+                (image.shape[1], image.shape[0]),
+            )
             if not writer.isOpened():
                 writer.release()
                 raise RuntimeError(f"Could not create video recording {self.path}.")
@@ -356,4 +396,3 @@ class TiffRecorder:
 
     def close(self) -> None:
         self._closed = True
-

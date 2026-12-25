@@ -188,7 +188,9 @@ def test_the_mem_run_recovers_the_planted_lifetimes():
     short, long_ = tau < 2.3, tau > 2.3
     assert abs(tau[np.argmax(p * short)] - 1.1) <= step
     assert abs(tau[np.argmax(p * long_)] - 3.6) <= step
-    assert p[short].sum() / p.sum() == pytest.approx(0.6, abs=0.05)  # the planted amplitudes 0.6 / 0.4
+    assert p[short].sum() / p.sum() == pytest.approx(
+        0.6, abs=0.05
+    )  # the planted amplitudes 0.6 / 0.4
 
 
 def test_the_lcurve_sweeps_nu_around_the_setting_and_trades_fit_for_norm():

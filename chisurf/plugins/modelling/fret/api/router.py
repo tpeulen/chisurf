@@ -382,7 +382,10 @@ def run_pair_select(req: PairSelectRequest) -> dict[str, Any]:
         # 4. Run greedy selection
         # (the selector lives in olga_greedy; pair_selection never had it)
         selected_indices, decay = olga_greedy.select_informative_pairs(
-            effs_clean, rmsds_clean, err=5.0 if req.err is None else req.err, max_pairs=req.max_pairs
+            effs_clean,
+            rmsds_clean,
+            err=5.0 if req.err is None else req.err,
+            max_pairs=req.max_pairs,
         )
         selected_pair_names = [clean_pair_names[i] for i in selected_indices]
 

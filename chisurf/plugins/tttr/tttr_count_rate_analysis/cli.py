@@ -41,7 +41,8 @@ def window_check(tttr: Any, setup: dict[str, Any] | None):
     windows is checked for its gates only.
     """
     windows = {
-        str(k): v for k, v in ((setup or {}).get("windows") or {}).items()
+        str(k): v
+        for k, v in ((setup or {}).get("windows") or {}).items()
         if isinstance(v, (list, tuple)) and len(v) == 2 and None not in v
     }
     if not windows:
@@ -121,7 +122,12 @@ def calculate_count_rates(
             file_channels = channels
             if setup is not None and tttrlib.setup_micro_time_resolution(setup):
                 from chisurf.core.fluorescence.excitation import setup_in_data
-                file_channels = setup_channel_map(setup_in_data(setup, tttr), ungated_means_all=True, per_detector_without_windows=True)
+
+                file_channels = setup_channel_map(
+                    setup_in_data(setup, tttr),
+                    ungated_means_all=True,
+                    per_detector_without_windows=True,
+                )
             for channel_name, channel_info_list in file_channels.items():
                 channel_count_rates = []
                 channel_n_photons = []
@@ -313,7 +319,9 @@ def analyze(files, setup_file, setup_name, output, verbose):
     # Get channels from setup
     # one channel per window × detector; an ungated detector counts all its photons, a setup
     # without windows one channel per detector
-    channels = setup_channel_map(setup_data, ungated_means_all=True, per_detector_without_windows=True)
+    channels = setup_channel_map(
+        setup_data, ungated_means_all=True, per_detector_without_windows=True
+    )
 
     if verbose:
         click.echo(f"Using setup: {setup_name}")

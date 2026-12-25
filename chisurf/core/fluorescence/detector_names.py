@@ -21,7 +21,12 @@ import re
 from collections.abc import Iterable, Mapping
 
 #: The colours, in wavelength order: (letter, word).
-COLOURS: tuple[tuple[str, str], ...] = (("B", "blue"), ("G", "green"), ("Y", "yellow"), ("R", "red"))
+COLOURS: tuple[tuple[str, str], ...] = (
+    ("B", "blue"),
+    ("G", "green"),
+    ("Y", "yellow"),
+    ("R", "red"),
+)
 _ORDER = {letter: i for i, (letter, _w) in enumerate(COLOURS)}
 #: Separates the emission from the excitation colour.
 SEPARATOR = "|"
@@ -35,10 +40,7 @@ def name(emission: str, excitation: str) -> str:
 #: Every default name: an emission no bluer than its excitation, in wavelength order of the
 #: excitation, then the emission (B|B, G|B, Y|B, R|B, G|G, Y|G, R|G, Y|Y, R|Y, R|R).
 DEFAULT_NAMES: tuple[str, ...] = tuple(
-    name(em, ex)
-    for ex, _w in COLOURS
-    for em, _v in COLOURS
-    if _ORDER[em] >= _ORDER[ex]
+    name(em, ex) for ex, _w in COLOURS for em, _v in COLOURS if _ORDER[em] >= _ORDER[ex]
 )
 
 #: The names of a two-colour PIE / ALEX setup, in their usual order.
@@ -180,8 +182,11 @@ def guess_burst_columns(names: Iterable[str], extra_hints: Mapping | None = None
 
     names = [str(n) for n in names]
     older = {RANGE.sub(lambda m: f"| {m.group(1)}-{m.group(2)}", n): n for n in names}
-    found = (tttrlib.guess_burst_columns(list(older), extra_hints) if extra_hints
-             else tttrlib.guess_burst_columns(list(older)))
+    found = (
+        tttrlib.guess_burst_columns(list(older), extra_hints)
+        if extra_hints
+        else tttrlib.guess_burst_columns(list(older))
+    )
     return {role: older.get(column, column) for role, column in found.items()}
 
 

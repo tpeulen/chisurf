@@ -77,7 +77,9 @@ class SamplingDiagnosticsPlot(Plot):
 
         # The fit window's right-click menu offers a panel's own entries.
         self._extra_menu_actions = [(tr("Open in ndX"), self._open_in_ndx)]
-        self.rank_plot = native.Panel(self._render_rank, self._rank_series, self._extra_menu_actions)
+        self.rank_plot = native.Panel(
+            self._render_rank, self._rank_series, self._extra_menu_actions
+        )
         self.ess_plot = native.Panel(
             self._render_ess,
             lambda: native.trace_series(self.ess_traces),
@@ -335,9 +337,7 @@ class SamplingDiagnosticsPlot(Plot):
         """The rank tab's columns for the CSV: the stairs, or the heatmap's cells."""
         if self.rank_heat is not None:
             deviation = self.rank_heat[0]
-            return native.heatmap_cells(
-                deviation, (0.0, 1.0, *self.rank_y), ("rank", "chain")
-            )
+            return native.heatmap_cells(deviation, (0.0, 1.0, *self.rank_y), ("rank", "chain"))
         return native.trace_series(self.rank_traces)
 
     def _render_rank(self, size) -> None:

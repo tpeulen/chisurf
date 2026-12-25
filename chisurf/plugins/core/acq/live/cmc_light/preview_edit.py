@@ -77,6 +77,7 @@ def boundaries(durations):
 # --------------------------------------------------------------------------- #
 # Per-laser windows: each laser's on-windows edited on their own (they may overlap)
 
+
 def laser_windows(steps, n):
     """steps -> for each laser the merged (start, end) windows it is granted within a period."""
     out = [[] for _ in range(n)]

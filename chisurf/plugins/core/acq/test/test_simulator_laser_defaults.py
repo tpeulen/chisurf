@@ -59,7 +59,9 @@ def test_starting_a_run_switches_the_simulated_emission_on(tmp_path):
         assert not state.emission_blocked
         for head in state.heads:
             target = DEFAULT_LASER_TARGETS_UW[int(head.wavelength_nm or 0)]
-            power = laser_diode_power_fraction(head.intensity_pct, laser_diode_threshold(head)) * 1000.0
+            power = (
+                laser_diode_power_fraction(head.intensity_pct, laser_diode_threshold(head)) * 1000.0
+            )
             assert power == pytest.approx(target, rel=0.01), head.name
         m.stop()
         for _ in range(100):
@@ -108,9 +110,13 @@ def test_the_default_powers_show_the_calibrated_sample(tmp_path):
         state = rig.laser.state()
         for head in state.heads:
             drive = laser_diode_drive_for_power(
-                DEFAULT_LASER_TARGETS_UW[int(head.wavelength_nm or 0)], 1000.0,
-                laser_diode_threshold(head))
-            relative = laser_diode_power_fraction(drive, laser_diode_threshold(head)) / gains[head.output]
+                DEFAULT_LASER_TARGETS_UW[int(head.wavelength_nm or 0)],
+                1000.0,
+                laser_diode_threshold(head),
+            )
+            relative = (
+                laser_diode_power_fraction(drive, laser_diode_threshold(head)) / gains[head.output]
+            )
             assert relative == pytest.approx(1.0)
     finally:
         rig.close()

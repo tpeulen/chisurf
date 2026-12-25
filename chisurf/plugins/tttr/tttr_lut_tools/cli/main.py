@@ -105,37 +105,89 @@ def settings_cmd(luts, shifts, routine, out):
 @click.argument("files", nargs=-1, type=click.Path(exists=True, dir_okay=False), required=True)
 @click.option("-o", "--out", required=True, type=click.Path(), help="settings.tttr.json output.")
 @click.option("--routine", default=None, help="tttrlib reading routine (blank = auto).")
-@click.option("--period", default=0.0, type=float,
-              help="Laser period, ns (0 = header macro-time resolution; enter it for BH SPC).")
+@click.option(
+    "--period",
+    default=0.0,
+    type=float,
+    help="Laser period, ns (0 = header macro-time resolution; enter it for BH SPC).",
+)
 @click.option("--code-width", default=0.0, type=float, help="Code width, ns (0 = header).")
 @click.option("--range-start", default=None, type=int, help="First code of the usable range.")
-@click.option("--range-stop", default=None, type=int,
-              help="End of the range (default: the last counted code).")
-@click.option("--free-start", default=0.0, type=float,
-              help="ns at the range start with widths fitted code by code.")
-@click.option("--free-end", default=1.4, type=float,
-              help="ns at the TAC end with widths fitted code by code (a widening end).")
+@click.option(
+    "--range-stop",
+    default=None,
+    type=int,
+    help="End of the range (default: the last counted code).",
+)
+@click.option(
+    "--free-start",
+    default=0.0,
+    type=float,
+    help="ns at the range start with widths fitted code by code.",
+)
+@click.option(
+    "--free-end",
+    default=1.4,
+    type=float,
+    help="ns at the TAC end with widths fitted code by code (a widening end).",
+)
 @click.option("--inl-order", default=1, type=int, help="Order of the slow non-linearity (0..3).")
-@click.option("--lifetime", default=0.0, type=float,
-              help="The dye's known lifetime in ns (Rh110 in water: 4.0); 0 fits it.")
-@click.option("--width-window", default=128, type=int,
-              help="Half-width (codes) of the local mean of the widths; with a known lifetime "
-                   "2048 lets the LUT take slow waves of the widths.")
+@click.option(
+    "--lifetime",
+    default=0.0,
+    type=float,
+    help="The dye's known lifetime in ns (Rh110 in water: 4.0); 0 fits it.",
+)
+@click.option(
+    "--width-window",
+    default=128,
+    type=int,
+    help="Half-width (codes) of the local mean of the widths; with a known lifetime "
+    "2048 lets the LUT take slow waves of the widths.",
+)
 @click.option("--tail-delay", default=1.5, type=float, help="ns from the peak to the tail start.")
 @click.option("--split-repeats", default=0, type=int, help="Photon halvings for an error of τ.")
 @click.option("--noffset", default=0, type=int, help="Offset subtracted from corrected indices.")
-def reference_cmd(files, out, routine, period, code_width, range_start, range_stop, free_start,
-                  free_end, inl_order, lifetime, width_window, tail_delay, split_repeats, noffset):
+def reference_cmd(
+    files,
+    out,
+    routine,
+    period,
+    code_width,
+    range_start,
+    range_stop,
+    free_start,
+    free_end,
+    inl_order,
+    lifetime,
+    width_window,
+    tail_delay,
+    split_repeats,
+    noffset,
+):
     """LUTs of every channel from a reference-dye decay in FILES (no flat light)."""
     tables = reference.reference_tables_from_files(
-        list(files), routine=routine, period=period or None, code_width=code_width or None,
-        range_start=range_start, range_stop=range_stop, noffset=noffset, inl_order=inl_order,
-        tail_delay=tail_delay, split_repeats=split_repeats, free_start=free_start,
-        free_end=free_end, fixed_lifetime=lifetime or None,
-        width_window=width_window)
-    d = settings.build_settings_dict({ch: t["NTAC_fract"] for ch, t in tables.items()},
-                                     reading_routine=routine, used_channels=sorted(tables),
-                                     channel_dnl={ch: t["lintable"] for ch, t in tables.items()})
+        list(files),
+        routine=routine,
+        period=period or None,
+        code_width=code_width or None,
+        range_start=range_start,
+        range_stop=range_stop,
+        noffset=noffset,
+        inl_order=inl_order,
+        tail_delay=tail_delay,
+        split_repeats=split_repeats,
+        free_start=free_start,
+        free_end=free_end,
+        fixed_lifetime=lifetime or None,
+        width_window=width_window,
+    )
+    d = settings.build_settings_dict(
+        {ch: t["NTAC_fract"] for ch, t in tables.items()},
+        reading_routine=routine,
+        used_channels=sorted(tables),
+        channel_dnl={ch: t["lintable"] for ch, t in tables.items()},
+    )
     path = settings.save_settings(out, d)
     t = next(iter(tables.values()))
     split = t["lifetime_split_sd"]
@@ -144,8 +196,10 @@ def reference_cmd(files, out, routine, period, code_width, range_start, range_st
         f"τ {t['lifetime']:.4f} ns (order {t['inl_order']}"
         + (f" ± {split:.4f}" if split else "")
         + (f"; order 0: {order0:.4f} ns" if order0 is not None else "")
-        + "".join(f"; tail from {d:g} ns: {v:.4f}"
-                  for d, v in sorted(t["lifetime_by_tail_delay"].items())[1:])
+        + "".join(
+            f"; tail from {d:g} ns: {v:.4f}"
+            for d, v in sorted(t["lifetime_by_tail_delay"].items())[1:]
+        )
         + f"), range [{t['linear_start']}, {t['linear_stop']}) -> {path}"
     )
 

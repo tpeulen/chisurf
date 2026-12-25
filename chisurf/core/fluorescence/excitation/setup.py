@@ -59,7 +59,9 @@ GATE_CODES = frozenset({"gate_outside_range", "gate_misses_pulse", "gate_empty"}
 
 def _detectors(setup: Mapping | None) -> dict[str, dict]:
     s = dict((setup or {}).get("data", setup or {})) if isinstance(setup, Mapping) else {}
-    return {str(k): dict(v) for k, v in (s.get("detectors") or {}).items() if isinstance(v, Mapping)}
+    return {
+        str(k): dict(v) for k, v in (s.get("detectors") or {}).items() if isinstance(v, Mapping)
+    }
 
 
 #: Where a stored analysis keeps its windows record; the width is the term
@@ -89,14 +91,19 @@ def applied_windows(record: Mapping | None, detectors: Mapping | None, tttr: Any
     applied without their channel width (build the record with ``tttrlib.setup_micro_time_windows``
     from the setup the detectors came from)."""
     rec = as_micro_time_windows(record)
-    stray = sorted(str(n) for n, d in (detectors or {}).items()
-                   if isinstance(d, Mapping) and d.get("micro_time_ranges")
-                   and str(n) not in rec["gates"])
+    stray = sorted(
+        str(n)
+        for n, d in (detectors or {}).items()
+        if isinstance(d, Mapping) and d.get("micro_time_ranges") and str(n) not in rec["gates"]
+    )
     if stray:
         raise ValueError(
             f"detector gates of {', '.join(stray)} are not in the windows record: gates travel "
-            "with their channel width (tttrlib.micro_time_windows / setup_micro_time_windows)")
-    applied = micro_time_windows_setup(windows_in_data(rec, tttr), {"detectors": dict(detectors or {})})
+            "with their channel width (tttrlib.micro_time_windows / setup_micro_time_windows)"
+        )
+    applied = micro_time_windows_setup(
+        windows_in_data(rec, tttr), {"detectors": dict(detectors or {})}
+    )
     for detector in applied["detectors"].values():
         detector.setdefault("micro_time_ranges", [])
     return applied
@@ -118,8 +125,11 @@ def stored_micro_time_windows(settings: Mapping | None) -> dict:
     s = dict(settings or {})
     if s.get(STORED_WINDOWS_KEY) is not None:
         return as_micro_time_windows(s[STORED_WINDOWS_KEY])
-    return micro_time_windows(setup_windows({"windows": s.get("windows") or {}}),
-                              setup_gates({"detectors": s.get("detectors") or {}}), None)
+    return micro_time_windows(
+        setup_windows({"windows": s.get("windows") or {}}),
+        setup_gates({"detectors": s.get("detectors") or {}}),
+        None,
+    )
 
 
 def merge_gates(detectors: Mapping[str, Mapping], gates: Mapping[str, Sequence]) -> dict:
@@ -174,8 +184,12 @@ _MEMO: OrderedDict[tuple, Any] = OrderedDict()
 _MEMO_SIZE = 64
 
 
-def remembered_gate_check(path: str | pathlib.Path, setup: Mapping | None, tttr: Any = None,
-                          reading_routine: str | None = None):
+def remembered_gate_check(
+    path: str | pathlib.Path,
+    setup: Mapping | None,
+    tttr: Any = None,
+    reading_routine: str | None = None,
+):
     """:func:`gate_check` of the file at *path*, read only when it was not checked with these
     gates before (keyed on path, size, mtime, gates and channels); *tttr* is used when the caller
     has the file open."""
@@ -185,10 +199,22 @@ def remembered_gate_check(path: str | pathlib.Path, setup: Mapping | None, tttr:
     path = pathlib.Path(path)
     try:
         st = path.stat()
-        key = (str(path), st.st_size, st.st_mtime_ns, json.dumps(
-            {"detectors": {k: [v.get("micro_time_ranges"), v.get("chs")]
-                           for k, v in s["detectors"].items()}, "reading": s["tttr_reading"]},
-            default=str, sort_keys=True))
+        key = (
+            str(path),
+            st.st_size,
+            st.st_mtime_ns,
+            json.dumps(
+                {
+                    "detectors": {
+                        k: [v.get("micro_time_ranges"), v.get("chs")]
+                        for k, v in s["detectors"].items()
+                    },
+                    "reading": s["tttr_reading"],
+                },
+                default=str,
+                sort_keys=True,
+            ),
+        )
     except OSError:
         key = None
     if key is not None and key in _MEMO:

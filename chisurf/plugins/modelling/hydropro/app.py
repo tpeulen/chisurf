@@ -67,9 +67,7 @@ def build_spec(extra: dict | None = None) -> dict:
             if section.get("type") == "value" and section.get("kind") in ("int", "float"):
                 section["style"] = "spin"
                 if section["kind"] == "float" and not section.get("step"):
-                    section["step"] = (
-                        1.0  # a float field without a step steps by 1
-                    )
+                    section["step"] = 1.0  # a float field without a step steps by 1
             if section.get("type") == "value" and section.get("kind") == "str":
                 section["elide"] = "start"
         if panel["title"] == "Executable & input":
@@ -359,12 +357,16 @@ class HydroProApp(ImApp):
     def draw_output(self, box: Any) -> None:
         draw_sections(self.output_sections, self.model, self.form, titles=False)
 
-    def _draw_workspace_structures(self, section: dict, model: Any, state: FormState, width: float) -> None:
+    def _draw_workspace_structures(
+        self, section: dict, model: Any, state: FormState, width: float
+    ) -> None:
         """The structures of the workspace (structure kind); a pick replaces the list."""
         if getattr(self, "structures_input", None) is None:
             from chisurf.plugins.curve_input import CurveInput
 
-            self.structures_input = CurveInput("hydropro", self, name="structures", title="", height=72.0)
+            self.structures_input = CurveInput(
+                "hydropro", self, name="structures", title="", height=72.0
+            )
         self.structures_input.draw(state.rects, on_used=self._used)
 
     def _draw_log(self, section: dict, model: Any, state: FormState, width: float) -> None:
@@ -415,4 +417,3 @@ def receive_structures(app, payload: dict) -> bool:
         raise ValueError("no structure picked")
     app.model.files_chosen(paths)
     return True
-

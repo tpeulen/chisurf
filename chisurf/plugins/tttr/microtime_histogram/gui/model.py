@@ -357,7 +357,8 @@ class HistogramModel:
             }
         else:
             bursts = {
-                str(container_of(str(path)).resolve()): read_burst_ranges(path) for path in self.selected_bursts()
+                str(container_of(str(path)).resolve()): read_burst_ranges(path)
+                for path in self.selected_bursts()
             }
         counts = {}
         histograms = {}
@@ -397,11 +398,15 @@ class HistogramModel:
                 if key not in bursts:
                     # External source streams can be beside the analysis container rather
                     # than inside it. Never match a repeated basename across folders.
-                    matches = [name for name in bursts if self.base_name(name) == self.base_name(path)]
+                    matches = [
+                        name for name in bursts if self.base_name(name) == self.base_name(path)
+                    ]
                     local = [name for name in matches if Path(name).parent == path.resolve().parent]
                     matches = local or matches
                     if len(matches) > 1:
-                        raise ValueError(f"Ambiguous burst source for {path}; select its exact container.")
+                        raise ValueError(
+                            f"Ambiguous burst source for {path}; select its exact container."
+                        )
                     key = matches[0] if matches else None
                 if key is None or not bursts[key]:
                     continue

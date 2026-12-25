@@ -72,18 +72,28 @@ class VideoPanel:
 
     def discover(self):
         """List OS-reported video devices without opening any of them."""
+
         def work():
             try:
                 if sys.platform == "win32":
-                    command = ["powershell", "-NoProfile", "-Command",
-                               "Get-PnpDevice -PresentOnly | Where-Object { $_.Class -in "
-                               "@('Camera','Image','FrameGrabber') } | Select-Object -ExpandProperty FriendlyName"]
-                    result = subprocess.run(command, capture_output=True, text=True, timeout=10,
-                                            check=True).stdout.strip()
+                    command = [
+                        "powershell",
+                        "-NoProfile",
+                        "-Command",
+                        "Get-PnpDevice -PresentOnly | Where-Object { $_.Class -in "
+                        "@('Camera','Image','FrameGrabber') } | Select-Object -ExpandProperty FriendlyName",
+                    ]
+                    result = subprocess.run(
+                        command, capture_output=True, text=True, timeout=10, check=True
+                    ).stdout.strip()
                 elif sys.platform == "darwin":
-                    result = subprocess.run(["system_profiler", "SPCameraDataType"],
-                                            capture_output=True, text=True, timeout=10,
-                                            check=True).stdout.strip()
+                    result = subprocess.run(
+                        ["system_profiler", "SPCameraDataType"],
+                        capture_output=True,
+                        text=True,
+                        timeout=10,
+                        check=True,
+                    ).stdout.strip()
                 else:
                     result = ", ".join(str(p) for p in sorted(Path("/dev").glob("video*")))
                 self.discovered = result or "No camera devices reported by the operating system."
@@ -151,14 +161,14 @@ class VideoPanel:
                             # that cannot continue (an old tttrlib wheel, a full
                             # disk) must not kill the capture it interrupts
                             self._end_recording()
-                            self.status = (f"Video recording failed ({exc}); "
-                                           "the preview stays on.")
+                            self.status = f"Video recording failed ({exc}); the preview stays on."
                         else:
                             if emitted:
                                 current_photon_path = self.photon_context()
                                 if current_photon_path != self._photon_path:
-                                    self._csv.writerow((f"photon_run_at_frame_{self._count}",
-                                                        current_photon_path))
+                                    self._csv.writerow(
+                                        (f"photon_run_at_frame_{self._count}", current_photon_path)
+                                    )
                                     self._photon_path = current_photon_path
                                 for timestamp in emitted:
                                     self._csv.writerow((self._count, f"{timestamp:.9f}"))
@@ -205,9 +215,11 @@ class VideoPanel:
                 if sidecar.exists():
                     raise FileExistsError(sidecar)
                 if path.suffix.lower() not in TIFF_SUFFIXES and not opencv_available():
-                    raise RuntimeError("video files need the optional OpenCV "
-                                       "package; a name ending in .tif records "
-                                       "every frame without it")
+                    raise RuntimeError(
+                        "video files need the optional OpenCV "
+                        "package; a name ending in .tif records "
+                        "every frame without it"
+                    )
                 recorder = recorder_for(path, float(self.fps))
             except Exception as exc:
                 self.status = f"Video recording: {exc}"
@@ -247,8 +259,11 @@ class VideoPanel:
                 self._recorder = self._timestamps = self._csv = None
 
     def stop_recording(self):
-        if self._recorder is not None and (self._finalizer is None or not self._finalizer.is_alive()):
+        if self._recorder is not None and (
+            self._finalizer is None or not self._finalizer.is_alive()
+        ):
             self.status = "Stopping video recording…"
+
             def finish():
                 with self._lock:
                     try:

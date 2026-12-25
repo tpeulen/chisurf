@@ -54,7 +54,11 @@ def flat_values(results: dict, names) -> dict[str, float]:
                 for key, v in value.items():
                     if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v):
                         out[f"{analysis}/{label}.{key}"] = float(v)
-            elif isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+            elif (
+                isinstance(value, (int, float))
+                and not isinstance(value, bool)
+                and math.isfinite(value)
+            ):
                 out[f"{analysis}/{label}"] = float(value)
     return out
 
@@ -88,7 +92,11 @@ def load_reference_dyes() -> list[dict]:
     the file's order, each with its spectrum, lifetime and their sources."""
     from chisurf.plugins.core.acq.live.file_cache import read_json
 
-    return [d for d in (read_json(HERE / REFERENCE_DYES_FILE, {}) or {}).get("dyes") or [] if d.get("name")]
+    return [
+        d
+        for d in (read_json(HERE / REFERENCE_DYES_FILE, {}) or {}).get("dyes") or []
+        if d.get("name")
+    ]
 
 
 def _dye_entry(name: str) -> dict:
@@ -102,8 +110,14 @@ def _dye_entry(name: str) -> dict:
         entry = dyes.get_dye(name) or {}
     except dyes.ReferenceSourceUnavailable:
         key = dyes._normalized(name)
-        entry = next((e for e in dyes._entries_from_package()
-                      if key in {dyes._normalized(n) for n in [e["name"], *(e.get("aliases") or [])]}), {})
+        entry = next(
+            (
+                e
+                for e in dyes._entries_from_package()
+                if key in {dyes._normalized(n) for n in [e["name"], *(e.get("aliases") or [])]}
+            ),
+            {},
+        )
     own = next((d for d in load_reference_dyes() if d["name"] == name), {})
     return {**entry, **{k: v for k, v in own.items() if v is not None}}
 
@@ -126,7 +140,11 @@ def _cie_xyz(nm):
         sigma = np.where(x < mu, s1, s2)
         return np.exp(-0.5 * ((x - mu) / sigma) ** 2)
 
-    x = 1.056 * g(nm, 599.8, 37.9, 31.0) + 0.362 * g(nm, 442.0, 16.0, 26.7) - 0.065 * g(nm, 501.1, 20.4, 26.2)
+    x = (
+        1.056 * g(nm, 599.8, 37.9, 31.0)
+        + 0.362 * g(nm, 442.0, 16.0, 26.7)
+        - 0.065 * g(nm, 501.1, 20.4, 26.2)
+    )
     y = 0.821 * g(nm, 568.8, 46.9, 40.5) + 0.286 * g(nm, 530.9, 16.3, 31.1)
     z = 1.217 * g(nm, 437.0, 11.8, 36.0) + 0.681 * g(nm, 459.0, 26.0, 13.8)
     return x, y, z
@@ -143,8 +161,9 @@ def wavelength_rgb(nm: float | None, fwhm_nm: float = 40.0) -> tuple[float, floa
     lam = np.arange(380.0, 781.0, 1.0)
     band = np.exp(-0.5 * ((lam - float(nm)) / (float(fwhm_nm) / 2.3548)) ** 2)
     X, Y, Z = (float(np.sum(band * c)) for c in _cie_xyz(lam))
-    rgb = np.array([[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415],
-                    [0.0557, -0.2040, 1.0570]]) @ np.array([X, Y, Z])
+    rgb = np.array(
+        [[3.2406, -1.5372, -0.4986], [-0.9689, 1.8758, 0.0415], [0.0557, -0.2040, 1.0570]]
+    ) @ np.array([X, Y, Z])
     rgb = np.clip(rgb, 0.0, None)
     rgb = rgb / rgb.max() if rgb.max() > 0 else rgb
     srgb = np.where(rgb <= 0.0031308, 12.92 * rgb, 1.055 * rgb ** (1 / 2.4) - 0.055)
@@ -188,11 +207,17 @@ class CalibrationMixin:
         rows = []
         for s in self.calibration_steps():
             r = results.get(s["id"]) or {}
-            rows.append({"id": s["id"], "step": tr(s.get("title", s["id"])),
-                         "result": ("✗ " + "; ".join(r["failures"])) if r.get("failures")
-                         else r.get("summary", "—"),
-                         "when": (r.get("time") or "")[:16].replace("T", " "),
-                         "selected": s["id"] == (self._selected_step() or {}).get("id")})
+            rows.append(
+                {
+                    "id": s["id"],
+                    "step": tr(s.get("title", s["id"])),
+                    "result": ("✗ " + "; ".join(r["failures"]))
+                    if r.get("failures")
+                    else r.get("summary", "—"),
+                    "when": (r.get("time") or "")[:16].replace("T", " "),
+                    "selected": s["id"] == (self._selected_step() or {}).get("id"),
+                }
+            )
         return rows
 
     def select_calibration_step(self, row: dict) -> None:
@@ -206,14 +231,19 @@ class CalibrationMixin:
     # -- the reference dye: the user's pick from the step's list ---------------------------------
     def reference_dye(self, step: dict) -> str:
         """The dye of a step with ``dyes``: the user's last pick, else the step's default."""
-        chosen = (self.calibration_results().get("_dye_choice") or {}).get(step.get("dye_of") or step["id"])
+        chosen = (self.calibration_results().get("_dye_choice") or {}).get(
+            step.get("dye_of") or step["id"]
+        )
         dyes = step_dyes(step)
         return chosen if chosen in dyes else (step.get("dye") or (dyes[0] if dyes else ""))
 
     def set_reference_dye(self, step_id: str, name: str) -> None:
         """Remember the pick (the calibration file); an open reference takes it at once."""
         everything = copy.deepcopy(self.calibration_results())
-        owner = next((s.get("dye_of") or s["id"] for s in self.routine_steps() if s["id"] == step_id), step_id)
+        owner = next(
+            (s.get("dye_of") or s["id"] for s in self.routine_steps() if s["id"] == step_id),
+            step_id,
+        )
         everything.setdefault("_dye_choice", {})[owner] = name
         path = self._calibration_path()
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -236,13 +266,15 @@ class CalibrationMixin:
 
         name = self.reference_dye(step)
         entry = _dye_entry(name)
-        short = name.split(" (", 1)[0]   # "ATTO 655 (COOH)" -> "ATTO 655"
+        short = name.split(" (", 1)[0]  # "ATTO 655 (COOH)" -> "ATTO 655"
         out = copy.deepcopy(step)
         out["dye_name"] = name
         out["title"] = f"{tr(step.get('title', step['id']))} ({short})"
         out["sample"] = tr("{dye} in water, about 1 nM").format(dye=name)
         if out.get("prepare"):
-            out["prepare"][0] = tr("Dilute the {dye} stock in water to about 1 nM.").format(dye=name)
+            out["prepare"][0] = tr("Dilute the {dye} stock in water to about 1 nM.").format(
+                dye=name
+            )
         spec = dict(out.get("spec") or {})
         tau = entry.get("tau_ns")
         tol = float(step.get("lifetime_tolerance", 0.1))
@@ -250,8 +282,12 @@ class CalibrationMixin:
         if tau:
             spec["tail_lifetime/*.tau_ns"] = [round(tau * (1 - tol), 3), round(tau * (1 + tol), 3)]
         out["spec"] = spec
-        out["dye_info"] = {"tau_ns": tau, "d25_um2_s": entry.get("d25_um2_s"),
-                           "abs_nm": entry.get("abs_nm"), "em_nm": entry.get("em_nm")}
+        out["dye_info"] = {
+            "tau_ns": tau,
+            "d25_um2_s": entry.get("d25_um2_s"),
+            "abs_nm": entry.get("abs_nm"),
+            "em_nm": entry.get("em_nm"),
+        }
         return out
 
     def reference_state(self, step: dict) -> tuple[str, str]:
@@ -266,17 +302,22 @@ class CalibrationMixin:
             tol = float(step.get("power_tolerance", 0.1))
             if then and now is not None and abs(now - then) > tol * then:
                 return "due", tr("Measured at {then:.3g} µW; the power is now {now:.3g} µW").format(
-                    then=then, now=now)
+                    then=then, now=now
+                )
         if step.get("dyes") and r.get("dye") and r["dye"] != self.reference_dye(step):
-            return "due", tr("Measured with {old}; now {new}").format(old=r["dye"],
-                                                                     new=self.reference_dye(step))
+            return "due", tr("Measured with {old}; now {new}").format(
+                old=r["dye"], new=self.reference_dye(step)
+            )
         try:
-            age_h = (datetime.datetime.now()
-                     - datetime.datetime.fromisoformat(r["time"])).total_seconds() / 3600.0
+            age_h = (
+                datetime.datetime.now() - datetime.datetime.fromisoformat(r["time"])
+            ).total_seconds() / 3600.0
         except (KeyError, ValueError):
             age_h = float("inf")
         if age_h > float(step.get("max_age_h", 24)):
-            return "due", tr("Measured {when}; due again").format(when=r.get("time", "")[:16].replace("T", " "))
+            return "due", tr("Measured {when}; due again").format(
+                when=r.get("time", "")[:16].replace("T", " ")
+            )
         if r.get("failures"):
             return "fail", "; ".join(r["failures"])
         return "ok", r.get("summary", "")
@@ -284,7 +325,8 @@ class CalibrationMixin:
     @property
     def references_required(self) -> bool:
         return bool(getattr(self.ui, "requires_references", False)) and (
-            getattr(self, "source_kind", "") == "device" or self.references_for_simulator)
+            getattr(self, "source_kind", "") == "device" or self.references_for_simulator
+        )
 
     @property
     def references_ok(self) -> bool:
@@ -295,8 +337,12 @@ class CalibrationMixin:
         return not getattr(self.ui, "requires_references", False) or not self.routine_steps()
 
     def references_block_start(self) -> bool:
-        return (self.references_required and not self.references_ok and not self.references_override
-                and getattr(self, "_calibrating", None) is None)
+        return (
+            self.references_required
+            and not self.references_ok
+            and not self.references_override
+            and getattr(self, "_calibrating", None) is None
+        )
 
     def reference_verdict(self) -> tuple[str, str]:
         """(``ok``|``fail``|``due``, the line above the buttons)."""
@@ -304,7 +350,8 @@ class CalibrationMixin:
         failed = [(s, why) for s, st, why in states if st == "fail"]
         if failed:
             return "fail", tr("Needs maintenance — call service: {what}").format(
-                what=", ".join(tr(s.get("title", s["id"])) for s, _ in failed))
+                what=", ".join(tr(s.get("title", s["id"])) for s, _ in failed)
+            )
         due = [s for s, st, _ in states if st == "due"]
         if due:
             return "due", tr("Measure the references first")
@@ -315,20 +362,28 @@ class CalibrationMixin:
         step = next((s for s in self.routine_steps() if s["id"] == step_id), None)
         if step is None or self.running:
             return False
-        if getattr(self, "operator_missing", False):   # Standard: who measures, first
+        if getattr(self, "operator_missing", False):  # Standard: who measures, first
             self.status_text = tr("Operator needed")
             self.status_detail = self.operator_block_text()
             return False
-        self.ref_flow = {"step": self.dye_step(step), "phase": "prepare", "ok": False, "message": "",
-                         "watch": None}
+        self.ref_flow = {
+            "step": self.dye_step(step),
+            "phase": "prepare",
+            "ok": False,
+            "message": "",
+            "watch": None,
+        }
         return True
 
     # -- the room temperature (a CMC probe, when the hardware gives one) ------------------------
     def room_temperature(self) -> float | None:
         """The room temperature (degC) from whatever connected hardware reports one -- the laser
         or shutter unit's ``room_temperature()`` (the CMC room probe); None without a probe."""
-        for unit in (getattr(self, "laser", None), getattr(self, "shutters", None),
-                     getattr(self, "device", None)):
+        for unit in (
+            getattr(self, "laser", None),
+            getattr(self, "shutters", None),
+            getattr(self, "device", None),
+        ):
             read = getattr(unit, "room_temperature", None)
             if callable(read):
                 try:
@@ -343,7 +398,11 @@ class CalibrationMixin:
     def reference_head(self, step: dict):
         """The laser of a dye step's colour: green the shortest wavelength head, red the
         longest; None without a laser or wavelengths."""
-        heads = [h for h in getattr(self, "_power_heads", None) or [] if getattr(h, "wavelength_nm", None)]
+        heads = [
+            h
+            for h in getattr(self, "_power_heads", None) or []
+            if getattr(h, "wavelength_nm", None)
+        ]
         if not heads:
             return None
         heads.sort(key=lambda h: float(h.wavelength_nm))
@@ -357,9 +416,13 @@ class CalibrationMixin:
             return None
         laser = getattr(self, "laser", None)
         if laser is not None and getattr(laser, "heads_stopped", False):
-            return None   # the user's laser off (the sync runs on): no power to read
+            return None  # the user's laser off (the sync runs on): no power to read
         try:
-            raw = float(self.shutters.get_parameter("diode_raw", -1)) if self.shutters is not None else -1.0
+            raw = (
+                float(self.shutters.get_parameter("diode_raw", -1))
+                if self.shutters is not None
+                else -1.0
+            )
             if raw < 0 and hasattr(self.laser, "get_parameter"):
                 raw = float(self.laser.get_parameter("diode_raw", -1))
             if raw < 0:
@@ -377,19 +440,25 @@ class CalibrationMixin:
         head = self.reference_head(step)
         where = self._power_label(head) if head is not None else tr("its laser")
         now = self.reference_power_now(step)
-        if target == "current":   # the user's own power: whatever is set, kept with the result
+        if target == "current":  # the user's own power: whatever is set, kept with the result
             if now is None:
-                return "grey", tr("At your power on {head}: no calibrated reading -- set the power "
-                                  "you measure with; it is not known here.").format(head=where)
-            return "green", tr("At your power on {head}: now {now:.3g} µW (kept with the result)").format(
-                head=where, now=now)
+                return "grey", tr(
+                    "At your power on {head}: no calibrated reading -- set the power "
+                    "you measure with; it is not known here."
+                ).format(head=where)
+            return "green", tr(
+                "At your power on {head}: now {now:.3g} µW (kept with the result)"
+            ).format(head=where, now=now)
         if now is None:
-            return "grey", tr("Standard power {target:g} µW on {head}: no calibrated reading -- "
-                              "brightness will not compare across days.").format(target=target, head=where)
+            return "grey", tr(
+                "Standard power {target:g} µW on {head}: no calibrated reading -- "
+                "brightness will not compare across days."
+            ).format(target=target, head=where)
         tol = float(step.get("power_tolerance", 0.1))
         ok = abs(now - target) <= tol * target
-        return ("green" if ok else "red"), tr("Standard power {target:g} µW on {head}: now {now:.3g} µW").format(
-            target=target, head=where, now=now)
+        return ("green" if ok else "red"), tr(
+            "Standard power {target:g} µW on {head}: now {now:.3g} µW"
+        ).format(target=target, head=where, now=now)
 
     def set_reference_power(self, step: dict) -> bool:
         """Ask the power calibration for the step's standard power on its laser."""
@@ -408,16 +477,26 @@ class CalibrationMixin:
         step = flow["step"]
         self.calibration_step = step["id"]
         if not self.calibration_measure():
-            flow.update(phase="result", ok=False,
-                        message=self.status_detail or tr("The measurement could not start."))
+            flow.update(
+                phase="result",
+                ok=False,
+                message=self.status_detail or tr("The measurement could not start."),
+            )
             return False
         info = self.session.source.info
         colour = str(getattr(self.session.experiment, "donor", "") or "G").split("|", 1)[0] or "G"
         watch_power = self.reference_power_now(step)
-        flow.update(phase="running", watch=ReferenceWatch(
-            step, float(info.micro_res_s) * 1e9, colour, setup=self.session.experiment.setup,
-            reference=self.irf_reference() if step.get("analysis") == "irf" else None,
-            background_khz=self.buffer_background_khz(step.get("colour"))))
+        flow.update(
+            phase="running",
+            watch=ReferenceWatch(
+                step,
+                float(info.micro_res_s) * 1e9,
+                colour,
+                setup=self.session.experiment.setup,
+                reference=self.irf_reference() if step.get("analysis") == "irf" else None,
+                background_khz=self.buffer_background_khz(step.get("colour")),
+            ),
+        )
         flow["watch"].power_uw = watch_power
         return True
 
@@ -429,8 +508,14 @@ class CalibrationMixin:
         if step is None or self.reference_state(step)[0] != "ok":
             return 0.0
         rows = (self.calibration_results().get(step["id"]) or {}).get("results") or {}
-        return sum(float(r.get("rate_hz", 0.0)) for k, r in rows.items()
-                   if isinstance(r, dict) and (not colour or str(k).startswith(colour))) / 1e3
+        return (
+            sum(
+                float(r.get("rate_hz", 0.0))
+                for k, r in rows.items()
+                if isinstance(r, dict) and (not colour or str(k).startswith(colour))
+            )
+            / 1e3
+        )
 
     def irf_reference(self) -> dict | None:
         """The reference IRFs (label -> shape) new IRFs are compared with: the first IRF that
@@ -442,21 +527,42 @@ class CalibrationMixin:
         watch = (self.ref_flow or {}).get("watch")
         if watch is None:
             return []
-        rows = [{"irf": k, "fwhm": f"{r['fwhm_ns']:.3f}", "fw10": f"{r['fw10_ns']:.2f}",
-                 "side": f"{100 * r['side_peak']:.1f}",
-                 "shift": "—" if r["shift_ns"] is None else f"{r['shift_ns']:+.3f}",
-                 "shape": "—" if r["shape_dev"] is None else f"{100 * r['shape_dev']:.0f}",
-                 "peak": f"{r['peak_counts']:,.0f}", "offset": f"{r['offset_per_bin']:.1f}"}
-                for k, r in watch.irfs.items()]
-        rows += [{"irf": f"{name}: no IRF", "fwhm": "—", "fw10": "—", "side": "—", "shift": "—",
-                  "shape": "—", "peak": "0", "offset": "—"} for name in watch.irf_missing]
+        rows = [
+            {
+                "irf": k,
+                "fwhm": f"{r['fwhm_ns']:.3f}",
+                "fw10": f"{r['fw10_ns']:.2f}",
+                "side": f"{100 * r['side_peak']:.1f}",
+                "shift": "—" if r["shift_ns"] is None else f"{r['shift_ns']:+.3f}",
+                "shape": "—" if r["shape_dev"] is None else f"{100 * r['shape_dev']:.0f}",
+                "peak": f"{r['peak_counts']:,.0f}",
+                "offset": f"{r['offset_per_bin']:.1f}",
+            }
+            for k, r in watch.irfs.items()
+        ]
+        rows += [
+            {
+                "irf": f"{name}: no IRF",
+                "fwhm": "—",
+                "fw10": "—",
+                "side": "—",
+                "shift": "—",
+                "shape": "—",
+                "peak": "0",
+                "offset": "—",
+            }
+            for name in watch.irf_missing
+        ]
         return rows
 
     def ref_flow_cancel(self) -> None:
         """Stop (a running reference: nothing stored) or close."""
         flow = self.ref_flow
         if flow and flow["phase"] == "running":
-            flow["watch"].state, flow["watch"].message = "abort", tr("Stopped -- nothing was stored.")
+            flow["watch"].state, flow["watch"].message = (
+                "abort",
+                tr("Stopped -- nothing was stored."),
+            )
             self.stop()
             return
         self.ref_flow = None
@@ -479,10 +585,17 @@ class CalibrationMixin:
     def override_references(self) -> None:
         """Measure without today's references: allowed, and written down."""
         self.references_override = True
-        self._append_history({"time": datetime.datetime.now().isoformat(timespec="seconds"),
-                              "override": True, "verdict": self.reference_verdict()[1]})
+        self._append_history(
+            {
+                "time": datetime.datetime.now().isoformat(timespec="seconds"),
+                "override": True,
+                "verdict": self.reference_verdict()[1],
+            }
+        )
         self.status_text = tr("References overridden")
-        self.status_detail = tr("Measurements are allowed without in-spec references; noted in the log.")
+        self.status_detail = tr(
+            "Measurements are allowed without in-spec references; noted in the log."
+        )
 
     def _append_history(self, entry: dict) -> None:
         path = self._calibration_path().with_name(HISTORY_FILE)
@@ -514,9 +627,9 @@ class CalibrationMixin:
                     self.apply_laser_program()
                 if not self._emission_on:
                     self.laser_emission_on()
-            else:   # uncorrelated light, dark counts: no laser
+            else:  # uncorrelated light, dark counts: no laser
                 self.laser_off()
-        self._calibrating = step   # before Start: it lets the reference run past the gate
+        self._calibrating = step  # before Start: it lets the reference run past the gate
         self._run_temp_start = self.room_temperature()
         started = self.start()
         # the Run panel keeps the user's own name, Stop after and duration
@@ -536,19 +649,27 @@ class CalibrationMixin:
             self._reference_look(session)
             return
         self._calibrating = None
-        flow = self.ref_flow if (self.ref_flow or {}).get("step", {}).get("id") == step["id"] else None
+        flow = (
+            self.ref_flow if (self.ref_flow or {}).get("step", {}).get("id") == step["id"] else None
+        )
         watch = (flow or {}).get("watch")
         if watch is not None and watch.state == "running":
-            if watch.until.get("done"):   # ended by its time limit, the quality not reached
+            if watch.until.get("done"):  # ended by its time limit, the quality not reached
                 watch.expire()
-            else:                         # a fixed-time reference (buffer): complete
+            else:  # a fixed-time reference (buffer): complete
                 watch.state, watch.progress = "done", 1.0
         if watch is not None and watch.state in ("abort", "timeout"):
             # the sample (or the quality) was not right: nothing stored, the user is told why
-            self._append_history({"time": datetime.datetime.now().isoformat(timespec="seconds"),
-                                  "step": step["id"], "stopped": watch.state,
-                                  "message": watch.message, "metrics": watch.metrics,
-                                  "recording": str(self.saved_path or "")})
+            self._append_history(
+                {
+                    "time": datetime.datetime.now().isoformat(timespec="seconds"),
+                    "step": step["id"],
+                    "stopped": watch.state,
+                    "message": watch.message,
+                    "metrics": watch.metrics,
+                    "recording": str(self.saved_path or ""),
+                }
+            )
             flow.update(phase="result", ok=False, message=watch.message, kind=watch.state)
             self.status_text, self.status_detail = tr("Reference not finished"), watch.message
             return
@@ -561,22 +682,33 @@ class CalibrationMixin:
             "channel_decays": {c: h.copy() for c, h in session._channel_decays.items()},
             "elapsed_s": float(snap.get("received_elapsed_s") or snap.get("elapsed_s") or 0.0),
             "micro_res_ns": float(info.micro_res_s) * 1e9,
-            "setup": exp.setup, "donor": exp.donor, "acceptor": exp.acceptor,
+            "setup": exp.setup,
+            "donor": exp.donor,
+            "acceptor": exp.acceptor,
             "reference": self.irf_reference(),
         }
         names = step.get("analyses") or step.get("analysis", "")
         results, summary = run_analyses(names, run, step.get("params"))
         failures = check_spec(results, step.get("spec"))
-        if isinstance(names, str):   # one analysis: its results as they always were
+        if isinstance(names, str):  # one analysis: its results as they always were
             results = results.get(names, {})
-        record = {"time": datetime.datetime.now().isoformat(timespec="seconds"),
-                  "sample": step.get("sample", ""), "analysis": names,
-                  "params": step.get("params") or {}, "summary": summary, "results": results,
-                  "spec": step.get("spec") or {}, "failures": failures,
-                  "dye": step.get("dye_name"),
-                  "room_temp_c": _mean_temp(getattr(self, "_run_temp_start", None), self.room_temperature()),
-                  "live": dict(watch.metrics) if watch is not None else {},
-                  "recording": str(self.saved_path or ""), "duration_s": run["elapsed_s"]}
+        record = {
+            "time": datetime.datetime.now().isoformat(timespec="seconds"),
+            "sample": step.get("sample", ""),
+            "analysis": names,
+            "params": step.get("params") or {},
+            "summary": summary,
+            "results": results,
+            "spec": step.get("spec") or {},
+            "failures": failures,
+            "dye": step.get("dye_name"),
+            "room_temp_c": _mean_temp(
+                getattr(self, "_run_temp_start", None), self.room_temperature()
+            ),
+            "live": dict(watch.metrics) if watch is not None else {},
+            "recording": str(self.saved_path or ""),
+            "duration_s": run["elapsed_s"],
+        }
         everything = copy.deepcopy(self.calibration_results())
         everything[step["id"]] = record
         if step.get("analysis") == "irf" and not failures and "_irf_reference" not in everything:
@@ -586,15 +718,27 @@ class CalibrationMixin:
         path.write_text(json.dumps(everything, indent=1), encoding="utf-8")
         _forget(path)
         # every run, routine or maintenance, with all its numbers: the process control's data
-        self._append_history({"step": step["id"], "values": flat_values(results, names),
-                              **{k: v for k, v in record.items() if k != "results"}})
+        self._append_history(
+            {
+                "step": step["id"],
+                "values": flat_values(results, names),
+                **{k: v for k, v in record.items() if k != "results"},
+            }
+        )
         title = tr(step.get("title", step["id"]))
         if flow is not None:
             live = (watch.metrics if watch is not None else {}) or {}
-            extra = (f" · N {live['fcs_n']:.2g}, τD {live['fcs_tau_d_ms']:.3g} ms"
-                     if live.get("fcs_n") and live.get("fcs_tau_d_ms") else "")
-            flow.update(phase="result", ok=not failures, kind="spec",
-                        message=("; ".join(failures) if failures else summary + extra))
+            extra = (
+                f" · N {live['fcs_n']:.2g}, τD {live['fcs_tau_d_ms']:.3g} ms"
+                if live.get("fcs_n") and live.get("fcs_tau_d_ms")
+                else ""
+            )
+            flow.update(
+                phase="result",
+                ok=not failures,
+                kind="spec",
+                message=("; ".join(failures) if failures else summary + extra),
+            )
         if failures:
             self.status_text = tr("Out of spec: {step} -- call service").format(step=title)
             self.status_detail = "; ".join(failures)
@@ -609,13 +753,23 @@ def draw_calibration_dock(app, model, width: float) -> None:
     from emtk.widgets.data_table import TableBinding, draw_table
 
     state = app.form
-    spec = {"type": "custom", "key": "data_table", "options": {
-        "source": "calibration_rows", "fit_rows": True, "selection_note": False,
-        "activated_call": "select_calibration_step", "selected_call": "select_calibration_step",
-        "highlight_attr": "selected",
-        "columns": [{"key": "step", "title": "Step", "width": 200},
-                    {"key": "result", "title": "Result", "width": 320},
-                    {"key": "when", "title": "Measured", "width": 120}]}}
+    spec = {
+        "type": "custom",
+        "key": "data_table",
+        "options": {
+            "source": "calibration_rows",
+            "fit_rows": True,
+            "selection_note": False,
+            "activated_call": "select_calibration_step",
+            "selected_call": "select_calibration_step",
+            "highlight_attr": "selected",
+            "columns": [
+                {"key": "step", "title": "Step", "width": 200},
+                {"key": "result", "title": "Result", "width": 320},
+                {"key": "when", "title": "Measured", "width": 120},
+            ],
+        },
+    }
     binding = state.tables.get("calibration_rows")
     if binding is None:
         binding = state.tables["calibration_rows"] = TableBinding(spec, model)
@@ -632,10 +786,11 @@ def draw_calibration_dock(app, model, width: float) -> None:
     im.set_item_tooltip(tr(step.get("description", "")))
     durations = model.__dict__.setdefault("_calibration_durations", {})
     im.set_next_item_width(90.0)
-    changed, value = im.input_float(tr("s##calib_duration"),
-                                    float(durations.get(step["id"], step.get("duration_s", 60))))
+    changed, value = im.input_float(
+        tr("s##calib_duration"), float(durations.get(step["id"], step.get("duration_s", 60)))
+    )
     if changed and value > 0:
-        durations[step["id"]] = value   # this session only; the JSON file keeps its default
+        durations[step["id"]] = value  # this session only; the JSON file keeps its default
     im.same_line()
     can = not model.running
     if not can:
@@ -645,14 +800,18 @@ def draw_calibration_dock(app, model, width: float) -> None:
     state.rects["calibration_measure"] = im.get_item_rect()
     if not can:
         im.end_disabled()
-    im.set_item_tooltip(tr("Record the sample for the step's time; its result is stored when "
-                           "the run ends (laser: {laser}).").format(
-                               laser=tr("on") if step.get("laser", True) else tr("off")))
-    result = (model.calibration_results().get(step["id"]) or {})
+    im.set_item_tooltip(
+        tr(
+            "Record the sample for the step's time; its result is stored when "
+            "the run ends (laser: {laser})."
+        ).format(laser=tr("on") if step.get("laser", True) else tr("off"))
+    )
+    result = model.calibration_results().get(step["id"]) or {}
     if result:
         im.text_disabled(result.get("summary", ""))
-        im.set_item_tooltip(json.dumps(
-            {k: v for k, v in result.items() if k != "results"}, indent=1)[:1500])
+        im.set_item_tooltip(
+            json.dumps({k: v for k, v in result.items() if k != "results"}, indent=1)[:1500]
+        )
 
 
 _GREEN, _RED, _AMBER = (0.30, 0.80, 0.40, 1.0), (0.95, 0.30, 0.30, 1.0), (0.95, 0.70, 0.20, 1.0)
@@ -668,12 +827,16 @@ def draw_reference_buttons(app, model, width: float) -> None:
     if getattr(model, "operator_missing", False):
         im.text_colored(_AMBER, "● " + model.operator_block_text())
     level, verdict = model.reference_verdict()
-    if level != "fail":   # out of spec: the red badge top right says it (beside IDLE)
+    if level != "fail":  # out of spec: the red badge top right says it (beside IDLE)
         im.text_colored({"ok": _GREEN, "due": _AMBER}[level], "● " + verdict)
-    im.set_item_tooltip(tr("Green dye, red dye and IRF, measured within a day and in "
-                           "spec, let real measurements start. Out of spec: call service -- the "
-                           "reference recordings and calibration/reference_history.jsonl are "
-                           "kept for inspection."))
+    im.set_item_tooltip(
+        tr(
+            "Green dye, red dye and IRF, measured within a day and in "
+            "spec, let real measurements start. Out of spec: call service -- the "
+            "reference recordings and calibration/reference_history.jsonl are "
+            "kept for inspection."
+        )
+    )
     running = model.running
     groups = load_groups()
     steps = model.routine_steps()
@@ -697,18 +860,20 @@ def draw_reference_buttons(app, model, width: float) -> None:
             app.form.rects[f"ref_{step['id']}"] = im.get_item_rect()
             if running:
                 im.end_disabled()
-            im.set_item_tooltip(f"{tr(step.get('title', step['id']))}: {tr(step.get('sample', ''))}"
-                                f"\n\n{why}")
+            im.set_item_tooltip(
+                f"{tr(step.get('title', step['id']))}: {tr(step.get('sample', ''))}\n\n{why}"
+            )
     if level != "ok":
         im.same_line()
         if model.references_override:
             im.text_disabled(tr("overridden"))
         else:
-            if im.button(tr("Override") + "##ref_override", role="warning"):   # as high as its row
+            if im.button(tr("Override") + "##ref_override", role="warning"):  # as high as its row
                 model.override_references()
             app.form.rects["ref_override"] = im.get_item_rect()
-            im.set_item_tooltip(tr("Measure without in-spec references. Allowed, and written to "
-                                   "the reference log."))
+            im.set_item_tooltip(
+                tr("Measure without in-spec references. Allowed, and written to the reference log.")
+            )
 
 
 class ReferenceWizard:
@@ -728,12 +893,22 @@ class ReferenceWizard:
         self._focused = None
         self.navigation = Wizard(
             tr("Reference"),
-            [WizardStep("prepare", tr("Prepare the sample"), "", can_next=self._prepare_ready),
-             WizardStep("running", tr("Measuring"), "", can_next=lambda: (
-                 False, tr("It stops by itself when the quality is good."))),
-             WizardStep("result", tr("Result"), "")],
-            index_source=self._index, on_next=self._next, on_cancel=self._cancel,
-            allow_back=False, size=(1100, 820))
+            [
+                WizardStep("prepare", tr("Prepare the sample"), "", can_next=self._prepare_ready),
+                WizardStep(
+                    "running",
+                    tr("Measuring"),
+                    "",
+                    can_next=lambda: (False, tr("It stops by itself when the quality is good.")),
+                ),
+                WizardStep("result", tr("Result"), ""),
+            ],
+            index_source=self._index,
+            on_next=self._next,
+            on_cancel=self._cancel,
+            allow_back=False,
+            size=(1100, 820),
+        )
         self.window = self.navigation.window
 
     def _prepare_ready(self):
@@ -753,12 +928,12 @@ class ReferenceWizard:
     def _next(self):
         if self.model.ref_flow and self.model.ref_flow["phase"] == "prepare":
             self.model.ref_flow_start()
-        return False   # the flow moves the index
+        return False  # the flow moves the index
 
     def _cancel(self):
         flow = self.model.ref_flow
         if flow and flow["phase"] == "running":
-            self.model.ref_flow_cancel()   # Stop: the popup stays, its result says so
+            self.model.ref_flow_cancel()  # Stop: the popup stays, its result says so
             return False
         self.model.ref_flow = None
         return True
@@ -777,22 +952,34 @@ class ReferenceWizard:
         phase = flow["phase"]
         nav = self.navigation
         nav.next_label = f"▶ {tr('Start')}" if phase == "prepare" else tr("Next")
-        nav.cancel_label = {"prepare": tr("Cancel"), "running": f"⏹ {tr('Stop')}",
-                            "result": tr("Close")}[phase]
+        nav.cancel_label = {
+            "prepare": tr("Cancel"),
+            "running": f"⏹ {tr('Stop')}",
+            "result": tr("Close"),
+        }[phase]
         self.window.title = tr(step.get("title", step["id"]))
         # nearly the whole window: the plots are what the user judges the sample by
         self.window.size = (max(600.0, box[2] * 0.96), max(400.0, box[3] * 0.94))
         if phase == "running" and self._focused != step["id"]:
-            for key in reversed(step.get("plots") or []):   # the step's displays to the front
+            for key in reversed(step.get("plots") or []):  # the step's displays to the front
                 self.app.focus_dock(key)
             self._focused = step["id"]
         self.window.show()
         self.form.rects.clear()
         nav.draw(box, self._body)
         rects = self.app.form.rects
-        rects.update({"ref_flow_start" if phase == "prepare" else "ref_flow_next": nav.rects.get("wizard_next"),
-                      {"prepare": "ref_flow_cancel", "running": "ref_flow_stop",
-                       "result": "ref_flow_done"}[phase]: nav.rects.get("wizard_cancel")})
+        rects.update(
+            {
+                "ref_flow_start" if phase == "prepare" else "ref_flow_next": nav.rects.get(
+                    "wizard_next"
+                ),
+                {
+                    "prepare": "ref_flow_cancel",
+                    "running": "ref_flow_stop",
+                    "result": "ref_flow_done",
+                }[phase]: nav.rects.get("wizard_cancel"),
+            }
+        )
         rects.update(self.form.rects)
 
     # -- the body -----------------------------------------------------------------------------
@@ -817,7 +1004,9 @@ class ReferenceWizard:
         if phase == "running":
             elapsed = float((watch.metrics if watch else {}).get("elapsed_s", 0.0))
             frac = float(watch.progress if watch else 0.0)
-            im.progress_bar(frac, (max(80.0, width - 8.0), 0.0), f"{100 * frac:.0f} %  ·  {elapsed:.0f} s")
+            im.progress_bar(
+                frac, (max(80.0, width - 8.0), 0.0), f"{100 * frac:.0f} %  ·  {elapsed:.0f} s"
+            )
             self.form.rects["ref_flow_progress"] = im.get_item_rect()
         else:
             kind = flow.get("kind", "spec")
@@ -832,17 +1021,17 @@ class ReferenceWizard:
                 if im.button(tr("Measure again") + "##ref_flow_again", role="primary"):
                     self.model.ref_flow_again()
                 self.form.rects["ref_flow_again"] = im.get_item_rect()
-        for text, met in (watch.lines() if watch else []):
+        for text, met in watch.lines() if watch else []:
             if met:
                 im.text_colored(_GREEN, "✓ " + text)
             else:
                 im.text_disabled("○ " + text)
-        if watch is not None and watch.shown():   # the live values: G factor, N, tauD ...
+        if watch is not None and watch.shown():  # the live values: G factor, N, tauD ...
             im.text("   ".join(f"{tr(label)}: {value}" for label, value in watch.shown()))
             self.form.rects["ref_flow_live"] = im.get_item_rect()
         lights = watch.lights if watch else []
         green = [tr(label) for level, label, _ in lights if level == "green"]
-        if green:   # the green ones on one line; each yellow or red one with what to do
+        if green:  # the green ones on one line; each yellow or red one with what to do
             im.text_colored(_GREEN, "● " + "   ● ".join(green))
         for level, label, advice in lights:
             if level == "green":
@@ -858,8 +1047,9 @@ class ReferenceWizard:
                 colour_correlation_key,
             )
 
-            key = colour_correlation_key((self.model.snapshot or {}).get("correlations") or {},
-                                         watch.colour)
+            key = colour_correlation_key(
+                (self.model.snapshot or {}).get("correlations") or {}, watch.colour
+            )
             if key is not None:
                 self.app._fcs_corr_key = key
         plots = [k for k in (step.get("plots") or []) if k in _PLOT_DRAWERS]
@@ -876,7 +1066,7 @@ class ReferenceWizard:
 
     def _plot(self, key: str, width: float, height: float) -> None:
         im.begin_child(f"ref_plot_{key}", (width, max(150.0, height)))
-        self.app._in_popup = True   # drawn here whatever the experiment shows in its docks
+        self.app._in_popup = True  # drawn here whatever the experiment shows in its docks
         try:
             getattr(self.app, _PLOT_DRAWERS[key])(None, self.model, self.app.form, width)
         finally:
@@ -888,15 +1078,20 @@ class ReferenceWizard:
         level, text = self.model.reference_power_state(step)
         colour = {"green": _GREEN, "red": _RED, "grey": (0.6, 0.6, 0.6, 1.0)}[level]
         im.text_colored(colour, ("● " if level != "grey" else "○ ") + text)
-        im.set_item_tooltip(tr("Brightness scales with the excitation power: references compare "
-                               "only at the same power. Set asks the power calibration for the "
-                               "standard power on this colour's laser; Start waits until it is "
-                               "within ±{tol:.0f} %. Each reference keeps the power it had and its "
-                               "brightness per µW.").format(tol=100 * float(step.get("power_tolerance", 0.1))))
+        im.set_item_tooltip(
+            tr(
+                "Brightness scales with the excitation power: references compare "
+                "only at the same power. Set asks the power calibration for the "
+                "standard power on this colour's laser; Start waits until it is "
+                "within ±{tol:.0f} %. Each reference keeps the power it had and its "
+                "brightness per µW."
+            ).format(tol=100 * float(step.get("power_tolerance", 0.1)))
+        )
         if self.model.reference_head(step) is not None and step["power_uw"] != "current":
             im.same_line()
-            if im.small_button(tr("Set {p:g} µW").format(p=float(step["power_uw"])) + "##ref_power",
-                               role="primary"):
+            if im.small_button(
+                tr("Set {p:g} µW").format(p=float(step["power_uw"])) + "##ref_power", role="primary"
+            ):
                 self.model.set_reference_power(step)
             self.form.rects["ref_power_set"] = im.get_item_rect()
 
@@ -923,40 +1118,75 @@ class ReferenceWizard:
                 x_used += w + style.item_spacing[0]
             else:
                 x_used = w
-            scale = 1.0 if chosen else 0.75   # the chosen chip at full colour
+            scale = 1.0 if chosen else 0.75  # the chosen chip at full colour
             im.push_style_color(im.Col.BUTTON, (r * scale, g * scale, b * scale, 1.0))
-            im.push_style_color(im.Col.BUTTON_HOVERED, (min(1, r * 1.1 + .1), min(1, g * 1.1 + .1), min(1, b * 1.1 + .1), 1.0))
+            im.push_style_color(
+                im.Col.BUTTON_HOVERED,
+                (min(1, r * 1.1 + 0.1), min(1, g * 1.1 + 0.1), min(1, b * 1.1 + 0.1), 1.0),
+            )
             im.push_style_color(im.Col.BUTTON_ACTIVE, (r, g, b, 1.0))
-            im.push_style_color(im.Col.TEXT, (0.05, 0.05, 0.05, 1.0) if bright else (0.97, 0.97, 0.97, 1.0))
+            im.push_style_color(
+                im.Col.TEXT, (0.05, 0.05, 0.05, 1.0) if bright else (0.97, 0.97, 0.97, 1.0)
+            )
             if im.button(f"{label}##ref_dye_{k}"):
                 self.model.set_reference_dye(step["id"], dye)
             im.pop_style_color(4)
             self.form.rects[f"ref_dye_{k}"] = im.get_item_rect()
-            im.set_item_tooltip(dye + (tr("\nexcitation (absorption) {ex:g} nm, emission {em:g} nm").format(
-                ex=ex, em=em) if em and ex else ""))
+            im.set_item_tooltip(
+                dye
+                + (
+                    tr("\nexcitation (absorption) {ex:g} nm, emission {em:g} nm").format(
+                        ex=ex, em=em
+                    )
+                    if em and ex
+                    else ""
+                )
+            )
         info = step.get("dye_info") or {}
         tau, d25 = info.get("tau_ns"), info.get("d25_um2_s")
-        im.text_disabled("   ".join(x for x in (
-            name or "",
-            f"τ {tau:g} ns" if tau else tr("lifetime unknown: not checked"),
-            f"D {d25:g} µm²/s" if d25 else "",
-            f"abs {info['abs_nm']:g} / em {info['em_nm']:g} nm" if info.get("em_nm") else "") if x))
-        im.set_item_tooltip(tr("From ChiSurf's dye database. The measured lifetime must be within "
-                               "±{tol:.0f} % of it.").format(tol=100 * float(step.get("lifetime_tolerance", 0.1))))
+        im.text_disabled(
+            "   ".join(
+                x
+                for x in (
+                    name or "",
+                    f"τ {tau:g} ns" if tau else tr("lifetime unknown: not checked"),
+                    f"D {d25:g} µm²/s" if d25 else "",
+                    f"abs {info['abs_nm']:g} / em {info['em_nm']:g} nm"
+                    if info.get("em_nm")
+                    else "",
+                )
+                if x
+            )
+        )
+        im.set_item_tooltip(
+            tr(
+                "From ChiSurf's dye database. The measured lifetime must be within "
+                "±{tol:.0f} % of it."
+            ).format(tol=100 * float(step.get("lifetime_tolerance", 0.1)))
+        )
 
     def _irf_table(self, width: float) -> None:
         from emtk.widgets.data_table import TableBinding, draw_table
 
-        spec = {"type": "custom", "key": "data_table", "options": {
-            "source": "irf_rows", "fit_rows": True, "selection_note": False, "columns": [
-                {"key": "irf", "title": "IRF (detector, window)", "width": 220},
-                {"key": "fwhm", "title": "FWHM ns", "width": 80},
-                {"key": "fw10", "title": "10 % ns", "width": 80},
-                {"key": "side", "title": "Side %", "width": 70},
-                {"key": "shift", "title": "Shift ns", "width": 80},
-                {"key": "shape", "title": "Shape Δ %", "width": 90},
-                {"key": "peak", "title": "Peak", "width": 90},
-                {"key": "offset", "title": "Offset/bin", "width": 90}]}}
+        spec = {
+            "type": "custom",
+            "key": "data_table",
+            "options": {
+                "source": "irf_rows",
+                "fit_rows": True,
+                "selection_note": False,
+                "columns": [
+                    {"key": "irf", "title": "IRF (detector, window)", "width": 220},
+                    {"key": "fwhm", "title": "FWHM ns", "width": 80},
+                    {"key": "fw10", "title": "10 % ns", "width": 80},
+                    {"key": "side", "title": "Side %", "width": 70},
+                    {"key": "shift", "title": "Shift ns", "width": 80},
+                    {"key": "shape", "title": "Shape Δ %", "width": 90},
+                    {"key": "peak", "title": "Peak", "width": 90},
+                    {"key": "offset", "title": "Offset/bin", "width": 90},
+                ],
+            },
+        }
         binding = self.form.tables.get("irf_rows")
         if binding is None:
             binding = self.form.tables["irf_rows"] = TableBinding(spec, self.model)
@@ -964,9 +1194,20 @@ class ReferenceWizard:
 
 
 #: a step's ``plots`` -> the Record tool's dock drawing
-_PLOT_DRAWERS = {"plot_decays": "_draw_decays", "plot_trace": "_draw_trace",
-                 "plot_correlation": "_draw_correlation_dock", "plot_hist": "_draw_hist"}
+_PLOT_DRAWERS = {
+    "plot_decays": "_draw_decays",
+    "plot_trace": "_draw_trace",
+    "plot_correlation": "_draw_correlation_dock",
+    "plot_hist": "_draw_hist",
+}
 
 
-__all__ = ["CALIBRATION_FILE", "HISTORY_FILE", "CalibrationMixin", "ReferenceWizard",
-           "draw_calibration_dock", "draw_reference_buttons", "load_steps"]
+__all__ = [
+    "CALIBRATION_FILE",
+    "HISTORY_FILE",
+    "CalibrationMixin",
+    "ReferenceWizard",
+    "draw_calibration_dock",
+    "draw_reference_buttons",
+    "load_steps",
+]

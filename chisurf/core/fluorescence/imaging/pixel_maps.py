@@ -129,7 +129,9 @@ def get_tttr(filename: str) -> Any:
     return open_tttr(str(filename))
 
 
-def cached_clsm(filename: str, channels, micro_time_ranges=None, micro_time_resolution_ps=None) -> Any:
+def cached_clsm(
+    filename: str, channels, micro_time_ranges=None, micro_time_resolution_ps=None
+) -> Any:
     """Return a cached windowed CLSM for ``(filename, channels, micro_time_ranges)``.
 
     Shared across the imaging tools (and warmed by the background prefill) so a
@@ -139,8 +141,10 @@ def cached_clsm(filename: str, channels, micro_time_ranges=None, micro_time_reso
     """
     chs = tuple(int(x) for x in (channels or [0]))
     tttr = get_tttr(filename)
-    mtr = tuple(tuple(int(v) for v in r) for r in ranges_for_data(
-        micro_time_ranges, micro_time_resolution_ps, tttr))
+    mtr = tuple(
+        tuple(int(v) for v in r)
+        for r in ranges_for_data(micro_time_ranges, micro_time_resolution_ps, tttr)
+    )
     key = (str(filename), chs, mtr)
     with _CACHE_LOCK:
         clsm = _CLSM_CACHE.get(key)
@@ -426,7 +430,9 @@ def ranges_for_data(ranges, width_ps, tttr):
     from tttrlib import micro_time_windows, micro_time_windows_at
 
     rec = micro_time_windows(gates={"gate": ranges}, micro_time_resolution_ps=width_ps)
-    return micro_time_windows_at(rec, float(tttr.header.micro_time_resolution))["gates"].get("gate", [])
+    return micro_time_windows_at(rec, float(tttr.header.micro_time_resolution))["gates"].get(
+        "gate", []
+    )
 
 
 def build_clsm_windowed(tttr: Any, channels, micro_time_ranges=None) -> Any:

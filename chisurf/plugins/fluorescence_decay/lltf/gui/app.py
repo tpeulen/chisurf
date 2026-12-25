@@ -442,7 +442,9 @@ class LLTFApp(TourTarget, ImApp):
                             x_label="Time (ns)",
                             y_label="Counts",
                             log_y=True,
-                            wres_tooltip=tr("Weighted residuals of VV and VH over the analysis range."),
+                            wres_tooltip=tr(
+                                "Weighted residuals of VV and VH over the analysis range."
+                            ),
                         )
                     elif implot.begin_plot(title, size=(-1.0, -1.0)):
                         implot.setup_axes("Time (ns)", "r(t)")
@@ -552,7 +554,6 @@ class LLTFApp(TourTarget, ImApp):
         self.help_window.draw(box)
         self.tour.draw(*vp.size)
 
-
     def _register_fit(self) -> None:
         """The fitted decay enters the workspace, a child of the decay it was fitted to."""
         a = self.arrays
@@ -593,7 +594,9 @@ def _curve_file(address: str, folder: Path) -> str:
     name = str(getattr(dataset, "name", "") or "curve").replace("/", "_")
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{Path(name).stem or 'curve'}.dat"
-    np.savetxt(target, np.column_stack([np.asarray(dataset.x), np.asarray(dataset.y)]), delimiter="\t")
+    np.savetxt(
+        target, np.column_stack([np.asarray(dataset.x), np.asarray(dataset.y)]), delimiter="\t"
+    )
     return str(target)
 
 

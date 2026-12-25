@@ -181,8 +181,14 @@ def test_a_picked_bead_fit_recovers_the_planted_bead(demo):
     assert (sx, sy, sz) == pytest.approx((1.8, 1.8, 3.0), rel=0.03)
     assert amplitude == pytest.approx(800, rel=0.03) and offset == pytest.approx(5.0, abs=0.5)
     circle = m.fit_circle()
-    assert (circle["x"], circle["y"], circle["z"]) == (pytest.approx(20, abs=0.1), pytest.approx(20, abs=0.1), 10)
-    assert circle["r"] == pytest.approx(np.sqrt(2 * np.log(2)) * 1.8, rel=0.03), "half the lateral FWHM"
+    assert (circle["x"], circle["y"], circle["z"]) == (
+        pytest.approx(20, abs=0.1),
+        pytest.approx(20, abs=0.1),
+        10,
+    )
+    assert circle["r"] == pytest.approx(np.sqrt(2 * np.log(2)) * 1.8, rel=0.03), (
+        "half the lateral FWHM"
+    )
 
 
 def test_the_physical_widths_of_the_known_stack_are_recovered(demo):
@@ -489,6 +495,7 @@ def test_a_damaged_settings_file_is_reported(ui, tmp_path):
     bad.write_text("{nope")
     assert not receive_settings(ui.app, {"settings": str(bad)})
     assert ui.app.error
+
 
 def test_the_host_settings_seam_round_trips(demo):
     m = demo.app.model

@@ -16,14 +16,19 @@ def test_the_shipped_modes_and_their_properties():
     assert not modes["simple"].instrument_detail and modes["simple"].laser_follows_run
     assert not modes["test"].writes_photons and modes["test"].modal
     assert modes["simple"].title == "Standard" and modes["simple"].requires_references
-    assert "guided" not in modes   # the guided wizard is gone; Standard's references guide
+    assert "guided" not in modes  # the guided wizard is gone; Standard's references guide
 
 
 def test_a_mode_defined_only_in_json_drives_the_model(tmp_path, monkeypatch):
     hermetic_env(tmp_path, monkeypatch)
     doc = json.loads(user_modes.FILE.read_text(encoding="utf-8"))
-    doc["modes"]["quiet"] = {"title": "Quiet", "instrument_detail": False, "expert": True,
-                             "writes_photons": False, "modal": True}
+    doc["modes"]["quiet"] = {
+        "title": "Quiet",
+        "instrument_detail": False,
+        "expert": True,
+        "writes_photons": False,
+        "modal": True,
+    }
     doc["order"].append("quiet")
     path = tmp_path / "modes.json"
     path.write_text(json.dumps(doc), encoding="utf-8")

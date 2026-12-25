@@ -4,7 +4,7 @@ from typing import Any
 
 from chisurf.emtk.action_colours import install as _install_action_colours
 
-_install_action_colours()   # one colour per kind of action, in every tool
+_install_action_colours()  # one colour per kind of action, in every tool
 
 
 def __getattr__(name: str) -> Any:

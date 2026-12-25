@@ -89,7 +89,7 @@ def demo_folder() -> Path:
 def veff_fl(truth: dict | None = None) -> float:
     """The true effective volume of the simulated focus, fL (µm³)."""
     t = truth or TRUTH
-    return float(np.pi ** 1.5 * t["w0_um"] ** 2 * t["z0_um"])
+    return float(np.pi**1.5 * t["w0_um"] ** 2 * t["z0_um"])
 
 
 def _write(path: Path, seconds: np.ndarray, micro: np.ndarray, channel: np.ndarray) -> None:
@@ -121,23 +121,42 @@ def _background(rng, seconds: float) -> tuple[np.ndarray, np.ndarray, np.ndarray
     return np.concatenate(times), np.concatenate(micro), np.concatenate(channel)
 
 
-def _diffusing(seed: int, *, tau_ns: float, n_photons: int, population: float, q: float,
-               truth: dict | None = None):
+def _diffusing(
+    seed: int,
+    *,
+    tau_ns: float,
+    n_photons: int,
+    population: float,
+    q: float,
+    truth: dict | None = None,
+):
     """Times [s] and delays [ns] of photons of molecules diffusing through the focus of *truth*."""
     t = truth or TRUTH
     from chisurf.core.fluorescence.simulation import build_engine, seeds
 
     cfg = {
         "settings": {
-            "dt": 0.002, "n_ph_max": int(n_photons), "max_windows": 10**9, **seeds(seed),
-            "n_channels": 1, "per_molecule_skip": False, "n_microtime_channels": CHANNELS,
-            "microtime_resolution": MICRO_S * 1e9, "laser_period": MACRO_S * 1e9,
+            "dt": 0.002,
+            "n_ph_max": int(n_photons),
+            "max_windows": 10**9,
+            **seeds(seed),
+            "n_channels": 1,
+            "per_molecule_skip": False,
+            "n_microtime_channels": CHANNELS,
+            "microtime_resolution": MICRO_S * 1e9,
+            "laser_period": MACRO_S * 1e9,
         },
         "box": {"xy": 2.5, "z": 5.0},
         "species": [{"D": t["D_um2_s"] * 1e-3, "q": [float(q)], "decay": {"lifetimes": [tau_ns]}}],
-        "k_rad": [0.0], "k_nrad": [0.0], "background": [0.0], "population": [float(population)],
+        "k_rad": [0.0],
+        "k_nrad": [0.0],
+        "background": [0.0],
+        "population": [float(population)],
         "excitation": {
-            "type": "analytic_gaussian3d", "w0": t["w0_um"], "z0": t["z0_um"], "amplitude": 1.0,
+            "type": "analytic_gaussian3d",
+            "w0": t["w0_um"],
+            "z0": t["z0_um"],
+            "amplitude": 1.0,
         },
     }
     engine = build_engine(cfg)
@@ -190,22 +209,32 @@ def make_demo(folder: str | Path | None = None, *, overwrite: bool = False) -> d
     rng = np.random.default_rng(t["seed"])
 
     # the reference dye: nanomolar, bright, fast-rotating
-    seconds, delay = _diffusing(t["seed"], tau_ns=t["tau_ns"], n_photons=t["reference_photons"],
-                                population=20.0, q=400.0)
+    seconds, delay = _diffusing(
+        t["seed"], tau_ns=t["tau_ns"], n_photons=t["reference_photons"], population=20.0, q=400.0
+    )
     micro, channel, kept = _polarised(rng, delay, t["rho_ns"])
     seconds = seconds[kept]
     bt, bm, bc = _background(rng, float(seconds[-1]) if seconds.size else 1.0)
-    _write(paths["reference"], np.concatenate([seconds, bt]), np.concatenate([micro, bm]),
-           np.concatenate([channel, bc]))
+    _write(
+        paths["reference"],
+        np.concatenate([seconds, bt]),
+        np.concatenate([micro, bm]),
+        np.concatenate([channel, bc]),
+    )
 
     # the sample: dilute, slower rotation, its bursts on the buffer's background
-    seconds, delay = _diffusing(t["seed"] + 1, tau_ns=3.0, n_photons=t["sample_photons"],
-                                population=0.15, q=600.0)
+    seconds, delay = _diffusing(
+        t["seed"] + 1, tau_ns=3.0, n_photons=t["sample_photons"], population=0.15, q=600.0
+    )
     micro, channel, kept = _polarised(rng, delay, 1.5)
     seconds = seconds[kept]
     bt, bm, bc = _background(rng, float(seconds[-1]) if seconds.size else 1.0)
-    _write(paths["measurement"], np.concatenate([seconds, bt]), np.concatenate([micro, bm]),
-           np.concatenate([channel, bc]))
+    _write(
+        paths["measurement"],
+        np.concatenate([seconds, bt]),
+        np.concatenate([micro, bm]),
+        np.concatenate([channel, bc]),
+    )
 
     # the buffer alone
     _write(paths["buffer"], *_background(rng, t["buffer_seconds"]))
@@ -213,10 +242,14 @@ def make_demo(folder: str | Path | None = None, *, overwrite: bool = False) -> d
     # scatter: the prompt, both polarisations, on the background
     n = rng.poisson(t["irf_khz"] * 1e3 * t["irf_seconds"])
     st = rng.uniform(0.0, t["irf_seconds"], n)
-    sm = np.round(rng.normal(t["prompt_ns"], t["prompt_sigma_ns"], n) / (MICRO_S * 1e9)).astype(np.int64)
+    sm = np.round(rng.normal(t["prompt_ns"], t["prompt_sigma_ns"], n) / (MICRO_S * 1e9)).astype(
+        np.int64
+    )
     sc = rng.integers(0, 2, n)
     bt, bm, bc = _background(rng, t["irf_seconds"])
-    _write(paths["irf"], np.concatenate([st, bt]), np.concatenate([sm, bm]), np.concatenate([sc, bc]))
+    _write(
+        paths["irf"], np.concatenate([st, bt]), np.concatenate([sm, bm]), np.concatenate([sc, bc])
+    )
 
     hashes = {k: hashlib.sha256(p.read_bytes()).hexdigest() for k, p in paths.items()}
     manifest.write_text(json.dumps({"truth": t, "setup": SETUP, "files": hashes}, indent=2) + "\n")
@@ -232,13 +265,18 @@ def _sample(rng, seed: int, path: Path) -> None:
     """One measurement of the dilute 3 ns sample on the buffer's background (the photon stream
     of :func:`make_demo`'s measurement, from *seed*)."""
     t = TRUTH
-    seconds, delay = _diffusing(seed, tau_ns=3.0, n_photons=t["sample_photons"],
-                                population=0.15, q=600.0)
+    seconds, delay = _diffusing(
+        seed, tau_ns=3.0, n_photons=t["sample_photons"], population=0.15, q=600.0
+    )
     micro, channel, kept = _polarised(rng, delay, 1.5)
     seconds = seconds[kept]
     bt, bm, bc = _background(rng, float(seconds[-1]) if seconds.size else 1.0)
-    _write(path, np.concatenate([seconds, bt]), np.concatenate([micro, bm]),
-           np.concatenate([channel, bc]))
+    _write(
+        path,
+        np.concatenate([seconds, bt]),
+        np.concatenate([micro, bm]),
+        np.concatenate([channel, bc]),
+    )
 
 
 def make_more_samples(folder: str | Path | None = None, *, overwrite: bool = False) -> list[Path]:
@@ -276,9 +314,27 @@ def make_more_samples(folder: str | Path | None = None, *, overwrite: bool = Fal
 SETUP_PIE: dict[str, Any] = {
     **SETUP,
     "detectors": {
-        "G|G": {"chs": [0, 1], "micro_time_ranges": [[0, 512]], "g_factor": 1.0, "l1": 0.0, "l2": 0.0},
-        "R|G": {"chs": [2, 3], "micro_time_ranges": [[0, 512]], "g_factor": 1.0, "l1": 0.0, "l2": 0.0},
-        "R|R": {"chs": [2, 3], "micro_time_ranges": [[512, 1024]], "g_factor": 1.0, "l1": 0.0, "l2": 0.0},
+        "G|G": {
+            "chs": [0, 1],
+            "micro_time_ranges": [[0, 512]],
+            "g_factor": 1.0,
+            "l1": 0.0,
+            "l2": 0.0,
+        },
+        "R|G": {
+            "chs": [2, 3],
+            "micro_time_ranges": [[0, 512]],
+            "g_factor": 1.0,
+            "l1": 0.0,
+            "l2": 0.0,
+        },
+        "R|R": {
+            "chs": [2, 3],
+            "micro_time_ranges": [[512, 1024]],
+            "g_factor": 1.0,
+            "l1": 0.0,
+            "l2": 0.0,
+        },
     },
 }
 
@@ -308,25 +364,57 @@ def make_red_reference(folder: str | Path | None = None, *, overwrite: bool = Fa
     if not overwrite and path.is_file() and manifest.is_file():
         try:
             recorded = json.loads(manifest.read_text())
-            if recorded.get("truth") == TRUTH_RED and recorded.get("sha256") == hashlib.sha256(path.read_bytes()).hexdigest():
+            if (
+                recorded.get("truth") == TRUTH_RED
+                and recorded.get("sha256") == hashlib.sha256(path.read_bytes()).hexdigest()
+            ):
                 return path
         except (OSError, ValueError):
             pass
     t = TRUTH_RED
     rng = np.random.default_rng(t["seed"])
-    seconds, delay = _diffusing(t["seed"], tau_ns=t["tau_ns"], n_photons=t["reference_photons"],
-                                population=30.0, q=300.0, truth=t)
+    seconds, delay = _diffusing(
+        t["seed"],
+        tau_ns=t["tau_ns"],
+        n_photons=t["reference_photons"],
+        population=30.0,
+        q=300.0,
+        truth=t,
+    )
     micro, channel, kept = _polarised(rng, delay, t["rho_ns"], truth=t)
     seconds = seconds[kept]
     bt, bm, bc = _background(rng, float(seconds[-1]) if seconds.size else 1.0)
-    _write(path, np.concatenate([seconds, bt]), np.concatenate([micro, bm]),
-           np.concatenate([channel + 2, bc + 2]))
-    manifest.write_text(json.dumps({"truth": t, "setup": SETUP_PIE,
-                                    "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}, indent=2) + "\n")
+    _write(
+        path,
+        np.concatenate([seconds, bt]),
+        np.concatenate([micro, bm]),
+        np.concatenate([channel + 2, bc + 2]),
+    )
+    manifest.write_text(
+        json.dumps(
+            {
+                "truth": t,
+                "setup": SETUP_PIE,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            },
+            indent=2,
+        )
+        + "\n"
+    )
     return path
 
 
 __all__ = [
-    "FILES", "MORE_FILES", "RED_FILE", "SETUP", "SETUP_PIE", "TRUTH", "TRUTH_RED",
-    "demo_folder", "make_demo", "make_more_samples", "make_red_reference", "veff_fl",
+    "FILES",
+    "MORE_FILES",
+    "RED_FILE",
+    "SETUP",
+    "SETUP_PIE",
+    "TRUTH",
+    "TRUTH_RED",
+    "demo_folder",
+    "make_demo",
+    "make_more_samples",
+    "make_red_reference",
+    "veff_fl",
 ]

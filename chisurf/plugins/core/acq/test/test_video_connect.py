@@ -64,8 +64,7 @@ def no_opencv(monkeypatch):
 @pytest.fixture
 def card_adapter(monkeypatch):
     """One registered SDK capture-card adapter, standing in for ``mv``."""
-    monkeypatch.setattr(video_module, "SDK_ADAPTERS",
-                        {"card": lambda rest: CardSource(int(rest))})
+    monkeypatch.setattr(video_module, "SDK_ADAPTERS", {"card": lambda rest: CardSource(int(rest))})
 
 
 def _wait_connected(panel, timeout=3.0):
@@ -111,9 +110,9 @@ def test_connect_keeps_files_and_urls_on_opencv(no_opencv):
     assert not panel._connected
 
 
-
 def test_record_refuses_video_files_without_opencv_and_keeps_capture(
-        no_opencv, card_adapter, tmp_path):
+    no_opencv, card_adapter, tmp_path
+):
     panel = VideoPanel()
     panel.address = "card:0"
     panel.output = str(tmp_path / "capture.avi")
@@ -176,8 +175,7 @@ def test_a_failing_recorder_ends_the_recording_and_keeps_the_preview(monkeypatch
 
     monkeypatch.setattr(panel_module, "source_for", lambda address: Source(address))
     panel_output = str(tmp_path / "acceptance.tif")
-    monkeypatch.setattr(panel_module, "recorder_for",
-                        lambda path, fps: FragileRecorder())
+    monkeypatch.setattr(panel_module, "recorder_for", lambda path, fps: FragileRecorder())
     panel = VideoPanel()
     panel.output = panel_output
     panel.connect()
@@ -189,13 +187,13 @@ def test_a_failing_recorder_ends_the_recording_and_keeps_the_preview(monkeypatch
             time.sleep(0.01)
         assert "failed" in panel.status
         assert "this writer's wheel is too old" in panel.status
-        assert panel._recorder is None          # recording ended, sidecar closed
+        assert panel._recorder is None  # recording ended, sidecar closed
         assert panel._connected and panel._thread.is_alive()
         first = panel.frame
         deadline = time.monotonic() + 3
         while panel.frame is first and time.monotonic() < deadline:
             time.sleep(0.01)
-        assert panel.frame is not first         # frames keep arriving
+        assert panel.frame is not first  # frames keep arriving
     finally:
         panel.close()
         panel._thread.join(3)
@@ -206,8 +204,11 @@ def test_simple_mode_exposes_connect_and_disconnect():
     press Connect, so the simple view must carry the connect buttons -- and
     every simple action must resolve on the panel."""
     spec = json.loads((HERE / "gui" / "video.view.json").read_text(encoding="utf-8"))
-    actions = [button["action"] for section in spec["simple_sections"]
-               for button in section.get("buttons", [])]
+    actions = [
+        button["action"]
+        for section in spec["simple_sections"]
+        for button in section.get("buttons", [])
+    ]
     assert not {"connect", "disconnect", "record", "stop_recording"} & set(actions)
     panel = VideoPanel()
     for action in actions:

@@ -37,8 +37,20 @@ PLUGIN = HERE.parent
 PLUGINS = PLUGIN.parents[1]
 
 #: Steps that read the bursts: they open once Burst Selection has found them.
-NEEDS_BURSTS = frozenset({"fusion", "variance", "two_cde", "mle", "h2mm", "browser",
-                          "accurate_fret", "cleanup", "burst_fcs", "burst_gs"})
+NEEDS_BURSTS = frozenset(
+    {
+        "fusion",
+        "variance",
+        "two_cde",
+        "mle",
+        "h2mm",
+        "browser",
+        "accurate_fret",
+        "cleanup",
+        "burst_fcs",
+        "burst_gs",
+    }
+)
 #: Steps that read a burst run of a measurement container (``m.pto/<run>``) and store beside it.
 RUN_STEPS = ("variance", "cleanup")
 #: Steps that read the measurements: they open once Data Selection has files.
@@ -298,6 +310,7 @@ class BurstAnalysisHubApp(ToolHubApp):
             on_changed=self._hub_setup_changed,
             on_proceed=lambda: self.select("data"),
         )
+
         def take_setup_photons(paths):
             # A file dropped on Setup must have a workspace identity before Data Selection
             # creates its analysis container; otherwise the run is orphaned under "_".
@@ -387,7 +400,11 @@ class BurstAnalysisHubApp(ToolHubApp):
             settings = getattr(fusion, "settings", None)
             if settings is not None:
                 optional["fusion"] = settings.to_dict()
-        for role, read in (("variance", "recipe_settings"), ("two_cde", "settings"), ("h2mm", "settings_dict")):
+        for role, read in (
+            ("variance", "recipe_settings"),
+            ("two_cde", "settings"),
+            ("h2mm", "settings_dict"),
+        ):
             child = self.children.get(role)
             if child is None and not self.advanced and role in ("variance", "two_cde"):
                 child = self.ensure_child(role)
@@ -395,7 +412,9 @@ class BurstAnalysisHubApp(ToolHubApp):
             getter = getattr(model, read, None) if model is not None else None
             can_fn = getattr(model, "can_run", None)
             can = can_fn() if callable(can_fn) else None
-            done = self.step_done(role) or (not self.advanced and can is None and role in ("variance", "two_cde"))
+            done = self.step_done(role) or (
+                not self.advanced and can is None and role in ("variance", "two_cde")
+            )
             if done and callable(getter):
                 optional[role] = getter()
         return Recipe.capture(self.context, selection, session, optional)
@@ -433,9 +452,13 @@ class BurstAnalysisHubApp(ToolHubApp):
             return
         measurements = getattr(data.model, "measurement_paths", None)
         # only the Measurement row is searched; the buffer, IRF and reference dyes calibrate
-        self.context.raw_files = list(measurements() if callable(measurements) else data.model.paths())
+        self.context.raw_files = list(
+            measurements() if callable(measurements) else data.model.paths()
+        )
         assignments = getattr(data.model, "assignments", None) or {}
-        self.context.samples = {str(p): assignments.get(str(p), "measurement") for p in data.model.paths()}
+        self.context.samples = {
+            str(p): assignments.get(str(p), "measurement") for p in data.model.paths()
+        }
         if self.context.raw_files:
             # Every step reads these photons: read them now, in the background, while the user
             # is still on this step (the search, its check and its preview then find them read).
@@ -588,8 +611,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         report -- the context, and once there are bursts each measurement's container."""
         self.context.calibration = dict(result or {})
         volumes = {
-            colour: {k: v for k, v in (entry.get("volume") or {}).items()
-                     if k in ("detector", "D_um2_s", "w0_um", "z0_um", "veff_fl", "tau_d_ms", "s", "N")}
+            colour: {
+                k: v
+                for k, v in (entry.get("volume") or {}).items()
+                if k in ("detector", "D_um2_s", "w0_um", "z0_um", "veff_fl", "tau_d_ms", "s", "N")
+            }
             for colour, entry in (result or {}).get("colours", {}).items()
             if entry.get("volume")
         }
@@ -615,11 +641,19 @@ class BurstAnalysisHubApp(ToolHubApp):
         applied = {d: ("edited by hand" if d in hand else g) for d, g in applied.items()}
         try:
             mle = self.children.get("mle")
-            shifts = dict(getattr(getattr(getattr(mle, "model", None), "session", None),
-                                  "shift_calibration", {}) or {})
+            shifts = dict(
+                getattr(
+                    getattr(getattr(mle, "model", None), "session", None), "shift_calibration", {}
+                )
+                or {}
+            )
             self.context.calibration_report = build_report(
-                self.context.calibration, self.context.rows(), self.context.channel_settings,
-                estimated=self.context.estimated(), applied_g=applied, irf_shift=shifts,
+                self.context.calibration,
+                self.context.rows(),
+                self.context.channel_settings,
+                estimated=self.context.estimated(),
+                applied_g=applied,
+                irf_shift=shifts,
             )
         except Exception:  # noqa: BLE001 - the calibration is shown all the same
             logging.getLogger(__name__).exception("calibration report")
@@ -632,7 +666,9 @@ class BurstAnalysisHubApp(ToolHubApp):
         # the report is the run's: the burst search the later steps read (``m.pto/<run>``)
         from chisurf.plugins.core.formats.analysis_path import split_container_path
 
-        run = split_container_path(self.context.burst_folder)[1] if self.context.burst_folder else ""
+        run = (
+            split_container_path(self.context.burst_folder)[1] if self.context.burst_folder else ""
+        )
 
         def work() -> None:
             from chisurf.core.project.analysis import container_dir
@@ -764,7 +800,9 @@ class BurstAnalysisHubApp(ToolHubApp):
         if run is None or model is None:
             return
         if not burst_tree.is_container_path(Path(run)):
-            model.status_text = tr("This step reads a run of a measurement container; these bursts are a folder.")
+            model.status_text = tr(
+                "This step reads a run of a measurement container; these bursts are a folder."
+            )
             return
         setup = dict(self.context.channel_settings or {}) or None
         new_run = self._changed(role, "run", str(run))
@@ -774,7 +812,9 @@ class BurstAnalysisHubApp(ToolHubApp):
         if role == "cleanup":
             sva = getattr(self.children.get("variance"), "model", None)
             if sva is not None and callable(getattr(sva, "options", None)):
-                model.sva_options = sva.options()  # SVA computed here is computed as the SVA step would
+                model.sva_options = (
+                    sva.options()
+                )  # SVA computed here is computed as the SVA step would
 
     def _to_variance(self, child) -> None:
         """BVA and SVA read the run the burst search (or fusion) wrote, with the workflow's setup. A
@@ -819,12 +859,16 @@ class BurstAnalysisHubApp(ToolHubApp):
             if patterns:
                 self._resync.add(role)
             return
-        if bursts and callable(take) and (
-            # no bursts on show yet, and none on their way: a hand-over queued or running (the
-            # bursts prepared ahead, attached once that job ends) is not taken a second time --
-            # that read, prepared and fitted the same bursts again (~70 s on DNA13bp_3)
-            (not child.model.session.bur_files and not getattr(child, "pending", False))
-            or self._changed(role, "bursts", bursts)
+        if (
+            bursts
+            and callable(take)
+            and (
+                # no bursts on show yet, and none on their way: a hand-over queued or running (the
+                # bursts prepared ahead, attached once that job ends) is not taken a second time --
+                # that read, prepared and fitted the same bursts again (~70 s on DNA13bp_3)
+                (not child.model.session.bur_files and not getattr(child, "pending", False))
+                or self._changed(role, "bursts", bursts)
+            )
         ):
             # A new search is a new analysis: the step drops the previous bursts and their
             # lifetimes and takes the new run (``m.pto/<run> (2)``) -- never fits stale bursts.
@@ -835,7 +879,9 @@ class BurstAnalysisHubApp(ToolHubApp):
             prepare_from = ()
             references = self.context.references()
             if not patterns and self.context.raw_files:
-                self._handed[(role, "prepared")] = _signature([str(self.context.burst_folder), references])
+                self._handed[(role, "prepared")] = _signature(
+                    [str(self.context.burst_folder), references]
+                )
                 prepare_from = self.context.raw_files  # measured buffer / scatter, else estimated
             take(self.context.bur_files, settings, prepare_from, references)
             if patterns:
@@ -895,7 +941,8 @@ class BurstAnalysisHubApp(ToolHubApp):
         mle = self.children.get("mle")
         if found is None:
             if mle is not None and getattr(mle, "ahead_key", None) not in (
-                None, getattr(selection, "stored_key", None)
+                None,
+                getattr(selection, "stored_key", None),
             ):
                 mle.drop_ahead()  # its settings were changed (or nothing is found yet)
             return
@@ -1072,7 +1119,9 @@ class BurstAnalysisHubApp(ToolHubApp):
         if role in RUN_STEPS:
             return getattr(model, "result", None) is not None
         if role == "mle":
-            return bool(getattr(model, "burst_results", None) and getattr(model, "results_written", False))
+            return bool(
+                getattr(model, "burst_results", None) and getattr(model, "results_written", False)
+            )
         if role == "h2mm":
             return getattr(model, "result", None) is not None
         if role == "more":
@@ -1154,14 +1203,18 @@ class BurstAnalysisHubApp(ToolHubApp):
             self._finish_started = bool(child.run_step())
             if not self._finish_started:
                 self._finish_requested = False
-                self.status = getattr(child.model, "status_text", "Could not start lifetime fitting.")
+                self.status = getattr(
+                    child.model, "status_text", "Could not start lifetime fitting."
+                )
                 self.request_frame()
                 return
             self.status = "Fitting and storing burst lifetimes before finishing…"
         elif not getattr(child, "pending", False):
             self._finish_requested = False
             error = getattr(getattr(child, "job", None), "error", "")
-            self.status = error or getattr(child.model, "status_text", "Lifetime results were not stored.")
+            self.status = error or getattr(
+                child.model, "status_text", "Lifetime results were not stored."
+            )
         self.request_frame()
 
     def _run_in_background(self) -> None:
@@ -1216,7 +1269,9 @@ class BurstAnalysisHubApp(ToolHubApp):
                                 f.result()
                                 container_changed(r)
                             except Exception as exc:  # noqa: BLE001 - one sample must not stop the rest
-                                logging.getLogger(__name__).warning("Batch %s failed for %s: %s", role, r, exc)
+                                logging.getLogger(__name__).warning(
+                                    "Batch %s failed for %s: %s", role, r, exc
+                                )
 
                         fut.add_done_callback(_on_done)
                         futures.append(fut)
@@ -1244,18 +1299,27 @@ class BurstAnalysisHubApp(ToolHubApp):
                 setup = dict(self.context.channel_settings or {})
                 threads = list(getattr(self, "_background_threads", []))
                 for other_run in runs[1:]:
+
                     def _work(r=other_run, s=setup, opts=recipe):
                         from chisurf.core.fluorescence.burst import variance
                         from chisurf.core.project.analysis import container_changed
 
                         try:
-                            variance.analyse_run(str(r), s or None, opts["analyses"],
-                                                 use_background=opts["use_background"])
+                            variance.analyse_run(
+                                str(r),
+                                s or None,
+                                opts["analyses"],
+                                use_background=opts["use_background"],
+                            )
                             container_changed(r)
                         except Exception as exc:  # noqa: BLE001 - one sample must not stop the rest
-                            logging.getLogger(__name__).warning("Burst variance failed for %s: %s", r, exc)
+                            logging.getLogger(__name__).warning(
+                                "Burst variance failed for %s: %s", r, exc
+                            )
 
-                    t = threading.Thread(target=_work, name=f"variance-{other_run.name}", daemon=True)
+                    t = threading.Thread(
+                        target=_work, name=f"variance-{other_run.name}", daemon=True
+                    )
                     t.start()
                     threads.append(t)
                 self._background_threads = threads
@@ -1283,7 +1347,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         if ctx.burst_folder is not None:
             folder = Path(ctx.burst_folder)
             # a run of a container reads "m000.pto/<run>": which measurement, which analysis
-            shown = f"{folder.parent.name}/{folder.name}" if folder.parent.suffix == ".pto" else folder.name
+            shown = (
+                f"{folder.parent.name}/{folder.name}"
+                if folder.parent.suffix == ".pto"
+                else folder.name
+            )
             parts.append(f"bursts: {shown}" if width >= 1000 else "bursts ready")
         return " · ".join(parts)
 
@@ -1311,10 +1379,16 @@ class BurstAnalysisHubApp(ToolHubApp):
             if not payload.get("raw_files"):
                 # Opened without its measurements (a new Burst Analysis): nothing of the last
                 # run may come back -- no bursts, no fused run, no IRF -- only the settings.
-                for key in ("bur_files", "burst_folder", "legacy_burst_folder",
-                            "irf_background_patterns"):
+                for key in (
+                    "bur_files",
+                    "burst_folder",
+                    "legacy_burst_folder",
+                    "irf_background_patterns",
+                ):
                     payload.pop(key, None)
-                state = {k: v for k, v in state.items() if k not in ("fusion_source", "fused_folder")}
+                state = {
+                    k: v for k, v in state.items() if k not in ("fusion_source", "fused_folder")
+                }
             names = {field.name for field in fields(BurstWorkflowContext)}
             self.context = BurstWorkflowContext(
                 **{key: value for key, value in payload.items() if key in names}
@@ -1346,7 +1420,11 @@ class BurstAnalysisHubApp(ToolHubApp):
         self._take_pending_table()
         for role in RUN_STEPS:
             child = self.children.get(role)
-            if child is not None and role != self.selected and getattr(child, "model", None) is not None:
+            if (
+                child is not None
+                and role != self.selected
+                and getattr(child, "model", None) is not None
+            ):
                 if child.model.poll() or child.model.running:
                     self.wants_frame = True  # its result lands while another step is on screen
         for role in [r for r in self._resync if r == self.selected]:

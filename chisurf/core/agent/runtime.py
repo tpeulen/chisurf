@@ -124,6 +124,7 @@ def wants_grilling(question: str) -> bool:
     """
     return not is_informational(question) and bool(_ANALYSIS_WORDS.search(str(question or "")))
 
+
 logger = logging.getLogger(__name__)
 
 

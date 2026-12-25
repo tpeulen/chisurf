@@ -28,8 +28,12 @@ except ImportError:
     Sensor = SenseError = find_sensors = None
 
 SIMULATOR = "Simulator"
-CH_COLOURS = {"R": (255, 80, 70, 255), "G": (70, 220, 100, 255), "B": (90, 140, 255, 255),
-              "S": (230, 230, 230, 255)}
+CH_COLOURS = {
+    "R": (255, 80, 70, 255),
+    "G": (70, 220, 100, 255),
+    "B": (90, 140, 255, 255),
+    "S": (230, 230, 230, 255),
+}
 DIM = (128, 128, 128, 255)
 WARN = (255, 190, 90, 255)
 BAD = (255, 110, 110, 255)
@@ -58,9 +62,9 @@ HISTORY_WINDOWS = (10.0, 30.0, 60.0, 300.0)  # selectable history spans (s)
 class SensorWorker:
     """Owns the sensor: polls readings with profiles, runs commands off the GUI thread."""
 
-    HISTORY_S = 300.0     # readings kept; the window shown is set in the GUI
-    RECONNECT_S = 4.0     # how often to look for a sensor while none is connected
-    STALL_S = 8.0         # no new frame for this long: take the link down and rebuild it
+    HISTORY_S = 300.0  # readings kept; the window shown is set in the GUI
+    RECONNECT_S = 4.0  # how often to look for a sensor while none is connected
+    STALL_S = 8.0  # no new frame for this long: take the link down and rebuild it
 
     def __init__(self, laser_source_getter=None, debug=False):
         self.laser_source = laser_source_getter or (lambda: None)
@@ -77,14 +81,14 @@ class SensorWorker:
         self.error = ""
         self.busy = ""
         self.found = {}  # port -> idn
-        self.bin = 4            # transfer binning of the profiles
+        self.bin = 4  # transfer binning of the profiles
         self.profile_every = 2  # profiles on every n-th reading: the numbers stay snappy
-        self.baud = 0           # link speed in use (0: unknown / simulator)
-        self.stream = True      # let the camera push readings (fastest)
+        self.baud = 0  # link speed in use (0: unknown / simulator)
+        self.stream = True  # let the camera push readings (fastest)
         self.auto_connect = True  # find and connect a sensor by itself, also after unplugging
-        self.skip_ports = ()      # ports owned by other instruments (the laser)
-        self.last_port = ""       # where a camera was found before (a silent board is
-                                  # invisible to a scan, so this is the only way back)
+        self.skip_ports = ()  # ports owned by other instruments (the laser)
+        self.last_port = ""  # where a camera was found before (a silent board is
+        # invisible to a scan, so this is the only way back)
         self._next_try = 0.0
         self._last_new = 0.0  # when the last new frame arrived (stall watchdog)
         self._polls = 0
@@ -155,7 +159,10 @@ class SensorWorker:
                 self.sensor.start_stream(bin=self.bin, profiles_every=self.profile_every)
             except Exception as e:
                 print("[cmc-light] sensor stream not started: %s" % e, flush=True)
-        print("[cmc-light] sensor connected to %s: %s" % (self.target, self.sensor.identity), flush=True)
+        print(
+            "[cmc-light] sensor connected to %s: %s" % (self.target, self.sensor.identity),
+            flush=True,
+        )
 
     def resume_stream(self):
         """Make sure readings are being pushed again (anything that talks to the board
@@ -181,8 +188,11 @@ class SensorWorker:
                 self._start_readings(setup)
                 return
             except Exception as e:
-                print("[cmc-light] sensor did not answer after restarting (%s):"
-                      " reopening the port" % e, flush=True)
+                print(
+                    "[cmc-light] sensor did not answer after restarting (%s):"
+                    " reopening the port" % e,
+                    flush=True,
+                )
         if self.sensor is not None:
             self.sensor.close_quietly()
             self.sensor = None
@@ -291,14 +301,23 @@ class SensorWorker:
                     time.sleep(0.005)
                 return
         else:
-            want_profiles = (self.profile_every <= 1 or self._polls % self.profile_every == 0
-                             or self.reading is None)
+            want_profiles = (
+                self.profile_every <= 1
+                or self._polls % self.profile_every == 0
+                or self.reading is None
+            )
             r = self.sensor.measure_all(self.bin) if want_profiles else self.sensor.measure()
             if not want_profiles and self.reading is not None:  # keep the profiles for the drawing
-                r.prof_x, r.prof_y, r.bin = self.reading.prof_x, self.reading.prof_y, self.reading.bin
+                r.prof_x, r.prof_y, r.bin = (
+                    self.reading.prof_x,
+                    self.reading.prof_y,
+                    self.reading.bin,
+                )
         self.reading = r
         now = self._last_new = time.monotonic()
-        self.history.append((now, {c: self.signal_fn(r, c) for c in CHANNELS}, r.exposure, r.gain, r.saturated))
+        self.history.append(
+            (now, {c: self.signal_fn(r, c) for c in CHANNELS}, r.exposure, r.gain, r.saturated)
+        )
         keep = max(10.0, min(self.HISTORY_S, self.history_s * 1.2))
         if self.history[0][0] < now - keep:  # trim by replacing the list (readers keep theirs)
             cut = 0
@@ -379,7 +398,7 @@ class SensorPanel:
 
         self.cal = Calibration()
         self.cal_path = None
-        self.cal_laser = 0         # laser used for calibration steps / power display
+        self.cal_laser = 0  # laser used for calibration steps / power display
         self.ref_power_uw = 100.0  # reference power at the sensor, from a power meter
         self.cal_log = deque(maxlen=6)
         self.show_calibration = False
@@ -400,6 +419,7 @@ class SensorPanel:
             if target not in self.targets:
                 self.targets.append(target)
             self.target = self.targets.index(target)
+
         self.worker.submit(job, "connect sensor")
 
     def adopt_sensor(self, s):
@@ -457,6 +477,7 @@ class SensorPanel:
 
     def _cal_job(self, label, fn):
         """Run a calibration step on the sensor thread: polling paused, laser state restored."""
+
         def job():
             s, src = self.worker.sensor, self.laser.src
             if s is None or src is None:
@@ -475,42 +496,56 @@ class SensorPanel:
                     s.set_exposure(int(self.exposure))
                     s.set_gain(int(self.gain))
                 self.worker.paused = False
+
         self.worker.submit(job, label)
 
     def calibrate_response(self):
         from cmc_light import sense_cal
 
         def run(s, src):
-            rep = sense_cal.measure_response(s, src, self.cal_laser, progress=self.cal_log.append,
-                                             keep=self.cal.response)
+            rep = sense_cal.measure_response(
+                s, src, self.cal_laser, progress=self.cal_log.append, keep=self.cal.response
+            )
             self.cal.response = rep["luts"]
             self.cal.exposure_table = rep.get("exposure_table", self.cal.exposure_table)
-            self.cal.response_report = {k: v for k, v in rep.items() if k in ("laser", "method", "errors",
-                                                                               "linearity_worst", "check")}
+            self.cal.response_report = {
+                k: v
+                for k, v in rep.items()
+                if k in ("laser", "method", "errors", "linearity_worst", "check")
+            }
             worst = rep.get("linearity_worst")
             self.cal_report = "%s measured %s (tables: %s); linearity %s" % (
-                self.laser.channels[self.cal_laser]["name"], "".join(rep["measured"]),
+                self.laser.channels[self.cal_laser]["name"],
+                "".join(rep["measured"]),
                 "".join(sorted(rep["luts"])),
-                "worst %.1f %%" % (100 * worst) if worst is not None else "not checked")
+                "worst %.1f %%" % (100 * worst) if worst is not None else "not checked",
+            )
+
         self._cal_job("calibrating the response", run)
 
     def calibrate_gain(self):
         from cmc_light import sense_cal
 
         def run(s, src):
-            self.cal.gain_table = sense_cal.measure_gain(s, src, self.cal_laser, progress=self.cal_log.append)
+            self.cal.gain_table = sense_cal.measure_gain(
+                s, src, self.cal_laser, progress=self.cal_log.append
+            )
             self.cal_report = "gain factors for settings 0..%d" % (len(self.cal.gain_table) - 1)
+
         self._cal_job("calibrating the gain", run)
 
     def measure_pulses(self):
         from cmc_light import sense_cal
 
         def run(s, src):
-            res = sense_cal.measure_pulse_response(s, src, self.cal_laser, progress=self.cal_log.append)
+            res = sense_cal.measure_pulse_response(
+                s, src, self.cal_laser, progress=self.cal_log.append
+            )
             t = res["threshold_us"]
             name = self.laser.channels[self.cal_laser]["name"]
             self.cal_report = "%s: no light below ~%s us pulses" % (name, "%.0f" % t if t else "?")
             self.cal.response_report.setdefault("pulse_threshold_us", {})[name] = t
+
         self._cal_job("measuring the laser pulse response", run)
 
     def set_absolute(self):
@@ -524,7 +559,11 @@ class SensorPanel:
         try:
             a = sense_cal.set_absolute(self.cal, r, name, self.ref_power_uw * 1e-6)
             self._save_calibration()
-            self.cal_report = "absolute: %s %.3e W per unit (reference %.4g uW)" % (name, a["w_per_unit"], self.ref_power_uw)
+            self.cal_report = "absolute: %s %.3e W per unit (reference %.4g uW)" % (
+                name,
+                a["w_per_unit"],
+                self.ref_power_uw,
+            )
         except ValueError as e:
             self.message = str(e)
 
@@ -538,6 +577,7 @@ class SensorPanel:
                 self.cal = Calibration(sensor=s.identity)
                 self._save_calibration()
             self.cal_report = "calibration reset"
+
         self.worker.submit(job, "reset calibration")
 
     def autoconnect(self, found_ports):
@@ -568,6 +608,7 @@ class SensorPanel:
             elif self.laser.src is not None and self.laser.src.link == "simulator":
                 self.worker.auto_connect = False  # the simulated laser gets the simulated sensor
                 self.worker.connect(SIMULATOR)
+
         self.worker.submit(job, "find the light sensor")
 
     def rescan(self):
@@ -575,6 +616,7 @@ class SensorPanel:
             laser_port = getattr(getattr(self.laser.src, "t", None), "port", None)
             self.worker.scan(skip=(laser_port,) if laser_port else ())
             self.targets = [SIMULATOR] + sorted(self.worker.found)
+
         self.worker.submit(job, "scan for sensors")
 
     def push_range(self):
@@ -589,11 +631,14 @@ class SensorPanel:
             else:
                 s.set_exposure(exp)
                 s.set_gain(gain)
+
         self.worker.submit(job, "sensor range")
 
     def push_binning(self):
         b = int(self.bin_px)
-        self.worker.submit(lambda: self.worker.sensor and self.worker.sensor.set_binning(b), "pixel binning")
+        self.worker.submit(
+            lambda: self.worker.sensor and self.worker.sensor.set_binning(b), "pixel binning"
+        )
 
     res_pending = False  # a frame-size change is in flight (the board is restarting)
 
@@ -617,6 +662,7 @@ class SensorPanel:
                         sen.set_binning(want_bin)
                     self.bin_px = sen.binning()
                     sen.set_auto_range(self.auto_range)
+
                 self.worker.restart_reconnect(target, setup=setup)
             finally:
                 self.res_pending = False
@@ -625,11 +671,14 @@ class SensorPanel:
                     self.worker.resume_stream()
                 except Exception as e:
                     print("[cmc-light] could not restart the readings: %s" % e, flush=True)
+
         self.worker.submit(job, "frame size (board restarts)")
 
     def push_background(self):
         mode = self.background
-        self.worker.submit(lambda: self.worker.sensor and self.worker.sensor.set_background(mode), "background")
+        self.worker.submit(
+            lambda: self.worker.sensor and self.worker.sensor.set_background(mode), "background"
+        )
 
     def acquire_dark(self):
         """Dark frame with every laser off (lasers restored afterwards)."""
@@ -650,6 +699,7 @@ class SensorPanel:
             finally:
                 if src:
                     src.set_emissions({k + 1: on for k, on in enumerate(before)})
+
         self.worker.submit(job, "dark frame (lasers off)")
 
     def _adopt_laser_state(self, states):
@@ -663,6 +713,7 @@ class SensorPanel:
 
     def measure_background(self):
         """Signal with every laser off: stray light and dark current, subtracted from readings."""
+
         def run(s, src):
             n = src.n_channels
             before = [src.emission(k + 1) for k in range(n)]
@@ -680,7 +731,10 @@ class SensorPanel:
                 self._adopt_laser_state(before)
             # only now, with the lasers back as they were, does the result become visible
             self.cal.background = bg
-            self.cal_report = "background: " + ", ".join("%s %s" % (c, fmt_sig(bg[c])) for c in "RGB")
+            self.cal_report = "background: " + ", ".join(
+                "%s %s" % (c, fmt_sig(bg[c])) for c in "RGB"
+            )
+
         self._cal_job("measuring the background", run)
 
     def measure_crosstalk(self):
@@ -712,17 +766,29 @@ class SensorPanel:
                     while r.saturated and power > 0.02:
                         power = max(0.02, power / 2.0)
                         src.set_power(k + 1, power)
-                        self.cal_log.append("%s saturated: trying %.0f %% power" % (name, 100 * power))
+                        self.cal_log.append(
+                            "%s saturated: trying %.0f %% power" % (name, 100 * power)
+                        )
                         time.sleep(0.25)
                         r = self.worker.wait_settled()
                     if r.saturated:
                         saturated.append(name)
                     profiles[k] = r
-                    signals[name] = {c: self.cal.signal(r, c, self.spot_photometry)
-                                     - self.cal.background_signal(c) for c in "RGB"}
-                    self.cal_log.append("%s at %.0f %%: R %s  G %s  B %s" % (
-                        name, 100 * power, fmt_sig(signals[name]["R"]), fmt_sig(signals[name]["G"]),
-                        fmt_sig(signals[name]["B"])))
+                    signals[name] = {
+                        c: self.cal.signal(r, c, self.spot_photometry)
+                        - self.cal.background_signal(c)
+                        for c in "RGB"
+                    }
+                    self.cal_log.append(
+                        "%s at %.0f %%: R %s  G %s  B %s"
+                        % (
+                            name,
+                            100 * power,
+                            fmt_sig(signals[name]["R"]),
+                            fmt_sig(signals[name]["G"]),
+                            fmt_sig(signals[name]["B"]),
+                        )
+                    )
                 for k, p in enumerate(powers):
                     src.set_power(k + 1, p)
                 matrix = crosstalk_matrix(signals)
@@ -737,9 +803,13 @@ class SensorPanel:
             self.profiles = profiles
             self.cal_report = "crosstalk: " + "; ".join(
                 "%s %s" % (name, "/".join("%.0f %%" % (100 * share[c]) for c in "RGB"))
-                for name, share in sorted(matrix.items()))
+                for name, share in sorted(matrix.items())
+            )
             if saturated:
-                self.cal_report += "  -- still saturated: %s (attenuate the beam)" % ", ".join(saturated)
+                self.cal_report += "  -- still saturated: %s (attenuate the beam)" % ", ".join(
+                    saturated
+                )
+
         self._cal_job("measuring the crosstalk", run)
 
     def profile_each_laser(self):
@@ -778,6 +848,7 @@ class SensorPanel:
                     s.set_exposure(int(self.exposure))
                     s.set_gain(int(self.gain))
                 self.worker.paused = False
+
         self.worker.submit(job, "profiling each laser")
 
     # -- windows ------------------------------------------------------------- #
@@ -786,14 +857,24 @@ class SensorPanel:
 
         worker, r = self.worker, self.worker.reading
         # connection row
-        labels = [t if t == SIMULATOR else "%s  [%s]" % (t, worker.found.get(t, "?").split(",")[1]
-                                                          if "," in worker.found.get(t, "") else t)
-                  for t in self.targets]
+        labels = [
+            t
+            if t == SIMULATOR
+            else "%s  [%s]"
+            % (t, worker.found.get(t, "?").split(",")[1] if "," in worker.found.get(t, "") else t)
+            for t in self.targets
+        ]
         self.target = min(self.target, len(labels) - 1)
         connected = self.sensor is not None
         im.begin_disabled(connected)
-        self.laser.dropdown("sensor_device", labels[self.target], 230, labels, self.target,
-                            lambda i: setattr(self, "target", i))
+        self.laser.dropdown(
+            "sensor_device",
+            labels[self.target],
+            230,
+            labels,
+            self.target,
+            lambda i: setattr(self, "target", i),
+        )
         im.same_line()
         if im.button("Scan##sensor_scan", (44, 0)):
             self.rescan()
@@ -821,10 +902,19 @@ class SensorPanel:
         c, self.auto_range = im.checkbox("auto range (exposure x gain)", self.auto_range)
         changed |= c
         if not self.auto_range:
-            c1, self.exposure = labelled_slider("exposure", "s_exp", self.exposure, 1, 1200, 200,
-                                                fmt=lambda v: "%d lines (~%.1f ms)" % (v, 0.2 * v), col=90)
-            c2, gain = labelled_slider("gain", "s_gain", self.gain + 1, 1, 31, 200,
-                                       fmt=lambda v: "%d" % (v - 1), col=90)
+            c1, self.exposure = labelled_slider(
+                "exposure",
+                "s_exp",
+                self.exposure,
+                1,
+                1200,
+                200,
+                fmt=lambda v: "%d lines (~%.1f ms)" % (v, 0.2 * v),
+                col=90,
+            )
+            c2, gain = labelled_slider(
+                "gain", "s_gain", self.gain + 1, 1, 31, 200, fmt=lambda v: "%d" % (v - 1), col=90
+            )
             if c2:
                 self.gain = gain - 1
             changed |= c1 or c2
@@ -836,8 +926,11 @@ class SensorPanel:
                 im.same_line()
             # a second click while the board is restarting starts a restart inside a
             # restart, and then it really does not come back: ignore clicks until done
-            if im.radio_button("%s##res%d" % (text, i), self.resolution == res) \
-                    and self.resolution != res and not self.res_pending:
+            if (
+                im.radio_button("%s##res%d" % (text, i), self.resolution == res)
+                and self.resolution != res
+                and not self.res_pending
+            ):
                 self.resolution = res
                 self.push_resolution()
         if self.res_pending:
@@ -857,15 +950,25 @@ class SensorPanel:
             if len(hist) >= 3:
                 span = hist[-1][0] - hist[0][0]
                 rate = (len(hist) - 1) / span if span > 0 else 0.0
-            label("%d x %d px analysed, %.1f camera fps, %.1f readings/s" % (
-                r.width // max(1, r.bin_px), r.height // max(1, r.bin_px), r.fps, rate), dim=True, last=True)
+            label(
+                "%d x %d px analysed, %.1f camera fps, %.1f readings/s"
+                % (r.width // max(1, r.bin_px), r.height // max(1, r.bin_px), r.fps, rate),
+                dim=True,
+                last=True,
+            )
         im.separator()
 
         if r is None:
             label("no reading yet", dim=True, last=True)
             return
-        state_col = WARN if r.range_state in (2, 3) else (DIM if r.range_state == 1 else (120, 220, 120, 255))
-        label("exposure %d lines  gain %d (x%.2f)  %.1f fps" % (r.exposure, r.gain, r.gain_x, r.fps))
+        state_col = (
+            WARN
+            if r.range_state in (2, 3)
+            else (DIM if r.range_state == 1 else (120, 220, 120, 255))
+        )
+        label(
+            "exposure %d lines  gain %d (x%.2f)  %.1f fps" % (r.exposure, r.gain, r.gain_x, r.fps)
+        )
         label(RANGE_STATES.get(r.range_state, "?"), colour=state_col, last=not r.saturated)
         if r.saturated:
             im.same_line()
@@ -875,8 +978,14 @@ class SensorPanel:
 
         name = self.laser.channels[min(self.cal_laser, len(self.laser.channels) - 1)]["name"]
         has_abs = name in self.cal.absolute
-        cols = ("", "signal", "power (%s)" % name if has_abs else "peak", "centroid x, y px",
-                "D4sigma um", "angle")
+        cols = (
+            "",
+            "signal",
+            "power (%s)" % name if has_abs else "peak",
+            "centroid x, y px",
+            "D4sigma um",
+            "angle",
+        )
         widths = (26, 100, 100, 120, 120, 50)
         x0 = 0.0  # same_line(offset) is measured from the window's left edge
         for i, (text, wd) in enumerate(zip(cols, widths)):
@@ -892,17 +1001,26 @@ class SensorPanel:
             else:
                 third = "%.0f" % st["peak"] if not has_abs else "-"
             d_major, d_minor = d4sigma_um(r, ch)
-            vals = (ch, fmt_sig(sig), third,
-                    "%.1f, %.1f" % (st["cx"], st["cy"]) if spot else "-",
-                    "%.0f x %.0f" % (d_major, d_minor) if spot else "-",
-                    "%.0f" % st["angle"] if spot else "-")
+            vals = (
+                ch,
+                fmt_sig(sig),
+                third,
+                "%.1f, %.1f" % (st["cx"], st["cy"]) if spot else "-",
+                "%.0f x %.0f" % (d_major, d_minor) if spot else "-",
+                "%.0f" % st["angle"] if spot else "-",
+            )
             for i, (text, wd) in enumerate(zip(vals, widths)):
                 if i:
                     im.same_line(x0 + sum(widths[:i]))
                 label(text, colour=CH_COLOURS[ch] if i == 0 else None, last=i == len(vals) - 1)
-        wrapped("signal: %s / exposure x gain%s. D4sigma: 4 x second moment (%.0f um/px)." % (
-                    "spot, local background" if self.spot_photometry else "frame",
-                    ", linearised" if self.cal.response else "", self.cal.pixel_um(r.width)))
+        wrapped(
+            "signal: %s / exposure x gain%s. D4sigma: 4 x second moment (%.0f um/px)."
+            % (
+                "spot, local background" if self.spot_photometry else "frame",
+                ", linearised" if self.cal.response else "",
+                self.cal.pixel_um(r.width),
+            )
+        )
         if im.small_button("setup / calibration..."):
             self.show_calibration = True
         im.same_line()
@@ -912,23 +1030,32 @@ class SensorPanel:
     def draw_calibration(self, w, h):
         from cmc_light.gui import label, wrapped
 
-        wrapped("Calibrate with one laser at a time; the steps switch the lasers themselves and restore "
-                "them afterwards. 1: pixel response (exposure sweep, continuous light). 2: gain factors. "
-                "3: absolute: switch on only that laser, measure its power at the sensor position with a "
-                "power meter, type it in, press set.", DIM)
+        wrapped(
+            "Calibrate with one laser at a time; the steps switch the lasers themselves and restore "
+            "them afterwards. 1: pixel response (exposure sweep, continuous light). 2: gain factors. "
+            "3: absolute: switch on only that laser, measure its power at the sensor position with a "
+            "power meter, type it in, press set.",
+            DIM,
+        )
         im.separator()
         label("background", col=90)
-        for i, (mode, text) in enumerate((("EDGE", "frame border"), ("DARK", "dark frame"), ("NONE", "none"))):
+        for i, (mode, text) in enumerate(
+            (("EDGE", "frame border"), ("DARK", "dark frame"), ("NONE", "none"))
+        ):
             if i:
                 im.same_line()
-            if im.radio_button("%s##bg%d" % (text, i), self.background == mode) and self.background != mode:
+            if (
+                im.radio_button("%s##bg%d" % (text, i), self.background == mode)
+                and self.background != mode
+            ):
                 self.background = mode
                 self.push_background()
         im.same_line()
         if im.small_button("take dark frame"):
             self.acquire_dark()
-        c, self.spot_photometry = im.checkbox("spot photometry (local background around the spot)",
-                                              self.spot_photometry)
+        c, self.spot_photometry = im.checkbox(
+            "spot photometry (local background around the spot)", self.spot_photometry
+        )
         im.separator()
         label("laser", col=90)
         for k, ch in enumerate(self.laser.channels):
@@ -948,8 +1075,9 @@ class SensorPanel:
         im.same_line()
         if im.small_button("reset##cal"):
             self.reset_calibration()
-        _, self.ref_power_uw = self.laser.num("ref_uw", "3 absolute: power at the sensor", self.ref_power_uw,
-                                              1e-6, 1e6, 90, float)
+        _, self.ref_power_uw = self.laser.num(
+            "ref_uw", "3 absolute: power at the sensor", self.ref_power_uw, 1e-6, 1e6, 90, float
+        )
         im.same_line()
         label("uW", dim=True)
         if im.small_button("set for %s" % self.laser.channels[self.cal_laser]["name"]):
@@ -959,7 +1087,8 @@ class SensorPanel:
         status = "response: %s   gain: %s   absolute: %s" % (
             "linearised (%s)" % "".join(sorted(c.response)) if c.response else "raw codes",
             "measured" if c.gain_table else "nominal",
-            ", ".join(sorted(c.absolute)) or "none")
+            ", ".join(sorted(c.absolute)) or "none",
+        )
         label(status, dim=True, last=True)
         if self.cal_report:
             wrapped(self.cal_report, WARN if "failed" in self.cal_report else DIM)
@@ -978,9 +1107,12 @@ class SensorPanel:
         col_w = 96.0
         busy = bool(self.worker.busy)
 
-        wrapped("Each colour channel of the camera sees a mixture of the lasers. The crosstalk "
-                "matrix holds each laser's share of R, G, B (its column sums to 1); the corrected "
-                "signals below solve the mixture for the lasers.", DIM)
+        wrapped(
+            "Each colour channel of the camera sees a mixture of the lasers. The crosstalk "
+            "matrix holds each laser's share of R, G, B (its column sums to 1); the corrected "
+            "signals below solve the mixture for the lasers.",
+            DIM,
+        )
         im.separator()
 
         # raw signal, background, background-corrected signal: one column per channel
@@ -992,19 +1124,32 @@ class SensorPanel:
         label("raw signal", col=90)
         for i, c in enumerate(chans):
             im.same_line(90 + i * col_w)
-            label(fmt_sig(cal.signal(r, c, self.spot_photometry)) if r else "-", last=i == len(chans) - 1)
+            label(
+                fmt_sig(cal.signal(r, c, self.spot_photometry)) if r else "-",
+                last=i == len(chans) - 1,
+            )
         label("background", col=90)
         for i, c in enumerate(chans):
             im.same_line(90 + i * col_w)
             im.set_next_item_width(col_w - 12)
-            _, value = self.laser.num("bg_%s" % c, "", cal.background.get(c, 0.0), -1e12, 1e12,
-                                      col_w - 14, float, fmt="%.4g")
+            _, value = self.laser.num(
+                "bg_%s" % c,
+                "",
+                cal.background.get(c, 0.0),
+                -1e12,
+                1e12,
+                col_w - 14,
+                float,
+                fmt="%.4g",
+            )
             if value != cal.background.get(c, 0.0):
                 cal.background[c] = value
         label("bg corrected", col=90)
         for i, c in enumerate(chans):
             im.same_line(90 + i * col_w)
-            value = (cal.signal(r, c, self.spot_photometry) - cal.background_signal(c)) if r else None
+            value = (
+                (cal.signal(r, c, self.spot_photometry) - cal.background_signal(c)) if r else None
+            )
             label(fmt_sig(value) if r else "-", last=i == len(chans) - 1)
         im.begin_disabled(busy)
         if im.small_button("measure with the lasers off"):
@@ -1025,8 +1170,9 @@ class SensorPanel:
             for i, name in enumerate(names):
                 im.same_line(90 + i * col_w)
                 share = cal.crosstalk.get(name, {}).get(c, 1.0 if c == "RGB"[min(i, 2)] else 0.0)
-                _, value = self.laser.num("ct_%s_%s" % (name, c), "", share, 0.0, 1.0,
-                                          col_w - 14, float, fmt="%.4f")
+                _, value = self.laser.num(
+                    "ct_%s_%s" % (name, c), "", share, 0.0, 1.0, col_w - 14, float, fmt="%.4f"
+                )
                 if value != share:
                     cal.crosstalk.setdefault(name, {})[c] = value
         im.begin_disabled(busy)
@@ -1087,8 +1233,9 @@ class SensorPanel:
 
     def num_reset(self):
         """Forget typed matrix values so the fields show the stored ones again."""
-        self.laser.num.buf = {k: v for k, v in self.laser.num.buf.items()
-                              if not k.startswith(("ct_", "bg_"))}
+        self.laser.num.buf = {
+            k: v for k, v in self.laser.num.buf.items() if not k.startswith(("ct_", "bg_"))
+        }
 
     def draw_beam(self, w, h):
         """Beam profiler layout: the spot map in the middle (contour ellipses at 1, 2 and 3
@@ -1127,7 +1274,9 @@ class SensorPanel:
             if self.show[c]:
                 series.append((c, r, c, CH_COLOURS[c]))
         for k, pr in sorted(self.profiles.items()):
-            series.append((self.laser.channels[k]["name"], pr, "S", hex_rgb(self.laser.channels[k]["color"])))
+            series.append(
+                (self.laser.channels[k]["name"], pr, "S", hex_rgb(self.laser.channels[k]["color"]))
+            )
 
         dl = im.get_window_draw_list()
         avail_w, avail_h = im.get_content_region_avail()
@@ -1136,8 +1285,11 @@ class SensorPanel:
         aspect = r.height / float(r.width)
         below = 84.0 + (22.0 * (len(self.profiles) + 2) if self.profiles else 0.0)  # history, table
         MIN_MAP_W = 150.0
-        map_w = min(avail / (1.0 + side) - 8.0, 520.0,
-                    max(MIN_MAP_W, (avail_h - below - 8.0) / ((1.0 + side) * aspect)))
+        map_w = min(
+            avail / (1.0 + side) - 8.0,
+            520.0,
+            max(MIN_MAP_W, (avail_h - below - 8.0) / ((1.0 + side) * aspect)),
+        )
         map_w = max(MIN_MAP_W, map_w)
         map_h = map_w * aspect
         proj_w, proj_h = map_w * side, map_h * side
@@ -1160,8 +1312,14 @@ class SensorPanel:
             rot = math.radians(st["angle"])
             for n_sigma, alpha in ((1, 255), (2, 170), (3, 90)):
                 faded = (col[0], col[1], col[2], alpha)
-                dl.add_ellipse((cx, cy), (max(1.0, n_sigma * st["sx"] * sc), max(1.0, n_sigma * st["sy"] * sc)),
-                               faded, rot, 48, 1.5 if n_sigma == 1 else 1.0)
+                dl.add_ellipse(
+                    (cx, cy),
+                    (max(1.0, n_sigma * st["sx"] * sc), max(1.0, n_sigma * st["sy"] * sc)),
+                    faded,
+                    rot,
+                    48,
+                    1.5 if n_sigma == 1 else 1.0,
+                )
             dl.add_line((cx - 6, cy), (cx + 6, cy), col)
             dl.add_line((cx, cy - 6), (cx, cy + 6), col)
         dl.add_text((x0 + 4, y0 + 2), DIM, "%dx%d px" % (r.width, r.height))
@@ -1178,25 +1336,35 @@ class SensorPanel:
             b = max(1, reading.bin) * max(1, reading.bin_px)  # profile point spacing, in frame px
             if len(px) >= 2:
                 peak = max(px) if max(px) > 0 else 1.0  # each colour to its own peak
-                pts = [(bx + (i + 0.5) * b * sc, by + proj_h - 2 - max(0.0, v) / peak * (proj_h - 6))
-                       for i, v in enumerate(px)]
+                pts = [
+                    (bx + (i + 0.5) * b * sc, by + proj_h - 2 - max(0.0, v) / peak * (proj_h - 6))
+                    for i, v in enumerate(px)
+                ]
                 dl.add_polyline(pts, col, 0, 1.5)
             if len(py) >= 2:
                 peak = max(py) if max(py) > 0 else 1.0
-                pts = [(rx + 2 + max(0.0, v) / peak * (proj_w - 6), ry + (i + 0.5) * b * sc)
-                       for i, v in enumerate(py)]
+                pts = [
+                    (rx + 2 + max(0.0, v) / peak * (proj_w - 6), ry + (i + 0.5) * b * sc)
+                    for i, v in enumerate(py)
+                ]
                 dl.add_polyline(pts, col, 0, 1.5)
         dl.add_text((bx + 4, by + 2), DIM, "x")
         dl.add_text((rx + 4, ry + 2), DIM, "y")
         # the corner: centre and width of every series
         tx, ty = rx, by
-        for j, (name, reading, ch, col) in enumerate(series[:max(0, int((proj_h - 4) // 14))]):
+        for j, (name, reading, ch, col) in enumerate(series[: max(0, int((proj_h - 4) // 14))]):
             st = reading.ch[ch]
-            text = "%s %.0f,%.0f  %.1f" % (name[:5], st["cx"], st["cy"], st["sx"]) if reading.has_spot(ch) else name[:5]
+            text = (
+                "%s %.0f,%.0f  %.1f" % (name[:5], st["cx"], st["cy"], st["sx"])
+                if reading.has_spot(ch)
+                else name[:5]
+            )
             dl.add_text((tx + 2, ty + j * 14), col, text)
         # the map grows with the window in both directions: only its minimum size counts
-        with flex(max(0.0, (map_w - MIN_MAP_W) * (1.0 + side)),
-                  max(0.0, (map_w - MIN_MAP_W) * aspect * (1.0 + side))):
+        with flex(
+            max(0.0, (map_w - MIN_MAP_W) * (1.0 + side)),
+            max(0.0, (map_w - MIN_MAP_W) * aspect * (1.0 + side)),
+        ):
             im.dummy(map_w + 4 + proj_w, map_h + 4 + proj_h + 4)
 
         # --- signal history, log scale: the dynamic range over time ---
@@ -1231,13 +1399,25 @@ class SensorPanel:
                 for c in CHANNELS:
                     if not self.show[c]:
                         continue
-                    pts = [(hx + hw - (t_end - t) / span * hw,
-                            hy + hh - 4 - (math.log10(sig[c]) - lo_d) / float(hi_d - lo_d) * (hh - 8))
-                           for t, sig, *_ in hist if sig[c] > 0]
+                    pts = [
+                        (
+                            hx + hw - (t_end - t) / span * hw,
+                            hy
+                            + hh
+                            - 4
+                            - (math.log10(sig[c]) - lo_d) / float(hi_d - lo_d) * (hh - 8),
+                        )
+                        for t, sig, *_ in hist
+                        if sig[c] > 0
+                    ]
                     if len(pts) >= 2:
                         dl.add_polyline(pts, CH_COLOURS[c], 0, 1.5)
-                dl.add_text((hx + hw - 210, hy + 2), DIM, "signal, log scale, last %s"
-                            % ("%.0f s" % span if span < 60 else "%g min" % (span / 60)))
+                dl.add_text(
+                    (hx + hw - 210, hy + 2),
+                    DIM,
+                    "signal, log scale, last %s"
+                    % ("%.0f s" % span if span < 60 else "%g min" % (span / 60)),
+                )
         with flex(max(0.0, hw - MIN_MAP_W * (1.0 + side))):
             im.dummy(hw, hh + 4)
         if self.profiles:
@@ -1251,12 +1431,20 @@ class SensorPanel:
             for k, pr in sorted(self.profiles.items()):
                 st = pr.ch["S"]
                 ok = pr.has_spot()
-                vals = (self.laser.channels[k]["name"], fmt_sig(pr.signal("S", self.spot_photometry)),
-                        "%.1f, %.1f" % (st["cx"], st["cy"]) if ok else "no spot",
-                        "%.1f x %.1f" % (st["sx"], st["sy"]) if ok else "-",
-                        pr.state + (" (%d sat)" % pr.saturated if pr.saturated else ""))
+                vals = (
+                    self.laser.channels[k]["name"],
+                    fmt_sig(pr.signal("S", self.spot_photometry)),
+                    "%.1f, %.1f" % (st["cx"], st["cy"]) if ok else "no spot",
+                    "%.1f x %.1f" % (st["sx"], st["sy"]) if ok else "-",
+                    pr.state + (" (%d sat)" % pr.saturated if pr.saturated else ""),
+                )
                 for i, text in enumerate(vals):
                     if i:
                         im.same_line(sum(widths[:i]))
-                    label(text, colour=hex_rgb(self.laser.channels[k]["color"]) if i == 0 else
-                          (BAD if (i == 4 and pr.saturated) else None), last=i == len(vals) - 1)
+                    label(
+                        text,
+                        colour=hex_rgb(self.laser.channels[k]["color"])
+                        if i == 0
+                        else (BAD if (i == 4 and pr.saturated) else None),
+                        last=i == len(vals) - 1,
+                    )

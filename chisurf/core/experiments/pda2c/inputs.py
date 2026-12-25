@@ -783,13 +783,18 @@ def burst_run_slices(container: pathlib.Path, run: str) -> dict:
 
     first, last = col("first photon"), col("last photon")
     if first is None or last is None:
-        raise PdaInputError("No photon indices", f"{container.name}/{run} has no First/Last Photon columns.")
+        raise PdaInputError(
+            "No photon indices", f"{container.name}/{run} has no First/Last Photon columns."
+        )
     n = len(first)
     first_file, last_file = col("first file"), col("last file")
     if first_file is None:
         if len(members) != 1:
-            raise PdaInputError("Which stream?", f"{container.name}/{run} names no file and the container "
-                                                 f"holds {len(members)} photon streams.")
+            raise PdaInputError(
+                "Which stream?",
+                f"{container.name}/{run} names no file and the container "
+                f"holds {len(members)} photon streams.",
+            )
         first_file = last_file = np.array([members[0]] * n, dtype=object)
     elif last_file is None:
         last_file = first_file
@@ -805,7 +810,9 @@ def burst_run_slices(container: pathlib.Path, run: str) -> dict:
             continue
         out.setdefault(f"{container}/{member}", []).append((start, stop))
     if not out:
-        raise PdaInputError("No bursts", f"none of the bursts of {container.name}/{run} can be read.")
+        raise PdaInputError(
+            "No bursts", f"none of the bursts of {container.name}/{run} can be read."
+        )
     return merge_intervals(out)
 
 
@@ -845,11 +852,15 @@ def container_inputs(paths: Iterable[str]) -> tuple[list[str], dict, list[str]]:
             for stream, ranges in burst_run_slices(container, inner).items():
                 slices.setdefault(stream, []).extend(ranges)
         else:
-            raise PdaInputError("Not photons or bursts",
-                                f"{container.name}/{inner} is neither a photon stream nor a burst run.")
+            raise PdaInputError(
+                "Not photons or bursts",
+                f"{container.name}/{inner} is neither a photon stream nor a burst run.",
+            )
     if streams and slices:
-        raise PdaInputError("Whole streams and burst runs",
-                            "Read either photon streams (whole) or burst runs, not both in one read.")
+        raise PdaInputError(
+            "Whole streams and burst runs",
+            "Read either photon streams (whole) or burst runs, not both in one read.",
+        )
     return list(dict.fromkeys(streams)), merge_intervals(slices), rest
 
 
@@ -873,8 +884,10 @@ def resolve_inputs(
     streams, slices, paths = container_inputs(list(paths))
     if streams or slices:
         if paths:
-            raise PdaInputError("Containers and files",
-                                "Read photon streams and burst runs of containers, or files, not both in one read.")
+            raise PdaInputError(
+                "Containers and files",
+                "Read photon streams and burst runs of containers, or files, not both in one read.",
+            )
         files = streams or list(slices)
         return ResolvedInputs(files, slices, [])
     exts = tttr_extensions() if tttr_exts is None else frozenset(tttr_exts)

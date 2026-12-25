@@ -237,9 +237,7 @@ class ResidualPlot:
                     )
                 # on top of the traces, so it stays visible where they crowd around zero
                 implot.set_next_line_style(zero_line_colour(), ZERO_LINE_WIDTH)
-                implot.plot_inf_lines(
-                    "##zero", np.array([0.0]), flags=implot.INF_LINES_HORIZONTAL
-                )
+                implot.plot_inf_lines("##zero", np.array([0.0]), flags=implot.INF_LINES_HORIZONTAL)
                 self.rects["wres"] = (*implot.get_plot_pos(), *implot.get_plot_size())
                 if wres_label:
                     corner = implot.get_plot_pos()

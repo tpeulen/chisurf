@@ -110,9 +110,7 @@ def _digest_key(path: str | os.PathLike) -> tuple[str, int, int]:
     return str(Path(path).resolve()), int(stat.st_size), int(stat.st_mtime_ns)
 
 
-def file_digest(
-    path: str | os.PathLike, progress=None, *, fresh: bool = False
-) -> tuple[int, str]:
+def file_digest(path: str | os.PathLike, progress=None, *, fresh: bool = False) -> tuple[int, str]:
     """Return ``(size_bytes, sha256 hex)`` of *path*, streamed in 4 MiB chunks.
 
     Remembered process-wide by path, size and modification time (at most 4096 files), so an

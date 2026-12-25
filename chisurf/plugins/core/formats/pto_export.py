@@ -11,6 +11,7 @@ The raw files of the measurement are referenced as sidecars by default (``raw_da
 the container sits beside them and records their names, sizes and sha256; ``"embed"`` copies
 them in.
 """
+
 from __future__ import annotations
 
 import csv
@@ -23,8 +24,19 @@ import numpy as np
 __all__ = ["read_csv_columns", "tables_to_pto"]
 
 #: what a table entry of :func:`tables_to_pto` may hold
-TABLE_KEYS = {"name", "path", "table", "artifact_kind", "operation_type", "row_grain", "algorithm",
-              "parameters", "units", "items", "derived_from_previous"}
+TABLE_KEYS = {
+    "name",
+    "path",
+    "table",
+    "artifact_kind",
+    "operation_type",
+    "row_grain",
+    "algorithm",
+    "parameters",
+    "units",
+    "items",
+    "derived_from_previous",
+}
 
 
 def read_csv_columns(path: str | Path) -> dict[str, np.ndarray]:
@@ -42,7 +54,11 @@ def read_csv_columns(path: str | Path) -> dict[str, np.ndarray]:
         except ValueError:
             out[col] = np.array(vals, dtype=str)
             continue
-        if np.all(np.isfinite(arr)) and np.all(arr == np.round(arr)) and all("." not in v for v in vals):
+        if (
+            np.all(np.isfinite(arr))
+            and np.all(arr == np.round(arr))
+            and all("." not in v for v in vals)
+        ):
             out[col] = arr.astype(np.int64)
         else:
             out[col] = arr
@@ -110,13 +126,21 @@ def tables_to_pto(
         previous = getattr(m, "_instrument_uid", None)
         for t in tables:
             data = read_csv_columns(t["path"]) if "path" in t else t["table"]
-            parent = previous if t.get("derived_from_previous") else getattr(m, "_instrument_uid", None)
+            parent = (
+                previous if t.get("derived_from_previous") else getattr(m, "_instrument_uid", None)
+            )
             uid = m.put_table(
-                t["name"], data,
-                artifact_kind=t["artifact_kind"], operation_type=t["operation_type"],
-                row_grain=t["row_grain"], algorithm=t.get("algorithm", ""),
-                parameters=t.get("parameters"), derived_from=parent,
-                units=t.get("units"), items=t.get("items"))
+                t["name"],
+                data,
+                artifact_kind=t["artifact_kind"],
+                operation_type=t["operation_type"],
+                row_grain=t["row_grain"],
+                algorithm=t.get("algorithm", ""),
+                parameters=t.get("parameters"),
+                derived_from=parent,
+                units=t.get("units"),
+                items=t.get("items"),
+            )
             previous = uid
         if metadata:
             m.put_metadata(metadata)

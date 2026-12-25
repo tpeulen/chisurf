@@ -38,6 +38,7 @@ def build(root: pathlib.Path, n_bursts: int = 40, photons: int = 200) -> pathlib
 def donor_only(root: pathlib.Path) -> pathlib.Path:
     """The demo without its acceptor-excitation pulse (one pulse: donor-only or not PIE)."""
     from chisurf.core.fluorescence.simulation import pie_demo as d
+
     path = root / "donor_only.ptu"
     d.make_demo(path.parent, donor_only=True, name=path.name, n_photons=100_000)
     return path

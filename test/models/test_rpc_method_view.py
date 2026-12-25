@@ -177,9 +177,22 @@ def test_a_read_only_choice_shows_its_label():
     """A device reports a read-only choice as a number (0.0); the form shows its label."""
     from chisurf.core.dataspec.rpc import SHOWN_SUFFIX, RpcMethodView
 
-    view = RpcMethodView({"name": "box", "params_schema": {"properties": {
-        "state": {"type": "integer", "enum": [-1, 0, 1], "enum_labels": ["—", "closed", "open"],
-                  "readOnly": True}}}}, values={"state": 0.0})
+    view = RpcMethodView(
+        {
+            "name": "box",
+            "params_schema": {
+                "properties": {
+                    "state": {
+                        "type": "integer",
+                        "enum": [-1, 0, 1],
+                        "enum_labels": ["—", "closed", "open"],
+                        "readOnly": True,
+                    }
+                }
+            },
+        },
+        values={"state": 0.0},
+    )
     section = view.view_spec().sections[0].sections[0]
     assert section.attr == "state" + SHOWN_SUFFIX
     assert getattr(view._params_group, section.attr) == "closed"

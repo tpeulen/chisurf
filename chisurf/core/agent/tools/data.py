@@ -221,12 +221,14 @@ def open_photons(
     for p in candidates:
         try:
             ds = register_result(str(p), kind="photons")
-            loaded.append({
-                "name": getattr(ds, "name", p.name),
-                "kind": "photons",
-                "path": str(p),
-                "uid": str(getattr(ds, "unique_identifier", "")),
-            })
+            loaded.append(
+                {
+                    "name": getattr(ds, "name", p.name),
+                    "kind": "photons",
+                    "path": str(p),
+                    "uid": str(getattr(ds, "unique_identifier", "")),
+                }
+            )
         except Exception as exc:
             failures.append({"file": p.name, "error": str(exc)})
 
@@ -432,30 +434,38 @@ def load_data(
         if suffix in (".sm", ".ptu", ".ht3", ".spc", ".spc132", ".pt3") and not experiment:
             try:
                 from chisurf.core.plugin.workspace_input import register_result
+
                 ds = register_result(str(path), kind="photons")
-                loaded.append({
-                    "index": len(context.datasets),
-                    "name": getattr(ds, "name", path.name),
-                    "kind": "photons",
-                    "path": str(path),
-                })
+                loaded.append(
+                    {
+                        "index": len(context.datasets),
+                        "name": getattr(ds, "name", path.name),
+                        "kind": "photons",
+                        "path": str(path),
+                    }
+                )
             except Exception as error:
                 failures.append({"file": path.name, "error": str(error)})
             continue
 
         # Burst tables (ALEX / APBS / burstwise) are tables of bursts, not ensemble decay curves
-        if suffix in (".csv", ".tsv", ".txt", ".bur") and (
-            "_alex" in lower_name or "_apbs" in lower_name or "burst" in lower_name
-        ) and not experiment:
+        if (
+            suffix in (".csv", ".tsv", ".txt", ".bur")
+            and ("_alex" in lower_name or "_apbs" in lower_name or "burst" in lower_name)
+            and not experiment
+        ):
             try:
                 from chisurf.core.plugin.workspace_input import register_result
+
                 ds = register_result(str(path), kind="bursts")
-                loaded.append({
-                    "index": len(context.datasets),
-                    "name": getattr(ds, "name", path.name),
-                    "kind": "bursts",
-                    "path": str(path),
-                })
+                loaded.append(
+                    {
+                        "index": len(context.datasets),
+                        "name": getattr(ds, "name", path.name),
+                        "kind": "bursts",
+                        "path": str(path),
+                    }
+                )
             except Exception as error:
                 failures.append({"file": path.name, "error": str(error)})
             continue
@@ -694,7 +704,9 @@ def simulate_tttr_and_correlate(
     fcs_exp = cs.experiment.get("FCS")
     reader = None
     if fcs_exp and getattr(fcs_exp, "readers", None):
-        reader = next((r for r in fcs_exp.readers if getattr(r, "name", "") == "FCS-CSV"), fcs_exp.readers[0])
+        reader = next(
+            (r for r in fcs_exp.readers if getattr(r, "name", "") == "FCS-CSV"), fcs_exp.readers[0]
+        )
 
     cs.core.actions.dispatch(name="experiment.set", payload={"name": "FCS"})
     cs.core.actions.dispatch(name="setup.select", payload={"name": "FCS-CSV"})

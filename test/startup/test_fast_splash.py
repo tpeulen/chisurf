@@ -1,4 +1,5 @@
 """The splash shown at launch by a standard-library process (chisurf._fast_splash)."""
+
 from __future__ import annotations
 
 import subprocess
@@ -20,28 +21,38 @@ def test_it_lays_out_like_chisurfs_splash():
     assert fast.TEXT == splash.TEXT[:3]
 
 
-@pytest.mark.parametrize("orig, argv, expected", [
-    (["python", "-m", "chisurf"], ["x"], []),
-    (["python", "-m", "chisurf", "a.pto"], ["x"], ["a.pto"]),
-    (["python", "-m", "chisurf.plugins.x"], ["x"], None),
-    (["python", "-m", "pytest"], ["pytest"], None),
-    (["/env/bin/python", "/env/bin/chisurf", "b.pto"], ["/env/bin/chisurf", "b.pto"], ["b.pto"]),
-    (["/env/bin/python", "/env/bin/csc"], ["/env/bin/csc"], None),
-])
+@pytest.mark.parametrize(
+    "orig, argv, expected",
+    [
+        (["python", "-m", "chisurf"], ["x"], []),
+        (["python", "-m", "chisurf", "a.pto"], ["x"], ["a.pto"]),
+        (["python", "-m", "chisurf.plugins.x"], ["x"], None),
+        (["python", "-m", "pytest"], ["pytest"], None),
+        (
+            ["/env/bin/python", "/env/bin/chisurf", "b.pto"],
+            ["/env/bin/chisurf", "b.pto"],
+            ["b.pto"],
+        ),
+        (["/env/bin/python", "/env/bin/csc"], ["/env/bin/csc"], None),
+    ],
+)
 def test_only_a_chisurf_launch_is_one(monkeypatch, orig, argv, expected):
     monkeypatch.setattr(sys, "orig_argv", orig, raising=False)
     monkeypatch.setattr(sys, "argv", argv)
     assert fast.launch_args() == expected
 
 
-@pytest.mark.parametrize("args, env, shown", [
-    ([], {}, True),
-    (["--screenshot", "x.png"], {}, False),
-    (["--help"], {}, False),
-    (["--backend=offscreen"], {}, False),
-    ([], {"EMTK_CANVAS": "offscreen"}, False),
-    ([], {"CHISURF_FAST_SPLASH": "0"}, False),
-])
+@pytest.mark.parametrize(
+    "args, env, shown",
+    [
+        ([], {}, True),
+        (["--screenshot", "x.png"], {}, False),
+        (["--help"], {}, False),
+        (["--backend=offscreen"], {}, False),
+        ([], {"EMTK_CANVAS": "offscreen"}, False),
+        ([], {"CHISURF_FAST_SPLASH": "0"}, False),
+    ],
+)
 def test_a_headless_launch_gets_none(monkeypatch, args, env, shown):
     for name in ("EMTK_CANVAS", "CHISURF_FAST_SPLASH"):
         monkeypatch.delenv(name, raising=False)
@@ -61,11 +72,17 @@ def test_nothing_starts_outside_a_launch(monkeypatch):
 
 def test_the_splash_process_imports_only_the_standard_library():
     """It runs as ``python -S -I``: no site-packages, no chisurf."""
-    code = ("import sys, runpy; runpy.run_path(sys.argv[1], run_name='probe'); "
-            "bad = [m for m in sys.modules if m.split('.')[0] in ('chisurf', 'numpy', 'emtk')]; "
-            "print(bad)")
-    out = subprocess.run([sys.executable, "-S", "-I", "-c", code, fast.__file__],
-                         capture_output=True, text=True, timeout=30)
+    code = (
+        "import sys, runpy; runpy.run_path(sys.argv[1], run_name='probe'); "
+        "bad = [m for m in sys.modules if m.split('.')[0] in ('chisurf', 'numpy', 'emtk')]; "
+        "print(bad)"
+    )
+    out = subprocess.run(
+        [sys.executable, "-S", "-I", "-c", code, fast.__file__],
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
     assert out.returncode == 0, out.stderr
     assert out.stdout.strip() == "[]"
 
@@ -77,15 +94,18 @@ def test_labels_cover_every_line():
     assert ", ".join(r.rstrip(",") for r in rows) == fast.CONTRIBUTORS
 
 
-@pytest.mark.parametrize("platform, choice, expected", [
-    ("darwin", "", ("cocoa", "tk")),
-    ("win32", "", ("tk",)),
-    ("linux", "", ("tk",)),
-    ("freebsd14", "", ("tk",)),
-    ("darwin", "tk", ("tk",)),
-    ("darwin", "TK ", ("tk",)),
-    ("linux", "nonsense", ("tk",)),
-])
+@pytest.mark.parametrize(
+    "platform, choice, expected",
+    [
+        ("darwin", "", ("cocoa", "tk")),
+        ("win32", "", ("tk",)),
+        ("linux", "", ("tk",)),
+        ("freebsd14", "", ("tk",)),
+        ("darwin", "tk", ("tk",)),
+        ("darwin", "TK ", ("tk",)),
+        ("linux", "nonsense", ("tk",)),
+    ],
+)
 def test_each_platform_tries_its_paths_fastest_first(platform, choice, expected):
     assert fast.paths(platform, choice) == expected
 

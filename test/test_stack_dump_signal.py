@@ -43,8 +43,7 @@ def test_sigusr1_writes_every_threads_stack_and_the_process_goes_on(tmp_path):
 def test_dock_side_is_a_declared_manifest_field():
     from chisurf.core.plugin.manifest import PluginManifest, validate_manifest
 
-    data = {"id": "x", "name": "x", "version": "1.0.0", "plugin_type": "tool",
-            "dock_side": "right"}
+    data = {"id": "x", "name": "x", "version": "1.0.0", "plugin_type": "tool", "dock_side": "right"}
     assert not [e for e in validate_manifest(data) if "dock_side" in e]
     assert PluginManifest.from_dict(data).dock_side == "right"
     data["dock_side"] = "left"

@@ -317,8 +317,6 @@ class AnisotropyApp(ImApp):
         """Nothing outlives the window (the files come from the workspace)."""
 
 
-
-
 def _list(value) -> list[str]:
     if isinstance(value, (list, tuple)):
         return [str(v) for v in value if str(v)]

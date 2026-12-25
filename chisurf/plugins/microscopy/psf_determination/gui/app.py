@@ -180,8 +180,11 @@ class PsfDeterminationApp(TourTarget, ImApp):
         """The Data tab: the bead stack and saved settings, picked from the Datasets workspace."""
         for name, caption, tip in (
             ("stack", "Bead stack", "A 2-D TIFF image or a 3-D TIFF bead stack."),
-            ("settings", "Load settings",
-             "Saved settings; the stored source stack is reopened when it is in the workspace."),
+            (
+                "settings",
+                "Load settings",
+                "Saved settings; the stored source stack is reopened when it is in the workspace.",
+            ),
         ):
             im.text_disabled(caption)
             im.set_item_tooltip(tip)
@@ -324,7 +327,11 @@ class PsfDeterminationApp(TourTarget, ImApp):
             im.text_wrapped("Error: " + (self.error or self.job.error))
         im.text_wrapped(
             m.filename
-            or ("Demo stack" if m.stack is not None else "No stack loaded: pick one in the Data tab.")
+            or (
+                "Demo stack"
+                if m.stack is not None
+                else "No stack loaded: pick one in the Data tab."
+            )
         )
         im.text_disabled(f"{len(m.detected_beads)} detected beads")
         im.separator()

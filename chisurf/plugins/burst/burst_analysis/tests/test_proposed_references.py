@@ -60,7 +60,9 @@ def test_the_references_beside_a_measurement_are_proposed_into_their_rows(folder
     assert rows[str(Path(folder["irf"]).resolve())] == "irf:G"
     assert rows[str(Path(folder["buffer"]).resolve())] == "buffer"
     # shown as found, with where from
-    entry = next(r for r in app.assignment_rows() if r.get("path") == str(Path(folder["red"]).resolve()))
+    entry = next(
+        r for r in app.assignment_rows() if r.get("path") == str(Path(folder["red"]).resolve())
+    )
     assert entry["info"] == "found" and "sample_dsDNA.ptu" in entry["tip"]
 
     # removed by the user: gone, and not proposed again
@@ -89,7 +91,10 @@ def test_the_pipeline_mle_reads_only_what_data_selection_declares(folder):
     assert model.session.irf_files == {}  # nothing by name
 
     context = BurstWorkflowContext(channel_settings=copy.deepcopy(demo.SETUP_PIE))
-    context.samples = {str(folder["measurement"]): "measurement", str(folder["reference"]): "reference:G"}
+    context.samples = {
+        str(folder["measurement"]): "measurement",
+        str(folder["reference"]): "reference:G",
+    }
     model.prepare_patterns([str(folder["measurement"])], context.references())
     assert model.session.irf_files.get("G|G") == [Path(folder["reference"])]
     assert "R|G" not in model.session.irf_files and "R|R" not in model.session.irf_files

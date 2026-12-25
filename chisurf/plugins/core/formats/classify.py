@@ -66,10 +66,26 @@ SETUP_EXTENSIONS: tuple[str, ...] = (".lut", ".npz", ".npy")
 #: Top-level keys that make a JSON file a setup a tool reads (a detector/channel setup, a kinetic
 #: scheme, an IRF or background pattern) rather than something else (a project, a curve export).
 SETUP_JSON_KEYS: frozenset[str] = frozenset(
-    {"detectors", "channels", "routing", "windows", "setups", "rate_matrix", "scheme", "states",
-     "transitions", "irf", "background", "patterns", "lut", "luts", "shifts",
-     # a photophysical scheme of the FCS saturation calculator
-     "dark_rates", "exc_rates"}
+    {
+        "detectors",
+        "channels",
+        "routing",
+        "windows",
+        "setups",
+        "rate_matrix",
+        "scheme",
+        "states",
+        "transitions",
+        "irf",
+        "background",
+        "patterns",
+        "lut",
+        "luts",
+        "shifts",
+        # a photophysical scheme of the FCS saturation calculator
+        "dark_rates",
+        "exc_rates",
+    }
 )
 
 #: The ``schema`` prefix of an acquisition settings file (the Record tool's settings document).
@@ -206,7 +222,11 @@ def is_burst_folder(path: str | Path) -> bool:
             return False
         try:
             return any(
-                (p.suffix.lower() == ".bur" or "_alex" in p.name.lower() or "_apbs" in p.name.lower())
+                (
+                    p.suffix.lower() == ".bur"
+                    or "_alex" in p.name.lower()
+                    or "_apbs" in p.name.lower()
+                )
                 and not p.name.startswith(".")
                 for p in d.iterdir()
                 if p.is_file()
@@ -214,7 +234,9 @@ def is_burst_folder(path: str | Path) -> bool:
         except OSError:
             return False
 
-    if any(_has_burst_files(candidate) for candidate in (folder / "bi4_bur", folder / "bur", folder)):
+    if any(
+        _has_burst_files(candidate) for candidate in (folder / "bi4_bur", folder / "bur", folder)
+    ):
         return True
 
     try:
@@ -336,7 +358,9 @@ def is_table(path: str | Path) -> bool:
             head = fh.read(_CURVE_PROBE_BYTES).decode("utf-8", errors="replace").splitlines()
     except OSError:
         return False
-    lines = [line for line in head if line.strip() and not line.lstrip().startswith(("#", "%", "!"))]
+    lines = [
+        line for line in head if line.strip() and not line.lstrip().startswith(("#", "%", "!"))
+    ]
     if len(lines) < 2:
         return False
 
@@ -344,12 +368,23 @@ def is_table(path: str | Path) -> bool:
     for i, line in enumerate(lines[:35]):
         if line.strip() == "DATA" and i + 1 < len(lines):
             data_header_line = lines[i + 1]
-            sep_data = "," if "," in data_header_line else ("\t" if "\t" in data_header_line else None)
-            d_header = [f.strip() for f in (data_header_line.split(sep_data) if sep_data else data_header_line.split())]
+            sep_data = (
+                "," if "," in data_header_line else ("\t" if "\t" in data_header_line else None)
+            )
+            d_header = [
+                f.strip()
+                for f in (
+                    data_header_line.split(sep_data) if sep_data else data_header_line.split()
+                )
+            ]
             if len(d_header) >= TABLE_MIN_COLUMNS:
                 return True
 
-    sep = "\t" if "\t" in lines[0] else ("," if "," in lines[0] else (";" if ";" in lines[0] else None))
+    sep = (
+        "\t"
+        if "\t" in lines[0]
+        else ("," if "," in lines[0] else (";" if ";" in lines[0] else None))
+    )
     header = [f.strip() for f in (lines[0].split(sep) if sep else lines[0].split())]
     if len(header) < TABLE_MIN_COLUMNS:
         return False
@@ -458,8 +493,11 @@ def curve_reader(path: str | Path) -> tuple[str, str, dict] | None:
     if not all(v >= 0 for v in x):
         return None
     columns = min(len(r) for r in rows)
-    settings: dict = {"skiprows": leading, "x_on": columns >= 2,
-                      "is_vv_vh": columns == 1 and ("l1" in meta or "l2" in meta)}
+    settings: dict = {
+        "skiprows": leading,
+        "x_on": columns >= 2,
+        "is_vv_vh": columns == 1 and ("l1" in meta or "l2" in meta),
+    }
     if meta.get("dt", 0) > 0:
         settings["dt"] = meta["dt"]
     return "TCSPC", "TXT/CSV", settings  # a time axis, or the counts of a one-column decay

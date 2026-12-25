@@ -397,7 +397,9 @@ class ParameterScanPlot(plotbase.Plot):
                     )
                     level.set_data([threshold], [threshold])
                     self.overlays.append(level)
-                    crossings = [c for c in interval.get("crossings", (None, None)) if c is not None]
+                    crossings = [
+                        c for c in interval.get("crossings", (None, None)) if c is not None
+                    ]
                     if crossings:
                         edges = native.Trace(
                             f"##crossings {interval.get('p_value')}",

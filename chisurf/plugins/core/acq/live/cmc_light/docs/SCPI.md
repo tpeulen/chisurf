@@ -31,10 +31,10 @@ All outputs are TTL, active high, and driven low first thing at boot.
 ```python
 from cmc_light import LaserSource, find_instruments
 
-find_instruments()                                   # [('/dev/cu.wchusbserial10', 'CMC,LIGHT-3,e3ba6c,2.0')]
-src = LaserSource.open("/dev/cu.wchusbserial10")     # USB
-src = LaserSource.open_tcp("cmc-light.local")       # WiFi (port 5025)
-src = LaserSource.simulated()                        # no hardware
+find_instruments()  # [('/dev/cu.wchusbserial10', 'CMC,LIGHT-3,e3ba6c,2.0')]
+src = LaserSource.open("/dev/cu.wchusbserial10")  # USB
+src = LaserSource.open_tcp("cmc-light.local")  # WiFi (port 5025)
+src = LaserSource.simulated()  # no hardware
 ```
 
 `LaserSource` checks `SYSTem:ERRor?` after every command and raises `ScpiError`.
@@ -257,13 +257,13 @@ ABORt
 ```python
 from cmc_light import LaserSource
 
-with LaserSource.open_tcp("cmc-light.local") as src:   # all off on exit
+with LaserSource.open_tcp("cmc-light.local") as src:  # all off on exit
     src.set_power(1, 0.6)
     for ch in (1, 2, 3):
         src.set_emission(ch, True)
     src.load_alex(on_us=500, gap_us=50)
     src.set_sync_width(100)
-    src.set_cycles(10000)             # 16.5 s, then stops by itself
+    src.set_cycles(10000)  # 16.5 s, then stops by itself
     src.start()
     while src.running():
         print(src.cycles_done(), src.timing())
@@ -284,7 +284,7 @@ src.set_source("CW")
 src.set_pwm_period(500)
 src.set_power(2, 0.4)
 src.set_emission(2, True)
-print(src.duty(2))                    # 0.4
+print(src.duty(2))  # 0.4
 src.set_emission(2, False)
 ```
 

@@ -31,7 +31,7 @@ def _finite_non_negative(raw) -> bool:
         value = float(raw)
     except (TypeError, ValueError):
         return False
-    return math.isfinite(value) and value >= 0.
+    return math.isfinite(value) and value >= 0.0
 
 
 class DiodeContext:
@@ -95,17 +95,17 @@ class DiodeContext:
         used. The signature is read back from ``state``/``shutters``."""
         raw = float(alone_raw)
         if not math.isfinite(raw) or raw < 0:
-            raise ValueError('alone_raw must be a finite, non-negative diode reading.')
+            raise ValueError("alone_raw must be a finite, non-negative diode reading.")
         self.entries[head.slot] = {
-            'head': str(head.name or f'Laser slot {head.slot}'),
-            'slot': head.slot,
-            'alone_raw': raw,
-            'uw': float(uw),
-            'drive_pct': float(head.intensity_pct),
-            'pulsed': bool(head.pulsed),
-            'oscillator': self.oscillator_signature(state.oscillator),
-            'shutters': self.shutter_signature(shutters),
-            'calibration': str(calibration),
+            "head": str(head.name or f"Laser slot {head.slot}"),
+            "slot": head.slot,
+            "alone_raw": raw,
+            "uw": float(uw),
+            "drive_pct": float(head.intensity_pct),
+            "pulsed": bool(head.pulsed),
+            "oscillator": self.oscillator_signature(state.oscillator),
+            "shutters": self.shutter_signature(shutters),
+            "calibration": str(calibration),
         }
 
     def offset(self, *, state, shutters, calibration_of, exclude_slot) -> float:
@@ -115,19 +115,19 @@ class DiodeContext:
         emitting AND have a verified, unchanged entry. Raises
         :class:`UnknownContribution` naming the head and the reason when the
         attribution is not certain."""
-        reason = self.mismatch_reason(state=state, shutters=shutters,
-                                      calibration_of=calibration_of,
-                                      exclude_slot=exclude_slot)
+        reason = self.mismatch_reason(
+            state=state, shutters=shutters, calibration_of=calibration_of, exclude_slot=exclude_slot
+        )
         if reason is not None:
             raise UnknownContribution(reason)
-        total = 0.
+        total = 0.0
         for head in state.heads:
             if head.slot == exclude_slot:
                 continue
             entry = self.entries.get(head.slot)
             if entry is None or not self.head_emitting(head, state):
                 continue
-            total += entry['alone_raw'] - self.dark
+            total += entry["alone_raw"] - self.dark
         return total
 
     def mismatch_reason(self, *, state, shutters, calibration_of, exclude_slot):
@@ -138,36 +138,46 @@ class DiodeContext:
         are re-validated even while their head reads zero drive, so a stale
         entry is caught the moment its conditions stop holding."""
         if self.dark is None:
-            return ('No shared dark level was captured for this session; block '
-                    'every head at zero drive and let the passive reading settle.')
+            return (
+                "No shared dark level was captured for this session; block "
+                "every head at zero drive and let the passive reading settle."
+            )
         oscillator = self.oscillator_signature(state.oscillator)
         shutters_signature = self.shutter_signature(shutters)
         for head in state.heads:
             if head.slot == exclude_slot:
                 continue
-            name = str(head.name or f'Laser slot {head.slot}')
+            name = str(head.name or f"Laser slot {head.slot}")
             entry = self.entries.get(head.slot)
             if entry is None:
                 if self.head_emitting(head, state):
-                    return (f'{name}: no verified alone contribution for this '
-                            'session; verify this head alone first.')
+                    return (
+                        f"{name}: no verified alone contribution for this "
+                        "session; verify this head alone first."
+                    )
                 continue
             drive = float(head.intensity_pct)
-            if abs(drive - entry['drive_pct']) > 1e-6:
-                return (f'{name}: drive changed from {entry["drive_pct"]:g} % to '
-                        f'{drive:g} % since its verified alone measurement.')
-            if bool(head.pulsed) != entry['pulsed']:
-                return (f'{name}: pulse mode changed (pulsed/CW) since its '
-                        'verified alone measurement.')
-            if self._differs(oscillator, entry['oscillator']):
-                return (f'{name}: oscillator changed (clock, divider or sequencer '
-                        'outputs) since its verified alone measurement.')
-            if self._differs(shutters_signature, entry['shutters']):
-                return (f'{name}: shutter/beam geometry changed (reported '
-                        'excitation/green/red) since its verified alone measurement.')
-            if str(calibration_of(entry['head'])) != entry['calibration']:
-                return (f'{name}: power calibration changed since its verified '
-                        'alone measurement.')
+            if abs(drive - entry["drive_pct"]) > 1e-6:
+                return (
+                    f"{name}: drive changed from {entry['drive_pct']:g} % to "
+                    f"{drive:g} % since its verified alone measurement."
+                )
+            if bool(head.pulsed) != entry["pulsed"]:
+                return (
+                    f"{name}: pulse mode changed (pulsed/CW) since its verified alone measurement."
+                )
+            if self._differs(oscillator, entry["oscillator"]):
+                return (
+                    f"{name}: oscillator changed (clock, divider or sequencer "
+                    "outputs) since its verified alone measurement."
+                )
+            if self._differs(shutters_signature, entry["shutters"]):
+                return (
+                    f"{name}: shutter/beam geometry changed (reported "
+                    "excitation/green/red) since its verified alone measurement."
+                )
+            if str(calibration_of(entry["head"])) != entry["calibration"]:
+                return f"{name}: power calibration changed since its verified alone measurement."
         return None
 
     # -- signatures ---------------------------------------------------------------------------------
@@ -186,17 +196,22 @@ class DiodeContext:
         """(base clock, divider, sequencer bursts, output mapping) or None."""
         if oscillator is None:
             return None
-        return (round(float(oscillator.base_hz), 3), int(oscillator.divider),
-                tuple(int(n) for n in oscillator.burst_lengths),
-                tuple(bool(b) for b in oscillator.output_enabled))
+        return (
+            round(float(oscillator.base_hz), 3),
+            int(oscillator.divider),
+            tuple(int(n) for n in oscillator.burst_lengths),
+            tuple(bool(b) for b in oscillator.output_enabled),
+        )
 
     @staticmethod
     def shutter_signature(shutters):
         """The reported excitation/green/red shutter geometry as a tuple."""
         if shutters is None:
             return None
-        return tuple(round(float(shutters.get_parameter(name, -1.)), 6) for name in
-                     ('reported_excitation', 'reported_green', 'reported_red'))
+        return tuple(
+            round(float(shutters.get_parameter(name, -1.0)), 6)
+            for name in ("reported_excitation", "reported_green", "reported_red")
+        )
 
     @staticmethod
     def _differs(current, recorded) -> bool:
@@ -204,7 +219,8 @@ class DiodeContext:
             return current is not recorded
         if isinstance(current, (tuple, list)) or isinstance(recorded, (tuple, list)):
             return list(current) != list(recorded) or any(
-                DiodeContext._differs(c, r) for c, r in zip(current, recorded))
+                DiodeContext._differs(c, r) for c, r in zip(current, recorded)
+            )
         if isinstance(current, bool) or isinstance(recorded, bool):
             return bool(current) != bool(recorded)
         try:

@@ -196,7 +196,9 @@ class SyntheticDecayModel:
             {"amp": float(values[i]), "tau": float(values[i + 1])} for i in range(0, len(values), 2)
         ]
         self.selected_row = -1
-        self.status = f"Loaded {len(self.spectrum_rows)} components from {source or 'the spectrum'}."
+        self.status = (
+            f"Loaded {len(self.spectrum_rows)} components from {source or 'the spectrum'}."
+        )
         self._refresh_fields()
         return True
 

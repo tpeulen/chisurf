@@ -5,6 +5,7 @@ legacy .bur beside a copy of the vendor file. PDA from the run equals PDA from t
 intervals on the vendor file (the .bur is read by the independent legacy parser); a container's
 stream read whole equals the vendor file read whole.
 """
+
 from __future__ import annotations
 
 import shutil
@@ -42,7 +43,7 @@ def make_measurement(root: Path):
     analyze_file(str(root / "m000.spc"), settings=settings, output_dir=legacy)
     alone = root / "alone" / "a" / "b"
     alone.mkdir(parents=True)
-    shutil.copy(SPC, alone / "m000.spc")                       # no burst folder within reach
+    shutil.copy(SPC, alone / "m000.spc")  # no burst folder within reach
     return pto, list_runs(pto)[-1], legacy / "m000.bur", alone / "m000.spc"
 
 
@@ -56,8 +57,13 @@ def measured(tmp_path_factory):
 def _reader():
     from chisurf.core.experiments.pda2c import Pda2cReader
 
-    return Pda2cReader(channels=([0, 8], [1, 9]), micro_time_ranges=[(0, 4095)], reading_routine="SPC-130",
-                       minimum_number_of_photons=10, maximum_number_of_photons=200)
+    return Pda2cReader(
+        channels=([0, 8], [1, 9]),
+        micro_time_ranges=[(0, 4095)],
+        reading_routine="SPC-130",
+        minimum_number_of_photons=10,
+        maximum_number_of_photons=200,
+    )
 
 
 def _s1s2(group):
@@ -70,7 +76,7 @@ def test_a_burst_run_reads_exactly_the_bursts_of_the_legacy_table(measured):
     pto, run, bur, vendor = measured
     _names, starts, stops = read_bur_bursts(bur)
     legacy = [(int(a), int(b)) for a, b in zip(starts, stops)]
-    (stream, ranges), = burst_run_slices(pto, run).items()
+    ((stream, ranges),) = burst_run_slices(pto, run).items()
     assert stream == f"{pto}/m000.spc" and ranges == legacy and len(ranges) > 10
     from_run = _s1s2(_reader().read(f"{pto}/{run}"))
     from_table = _s1s2(_reader().read([str(vendor)], burst_slices={str(vendor): legacy}))
@@ -81,14 +87,17 @@ def test_a_container_stream_read_whole_is_the_vendor_file_read_whole(measured):
     pto, _run, _bur, vendor = measured
     whole = _s1s2(_reader().read(f"{pto}/m000.spc"))
     assert whole.sum() > 0 and np.array_equal(whole, _s1s2(_reader().read(str(vendor))))
-    assert np.array_equal(whole, _s1s2(_reader().read(str(pto))))   # a container: its streams
+    assert np.array_equal(whole, _s1s2(_reader().read(str(pto))))  # a container: its streams
 
 
-@pytest.mark.parametrize("inputs,reason", [
-    (lambda p, r: [f"{p}/{r}", f"{p}/m000.spc"], "not both"),
-    (lambda p, r: [f"{p}/nothing"], "neither a photon stream nor a burst run"),
-    (lambda p, r: [f"{p.parent}/missing.pto"], "No such container"),
-])
+@pytest.mark.parametrize(
+    "inputs,reason",
+    [
+        (lambda p, r: [f"{p}/{r}", f"{p}/m000.spc"], "not both"),
+        (lambda p, r: [f"{p}/nothing"], "neither a photon stream nor a burst run"),
+        (lambda p, r: [f"{p.parent}/missing.pto"], "No such container"),
+    ],
+)
 def test_ambiguous_or_missing_inputs_are_refused(measured, inputs, reason):
     from chisurf.core.experiments.pda2c.inputs import PdaInputError, resolve_inputs
 
@@ -111,9 +120,9 @@ def test_a_legacy_burst_folder_imported_through_formats_feeds_pda_with_the_same_
         pytest.skip("legacy burstwise fixture absent")
     model = BurstwiseImportViewModel()
     model.scan(tree)
-    assert model.missing_sources() == []                       # found through the .mti
+    assert model.missing_sources() == []  # found through the .mti
     (pto,) = model.convert(out_dir=tmp_path).containers
-    assert tree.name in list_runs(pto)                          # one run per analysis tree
+    assert tree.name in list_runs(pto)  # one run per analysis tree
     from_run = _s1s2(_reader().read(f"{pto}/{tree.name}"))
     slices: dict = {}
     for bur in sorted((tree / "bi4_bur").glob("*.bur")):

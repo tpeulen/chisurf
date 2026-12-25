@@ -406,11 +406,18 @@ class ImagingSample:
     positions: list | None = None
 
     @classmethod
-    def single_molecules(cls, n: int = 24, *, brightness: float = 120.0, seed: int = 1,
-                         tau_ns: tuple = (1.0, 3.5)) -> ImagingSample:
+    def single_molecules(
+        cls, n: int = 24, *, brightness: float = 120.0, seed: int = 1, tau_ns: tuple = (1.0, 3.5)
+    ) -> ImagingSample:
         """Immobilised single molecules on a clean coverslip: one emitter per spot, no cell."""
-        return cls(n_beads=n, tau_ns=tau_ns, bead_brightness=brightness, seed=seed,
-                   per_spot=(1, 2), cell=False)
+        return cls(
+            n_beads=n,
+            tau_ns=tau_ns,
+            bead_brightness=brightness,
+            seed=seed,
+            per_spot=(1, 2),
+            cell=False,
+        )
 
     def emitters(self, scan: ScanSettings) -> list[tuple[float, float, int]]:
         """Emitter positions (um) and species: beads in clusters, an elliptical cell outline."""
@@ -593,8 +600,15 @@ class ImageSimSource:
     #: each read delivers at most this much measurement time (the image builds line by line)
     SLICE_S = 0.05
 
-    def __init__(self, scan: ScanSettings, sample: ImagingSample, realism: Realism, *,
-                 speed: float = 1.0, realtime: bool = True):
+    def __init__(
+        self,
+        scan: ScanSettings,
+        sample: ImagingSample,
+        realism: Realism,
+        *,
+        speed: float = 1.0,
+        realtime: bool = True,
+    ):
         from .sources import SourceInfo
 
         self.scan, self.sample, self.realism = scan, sample, realism
@@ -709,20 +723,36 @@ class PointSimSource:
     #: emitters further than this many focus radii from the point are dark
     REACH = 3.0
 
-    def __init__(self, scanner, scan: ScanSettings, sample: ImagingSample, realism: Realism, *,
-                 bleach_s: float = 3.0, speed: float = 1.0, realtime: bool = True):
+    def __init__(
+        self,
+        scanner,
+        scan: ScanSettings,
+        sample: ImagingSample,
+        realism: Realism,
+        *,
+        bleach_s: float = 3.0,
+        speed: float = 1.0,
+        realtime: bool = True,
+    ):
         from .sources import SourceInfo
 
         self.scanner, self.scan, self.sample = scanner, scan, sample
-        self.background_hz = (float(realism.background_donor_khz) * 1e3,
-                              float(realism.background_acceptor_khz) * 1e3)
-        self.irf_sigma_ns = max(float(getattr(realism, "irf_fwhm_ns", 0.0) or 0.0),
-                                2 * self.MICRO_RES_NS) / 2.3548
+        self.background_hz = (
+            float(realism.background_donor_khz) * 1e3,
+            float(realism.background_acceptor_khz) * 1e3,
+        )
+        self.irf_sigma_ns = (
+            max(float(getattr(realism, "irf_fwhm_ns", 0.0) or 0.0), 2 * self.MICRO_RES_NS) / 2.3548
+        )
         self.bleach_s = float(bleach_s)
         self.speed, self.realtime = float(speed), bool(realtime)
         self.period_s = self.N_MICRO * self.MICRO_RES_NS * 1e-9
-        self.info = SourceInfo(name="Simulator (point)", macro_clock_s=self.period_s,
-                               micro_res_s=self.MICRO_RES_NS * 1e-9, n_micro=self.N_MICRO)
+        self.info = SourceInfo(
+            name="Simulator (point)",
+            macro_clock_s=self.period_s,
+            micro_res_s=self.MICRO_RES_NS * 1e-9,
+            n_micro=self.N_MICRO,
+        )
         self._emitters = sample.emitters(scan)
         self.position = (0.0, 0.0)
         #: the last start's emitters in reach: ``{"rates_hz", "bleach_s", "species"}``
@@ -736,8 +766,12 @@ class PointSimSource:
         x, y = (float(v) for v in self.scanner.position())
         self.position = (x, y)
         self._rng = np.random.default_rng(
-            (int(self.sample.seed), int(round(x * 1000)) & 0xFFFFFFFF,
-             int(round(y * 1000)) & 0xFFFFFFFF))
+            (
+                int(self.sample.seed),
+                int(round(x * 1000)) & 0xFFFFFFFF,
+                int(round(y * 1000)) & 0xFFFFFFFF,
+            )
+        )
         w0 = float(self.sample.focus_um)
         rates, species, bleach = [], [], []
         for ex, ey, sp in self._emitters:
@@ -747,8 +781,9 @@ class PointSimSource:
             q = self.sample.cell_brightness if sp == 2 else self.sample.bead_brightness
             rates.append(float(q) * 1e3 * np.exp(-2.0 * r2 / w0**2))
             species.append(int(sp))
-            bleach.append(float(self._rng.exponential(self.bleach_s)) if self.bleach_s > 0
-                          else float("inf"))
+            bleach.append(
+                float(self._rng.exponential(self.bleach_s)) if self.bleach_s > 0 else float("inf")
+            )
         self.truth = {"rates_hz": rates, "species": species, "bleach_s": bleach}
         # every point is a run of its own: the device clock starts at zero, as a device's does
         self._sent_s = 0.0
@@ -782,11 +817,15 @@ class PointSimSource:
             return None
         t0, rng = self._sent_s, self._rng
         parts_t, parts_c, parts_m = [], [], []
-        taus = (float(self.sample.tau_ns[0]), float(self.sample.tau_ns[1]),
-                float(np.mean(self.sample.tau_ns)))
+        taus = (
+            float(self.sample.tau_ns[0]),
+            float(self.sample.tau_ns[1]),
+            float(np.mean(self.sample.tau_ns)),
+        )
         green = (self.sample.green_fraction[0], self.sample.green_fraction[1], 0.5)
-        for rate, sp, gone in zip(self.truth["rates_hz"], self.truth["species"],
-                                  self.truth["bleach_s"]):
+        for rate, sp, gone in zip(
+            self.truth["rates_hz"], self.truth["species"], self.truth["bleach_s"]
+        ):
             end = min(upto, gone)
             if end <= t0:
                 continue

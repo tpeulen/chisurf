@@ -167,9 +167,7 @@ def test_a_selection_that_is_not_a_selection_is_reported_in_the_window_and_write
     ui = Ui(make_app())
     try:
         drop(ui, small_trajectory / "small.dcd", small_trajectory / "topol.pdb")
-        ui.type_into(
-            "atom_selection", "name"
-        )  # a selection keyword without a value: it fails
+        ui.type_into("atom_selection", "name")  # a selection keyword without a value: it fails
         target = tmp_path / "never.dcd"
         ui.click("save")
         ui.save_dialog_type_name(str(target))

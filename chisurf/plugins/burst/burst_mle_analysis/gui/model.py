@@ -96,7 +96,9 @@ def _setting_property(name: str, kind: type, rebuild_decay: bool):
             return
         if name in ("shift", "shift_sp", "shift_ss"):
             # a shift set by hand is the start the fit holds it at (over the calibration)
-            self.session.set_shift(self.session.current_detector, MleViewModel._EDIT_KEY[name], value)
+            self.session.set_shift(
+                self.session.current_detector, MleViewModel._EDIT_KEY[name], value
+            )
         else:
             setattr(self.session.settings, name, value)
         self._settings_changed(rebuild_decay)
@@ -234,8 +236,13 @@ class MleViewModel(RunPickerMixin):
         the reference fit is the dye fitted with the polarisation factors the bursts get."""
 
         def factors(detectors) -> dict:
-            return {d: tuple(float((v or {}).get(k, x)) for k, x in (("g_factor", 1.0), ("l1", 0.0), ("l2", 0.0)))
-                    for d, v in (detectors or {}).items()}
+            return {
+                d: tuple(
+                    float((v or {}).get(k, x))
+                    for k, x in (("g_factor", 1.0), ("l1", 0.0), ("l2", 0.0))
+                )
+                for d, v in (detectors or {}).items()
+            }
 
         self._ensure_editable()
         before = factors(self.session.detectors)
@@ -500,9 +507,15 @@ class MleViewModel(RunPickerMixin):
 
     # -- the bursts searched ahead (before Next wrote them) ------------------------------------------ #
     def take_ahead(
-        self, tables: dict, key: str, settings: dict | None = None, prepare_from=(),
-        references: dict | None = None, dropped: threading.Event | None = None,
-        hurry: threading.Event | None = None, prepare_only: bool = False,
+        self,
+        tables: dict,
+        key: str,
+        settings: dict | None = None,
+        prepare_from=(),
+        references: dict | None = None,
+        dropped: threading.Event | None = None,
+        hurry: threading.Event | None = None,
+        prepare_only: bool = False,
     ) -> None:
         """The pipeline's hand-over ahead of Next, as one background job: the bursts Burst
         Selection found ahead (``{photon file: burst table}``, nothing written yet,
@@ -551,9 +564,11 @@ class MleViewModel(RunPickerMixin):
         finally:
             self._release_snapshot()
 
-    def fit_ahead(self, dropped: threading.Event | None = None,
-                  hurry: threading.Event | None = None) -> None:
+    def fit_ahead(
+        self, dropped: threading.Event | None = None, hurry: threading.Event | None = None
+    ) -> None:
         """Fit the already prepared ahead decay in a separate background job."""
+
         def stopped() -> bool:
             return self._cancel.is_set() or (dropped is not None and dropped.is_set())
 
@@ -565,6 +580,7 @@ class MleViewModel(RunPickerMixin):
             self.status_text = "Preparing the burst fit…"
             self.notify("progress")
             fingerprint = self.session.batch_fingerprint()
+
             def workers() -> int:  # the window and the search ahead first, until Next waits
                 full = engine.fit_workers()
                 return full if hurry is not None and hurry.is_set() else max(1, full // 2)
@@ -591,7 +607,11 @@ class MleViewModel(RunPickerMixin):
             self._release_snapshot()
 
     def attach_ahead(
-        self, runs, key: str, settings: dict | None = None, prepare_from=(),
+        self,
+        runs,
+        key: str,
+        settings: dict | None = None,
+        prepare_from=(),
         references: dict | None = None,
     ) -> None:
         """Next wrote the bursts searched ahead as *runs*: the session prepared (and fitted)
@@ -619,8 +639,9 @@ class MleViewModel(RunPickerMixin):
         self.session.bur_files = []
         self.session.df_bursts = None
         self.session.tttr_paths.clear()
-        self.session.tttrs = engine.LazyTTTRs(self.session.tttr_paths, self.session.file_type,
-                                              self.session.definition)
+        self.session.tttrs = engine.LazyTTTRs(
+            self.session.tttr_paths, self.session.file_type, self.session.definition
+        )
         self.session.__dict__.pop("_memo_cache", None)
         self.session.__dict__.pop("_decay_all", None)
         self.session.ahead_key = ""
@@ -835,11 +856,15 @@ class MleViewModel(RunPickerMixin):
         if shifts is not None:  # shifts set in the IRF tool replace the calibrated ones
             self.session.shift_edits[det] = dict(
                 self.session.shift_edits.get(det) or {},
-                shift_vv=float(shifts[0]), shift_vh=float(shifts[1]), source="IRF tool",
+                shift_vv=float(shifts[0]),
+                shift_vh=float(shifts[1]),
+                source="IRF tool",
             )
         ok = self.session.take_tuned_irf(det, irf, text, inputs)
         if not ok:
-            self.status_text = str(tr("The IRF tool's IRF has another length than this decay (binning?)."))
+            self.status_text = str(
+                tr("The IRF tool's IRF has another length than this decay (binning?).")
+            )
             return False
         self.irf_confirm = ""
         if det == self._det() and self.session.current_tttr() is not None:
@@ -892,7 +917,9 @@ class MleViewModel(RunPickerMixin):
             what = shift.get("dye") or str(tr("IRF tool"))
             text += " · " + str(tr("shift calibrated ({what})")).format(what=what)
             if shift.get("fit_chi2r") is not None:
-                text += " · " + str(tr("reference fit χ²ᵣ {value:.2f}")).format(value=shift["fit_chi2r"])
+                text += " · " + str(tr("reference fit χ²ᵣ {value:.2f}")).format(
+                    value=shift["fit_chi2r"]
+                )
             if shift.get("warning"):
                 text += " ⚠"
         return text
@@ -907,35 +934,49 @@ class MleViewModel(RunPickerMixin):
         shift = self.session.shift_calibration.get(det)
         if shift:
             if shift.get("text"):
-                where = str(tr("single-molecule measurement")) if shift.get("single_molecule") else str(
-                    tr("bulk measurement")
+                where = (
+                    str(tr("single-molecule measurement"))
+                    if shift.get("single_molecule")
+                    else str(tr("bulk measurement"))
                 )
                 lines.append(f"{tr('IRF time shift')}: {shift['text']}; {where}.")
-                lines.append(str(tr(
-                    "A reference dye measured at single-molecule conditions is preferred: SPAD timing "
-                    "moves with the count rate, so it has the bursts' timing offset; a bulk measurement "
-                    "at a high rate is shifted."
-                )))
+                lines.append(
+                    str(
+                        tr(
+                            "A reference dye measured at single-molecule conditions is preferred: SPAD timing "
+                            "moves with the count rate, so it has the bursts' timing offset; a bulk measurement "
+                            "at a high rate is shifted."
+                        )
+                    )
+                )
                 rates = [
                     f"{label} {value:.0f} kHz"
-                    for label, value in ((tr("reference"), shift.get("reference_rate_khz")),
-                                         (tr("bursts"), shift.get("burst_rate_khz")))
+                    for label, value in (
+                        (tr("reference"), shift.get("reference_rate_khz")),
+                        (tr("bursts"), shift.get("burst_rate_khz")),
+                    )
                     if value
                 ]
                 if rates:
                     lines.append(f"{tr('Count rate')}: " + ", ".join(rates))
                 if shift.get("fit_chi2r") is not None:
-                    lines.append(str(tr(
-                        "Reference fit: the dye's decay fitted with this IRF and the burst model "
-                        "(lifetime {tau:.2f} ns fixed, G {g:.3f}, the shifts above): χ²ᵣ {chi2r:.3f}; "
-                        "with G free ({g_free:.3f}) χ²ᵣ {chi2r_free:.3f}. About 1 when the IRF, G, "
-                        "l1, l2 and the rotation describe the reference; the IRF tool's Reference "
-                        "fit view shows its residuals."
-                    )).format(
-                        tau=float(shift.get("tau_ns") or 0.0), g=float(shift["fit_g"]),
-                        chi2r=float(shift["fit_chi2r"]), g_free=float(shift["fit_g_fitted"]),
-                        chi2r_free=float(shift["fit_chi2r_g_free"]),
-                    ))
+                    lines.append(
+                        str(
+                            tr(
+                                "Reference fit: the dye's decay fitted with this IRF and the burst model "
+                                "(lifetime {tau:.2f} ns fixed, G {g:.3f}, the shifts above): χ²ᵣ {chi2r:.3f}; "
+                                "with G free ({g_free:.3f}) χ²ᵣ {chi2r_free:.3f}. About 1 when the IRF, G, "
+                                "l1, l2 and the rotation describe the reference; the IRF tool's Reference "
+                                "fit view shows its residuals."
+                            )
+                        ).format(
+                            tau=float(shift.get("tau_ns") or 0.0),
+                            g=float(shift["fit_g"]),
+                            chi2r=float(shift["fit_chi2r"]),
+                            g_free=float(shift["fit_g_fitted"]),
+                            chi2r_free=float(shift["fit_chi2r_g_free"]),
+                        )
+                    )
                 if shift.get("warning"):
                     lines.append("⚠ " + shift["warning"])
                 if shift.get("tau_known") and shift.get("tau_source", {}).get("sources"):
@@ -1183,23 +1224,34 @@ class MleViewModel(RunPickerMixin):
         info = self.session.background_info.get(det) or {}
         sel = info.get("selection") or {}
         if not detail:
-            short = {"buffer": "the buffer", "strict": "strict background selection",
-                     "model": "flat + scatter model"}
+            short = {
+                "buffer": "the buffer",
+                "strict": "strict background selection",
+                "model": "flat + scatter model",
+            }
             return str(tr(short.get(info.get("source"), "no background yet")))
         if info.get("source") == "buffer":
-            return str(tr("the buffer {files}: its shape and rate")).format(files=info.get("files", ""))
+            return str(tr("the buffer {files}: its shape and rate")).format(
+                files=info.get("files", "")
+            )
         if info.get("source") == "strict":
-            return str(tr(
-                "the strict background selection: {seconds:.0f} s ({fraction:.0%} of the "
-                "measurement) at the background's level"
-            )).format(seconds=sel.get("seconds", 0.0), fraction=sel.get("fraction", 0.0))
+            return str(
+                tr(
+                    "the strict background selection: {seconds:.0f} s ({fraction:.0%} of the "
+                    "measurement) at the background's level"
+                )
+            ).format(seconds=sel.get("seconds", 0.0), fraction=sel.get("fraction", 0.0))
         if info.get("source") == "model":
             flat = info.get("flat_bursts", info["flat"])
             scatter = info.get("scatter_bursts", info["scatter"])
-            return str(tr(
-                "a flat + scatter model, as {reason}: flat VV {fv:.3g} | VH {fh:.3g} counts per "
-                "bin, scatter {sv:.3g} | {sh:.3g} counts in the IRF's shape"
-            )).format(reason=info.get("reason", ""), fv=flat[0], fh=flat[1], sv=scatter[0], sh=scatter[1])
+            return str(
+                tr(
+                    "a flat + scatter model, as {reason}: flat VV {fv:.3g} | VH {fh:.3g} counts per "
+                    "bin, scatter {sv:.3g} | {sh:.3g} counts in the IRF's shape"
+                )
+            ).format(
+                reason=info.get("reason", ""), fv=flat[0], fh=flat[1], sv=scatter[0], sh=scatter[1]
+            )
         return str(tr("no background yet"))
 
     def background_share(self) -> float | None:
@@ -1225,7 +1277,9 @@ class MleViewModel(RunPickerMixin):
         if info.get("rate_khz") is not None:
             text += str(tr(" Background rate: {rate:.4g} kHz")).format(rate=info["rate_khz"])
             if info.get("outside_khz") is not None:
-                text += str(tr(" (all photons outside the bursts: {rate:.4g} kHz)")).format(rate=info["outside_khz"])
+                text += str(tr(" (all photons outside the bursts: {rate:.4g} kHz)")).format(
+                    rate=info["outside_khz"]
+                )
             text += "."
         sel = self.session.strict_background
         if sel and info.get("source") != "buffer":
@@ -1348,13 +1402,17 @@ class MleViewModel(RunPickerMixin):
             if not session.polarization_resolved() and key != "shift_sp":
                 continue
             used = getattr(settings, key)
-            rows.append({
-                "name": label,
-                "start": int(starts[key]) if key == "shift" else round(float(starts[key]), 2),
-                "fixed": bool(getattr(settings, f"fix_{key}")),
-                "result": (f"{int(used):d}" if key == "shift" else f"{float(used):.2f}") if shown else "",
-                "tip": self.shift_tooltip(key),
-            })
+            rows.append(
+                {
+                    "name": label,
+                    "start": int(starts[key]) if key == "shift" else round(float(starts[key]), 2),
+                    "fixed": bool(getattr(settings, f"fix_{key}")),
+                    "result": (f"{int(used):d}" if key == "shift" else f"{float(used):.2f}")
+                    if shown
+                    else "",
+                    "tip": self.shift_tooltip(key),
+                }
+            )
         return rows
 
     def shift_tooltip(self, key: str) -> str:
@@ -1365,40 +1423,85 @@ class MleViewModel(RunPickerMixin):
         meaning = {
             "shift_sp": tr("The IRF's time shift against the VV decay, bins (sub-bin)."),
             "shift_ss": tr("The IRF's time shift against the VH decay, bins (sub-bin)."),
-            "shift": tr("The VH decay's shift against the VV decay, whole bins: the VH half of the "
-                        "data, IRF and background is moved by it."),
+            "shift": tr(
+                "The VH decay's shift against the VV decay, whole bins: the VH half of the "
+                "data, IRF and background is moved by it."
+            ),
         }[key]
         lines = [str(meaning)]
         edits = session.shift_edits.get(det) or {}
         if edit_key in edits:
-            calibrated = entry.get("calibrated_shift" if key == "shift" else f"calibrated_{edit_key[6:]}")
-            lines.append(str(tr("Start: set by hand ({source}); calibrated {value}.")).format(
-                source=tr(str(edits.get("source") or "edited")),
-                value="—" if calibrated is None else (f"{int(calibrated):d}" if key == "shift" else f"{float(calibrated):+.2f}"),
-            ))
+            calibrated = entry.get(
+                "calibrated_shift" if key == "shift" else f"calibrated_{edit_key[6:]}"
+            )
+            lines.append(
+                str(tr("Start: set by hand ({source}); calibrated {value}.")).format(
+                    source=tr(str(edits.get("source") or "edited")),
+                    value="—"
+                    if calibrated is None
+                    else (
+                        f"{int(calibrated):d}" if key == "shift" else f"{float(calibrated):+.2f}"
+                    ),
+                )
+            )
             if entry.get("used_fit_chi2r") is not None:
-                lines.append(str(tr("Reference fit at these shifts: χ²ᵣ {value:.2f}.")).format(value=entry["used_fit_chi2r"]))
+                lines.append(
+                    str(tr("Reference fit at these shifts: χ²ᵣ {value:.2f}.")).format(
+                        value=entry["used_fit_chi2r"]
+                    )
+                )
             lines.append(str(tr("Reset shifts goes back to the calibrated values.")))
         elif key != "shift" and entry.get("dye"):
-            lines.append(str(tr("Start: calibrated on {dye} ({files}) on {detector}, χ²ᵣ {chi2r}.")).format(
-                dye=entry["dye"], files=entry.get("files", ""),
-                detector=entry.get("calibrated_on") or det,
-                chi2r=f"{entry['fit_chi2r']:.2f}" if entry.get("fit_chi2r") is not None else "—",
-            ))
+            lines.append(
+                str(tr("Start: calibrated on {dye} ({files}) on {detector}, χ²ᵣ {chi2r}.")).format(
+                    dye=entry["dye"],
+                    files=entry.get("files", ""),
+                    detector=entry.get("calibrated_on") or det,
+                    chi2r=f"{entry['fit_chi2r']:.2f}"
+                    if entry.get("fit_chi2r") is not None
+                    else "—",
+                )
+            )
             if entry.get("tau_ns") is not None:
-                lines.append(str(tr("The dye as fitted: lifetime {tau:.2f} ns, rotation {rho:.2f} ns, r0 {r0:.2f}.")).format(
-                    tau=float(entry["tau_ns"]), rho=float(entry.get("rho_ns") or 0.0), r0=float(entry.get("r0") or 0.38)))
+                lines.append(
+                    str(
+                        tr(
+                            "The dye as fitted: lifetime {tau:.2f} ns, rotation {rho:.2f} ns, r0 {r0:.2f}."
+                        )
+                    ).format(
+                        tau=float(entry["tau_ns"]),
+                        rho=float(entry.get("rho_ns") or 0.0),
+                        r0=float(entry.get("r0") or 0.38),
+                    )
+                )
             if entry.get("warning"):
                 lines.append("⚠ " + str(entry["warning"]))
             if entry.get("offset_bins"):
-                lines.append(str(tr(
-                    "{detector} shares the detectors of {source}: their IRF and timing, placed at "
-                    "the {detector} window ({offset:+d} bins, the setup's PIE windows)."
-                )).format(detector=det, source=entry.get("calibrated_on"), offset=int(entry["offset_bins"])))
+                lines.append(
+                    str(
+                        tr(
+                            "{detector} shares the detectors of {source}: their IRF and timing, placed at "
+                            "the {detector} window ({offset:+d} bins, the setup's PIE windows)."
+                        )
+                    ).format(
+                        detector=det,
+                        source=entry.get("calibrated_on"),
+                        offset=int(entry["offset_bins"]),
+                    )
+                )
         else:
-            lines.append(str(tr("Start: not calibrated (no reference dye of this detector in Data Selection).")))
-        lines.append(str(tr("Fixed: held at the start. Unfixed: the fit refines it within ±{bound} bin.")).format(
-            bound=engine.SHIFT_BOUNDS[key]))
+            lines.append(
+                str(
+                    tr(
+                        "Start: not calibrated (no reference dye of this detector in Data Selection)."
+                    )
+                )
+            )
+        lines.append(
+            str(
+                tr("Fixed: held at the start. Unfixed: the fit refines it within ±{bound} bin.")
+            ).format(bound=engine.SHIFT_BOUNDS[key])
+        )
         return "\n".join(lines)
 
     @property
@@ -1480,7 +1583,8 @@ class MleViewModel(RunPickerMixin):
                     "excluded_tip": "\n".join(
                         f"{count}: {REJECT_REASONS.get(reason, reason)}"
                         for reason, count in sorted(why.items())
-                    ) or "every burst was fitted",
+                    )
+                    or "every burst was fitted",
                     "median": f"{np.median(values):.3f}" if values.size else "-",
                     "mean": f"{values.mean():.3f}" if values.size else "-",
                 }
@@ -1547,7 +1651,11 @@ class MleViewModel(RunPickerMixin):
             standalone = references is None
             references = dict(references or {})
             per_det = {
-                kind: {str(d): [str(p) for p in v] for d, v in (references.get(kind) or {}).items() if v}
+                kind: {
+                    str(d): [str(p) for p in v]
+                    for d, v in (references.get(kind) or {}).items()
+                    if v
+                }
                 for kind in ("irf", "reference")
             }
             buffers = [str(p) for p in references.get("buffer") or ()]
@@ -1577,7 +1685,9 @@ class MleViewModel(RunPickerMixin):
                         dyes = [p for p in per_det["reference"].get(det, []) if reference_dye(p)]
                         # both kinds: the IRF tool picks (a reference dye first, then the
                         # scatter) and the IRF selector offers each; else every declared file
-                        paths = (irf + dyes) or (fallback if not per_det["reference"].get(det) else [])
+                        paths = (irf + dyes) or (
+                            fallback if not per_det["reference"].get(det) else []
+                        )
                         if not paths:
                             continue
                         try:
@@ -1592,7 +1702,7 @@ class MleViewModel(RunPickerMixin):
                     if not files or not text:
                         continue
                     if text.startswith("scatter "):
-                        session.irf_source[det] = f"the IRF measurement {text[len('scatter '):]}"
+                        session.irf_source[det] = f"the IRF measurement {text[len('scatter ') :]}"
                     else:
                         session.irf_source[det] = f"the reference-dye measurement {text}"
             elif standalone:
@@ -1606,7 +1716,11 @@ class MleViewModel(RunPickerMixin):
                     if not paths:
                         continue
                     for det in list(session.detectors):
-                        if session.irf_files.get(det) if kind == "irf" else session.bg_files.get(det):
+                        if (
+                            session.irf_files.get(det)
+                            if kind == "irf"
+                            else session.bg_files.get(det)
+                        ):
                             continue  # "one for all" set it with an earlier detector
                         try:
                             session.set_pattern_files(kind, det, list(paths))
@@ -1741,7 +1855,9 @@ class MleViewModel(RunPickerMixin):
         if not self.results_written:
             self.status_text += " No burst lifetime tables were written."
             return
-        self.status_text += " " + str(tr("Written into {count} container(s).")).format(count=len(written))
+        self.status_text += " " + str(tr("Written into {count} container(s).")).format(
+            count=len(written)
+        )
 
     def export_results(self) -> int:
         """Write the lifetimes of the last batch again (they are written after every batch):
@@ -1767,14 +1883,23 @@ class MleViewModel(RunPickerMixin):
         self.nav_burst = max(0, min(int(self.nav_burst), n - 1))
         session = self.session
         windows = tuple(
-            (det, json.dumps(info.get("chs", [])), json.dumps(info.get("micro_time_ranges")),
-             session.settings_of(det).micro_time_start, session.settings_of(det).micro_time_stop,
-             session.settings_of(det).micro_time_binning)
+            (
+                det,
+                json.dumps(info.get("chs", [])),
+                json.dumps(info.get("micro_time_ranges")),
+                session.settings_of(det).micro_time_start,
+                session.settings_of(det).micro_time_stop,
+                session.settings_of(det).micro_time_binning,
+            )
             for det, info in session.detectors.items()
         )
         held = self.__dict__.get("_inspected")
-        if (held is not None and held[0] is session.df_bursts and held[1] is session.tttrs
-                and held[2] == (int(self.nav_burst), windows)):
+        if (
+            held is not None
+            and held[0] is session.df_bursts
+            and held[1] is session.tttrs
+            and held[2] == (int(self.nav_burst), windows)
+        ):
             return held[3]
         data = session.inspect_burst(self.nav_burst)
         self._inspected = (session.df_bursts, session.tttrs, (int(self.nav_burst), windows), data)

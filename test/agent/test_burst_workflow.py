@@ -286,6 +286,7 @@ def test_process_alex_data_tool(tmp_path):
 
     # Verify inspect_bursts works immediately on the cached data
     from chisurf.core.agent.tools.burst import inspect_bursts
+
     inspected = inspect_bursts(ctx)
     assert inspected["ok"] is True
     assert inspected["n_bursts"] >= 1
@@ -295,6 +296,7 @@ def test_calibrate_accurate_fret_tool():
     """calibrate_accurate_fret calibrates a real ALEX measurement and reports factors."""
     import os
     from pathlib import Path
+
     data_dir = Path(os.environ.get("CHISURF_TEST_ALEX_DATA") or "no-such-folder")
     if not data_dir.is_dir():
         pytest.skip("set CHISURF_TEST_ALEX_DATA to a folder of ALEX measurements")
@@ -325,6 +327,7 @@ def test_calibrate_accurate_fret_tool():
 
     # Test calibrate_accurate_fret with open ndx window and no path argument
     from chisurf.plugins.ndxplorer.gui.app import make_app
+
     app = make_app(session_autosave=False)
     app.open_path(str(data_dir))
     calib_ndx = calibrate_accurate_fret(ctx)
@@ -333,4 +336,3 @@ def test_calibrate_accurate_fret_tool():
     assert calib_ndx["x_axis"] == "FRET efficiency"
     assert calib_ndx["y_axis"] == "Stoichiometry"
     app.close()
-

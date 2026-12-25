@@ -95,7 +95,11 @@ def _header(source_info, name: str, settings: dict | None = None, tags: dict | N
     n_micro = int(getattr(source_info, "n_micro", 0) or 0)
     if n_micro > 0:
         h.set_tag("MeasDesc_NumberMicrotimes", n_micro, _TY_I8)
-        h.set_tag("TTResult_SyncRate", int(round(1.0 / (n_micro * float(source_info.micro_res_s)))), _TY_I8)
+        h.set_tag(
+            "TTResult_SyncRate",
+            int(round(1.0 / (n_micro * float(source_info.micro_res_s)))),
+            _TY_I8,
+        )
     h.set_tag("TTResultFormat_TTTRRecType", _REC_MULTIHARP_T3, _TY_I8)
     h.set_tag("MeasDesc_RecordingMode", 3, _TY_I8)
     h.set_tag("File_Comment", f"ChiSurf live recording: {name}", _TY_ANSI)
@@ -122,6 +126,7 @@ def quality_record(qc: dict) -> dict:
 RATE_WINDOW_S = 1.0
 #: the step of the detected rate that decides the smFRET limit (s)
 RATE_STEP_S = 0.25
+
 
 class RecordSession:
     """A source, a live burst analysis and a recording, run in one worker thread.
@@ -164,9 +169,10 @@ class RecordSession:
         #: typed tags the recording's header carries besides the settings (a scan's ImgHdr_*)
         self.header_tags = dict(header_tags or {})
         self.header_tags["ChiSurf_InterruptMarkers"] = (
-            'v2: special marker 13=analysis pause,14=end pause; analysis remains incomplete; raw photons recorded; TCSPC clock and '
-            'illumination unchanged; external markers must be disabled; timestamps are '
-            'last observed source ticks at the acknowledged batch boundary; timer includes pauses')
+            "v2: special marker 13=analysis pause,14=end pause; analysis remains incomplete; raw photons recorded; TCSPC clock and "
+            "illumination unchanged; external markers must be disabled; timestamps are "
+            "last observed source ticks at the acknowledged batch boundary; timer includes pauses"
+        )
         self.experiment = experiment or Experiment(
             default_setup("pie", info.n_micro), "pie", name="default PIE"
         )
@@ -178,6 +184,7 @@ class RecordSession:
         self.settings = settings
         self._dataset = None  # the photons dataset, built (hashed) in the background at stop
         import threading as _threading
+
         self._dataset_done = _threading.Event()
         self.analyzer = analyzer if analyzer is not None else self._make_analyzer()
         #: the running mirrored trace (last ``trace_window_s`` s in ``trace_bin_s`` bins)
@@ -224,10 +231,12 @@ class RecordSession:
         self.bursts_paused = False
         #: (start, end) s of the run with the burst selection paused (end None: still paused)
         self.burst_pauses: list[list] = []
-        self._rate_acc = [0, None]   # photons, first tick of the current rate step
+        self._rate_acc = [0, None]  # photons, first tick of the current rate step
         self._trace_user = (float(trace_window_s), float(trace_bin_s))
-        if self.trace is not None and self._trace_coarsening() != 1.0:   # a long window, fine bins
-            self.trace.configure(float(trace_window_s), float(trace_bin_s) * self._trace_coarsening())
+        if self.trace is not None and self._trace_coarsening() != 1.0:  # a long window, fine bins
+            self.trace.configure(
+                float(trace_window_s), float(trace_bin_s) * self._trace_coarsening()
+            )
         self._analysis = None
         self._last_snapshot = self.analyzer.snapshot()
         self._stop = threading.Event()
@@ -277,11 +286,20 @@ class RecordSession:
 
         exp = self.experiment
         streams = getattr(self, "trace_streams_override", None) or trace_streams(
-            exp.setup, exp.preset, donor=exp.donor, acceptor=exp.acceptor, prompt=exp.prompt,
-            delay=exp.delay)
-        return LiveTrace(streams, macro_clock_s=self.source.info.macro_clock_s,
-                         window_s=window_s, bin_s=bin_s,
-                         alex_period_s=exp.alex_period_s if exp.preset == "alex" else None)
+            exp.setup,
+            exp.preset,
+            donor=exp.donor,
+            acceptor=exp.acceptor,
+            prompt=exp.prompt,
+            delay=exp.delay,
+        )
+        return LiveTrace(
+            streams,
+            macro_clock_s=self.source.info.macro_clock_s,
+            window_s=window_s,
+            bin_s=bin_s,
+            alex_period_s=exp.alex_period_s if exp.preset == "alex" else None,
+        )
 
     def set_trace_streams(self, streams) -> None:
         """The running trace's curves (Settings: Count rates, Plot), before :meth:`start`:
@@ -301,8 +319,14 @@ class RecordSession:
             with self._trace_config_lock:
                 self._pending_trace = (window_s, bin_s)
 
-    def set_burst_search(self, min_photons: int, window_photons: int, window_time_s: float,
-                         algorithm: str = "sliding_window", min_significance: float = 6.0) -> None:
+    def set_burst_search(
+        self,
+        min_photons: int,
+        window_photons: int,
+        window_time_s: float,
+        algorithm: str = "sliding_window",
+        min_significance: float = 6.0,
+    ) -> None:
         """Change the burst search during the run: the live analysis restarts on the new rule
         with the next photons (tttrlib's analyzer takes its rule once, before any photon). The
         recording is untouched; the run's bursts so far stay in the PTU for any later analysis."""
@@ -310,8 +334,13 @@ class RecordSession:
 
         from .setups import BurstParameters
 
-        burst = BurstParameters(int(min_photons), int(window_photons), float(window_time_s),
-                                str(algorithm), float(min_significance))
+        burst = BurstParameters(
+            int(min_photons),
+            int(window_photons),
+            float(window_time_s),
+            str(algorithm),
+            float(min_significance),
+        )
         if burst == self.experiment.burst:
             return
         with self._trace_config_lock:
@@ -331,7 +360,9 @@ class RecordSession:
         self.lifetimes = self._make_lifetimes()
         count, first, last = self._received
         clock = float(self.source.info.macro_clock_s)
-        elapsed = (int(last) - int(first)) * clock if first is not None and last is not None else 0.0
+        elapsed = (
+            (int(last) - int(first)) * clock if first is not None and last is not None else 0.0
+        )
         self.analysis_restarts.append(round(float(elapsed), 3))
 
     #: the most bins the trace keeps in its window: what a plot can show (the bins are drawn
@@ -372,7 +403,7 @@ class RecordSession:
         if not self.bursts_paused and self.detected_rate_hz > limit:
             self.bursts_paused = True
             self.burst_pauses.append([round(now, 3), None])
-            self._analysis_gap = True   # the run's bursts miss the paused span (the PTU has it)
+            self._analysis_gap = True  # the run's bursts miss the paused span (the PTU has it)
         elif self.bursts_paused and self.detected_rate_hz < 0.8 * limit:
             self.bursts_paused = False
             self.burst_pauses[-1][1] = round(now, 3)
@@ -397,9 +428,11 @@ class RecordSession:
         """What the view says while the burst selection is paused ('' otherwise)."""
         if not self.bursts_paused:
             return ""
-        return (f"Burst selection paused: {self.detected_rate_hz / 1e3:.0f} kHz is above the smFRET "
-                f"limit of {self.burst_max_rate_hz / 1e3:.0f} kHz -- trace, FCS and rates only "
-                f"(trace bins x{self._trace_coarsening():.0f}); the recording has every photon")
+        return (
+            f"Burst selection paused: {self.detected_rate_hz / 1e3:.0f} kHz is above the smFRET "
+            f"limit of {self.burst_max_rate_hz / 1e3:.0f} kHz -- trace, FCS and rates only "
+            f"(trace bins x{self._trace_coarsening():.0f}); the recording has every photon"
+        )
 
     def _push(self, batch) -> None:
         """Feed one batch to the live analysis (called under the lock): photons only. Above
@@ -414,16 +447,20 @@ class RecordSession:
         # are displays: every k-th photon, counted k times -- their cost stays at the limit's rate
         # however bright the sample (the recording and the correlator get every photon)
         k = self._trace_stride()
-        macro, micro, channel = ((photons.macro[::k], photons.micro[::k], photons.channel[::k])
-                                 if k > 1 else (photons.macro, photons.micro, photons.channel))
+        macro, micro, channel = (
+            (photons.macro[::k], photons.micro[::k], photons.channel[::k])
+            if k > 1
+            else (photons.macro, photons.micro, photons.channel)
+        )
         if self.trace is not None:
             self.trace.push(macro, micro, channel, weight=k)
         self._count_seconds(macro, self.source.info.macro_clock_s, weight=k)
         self._count_channel_decays(channel, micro, macro, weight=k)
         self._correlate(photons.macro, photons.channel)
         if self.experiment.preset == "alex" and self._alex_count < ALEX_SAMPLE_PHOTONS:
-            self._alex_parts.append((np.array(photons.macro, copy=True),
-                                     np.array(photons.channel, copy=True)))
+            self._alex_parts.append(
+                (np.array(photons.macro, copy=True), np.array(photons.channel, copy=True))
+            )
             self._alex_count += len(photons.macro)
 
     def _count_channel_decays(self, channel, micro, macro=None, weight: int = 1) -> None:
@@ -490,8 +527,9 @@ class RecordSession:
             self._corr_queue = queue.Queue(maxsize=16)
             self._corr_lock = threading.Lock()
             self.correlation_gaps = 0
-            self._corr_thread = threading.Thread(target=self._correlation_worker, daemon=True,
-                                                 name="live-correlation")
+            self._corr_thread = threading.Thread(
+                target=self._correlation_worker, daemon=True, name="live-correlation"
+            )
             self._corr_thread.start()
         # the worker behind (its queue filling): a random subset of the photons, not whole batches
         # skipped -- random thinning keeps the normalised G(tau) (and N); every k-th photon would
@@ -507,7 +545,9 @@ class RecordSession:
         else:
             self.correlation_thinned = 1.0
         try:
-            self._corr_queue.put_nowait((np.array(macro, copy=True), np.array(channel, copy=True), keep))
+            self._corr_queue.put_nowait(
+                (np.array(macro, copy=True), np.array(channel, copy=True), keep)
+            )
         except queue.Full:
             self.correlation_gaps += 1
 
@@ -519,7 +559,7 @@ class RecordSession:
                 item = self._corr_queue.get(timeout=0.5)
             except queue.Empty:
                 if not getattr(self, "running", False):
-                    return   # the run is over and nothing is queued: the worker ends with it
+                    return  # the run is over and nothing is queued: the worker ends with it
                 continue
             try:
                 if item is None:
@@ -558,10 +598,15 @@ class RecordSession:
             # ``correlation_settings`` before it starts)
             cs = dict(getattr(self, "correlation_settings", None) or {})
             self._correlations = LiveCorrelations(
-                self.source.info.macro_clock_s, setup, n_bins=int(cs.get("n_bins", 8)),
-                n_casc=int(cs.get("n_casc", 25)), combinations=str(cs.get("combinations", "setup")),
+                self.source.info.macro_clock_s,
+                setup,
+                n_bins=int(cs.get("n_bins", 8)),
+                n_casc=int(cs.get("n_casc", 25)),
+                combinations=str(cs.get("combinations", "setup")),
                 max_lag_fraction=float(cs.get("max_lag_fraction", 0.1)),
-                min_lag_s=float(cs.get("min_lag_s", 5e-6)), only=cs.get("only"))
+                min_lag_s=float(cs.get("min_lag_s", 5e-6)),
+                only=cs.get("only"),
+            )
         window = float(self.decay_window_s or 0.0)
         if window > 0:
             first, last = int(macro[0]), int(macro[-1])
@@ -664,8 +709,10 @@ class RecordSession:
             self._writer = writer
         self.source.start()
         from .bounded_analysis import BoundedAnalysis
-        self._analysis = BoundedAnalysis(self._analyze_batch, self._flush_analysis,
-                                         capacity=16, max_batch_events=500_000)
+
+        self._analysis = BoundedAnalysis(
+            self._analyze_batch, self._flush_analysis, capacity=16, max_batch_events=500_000
+        )
         self.started_at = time.monotonic()
         self._thread = threading.Thread(target=self._run, name="record-session", daemon=True)
         self._thread.start()
@@ -703,7 +750,9 @@ class RecordSession:
                 self.pause_error = f"Cannot reserve interruption markers: {exc}"
                 return False
         if self._reserved_marker_seen:
-            self.pause_error = "The input uses reserved marker 13 or 14; analysis pause is unavailable."
+            self.pause_error = (
+                "The input uses reserved marker 13 or 14; analysis pause is unavailable."
+            )
             return False
         self._pause_requested.set()
         return True
@@ -744,9 +793,15 @@ class RecordSession:
             raw["macro_time"] = self._last_seen_macro
             raw["channel"] = channel
             raw["flags"] = phacq.kEventFlagMarker
-        self._write_batch(PhotonBatch(
-            np.array([self._last_seen_macro], np.uint64), np.zeros(1, np.uint16),
-            np.array([channel], np.int8), raw=raw, event=np.ones(1, np.int8)))
+        self._write_batch(
+            PhotonBatch(
+                np.array([self._last_seen_macro], np.uint64),
+                np.zeros(1, np.uint16),
+                np.array([channel], np.int8),
+                raw=raw,
+                event=np.ones(1, np.int8),
+            )
+        )
 
     def wait(self, timeout: float | None = None) -> RunResult | None:
         if self._thread is not None:
@@ -785,7 +840,9 @@ class RecordSession:
                     if self.source.finished:
                         break
                     if time.monotonic() >= drain_deadline:
-                        raise TimeoutError("Source did not drain after stop; buffered events may be lost.")
+                        raise TimeoutError(
+                            "Source did not drain after stop; buffered events may be lost."
+                        )
                 requested = self._pause_requested.is_set()
                 if requested != self.paused:
                     self._interrupt_marker(13 if requested else 14)
@@ -793,7 +850,9 @@ class RecordSession:
                     if requested:
                         self._analysis_gap = True
                         if self._analysis is not None:
-                            self._analysis.disable("Live analysis paused and cannot resume in this run; raw recording continues.")
+                            self._analysis.disable(
+                                "Live analysis paused and cannot resume in this run; raw recording continues."
+                            )
                     self.paused = requested
                 batch = self.source.read(timeout=0.2)
                 if batch is None:
@@ -815,9 +874,13 @@ class RecordSession:
                     reserved = (batch.event != 0) & np.isin(batch.channel, [13, 14])
                     if np.any(reserved):
                         self._reserved_marker_seen = True
-                        if (self._interrupt_used or self._pause_requested.is_set()) and collision_error is None:
+                        if (
+                            self._interrupt_used or self._pause_requested.is_set()
+                        ) and collision_error is None:
                             # Preserve this and all buffered batches before reporting the collision.
-                            collision_error = "Hardware marker collides with interruption markers 13/14."
+                            collision_error = (
+                                "Hardware marker collides with interruption markers 13/14."
+                            )
                             self._analysis_gap = True
                             if self._analysis is not None:
                                 self._analysis.disable(collision_error)
@@ -848,6 +911,7 @@ class RecordSession:
             self.error = f"{type(exc).__name__}: {exc}"
             self.stop_reason = "error"
         finally:
+
             def finalization_error(stage, exc):
                 _log.exception("%s failed", stage)
                 detail = f"{stage}: {type(exc).__name__}: {exc}"
@@ -860,8 +924,10 @@ class RecordSession:
                 self._stop_source()
             except Exception as exc:
                 finalization_error("source stop", exc)
-            for label, writer in (("PTU writer close", self._writer),
-                                  ("device recorder close", self._recorder)):
+            for label, writer in (
+                ("PTU writer close", self._writer),
+                ("device recorder close", self._recorder),
+            ):
                 if writer is not None:
                     try:
                         closed = writer.close()
@@ -878,7 +944,9 @@ class RecordSession:
                 if source_error or source_dropped:
                     detail = f"Source error: {source_error}" if source_error else ""
                     if source_dropped:
-                        detail += ("; " if detail else "") + f"Source reported {source_dropped} overflow/loss event(s)."
+                        detail += (
+                            "; " if detail else ""
+                        ) + f"Source reported {source_dropped} overflow/loss event(s)."
                     self.error = f"{self.error}; {detail}" if self.error else detail
                     self.stop_reason = "error"
                     self._analysis_gap = True
@@ -910,9 +978,17 @@ class RecordSession:
                     finalization_error("quality finalization", exc)
                     analysis_complete = False
             if not analysis_complete:
-                self.qc = {"ready": False, "level": "grey", "checks": [], "metrics": {},
-                           "why": (self.error or (self._analysis.reason if self._analysis else "") or
-                                   "Live analysis has a paused interval; raw recording continues throughout.")}
+                self.qc = {
+                    "ready": False,
+                    "level": "grey",
+                    "checks": [],
+                    "metrics": {},
+                    "why": (
+                        self.error
+                        or (self._analysis.reason if self._analysis else "")
+                        or "Live analysis has a paused interval; raw recording continues throughout."
+                    ),
+                }
             self.result = RunResult(
                 ptu=self.ptu_path,
                 table=table,
@@ -933,6 +1009,7 @@ class RecordSession:
                     self._dataset = self._photon_dataset()
                 finally:
                     self._dataset_done.set()
+
             _threading.Thread(target=build, name="record-dataset", daemon=True).start()
 
     def _photon_dataset(self):
@@ -1038,8 +1115,10 @@ class RecordSession:
                     snap.setdefault("analysis_warning", self.burst_pause_text())
                 if getattr(self, "lifetimes", None) is not None:
                     # PR / anisotropy vs the bursts' mean arrival time, beside the run's own
-                    snap["histograms"] = {**(snap.get("histograms") or {}),
-                                          **self.lifetimes.histograms()}
+                    snap["histograms"] = {
+                        **(snap.get("histograms") or {}),
+                        **self.lifetimes.histograms(),
+                    }
                 self._last_snapshot = snap
             finally:
                 self._lock.release()
@@ -1050,11 +1129,12 @@ class RecordSession:
         source_dropped = int(status.get("dropped", 0))
         health_error = self.error or (f"Source error: {source_error}" if source_error else "")
         if source_dropped and "overflow/loss" not in health_error:
-            health_error += ("; " if health_error else "") + f"Source reported {source_dropped} overflow/loss event(s)."
+            health_error += (
+                "; " if health_error else ""
+            ) + f"Source reported {source_dropped} overflow/loss event(s)."
         warning = self._analysis.reason if self._analysis else ""
         received, first, last = self._received
-        raw_elapsed = ((last - first) * self.source.info.macro_clock_s
-                       if first is not None else 0.0)
+        raw_elapsed = (last - first) * self.source.info.macro_clock_s if first is not None else 0.0
         snap.update(
             running=self.running,
             received_photons=received,
@@ -1069,9 +1149,23 @@ class RecordSession:
             source_error=health_error,
             stop_reason=self.stop_reason,
             wall_s=(time.monotonic() - self.started_at) if self.started_at else 0.0,
-            qc=({"ready": False, "level": "grey", "checks": [], "metrics": {},
-                 "why": health_error or warning or "Live analysis has a paused interval; raw recording continues throughout."}
-                if self._analysis_gap or warning or self.error or status.get("error") or status.get("dropped") else self.qc),
+            qc=(
+                {
+                    "ready": False,
+                    "level": "grey",
+                    "checks": [],
+                    "metrics": {},
+                    "why": health_error
+                    or warning
+                    or "Live analysis has a paused interval; raw recording continues throughout.",
+                }
+                if self._analysis_gap
+                or warning
+                or self.error
+                or status.get("error")
+                or status.get("dropped")
+                else self.qc
+            ),
         )
         return snap
 
@@ -1087,7 +1181,7 @@ class RecordSession:
         result = self.result
         if result is None or result.ptu is None or not result.ptu.exists():
             return result
-        self._dataset_done.wait()   # the background hash (the model asks dataset_ready first)
+        self._dataset_done.wait()  # the background hash (the model asks dataset_ready first)
         from chisurf.core.datastore import store_from_rows
         from chisurf.core.experiments.linked import reader_for_kind
         from chisurf.core.project.analysis import container_dir

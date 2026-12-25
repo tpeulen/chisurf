@@ -87,8 +87,9 @@ def test_dcbs_uses_donor_excitation_detectors_in_both_modes(model):  # noqa: F81
     model.detector = "R|R"
     model.set_algorithm("coincident")
     assert model.detector == "All"
-    model.parameters.update(algorithm="sliding_window", min_groups=2, L=5,
-                            parameters={"L": 5, "m": 5, "T": .0001})
+    model.parameters.update(
+        algorithm="sliding_window", min_groups=2, L=5, parameters={"L": 5, "m": 5, "T": 0.0001}
+    )
     ticks = np.r_[np.arange(80), 100000 + np.arange(40)].astype(np.uint64)
     micro = np.r_[np.where(np.arange(80) % 2, 80, 10), np.full(40, 10)].astype(np.uint16)
     tttr = tttrlib.TTTR(ticks, micro, np.zeros(len(ticks), np.int8), np.zeros(len(ticks), np.int8))
@@ -113,16 +114,25 @@ def test_multiple_detectors_keep_each_gate_and_round_trip(model):  # noqa: F811 
     import tttrlib
 
     from chisurf.core.fluorescence.burst.tttrlib_search import _detector_mask
-    model.detectors = {"G|G": {"chs": [0], "micro_time_ranges": [[0, 50]]},
-                       "R|G": {"chs": [1], "micro_time_ranges": [[0, 50]]},
-                       "R|R": {"chs": [1], "micro_time_ranges": [[50, 100]]}}
+
+    model.detectors = {
+        "G|G": {"chs": [0], "micro_time_ranges": [[0, 50]]},
+        "R|G": {"chs": [1], "micro_time_ranges": [[0, 50]]},
+        "R|R": {"chs": [1], "micro_time_ranges": [[50, 100]]},
+    }
     model.detector = "All"
     model.selected_detectors = ["G|G", "R|R"]
     selected = model.analysis_settings().photon_filter.tttrlib_search.parameters["_detectors"]
-    assert selected == {"G|G": {"chs": [0], "micro_time_ranges": [[0, 50]]},
-                        "R|R": {"chs": [1], "micro_time_ranges": [[50, 100]]}}
-    photons = tttrlib.TTTR(np.arange(4, dtype=np.uint64), np.array([10, 70, 10, 70], np.uint16),
-                           np.array([0, 0, 1, 1], np.int8), np.zeros(4, np.int8))
+    assert selected == {
+        "G|G": {"chs": [0], "micro_time_ranges": [[0, 50]]},
+        "R|R": {"chs": [1], "micro_time_ranges": [[50, 100]]},
+    }
+    photons = tttrlib.TTTR(
+        np.arange(4, dtype=np.uint64),
+        np.array([10, 70, 10, 70], np.uint16),
+        np.array([0, 0, 1, 1], np.int8),
+        np.zeros(4, np.int8),
+    )
     assert _detector_mask(photons, selected).tolist() == [True, False, False, True]
     saved = model.export_settings()
     model.selected_detectors = None
@@ -589,10 +599,13 @@ def test_slider_uses_completed_search_outside_old_diagnostic_window(model, monke
     _diagnostic(model, _Trace(), [True, True, False, False, False])
     model.files = [Path("x.spc")]
     model.active_index = 0
-    model.frames_by_file[str(model.files[0])] = store_from_arrays({
-        "First Photon": np.array([0, 3]), "Last Photon": np.array([1, 4]),
-        "Number of Photons": np.array([2, 2]),
-    })
+    model.frames_by_file[str(model.files[0])] = store_from_arrays(
+        {
+            "First Photon": np.array([0, 3]),
+            "Last Photon": np.array([1, 4]),
+            "Number of Photons": np.array([2, 2]),
+        }
+    )
     model.trace_bin_ms = 0.25
     window = type("Client", (), {"_window_indices": staticmethod(lambda *a, **k: (2, 5))})()
     monkeypatch.setattr(type(model), "client", property(lambda self: window))
@@ -671,18 +684,31 @@ def test_time_slider_updates_dt_and_decay_from_completed_bursts(model, monkeypat
 
         def __getitem__(self, indices):
             values = np.asarray(indices)
+
             class Slice:
                 def get_microtime_histogram(self, coarse):
                     return np.bincount(values, minlength=6), np.arange(6) * 1e-9
+
             return Slice()
 
     _diagnostic(model, Photons(), [True, True, False, False, False, False])
     model.files = [Path("x.spc")]
-    model.frames_by_file[str(model.files[0])] = store_from_arrays({
-        "First Photon": np.array([0, 4]), "Last Photon": np.array([1, 5]),
-        "Number of Photons": np.array([2, 2]),
-    })
-    window = type("Client", (), {"_window_indices": staticmethod(lambda _tttr, _length, start: (0, 3) if start == 0 else (3, 6))})()
+    model.frames_by_file[str(model.files[0])] = store_from_arrays(
+        {
+            "First Photon": np.array([0, 4]),
+            "Last Photon": np.array([1, 5]),
+            "Number of Photons": np.array([2, 2]),
+        }
+    )
+    window = type(
+        "Client",
+        (),
+        {
+            "_window_indices": staticmethod(
+                lambda _tttr, _length, start: (0, 3) if start == 0 else (3, 6)
+            )
+        },
+    )()
     monkeypatch.setattr(type(model), "client", property(lambda self: window))
     model.window_start_s = 0
     assert model.decay_curves()["all"][1].tolist() == [1, 1, 1]
@@ -705,9 +731,15 @@ def test_slider_reuses_macro_times_and_limits_selection_to_visible_photons(model
     photons = Photons()
     _diagnostic(model, photons, np.ones(100_000, dtype=bool))
     model.diagnostic["start_stop"] = np.array([[10_010, 10_030], [20_010, 20_030]])
-    window = type("Client", (), {"_window_indices": staticmethod(
-        lambda _tttr, _length, start: (10_000, 10_100) if start == 0 else (20_000, 20_100)
-    )})()
+    window = type(
+        "Client",
+        (),
+        {
+            "_window_indices": staticmethod(
+                lambda _tttr, _length, start: (10_000, 10_100) if start == 0 else (20_000, 20_100)
+            )
+        },
+    )()
     monkeypatch.setattr(type(model), "client", property(lambda self: window))
     model.window_start_s = 0
     assert model._burst_photon_mask(10_000, 10_100).sum() == 21

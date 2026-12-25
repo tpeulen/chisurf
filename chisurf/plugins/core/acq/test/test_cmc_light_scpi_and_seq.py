@@ -1,5 +1,5 @@
-"""Tests for the integrated cmc_light SCPI engine, sequence compiler, and optical sensor.
-"""
+"""Tests for the integrated cmc_light SCPI engine, sequence compiler, and optical sensor."""
+
 import pytest
 
 from chisurf.plugins.core.acq.live.cmc_light import (

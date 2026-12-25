@@ -33,11 +33,14 @@ class _Mle:
 
 def _hub(selection, mle):
     context = SimpleNamespace(
-        channel_settings={"detectors": {}}, raw_files=["m.ptu"], irf_background_patterns=None,
+        channel_settings={"detectors": {}},
+        raw_files=["m.ptu"],
+        irf_background_patterns=None,
         references=lambda: {"buffer": []},
     )
-    hub = SimpleNamespace(children={"selection": selection, "mle": mle}, context=context,
-                          wants_frame=False)
+    hub = SimpleNamespace(
+        children={"selection": selection, "mle": mle}, context=context, wants_frame=False
+    )
     hub.ensure_child = lambda role: hub.children.get(role)
     return hub
 
@@ -128,10 +131,13 @@ def test_new_setup_refits_an_existing_batch():
     hub._changed = BurstAnalysisHubApp._changed.__get__(hub)
     seen = []
     mle = SimpleNamespace(
-        ahead_key=None, pending=False,
-        model=SimpleNamespace(session=SimpleNamespace(bur_files=["m.pto/run"]),
-                              burst_results=[{"Tau": 4.0}],
-                              set_setup=lambda setup: seen.append(("setup", setup))),
+        ahead_key=None,
+        pending=False,
+        model=SimpleNamespace(
+            session=SimpleNamespace(bur_files=["m.pto/run"]),
+            burst_results=[{"Tau": 4.0}],
+            set_setup=lambda setup: seen.append(("setup", setup)),
+        ),
         run_step=lambda: seen.append(("refit",)),
     )
     hub.children["mle"] = mle

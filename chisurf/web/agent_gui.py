@@ -1,4 +1,5 @@
 """WebGuiHost: GuiHost implementation for the browser."""
+
 from __future__ import annotations
 
 import logging
@@ -113,7 +114,9 @@ class WebGuiHost:
             return
         overlay = getattr(target, "_agent_overlay", None)
         if overlay is not None:
-            overlay.set_progress([
-                (tool_name, "running"),
-                (f"Step {step}/{total}", "pending"),
-            ])
+            overlay.set_progress(
+                [
+                    (tool_name, "running"),
+                    (f"Step {step}/{total}", "pending"),
+                ]
+            )

@@ -79,8 +79,10 @@ class IdlePool:
                 import multiprocessing as mp
 
                 self._pool = concurrent.futures.ProcessPoolExecutor(
-                    max_workers=self.workers, mp_context=mp.get_context("spawn"),
-                    initializer=_exit_with_parent, initargs=(os.getpid(),),
+                    max_workers=self.workers,
+                    mp_context=mp.get_context("spawn"),
+                    initializer=_exit_with_parent,
+                    initargs=(os.getpid(),),
                 )
             future = self._pool.submit(fn, *args, **kwargs)
             self._in_flight += 1

@@ -35,10 +35,21 @@ def surveyed(tmp_path):
     model.mode = "image"
     model.mode_changed()
     model.load_example()
-    model.set_scan(ScanSettings(pixels_x=32, pixels_y=32, area_x_um=6.4, area_y_um=6.4,
-                                x0_um=10.0, y0_um=10.0, dwell_ms=0.1, frames=2))
-    model.imaging_sample = lambda: ImagingSample(positions=PLANTED, bead_brightness=80.0,
-                                                 cell=False)
+    model.set_scan(
+        ScanSettings(
+            pixels_x=32,
+            pixels_y=32,
+            area_x_um=6.4,
+            area_y_um=6.4,
+            x0_um=10.0,
+            y0_um=10.0,
+            dwell_ms=0.1,
+            frames=2,
+        )
+    )
+    model.imaging_sample = lambda: ImagingSample(
+        positions=PLANTED, bead_brightness=80.0, cell=False
+    )
     model.survey_area_kind = "custom"
     model.survey_x0_um = model.survey_y0_um = 10.0
     model.survey_w_um = model.survey_h_um = 12.8
@@ -52,8 +63,11 @@ def surveyed(tmp_path):
 def _workspace_images() -> dict[str, str]:
     from chisurf.core.api import dataset_objects
 
-    return {str(d.address): str(d.unique_identifier) for d in dataset_objects()
-            if str(getattr(d, "data_kind", "")) == "image"}
+    return {
+        str(d.address): str(d.unique_identifier)
+        for d in dataset_objects()
+        if str(getattr(d, "data_kind", "")) == "image"
+    }
 
 
 def test_every_tile_image_is_a_dataset_naming_its_survey(surveyed):
@@ -79,8 +93,10 @@ def test_every_point_names_its_image_pixel_and_survey(surveyed):
         assert tags["ChiSurf_Point_SourceImageUID"] == tile.image_uid
         assert tags["ChiSurf_Point_SourceImage"] == tile.image_name
         # the pixel and the raster give the stage position back
-        x = tags["ChiSurf_Point_ImageX0_um"] + tags["ChiSurf_Point_PixelX"] * \
-            tags["ChiSurf_Point_ImagePixel_um"]
+        x = (
+            tags["ChiSurf_Point_ImageX0_um"]
+            + tags["ChiSurf_Point_PixelX"] * tags["ChiSurf_Point_ImagePixel_um"]
+        )
         assert x == pytest.approx(tags["ChiSurf_Point_X_um"], abs=1e-6)
         assert tags["ChiSurf_Point_Origin"] == "auto"
         assert tags["ChiSurf_Point_PickWorkflow"] == "single_molecule"
@@ -118,8 +134,9 @@ def test_the_survey_and_molecule_tables_name_their_datasets(surveyed):
     points = table["settings"]["point_datasets"]
     named = {points[int(k)]["uid"] for k in table["table"]["point_dataset"]}
     assert named == {r["point"]["dataset_uid"] for r in surveyed.survey_rows}
-    molecule = provenance._container_record(surveyed.survey_rows[0]["point"]["dataset_uid"],
-                                            "molecule")
+    molecule = provenance._container_record(
+        surveyed.survey_rows[0]["point"]["dataset_uid"], "molecule"
+    )
     assert molecule["provenance"]["operation"] == "trace_segmentation"
 
 

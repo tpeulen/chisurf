@@ -19,7 +19,6 @@ from chisurf.core.experiments import packaged_experiment_config
 
 def _fcs_model_paths():
 
-
     data = packaged_experiment_config()
     return list(data.get("fcs", {}).get("models", []))
 

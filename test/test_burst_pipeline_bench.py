@@ -24,8 +24,12 @@ def test_the_benchmark_writes_every_step_and_frame_time(tmp_path):
     result = bench.gui(tmp_path / "gui", Path(settings), Path(data))
     assert [name for name, _t in result["marks"]][-1] == "mle fit"
     assert {"data", "mle", "mle:inspect"} <= set(result["frames_ms"])
-    rows = bench.stages(tmp_path / "stages", Path(settings), Path(data), tmp_path / "gui" / "recipe.json")
+    rows = bench.stages(
+        tmp_path / "stages", Path(settings), Path(data), tmp_path / "gui" / "recipe.json"
+    )
     assert any(name.startswith("raw: decay MLE fit_many") for name, _t in rows)
-    bench.figure(tmp_path / "gui" / "timing.json", tmp_path / "gui" / "timing.json", tmp_path / "f.png")
+    bench.figure(
+        tmp_path / "gui" / "timing.json", tmp_path / "gui" / "timing.json", tmp_path / "f.png"
+    )
     assert (tmp_path / "f.png").stat().st_size > 0
     json.loads((tmp_path / "stages" / "stages.json").read_text())

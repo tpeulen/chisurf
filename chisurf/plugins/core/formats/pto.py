@@ -212,6 +212,7 @@ WHAT IS NOT HERE
 
 """
 
+
 def readme_text(sidecar: bool = False) -> str:
     """The plain-text preamble of a container; *sidecar*: the instrument files are external,
     and the readme says so instead of promising them inside."""
@@ -549,7 +550,6 @@ def _primary_uid(handle: Any) -> int:
     return 0
 
 
-
 def _follow_link(folder: Path, link: Path) -> Path:
     """The file a relative sidecar *link* recorded in *folder* names.
 
@@ -565,12 +565,13 @@ def _follow_link(folder: Path, link: Path) -> Path:
         folders.append(real)
     text = str(folder)
     if text.startswith("/private/"):
-        folders.append(Path(text[len("/private"):]))
+        folders.append(Path(text[len("/private") :]))
     candidates = []
     for base in folders:
         candidates.append(Path(os.path.normpath(base / link)))
         candidates.append((base / link).resolve())
     return next((c for c in candidates if c.exists()), candidates[0])
+
 
 def _holder_pid(message: str) -> int | None:
     """The pid a ``PtoLockedError`` names as the container's writer (``None``: none named)."""
@@ -876,7 +877,9 @@ class Measurement:
                 lock.acquire()
             except tt.PtoLockedError:
                 if time.monotonic() > deadline:
-                    raise PtoMfdbError(f"could not open {path}: a writer held it for {timeout:g} s") from None
+                    raise PtoMfdbError(
+                        f"could not open {path}: a writer held it for {timeout:g} s"
+                    ) from None
                 time.sleep(0.05)
                 continue
             try:  # opened under the lock: no writer can start a commit half way through the open
@@ -2565,7 +2568,7 @@ def _cif_tokens(line: str) -> list[str]:
             j = i + 1
             while j < n and not (line[j] == q and (j + 1 == n or line[j + 1].isspace())):
                 j += 1
-            out.append(line[i + 1:j])
+            out.append(line[i + 1 : j])
             i = j + 1
         else:
             j = i

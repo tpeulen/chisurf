@@ -137,9 +137,9 @@ def find_available_port(
             return port
         port += 1
     raise LocalModelError(
-        f"no free port found in {start}–{start + max_tries - 1}; "
-        f"set CHISURF_LLAMA_PORT to override"
+        f"no free port found in {start}–{start + max_tries - 1}; set CHISURF_LLAMA_PORT to override"
     )
+
 
 #: Oldest llama.cpp build that loads LFM3 GGUFs.
 MIN_LLAMA_CPP_BUILD = 11960

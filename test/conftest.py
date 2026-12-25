@@ -33,7 +33,9 @@ def _forget_recent_projects():
     """
     yield
     try:
-        (pathlib.Path(os.environ["CHISURF_SETTINGS_DIR"]) / "recent_projects.json").unlink(missing_ok=True)
+        (pathlib.Path(os.environ["CHISURF_SETTINGS_DIR"]) / "recent_projects.json").unlink(
+            missing_ok=True
+        )
     except OSError:
         pass
 

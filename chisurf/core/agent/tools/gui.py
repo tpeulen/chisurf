@@ -33,7 +33,12 @@ GUI_HOST = "gui"
 #: Tools whose results change the fits a window shows.
 FIT_TOOLS = MODEL_TOOLS
 #: Tools whose results change the datasets a window shows.
-DATA_TOOLS = {"load_data", "extract_subensemble_decay", "process_alex_data", "calibrate_accurate_fret"}
+DATA_TOOLS = {
+    "load_data",
+    "extract_subensemble_decay",
+    "process_alex_data",
+    "calibrate_accurate_fret",
+}
 #: Tools that write a file the user should see.
 FILE_TOOLS = {"write_file"}
 

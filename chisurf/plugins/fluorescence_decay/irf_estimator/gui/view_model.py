@@ -145,14 +145,33 @@ class IRFViewModel:
         if self.source != "blind":
             info = x.info if x is not None else {}
             kind = dict(SOURCES)[self.source] + (f", {self.dye}" if self.dye else "")
-            rows = [("Source", "N/A" if x is None else f"{kind}: {self.source_name or self.source_text}")]
+            rows = [
+                (
+                    "Source",
+                    "N/A" if x is None else f"{kind}: {self.source_name or self.source_text}",
+                )
+            ]
             if self.source == "reference":
-                rows.append(("Dye lifetime", "N/A" if x is None else f"{info['tau_ns']:.3f} ns ({info['tau_how']})"))
+                rows.append(
+                    (
+                        "Dye lifetime",
+                        "N/A" if x is None else f"{info['tau_ns']:.3f} ns ({info['tau_how']})",
+                    )
+                )
                 rho = info.get("rho_ns")
-                rows.append(("Rotation (ρ)", "N/A" if x is None else ("none" if rho is None else f"{rho:.3f} ns")))
-            rows.append(("IRF counts", "N/A" if x is None else " | ".join(f"{c:.0f}" for c in x.counts)))
+                rows.append(
+                    (
+                        "Rotation (ρ)",
+                        "N/A" if x is None else ("none" if rho is None else f"{rho:.3f} ns"),
+                    )
+                )
+            rows.append(
+                ("IRF counts", "N/A" if x is None else " | ".join(f"{c:.0f}" for c in x.counts))
+            )
             if self.received_shifts is not None:
-                rows.append(("Time shift", f"VV {self.shift_vv:+.2f} | VH {self.shift_vh:+.2f} bins"))
+                rows.append(
+                    ("Time shift", f"VV {self.shift_vv:+.2f} | VH {self.shift_vh:+.2f} bins")
+                )
             return rows
         return [
             ("Lifetime (\u03c4)", "N/A" if r is None else f"{r.lifetime_ns:.4f} ns"),
@@ -258,10 +277,18 @@ class IRFViewModel:
         text = x.text if x is not None else "blind estimate"
         parts = self.halves()
         inputs = {
-            "kind": self.source, "vv": parts[0], "vh": parts[-1], "dt_ns": self.dt,
-            "window": self.gate, "name": self.source_name, "dye": self.dye,
-            "listed_tau_ns": self.listed_tau_ns, "tau_ns": self.reference_tau_ns,
-            "rho_ns": self.reference_rho_ns, "r0": self.reference_r0, "model": self.irf_model,
+            "kind": self.source,
+            "vv": parts[0],
+            "vh": parts[-1],
+            "dt_ns": self.dt,
+            "window": self.gate,
+            "name": self.source_name,
+            "dye": self.dye,
+            "listed_tau_ns": self.listed_tau_ns,
+            "tau_ns": self.reference_tau_ns,
+            "rho_ns": self.reference_rho_ns,
+            "r0": self.reference_r0,
+            "model": self.irf_model,
             "buffer": self.buffer,
         }
         shifts = (float(self.shift_vv), float(self.shift_vh))
@@ -289,7 +316,10 @@ class IRFViewModel:
         if self.source == "blind" and not self.vv_vh:
             # The canonical core applies manual background once; pass the measured data.
             return estimate_irf(
-                self.decay_data_original.copy(), self.dt, self.settings(quick), self.channel_axis.copy()
+                self.decay_data_original.copy(),
+                self.dt,
+                self.settings(quick),
+                self.channel_axis.copy(),
             )
         from ..core import extraction as X
 
@@ -297,12 +327,17 @@ class IRFViewModel:
         name = self.source_name or self.source_text or "the loaded data"
         if self.source == "reference":
             found = X.irf_from_reference(
-                parts[0], parts[1] if len(parts) > 1 else None, self.dt,
+                parts[0],
+                parts[1] if len(parts) > 1 else None,
+                self.dt,
                 tau_ns=float(self.reference_tau_ns) or None,
                 listed_tau_ns=float(self.listed_tau_ns) or None,
                 rho_ns=float(self.reference_rho_ns) or None,
-                window=self.gate, name=name, dye=self.dye,
-                r0=float(self.reference_r0) or X.R0, tau_how=self.reference_tau_how,
+                window=self.gate,
+                name=name,
+                dye=self.dye,
+                r0=float(self.reference_r0) or X.R0,
+                tau_how=self.reference_tau_how,
                 g_factor=None if self.reference_r0 else self.g_factor,
             )
         elif self.source == "scatter":
@@ -335,10 +370,16 @@ class IRFViewModel:
             tau = float(found.info.get("tau_ns") or 0.0) or float(self.listed_tau_ns)
             two = len(parts) > 1
             result.reference_fit = X.reference_fit(
-                parts, found.halves[: len(parts)], self.dt, tau_ns=tau,
+                parts,
+                found.halves[: len(parts)],
+                self.dt,
+                tau_ns=tau,
                 rho_ns=found.info.get("rho_ns") if two else None,
                 r0=float(found.info.get("r0") or X.R0),
-                g_factor=self.g_factor, l1=float(self.l1), l2=float(self.l2), window=self.gate,
+                g_factor=self.g_factor,
+                l1=float(self.l1),
+                l2=float(self.l2),
+                window=self.gate,
                 shifts=(float(self.shift_vv), float(self.shift_vh)),
             )
         return result
@@ -379,7 +420,11 @@ class IRFViewModel:
         self.shift_text = str(payload.get("shift_text") or "")
         window = payload.get("window")
         self.gate = tuple(int(v) for v in window) if window is not None else None
-        self.buffer = [np.asarray(b, dtype=float) for b in payload["buffer"]] if payload.get("buffer") else None
+        self.buffer = (
+            [np.asarray(b, dtype=float) for b in payload["buffer"]]
+            if payload.get("buffer")
+            else None
+        )
         self.dye = str(payload.get("dye") or "")
         self.source_name = str(payload.get("name") or "")
         self.listed_tau_ns = float(payload.get("listed_tau_ns") or self.listed_tau_ns)
@@ -400,8 +445,12 @@ class IRFViewModel:
 
     #: The curve a residual is taken against, best first: the reference dye's fitted model,
     #: the blind estimate's forward model, the IRF itself (scatter, non-burst).
-    RESIDUAL_MODELS = ("Reference fit", "IRF \u2297 Exp (Forward Model)", "Extracted IRF (scaled)",
-                       "Estimated IRF (scaled)")
+    RESIDUAL_MODELS = (
+        "Reference fit",
+        "IRF \u2297 Exp (Forward Model)",
+        "Extracted IRF (scaled)",
+        "Estimated IRF (scaled)",
+    )
 
     def residual_series(self):
         """The weighted residuals of the plotted model against the data it describes, or ``None``.
@@ -417,15 +466,21 @@ class IRFViewModel:
         axis = np.asarray(self.channel_axis, dtype=float)
         fit = self.reference_fit
         if fit is not None and np.size(fit.residuals) == axis.size:
-            return {"name": "Reference fit", "model": "Reference fit", "x": axis,
-                    "y": np.asarray(fit.residuals, dtype=float), "chi2r": float(fit.chi2r)}
+            return {
+                "name": "Reference fit",
+                "model": "Reference fit",
+                "x": axis,
+                "y": np.asarray(fit.residuals, dtype=float),
+                "chi2r": float(fit.chi2r),
+            }
         curves = {c["name"]: c for c in self.plot_series()}
         name = next((n for n in self.RESIDUAL_MODELS if n in curves), None)
         if name is None:
             return None
         model = np.asarray(curves[name]["y"], dtype=float)
         data = np.asarray(
-            self.decay_data if name.startswith("IRF \u2297") else self.decay_data_original, dtype=float
+            self.decay_data if name.startswith("IRF \u2297") else self.decay_data_original,
+            dtype=float,
         )
         if model.size != data.size:
             return None
@@ -467,7 +522,9 @@ class IRFViewModel:
                 # each half scaled to its data's peak, both on the loaded axis
                 parts, out = self.halves(), []
                 for data, part in zip(parts, np.split(irf, len(parts))):
-                    out.append(part * (float(data.max()) / float(part.max())) if part.max() > 0 else part)
+                    out.append(
+                        part * (float(data.max()) / float(part.max())) if part.max() > 0 else part
+                    )
                 scaled = np.hstack(out)
                 result.append(
                     {

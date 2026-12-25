@@ -18,15 +18,47 @@ from chisurf.core.plugin.workspace_input import (
     workspace_rows,
 )
 
-PHOTONS = {"uid": "p1", "name": "m000.spc", "kind": "photons", "experiment": "Single photon counting",
-           "filename": "/data/m000.pto/m000.spc", "link_status": "ok"}
-BURSTS = {"uid": "b1", "name": "burstwise", "kind": "bursts", "experiment": "Single photon counting",
-          "filename": "/data/m000.pto/burstwise", "link_status": "ok", "result_of": "p1"}
-DECAY = {"uid": "d1", "name": "decay", "kind": "decay", "experiment": "TCSPC", "filename": "/x/d.dat"}
-SETUP = {"uid": "s1", "name": "setup.json", "kind": "setup", "experiment": "Instrument setup",
-         "filename": "/x/setup.json", "link_status": "ok"}
-PHOTON_IMAGE = {"uid": "i1", "name": "beads.ptu", "kind": "image", "experiment": "Imaging",
-                "filename": "/x/beads.ptu", "link_status": "ok", "representation": "photons"}
+PHOTONS = {
+    "uid": "p1",
+    "name": "m000.spc",
+    "kind": "photons",
+    "experiment": "Single photon counting",
+    "filename": "/data/m000.pto/m000.spc",
+    "link_status": "ok",
+}
+BURSTS = {
+    "uid": "b1",
+    "name": "burstwise",
+    "kind": "bursts",
+    "experiment": "Single photon counting",
+    "filename": "/data/m000.pto/burstwise",
+    "link_status": "ok",
+    "result_of": "p1",
+}
+DECAY = {
+    "uid": "d1",
+    "name": "decay",
+    "kind": "decay",
+    "experiment": "TCSPC",
+    "filename": "/x/d.dat",
+}
+SETUP = {
+    "uid": "s1",
+    "name": "setup.json",
+    "kind": "setup",
+    "experiment": "Instrument setup",
+    "filename": "/x/setup.json",
+    "link_status": "ok",
+}
+PHOTON_IMAGE = {
+    "uid": "i1",
+    "name": "beads.ptu",
+    "kind": "image",
+    "experiment": "Imaging",
+    "filename": "/x/beads.ptu",
+    "link_status": "ok",
+    "representation": "photons",
+}
 
 
 def test_a_declaration_is_validated_and_parsed():
@@ -40,8 +72,14 @@ def test_a_declaration_is_validated_and_parsed():
 
 
 def test_required_keys_the_workspace_cannot_give_are_refused_in_the_manifest():
-    accepts = [{"name": "tttr_trace", "receive": "m:f", "required": ["file", "window_ms"],
-                "from_workspace": {"kinds": ["photons"], "key": "file"}}]
+    accepts = [
+        {
+            "name": "tttr_trace",
+            "receive": "m:f",
+            "required": ["file", "window_ms"],
+            "from_workspace": {"kinds": ["photons"], "key": "file"},
+        }
+    ]
     errors = _validate_accepts({"accepts": accepts})
     assert any("window_ms" in e for e in errors)
     accepts[0]["from_workspace"]["defaults"] = {"window_ms": 1.0}
@@ -64,7 +102,10 @@ def test_matching_by_kind_experiment_and_image_representation():
 def test_the_payload_carries_addresses_uids_a_setup_and_the_defaults():
     one = WorkspaceInput(kinds=["photons"], key="file", defaults={"window_ms": 1.0})
     assert build_payload(one, [PHOTONS]) == {
-        "file": "/data/m000.pto/m000.spc", "datasets": ["p1"], "window_ms": 1.0}
+        "file": "/data/m000.pto/m000.spc",
+        "datasets": ["p1"],
+        "window_ms": 1.0,
+    }
     with pytest.raises(ValueError):
         build_payload(one, [PHOTONS, PHOTONS])  # one at a time
     many = WorkspaceInput(kinds=["photons"], many=True, key="files", with_setup=True)
@@ -78,10 +119,18 @@ def test_the_rows_a_tool_takes_and_the_tools_a_row_goes_to():
     assert [r["uid"] for r in rows] == ["b1"]
     assert rows[0]["result_of"] == "p1" and rows[0]["source"] == "burstwise"
     catalog = {
-        "tool_a": {"accepts": [{"name": "x", "receive": "m:f",
-                                "from_workspace": {"kinds": ["photons"], "many": True}}]},
-        "tool_b": {"accepts": [{"name": "y", "receive": "m:f",
-                                "from_workspace": {"kinds": ["decay"]}}]},
+        "tool_a": {
+            "accepts": [
+                {
+                    "name": "x",
+                    "receive": "m:f",
+                    "from_workspace": {"kinds": ["photons"], "many": True},
+                }
+            ]
+        },
+        "tool_b": {
+            "accepts": [{"name": "y", "receive": "m:f", "from_workspace": {"kinds": ["decay"]}}]
+        },
         "tool_c": {"accepts": [{"name": "z", "receive": "m:f"}]},  # not fed from the workspace
     }
     assert [p for p, _ in plugins_accepting(catalog, [PHOTONS])] == ["tool_a"]
@@ -101,8 +150,11 @@ def test_duplicate_input_names_show_enough_parent_folders_without_changing_addre
     ]
     result = _unique_display_names(rows)
     assert [r["name"] for r in result] == [
-        "one/day/H2O.ptu", "two/day/H2O.ptu", "three/other/H2O.ptu",
-        "three/other/H2O.ptu (2)", "sample.ptu",
+        "one/day/H2O.ptu",
+        "two/day/H2O.ptu",
+        "three/other/H2O.ptu",
+        "three/other/H2O.ptu (2)",
+        "sample.ptu",
     ]
     assert [r["address"] for r in result] == [r["address"] for r in rows]
     assert all(r["name"] == "H2O.ptu" for r in rows[:4])
@@ -111,7 +163,10 @@ def test_duplicate_input_names_show_enough_parent_folders_without_changing_addre
 def test_the_generated_input_section_goes_first_once():
     one = input_section(WorkspaceInput(kinds=["photons"]))
     table = one["sections"][0]["options"]
-    assert table["source"] == "workspace_input_rows" and table["selected_call"] == "workspace_input_selected"
+    assert (
+        table["source"] == "workspace_input_rows"
+        and table["selected_call"] == "workspace_input_selected"
+    )
     assert table["tooltip_key"] == "address"
     many = input_section(WorkspaceInput(kinds=["photons"], many=True))
     assert many["sections"][0]["options"]["selection_attr"] == "workspace_input_selection"
@@ -134,7 +189,9 @@ class _Taker:
 
         self.model = Model()
         self.handed: list = []
-        self.model._workspace_input_deliver = lambda rows: self.handed.append([r["uid"] for r in rows])
+        self.model._workspace_input_deliver = lambda rows: self.handed.append(
+            [r["uid"] for r in rows]
+        )
 
 
 def test_rows_are_added_from_the_context_menu_or_dragged_down_into_the_tool():
@@ -164,11 +221,16 @@ def test_a_group_is_one_folded_row_and_hands_over_its_members(monkeypatch):
     assert [r["uid"] for r in workspace_rows(spec, [group, DECAY])] == ["p0", "p1", "p2"]  # flat
     rows = workspace_rows(spec, [group, DECAY], tree=True)
     assert [(r["uid"], r.get("parent")) for r in rows] == [
-        ("g1", ""), ("p0", "g1"), ("p1", "g1"), ("p2", "g1")
+        ("g1", ""),
+        ("p0", "g1"),
+        ("p1", "g1"),
+        ("p2", "g1"),
     ]
     assert rows[0]["group"] == 3 and "3 × Photons" in rows[0]["kind_label"]
     options = input_section(spec)["sections"][0]["options"]
-    assert options["tree_key"] == "parent" and options["expanded_attr"] == "workspace_input_expanded"
+    assert (
+        options["tree_key"] == "parent" and options["expanded_attr"] == "workspace_input_expanded"
+    )
 
     taker = _Taker()
     taker.model.workspace_input_plugin = "x"

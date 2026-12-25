@@ -53,7 +53,8 @@ def test_the_settings_dock_draws_the_device_s_own_settings(tmp_path, monkeypatch
         painter = testing.PixelPainter(*SIZE)
         app.draw(painter, 0, 0, *SIZE)
         (SHOTS / "record_settings_device.png").write_bytes(
-            testing.png_encode(painter.width, painter.height, painter.px))
+            testing.png_encode(painter.width, painter.height, painter.px)
+        )
         # Simple mode keeps the dock away
         model.ui_mode = "simple"
         model.ui_mode_changed()
@@ -98,7 +99,9 @@ def test_the_settings_dialog_has_the_burst_search(tmp_path, monkeypatch):
             ui.draw(3)
             assert {"burst_algorithm", "min_photons"} <= set(app.form.rects)
             # each search shows its own numbers only
-            assert window & set(app.form.rects) == (window if algorithm == "sliding_window" else set())
+            assert window & set(app.form.rects) == (
+                window if algorithm == "sliding_window" else set()
+            )
         assert model.ui_mode == "simple"
     finally:
         app.close()

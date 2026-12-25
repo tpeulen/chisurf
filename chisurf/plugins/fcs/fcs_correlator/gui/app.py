@@ -254,8 +254,10 @@ def receive_burst_selection(app: FcsHubApp, payload: dict[str, Any]) -> bool:
     from chisurf.plugins.core.formats.address import container_of
 
     runs = [str(path) for path in payload.get("runs") or []]
-    ranges = {str(Path(container_of(str(path))).resolve()): pairs
-              for path, pairs in (payload.get("ranges") or {}).items()}
+    ranges = {
+        str(Path(container_of(str(path))).resolve()): pairs
+        for path, pairs in (payload.get("ranges") or {}).items()
+    }
     if not runs or not ranges:
         raise ValueError("A burst run and its selected photon ranges are required")
     containers = [str(Path(container_of(run)).resolve()) for run in runs]
@@ -264,7 +266,9 @@ def receive_burst_selection(app: FcsHubApp, payload: dict[str, Any]) -> bool:
     setup = recorded_setup_for_runs(runs)
     if not setup.get("detectors"):
         raise ValueError("The selected burst runs do not have a recorded detector setup")
-    app.workflow.set_burst_selection(ranges, payload.get("selection_artifact"), payload.get("selection", ""))
+    app.workflow.set_burst_selection(
+        ranges, payload.get("selection_artifact"), payload.get("selection", "")
+    )
     app._burst_selection_setup = setup
     files = app.ensure_child("files")
     if files is None:
@@ -272,8 +276,10 @@ def receive_burst_selection(app: FcsHubApp, payload: dict[str, Any]) -> bool:
     added = files.add_paths(containers)
     app._files_changed()
     app.refresh_setup()
-    app.status = ("Selected bursts queued with original timestamps. Standard FCS uses exact window exposure "
-                  "for one file with Laurence and one split; results are conditioned on burst selection.")
+    app.status = (
+        "Selected bursts queued with original timestamps. Standard FCS uses exact window exposure "
+        "for one file with Laurence and one split; results are conditioned on burst selection."
+    )
     app.request_frame()
     return bool(added or files.checked_files)
 

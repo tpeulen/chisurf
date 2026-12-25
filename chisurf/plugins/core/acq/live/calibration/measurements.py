@@ -64,6 +64,7 @@ def _number(value: Any) -> float | None:
 
 # -- the water IRF ------------------------------------------------------------------------------
 
+
 def irf_fwhm_ns(hist, bin_ns) -> tuple[float | None, str]:
     """Full width at half maximum of a microtime histogram, in ns."""
     bin_ns = _number(bin_ns)
@@ -103,6 +104,7 @@ def irf_fwhm_ns(hist, bin_ns) -> tuple[float | None, str]:
 
 # -- the tail lifetime --------------------------------------------------------------------------
 
+
 def tail_lifetime_ns(hist, bin_ns, *, start_ns, stop_ns) -> tuple[float | None, str]:
     """Counts-weighted log-linear single-exponential tail fit over a window."""
     bin_ns = _number(bin_ns)
@@ -141,6 +143,7 @@ def tail_lifetime_ns(hist, bin_ns, *, start_ns, stop_ns) -> tuple[float | None, 
 
 # -- the buffer background ----------------------------------------------------------------------
 
+
 def background_rate_khz(*, photons, acquisition_time_s) -> tuple[float | None, str]:
     """Mean background count rate in kHz from photons over an acquisition time."""
     n, t = _number(photons), _number(acquisition_time_s)
@@ -152,6 +155,7 @@ def background_rate_khz(*, photons, acquisition_time_s) -> tuple[float | None, s
 
 
 # -- the polarisation factor --------------------------------------------------------------------
+
 
 def g_factor(*, i_par, i_perp, r_assumed) -> tuple[float | None, str]:
     """G from a reference with known anisotropy, using background-corrected intensities.
@@ -184,10 +188,13 @@ def apparent_anisotropy(*, i_par, i_perp) -> tuple[float | None, str]:
     par, perp = _number(i_par), _number(i_perp)
     if par is None or perp is None or par + 2.0 * perp <= 0:
         return None, "set positive parallel and perpendicular intensities"
-    return float((par - perp) / (par + 2.0 * perp)), "(I_par - I_perp) / (I_par + 2 I_perp), G = 1 assumed"
+    return float(
+        (par - perp) / (par + 2.0 * perp)
+    ), "(I_par - I_perp) / (I_par + 2 I_perp), G = 1 assumed"
 
 
 # -- PIE gamma ----------------------------------------------------------------------------------
+
 
 def pie_gamma(
     *,
@@ -209,8 +216,14 @@ def pie_gamma(
     per molecule. Returns a dict with the corrected streams, the FRET
     efficiency and gamma.
     """
-    values = {"i_dd": i_dd, "i_ad_raw": i_ad_raw, "i_aa": i_aa,
-              "alpha": alpha, "delta": delta, "beta": beta}
+    values = {
+        "i_dd": i_dd,
+        "i_ad_raw": i_ad_raw,
+        "i_aa": i_aa,
+        "alpha": alpha,
+        "delta": delta,
+        "beta": beta,
+    }
     numbers: dict[str, float] = {}
     for name in ("i_dd", "i_ad_raw", "i_aa", "alpha", "delta", "beta"):
         raw = values[name]
@@ -226,7 +239,11 @@ def pie_gamma(
         return None, "i_dd must be positive for a doubly-labelled sample"
     if numbers["i_aa"] <= 0:
         return None, "i_aa must be positive for a doubly-labelled sample"
-    f_ad = numbers["i_ad_raw"] - numbers["alpha"] * numbers["i_dd"] - numbers["delta"] * numbers["i_aa"]
+    f_ad = (
+        numbers["i_ad_raw"]
+        - numbers["alpha"] * numbers["i_dd"]
+        - numbers["delta"] * numbers["i_aa"]
+    )
     f_aa = numbers["i_aa"] / numbers["beta"]
     if f_aa <= 0 or f_ad <= 0 or f_aa - f_ad <= 0:
         return None, (
@@ -249,6 +266,7 @@ def pie_gamma(
 
 
 # -- histogram loading --------------------------------------------------------------------------
+
 
 def load_histogram(path: str | Path):
     """A microtime histogram from ``.npy`` or text columns; ``None`` otherwise."""

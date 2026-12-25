@@ -63,7 +63,9 @@ def recorded_setup_for_runs(addresses: Iterable[str]) -> dict:
             raise ValueError("The selected burst runs have different recorded detector setups.")
         setup, signature = candidate, fingerprint
     if setup and missing:
-        raise ValueError("Some selected burst runs have no recorded detector setup; select one run at a time.")
+        raise ValueError(
+            "Some selected burst runs have no recorded detector setup; select one run at a time."
+        )
     return setup
 
 

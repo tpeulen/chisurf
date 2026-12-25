@@ -31,7 +31,9 @@ def _declared_stages() -> list:
         if c["key"] != "prior"
     ]
     tiers = sorted({order for _key, order in columns if order})
-    return [tuple(k for k, order in columns if not order or order > dropped) for dropped in [0, *tiers]]
+    return [
+        tuple(k for k, order in columns if not order or order > dropped) for dropped in [0, *tiers]
+    ]
 
 
 @pytest.fixture(scope="module")

@@ -32,7 +32,11 @@ SHIFT = 4000
 #: 2026-11 BmrA container layout (phase = micro time after the ALEX conversion with shift 4000)
 PROMPT = (4616, 7784)
 DELAYED = (280, 3800)
-STREAMS = [StreamDef("DD", [1], [PROMPT]), StreamDef("DA", [0], [PROMPT]), StreamDef("AA", [0], [DELAYED])]
+STREAMS = [
+    StreamDef("DD", [1], [PROMPT]),
+    StreamDef("DA", [0], [PROMPT]),
+    StreamDef("AA", [0], [DELAYED]),
+]
 
 
 def simulate(n_bursts=160, efficiencies=(0.25, 0.75), seed=5, rate_hz=120e3, burst_ms=1.5):
@@ -62,14 +66,22 @@ def simulate(n_bursts=160, efficiencies=(0.25, 0.75), seed=5, rate_hz=120e3, bur
         n += t.size
         t0 += dur + int(20e-3 / TICK) + int(rng.integers(0, P))
     stream = tttrlib.TTTR()
-    stream.append_events(np.concatenate(times).astype(np.uint64), np.concatenate(micro).astype(np.uint16),
-                         np.concatenate(chan).astype(np.int8),
-                         np.zeros(n, np.int8), False, 0)
+    stream.append_events(
+        np.concatenate(times).astype(np.uint64),
+        np.concatenate(micro).astype(np.uint16),
+        np.concatenate(chan).astype(np.int8),
+        np.zeros(n, np.int8),
+        False,
+        0,
+    )
     stream.header.set_macro_time_resolution(TICK)
     stream.header.set_micro_time_resolution(TICK)
     stream.header.set_number_of_micro_time_channels(P)
-    table = {"First File": np.array(["m"] * n_bursts, dtype=object),
-             "First Photon": np.array(first, float), "Last Photon": np.array(last, float)}
+    table = {
+        "First File": np.array(["m"] * n_bursts, dtype=object),
+        "First Photon": np.array(first, float),
+        "Last Photon": np.array(last, float),
+    }
     return stream, table
 
 
@@ -126,7 +138,9 @@ def test_native_and_numpy_folds_agree():
     assert native.common_window_length == fold.common_window_length
     assert fold.native_fold() is not None
     t, phase = np.asarray(stream.macro_times), np.asarray(stream.micro_times)
-    np.testing.assert_array_equal(fold.fold_tttr(stream), fold._fold_numpy(t, phase.astype(np.int64)))
+    np.testing.assert_array_equal(
+        fold.fold_tttr(stream), fold._fold_numpy(t, phase.astype(np.int64))
+    )
 
 
 def test_only_alex_converted_data_are_folded():
@@ -140,9 +154,13 @@ def test_only_alex_converted_data_are_folded():
 
 
 def test_setup_windows_read_gates_and_named_windows():
-    setup = {"windows": {"prompt": [4616, 7785]},
-             "detectors": {"R|R": {"chs": [0], "micro_time_ranges": [[280, 3800]]},
-                           "X": {"chs": [3], "micro_time_ranges": [[0, 32768]]}}}
+    setup = {
+        "windows": {"prompt": [4616, 7785]},
+        "detectors": {
+            "R|R": {"chs": [0], "micro_time_ranges": [[280, 3800]]},
+            "X": {"chs": [3], "micro_time_ranges": [[0, 32768]]},
+        },
+    }
     assert sorted(setup_windows(setup)) == [(280, 3800), (4616, 7784)]
 
 
@@ -165,8 +183,13 @@ def test_pda_windows_hold_constant_donor_time_on_the_folded_clock():
     from chisurf.core.experiments.pda2c import burstwise as bw
 
     stream, table = simulate(n_bursts=200, efficiencies=(0.5,), rate_hz=200e3, burst_ms=3.0)
-    population = bw.BurstPopulation(table["First Photon"].astype(int), table["Last Photon"].astype(int),
-                                    np.arange(200), 200, "test")
+    population = bw.BurstPopulation(
+        table["First Photon"].astype(int),
+        table["Last Photon"].astype(int),
+        np.arange(200),
+        200,
+        "test",
+    )
     green, red = bw.Stream((1,), PROMPT), bw.Stream((0,), PROMPT)
     fold = AlternationFold.from_windows(P, [PROMPT, DELAYED])
     window = 2.5 * P * TICK
@@ -183,8 +206,18 @@ def test_whole_period_windows_skip_the_partial_edges():
 
     cycles = np.array([10, 11, 11, 12, 12, 13, 13, 14])
     green = np.array([1, 1, 0, 1, 0, 1, 0, 1], bool)
-    out = variance.burst_variance([0], [7], green, ~green, time_axis=cycles, mode="time",
-                                  window_ticks=1.0, align_ticks=1.0, min_photons=1, native=False)
+    out = variance.burst_variance(
+        [0],
+        [7],
+        green,
+        ~green,
+        time_axis=cycles,
+        mode="time",
+        window_ticks=1.0,
+        align_ticks=1.0,
+        min_photons=1,
+        native=False,
+    )
     assert out.n_slices[0] == 3  # periods 11, 12, 13; 10 and 14 are partial
 
 
@@ -195,8 +228,15 @@ def test_cross_correlation_of_the_two_excitations_on_the_folded_clock():
     stream, _ = simulate(n_bursts=60, efficiencies=(0.5,), rate_hz=400e3, burst_ms=20.0)
     fold = AlternationFold.from_windows(P, [PROMPT, DELAYED])
     folded = fold.fold_tttr(stream)
-    args = dict(chs_a=[1], chs_b=[0], micro_a=[[PROMPT[0], PROMPT[1] + 1]],
-                micro_b=[[DELAYED[0], DELAYED[1] + 1]], n_bins=4, n_casc=12, make_fine=False)
+    args = dict(
+        chs_a=[1],
+        chs_b=[0],
+        micro_a=[[PROMPT[0], PROMPT[1] + 1]],
+        micro_b=[[DELAYED[0], DELAYED[1] + 1]],
+        n_bins=4,
+        n_casc=12,
+        make_fine=False,
+    )
     tau_r, g_r = correlate_single_burst(stream, **args)
     tau_f, g_f = correlate_single_burst(stream, **args, folded=folded, tick_scale=fold.tick_scale)
     short_r = (tau_r > 0) & (tau_r < 0.01)  # ms: below a fifth of the period
@@ -219,9 +259,16 @@ def test_bva_time_windows_run_on_the_folded_clock(monkeypatch):
 
     monkeypatch.setattr(variance, "burst_variance", spy)
     window_s = 0.2 * P * TICK  # a fifth of the period: empty on the raw clock half the time
-    out = compute_bva(table, {"m": stream}, donor_channels=[1], donor_micro_time_ranges=[PROMPT],
-                      acceptor_channels=[0], acceptor_micro_time_ranges=[PROMPT],
-                      minimum_window_length=window_s, number_of_photons_per_slice=-1)
+    out = compute_bva(
+        table,
+        {"m": stream},
+        donor_channels=[1],
+        donor_micro_time_ranges=[PROMPT],
+        acceptor_channels=[0],
+        acceptor_micro_time_ranges=[PROMPT],
+        minimum_window_length=window_s,
+        number_of_photons_per_slice=-1,
+    )
     fold = AlternationFold.from_windows(P, [PROMPT])
     np.testing.assert_array_equal(seen["time_axis"], fold.fold_tttr(stream))
     assert seen["window_ticks"] == pytest.approx(window_s / (TICK * fold.tick_scale))
@@ -238,9 +285,17 @@ def _h2mm(fold_alternation):
     tttrs = {"m": stream}
     folds = alternation_folds(tttrs, STREAMS, enabled=fold_alternation)
     data = bursts_from_dataframe(table, tttrs, STREAMS, min_photons=5, folds=folds)
-    return analyze(data, state_counts=(1, 2, 3, 4), criterion="bic",
-                   base_time_s=TICK * fold_tick_scale(folds), acceptor_stream=1, donor_stream=0,
-                   n_restarts=2, max_iter=300, seed=0)
+    return analyze(
+        data,
+        state_counts=(1, 2, 3, 4),
+        criterion="bic",
+        base_time_s=TICK * fold_tick_scale(folds),
+        acceptor_stream=1,
+        donor_stream=0,
+        n_restarts=2,
+        max_iter=300,
+        seed=0,
+    )
 
 
 def _fastest_rate(ana):

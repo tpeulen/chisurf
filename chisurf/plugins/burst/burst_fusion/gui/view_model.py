@@ -378,14 +378,18 @@ class FusionViewModel(WindowsPreflightMixin):
     def definition(self) -> dict:
         """The detector definition as the editor shows it: detectors (with their gates), PIE
         windows and the channel width (ps) both are in (``None``: raw channels)."""
-        return {"detectors": self.detectors, "windows": self.windows,
-                "micro_time_resolution_ps": self.micro_time_resolution_ps}
+        return {
+            "detectors": self.detectors,
+            "windows": self.windows,
+            "micro_time_resolution_ps": self.micro_time_resolution_ps,
+        }
 
     def set_definition(self, definition: dict) -> None:
         """Take a definition of :meth:`definition`'s shape."""
         self.detectors = dict(definition.get("detectors") or {})
-        self.windows = {k: [int(v[0]), int(v[1])]
-                        for k, v in (definition.get("windows") or {}).items()}
+        self.windows = {
+            k: [int(v[0]), int(v[1])] for k, v in (definition.get("windows") or {}).items()
+        }
         width = definition.get("micro_time_resolution_ps")
         self.micro_time_resolution_ps = float(width) if width else None
 
@@ -396,8 +400,9 @@ class FusionViewModel(WindowsPreflightMixin):
             return None
         from tttrlib import micro_time_windows, setup_gates
 
-        return micro_time_windows(self.windows, setup_gates({"detectors": self.detectors}),
-                                  self.micro_time_resolution_ps)
+        return micro_time_windows(
+            self.windows, setup_gates({"detectors": self.detectors}), self.micro_time_resolution_ps
+        )
 
     def preflight_setup(self) -> dict:
         """The definition the writer uses, for the shared window pre-flight: the windows and gates
@@ -407,9 +412,10 @@ class FusionViewModel(WindowsPreflightMixin):
         if self._preflight_definition:
             d = self._preflight_definition
             return micro_time_windows_setup(d["windows"], {"detectors": d["detectors"]})
-        return micro_time_windows_setup(self.windows_record() or {
-            "windows": {}, "gates": {}, "micro_time_resolution_ps": None},
-            {"detectors": self.detectors})
+        return micro_time_windows_setup(
+            self.windows_record() or {"windows": {}, "gates": {}, "micro_time_resolution_ps": None},
+            {"detectors": self.detectors},
+        )
 
     def take_preflight_setup(self, setup: dict) -> None:
         """Regenerate the fused bursts with the detected windows (and opened gates), in the
@@ -417,9 +423,13 @@ class FusionViewModel(WindowsPreflightMixin):
         from tttrlib import setup_micro_time_resolution
 
         width = setup_micro_time_resolution(setup)
-        self.set_definition({"detectors": setup.get("detectors") or {},
-                             "windows": setup.get("windows") or {},
-                             "micro_time_resolution_ps": width * 1e12 if width else None})
+        self.set_definition(
+            {
+                "detectors": setup.get("detectors") or {},
+                "windows": setup.get("windows") or {},
+                "micro_time_resolution_ps": width * 1e12 if width else None,
+            }
+        )
         self._preflight_definition = None
         self._status = "Windows from the data: " + format_ranges(self.windows)
         self.notify("changed")

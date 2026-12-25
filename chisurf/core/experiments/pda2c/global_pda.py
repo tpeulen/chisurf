@@ -102,11 +102,23 @@ def accurate_detection(alpha: float, beta: float, gamma: float, delta: float) ->
     0) -- the convention :func:`~chisurf.core.experiments.pda2c.burstwise.apply_accurate_corrections`
     writes onto a single-dataset PDA model.
     """
-    return {"gR": float(gamma), "cRD": float(alpha) / float(gamma), "ExAG": float(delta) * float(beta)}
+    return {
+        "gR": float(gamma),
+        "cRD": float(alpha) / float(gamma),
+        "ExAG": float(delta) * float(beta),
+    }
 
 
-def fit_histogram(curve, *, n_bins: int = 81, x_min: float = 0.0, x_max: float = 1.0,
-                  n_min: int | None = None, projection: int = 0, name: str | None = None):
+def fit_histogram(
+    curve,
+    *,
+    n_bins: int = 81,
+    x_min: float = 0.0,
+    x_max: float = 1.0,
+    n_min: int | None = None,
+    projection: int = 0,
+    name: str | None = None,
+):
     """The 1D fit histogram of a PDA curve, as the family compares it.
 
     The experimental S1S2 matrix is projected by ``tttrlib.Pda.get_1dhistogram``
@@ -130,20 +142,32 @@ def fit_histogram(curve, *, n_bins: int = 81, x_min: float = 0.0, x_max: float =
         n_min = int(pda_meta.get("minimum_number_of_photons", 10) or 10)
     engine = tttrlib.Pda(hist2d_nmax=n_max, hist2d_nmin=int(n_min))
     engine.histogram_function = _PROJECTIONS[int(projection)]
-    x, y = engine.get_1dhistogram(s1s2=s1s2.ravel(), x_min=float(x_min), x_max=float(x_max),
-                                  n_bins=int(n_bins), log_x=False, n_min=int(n_min))
+    x, y = engine.get_1dhistogram(
+        s1s2=s1s2.ravel(),
+        x_min=float(x_min),
+        x_max=float(x_max),
+        n_bins=int(n_bins),
+        log_x=False,
+        n_min=int(n_min),
+    )
     x = np.asarray(x, dtype=float)
     y = np.asarray(y, dtype=float)
     meta = dict(getattr(curve, "meta_data", None) or {})
     meta["pda_source"] = {
         "maximum_number_of_photons": n_max,
         "minimum_number_of_photons": int(pda_meta.get("minimum_number_of_photons", 0) or 0),
-        "observation_time": float(pda_meta.get("observation_time")
-                                  or pda_meta.get("minimum_time_window_length") or 0.0),
+        "observation_time": float(
+            pda_meta.get("observation_time") or pda_meta.get("minimum_time_window_length") or 0.0
+        ),
         "ps": np.asarray(pda_meta["ps"], dtype=float).tolist(),
         "s1s2": s1s2.tolist(),
-        "fit_histogram": {"n_bins": int(n_bins), "x_min": float(x_min), "x_max": float(x_max),
-                          "n_min": int(n_min), "projection": int(projection)},
+        "fit_histogram": {
+            "n_bins": int(n_bins),
+            "x_min": float(x_min),
+            "x_max": float(x_max),
+            "n_min": int(n_min),
+            "projection": int(projection),
+        },
     }
     return chisurf.core.data.DataCurve(
         name=name or f"{getattr(curve, 'name', 'PDA')} (fit histogram)",
@@ -188,11 +212,13 @@ class GlobalPda:
             x = np.abs([self.value(f"x.{k}.{s}") for s in range(n)])
             populations[condition] = (x / x.sum()) if x.sum() > 0 else x
         for rank, s in enumerate(order):
-            states.append({
-                "state": rank,
-                "R": {c: self.value(f"R.{i}.{s}") for i, c in enumerate(self.constructs)},
-                "x": {k: float(populations[k][s]) for k in self.conditions},
-            })
+            states.append(
+                {
+                    "state": rank,
+                    "R": {c: self.value(f"R.{i}.{s}") for i, c in enumerate(self.constructs)},
+                    "x": {k: float(populations[k][s]) for k in self.conditions},
+                }
+            )
         return {
             "n_states": n,
             "structure": str(self.model.problem.get_active_structure()),
@@ -279,22 +305,38 @@ def build(
     if n_min is None:
         n_min = max(int(d.curve.pda.get("minimum_number_of_photons", 10) or 10) for d in datasets)
     histograms = [
-        fit_histogram(d.curve, n_bins=n_bins, x_min=x_min, x_max=x_max, n_min=n_min,
-                      name=f"{d.construct} {d.condition} PDA")
+        fit_histogram(
+            d.curve,
+            n_bins=n_bins,
+            x_min=x_min,
+            x_max=x_max,
+            n_min=n_min,
+            name=f"{d.construct} {d.condition} PDA",
+        )
         for d in datasets
     ]
     fit = Fit(model_class=for_family(FAMILY), data=histograms[0])
     fit.name = "Global PDA"
     model = fit.model
-    for name, value in (("n_constructs", len(constructs)), ("n_conditions", len(conditions)),
-                        ("max_states", int(max_states)), ("x_min", x_min), ("x_max", x_max),
-                        ("n_min", int(n_min)), ("projection", 0)):
+    for name, value in (
+        ("n_constructs", len(constructs)),
+        ("n_conditions", len(conditions)),
+        ("max_states", int(max_states)),
+        ("x_min", x_min),
+        ("x_max", x_max),
+        ("n_min", int(n_min)),
+        ("projection", 0),
+    ):
         model.set_scalar(name, float(value))
     for (c, k), d, histogram in zip(keys, datasets, histograms):
         ps = np.asarray(d.curve.pda["ps"], dtype=float)
-        model.set_dataset(f"pn_{c}_{k}", chisurf.core.curve.Curve(x=np.arange(ps.size, dtype=float), y=ps))
+        model.set_dataset(
+            f"pn_{c}_{k}", chisurf.core.curve.Curve(x=np.arange(ps.size, dtype=float), y=ps)
+        )
         if (c, k) != (0, 0):
-            model.set_dataset(f"pda_{c}_{k}", chisurf.core.curve.Curve(x=histogram.x, y=histogram.y))
+            model.set_dataset(
+                f"pda_{c}_{k}", chisurf.core.curve.Curve(x=histogram.x, y=histogram.y)
+            )
     for construct, starts in (distance_starts or {}).items():
         c = constructs.index(construct)
         for s, value in enumerate(starts):
@@ -305,8 +347,11 @@ def build(
         raise RuntimeError("the global PDA model is incomplete: " + ", ".join(model.missing))
     _hold(problem, "forster_radius", forster_radius)
     for (c, k), d in zip(keys, datasets):
-        window = float(d.curve.pda.get("observation_time")
-                       or d.curve.pda.get("minimum_time_window_length") or 0.0)
+        window = float(
+            d.curve.pda.get("observation_time")
+            or d.curve.pda.get("minimum_time_window_length")
+            or 0.0
+        )
         values = accurate_detection(d.alpha, d.beta, d.gamma, d.delta)
         values["bg_ch1"] = float(d.background_green_khz) * 1e3 * window
         values["bg_ch2"] = float(d.background_red_khz) * 1e3 * window
@@ -319,8 +364,7 @@ def build(
     return GlobalPda(fit, datasets, constructs, conditions, histograms)
 
 
-def search(study: GlobalPda, *, simulations: int = 60, seed: int = 7,
-           c_puct: float = 1.4) -> dict:
+def search(study: GlobalPda, *, simulations: int = 60, seed: int = 7, c_puct: float = 1.4) -> dict:
     """Search the number of states with BFF's model search and apply the winner.
 
     The same path as the fit dock's *Model search* (``fit.model_search``):
@@ -343,9 +387,14 @@ def search(study: GlobalPda, *, simulations: int = 60, seed: int = 7,
     prepared = prepare_model_search(study.fit)
     if not prepared.supported:
         raise RuntimeError("; ".join(f"{r.code}: {r.message}" for r in prepared.reasons))
-    settings = NativeSearchSettings(simulations=int(simulations), c_puct=float(c_puct),
-                                    reward_scale=1.0, dirichlet_alpha=0.3,
-                                    dirichlet_fraction=0.0, seed=int(seed))
+    settings = NativeSearchSettings(
+        simulations=int(simulations),
+        c_puct=float(c_puct),
+        reward_scale=1.0,
+        dirichlet_alpha=0.3,
+        dirichlet_fraction=0.0,
+        seed=int(seed),
+    )
     result = run_native_search(prepared.problem, settings)
     outcome, missing = search_outcome(result)
     if outcome != "selected":

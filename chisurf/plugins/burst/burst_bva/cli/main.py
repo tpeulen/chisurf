@@ -33,12 +33,21 @@ def cli():
 @click.option("--donor-mtr-end", default=32768, type=int)
 @click.option("--acceptor-mtr-start", default=0, type=int)
 @click.option("--acceptor-mtr-end", default=32768, type=int)
-@click.option("--micro-time-resolution-ps", type=float, default=None, help="Channel width of the supplied micro-time ranges (ps).")
+@click.option(
+    "--micro-time-resolution-ps",
+    type=float,
+    default=None,
+    help="Channel width of the supplied micro-time ranges (ps).",
+)
 @click.option("--window-length", default=0.01, type=float, help="Minimum window length (s)")
 @click.option("--photons-per-slice", default=10, type=int, help="Photons per slice")
 @click.option("--output", "-o", type=click.Path(), help="Output directory for bv4 files")
-@click.option("--fold-alternation/--no-fold-alternation", default=True, show_default=True,
-              help="µs-ALEX: time windows on the folded clock (no effect on PIE/TCSPC).")
+@click.option(
+    "--fold-alternation/--no-fold-alternation",
+    default=True,
+    show_default=True,
+    help="µs-ALEX: time windows on the folded clock (no effect on PIE/TCSPC).",
+)
 @click.option("--save-settings", is_flag=True, help="Save settings to bv4/bva_settings.json")
 def compute(
     analysis_folder,
@@ -105,12 +114,14 @@ def compute(
     )
 
     detectors = stream_detectors(
-            {
-                "donor": (settings.donor_channels, settings.donor_micro_time_ranges),
-                "acceptor": (settings.acceptor_channels, settings.acceptor_micro_time_ranges),
-            }
-        )
-    for line in window_warnings(tttrs, gates_record(detectors, settings.micro_time_resolution_ps), detectors):
+        {
+            "donor": (settings.donor_channels, settings.donor_micro_time_ranges),
+            "acceptor": (settings.acceptor_channels, settings.acceptor_micro_time_ranges),
+        }
+    )
+    for line in window_warnings(
+        tttrs, gates_record(detectors, settings.micro_time_resolution_ps), detectors
+    ):
         click.echo(f"warning: {line}", err=True)
 
     n_valid = int((numeric_column(df_v, "SD(Proximity Ratio)") > 0.0).sum())

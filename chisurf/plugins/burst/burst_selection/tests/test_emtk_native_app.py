@@ -167,7 +167,7 @@ def test_dragging_window_updates_the_actual_photon_plots(monkeypatch, app, files
     before = app.model.decay_curves()["all"][1].copy()
     rect = drv.rect("window_start_s.slider")
     x, y, w, h = rect
-    drv.drag((x + w * .1, y + h * .5), (x + w * .75, y + h * .5))
+    drv.drag((x + w * 0.1, y + h * 0.5), (x + w * 0.75, y + h * 0.5))
     assert app.model.window_start_s > 0
     after = app.model.decay_curves()["all"][1]
     assert not np.array_equal(before, after)

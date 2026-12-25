@@ -1134,6 +1134,7 @@ class ExperimentDataGroup(DataGroup[_D]):
             if kind:
                 return str(kind)
             from chisurf.core.data_kinds import kind_of
+
             k = kind_of(member)
             if k:
                 return str(k)

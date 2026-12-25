@@ -254,7 +254,9 @@ class PchModel:
     def fit(self) -> None:
         """Fit the species model to the histogram (off the draw thread when the app has a job)."""
         if self.selection_ranges is not None:
-            self._fail("The standard PCH model does not account for burst selection; fitting is unavailable.")
+            self._fail(
+                "The standard PCH model does not account for burst selection; fitting is unavailable."
+            )
             return
         if self.result is None:
             self._fail("Compute the histogram first.")
@@ -336,12 +338,12 @@ class PchModel:
         self.notify("progress")
         try:
             args = dict(
-                    filename=self.filename,
-                    channels=channels,
-                    bin_time_us=float(self.bin_time_us),
-                    micro_time_min=int(self.micro_time_min),
-                    micro_time_max=int(self.micro_time_max),
-                )
+                filename=self.filename,
+                channels=channels,
+                bin_time_us=float(self.bin_time_us),
+                micro_time_min=int(self.micro_time_min),
+                micro_time_max=int(self.micro_time_max),
+            )
             if self.selection_ranges is not None:
                 args["ranges"] = self.selection_ranges
             result = PchResult.from_dict(self.client.compute(**args))

@@ -47,8 +47,10 @@ class Tile:
 
     def contains(self, x: float, y: float, guard_um: float = 0.0) -> bool:
         """Whether *(x, y)* lies inside the tile, at least *guard_um* from its edges."""
-        return (self.x0_um + guard_um <= x <= self.x0_um + self.width_um - guard_um
-                and self.y0_um + guard_um <= y <= self.y0_um + self.height_um - guard_um)
+        return (
+            self.x0_um + guard_um <= x <= self.x0_um + self.width_um - guard_um
+            and self.y0_um + guard_um <= y <= self.y0_um + self.height_um - guard_um
+        )
 
 
 def piezo_range(scanner: Any = None) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -96,11 +98,15 @@ def spiral_cells(rows: int, cols: int, start: tuple[int, int]) -> list[tuple[int
     return out
 
 
-def plan_tiles(area: tuple[float, float, float, float], tile_um: tuple[float, float], *,
-               overlap_um: float = 0.0,
-               stage: tuple[tuple[float, float], tuple[float, float]] = DEFAULT_RANGE,
-               order: str = "spiral", start_um: tuple[float, float] | None = None,
-               ) -> list[Tile]:
+def plan_tiles(
+    area: tuple[float, float, float, float],
+    tile_um: tuple[float, float],
+    *,
+    overlap_um: float = 0.0,
+    stage: tuple[tuple[float, float], tuple[float, float]] = DEFAULT_RANGE,
+    order: str = "spiral",
+    start_um: tuple[float, float] | None = None,
+) -> list[Tile]:
     """Tiles of *tile_um* covering *area* ``(x0, y0, width, height)``.
 
     The area is first clamped into *stage*; tiles step by ``tile - overlap`` and the last tile of
@@ -124,8 +130,11 @@ def plan_tiles(area: tuple[float, float, float, float], tile_um: tuple[float, fl
     xs = _starts(x0, max(x1 - x0, tw), tw, max(tw - overlap, tw * 0.05))
     ys = _starts(y0, max(y1 - y0, th), th, max(th - overlap, th * 0.05))
     if order == "serpentine":
-        cells = [(r, c) for r in range(len(ys))
-                 for c in (range(len(xs)) if r % 2 == 0 else reversed(range(len(xs))))]
+        cells = [
+            (r, c)
+            for r in range(len(ys))
+            for c in (range(len(xs)) if r % 2 == 0 else reversed(range(len(xs))))
+        ]
     elif order == "spiral":
         sx, sy = start_um if start_um is not None else ((x0 + x1) / 2, (y0 + y1) / 2)
 
@@ -138,10 +147,15 @@ def plan_tiles(area: tuple[float, float, float, float], tile_um: tuple[float, fl
     return [Tile(i, r, c, float(xs[c]), float(ys[r]), tw, th) for i, (r, c) in enumerate(cells)]
 
 
-def keep_picks(picks: list[tuple[float, float]], tile: Tile, *, guard_um: float,
-               taken: list[tuple[float, float]], same_um: float,
-               stage: tuple[tuple[float, float], tuple[float, float]] = DEFAULT_RANGE,
-               ) -> tuple[list[int], dict[str, int]]:
+def keep_picks(
+    picks: list[tuple[float, float]],
+    tile: Tile,
+    *,
+    guard_um: float,
+    taken: list[tuple[float, float]],
+    same_um: float,
+    stage: tuple[tuple[float, float], tuple[float, float]] = DEFAULT_RANGE,
+) -> tuple[list[int], dict[str, int]]:
     """The indices of *picks* the tile measures, and how many each rule left out.
 
     Rules: inside the tile at least *guard_um* from its edges (``edge``), on the stage

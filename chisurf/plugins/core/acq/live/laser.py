@@ -80,7 +80,7 @@ def laser_diode_threshold(head_or_name, wavelength_nm=None) -> float:
     Blue / Green laser diodes (e.g. 405, 440, 485, 488 nm) typically have threshold ~35%.
     Red laser diodes (e.g. 640 nm) typically have threshold ~47%.
     """
-    min_pct = getattr(head_or_name, 'min_intensity_pct', None)
+    min_pct = getattr(head_or_name, "min_intensity_pct", None)
     if min_pct is not None:
         try:
             val = float(min_pct)
@@ -88,13 +88,13 @@ def laser_diode_threshold(head_or_name, wavelength_nm=None) -> float:
                 return val
         except (ValueError, TypeError):
             pass
-    name = str(getattr(head_or_name, 'name', head_or_name) or '').lower()
-    wl = getattr(head_or_name, 'wavelength_nm', wavelength_nm)
+    name = str(getattr(head_or_name, "name", head_or_name) or "").lower()
+    wl = getattr(head_or_name, "wavelength_nm", wavelength_nm)
     try:
         wl_f = float(wl) if wl is not None else 0.0
     except (ValueError, TypeError):
         wl_f = 0.0
-    if 'red' in name or '640' in name or wl_f >= 600.0:
+    if "red" in name or "640" in name or wl_f >= 600.0:
         return 47.0
     return 35.0
 
@@ -239,8 +239,9 @@ class LaserBackend(ABC):
             osc = st.oscillator
             if osc is None:
                 return False
-            own = sorted({int(h.output) for h in st.heads
-                          if 0 <= int(h.output) < len(osc.output_enabled)})
+            own = sorted(
+                {int(h.output) for h in st.heads if 0 <= int(h.output) < len(osc.output_enabled)}
+            )
             if not own:
                 return False
             mask = list(osc.output_enabled)
@@ -350,8 +351,9 @@ class LaserBackend(ABC):
                     delays_ns=osc.get("delays_ns"),
                 )
                 if osc.get("pre_sync") is not None or osc.get("sync_mask") is not None:
-                    self.set_sync_timing(pre_sync=osc.get("pre_sync"),
-                                         sync_mask=osc.get("sync_mask"))
+                    self.set_sync_timing(
+                        pre_sync=osc.get("pre_sync"), sync_mask=osc.get("sync_mask")
+                    )
             for head in laser.get("heads") or []:
                 self.set_head(
                     int(head["slot"]),
@@ -372,7 +374,8 @@ class LaserBackend(ABC):
         osc = st.oscillator
         for h in st.heads:
             enabled = bool(
-                osc and 0 <= h.output < SEQUENCER_OUTPUTS
+                osc
+                and 0 <= h.output < SEQUENCER_OUTPUTS
                 and (osc.output_enabled[h.output] or h.output in self._stopped_outputs)
             )
             out["heads"].append(
@@ -389,9 +392,11 @@ class LaserBackend(ABC):
             )
         if osc is not None:
             out["oscillator"] = {k: v for k, v in asdict(osc).items() if k != "slot"}
-            if self._stopped_outputs:   # the program, not the heads stopped by laser off
+            if self._stopped_outputs:  # the program, not the heads stopped by laser off
                 out["oscillator"]["output_enabled"] = [
-                    bool(on) or k in self._stopped_outputs for k, on in enumerate(osc.output_enabled)]
+                    bool(on) or k in self._stopped_outputs
+                    for k, on in enumerate(osc.output_enabled)
+                ]
             out["repetition_rate_hz"] = osc.pulse_rate_hz
         return out
 
@@ -608,16 +613,19 @@ class SepiaBackend(LaserBackend):
             modes = self.oscillator_modes()
             mode = int(s.get("som_freq_trig_mode") or 0)
             base_hz, label = modes[mode] if 0 <= mode < len(modes) else (0.0, "")
-            bits = lambda name: [bool(int(s.get(name) or 0) >> k & 1)  # noqa: E731
-                                 for k in range(SEQUENCER_OUTPUTS)]
+            bits = lambda name: [
+                bool(int(s.get(name) or 0) >> k & 1)  # noqa: E731
+                for k in range(SEQUENCER_OUTPUTS)
+            ]
             osc = OscillatorState(
                 slot=int(s.get("som_slot") or -1),
                 base_hz=float(base_hz),
                 divider=int(s.get("som_divider") or 1),
                 pre_sync=int(s.get("som_presync") or 0),
                 sync_mask=int(s.get("som_masksync") or 0),
-                burst_lengths=[int(s.get(f"som_burst_length_{k + 1}") or 0)
-                               for k in range(SEQUENCER_OUTPUTS)],
+                burst_lengths=[
+                    int(s.get(f"som_burst_length_{k + 1}") or 0) for k in range(SEQUENCER_OUTPUTS)
+                ],
                 output_enabled=bits("som_output_enable"),
                 sync_enabled=bits("som_sync_enable"),
                 sync_inverse=bool(s.get("som_sync_inverse")),
@@ -665,14 +673,19 @@ class SepiaBackend(LaserBackend):
         if enabled is not None:
             s = self.device.settings()
             trigger = int(s.get(f"frequency_index[{c}]") or 0)
-            if self._has_oscillator(s) and c < SEQUENCER_OUTPUTS and trigger in (
-                    SLM_TRIGGER_RISING, SLM_TRIGGER_FALLING):
+            if (
+                self._has_oscillator(s)
+                and c < SEQUENCER_OUTPUTS
+                and trigger in (SLM_TRIGGER_RISING, SLM_TRIGGER_FALLING)
+            ):
                 mask = int(s.get("som_output_enable") or 0)
                 mask = mask | (1 << c) if enabled else mask & ~(1 << c)
                 self.device.apply({"som_output_enable": mask})
             elif not enabled:
                 # without an oscillator output on it, the soft lock is the switch (all heads)
-                note = f"slot {slot}: no oscillator output to disable it; the soft lock switches all"
+                note = (
+                    f"slot {slot}: no oscillator output to disable it; the soft lock switches all"
+                )
                 if note not in self._state.warnings:
                     self._state.warnings.append(note)
 
@@ -692,14 +705,18 @@ class SepiaBackend(LaserBackend):
         if not self._has_oscillator():
             raise LaserError(
                 "this Sepia II has no oscillator module phacq drives (on Windows it needs "
-                "PicoQuant's Sepia2_Lib, installed with SymPhoTime or the Sepia II software)")
+                "PicoQuant's Sepia2_Lib, installed with SymPhoTime or the Sepia II software)"
+            )
         if delays_ns is not None and any(float(d) for d in delays_ns):
             raise LaserError("per-output delays need a SOM 828-D; this oscillator has none")
         values: dict = {}
         if base_hz is not None:
             modes = self.oscillator_modes()
-            match = [i for i, (hz, _t) in enumerate(modes)
-                     if hz > 0 and abs(hz - float(base_hz)) <= 1e-6 * float(base_hz)]
+            match = [
+                i
+                for i, (hz, _t) in enumerate(modes)
+                if hz > 0 and abs(hz - float(base_hz)) <= 1e-6 * float(base_hz)
+            ]
             if not match:
                 offered = ", ".join(t for hz, t in modes if hz > 0)
                 raise LaserError(f"no base oscillator of {float(base_hz) / 1e6:g} MHz ({offered})")
@@ -713,7 +730,9 @@ class SepiaBackend(LaserBackend):
             # nothing (2026-11-26). Another sequence first makes it load the one asked for.
             first = int(burst_lengths[0])
             self.device.apply({"som_burst_length_1": first + 1 if first < 16777215 else first - 1})
-            values.update({f"som_burst_length_{k + 1}": int(n) for k, n in enumerate(burst_lengths)})
+            values.update(
+                {f"som_burst_length_{k + 1}": int(n) for k, n in enumerate(burst_lengths)}
+            )
         if output_enabled is not None:
             values["som_output_enable"] = sum(1 << k for k, on in enumerate(output_enabled) if on)
         if sync_enabled is not None:
@@ -898,21 +917,26 @@ def _cmc_light_module():
     """Lazily locate and import the cmc_light package (in-tree in ChiSurf, environment, or dev repository)."""
     try:
         from . import cmc_light
+
         return cmc_light
     except (ImportError, ValueError):
         pass
     try:
         from chisurf.plugins.core.acq.live import cmc_light
+
         return cmc_light
     except ImportError:
         pass
     try:
         import cmc_light
+
         return cmc_light
     except ImportError:
         pass
     for dev_path in [
-        Path("/Users/tpeulen/dev/rvzingle/rvz.tricolor"),          # old standalone repo (was dev/chinalaser, moved 2026-12-20)
+        Path(
+            "/Users/tpeulen/dev/rvzingle/rvz.tricolor"
+        ),  # old standalone repo (was dev/chinalaser, moved 2026-12-20)
         Path(__file__).resolve().parents[5] / "rvzingle" / "rvz.tricolor",
         Path(__file__).resolve().parents[6] / "rvzingle" / "rvz.tricolor",
     ]:
@@ -922,6 +946,7 @@ def _cmc_light_module():
                 sys.path.insert(0, s)
             try:
                 import cmc_light
+
                 return cmc_light
             except ImportError:
                 pass
@@ -936,7 +961,9 @@ def cmc_light_available() -> tuple[bool, str]:
     try:
         instruments = mod.find_instruments(timeout=0.1)
         if instruments:
-            labels = [f"{port} ({idn.split(',')[1] if ',' in idn else idn})" for port, idn in instruments]
+            labels = [
+                f"{port} ({idn.split(',')[1] if ',' in idn else idn})" for port, idn in instruments
+            ]
             return True, ", ".join(labels)
     except Exception:
         pass
@@ -984,7 +1011,9 @@ class CmcLightBackend(LaserBackend):
     def _open_device(self, index: int) -> None:
         mod = _cmc_light_module()
         if mod is None:
-            raise LaserError("cmc_light module is not installed or available (check dev/rvzingle/rvz.tricolor)")
+            raise LaserError(
+                "cmc_light module is not installed or available (check dev/rvzingle/rvz.tricolor)"
+            )
 
         src = None
         if self._simulated:
@@ -996,7 +1025,9 @@ class CmcLightBackend(LaserBackend):
                 if self._allow_simulated:
                     src = mod.LaserSource.simulated()
                 else:
-                    raise LaserError(f"Cannot connect to CMC Light at {self._host}:{self._tcp_port}: {exc}") from exc
+                    raise LaserError(
+                        f"Cannot connect to CMC Light at {self._host}:{self._tcp_port}: {exc}"
+                    ) from exc
         elif self._port:
             try:
                 src = mod.LaserSource.open(self._port)
@@ -1042,7 +1073,9 @@ class CmcLightBackend(LaserBackend):
             return self._channel_map[slot]
         if slot in self._channel_map.values():
             return slot
-        raise LaserError(f"no CMC Light channel for slot {slot} (valid slots: {list(self._channel_map.keys())})")
+        raise LaserError(
+            f"no CMC Light channel for slot {slot} (valid slots: {list(self._channel_map.keys())})"
+        )
 
     def _read_state(self) -> LaserState:
         src = self.source
@@ -1108,7 +1141,8 @@ class CmcLightBackend(LaserBackend):
                     slot=50,
                     base_hz=base_hz,
                     divider=1,
-                    burst_lengths=[1] * len(src.channels) + [0] * (SEQUENCER_OUTPUTS - len(src.channels)),
+                    burst_lengths=[1] * len(src.channels)
+                    + [0] * (SEQUENCER_OUTPUTS - len(src.channels)),
                     output_enabled=[src.emission(ch["index"]) for ch in src.channels]
                     + [False] * (SEQUENCER_OUTPUTS - len(src.channels)),
                     sync_enabled=[True] + [False] * (SEQUENCER_OUTPUTS - 1),
@@ -1189,7 +1223,11 @@ class CmcLightBackend(LaserBackend):
         steps = []
         for step in parsed:
             dur = int(step[0])
-            mask = int(step[1]) if isinstance(step[1], (int, bool)) else sum((1 << i) for i, b in enumerate(step[1]) if b)
+            mask = (
+                int(step[1])
+                if isinstance(step[1], (int, bool))
+                else sum((1 << i) for i, b in enumerate(step[1]) if b)
+            )
             steps.append((dur, mask))
         self.source.load_steps(steps)
 

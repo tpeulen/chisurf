@@ -604,7 +604,9 @@ def _set_motion(model, section, fit, state, **motion) -> dict:
     return {"motion": set_kappa2_motion(model, **motion)}
 
 
-def _motion_from_anisotropy(model, section, fit, state, route: str, donor=None, acceptor=None) -> dict:
+def _motion_from_anisotropy(
+    model, section, fit, state, route: str, donor=None, acceptor=None
+) -> dict:
     from chisurf.core.models.tcspc.kappa2_controls import motion_from_anisotropy
 
     return {

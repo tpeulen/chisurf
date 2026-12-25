@@ -220,5 +220,6 @@ def append(path, page, *, compression: str = "none") -> None:
     if not hasattr(tttrlib, "imappend"):
         raise RuntimeError(
             "this tttrlib build has no imappend -- update the tttrlib package "
-            "(the streaming TIFF append needs tttrlib with imappend)")
+            "(the streaming TIFF append needs tttrlib with imappend)"
+        )
     tttrlib.imappend(path, np.asarray(page), compression=compression)

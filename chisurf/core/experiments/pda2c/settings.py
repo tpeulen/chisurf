@@ -442,7 +442,9 @@ class PdaReaderSettings(WindowsPreflightMixin):
     def take_preflight_setup(self, setup: dict) -> None:
         """Write the detected excitation periods onto the reader (earliest first)."""
         self.reader.take_windows(setup.get("windows") or {})
-        self.reader.micro_time_resolution_ps = (setup.get("tttr_reading") or {}).get("micro_time_resolution")
+        self.reader.micro_time_resolution_ps = (setup.get("tttr_reading") or {}).get(
+            "micro_time_resolution"
+        )
 
     def set_use(self, path: str, use: bool) -> None:
         """Tick or untick *path*: only ticked entries are read."""

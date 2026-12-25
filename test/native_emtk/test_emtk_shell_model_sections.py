@@ -29,6 +29,7 @@ KRISTINE = REPO / "test" / "data" / "fcs" / "kristine" / "Kristine_with_error.co
 PDB = REPO / "test" / "data" / "atomic_coordinates" / "pdb_files" / "148l.pdb"
 SHOTS = Path(os.environ.get("CHISURF_NATIVE_SCREENSHOTS", "/private/tmp/chisurf-native-gpu"))
 
+
 @pytest.fixture
 def shell():
     """A shell with no plugins and its own session (server on free ports, fresh state)."""
@@ -261,7 +262,9 @@ def test_kappa2_time_resolved_regime_and_the_dye_motion_dialog(shell):
     assert motion["s_donor"] == pytest.approx(form.s_donor)
     assert motion["d_acceptor"] == pytest.approx(form.d_acceptor)
     _click_editor(driver, shell, "kappa2.dynamic")
-    _settle(driver, lambda: _idle(shell) and model.orientation_parameter.mode == "fast", "dynamic κ²")
+    _settle(
+        driver, lambda: _idle(shell) and model.orientation_parameter.mode == "fast", "dynamic κ²"
+    )
 
 
 def test_lifetime_amplitude_options_and_the_r_t_window(shell):

@@ -266,7 +266,9 @@ def evaluate_cmd(fps, pdb, pdb_dir, top, traj, output, input_type, av_backend):
     type=click.Choice(["E", "Emp", "RDAMean", "RDAMeanE", "Rmp"]),
     help="With --method: what is predicted per frame (err is in its units).",
 )
-@click.option("--options", "options_json", default="", help="With --method: further options as JSON.")
+@click.option(
+    "--options", "options_json", default="", help="With --method: further options as JSON."
+)
 @click.option("--plan", default="", help="With --method: write the chosen network as an fps.json.")
 def select_pairs_cmd(
     fps: str,

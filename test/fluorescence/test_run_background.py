@@ -37,7 +37,7 @@ def _photons(seed=2, seconds=200.0, rates=(1.2, 0.8)):
     t, ch = t[order], ch[order]
     in_burst = np.zeros(t.size, bool)
     for lo, hi in bursts:
-        in_burst[np.searchsorted(t, lo):np.searchsorted(t, hi)] = True
+        in_burst[np.searchsorted(t, lo) : np.searchsorted(t, hi)] = True
     tttr = SimpleNamespace(
         macro_times=np.round(t / RES_S).astype(np.int64),
         routing_channel=ch.astype(np.int16),
@@ -68,10 +68,14 @@ def _container(tmp_path):
     with Measurement.create_empty(path, title="test") as m:
         m.put_table(
             f"{RUN}/bi4_bur/m000.bur",
-            {"First Photon": np.arange(0, 100, 10, dtype=np.int64),
-             "Last Photon": np.arange(5, 105, 10, dtype=np.int64),
-             "Duration (ms)": np.full(10, 2.0)},
-            artifact_kind="burst_table", operation_type=OPERATION, row_grain="burst",
+            {
+                "First Photon": np.arange(0, 100, 10, dtype=np.int64),
+                "Last Photon": np.arange(5, 105, 10, dtype=np.int64),
+                "Duration (ms)": np.full(10, 2.0),
+            },
+            artifact_kind="burst_table",
+            operation_type=OPERATION,
+            row_grain="burst",
             parameters={"min_photons": 60},
         )
     return path
@@ -86,8 +90,13 @@ def test_the_record_is_the_runs_and_ndx_reads_it(tmp_path):
 
     path = _container(tmp_path)
     with Measurement.open(path, writable=True) as m:
-        uid = write_run_background(m, RUN, {"G|G": 1.9, "R|G": 0.67, "R|R": float("nan")},
-                                   "strict selection", seconds=120.0)
+        uid = write_run_background(
+            m,
+            RUN,
+            {"G|G": 1.9, "R|G": 0.67, "R|R": float("nan")},
+            "strict selection",
+            seconds=120.0,
+        )
         parents = m.parents(uid)
         assert m._f.find(f"{RUN}/bi4_bur/m000.bur") in parents  # linked to the run's bursts
     # writing again replaces it
@@ -95,7 +104,11 @@ def test_the_record_is_the_runs_and_ndx_reads_it(tmp_path):
         write_run_background(m, RUN, {"G|G": 2.0, "R|G": 0.7}, {"G|G": "buffer", "R|G": "model"})
         assert [str(o.name) for o in m._f.objects()].count(f"{RUN}/background") == 1
     back = read_run_background(path, RUN)
-    assert back["G|G"] == {"rate_khz": 2.0, "source": "buffer", "seconds": pytest.approx(np.nan, nan_ok=True)}
+    assert back["G|G"] == {
+        "rate_khz": 2.0,
+        "source": "buffer",
+        "seconds": pytest.approx(np.nan, nan_ok=True),
+    }
     assert set(back) == {"G|G", "R|G"}
 
     ndx = pytest.importorskip("ndxplorer.analysis.fret_background")
@@ -120,7 +133,9 @@ def _stream(seed=3, seconds=120.0):
     n = len(tttr.macro_times)
     routing = (np.asarray(tttr.routing_channel) * 2 + rng.integers(0, 2, n)).astype(np.int8)
     stream = tttrlib.TTTR(
-        tttr.macro_times.astype(np.uint64), rng.integers(0, 4096, n).astype(np.uint16), routing,
+        tttr.macro_times.astype(np.uint64),
+        rng.integers(0, 4096, n).astype(np.uint16),
+        routing,
         np.zeros(n, dtype=np.int8),
     )
     stream.header.set_macro_time_resolution(RES_S)
@@ -150,4 +165,5 @@ def test_the_native_selection_gives_the_python_rates(monkeypatch):
         assert rates_n[det] == pytest.approx(rates_p[det], rel=1e-9)
         # what the rate scale multiplies is the count of kept photons over the kept time: equal
         assert rates_n[det] / info_n["rate_scale"] == pytest.approx(
-            rates_p[det] / info_p["rate_scale"], rel=1e-15, abs=0.0)
+            rates_p[det] / info_p["rate_scale"], rel=1e-15, abs=0.0
+        )

@@ -48,11 +48,16 @@ def _photons(n_bursts=70, seed=0):
 def _cfg(model="fit23", p2s=True, bifl=False, window=True, background=True, mirror=False):
     x = np.arange(N)
     g = np.exp(-0.5 * ((x - 10) / 1.2) ** 2)
-    names = {"fit23": ["tau", "gamma", "r0", "rho"],
-             "fit24": ["tau1", "gamma", "tau2", "A2", "offset"],
-             "fit25": ["tau1", "tau2", "tau3", "tau4", "gamma"]}[model]
-    x0 = {"fit23": [2.0, 0.05, 0.38, 1.2], "fit24": [1.0, 0.05, 4.0, 0.3, 0.0],
-          "fit25": [0.5, 1.5, 3.0, 4.5, 0.05]}[model]
+    names = {
+        "fit23": ["tau", "gamma", "r0", "rho"],
+        "fit24": ["tau1", "gamma", "tau2", "A2", "offset"],
+        "fit25": ["tau1", "tau2", "tau3", "tau4", "gamma"],
+    }[model]
+    x0 = {
+        "fit23": [2.0, 0.05, 0.38, 1.2],
+        "fit24": [1.0, 0.05, 4.0, 0.3, 0.0],
+        "fit25": [0.5, 1.5, 3.0, 4.5, 0.05],
+    }[model]
     fixed = {"fit23": [0, 0, 1, 0], "fit24": [0, 0, 0, 0, 1], "fit25": [1, 1, 1, 1, 0]}[model]
     lut = np.full(6, -1, np.int8)
     lut[0] = 0
@@ -60,12 +65,29 @@ def _cfg(model="fit23", p2s=True, bifl=False, window=True, background=True, mirr
         lut[1] = 1
     bg = np.ones(2 * N) + np.concatenate([g, g]) * 3 if background else np.zeros(2 * N)
     return dict(
-        sb=4 if window else 0, eb=N - 6 if window else N, vh_sb=5 if window else 0,
-        vh_eb=N - 6 if window else N, half_len=N, dt=DT, period=N * DT, g_factor=1.05,
-        l1=0.01, l2=0.02, p2s_twoIstar=p2s, BIFL_scatter=bifl, min_photons=30,
-        state_min_photons=20, x0=np.asarray(x0, float), fixed=np.asarray(fixed, np.int32),
-        irf=np.concatenate([g, g]), bg=bg, class_lut=lut, mirror=mirror, model=model,
-        param_names=names, fit_window=(4, N - 6) if window else None,
+        sb=4 if window else 0,
+        eb=N - 6 if window else N,
+        vh_sb=5 if window else 0,
+        vh_eb=N - 6 if window else N,
+        half_len=N,
+        dt=DT,
+        period=N * DT,
+        g_factor=1.05,
+        l1=0.01,
+        l2=0.02,
+        p2s_twoIstar=p2s,
+        BIFL_scatter=bifl,
+        min_photons=30,
+        state_min_photons=20,
+        x0=np.asarray(x0, float),
+        fixed=np.asarray(fixed, np.int32),
+        irf=np.concatenate([g, g]),
+        bg=bg,
+        class_lut=lut,
+        mirror=mirror,
+        model=model,
+        param_names=names,
+        fit_window=(4, N - 6) if window else None,
     )
 
 
@@ -86,8 +108,9 @@ def _per_burst(fname, bursts, rc, mt, det, cfg, shift):
             cs_sum = 0
         color = worker.colour_of(det)
         if cp_sum + cs_sum < int(cfg["min_photons"]):
-            out.append(worker._record(fname, det, color, cfg, None, float("nan"), cp_sum, cs_sum,
-                                      reason=1))
+            out.append(
+                worker._record(fname, det, color, cfg, None, float("nan"), cp_sum, cs_sum, reason=1)
+            )
             continue
         d = np.zeros(2 * n)
         d[s0:s1] = cp[s0:s1]
@@ -98,12 +121,26 @@ def _per_burst(fname, bursts, rc, mt, det, cfg, shift):
         res = fitter(data=d, initial_values=cfg["x0"], fixed=cfg["fixed"])
         x = np.asarray(res.x, float)
         reason = worker.reject_reason(cfg, x, res.result("converged"), float(res.twoIstar))
-        out.append(worker._record(
-            fname, det, color, cfg, None if reason else x, float(res.twoIstar), cp_sum, cs_sum,
-            extras=None if reason else {"r_scatter": res.r_scatter,
-                                        "r_experimental": res.r_experimental,
-                                        "selected_index": res.result("selected_index")},
-            reason=reason))
+        out.append(
+            worker._record(
+                fname,
+                det,
+                color,
+                cfg,
+                None if reason else x,
+                float(res.twoIstar),
+                cp_sum,
+                cs_sum,
+                extras=None
+                if reason
+                else {
+                    "r_scatter": res.r_scatter,
+                    "r_experimental": res.r_experimental,
+                    "selected_index": res.result("selected_index"),
+                },
+                reason=reason,
+            )
+        )
     return out
 
 
@@ -143,7 +180,9 @@ def test_fit_many_rows_are_the_per_burst_rows(monkeypatch, options):
     assert any(r["Fit rejected (G|G)"] == 0 for r in got), "and real fits"
     for a, b in zip(expected, got):
         assert list(a) == list(b), "the same columns, in the same order"
-        assert all(_same(a[k], b[k]) for k in a), {k: (a[k], b[k]) for k in a if not _same(a[k], b[k])}
+        assert all(_same(a[k], b[k]) for k in a), {
+            k: (a[k], b[k]) for k in a if not _same(a[k], b[k])
+        }
     assert seen[-1] == (len(bursts), len(bursts))
 
 

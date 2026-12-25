@@ -32,14 +32,18 @@ def demo(tmp_path_factory):
 @pytest.fixture(scope="module")
 def donor_only(tmp_path_factory):
     from chisurf.core.fluorescence.simulation import pie_demo as d
+
     path = tmp_path_factory.mktemp("donly") / "donor_only.ptu"
     d.make_demo(path.parent, donor_only=True, name=path.name, n_photons=100_000)
     return path
 
 
 def _reader(windows, n_colors=3):
-    reader = Pda2cReader(channels=[[0], [1], [2]], micro_time_ranges=[list(w) for w in windows],
-                         reading_routine="PTU")
+    reader = Pda2cReader(
+        channels=[[0], [1], [2]],
+        micro_time_ranges=[list(w) for w in windows],
+        reading_routine="PTU",
+    )
     reader.n_colors = n_colors
     reader.channels = [[0], [1], [2]]
     reader.micro_time_ranges = [list(w) for w in windows]
@@ -119,8 +123,9 @@ def test_recorded_windows_convert_independently_for_each_source():
     reader.micro_time_resolution_ps = 32
     a = Photons(32, [50, 50, 150, 150])
     b = Photons(16, [100, 100, 300, 300])
-    assert np.array_equal(reader.burst_count_table(a, 1, 0.001),
-                          reader.burst_count_table(b, 1, 0.001))
+    assert np.array_equal(
+        reader.burst_count_table(a, 1, 0.001), reader.burst_count_table(b, 1, 0.001)
+    )
 
 
 def test_two_colours_count_only_inside_their_windows(demo):
@@ -129,8 +134,9 @@ def test_two_colours_count_only_inside_their_windows(demo):
     import tttrlib
 
     def read(windows):
-        reader = Pda2cReader(channels=[[0], [1]], micro_time_ranges=[list(w) for w in windows],
-                             reading_routine="PTU")
+        reader = Pda2cReader(
+            channels=[[0], [1]], micro_time_ranges=[list(w) for w in windows], reading_routine="PTU"
+        )
         reader.n_colors = 2
         reader.channels = [[0], [1]]
         reader.micro_time_ranges = [list(w) for w in windows]

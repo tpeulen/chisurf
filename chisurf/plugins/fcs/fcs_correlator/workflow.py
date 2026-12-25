@@ -148,7 +148,9 @@ class FcsWorkflow:
         ranges = self.burst_ranges.get(key)
         if not ranges:
             return True
-        windows = _selected_windows(np.asarray(tt.macro_times), ranges, self._burst_mask(path, len(tt)))
+        windows = _selected_windows(
+            np.asarray(tt.macro_times), ranges, self._burst_mask(path, len(tt))
+        )
         if windows is None:
             self._selected_tick_windows.pop(key, None)
             return False
@@ -166,7 +168,7 @@ class FcsWorkflow:
         for first, last in intervals:
             if last >= n:
                 raise ValueError(f"Selected photon index {last} exceeds {path}'s {n} photons")
-            mask[first:last + 1] = True
+            mask[first : last + 1] = True
         return mask
 
     # ── inputs ────────────────────────────────────────────────────────────
@@ -325,7 +327,7 @@ class FcsWorkflow:
                 for first, last in burst_ranges[key]:
                     if first < 0 or last < first or last >= len(tt):
                         raise ValueError(f"Invalid selected photon range for {path}")
-                    selected[first:last + 1] = True
+                    selected[first : last + 1] = True
                 mask &= selected
             idx = np.where(mask)[0]
             if idx.size == 0:

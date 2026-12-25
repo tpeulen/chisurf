@@ -25,7 +25,10 @@ def demo_run(folder: Path) -> tuple[str, dict]:
     stream = make_demo(folder)
     outcome = detect_and_convert([stream], out_dir=folder)
     setup = build_setup(
-        outcome["windows"], outcome["donor_channels"], outcome["acceptor_channels"], outcome["period"]
+        outcome["windows"],
+        outcome["donor_channels"],
+        outcome["acceptor_channels"],
+        outcome["period"],
     )
     pto = Path(outcome["converted"][0])
     request = analysis_request_from_payload(

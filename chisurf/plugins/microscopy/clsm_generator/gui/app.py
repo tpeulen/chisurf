@@ -153,8 +153,8 @@ class ClsmGeneratorApp(ImApp):
             for name in ("intensity", "lifetimes", "settings")
         }
         for name, key in (("intensity", "Intensity image"), ("lifetimes", "Add lifetime maps")):
-            self.inputs[name].workspace_input_on_used = (
-                lambda _k, key=key: self.tour.notify_used(key)
+            self.inputs[name].workspace_input_on_used = lambda _k, key=key: self.tour.notify_used(
+                key
             )
         spec = json.loads(Path(__file__).with_name("generator.view.json").read_text())
         self.window_size = window_size(spec, (1100, 720))

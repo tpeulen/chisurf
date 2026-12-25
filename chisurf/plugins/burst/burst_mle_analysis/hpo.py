@@ -53,9 +53,11 @@ def default_bounds(session: Any) -> dict[str, tuple[float, float, str]]:
     shift = int(s.shift)
     # IRF time shifts calibrated against a reference dye (MleSession.calibrate_shift) are
     # refined within half a bin; uncalibrated they are searched as before
-    calibrated = session.shift_calibration.get(session.current_detector) if hasattr(
-        session, "shift_calibration"
-    ) else None
+    calibrated = (
+        session.shift_calibration.get(session.current_detector)
+        if hasattr(session, "shift_calibration")
+        else None
+    )
     if calibrated:
         sp, ss = float(s.shift_sp), float(s.shift_ss)
         sub = {"shift_sp": (sp - 0.5, sp + 0.5, "float"), "shift_ss": (ss - 0.5, ss + 0.5, "float")}

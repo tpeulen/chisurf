@@ -75,13 +75,23 @@ def applied_streams(
     detector names when the streams came from one).
     """
     donor, acceptor = list(names)[:2]
-    donor_chs = list(dict.fromkeys([*donor_channels, *acceptor_channels])) if variant == "alex" else list(donor_channels)
+    donor_chs = (
+        list(dict.fromkeys([*donor_channels, *acceptor_channels]))
+        if variant == "alex"
+        else list(donor_channels)
+    )
     streams = {donor: (donor_chs, _to_pairs(donor_micro_time_ranges))}
     if variant == "alex":
-        chs = acceptor_channels if acceptor_excitation_channels is None else (
-            acceptor_excitation_channels)
-        mtr = acceptor_micro_time_ranges if acceptor_excitation_micro_time_ranges is None else (
-            acceptor_excitation_micro_time_ranges)
+        chs = (
+            acceptor_channels
+            if acceptor_excitation_channels is None
+            else (acceptor_excitation_channels)
+        )
+        mtr = (
+            acceptor_micro_time_ranges
+            if acceptor_excitation_micro_time_ranges is None
+            else (acceptor_excitation_micro_time_ranges)
+        )
         name = acceptor if acceptor_excitation_channels is None else "acceptor excitation"
         streams[name] = (list(chs), _to_pairs(mtr))
     else:
@@ -164,7 +174,9 @@ def compute_2cde(
         # Macro-phase disjointness, including wrapped ranges, is validated by tttrlib.
         separated_phase = bool(alternation_period_ticks and d_phase and a_phase)
         if not (separated_micro or separated_phase):
-            raise ValueError("ALEX-2CDE requires separated donor- and acceptor-excitation windows; configure the setup and recompute")
+            raise ValueError(
+                "ALEX-2CDE requires separated donor- and acceptor-excitation windows; configure the setup and recompute"
+            )
     column = column_for_variant(variant)
     n = row_count(df)
     values = np.full(n, np.nan)
@@ -205,6 +217,7 @@ def compute_2cde(
         tttr = tttrs[ff]
         burst_pairs = np.asarray(bursts, dtype=np.int64).reshape(-1, 2)
         from chisurf.core.fluorescence.burst.streams import ranges_in_data
+
         d_ranges = ranges_in_data(donor_micro_time_ranges, micro_time_resolution_ps, tttr)
         a_ranges = ranges_in_data(acceptor_micro_time_ranges, micro_time_resolution_ps, tttr)
         ax_ranges = ranges_in_data(a_ex_mtr, micro_time_resolution_ps, tttr)
@@ -215,10 +228,15 @@ def compute_2cde(
                 for channel in channels:
                     donor_gates.setdefault(channel, []).extend(ranges)
         else:
-            donor_gates = {int(c): ranges_in_data(ranges, micro_time_resolution_ps, tttr)
-                           for c, ranges in (donor_gates or {}).items()}
-        acceptor_gates = {int(c): ranges_in_data(ranges, micro_time_resolution_ps, tttr)
-                          for c, ranges in (alex_acceptor_channel_ranges or {}).items() if ranges}
+            donor_gates = {
+                int(c): ranges_in_data(ranges, micro_time_resolution_ps, tttr)
+                for c, ranges in (donor_gates or {}).items()
+            }
+        acceptor_gates = {
+            int(c): ranges_in_data(ranges, micro_time_resolution_ps, tttr)
+            for c, ranges in (alex_acceptor_channel_ranges or {}).items()
+            if ranges
+        }
         vals = _compute_file_cpp(
             tttr,
             burst_pairs,
@@ -276,9 +294,14 @@ def _compute_file_cpp(
         eng.set_alternation(float(period), float(offset))
     if variant == "alex":
         excitation_ranges = list(dict.fromkeys(_to_pairs(d_mtr) + _to_pairs(a_mtr)))
-        eng.set_donor_excitation(list(dict.fromkeys([*d_ch, *a_ch])), excitation_ranges, _phase_pairs(d_phase))
+        eng.set_donor_excitation(
+            list(dict.fromkeys([*d_ch, *a_ch])), excitation_ranges, _phase_pairs(d_phase)
+        )
         eng.set_acceptor_excitation(list(aex_ch), _to_pairs(aex_mtr), _phase_pairs(aex_phase))
-        for stream, gates in (("donor_excitation", donor_gates), ("acceptor_excitation", acceptor_gates)):
+        for stream, gates in (
+            ("donor_excitation", donor_gates),
+            ("acceptor_excitation", acceptor_gates),
+        ):
             for channel, ranges in (gates or {}).items():
                 eng.set_stream_channel_ranges(stream, int(channel), _to_pairs(ranges))
         eng.compute(burst_pairs, float(tau), tttrlib.TwoCDE.ALEX_2CDE, k)
@@ -341,7 +364,11 @@ def write_2cde_container(
 
     container, search_from = destination_for(analysis_folder)
     column = column_for_variant(variant)
-    settings = {**(parameters or {}), "variant": variant, "stream_algorithm_version": STREAM_ALGORITHM_VERSION}
+    settings = {
+        **(parameters or {}),
+        "variant": variant,
+        "stream_algorithm_version": STREAM_ALGORITHM_VERSION,
+    }
     written = write_per_source(
         take_columns(as_table(df), ["First File", *run_column(df), column]),
         name=f"2cde {variant}",

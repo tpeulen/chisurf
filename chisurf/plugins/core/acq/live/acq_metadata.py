@@ -44,8 +44,17 @@ __all__ = ["ACQ_META_SCHEMA", "AcquisitionMeta", "read_meta", "write_meta"]
 ACQ_META_SCHEMA = "chisurf.acquisition.meta/1"
 
 _KNOWN_FIELDS = (
-    "schema", "operator", "experiment_type", "dyes", "sample", "project", "instrument",
-    "notes", "started_at", "finished_at", "session",
+    "schema",
+    "operator",
+    "experiment_type",
+    "dyes",
+    "sample",
+    "project",
+    "instrument",
+    "notes",
+    "started_at",
+    "finished_at",
+    "session",
 )
 
 
@@ -101,8 +110,7 @@ class AcquisitionMeta:
     def to_dict(self) -> dict[str, Any]:
         """The sidecar document: known fields plus whatever was in ``extra``."""
         document = {"schema": ACQ_META_SCHEMA}
-        document.update({key: value for key, value in asdict(self).items()
-                         if key != "extra"})
+        document.update({key: value for key, value in asdict(self).items() if key != "extra"})
         document.update(self.extra)
         return document
 
@@ -111,7 +119,9 @@ class AcquisitionMeta:
         """Read a sidecar document; unknown keys are kept in ``extra``, none dropped."""
         document = dict(document or {})
         document.pop("schema", None)
-        known = {key: document.pop(key) for key in _KNOWN_FIELDS if key != "schema" and key in document}
+        known = {
+            key: document.pop(key) for key in _KNOWN_FIELDS if key != "schema" and key in document
+        }
         for list_field in ("dyes",):
             if not isinstance(known.get(list_field), list):
                 known[list_field] = [str(known.get(list_field))] if known.get(list_field) else []
@@ -139,13 +149,15 @@ class AcquisitionMeta:
 
 # -- sidecar I/O ---------------------------------------------------------------
 
+
 def write_meta(path: Path | str, meta: AcquisitionMeta) -> Path:
     """Write *meta* as JSON to *path* atomically (temp file in the same directory)."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(meta.to_dict(), indent=2, ensure_ascii=False, sort_keys=True),
-                   encoding="utf-8")
+    tmp.write_text(
+        json.dumps(meta.to_dict(), indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8"
+    )
     tmp.replace(path)
     return path
 

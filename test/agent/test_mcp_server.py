@@ -102,9 +102,9 @@ def test_resources_list_and_read(tmp_path):
     assert "chisurf://examples" in uris
     assert all(resource["mimeType"] == "text/markdown" for resource in resources)
 
-    read = server.handle_message(
-        make_request("resources/read", {"uri": "chisurf://agent-md"}, 9)
-    )["result"]["contents"][0]
+    read = server.handle_message(make_request("resources/read", {"uri": "chisurf://agent-md"}, 9))[
+        "result"
+    ]["contents"][0]
     assert read["mimeType"] == "text/markdown"
     # The shipped AGENT.md is served when present (repo checkout), with a
     # fallback text otherwise — either way it must be non-empty guidance.
@@ -118,9 +118,7 @@ def test_resources_list_and_read(tmp_path):
 
 def test_an_unknown_resource_is_a_clean_error(tmp_path):
     server = McpServer(context=_context(tmp_path))
-    result = server.handle_message(
-        make_request("resources/read", {"uri": "chisurf://nope"}, 11)
-    )
+    result = server.handle_message(make_request("resources/read", {"uri": "chisurf://nope"}, 11))
     assert result["error"]["code"] == -32603
     assert "chisurf://agent-md" in result["error"]["message"]
 

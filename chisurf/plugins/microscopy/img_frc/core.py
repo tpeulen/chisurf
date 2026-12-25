@@ -306,8 +306,11 @@ def analyse(
     checked = [("", filename)]
     if second_filename and split == "two_files":
         checked.append((f"{pathlib.Path(second_filename).name}: ", second_filename))
-    warnings = [prefix + line for prefix, path in checked
-                if (line := windows_message(gate_check(path, windows)))]
+    warnings = [
+        prefix + line
+        for prefix, path in checked
+        if (line := windows_message(gate_check(path, windows)))
+    ]
     curve = frc_mod.frc_curve(half_1, half_2, bin_width=bin_width, pixel_size=pixel_size_nm)
     result = frc_mod.resolve(curve, criterion, smooth=smooth)
     return FrcAnalysis(

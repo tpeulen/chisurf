@@ -446,7 +446,16 @@ def test_package_scan_is_the_sorted_rglob(tmp_path):
     from chisurf import plugins
     from chisurf.core.plugin.registry import _package_dirs
 
-    for name in ("b", "a", "a/z", "a-b", "a/__pycache__", ".hidden/x", "{{cookie}}/p", "plain/deep"):
+    for name in (
+        "b",
+        "a",
+        "a/z",
+        "a-b",
+        "a/__pycache__",
+        ".hidden/x",
+        "{{cookie}}/p",
+        "plain/deep",
+    ):
         (tmp_path / name).mkdir(parents=True, exist_ok=True)
         (tmp_path / name / "__init__.py").touch()
     (tmp_path / "elsewhere").mkdir()

@@ -229,7 +229,9 @@ def test_safe_sweep_checks_the_first_ten_plugins(discovered, monkeypatch):
     assert model.test_safe()
     model._thread.join(10)
     model.poll()
-    first = [r["plugin"] for r in model.check_rows()[:SAFE_COUNT]]  # the list's first ten, in its order
+    first = [
+        r["plugin"] for r in model.check_rows()[:SAFE_COUNT]
+    ]  # the list's first ten, in its order
     assert model.total == SAFE_COUNT == 10 and sorted(model.results) == sorted(
         k for k in model.catalog if model.name_of(k) in first
     )

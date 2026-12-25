@@ -152,9 +152,14 @@ def bursts_from_dataframe(
         )
     else:
         times, stream_idx = extract_burst_photons(
-            df, tttrs, streams, time_scale=time_scale, min_photons=min_photons,
+            df,
+            tttrs,
+            streams,
+            time_scale=time_scale,
+            min_photons=min_photons,
             micro_time_resolution_ps=micro_time_resolution_ps,
-            fold_alternation=fold_alternation, folds=folds,
+            fold_alternation=fold_alternation,
+            folds=folds,
         )
     if not times:
         raise ValueError("no bursts with enough stream-assigned photons")

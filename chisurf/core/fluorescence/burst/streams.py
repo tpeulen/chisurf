@@ -73,25 +73,30 @@ def fret_pair_from_workflow(workflow_context: Mapping | None) -> dict[str, Any]:
         dataclass, and the channel width the gates are in (``None``: the setup does not say).
     """
     channel_settings = dict((workflow_context or {}).get("channel_settings") or {})
-    detectors = {str(k): dict(v) for k, v in (channel_settings.get("detectors") or {}).items()
-                 if isinstance(v, Mapping)}
+    detectors = {
+        str(k): dict(v)
+        for k, v in (channel_settings.get("detectors") or {}).items()
+        if isinstance(v, Mapping)
+    }
     reading = channel_settings.get("tttr_reading") or {}
     names = list(detectors)[:2]
     settings: dict[str, Any] = {}
-    for role, name, default in (("donor", names[0] if names else None, [0, 8]),
-                                ("acceptor", names[1] if len(names) > 1 else None, [1, 9])):
+    for role, name, default in (
+        ("donor", names[0] if names else None, [0, 8]),
+        ("acceptor", names[1] if len(names) > 1 else None, [1, 9]),
+    ):
         if name is None:
             continue
         det = detectors[name]
         settings[f"{role}_channels"] = [int(c) for c in det.get("chs", default)]
-        settings[f"{role}_micro_time_ranges"] = (
-            ranges_to_inclusive(det.get("micro_time_ranges")) or [FULL_MICRO_TIME]
-        )
+        settings[f"{role}_micro_time_ranges"] = ranges_to_inclusive(
+            det.get("micro_time_ranges")
+        ) or [FULL_MICRO_TIME]
     if reading.get("file_type"):
         settings["file_type"] = str(reading["file_type"])
     width = setup_micro_time_resolution(channel_settings)
     return {
-        "names": tuple((names + ["donor", "acceptor"][len(names):])[:2]),
+        "names": tuple((names + ["donor", "acceptor"][len(names) :])[:2]),
         "detectors": detectors,
         "settings": settings,
         "micro_time_resolution_ps": width * 1e12 if width else None,
@@ -114,8 +119,12 @@ def ranges_in_data(
     except Exception:  # noqa: BLE001 - no header: nothing to convert to
         return out
     rec = micro_time_windows_at(
-        micro_time_windows(gates={"s": ranges_from_inclusive(out)},
-                           micro_time_resolution_ps=micro_time_resolution_ps), res)
+        micro_time_windows(
+            gates={"s": ranges_from_inclusive(out)},
+            micro_time_resolution_ps=micro_time_resolution_ps,
+        ),
+        res,
+    )
     return ranges_to_inclusive(rec["gates"].get("s"))
 
 
@@ -127,8 +136,9 @@ def gates_record(
     """The windows record (``tttrlib.micro_time_windows``) of *detectors*' gates and *windows*
     (``{name: [start, stop)}``), in channels of *micro_time_resolution_ps* (``None``: the width
     is not known -- raw channels, which the pre-flight says)."""
-    return micro_time_windows(windows, setup_gates({"detectors": dict(detectors or {})}),
-                              micro_time_resolution_ps)
+    return micro_time_windows(
+        windows, setup_gates({"detectors": dict(detectors or {})}), micro_time_resolution_ps
+    )
 
 
 def stream_detectors(
@@ -147,7 +157,10 @@ def stream_detectors(
         ``{name: {"chs": [...], "micro_time_ranges": [[start, stop), ...]}}``.
     """
     return {
-        str(name): {"chs": [int(c) for c in chs], "micro_time_ranges": ranges_from_inclusive(ranges)}
+        str(name): {
+            "chs": [int(c) for c in chs],
+            "micro_time_ranges": ranges_from_inclusive(ranges),
+        }
         for name, (chs, ranges) in streams.items()
     }
 
@@ -177,14 +190,16 @@ def preflight_detectors(
         if used & set(chs):
             out[str(name)] = {
                 "chs": chs,
-                "micro_time_ranges": [[int(r[0]), int(r[1])]
-                                      for r in det.get("micro_time_ranges") or ()],
+                "micro_time_ranges": [
+                    [int(r[0]), int(r[1])] for r in det.get("micro_time_ranges") or ()
+                ],
             }
     return out
 
 
-def window_checks(tttrs: Mapping[str, Any], windows: Mapping,
-                  detectors: Mapping[str, Mapping]) -> dict:
+def window_checks(
+    tttrs: Mapping[str, Any], windows: Mapping, detectors: Mapping[str, Mapping]
+) -> dict:
     """The shared check of a windows record's gates (and windows) against every measurement in
     *tttrs*.
 

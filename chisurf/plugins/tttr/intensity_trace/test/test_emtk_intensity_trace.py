@@ -260,7 +260,9 @@ def test_the_input_is_picked_from_the_workspace_and_the_traces_go_back(spc, tmp_
     assert ui.app.model.labels == ["Ch0", "Ch1", "Ch8", "Ch9"]
     assert ui.app.source_uid == photons.unique_identifier and ui.shown(f"Using {spc.name}")
     ui.app.save_traces(str(tmp_path / "traces.csv"))
-    traces = [d for d in dataset_objects() if getattr(d, "result_of", "") == photons.unique_identifier]
+    traces = [
+        d for d in dataset_objects() if getattr(d, "result_of", "") == photons.unique_identifier
+    ]
     assert [(d.name, d.data_kind) for d in traces] == [("traces.csv", "trace")]
     ui.app.close()
     held[:] = before

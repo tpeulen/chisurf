@@ -26,19 +26,27 @@ def test_the_mt200_profiles_carry_symphotime_s_tcspc_settings():
     flat = settings_file.device_settings(std["device"])
     assert flat["sync_level_mv"] == 350 and flat["sync_offset_ps"] == 5000
     assert flat["input_offset_ps[0]"] == 130 and flat["input_offset_ps[2]"] == -40
-    assert flat["binning"] == 5                                   # 32 ps
+    assert flat["binning"] == 5  # 32 ps
     # one TCSPC setting for every MT200 profile; they differ in the lasers and the run
-    assert all(d["device"] == std["device"] for d in by_name.values() if d["name"].startswith("MT200"))
+    assert all(
+        d["device"] == std["device"] for d in by_name.values() if d["name"].startswith("MT200")
+    )
     assert pie["experiment"]["preset"] == "pie" and std["experiment"]["preset"] == "single_color"
     # runs are open-ended: no profile sets a duration
     assert all("duration_s" not in (d.get("run") or {}) for d in by_name.values())
     # a plain SOM 828 is driven (the TimeHarp PC's programme); per-output delays need a SOM-D,
     # which is not: no profile asks for them
-    assert all(not ((d.get("laser") or {}).get("oscillator") or {}).get("delays_ns")
-               for d in by_name.values())
+    assert all(
+        not ((d.get("laser") or {}).get("oscillator") or {}).get("delays_ns")
+        for d in by_name.values()
+    )
     th = next(d for d in by_name.values() if d["laser"].get("oscillator"))
     osc = th["laser"]["oscillator"]
-    assert osc["sync_enabled"][0] and osc["output_enabled"][0] and th["laser"]["heads"][0]["output"] == 0
+    assert (
+        osc["sync_enabled"][0]
+        and osc["output_enabled"][0]
+        and th["laser"]["heads"][0]["output"] == 0
+    )
 
 
 def test_the_record_panel_lists_and_loads_a_profile(tmp_path):

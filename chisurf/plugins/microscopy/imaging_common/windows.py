@@ -39,8 +39,11 @@ def gate_check(filename: str, detectors: Mapping | None) -> Any:
         Remembered per file (size, modification time) and gates: a second Run reads nothing.
     """
     detectors = dict(detectors or {})
-    widths = {float(d["micro_time_resolution_ps"]) for d in detectors.values()
-              if d.get("micro_time_ranges") and d.get("micro_time_resolution_ps")}
+    widths = {
+        float(d["micro_time_resolution_ps"])
+        for d in detectors.values()
+        if d.get("micro_time_ranges") and d.get("micro_time_resolution_ps")
+    }
     setup = {"detectors": detectors}
     gated = [d for d in detectors.values() if d.get("micro_time_ranges")]
     if len(widths) == 1 and all(d.get("micro_time_resolution_ps") for d in gated):
@@ -54,8 +57,13 @@ def gate_check(filename: str, detectors: Mapping | None) -> Any:
         for name, detector in detectors.items():
             width = detector.get("micro_time_resolution_ps")
             if width:
-                converted = setup_in_data({"detectors": {name: detector},
-                    "tttr_reading": {"micro_time_resolution": width}}, tttr)
+                converted = setup_in_data(
+                    {
+                        "detectors": {name: detector},
+                        "tttr_reading": {"micro_time_resolution": width},
+                    },
+                    tttr,
+                )
                 detectors[name] = converted["detectors"][name]
     if not filename or not setup_gates(setup):
         return None

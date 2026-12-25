@@ -1,4 +1,5 @@
 """Inspect and edit copies of table and curve datasets."""
+
 from __future__ import annotations
 
 import csv
@@ -30,7 +31,9 @@ def _json_columns(document):
                 visit(item, f"{path}[{index}]")
         else:
             fields.append(path or "value")
-            values.append(value if isinstance(value, str) else json.dumps(value, ensure_ascii=False))
+            values.append(
+                value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+            )
 
     visit(document, "")
     return {"Field": np.asarray(fields, dtype=object), "Value": np.asarray(values, dtype=object)}
@@ -74,8 +77,10 @@ class BurstIdsModel(TableModel):
         if key == "Field":
             return head + [f"Burst {j}" for j in range(1, len(self.first) + 1)]
         names = self.files
-        return head + [f"{names[f]}: photons {a} .. {b} ({b - a + 1})"
-                       for f, a, b in zip(self.file.tolist(), self.first.tolist(), self.last.tolist())]
+        return head + [
+            f"{names[f]}: photons {a} .. {b} ({b - a + 1})"
+            for f, a, b in zip(self.file.tolist(), self.first.tolist(), self.last.tolist())
+        ]
 
     def rows(self):
         """Every ``(field, value)`` pair, in order (for a test or an export)."""
@@ -92,6 +97,7 @@ def _burst_ids_columns(address):
 def columns_for_dataset(address, uid=""):
     """Return named columns of a workspace curve or an on-disk analysis table."""
     from chisurf.core.plugin.workspace_input import resolve_dataset
+
     dataset = resolve_dataset("@" + uid) if uid else resolve_dataset(str(address))
     if dataset is not None and hasattr(dataset, "x") and hasattr(dataset, "y"):
         out = {}
@@ -110,16 +116,24 @@ def columns_for_dataset(address, uid=""):
         store, _provenance = read_burst_bcif(address)
         return {name: column_values(store, i) for i, name in enumerate(column_names(store))}
     from chisurf.plugins.core.formats.analysis_path import read_tables, split_container_path
+
     container, target = split_container_path(address)
     if container is not None and str(target).startswith("ndx_selection/"):
         return _burst_ids_columns(address)
     if container is not None:
         from chisurf.plugins.core.formats.pto import Measurement
+
         with Measurement.open(container, writable=False) as measurement:
             artifact = measurement._f.find(target) if target else 0
-            if artifact and str(measurement.tag(artifact, "_mmfdb_artifact.data_format")).lower() == "json":
+            if (
+                artifact
+                and str(measurement.tag(artifact, "_mmfdb_artifact.data_format")).lower() == "json"
+            ):
                 return _json_columns(json.loads(measurement.get_blob(artifact).decode("utf-8")))
-            if artifact and str(measurement.tag(artifact, "_mmfdb_artifact.data_format")).lower() == "cif":
+            if (
+                artifact
+                and str(measurement.tag(artifact, "_mmfdb_artifact.data_format")).lower() == "cif"
+            ):
                 from mmfdb.schema.cif_validate import read_cif
 
                 _block, categories = read_cif(measurement.get_blob(artifact).decode("utf-8"))
@@ -130,22 +144,28 @@ def columns_for_dataset(address, uid=""):
                             fields.append(f"_{category}.{item}")
                             rows.append(index)
                             values.append(value)
-                return {"Field": np.asarray(fields, dtype=object), "Row": np.asarray(rows),
-                        "Value": np.asarray(values, dtype=object)}
+                return {
+                    "Field": np.asarray(fields, dtype=object),
+                    "Row": np.asarray(rows),
+                    "Value": np.asarray(values, dtype=object),
+                }
             try:
                 store = measurement.get_store(target)
             except Exception:
                 store = None
         if store is None:
             tables = read_tables(address)
-            store = next((v for k, v in tables.items() if str(k).endswith('.bur')), None)
+            store = next((v for k, v in tables.items() if str(k).endswith(".bur")), None)
             if store is None:
                 store = next(iter(tables.values()), None)
             if store is None:
                 raise ValueError(f"No table found in {address}")
     else:
         from chisurf.core.datastore import read_csv_table
-        store = read_csv_table(str(address), delimiter="\t" if str(address).lower().endswith((".tsv", ".bur")) else ",")
+
+        store = read_csv_table(
+            str(address), delimiter="\t" if str(address).lower().endswith((".tsv", ".bur")) else ","
+        )
     return {name: column_values(store, i) for i, name in enumerate(column_names(store))}
 
 
@@ -177,18 +197,29 @@ class _TableTab:
             self.payload = payload
             names = list(payload.keys())
         else:
-            self.payload = {key: np.array(value, dtype=object if np.asarray(value).dtype.kind in "US" else None,
-                                          copy=True) for key, value in payload.items()}
+            self.payload = {
+                key: np.array(
+                    value, dtype=object if np.asarray(value).dtype.kind in "US" else None, copy=True
+                )
+                for key, value in payload.items()
+            }
             names = list(payload)
         self.edited = False
         self.edits = []
         self.title = _dataset_title(address, uid)
         self.payload_columns = [{"key": name, "title": name, "width": 130} for name in names]
         dataset = resolve_dataset("@" + uid) if uid else resolve_dataset(self.address)
-        self.source_address = (str(getattr(dataset, "read_address", "") or
-                                   getattr(dataset, "address", "") or self.address)
-                               if self.address.startswith("@") else self.address)
+        self.source_address = (
+            str(
+                getattr(dataset, "read_address", "")
+                or getattr(dataset, "address", "")
+                or self.address
+            )
+            if self.address.startswith("@")
+            else self.address
+        )
         from chisurf.plugins.core.formats.analysis_path import split_container_path
+
         container, target = split_container_path(self.source_address)
         self.container_path = container if target else None
         self.container_target = target
@@ -202,13 +233,28 @@ class _TableTab:
             origin = self.address
         if origin == self.title:
             origin = ""
-        self._source_status = " — ".join(part for part in (
-            self.title if not self.title.startswith("@") else "Dataset",
-            origin, f"{payload.row_count() if self.read_only else len(next(iter(payload.values()), []))} rows",
-        ) if part)
-        self.table = TableBinding({"source": "payload", "columns_source": "payload_columns",
-            "editable": not self.read_only, "edited_call": "edit_cell", "filter": True,
-            "column_picker": True, "expand": True, "min_column_width": 100}, self)
+        self._source_status = " — ".join(
+            part
+            for part in (
+                self.title if not self.title.startswith("@") else "Dataset",
+                origin,
+                f"{payload.row_count() if self.read_only else len(next(iter(payload.values()), []))} rows",
+            )
+            if part
+        )
+        self.table = TableBinding(
+            {
+                "source": "payload",
+                "columns_source": "payload_columns",
+                "editable": not self.read_only,
+                "edited_call": "edit_cell",
+                "filter": True,
+                "column_picker": True,
+                "expand": True,
+                "min_column_width": 100,
+            },
+            self,
+        )
 
     @property
     def status(self):
@@ -224,13 +270,21 @@ class _TableTab:
         except (KeyError, IndexError, TypeError, ValueError, OverflowError):
             return
         self.edited = True
+
         def plain(item):
             item = item.item() if isinstance(item, np.generic) else item
             if isinstance(item, float) and not np.isfinite(item):
                 return str(item)
             return item
-        self.edits.append({"row": int(row), "column": str(key),
-                           "previous": plain(old), "value": plain(column[int(row)])})
+
+        self.edits.append(
+            {
+                "row": int(row),
+                "column": str(key),
+                "previous": plain(old),
+                "value": plain(column[int(row)]),
+            }
+        )
 
     def save_copy(self, path):
         """Save a new CSV and its edit history, without replacing existing files."""
@@ -246,9 +300,13 @@ class _TableTab:
         lengths = {len(self.payload[name]) for name in names}
         if len(lengths) > 1:
             raise ValueError("Table columns have different lengths")
-        record = {"operation": "manual table edit", "source_address": self.address,
-                  "source_dataset_id": self.uid, "saved_at_utc": datetime.now(timezone.utc).isoformat(),
-                  "changes": self.edits}
+        record = {
+            "operation": "manual table edit",
+            "source_address": self.address,
+            "source_dataset_id": self.uid,
+            "saved_at_utc": datetime.now(timezone.utc).isoformat(),
+            "changes": self.edits,
+        }
         created = False
         provenance_created = False
         try:
@@ -296,15 +354,25 @@ class _TableTab:
                 raise ValueError("The source table columns changed; reopen it before saving")
             for change in self.edits:
                 name, row = change["column"], change["row"]
-                if name not in names or not set_cell(store, row, names.index(name), self.payload[name][row]):
+                if name not in names or not set_cell(
+                    store, row, names.index(name), self.payload[name][row]
+                ):
                     raise ValueError(f"Cannot apply edit to {name} at row {row}")
             name = f"table_edits/{uuid4().hex}"
-            measurement.put_table(name, store, artifact_kind="table_export",
-                                  operation_type="analysis", row_grain=grain,
-                                  parameters={"method": "manual_table_edit", "source": self.source_address,
-                                              "changes": self.edits,
-                                              "saved_at_utc": datetime.now(timezone.utc).isoformat()},
-                                  derived_from=int(source))
+            measurement.put_table(
+                name,
+                store,
+                artifact_kind="table_export",
+                operation_type="analysis",
+                row_grain=grain,
+                parameters={
+                    "method": "manual_table_edit",
+                    "source": self.source_address,
+                    "changes": self.edits,
+                    "saved_at_utc": datetime.now(timezone.utc).isoformat(),
+                },
+                derived_from=int(source),
+            )
         stat = self.container_path.stat()
         self.source_revision = (stat.st_size, stat.st_mtime_ns)
         self.edited = False
@@ -342,7 +410,9 @@ class TableViewerApp(ImApp):
         return self.active_tab.table if self.active_tab else None
 
     def open_data(self, address, uid=""):
-        existing = next((tab for tab in self.tabs if (tab.address, tab.uid) == (str(address), uid)), None)
+        existing = next(
+            (tab for tab in self.tabs if (tab.address, tab.uid) == (str(address), uid)), None
+        )
         if existing is None:
             payload = columns_for_dataset(address, uid)
             self._next_serial += 1
@@ -367,7 +437,7 @@ class TableViewerApp(ImApp):
         if tab not in self.tabs or side not in ("left", "right"):
             return
         index = self.tabs.index(tab)
-        for other in list(self.tabs[:index] if side == "left" else self.tabs[index + 1:]):
+        for other in list(self.tabs[:index] if side == "left" else self.tabs[index + 1 :]):
             self.close_tab(other)
 
     def render(self):
@@ -378,8 +448,11 @@ class TableViewerApp(ImApp):
             self._select_active = False
             for tab in list(self.tabs):
                 flags = im.TabItemFlags.SET_SELECTED if tab is requested else 0
-                active = im.begin_tab_item(f"{tab.title}###table_{tab.serial}", flags=flags,
-                                           on_close=lambda tab=tab: self.close_tab(tab))
+                active = im.begin_tab_item(
+                    f"{tab.title}###table_{tab.serial}",
+                    flags=flags,
+                    on_close=lambda tab=tab: self.close_tab(tab),
+                )
                 if im.begin_popup_context_item(f"table_tab_menu_{tab.serial}"):
                     if im.menu_item("Close tabs to the left"):
                         self.close_tabs_side(tab, "left")
@@ -390,7 +463,11 @@ class TableViewerApp(ImApp):
                     if tab in self.tabs and (requested is None or tab is requested):
                         self.active_tab = tab
                         im.text_wrapped(tab.status)
-                        if not tab.read_only and tab.container_path is not None and im.button("Save in project"):
+                        if (
+                            not tab.read_only
+                            and tab.container_path is not None
+                            and im.button("Save in project")
+                        ):
                             try:
                                 address = tab.save_in_project()
                             except Exception as exc:
@@ -399,14 +476,23 @@ class TableViewerApp(ImApp):
                                 self.message = "Saved an edited table in the measurement."
                                 try:
                                     from chisurf.core.plugin.workspace_input import register_result
-                                    register_result(address, kind="table", result_of=str(tab.uid or ""),
-                                                    name=f"{tab.title} (edited)")
+
+                                    register_result(
+                                        address,
+                                        kind="table",
+                                        result_of=str(tab.uid or ""),
+                                        name=f"{tab.title} (edited)",
+                                    )
                                 except Exception as exc:
                                     self.message += f" Could not add it to Datasets: {exc}"
                             self.request_frame()
                         if not tab.read_only and im.button("Save edited copy…"):
-                            self.dialog = FileDialog("Save edited table", mode="save",
-                                                     filename="edited.csv", filters="CSV (*.csv)")
+                            self.dialog = FileDialog(
+                                "Save edited table",
+                                mode="save",
+                                filename="edited.csv",
+                                filters="CSV (*.csv)",
+                            )
                             self.dialog_window = DialogWindow("Save edited table", size=(720, 520))
                         if self.message:
                             im.text_wrapped(self.message)

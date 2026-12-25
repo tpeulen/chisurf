@@ -102,7 +102,9 @@ def _stretch_sliders(sections: list[dict]) -> None:
 def _without(sections: list[dict], attr: str) -> list[dict]:
     """*sections* with the field *attr* left out (at any depth)."""
     return [
-        {**sec, "sections": _without(sec["sections"], attr)} if isinstance(sec.get("sections"), list) else sec
+        {**sec, "sections": _without(sec["sections"], attr)}
+        if isinstance(sec.get("sections"), list)
+        else sec
         for sec in sections
         if sec.get("attr") != attr
     ]
@@ -293,7 +295,8 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         if not self.pipeline:
             return listed
         return [
-            step for step in listed
+            step
+            for step in listed
             if (step.get("target") or {}).get("tab") not in self.PIPELINE_HIDDEN
         ]
 
@@ -361,7 +364,11 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             self.model.status_text = why
             return False
         key = self.model.search_key()
-        ahead = self.model.search_ahead_request() if self.speculation is not None and not force else None
+        ahead = (
+            self.model.search_ahead_request()
+            if self.speculation is not None and not force
+            else None
+        )
         if ahead is not None:
             if self.speculation.result_for(key) is None and not self.speculation.error_for(key):
                 self.speculation.want(key, self.model.files, ahead, delay_s=0.0)
@@ -455,22 +462,30 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             return  # the bursts searched ahead are stored: Summary says so
         else:
             text, fraction = spec.status()
-            if text and spec.result_for(self.model.search_key() if self.model.files else "") is not None:
+            if (
+                text
+                and spec.result_for(self.model.search_key() if self.model.files else "") is not None
+            ):
                 text += " " + tr("{run} keeps them.").format(run=tr(self.model.run_word))
         if not text:
             return
         im.push_text_wrap_pos(0.0)
         im.text_disabled(text)
         im.pop_text_wrap_pos()
-        im.set_item_tooltip(tr(
-            "The search runs in the background as soon as the files, the setup and the settings are "
-            "known, and again when a setting changes. Next uses its bursts (only writing them takes "
-            "a moment); you can go on working meanwhile."))
+        im.set_item_tooltip(
+            tr(
+                "The search runs in the background as soon as the files, the setup and the settings are "
+                "known, and again when a setting changes. Next uses its bursts (only writing them takes "
+                "a moment); you can go on working meanwhile."
+            )
+        )
         self.remember("search_ahead")
         busy = self.job.busy or spec.running or spec.pending or self._commit_key is not None
         if busy:
             # unknown size (one file): the indeterminate bar
-            im.progress_bar(float(fraction) if fraction is not None else -time.monotonic() * 0.5, (-1, 4))
+            im.progress_bar(
+                float(fraction) if fraction is not None else -time.monotonic() * 0.5, (-1, 4)
+            )
 
     def set_advanced(self, advanced: bool) -> None:
         """The pipeline's Simple / Advanced mode: Simple shows only the essential inputs -- the
@@ -672,7 +687,11 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             # does not repeat them at all -- step 1 chose them).
             if getattr(m, "advanced", True):
                 im.text(f"Files: all {len(m.files)} from 1. Data Selection")
-                im.set_item_tooltip(tr("Add or remove files in step 1 (Data Selection); this step searches all of them."))
+                im.set_item_tooltip(
+                    tr(
+                        "Add or remove files in step 1 (Data Selection); this step searches all of them."
+                    )
+                )
         else:
             im.begin_disabled(busy)
             self.input.workspace_input_on_used = self.track
@@ -684,77 +703,77 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         has_result = m.has_processed
         shown = m.display_frame is not None
         buttons = [
-                {
-                    "label": action_caption("example"),
-                    "key": "load_example",
-                    "enabled": not busy and not self.pipeline,
-                    "tip": "Add a simulated photon stream with 12 planted bursts and select its detectors."
-                    if not self.pipeline
-                    else "In the pipeline the files come from 1. Data Selection.",
-                },
-                {
-                    "label": action_caption("run"),
-                    "key": "toolAction_run",
-                    "enabled": has_files and not busy,
-                    "tip": "Search the bursts of every file and write the burst tables."
-                    if has_files
-                    else "Pick photon streams in the Input section first.",
-                },
-                {
-                    "label": action_caption("restart"),
-                    "key": "toolAction_restart",
-                    "enabled": has_files and not busy,
-                    "tip": "Search again even though files and settings are unchanged.",
-                },
-                {
-                    "label": "Clear",
-                    "key": "toolAction_clear",
-                    "enabled": has_files and not busy and not self.pipeline,
-                    "tip": "Remove every file and result (the settings stay)."
-                    if not self.pipeline
-                    else "In the pipeline the files are step 1's: remove them in 1. Data Selection.",
-                },
-                {
-                    "label": "Refresh plots",
-                    "key": "toolAction_refresh",
-                    "enabled": has_files and not busy,
-                    "tip": "Filter the visible window again and redraw the plots.",
-                },
-                {
-                    "label": "Export burst CIF",
-                    "key": "export_cif",
-                    "enabled": shown,
-                    "tip": "Export burst data and provenance as MMFDB dictionary-based mmCIF or BinaryCIF.",
-                },
-                {
-                    "label": "Metadata",
-                    "key": "metadata",
-                    "tip": "Edit the analysis metadata written with the burst CIF export.",
-                },
-                {
-                    "label": "Open in ndX",
-                    "key": "ndx_current",
-                    "enabled": has_result and not busy,
-                    "tip": "Open the last run's burst folder in ndXplorer."
-                    if has_result
-                    else "Run the search first.",
-                },
-                {
-                    "label": "Save settings",
-                    "key": "save_settings",
-                    "tip": "Write the filter, search, display and GMM settings to a JSON file.",
-                },
-                {
-                    "label": action_caption("guide"),
-                    "key": "guide",
-                    "tip": action_tooltip("guide"),
-                },
-                {
-                    "label": action_caption("help"),
-                    "key": "help",
-                    "tip": action_tooltip("help"),
-                },
-            ]
+            {
+                "label": action_caption("example"),
+                "key": "load_example",
+                "enabled": not busy and not self.pipeline,
+                "tip": "Add a simulated photon stream with 12 planted bursts and select its detectors."
+                if not self.pipeline
+                else "In the pipeline the files come from 1. Data Selection.",
+            },
+            {
+                "label": action_caption("run"),
+                "key": "toolAction_run",
+                "enabled": has_files and not busy,
+                "tip": "Search the bursts of every file and write the burst tables."
+                if has_files
+                else "Pick photon streams in the Input section first.",
+            },
+            {
+                "label": action_caption("restart"),
+                "key": "toolAction_restart",
+                "enabled": has_files and not busy,
+                "tip": "Search again even though files and settings are unchanged.",
+            },
+            {
+                "label": "Clear",
+                "key": "toolAction_clear",
+                "enabled": has_files and not busy and not self.pipeline,
+                "tip": "Remove every file and result (the settings stay)."
+                if not self.pipeline
+                else "In the pipeline the files are step 1's: remove them in 1. Data Selection.",
+            },
+            {
+                "label": "Refresh plots",
+                "key": "toolAction_refresh",
+                "enabled": has_files and not busy,
+                "tip": "Filter the visible window again and redraw the plots.",
+            },
+            {
+                "label": "Export burst CIF",
+                "key": "export_cif",
+                "enabled": shown,
+                "tip": "Export burst data and provenance as MMFDB dictionary-based mmCIF or BinaryCIF.",
+            },
+            {
+                "label": "Metadata",
+                "key": "metadata",
+                "tip": "Edit the analysis metadata written with the burst CIF export.",
+            },
+            {
+                "label": "Open in ndX",
+                "key": "ndx_current",
+                "enabled": has_result and not busy,
+                "tip": "Open the last run's burst folder in ndXplorer."
+                if has_result
+                else "Run the search first.",
+            },
+            {
+                "label": "Save settings",
+                "key": "save_settings",
+                "tip": "Write the filter, search, display and GMM settings to a JSON file.",
+            },
+            {
+                "label": action_caption("guide"),
+                "key": "guide",
+                "tip": action_tooltip("guide"),
+            },
+            {
+                "label": action_caption("help"),
+                "key": "help",
+                "tip": action_tooltip("help"),
+            },
+        ]
         if self.pipeline:
             # Not on the pipeline: its files are step 1's (no example, no Clear), and the legacy
             # exports (flrCIF + its metadata, zipped folders) are File > Data > Legacy Export's.
@@ -811,25 +830,39 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         if params:
             essential, more = self._split_search(params)
             if m.algorithm == "coincident":
-                essential = [p for p in essential if p.get("attr") not in ("channel_groups", "min_groups")]
+                essential = [
+                    p for p in essential if p.get("attr") not in ("channel_groups", "min_groups")
+                ]
                 more = [p for p in more if p.get("attr") not in ("channel_groups", "min_groups")]
             search = ScaledParameters(m.search, factors)
             self._cusum_background()
             draw_sections(essential, search, self.search_form)
             if more and getattr(m, "advanced", True):
-                fold = {"type": "panel", "title": "More search parameters", "collapsible": True,
-                        "collapsed": True, "sections": more,
-                        "description": "The other parameters of this search; their defaults suit most data."}
+                fold = {
+                    "type": "panel",
+                    "title": "More search parameters",
+                    "collapsible": True,
+                    "collapsed": True,
+                    "sections": more,
+                    "description": "The other parameters of this search; their defaults suit most data.",
+                }
                 draw_sections([fold], search, self.search_form)
                 self._background_hint()
         if nested:
             im.text(tr("Per-group search parameters"))
             if self.pipeline and not getattr(m, "advanced", True):
                 inner = str(m.parameters.get("algorithm") or "")
-                names = ESSENTIAL_SEARCH_PARAMETERS.get(inner, tuple(p.get("attr") for p in nested[:3]))
+                names = ESSENTIAL_SEARCH_PARAMETERS.get(
+                    inner, tuple(p.get("attr") for p in nested[:3])
+                )
                 nested = [p for p in nested if p.get("attr") in names]
-            draw_sections(nested, ScaledParameters(m.inner_search, nested_factors), self.inner_search_form)
-        for prefix, form in (("search", self.search_form), ("inner_search", self.inner_search_form)):
+            draw_sections(
+                nested, ScaledParameters(m.inner_search, nested_factors), self.inner_search_form
+            )
+        for prefix, form in (
+            ("search", self.search_form),
+            ("inner_search", self.inner_search_form),
+        ):
             for name, rect in form.rects.items():
                 self.item_rects[f"{prefix}.{name}"] = tuple(rect)
         if getattr(m, "advanced", True):
@@ -866,9 +899,13 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             picked = None
         for name in model.detectors:
             im.same_line()
-            changed, value = im.checkbox(f"{name}##search-detector-{name}", picked is not None and name in picked)
+            changed, value = im.checkbox(
+                f"{name}##search-detector-{name}", picked is not None and name in picked
+            )
             self.item_rects[f"detector.{name}"] = tuple(im.get_item_rect())
-            im.set_item_tooltip(str(tr("Include {detector} using its channels and PIE gate.")).format(detector=name))
+            im.set_item_tooltip(
+                str(tr("Include {detector} using its channels and PIE gate.")).format(detector=name)
+            )
             if changed:
                 selected = [] if picked is None else list(picked)
                 if value and name not in selected:
@@ -886,7 +923,9 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         names = ESSENTIAL_SEARCH_PARAMETERS.get(str(self.model.algorithm))
         if names is None:
             names = tuple(p.get("attr") for p in params[:3])
-        essential = sorted((p for p in params if p.get("attr") in names), key=lambda p: names.index(p["attr"]))
+        essential = sorted(
+            (p for p in params if p.get("attr") in names), key=lambda p: names.index(p["attr"])
+        )
         return essential, [p for p in params if p.get("attr") not in names]
 
     def _cusum_background(self) -> None:
@@ -905,17 +944,27 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
         shares = ", ".join(f"{name} {cps / 1e3:.2f}" for name, cps in sorted(found.items()))
         typed = float(m.search.background_cps or 0.0)
         own = m._prefilled_cps
-        source = (tr("the Background tool's estimate") if own is not None and abs(typed - own) < 1e-6
-                  else tr("typed; the Background tool estimates {:.2f}").format(sum(found.values()) / 1e3))
+        source = (
+            tr("the Background tool's estimate")
+            if own is not None and abs(typed - own) < 1e-6
+            else tr("typed; the Background tool estimates {:.2f}").format(sum(found.values()) / 1e3)
+        )
         im.push_text_wrap_pos(0.0)
-        im.text_disabled(tr("Background rate: {} (kcps per channel: {}). The search reads the photons "
-                            "of the detectors the bursts are selected on.").format(source, shares))
+        im.text_disabled(
+            tr(
+                "Background rate: {} (kcps per channel: {}). The search reads the photons "
+                "of the detectors the bursts are selected on."
+            ).format(source, shares)
+        )
         im.pop_text_wrap_pos()
-        im.set_item_tooltip(tr(
-            "The detectors the bursts are selected on (Channel selection; all by default). Each of their "
-            "routing channels is fitted to the tail of its inter-photon times in one shared window, as "
-            "the Background tool does; the search tests against the sum. Type a rate to use that "
-            "instead."))
+        im.set_item_tooltip(
+            tr(
+                "The detectors the bursts are selected on (Channel selection; all by default). Each of their "
+                "routing channels is fitted to the tail of its inter-photon times in one shared window, as "
+                "the Background tool does; the search tests against the sum. Type a rate to use that "
+                "instead."
+            )
+        )
 
     def _detectors(self, box=None) -> None:
         self.remember("detectors", box)
@@ -942,7 +991,9 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
     def _display(self, trace: bool = False) -> None:
         """The visible window (start, length), the trace's bin (on the count rate) and the layers,
         above each plot -- in every mode; a change filters the window again (debounced)."""
-        sections = self.display_sections if trace else _without(self.display_sections, "trace_bin_ms")
+        sections = (
+            self.display_sections if trace else _without(self.display_sections, "trace_bin_ms")
+        )
         draw_sections(sections, self.model, self.display_form, titles=False)
         for name, rect in self.display_form.rects.items():
             self.item_rects[name] = tuple(rect)
@@ -1022,26 +1073,30 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             draw_sections(self._feature_sections(), m, self.form)
         else:
             draw_sections(self.hist_sections, m, self.form)
-        pressed = None if simple else button_row(
-            [
-                {
-                    "label": "Auto range",
-                    "key": "auto_range",
-                    "tip": "Set the range to the data range of the feature.",
-                },
-                {
-                    "label": "Fit GMM",
-                    "key": "fit_gmm",
-                    "enabled": m.display_frame is not None,
-                    "tip": "Fit the histogram with a Gaussian mixture (components above).",
-                },
-                {
-                    "label": "GMM settings",
-                    "key": "gmm_settings",
-                    "tip": "Advanced Gaussian-mixture settings.",
-                },
-            ],
-            remember=self.remember,
+        pressed = (
+            None
+            if simple
+            else button_row(
+                [
+                    {
+                        "label": "Auto range",
+                        "key": "auto_range",
+                        "tip": "Set the range to the data range of the feature.",
+                    },
+                    {
+                        "label": "Fit GMM",
+                        "key": "fit_gmm",
+                        "enabled": m.display_frame is not None,
+                        "tip": "Fit the histogram with a Gaussian mixture (components above).",
+                    },
+                    {
+                        "label": "GMM settings",
+                        "key": "gmm_settings",
+                        "tip": "Advanced Gaussian-mixture settings.",
+                    },
+                ],
+                remember=self.remember,
+            )
         )
         if pressed == "auto_range":
             m.auto_range()
@@ -1091,6 +1146,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
 
     def _feature_sections(self) -> list:
         """The histogram's feature choice and its bins (Simple)."""
+
         def pick(sections):
             out = []
             for sec in sections:
@@ -1113,9 +1169,7 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             # the feature does not exist for these detectors (Proximity Ratio needs a green and a
             # red one; a setup proposed from a file names them ch0, ch1, ...): a feature every run has
             if m.feature_data(FALLBACK_FEATURE).size:
-                self._feature_note = (
-                    f"{m.hist_feature} is not defined for these detectors: showing {FALLBACK_FEATURE}."
-                )
+                self._feature_note = f"{m.hist_feature} is not defined for these detectors: showing {FALLBACK_FEATURE}."
                 m.hist_feature = FALLBACK_FEATURE
                 self._hist_feature_seen = FALLBACK_FEATURE
                 n_all = m.feature_data(m.hist_feature).size
@@ -1128,16 +1182,20 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             lo, hi = float(np.min(data)), float(np.max(data))
             lo, hi = (lo - 0.5, hi + 0.5) if lo == hi else (lo, hi)
         counts, edges = np.histogram(data, bins=max(1, int(m.hist_bins)), range=(lo, hi))
-        return ((edges[:-1] + edges[1:]) / 2.0, counts.astype(float), float(edges[1] - edges[0])), n_all
+        return (
+            (edges[:-1] + edges[1:]) / 2.0,
+            counts.astype(float),
+            float(edges[1] - edges[0]),
+        ), n_all
 
     def _bursts(self, box=None) -> None:
         self.remember("bursts", box)
         m = self.model
         if m.display_frame is None:
             self._empty(
-                tr("No bursts yet: press {run} (or wait for the preview of the visible window).").format(
-                    run=tr(m.run_word)
-                )
+                tr(
+                    "No bursts yet: press {run} (or wait for the preview of the visible window)."
+                ).format(run=tr(m.run_word))
             )
             return
         im.text(
@@ -1207,7 +1265,9 @@ class BurstSelectionNativeApp(TourTarget, ImApp):
             except Exception as exc:  # noqa: BLE001 - shown in the status line
                 m.status_text = f"Diagnostics unavailable: {exc}"
 
-        self._diag_thread = track(threading.Thread(target=work, daemon=True, name="burst-diagnostics"))
+        self._diag_thread = track(
+            threading.Thread(target=work, daemon=True, name="burst-diagnostics")
+        )
         self._diag_thread.start()
 
     @property
@@ -1296,7 +1356,9 @@ def register_runs(model, sources: dict) -> None:
             continue
         if runs:
             register_result(
-                runs[-1], kind="bursts", result_of=(sources or {}).get(str(Path(path).resolve()), "")
+                runs[-1],
+                kind="bursts",
+                result_of=(sources or {}).get(str(Path(path).resolve()), ""),
             )
 
 

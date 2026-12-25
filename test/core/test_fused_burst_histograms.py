@@ -22,7 +22,9 @@ from chisurf.plugins.burst.burst_mle_analysis.engine import (  # noqa: E402
 )
 from test.core.test_fused_burst_pipeline import _stream  # noqa: E402
 
-pytestmark = pytest.mark.skipif(not fused_pipeline.available(), reason="tttrlib without BurstPipeline")
+pytestmark = pytest.mark.skipif(
+    not fused_pipeline.available(), reason="tttrlib without BurstPipeline"
+)
 
 
 def _runs(n, seed=2):
@@ -42,7 +44,9 @@ def _runs(n, seed=2):
 def test_the_native_burst_histograms_are_those_of_the_copied_photons(chs, binning):
     tttr = _stream()
     idx, first, last = _runs(len(tttr))
-    native = fused_pipeline.burst_histograms(tttr, first, last, chs, binning, period_bins(tttr, binning))
+    native = fused_pipeline.burst_histograms(
+        tttr, first, last, chs, binning, period_bins(tttr, binning)
+    )
     copied = vv_vh_period_histograms(tttr[idx], chs, binning)
     for a, b in zip(native, copied):
         assert a.dtype == b.dtype == np.float64

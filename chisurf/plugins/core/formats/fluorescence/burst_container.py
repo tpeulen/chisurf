@@ -257,7 +257,9 @@ def open_measurement(
         import logging
         import time
 
-        aside = target.with_name(f"{target.stem}.stale-{time.strftime('%Y%m%d-%H%M%S')}{target.suffix}")
+        aside = target.with_name(
+            f"{target.stem}.stale-{time.strftime('%Y%m%d-%H%M%S')}{target.suffix}"
+        )
         target.rename(aside)
         logging.getLogger(__name__).warning(
             "%s is newer than its container; the old container was moved to %s", source, aside.name
@@ -283,7 +285,9 @@ def _creating(target: Path):
         yield
 
 
-def ensure_container(source: str | Path, out_dir: str | Path | None = None, *, raw_data: str = "embed") -> Path:
+def ensure_container(
+    source: str | Path, out_dir: str | Path | None = None, *, raw_data: str = "embed"
+) -> Path:
     """Make *source*'s container now if it does not exist yet; its path.
 
     Creating one hashes (``"sidecar"``) or copies (``"embed"``) the whole photon file -- 1.5 s for
@@ -347,8 +351,11 @@ def _stale(source: str | Path, target: Path) -> bool:
     if source.resolve() == target.resolve() or not source.is_file():
         return False
     try:
-        written = max(p.stat().st_mtime for p in [target, *target.rglob("*")]) if target.is_dir() \
+        written = (
+            max(p.stat().st_mtime for p in [target, *target.rglob("*")])
+            if target.is_dir()
             else target.stat().st_mtime
+        )
         return source.stat().st_mtime > written
     except OSError:
         return False

@@ -42,7 +42,10 @@ def cli(ctx: click.Context) -> None:
 @click.argument("measurement")
 @click.option("--setup", default=None, help="Setup JSON (its detectors name the histograms).")
 @click.option(
-    "--kind", type=click.Choice(["auto", "pie", "alex"]), default="auto", show_default=True,
+    "--kind",
+    type=click.Choice(["auto", "pie", "alex"]),
+    default="auto",
+    show_default=True,
     help="auto: PIE in the micro time, else µs-ALEX in the macro time.",
 )
 @click.option("--json", "as_json", is_flag=True, help="Print the full result as JSON.")
@@ -64,7 +67,10 @@ def detect(measurement, setup, kind, as_json):
 @click.option("--setup", required=True, help="Setup JSON whose windows are checked.")
 @click.option("--json", "as_json", is_flag=True, help="Print the full report as JSON.")
 @click.option(
-    "--write", "write_to", default=None, type=click.Path(dir_okay=False),
+    "--write",
+    "write_to",
+    default=None,
+    type=click.Path(dir_okay=False),
     help="Write the setup with the proposed windows to this file (only on a mismatch).",
 )
 def check(measurement, setup, as_json, write_to):

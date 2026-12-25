@@ -4,6 +4,7 @@ A missing archive is not silently substituted: the caller can keep local data an
 report that transfers are not configured. Windows path strings remain verbatim
 when reading profiles on other operating systems.
 """
+
 from __future__ import annotations
 
 import json

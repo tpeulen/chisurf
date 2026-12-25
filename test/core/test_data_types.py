@@ -18,8 +18,14 @@ import pytest
 from chisurf.core.registry import data_types as dt
 from chisurf.plugins.core.formats import classify as classify_module
 
-UCFRET = {"id": "ucfret.queue", "label": "UCFRET queue", "classify": "setup", "kind": "setup",
-          "suffixes": [".ucfret.pto"], "pto_profile": "UCFRET.Queue"}
+UCFRET = {
+    "id": "ucfret.queue",
+    "label": "UCFRET queue",
+    "classify": "setup",
+    "kind": "setup",
+    "suffixes": [".ucfret.pto"],
+    "pto_profile": "UCFRET.Queue",
+}
 
 
 @pytest.fixture
@@ -36,7 +42,12 @@ def _write_pto(path, profile: str | None):
     assert handle.create(str(path), "test"), handle.error()
     if profile is not None:
         tag = tttrlib.PtoTag()
-        tag.name, tag.type, tag.target, tag.text = "chisurf.profile", tttrlib.PtoType_Text, 0, profile
+        tag.name, tag.type, tag.target, tag.text = (
+            "chisurf.profile",
+            tttrlib.PtoType_Text,
+            0,
+            profile,
+        )
         handle.add_tag(tag)
     assert handle.add("test.object", "json", "x", b"{}"), handle.error()
     assert handle.commit(), handle.error()
@@ -52,7 +63,7 @@ def test_chisurfs_own_types_sort_files_as_the_chain_does(tmp_path, monkeypatch):
             path = tmp_path / f"probe{suffix}"
             path.write_bytes(b"")
             with monkeypatch.context() as m:
-                m.setattr(dt, "data_type", lambda p, types=None: None)    # the chain alone
+                m.setattr(dt, "data_type", lambda p, types=None: None)  # the chain alone
                 before = classify_module.classify(path)
             assert before == t.classify, (t.id, suffix, before)
             assert dt.data_type(path, types).id == t.id
@@ -60,13 +71,19 @@ def test_chisurfs_own_types_sort_files_as_the_chain_does(tmp_path, monkeypatch):
     assert checked >= 15
 
 
-@pytest.mark.parametrize("entry,why", [
-    (dict(UCFRET, classify="queue"), "classify"),
-    (dict(UCFRET, kind="queue"), "kind"),
-    (dict(UCFRET, suffixes=["ucfret.pto"]), "dot"),
-    (dict(UCFRET, colour="red"), "unknown keys"),
-    ({k: v for k, v in UCFRET.items() if k not in ("suffixes", "pto_profile")}, "suffixes or a pto_profile"),
-])
+@pytest.mark.parametrize(
+    "entry,why",
+    [
+        (dict(UCFRET, classify="queue"), "classify"),
+        (dict(UCFRET, kind="queue"), "kind"),
+        (dict(UCFRET, suffixes=["ucfret.pto"]), "dot"),
+        (dict(UCFRET, colour="red"), "unknown keys"),
+        (
+            {k: v for k, v in UCFRET.items() if k not in ("suffixes", "pto_profile")},
+            "suffixes or a pto_profile",
+        ),
+    ],
+)
 def test_a_malformed_type_is_refused(entry, why):
     with pytest.raises(dt.DataTypeError, match=why):
         dt.load_data_types(plugins={"p": [entry]})
@@ -88,24 +105,27 @@ def test_a_pto_is_known_by_its_profile(tmp_path, with_plugin):
     plain = _write_pto(tmp_path / "measurement.pto", None)
     other = _write_pto(tmp_path / "foreign.pto", "Someone.Else")
     assert dt.data_type(named).id == "ucfret.queue"
-    assert dt.data_type(renamed).id == "ucfret.queue"          # the profile decides, not the name
+    assert dt.data_type(renamed).id == "ucfret.queue"  # the profile decides, not the name
     assert dt.data_type(plain).id == "pto.container"
     assert dt.data_type(other).id == "pto.container"
-    assert classify_module.classify(renamed) == "setup" and classify_module.classify(plain) == "container"
+    assert (
+        classify_module.classify(renamed) == "setup"
+        and classify_module.classify(plain) == "container"
+    )
 
 
 def test_the_longest_suffix_wins_and_a_plugin_type_opens_in_its_plugin(tmp_path, with_plugin):
     path = tmp_path / "no-container-yet.ucfret.pto"
-    path.write_bytes(b"")                                       # unreadable: the suffix decides
+    path.write_bytes(b"")  # unreadable: the suffix decides
     t = dt.data_type(path)
     assert t.id == "ucfret.queue" and t.opens_with == "ucfret_polarized_fret"
     assert dt.default_tool(path) == "ucfret_polarized_fret"
-    assert dt.default_tool(tmp_path / "x.cs.pto") == ""         # ChiSurf's project: opened, no tool
+    assert dt.default_tool(tmp_path / "x.cs.pto") == ""  # ChiSurf's project: opened, no tool
     assert dt.data_type(tmp_path / "x.unknown") is None
 
 
 def test_the_shipped_manifests_types_load():
-    dt.load_data_types()                                        # every discovered plugin's types
+    dt.load_data_types()  # every discovered plugin's types
 
 
 def test_the_models_offered_for_a_dataset_are_the_registers():
@@ -119,4 +139,7 @@ def test_the_models_offered_for_a_dataset_are_the_registers():
         declared = [resolve_class(p) for p in dt.experiment_models(name)]
         assert declared and None not in declared, name
         assert list(chisurf.experiment[name].model_classes) == declared, name
-    assert dt.experiment_models("tcspc") == dt.experiment_models("TCSPC") and dt.experiment_models("nothing") == []
+    assert (
+        dt.experiment_models("tcspc") == dt.experiment_models("TCSPC")
+        and dt.experiment_models("nothing") == []
+    )

@@ -242,7 +242,9 @@ class BatchAnalysisApp(ImApp):
             self._dialog_window.hide()
             self.model.cancel_dialog()
 
-    def _draw_workspace_files(self, section: dict, model: Any, state: FormState, width: float) -> None:
+    def _draw_workspace_files(
+        self, section: dict, model: Any, state: FormState, width: float
+    ) -> None:
         """The workspace rows to process: a pick is queued like the files it names."""
         self.files_input.draw(state.rects, on_used=self.tour.notify_used)
 
@@ -288,4 +290,3 @@ def receive_files(app: BatchAnalysisApp, payload: dict) -> bool:
     if not paths:
         raise ValueError("nothing picked")
     return app.model.add_paths(paths) > 0
-

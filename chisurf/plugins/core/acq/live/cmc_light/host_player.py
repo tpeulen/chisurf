@@ -16,6 +16,7 @@ import time
 
 class HostPlayer:
     CHECK_EVERY = 25  # read the instrument's error queue every N steps
+
     def __init__(self, src, steps, enabled, cycles=0, clock=time.monotonic, sleep=time.sleep):
         self.src = src
         self.steps = [(int(d), int(m)) for d, m in steps]

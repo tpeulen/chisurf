@@ -101,12 +101,19 @@ STEPS: list[dict[str, Any]] = [
     },
     _step("cleanup", name="7. Burst cleanup", advanced=False, optional=False),
     {"name": "Side tools", "separator": True},
-    _step("browser", name="Burst properties", advanced=False,
-          description="The burst table: sizes, durations, per-channel counts, and every result stored beside "
-          "the bursts (burst variance, 2CDE, cleanup)."),
-    _step("background", advanced=False,
-          description="Per-channel background rate from the inter-photon times, estimated by itself once the "
-          "bursts are found: the numbers the old Accurate FRET panel asked you to type in."),
+    _step(
+        "browser",
+        name="Burst properties",
+        advanced=False,
+        description="The burst table: sizes, durations, per-channel counts, and every result stored beside "
+        "the bursts (burst variance, 2CDE, cleanup).",
+    ),
+    _step(
+        "background",
+        advanced=False,
+        description="Per-channel background rate from the inter-photon times, estimated by itself once the "
+        "bursts are found: the numbers the old Accurate FRET panel asked you to type in.",
+    ),
     {
         "name": "Titration",
         "icon": "🧪",
@@ -269,10 +276,15 @@ class AlexHubApp(BurstAnalysisHubApp):
         if data is None:
             return
         if self.advanced:
-            data.PROCEED_LABEL, data.PROCEED_TIP = "Proceed to 3. Alternation", type(data).PROCEED_TIP
+            data.PROCEED_LABEL, data.PROCEED_TIP = (
+                "Proceed to 3. Alternation",
+                type(data).PROCEED_TIP,
+            )
         else:
             data.PROCEED_LABEL = "Proceed to 2. Results"
-            data.PROCEED_TIP = "Run the whole analysis on these files (it starts by itself when they arrive)."
+            data.PROCEED_TIP = (
+                "Run the whole analysis on these files (it starts by itself when they arrive)."
+            )
 
     def restore_settings(self, state):
         super().restore_settings(state)
@@ -384,7 +396,9 @@ class AlexHubApp(BurstAnalysisHubApp):
 
     def _es_axes(self, child) -> tuple[str, str]:
         """Show E against S once the bursts are in (ndX would open on its last-used pair of columns)."""
-        options = set(child.model.parameter_names)  # the column names (parameter_options are (name, label))
+        options = set(
+            child.model.parameter_names
+        )  # the column names (parameter_options are (name, label))
         x = next((name for name in ES_X if name in options), "")
         y = next((name for name in ES_Y if name in options), "")
         for axis, name in (("x", x), ("y", y)):
@@ -488,7 +502,11 @@ class AlexHubApp(BurstAnalysisHubApp):
         if role == "results":
             child = self.children.get("results")
             model = getattr(child, "model", None)
-            return "✓" if getattr(model, "result", None) is not None else ("…" if getattr(model, "running", False) else "")
+            return (
+                "✓"
+                if getattr(model, "result", None) is not None
+                else ("…" if getattr(model, "running", False) else "")
+            )
         if role == "es":
             return "•" if self._es_loaded else ""
         if role in ("background", "accurate_fret", "cleanup") and not self.step_done(role):
@@ -549,7 +567,10 @@ class AlexHubApp(BurstAnalysisHubApp):
         for role, simple in SIMPLE.items():
             full = getattr(self, "_full_names", {}).get(role)
             if full is None:
-                self._full_names = {**getattr(self, "_full_names", {}), role: self._base_names[role]}
+                self._full_names = {
+                    **getattr(self, "_full_names", {}),
+                    role: self._base_names[role],
+                }
                 full = self._base_names[role]
             self._base_names[role] = full if self.advanced else simple
         results = self.children.get("results")

@@ -26,10 +26,11 @@ class _Calls:
         def call(*args):
             self.calls.append((name, args))
             return True
+
         return call
 
     def getCountRates(self):
-        return [20_000_000, 1000, 0, 2000, 0]       # sync, then four inputs
+        return [20_000_000, 1000, 0, 2000, 0]  # sync, then four inputs
 
 
 class FakeSnapi:
@@ -49,8 +50,12 @@ class FakeSnapi:
         return True
 
     def initDevice(self, mode, ref):
-        self.deviceConfig = {"ID": "1032692", "NumChans": 4, "Model": "HydraHarp 400",
-                             "PartNo": "930021"}
+        self.deviceConfig = {
+            "ID": "1032692",
+            "NumChans": 4,
+            "Model": "HydraHarp 400",
+            "PartNo": "930021",
+        }
         return True
 
     def getDeviceConfig(self):
@@ -86,11 +91,11 @@ def test_a_profile_sends_its_thresholds_and_shifts_through_snapi(fake):
     assert notes == []
     calls = api.calls
     assert ("setSyncDiv", (4,)) in calls
-    assert ("setSyncChannelOffset", (5000,)) in calls             # sync shift
-    assert ("setSyncCFD", (350, 10)) in calls                     # sync threshold
-    assert ("setInputChannelOffset", (0, 130)) in calls           # input shifts, on their inputs
+    assert ("setSyncChannelOffset", (5000,)) in calls  # sync shift
+    assert ("setSyncCFD", (350, 10)) in calls  # sync threshold
+    assert ("setInputChannelOffset", (0, 130)) in calls  # input shifts, on their inputs
     assert ("setInputChannelOffset", (2, -40)) in calls
-    assert ("setInputCFD", (0, 250, 10)) in calls                 # input thresholds
+    assert ("setInputCFD", (0, 250, 10)) in calls  # input thresholds
     assert ("setInputCFD", (2, 250, 10)) in calls
     assert ("setBinning", (5,)) in calls
     s = dev.settings()
@@ -99,7 +104,8 @@ def test_a_profile_sends_its_thresholds_and_shifts_through_snapi(fake):
 
 
 def test_loading_settings_connects_the_device_and_keeps_the_form_behind_advanced(
-        fake, monkeypatch, tmp_path):
+    fake, monkeypatch, tmp_path
+):
     from chisurf.plugins.core.acq.gui.record_app import RecordModel
     from chisurf.plugins.core.acq.live import laser as laser_mod
 
@@ -119,16 +125,17 @@ def test_loading_settings_connects_the_device_and_keeps_the_form_behind_advanced
 
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     model.source_kind = "device"
-    assert model.device_form_hidden                     # Advanced is off by default
+    assert model.device_form_hidden  # Advanced is off by default
     model.advanced = True
     assert not model.device_form_hidden
     model.advanced = False
 
-    key = next(k for k, label in model.settings_options()
-               if k.startswith("profile:") and "PIE" in label)
+    key = next(
+        k for k, label in model.settings_options() if k.startswith("profile:") and "PIE" in label
+    )
     model.settings_address = key
     assert model.load_settings()
-    assert model.device is not None                     # connected by loading the file
+    assert model.device is not None  # connected by loading the file
     assert ("setInputChannelOffset", (2, -40)) in api.calls
     # the file is for the Sepia II: no simulated laser stands in for it
     assert not model.laser_connected
@@ -146,8 +153,9 @@ def test_a_file_for_another_unit_connects_nothing_and_says_which(fake, monkeypat
     monkeypatch.setattr(laser_mod, "sepia_available", lambda: (False, "none"))
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     model.source_kind = "device"
-    model.settings_address = next(k for k, label in model.settings_options()
-                                  if k.startswith("profile:") and "PIE" in label)
+    model.settings_address = next(
+        k for k, label in model.settings_options() if k.startswith("profile:") and "PIE" in label
+    )
     assert model.load_settings()
     assert opened == [] and model.device is None
     # the file's device section is left out: the chooser stays on the attached unit
@@ -158,9 +166,11 @@ def test_a_file_for_another_unit_connects_nothing_and_says_which(fake, monkeypat
 
 
 def test_the_device_a_section_is_for(monkeypatch):
-    units = [devices.DeviceEntry("picoquant", "111", "PicoQuant", "MultiHarp 150"),
-             devices.DeviceEntry("picoquant", "1032692", "PicoQuant", "HydraHarp 400"),
-             devices.DeviceEntry("bh", "SPC-1", "Becker & Hickl", "SPC-150")]
+    units = [
+        devices.DeviceEntry("picoquant", "111", "PicoQuant", "MultiHarp 150"),
+        devices.DeviceEntry("picoquant", "1032692", "PicoQuant", "HydraHarp 400"),
+        devices.DeviceEntry("bh", "SPC-1", "Becker & Hickl", "SPC-150"),
+    ]
     monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: units)
     assert devices.device_for({"driver": "picoquant", "serial": "1032692"}).serial == "1032692"
     assert devices.device_for({"driver": "picoquant", "model": "HydraHarp 400"}).serial == "1032692"
@@ -191,8 +201,9 @@ def test_choosing_a_profile_loads_it_with_progress(fake, monkeypatch, tmp_path):
     steps = []
     real = model._progress
     model._progress = lambda f, t: (steps.append(t), real(f, t))
-    model.settings_address = next(k for k, label in model.settings_options()
-                                  if k.startswith("profile:") and "PIE" in label)
+    model.settings_address = next(
+        k for k, label in model.settings_options() if k.startswith("profile:") and "PIE" in label
+    )
     assert model.settings_chosen()
     model.wait_connected(30)
     assert not model.connecting and model.connect_text == ""
@@ -211,15 +222,26 @@ def test_the_last_settings_are_loaded_again_on_start(fake, monkeypatch, tmp_path
     api, driver = fake
     entry = devices.DeviceEntry("picoquant", "1032692", "PicoQuant", "HydraHarp 400")
     monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [entry])
-    monkeypatch.setattr(devices, "open_device", lambda e, mode=None: (
-        lambda d: (d.initialize(phacq.MeasurementMode.T3, phacq.ReferenceClock.Internal),
-                   setattr(d, "phacq_driver", "picoquant"), d)[-1])(driver.open(e.serial)))
+    monkeypatch.setattr(
+        devices,
+        "open_device",
+        lambda e, mode=None: (
+            lambda d: (
+                d.initialize(phacq.MeasurementMode.T3, phacq.ReferenceClock.Internal),
+                setattr(d, "phacq_driver", "picoquant"),
+                d,
+            )[-1]
+        )(driver.open(e.serial)),
+    )
     monkeypatch.setattr(laser_mod, "sepia_available", lambda: (False, "none"))
 
     first = RecordApp(RecordModel(output_dir=tmp_path / "rec", realtime=False))
     first.model.source_kind = "device"
-    first.model.settings_address = next(k for k, label in first.model.settings_options()
-                                        if k.startswith("profile:") and "PIE" in label)
+    first.model.settings_address = next(
+        k
+        for k, label in first.model.settings_options()
+        if k.startswith("profile:") and "PIE" in label
+    )
     saved = first.export_settings()
     assert saved["settings_address"].startswith("profile:") and saved["advanced"] is False
 
@@ -250,13 +272,16 @@ def test_loaded_settings_are_saved_at_once(fake, monkeypatch, tmp_path):
     app = RecordApp(RecordModel(output_dir=tmp_path / "rec", realtime=False))
     app._native_state_id = "acq"
     app.model.source_kind = "device"
-    app.model.settings_address = next(k for k, label in app.model.settings_options()
-                                      if k.startswith("profile:") and "Standard" in label)
+    app.model.settings_address = next(
+        k
+        for k, label in app.model.settings_options()
+        if k.startswith("profile:") and "Standard" in label
+    )
     assert app.model.load_settings()
     app._persist_loaded_settings()
     assert saved["acq"]["settings_address"] == app.model.settings_address
     saved.clear()
-    app._persist_loaded_settings()                     # nothing new: not written again
+    app._persist_loaded_settings()  # nothing new: not written again
     assert saved == {}
 
 
@@ -264,12 +289,13 @@ def test_the_ptu_hardware_tags_name_the_cfd_as_symphotime_does(fake):
     api, driver = fake
     dev = driver.open("")
     dev.initialize(phacq.MeasurementMode.T3, phacq.ReferenceClock.Internal)
-    dev.apply({"sync_level_mv": 350, "sync_zero_cross_mv": 10, "input_level_mv[2]": 250,
-               "binning": 5})
+    dev.apply(
+        {"sync_level_mv": 350, "sync_zero_cross_mv": 10, "input_level_mv[2]": 250, "binning": 5}
+    )
     tags = {(name, index): value for name, value, index in devices.hardware_tags(dev)}
     assert tags[("HWSync_CFDLevel", -1)] == 350 and tags[("HWSync_CFDZeroCross", -1)] == 10
     assert tags[("HWInpChan_CFDLevel", 2)] == 250
-    assert ("HWSync_TrgLevel", -1) not in tags              # a CFD is not an edge trigger
+    assert ("HWSync_TrgLevel", -1) not in tags  # a CFD is not an edge trigger
     assert tags[("MeasDesc_BinningFactor", -1)] == 32
 
 
@@ -303,9 +329,11 @@ def test_an_indexed_tag_is_written_with_its_index(tmp_path):
     dev.initialize(phacq.MeasurementMode.T3, phacq.ReferenceClock.Internal)
     dev._keep_driver = drv
     source = devices.DeviceSource(dev)
-    rec = source.make_recorder(tmp_path / "x.ptu", "x",
-                               extra={"UsrHeadName(0)": "Blue", "UsrHeadName(1)": "Red",
-                                      "Sep2_SLM_300_FineIntensity": 47})
+    rec = source.make_recorder(
+        tmp_path / "x.ptu",
+        "x",
+        extra={"UsrHeadName(0)": "Blue", "UsrHeadName(1)": "Red", "Sep2_SLM_300_FineIntensity": 47},
+    )
     rec.close()
     tags = settings_file.read_ptu_tags(tmp_path / "x.ptu")
     assert tags["UsrHeadName(0)"] == "Blue" and tags["UsrHeadName(1)"] == "Red"
@@ -322,16 +350,21 @@ def test_a_file_for_another_unit_is_not_sent_to_the_connected_one(fake, monkeypa
     here = devices.DeviceEntry("picoquant", "1032692", "PicoQuant", "HydraHarp 400")
     monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [here])
     monkeypatch.setattr(devices, "find_device", lambda key="", drivers=None: here)
-    monkeypatch.setattr(devices, "open_device", lambda e, mode=None: (
-        lambda d: (d.initialize(phacq.MeasurementMode.T3, phacq.ReferenceClock.Internal), d)[-1])(
-            driver.open(e.serial)))
+    monkeypatch.setattr(
+        devices,
+        "open_device",
+        lambda e, mode=None: (
+            lambda d: (d.initialize(phacq.MeasurementMode.T3, phacq.ReferenceClock.Internal), d)[-1]
+        )(driver.open(e.serial)),
+    )
     monkeypatch.setattr(laser_mod, "sepia_available", lambda: (False, "none"))
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     model.source_kind = "device"
     assert model.connect_device()
     api.calls.clear()
-    doc = settings_file.load(next(p for p, n in settings_file.shipped_profiles()
-                                  if "Standard" in n))
+    doc = settings_file.load(
+        next(p for p, n in settings_file.shipped_profiles() if "Standard" in n)
+    )
     doc["device"] = {**doc["device"], "serial": "5555555", "model": "MultiHarp 150"}
     assert model.adopt_settings(doc, "other.json", [])
     assert not any(name.startswith("set") for name, _ in api.calls), api.calls
@@ -343,7 +376,9 @@ def test_match_device_is_pure():
     units = [devices.DeviceEntry("picoquant", "0000000", "PicoQuant", "MultiHarp 150")]
     assert devices.match_device({"driver": "picoquant", "serial": "0000000"}, units) is units[0]
     assert devices.match_device({"driver": "picoquant", "serial": "1032692"}, units) is None
-    assert devices.match_device({"driver": "picoquant", "model": "multiharp 150"}, units) is units[0]
+    assert (
+        devices.match_device({"driver": "picoquant", "model": "multiharp 150"}, units) is units[0]
+    )
     assert devices.match_device({"driver": "bh"}, units) is None
 
 
@@ -352,7 +387,9 @@ def test_on_start_the_profile_of_the_attached_unit_replaces_one_for_another(monk
     profile for that MultiHarp is chosen, so the operator only presses Start."""
     from chisurf.plugins.core.acq.gui.record_app import RecordModel
 
-    mh = devices.DeviceEntry("picoquant", "1035690", "PicoQuant", "MultiHarp 150")  # the unit's own serial, as both backends list it
+    mh = devices.DeviceEntry(
+        "picoquant", "1035690", "PicoQuant", "MultiHarp 150"
+    )  # the unit's own serial, as both backends list it
     monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [mh])
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     model.source_kind = "device"
@@ -381,7 +418,9 @@ def test_on_start_the_profile_of_the_attached_unit_replaces_one_for_another(monk
 def test_the_chooser_says_when_the_chosen_unit_is_gone(monkeypatch, tmp_path):
     from chisurf.plugins.core.acq.gui.record_app import RecordModel
 
-    mh = devices.DeviceEntry("picoquant", "1035690", "PicoQuant", "MultiHarp 150")  # the unit's own serial, as both backends list it
+    mh = devices.DeviceEntry(
+        "picoquant", "1035690", "PicoQuant", "MultiHarp 150"
+    )  # the unit's own serial, as both backends list it
     monkeypatch.setattr(devices, "attached_devices", lambda drivers=None: [mh])
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     model.device_index = "picoquant:1032692"

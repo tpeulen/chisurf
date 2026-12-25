@@ -447,7 +447,9 @@ def leg_burst_chain(walk: Walk) -> dict:
     # Run as the Run button does: the window's job, whose completion registers the run as a child
     # of the photons dataset (a bare model.run() bypasses that hand-over).
     assert tool.run(), m.status_text
-    walk.wait_for(lambda: m.n_bursts == demo.N_BURSTS and not tool.running, 300, f"{demo.N_BURSTS} bursts")
+    walk.wait_for(
+        lambda: m.n_bursts == demo.N_BURSTS and not tool.running, 300, f"{demo.N_BURSTS} bursts"
+    )
     parent = str(photons[0].get("uid"))
     runs = walk.wait_for(
         lambda: [r for r in walk.rows("bursts") if str(r.get("parent")) == parent] or None,
@@ -559,7 +561,9 @@ def leg_setup_json(walk: Walk) -> dict:
     photons = walk.drop([spc], "photons")
     app = walk.feed("microtime_histogram", photons + setups)
     walk.grab("setup_used")
-    detectors = sorted((getattr(getattr(app, "model", None), "setup", None) or {}).get("detectors", {}))
+    detectors = sorted(
+        (getattr(getattr(app, "model", None), "setup", None) or {}).get("detectors", {})
+    )
     assert detectors == sorted(demo.SETUP.get("detectors", {})), detectors
     return {"setup": setups[0].get("address"), "detectors": detectors}
 

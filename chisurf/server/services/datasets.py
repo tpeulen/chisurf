@@ -107,11 +107,19 @@ def _dataset_dto(
     exp = (
         ""
         if empty_group
-        else str(getattr(getattr(dataset, "experiment", None), "name", None) or getattr(dataset, "experiment", "") or "")
+        else str(
+            getattr(getattr(dataset, "experiment", None), "name", None)
+            or getattr(dataset, "experiment", "")
+            or ""
+        )
     )
     if not exp and members:
         for m in members:
-            m_exp = str(getattr(getattr(m, "experiment", None), "name", None) or getattr(m, "experiment", "") or "")
+            m_exp = str(
+                getattr(getattr(m, "experiment", None), "name", None)
+                or getattr(m, "experiment", "")
+                or ""
+            )
             if m_exp:
                 exp = m_exp
                 break
@@ -151,7 +159,11 @@ def _dataset_dto(
     if result_of:
         dto["result_of"] = result_of
     # What a tool said the dataset is ({"sample": "buffer"}, :func:`dataset_tag`).
-    tags = (getattr(dataset, "meta_data", None) or {}).get("tags") if hasattr(dataset, "meta_data") else None
+    tags = (
+        (getattr(dataset, "meta_data", None) or {}).get("tags")
+        if hasattr(dataset, "meta_data")
+        else None
+    )
     if isinstance(tags, dict) and tags:
         dto["tags"] = {str(k): v for k, v in tags.items()}
     if include_length:

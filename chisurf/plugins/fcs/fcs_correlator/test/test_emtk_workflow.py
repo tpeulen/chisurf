@@ -305,7 +305,11 @@ def test_lifetime_filters_presets_and_filter_calc(tmp_path, host):
     hub.draw(2)
     assert "load_filters" in corr.item_rects  # the Input section stands where the button was
     named = corr.filter_input
-    rows = [r for r in named.workspace_input_rows() if r.get("address") == str(tmp_path / "filters.json")]
+    rows = [
+        r
+        for r in named.workspace_input_rows()
+        if r.get("address") == str(tmp_path / "filters.json")
+    ]
     named.workspace_input_selected(rows[-1])
     held[:] = before
     hub.draw(2)

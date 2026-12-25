@@ -30,8 +30,16 @@ def cli():
 @click.option("--tau", default=100e-6, type=float, help="Kernel time constant (s)")
 @click.option("--file-type", default="SPC-130", help="tttrlib container name")
 @click.option("--pattern", default="bi4_bur", help="Glob pattern for burst data dirs")
-@click.option("--donor-channels", default="0,8", help="Routing channels of G|G (donor emission), comma separated")
-@click.option("--acceptor-channels", default="1,9", help="Routing channels of R|G (FRET acceptor), comma separated")
+@click.option(
+    "--donor-channels",
+    default="0,8",
+    help="Routing channels of G|G (donor emission), comma separated",
+)
+@click.option(
+    "--acceptor-channels",
+    default="1,9",
+    help="Routing channels of R|G (FRET acceptor), comma separated",
+)
 @click.option("--donor-mtr-start", default=0, type=int)
 @click.option("--donor-mtr-end", default=32768, type=int)
 @click.option("--acceptor-mtr-start", default=0, type=int)
@@ -41,8 +49,18 @@ def cli():
 @click.option("--micro-time-resolution-ps", type=float, default=None)
 @click.option("--alternation-period-ticks", type=float, default=0)
 @click.option("--alternation-offset-ticks", type=float, default=0)
-@click.option("--donor-phase", type=(float, float), multiple=True, help="Donor-excitation phase [start, end) in macro ticks.")
-@click.option("--acceptor-phase", type=(float, float), multiple=True, help="Acceptor-excitation phase [start, end) in macro ticks.")
+@click.option(
+    "--donor-phase",
+    type=(float, float),
+    multiple=True,
+    help="Donor-excitation phase [start, end) in macro ticks.",
+)
+@click.option(
+    "--acceptor-phase",
+    type=(float, float),
+    multiple=True,
+    help="Acceptor-excitation phase [start, end) in macro ticks.",
+)
 @click.option("--output", "-o", type=click.Path(), help="Output directory root")
 @click.option("--save-settings", is_flag=True, help="Save settings JSON alongside output")
 def compute(
@@ -85,8 +103,10 @@ def compute(
 
     af = pathlib.Path(analysis_folder)
     ctx = click.get_current_context()
+
     def explicit(name):
         return ctx.get_parameter_source(name) != ParameterSource.DEFAULT
+
     try:
         values = settings_from_setup(setup_from_run(af))
     except (ValueError, OSError) as exc:
@@ -96,21 +116,27 @@ def compute(
     if explicit("acceptor_channels"):
         values["acceptor_channels"] = acceptor_chs
         values["acceptor_excitation_channels"] = acceptor_chs
-    for role, start, end in (("donor", donor_mtr_start, donor_mtr_end),
-                             ("acceptor", acceptor_mtr_start, acceptor_mtr_end)):
+    for role, start, end in (
+        ("donor", donor_mtr_start, donor_mtr_end),
+        ("acceptor", acceptor_mtr_start, acceptor_mtr_end),
+    ):
         if explicit(f"{role}_mtr_start") or explicit(f"{role}_mtr_end"):
             values[f"{role}_micro_time_ranges"] = [(start, end)]
     if (acceptor_excitation_mtr_start is None) != (acceptor_excitation_mtr_end is None):
         raise click.ClickException("Both acceptor-excitation window endpoints are required")
     if acceptor_excitation_mtr_start is not None:
-        values["acceptor_excitation_micro_time_ranges"] = [(acceptor_excitation_mtr_start, acceptor_excitation_mtr_end)]
+        values["acceptor_excitation_micro_time_ranges"] = [
+            (acceptor_excitation_mtr_start, acceptor_excitation_mtr_end)
+        ]
     if micro_time_resolution_ps is not None:
         values["micro_time_resolution_ps"] = micro_time_resolution_ps
     if explicit("file_type"):
         values["file_type"] = file_type
     if explicit("donor_phase"):
-        values.update(donor_macro_phase_ranges=list(donor_phase),
-                      acceptor_macro_phase_ranges=list(donor_phase))
+        values.update(
+            donor_macro_phase_ranges=list(donor_phase),
+            acceptor_macro_phase_ranges=list(donor_phase),
+        )
     if explicit("acceptor_phase"):
         values["acceptor_excitation_macro_phase_ranges"] = list(acceptor_phase)
     if explicit("alternation_period_ticks"):
@@ -163,7 +189,9 @@ def compute(
         settings.acceptor_excitation_micro_time_ranges,
     )
     detectors = stream_detectors(streams)
-    for line in window_warnings(tttrs, gates_record(detectors, settings.micro_time_resolution_ps), detectors):
+    for line in window_warnings(
+        tttrs, gates_record(detectors, settings.micro_time_resolution_ps), detectors
+    ):
         click.echo(f"warning: {line}", err=True)
 
     column = column_for_variant(variant)
@@ -171,7 +199,12 @@ def compute(
     click.echo(f"Valid bursts: {valid} / {row_count(df_v)} total")
 
     out_root = pathlib.Path(output) if output else af
-    written = write_2cde_container(df_v, variant, parameters=__import__("dataclasses").asdict(settings), analysis_folder=out_root)
+    written = write_2cde_container(
+        df_v,
+        variant,
+        parameters=__import__("dataclasses").asdict(settings),
+        analysis_folder=out_root,
+    )
     click.echo(f"Wrote {column} into {len(written)} measurement container(s)")
 
     if save_settings:

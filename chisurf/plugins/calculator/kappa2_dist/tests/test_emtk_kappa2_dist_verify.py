@@ -156,9 +156,12 @@ def assert_same(native, expected, what):
         if isinstance(native[key], (str, bool)):
             assert native[key] == expected[key], (what, key)
         else:
-            assert native[key] == pytest.approx(
-                expected[key], rel=1e-9, abs=1e-12, nan_ok=True
-            ), (what, key, native[key], expected[key])
+            assert native[key] == pytest.approx(expected[key], rel=1e-9, abs=1e-12, nan_ok=True), (
+                what,
+                key,
+                native[key],
+                expected[key],
+            )
 
 
 def test_every_edit_lands_in_the_model_and_equals_the_engine_on_those_inputs(app):

@@ -137,8 +137,16 @@ the report.
 
 ```python
 from chisurf.core.fluorescence.decay_fit_model import fit_lifetime_model
-r = fit_lifetime_model(decay, bin_width=dt_ns, irf=irf, n_components=2,
-                       fit_background=True, fit_scatter=True, stop_bin=stop)
+
+r = fit_lifetime_model(
+    decay,
+    bin_width=dt_ns,
+    irf=irf,
+    n_components=2,
+    fit_background=True,
+    fit_scatter=True,
+    stop_bin=stop,
+)
 r["lifetimes"], r["amplitudes"], r["chi2_reduced"], r["weighted_residuals"]
 ```
 

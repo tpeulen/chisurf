@@ -30,8 +30,10 @@ def test_the_formats_manifest_takes_dropped_legacy_folders():
     assert manifest.id == "formats"
     legacy = next(a for a in manifest.accepts if a.name == "legacy_folder")
     assert legacy.receive == "chisurf.plugins.core.formats.gui.app:receive_burst_folder"
-    assert {m.name for m in manifest.rpc_methods} >= {"formats.burst_folders.import_folder",
-                                                      "formats.burst_folders.describe"}
+    assert {m.name for m in manifest.rpc_methods} >= {
+        "formats.burst_folders.import_folder",
+        "formats.burst_folders.describe",
+    }
 
 
 def test_create_app_returns_imapp():

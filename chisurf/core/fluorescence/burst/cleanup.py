@@ -179,7 +179,9 @@ def cleanup_mask(
             fenced = np.log(v) if log else v
         upper = tukey_upper(fenced, selected, k)
         thresholds[entry["column"]] = float(np.exp(upper)) if log else upper
-        passes = np.isfinite(fenced) & (fenced <= upper) if np.isfinite(upper) else np.ones_like(keep)
+        passes = (
+            np.isfinite(fenced) & (fenced <= upper) if np.isfinite(upper) else np.ones_like(keep)
+        )
         removed[entry["column"]] = int((selected & ~passes).sum())
         keep &= passes
     if use_sva and "sva_static" in values:
@@ -220,17 +222,24 @@ def _two_cde(run: str, setup: Mapping, table: Mapping, tau: float) -> dict[str, 
         if column in out:
             continue
         kw = dict(
-            donor_channels=gg["chs"], donor_micro_time_ranges=inclusive(gg),
-            acceptor_channels=rg["chs"], acceptor_micro_time_ranges=inclusive(rg),
-            tau=tau, kernel="laplace", variant=variant,
+            donor_channels=gg["chs"],
+            donor_micro_time_ranges=inclusive(gg),
+            acceptor_channels=rg["chs"],
+            acceptor_micro_time_ranges=inclusive(rg),
+            tau=tau,
+            kernel="laplace",
+            variant=variant,
         )
         if variant == "alex":
-            kw.update(acceptor_excitation_channels=rr["chs"],
-                      acceptor_excitation_micro_time_ranges=inclusive(rr))
+            kw.update(
+                acceptor_excitation_channels=rr["chs"],
+                acceptor_excitation_micro_time_ranges=inclusive(rr),
+            )
         result = compute_2cde(dict(frame), tttrs, **kw)
         out[column] = np.asarray(result[column], dtype=float)
-        write_2cde_container(result, variant, parameters={"tau": tau, "variant": variant},
-                             analysis_folder=str(run))
+        write_2cde_container(
+            result, variant, parameters={"tau": tau, "variant": variant}, analysis_folder=str(run)
+        )
     return out
 
 
@@ -317,10 +326,13 @@ def compute_cleanup(
         classes = variance.stored(table, "sva", "classes")
         if classes is None:  # the run has no SVA yet: computed (and stored) as the step would
             results, _notes = variance.analyse_run(
-                str(run), setup, {"sva": {"population": list(s_range), **dict(sva_options or {})}})
+                str(run), setup, {"sva": {"population": list(s_range), **dict(sva_options or {})}}
+            )
             if "sva" not in results:
-                raise ValueError("the SVA the cleanup cuts on cannot run on this setup: "
-                                 + str(variance.runnable("sva", setup or {})))
+                raise ValueError(
+                    "the SVA the cleanup cuts on cannot run on this setup: "
+                    + str(variance.runnable("sva", setup or {}))
+                )
             result = results["sva"][""]
             classes = result.classes
             values["sva_quantile"] = result.parameters["quantile"]

@@ -53,8 +53,8 @@ def launch_args() -> list[str] | None:
     orig = list(getattr(sys, "orig_argv", None) or [])
     if "-m" in orig:
         index = orig.index("-m")
-        if orig[index + 1:index + 2] == ["chisurf"]:
-            return orig[index + 2:]
+        if orig[index + 1 : index + 2] == ["chisurf"]:
+            return orig[index + 2 :]
         return None
     name = os.path.basename(sys.argv[0] if sys.argv else "").lower()
     if name in ("chisurf", "chisurf.exe", "chisurf-script.pyw", "chisurf-script.py"):
@@ -96,8 +96,11 @@ def show(art: str | None = None) -> bool:
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         _process = subprocess.Popen(
             [sys.executable, "-S", "-I", os.path.abspath(__file__), art],
-            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-            close_fds=True, creationflags=flags,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            close_fds=True,
+            creationflags=flags,
         )
     except Exception:  # noqa: BLE001 - no fast splash; the launch goes on
         _process = None
@@ -210,53 +213,101 @@ class _Cocoa:
         # A method returning a struct too big for registers (an NSRect) goes through
         # objc_msgSend_stret on x86_64; arm64 has only objc_msgSend.
         stret = getattr(objc, "objc_msgSend_stret", None) if ct.sizeof(ct.c_void_p) == 8 else None
-        self.stret_address = (ct.cast(stret, ct.c_void_p).value
-                              if stret is not None and _machine() == "x86_64" else self.send_address)
+        self.stret_address = (
+            ct.cast(stret, ct.c_void_p).value
+            if stret is not None and _machine() == "x86_64"
+            else self.send_address
+        )
         self._functions: dict = {}
 
         class Rect(ct.Structure):
-            _fields_ = [("x", ct.c_double), ("y", ct.c_double), ("w", ct.c_double), ("h", ct.c_double)]
+            _fields_ = [
+                ("x", ct.c_double),
+                ("y", ct.c_double),
+                ("w", ct.c_double),
+                ("h", ct.c_double),
+            ]
 
         self.Rect = Rect
         self.app = self.msg(self.cls("NSApplication"), "sharedApplication")
         self.msg(self.app, "setActivationPolicy:", 1, argtypes=(ct.c_long,))  # no Dock icon
-        image = self.msg(self.msg(self.cls("NSImage"), "alloc"), "initWithContentsOfFile:",
-                         self.string(art), argtypes=(ct.c_void_p,))
+        image = self.msg(
+            self.msg(self.cls("NSImage"), "alloc"),
+            "initWithContentsOfFile:",
+            self.string(art),
+            argtypes=(ct.c_void_p,),
+        )
         width, height = ART_SIZE
         self.height = float(height)
         screen = self.msg(self.cls("NSScreen"), "mainScreen")
         area = self.msg(screen, "visibleFrame", restype=Rect)
-        frame = Rect(round(area.x + (area.w - width) / 2), round(area.y + (area.h - height) / 2),
-                     width, height)
-        window = self.msg(self.msg(self.cls("NSWindow"), "alloc"),
-                          "initWithContentRect:styleMask:backing:defer:", frame, 0, 2, False,
-                          argtypes=(Rect, ct.c_ulong, ct.c_ulong, ct.c_bool))
+        frame = Rect(
+            round(area.x + (area.w - width) / 2),
+            round(area.y + (area.h - height) / 2),
+            width,
+            height,
+        )
+        window = self.msg(
+            self.msg(self.cls("NSWindow"), "alloc"),
+            "initWithContentRect:styleMask:backing:defer:",
+            frame,
+            0,
+            2,
+            False,
+            argtypes=(Rect, ct.c_ulong, ct.c_ulong, ct.c_bool),
+        )
         self.msg(window, "setOpaque:", False, argtypes=(ct.c_bool,))
         self.msg(window, "setHasShadow:", False, argtypes=(ct.c_bool,))
-        self.msg(window, "setBackgroundColor:", self.msg(self.cls("NSColor"), "clearColor"),
-                 argtypes=(ct.c_void_p,))
+        self.msg(
+            window,
+            "setBackgroundColor:",
+            self.msg(self.cls("NSColor"), "clearColor"),
+            argtypes=(ct.c_void_p,),
+        )
         self.msg(window, "setLevel:", 3, argtypes=(ct.c_long,))  # floating
         self.msg(window, "setIgnoresMouseEvents:", True, argtypes=(ct.c_bool,))
         content = self.msg(window, "contentView")
-        view = self.msg(self.msg(self.cls("NSImageView"), "alloc"), "initWithFrame:",
-                        Rect(0, 0, width, height), argtypes=(Rect,))
+        view = self.msg(
+            self.msg(self.cls("NSImageView"), "alloc"),
+            "initWithFrame:",
+            Rect(0, 0, width, height),
+            argtypes=(Rect,),
+        )
         self.msg(view, "setImageScaling:", 1, argtypes=(ct.c_ulong,))  # to the view's size
         self.msg(view, "setImage:", image, argtypes=(ct.c_void_p,))
         self.msg(content, "addSubview:", view, argtypes=(ct.c_void_p,))
         bx, by, bw, bh = BAR
-        track = self.msg(self.msg(self.cls("NSBox"), "alloc"), "initWithFrame:",
-                         Rect(bx, height - by - bh, bw, bh), argtypes=(Rect,))
+        track = self.msg(
+            self.msg(self.cls("NSBox"), "alloc"),
+            "initWithFrame:",
+            Rect(bx, height - by - bh, bw, bh),
+            argtypes=(Rect,),
+        )
         self.msg(track, "setBoxType:", 4, argtypes=(ct.c_ulong,))  # custom: a plain fill
         self.msg(track, "setTitlePosition:", 0, argtypes=(ct.c_ulong,))  # no title
         self.msg(track, "setBorderWidth:", 0.0, argtypes=(ct.c_double,))
-        self.msg(track, "setFillColor:", self.msg(self.cls("NSColor"), "colorWithWhite:alpha:", 1.0,
-                                                  BAR_TRACK_ALPHA, argtypes=(ct.c_double, ct.c_double)),
-                 argtypes=(ct.c_void_p,))
+        self.msg(
+            track,
+            "setFillColor:",
+            self.msg(
+                self.cls("NSColor"),
+                "colorWithWhite:alpha:",
+                1.0,
+                BAR_TRACK_ALPHA,
+                argtypes=(ct.c_double, ct.c_double),
+            ),
+            argtypes=(ct.c_void_p,),
+        )
         self.msg(content, "addSubview:", track, argtypes=(ct.c_void_p,))
         self.content, self.window = content, window
         self.fields: dict = {}
-        self.colour = self.msg(self.cls("NSColor"), "colorWithSRGBRed:green:blue:alpha:",
-                               *(c / 255.0 for c in TEXT), 1.0, argtypes=(ct.c_double,) * 4)
+        self.colour = self.msg(
+            self.cls("NSColor"),
+            "colorWithSRGBRed:green:blue:alpha:",
+            *(c / 255.0 for c in TEXT),
+            1.0,
+            argtypes=(ct.c_double,) * 4,
+        )
         self.mode = self.string("kCFRunLoopDefaultMode")
 
     # objc plumbing
@@ -275,8 +326,12 @@ class _Cocoa:
         return function(receiver, self.objc.sel_registerName(selector.encode()), *args)
 
     def string(self, text: str):
-        return self.msg(self.cls("NSString"), "stringWithUTF8String:", text.encode("utf-8"),
-                        argtypes=(self.ct.c_char_p,))
+        return self.msg(
+            self.cls("NSString"),
+            "stringWithUTF8String:",
+            text.encode("utf-8"),
+            argtypes=(self.ct.c_char_p,),
+        )
 
     # the splash
     def label(self, key, x, y_top, width, size, text, bold, centred) -> None:
@@ -285,15 +340,31 @@ class _Cocoa:
         if field is None:
             tall = size * 1.4
             frame = self.Rect(x, self.height - y_top - (ROW + tall) / 2, width, tall)
-            field = self.msg(self.msg(self.cls("NSTextField"), "alloc"), "initWithFrame:", frame,
-                             argtypes=(self.Rect,))
-            for selector in ("setBezeled:", "setDrawsBackground:", "setEditable:", "setSelectable:"):
+            field = self.msg(
+                self.msg(self.cls("NSTextField"), "alloc"),
+                "initWithFrame:",
+                frame,
+                argtypes=(self.Rect,),
+            )
+            for selector in (
+                "setBezeled:",
+                "setDrawsBackground:",
+                "setEditable:",
+                "setSelectable:",
+            ):
                 self.msg(field, selector, False, argtypes=(ct.c_bool,))
-            font = self.msg(self.cls("NSFont"), "monospacedSystemFontOfSize:weight:", size,
-                            0.1 if bold else -0.1, argtypes=(ct.c_double, ct.c_double))
+            font = self.msg(
+                self.cls("NSFont"),
+                "monospacedSystemFontOfSize:weight:",
+                size,
+                0.1 if bold else -0.1,
+                argtypes=(ct.c_double, ct.c_double),
+            )
             self.msg(field, "setFont:", font, argtypes=(ct.c_void_p,))
             self.msg(field, "setTextColor:", self.colour, argtypes=(ct.c_void_p,))
-            self.msg(field, "setAlignment:", 1 if centred else 0, argtypes=(ct.c_long,))  # 1: centre
+            self.msg(
+                field, "setAlignment:", 1 if centred else 0, argtypes=(ct.c_long,)
+            )  # 1: centre
             self.msg(self.content, "addSubview:", field, argtypes=(ct.c_void_p,))
             self.fields[key] = field
         self.msg(field, "setStringValue:", self.string(text), argtypes=(ct.c_void_p,))
@@ -304,12 +375,19 @@ class _Cocoa:
 
     def pump(self, seconds: float) -> None:
         ct = self.ct
-        until = self.msg(self.cls("NSDate"), "dateWithTimeIntervalSinceNow:", seconds,
-                         argtypes=(ct.c_double,))
+        until = self.msg(
+            self.cls("NSDate"), "dateWithTimeIntervalSinceNow:", seconds, argtypes=(ct.c_double,)
+        )
         while True:
-            event = self.msg(self.app, "nextEventMatchingMask:untilDate:inMode:dequeue:",
-                             ct.c_ulonglong(0xFFFFFFFFFFFFFFFF), until, self.mode, True,
-                             argtypes=(ct.c_ulonglong, ct.c_void_p, ct.c_void_p, ct.c_bool))
+            event = self.msg(
+                self.app,
+                "nextEventMatchingMask:untilDate:inMode:dequeue:",
+                ct.c_ulonglong(0xFFFFFFFFFFFFFFFF),
+                until,
+                self.mode,
+                True,
+                argtypes=(ct.c_ulonglong, ct.c_void_p, ct.c_void_p, ct.c_bool),
+            )
             if not event:
                 return
             self.msg(self.app, "sendEvent:", event, argtypes=(ct.c_void_p,))
@@ -330,8 +408,9 @@ class _Tk:
         width, height = ART_SIZE
         background = "#202020"
         root.configure(bg=background)
-        self.canvas = tkinter.Canvas(root, width=width, height=height, bg=background,
-                                     highlightthickness=0, bd=0)
+        self.canvas = tkinter.Canvas(
+            root, width=width, height=height, bg=background, highlightthickness=0, bd=0
+        )
         self.canvas.pack()
         image = tkinter.PhotoImage(file=art)
         if image.width() >= 2 * width:
@@ -351,8 +430,14 @@ class _Tk:
         if item is None:
             font = ("Courier", -round(size * 1.33), "bold" if bold else "normal")
             anchor = "n" if centred else "nw"
-            item = self.canvas.create_text(x + width / 2 if centred else x, y_top, text=text,
-                                           anchor=anchor, fill="#%02x%02x%02x" % TEXT, font=font)
+            item = self.canvas.create_text(
+                x + width / 2 if centred else x,
+                y_top,
+                text=text,
+                anchor=anchor,
+                fill="#%02x%02x%02x" % TEXT,
+                font=font,
+            )
             self.items[key] = item
         else:
             self.canvas.itemconfigure(item, text=text)
@@ -441,8 +526,12 @@ def run(art: str) -> None:
                 values[kind] = text
                 changed = True
             elif kind == "stage":
-                window.label(*[lab for lab in _labels(_lines()) if lab[0] == "stage"][0][:5],
-                             text, True, True)
+                window.label(
+                    *[lab for lab in _labels(_lines()) if lab[0] == "stage"][0][:5],
+                    text,
+                    True,
+                    True,
+                )
         if changed:
             for label in _labels(_lines(**values)):
                 if label[0] in ("version", "license"):

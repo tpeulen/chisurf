@@ -113,12 +113,20 @@ def assert_line(a, expected):
 
 
 def test_one_gaussian_component_and_a_linear_sweep_by_default(model):
-    assert (model.minimum, model.maximum, model.n_points, model.log_scale) == (0.0, 100.0, 100, False)
+    assert (model.minimum, model.maximum, model.n_points, model.log_scale) == (
+        0.0,
+        100.0,
+        100,
+        False,
+    )
     assert model.weight == 1.0
     assert [c["model_name"] for c in model.components] == ["FRET: FD (Gaussian)"]
-    assert {"FRET: FD (Gaussian)", "FRET: FD (Worm-like chain)", "FRET: FD (Discrete)", "Lifetime"} <= set(
-        model.model_labels()
-    )
+    assert {
+        "FRET: FD (Gaussian)",
+        "FRET: FD (Worm-like chain)",
+        "FRET: FD (Discrete)",
+        "Lifetime",
+    } <= set(model.model_labels())
 
 
 def test_components_are_numbered_and_the_last_one_cannot_be_removed(model):
@@ -161,7 +169,9 @@ def test_sweep_targets_are_the_component_parameters_and_the_fractions(model, two
         assert any(label.startswith(prefix) for label in labels)
     fractions = [label for label in labels if label.startswith("fraction")]
     assert fractions == (
-        ["fraction · C0 [FRET: FD (Gaussian)]", "fraction · C1 [FRET: FD (Gaussian)]"] if two else []
+        ["fraction · C0 [FRET: FD (Gaussian)]", "fraction · C1 [FRET: FD (Gaussian)]"]
+        if two
+        else []
     )
 
 
@@ -184,7 +194,13 @@ def test_the_static_line_follows_the_gaussian_distance_formula(model):
 
 
 def test_a_log_sweep_and_a_user_tau_d0_follow_the_formula(model):
-    model.minimum, model.maximum, model.log_scale, model.tau_d0, model.n_points = 20.0, 120.0, True, 3.5, 40
+    model.minimum, model.maximum, model.log_scale, model.tau_d0, model.n_points = (
+        20.0,
+        120.0,
+        True,
+        3.5,
+        40,
+    )
     line = model.add_line()
     a = line_arrays(line["result"])
     np.testing.assert_allclose(a["parameter_values"], np.geomspace(20.0, 120.0, 40))
@@ -300,7 +316,10 @@ def test_the_csv_holds_every_point_of_every_line(model, tmp_path):
     path = tmp_path / "mine.csv"
     model.write_csv(path)
     text = path.read_text().splitlines()
-    assert text[:2] == ["# 2 FRET line(s)", "# line,sweep,log,components,parameter,tau_F_ns,tau_X_ns,E_FRET"]
+    assert text[:2] == [
+        "# 2 FRET line(s)",
+        "# line,sweep,log,components,parameter,tau_F_ns,tau_X_ns,E_FRET",
+    ]
     rows = [row.split(",") for row in text[2:]]
     assert len(rows) == 200
     for i, line in enumerate(model.lines):

@@ -180,8 +180,12 @@ def test_calculators_float_initially_and_remain_dockable():
     from chisurf.emtk.plugins import manifests
 
     catalog = {key: manifests()[key] for key in ("f_test", "fcs_calculator")}
-    shell = EmtkShellApp(catalog, loader=lambda name: ImApp(lambda: im.text_unformatted(name)),
-                         console_history=False, console_session_file=False)
+    shell = EmtkShellApp(
+        catalog,
+        loader=lambda name: ImApp(lambda: im.text_unformatted(name)),
+        console_history=False,
+        console_session_file=False,
+    )
     driver = Driver(shell, (1200, 800))
     try:
         driver.frame(2)

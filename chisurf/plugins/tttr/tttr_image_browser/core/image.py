@@ -540,8 +540,9 @@ def load_image(
             file_path, channels_map, reading_routine, mosaic, labels, cols, rows, tile_w, tile_h
         )
 
-    line = windows_message(remembered_gate_check(file_path, setup_settings, tttr_obj,
-                                                 reading_routine))
+    line = windows_message(
+        remembered_gate_check(file_path, setup_settings, tttr_obj, reading_routine)
+    )
     return {
         "path": str(file_path),
         "mosaic": mosaic.tolist(),
@@ -572,15 +573,23 @@ def save_tiff_stacks(
             tttr_obj = open_tttr(p, reading_routine)
             channels_map = setup_channel_map(setup_in_data(setup_settings, tttr_obj))
             if not channels_map:
-                channels_map = {"Image": [{"window_range": (None, None), "detector_chs": [],
-                                            "micro_time_range": (None, None)}]}
+                channels_map = {
+                    "Image": [
+                        {
+                            "window_range": (None, None),
+                            "detector_chs": [],
+                            "micro_time_range": (None, None),
+                        }
+                    ]
+                }
             channels_map = group_channels_by_detector(channels_map)
             for combo_name, entries in channels_map.items():
                 stack = get_combo_stack(tttr_obj, p, entries, reading_routine)
                 if stack is None:
                     continue
                 safe_name = "".join(
-                    ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in str(combo_name).replace("|", "-")  # a detector G|G names the file G-G
+                    ch if ch.isalnum() or ch in ("-", "_") else "_"
+                    for ch in str(combo_name).replace("|", "-")  # a detector G|G names the file G-G
                 )
                 dest = out / f"{p.stem}_{safe_name}.tiff"
                 try:

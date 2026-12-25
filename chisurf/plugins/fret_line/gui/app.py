@@ -254,7 +254,6 @@ class FRETLineApp(ImApp):
             self.file_window.title = tr("Save FRET lines")
             self.file_window.show()
 
-
     def _draw_file_dialog(self, box: Any) -> None:
         if self.file_dialog is None:
             return

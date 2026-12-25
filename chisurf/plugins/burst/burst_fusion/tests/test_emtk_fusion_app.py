@@ -59,8 +59,17 @@ def _check_summary(model):
     """
     rows = {r["quantity"]: r for r in model.summary_rows()}
     assert list(rows) == [
-        "Bursts", "PR mean", "PR width (std)", "Photons (mean)", "Photons (med)", "Duration (ms)",
-        "Rate (kHz)", "Fused groups", "Largest fused", "Bursts fused", "Window, ms",
+        "Bursts",
+        "PR mean",
+        "PR width (std)",
+        "Photons (mean)",
+        "Photons (med)",
+        "Duration (ms)",
+        "Rate (kHz)",
+        "Fused groups",
+        "Largest fused",
+        "Bursts fused",
+        "Window, ms",
     ]
     stats = model.analysis.statistics
     assert rows["Bursts"]["before"] == str(stats["n_bursts_before"])

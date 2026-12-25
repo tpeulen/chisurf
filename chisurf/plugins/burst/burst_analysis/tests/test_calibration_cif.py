@@ -10,9 +10,11 @@ from chisurf.plugins.burst.burst_analysis.calibration_cif import (
 
 def _categories():
     return detector_calibration_categories(
-        {"calibrated_at": "2026-11-16T12:00:00+00:00",
-         "colours": {"G": {"g_factor": {"G|G": {"g": 1.436}}}}},
-        {"setup_name": "Detector setup", "detectors": {"G|G": {"l1": .03, "l2": .04}}},
+        {
+            "calibrated_at": "2026-11-16T12:00:00+00:00",
+            "colours": {"G": {"g_factor": {"G|G": {"g": 1.436}}}},
+        },
+        {"setup_name": "Detector setup", "detectors": {"G|G": {"l1": 0.03, "l2": 0.04}}},
     )
 
 
@@ -44,7 +46,9 @@ def test_report_rebuild_preserves_original_calibration_snapshot():
     from chisurf.plugins.burst.burst_analysis.calibration_report import build_report
 
     original = _categories()
-    report = build_report(original, {}, {"setup_name": "Edited later", "detectors": {"G|G": {"l1": .8}}})
+    report = build_report(
+        original, {}, {"setup_name": "Edited later", "detectors": {"G|G": {"l1": 0.8}}}
+    )
     assert report["mmfdb_setup_calibration"] == original["mmfdb_setup_calibration"]
     assert report["mmfdb_setup"] == original["mmfdb_setup"]
 

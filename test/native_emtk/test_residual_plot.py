@@ -128,7 +128,7 @@ def test_strip_range_is_symmetric_and_x_tick_labels_only_under_the_data(monkeypa
     monkeypatch.setattr(implot, "setup_axis_limits", record_limits)
     monkeypatch.setattr(implot, "setup_axes", record_axes)
     _frames(_draw_pair(plot, x, y, wres, seen), frames=1)
-    (axis, lo, hi, cond), = [entry for entry in limits if entry[0] == implot.AXIS_Y1]
+    ((axis, lo, hi, cond),) = [entry for entry in limits if entry[0] == implot.AXIS_Y1]
     assert lo == pytest.approx(-hi) and hi >= 9.0, (lo, hi)
     assert cond == implot.COND_ALWAYS, "the strip never auto-fits to one side"
     (strip_label, strip_flags), (data_label, data_flags) = axes
@@ -212,5 +212,5 @@ def test_the_strip_names_itself_in_its_corner_clear_of_the_tick_labels():
             _draw_pair(plot, x, y, wres, seen)()
             emtk.end()
     sx, sy, sw, sh = plot.rects["wres"]
-    (lx, ly, lw, lh), = [t[:4] for t in rec.texts if t[5] == "w.res."]
+    ((lx, ly, lw, lh),) = [t[:4] for t in rec.texts if t[5] == "w.res."]
     assert sx <= lx and lx + lw <= sx + sw and sy <= ly and ly + lh <= sy + sh

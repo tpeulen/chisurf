@@ -117,10 +117,14 @@ def test_trace_rinf_and_files_follow_the_formula(files, tmp_path, index):
     out.parent.mkdir()
     model.save(out)
     trace = np.loadtxt(out.parent / "r_anisotropy.txt", skiprows=1)
-    assert (out.parent / "r_anisotropy.txt").read_text().splitlines()[0] == "channel\tr(t)\tr(t)-r_inf"
+    assert (out.parent / "r_anisotropy.txt").read_text().splitlines()[
+        0
+    ] == "channel\tr(t)\tr(t)-r_inf"
     np.testing.assert_array_equal(trace[:, 0], np.arange(256.0))
     np.testing.assert_allclose(trace[:, 1], model.r_t, rtol=1e-9, equal_nan=True)
-    np.testing.assert_allclose(trace[:, 2], model.r_t - model.r_infty, rtol=1e-9, atol=1e-12, equal_nan=True)
+    np.testing.assert_allclose(
+        trace[:, 2], model.r_t - model.r_infty, rtol=1e-9, atol=1e-12, equal_nan=True
+    )
     (row,) = csv.DictReader((out.parent / "r_rinf.csv").open())
     assert row["filename"] == "a.dat" and float(row["r_inf"]) == model.r_infty
     assert [float(row[k]) for k in ("region_min", "region_max", "bg_vv", "bg_vh", "g_factor")] == [
@@ -176,7 +180,10 @@ def test_batch_rows_follow_the_formula(files, index):
         assert list(row[2:7]) == [150.0, 255.0, *settings["bg"], settings["g"]]
         assert row[7] == ""
     if index == 0:  # the planted residual anisotropies
-        assert (rows[0][1], rows[1][1]) == (pytest.approx(0.05, abs=0.01), pytest.approx(0.08, abs=0.01))
+        assert (rows[0][1], rows[1][1]) == (
+            pytest.approx(0.05, abs=0.01),
+            pytest.approx(0.08, abs=0.01),
+        )
 
 
 # 4. the batch uses the settings the window was opened with, not later edits

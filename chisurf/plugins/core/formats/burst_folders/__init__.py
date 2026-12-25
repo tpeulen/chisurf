@@ -127,7 +127,10 @@ def _mti_entry(stem: str, mti: dict[str, float]) -> str | None:
 
 
 def create_auto_resolver(
-    folder: str | Path, old_prefix: str = "", new_prefix: str = "", search_depth: int = 3,
+    folder: str | Path,
+    old_prefix: str = "",
+    new_prefix: str = "",
+    search_depth: int = 3,
     search_dirs: list[str] | tuple[str, ...] = (),
 ) -> Callable[[str, dict[str, float]], Path | None]:
     """The measurement file of a stem, by what the folder says first: the path the ``.mti``

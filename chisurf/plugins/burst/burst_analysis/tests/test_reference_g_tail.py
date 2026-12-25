@@ -71,8 +71,9 @@ def test_a_sparse_reference_keeps_its_background_before_the_peak_and_reports_its
         peak = int(np.argmax(a))
         assert background is None or background[1] < peak - 1.0 / DT
         assert region[1] - region[0] > 10
-        g = calculate_g_factor_core(a, b, region, use_bg=background is not None,
-                                    bg_region_bounds=background)["g_factor"]
+        g = calculate_g_factor_core(
+            a, b, region, use_bg=background is not None, bg_region_bounds=background
+        )["g_factor"]
         values.append(g if g is not None else np.nan)
         errors.append(samples._g_poisson_error(a, b, region, background))
     assert abs(np.nanmedian(values) - G) < 0.15, np.nanmedian(values)

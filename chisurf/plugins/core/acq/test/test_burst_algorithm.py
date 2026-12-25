@@ -1,4 +1,5 @@
 """The live burst search is chosen: max-tree by default, the sliding window an option."""
+
 import json
 from pathlib import Path
 
@@ -26,8 +27,12 @@ def photons(seconds=10.0, seed=1):
     centres = rng.uniform(0.1, seconds - 0.1, int(4 * seconds))
     t += [rng.normal(c, 4e-4, rng.integers(60, 150)) for c in centres]
     macro = np.sort(np.concatenate(t) / DT).astype(np.uint64)
-    return macro, rng.integers(0, 500, len(macro)).astype(np.uint16), \
-        rng.choice([0, 1, 2, 3], len(macro)).astype(np.int32), centres
+    return (
+        macro,
+        rng.integers(0, 500, len(macro)).astype(np.uint16),
+        rng.choice([0, 1, 2, 3], len(macro)).astype(np.int32),
+        centres,
+    )
 
 
 @live
@@ -51,8 +56,9 @@ def test_the_lifetime_analyzer_takes_the_same_bursts():
     setup, burst = default_setup("pie", 500), BurstParameters(algorithm="maxtree")
     a = Experiment(setup, "pie", burst).analyzer(DT, RES, 500)
     det = list(setup["detectors"])
-    b = lifetime_analyzer(setup, "pie", burst, macro_clock_s=DT, micro_res_s=RES,
-                          donor=det[0], acceptor=det[1])
+    b = lifetime_analyzer(
+        setup, "pie", burst, macro_clock_s=DT, micro_res_s=RES, donor=det[0], acceptor=det[1]
+    )
     for x in (a, b):
         x.push_np(macro, micro, ch)
         x.flush()
@@ -103,12 +109,17 @@ def test_settings_files_keep_the_choice_and_old_ones_do_not_change_it():
 
 def test_provenance_names_the_search():
     assert BurstParameters(30, 10, 1e-3).record() == {
-        "min_photons": 30, "window_photons": 10, "window_time_s": 1e-3}
+        "min_photons": 30,
+        "window_photons": 10,
+        "window_time_s": 1e-3,
+    }
     r = BurstParameters(30, algorithm="maxtree").record()
     assert r["min_significance"] == 6.0 and r["block_s"] == 0.5 and "window_photons" not in r
 
 
 def test_labels_match_the_registry():
     assert set(BURST_ALGORITHMS) <= set(tttrlib.TTTR.burst_search_algorithms())
-    spec = json.loads((Path(settings_file.__file__).parents[1] / "gui/record.view.json").read_text("utf-8"))
+    spec = json.loads(
+        (Path(settings_file.__file__).parents[1] / "gui/record.view.json").read_text("utf-8")
+    )
     assert "burst_algorithm" in json.dumps(spec)

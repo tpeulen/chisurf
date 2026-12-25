@@ -156,7 +156,9 @@ class ImagingToolsApp(ImApp):
         self.error = ""
         self.child_box = (220.0, 80.0, 700.0, 550.0)
         #: The tools list: resized by its edge, folded to its icons when narrow.
-        self.rail = SideRail("imaging_rail", lambda total: min(LIST_MAX_W, max(215.0, total * 0.24)))
+        self.rail = SideRail(
+            "imaging_rail", lambda total: min(LIST_MAX_W, max(215.0, total * 0.24))
+        )
         self.item_rects: dict[str, tuple] = {}
         self._painter = None
         self._builder = BackgroundBuild(wake=self.request_frame)
@@ -672,7 +674,9 @@ class ImagingToolsApp(ImApp):
         opened = im.begin(label("Imaging Tools"), flags=im.WindowFlags.NO_RESIZE)
         if opened and self.rail.folded:
             for entry in self.entries:
-                if self.rail.item(label(entry.label), self.selected == entry.id, entry.id, entry.icon):
+                if self.rail.item(
+                    label(entry.label), self.selected == entry.id, entry.id, entry.icon
+                ):
                     self.goto_role(entry.id)
                 self.item_rects["entry:" + entry.id] = im.get_item_rect()
         elif opened:

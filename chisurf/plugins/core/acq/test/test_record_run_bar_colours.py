@@ -21,7 +21,7 @@ def _roles(monkeypatch):
         seen[label.split("##")[-1]] = role
         return small(label, role=role)
 
-    def spy_full(label, size=None, role=None):   # Start, Stop and Laser are full-size
+    def spy_full(label, size=None, role=None):  # Start, Stop and Laser are full-size
         seen[label.split("##")[-1]] = role
         return full(label, size, role=role)
 
@@ -37,12 +37,13 @@ def test_the_run_bar_colours_start_pause_stop_and_the_laser(tmp_path, monkeypatc
     try:
         roles = _roles(monkeypatch)
         ui = Driver(app, (1500, 950))
-        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
-        model.laser_off()                                     # the example's laser may emit
+        ui.app.model.load_example()
+        ui.draw(2)  # Advanced/Test only (Simple has no button)
+        model.laser_off()  # the example's laser may emit
         ui.draw(2)
         assert roles["bar_start_pause"] == "success"
-        assert roles["bar_stop"] is None                     # disabled: no colour
-        assert roles["bar_laser_toggle"] is None              # not emitting: neutral
+        assert roles["bar_stop"] is None  # disabled: no colour
+        assert roles["bar_laser_toggle"] is None  # not emitting: neutral
         assert ra._status_colour(model) is None
         assert model.start(), model.status_detail
         ui.draw(3)

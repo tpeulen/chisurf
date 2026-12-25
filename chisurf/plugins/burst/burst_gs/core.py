@@ -162,7 +162,12 @@ def load_photons(
 
     folds = alternation_folds(tttrs, stream_defs, enabled=bool(fold_alternation))
     times, stream_idx, _micro, _channel, indices, rows = extract_burst_photons(
-        table, tttrs, stream_defs, min_photons=int(min_photons), with_meta=True, with_rows=True,
+        table,
+        tttrs,
+        stream_defs,
+        min_photons=int(min_photons),
+        with_meta=True,
+        with_rows=True,
         folds=folds,
     )
     if max_bursts and len(times) > int(max_bursts):
@@ -194,8 +199,9 @@ def load_photons(
         "n_bursts": len(bursts),
         "n_photons": bursts.n_photons,
         "macro_time_resolution": macro_time_resolution,
-        **fold_provenance(next((f for f in folds.values() if f is not None), None),
-                          bool(fold_alternation)),
+        **fold_provenance(
+            next((f for f in folds.values() if f is not None), None), bool(fold_alternation)
+        ),
         "stream_names": [s.name for s in stream_defs],
         "stream_definitions": [
             {

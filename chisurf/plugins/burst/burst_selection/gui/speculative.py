@@ -130,12 +130,22 @@ class SpeculativeSearch:
         return s.finished - s.started
 
     # -- what the window tells ------------------------------------------------------------------- #
-    def want(self, key: str, files, request: dict, *, now: float | None = None, delay_s: float | None = None) -> None:
+    def want(
+        self,
+        key: str,
+        files,
+        request: dict,
+        *,
+        now: float | None = None,
+        delay_s: float | None = None,
+    ) -> None:
         """Search *files* with *request* once *key* has been wanted for *delay_s* (default
         :attr:`delay_s`); nothing when that search is already running or done."""
         now = time.monotonic() if now is None else now
-        if self.current is not None and self.current.key == key and (
-            self.current.alive or self.current.finished is not None
+        if (
+            self.current is not None
+            and self.current.key == key
+            and (self.current.alive or self.current.finished is not None)
         ):
             self._wanted = None  # back to the settings already searched
             return
@@ -195,7 +205,9 @@ class SpeculativeSearch:
 
         def work() -> None:
             try:
-                result = self.client.analyze_files(list(files), progress_callback=progress, **request)
+                result = self.client.analyze_files(
+                    list(files), progress_callback=progress, **request
+                )
             except Exception as exc:  # noqa: BLE001 - the window says it; Next searches itself
                 if not search.dropped.is_set():
                     search.error = str(exc) or type(exc).__name__

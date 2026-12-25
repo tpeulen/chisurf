@@ -630,8 +630,10 @@ def build_manifest_schema() -> dict:
     top_props["settings_panel"] = {
         "type": ["object", "null"],
         "properties": {
-            **{k: {"type": "string"}
-               for k in ("key", "label", "description", "icon", "filename", "entry")},
+            **{
+                k: {"type": "string"}
+                for k in ("key", "label", "description", "icon", "filename", "entry")
+            },
             "order": {"type": "integer"},
         },
         "additionalProperties": False,
@@ -1070,7 +1072,9 @@ def _validate_accepts(data: dict[str, Any]) -> list[str]:
             errors.extend(validate(raw, f"{prefix}.from_workspace"))
             if isinstance(raw, dict) and isinstance(required, list):
                 provided = {str(raw.get("key") or "address"), "datasets", "setup"}
-                provided |= set((raw.get("defaults") or {}) if isinstance(raw.get("defaults"), dict) else ())
+                provided |= set(
+                    (raw.get("defaults") or {}) if isinstance(raw.get("defaults"), dict) else ()
+                )
                 missing = [k for k in required if k not in provided]
                 if missing:
                     errors.append(
@@ -1091,8 +1095,15 @@ def _parse_workspace_input(raw: Any) -> Any:
 
 def _validate_field_shapes(data: dict[str, Any]) -> list[str]:
     """Validate scalar and collection shapes consumed by ``from_dict``."""
-    nullable_fields = {"icon", "brand", "state_namespace", "state_schema", "dock_side",
-                       "default_float_size", "settings_panel"}
+    nullable_fields = {
+        "icon",
+        "brand",
+        "state_namespace",
+        "state_schema",
+        "dock_side",
+        "default_float_size",
+        "settings_panel",
+    }
     errors: list[str] = [
         f"field {key!r} must not be null"
         for key, value in data.items()
@@ -1113,8 +1124,10 @@ def _validate_field_shapes(data: dict[str, Any]) -> list[str]:
     brand = data.get("brand")
     if brand is not None and (
         not isinstance(brand, dict)
-        or any(k not in ("name", "logo", "icon", "app_id") or not isinstance(v, str)
-               for k, v in brand.items())
+        or any(
+            k not in ("name", "logo", "icon", "app_id") or not isinstance(v, str)
+            for k, v in brand.items()
+        )
     ):
         errors.append("field 'brand' must map name/logo/icon/app_id to strings")
     for key in ("authors", "categories", "operation_types"):
@@ -1127,7 +1140,8 @@ def _validate_field_shapes(data: dict[str, Any]) -> list[str]:
             errors.append(f"field {key!r} must be an array of objects")
     size = data.get("default_float_size")
     if size is not None and (
-        not isinstance(size, list) or len(size) != 2
+        not isinstance(size, list)
+        or len(size) != 2
         or any(isinstance(v, bool) or not isinstance(v, (int, float)) or v <= 0 for v in size)
     ):
         errors.append("field 'default_float_size' must be [width, height] or null")

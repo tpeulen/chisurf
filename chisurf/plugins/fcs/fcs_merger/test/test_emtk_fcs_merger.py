@@ -131,7 +131,9 @@ def test_rows_merge_and_file_follow_from_the_chunks(folder):
         used = [c for i, c in enumerate(chunks) if i != 2]
         ys = np.array([c["y"] for c in used])
         mean = app.model.mean_correlation
-        np.testing.assert_allclose(mean["x"], np.mean([c["x"] for c in used], axis=0)[1:], rtol=1e-12)
+        np.testing.assert_allclose(
+            mean["x"], np.mean([c["x"] for c in used], axis=0)[1:], rtol=1e-12
+        )
         np.testing.assert_allclose(mean["y"], ys.mean(axis=0)[1:], rtol=1e-12)
         np.testing.assert_allclose(mean["ey"], (ys.std(axis=0) / np.sqrt(5))[1:], rtol=1e-12)
         assert mean["duration"] == 50.0

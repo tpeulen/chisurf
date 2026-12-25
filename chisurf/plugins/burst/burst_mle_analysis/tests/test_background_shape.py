@@ -28,8 +28,9 @@ def _gauss(centre: float, width: float) -> np.ndarray:
 IRF = np.hstack([_gauss(40, 3.0), _gauss(41, 3.2)])
 
 
-def _outside(flat=(20.0, 30.0), scatter=5000.0, fluorescence=2e5,
-             components=((0.6, 1.0), (0.4, 4.0)), seed=4) -> np.ndarray:
+def _outside(
+    flat=(20.0, 30.0), scatter=5000.0, fluorescence=2e5, components=((0.6, 1.0), (0.4, 4.0)), seed=4
+) -> np.ndarray:
     """Photons outside the bursts: a flat floor in the gate, a scatter of the IRF's shape and the
     fluorescence of dim molecules (two lifetimes), Poisson."""
     rng = np.random.default_rng(seed)
@@ -37,7 +38,10 @@ def _outside(flat=(20.0, 30.0), scatter=5000.0, fluorescence=2e5,
     for k, level in enumerate(flat):
         irf = IRF[k * N : (k + 1) * N]
         decay = sum(
-            a * np.fft.irfft(np.fft.rfft(irf) * np.fft.rfft(polarised_kernels(N, DT, tau, None)[0]), N)
+            a
+            * np.fft.irfft(
+                np.fft.rfft(irf) * np.fft.rfft(polarised_kernels(N, DT, tau, None)[0]), N
+            )
             for a, tau in components
         )
         mean = np.zeros(N)
@@ -51,8 +55,9 @@ def _outside(flat=(20.0, 30.0), scatter=5000.0, fluorescence=2e5,
 @pytest.mark.parametrize("scatter", [0.0, 5000.0, 30000.0])
 @pytest.mark.parametrize("components", [((0.6, 1.0), (0.4, 4.0)), ((0.3, 0.3), (0.7, 3.0))])
 def test_the_flat_and_scatter_mix_is_recovered(scatter, components):
-    pattern, parts = engine.flat_scatter_background(_outside(scatter=scatter, components=components),
-                                                    IRF, DT, GATE)
+    pattern, parts = engine.flat_scatter_background(
+        _outside(scatter=scatter, components=components), IRF, DT, GATE
+    )
     assert parts["flat"] == pytest.approx((20.0, 30.0), rel=0.1)
     for found in parts["scatter"]:
         assert found == pytest.approx(scatter, rel=0.2, abs=300.0)
@@ -101,14 +106,14 @@ def test_without_a_strict_selection_the_background_is_a_flat_plus_scatter_model(
 def test_extending_fit_window_extends_model_background_floor_and_invalidates_cache():
     s = _session(scatter=5000.0)
     original = s.background_of("G|G")
-    assert original[GATE[1]:350].sum() == 0
+    assert original[GATE[1] : 350].sum() == 0
     st = s.settings_of("G|G")
     st.micro_time_start, st.micro_time_stop = 25, 350
     extended = s.background_of("G|G")
     assert extended is not original
     for offset in (0, N):
-        assert np.all(extended[offset + GATE[1]:offset + 350] > 0)
-        assert extended[offset + 350:offset + N].sum() == 0
+        assert np.all(extended[offset + GATE[1] : offset + 350] > 0)
+        assert extended[offset + 350 : offset + N].sum() == 0
     st.micro_time_start, st.micro_time_stop = -1, -1
     np.testing.assert_allclose(s.background_of("G|G"), original)
 
@@ -116,11 +121,17 @@ def test_extending_fit_window_extends_model_background_floor_and_invalidates_cac
 def test_explicit_lifetime_window_can_extend_past_pie_gate():
     vv = np.arange(N, dtype=float) + 1
     vh = vv * 2
-    out = engine.vv_vh_histogram(None, [0, 1], (25, 350), 1,
-                                 detector_ranges=[list(GATE)], normalize_counts=0,
-                                 histograms=(vv, vh))
+    out = engine.vv_vh_histogram(
+        None,
+        [0, 1],
+        (25, 350),
+        1,
+        detector_ranges=[list(GATE)],
+        normalize_counts=0,
+        histograms=(vv, vh),
+    )
     np.testing.assert_array_equal(out[250:350], vv[250:350])
-    np.testing.assert_array_equal(out[N + 250:N + 350], vh[250:350])
+    np.testing.assert_array_equal(out[N + 250 : N + 350], vh[250:350])
     assert out[350] == 0 and out[N + 350] == 0
 
 
@@ -143,7 +154,12 @@ def test_a_strict_selection_of_background_photons_is_the_background_as_it_is():
     s = _session()
     strict = _outside(scatter=4000.0, fluorescence=0.0)  # flat + scatter only
     s.bg_strict_np["G|G"] = strict
-    s.strict_background = {"seconds": 400.0, "total_seconds": 1010.0, "fraction": 0.4, "warning": ""}
+    s.strict_background = {
+        "seconds": 400.0,
+        "total_seconds": 1010.0,
+        "fraction": 0.4,
+        "warning": "",
+    }
     np.testing.assert_allclose(s.background_of("G|G"), strict / 400.0 * 10.0)
     assert s.background_info["G|G"]["source"] == "strict"
 
@@ -175,7 +191,12 @@ def test_one_physical_channel_is_not_double_counted_when_mirrored():
 def test_a_strict_selection_that_still_holds_molecules_falls_back_to_the_model():
     s = _session()
     s.bg_strict_np["G|G"] = _outside(fluorescence=2e5)
-    s.strict_background = {"seconds": 400.0, "total_seconds": 1010.0, "fraction": 0.4, "warning": ""}
+    s.strict_background = {
+        "seconds": 400.0,
+        "total_seconds": 1010.0,
+        "fraction": 0.4,
+        "warning": "",
+    }
     s.background_of("G|G")
     info = s.background_info["G|G"]
     assert info["source"] == "model" and info["model_of"] == "strict"

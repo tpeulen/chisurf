@@ -35,10 +35,21 @@ def _model(tmp_path, planted, *, area=(10.0, 10.0, 12.8, 12.8)) -> RecordModel:
     model.mode = "image"
     model.mode_changed()
     model.load_example()
-    model.set_scan(ScanSettings(pixels_x=32, pixels_y=32, area_x_um=6.4, area_y_um=6.4,
-                                x0_um=area[0], y0_um=area[1], dwell_ms=0.1, frames=2))
-    model.imaging_sample = lambda: ImagingSample(positions=planted, bead_brightness=80.0,
-                                                 cell=False)
+    model.set_scan(
+        ScanSettings(
+            pixels_x=32,
+            pixels_y=32,
+            area_x_um=6.4,
+            area_y_um=6.4,
+            x0_um=area[0],
+            y0_um=area[1],
+            dwell_ms=0.1,
+            frames=2,
+        )
+    )
+    model.imaging_sample = lambda: ImagingSample(
+        positions=planted, bead_brightness=80.0, cell=False
+    )
     model.survey_area_kind = "custom"
     model.survey_x0_um, model.survey_y0_um, model.survey_w_um, model.survey_h_um = area
     model.point_time_s, model.img_bleach_s = 1.0, 0.3
@@ -53,8 +64,9 @@ def _matches(measured, planted, tol=0.15) -> bool:
     """Every planted molecule measured exactly once, nothing else."""
     if len(measured) != len(planted):
         return False
-    return all(sum(np.hypot(x - px, y - py) < tol for x, y in measured) == 1
-               for px, py, _ in planted)
+    return all(
+        sum(np.hypot(x - px, y - py) < tol for x, y in measured) == 1 for px, py, _ in planted
+    )
 
 
 def test_every_planted_molecule_is_measured_once_and_empty_tiles_are_passed(tmp_path):
@@ -119,8 +131,10 @@ def test_tiles_spiral_out_of_the_start_and_stay_in_range():
         assert 0 <= t.x0_um and t.x0_um + t.width_um <= 64.0 + 1e-9
     # serpentine on request; an area beyond the stage is clamped into it
     snake = plan_tiles((90.0, 90.0, 30.0, 30.0), (6.4, 6.4), order="serpentine")
-    assert all(t.x0_um + t.width_um <= 100.0 + 1e-9 and t.y0_um + t.height_um <= 100.0 + 1e-9
-               for t in snake)
+    assert all(
+        t.x0_um + t.width_um <= 100.0 + 1e-9 and t.y0_um + t.height_um <= 100.0 + 1e-9
+        for t in snake
+    )
     assert [(t.row, t.col) for t in snake][:4] == [(0, 0), (0, 1), (1, 1), (1, 0)]
 
 
@@ -149,19 +163,30 @@ def test_the_survey_on_screen(tmp_path):
     from emtk.export import save_png
 
     model = RecordModel(output_dir=tmp_path, realtime=False)
-    model.references_override = True   # Simple's daily references: their own test
+    model.references_override = True  # Simple's daily references: their own test
     app = RecordApp(model)
     try:
         ui = Driver(app, SIZE)
         model.mode = "image"
         model.mode_changed()
         ui.draw(2)
-        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
+        ui.app.model.load_example()
+        ui.draw(2)  # Advanced/Test only (Simple has no button)
         if model.laser is not None:
             model.laser.set_head(200, intensity_pct=100)
             model.laser.set_emission(True)
-        model.set_scan(ScanSettings(pixels_x=48, pixels_y=48, area_x_um=6.4, area_y_um=6.4,
-                                    x0_um=30.0, y0_um=30.0, dwell_ms=0.1, frames=2))
+        model.set_scan(
+            ScanSettings(
+                pixels_x=48,
+                pixels_y=48,
+                area_x_um=6.4,
+                area_y_um=6.4,
+                x0_um=30.0,
+                y0_um=30.0,
+                dwell_ms=0.1,
+                frames=2,
+            )
+        )
         model.img_beads = 4
         model.survey_area_kind = "custom"
         model.survey_x0_um = model.survey_y0_um = 20.0
@@ -178,8 +203,11 @@ def test_the_survey_on_screen(tmp_path):
         ui.hover(5, SIZE[1] - 10)
 
         def measuring_a_later_tile():
-            return (sum(t.state == "done" for t in model.survey_tiles) >= 3
-                    and model.points_running and (model.snapshot or {}).get("point_trace"))
+            return (
+                sum(t.state == "done" for t in model.survey_tiles) >= 3
+                and model.points_running
+                and (model.snapshot or {}).get("point_trace")
+            )
 
         while model.survey_active and not measuring_a_later_tile():
             assert time.monotonic() < end
@@ -214,7 +242,7 @@ def test_the_spiral_starts_where_the_last_image_was_not_where_the_stage_parked(t
     model.image_scan = ScanSettings(x0_um=10.0, y0_um=20.0, area_x_um=6.4, area_y_um=6.4)
     assert model._start_position() == pytest.approx((13.2, 23.2))
     model.image_scan = None
-    assert model._start_position() == (50.0, 50.0)          # no image yet: the stage
+    assert model._start_position() == (50.0, 50.0)  # no image yet: the stage
     model.survey_centre = "area"
     assert model._start_position() is None
 
@@ -235,16 +263,34 @@ def test_the_scanner_learns_once_per_survey_by_default(tmp_path):
     scanner = PiScanner(device=dev, learn_s=0.2)
     scanner.learning = LEARNING["recheck"]
     for x0 in (10.0, 16.4, 22.8):
-        scanner.configure(ScanSettings(x0_um=x0, y0_um=10.0, area_x_um=6.4, area_y_um=6.4,
-                                       pixels_x=32, pixels_y=8, dwell_ms=0.1))
+        scanner.configure(
+            ScanSettings(
+                x0_um=x0,
+                y0_um=10.0,
+                area_x_um=6.4,
+                area_y_um=6.4,
+                pixels_x=32,
+                pixels_y=8,
+                dwell_ms=0.1,
+            )
+        )
         scanner.start()
         while dev.measuring():
             pass
         scanner.stop()
     assert dev.get_parameter("learned") == 1
     scanner.learning = LEARNING["every"]
-    scanner.configure(ScanSettings(x0_um=29.2, y0_um=10.0, area_x_um=6.4, area_y_um=6.4,
-                                   pixels_x=32, pixels_y=8, dwell_ms=0.1))
+    scanner.configure(
+        ScanSettings(
+            x0_um=29.2,
+            y0_um=10.0,
+            area_x_um=6.4,
+            area_y_um=6.4,
+            pixels_x=32,
+            pixels_y=8,
+            dwell_ms=0.1,
+        )
+    )
     scanner.start()
     while dev.measuring():
         pass

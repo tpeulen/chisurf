@@ -29,8 +29,20 @@ SCHEMA = "chisurf.burst_calibration/1"
 
 #: What a volume fit records (and its uncertainties, ``<key>_err``).
 _FIT_KEYS = (
-    "detector", "D_um2_s", "N", "tau_d_ms", "s", "offset", "w0_um", "z0_um", "veff_fl",
-    "concentration_nM", "count_rate_khz", "brightness_khz", "chi2r", "fit_range_ms",
+    "detector",
+    "D_um2_s",
+    "N",
+    "tau_d_ms",
+    "s",
+    "offset",
+    "w0_um",
+    "z0_um",
+    "veff_fl",
+    "concentration_nM",
+    "count_rate_khz",
+    "brightness_khz",
+    "chi2r",
+    "fit_range_ms",
 )
 
 
@@ -62,8 +74,12 @@ def file_entry(path: str | Path) -> dict[str, Any]:
     p = Path(path)
     try:
         stat = p.stat()
-        return {"path": str(p), "name": p.name, "size": int(stat.st_size),
-                "sha256": file_digest(p)[1]}
+        return {
+            "path": str(p),
+            "name": p.name,
+            "size": int(stat.st_size),
+            "sha256": file_digest(p)[1],
+        }
     except OSError:
         return {"path": str(p), "name": p.name, "size": None, "sha256": None}
 
@@ -119,8 +135,11 @@ def build_report(
         "colours": {},
         "estimated": dict(estimated or {}),
         "errors": list(calibration.get("errors") or []),
-        **{key: calibration[key] for key in ("mmfdb_setup", "mmfdb_setup_calibration")
-           if key in calibration},
+        **{
+            key: calibration[key]
+            for key in ("mmfdb_setup", "mmfdb_setup_calibration")
+            if key in calibration
+        },
     }
     for colour, entry in (calibration.get("colours") or {}).items():
         dye = dict(entry.get("dye") or {})
@@ -130,9 +149,12 @@ def build_report(
         fit = {k: volume[k] for k in _FIT_KEYS if k in volume}
         fit.update({f"{k}_err": volume[f"{k}_err"] for k in _FIT_KEYS if f"{k}_err" in volume})
         g = {
-            det: {k: v for k, v in value.items() if k in ("g", "std", "sem", "region",
-                                                          "background_region", "from", "counts",
-                                                          "r_peak")}
+            det: {
+                k: v
+                for k, v in value.items()
+                if k
+                in ("g", "std", "sem", "region", "background_region", "from", "counts", "r_peak")
+            }
             for det, value in (entry.get("g_factor") or {}).items()
         }
         report["colours"][colour] = {
@@ -146,28 +168,65 @@ def build_report(
             "g_applied": {d: (applied_g or {}).get(d) for d in g},
             "volume_fit": fit,
         }
-    keep = ("shift_vv", "shift_vh", "dye", "files", "single_molecule", "tau_ns", "tau_known",
-            "rho_ns", "source", "text", "reference_rate_khz", "burst_rate_khz", "warning",
-            # the reference dye fitted with the IRF and the burst model (lifetime fixed): its
-            # chi2_r with the setup's G, and the G it asks for
-            "fit_chi2r", "fit_g", "fit_g_fitted", "fit_chi2r_g_free", "fit_window", "fit_text",
-            # calibrated against used (a shift set by hand stays over the calibration), and the
-            # reference fit at the shifts used
-            "calibrated_vv", "calibrated_vh", "calibrated_shift", "shift", "edited", "edit_source",
-            "used_fit_chi2r",
-            # the detection pair: R|G calibrated in R|R's window, its IRF moved by the PIE offset
-            "calibrated_on", "offset_bins",
-            # the dye as fitted: the database's lifetime against its tail's (inconsistent: the
-            # tail's is used), its initial anisotropy and the anisotropy after the pulse (below
-            # -0.05: the VV and VH channels are swapped in the setup)
-            "tau_listed_ns", "tau_tail_ns", "tau_consistent", "r0", "anisotropy_peak")
+    keep = (
+        "shift_vv",
+        "shift_vh",
+        "dye",
+        "files",
+        "single_molecule",
+        "tau_ns",
+        "tau_known",
+        "rho_ns",
+        "source",
+        "text",
+        "reference_rate_khz",
+        "burst_rate_khz",
+        "warning",
+        # the reference dye fitted with the IRF and the burst model (lifetime fixed): its
+        # chi2_r with the setup's G, and the G it asks for
+        "fit_chi2r",
+        "fit_g",
+        "fit_g_fitted",
+        "fit_chi2r_g_free",
+        "fit_window",
+        "fit_text",
+        # calibrated against used (a shift set by hand stays over the calibration), and the
+        # reference fit at the shifts used
+        "calibrated_vv",
+        "calibrated_vh",
+        "calibrated_shift",
+        "shift",
+        "edited",
+        "edit_source",
+        "used_fit_chi2r",
+        # the detection pair: R|G calibrated in R|R's window, its IRF moved by the PIE offset
+        "calibrated_on",
+        "offset_bins",
+        # the dye as fitted: the database's lifetime against its tail's (inconsistent: the
+        # tail's is used), its initial anisotropy and the anisotropy after the pulse (below
+        # -0.05: the VV and VH channels are swapped in the setup)
+        "tau_listed_ns",
+        "tau_tail_ns",
+        "tau_consistent",
+        "r0",
+        "anisotropy_peak",
+    )
     report["irf_shift"] = {
         det: {
             **{k: entry[k] for k in keep if k in entry},
-            "tau_citation": ((entry.get("tau_source") or {}).get("sources") or [{}])[0].get("citation", ""),
-            **({"fit_residuals": [None if not np.isfinite(v) else round(float(v), 3)
-                                  for v in np.asarray(entry["fit_residuals"], dtype=float)]}
-               if entry.get("fit_residuals") is not None else {}),
+            "tau_citation": ((entry.get("tau_source") or {}).get("sources") or [{}])[0].get(
+                "citation", ""
+            ),
+            **(
+                {
+                    "fit_residuals": [
+                        None if not np.isfinite(v) else round(float(v), 3)
+                        for v in np.asarray(entry["fit_residuals"], dtype=float)
+                    ]
+                }
+                if entry.get("fit_residuals") is not None
+                else {}
+            ),
         }
         for det, entry in (irf_shift or {}).items()
     }
@@ -193,10 +252,14 @@ def write_report(
     name = artifact_name(run, REPORT_NAME)
     from .calibration_cif import calibration_cif
 
-    categories = {key: report[key] for key in ("mmfdb_setup", "mmfdb_setup_calibration") if key in report}
+    categories = {
+        key: report[key] for key in ("mmfdb_setup", "mmfdb_setup_calibration") if key in report
+    }
     cif = calibration_cif(categories)
     cif_name = artifact_name(run, REPORT_NAME + ".cif")
-    payload = json.dumps(_json_safe(report), indent=1, sort_keys=True, allow_nan=False).encode("utf-8")
+    payload = json.dumps(_json_safe(report), indent=1, sort_keys=True, allow_nan=False).encode(
+        "utf-8"
+    )
     with open_measurement(source, out_dir, raw_data="sidecar") as m:
         # one report per run; a container-level one is superseded by the run's
         for obj in list(m._f.objects()):
@@ -215,11 +278,16 @@ def write_report(
             mime_type="application/json",
         )
         if cif:
-            m.put_blob(cif_name, cif.encode("utf-8"), artifact_kind="calibration_data",
-                       data_format="cif", operation_type="calibration",
-                       parameters={"categories": list(categories)},
-                       derived_from=parent or m.instrument_uids or m.instrument_uid,
-                       mime_type="chemical/x-cif")
+            m.put_blob(
+                cif_name,
+                cif.encode("utf-8"),
+                artifact_kind="calibration_data",
+                data_format="cif",
+                operation_type="calibration",
+                parameters={"categories": list(categories)},
+                derived_from=parent or m.instrument_uids or m.instrument_uid,
+                mime_type="chemical/x-cif",
+            )
         return str(m.path)
 
 
@@ -234,6 +302,10 @@ def read_report(container: str | Path, run: str | None = None) -> dict[str, Any]
     with Measurement.open(container) as m:
         for obj in m._f.objects():
             name = str(getattr(obj, "name", ""))
-            if (name == wanted) if wanted else (name == REPORT_NAME or name.endswith("/" + REPORT_NAME)):
+            if (
+                (name == wanted)
+                if wanted
+                else (name == REPORT_NAME or name.endswith("/" + REPORT_NAME))
+            ):
                 found = obj.uid
         return json.loads(m.get_blob(found).decode("utf-8")) if found else {}

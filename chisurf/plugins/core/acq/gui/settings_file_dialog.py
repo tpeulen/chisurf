@@ -24,9 +24,7 @@ from emtk.i18n import tr
 #: What the chooser lists first, and what the model reads behind each pattern: a settings
 #: document (``settings_file.load``), a PTU measurement or a PTO container
 #: (``settings_file.from_address``).
-FILTERS = (
-    (tr("Settings & measurements"), ("*.json", "*.ptu", "*.pto", "*.pus")),
-)
+FILTERS = ((tr("Settings & measurements"), ("*.json", "*.ptu", "*.pto", "*.pus")),)
 
 
 class SettingsFileDialog:
@@ -81,9 +79,13 @@ class SettingsFileDialog:
         from emtk.dialog_window import DialogWindow
         from emtk.file_dialog import FileDialog
 
-        previous = getattr(self.model, '_simulation_previous', {})
-        directory = str(self.directory or previous.get('output_dir')
-                        or getattr(self.model, "output_dir", "") or "")
+        previous = getattr(self.model, "_simulation_previous", {})
+        directory = str(
+            self.directory
+            or previous.get("output_dir")
+            or getattr(self.model, "output_dir", "")
+            or ""
+        )
         title = tr("Load acquisition settings")
         self.dialog = FileDialog(
             title,

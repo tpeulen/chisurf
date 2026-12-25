@@ -87,6 +87,7 @@ __all__ = [
     "summary",
 ]
 
+
 #: The BVA SD column, and its name in containers written before the variance columns were unified.
 def _declaration() -> dict:
     import yaml
@@ -110,7 +111,9 @@ def analysis(name: str) -> dict:
     try:
         return ANALYSES[name]
     except KeyError:
-        raise ValueError(f"no burst variance analysis {name!r}; declared: {sorted(ANALYSES)}") from None
+        raise ValueError(
+            f"no burst variance analysis {name!r}; declared: {sorted(ANALYSES)}"
+        ) from None
 
 
 def detectors_of(name: str) -> tuple[str, ...]:
@@ -125,7 +128,9 @@ def columns_of(name: str, detector: str = "") -> list[dict]:
         if c["analysis"] != name:
             continue
         entry = dict(c)
-        entry["column"] = c["column"].format(detector=detector) if "{detector}" in c["column"] else c["column"]
+        entry["column"] = (
+            c["column"].format(detector=detector) if "{detector}" in c["column"] else c["column"]
+        )
         out.append(entry)
     return out
 
@@ -180,7 +185,9 @@ class VarianceResult:
     @property
     def dof(self) -> np.ndarray:
         """Degrees of freedom of :attr:`chi2` (slices - 1 where chi2 is defined, else 0)."""
-        return np.where(np.isfinite(self.chi2), np.maximum(self.n_slices - 1, 0), 0).astype(np.int64)
+        return np.where(np.isfinite(self.chi2), np.maximum(self.n_slices - 1, 0), 0).astype(
+            np.int64
+        )
 
 
 def statistic(a, n, kind: str = "ratio", g_factor: float = 1.0, l1: float = 0.0, l2: float = 0.0):
@@ -304,7 +311,9 @@ def burst_variance(
         raise ValueError("photons_per_slice must be >= 1")
     engine = native_engine()
     capable = _native_supports(engine, kind)
-    use_native = capable and tttr is not None and mask_a.size > 0 if native is None else bool(native)
+    use_native = (
+        capable and tttr is not None and mask_a.size > 0 if native is None else bool(native)
+    )
     if use_native and (not capable or tttr is None):
         raise RuntimeError("the tttrlib BurstVariance engine (with this statistic) needs a TTTR")
     if not use_native and native is None and not capable:
@@ -316,33 +325,83 @@ def burst_variance(
         if time_axis is not None:
             bv.set_time_axis(np.ascontiguousarray(time_axis, np.int64))
         if hasattr(bv, "set_statistic"):
-            bv.set_statistic(1 if kind == "anisotropy" else 0, stat["g_factor"], stat["l1"], stat["l2"])
+            bv.set_statistic(
+                1 if kind == "anisotropy" else 0, stat["g_factor"], stat["l1"], stat["l2"]
+            )
         bv.compute(
             np.ascontiguousarray(np.stack([first, last], axis=1), np.int64),
             int(engine.TIME if mode == "time" else engine.PHOTONS),
-            int(photons_per_slice), float(window_ticks), float(align_ticks), float(align_offset),
-            int(min_photons), int(min_slices), int(ddof),
+            int(photons_per_slice),
+            float(window_ticks),
+            float(align_ticks),
+            float(align_offset),
+            int(min_photons),
+            int(min_slices),
+            int(ddof),
         )
-        pooled = np.asarray(bv.get_pooled_statistic(), float) if hasattr(bv, "get_pooled_statistic") else bv.ratio
-        duration = (np.asarray(bv.get_slice_duration(), float)
-                    if hasattr(bv, "get_slice_duration") and time_axis is not None else None)
+        pooled = (
+            np.asarray(bv.get_pooled_statistic(), float)
+            if hasattr(bv, "get_pooled_statistic")
+            else bv.ratio
+        )
+        duration = (
+            np.asarray(bv.get_slice_duration(), float)
+            if hasattr(bv, "get_slice_duration") and time_axis is not None
+            else None
+        )
         result = VarianceResult(
-            mean=bv.mean, sd=bv.sd, ratio=bv.ratio, chi2=bv.chi2, n_slices=bv.n_slices,
-            mean_slice_photons=bv.mean_slice_photons, slice_photons=bv.slice_photons,
-            slice_a=bv.slice_a, slice_owner=bv.slice_owner, ddof=int(ddof), engine="tttrlib",
-            pooled=pooled, slice_duration=duration, mode=mode, **stat,
+            mean=bv.mean,
+            sd=bv.sd,
+            ratio=bv.ratio,
+            chi2=bv.chi2,
+            n_slices=bv.n_slices,
+            mean_slice_photons=bv.mean_slice_photons,
+            slice_photons=bv.slice_photons,
+            slice_a=bv.slice_a,
+            slice_owner=bv.slice_owner,
+            ddof=int(ddof),
+            engine="tttrlib",
+            pooled=pooled,
+            slice_duration=duration,
+            mode=mode,
+            **stat,
         )
         result._native = bv  # the bound is simulated by the same engine
         return result
     return _burst_variance_numpy(
-        first, last, mask_a, mask_b, time_axis, mode, int(photons_per_slice), float(window_ticks),
-        float(align_ticks), float(align_offset), int(min_photons), int(min_slices), int(ddof), stat,
+        first,
+        last,
+        mask_a,
+        mask_b,
+        time_axis,
+        mode,
+        int(photons_per_slice),
+        float(window_ticks),
+        float(align_ticks),
+        float(align_offset),
+        int(min_photons),
+        int(min_slices),
+        int(ddof),
+        stat,
     )
 
 
-def _burst_variance_numpy(first, last, mask_a, mask_b, time_axis, mode, photons_per_slice,
-                          window_ticks, align_ticks, align_offset, min_photons, min_slices, ddof,
-                          stat):
+def _burst_variance_numpy(
+    first,
+    last,
+    mask_a,
+    mask_b,
+    time_axis,
+    mode,
+    photons_per_slice,
+    window_ticks,
+    align_ticks,
+    align_offset,
+    min_photons,
+    min_slices,
+    ddof,
+    stat,
+):
     """The NumPy implementation of :func:`burst_variance` (same definitions as tttrlib)."""
     n_b = first.size
     n_total = mask_a.size
@@ -352,7 +411,11 @@ def _burst_variance_numpy(first, last, mask_a, mask_b, time_axis, mode, photons_
     length = np.maximum(last_c - first_c + 1, 0)
     burst = np.repeat(np.arange(n_b), length)
     heads = np.concatenate(([0], np.cumsum(length)[:-1])).astype(np.int64)
-    photon = np.arange(burst.size, dtype=np.int64) - np.repeat(heads, length) + np.repeat(first_c, length)
+    photon = (
+        np.arange(burst.size, dtype=np.int64)
+        - np.repeat(heads, length)
+        + np.repeat(first_c, length)
+    )
     keep = gated[photon] if photon.size else np.zeros(0, bool)
     burst, photon = burst[keep], photon[keep]
     in_a = mask_a[photon]
@@ -415,15 +478,27 @@ def _burst_variance_numpy(first, last, mask_a, mask_b, time_axis, mode, photons_
         pooled = np.where(tested, statistic(sum_a, sum_n, **stat), np.nan)
     binomial = tested & (p > 0) & (p < 1)
     return VarianceResult(
-        mean=mean, sd=sd, ratio=p, chi2=np.where(binomial, chi2, np.nan),
+        mean=mean,
+        sd=sd,
+        ratio=p,
+        chi2=np.where(binomial, chi2, np.nan),
         n_slices=k.astype(np.int64),
         mean_slice_photons=np.where(tested, sum_n / np.maximum(k, 1), np.nan),
-        slice_photons=sn, slice_a=sa, slice_owner=so.astype(np.int64), ddof=ddof, engine="numpy",
-        pooled=pooled, slice_duration=duration[counted], mode=mode, **stat,
+        slice_photons=sn,
+        slice_a=sa,
+        slice_owner=so.astype(np.int64),
+        ddof=ddof,
+        engine="numpy",
+        pooled=pooled,
+        slice_duration=duration[counted],
+        mode=mode,
+        **stat,
     )
 
 
-def _slice_ratios(result: VarianceResult, background: tuple[float, float] | None) -> np.ndarray | None:
+def _slice_ratios(
+    result: VarianceResult, background: tuple[float, float] | None
+) -> np.ndarray | None:
     """Per counted slice, the A probability of a static molecule with *background* (rates of A
     and B per time-axis unit), or None for the plain binomial (no background or no durations).
 
@@ -503,8 +578,8 @@ def static_bound(
     scale = np.sqrt(max(float(dispersion), 0.0))
     stat = dict(kind=result.kind, g_factor=result.g_factor, l1=result.l1, l2=result.l2)
     for b in np.flatnonzero((stops - starts > result.ddof) & np.isfinite(p)):
-        windows = n[starts[b]:stops[b]]
-        prob = p[b] if p_slice is None else p_slice[starts[b]:stops[b]]
+        windows = n[starts[b] : stops[b]]
+        prob = p[b] if p_slice is None else p_slice[starts[b] : stops[b]]
         g = rng.binomial(np.broadcast_to(windows, (n_mc, windows.size)), prob)
         sds = np.nanstd(statistic(g, windows, **stat), axis=1, ddof=result.ddof)
         bound[b] = np.quantile(sds, quantile) * scale
@@ -522,12 +597,16 @@ def classify(sd: np.ndarray, bound: np.ndarray) -> np.ndarray:
     return out
 
 
-def shot_noise_sd(ratio: np.ndarray, photons: np.ndarray | float, dispersion: float = 1.0) -> np.ndarray:
+def shot_noise_sd(
+    ratio: np.ndarray, photons: np.ndarray | float, dispersion: float = 1.0
+) -> np.ndarray:
     """Mean slice SD of a static ratio, ``sqrt(phi p (1 - p) / n)`` (the plotted static line)."""
     p = np.asarray(ratio, dtype=float)
     n = np.asarray(photons, dtype=float)
     with np.errstate(invalid="ignore", divide="ignore"):
-        return np.where(n > 0, np.sqrt(max(dispersion, 0.0) * np.clip(p * (1 - p), 0, None) / n), np.nan)
+        return np.where(
+            n > 0, np.sqrt(max(dispersion, 0.0) * np.clip(p * (1 - p), 0, None) / n), np.nan
+        )
 
 
 def summary(classes: np.ndarray) -> dict:
@@ -599,9 +678,13 @@ def _settings(name: str, overrides: Mapping | None) -> dict:
     ``photons_per_slice``, ``window_ms``, ``mode``, ``clock``, ``min_photons``, ``min_slices``,
     ``quantile``, ``ddof``, ``fold_alternation``, ``population``, ``detectors``)."""
     spec = analysis(name)
-    out = {**dict(spec.get("slices") or {}), "quantile": float(spec.get("quantile", 0.95)),
-           "ddof": int(spec.get("ddof", 1)), "fold_alternation": True,
-           "detectors": list(spec.get("per_detector") or ())}
+    out = {
+        **dict(spec.get("slices") or {}),
+        "quantile": float(spec.get("quantile", 0.95)),
+        "ddof": int(spec.get("ddof", 1)),
+        "fold_alternation": True,
+        "detectors": list(spec.get("per_detector") or ()),
+    }
     disp = spec.get("dispersion")
     if isinstance(disp, Mapping) and disp.get("population") is not None:
         out["population"] = list(disp["population"])
@@ -672,7 +755,9 @@ def streams(name: str, setup: Mapping, detector: str = "") -> tuple[dict, dict] 
             if not det:
                 return f"no {det_name} detector"
             for c in det.get("chs") or []:
-                stream.setdefault(int(c), []).extend(list(det.get("micro_time_ranges") or []) or [None])
+                stream.setdefault(int(c), []).extend(
+                    list(det.get("micro_time_ranges") or []) or [None]
+                )
         sides.append(stream)
     return sides[0], sides[1]
 
@@ -711,7 +796,9 @@ def _gates_in_data(tttr, sides, setup) -> list[tuple[int, int]]:
     for side in sides:
         for gates in side.values():
             gates = [g for g in gates if g is not None]
-            for r in ranges_in_data(ranges_to_inclusive(gates), width * 1e12 if width else None, tttr):
+            for r in ranges_in_data(
+                ranges_to_inclusive(gates), width * 1e12 if width else None, tttr
+            ):
                 if r not in out:
                     out.append(r)
     return out
@@ -731,18 +818,32 @@ def _clock(tttr, setup, settings: dict, sides=()) -> tuple[dict, float, dict]:
     fold = None
     if clock in ("folded", "periods"):
         windows = _gates_in_data(tttr, sides, setup)
-        fold = alternation_fold_for(tttr, windows or None, setup=None if windows else setup,
-                                    enabled=bool(settings.get("fold_alternation", True)))
+        fold = alternation_fold_for(
+            tttr,
+            windows or None,
+            setup=None if windows else setup,
+            enabled=bool(settings.get("fold_alternation", True)),
+        )
     window_ms = settings.get("window_ms")
     if settings.get("mode", "photons") == "photons":
-        return ({"mode": "photons", "photons_per_slice": int(settings["photons_per_slice"]),
-                 "time_axis": macro}, resolution, fold_provenance(None, False))
+        return (
+            {
+                "mode": "photons",
+                "photons_per_slice": int(settings["photons_per_slice"]),
+                "time_axis": macro,
+            },
+            resolution,
+            fold_provenance(None, False),
+        )
     kwargs: dict = {"mode": "time"}
     if clock == "periods" and fold is not None:
         # whole alternation periods from the burst's first complete one
         period_s = float(fold.period) * resolution
-        n = max(1, int(np.ceil(float(window_ms or 0.0) * 1e-3 / period_s - 1e-9))) if window_ms else \
-            max(1, int(settings.get("periods", 2)))
+        n = (
+            max(1, int(np.ceil(float(window_ms or 0.0) * 1e-3 / period_s - 1e-9)))
+            if window_ms
+            else max(1, int(settings.get("periods", 2)))
+        )
         axis = fold.cycles(macro, np.asarray(tttr.micro_times))
         kwargs.update(time_axis=axis, window_ticks=float(n), align_ticks=1.0)
         return kwargs, period_s, {**fold_provenance(fold, True), "window_periods": n}
@@ -756,8 +857,9 @@ def _clock(tttr, setup, settings: dict, sides=()) -> tuple[dict, float, dict]:
     return kwargs, resolution, fold_provenance(None, clock != "macro")
 
 
-def quasi_binomial(chi2: np.ndarray, dof: np.ndarray, selection: np.ndarray | None = None
-                   ) -> tuple[np.ndarray, float]:
+def quasi_binomial(
+    chi2: np.ndarray, dof: np.ndarray, selection: np.ndarray | None = None
+) -> tuple[np.ndarray, float]:
     """p-values against the dispersion ``phi0`` the *selection* shares.
 
     ``phi0 = median(chi2/dof) / median_d(chi2.median(d) / d)`` over the selected bursts with
@@ -826,10 +928,15 @@ def analyse(
         det_spec = _detector(setup, det) if det else {}
         stat = {"kind": kind}
         if kind == "anisotropy":
-            stat.update(g_factor=float(det_spec.get("g_factor", 1.0) or 1.0),
-                        l1=float(det_spec.get("l1", 0.0) or 0.0), l2=float(det_spec.get("l2", 0.0) or 0.0))
-        arrays = {k: np.full(n_rows, np.nan) for k in
-                  ("mean", "sd", "pooled", "ratio", "chi2", "bound", "mean_slice_photons")}
+            stat.update(
+                g_factor=float(det_spec.get("g_factor", 1.0) or 1.0),
+                l1=float(det_spec.get("l1", 0.0) or 0.0),
+                l2=float(det_spec.get("l2", 0.0) or 0.0),
+            )
+        arrays = {
+            k: np.full(n_rows, np.nan)
+            for k in ("mean", "sd", "pooled", "ratio", "chi2", "bound", "mean_slice_photons")
+        }
         arrays["n_slices"] = np.zeros(n_rows)
         arrays["dof"] = np.zeros(n_rows)
         per_file = []
@@ -842,11 +949,16 @@ def analyse(
             mask_a, mask_b = _masks(tttr, sides, setup)
             kwargs, axis_seconds, clock_info = _clock(tttr, setup, settings, sides)
             res = burst_variance(
-                firsts[rows], lasts[rows], mask_a, mask_b,
+                firsts[rows],
+                lasts[rows],
+                mask_a,
+                mask_b,
                 tttr=tttr if native_engine() is not None else None,
                 min_photons=int(settings.get("min_photons", 1)),
-                min_slices=int(settings.get("min_slices", 2)), ddof=int(settings["ddof"]),
-                **stat, **kwargs,
+                min_slices=int(settings.get("min_slices", 2)),
+                ddof=int(settings["ddof"]),
+                **stat,
+                **kwargs,
             )
             for key in ("mean", "sd", "pooled", "ratio", "chi2", "mean_slice_photons"):
                 arrays[key][rows] = getattr(res, key)
@@ -860,8 +972,11 @@ def analyse(
         phi0 = 1.0
         if isinstance(disp, Mapping) and disp.get("model") == "quasi_binomial":
             column_name = disp.get("column")
-            values = (np.asarray(table[column_name], dtype=float)
-                      if column_name and column_name in table else arrays["pooled"])
+            values = (
+                np.asarray(table[column_name], dtype=float)
+                if column_name and column_name in table
+                else arrays["pooled"]
+            )
             lo, hi = (float(v) for v in settings.get("population", (-np.inf, np.inf)))
             with np.errstate(invalid="ignore"):
                 selected = np.isfinite(values) & (values >= lo) & (values <= hi)
@@ -875,24 +990,44 @@ def analyse(
                     background = (half, half)
                 else:
                     background = tuple(
-                        sum(float(rates.get(d, 0.0)) for d in spec[k]["detectors"]) * 1e3 * axis_seconds
-                        for k in ("a", "b"))
+                        sum(float(rates.get(d, 0.0)) for d in spec[k]["detectors"])
+                        * 1e3
+                        * axis_seconds
+                        for k in ("a", "b")
+                    )
                 if not any(background):
                     background = None
-            arrays["bound"][rows] = static_bound(res, quantile=float(settings["quantile"]), n_mc=n_mc,
-                                                 seed=seed, dispersion=phi0, background=background)
+            arrays["bound"][rows] = static_bound(
+                res,
+                quantile=float(settings["quantile"]),
+                n_mc=n_mc,
+                seed=seed,
+                dispersion=phi0,
+                background=background,
+            )
         classes = classify(arrays["sd"], arrays["bound"])
         parameters = {
-            "analysis": name, "detector": det, "statistic": stat,
+            "analysis": name,
+            "detector": det,
+            "statistic": stat,
             **{k: v for k, v in settings.items() if k != "detectors"},
-            "n_mc": int(n_mc), "seed": int(seed), "dispersion": float(phi0),
-            "background_khz": dict(background_khz or {}) or None, "clock": clock_info,
+            "n_mc": int(n_mc),
+            "seed": int(seed),
+            "dispersion": float(phi0),
+            "background_khz": dict(background_khz or {}) or None,
+            "clock": clock_info,
             "engine": "tttrlib" if native_engine() is not None else "numpy",
             **{f"class_{k}": v for k, v in summary(classes).items()},
         }
         out[det] = AnalysisResult(
-            analysis=name, detector=det, p=p, classes=classes, selected=selected,
-            dispersion=float(phi0), parameters=parameters, **arrays,
+            analysis=name,
+            detector=det,
+            p=p,
+            classes=classes,
+            selected=selected,
+            dispersion=float(phi0),
+            parameters=parameters,
+            **arrays,
         )
     return out
 
@@ -923,10 +1058,16 @@ def store(name: str, results: Mapping[str, AnalysisResult], table, run) -> list[
     out.append_columns(store_from_arrays(columns))
     container, search_from = destination_for(run)
     return write_per_source(
-        out, name=spec.get("run", name), artifact_kind="burst_table",
-        operation_type=spec.get("operation", name), row_grain="burst",
+        out,
+        name=spec.get("run", name),
+        artifact_kind="burst_table",
+        operation_type=spec.get("operation", name),
+        row_grain="burst",
         parameters=parameters if len(parameters) > 1 else next(iter(parameters.values())),
-        derived_from="bursts", container=container, search_from=search_from, units=units,
+        derived_from="bursts",
+        container=container,
+        search_from=search_from,
+        units=units,
     )
 
 
@@ -954,8 +1095,11 @@ def stored_background_khz(run) -> dict[str, float]:
     try:
         from ndxplorer.analysis.fret_background import stored_rates
 
-        return {str(k): float(v) for k, v in stored_rates(str(container), member or "").items()
-                if np.isfinite(v) and v > 0}
+        return {
+            str(k): float(v)
+            for k, v in stored_rates(str(container), member or "").items()
+            if np.isfinite(v) and v > 0
+        }
     except Exception:  # noqa: BLE001 - no stored background: the plain binomial bound
         return {}
 
@@ -1014,7 +1158,11 @@ def analyse_run(
                 continue
             got = analyse(name, table, tttrs, setup, overrides, background_khz=background or None)
             for det in detectors_of(name):
-                if det and det not in got and det in (dict(overrides or {}).get("detectors") or detectors_of(name)):
+                if (
+                    det
+                    and det not in got
+                    and det in (dict(overrides or {}).get("detectors") or detectors_of(name))
+                ):
                     why = streams(name, setup, det)
                     notes.append(f"{analysis(name).get('label', name)} {det}: {why}.")
             if not got:

@@ -166,7 +166,9 @@ class SyntheticDecayApp(ImApp):
             (
                 "spectrum",
                 mark("Lifetime spectrum"),
-                mark("A curve with lifetimes (ns) on x and amplitudes on y fills the component table."),
+                mark(
+                    "A curve with lifetimes (ns) on x and amplitudes on y fills the component table."
+                ),
             ),
         ):
             im.text_disabled(tr(caption))

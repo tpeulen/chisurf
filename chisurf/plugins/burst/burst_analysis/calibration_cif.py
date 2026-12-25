@@ -1,4 +1,5 @@
 """Dictionary-backed detector calibration snapshots for a burst report."""
+
 from __future__ import annotations
 
 import io
@@ -21,9 +22,14 @@ def detector_calibration_categories(calibration, setup):
             if g is None or not math.isfinite(float(g)) or float(g) <= 0:
                 continue
             corrections = ((setup or {}).get("detectors") or {}).get(detector, {})
-            row = {"id": len(rows) + 1, "setup_id": setup_id, "channel_name": detector,
-                   "calibrated_at": timestamp, "g_factor": float(g),
-                   "method": "reference dye polarization calibration"}
+            row = {
+                "id": len(rows) + 1,
+                "setup_id": setup_id,
+                "channel_name": detector,
+                "calibrated_at": timestamp,
+                "g_factor": float(g),
+                "method": "reference dye polarization calibration",
+            }
             for field in ("l1", "l2"):
                 value = corrections.get(field)
                 if value is not None and math.isfinite(float(value)):
@@ -31,8 +37,7 @@ def detector_calibration_categories(calibration, setup):
             rows.append(row)
     if not rows:
         return {}
-    return {"mmfdb_setup": [{"setup_id": setup_id, "name": name}],
-            "mmfdb_setup_calibration": rows}
+    return {"mmfdb_setup": [{"setup_id": setup_id, "name": name}], "mmfdb_setup_calibration": rows}
 
 
 def calibration_cif(categories):

@@ -45,8 +45,7 @@ SPEC_PATH = Path(__file__).with_name("excitation_windows.view.json")
 #: Colours of the plot: current window edges, detected ones, detector curves.
 CURRENT_EDGE = (0.6, 0.6, 0.6, 0.9)
 DETECTED_EDGE = (1.0, 0.55, 0.1, 1.0)
-CURVES = ((0.25, 0.7, 0.35, 1.0), (0.9, 0.3, 0.25, 1.0), (0.3, 0.5, 0.9, 1.0),
-          (0.7, 0.4, 0.8, 1.0))
+CURVES = ((0.25, 0.7, 0.35, 1.0), (0.9, 0.3, 0.25, 1.0), (0.3, 0.5, 0.9, 1.0), (0.7, 0.4, 0.8, 1.0))
 
 
 class WindowsReview:
@@ -115,7 +114,10 @@ class WindowsReview:
             self.detect()
 
     def set_histograms(
-        self, histograms: Mapping[str, Any], resolution_s: float, label: str = "",
+        self,
+        histograms: Mapping[str, Any],
+        resolution_s: float,
+        label: str = "",
         detection: ExcitationWindows | None = None,
     ) -> None:
         """Use per-detector micro-time histograms the caller already has, and detect."""
@@ -210,7 +212,9 @@ class WindowsReview:
         if self.histograms and det.domain == "micro":
             hist = np.sum([np.asarray(h, float) for h in self.histograms.values()], axis=0)
         self.check = check_setup(
-            self.setup, detection=det, histogram=hist,
+            self.setup,
+            detection=det,
+            histogram=hist,
             histograms=self.histograms if det.domain == "micro" else None,
         )
         c = self.check
@@ -220,8 +224,11 @@ class WindowsReview:
             self.status_text = tr("The windows match the data.") + " " + det.message
         else:
             self.status_text = tr("The windows do not match the data: ") + c.summary
-        lines = [f"[{i.severity}] {i.message}" for i in c.issues
-                 if i.code not in ("single_pulse", "unclear") and i.message not in self.status_text]
+        lines = [
+            f"[{i.severity}] {i.message}"
+            for i in c.issues
+            if i.code not in ("single_pulse", "unclear") and i.message not in self.status_text
+        ]
         lines += det.notes
         self.detail_text = "\n".join(lines)
         self._rows = []
@@ -293,8 +300,9 @@ class WindowsReview:
         det = self.detection
         macro = det is not None and det.domain == "macro"
         if implot.begin_plot("##excitation_windows", (width, height), implot.FLAGS_NO_TITLE):
-            implot.setup_axes(tr("phase (ticks)") if macro else tr("micro-time channel"),
-                              tr("photons"))
+            implot.setup_axes(
+                tr("phase (ticks)") if macro else tr("micro-time channel"), tr("photons")
+            )
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
             for k, (name, y) in enumerate(self.histograms.items()):
                 x, y = _display(np.asarray(y, dtype=float))

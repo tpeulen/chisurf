@@ -31,8 +31,15 @@ def test_idle_frames_derive_nothing_and_a_new_window_derives_again(step, monkeyp
     m = step.model
     drv = Driver(step, (1200, 800))
     step.prefetch()  # the search ahead: its bursts on show, as after a search
-    _until(drv, lambda: m.ahead is not None and step.speculation.done
-           and (m.diagnostic or {}).get("tttr") is not None and not step.diagnostics_running)
+    _until(
+        drv,
+        lambda: (
+            m.ahead is not None
+            and step.speculation.done
+            and (m.diagnostic or {}).get("tttr") is not None
+            and not step.diagnostics_running
+        ),
+    )
     drv.draw(10)
     starts, _stops = m.burst_spans()
     assert starts.size > 0, "no burst spans in the visible window"
@@ -45,6 +52,7 @@ def test_idle_frames_derive_nothing_and_a_new_window_derives_again(step, monkeyp
         def wrapped(*args, **kwargs):
             calls[name] += 1
             return fn(*args, **kwargs)
+
         return wrapped
 
     monkeypatch.setattr(diag_mod, "histogram_data_from_frame", count("hist", hist))

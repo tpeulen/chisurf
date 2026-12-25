@@ -61,8 +61,13 @@ class _ParamsGroup(_SettingsGroup):
     untouched ``micro_time_max: 0`` would gate away every photon).
     """
 
-    def __init__(self, data, on_change, touched: typing.Set[str],
-                 shown: typing.Optional[typing.Dict[str, typing.Dict[str, str]]] = None):
+    def __init__(
+        self,
+        data,
+        on_change,
+        touched: typing.Set[str],
+        shown: typing.Optional[typing.Dict[str, typing.Dict[str, str]]] = None,
+    ):
         super().__init__(data, on_change)
         object.__setattr__(self, "_touched", touched)
         object.__setattr__(self, "_shown", shown or {})
@@ -240,11 +245,19 @@ class RpcMethodView:
                 if labels:
                     self._shown[name] = dict(zip(options, labels))
                 return ValueSection(
-                    label=label, kind="str", read_only=True, target=target,
-                    attr=name + SHOWN_SUFFIX if labels else name, description=description,
+                    label=label,
+                    kind="str",
+                    read_only=True,
+                    target=target,
+                    attr=name + SHOWN_SUFFIX if labels else name,
+                    description=description,
                 )
             return ChoiceSection(
-                label=label, options=options, labels=labels, target=target, attr=name,
+                label=label,
+                options=options,
+                labels=labels,
+                target=target,
+                attr=name,
                 description=description,
             )
 
@@ -252,7 +265,11 @@ class RpcMethodView:
         if kind == "boolean":
             if read_only:
                 return ValueSection(
-                    label=label, kind="str", read_only=True, target=target, attr=name,
+                    label=label,
+                    kind="str",
+                    read_only=True,
+                    target=target,
+                    attr=name,
                     description=description,
                 )
             return ToggleSection(label=label, target=target, attr=name, description=description)

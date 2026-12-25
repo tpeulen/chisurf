@@ -73,8 +73,9 @@ def _windows_record(definition: dict, detectors: dict) -> dict:
     if width is None:
         seconds = setup_micro_time_resolution(definition)
         width = seconds * 1e12 if seconds else None
-    return micro_time_windows(definition.get("windows") or {},
-                              setup_gates({"detectors": dict(detectors or {})}), width)
+    return micro_time_windows(
+        definition.get("windows") or {}, setup_gates({"detectors": dict(detectors or {})}), width
+    )
 
 
 def _shared_options(function):

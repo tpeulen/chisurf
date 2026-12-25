@@ -379,12 +379,17 @@ class DockingCard(CardShell):
                 "fret_docking", self, name="structures", title="Structures", height=72.0
             )
         im.begin_disabled(running)
-        for key, section in (("setup_input", self.setup_input), ("structures_input", self.structures_input)):
+        for key, section in (
+            ("setup_input", self.setup_input),
+            ("structures_input", self.structures_input),
+        ):
             rects: dict = {}
             section.draw(rects, on_used=lambda _k, key=key: self.used(key))
             # Both sections name their controls alike; the tour knows them by section.
             if rects:
-                self.item_rects[key] = rects.get("workspace_input_rows") or next(iter(rects.values()))
+                self.item_rects[key] = rects.get("workspace_input_rows") or next(
+                    iter(rects.values())
+                )
         im.end_disabled()
         im.text(tr("PDB rigid bodies (one per body)"))
         pressed = self.toolbar(

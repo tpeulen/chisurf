@@ -23,6 +23,7 @@ KRISTINE = REPO / "test" / "data" / "fcs" / "kristine" / "Kristine_with_error.co
 MODEL = "FCS (general: diffusion + bunching/anticorr)"
 SHOTS = Path(os.environ.get("CHISURF_NATIVE_SCREENSHOTS", "/private/tmp/chisurf-native-gpu"))
 
+
 @pytest.fixture
 def shell():
     """A shell with no plugins and its own session (server on free ports, fresh state)."""

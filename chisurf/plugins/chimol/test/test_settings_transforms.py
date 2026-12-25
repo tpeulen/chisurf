@@ -159,9 +159,7 @@ def test_every_transforming_spec_round_trips():
             if isinstance(probe, str):
                 assert back == probe, f"{name} does not round-trip at {probe!r}"
                 continue
-            assert back == pytest.approx(probe), (
-                f"{name} does not round-trip at {probe}"
-            )
+            assert back == pytest.approx(probe), f"{name} does not round-trip at {probe}"
         checked += 1
     assert checked >= 2, "the transforming specs went missing"
 

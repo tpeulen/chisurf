@@ -160,9 +160,7 @@ class ConfocalApp(ImApp):
             for key, _ in actions
         ]
         spacing = im.get_style().item_spacing[0]
-        im.dummy(
-            max(1.0, width - sum(widths) - 2 * spacing), 1.0
-        )  # right-aligned
+        im.dummy(max(1.0, width - sum(widths) - 2 * spacing), 1.0)  # right-aligned
         for key, action in actions:
             im.same_line()
             if action_button(key):

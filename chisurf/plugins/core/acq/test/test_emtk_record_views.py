@@ -56,9 +56,12 @@ def _pump(ui, model, until, timeout=120.0, max_frames=100_000):
 
 
 def _run_to_end(ui, model, timeout=180.0):
-    _pump(ui, model, lambda m: (not m.running)
-          and (m.session is None or m.session.result is not None),
-          timeout=timeout)
+    _pump(
+        ui,
+        model,
+        lambda m: (not m.running) and (m.session is None or m.session.result is not None),
+        timeout=timeout,
+    )
     ui.draw(3)
 
 
@@ -83,7 +86,8 @@ def test_an_unchecked_run_is_truly_indefinite(model, tmp_path, monkeypatch):
     model.duration_s = 1.0
     model.stop_after = False
     ui = Driver(RecordApp(model), SIZE)
-    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
+    ui.app.model.load_example()
+    ui.draw(2)  # Advanced/Test only (Simple has no button)
     assert model.start(), model.status_detail
     _pump(ui, model, lambda m: float((m.snapshot or {}).get("elapsed_s", 0.0)) > 1.5)
     assert model.running, "the run stopped by itself despite Stop after being off"
@@ -99,7 +103,8 @@ def test_a_checked_run_stops_on_time(model, tmp_path, monkeypatch):
     model.stop_after = True
     model.duration_s = 1.0
     ui = Driver(RecordApp(model), SIZE)
-    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
+    ui.app.model.load_example()
+    ui.draw(2)  # Advanced/Test only (Simple has no button)
     assert model.start(), model.status_detail
     _run_to_end(ui, model)
     result = model.session.result
@@ -125,7 +130,8 @@ def test_recordings_default_to_a_separate_ptu_file(model, tmp_path, monkeypatch)
     assert model.recording_store == "link"
     model.stop_after, model.duration_s = True, 1.0
     ui = Driver(RecordApp(model), SIZE)
-    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
+    ui.app.model.load_example()
+    ui.draw(2)  # Advanced/Test only (Simple has no button)
     assert model.start(), model.status_detail
     _run_to_end(ui, model)
     assert model.session.embed is False
@@ -156,8 +162,13 @@ def test_detector_rates_aggregate_the_windows_of_a_detector():
 
 
 def test_detector_rates_read_plain_streams_and_tolerate_nothing():
-    plain = {"trace": {"bin_width_s": 2e-3, "first_bin": 0,
-                       "counts": {"ch0": np.full(500, 10.0), "ch1": np.full(500, 30.0)}}}
+    plain = {
+        "trace": {
+            "bin_width_s": 2e-3,
+            "first_bin": 0,
+            "counts": {"ch0": np.full(500, 10.0), "ch1": np.full(500, 30.0)},
+        }
+    }
     rows = {r["name"]: r for r in detector_rates(plain)}
     assert rows["ch0"]["mean_khz"] == pytest.approx(5.0)
     assert rows["ch1"]["mean_khz"] == pytest.approx(15.0)
@@ -180,7 +191,8 @@ def test_the_count_rate_dock_shows_the_rates_during_a_run(app, tmp_path, monkeyp
     hermetic_env(tmp_path, monkeypatch)
     app.model.output_dir = tmp_path / "rec"
     ui = Driver(app, SIZE)
-    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
+    ui.app.model.load_example()
+    ui.draw(2)  # Advanced/Test only (Simple has no button)
     assert app.model.start(), app.model.status_detail
     _pump(ui, app.model, lambda m: int((m.snapshot or {}).get("photons", 0)) > 0)
     app.focus_dock("rates")
@@ -211,7 +223,7 @@ def test_the_count_rate_dock_shows_an_idle_devices_input_rates(app):
     strings = ui.strings()
     assert "Detector 0" in strings and "Detector 1" in strings and "Sync" in strings
     # Numeric rates and their automatic units occupy separate aligned columns.
-    assert {'24.00', '1.20', '800.00', 'MHz', 'kHz'} <= set(strings)
+    assert {"24.00", "1.20", "800.00", "MHz", "kHz"} <= set(strings)
 
 
 class _StubInfo:
@@ -285,12 +297,28 @@ def test_quality_rows_carry_metric_value_range_status_and_guidance(model):
             "ready": True,
             "level": "amber",
             "checks": [
-                {"name": "bursts", "light": "green", "value": "412", "detail": "a good number",
-                 "action": "", "range": "100 - 5000"},
-                {"name": "crosstalk", "light": "amber", "value": "3.1 %",
-                 "detail": "leakage raised", "action": "check the filters"},
-                {"name": "P multi", "light": "red", "value": "12 %", "detail": "too concentrated",
-                 "action": "dilute the sample"},
+                {
+                    "name": "bursts",
+                    "light": "green",
+                    "value": "412",
+                    "detail": "a good number",
+                    "action": "",
+                    "range": "100 - 5000",
+                },
+                {
+                    "name": "crosstalk",
+                    "light": "amber",
+                    "value": "3.1 %",
+                    "detail": "leakage raised",
+                    "action": "check the filters",
+                },
+                {
+                    "name": "P multi",
+                    "light": "red",
+                    "value": "12 %",
+                    "detail": "too concentrated",
+                    "action": "dilute the sample",
+                },
             ],
         }
     }
@@ -310,13 +338,27 @@ def test_quality_rows_carry_metric_value_range_status_and_guidance(model):
 
 
 def test_the_quality_dock_draws_the_checks_as_a_table(app):
-    app.model.ui_mode='advanced';app.model.ui_mode_changed()
+    app.model.ui_mode = "advanced"
+    app.model.ui_mode_changed()
     app.model.snapshot = {
-        "bursts": 1, "burst_rate_hz": 1.0, "photons": 10, "elapsed_s": 1.0,
-        "qc": {"ready": True, "level": "green", "checks": [
-            {"name": "bursts", "light": "green", "value": "412", "detail": "fine",
-             "action": "", "range": "100 - 5000"},
-        ]},
+        "bursts": 1,
+        "burst_rate_hz": 1.0,
+        "photons": 10,
+        "elapsed_s": 1.0,
+        "qc": {
+            "ready": True,
+            "level": "green",
+            "checks": [
+                {
+                    "name": "bursts",
+                    "light": "green",
+                    "value": "412",
+                    "detail": "fine",
+                    "action": "",
+                    "range": "100 - 5000",
+                },
+            ],
+        },
     }
     app.focus_dock("quality")
     ui = Driver(app, SIZE)
@@ -325,7 +367,7 @@ def test_the_quality_dock_draws_the_checks_as_a_table(app):
     strings = ui.strings()
     for column in ("Metric", "Value", "Limit", "Status"):
         assert column in strings, f"the column {column} is missing: {strings[:30]}"
-    assert 'Guidance' not in strings  # guidance is available on hover, not as a column
+    assert "Guidance" not in strings  # guidance is available on hover, not as a column
     assert "bursts" in strings and "412" in strings and "100 - 5000" in strings
 
 
@@ -359,14 +401,17 @@ def test_the_plots_take_their_ranges_from_their_own_axes(app, tmp_path, monkeypa
     model.ui_mode = "advanced"
     model.ui_mode_changed()
     ui = Driver(app, SIZE)
-    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
+    ui.app.model.load_example()
+    ui.draw(2)  # Advanced/Test only (Simple has no button)
     model.stop_after, model.duration_s = True, 60.0
     assert model.start(), model.status_detail
     _pump(ui, model, lambda m: int((m.snapshot or {}).get("photons", 0)) > 0)
     for dock in ("plot_hist", "plot_trace", "plot_decays"):
         app.focus_dock(dock)
         ui.draw(3)
-        assert not any(str(s.get("title", "")).endswith("range") for s in app._panels(dock)[0]["sections"])
+        assert not any(
+            str(s.get("title", "")).endswith("range") for s in app._panels(dock)[0]["sections"]
+        )
     for name in ("##decays", "##mirrored_trace"):
         assert name in flags, sorted(flags)
         assert not flags[name] & (implot.FLAGS_NO_INPUTS | implot.FLAGS_NO_MENUS), name
@@ -404,7 +449,9 @@ def test_the_laser_power_slider_drags_edits_and_clamps(app, tmp_path):
     _laser_ready(app, ui)
     model = app.model
     strings = ui.strings()
-    assert any(w in strings for w in ("488 nm", "485 nm")) and "640 nm" in strings  # one slider per laser head
+    assert (
+        any(w in strings for w in ("488 nm", "485 nm")) and "640 nm" in strings
+    )  # one slider per laser head
 
     x0, cy = _slider_track(ui)
 
@@ -485,7 +532,8 @@ def _one_recording(app, tmp_path, monkeypatch):
     hermetic_env(tmp_path, monkeypatch)
     app.model.output_dir = tmp_path / "rec"
     ui = Driver(app, SIZE)
-    ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
+    ui.app.model.load_example()
+    ui.draw(2)  # Advanced/Test only (Simple has no button)
     app.model.stop_after, app.model.duration_s = True, 1.0
     assert app.model.start(), app.model.status_detail
     _run_to_end(ui, app.model)
@@ -498,7 +546,9 @@ def test_recordings_of_the_session_are_collected_for_the_transfer(app, tmp_path,
     assert app.model.saved_path.exists()
 
 
-def test_the_transfer_hook_gets_the_files_and_progress_and_never_deletes(app, tmp_path, monkeypatch):
+def test_the_transfer_hook_gets_the_files_and_progress_and_never_deletes(
+    app, tmp_path, monkeypatch
+):
     _one_recording(app, tmp_path, monkeypatch)
     m = app.model
     seen = {}
@@ -506,8 +556,9 @@ def test_the_transfer_hook_gets_the_files_and_progress_and_never_deletes(app, tm
     def hook(paths, progress):
         seen["paths"] = [Path(p) for p in paths]
         progress(0.5, "copying")
-        assert "50" in m.transfer_status and "copying" in m.transfer_status, \
+        assert "50" in m.transfer_status and "copying" in m.transfer_status, (
             "the progress callback must show itself in the status"
+        )
         progress(1.0)
 
     m.transfer_hook = hook

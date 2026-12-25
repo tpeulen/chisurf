@@ -15,18 +15,33 @@ from emtk.i18n import tr
 #: name -> "#rrggbb": the FCS palette, then the channels' (detector, perpendicular, the
 #: directly excited acceptor's magenta)
 NAMED = {
-    "blue": "#4c9be8", "green": "#3fbf5a", "red": "#e8564c", "amber": "#f2b134",
-    "violet": "#a66de0", "teal": "#2ec4c4", "pink": "#e86fb0", "olive": "#9bbf3f",
-    "orange": "#e88a3c", "slate": "#8a9bb0", "khaki": "#c9c94c", "indigo": "#6d7de0",
-    "jade": "#3fbf9b", "silver": "#d0d0d0",
-    "light green": "#4dd959", "dark green": "#1a8033", "light red": "#f24d40",
-    "dark red": "#99261f", "magenta": "#bf40bf", "yellow": "#f2cc33", "white": "#f0f0f0",
+    "blue": "#4c9be8",
+    "green": "#3fbf5a",
+    "red": "#e8564c",
+    "amber": "#f2b134",
+    "violet": "#a66de0",
+    "teal": "#2ec4c4",
+    "pink": "#e86fb0",
+    "olive": "#9bbf3f",
+    "orange": "#e88a3c",
+    "slate": "#8a9bb0",
+    "khaki": "#c9c94c",
+    "indigo": "#6d7de0",
+    "jade": "#3fbf9b",
+    "silver": "#d0d0d0",
+    "light green": "#4dd959",
+    "dark green": "#1a8033",
+    "light red": "#f24d40",
+    "dark red": "#99261f",
+    "magenta": "#bf40bf",
+    "yellow": "#f2cc33",
+    "white": "#f0f0f0",
 }
 
 
 def hex_rgba(colour: str) -> tuple[float, float, float, float]:
     c = colour.lstrip("#")
-    return tuple(int(c[i:i + 2], 16) / 255.0 for i in (0, 2, 4)) + (1.0,)
+    return tuple(int(c[i : i + 2], 16) / 255.0 for i in (0, 2, 4)) + (1.0,)
 
 
 def colour_choices() -> list[dict]:

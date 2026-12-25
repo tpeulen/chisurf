@@ -275,8 +275,10 @@ def detect_pie_windows(
             rate[d].append(sig / max(seg.size, 1))
             noise[d].append(float(np.sqrt(bg[d] * seg.size + 1.0)))
     lit = {
-        d: [r >= DARK * max(rate[d]) and count[d][j] > 5 * noise[d][j]
-            for j, r in enumerate(rate[d])]
+        d: [
+            r >= DARK * max(rate[d]) and count[d][j] > 5 * noise[d][j]
+            for j, r in enumerate(rate[d])
+        ]
         for d in rate
     }
     out.pulses = [
@@ -307,8 +309,13 @@ def detect_pie_windows(
             p.role = "donor"
     if any(p.role == "acceptor" for p in out.pulses):
         out.donor_detectors = sorted(
-            {d for p in out.pulses if p.role == "acceptor" for d in dark_somewhere
-             if d not in p.excites}
+            {
+                d
+                for p in out.pulses
+                if p.role == "acceptor"
+                for d in dark_somewhere
+                if d not in p.excites
+            }
         )
         out.acceptor_detectors = [d for d in rate if d not in out.donor_detectors]
     order = list(range(len(pulses)))

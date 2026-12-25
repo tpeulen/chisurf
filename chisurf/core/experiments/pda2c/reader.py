@@ -363,14 +363,21 @@ class Pda2cReader(ExperimentReader):
             return {}
         names = ("blue excitation", "green excitation")
         # The reader's windows are inclusive; a setup's are [start, stop).
-        windows = dict(zip(names, ranges_from_inclusive(
-            (self._micro_time_range(0), self._micro_time_range(1)))))
+        windows = dict(
+            zip(
+                names, ranges_from_inclusive((self._micro_time_range(0), self._micro_time_range(1)))
+            )
+        )
         detectors = {
             detector: {"chs": [int(c) for c in chs]}
             for detector, chs in zip(COLOUR_DEFAULTS[3], list(self.channels)[:3])
             if chs
         }
-        reading = {"micro_time_resolution": self.micro_time_resolution_ps} if self.micro_time_resolution_ps else {}
+        reading = (
+            {"micro_time_resolution": self.micro_time_resolution_ps}
+            if self.micro_time_resolution_ps
+            else {}
+        )
         return {"windows": windows, "detectors": detectors, "tttr_reading": reading}
 
     def take_windows(self, windows: Mapping) -> None:
@@ -514,7 +521,9 @@ class Pda2cReader(ExperimentReader):
 
         counts = np.zeros((starts.size, len(windows)), dtype=float)
         for index, (channels, (low, high)) in enumerate(windows):
-            mask = np.isin(routing, channels) & micro_time_mask(micro, [(low, high)], inclusive=True)
+            mask = np.isin(routing, channels) & micro_time_mask(
+                micro, [(low, high)], inclusive=True
+            )
             cumulative = np.concatenate(([0], np.cumsum(mask, dtype=np.int64)))
             # The ranges are INCLUSIVE of ``stop``: measured on real data, every
             # window spans at least ``minimum_time_window_length`` only when the
@@ -541,8 +550,9 @@ class Pda2cReader(ExperimentReader):
             micro_time_resolution_ps=self.micro_time_resolution_ps,
         )
         converted = windows_in_data(record, tttr_data)["windows"]
-        return [(chs, ranges_to_inclusive([converted[str(i)]])[0])
-                for i, (chs, _) in enumerate(windows)]
+        return [
+            (chs, ranges_to_inclusive([converted[str(i)]])[0]) for i, (chs, _) in enumerate(windows)
+        ]
 
     def gate_two_colours(self, tttr_data):
         """The photons of *tttr_data* inside the green or the red detection window.
@@ -558,7 +568,9 @@ class Pda2cReader(ExperimentReader):
         micro = np.asarray(tttr_data.micro_times)
         keep = np.zeros(routing.shape, dtype=bool)
         for channels, (low, high) in self.windows_in_data(tttr_data):
-            keep |= np.isin(routing, channels) & micro_time_mask(micro, [(low, high)], inclusive=True)
+            keep |= np.isin(routing, channels) & micro_time_mask(
+                micro, [(low, high)], inclusive=True
+            )
         if keep.all():
             return tttr_data
         return tttr_data[np.flatnonzero(keep).astype(np.int64)]
@@ -734,14 +746,21 @@ class Pda2cReader(ExperimentReader):
 
             with Measurement.open(container) as m:
                 # a bare container opens its default photon stream (what ndX's burst IDs name)
-                return bool(m.photon_member_names()) if not member else member in m.photon_member_names()
+                return (
+                    bool(m.photon_member_names())
+                    if not member
+                    else member in m.photon_member_names()
+                )
 
         streams = [str(f) for f in filename if available(str(f))]
         missing = [str(f) for f in filename if str(f) not in streams]
         if missing:
             raise PdaInputError("Not found", "No photon data at: " + ", ".join(missing))
         source_filenames = [
-            {"path": f, "format": _FILE_FORMATS.get(pathlib.PurePath(f).suffix.lower(), {}).get("name", "")}
+            {
+                "path": f,
+                "format": _FILE_FORMATS.get(pathlib.PurePath(f).suffix.lower(), {}).get("name", ""),
+            }
             for f in streams
         ]
         fn = pathlib.Path(streams[0])
@@ -753,9 +772,15 @@ class Pda2cReader(ExperimentReader):
         burst_slices = kwargs.get("burst_slices", None) or None
         t = None
         if burst_slices:
+
             def intervals(address: str):
                 path = pathlib.PurePath(address)
-                return burst_slices.get(address) or burst_slices.get(path.name) or burst_slices.get(path.stem) or []
+                return (
+                    burst_slices.get(address)
+                    or burst_slices.get(path.name)
+                    or burst_slices.get(path.stem)
+                    or []
+                )
 
             for stream in streams:
                 ranges = intervals(stream)
@@ -768,7 +793,9 @@ class Pda2cReader(ExperimentReader):
                 else:
                     t.append(selected)
             if t is None:
-                raise PdaInputError("No bursts", "None of the burst intervals belongs to a stream that was read.")
+                raise PdaInputError(
+                    "No bursts", "None of the burst intervals belongs to a stream that was read."
+                )
         else:
             t = self._open_tttr(streams[0], self.reading_routine)
             for stream in streams[1:]:

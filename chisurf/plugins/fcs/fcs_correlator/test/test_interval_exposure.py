@@ -10,8 +10,9 @@ def test_exposure_matches_exact_pair_enumeration_with_large_timestamp_origin():
     spans = [(0, 5), (9, 14), (18, 22)]
     edges = [0, 1, 3, 7, 12, 25]
     ticks = [t for a, b in spans for t in range(a, b)]
-    expected = [sum(lo <= b - a < hi for a in ticks for b in ticks)
-                for lo, hi in zip(edges, edges[1:])]
+    expected = [
+        sum(lo <= b - a < hi for a in ticks for b in ticks) for lo, hi in zip(edges, edges[1:])
+    ]
     assert lag_bin_exposure(spans, edges).tolist() == expected
     shifted = [(a + 10**15, b + 10**15) for a, b in spans]
     assert lag_bin_exposure(shifted, edges).tolist() == expected
@@ -55,8 +56,10 @@ def test_native_cross_correlation_bins_match_direct_ordered_pairs():
     corr.set_weights(np.ones(len(a)), np.ones(len(b)))
     edges = np.asarray(corr.x_axis, dtype=np.int64)
     differences = b.astype(np.int64)[None, :] - a.astype(np.int64)[:, None]
-    expected = [np.count_nonzero((differences >= lo) & (differences < hi))
-                for lo, hi in zip(edges, edges[1:])]
+    expected = [
+        np.count_nonzero((differences >= lo) & (differences < hi))
+        for lo, hi in zip(edges, edges[1:])
+    ]
     np.testing.assert_array_equal(np.asarray(corr.get_corr())[:-1], expected)
 
 
@@ -79,6 +82,7 @@ def test_exposure_correction_retains_known_cross_correlation_peak():
     exposure = np.asarray(lag_bin_exposure(windows, edges), dtype=float)
     duration = sum(stop - start for start, stop in windows)
     values = np.asarray(corr.get_corr(), dtype=float)[:-1] / (
-        exposure * (len(a) / duration) * (len(b) / duration))
+        exposure * (len(a) / duration) * (len(b) / duration)
+    )
     assert np.allclose(values[[0, 1, 2, 4, 5, 6, 7, 8]], 1.0, atol=0.08)
     assert 24.0 < values[3] < 28.0

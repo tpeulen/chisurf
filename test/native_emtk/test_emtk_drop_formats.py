@@ -18,16 +18,36 @@ pytest.importorskip("mmfdb")
 from chisurf.emtk.main_app import EmtkShellApp  # noqa: E402
 
 FORMATS = Path(__file__).resolve().parents[2] / "chisurf" / "plugins" / "core" / "formats"
-INFO = ("\toutput setup\tTAC cal.:\t64.00000000E-3\n\toutput setup\tgreen ch#.[0]:\t1\n"
-        "\toutput setup\tgreen ch#.[1]:\t0\n")
+INFO = (
+    "\toutput setup\tTAC cal.:\t64.00000000E-3\n\toutput setup\tgreen ch#.[0]:\t1\n"
+    "\toutput setup\tgreen ch#.[1]:\t0\n"
+)
 CATALOG = {
     "formats": json.loads((FORMATS / "manifest.json").read_text(encoding="utf-8")),
-    "sets_only": {"display_name": "Tools:Fit:Sets only", "entrypoints": {"emtk": "x:y"},
-                  "accepts": [{"name": "sets", "required": ["sets"], "receive": "x:y",
-                               "from_workspace": {"kinds": ["curve_set"], "key": "sets"}}]},
-    "any_decay": {"display_name": "Tools:Fit:Any decay", "entrypoints": {"emtk": "x:y"},
-                  "accepts": [{"name": "decays", "required": ["decays"], "receive": "x:y",
-                               "from_workspace": {"kinds": ["decay"], "key": "decays"}}]},
+    "sets_only": {
+        "display_name": "Tools:Fit:Sets only",
+        "entrypoints": {"emtk": "x:y"},
+        "accepts": [
+            {
+                "name": "sets",
+                "required": ["sets"],
+                "receive": "x:y",
+                "from_workspace": {"kinds": ["curve_set"], "key": "sets"},
+            }
+        ],
+    },
+    "any_decay": {
+        "display_name": "Tools:Fit:Any decay",
+        "entrypoints": {"emtk": "x:y"},
+        "accepts": [
+            {
+                "name": "decays",
+                "required": ["decays"],
+                "receive": "x:y",
+                "from_workspace": {"kinds": ["decay"], "key": "decays"},
+            }
+        ],
+    },
 }
 
 
@@ -38,7 +58,9 @@ def shell(tmp_path, monkeypatch):
     from chisurf.plugins.core.formats.gui.app import create_app
 
     i18n.install("en")
-    app = EmtkShellApp(CATALOG, loader=lambda pid: create_app() if pid == "formats" else ImApp(lambda: None))
+    app = EmtkShellApp(
+        CATALOG, loader=lambda pid: create_app() if pid == "formats" else ImApp(lambda: None)
+    )
     dropped: list = []
     monkeypatch.setattr(app.data, "drop", lambda paths: dropped.append(list(paths)) or True)
     app.dropped = dropped
@@ -69,7 +91,9 @@ def test_the_drop_is_sorted_by_the_formats_plugin(shell, tmp_path):
     np.savetxt(paired, np.random.default_rng(0).poisson(30, 1024))
     odd.write_text("counts\n" + "\n".join(str(v) for v in (5, -1, 3, 2, 8, 1, 0, 4, 9, 2)))
     info.write_text(INFO, encoding="latin-1")
-    ready, unmapped, setups, sorter = shell._sort_drop([str(paired), str(odd), str(info)], "any_decay")
+    ready, unmapped, setups, sorter = shell._sort_drop(
+        [str(paired), str(odd), str(info)], "any_decay"
+    )
     assert (ready, unmapped, setups, sorter) == ([str(paired)], [str(odd)], [str(info)], "formats")
     ready, unmapped, _s, _ = shell._sort_drop([str(paired)], "sets_only")
     assert ready == [] and unmapped == [str(paired)]
@@ -82,7 +106,9 @@ def test_an_unclear_file_opens_the_curve_dock_and_the_written_set_is_dropped_in(
     np.savetxt(paired, np.random.default_rng(0).poisson(30, 1024))
     info.write_text(INFO, encoding="latin-1")
     assert shell._map_dropped("formats", [str(paired)], [str(info)], "any_decay")
-    _settle(shell, driver, lambda: _formats(shell) is not None and bool(_formats(shell).curves.rows))
+    _settle(
+        shell, driver, lambda: _formats(shell) is not None and bool(_formats(shell).curves.rows)
+    )
     m = _formats(shell).curves
     assert m.setup["detectors"]["G|G"]["chs"] == [1, 0] and len(m.rows) == 1
     m.layout, m.dx = "halves", 0.064
@@ -106,7 +132,11 @@ def test_an_unclear_file_gets_a_modal_settings_window_that_remembers(shell, tmp_
     experiments = _real_experiments()
     loads: list = []
     monkeypatch.setattr(shell.data, "experiments", lambda: experiments)
-    monkeypatch.setattr(shell.data, "load", lambda reader, path: loads.append((reader.name, path, reader.dt, reader.is_vv_vh)) or True)
+    monkeypatch.setattr(
+        shell.data,
+        "load",
+        lambda reader, path: loads.append((reader.name, path, reader.dt, reader.is_vv_vh)) or True,
+    )
     driver = RealisticDriver(shell, (1300, 900), real_painter=False)
     driver.frame(3)
     first, second = tmp_path / "a.odd", tmp_path / "b.odd"
@@ -116,18 +146,22 @@ def test_an_unclear_file_gets_a_modal_settings_window_that_remembers(shell, tmp_
     window = shell._drop_settings
     assert window.modal and window.path == str(first) and window.queue == [str(second)]
     driver.frame(2)
-    assert window.window.modal and window.window.open          # drawn as a modal (washed, blurred)
-    assert shell._plugin_at(650, 450) is None                  # nothing behind it takes input
+    assert window.window.modal and window.window.open  # drawn as a modal (washed, blurred)
+    assert shell._plugin_at(650, 450) is None  # nothing behind it takes input
     window.experiment, window.reader_name = "TCSPC", "TXT/CSV"
     reader = window.reader()
-    reader.dt, reader.is_vv_vh = 0.032, True                   # the user sets the form once
+    reader.dt, reader.is_vv_vh = 0.032, True  # the user sets the form once
     assert window.load()
     assert loads == [("TXT/CSV", str(first), 0.032, True)]
-    assert window.path == str(second)                          # the next file, filled in
+    assert window.path == str(second)  # the next file, filled in
     assert (window.experiment, window.reader_name) == ("TCSPC", "TXT/CSV")
-    reader.dt, reader.is_vv_vh = 1.0, False                    # (a fresh session's reader)
-    window._build(__import__("chisurf.plugins.core.formats.gui.drop_dialog", fromlist=["x"]).load_memory()[".odd"]["values"])
+    reader.dt, reader.is_vv_vh = 1.0, False  # (a fresh session's reader)
+    window._build(
+        __import__("chisurf.plugins.core.formats.gui.drop_dialog", fromlist=["x"]).load_memory()[
+            ".odd"
+        ]["values"]
+    )
     driver.frame(2)
-    assert window.load()                                       # one click
+    assert window.load()  # one click
     assert loads[-1] == ("TXT/CSV", str(second), 0.032, True)
     assert not window.modal

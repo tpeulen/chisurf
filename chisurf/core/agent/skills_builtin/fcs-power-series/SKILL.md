@@ -65,9 +65,13 @@ parameters linked is the measurement that determines the scheme.
    to **mW** (the `power` parameter of the kinetics model is in mW).
 ```python
 import re
+
+
 def power_mw(name):
     m = re.search(r"([\d.]+)\s*(uW|mW|W)", name)
     return float(m.group(1)) * {"uW": 1e-3, "mW": 1.0, "W": 1e3}[m.group(2)]
+
+
 powers_mW = [power_mw(n) for n in names]
 ```
 2. **Load every curve**: `load_data(directory=..., pattern="*.cor")`. Check

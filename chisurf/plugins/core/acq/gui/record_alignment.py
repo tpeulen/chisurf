@@ -63,7 +63,8 @@ class AlignmentSound:
         if rate_hz <= 0:
             return 0
         x = (math.log10(max(rate_hz, self.LOW_HZ)) - math.log10(self.LOW_HZ)) / (
-            math.log10(self.HIGH_HZ) - math.log10(self.LOW_HZ))
+            math.log10(self.HIGH_HZ) - math.log10(self.LOW_HZ)
+        )
         return int(220.0 * 2 ** (3.0 * min(1.0, max(0.0, x))))
 
     def toggle(self) -> None:
@@ -85,7 +86,7 @@ class AlignmentSound:
 
         while self._on.is_set():
             f = self.pitch(self.rate_hz)
-            if f >= 37:   # winsound's lowest
+            if f >= 37:  # winsound's lowest
                 winsound.Beep(f, 90)
             time.sleep(0.03)
 
@@ -100,13 +101,17 @@ class AlignmentMixin:
     def _alignment_state(self) -> dict:
         st = self.__dict__.get("_align")
         if st is None:
-            st = self.__dict__["_align"] = {"history": {}, "pinned": {}, "last": None,
-                                            "sound": AlignmentSound()}
+            st = self.__dict__["_align"] = {
+                "history": {},
+                "pinned": {},
+                "last": None,
+                "sound": AlignmentSound(),
+            }
         return st
 
     def open_alignment(self) -> None:
         self.alignment_open = True
-        self._rates_at = 0.0   # the device's counters at once
+        self._rates_at = 0.0  # the device's counters at once
 
     def close_alignment(self) -> None:
         self.alignment_open = False
@@ -126,8 +131,12 @@ class AlignmentMixin:
         for r in self.count_rate_rows() or []:
             v = r.get("value")
             if isinstance(v, (int, float)):
-                out.append((str(r.get("channel", "")),
-                            float(v) * {"MHz": 1e6, "kHz": 1e3, "Hz": 1.0}.get(r.get("unit"), 1.0)))
+                out.append(
+                    (
+                        str(r.get("channel", "")),
+                        float(v) * {"MHz": 1e6, "kHz": 1e3, "Hz": 1.0}.get(r.get("unit"), 1.0),
+                    )
+                )
         return out
 
     def alignment_sample(self) -> None:
@@ -231,9 +240,14 @@ def draw_alignment(app, model, box) -> None:
         sound.toggle()
     if not sound.available:
         im.end_disabled()
-    im.set_item_tooltip(tr("A tone whose pitch follows the selected detector's rate -- higher is "
-                           "more light; align without looking (S). Click a detector to choose.")
-                        if sound.available else tr("No sound on this computer."))
+    im.set_item_tooltip(
+        tr(
+            "A tone whose pitch follows the selected detector's rate -- higher is "
+            "more light; align without looking (S). Click a detector to choose."
+        )
+        if sound.available
+        else tr("No sound on this computer.")
+    )
     im.same_line()
     if im.button(tr("Close") + "  [Esc]##align_close"):
         model.close_alignment()
@@ -241,14 +255,18 @@ def draw_alignment(app, model, box) -> None:
 
     rates = model.alignment_rates()
     pinned = st["pinned"]
-    chosen = model.alignment_sound_channel or (rates[1][0] if len(rates) > 1 else (rates[0][0] if rates else ""))
+    chosen = model.alignment_sound_channel or (
+        rates[1][0] if len(rates) > 1 else (rates[0][0] if rates else "")
+    )
     big = 2.0
     for name, now in rates:
         mean = model.alignment_mean(name)
         pin = pinned.get(name)
         im.push_font_scale(big)
         marker = "♪ " if name == chosen else "  "
-        if im.selectable(f"{marker}{name}##align_row_{name}", name == chosen, size=(200.0 * big / 2, 0)):
+        if im.selectable(
+            f"{marker}{name}##align_row_{name}", name == chosen, size=(200.0 * big / 2, 0)
+        ):
             model.alignment_sound_channel = name
         im.same_line(spacing=12.0)
         im.text(f"{_rate(now):>12}")
@@ -264,8 +282,9 @@ def draw_alignment(app, model, box) -> None:
     rects["align_rows"] = im.get_item_rect()
 
     avail = im.get_content_region_avail()
-    if implot.begin_plot("##align_trace", (avail[0], max(120.0, avail[1] - 4.0)),
-                         implot.FLAGS_NO_TITLE):
+    if implot.begin_plot(
+        "##align_trace", (avail[0], max(120.0, avail[1] - 4.0)), implot.FLAGS_NO_TITLE
+    ):
         implot.setup_axes(tr("seconds ago"), tr("count rate (Hz)"))
         if model.alignment_log:
             implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
@@ -280,8 +299,11 @@ def draw_alignment(app, model, box) -> None:
                 v = np.maximum(v, 1.0)
             implot.plot_line(name, t, v)
             if name in pinned:
-                implot.plot_inf_lines(f"{name} pinned##pin_{name}", [pinned[name]],
-                                      flags=implot.INF_LINES_FLAGS_HORIZONTAL)
+                implot.plot_inf_lines(
+                    f"{name} pinned##pin_{name}",
+                    [pinned[name]],
+                    flags=implot.INF_LINES_FLAGS_HORIZONTAL,
+                )
         implot.end_plot()
     im.end()
 

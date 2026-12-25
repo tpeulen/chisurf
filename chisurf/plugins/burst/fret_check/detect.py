@@ -196,12 +196,15 @@ def find_alex_period(data, channels):
     if len(data) < 10_000 or res <= 0:
         return None
     try:
-        return int(alex.measure_alex_period(
-            np.asarray(data.macro_times).astype(np.int64), np.asarray(data.routing_channels),
-            channel_groups=[[int(c)] for c in channels],
-            min_period=max(16, int(ALEX_PERIOD_RANGE_S[0] / res)),
-            max_period=max(64, int(ALEX_PERIOD_RANGE_S[1] / res)),
-        )["period"])
+        return int(
+            alex.measure_alex_period(
+                np.asarray(data.macro_times).astype(np.int64),
+                np.asarray(data.routing_channels),
+                channel_groups=[[int(c)] for c in channels],
+                min_period=max(16, int(ALEX_PERIOD_RANGE_S[0] / res)),
+                max_period=max(64, int(ALEX_PERIOD_RANGE_S[1] / res)),
+            )["period"]
+        )
     except ValueError:
         return None
 

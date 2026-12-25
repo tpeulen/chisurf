@@ -67,11 +67,14 @@ def point_tags(point: dict) -> dict[str, Any]:
         "ChiSurf_Point_SourceImageUID": str(point.get("image_uid", "")),
         "ChiSurf_Point_ImageRelPath": str(point.get("image_relative_path", "")),
     }
-    for key, tag in (("pixel_x", "ChiSurf_Point_PixelX"), ("pixel_y", "ChiSurf_Point_PixelY"),
-                     ("image_x0_um", "ChiSurf_Point_ImageX0_um"),
-                     ("image_y0_um", "ChiSurf_Point_ImageY0_um"),
-                     ("image_pixel_um", "ChiSurf_Point_ImagePixel_um"),
-                     ("brightness", "ChiSurf_Point_Brightness")):
+    for key, tag in (
+        ("pixel_x", "ChiSurf_Point_PixelX"),
+        ("pixel_y", "ChiSurf_Point_PixelY"),
+        ("image_x0_um", "ChiSurf_Point_ImageX0_um"),
+        ("image_y0_um", "ChiSurf_Point_ImageY0_um"),
+        ("image_pixel_um", "ChiSurf_Point_ImagePixel_um"),
+        ("brightness", "ChiSurf_Point_Brightness"),
+    ):
         if point.get(key) is not None:
             tags[tag] = float(point[key])
     if point.get("workflow"):
@@ -92,8 +95,9 @@ def survey_tags(info: dict) -> dict[str, Any]:
     }
 
 
-def tile_tags(info: dict, *, tiles: int, learning: str = "", learned_before: int | None = None
-              ) -> dict[str, Any]:
+def tile_tags(
+    info: dict, *, tiles: int, learning: str = "", learned_before: int | None = None
+) -> dict[str, Any]:
     """A survey tile image's tags: the survey, tile, tile count, origin and the scanner's
     learning mode and how many times it had learned before this tile (the count after it is in
     the tile's ``survey_tile`` record: more means this tile learned)."""
@@ -106,19 +110,36 @@ def tile_tags(info: dict, *, tiles: int, learning: str = "", learned_before: int
 
 
 # -- the project -------------------------------------------------------------------------------
-def _put(source, uid: str, name: str, table: dict, *, artifact_kind: str, operation_type: str,
-         row_grain: str, parameters: dict, relationship: str = "derived_from",
-         units: dict | None = None) -> str:
+def _put(
+    source,
+    uid: str,
+    name: str,
+    table: dict,
+    *,
+    artifact_kind: str,
+    operation_type: str,
+    row_grain: str,
+    parameters: dict,
+    relationship: str = "derived_from",
+    units: dict | None = None,
+) -> str:
     """One record into the analysis container of the dataset *uid* (its recording *source*):
     derived from the recording itself, the container left beside it (sidecar, never a copy)."""
     from chisurf.core.project.analysis import container_changed, container_dir
     from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
 
     with open_measurement(str(source), container_dir(uid), raw_data="sidecar") as m:
-        m.put_table(name, table, artifact_kind=artifact_kind, operation_type=operation_type,
-                    row_grain=row_grain, parameters=parameters,
-                    derived_from=m.instrument_uids or m.instrument_uid,
-                    relationship_type=relationship, units=units)
+        m.put_table(
+            name,
+            table,
+            artifact_kind=artifact_kind,
+            operation_type=operation_type,
+            row_grain=row_grain,
+            parameters=parameters,
+            derived_from=m.instrument_uids or m.instrument_uid,
+            relationship_type=relationship,
+            units=units,
+        )
         written = str(m.path)
     container_changed(written)
     return written
@@ -143,9 +164,15 @@ def _point_row(point: dict) -> dict[str, list]:
     }
 
 
-_POINT_UNITS = {"pixel_x": "pixels", "pixel_y": "pixels", "x_um": "micrometres",
-                "y_um": "micrometres", "reached_x_um": "micrometres",
-                "reached_y_um": "micrometres", "brightness": "photons"}
+_POINT_UNITS = {
+    "pixel_x": "pixels",
+    "pixel_y": "pixels",
+    "x_um": "micrometres",
+    "y_um": "micrometres",
+    "reached_x_um": "micrometres",
+    "reached_y_um": "micrometres",
+    "brightness": "photons",
+}
 
 
 def _source(point: dict) -> dict:
@@ -153,8 +180,11 @@ def _source(point: dict) -> dict:
         "image": str(point.get("image", "")),
         "image_uid": str(point.get("image_uid", "")),
         "image_relative_path": str(point.get("image_relative_path", "")),
-        "image_raster_um": [point.get("image_x0_um"), point.get("image_y0_um"),
-                            point.get("image_pixel_um")],
+        "image_raster_um": [
+            point.get("image_x0_um"),
+            point.get("image_y0_um"),
+            point.get("image_pixel_um"),
+        ],
         "origin": str(point.get("origin", "")),
         "origin_codes": ORIGIN_CODES,
         "workflow": str(point.get("workflow", "")),
@@ -169,26 +199,49 @@ def write_point_record(point: dict, molecule=None) -> str:
     ptu, uid = point.get("ptu"), str(point.get("dataset_uid", ""))
     if not ptu or not uid:
         return ""
-    written = _put(ptu, uid, "point", _point_row(point), artifact_kind="point_list",
-                   operation_type="point_measurement", row_grain="spot",
-                   parameters=_source(point), relationship="uses_external_reference",
-                   units=_POINT_UNITS)
+    written = _put(
+        ptu,
+        uid,
+        "point",
+        _point_row(point),
+        artifact_kind="point_list",
+        operation_type="point_measurement",
+        row_grain="spot",
+        parameters=_source(point),
+        relationship="uses_external_reference",
+        units=_POINT_UNITS,
+    )
     if molecule is not None:
         from .molecules import molecule_rows
 
-        written = _put(ptu, uid, "molecule", molecule_rows([molecule]),
-                       artifact_kind="analysis_result", operation_type="trace_segmentation",
-                       row_grain="molecule",
-                       parameters={"analysis": "intensity trace, shared HMM",
-                                   "point": int(point.get("index", 0))},
-                       units=MOLECULE_UNITS)
+        written = _put(
+            ptu,
+            uid,
+            "molecule",
+            molecule_rows([molecule]),
+            artifact_kind="analysis_result",
+            operation_type="trace_segmentation",
+            row_grain="molecule",
+            parameters={
+                "analysis": "intensity trace, shared HMM",
+                "point": int(point.get("index", 0)),
+            },
+            units=MOLECULE_UNITS,
+        )
     return written
 
 
-MOLECULE_UNITS = {"x_um": "micrometres", "y_um": "micrometres", "photons": "photons",
-                  "bleach_s": "seconds", "on_s": "seconds", "lifetime_ns": "nanoseconds",
-                  "brightest_khz": "kilohertz", "efficiency": "dimensionless",
-                  "stoichiometry": "dimensionless"}
+MOLECULE_UNITS = {
+    "x_um": "micrometres",
+    "y_um": "micrometres",
+    "photons": "photons",
+    "bleach_s": "seconds",
+    "on_s": "seconds",
+    "lifetime_ns": "nanoseconds",
+    "brightest_khz": "kilohertz",
+    "efficiency": "dimensionless",
+    "stoichiometry": "dimensionless",
+}
 
 
 def lookup(rows: list[dict], key: str) -> tuple[list[dict], np.ndarray]:
@@ -216,56 +269,106 @@ def write_image_points(image_ptu, image_uid: str, points: list[dict]) -> str:
         return ""
     rows = [_point_row(p) for p in points]
     table = {k: [r[k][0] for r in rows] for k in rows[0]}
-    datasets, index = lookup([{"point_uid": p.get("dataset_uid"),
-                               "point_name": Path(str(p.get("ptu", ""))).name} for p in points],
-                             "point")
+    datasets, index = lookup(
+        [
+            {"point_uid": p.get("dataset_uid"), "point_name": Path(str(p.get("ptu", ""))).name}
+            for p in points
+        ],
+        "point",
+    )
     table["point_dataset"] = index
     params = {**_source(points[0]), "point_datasets": datasets}
     params.pop("origin", None)
-    return _put(image_ptu, image_uid, "points", table, artifact_kind="point_list",
-                operation_type="point_selection", row_grain="spot", parameters=params,
-                units=_POINT_UNITS)
+    return _put(
+        image_ptu,
+        image_uid,
+        "points",
+        table,
+        artifact_kind="point_list",
+        operation_type="point_selection",
+        row_grain="spot",
+        parameters=params,
+        units=_POINT_UNITS,
+    )
 
 
-def write_survey_tile(image_ptu, image_uid: str, info: dict, *, tiles: int, state: str,
-                      learned_after: int | None = None) -> str:
+def write_survey_tile(
+    image_ptu,
+    image_uid: str,
+    info: dict,
+    *,
+    tiles: int,
+    state: str,
+    learned_after: int | None = None,
+) -> str:
     """A tile image's membership of its survey (grouped in it)."""
     if not image_ptu or not image_uid:
         return ""
-    table = {"tile": [int(info["tile"])], "x0_um": [float(info["tile_x0_um"])],
-             "y0_um": [float(info["tile_y0_um"])], "tiles": [int(tiles)],
-             "learned_after": [-1 if learned_after is None else int(learned_after)]}
-    return _put(image_ptu, image_uid, "survey_tile", table, artifact_kind="tile_list",
-                operation_type="survey", row_grain="file",
-                parameters={"survey_id": str(info["survey_id"]), "state": state},
-                relationship="grouped_in",
-                units={"x0_um": "micrometres", "y0_um": "micrometres"})
+    table = {
+        "tile": [int(info["tile"])],
+        "x0_um": [float(info["tile_x0_um"])],
+        "y0_um": [float(info["tile_y0_um"])],
+        "tiles": [int(tiles)],
+        "learned_after": [-1 if learned_after is None else int(learned_after)],
+    }
+    return _put(
+        image_ptu,
+        image_uid,
+        "survey_tile",
+        table,
+        artifact_kind="tile_list",
+        operation_type="survey",
+        row_grain="file",
+        parameters={"survey_id": str(info["survey_id"]), "state": state},
+        relationship="grouped_in",
+        units={"x0_um": "micrometres", "y0_um": "micrometres"},
+    )
 
 
 TILE_STATES = {"pending": 0, "current": 1, "done": 2, "empty": 3, "failed": 4}
 
 
-def write_survey_tiles(image_ptu, image_uid: str, survey_id: str, tiles: list,
-                       parameters: dict) -> str:
+def write_survey_tiles(
+    image_ptu, image_uid: str, survey_id: str, tiles: list, parameters: dict
+) -> str:
     """The survey's ``survey_tiles`` list (with its first tile's image): every tile, its state
     and its image, so a survey finds all its images and an image its survey."""
     if not image_ptu or not image_uid or not tiles:
         return ""
-    datasets, index = lookup([{"image_uid": getattr(t, "image_uid", ""),
-                               "image_name": getattr(t, "image_name", "")} for t in tiles],
-                             "image")
+    datasets, index = lookup(
+        [
+            {"image_uid": getattr(t, "image_uid", ""), "image_name": getattr(t, "image_name", "")}
+            for t in tiles
+        ],
+        "image",
+    )
     table = {
-        "tile": [t.index for t in tiles], "row": [t.row for t in tiles],
-        "col": [t.col for t in tiles], "x0_um": [t.x0_um for t in tiles],
-        "y0_um": [t.y0_um for t in tiles], "state": [TILE_STATES.get(t.state, -1) for t in tiles],
-        "found": [t.found for t in tiles], "measured": [t.measured for t in tiles],
+        "tile": [t.index for t in tiles],
+        "row": [t.row for t in tiles],
+        "col": [t.col for t in tiles],
+        "x0_um": [t.x0_um for t in tiles],
+        "y0_um": [t.y0_um for t in tiles],
+        "state": [TILE_STATES.get(t.state, -1) for t in tiles],
+        "found": [t.found for t in tiles],
+        "measured": [t.measured for t in tiles],
         "image_dataset": index,
     }
-    return _put(image_ptu, image_uid, "survey_tiles", table, artifact_kind="tile_list",
-                operation_type="survey", row_grain="file",
-                parameters={**parameters, "survey_id": survey_id, "image_datasets": datasets,
-                            "state_codes": TILE_STATES},
-                units={"x0_um": "micrometres", "y0_um": "micrometres"})
+    return _put(
+        image_ptu,
+        image_uid,
+        "survey_tiles",
+        table,
+        artifact_kind="tile_list",
+        operation_type="survey",
+        row_grain="file",
+        parameters={
+            **parameters,
+            "survey_id": survey_id,
+            "image_datasets": datasets,
+            "state_codes": TILE_STATES,
+        },
+        units={"x0_um": "micrometres", "y0_um": "micrometres"},
+    )
 
 
 # -- reading it back -----------------------------------------------------------------------------
@@ -304,8 +407,12 @@ def _container_record(uid: str, name: str) -> dict | None:
                 store = m.get_store(ref)
                 prov = m.provenance(ref)
                 table = {c: numeric_column(store, c).tolist() for c in column_names(store)}
-                return {"table": table, "settings": prov.get("settings") or {},
-                        "provenance": prov, "container": str(path)}
+                return {
+                    "table": table,
+                    "settings": prov.get("settings") or {},
+                    "provenance": prov,
+                    "container": str(path),
+                }
         except Exception:  # noqa: BLE001 - another container, or none
             _log.debug("reading %s from %s", name, path, exc_info=True)
     return None
@@ -337,19 +444,26 @@ def backtrace(point, uid: str = "") -> dict[str, Any]:
         "image_uid": tags.get("ChiSurf_Point_SourceImageUID", ""),
         "image_relative_path": tags.get("ChiSurf_Point_ImageRelPath", ""),
         "pixel": (tags.get("ChiSurf_Point_PixelX"), tags.get("ChiSurf_Point_PixelY")),
-        "raster_um": (tags.get("ChiSurf_Point_ImageX0_um"), tags.get("ChiSurf_Point_ImageY0_um"),
-                      tags.get("ChiSurf_Point_ImagePixel_um")),
+        "raster_um": (
+            tags.get("ChiSurf_Point_ImageX0_um"),
+            tags.get("ChiSurf_Point_ImageY0_um"),
+            tags.get("ChiSurf_Point_ImagePixel_um"),
+        ),
         "origin": tags.get("ChiSurf_Point_Origin", ""),
         "workflow": tags.get("ChiSurf_Point_PickWorkflow", ""),
         "settings_hash": tags.get("ChiSurf_Point_PickSettingsHash", ""),
         "brightness": tags.get("ChiSurf_Point_Brightness"),
         "target_um": (tags.get("ChiSurf_Point_X_um"), tags.get("ChiSurf_Point_Y_um")),
-        "reached_um": (tags.get("ChiSurf_Point_Reached_X_um"),
-                       tags.get("ChiSurf_Point_Reached_Y_um")),
+        "reached_um": (
+            tags.get("ChiSurf_Point_Reached_X_um"),
+            tags.get("ChiSurf_Point_Reached_Y_um"),
+        ),
         "survey_id": tags.get("ChiSurf_Survey_ID", ""),
         "tile": tags.get("ChiSurf_Survey_Tile"),
-        "tile_origin_um": (tags.get("ChiSurf_Survey_TileX0_um"),
-                           tags.get("ChiSurf_Survey_TileY0_um")),
+        "tile_origin_um": (
+            tags.get("ChiSurf_Survey_TileX0_um"),
+            tags.get("ChiSurf_Survey_TileY0_um"),
+        ),
         "settings": None,
     }
     raw = tags.get(settings_file.CHISURF_SETTINGS_TAG)
@@ -390,9 +504,14 @@ def points_of(image, uid: str = "") -> list[dict[str, Any]]:
     out = []
     for i, k in enumerate(table.get("point_dataset", [])):
         ref = datasets[int(k)] if 0 <= int(k) < len(datasets) else {}
-        out.append({"uid": ref.get("uid", ""), "name": ref.get("name", ""),
-                    "pixel": (table["pixel_x"][i], table["pixel_y"][i]),
-                    "stage_um": (table["x_um"][i], table["y_um"][i])})
+        out.append(
+            {
+                "uid": ref.get("uid", ""),
+                "name": ref.get("name", ""),
+                "pixel": (table["pixel_x"][i], table["pixel_y"][i]),
+                "stage_um": (table["x_um"][i], table["y_um"][i]),
+            }
+        )
     return out
 
 
@@ -402,5 +521,8 @@ def survey_of(image, uid: str = "") -> dict[str, Any] | None:
     record = _container_record(uid or found, "survey_tile")
     if record is None:
         return None
-    return {"survey_id": record["settings"].get("survey_id", ""),
-            "tile": int(record["table"]["tile"][0]), "state": record["settings"].get("state")}
+    return {
+        "survey_id": record["settings"].get("survey_id", ""),
+        "tile": int(record["table"]["tile"][0]),
+        "state": record["settings"].get("state"),
+    }

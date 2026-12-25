@@ -197,6 +197,7 @@ def decay_curves(
         if nonzero.size == 0:
             return offset + lo, offset + hi
         return offset + lo + int(nonzero[0]), offset + lo + int(nonzero[-1]) + 1
+
     return DecayCurves(
         data=data_rng,
         model=model_disp,

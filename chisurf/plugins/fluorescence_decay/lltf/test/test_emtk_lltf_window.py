@@ -74,11 +74,29 @@ def test_the_fit_command_carries_the_options(tmp_path):
     model = LLTFModel()
     model.decay_file, model.irf_file, model.output_dir = DECAY, IRF, out
     model.n_lifetimes, model.verbose, model.noise_model = 2, False, "poisson"
-    head = [sys.executable, "-m", "chisurf.plugins.fluorescence_decay.lltf.core", "fit", DECAY, IRF,
-            "-sp", out, "-o", os.path.join(out, "5-44_D0_fit.json"), "-c", "EDITED.yml",
-            "--noise-model", "poisson"]  # emtk runs the edited configuration buffer
+    head = [
+        sys.executable,
+        "-m",
+        "chisurf.plugins.fluorescence_decay.lltf.core",
+        "fit",
+        DECAY,
+        IRF,
+        "-sp",
+        out,
+        "-o",
+        os.path.join(out, "5-44_D0_fit.json"),
+        "-c",
+        "EDITED.yml",
+        "--noise-model",
+        "poisson",
+    ]  # emtk runs the edited configuration buffer
     assert model.build_command("EDITED.yml") == head + ["-n", "2"]
-    model.find_optimal, model.max_lifetimes, model.prob_threshold, model.verbose = True, 3, 0.7, True
+    model.find_optimal, model.max_lifetimes, model.prob_threshold, model.verbose = (
+        True,
+        3,
+        0.7,
+        True,
+    )
     assert model.build_command("EDITED.yml") == head + ["-f", "-m", "3", "-pt", "0.7", "-v"]
 
 
@@ -235,9 +253,7 @@ def test_fit_cannot_be_pressed_without_files():
         _draw(app, size, n=1, painter=PixelPainter)
         app.release()
         _draw(app, size, n=1, painter=PixelPainter)
-        assert (
-            app.model.status == before and app.model.process is None
-        )  # greyed: nothing to fit
+        assert app.model.status == before and app.model.process is None  # greyed: nothing to fit
     finally:
         app.close()
 
@@ -250,10 +266,11 @@ def test_a_search_greys_the_fixed_count_and_a_fixed_count_greys_the_search():
         False,
     ]
     m.find_optimal = True
-    assert (
-        [m.enabled(n) for n in ("n_lifetimes", "max_lifetimes", "prob_threshold")]
-        == [False, True, True]
-    )
+    assert [m.enabled(n) for n in ("n_lifetimes", "max_lifetimes", "prob_threshold")] == [
+        False,
+        True,
+        True,
+    ]
 
 
 def test_picked_workspace_curves_route_to_decay_and_irf(tmp_path):

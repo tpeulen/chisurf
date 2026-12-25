@@ -25,8 +25,12 @@ RESOLUTION_S = 32e-12
 N_MICRO = 3125
 MACRO_S = RESOLUTION_S * N_MICRO
 #: Where the pulses rise (ns) and which detectors they light.
-TRUTH = {"donor_pulse_ns": 2.0, "acceptor_pulse_ns": 52.0, "donor_channel": 0,
-         "acceptor_channel": 1}
+TRUTH = {
+    "donor_pulse_ns": 2.0,
+    "acceptor_pulse_ns": 52.0,
+    "donor_channel": 0,
+    "acceptor_channel": 1,
+}
 SEED = 20261029
 
 
@@ -44,8 +48,9 @@ def photon_stream(n_photons: int = 300_000, duration_s: float = 3.0, seed: int =
     return macro, micro, routing.astype(np.int8)
 
 
-def make_demo(folder: Path, *, donor_only: bool = False, n_photons: int = 300_000,
-              name: str | None = None) -> Path:
+def make_demo(
+    folder: Path, *, donor_only: bool = False, n_photons: int = 300_000, name: str | None = None
+) -> Path:
     """Write (or reuse) the simulated PIE measurement as a PTU file in *folder*; its path.
 
     *donor_only* drops the acceptor-excitation photons (a donor-only sample: one pulse).

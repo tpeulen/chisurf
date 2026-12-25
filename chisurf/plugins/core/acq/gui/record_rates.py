@@ -51,26 +51,38 @@ class CountRateSettingsMixin(CurveColoursMixin):
     rates_in_bar = "inputs"
 
     def rates_preset_options(self) -> list:
-        return [("all", tr("Every split: detectors, inputs and the PIE channels")),
-                ("detectors", tr("The detectors and their inputs")),
-                ("inputs", tr("The unit's inputs only"))]
+        return [
+            ("all", tr("Every split: detectors, inputs and the PIE channels")),
+            ("detectors", tr("The detectors and their inputs")),
+            ("inputs", tr("The unit's inputs only")),
+        ]
 
     def rate_window_options(self) -> list:
         return [(s, f"{s:g} s" + (" " + tr("(default)") if s == 1.0 else "")) for s in RATE_SPANS]
 
     def rates_unit_options(self) -> list:
-        return [("auto", tr("Automatic (Hz, kHz or MHz)")), ("Hz", "Hz"), ("kHz", "kHz"),
-                ("MHz", "MHz")]
+        return [
+            ("auto", tr("Automatic (Hz, kHz or MHz)")),
+            ("Hz", "Hz"),
+            ("kHz", "kHz"),
+            ("MHz", "MHz"),
+        ]
 
     def rates_in_bar_options(self) -> list:
-        return [("inputs", tr("Sync and the setup's inputs")),
-                ("table", tr("The rates picked here")), ("off", tr("None"))]
+        return [
+            ("inputs", tr("Sync and the setup's inputs")),
+            ("table", tr("The rates picked here")),
+            ("off", tr("None")),
+        ]
 
     # -- what exists, what is chosen ------------------------------------------------------------
     def _rates_setup(self) -> dict | None:
         try:
-            return (self.session.experiment.setup if getattr(self, "session", None) is not None
-                    else self.setup_editor_setup())
+            return (
+                self.session.experiment.setup
+                if getattr(self, "session", None) is not None
+                else self.setup_editor_setup()
+            )
         except Exception:  # noqa: BLE001 - no setup: the inputs only
             return None
 
@@ -78,8 +90,13 @@ class CountRateSettingsMixin(CurveColoursMixin):
         from chisurf.plugins.core.acq.live.setups import rate_definitions, unwrap
 
         setup = unwrap(self._rates_setup() or {})
-        chs = sorted({int(c) for d in (setup.get("detectors") or {}).values()
-                      for c in (d or {}).get("chs") or []})
+        chs = sorted(
+            {
+                int(c)
+                for d in (setup.get("detectors") or {}).values()
+                for c in (d or {}).get("chs") or []
+            }
+        )
         n_inputs = max(len(getattr(self, "device_rates_hz", None) or []) - 1, 0)
         return rate_definitions(setup, chs or list(range(n_inputs or 4)))
 
@@ -92,20 +109,32 @@ class CountRateSettingsMixin(CurveColoursMixin):
         if self.rates_preset == "detectors":
             return [n for n in names if not _is_pie_channel(n)]
         if self.rates_preset == "inputs":
-            return [n for n in names if n == tr("Sync") or n.startswith("input ")
-                    or "(" in n or n.startswith("Ch.") or n == tr("Mean recorded")
-                    or (len(n) >= 3 and n[1:] in ("VV", "VH"))]
+            return [
+                n
+                for n in names
+                if n == tr("Sync")
+                or n.startswith("input ")
+                or "(" in n
+                or n.startswith("Ch.")
+                or n == tr("Mean recorded")
+                or (len(n) >= 3 and n[1:] in ("VV", "VH"))
+            ]
         return list(names)
 
     def chosen_rates(self) -> set[str]:
         names = self.available_rates()
-        return set(self.rates_selected) if self.rates_selected is not None else set(
-            self._preset_rates(names))
+        return (
+            set(self.rates_selected)
+            if self.rates_selected is not None
+            else set(self._preset_rates(names))
+        )
 
     def rate_name_of(self, channels, window) -> str | None:
         """The rate whose photons these are (a trace stream's channels and window)."""
-        key = (tuple(sorted(int(c) for c in channels or ())),
-               tuple(window) if window is not None else None)
+        key = (
+            tuple(sorted(int(c) for c in channels or ())),
+            tuple(window) if window is not None else None,
+        )
         for name, chs, win, _sign in self._rate_definitions():
             if (tuple(sorted(chs)), win) == key:
                 return name
@@ -120,14 +149,18 @@ class CountRateSettingsMixin(CurveColoursMixin):
         from chisurf.plugins.core.acq.live.trace import trace_streams
 
         setup = unwrap(self._rates_setup() or {})
-        preset = (self.session.experiment.preset if getattr(self, "session", None) is not None
-                  else str(getattr(self, "preset", "") or ""))
+        preset = (
+            self.session.experiment.preset
+            if getattr(self, "session", None) is not None
+            else str(getattr(self, "preset", "") or "")
+        )
         if preset not in ("pie", "alex", "mfd", "single_color", "three_color_pie", "two_color"):
             preset = "pie" if len(setup.get("windows") or {}) >= 2 else "two_color"
         wins = list(setup.get("windows") or {})
         try:
-            streams = trace_streams(setup, preset, **(
-                {"prompt": wins[0], "delay": wins[1]} if len(wins) >= 2 else {}))
+            streams = trace_streams(
+                setup, preset, **({"prompt": wins[0], "delay": wins[1]} if len(wins) >= 2 else {})
+            )
         except Exception:  # noqa: BLE001 - no setup: nothing is plotted by name
             return set()
         names = {self.rate_name_of(st.channels, st.window) for st in streams if st.phase is None}
@@ -139,10 +172,17 @@ class CountRateSettingsMixin(CurveColoursMixin):
         its colour -- the page's table."""
         chosen, plotted = self.chosen_rates(), self.plotted_rates()
         plottable = {d[0] for d in self._rate_definitions()}
-        return [{"id": n, "rate": n, "table": n in chosen,
-                 "plot": (n in plotted) if n in plottable else "",
-                 "colour": self.colour_name(n) or "", "selected": False}
-                for n in self.available_rates()]
+        return [
+            {
+                "id": n,
+                "rate": n,
+                "table": n in chosen,
+                "plot": (n in plotted) if n in plottable else "",
+                "colour": self.colour_name(n) or "",
+                "selected": False,
+            }
+            for n in self.available_rates()
+        ]
 
     def rate_cell_editable(self, record, key) -> bool:
         return not (key == "plot" and (record or {}).get("plot") == "")
@@ -192,7 +232,9 @@ class CountRateSettingsMixin(CurveColoursMixin):
         streams = []
         for k, (name, chs, window, sign) in enumerate(self._rate_definitions()):
             if name in self.rates_plot:
-                colour = self.curve_colour(name, _default_rate_colour(name, fallback[k % len(fallback)]))
+                colour = self.curve_colour(
+                    name, _default_rate_colour(name, fallback[k % len(fallback)])
+                )
                 streams.append(TraceStream(name, tuple(chs), sign, colour, window=window))
         return streams or None
 
@@ -216,8 +258,11 @@ class CountRateSettingsMixin(CurveColoursMixin):
         out = dict(trace)
         streams = []
         for st in trace.get("streams") or []:
-            name = (self.rate_name_of(st.get("channels"), st.get("window"))
-                    if st.get("phase") is None else None) or st.get("name", "")
+            name = (
+                self.rate_name_of(st.get("channels"), st.get("window"))
+                if st.get("phase") is None
+                else None
+            ) or st.get("name", "")
             streams.append({**st, "colour": self.curve_colour(name, st.get("colour"))})
         out["streams"] = streams
         return out
@@ -232,8 +277,11 @@ class CountRateSettingsMixin(CurveColoursMixin):
         (a unit's input outside the setup) stays unless the user picked from the table."""
         known = set(self.available_rates())
         chosen = self.chosen_rates()
-        return [(n, v) for n, v in rates if n in chosen or (n not in known
-                                                            and self.rates_selected is None)]
+        return [
+            (n, v)
+            for n, v in rates
+            if n in chosen or (n not in known and self.rates_selected is None)
+        ]
 
     def rate_unit(self, hz: float) -> tuple[float, str]:
         """The divisor and unit a rate is shown in."""
@@ -251,8 +299,12 @@ class CountRateSettingsMixin(CurveColoursMixin):
             for r in self.count_rate_rows():
                 v = r.get("value")
                 if isinstance(v, (int, float)):
-                    rows.append((str(r.get("channel", "")), float(v) * {
-                        "MHz": 1e6, "kHz": 1e3, "Hz": 1.0}.get(r.get("unit"), 1.0)))
+                    rows.append(
+                        (
+                            str(r.get("channel", "")),
+                            float(v) * {"MHz": 1e6, "kHz": 1e3, "Hz": 1.0}.get(r.get("unit"), 1.0),
+                        )
+                    )
             return rows or inputs
         return inputs
 
@@ -268,9 +320,12 @@ def _default_rate_colour(name: str, fallback: str):
         return NAMED["magenta"]
     det = head[1] if len(head) == 2 and head.isupper() else head[:1]
     dark = name.endswith("VH")
-    return {"G": NAMED["dark green" if dark else "light green"],
-            "R": NAMED["dark red" if dark else "light red"],
-            "B": NAMED["indigo" if dark else "blue"], "Y": NAMED["yellow"]}.get(det, fallback)
+    return {
+        "G": NAMED["dark green" if dark else "light green"],
+        "R": NAMED["dark red" if dark else "light red"],
+        "B": NAMED["indigo" if dark else "blue"],
+        "Y": NAMED["yellow"],
+    }.get(det, fallback)
 
 
 __all__ = ["CountRateSettingsMixin", "RATE_SPANS"]

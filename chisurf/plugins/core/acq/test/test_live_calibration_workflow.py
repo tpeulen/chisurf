@@ -81,24 +81,53 @@ def _fret_plan(hist):
         ("instrument_setup", dict(setup_name="MT200 PIE", setup_notes="488/640 pulsed")),
         ("water_irf", dict(file=str(hist["irf"]), micro_time_resolution_ns=bin_ns)),
         ("buffer_background", dict(photons=60000, acquisition_time_s=60.0, sample="50 mM Tris")),
-        ("green_reference", dict(
-            file=str(hist["green"]), micro_time_resolution_ns=bin_ns,
-            tail_start_ns=10.0, tail_stop_ns=100.0, sample="Rh110 in buffer",
-        )),
-        ("red_reference", dict(
-            file=str(hist["red"]), micro_time_resolution_ns=bin_ns,
-            tail_start_ns=8.0, tail_stop_ns=60.0, sample="Alexa647 in buffer",
-        )),
-        ("donor_only_crosstalk", dict(
-            i_dd=10000.0, i_ad_raw=300.0, sample="Alexa488 DNA, donor only",
-        )),
-        ("acceptor_only_direct", dict(
-            i_aa=10000.0, i_ad_raw=500.0, sample="Alexa647 DNA, acceptor only",
-        )),
-        ("dna_pie_gamma", dict(
-            i_dd=6250.0, i_ad_raw=5812.5, i_aa=12500.0,
-            beta=1.25, stoichiometry_confirmed=True, sample="dsDNA 20 bp, 1:1",
-        )),
+        (
+            "green_reference",
+            dict(
+                file=str(hist["green"]),
+                micro_time_resolution_ns=bin_ns,
+                tail_start_ns=10.0,
+                tail_stop_ns=100.0,
+                sample="Rh110 in buffer",
+            ),
+        ),
+        (
+            "red_reference",
+            dict(
+                file=str(hist["red"]),
+                micro_time_resolution_ns=bin_ns,
+                tail_start_ns=8.0,
+                tail_stop_ns=60.0,
+                sample="Alexa647 in buffer",
+            ),
+        ),
+        (
+            "donor_only_crosstalk",
+            dict(
+                i_dd=10000.0,
+                i_ad_raw=300.0,
+                sample="Alexa488 DNA, donor only",
+            ),
+        ),
+        (
+            "acceptor_only_direct",
+            dict(
+                i_aa=10000.0,
+                i_ad_raw=500.0,
+                sample="Alexa647 DNA, acceptor only",
+            ),
+        ),
+        (
+            "dna_pie_gamma",
+            dict(
+                i_dd=6250.0,
+                i_ad_raw=5812.5,
+                i_aa=12500.0,
+                beta=1.25,
+                stoichiometry_confirmed=True,
+                sample="dsDNA 20 bp, 1:1",
+            ),
+        ),
         ("fret_summary", dict(note="accepted")),
     ]
 
@@ -119,18 +148,27 @@ def _confirm_fret(wf, hist, upto="fret_summary"):
 
 # -- the library and its honesty -----------------------------------------------------------------
 
+
 def test_the_three_workflows_exist_with_their_steps():
     fret = library.build_workflow("fret")
     assert [s.id for s in fret.steps] == EXPECTED_STEPS
     pol = library.build_workflow("polarization")
     assert [s.id for s in pol.steps] == [
-        "instrument_setup", "water_irf", "buffer_background",
-        "polarization_reference", "polarization_summary",
+        "instrument_setup",
+        "water_irf",
+        "buffer_background",
+        "polarization_reference",
+        "polarization_summary",
     ]
     power = library.build_workflow("power_diode", inventory=LaserInventory())
     assert [s.id for s in power.steps] == [
-        "laser_selection", "verify_setup", "verify_single_laser", "dark_offset",
-        "objective_meter_setup", "power_points", "power_summary",
+        "laser_selection",
+        "verify_setup",
+        "verify_single_laser",
+        "dark_offset",
+        "objective_meter_setup",
+        "power_points",
+        "power_summary",
     ]
     with pytest.raises(ValueError, match="kind"):
         library.build_workflow("raman")
@@ -168,14 +206,20 @@ def test_the_calibration_backend_imports_no_hardware_module():
     for path in pathlib.Path(pkg_dir).glob("*.py"):
         src = path.read_text()
         for forbidden in (
-            "from .devices", "from ..devices", "live.devices",
-            "from .laser import", "from ..laser import", "live.laser",
-            "from . import laser", "from . import devices",
+            "from .devices",
+            "from ..devices",
+            "live.devices",
+            "from .laser import",
+            "from ..laser import",
+            "live.laser",
+            "from . import laser",
+            "from . import devices",
         ):
             assert forbidden not in src, f"{path.name}: {forbidden}"
 
 
 # -- staged prerequisites and confirmations ------------------------------------------------------
+
 
 def test_later_steps_are_blocked_until_their_prerequisites_are_confirmed(wf):
     overview = wf.overview()
@@ -257,6 +301,7 @@ def test_a_skipped_step_is_visible_as_skipped_with_its_reason(wf):
 
 # -- transparent, configurable metrics -----------------------------------------------------------
 
+
 def test_metric_verdicts_not_configured_within_outside_and_unavailable(wf, hist):
     _set(wf, "instrument_setup", setup_name="MT200 PIE")
     wf.confirm("instrument_setup")
@@ -308,6 +353,7 @@ def test_confirmation_records_outside_limit_metrics_as_warnings_but_confirms(wf,
 
 # -- the measured results ------------------------------------------------------------------------
 
+
 def test_the_full_fret_workflow_records_its_calibrations_as_measured_results(wf, hist):
     _confirm_fret(wf, hist)
     assert wf.overview()["overall"] == "complete"
@@ -337,8 +383,14 @@ def test_an_entered_fit_value_wins_over_the_computed_tail_fit(wf, hist):
     _set(wf, "buffer_background", photons=60000, acquisition_time_s=60.0, sample="buffer")
     wf.confirm("buffer_background")
     _set(
-        wf, "green_reference", file=str(hist["green"]), micro_time_resolution_ns=hist["bin_ns"],
-        tail_start_ns=10.0, tail_stop_ns=100.0, lifetime_fit_ns=2.95, sample="Rh110",
+        wf,
+        "green_reference",
+        file=str(hist["green"]),
+        micro_time_resolution_ns=hist["bin_ns"],
+        tail_start_ns=10.0,
+        tail_stop_ns=100.0,
+        lifetime_fit_ns=2.95,
+        sample="Rh110",
     )
     wf.confirm("green_reference")
     res = wf.summary()["lifetime_green_ns"]
@@ -361,8 +413,16 @@ def test_suggested_values_adopt_the_recorded_results_of_earlier_stages(wf, hist)
 def test_the_gamma_stage_refuses_without_the_stoichiometry_confirmation(wf, hist):
     _confirm_fret(wf, hist, upto="acceptor_only_direct")
     wf.adopt_suggestions("dna_pie_gamma")
-    _set(wf, "dna_pie_gamma", i_dd=6250.0, i_ad_raw=5812.5, i_aa=12500.0, beta=1.25,
-         stoichiometry_confirmed=False, sample="dsDNA")
+    _set(
+        wf,
+        "dna_pie_gamma",
+        i_dd=6250.0,
+        i_ad_raw=5812.5,
+        i_aa=12500.0,
+        beta=1.25,
+        stoichiometry_confirmed=False,
+        sample="dsDNA",
+    )
     ok, blockers = wf.can_confirm("dna_pie_gamma")
     assert not ok and any("stoichiometry" in b.lower() for b in blockers)
 
@@ -375,14 +435,21 @@ def test_the_polarization_workflow_records_the_g_factor(inventory, hist):
     wf.confirm("water_irf")
     _set(wf, "buffer_background", photons=60000, acquisition_time_s=60.0, sample="water")
     wf.confirm("buffer_background")
-    _set(wf, "polarization_reference", i_par=2400.0, i_perp=1000.0, r_assumed=0.1,
-         sample="Rh110 in water, fast rotation")
+    _set(
+        wf,
+        "polarization_reference",
+        i_par=2400.0,
+        i_perp=1000.0,
+        r_assumed=0.1,
+        sample="Rh110 in water, fast rotation",
+    )
     wf.confirm("polarization_reference")
     assert wf.summary()["g_factor"]["value"] == pytest.approx(1.8)
     assert wf.summary()["g_factor"]["source"] == "computed"
 
 
 # -- an editable composition ---------------------------------------------------------------------
+
 
 def test_steps_can_be_added_moved_and_removed(wf, hist):
     gamma_spec = library.step_spec("dna_pie_gamma")
@@ -429,25 +496,31 @@ def test_removed_prerequisites_are_reported_as_blockers(wf):
 # the recorded result is that module's own document -- one owner of the
 # conversion maths, not a re-implementation in the wizard.
 
-HEADS = json.dumps({
-    "heads": [
-        {"name": "LDH-488", "wavelength_nm": 488.0, "serial": "488-1234"},
-        {"name": "LDH-640", "wavelength_nm": 640.0, "serial": "640-5678"},
-    ]
-})
+HEADS = json.dumps(
+    {
+        "heads": [
+            {"name": "LDH-488", "wavelength_nm": 488.0, "serial": "488-1234"},
+            {"name": "LDH-640", "wavelength_nm": 640.0, "serial": "640-5678"},
+        ]
+    }
+)
 READBACK = "diode readback: LDH-488 on; LDH-640 dark; shutters verified"
 
 
 def _emission(single=None):
     """Verified emission states: only `single` on, every state readback-verified."""
-    return json.dumps([
-        {"laser": "LDH-488", "on": single == "LDH-488", "verified": True},
-        {"laser": "LDH-640", "on": single == "LDH-640", "verified": True},
-    ])
+    return json.dumps(
+        [
+            {"laser": "LDH-488", "on": single == "LDH-488", "verified": True},
+            {"laser": "LDH-640", "on": single == "LDH-640", "verified": True},
+        ]
+    )
 
 
 CONDITIONS = dict(
-    rep_rate_hz=40e6, mode="pulsed", pattern="20 MHz PIE pattern",
+    rep_rate_hz=40e6,
+    mode="pulsed",
+    pattern="20 MHz PIE pattern",
     optical_path="RDM455/532/640, dual detection",
 )
 POINTS = [
@@ -463,13 +536,23 @@ def _power_workflow(inventory):
     wf.confirm("laser_selection", note="verified installed")
     _set(wf, "verify_setup", config_heads=HEADS)
     wf.confirm("verify_setup", note="hardware configuration read")
-    _set(wf, "verify_single_laser", all_other_lasers_off_confirmed=True,
-         emission_states=_emission("LDH-488"), emission_state_readback=READBACK)
+    _set(
+        wf,
+        "verify_single_laser",
+        all_other_lasers_off_confirmed=True,
+        emission_states=_emission("LDH-488"),
+        emission_state_readback=READBACK,
+    )
     wf.confirm("verify_single_laser", note="isolation verified from readback")
     _set(wf, "dark_offset", dark_raw=0.5, emission_states=_emission())
     wf.confirm("dark_offset", note="emission blocked, every laser verified off")
-    _set(wf, "objective_meter_setup", meter_setup_confirmed=True,
-         meter="N1913A at the objective", meter_calibrated="2026-08-01")
+    _set(
+        wf,
+        "objective_meter_setup",
+        meter_setup_confirmed=True,
+        meter="N1913A at the objective",
+        meter_calibrated="2026-08-01",
+    )
     wf.confirm("objective_meter_setup", note="meter in place")
     return wf
 
@@ -503,14 +586,25 @@ def test_the_single_laser_claim_needs_verified_emission_states(inventory):
     ok, blockers = wf.can_confirm("verify_single_laser")
     assert not ok and any("alone" in b for b in blockers), blockers
 
-    _set(wf, "verify_single_laser", emission_states=json.dumps(
-        [{"laser": "LDH-488", "on": True, "verified": False},
-         {"laser": "LDH-640", "on": False, "verified": True}]))
+    _set(
+        wf,
+        "verify_single_laser",
+        emission_states=json.dumps(
+            [
+                {"laser": "LDH-488", "on": True, "verified": False},
+                {"laser": "LDH-640", "on": False, "verified": True},
+            ]
+        ),
+    )
     ok, blockers = wf.can_confirm("verify_single_laser")
     assert not ok and any("LDH-488" in b for b in blockers), blockers
 
-    _set(wf, "verify_single_laser", emission_states=_emission("LDH-488"),
-         emission_state_readback=READBACK)
+    _set(
+        wf,
+        "verify_single_laser",
+        emission_states=_emission("LDH-488"),
+        emission_state_readback=READBACK,
+    )
     ok, blockers = wf.can_confirm("verify_single_laser")
     assert ok, blockers
 
@@ -519,8 +613,13 @@ def test_a_changed_configuration_between_verification_and_capture_aborts(invento
     wf = _power_workflow(inventory)
     # at capture the user pastes the CURRENT readback again; it differs from the
     # verification readback -> the configuration changed -> abort.
-    _set(wf, "power_points", config_readback="diode readback: LDH-488 on; 640 head DISCONNECTED",
-         measured_on="2026-10-30", **CONDITIONS)
+    _set(
+        wf,
+        "power_points",
+        config_readback="diode readback: LDH-488 on; 640 head DISCONNECTED",
+        measured_on="2026-10-30",
+        **CONDITIONS,
+    )
     wf.set_points("power_points", "points", POINTS)
     ok, blockers = wf.can_confirm("power_points")
     assert not ok
@@ -559,9 +658,12 @@ def test_power_points_capture_with_matching_readback_and_valid_fit(inventory):
     conv = cal.convert(
         16.0,
         conditions=power_calibration.LaserConditions(
-            "LDH-488", 488.0,
-            repetition_rate_hz=40e6, mode="pulsed",
-            pattern="20 MHz PIE pattern", optical_path="RDM455/532/640, dual detection",
+            "LDH-488",
+            488.0,
+            repetition_rate_hz=40e6,
+            mode="pulsed",
+            pattern="20 MHz PIE pattern",
+            optical_path="RDM455/532/640, dual detection",
         ),
         emission=power_calibration.EmissionState.from_dict(json.loads(_emission("LDH-488"))),
         config=power_calibration.ConfigIdentity.from_dict(json.loads(HEADS)),
@@ -573,8 +675,7 @@ def test_the_adoption_refuses_an_incomplete_calibration(inventory):
     wf = _power_workflow(inventory)
     _set(wf, "power_points", config_readback=READBACK, measured_on="2026-10-30", **CONDITIONS)
     # a reference the meter did not actually read a power for cannot back a calibration
-    wf.set_points("power_points", "points",
-                  [{"drive": 5.0, "meter_uw": 0.0, "diode_raw": 8.0}])
+    wf.set_points("power_points", "points", [{"drive": 5.0, "meter_uw": 0.0, "diode_raw": 8.0}])
     wf.confirm("power_points")
     ok, blockers = wf.can_confirm("power_summary")
     assert not ok and any("not complete" in b for b in blockers), blockers
@@ -583,20 +684,26 @@ def test_the_adoption_refuses_an_incomplete_calibration(inventory):
 def test_power_points_refuse_invalid_rows(inventory):
     wf = library.build_workflow("power_diode", inventory=inventory)
     with pytest.raises(ValueError, match="row"):
-        wf.set_points("power_points", "points", [{"drive": 5.0, "meter_uw": "high", "diode_raw": 1.0}])
+        wf.set_points(
+            "power_points", "points", [{"drive": 5.0, "meter_uw": "high", "diode_raw": 1.0}]
+        )
     with pytest.raises(ValueError, match="meter_uw"):
         wf.set_points("power_points", "points", [{"drive": 5.0, "diode_raw": 1.0}])
 
 
 def test_the_power_workflow_names_its_gates_in_the_step_texts():
-    step = {s.id: s for s in library.build_workflow("power_diode", inventory=LaserInventory()).steps}
+    step = {
+        s.id: s for s in library.build_workflow("power_diode", inventory=LaserInventory()).steps
+    }
     assert "OFF" in step["verify_single_laser"].instructions
     assert "readback" in step["verify_single_laser"].instructions.lower()
     assert "never" in step["verify_single_laser"].instructions.lower()  # never inferred from intent
     assert "objective" in step["objective_meter_setup"].instructions.lower()
     assert "measured" in step["power_points"].instructions.lower()
     assert "abort" in step["power_points"].instructions.lower()
-    assert "cable" in step["laser_selection"].instructions.lower()  # manual exchange, user-confirmed
+    assert (
+        "cable" in step["laser_selection"].instructions.lower()
+    )  # manual exchange, user-confirmed
     assert "never" in step["laser_selection"].instructions.lower()  # never auto-switch
     assert "3 calendar months" in step["power_summary"].instructions
     assert "reference history" in step["power_summary"].instructions.lower()
@@ -615,6 +722,7 @@ def test_the_wizard_delegates_instead_of_reimplementing_the_conversion():
 
 
 # -- persistence ----------------------------------------------------------------------------------
+
 
 def test_save_and_load_round_trips_state_limits_and_results(wf, hist, tmp_path):
     _confirm_fret(wf, hist, upto="dna_pie_gamma")
@@ -635,9 +743,16 @@ def test_save_and_load_round_trips_state_limits_and_results(wf, hist, tmp_path):
 
 
 def test_loading_a_workflow_with_an_unknown_step_spec_names_it(tmp_path):
-    doc = {"format": workflow.FORMAT, "version": 1, "kind": "fret", "name": "x",
-           "steps": [{"id": "ghost_step", "spec_id": "ghost_step"}],
-           "state": {}, "limits": {}, "results": []}
+    doc = {
+        "format": workflow.FORMAT,
+        "version": 1,
+        "kind": "fret",
+        "name": "x",
+        "steps": [{"id": "ghost_step", "spec_id": "ghost_step"}],
+        "state": {},
+        "limits": {},
+        "results": [],
+    }
     path = tmp_path / "broken.json"
     path.write_text(json.dumps(doc))
     with pytest.raises(ValueError, match="ghost_step"):

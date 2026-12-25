@@ -32,7 +32,8 @@ def test_the_burst_duration_wins_and_no_duration_is_reported():
     np.testing.assert_allclose(dd, [9.0])  # the burst's duration, not G|G's span
     np.testing.assert_allclose(da, [9.0])
     (dd, *_), missing = _core.subtract_background(
-        [np.array([10.0]), None, None], (1.0, 0, 0), {"Duration (G|G) (ms)": np.array([2.0])})
+        [np.array([10.0]), None, None], (1.0, 0, 0), {"Duration (G|G) (ms)": np.array([2.0])}
+    )
     np.testing.assert_allclose(dd, [8.0])  # no burst duration: the detector's span
     (dd, *_), missing = _core.subtract_background([np.array([10.0]), None, None], (1.0, 0, 0), {})
     np.testing.assert_allclose(dd, [10.0])

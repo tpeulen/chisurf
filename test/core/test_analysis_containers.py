@@ -91,7 +91,9 @@ def test_a_search_with_other_settings_is_a_new_run_the_same_settings_replace_it(
 
     def search(settings):
         run = new_run_name(source, "runBursts#1", settings, out)
-        write_container(source, table, parameters=settings, out_dir=out, run=run, raw_data="sidecar")
+        write_container(
+            source, table, parameters=settings, out_dir=out, run=run, raw_data="sidecar"
+        )
         return run
 
     assert search({"T": 0.5}) == "runBursts#1"
@@ -112,7 +114,11 @@ def test_n_container_writes_hash_each_container_a_bounded_number_of_times(tmp_pa
 
     hashed: list = []
     real = links._hash_file
-    monkeypatch.setattr(links, "_hash_file", lambda path, progress=None: hashed.append(str(path)) or real(path, progress))
+    monkeypatch.setattr(
+        links,
+        "_hash_file",
+        lambda path, progress=None: hashed.append(str(path)) or real(path, progress),
+    )
     held = dataset_container()
     before = list(held)
     try:
@@ -139,7 +145,9 @@ def test_an_unchanged_file_is_hashed_once_and_a_changed_one_again(tmp_path, monk
 
     hashed: list = []
     real = links._hash_file
-    monkeypatch.setattr(links, "_hash_file", lambda path, progress=None: hashed.append(1) or real(path, progress))
+    monkeypatch.setattr(
+        links, "_hash_file", lambda path, progress=None: hashed.append(1) or real(path, progress)
+    )
     path = tmp_path / "photons.bin"
     path.write_bytes(b"a" * 4096)
     first = links.file_digest(path)

@@ -190,15 +190,25 @@ def _read_strided(path: pathlib.Path, row_stride: int) -> Any:
     return store_from_arrays(columns)
 
 
-def _setup_of(donor_channels, donor_micro_time_ranges, acceptor_channels, acceptor_micro_time_ranges,
-              micro_time_resolution_ps):
+def _setup_of(
+    donor_channels,
+    donor_micro_time_ranges,
+    acceptor_channels,
+    acceptor_micro_time_ranges,
+    micro_time_resolution_ps,
+):
     """The tool's donor / acceptor channels and inclusive gates as a detector setup (``G|G``, ``R|G``)."""
+
     def detector(channels, ranges):
         gates = [[int(lo), int(hi) + 1] for lo, hi in (ranges or [])]
         return {"chs": [int(c) for c in channels], "micro_time_ranges": gates}
 
-    setup = {"detectors": {"G|G": detector(donor_channels, donor_micro_time_ranges),
-                           "R|G": detector(acceptor_channels, acceptor_micro_time_ranges)}}
+    setup = {
+        "detectors": {
+            "G|G": detector(donor_channels, donor_micro_time_ranges),
+            "R|G": detector(acceptor_channels, acceptor_micro_time_ranges),
+        }
+    }
     if micro_time_resolution_ps:
         setup["tttr_reading"] = {"micro_time_resolution": float(micro_time_resolution_ps)}
     return setup
@@ -233,18 +243,27 @@ def compute_bva(
     """
     from chisurf.core.fluorescence.burst import variance
 
-    setup = _setup_of(donor_channels, donor_micro_time_ranges, acceptor_channels,
-                      acceptor_micro_time_ranges, micro_time_resolution_ps)
+    setup = _setup_of(
+        donor_channels,
+        donor_micro_time_ranges,
+        acceptor_channels,
+        acceptor_micro_time_ranges,
+        micro_time_resolution_ps,
+    )
     by_photons = int(number_of_photons_per_slice) > 0
-    overrides = {"mode": "photons" if by_photons else "time",
-                 "photons_per_slice": max(int(number_of_photons_per_slice), 1),
-                 "window_ms": float(minimum_window_length) * 1e3,
-                 "fold_alternation": bool(fold_alternation), "quantile": float(quantile)}
+    overrides = {
+        "mode": "photons" if by_photons else "time",
+        "photons_per_slice": max(int(number_of_photons_per_slice), 1),
+        "window_ms": float(minimum_window_length) * 1e3,
+        "fold_alternation": bool(fold_alternation),
+        "quantile": float(quantile),
+    }
     rates = None
     if background_khz:
         rates = {"R|G": float(background_khz[0]), "G|G": float(background_khz[1])}
-    result = variance.analyse("bva", as_store(df), tttrs, setup, overrides, background_khz=rates,
-                              n_mc=n_mc, seed=seed)[""]
+    result = variance.analyse(
+        "bva", as_store(df), tttrs, setup, overrides, background_khz=rates, n_mc=n_mc, seed=seed
+    )[""]
     # Results are addressed by *original* row index (a .bur table interleaves sentinel rows), and
     # the input is left as it was: the GUIs recompute on the table they read.
     out = as_store(df).copy()
@@ -253,7 +272,9 @@ def compute_bva(
         names = list(column_names(out))
         if name in names:
             out.remove_column(names.index(name))
-    out.append_columns(store_from_arrays({c["column"]: result.source(c["source"]) for c in declared}))
+    out.append_columns(
+        store_from_arrays({c["column"]: result.source(c["source"]) for c in declared})
+    )
     try:
         out.bva_diagnostics = result.parameters
     except AttributeError:  # a store type without instance attributes

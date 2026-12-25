@@ -153,8 +153,7 @@ def validate(doc: Any) -> list[str]:
         p.append(f"schema: {schema!r} is not an acquisition settings file")
     elif str(schema).split("/", 1)[1].split(".")[0] != SCHEMA.split("/", 1)[1]:
         p.append(f"schema: version {schema!r} is newer than this ChiSurf reads ({SCHEMA!r})")
-    for key in ("device", "laser", "experiment", "run", "simulator", "scan", "shutters",
-                "scanner"):
+    for key in ("device", "laser", "experiment", "run", "simulator", "scan", "shutters", "scanner"):
         if key in doc and not isinstance(doc[key], dict):
             p.append(f"{key}: expected an object")
     shut = doc.get("shutters") if isinstance(doc.get("shutters"), dict) else {}
@@ -197,7 +196,7 @@ def validate(doc: Any) -> list[str]:
         # ("" the first unit on USB, a USB serial, "tcp:host[:port]", "sim:" the simulator)
         _choice(p, "scanner.driver", scanner.get("driver", "pi"), ("pi",))
         if not isinstance(scanner.get("address", ""), str):
-            p.append("scanner.address: expected a string (\"\" = the first E-725 on USB)")
+            p.append('scanner.address: expected a string ("" = the first E-725 on USB)')
         if "settings" in scanner and not isinstance(scanner["settings"], dict):
             p.append("scanner.settings: expected an object {setting: value}")
         # which TCSPC marker inputs the scanner's line triggers are cabled to, and their edge:
@@ -208,10 +207,16 @@ def validate(doc: Any) -> list[str]:
             line_markers(scanner)
         except ValueError as exc:
             p.append(str(exc))
-        for key, (lo, hi) in (("learn_s", (0, 600)), ("turn_ms", (1, 500)),
-                              ("flyback_ms", (5, 2000))):
-            value = (scanner.get("settings") or {}).get(key) \
-                if isinstance(scanner.get("settings"), dict) else None
+        for key, (lo, hi) in (
+            ("learn_s", (0, 600)),
+            ("turn_ms", (1, 500)),
+            ("flyback_ms", (5, 2000)),
+        ):
+            value = (
+                (scanner.get("settings") or {}).get(key)
+                if isinstance(scanner.get("settings"), dict)
+                else None
+            )
             if value is not None:
                 _num(p, f"scanner.settings.{key}", value, lo, hi)
     dev = doc.get("device") if isinstance(doc.get("device"), dict) else {}
@@ -652,9 +657,7 @@ def from_ptu_tags(tags: dict | list) -> tuple[dict, list[str]]:
     if any(str(k).startswith("ImgHdr_") for k in tags):
         from .scanner import scan_from_tags
 
-        scan, scan_missing = scan_from_tags(
-            {k: v for k, v in tags.items() if "(" not in str(k)}
-        )
+        scan, scan_missing = scan_from_tags({k: v for k, v in tags.items() if "(" not in str(k)})
         if scan is not None:
             doc["scan"] = scan.to_dict()
         missing += scan_missing
@@ -793,9 +796,12 @@ def _parse_ptu_header(f, source: str = "", magic: bytes = b"PQTTTR") -> dict:
 
 #: SymPhoTime's sync names (after the ``<family>_`` prefix) -> the recorded header names.
 _PUS_SYNC = {
-    "SyncDivider": "HWSync_Divider", "Sync_TrgLevel": "HWSync_TrgLevel",
-    "Sync_TrgEdge": "HWSync_TrgEdge", "Sync_Offset": "HWSync_Offset",
-    "Sync_CFDLevel": "HWSync_CFDLevel", "Sync_CFDZeroCross": "HWSync_CFDZeroCross",
+    "SyncDivider": "HWSync_Divider",
+    "Sync_TrgLevel": "HWSync_TrgLevel",
+    "Sync_TrgEdge": "HWSync_TrgEdge",
+    "Sync_Offset": "HWSync_Offset",
+    "Sync_CFDLevel": "HWSync_CFDLevel",
+    "Sync_CFDZeroCross": "HWSync_CFDZeroCross",
 }
 #: per-input names (``<family>_Ch<n>_<name>``), recorded as ``HWInpChan_<name>(n-1)``
 _PUS_INPUT = ("TrgLevel", "TrgEdge", "Offset", "CFDLevel", "CFDZeroCross", "Enabled")
@@ -866,15 +872,22 @@ def from_pus(path: str | Path) -> tuple[dict, list[str]]:
     family = str((doc.get("device") or {}).get("model") or "")
     doc["source"] = (
         f"SymPhoTime configuration {Path(path).name}"
-        + (f" ({tags['CreatorSW_Name']} {tags.get('CreatorSW_Version', '')})".rstrip()
-           if tags.get("CreatorSW_Name") else "")
-        + (f"; trigger edges are SymPhoTime's for a {family} (a .pus does not keep them)"
-           if family in PUS_EDGES else "")
+        + (
+            f" ({tags['CreatorSW_Name']} {tags.get('CreatorSW_Version', '')})".rstrip()
+            if tags.get("CreatorSW_Name")
+            else ""
+        )
+        + (
+            f"; trigger edges are SymPhoTime's for a {family} (a .pus does not keep them)"
+            if family in PUS_EDGES
+            else ""
+        )
     )
     missing = [m for m in missing if m not in ("device.mode",)]
     if tags.get("Default_SyncRate") and "laser" in missing:
         missing[missing.index("laser")] = (
-            f"laser (SymPhoTime's pulse rate {float(tags['Default_SyncRate']):g} MHz)")
+            f"laser (SymPhoTime's pulse rate {float(tags['Default_SyncRate']):g} MHz)"
+        )
     return doc, missing
 
 

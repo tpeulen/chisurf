@@ -525,11 +525,17 @@ def test_imaging_gates_carry_width_and_convert_for_each_source():
 
     from chisurf.core.fluorescence.imaging.pixel_maps import ranges_for_data, windows_from_payload
 
-    setup = {"tttr_reading": {"micro_time_resolution": 8.0},
-             "detectors": {"green": {"chs": [0], "micro_time_ranges": [[8, 20]]}}}
+    setup = {
+        "tttr_reading": {"micro_time_resolution": 8.0},
+        "detectors": {"green": {"chs": [0], "micro_time_ranges": [[8, 20]]}},
+    }
     window = windows_from_payload(setup)["green"]
     assert window["micro_time_resolution_ps"] == pytest.approx(8.0)
     fine = SimpleNamespace(header=SimpleNamespace(micro_time_resolution=8e-12))
     coarse = SimpleNamespace(header=SimpleNamespace(micro_time_resolution=16e-12))
-    assert ranges_for_data(window["micro_time_ranges"], window["micro_time_resolution_ps"], fine) == [[8, 20]]
-    assert ranges_for_data(window["micro_time_ranges"], window["micro_time_resolution_ps"], coarse) == [[4, 10]]
+    assert ranges_for_data(
+        window["micro_time_ranges"], window["micro_time_resolution_ps"], fine
+    ) == [[8, 20]]
+    assert ranges_for_data(
+        window["micro_time_ranges"], window["micro_time_resolution_ps"], coarse
+    ) == [[4, 10]]

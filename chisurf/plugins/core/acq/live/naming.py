@@ -59,8 +59,9 @@ _MICRO = {"\u00b5": "u", "\u03bc": "u"}
 _FALLBACK = "measurement"
 
 
-def sanitize_component(text: str, *, max_length: int = DEFAULT_MAX_COMPONENT,
-                       fold: bool = True) -> str:
+def sanitize_component(
+    text: str, *, max_length: int = DEFAULT_MAX_COMPONENT, fold: bool = True
+) -> str:
     """Return ``text`` as one Windows-safe path component.
 
     Replaces the forbidden characters (``<>:"/\\|?*`` and control codes) and any
@@ -111,8 +112,9 @@ def initials(operator: str) -> str:
     return (letters or "OP").upper()
 
 
-def session_dir_name(operator: str, when: datetime.datetime | None = None,
-                     description: str = "") -> str:
+def session_dir_name(
+    operator: str, when: datetime.datetime | None = None, description: str = ""
+) -> str:
     """``TP_20260930_JH_FluoresceinFCS`` -- the observed session-directory convention.
 
     The date is the measurement day (local time, YYYYMMDD); the description is sanitized
@@ -120,7 +122,11 @@ def session_dir_name(operator: str, when: datetime.datetime | None = None,
     callers add the directory (see :func:`unique_session_dir`), which resolves the rare
     same-name-same-day collision with a ``_1`` suffix instead of failing.
     """
-    when = when.astimezone() if when and when.tzinfo else (when or datetime.datetime.now().astimezone())
+    when = (
+        when.astimezone()
+        if when and when.tzinfo
+        else (when or datetime.datetime.now().astimezone())
+    )
     parts = [initials(operator), when.strftime("%Y%m%d")]
     description = str(description or "").strip()
     if description:
@@ -128,8 +134,9 @@ def session_dir_name(operator: str, when: datetime.datetime | None = None,
     return "_".join(parts)
 
 
-def next_available(stem: str, existing: Iterable[str], *, sep: str = "_",
-                   start: int = 1, limit: int = 1000) -> str:
+def next_available(
+    stem: str, existing: Iterable[str], *, sep: str = "_", start: int = 1, limit: int = 1000
+) -> str:
     """The first free name: ``stem``, then ``stem_1``, ``stem_2`` ... never an existing one.
 
     *existing* are names already on disk (any case); comparison is case-insensitive
@@ -151,8 +158,9 @@ def next_available(stem: str, existing: Iterable[str], *, sep: str = "_",
     raise RuntimeError(f"no free name derived from {stem!r} within {limit} attempts")
 
 
-def measurement_stem(base: str, when: datetime.datetime | None = None, *,
-                     style: str = "plain") -> str:
+def measurement_stem(
+    base: str, when: datetime.datetime | None = None, *, style: str = "plain"
+) -> str:
     """A measurement's stem: *plain* ``CF532``, *datetime* ``CF532_154701``, *date* ``CF532_20261030``.
 
     The MT200 measurements name themselves after the sample and conditions
@@ -163,7 +171,11 @@ def measurement_stem(base: str, when: datetime.datetime | None = None, *,
     stem = sanitize_component(base)
     if style == "plain":
         return stem
-    moment = when.astimezone() if when and when.tzinfo else (when or datetime.datetime.now().astimezone())
+    moment = (
+        when.astimezone()
+        if when and when.tzinfo
+        else (when or datetime.datetime.now().astimezone())
+    )
     if style == "datetime":
         return f"{stem}_{moment.strftime('%H%M%S')}"
     if style == "date":
@@ -217,9 +229,17 @@ class MeasurementSlot:
         self.reserved_at = datetime.datetime.now().astimezone()
 
     @classmethod
-    def create(cls, directory: Path | str, base: str, *, when: datetime.datetime | None = None,
-               style: str = "plain", sep: str = "_", meta: dict[str, Any] | None = None,
-               attempts: int = 1000) -> MeasurementSlot:
+    def create(
+        cls,
+        directory: Path | str,
+        base: str,
+        *,
+        when: datetime.datetime | None = None,
+        style: str = "plain",
+        sep: str = "_",
+        meta: dict[str, Any] | None = None,
+        attempts: int = 1000,
+    ) -> MeasurementSlot:
         """Reserve the next free measurement name in *directory* and return its slot.
 
         ``base`` is the sample/conditions text (``"buffer_APO_0d_60b"``); *style* and
@@ -233,8 +253,9 @@ class MeasurementSlot:
         # Two same-second starts (or two processes) must not share a name: resolve against
         # the taken stems, then let the exclusive create arbitrate a lost race.
         for _attempt in range(3):
-            candidate = next_available(stem, _taken_measurement_stems(directory), sep=sep,
-                                       limit=attempts)
+            candidate = next_available(
+                stem, _taken_measurement_stems(directory), sep=sep, limit=attempts
+            )
             slot = cls(directory, candidate)
             flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
             try:
@@ -243,8 +264,12 @@ class MeasurementSlot:
                 _log.warning("name reservation lost a race for %s; retrying", slot.meta_path)
                 continue
             with os.fdopen(handle, "w", encoding="utf-8") as fh:
-                json.dump(meta if meta is not None else {"reserved_at": slot.reserved_at.isoformat()},
-                          fh, indent=2, sort_keys=True)
+                json.dump(
+                    meta if meta is not None else {"reserved_at": slot.reserved_at.isoformat()},
+                    fh,
+                    indent=2,
+                    sort_keys=True,
+                )
             _log.info("reserved measurement %s in %s", slot.stem, directory)
             return slot
         raise RuntimeError(f"could not reserve a measurement name from {stem!r} in {directory}")

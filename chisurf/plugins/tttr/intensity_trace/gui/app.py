@@ -479,7 +479,11 @@ class IntensityTraceApp(ImApp):
     def _draw_traces_locked(self, box) -> None:
         m = self.model
         if not m.loaded:
-            im.text_wrapped(tr("No trace: pick a photon stream in the Input section (drop files on ChiSurf to add them)."))
+            im.text_wrapped(
+                tr(
+                    "No trace: pick a photon stream in the Input section (drop files on ChiSurf to add them)."
+                )
+            )
             self.item_rects["traces"] = tuple(box)
             return
         rows = [(label, m.counts[:, i]) for i, label in enumerate(m.labels)] + [("Sum", m.total)]

@@ -1,8 +1,10 @@
 """Allocate image and associated point recordings without replacing existing data."""
+
 import logging
 from pathlib import Path
 
 _log = logging.getLogger(__name__)
+
 
 def validate_name(name: str) -> str:
     """A recording name is a single portable path component, not a path."""
@@ -40,8 +42,9 @@ def publish_point(staged: Path, target: Path) -> Path:
     import os
 
     for number in range(1, 1000000):
-        candidate = target if number == 1 else target.with_name(
-            f"{target.stem}_{number}{target.suffix}")
+        candidate = (
+            target if number == 1 else target.with_name(f"{target.stem}_{number}{target.suffix}")
+        )
         try:
             os.link(staged, candidate)
         except FileExistsError:
@@ -50,7 +53,8 @@ def publish_point(staged: Path, target: Path) -> Path:
             staged.unlink()
             staged.parent.rmdir()
         except OSError:
-            _log.warning("Published %s but could not remove staging %s", candidate, staged,
-                         exc_info=True)
+            _log.warning(
+                "Published %s but could not remove staging %s", candidate, staged, exc_info=True
+            )
         return candidate
     raise OSError(f"could not publish recording; retained at {staged}")

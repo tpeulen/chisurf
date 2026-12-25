@@ -40,8 +40,9 @@ def _transit_stream(seed: int = 3):
     t = t[(t > 0) & (t < DURATION_S)]
     ticks = np.round(t / RES).astype(np.uint64)
     n = ticks.size
-    tttr = tttrlib.TTTR(ticks, np.zeros(n, dtype=np.uint16), np.zeros(n, dtype=np.int8),
-                        np.zeros(n, dtype=np.int8))
+    tttr = tttrlib.TTTR(
+        ticks, np.zeros(n, dtype=np.uint16), np.zeros(n, dtype=np.int8), np.zeros(n, dtype=np.int8)
+    )
     tttr.header.set_macro_time_resolution(RES)
     return tttr, centres
 
@@ -51,8 +52,13 @@ def _owner_bursts(tttr):
         tttrlib_search.search(
             tttr,
             "cusum_sprt",
-            dict(min_photons=5, background_cps=BACKGROUND_CPS, signal_to_background_ratio=3.317,
-                 alpha=0.05, beta=0.05),
+            dict(
+                min_photons=5,
+                background_cps=BACKGROUND_CPS,
+                signal_to_background_ratio=3.317,
+                alpha=0.05,
+                beta=0.05,
+            ),
         ),
         dtype=np.int64,
     ).reshape(-1, 2)
@@ -72,12 +78,20 @@ def test_cusum_does_not_split_a_transit():
     assert np.mean(gaps < 3.0 / BACKGROUND_CPS) < 0.02
     # one final burst per transit, and no transit holding two
     hit = np.searchsorted(centres, (t[final[:, 0]] + t[final[:, 1]]) / 2.0)
-    near = np.abs(centres[np.clip(hit, 0, N_TRANSITS - 1)] - (t[final[:, 0]] + t[final[:, 1]]) / 2.0)
-    near = np.minimum(near, np.abs(centres[np.clip(hit - 1, 0, N_TRANSITS - 1)]
-                                   - (t[final[:, 0]] + t[final[:, 1]]) / 2.0))
+    near = np.abs(
+        centres[np.clip(hit, 0, N_TRANSITS - 1)] - (t[final[:, 0]] + t[final[:, 1]]) / 2.0
+    )
+    near = np.minimum(
+        near,
+        np.abs(
+            centres[np.clip(hit - 1, 0, N_TRANSITS - 1)] - (t[final[:, 0]] + t[final[:, 1]]) / 2.0
+        ),
+    )
     on_transit = near < 5e-3
     assert on_transit.sum() >= 0.95 * N_TRANSITS
-    owners = np.argmin(np.abs(centres[None, :] - ((t[final[:, 0]] + t[final[:, 1]]) / 2.0)[:, None]), axis=1)
+    owners = np.argmin(
+        np.abs(centres[None, :] - ((t[final[:, 0]] + t[final[:, 1]]) / 2.0)[:, None]), axis=1
+    )
     assert np.bincount(owners[on_transit], minlength=N_TRANSITS).max() == 1
 
 
@@ -96,7 +110,7 @@ def test_trace_is_drawn_from_full_bins_and_burst_photons(monkeypatch, tmp_path):
     raw, final = _owner_bursts(tttr)
     selected = np.zeros(len(tttr), dtype=bool)
     for s, e in raw:  # the raw search mask, sub-30-photon fragments included
-        selected[s:e + 1] = True
+        selected[s : e + 1] = True
     m = BurstSelectionModel()
     m.diagnostic = {"tttr": tttr, "selected": selected, "start_stop": final}
     monkeypatch.setattr(m, "_window_indices", lambda: (0, len(tttr)))

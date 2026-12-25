@@ -1,6 +1,7 @@
 """Tests for experiment-type presets, dedicated docks (smFRET, FCS, Pol, Image),
 real-time analysis cards, and layout switching.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -277,4 +278,3 @@ def test_polarization_dock_helper_channels(tmp_path):
         assert "VH ch" in strings
     finally:
         app.close()
-

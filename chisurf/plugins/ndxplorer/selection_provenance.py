@@ -25,8 +25,16 @@ def _burst_parent_ids(handle, run):
     return parents
 
 
-def persist_burst_selection(app, *, source=None, selections=None, source_address=None,
-                            gates=None, names=None, keep_mask=None):
+def persist_burst_selection(
+    app,
+    *,
+    source=None,
+    selections=None,
+    source_address=None,
+    gates=None,
+    names=None,
+    keep_mask=None,
+):
     """Store the exact selected burst intervals and their gate in the source PTO.
 
     Called for an explicit downstream handoff, never during plotting. Returns the
@@ -43,7 +51,9 @@ def persist_burst_selection(app, *, source=None, selections=None, source_address
     from chisurf.plugins.core.formats.analysis_path import split_container_path
 
     model = app.model
-    source_address = str(source_address if source_address is not None else getattr(model, "path", "") or "")
+    source_address = str(
+        source_address if source_address is not None else getattr(model, "path", "") or ""
+    )
     container, run = split_container_path(source_address)
     if container is None or not Path(container).exists():
         return None
@@ -54,12 +64,19 @@ def persist_burst_selection(app, *, source=None, selections=None, source_address
         container, run = split_container_path(source_address)
     if not run:
         raise ValueError("A specific burst run is required to save this selection")
-    roots = {str(Path(root).resolve()) for root in getattr(source, "source_paths", ()) or ()
-             if Path(root).suffix.lower() == ".pto"}
+    roots = {
+        str(Path(root).resolve())
+        for root in getattr(source, "source_paths", ()) or ()
+        if Path(root).suffix.lower() == ".pto"
+    }
     selections = selections if selections is not None else model.gates.selections()
-    mask = (np.asarray(keep_mask, dtype=bool).copy() if keep_mask is not None else
-            np.asarray(source.selection_mask(selections), dtype=bool) if selections else
-            np.ones(source.size, dtype=bool))
+    mask = (
+        np.asarray(keep_mask, dtype=bool).copy()
+        if keep_mask is not None
+        else np.asarray(source.selection_mask(selections), dtype=bool)
+        if selections
+        else np.ones(source.size, dtype=bool)
+    )
     if mask.shape != (source.size,):
         raise ValueError("The displayed selection mask does not match the burst table")
     names = list(names if names is not None else model.parameter_names)
@@ -69,7 +86,9 @@ def persist_burst_selection(app, *, source=None, selections=None, source_address
         origins = getattr(source, "row_source_paths", None)
         runs = getattr(source, "source_runs", {}) or {}
         if origins is None or np.asarray(origins).shape != (source.size,):
-            raise ValueError("A selection across containers needs a measurement identity for every row")
+            raise ValueError(
+                "A selection across containers needs a measurement identity for every row"
+            )
         origins = np.asarray(origins, dtype=object)
         selected_roots = list(dict.fromkeys(str(value) for value in origins[mask]))
         if not selected_roots:
@@ -80,11 +99,13 @@ def persist_burst_selection(app, *, source=None, selections=None, source_address
         plans = []
         for root in selected_roots:
             run_container, run_name = split_container_path(runs[root])
-            if (run_container is None or str(Path(run_container).resolve()) != root or not run_name):
+            if run_container is None or str(Path(run_container).resolve()) != root or not run_name:
                 raise ValueError(f"The burst run does not belong to its measurement: {runs[root]}")
             with open_container(run_container) as handle:
                 if not _burst_parent_ids(handle, run_name):
-                    raise ValueError(f"The burst table for this selection could not be resolved: {runs[root]}")
+                    raise ValueError(
+                        f"The burst table for this selection could not be resolved: {runs[root]}"
+                    )
             positions = np.flatnonzero(origins == root)
             subset = source.take(positions)
             subset.source_paths = [root]
@@ -94,27 +115,48 @@ def persist_burst_selection(app, *, source=None, selections=None, source_address
             plans.append((root, subset, selected))
         artifacts = []
         for root, subset, selected in plans:
-            artifacts.append(persist_burst_selection(
-                app, source=subset, selections=selections, source_address=runs[root],
-                gates=gates, names=names, keep_mask=selected,
-            ))
+            artifacts.append(
+                persist_burst_selection(
+                    app,
+                    source=subset,
+                    selections=selections,
+                    source_address=runs[root],
+                    gates=gates,
+                    names=names,
+                    keep_mask=selected,
+                )
+            )
         return {"artifacts": artifacts}
     slices = selection_to_burst_slices(source, selections, keep_mask=mask)
     if not slices:
         raise ValueError("The selection contains no bursts to save")
     doc = {
-        "format": "ndx.burst_selection", "schema_version": 1,
-        "source": source_address, "table": table_identity(names, source.size),
-        "columns": names, "gates": gates, "mask": mask.tolist(),
-        "burst_slices": {path: np.asarray(ranges, dtype=np.int64).reshape(-1, 2).tolist()
-                         for path, ranges in slices.items()},
+        "format": "ndx.burst_selection",
+        "schema_version": 1,
+        "source": source_address,
+        "table": table_identity(names, source.size),
+        "columns": names,
+        "gates": gates,
+        "mask": mask.tolist(),
+        "burst_slices": {
+            path: np.asarray(ranges, dtype=np.int64).reshape(-1, 2).tolist()
+            for path, ranges in slices.items()
+        },
     }
     state_fn = getattr(model, "mask_state", None)
     if callable(state_fn) and source is model.source:
         state = state_fn()
-        doc["display_filter"] = {name: getattr(state, name, None) for name in
-                                 ("axis_indices", "mask_inf", "mask_nan", "z_range",
-                                  "cluster_label", "slice_key")}
+        doc["display_filter"] = {
+            name: getattr(state, name, None)
+            for name in (
+                "axis_indices",
+                "mask_inf",
+                "mask_nan",
+                "z_range",
+                "cluster_label",
+                "slice_key",
+            )
+        }
     data = json.dumps(doc, sort_keys=True, separators=(",", ":"), default=_jsonable).encode("utf-8")
     digest = hashlib.sha256(data).hexdigest()
     name = f"ndx_selection/{digest}"
@@ -125,13 +167,24 @@ def persist_burst_selection(app, *, source=None, selections=None, source_address
         else:
             parents = _burst_parent_ids(handle, run)
             if not parents:
-                raise ValueError("The burst table for this selection could not be resolved in its container")
-            uid = int(tttrlib.pto_add_blob(
-                handle, "selection_mask", "json", name, data,
-                operation_type="analysis", algorithm="ndxplorer_selection",
-                parameters={"source": source_address, "sha256": digest},
-                derived_from=parents, mime_type="application/json", software=software(),
-            ))
+                raise ValueError(
+                    "The burst table for this selection could not be resolved in its container"
+                )
+            uid = int(
+                tttrlib.pto_add_blob(
+                    handle,
+                    "selection_mask",
+                    "json",
+                    name,
+                    data,
+                    operation_type="analysis",
+                    algorithm="ndxplorer_selection",
+                    parameters={"source": source_address, "sha256": digest},
+                    derived_from=parents,
+                    mime_type="application/json",
+                    software=software(),
+                )
+            )
     return {"container": str(container), "name": name, "uid": uid, "sha256": digest}
 
 
@@ -228,15 +281,18 @@ def burst_selection_details(address, bursts: bool = True) -> dict:
 
     address = str(address)
     container = str(container_of(address))
-    name = address[len(container):].lstrip("/\\")
+    name = address[len(container) :].lstrip("/\\")
     doc = read_burst_selection(container, name)
     mask = doc.get("mask") or []
     slices = doc.get("burst_slices") or {}
     n_selected = sum(len(v) for v in slices.values())
     summary = [
         ("Source burst run", _short_run(doc.get("source", ""), container)),
-        ("Bursts selected", f"{n_selected} of {len(mask) or '?'} in the burst table"
-                            + (f" ({100.0 * n_selected / len(mask):.1f} %)" if mask else "")),
+        (
+            "Bursts selected",
+            f"{n_selected} of {len(mask) or '?'} in the burst table"
+            + (f" ({100.0 * n_selected / len(mask):.1f} %)" if mask else ""),
+        ),
     ]
     for path, pairs in slices.items():
         summary.append(("Bursts in file", f"{len(pairs)} in {Path(str(path)).name}"))
@@ -250,15 +306,25 @@ def burst_selection_details(address, bursts: bool = True) -> dict:
             summary.append((f"Display filter: {key}", json.dumps(value)))
     table = doc.get("table") or {}
     digest = str(table.get("columns_sha256", ""))
-    summary.append(("Columns of the burst table", str(len(doc.get("columns") or []))
-                    + (f" (column-set SHA-256 {digest[:12]}…)" if digest else "")))
+    summary.append(
+        (
+            "Columns of the burst table",
+            str(len(doc.get("columns") or []))
+            + (f" (column-set SHA-256 {digest[:12]}…)" if digest else ""),
+        )
+    )
     try:
         with Measurement.open(container, writable=False) as m:
             uid = m._f.find(name)
             if uid:
                 prov = m.provenance(uid)
-                summary.append(("Operation", f"{prov.get('operation') or ''} "
-                                             f"({(prov.get('settings') or {}).get('algorithm', 'ndxplorer_selection')})".strip()))
+                summary.append(
+                    (
+                        "Operation",
+                        f"{prov.get('operation') or ''} "
+                        f"({(prov.get('settings') or {}).get('algorithm', 'ndxplorer_selection')})".strip(),
+                    )
+                )
                 if prov.get("software"):
                     summary.append(("Software", str(prov["software"])))
                 for parent in prov.get("parents") or []:
@@ -267,7 +333,12 @@ def burst_selection_details(address, bursts: bool = True) -> dict:
                     except Exception:  # noqa: BLE001 - a parent that cannot be named is still a parent
                         summary.append(("Derived from", f"object {parent}"))
                 for step in m.lineage(uid)[1:]:
-                    summary.append(("Lineage", f"{step.get('name')} — {step.get('operation') or step.get('kind')}"))
+                    summary.append(
+                        (
+                            "Lineage",
+                            f"{step.get('name')} — {step.get('operation') or step.get('kind')}",
+                        )
+                    )
     except Exception:  # noqa: BLE001 - the selection itself was read; provenance is extra
         pass
     summary += [("Container", container), ("Object", name), ("SHA-256", name.rsplit("/", 1)[-1])]
@@ -281,9 +352,11 @@ def burst_selection_details(address, bursts: bool = True) -> dict:
             index.append(np.full(len(pairs), number, dtype=np.int32))
             first.append(pairs[:, 0])
             last.append(pairs[:, 1])
-        joined = {"file": np.concatenate(index) if index else np.zeros(0, np.int32),
-                  "first": np.concatenate(first) if first else np.zeros(0, np.int64),
-                  "last": np.concatenate(last) if last else np.zeros(0, np.int64)}
+        joined = {
+            "file": np.concatenate(index) if index else np.zeros(0, np.int32),
+            "first": np.concatenate(first) if first else np.zeros(0, np.int64),
+            "last": np.concatenate(last) if last else np.zeros(0, np.int64),
+        }
     else:
         joined = None
     return {"summary": summary, "files": files, "bursts": joined}
@@ -296,8 +369,13 @@ def burst_selection_name(address) -> str:
     address = str(address)
     container = str(container_of(address))
     try:
-        gates = read_burst_selection(container, address[len(container):].lstrip("/\\")).get("gates") or []
-        label = ", ".join(_gate_text(g) for g in gates if isinstance(g, dict) and g.get("enabled", True))
+        gates = (
+            read_burst_selection(container, address[len(container) :].lstrip("/\\")).get("gates")
+            or []
+        )
+        label = ", ".join(
+            _gate_text(g) for g in gates if isinstance(g, dict) and g.get("enabled", True)
+        )
     except Exception:  # noqa: BLE001 - an unnamed export is still listed
         label = ""
     return f"Burst IDs: {label}" if label else "Burst IDs"
@@ -307,7 +385,7 @@ def _short_run(source: str, container: str) -> str:
     """``m.pto / run`` instead of the absolute path of a burst run inside *container*."""
     source = str(source)
     if container and source.startswith(container):
-        return f"{Path(container).name} / {source[len(container):].lstrip('/')}"
+        return f"{Path(container).name} / {source[len(container) :].lstrip('/')}"
     return source
 
 
@@ -329,8 +407,7 @@ def burst_selection_tooltip(address) -> str:
     except Exception as exc:  # noqa: BLE001 - a tooltip says why, never raises into the frame
         return f"{address}\nCould not read the selection: {exc}"
     wanted = ("Source burst run", "Display filter", "Operation", "Software")
-    lines = [f"{field}: {value}" for field, value in summary
-             if field.startswith(wanted)]
+    lines = [f"{field}: {value}" for field, value in summary if field.startswith(wanted)]
     # First a one-line digest (count and gates): the Datasets panel also shows the selected row's
     # text on one line, so what matters most comes first.
     selected = str(dict(summary).get("Bursts selected", ""))
@@ -393,18 +470,26 @@ def _file_in_burst_ids_folder(dataset, parent_uid):
     try:
         listed = dataset_objects()
         folder = next(
-            (d for d in listed
-             if isinstance(d, DataGroup) and getattr(d, "name", "") == BURST_IDS_FOLDER
-             and str(getattr(d, "result_of", "") or "") == parent_uid),
+            (
+                d
+                for d in listed
+                if isinstance(d, DataGroup)
+                and getattr(d, "name", "") == BURST_IDS_FOLDER
+                and str(getattr(d, "result_of", "") or "") == parent_uid
+            ),
             None,
         )
         api = _api()
         if folder is None:
             index = next(i for i, d in enumerate(listed) if str(d.unique_identifier) == uid)
             api.group_datasets(dataset_indices=[index], group_name=BURST_IDS_FOLDER)
-            folder = next(d for d in dataset_objects()
-                          if isinstance(d, DataGroup) and getattr(d, "name", "") == BURST_IDS_FOLDER
-                          and not getattr(d, "result_of", ""))
+            folder = next(
+                d
+                for d in dataset_objects()
+                if isinstance(d, DataGroup)
+                and getattr(d, "name", "") == BURST_IDS_FOLDER
+                and not getattr(d, "result_of", "")
+            )
             folder.result_of = parent_uid
         else:
             api.remove_datasets(dataset_uids=[uid])

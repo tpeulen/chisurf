@@ -160,9 +160,15 @@ class TransferReport:
             "finished_at": self.finished_at,
             "duration_s": self.duration_s,
             "files": [
-                {"rel": result.rel, "status": result.status, "size": result.size,
-                 "sha256": result.sha256, "attempts": result.attempts, "error": result.error,
-                 "destination": str(result.destination)}
+                {
+                    "rel": result.rel,
+                    "status": result.status,
+                    "size": result.size,
+                    "sha256": result.sha256,
+                    "attempts": result.attempts,
+                    "error": result.error,
+                    "destination": str(result.destination),
+                }
                 for result in self.files
             ],
         }
@@ -196,15 +202,20 @@ def is_reachable(path: Path | str) -> bool:
 
 def _atomic_json(path: Path, document: dict[str, Any]) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False),
-                   encoding="utf-8")
+    tmp.write_text(
+        json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False), encoding="utf-8"
+    )
     tmp.replace(path)
 
 
 def _load_state(directory: Path) -> dict[str, Any]:
     try:
         document = json.loads((directory / STATE_NAME).read_text(encoding="utf-8"))
-        return document if isinstance(document, dict) and document.get("schema") == STATE_SCHEMA else {}
+        return (
+            document
+            if isinstance(document, dict) and document.get("schema") == STATE_SCHEMA
+            else {}
+        )
     except (OSError, ValueError):
         return {}
 
@@ -246,10 +257,17 @@ class SessionTransfer:
     overwritten.
     """
 
-    def __init__(self, source_dir: Path | str, destination_root: Path | str, *,
-                 session_name: str = "", verify: str = "sha256",
-                 attempts: int = 3, retry_delay_s: float = 2.0,
-                 exclude: tuple[str, ...] = (f"*{PART_SUFFIX}", STATE_NAME)) -> None:
+    def __init__(
+        self,
+        source_dir: Path | str,
+        destination_root: Path | str,
+        *,
+        session_name: str = "",
+        verify: str = "sha256",
+        attempts: int = 3,
+        retry_delay_s: float = 2.0,
+        exclude: tuple[str, ...] = (f"*{PART_SUFFIX}", STATE_NAME),
+    ) -> None:
         self.source_dir = Path(source_dir)
         self.destination_root = Path(destination_root)
         self.session_name = str(session_name or self.source_dir.name)
@@ -299,8 +317,10 @@ class SessionTransfer:
             if not path.is_file():
                 continue
             rel = path.relative_to(self.source_dir).as_posix()
-            if any(fnmatch.fnmatch(rel, pattern) or fnmatch.fnmatch(path.name, pattern)
-                   for pattern in self.exclude):
+            if any(
+                fnmatch.fnmatch(rel, pattern) or fnmatch.fnmatch(path.name, pattern)
+                for pattern in self.exclude
+            ):
                 continue
             try:
                 size = path.stat().st_size
@@ -332,9 +352,11 @@ class SessionTransfer:
         self._emit(progress)
         digest, actual = self._digest_of(source, progress)
         if actual != size:
-            raise OSError(errno.EIO,
-                          f"source changed while being read ({actual} != {size} bytes) "
-                          f"-- still being written?")
+            raise OSError(
+                errno.EIO,
+                f"source changed while being read ({actual} != {size} bytes) "
+                f"-- still being written?",
+            )
         return digest
 
     def _copy_stream(self, source: Path, part: Path, progress: Progress) -> int:
@@ -357,8 +379,9 @@ class SessionTransfer:
         return copied
 
     # -- per-file worker -----------------------------------------------------
-    def _transfer_one(self, rel: str, source: Path, destination: Path, size: int,
-                      progress: Progress) -> FileResult:
+    def _transfer_one(
+        self, rel: str, source: Path, destination: Path, size: int, progress: Progress
+    ) -> FileResult:
         result = FileResult(rel=rel, source=source, destination=destination, size=size)
         progress.current_file = rel
         try:
@@ -392,8 +415,9 @@ class SessionTransfer:
                     progress.bytes_done += size
                     return result
                 result.status = "conflict"
-                result.error = ("destination exists with different content; "
-                                "left untouched (never overwritten)")
+                result.error = (
+                    "destination exists with different content; left untouched (never overwritten)"
+                )
                 _log.error("%s: %s", rel, result.error)
                 progress.files_done += 1
                 return result
@@ -414,8 +438,9 @@ class SessionTransfer:
                     self._emit(progress)
                     digest, _actual = self._digest_of(destination, progress)
                     if digest != result.sha256:
-                        raise OSError(errno.EIO,
-                                      "verification failed: destination digest differs from source")
+                        raise OSError(
+                            errno.EIO, "verification failed: destination digest differs from source"
+                        )
                 result.status = "copied"
                 progress.files_done += 1
                 last_error = ""
@@ -440,9 +465,11 @@ class SessionTransfer:
         """Copy the whole session; returns the per-file :class:`TransferReport`."""
         self._callback = progress
         try:
-            report = TransferReport(source_dir=self.source_dir,
-                                    destination_dir=self.destination_root / self.session_name,
-                                    started_at=_now_iso())
+            report = TransferReport(
+                source_dir=self.source_dir,
+                destination_dir=self.destination_root / self.session_name,
+                started_at=_now_iso(),
+            )
             destination_dir = self._precheck()
             destination_dir.mkdir(parents=False, exist_ok=True)
 
@@ -450,8 +477,9 @@ class SessionTransfer:
             self._emit(listing)
             entries = self._rel_files()
             report.bytes_total = sum(size for _rel, _path, size in entries)
-            state_progress = Progress(phase="copying", files_total=len(entries),
-                                      bytes_total=report.bytes_total)
+            state_progress = Progress(
+                phase="copying", files_total=len(entries), bytes_total=report.bytes_total
+            )
             self._emit(state_progress)
 
             state = _load_state(destination_dir)
@@ -459,18 +487,26 @@ class SessionTransfer:
             state.setdefault("files", {})
 
             for rel, source, size in entries:
-                result = self._transfer_one(rel, source, destination_dir / rel, size, state_progress)
+                result = self._transfer_one(
+                    rel, source, destination_dir / rel, size, state_progress
+                )
                 report.files.append(result)
                 if result.ok:
-                    state["files"][rel] = {"size": result.size, "sha256": result.sha256,
-                                           "status": result.status}
+                    state["files"][rel] = {
+                        "size": result.size,
+                        "sha256": result.sha256,
+                        "status": result.status,
+                    }
                     if result.status == "copied":
                         report.bytes_transferred += size
                     else:
                         report.bytes_skipped += size
                 else:
-                    state["files"][rel] = {"size": size, "status": result.status,
-                                           "error": result.error}
+                    state["files"][rel] = {
+                        "size": size,
+                        "status": result.status,
+                        "error": result.error,
+                    }
                 _save_state(destination_dir, state)
                 self._emit(state_progress)
 
@@ -478,8 +514,9 @@ class SessionTransfer:
                 self._move_phase(report, state, destination_dir)
 
             state_progress.phase = "done" if report.ok else "failed"
-            state_progress.message = ("" if report.ok else
-                                      f"{len(report.failures())} file(s) not transferred")
+            state_progress.message = (
+                "" if report.ok else f"{len(report.failures())} file(s) not transferred"
+            )
             self._emit(state_progress)
             report.finished_at = _now_iso()
             return report
@@ -501,10 +538,12 @@ class SessionTransfer:
         finally:
             self._move_requested = False
 
-    def _move_phase(self, report: TransferReport, state: dict[str, Any],
-                    destination_dir: Path) -> None:
-        progress = Progress(phase="moving", files_total=len(report.files),
-                            bytes_total=report.bytes_total)
+    def _move_phase(
+        self, report: TransferReport, state: dict[str, Any], destination_dir: Path
+    ) -> None:
+        progress = Progress(
+            phase="moving", files_total=len(report.files), bytes_total=report.bytes_total
+        )
         self._emit(progress)
         # Re-verify every source file first; a single mismatch keeps everything in place.
         for result in report.files:

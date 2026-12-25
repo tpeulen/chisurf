@@ -25,8 +25,10 @@ except (ImportError, ValueError):
 try:
     from gc import collect as _gc
 except ImportError:
+
     def _gc():
         pass
+
 
 VERSION = "2.0"
 VENDOR = "CMC"
@@ -43,11 +45,13 @@ ERRORS = {
 }
 
 # Header words, SCPI style: capitals = short form, whole word = long form.
-WORDS = ("SYSTem ERRor NEXT VERSion CHANnels INFormation MODel WAVelength COLor "
-         "SOURce AM STATe POWer LIMit LOW HIGH NOMinal DUTY LEVel IMMediate AMPLitude "
-         "PWM PERiod MINimum SEQuence CLEar STEP APPend COUNt LIST ALEX CYCLes SYNC "
-         "WIDTh STARt ABORt TIMing COMMunicate WLAN SSID PASSword APPLy ADDRess MODE "
-         "SENSe RAW PRESent AGE GAIN I2C SCAN PINS EXCLusive").split()
+WORDS = (
+    "SYSTem ERRor NEXT VERSion CHANnels INFormation MODel WAVelength COLor "
+    "SOURce AM STATe POWer LIMit LOW HIGH NOMinal DUTY LEVel IMMediate AMPLitude "
+    "PWM PERiod MINimum SEQuence CLEar STEP APPend COUNt LIST ALEX CYCLes SYNC "
+    "WIDTh STARt ABORt TIMing COMMunicate WLAN SSID PASSword APPLy ADDRess MODE "
+    "SENSe RAW PRESent AGE GAIN I2C SCAN PINS EXCLusive"
+).split()
 # short and long spellings -> short form
 LOOKUP = {}
 for _w in WORDS:
@@ -60,28 +64,55 @@ OPTIONAL = {"POW": ("LEV", "IMM", "AMPL"), "ERR": ("NEXT",)}
 
 # canonical header -> handler method name (without the leading underscore)
 COMMANDS = {
-    "*IDN": "idn", "*RST": "rst", "*CLS": "cls", "*OPC": "opc", "*TST": "tst",
-    "SYST#:ERR": "err", "SYST#:VERS": "version", "SYST#:CHAN": "nchan",
-    "SYST#:INF:MOD": "info_model", "SYST#:INF:WAV": "info_wavelength",
+    "*IDN": "idn",
+    "*RST": "rst",
+    "*CLS": "cls",
+    "*OPC": "opc",
+    "*TST": "tst",
+    "SYST#:ERR": "err",
+    "SYST#:VERS": "version",
+    "SYST#:CHAN": "nchan",
+    "SYST#:INF:MOD": "info_model",
+    "SYST#:INF:WAV": "info_wavelength",
     "SYST#:INF:COL": "info_color",
-    "SOUR#:AM:STAT": "am_state", "SOUR#:AM:SOUR": "am_source",
-    "SOUR#:POW:LIM:LOW": "pow_low", "SOUR#:POW:LIM:HIGH": "pow_high",
-    "SOUR#:POW:NOM": "pow_high", "SOUR#:POW:DUTY": "pow_duty",
+    "SOUR#:AM:STAT": "am_state",
+    "SOUR#:AM:SOUR": "am_source",
+    "SOUR#:POW:LIM:LOW": "pow_low",
+    "SOUR#:POW:LIM:HIGH": "pow_high",
+    "SOUR#:POW:NOM": "pow_high",
+    "SOUR#:POW:DUTY": "pow_duty",
     "SOUR#:POW": "power",
-    "SOUR#:PWM:PER": "pwm_period", "SOUR#:PWM:MIN": "pwm_min", "SOUR#:PWM:MODE": "pwm_mode",
-    "SEQ:CLE": "seq_clear", "SEQ:STEP:APP": "seq_append",
-    "SEQ:STEP:COUN": "seq_nsteps", "SEQ:STEP:LIST": "seq_list",
-    "SEQ:ALEX": "seq_alex", "SEQ:PER": "seq_period", "SEQ:CYCL": "seq_cycles",
-    "SEQ:SYNC:WIDT": "seq_sync", "SEQ:STAR": "seq_start", "SEQ:ABOR": "abort",
-    "ABOR": "abort", "SEQ:STAT": "seq_state", "SEQ:COUN": "seq_count",
+    "SOUR#:PWM:PER": "pwm_period",
+    "SOUR#:PWM:MIN": "pwm_min",
+    "SOUR#:PWM:MODE": "pwm_mode",
+    "SEQ:CLE": "seq_clear",
+    "SEQ:STEP:APP": "seq_append",
+    "SEQ:STEP:COUN": "seq_nsteps",
+    "SEQ:STEP:LIST": "seq_list",
+    "SEQ:ALEX": "seq_alex",
+    "SEQ:PER": "seq_period",
+    "SEQ:CYCL": "seq_cycles",
+    "SEQ:SYNC:WIDT": "seq_sync",
+    "SEQ:STAR": "seq_start",
+    "SEQ:ABOR": "abort",
+    "ABOR": "abort",
+    "SEQ:STAT": "seq_state",
+    "SEQ:COUN": "seq_count",
     "SEQ:TIM": "seq_timing",
-    "SYST#:COMM:WLAN:SSID": "wlan_ssid", "SYST#:COMM:WLAN:PASS": "wlan_pass",
-    "SYST#:COMM:WLAN:APPL": "wlan_apply", "SYST#:COMM:WLAN:ADDR": "wlan_addr",
+    "SYST#:COMM:WLAN:SSID": "wlan_ssid",
+    "SYST#:COMM:WLAN:PASS": "wlan_pass",
+    "SYST#:COMM:WLAN:APPL": "wlan_apply",
+    "SYST#:COMM:WLAN:ADDR": "wlan_addr",
     "SYST#:COMM:WLAN:MODE": "wlan_mode",
     # the internal power monitor: a light sensor on the I2C bus
-    "SENS#:POW": "mon_power", "SENS#:POW:RAW": "mon_raw", "SENS#:POW:PRES": "mon_present",
-    "SENS#:POW:AGE": "mon_age", "SENS#:POW:MODE": "mon_mode", "SENS#:POW:GAIN": "mon_gain",
-    "SYST#:I2C:SCAN": "i2c_scan", "SYST#:I2C:PINS": "i2c_pins",
+    "SENS#:POW": "mon_power",
+    "SENS#:POW:RAW": "mon_raw",
+    "SENS#:POW:PRES": "mon_present",
+    "SENS#:POW:AGE": "mon_age",
+    "SENS#:POW:MODE": "mon_mode",
+    "SENS#:POW:GAIN": "mon_gain",
+    "SYST#:I2C:SCAN": "i2c_scan",
+    "SYST#:I2C:PINS": "i2c_pins",
     "SOUR#:EXCL": "exclusive",
 }
 
@@ -155,8 +186,7 @@ def _bool(args):
 class Instrument:
     """channels: list of dicts with name, gpio, wavelength (nm), color (#rrggbb)."""
 
-    def __init__(self, hw, channels, serial="0", active_high=True, sync_gpio=None,
-                 model="LIGHT-3"):
+    def __init__(self, hw, channels, serial="0", active_high=True, sync_gpio=None, model="LIGHT-3"):
         self.hw = hw
         self.channels = channels
         self.gpios = [c["gpio"] for c in channels]
@@ -220,10 +250,17 @@ class Instrument:
             return
         _gc()
         prog = seqcore.compile_program(
-            steps, self.gpios, self.enabled, self.powers, self.pwm_period,
-            self.min_pulse, self.active_high, self.sync_gpio,
+            steps,
+            self.gpios,
+            self.enabled,
+            self.powers,
+            self.pwm_period,
+            self.min_pulse,
+            self.active_high,
+            self.sync_gpio,
             self.sync_us if seq else 0,
-            "cycles" if seq and self.power_mode == "CYCL" else "pwm")
+            "cycles" if seq and self.power_mode == "CYCL" else "pwm",
+        )
         m = prog["cycle_factor"]
         self.duty = prog["duty"]
         self.edges = len(prog["times"])
@@ -280,12 +317,30 @@ class Instrument:
         return ";".join(replies) if replies else None
 
     def _snapshot(self):
-        return (list(self.enabled), list(self.powers), self.source, self.pwm_period,
-                self.min_pulse, self.cycles, self.sync_us, self.running, self.power_mode)
+        return (
+            list(self.enabled),
+            list(self.powers),
+            self.source,
+            self.pwm_period,
+            self.min_pulse,
+            self.cycles,
+            self.sync_us,
+            self.running,
+            self.power_mode,
+        )
 
     def _restore(self, snap):
-        (enabled, powers, self.source, self.pwm_period, self.min_pulse, self.cycles,
-         self.sync_us, self.running, self.power_mode) = snap
+        (
+            enabled,
+            powers,
+            self.source,
+            self.pwm_period,
+            self.min_pulse,
+            self.cycles,
+            self.sync_us,
+            self.running,
+            self.power_mode,
+        ) = snap
         self.enabled = list(enabled)
         self.powers = list(powers)
         try:

@@ -21,14 +21,31 @@ def _setup(setup_file):
 
 @cli.command("cleanup")
 @click.argument("run", type=BurstTableParam(exists=True))
-@click.option("--s-range", nargs=2, type=float, default=(0.3, 0.75), show_default=True,
-              help="S selection the fences are measured in (accurate S when stored).")
-@click.option("--cuts", default="tgx_trr,alex_2cde,photons,duration", show_default=True,
-              help="Fenced quantities, comma separated (tgx_trr, alex_2cde, photons, duration).")
+@click.option(
+    "--s-range",
+    nargs=2,
+    type=float,
+    default=(0.3, 0.75),
+    show_default=True,
+    help="S selection the fences are measured in (accurate S when stored).",
+)
+@click.option(
+    "--cuts",
+    default="tgx_trr,alex_2cde,photons,duration",
+    show_default=True,
+    help="Fenced quantities, comma separated (tgx_trr, alex_2cde, photons, duration).",
+)
 @click.option("--no-sva", is_flag=True, help="Do not cut on the SVA static region.")
-@click.option("--k", "fence_k", type=float, default=1.5, show_default=True, help="Fence Q3 + k IQR.")
-@click.option("--setup", "setup_file", type=click.Path(exists=True), default=None,
-              help="Detector setup JSON (default: the one the container stores).")
+@click.option(
+    "--k", "fence_k", type=float, default=1.5, show_default=True, help="Fence Q3 + k IQR."
+)
+@click.option(
+    "--setup",
+    "setup_file",
+    type=click.Path(exists=True),
+    default=None,
+    help="Detector setup JSON (default: the one the container stores).",
+)
 @click.option("--as-json", is_flag=True, help="Print the summary as JSON.")
 def cleanup_command(run, s_range, cuts, no_sva, fence_k, setup_file, as_json) -> None:
     """Fence the cut quantities of RUN and store the keep mask beside the bursts (<run>/cleanup)."""
@@ -36,9 +53,12 @@ def cleanup_command(run, s_range, cuts, no_sva, fence_k, setup_file, as_json) ->
 
     try:
         result = cleanup.compute_cleanup(
-            str(run), _setup(setup_file), s_range=tuple(s_range),
+            str(run),
+            _setup(setup_file),
+            s_range=tuple(s_range),
             cuts=[c.strip() for c in cuts.split(",") if c.strip()],
-            use_sva=not no_sva, k=fence_k,
+            use_sva=not no_sva,
+            k=fence_k,
         )
     except (ValueError, KeyError) as exc:
         raise click.ClickException(str(exc)) from exc

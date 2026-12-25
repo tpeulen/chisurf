@@ -317,8 +317,11 @@ class MMFDBAdminApp(ImApp):
             for kind, value in model.rail():
                 if kind == "panel":
                     if self.rail.item(
-                        model.panel_name(value), model.selected == value, "nav_" + value,
-                        model.panel_icon(value) or None, height=24.0,
+                        model.panel_name(value),
+                        model.selected == value,
+                        "nav_" + value,
+                        model.panel_icon(value) or None,
+                        height=24.0,
                     ):
                         model.select(value)
                     self.remember_item("nav." + value)

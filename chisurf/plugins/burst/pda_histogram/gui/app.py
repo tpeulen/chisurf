@@ -88,12 +88,22 @@ class PdaHistogramApp(ReaderSettingsApp):
         self.action_spec = json.loads((gui / "pda_histogram.view.json").read_text(encoding="utf-8"))
         self.action_form = FormState()
         # The reader's spec without its file list: shown only in advanced mode.
-        self.simple_spec = {**self.spec, "sections": [
-            s for s in self.spec.get("sections", []) if s.get("title") != "Files"]}
-        self.help_window = EmTkHelpWindow(title="PDA histograms — Help", resource=gui / "help.md",
-                                          owner=self, on_start_guide=lambda: self.tour.start())
-        self.tour = EmTkGuidedTour(steps=gui / "guide.json", owner=self, wait_for_controls=True,
-                                   get_target_rect=lambda key: self.item_rects.get(key))
+        self.simple_spec = {
+            **self.spec,
+            "sections": [s for s in self.spec.get("sections", []) if s.get("title") != "Files"],
+        }
+        self.help_window = EmTkHelpWindow(
+            title="PDA histograms — Help",
+            resource=gui / "help.md",
+            owner=self,
+            on_start_guide=lambda: self.tour.start(),
+        )
+        self.tour = EmTkGuidedTour(
+            steps=gui / "guide.json",
+            owner=self,
+            wait_for_controls=True,
+            get_target_rect=lambda key: self.item_rects.get(key),
+        )
         previous = self.form.on_used
 
         def used(name: str) -> None:
@@ -136,9 +146,12 @@ class PdaHistogramApp(ReaderSettingsApp):
         self.burst_slices = dict(burst_slices) if burst_slices else None
         self.selection_label = label
         n = sum(len(v) for v in (burst_slices or {}).values())
-        self.say(f"{n} bursts of {label} ready: check the settings, then Compute S1S2 histograms."
-                 if burst_slices else f"{len(files)} photon stream(s) ready: check the settings, then "
-                 "Compute S1S2 histograms.")
+        self.say(
+            f"{n} bursts of {label} ready: check the settings, then Compute S1S2 histograms."
+            if burst_slices
+            else f"{len(files)} photon stream(s) ready: check the settings, then "
+            "Compute S1S2 histograms."
+        )
 
     @property
     def bursts_options(self) -> list[str]:
@@ -166,20 +179,31 @@ class PdaHistogramApp(ReaderSettingsApp):
 
             paths = {k: Path(k) for k in newest}
             stems = [p.stem for p in paths.values()]
-            names = {k: p.stem if stems.count(p.stem) == 1 else f"{p.parent.name}/{p.stem}"
-                     for k, p in paths.items()}
-            choices = [{**c, "label": f"{names[str(container_of(c['address']))]}: {c['label']}"}
-                       for c in choices]
+            names = {
+                k: p.stem if stems.count(p.stem) == 1 else f"{p.parent.name}/{p.stem}"
+                for k, p in paths.items()
+            }
+            choices = [
+                {**c, "label": f"{names[str(container_of(c['address']))]}: {c['label']}"}
+                for c in choices
+            ]
         together = list(prefer) if isinstance(prefer, (list, tuple)) and len(prefer) > 1 else None
         if together is None and len(newest) > 1:
             together = list(newest.values())
         if together:
             # Several measurements (or several selections) are read as one population.
             places = {str(container_of(a)) for a in together}
-            choices.insert(0, {"kind": "together", "addresses": together,
-                               "label": f"Newest bursts of {len(places)} measurements" if prefer is None
-                               else f"Burst IDs: {len(together)} selections of {len(places)} measurement(s)",
-                               "tooltip": "Read together:\n" + "\n".join(together)})
+            choices.insert(
+                0,
+                {
+                    "kind": "together",
+                    "addresses": together,
+                    "label": f"Newest bursts of {len(places)} measurements"
+                    if prefer is None
+                    else f"Burst IDs: {len(together)} selections of {len(places)} measurement(s)",
+                    "tooltip": "Read together:\n" + "\n".join(together),
+                },
+            )
             prefer = None
         elif isinstance(prefer, (list, tuple)):
             prefer = prefer[0] if prefer else None
@@ -190,8 +214,9 @@ class PdaHistogramApp(ReaderSettingsApp):
             # A plain file (no container), or something handed over the container does not list.
             self.choice = 0
         # Whole streams of a container are its photon members, not a burst run or a selection.
-        self._streams = [a for a in self.sources if a not in seen] or \
-                        [str(container_of(a) or a) for a in self.sources]
+        self._streams = [a for a in self.sources if a not in seen] or [
+            str(container_of(a) or a) for a in self.sources
+        ]
         self.apply_choice()
 
     def _only_given_streams(self, slices: dict) -> dict:
@@ -211,8 +236,10 @@ class PdaHistogramApp(ReaderSettingsApp):
         if choice["kind"] == "together":
             slices: dict = {}
             for address in choice["addresses"]:
-                entry = next((c for c in self.choices if c.get("address") == address),
-                             {"kind": "burst_ids", "address": address})
+                entry = next(
+                    (c for c in self.choices if c.get("address") == address),
+                    {"kind": "burst_ids", "address": address},
+                )
                 try:
                     for stream, pairs in entry_slices(entry).items():
                         slices.setdefault(stream, []).extend(map(tuple, pairs))
@@ -227,8 +254,10 @@ class PdaHistogramApp(ReaderSettingsApp):
         else:
             run = choice["address"].rsplit("/", 1)[-1]
             self.take_files([choice["address"]], None, run)
-            self.say(f"The bursts of the burst run {run} are ready: check the settings, then Compute "
-                     "S1S2 histograms.")
+            self.say(
+                f"The bursts of the burst run {run} are ready: check the settings, then Compute "
+                "S1S2 histograms."
+            )
 
     def _draw_bursts_choice(self) -> None:
         """The *Bursts* chooser: whole streams, or the burst processing recorded for them."""
@@ -237,9 +266,11 @@ class PdaHistogramApp(ReaderSettingsApp):
         im.text("Bursts")
         im.same_line()
         changed, index = im.combo("##bursts", self.choice, self.bursts_options)
-        tooltip = ("Which photons enter the histograms. Listed are the Burst IDs exported from ndX "
-                   "and the burst runs recorded in the measurement container of the chosen photons, "
-                   "newest first; the whole streams only when nothing was processed.")
+        tooltip = (
+            "Which photons enter the histograms. Listed are the Burst IDs exported from ndX "
+            "and the burst runs recorded in the measurement container of the chosen photons, "
+            "newest first; the whole streams only when nothing was processed."
+        )
         if not self.sources:
             tooltip += "\n\n" + self.data_hint
         elif 0 < self.choice <= len(self.choices):
@@ -259,8 +290,10 @@ class PdaHistogramApp(ReaderSettingsApp):
     @property
     def data_hint(self) -> str:
         """Where the data comes from, shown while nothing was handed over."""
-        return ("Open this tool on data: right-click photons, a burst run or Burst IDs in the "
-                "Datasets and choose Open in… → PDA histograms, or in ndX use Send selection to → PDA.")
+        return (
+            "Open this tool on data: right-click photons, a burst run or Burst IDs in the "
+            "Datasets and choose Open in… → PDA histograms, or in ndX use Send selection to → PDA."
+        )
 
     @property
     def status_text(self) -> str:
@@ -327,7 +360,10 @@ class PdaHistogramApp(ReaderSettingsApp):
         """Every named control of the window (the guided tour points at them)."""
         rects = dict(self.action_form.rects)
         rects.update(self.form.rects)
-        for key, rect in self.form.rects.items():  # the reader's sections: ``pda_files.load`` -> ``load``
+        for (
+            key,
+            rect,
+        ) in self.form.rects.items():  # the reader's sections: ``pda_files.load`` -> ``load``
             rects.setdefault(key.split(".", 1)[-1], rect)
         rects.update(self._rects)
         return rects
@@ -419,5 +455,11 @@ def receive_burst_ids(app: PdaHistogramApp, payload: dict) -> None:
     app.offer(ids, prefer=ids)
 
 
-__all__ = ["PdaHistogramApp", "create_app", "make_app", "receive_burst_ids", "receive_bursts",
-           "receive_photons"]
+__all__ = [
+    "PdaHistogramApp",
+    "create_app",
+    "make_app",
+    "receive_burst_ids",
+    "receive_bursts",
+    "receive_photons",
+]

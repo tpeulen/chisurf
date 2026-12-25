@@ -204,7 +204,9 @@ def test_remote_mode_offers_the_url_and_no_port(world):
 # ------------------------------------------------------------- logging in
 @pytest.mark.parametrize("save,auto", [(True, False), (False, False), (True, True), (False, True)])
 @pytest.mark.parametrize("server,port", [("10.0.0.7", 9200), ("new-host", 7000)])
-def test_successful_login_persists_the_endpoint_history_and_account(world, save, auto, server, port):
+def test_successful_login_persists_the_endpoint_history_and_account(
+    world, save, auto, server, port
+):
     from chisurf.plugins.core.switch_user.model import SwitchUserModel
 
     client = FakeClient()
@@ -216,8 +218,11 @@ def test_successful_login_persists_the_endpoint_history_and_account(world, save,
     assert m.accepted is True
     assert world.cs.cs_settings["mmfdb"] == expected
     assert world.yaml == expected
-    token_call = ("store", server, port, "admin", "fake-token") if auto else (
-        "delete", server, port, "admin")
+    token_call = (
+        ("store", server, port, "admin", "fake-token")
+        if auto
+        else ("delete", server, port, "admin")
+    )
     assert world.token_calls == [token_call]
     assert client.calls == [{"user_id": "admin", "password": "admin"}]
     assert m.notices == [] and m.closed

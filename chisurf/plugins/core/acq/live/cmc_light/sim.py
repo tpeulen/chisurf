@@ -52,9 +52,17 @@ class SimHardware:
 
     # the instrument's power monitor; no I2C here, so the instrument fills in the value
     def monitor(self):
-        return dict(present=True, simulated=True, lux=0.0, raw=0, age_ms=0,
-                    mode=self.monitor_mode, gain=self.monitor_gain, pins=self.i2c_pins,
-                    addresses="0x23")
+        return dict(
+            present=True,
+            simulated=True,
+            lux=0.0,
+            raw=0,
+            age_ms=0,
+            mode=self.monitor_mode,
+            gain=self.monitor_gain,
+            pins=self.i2c_pins,
+            addresses="0x23",
+        )
 
     def monitor_set(self, mode, gain):
         self.monitor_mode, self.monitor_gain = mode, int(gain)
@@ -73,5 +81,10 @@ class SimHardware:
 
 
 def make_instrument(lasers=None, sync_gpio=14):
-    return Instrument(SimHardware(), lasers or DEFAULT_LASERS, serial="SIM",
-                      sync_gpio=sync_gpio, model="LIGHT-3-SIM")
+    return Instrument(
+        SimHardware(),
+        lasers or DEFAULT_LASERS,
+        serial="SIM",
+        sync_gpio=sync_gpio,
+        model="LIGHT-3-SIM",
+    )

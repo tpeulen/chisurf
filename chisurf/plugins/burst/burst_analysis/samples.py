@@ -69,6 +69,7 @@ SAMPLE_LABELS = {
 #: The role's name in a table row (its colour follows): short, the full name is in the tooltip.
 _SHORT_LABELS = {"reference": "Reference"}
 
+
 def dye_label(name: str) -> str:
     """A dye's short name for a table cell: its longest alias of up to eight characters
     (``Rh110``, ``Alexa647``), else its database name."""
@@ -89,7 +90,12 @@ _NOUNS = {
 
 #: The database dye a colour is calibrated with when nothing names one (if the dye database
 #: has it): Rhodamine 110 for green, Rhodamine 6G for yellow, Alexa Fluor 647 for red.
-COLOUR_DYE = {"B": "Rhodamine 110", "G": "Rhodamine 110", "Y": "Rhodamine 6G", "R": "Alexa Fluor 647"}
+COLOUR_DYE = {
+    "B": "Rhodamine 110",
+    "G": "Rhodamine 110",
+    "Y": "Rhodamine 6G",
+    "R": "Alexa Fluor 647",
+}
 #: The temperature a reference dye is assumed measured at until the user enters another [°C].
 DEFAULT_TEMPERATURE_C = 22.5
 #: The choice of a reference row that is no database dye: the user's own D.
@@ -160,7 +166,7 @@ def _tokens(text: str) -> list[str]:
     words = [w for w in re.split(r"[^A-Za-z0-9]+", str(text)) if w]
     runs = []
     for size in (3, 2, 1):
-        runs += ["".join(words[i:i + size]) for i in range(len(words) - size + 1)]
+        runs += ["".join(words[i : i + size]) for i in range(len(words) - size + 1)]
     return runs
 
 
@@ -243,7 +249,9 @@ def infer_dye(
         if not name:
             return False
         own = dye_colour(name)
-        return colour is None or own == colour or (bool(colours) and _nearest(own, colours) == colour)
+        return (
+            colour is None or own == colour or (bool(colours) and _nearest(own, colours) == colour)
+        )
 
     for path in paths:
         name = dye_in_name(header_text(path))
@@ -437,7 +445,9 @@ def _open(path: str | Path, setup: Mapping) -> Any:
     key = (str(path), json.dumps(setup_lut_open_kwargs(dict(setup)), sort_keys=True, default=str))
     if memo is not None and key in memo:
         return memo[key]
-    tttr = open_tttr(Path(path), _file_type(setup), cache=False, **setup_lut_open_kwargs(dict(setup)))
+    tttr = open_tttr(
+        Path(path), _file_type(setup), cache=False, **setup_lut_open_kwargs(dict(setup))
+    )
     if memo is not None:
         memo[key] = tttr
     return tttr
@@ -502,7 +512,9 @@ def buffer_rates(paths: Iterable[str | Path], setup: Mapping) -> dict[str, dict[
 
 
 # -- G factor ------------------------------------------------------------------------------------- #
-def _vv_vh(paths: Iterable[str | Path], setup: Mapping, info: Mapping) -> tuple[np.ndarray, np.ndarray, float]:
+def _vv_vh(
+    paths: Iterable[str | Path], setup: Mapping, info: Mapping
+) -> tuple[np.ndarray, np.ndarray, float]:
     """Summed VV and VH micro-time histograms of *info*'s channels (at the setup's binning) and
     the width of one bin [ns]."""
     from chisurf.plugins.burst.burst_mle_analysis.engine import vv_vh_histogram
@@ -514,8 +526,13 @@ def _vv_vh(paths: Iterable[str | Path], setup: Mapping, info: Mapping) -> tuple[
         tttr = _open(path, setup)
         row = np.asarray(
             vv_vh_histogram(
-                tttr, list(info.get("chs", [])), (0, 0), binning,
-                normalize_counts=0, apply_vh_shift=False, cut=False,
+                tttr,
+                list(info.get("chs", [])),
+                (0, 0),
+                binning,
+                normalize_counts=0,
+                apply_vh_shift=False,
+                cut=False,
             ),
             dtype=float,
         )
@@ -539,14 +556,17 @@ def _rise_start(total: np.ndarray, lo: int, peak: int) -> int:
     """
     if peak - lo < 4:
         return lo
-    base = float(np.median(total[lo:lo + max(3, (peak - lo) // 4)]))
+    base = float(np.median(total[lo : lo + max(3, (peak - lo) // 4)]))
     threshold = base + 5.0 * math.sqrt(max(base, 1.0))
     below = np.nonzero(total[lo:peak] <= threshold)[0]
     return lo + int(below[-1]) + 1 if below.size else lo
 
 
 def _tail_region(
-    vv: np.ndarray, gate: tuple[int, int], dt_ns: float, tail_offset_ns: float,
+    vv: np.ndarray,
+    gate: tuple[int, int],
+    dt_ns: float,
+    tail_offset_ns: float,
     vh: np.ndarray | None = None,
 ) -> tuple[list[float], list[float] | None]:
     """The tail-matching region (bins) of a reference decay and the background region before
@@ -571,7 +591,7 @@ def _tail_region(
     # judged on the decay smoothed over ~0.5 ns: one low bin of a sparse decay is not its end
     width = max(1, int(round(0.5 / max(dt_ns, 1e-9))))
     smooth = np.convolve(vv[lo:hi], np.ones(width) / width, mode="same")
-    above = smooth[start - lo:] - floor
+    above = smooth[start - lo :] - floor
     level = 0.02 * max(float(smooth[peak - lo]) - floor, 1.0)
     low = np.nonzero(above < level)[0]
     stop = start + int(low[0]) if low.size else hi - 1
@@ -610,7 +630,9 @@ def reference_g_factors(
 
     paths = list(paths)
     all_detectors = dict(setup.get("detectors") or {})
-    wanted = list(all_detectors) if detectors is None else [d for d in detectors if d in all_detectors]
+    wanted = (
+        list(all_detectors) if detectors is None else [d for d in detectors if d in all_detectors]
+    )
     best: dict[tuple, tuple[float, str, dict]] = {}
     for det in wanted:
         info = all_detectors[det]
@@ -658,13 +680,13 @@ def _g_poisson_error(vv, vh, region, background) -> float:
     (p, vp), (q, vq) = parts
     if p <= 0 or q <= 0:
         return float("inf")
-    return float(p / q * math.sqrt(vp / p ** 2 + vq / q ** 2))
+    return float(p / q * math.sqrt(vp / p**2 + vq / q**2))
 
 
 def _g_of(vv, vh, dt_ns, info, setup, tail_offset_ns, calculate_g_factor_core) -> dict | None:
     """The tail-ratio G of one detector's VV / VH decays (``None``: none could be estimated)."""
     gate = _gate(info, _binning(setup), vv.size)
-    if vv[gate[0]:gate[1]].sum() <= 0:
+    if vv[gate[0] : gate[1]].sum() <= 0:
         return None
     region, background = _tail_region(vv, gate, dt_ns, tail_offset_ns, vh)
     result = calculate_g_factor_core(
@@ -692,13 +714,15 @@ def _g_of(vv, vh, dt_ns, info, setup, tail_offset_ns, calculate_g_factor_core) -
         "region": region,
         "background_region": background,
         "counts": float(vv.sum() + vh.sum()),
-        "gated_counts": float(vv[gate[0]:gate[1]].sum() + vh[gate[0]:gate[1]].sum()),
+        "gated_counts": float(vv[gate[0] : gate[1]].sum() + vh[gate[0] : gate[1]].sum()),
         "dt_ns": dt_ns,
     }
 
 
 # -- confocal volume ------------------------------------------------------------------------------ #
-def diffusion_3d(tau_ms: np.ndarray, n: float, tau_d_ms: float, s: float, offset: float) -> np.ndarray:
+def diffusion_3d(
+    tau_ms: np.ndarray, n: float, tau_d_ms: float, s: float, offset: float
+) -> np.ndarray:
     r"""Free 3-D diffusion through a Gaussian detection volume (the ``3D Gauss`` FCS model):
 
     .. math:: G(\tau) = b + \frac{1}{N}\,\Bigl(1+\frac{\tau}{\tau_D}\Bigr)^{-1}
@@ -708,7 +732,9 @@ def diffusion_3d(tau_ms: np.ndarray, n: float, tau_d_ms: float, s: float, offset
     return offset + 1.0 / abs(n) / (1.0 + t / tau_d_ms) / np.sqrt(1.0 + t / (s * s * tau_d_ms))
 
 
-def _correlate(tttr: Any, info: Mapping, n_chunks: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _correlate(
+    tttr: Any, info: Mapping, n_chunks: int
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The mean correlation of *info*'s photons over *n_chunks* equal parts of the measurement
     and its standard error: the cross-correlation of the parallel and the perpendicular channels
     (free of dead time and afterpulsing), else the autocorrelation of the one channel.
@@ -751,7 +777,11 @@ def _correlate(tttr: Any, info: Mapping, n_chunks: int) -> tuple[np.ndarray, np.
         return np.zeros(0), np.zeros(0), np.zeros(0)
     stack = np.vstack(curves)
     mean = stack.mean(axis=0)
-    sem = stack.std(axis=0, ddof=1) / math.sqrt(len(curves)) if len(curves) > 1 else np.abs(mean) * 0.01
+    sem = (
+        stack.std(axis=0, ddof=1) / math.sqrt(len(curves))
+        if len(curves) > 1
+        else np.abs(mean) * 0.01
+    )
     return np.asarray(tau, dtype=float), mean, sem
 
 
@@ -797,7 +827,9 @@ def confocal_volume(
         if not candidates:
             raise ValueError("No detector of this colour in the setup.")
         counts = {
-            det: sum(int(np.count_nonzero(_in_gate_mask(t, detectors[det], 1, _n_raw(t)))) for t in tttrs)
+            det: sum(
+                int(np.count_nonzero(_in_gate_mask(t, detectors[det], 1, _n_raw(t)))) for t in tttrs
+            )
             for det in candidates
         }
         detector = max(counts, key=counts.get)
@@ -828,12 +860,10 @@ def confocal_volume(
     def residual(p):
         return (diffusion_3d(t, *p) - y) / e
 
-    fit = least_squares(
-        residual, start, bounds=([1e-4, 1e-5, 1.0, 0.5], [1e5, 1e3, 30.0, 2.0])
-    )
+    fit = least_squares(residual, start, bounds=([1e-4, 1e-5, 1.0, 0.5], [1e5, 1e3, 30.0, 2.0]))
     n, tau_d, s, offset = (float(v) for v in fit.x)
     dof = max(1, t.size - 4)
-    chi2r = float(np.sum(fit.fun ** 2) / dof)
+    chi2r = float(np.sum(fit.fun**2) / dof)
     # standard errors from the curvature at the minimum, scaled by the reduced chi-square
     try:
         cov = np.linalg.inv(fit.jac.T @ fit.jac) * max(chi2r, 1.0)
@@ -842,7 +872,9 @@ def confocal_volume(
         errors = np.full(4, np.nan)
     e_n, e_tau, e_s, e_offset = (float(v) for v in errors)
     rate_khz = (
-        sum(int(np.count_nonzero(_in_gate_mask(tt, info, 1, _n_raw(tt)))) for tt in tttrs) / seconds / 1e3
+        sum(int(np.count_nonzero(_in_gate_mask(tt, info, 1, _n_raw(tt)))) for tt in tttrs)
+        / seconds
+        / 1e3
         if seconds > 0
         else float("nan")
     )
@@ -884,7 +916,9 @@ def confocal_volume(
 
 
 # -- IRF ---------------------------------------------------------------------------------------- #
-def irf_fwhm(paths: Iterable[str | Path], setup: Mapping, *, detectors: Iterable[str] | None = None) -> dict[str, Any]:
+def irf_fwhm(
+    paths: Iterable[str | Path], setup: Mapping, *, detectors: Iterable[str] | None = None
+) -> dict[str, Any]:
     """The width of a scatter IRF: the full width at half maximum [ps] of the VV + VH decay of the
     detector (of *detectors*) with the most photons in its gate, at the full micro-time resolution,
     above the median floor of the gate."""
@@ -892,7 +926,9 @@ def irf_fwhm(paths: Iterable[str | Path], setup: Mapping, *, detectors: Iterable
 
     paths = list(paths)
     all_detectors = dict(setup.get("detectors") or {})
-    wanted = list(all_detectors) if detectors is None else [d for d in detectors if d in all_detectors]
+    wanted = (
+        list(all_detectors) if detectors is None else [d for d in detectors if d in all_detectors]
+    )
     best: tuple[float, str, np.ndarray, float] | None = None
     for det in wanted:
         info = all_detectors[det]
@@ -901,8 +937,15 @@ def irf_fwhm(paths: Iterable[str | Path], setup: Mapping, *, detectors: Iterable
         for path in paths:
             tttr = _open(path, setup)
             row = np.asarray(
-                vv_vh_histogram(tttr, list(info.get("chs", [])), (0, 0), 1,
-                                normalize_counts=0, apply_vh_shift=False, cut=False),
+                vv_vh_histogram(
+                    tttr,
+                    list(info.get("chs", [])),
+                    (0, 0),
+                    1,
+                    normalize_counts=0,
+                    apply_vh_shift=False,
+                    cut=False,
+                ),
                 dtype=float,
             )
             half = row.size // 2
@@ -930,13 +973,21 @@ def irf_fwhm(paths: Iterable[str | Path], setup: Mapping, *, detectors: Iterable
     while right < y.size - 1 and y[right + 1] > half:
         right += 1
     # linear interpolation of the two half-maximum crossings
-    x_left = left - (y[left] - half) / (y[left] - y[left - 1]) if left > 0 and y[left] != y[left - 1] else float(left)
+    x_left = (
+        left - (y[left] - half) / (y[left] - y[left - 1])
+        if left > 0 and y[left] != y[left - 1]
+        else float(left)
+    )
     x_right = (
         right + (y[right] - half) / (y[right] - y[right + 1])
         if right < y.size - 1 and y[right] != y[right + 1]
         else float(right)
     )
-    return {"detector": det, "fwhm_ps": float((x_right - x_left) * dt_ps), "counts": float(decay.sum())}
+    return {
+        "detector": det,
+        "fwhm_ps": float((x_right - x_left) * dt_ps),
+        "counts": float(decay.sum()),
+    }
 
 
 # -- everything a set of samples gives ---------------------------------------------------------- #
@@ -985,7 +1036,10 @@ def _calibrate(rows, setup, *, dyes=None, progress=None) -> dict[str, Any]:
     if buffers:
         say("Background rates from the buffer …")
         try:
-            out["buffer"] = {"files": [str(p) for p in buffers], "rates": buffer_rates(buffers, setup)}
+            out["buffer"] = {
+                "files": [str(p) for p in buffers],
+                "rates": buffer_rates(buffers, setup),
+            }
         except Exception as exc:  # noqa: BLE001 - reported beside the other results
             out["errors"].append(f"Buffer: {exc}")
     out["irf"] = {}
@@ -994,8 +1048,10 @@ def _calibrate(rows, setup, *, dyes=None, progress=None) -> dict[str, Any]:
         if irf_files:
             say("Width of the IRF …")
             try:
-                out["irf"][colour] = {"files": [str(p) for p in irf_files],
-                                      **irf_fwhm(irf_files, setup, detectors=group["detectors"])}
+                out["irf"][colour] = {
+                    "files": [str(p) for p in irf_files],
+                    **irf_fwhm(irf_files, setup, detectors=group["detectors"]),
+                }
             except Exception as exc:  # noqa: BLE001
                 out["errors"].append(f"IRF ({group['word']}): {exc}")
     for colour, group in groups.items():

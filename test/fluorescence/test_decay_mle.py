@@ -272,13 +272,16 @@ def _periodic_polarised_decay(n, dt, tau, rho, photons, seed):
     irf = assemble_vv_vh(pulse / pulse.sum(), pulse / pulse.sum())
     import tttrlib
 
-    setup = tttrlib.setup_vector("fit23", dt=dt, period=n * dt, g_factor=1.0, l1=0.0, l2=0.0,
-                                 convolution_stop=n - 1)
+    setup = tttrlib.setup_vector(
+        "fit23", dt=dt, period=n * dt, g_factor=1.0, l1=0.0, l2=0.0, convolution_stop=n - 1
+    )
     problem = tttrlib.DecayFitProblem(2, n, dt)
     problem.irf = tttrlib.VectorDouble(irf.tolist())
     problem.background = tttrlib.VectorDouble([0.0] * (2 * n))
-    model = np.asarray(tttrlib.DecayFit2("fit23", setup, irf.tolist()).model_curve(
-        [tau, 0.0, 0.38, rho], problem), dtype=float)
+    model = np.asarray(
+        tttrlib.DecayFit2("fit23", setup, irf.tolist()).model_curve([tau, 0.0, 0.38, rho], problem),
+        dtype=float,
+    )
     model *= photons / model.sum()
     return np.random.default_rng(seed).poisson(model).astype(float), irf
 

@@ -143,7 +143,7 @@ def test_convert_one_measurement_writes_container(tmp_path):
     from chisurf.plugins.core.formats.pto import Measurement
 
     with Measurement.open(report.containers[0]) as m:
-        run = f"{SAMPLE.name}/bursts"                     # the tree is the run
+        run = f"{SAMPLE.name}/bursts"  # the tree is the run
         uid = m._resolve(run)
         assert m.tag(uid, "_mmfdb_artifact.row_grain") == "burst"
         store = m.get_store(run)

@@ -80,7 +80,10 @@ def test_the_filters_are_the_weighted_least_squares_solution_on_the_fit_range():
     nuisance, _ = model._nuisance_patterns(total, patterns, detector)
     start, stop = model._fit_bounds
     basis = np.array(
-        [p[start:stop] / p[start:stop].sum() for p in patterns + [np.asarray(n, float) for n in nuisance]]
+        [
+            p[start:stop] / p[start:stop].sum()
+            for p in patterns + [np.asarray(n, float) for n in nuisance]
+        ]
     )
     t = total[start:stop]
     w = np.diag(1.0 / np.maximum(t, 1.0))
@@ -90,7 +93,9 @@ def test_the_filters_are_the_weighted_least_squares_solution_on_the_fit_range():
     assert not filters[:, :start].any() and not filters[:, stop:].any()
     np.testing.assert_allclose(expected @ basis.T, np.eye(len(basis)), atol=1e-9)
     reconstruction = np.asarray(result.reconstruction)
-    np.testing.assert_allclose(reconstruction[start:stop], basis.T @ (expected @ t), rtol=1e-9, atol=1e-6)
+    np.testing.assert_allclose(
+        reconstruction[start:stop], basis.T @ (expected @ t), rtol=1e-9, atol=1e-6
+    )
     np.testing.assert_array_equal(reconstruction[:start], total[:start])
 
 

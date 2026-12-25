@@ -35,8 +35,7 @@ WRONG = [StreamDef("G|G", [0], [(2048, 4094)]), StreamDef("R|G", [1], [(0, 2047)
 def stream_window_warnings(tttrs, stream_defs):
     from chisurf.core.fluorescence.burst.streams import gates_record
 
-    detectors = stream_detectors(
-        {s.name: (s.channels, s.micro_time_ranges) for s in stream_defs})
+    detectors = stream_detectors({s.name: (s.channels, s.micro_time_ranges) for s in stream_defs})
     return window_warnings(tttrs, gates_record(detectors, None), detectors)
 
 
@@ -77,8 +76,9 @@ def _settings(streams):
     from chisurf.plugins.burst.burst_h2mm.api.models import H2mmSettings, StreamSettings
 
     return H2mmSettings(
-        streams=[StreamSettings(s.name, list(s.channels), list(s.micro_time_ranges))
-                 for s in streams],
+        streams=[
+            StreamSettings(s.name, list(s.channels), list(s.micro_time_ranges)) for s in streams
+        ],
         min_states=1,
         max_states=1,
         n_restarts=1,
@@ -99,8 +99,7 @@ def _model(setup_gates):
     model = H2mmViewModel()
     setup = copy.deepcopy(model.setup)
     setup["detectors"] = {
-        name: {"chs": chs, "micro_time_ranges": gates}
-        for name, (chs, gates) in setup_gates.items()
+        name: {"chs": chs, "micro_time_ranges": gates} for name, (chs, gates) in setup_gates.items()
     }
     model.set_setup(setup)
     model.donor, model.acceptor = "G|G", "R|G"
@@ -118,8 +117,9 @@ def test_the_window_offers_and_takes_the_detected_gates(demo):
 
 
 def test_the_window_says_nothing_on_the_pie_split(demo):
-    model = _model({"G|G": ([0], [[0, 1613]]), "R|G": ([1], [[0, 1613]]),
-                    "R|R": ([1], [[1613, 3125]])})
+    model = _model(
+        {"G|G": ([0], [[0, 1613]]), "R|G": ([1], [[0, 1613]]), "R|R": ([1], [[1613, 3125]])}
+    )
     assert model.check_windows(demo) is None and model.windows_check_quiet
 
 

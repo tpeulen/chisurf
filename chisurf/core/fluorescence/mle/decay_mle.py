@@ -524,8 +524,9 @@ class DecayMLE:
             objective="p2s_mle" if settings.p2s_twoIstar else "poisson_mle",
         )
         if not settings.polarization_resolved:
-            setup_kwargs.update(g_factor=1.0, l1=0.0, l2=0.0, objective="poisson_mle",
-                                soft_bifl_scatter_flag=False)
+            setup_kwargs.update(
+                g_factor=1.0, l1=0.0, l2=0.0, objective="poisson_mle", soft_bifl_scatter_flag=False
+            )
         if settings.convolution_stop is not None:
             setup_kwargs["convolution_stop"] = int(settings.convolution_stop)
 
@@ -549,7 +550,9 @@ class DecayMLE:
             setup.append(float(settings.fit_window[0] if settings.fit_window else 0))
             setup.append(float(settings.polarization_resolved))
         self._fit = tttrlib.DecayFit2(name, setup, irf.tolist())
-        self._problem = tttrlib.DecayFitProblem(2 if settings.polarization_resolved else 1, settings.fitted_channels, settings.dt)
+        self._problem = tttrlib.DecayFitProblem(
+            2 if settings.polarization_resolved else 1, settings.fitted_channels, settings.dt
+        )
         self._problem.irf = tttrlib.VectorDouble(irf.tolist())
         self._problem.background = tttrlib.VectorDouble(background.tolist())
         self._n_parameters = self._fit.n_parameters(self._problem)
@@ -579,13 +582,18 @@ class DecayMLE:
             model=DecayMLEModel(cfg.get("model", "fit23")),
         )
 
-    def pipeline_entry(self, initial_values: Sequence[float], fixed: Sequence[int] | None = None) -> dict:
+    def pipeline_entry(
+        self, initial_values: Sequence[float], fixed: Sequence[int] | None = None
+    ) -> dict:
         """What tttrlib's ``BurstPipeline`` needs to fit with this estimator: the setup vector,
         the fitted IRF and background halves, the full start vector, the link codes, the fitted
         bins and where ``converged`` sits among the results."""
         x0 = np.ascontiguousarray(initial_values, dtype=np.float64)
-        fixed_arr = (np.zeros(x0.size, dtype=np.int16) if fixed is None
-                     else np.ascontiguousarray(np.ravel(fixed), dtype=np.int16))
+        fixed_arr = (
+            np.zeros(x0.size, dtype=np.int16)
+            if fixed is None
+            else np.ascontiguousarray(np.ravel(fixed), dtype=np.int16)
+        )
         window = self.settings.fit_window
         return {
             "setup": list(self.setup),
@@ -595,8 +603,9 @@ class DecayMLE:
             "link": self._links(fixed_arr),
             "fit_start": int(window[0]) if window else 0,
             "fit_stop": int(window[1]) if window else int(self.settings.n_channels),
-            "converged_index": (self._result_names.index("converged")
-                                if "converged" in self._result_names else -1),
+            "converged_index": (
+                self._result_names.index("converged") if "converged" in self._result_names else -1
+            ),
         }
 
     @property

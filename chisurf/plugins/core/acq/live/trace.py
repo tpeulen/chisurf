@@ -53,7 +53,12 @@ def _chs(setup: dict, name: str) -> tuple:
 
 
 def trace_streams(
-    setup: dict, preset: str, *, donor=dn.DONOR, acceptor=dn.ACCEPTOR, prompt="prompt",
+    setup: dict,
+    preset: str,
+    *,
+    donor=dn.DONOR,
+    acceptor=dn.ACCEPTOR,
+    prompt="prompt",
     delay="delayed",
 ) -> list[TraceStream]:
     """The curves a preset's trace draws.
@@ -202,7 +207,9 @@ class LiveTrace:
             selected = sel[keep]
             if np.any(selected):
                 # one histogram, not np.add.at (an order of magnitude slower at MHz rates)
-                self.counts[k] += weight * np.bincount(slots[selected], minlength=self.n_bins)[: self.n_bins]
+                self.counts[k] += (
+                    weight * np.bincount(slots[selected], minlength=self.n_bins)[: self.n_bins]
+                )
         self.revision += 1
 
     def _channel_lut(self, k: int, stream, top: int) -> np.ndarray:

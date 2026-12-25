@@ -142,7 +142,9 @@ class CountRateController(WindowsPreflightMixin):
     def apply_setup(self):
         try:
             setup = json.loads(self.setup_editor)
-            if not setup_channel_map(setup, ungated_means_all=True, per_detector_without_windows=True):
+            if not setup_channel_map(
+                setup, ungated_means_all=True, per_detector_without_windows=True
+            ):
                 raise ValueError("Define at least one detector channel.")
             name = self.selected_setup or "Custom setup"
             self._setups[name] = setup

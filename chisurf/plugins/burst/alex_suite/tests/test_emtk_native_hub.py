@@ -101,12 +101,27 @@ def test_the_rail_is_the_pipeline_then_the_side_tools():
 
     native = [p["role"] for p in STEPS if not p.get("separator")]
     assert native == [
-        "setup", "data", "results", "alternation", "selection", "fusion", "variance", "two_cde",
-        "accurate_fret", "es", "cleanup", "browser", "background", "titration",
+        "setup",
+        "data",
+        "results",
+        "alternation",
+        "selection",
+        "fusion",
+        "variance",
+        "two_cde",
+        "accurate_fret",
+        "es",
+        "cleanup",
+        "browser",
+        "background",
+        "titration",
     ]
     assert not {"mle", "h2mm", "irf_bg", "more", "legacy_export"} & set(native)
-    numbered = [p["name"] for p in number_steps([dict(p) for p in STEPS])
-                if p["name"][:1].isdigit() and "." not in p["name"].split()[0][:-1]]
+    numbered = [
+        p["name"]
+        for p in number_steps([dict(p) for p in STEPS])
+        if p["name"][:1].isdigit() and "." not in p["name"].split()[0][:-1]
+    ]
     assert [int(n.split(".")[0]) for n in numbered] == list(range(1, 8))
     assert numbered[0] == "1. Setup" and numbered[1] == "2. Files"
     optional = {p["role"] for p in STEPS if p.get("optional")}
@@ -171,14 +186,18 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     assert selection.model.setup_name == "ALEX Suite (auto)"
     assert list(selection.model.detectors) == ["G|G", "R|G", "R|R"]
 
-    press_next(drv)  # Next runs the search, waits, then opens 4.1 Fusion (Advanced shows the sub-steps)
+    press_next(
+        drv
+    )  # Next runs the search, waits, then opens 4.1 Fusion (Advanced shows the sub-steps)
     assert selection.model.n_bursts > 300, selection.model.status_text
     assert hub.selected == "fusion"
     walk_to(drv, "accurate_fret")  # Fusion (optional), burst variance, 2CDE: each runs on Next
     variance = hub.children["variance"].model
     assert variance.result is not None and "sva" in variance.result, variance.status_text
     assert hub.selected == "accurate_fret"
-    assert ctx.burst_folder is not None and ctx.burst_folder.parent.suffix == ".pto"  # the run in it
+    assert (
+        ctx.burst_folder is not None and ctx.burst_folder.parent.suffix == ".pto"
+    )  # the run in it
     background = hub.children["background"]  # estimated by itself once the bursts are there
     wait_for(drv, lambda: bool(background.model.diagnostics))
     assert [Path(p).name for p in background.model.files] == ["alex_demo_alex.pto"]
@@ -204,14 +223,18 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     cleanup = hub.children["cleanup"]
     assert cleanup.model.run_path == str(ctx.burst_folder)
     assert cleanup.model.setup.get("setup_name") == "ALEX Suite (auto)"
-    press_next(drv)  # Next cleans up (SVA computed and stored when it did not run), stays on the cleanup
+    press_next(
+        drv
+    )  # Next cleans up (SVA computed and stored when it did not run), stays on the cleanup
     assert cleanup.model.result is not None, cleanup.model.status_text
     assert 0.5 < cleanup.model.result.kept_of_selected <= 1.0
     from chisurf.core.fluorescence.burst import variance as burst_variance
     from chisurf.core.fluorescence.burst.cleanup import read_cleanup_mask
 
     assert read_cleanup_mask(str(ctx.burst_folder)).sum() == cleanup.model.result.keep.sum()
-    assert burst_variance.column("sva", "classes") in burst_variance.read("sva", str(ctx.burst_folder))
+    assert burst_variance.column("sva", "classes") in burst_variance.read(
+        "sva", str(ctx.burst_folder)
+    )
     assert hub.finish_ready()
 
     # the side tools read the same bursts; the old CSV export step is gone (pto e2e — the
@@ -328,7 +351,9 @@ def test_settings_round_trip(hub):
         again.restore_settings(state)
         # without its files (the hub keeps settings, not data) the workflow starts at its first step
         assert again.selected == "setup"
-        again.restore_settings({**state, "workflow": {**state.get("workflow", {}), "raw_files": ["a.ptu"]}})
+        again.restore_settings(
+            {**state, "workflow": {**state.get("workflow", {}), "raw_files": ["a.ptu"]}}
+        )
         assert again.selected == "titration"
     finally:
         again.close()

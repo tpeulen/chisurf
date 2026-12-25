@@ -220,8 +220,11 @@ class BackgroundViewModel:
                 continue
             scale = float(getattr(tttr.header, "macro_time_resolution", 1.0)) * 1000.0
             from tttrlib import setup_micro_time_resolution
+
             width = setup_micro_time_resolution(input_settings or {})
-            applied = _burst.background._applied_detectors(tttr, detectors, width * 1e12 if width else None)
+            applied = _burst.background._applied_detectors(
+                tttr, detectors, width * 1e12 if width else None
+            )
             self._interphoton[path] = {
                 name: _burst.background._detector_interphoton_times(tttr, info, scale)
                 for name, info in applied.items()
@@ -553,7 +556,10 @@ class BackgroundViewModel:
 
                         run, strict_rates, info = self._strict[path]
                         write_run_background(
-                            measurement, run, strict_rates, "strict selection",
+                            measurement,
+                            run,
+                            strict_rates,
+                            "strict selection",
                             seconds=info["seconds"],
                             parameters={**parameters, "warning": info["warning"]},
                         )

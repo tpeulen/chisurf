@@ -126,7 +126,9 @@ def test_a_moved_folder_still_resolves_through_its_mti(tmp_path):
     )
     (analysis / "Info").mkdir()
     (tmp_path / "m000.spc").write_bytes(b"x")
-    (analysis / "Info" / "m000.mti").write_text("/elsewhere/data/m000.spc\t69.2\n", encoding="utf-8")
+    (analysis / "Info" / "m000.mti").write_text(
+        "/elsewhere/data/m000.spc\t69.2\n", encoding="utf-8"
+    )
     resolution = resolve_sources(analysis, ["m000.spc"])
     assert resolution.paths["m000.spc"] == tmp_path / "m000.spc"
     assert resolution.origin["m000.spc"] == "mti"

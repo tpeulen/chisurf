@@ -25,15 +25,15 @@ import os
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
-TITLE_H = 22.0          # chimol WINDOW_TITLE_H (20) plus room for emtk's font
+TITLE_H = 22.0  # chimol WINDOW_TITLE_H (20) plus room for emtk's font
 PAD_X, PAD_Y = 8.0, 6.0  # inner padding of a window body
-GRIP = 14.0             # chimol WINDOW_GRIP
-GRAB_PAD = 4.0          # chimol WINDOW_GRAB_PAD: the grip reaches a little past the corner
-SNAP_DISTANCE = 14.0    # chimol window_state.SNAP_DISTANCE: viewport edges
-STICK = 8.0             # chimol WINDOW_STICK: other windows' edges
+GRIP = 14.0  # chimol WINDOW_GRIP
+GRAB_PAD = 4.0  # chimol WINDOW_GRAB_PAD: the grip reaches a little past the corner
+SNAP_DISTANCE = 14.0  # chimol window_state.SNAP_DISTANCE: viewport edges
+STICK = 8.0  # chimol WINDOW_STICK: other windows' edges
 MIN_W, MIN_H = 120.0, 32.0  # chimol WINDOW_MIN_W / WINDOW_MIN_H
-MARGIN = 8.0            # chimol MARGIN
-GAP = 4.0               # default layout: windows apart, so each moves alone until snapped together
+MARGIN = 8.0  # chimol MARGIN
+GAP = 4.0  # default layout: windows apart, so each moves alone until snapped together
 
 WINDOW_BG = (26, 28, 34, 255)  # opaque: a covered window must not show through
 TITLE_BG = (10, 10, 10, 255)
@@ -56,9 +56,9 @@ class Window:
     y: float
     w: float
     h: float
-    draw: Callable = None           # draw(w, h) -> None, immediate mode inside the body
-    overlay: Callable = None        # overlay(painter, body_rect) -> None, painter controls on top
-    scroll: Callable = None         # scroll(rows, px, py) -> bool, True when consumed
+    draw: Callable = None  # draw(w, h) -> None, immediate mode inside the body
+    overlay: Callable = None  # overlay(painter, body_rect) -> None, painter controls on top
+    scroll: Callable = None  # scroll(rows, px, py) -> bool, True when consumed
     visible: bool = True
     collapsed: bool = False
     closable: bool = True
@@ -72,11 +72,11 @@ class Window:
     io: object = None
     storage: dict = field(default_factory=dict)
     defaults: dict = None
-    desired_w: float = 0.0          # chimol: the size the user asked for; the clamp works from it
+    desired_w: float = 0.0  # chimol: the size the user asked for; the clamp works from it
     desired_h: float = 0.0
-    measure: bool = True            # the contents set the minimum size (dialogs fill any size instead)
+    measure: bool = True  # the contents set the minimum size (dialogs fill any size instead)
     content_floor: Callable = None  # () -> (w, h): extra minimum for painter-drawn contents
-    content_w: float = 0.0          # measured last frame: what the contents need
+    content_w: float = 0.0  # measured last frame: what the contents need
     content_h: float = 0.0
 
     def floor_w(self):
@@ -116,7 +116,7 @@ def load_ini(path):
         line = line.strip()
         if line.startswith("[") and line.endswith("]"):
             if line.startswith("[Window][") and line.endswith("]"):
-                section = states.setdefault(line[len("[Window]["):-1], {})
+                section = states.setdefault(line[len("[Window][") : -1], {})
             elif line == "[Viewport][Main]":
                 section = states.setdefault("_viewport_raw", {})
             elif line == "[MainWindow][Main]":
@@ -148,15 +148,22 @@ def save_ini(path, windows, viewport, main_window=None):
     """Write the layout in imgui.ini style (plus Visible/Anchor and the main window)."""
     out = ["; cmc-light window layout (imgui.ini style)", ""]
     if main_window:
-        out += ["[MainWindow][Main]",
-                "Pos=%d,%d" % (main_window.get("x", 0), main_window.get("y", 0)),
-                "Size=%d,%d" % (main_window.get("w", 1280), main_window.get("h", 900)), ""]
+        out += [
+            "[MainWindow][Main]",
+            "Pos=%d,%d" % (main_window.get("x", 0), main_window.get("y", 0)),
+            "Size=%d,%d" % (main_window.get("w", 1280), main_window.get("h", 900)),
+            "",
+        ]
     if viewport[0] > 0:
         out += ["[Viewport][Main]", "Size=%d,%d" % (viewport[0], viewport[1]), ""]
     for w in windows:
-        out += ["[Window][%s]" % w.key, "Pos=%d,%d" % (round(w.x), round(w.y)),
-                "Size=%d,%d" % (round(w.w), round(w.h)),
-                "Collapsed=%d" % (1 if w.collapsed else 0), "Visible=%d" % (1 if w.visible else 0)]
+        out += [
+            "[Window][%s]" % w.key,
+            "Pos=%d,%d" % (round(w.x), round(w.y)),
+            "Size=%d,%d" % (round(w.w), round(w.h)),
+            "Collapsed=%d" % (1 if w.collapsed else 0),
+            "Visible=%d" % (1 if w.visible else 0),
+        ]
         if w.anchor:
             out.append("Anchor=%s" % w.anchor)
         out.append("")
@@ -214,10 +221,10 @@ class WindowManager:
         self.top = top
         self.size = (0.0, 0.0)
         self.state_path = state_path
-        self._window_drag = None      # (window, dx, dy)
-        self._window_resize = None    # (window, press x, press y, w, h)
+        self._window_drag = None  # (window, dx, dy)
+        self._window_resize = None  # (window, press x, press y, w, h)
         self._window_body_drag = None
-        self._drag_followers = []     # (window, offset x, offset y)
+        self._drag_followers = []  # (window, offset x, offset y)
         self._snap_hint = ()
         self._snap_hint_keys = set()
         self._states = load_ini(state_path) if state_path else {}
@@ -229,8 +236,15 @@ class WindowManager:
         import emtk
 
         if win.defaults is None:
-            win.defaults = dict(x=win.x, y=win.y, w=win.w, h=win.h, visible=win.visible,
-                                collapsed=win.collapsed, anchor=win.anchor)
+            win.defaults = dict(
+                x=win.x,
+                y=win.y,
+                w=win.w,
+                h=win.h,
+                visible=win.visible,
+                collapsed=win.collapsed,
+                anchor=win.anchor,
+            )
         saved = self._states.get(win.key)
         if isinstance(saved, dict):
             for name in ("x", "y") + (("w", "h") if win.resizable else ()):
@@ -324,8 +338,9 @@ class WindowManager:
             win.h = min(win.h, max(float(height) - ceiling, MIN_H))  # never cut off at the bottom
             if win.anchor:
                 _x, _y, _w, fh = win.frame()
-                win.x, win.y = anchored_position(win.anchor, win.x, win.y, win.w, fh,
-                                                 float(width), float(height), ceiling)
+                win.x, win.y = anchored_position(
+                    win.anchor, win.x, win.y, win.w, fh, float(width), float(height), ceiling
+                )
             _x, _y, fw, fh = win.frame()
             win.x = min(max(float(win.x), 0.0), max(float(width) - fw, 0.0))
             win.y = min(max(float(win.y), ceiling), max(float(height) - fh, ceiling))
@@ -338,8 +353,11 @@ class WindowManager:
 
         active = self.top_window()
         modal = self.modal_window()
-        drag_win = self._window_drag[0] if self._window_drag else (
-            self._window_resize[0] if self._window_resize else None)
+        drag_win = (
+            self._window_drag[0]
+            if self._window_drag
+            else (self._window_resize[0] if self._window_resize else None)
+        )
         for win in self.windows:
             if not win.visible:
                 continue
@@ -347,16 +365,33 @@ class WindowManager:
             if not win.collapsed:
                 painter.fill_rect(x, y, w, h, WINDOW_BG)
             painter.fill_rect(x, y, w, TITLE_H, TITLE_ACTIVE_BG if win is active else TITLE_BG)
-            painter.text(x, y, TITLE_H, TITLE_H, ALIGN_CENTER, ">" if win.collapsed else "v", DIM_FG)
-            painter.text(x + TITLE_H, y, max(w - 2 * TITLE_H, 1.0), TITLE_H, ALIGN_VCENTER | ALIGN_LEFT,
-                         win.title or win.key, TITLE_FG)
+            painter.text(
+                x, y, TITLE_H, TITLE_H, ALIGN_CENTER, ">" if win.collapsed else "v", DIM_FG
+            )
+            painter.text(
+                x + TITLE_H,
+                y,
+                max(w - 2 * TITLE_H, 1.0),
+                TITLE_H,
+                ALIGN_VCENTER | ALIGN_LEFT,
+                win.title or win.key,
+                TITLE_FG,
+            )
             if win.closable:
                 painter.text(x + w - TITLE_H, y, TITLE_H, TITLE_H, ALIGN_CENTER, "x", TITLE_FG)
             if not win.collapsed:
                 bx, by, bw, bh = win.body()
                 with emtk.frame(painter, (bx, by, bw, bh), io=win.io, storage=win.storage):
-                    im.begin(win.key, (bx + PAD_X, by + PAD_Y, max(10.0, bw - 2 * PAD_X),
-                                       max(10.0, bh - 2 * PAD_Y)), im.WindowFlags.NO_TITLE_BAR)
+                    im.begin(
+                        win.key,
+                        (
+                            bx + PAD_X,
+                            by + PAD_Y,
+                            max(10.0, bw - 2 * PAD_X),
+                            max(10.0, bh - 2 * PAD_Y),
+                        ),
+                        im.WindowFlags.NO_TITLE_BAR,
+                    )
                     im.begin_disabled(modal is not None and win is not modal)
                     if win.draw:
                         win.draw(bw - 2 * PAD_X, bh - 2 * PAD_Y)
@@ -369,7 +404,9 @@ class WindowManager:
                 if win.resizable:
                     for step in range(3):  # chimol's grip: three stacked bars
                         size = GRIP - step * 4.0
-                        painter.fill_rect(x + w - size, y + h - 2.0 - step * 4.0, size, 2.0, GRIP_COL)
+                        painter.fill_rect(
+                            x + w - size, y + h - 2.0 - step * 4.0, size, 2.0, GRIP_COL
+                        )
             glued = win is drag_win and (self._snap_hint or self._snap_hint_keys)
             partner = drag_win is not None and win.key in self._snap_hint_keys
             painter.stroke_rect(x, y, w, h, SNAP_HINT if (glued or partner) else BORDER)
@@ -451,8 +488,13 @@ class WindowManager:
                 self._window_drag = (win, px - win.x, py - win.y)
                 # a drag takes the window alone (it detaches from its neighbours and snaps
                 # again where it is dropped); Shift-drag moves the whole stuck group
-                self._drag_followers = [] if not shift else [
-                    (o, o.x - win.x, o.y - win.y) for o in self.stuck_group(win) if o is not win]
+                self._drag_followers = (
+                    []
+                    if not shift
+                    else [
+                        (o, o.x - win.x, o.y - win.y) for o in self.stuck_group(win) if o is not win
+                    ]
+                )
             return None
         if zone == HIT_RESIZE and win.resizable:
             self._window_resize = (win, px, py, win.w, win.h)
@@ -488,8 +530,9 @@ class WindowManager:
                 new_x += max(0.0, -min(xs)) - max(0.0, max(rights) - width)
                 new_y += max(0.0, self.top - min(ys)) - max(0.0, max(bottoms) - height)
                 # glued only to an edge the lead still touches after that
-                new_x, new_y, anchor = snap(new_x, new_y, fw, fh, float(width), float(height),
-                                            self.top, 0.5)
+                new_x, new_y, anchor = snap(
+                    new_x, new_y, fw, fh, float(width), float(height), self.top, 0.5
+                )
             win.x, win.y = new_x, new_y
             win.anchor = anchor
             self._snap_hint = tuple(anchor.split("-")) if anchor else ()
@@ -581,8 +624,14 @@ class WindowManager:
             w = max(snap_r - x, win.floor_w())
         if snap_b is not None:
             h = max(snap_b - y, win.floor_h())
-        keys = {k for k in (key_r if best_r > 0 or "right" not in edges else None,
-                            key_b if best_b > 0 or "bottom" not in edges else None) if k}
+        keys = {
+            k
+            for k in (
+                key_r if best_r > 0 or "right" not in edges else None,
+                key_b if best_b > 0 or "bottom" not in edges else None,
+            )
+            if k
+        }
         return w, h, tuple(edges), keys
 
     def _snap_to_windows(self, win, x, y, skip=()):

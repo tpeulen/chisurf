@@ -72,12 +72,16 @@ def _compute_handler(
         from chisurf.plugins.core.formats.staging import open_tttr
 
         tttr = open_tttr(filename)
-        channels = channels or (list(map(int, np.unique(tttr.routing_channels))) if ranges is not None else [0, 2])
+        channels = channels or (
+            list(map(int, np.unique(tttr.routing_channels))) if ranges is not None else [0, 2]
+        )
         mask = np.isin(tttr.routing_channels, channels)
         bin_t = bin_time_us * 1e-6
         if bin_t <= 0:
             raise ValueError("Bin time must be positive")
-        masks_mt = micro_time_mask(tttr.micro_times, [(micro_time_min, micro_time_max)], inclusive=True)
+        masks_mt = micro_time_mask(
+            tttr.micro_times, [(micro_time_min, micro_time_max)], inclusive=True
+        )
         combined_mask = mask & masks_mt
         if ranges is None:
             times = tttr.macro_times[combined_mask] * tttr.header.macro_time_resolution
@@ -100,13 +104,17 @@ def _compute_handler(
                     continue
                 # Each burst has its own origin: discarded partial bins and gaps
                 # must not become empty observations in the selected histogram.
-                offsets = (macro[first:last + 1][combined_mask[first:last + 1]] - macro[first]) * resolution
+                offsets = (
+                    macro[first : last + 1][combined_mask[first : last + 1]] - macro[first]
+                ) * resolution
                 valid = offsets < n_bins * bin_t
                 part = np.bincount((offsets[valid] / bin_t).astype(np.int64), minlength=n_bins)
                 parts.append(part)
-                centers.append(float(macro[first]) * resolution + (np.arange(n_bins) + .5) * bin_t)
+                centers.append(float(macro[first]) * resolution + (np.arange(n_bins) + 0.5) * bin_t)
             if not parts:
-                raise ValueError("No complete counting bins in selected bursts; reduce the bin time.")
+                raise ValueError(
+                    "No complete counting bins in selected bursts; reduce the bin time."
+                )
             counts = np.concatenate(parts)
             tcent = np.concatenate(centers).tolist()
         hist_counts = np.bincount(counts, minlength=int(counts.max()) + 1)

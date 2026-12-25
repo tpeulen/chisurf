@@ -149,8 +149,9 @@ def test_a_refused_value_names_the_setting_and_changes_nothing():
     notes = devices.apply_settings(dev, {"input_level_mv[0]": -10, "sync_divider": 3})
     assert notes and "sync_divider" in notes[0]
     assert dev.settings()["input_level_mv[0]"] == -50  # validated as a whole first
-    assert devices.apply_settings(dev, {"no_such": 1}) == ["no_such: not a setting of " +
-                                                           devices.device_label(dev)]
+    assert devices.apply_settings(dev, {"no_such": 1}) == [
+        "no_such: not a setting of " + devices.device_label(dev)
+    ]
 
 
 def test_the_laser_simulator_opens_through_the_same_layer():
@@ -191,12 +192,13 @@ def test_a_recording_carries_the_device_settings_as_ptu_hardware_tags(tmp_path):
     assert session.wait(30) is not None
     tags = settings_file.read_ptu_tags(tmp_path / "tags.ptu")
     info = dev.information()
-    assert tags["HW_Type"] == info.model                    # the device, not the maker
+    assert tags["HW_Type"] == info.model  # the device, not the maker
     assert tags["HW_InpChannels"] == info.number_of_channels  # inputs, without the sync
     assert tags["HWInpChan_TrgLevel(1)"] == -120 and tags["HWInpChan_TrgEdge(1)"] == 1
     assert tags["HWInpChan_Enabled(2)"] is False
-    doc, _missing = settings_file.from_ptu_tags({k: v for k, v in tags.items()
-                                                 if k != settings_file.CHISURF_SETTINGS_TAG})
+    doc, _missing = settings_file.from_ptu_tags(
+        {k: v for k, v in tags.items() if k != settings_file.CHISURF_SETTINGS_TAG}
+    )
     inputs = {c["channel"]: c for c in doc["device"]["inputs"]}
     assert inputs[1]["level_mv"] == -120 and inputs[1]["edge"] == "rising"
 
@@ -218,12 +220,15 @@ def test_a_bh_run_also_writes_spc_and_set(tmp_path):
     assert np.array_equal(np.asarray(spc.routing_channels), np.asarray(ptu.routing_channels))
 
 
-@pytest.mark.skipif(not hasattr(getattr(devices, "phacq", None), "Device")
-                    or not hasattr(devices.phacq.Device, "read_events_columns"),
-                    reason="phacq without read_events_columns")
+@pytest.mark.skipif(
+    not hasattr(getattr(devices, "phacq", None), "Device")
+    or not hasattr(devices.phacq.Device, "read_events_columns"),
+    reason="phacq without read_events_columns",
+)
 def test_a_cpp_device_is_read_and_recorded_as_columns(tmp_path, monkeypatch):
     """phacq's own drivers hand over columns (split in C++ without the GIL): the source takes
     them and the recorder writes them with write_columns -- the same events as the packed path."""
+
     def record(columns, name):
         with monkeypatch.context() as m:
             if not columns:
@@ -235,6 +240,7 @@ def test_a_cpp_device_is_read_and_recorded_as_columns(tmp_path, monkeypatch):
             result = session.wait(60)
             assert result is not None and not session.error, session.error
             return tttrlib.TTTR(str(result.ptu))
+
     a, b = record(True, "cols.ptu"), record(False, "raw.ptu")
     assert len(a) == len(b) > 1000
     assert np.array_equal(a.macro_times, b.macro_times)

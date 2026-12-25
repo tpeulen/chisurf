@@ -123,9 +123,7 @@ class LegacyExportModel:
             self.status = tr("ALEX export failed: {}").format(exc)
             return self.status
         self.written = [str(p) for p in written]
-        self.status = tr("Wrote {} ALEX-Suite CSV(s) beside {}.").format(
-            len(written), stem.name
-        )
+        self.status = tr("Wrote {} ALEX-Suite CSV(s) beside {}.").format(len(written), stem.name)
         return self.status
 
 
@@ -263,7 +261,9 @@ class LegacyExportApp(ImApp):
         im.set_item_tooltip(tr("Where the burst folder and the CSVs are written."))
         self.remember("out_folder")
         pressed = im.button(tr("📤 Export burst folder") + "###export", role="primary")
-        im.set_item_tooltip(tr("Unpack the container into the Seidel/Margarita burst folder (.bur/.bg4)."))
+        im.set_item_tooltip(
+            tr("Unpack the container into the Seidel/Margarita burst folder (.bur/.bg4).")
+        )
         if pressed:
             m.export_burst_folder()
             self.tour.notify_used("export")
@@ -304,9 +304,7 @@ class LegacyExportApp(ImApp):
                 self.tour.notify_used("write_alex")
             self.remember("write_alex")
         else:
-            im.text_disabled(
-                tr("Open a container with a burst-search run to write the ALEX CSVs.")
-            )
+            im.text_disabled(tr("Open a container with a burst-search run to write the ALEX CSVs."))
 
         if m.status:
             im.spacing()

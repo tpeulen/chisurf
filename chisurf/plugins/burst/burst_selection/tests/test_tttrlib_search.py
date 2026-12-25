@@ -89,25 +89,40 @@ def test_coincident_search_respects_detector_pie_gates():
     micro = np.r_[np.where(np.arange(80) % 2, 80, 10), np.full(40, 10)].astype(np.uint16)
     tttr = tttrlib.TTTR(ticks, micro, np.zeros(ticks.size, np.int8), np.zeros(ticks.size, np.int8))
     tttr.header.set_macro_time_resolution(1e-6)
-    groups = {"G|G": {"chs": [0], "micro_time_ranges": [[0, 50]]},
-              "R|G": {"chs": [0], "micro_time_ranges": [[50, 100]]}}
-    params = {"_detectors": groups, "algorithm": "sliding_window", "min_groups": 2,
-              "L": 5, "parameters": {"L": 5, "m": 5, "T": .0001}}
+    groups = {
+        "G|G": {"chs": [0], "micro_time_ranges": [[0, 50]]},
+        "R|G": {"chs": [0], "micro_time_ranges": [[50, 100]]},
+    }
+    params = {
+        "_detectors": groups,
+        "algorithm": "sliding_window",
+        "min_groups": 2,
+        "L": 5,
+        "parameters": {"L": 5, "m": 5, "T": 0.0001},
+    }
     bursts = tttrlib_search.search(tttr, "coincident", params)
     assert bursts.shape == (1, 2)
     assert ticks[bursts[0, 0]] < 80 and ticks[bursts[0, 1]] < 80
     from chisurf.plugins.burst.burst_selection.api.selection import apply_photon_filters
 
-    settings = PhotonFilterSettings(filter_active=True, used_filter=BurstFilterMode.TTTRLIB,
-                                    tttrlib_search=TttrlibSearchSettings(algorithm="coincident", parameters=params),
-                                    use_gap_fill=False)
+    settings = PhotonFilterSettings(
+        filter_active=True,
+        used_filter=BurstFilterMode.TTTRLIB,
+        tttrlib_search=TttrlibSearchSettings(algorithm="coincident", parameters=params),
+        use_gap_fill=False,
+    )
     mask = apply_photon_filters(tttr, settings)
     assert np.any(mask[:80]) and not np.any(mask[80:])
     # A missing colour is never silently treated as a one-colour search.
     absent = dict(groups, **{"R|G": {"chs": [1], "micro_time_ranges": []}})
-    assert tttrlib_search.search(tttr, "coincident", dict(params, _detectors=absent)).shape == (0, 2)
+    assert tttrlib_search.search(tttr, "coincident", dict(params, _detectors=absent)).shape == (
+        0,
+        2,
+    )
     with pytest.raises(ValueError, match="overlap"):
-        tttrlib_search.search(tttr, "coincident", dict(params, _detectors={"a": groups["G|G"], "b": groups["G|G"]}))
+        tttrlib_search.search(
+            tttr, "coincident", dict(params, _detectors={"a": groups["G|G"], "b": groups["G|G"]})
+        )
 
 
 def test_selected_detector_seeds_search_not_the_other_bright_channel():
@@ -116,14 +131,27 @@ def test_selected_detector_seeds_search_not_the_other_bright_channel():
 
     ticks = np.r_[[0, 5000], 10000 + np.arange(20), [15000, 20000]].astype(np.uint64)
     routing = np.r_[[0, 0], np.ones(20), [0, 0]].astype(np.int8)
-    tttr = tttrlib.TTTR(ticks, np.zeros(len(ticks), np.uint16), routing, np.zeros(len(ticks), np.int8))
+    tttr = tttrlib.TTTR(
+        ticks, np.zeros(len(ticks), np.uint16), routing, np.zeros(len(ticks), np.int8)
+    )
     tttr.header.set_macro_time_resolution(1e-6)
-    params = {"L": 5, "m": 5, "T": .0001, "_detectors": {"G|G": {"chs": [0], "micro_time_ranges": []}}}
-    settings = PhotonFilterSettings(channels=[0], filter_active=True, used_filter=BurstFilterMode.TTTRLIB,
+    params = {
+        "L": 5,
+        "m": 5,
+        "T": 0.0001,
+        "_detectors": {"G|G": {"chs": [0], "micro_time_ranges": []}},
+    }
+    settings = PhotonFilterSettings(
+        channels=[0],
+        filter_active=True,
+        used_filter=BurstFilterMode.TTTRLIB,
         tttrlib_search=TttrlibSearchSettings(algorithm="sliding_window", parameters=params),
-        delta_macro_time_filter=DeltaMacroTimeFilterSettings(dT_min_active=False, dT_max_active=False),
-        use_gap_fill=False)
-    assert tttrlib_search.search(tttr, "sliding_window", {"L": 5, "m": 5, "T": .0001}).size
+        delta_macro_time_filter=DeltaMacroTimeFilterSettings(
+            dT_min_active=False, dT_max_active=False
+        ),
+        use_gap_fill=False,
+    )
+    assert tttrlib_search.search(tttr, "sliding_window", {"L": 5, "m": 5, "T": 0.0001}).size
     assert not np.any(apply_photon_filters(tttr, settings))
 
 
@@ -133,13 +161,26 @@ def test_selected_detector_search_retains_other_photons_inside_burst():
 
     ticks = np.arange(40, dtype=np.uint64)
     routing = (np.arange(40) % 2).astype(np.int8)
-    tttr = tttrlib.TTTR(ticks, np.zeros(len(ticks), np.uint16), routing, np.zeros(len(ticks), np.int8))
+    tttr = tttrlib.TTTR(
+        ticks, np.zeros(len(ticks), np.uint16), routing, np.zeros(len(ticks), np.int8)
+    )
     tttr.header.set_macro_time_resolution(1e-6)
-    params = {"L": 5, "m": 5, "T": .0001, "_detectors": {"G|G": {"chs": [0], "micro_time_ranges": []}}}
-    settings = PhotonFilterSettings(channels=[0], filter_active=True, used_filter=BurstFilterMode.TTTRLIB,
+    params = {
+        "L": 5,
+        "m": 5,
+        "T": 0.0001,
+        "_detectors": {"G|G": {"chs": [0], "micro_time_ranges": []}},
+    }
+    settings = PhotonFilterSettings(
+        channels=[0],
+        filter_active=True,
+        used_filter=BurstFilterMode.TTTRLIB,
         tttrlib_search=TttrlibSearchSettings(algorithm="sliding_window", parameters=params),
-        delta_macro_time_filter=DeltaMacroTimeFilterSettings(dT_min_active=False, dT_max_active=False),
-        use_gap_fill=False)
+        delta_macro_time_filter=DeltaMacroTimeFilterSettings(
+            dT_min_active=False, dT_max_active=False
+        ),
+        use_gap_fill=False,
+    )
     mask = apply_photon_filters(tttr, settings).astype(bool)
     assert mask.sum() == 39  # the final unmatched photon lies outside the selected-detector span
     assert np.count_nonzero(mask & (routing == 1)) == 19
@@ -149,9 +190,14 @@ def test_selected_detector_search_does_not_fall_back_to_pooled_search(photons, m
     from chisurf.plugins.burst.burst_selection.api.selection import apply_photon_filters
 
     monkeypatch.setattr(tttrlib_search, "is_available", lambda: False)
-    settings = PhotonFilterSettings(filter_active=True, used_filter=BurstFilterMode.TTTRLIB,
-        tttrlib_search=TttrlibSearchSettings(algorithm="sliding_window", parameters={
-            "_detectors": {"G|G": {"chs": [0], "micro_time_ranges": []}}}))
+    settings = PhotonFilterSettings(
+        filter_active=True,
+        used_filter=BurstFilterMode.TTTRLIB,
+        tttrlib_search=TttrlibSearchSettings(
+            algorithm="sliding_window",
+            parameters={"_detectors": {"G|G": {"chs": [0], "micro_time_ranges": []}}},
+        ),
+    )
     with pytest.raises(RuntimeError, match="Detector-scoped"):
         apply_photon_filters(photons, settings)
 

@@ -31,14 +31,28 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["ACCURATE", "SEARCH", "SELECTION", "AutoResult", "burst_search", "run_auto",
-           "tail_background_cps"]
+__all__ = [
+    "ACCURATE",
+    "SEARCH",
+    "SELECTION",
+    "AutoResult",
+    "burst_search",
+    "run_auto",
+    "tail_background_cps",
+]
 
 HERE = pathlib.Path(__file__).resolve().parent
 
 #: The burst search (the settings file is the full declaration; these are what the report names).
-SEARCH = {"method": "CUSUM-SPRT", "sb_ratio": 20.0, "min_photons": 60, "alpha": 0.05, "beta": 0.05,
-          "dt_max_ms": 0.15, "background": "inter-photon tail > 0.5 ms"}
+SEARCH = {
+    "method": "CUSUM-SPRT",
+    "sb_ratio": 20.0,
+    "min_photons": 60,
+    "alpha": 0.05,
+    "beta": 0.05,
+    "dt_max_ms": 0.15,
+    "background": "inter-photon tail > 0.5 ms",
+}
 #: Accurate FRET.
 ACCURATE = {"bootstrap": 20, "forster_radius": 52.0}
 #: The FRET selection the cleanup is measured in.
@@ -81,15 +95,17 @@ def burst_search(pto: str | pathlib.Path, setup: dict, background_cps: float | N
     if background_cps is None:
         background_cps = tail_background_cps(open_tttr(str(pto)))
     base["photon_filter"]["cusum_filter"]["background_rate"] = int(round(background_cps))
-    request = analysis_request_from_payload({
-        "files": [str(pto)],
-        "filetype": "PTO",
-        "windows": gates_record(setup["detectors"], None, setup["windows"]),
-        "detectors": setup["detectors"],
-        "settings": settings_from_dict(base),
-        "output_dir": None,
-        "legacy_output": False,
-    })
+    request = analysis_request_from_payload(
+        {
+            "files": [str(pto)],
+            "filetype": "PTO",
+            "windows": gates_record(setup["detectors"], None, setup["windows"]),
+            "detectors": setup["detectors"],
+            "settings": settings_from_dict(base),
+            "output_dir": None,
+            "legacy_output": False,
+        }
+    )
     before = _runs(pto)
     analyze_request(request)
     new = {uid: name for uid, name in _runs(pto).items() if uid not in before}
@@ -129,15 +145,34 @@ def accurate_fret(run: str, forster_radius: float, bootstrap: int) -> dict:
     (i_dd, i_da, i_aa), _missing = core.subtract_background(
         [column("i_dd"), column("i_da"), column("i_aa")], background, columns
     )
-    result = core.calibrate(i_dd, i_da, i_aa, column("tau_f"), donor_lifetime=4.0,
-                            forster_radius=float(forster_radius), linker_sigma=6.0,
-                            gamma_source="auto", n_bootstrap=int(bootstrap), lightpath=None,
-                            use_priors=True, max_fret_populations=3)
-    core.write_container(run, result, parameters={
-        "donor_lifetime": 4.0, "forster_radius": float(forster_radius), "linker_sigma": 6.0,
-        "background": [float(b) for b in background], "gamma_source": "auto",
-        "n_bootstrap": int(bootstrap), "use_priors": True, "max_fret_populations": 3,
-    })
+    result = core.calibrate(
+        i_dd,
+        i_da,
+        i_aa,
+        column("tau_f"),
+        donor_lifetime=4.0,
+        forster_radius=float(forster_radius),
+        linker_sigma=6.0,
+        gamma_source="auto",
+        n_bootstrap=int(bootstrap),
+        lightpath=None,
+        use_priors=True,
+        max_fret_populations=3,
+    )
+    core.write_container(
+        run,
+        result,
+        parameters={
+            "donor_lifetime": 4.0,
+            "forster_radius": float(forster_radius),
+            "linker_sigma": 6.0,
+            "background": [float(b) for b in background],
+            "gamma_source": "auto",
+            "n_bootstrap": int(bootstrap),
+            "use_priors": True,
+            "max_fret_populations": 3,
+        },
+    )
     return {k: float(v) for k, v in result.factors.items()}
 
 
@@ -186,15 +221,25 @@ def run_auto(
 
     say("1/6 Measuring the alternation and converting...")
     outcome = detect_and_convert(files, out_dir=out_dir)
-    setup = build_setup(outcome["windows"], outcome["donor_channels"], outcome["acceptor_channels"],
-                        outcome["period"])
+    setup = build_setup(
+        outcome["windows"],
+        outcome["donor_channels"],
+        outcome["acceptor_channels"],
+        outcome["period"],
+    )
     out.container, out.setup = str(outcome["converted"][0]), setup
     g, r = outcome["windows"]["green"], outcome["windows"]["red"]
-    out.choices.append(("Alternation", (
-        f"period {outcome['period']} macro-time units, contrast {outcome['confidence']:.0f}x; donor channel "
-        f"{list(outcome['donor_channels'])}, acceptor {list(outcome['acceptor_channels'])}; donor-excitation gate "
-        f"{g[0]:.0f}:{g[1]:.0f}, acceptor-excitation {r[0]:.0f}:{r[1]:.0f} (measured); "
-        f"{len(files)} file(s) -> {pathlib.Path(out.container).name}")))
+    out.choices.append(
+        (
+            "Alternation",
+            (
+                f"period {outcome['period']} macro-time units, contrast {outcome['confidence']:.0f}x; donor channel "
+                f"{list(outcome['donor_channels'])}, acceptor {list(outcome['acceptor_channels'])}; donor-excitation gate "
+                f"{g[0]:.0f}:{g[1]:.0f}, acceptor-excitation {r[0]:.0f}:{r[1]:.0f} (measured); "
+                f"{len(files)} file(s) -> {pathlib.Path(out.container).name}"
+            ),
+        )
+    )
 
     say("2/6 Burst search (CUSUM-SPRT)...")
     tttr = open_tttr(out.container)
@@ -202,27 +247,45 @@ def run_auto(
     out.run = burst_search(out.container, setup, background_cps)
     n_bursts = int(np.asarray(bw._run_columns(out.run)["First Photon"]).size)
     out.numbers["bursts"] = n_bursts
-    out.choices.append(("Burst search", (
-        f"CUSUM-SPRT, S/B {SEARCH['sb_ratio']:g}, alpha = beta = {SEARCH['alpha']:g}, >= {SEARCH['min_photons']} "
-        f"photons, dT_max {SEARCH['dt_max_ms']:g} ms; background {background_cps / 1e3:.2f} kHz from the "
-        f"inter-photon tail (> {TAIL_S * 1e3:g} ms): {n_bursts} bursts")))
+    out.choices.append(
+        (
+            "Burst search",
+            (
+                f"CUSUM-SPRT, S/B {SEARCH['sb_ratio']:g}, alpha = beta = {SEARCH['alpha']:g}, >= {SEARCH['min_photons']} "
+                f"photons, dT_max {SEARCH['dt_max_ms']:g} ms; background {background_cps / 1e3:.2f} kHz from the "
+                f"inter-photon tail (> {TAIL_S * 1e3:g} ms): {n_bursts} bursts"
+            ),
+        )
+    )
 
     say("3/6 Background of every stream...")
     member = out.run.split(".pto/", 1)[1]
     with Measurement.open(out.container, writable=True) as m:
         rates = write_strict_background(m, tttr, setup["detectors"], run=member)
-    shown = ", ".join(f"{k} {float(v.get('rate_khz', v) if isinstance(v, dict) else v):.2f} kHz"
-                      for k, v in (rates or {}).items())
+    shown = ", ".join(
+        f"{k} {float(v.get('rate_khz', v) if isinstance(v, dict) else v):.2f} kHz"
+        for k, v in (rates or {}).items()
+    )
     out.choices.append(("Background", f"strict selection around the bursts: {shown}"))
 
     say("4/6 Accurate FRET...")
     factors = accurate_fret(out.run, forster_radius, ACCURATE["bootstrap"])
     out.numbers["factors"] = factors
-    out.choices.append(("Accurate FRET", (
-        "alpha {alpha:.3f}, beta {beta:.3f}, gamma {gamma:.3f}, delta {delta:.3f} from the donor-only, "
-        "acceptor-only and FRET populations ({b} bootstrap resamples); R0 {r0:g} Å".format(
-            b=ACCURATE["bootstrap"], r0=forster_radius, **{k: factors.get(k, float('nan'))
-                                                         for k in ("alpha", "beta", "gamma", "delta")}))))
+    out.choices.append(
+        (
+            "Accurate FRET",
+            (
+                "alpha {alpha:.3f}, beta {beta:.3f}, gamma {gamma:.3f}, delta {delta:.3f} from the donor-only, "
+                "acceptor-only and FRET populations ({b} bootstrap resamples); R0 {r0:g} Å".format(
+                    b=ACCURATE["bootstrap"],
+                    r0=forster_radius,
+                    **{
+                        k: factors.get(k, float("nan")) for k in ("alpha", "beta", "gamma", "delta")
+                    },
+                )
+            ),
+        )
+    )
 
     say("5/6 Burst variance...")
     out.variance, notes = variance.analyse_run(out.run, setup)
@@ -230,10 +293,20 @@ def run_auto(
         for det, r in per_det.items():
             v = r.summary()
             label = variance.analysis(name).get("label", name) + (f" {det}" if det else "")
-            out.choices.append((label, (
-                f"{v['dynamic']} of {v['tested']} tested bursts dynamic at the "
-                f"{100 * v['quantile']:g} % static bound" + (f"; phi0 {v['dispersion']:.2f}"
-                                                              if abs(v['dispersion'] - 1) > 1e-12 else ""))))
+            out.choices.append(
+                (
+                    label,
+                    (
+                        f"{v['dynamic']} of {v['tested']} tested bursts dynamic at the "
+                        f"{100 * v['quantile']:g} % static bound"
+                        + (
+                            f"; phi0 {v['dispersion']:.2f}"
+                            if abs(v["dispersion"] - 1) > 1e-12
+                            else ""
+                        )
+                    ),
+                )
+            )
     for note in notes:
         out.choices.append(("Burst variance", note))
 
@@ -242,10 +315,16 @@ def run_auto(
     cleanup.write_cleanup(out.run, out.cleanup)
     c = out.cleanup.summary()
     fences = "; ".join(f"{k} > {v:.3g}" for k, v in c["thresholds"].items() if k != "SVA")
-    out.choices.append(("Cleanup", (
-        f"{SELECTION['s_range'][0]:g} <= S <= {SELECTION['s_range'][1]:g} on the accurate S: {c['selected']} bursts; "
-        f"Tukey fences (Q3 + 1.5 IQR) {fences}; SVA class 0 removed; kept {c['kept']} "
-        f"({100 * c['kept_of_selected']:.1f} %)")))
+    out.choices.append(
+        (
+            "Cleanup",
+            (
+                f"{SELECTION['s_range'][0]:g} <= S <= {SELECTION['s_range'][1]:g} on the accurate S: {c['selected']} bursts; "
+                f"Tukey fences (Q3 + 1.5 IQR) {fences}; SVA class 0 removed; kept {c['kept']} "
+                f"({100 * c['kept_of_selected']:.1f} %)"
+            ),
+        )
+    )
 
     say("Done.")
     return out

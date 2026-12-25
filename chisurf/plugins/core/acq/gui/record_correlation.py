@@ -21,8 +21,22 @@ from emtk.i18n import tr
 FORMAT = "chisurf-correlations/1"
 
 #: the curves' colours, in the plot and as the legend table's swatches (c0, c1 ...)
-PALETTE = ("#4c9be8", "#3fbf5a", "#e8564c", "#f2b134", "#a66de0", "#2ec4c4", "#e86fb0",
-           "#9bbf3f", "#e88a3c", "#8a9bb0", "#c9c94c", "#6d7de0", "#3fbf9b", "#d0d0d0")
+PALETTE = (
+    "#4c9be8",
+    "#3fbf5a",
+    "#e8564c",
+    "#f2b134",
+    "#a66de0",
+    "#2ec4c4",
+    "#e86fb0",
+    "#9bbf3f",
+    "#e88a3c",
+    "#8a9bb0",
+    "#c9c94c",
+    "#6d7de0",
+    "#3fbf9b",
+    "#d0d0d0",
+)
 
 
 def swatch_key(index: int) -> str:
@@ -33,7 +47,7 @@ def swatch_key(index: int) -> str:
 
 def hex_rgba(colour: str) -> tuple[float, float, float, float]:
     c = colour.lstrip("#")
-    return tuple(int(c[i:i + 2], 16) / 255.0 for i in (0, 2, 4)) + (1.0,)
+    return tuple(int(c[i : i + 2], 16) / 255.0 for i in (0, 2, 4)) + (1.0,)
 
 
 def curve_metrics(corr: dict) -> dict:
@@ -47,8 +61,12 @@ def curve_metrics(corr: dict) -> dict:
     amp = _amplitude(tau, g) if tau.size else 0.0
     n = 1.0 / amp if amp > 0 else float("nan")
     tau_d = _estimate_diffusion_time_s(tau, g) if tau.size else None
-    return {"rate_khz": rate, "n": n, "cpm_khz": rate / n if n == n and n > 0 else float("nan"),
-            "tau_d_ms": tau_d * 1e3 if tau_d else float("nan")}
+    return {
+        "rate_khz": rate,
+        "n": n,
+        "cpm_khz": rate / n if n == n and n > 0 else float("nan"),
+        "tau_d_ms": tau_d * 1e3 if tau_d else float("nan"),
+    }
 
 
 class CorrelationSettingsMixin:
@@ -72,17 +90,27 @@ class CorrelationSettingsMixin:
     corr_defaults = 2
 
     def corr_combination_options(self) -> list:
-        return [("setup", tr("The setup's: detectors, their cross, polarisation pairs")),
-                ("all", tr("Every combination: each input alone and every pair of inputs"))]
+        return [
+            ("setup", tr("The setup's: detectors, their cross, polarisation pairs")),
+            ("all", tr("Every combination: each input alone and every pair of inputs")),
+        ]
 
     def corr_min_lag_options(self) -> list:
-        return [(0.0, tr("Native (the macro tick)")), (2e-7, "200 ns"), (1e-6, "1 µs"),
-                (5e-6, tr("5 µs (default)")), (1e-5, "10 µs")]
+        return [
+            (0.0, tr("Native (the macro tick)")),
+            (2e-7, "200 ns"),
+            (1e-6, "1 µs"),
+            (5e-6, tr("5 µs (default)")),
+            (1e-5, "10 µs"),
+        ]
 
     def _setup_for_correlations(self) -> dict | None:
         try:
-            return (self.session.experiment.setup if getattr(self, "session", None) is not None
-                    else self.setup_editor_setup())
+            return (
+                self.session.experiment.setup
+                if getattr(self, "session", None) is not None
+                else self.setup_editor_setup()
+            )
         except Exception:  # noqa: BLE001 - no setup: the all-photons curve only
             return None
 
@@ -93,12 +121,21 @@ class CorrelationSettingsMixin:
 
         setup = self._setup_for_correlations()
         every = list(LiveCorrelations(1e-8, setup, combinations="all").defs)
-        chosen = set(self.corr_selected if self.corr_selected is not None else
-                     LiveCorrelations(1e-8, setup, combinations=self.corr_combinations).defs)
-        return [{"id": k, "curve": k if k != "all" else tr("All (combined)"),
-                 "computed": k in chosen, "colour": self.colour_name(k) or "",
-                 "selected": k in chosen}
-                for k in every]
+        chosen = set(
+            self.corr_selected
+            if self.corr_selected is not None
+            else LiveCorrelations(1e-8, setup, combinations=self.corr_combinations).defs
+        )
+        return [
+            {
+                "id": k,
+                "curve": k if k != "all" else tr("All (combined)"),
+                "computed": k in chosen,
+                "colour": self.colour_name(k) or "",
+                "selected": k in chosen,
+            }
+            for k in every
+        ]
 
     def _every_correlation(self) -> list[str]:
         """Every correlation the setup allows, in order (cached per setup): an FCS curve's
@@ -110,7 +147,9 @@ class CorrelationSettingsMixin:
         cache = self.__dict__.get("_corr_every")
         if cache is None or cache[0] != key:
             cache = self.__dict__["_corr_every"] = (
-                key, list(LiveCorrelations(1e-8, setup, combinations="all").defs))
+                key,
+                list(LiveCorrelations(1e-8, setup, combinations="all").defs),
+            )
         return cache[1]
 
     def correlation_default_colour(self, key: str) -> str | None:
@@ -164,11 +203,14 @@ class CorrelationSettingsMixin:
         self.corr_selected = None
 
     def correlation_settings(self) -> dict:
-        return {"combinations": "all" if self.corr_selected else str(self.corr_combinations),
-                "only": list(self.corr_selected) if self.corr_selected else None,
-                "min_lag_s": float(self.corr_min_lag_s),
-                "max_lag_fraction": float(self.corr_max_lag_fraction),
-                "n_casc": int(self.corr_n_casc), "n_bins": int(self.corr_n_bins)}
+        return {
+            "combinations": "all" if self.corr_selected else str(self.corr_combinations),
+            "only": list(self.corr_selected) if self.corr_selected else None,
+            "min_lag_s": float(self.corr_min_lag_s),
+            "max_lag_fraction": float(self.corr_max_lag_fraction),
+            "n_casc": int(self.corr_n_casc),
+            "n_bins": int(self.corr_n_bins),
+        }
 
     # -- the FCS dock's legend table ------------------------------------------------------------
     def _corr_keys(self) -> list[str]:
@@ -180,8 +222,11 @@ class CorrelationSettingsMixin:
         keys = self._corr_keys()
         if self.corr_shown is not None:
             return [k for k in keys if k in self.corr_shown]
-        pairs = [k for k in keys if "×" in k and k.count("(") == 0
-                 and len({p.strip()[:1] for p in k.split("×")}) == 1]
+        pairs = [
+            k
+            for k in keys
+            if "×" in k and k.count("(") == 0 and len({p.strip()[:1] for p in k.split("×")}) == 1
+        ]
         return pairs or (["all"] if "all" in keys else keys[:1])
 
     def focus_correlation(self) -> str:
@@ -197,10 +242,18 @@ class CorrelationSettingsMixin:
         rows = []
         for k, (key, corr) in enumerate(curves.items()):
             m = curve_metrics(corr)
-            rows.append({"id": key, "mark": self.correlation_swatch(key, k) if key in shown else "-",
-                         "curve": key if key != "all" else tr("All (combined)"),
-                         "rate": m["rate_khz"], "n": m["n"], "cpm": m["cpm_khz"],
-                         "tau_d": m["tau_d_ms"], "selected": key == focus})
+            rows.append(
+                {
+                    "id": key,
+                    "mark": self.correlation_swatch(key, k) if key in shown else "-",
+                    "curve": key if key != "all" else tr("All (combined)"),
+                    "rate": m["rate_khz"],
+                    "n": m["n"],
+                    "cpm": m["cpm_khz"],
+                    "tau_d": m["tau_d_ms"],
+                    "selected": key == focus,
+                }
+            )
         return rows
 
     def toggle_correlation(self, row) -> None:
@@ -225,21 +278,29 @@ class CorrelationSettingsMixin:
             return None
         finish = getattr(session, "finish_correlations", None)
         if callable(finish):
-            finish()   # every queued batch correlated first
+            finish()  # every queued batch correlated first
         try:
             corr.flush()
             curves = corr.snapshot()
         except Exception:  # noqa: BLE001 - no curves: nothing to keep
             return None
         out = Path(str(path)).with_suffix(".correlations.json")
-        doc = {"format": FORMAT, "recording": Path(str(path)).name,
-               "macro_clock_s": float(corr.macro_clock_s), "settings": self.correlation_settings(),
-               "g_is": "G(tau) - 1, normalised",
-               "correlations": {k: {"tau_s": np.asarray(v.get("tau_s", ()), float).tolist(),
-                                    "g": np.asarray(v.get("g", ()), float).tolist(),
-                                    "count_rate_hz": float(v.get("count_rate_hz", 0.0)),
-                                    "photons": int(v.get("photons", 0))}
-                                for k, v in curves.items()}}
+        doc = {
+            "format": FORMAT,
+            "recording": Path(str(path)).name,
+            "macro_clock_s": float(corr.macro_clock_s),
+            "settings": self.correlation_settings(),
+            "g_is": "G(tau) - 1, normalised",
+            "correlations": {
+                k: {
+                    "tau_s": np.asarray(v.get("tau_s", ()), float).tolist(),
+                    "g": np.asarray(v.get("g", ()), float).tolist(),
+                    "count_rate_hz": float(v.get("count_rate_hz", 0.0)),
+                    "photons": int(v.get("photons", 0)),
+                }
+                for k, v in curves.items()
+            },
+        }
         try:
             out.write_text(json.dumps(doc), encoding="utf-8")
         except OSError:
@@ -248,4 +309,11 @@ class CorrelationSettingsMixin:
         return out
 
 
-__all__ = ["CorrelationSettingsMixin", "FORMAT", "PALETTE", "curve_metrics", "hex_rgba", "swatch_key"]
+__all__ = [
+    "CorrelationSettingsMixin",
+    "FORMAT",
+    "PALETTE",
+    "curve_metrics",
+    "hex_rgba",
+    "swatch_key",
+]

@@ -642,7 +642,9 @@ class DescriptionModel(ModelCurve):
         y = np.asarray(table, dtype=float)
         if current is not None and np.array_equal(np.asarray(current.y, dtype=float), y):
             return
-        curve = _ReaderTable(np.asarray(getattr(data, "x", np.arange(y.size)), dtype=float)[: y.size], y)
+        curve = _ReaderTable(
+            np.asarray(getattr(data, "x", np.arange(y.size)), dtype=float)[: y.size], y
+        )
         self.set_dataset("linearization", curve)
 
     def has_dataset(self, slot: str) -> bool:

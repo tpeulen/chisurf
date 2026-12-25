@@ -485,7 +485,6 @@ class QuestCard(CardShell):
             self.used("simulate")
         self.sync()
 
-
     def before_frame(self) -> None:
         self.serve_dialog_request()
         if self.session.poll():

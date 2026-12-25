@@ -299,7 +299,9 @@ def test_the_tool_holds_the_given_detectors_windows_and_timing(data_app):
 # ---------------------------------------------------------------------------
 # 3. reading a TTTR measurement
 # ---------------------------------------------------------------------------
-def test_reading_the_bh_sample_gives_its_header_timing_and_channel_histograms(data_app, measurement):
+def test_reading_the_bh_sample_gives_its_header_timing_and_channel_histograms(
+    data_app, measurement
+):
     """The header timing and every routing channel's micro-time histogram, as tttrlib reads the file."""
     import tttrlib
 
@@ -310,11 +312,17 @@ def test_reading_the_bh_sample_gives_its_header_timing_and_channel_histograms(da
     n_micro = int(header.number_of_micro_time_channels)
     driver.populate(data_app, measurement)
     reading = data_app.model.data["tttr_reading"]
-    assert reading["macro_time_resolution"] == pytest.approx(header.macro_time_resolution * 1e9, rel=1e-12)
-    assert reading["micro_time_resolution"] == pytest.approx(header.micro_time_resolution * 1e12, rel=1e-12)
+    assert reading["macro_time_resolution"] == pytest.approx(
+        header.macro_time_resolution * 1e9, rel=1e-12
+    )
+    assert reading["micro_time_resolution"] == pytest.approx(
+        header.micro_time_resolution * 1e12, rel=1e-12
+    )
     assert sorted(data_app.model.preview) == sorted(set(routing.tolist())) == [0, 1, 8, 9]
     for channel, counts in data_app.model.preview.items():
-        np.testing.assert_array_equal(counts, np.bincount(micro[routing == channel], minlength=n_micro))
+        np.testing.assert_array_equal(
+            counts, np.bincount(micro[routing == channel], minlength=n_micro)
+        )
     settings = data_app.get_settings()["tttr_reading"]
     # the effective tick is the micro-time resolution times the binning (DATA bins by 2)
     assert settings["effective_micro_time_resolution"] == pytest.approx(

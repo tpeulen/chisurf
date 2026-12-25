@@ -110,10 +110,16 @@ def design_options(params: PairParams) -> dict:
     """The ``design_probe_network`` options a :class:`PairParams` says."""
     import json  # noqa: PLC0415
 
-    options = {"method": params.method, "measure": params.measure, "error": float(params.err),
-               "max_pairs": int(params.max_pairs), "unique_only": bool(params.unique_only),
-               "stride": int(params.stride), "n_samples": int(params.av_samples),
-               "forster_radius": float(params.r0)}
+    options = {
+        "method": params.method,
+        "measure": params.measure,
+        "error": float(params.err),
+        "max_pairs": int(params.max_pairs),
+        "unique_only": bool(params.unique_only),
+        "stride": int(params.stride),
+        "n_samples": int(params.av_samples),
+        "forster_radius": float(params.r0),
+    }
     if params.options_json.strip():
         options.update(json.loads(params.options_json))
     return options
@@ -141,8 +147,7 @@ def _design_with_bff(params: PairParams, fps_path: Path) -> PairResult | None:
     text = fps_path.read_text(encoding="utf-8")
     if len(json.loads(text).get("Positions") or {}) < 2:
         raise ValueError("fps.json did not yield at least 2 valid labeling positions")
-    d = bff.design_probe_network(text, structures, trajectory,
-                                json.dumps(design_options(params)))
+    d = bff.design_probe_network(text, structures, trajectory, json.dumps(design_options(params)))
     names = list(d.get_pair_names())
     selected = np.asarray(d.get_selected(), dtype=int)
     decay = np.asarray(d.get_expected_rmsd(), dtype=float)
@@ -167,14 +172,18 @@ def run_pair_selection(
         if designed is not None:
             return designed
     if params.measure != "E":
-        raise ValueError(f"measure {params.measure!r} needs an FPS JSON, the AV backend and a PDB, "
-                         "multi-model PDB, DCD or XTC trajectory")
+        raise ValueError(
+            f"measure {params.measure!r} needs an FPS JSON, the AV backend and a PDB, "
+            "multi-model PDB, DCD or XTC trajectory"
+        )
     notes: list[str] = []
     if params.method != "olga":
         # The probe network's terms need the FPS JSON's positions and their volumes;
         # with the resolution term alone it picks what Olga picks.
-        notes.append(f"{params.method}: needs an FPS JSON, the AV backend and a PDB/DCD/XTC "
-                     "trajectory; Olga's pair greedy was used")
+        notes.append(
+            f"{params.method}: needs an FPS JSON, the AV backend and a PDB/DCD/XTC "
+            "trajectory; Olga's pair greedy was used"
+        )
     traj = load_trajectory(params)
     default_r0 = float(params.r0)
     if fps_path is not None and fps_path.exists():
@@ -236,5 +245,11 @@ def run_pair_selection(
     return PairResult(list(pair_names), selected, decay, warnings, notes=notes)
 
 
-__all__ = ["ATTACHMENT_ATOMS", "PairParams", "PairResult", "design_options", "load_trajectory",
-           "run_pair_selection"]
+__all__ = [
+    "ATTACHMENT_ATOMS",
+    "PairParams",
+    "PairResult",
+    "design_options",
+    "load_trajectory",
+    "run_pair_selection",
+]

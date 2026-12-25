@@ -3,6 +3,7 @@
 Follows the ChiSurf settings architecture (categorized groups, searchable fields,
 and interactive JSON source editor with bidirectional hardware synchronization).
 """
+
 from __future__ import annotations
 
 import json
@@ -29,20 +30,68 @@ class SettingsPanel:
 
     CATEGORIES = (
         ("all", "All Settings", "View and edit all acquisition parameters together"),
-        ("setup", "🧭 Detector setup", "The detectors and their routing channels, polarisation pairs and the PIE windows: the setup the run reads"),
-        ("analysis", "🔬 Burst search & analysis", "Burst search (algorithm, minimum photons, significance or sliding window), measurement type, ALEX period and the running trace"),
-        ("correlation", "📈 Correlation (FCS)", "The live correlator: which correlations, how far the lags reach, its resolution, and keeping them with the recording"),
-        ("rates", "📊 Count rates", "Which count rates are listed and shown in the top bar, the span they average over, and their unit"),
+        (
+            "setup",
+            "🧭 Detector setup",
+            "The detectors and their routing channels, polarisation pairs and the PIE windows: the setup the run reads",
+        ),
+        (
+            "analysis",
+            "🔬 Burst search & analysis",
+            "Burst search (algorithm, minimum photons, significance or sliding window), measurement type, ALEX period and the running trace",
+        ),
+        (
+            "correlation",
+            "📈 Correlation (FCS)",
+            "The live correlator: which correlations, how far the lags reach, its resolution, and keeping them with the recording",
+        ),
+        (
+            "rates",
+            "📊 Count rates",
+            "Which count rates are listed and shown in the top bar, the span they average over, and their unit",
+        ),
         ("tcspc", "📟 TCSPC Hardware", "Device index, routing mode, and reference clock"),
-        ("lasers", "🔦 Lasers", "Every laser system connected to this computer; pick which one this session drives"),
-        ("sync_inputs", "⚡ Sync & Inputs", "Laser sync trigger channel and detector stop channel CFD parameters"),
-        ("timing", "⏱ Timing & Delays", "Time binning resolution, sync offset, and stop channel delays"),
+        (
+            "lasers",
+            "🔦 Lasers",
+            "Every laser system connected to this computer; pick which one this session drives",
+        ),
+        (
+            "sync_inputs",
+            "⚡ Sync & Inputs",
+            "Laser sync trigger channel and detector stop channel CFD parameters",
+        ),
+        (
+            "timing",
+            "⏱ Timing & Delays",
+            "Time binning resolution, sync offset, and stop channel delays",
+        ),
         ("scanner", "🪞 Scanner & Markers", "Fast-FLIM raster markers and marker holdoff times"),
-        ("camera", "📹 Camera & Video", "Camera selection, display gain, recording file, and capture controls"),
-        ("realism", "🧪 Realism & Simulation", "Confocal realism: donor/acceptor only, bleaching, background, and IRF"),
-        ("storage", "📁 Profiles & Storage", "Acquisition profiles, PTU imports, and export to disk"),
-        ("driver", "🛠 Low-Level Driver", "Native hardware driver registers and device-specific parameters"),
-        ("json", "💻 JSON Source Editor", "Direct interactive JSON document editor with hardware synchronization"),
+        (
+            "camera",
+            "📹 Camera & Video",
+            "Camera selection, display gain, recording file, and capture controls",
+        ),
+        (
+            "realism",
+            "🧪 Realism & Simulation",
+            "Confocal realism: donor/acceptor only, bleaching, background, and IRF",
+        ),
+        (
+            "storage",
+            "📁 Profiles & Storage",
+            "Acquisition profiles, PTU imports, and export to disk",
+        ),
+        (
+            "driver",
+            "🛠 Low-Level Driver",
+            "Native hardware driver registers and device-specific parameters",
+        ),
+        (
+            "json",
+            "💻 JSON Source Editor",
+            "Direct interactive JSON document editor with hardware synchronization",
+        ),
     )
 
     def __init__(self, model, app=None):
@@ -96,7 +145,9 @@ class SettingsPanel:
         for i in range(n_ch):
             inputs[f"channel_{i}"] = {
                 "enabled": bool(vals.get(f"input_enable[{i}]", True)),
-                "level_mv": int(vals.get(f"input_level_mv[{i}]", vals.get(f"input_cfd_discr_mv[{i}]", -50))),
+                "level_mv": int(
+                    vals.get(f"input_level_mv[{i}]", vals.get(f"input_cfd_discr_mv[{i}]", -50))
+                ),
                 "zero_cross_mv": int(vals.get(f"input_cfd_zerox_mv[{i}]", 0)),
                 "edge": int(vals.get(f"input_edge[{i}]", 0)),
                 "offset_ps": int(vals.get(f"input_offset_ps[{i}]", 0)),
@@ -151,10 +202,18 @@ class SettingsPanel:
 
         # Extra native driver keys
         handled_prefixes = (
-            "input_", "sync_", "binning", "offset_ns", "mode", "reference_clock",
-            "raster_", "marker_"
+            "input_",
+            "sync_",
+            "binning",
+            "offset_ns",
+            "mode",
+            "reference_clock",
+            "raster_",
+            "marker_",
         )
-        extra_driver = {k: v for k, v in vals.items() if not any(k.startswith(p) for p in handled_prefixes)}
+        extra_driver = {
+            k: v for k, v in vals.items() if not any(k.startswith(p) for p in handled_prefixes)
+        }
 
         data = {
             "lasers": {
@@ -366,24 +425,50 @@ class SettingsPanel:
         out = []
         for i in range(n_ch):
             rate_hz = float(rates[i]) if i < len(rates) else 0.0
-            en = bool(self.model.device_values.get(f"input_enable[{i}]", True) if hasattr(self.model, "device_values") else True)
-            lvl = int(self.model.device_values.get(f"input_level_mv[{i}]", -50) if hasattr(self.model, "device_values") else -50)
-            zx = int(self.model.device_values.get(f"input_cfd_zerox_mv[{i}]", 0) if hasattr(self.model, "device_values") else 0)
-            off = int(self.model.device_values.get(f"input_offset_ps[{i}]", 0) if hasattr(self.model, "device_values") else 0)
-            dt = int(self.model.device_values.get(f"input_dead_time_ps[{i}]", 800) if hasattr(self.model, "device_values") else 800)
-            rate_str = f"{rate_hz / 1e3:.1f} kHz" if rate_hz >= 1e3 else (f"{rate_hz:.0f} Hz" if rate_hz > 0 else "0 Hz")
-            out.append({
-                "index": i,
-                "name": f"Det {i}",
-                "enabled": en,
-                "rate_hz": rate_hz,
-                "rate_str": rate_str,
-                "overload": rate_hz > 1e6,
-                "level_mv": lvl,
-                "zero_cross_mv": zx,
-                "offset_ps": off,
-                "dead_time_ps": dt,
-            })
+            en = bool(
+                self.model.device_values.get(f"input_enable[{i}]", True)
+                if hasattr(self.model, "device_values")
+                else True
+            )
+            lvl = int(
+                self.model.device_values.get(f"input_level_mv[{i}]", -50)
+                if hasattr(self.model, "device_values")
+                else -50
+            )
+            zx = int(
+                self.model.device_values.get(f"input_cfd_zerox_mv[{i}]", 0)
+                if hasattr(self.model, "device_values")
+                else 0
+            )
+            off = int(
+                self.model.device_values.get(f"input_offset_ps[{i}]", 0)
+                if hasattr(self.model, "device_values")
+                else 0
+            )
+            dt = int(
+                self.model.device_values.get(f"input_dead_time_ps[{i}]", 800)
+                if hasattr(self.model, "device_values")
+                else 800
+            )
+            rate_str = (
+                f"{rate_hz / 1e3:.1f} kHz"
+                if rate_hz >= 1e3
+                else (f"{rate_hz:.0f} Hz" if rate_hz > 0 else "0 Hz")
+            )
+            out.append(
+                {
+                    "index": i,
+                    "name": f"Det {i}",
+                    "enabled": en,
+                    "rate_hz": rate_hz,
+                    "rate_str": rate_str,
+                    "overload": rate_hz > 1e6,
+                    "level_mv": lvl,
+                    "zero_cross_mv": zx,
+                    "offset_ps": off,
+                    "dead_time_ps": dt,
+                }
+            )
         return out
 
     # -- drawing ---------------------------------------------------------------------------------
@@ -432,7 +517,7 @@ class SettingsPanel:
             if filt and filt not in label.casefold() and filt not in key.casefold():
                 continue
             shown_count += 1
-            is_active = (self.category == key)
+            is_active = self.category == key
             if is_active:
                 im.push_style_color(im.Col.HEADER, (0.15, 0.55, 0.75, 1.0))
             if im.selectable(tr(label) + f"##grp_{key}", is_active, size=(0, 24)):
@@ -462,7 +547,9 @@ class SettingsPanel:
         # Mode Selector: Grouped Settings vs JSON Editor toggle
         was_source = self.source_mode or (self.category == "json")
         _, new_source = im.checkbox(tr("Edit source (JSON)"), was_source)
-        im.set_item_tooltip(tr("Switch between structured grouped settings and the complete JSON source editor."))
+        im.set_item_tooltip(
+            tr("Switch between structured grouped settings and the complete JSON source editor.")
+        )
 
         if was_source and not new_source:
             # Switching from JSON to Grouped: validate & parse
@@ -489,7 +576,12 @@ class SettingsPanel:
         # Right pane toolbar: Profiles/Document picker, Hardware presets, Status badges
         avail_w = im.get_content_region_avail()[0]
         self._draw_document_toolbar(avail_w)
-        if self.category not in ("analysis", "correlation", "rates", "setup"):   # hardware pages only
+        if self.category not in (
+            "analysis",
+            "correlation",
+            "rates",
+            "setup",
+        ):  # hardware pages only
             im.spacing()
             self._draw_presets_row(avail_w)
             im.spacing()
@@ -521,10 +613,13 @@ class SettingsPanel:
 
         opts = m.settings_options() if hasattr(m, "settings_options") else []
         cur_addr = getattr(m, "settings_address", "")
-        cur_label = next((lbl for addr, lbl in opts if addr == cur_addr), cur_addr or tr("Choose settings or a measurement"))
+        cur_label = next(
+            (lbl for addr, lbl in opts if addr == cur_addr),
+            cur_addr or tr("Choose settings or a measurement"),
+        )
         if im.begin_combo(tr("From##phacq_from"), cur_label):
             for addr, lbl in opts:
-                is_sel = (addr == cur_addr)
+                is_sel = addr == cur_addr
                 if im.selectable(lbl, is_sel):
                     m.settings_address = addr
                     if hasattr(m, "settings_chosen"):
@@ -562,9 +657,13 @@ class SettingsPanel:
         if im.button(f"💾 {tr('Save as…')}"):
             if hasattr(m, "save_settings_as"):
                 m.save_settings_as()
-        im.set_item_tooltip(tr("Save current hardware, laser, and experiment settings to a JSON file."))
+        im.set_item_tooltip(
+            tr("Save current hardware, laser, and experiment settings to a JSON file.")
+        )
 
-        status_name = getattr(m, "settings_name", "") or getattr(m, "settings_text", tr("No settings loaded"))
+        status_name = getattr(m, "settings_name", "") or getattr(
+            m, "settings_text", tr("No settings loaded")
+        )
         detail = getattr(m, "settings_detail", "")
         im.text_disabled(f"{tr('Active')}: {status_name}")
         if detail:
@@ -578,7 +677,9 @@ class SettingsPanel:
                 m.apply_device_preset("nim")
             self._json_text = json.dumps(self._build_grouped_data(), indent=2)
             self._status_msg = tr("Applied NIM preset (-50 mV, falling edge).")
-        im.set_item_tooltip(tr("Standard NIM logic levels (-50 mV, falling edge) across all channels."))
+        im.set_item_tooltip(
+            tr("Standard NIM logic levels (-50 mV, falling edge) across all channels.")
+        )
 
         im.same_line()
         if im.button(tr("TTL (+1.5V)")):
@@ -586,7 +687,9 @@ class SettingsPanel:
                 m.apply_device_preset("ttl")
             self._json_text = json.dumps(self._build_grouped_data(), indent=2)
             self._status_msg = tr("Applied TTL preset (+1.5 V, rising edge).")
-        im.set_item_tooltip(tr("Standard TTL/CMOS logic levels (+1.5 V, rising edge) across all channels."))
+        im.set_item_tooltip(
+            tr("Standard TTL/CMOS logic levels (+1.5 V, rising edge) across all channels.")
+        )
 
         if width >= 380.0:
             im.same_line()
@@ -645,8 +748,12 @@ class SettingsPanel:
     #: The device groups each TCSPC category shows (title prefixes of the groups the driver's
     #: schema declares; ``None`` = all of them).
     DEVICE_GROUPS = {
-        "all": None, "tcspc": None, "driver": None,
-        "sync_inputs": ("sync", "input"), "timing": ("timing",), "scanner": ("marker", "raster"),
+        "all": None,
+        "tcspc": None,
+        "driver": None,
+        "sync_inputs": ("sync", "input"),
+        "timing": ("timing",),
+        "scanner": ("marker", "raster"),
     }
 
     def _draw_device_settings(self, width: float) -> bool:
@@ -674,17 +781,26 @@ class SettingsPanel:
 
             kept = getattr(self, "_device_spec", (None, None, FormState()))[2]
             # a category is a page of its own: its groups open (the form state keeps a fold)
-            self._device_spec = (form, [{**p, "collapsed": False} for p in spec["sections"]
-                                        if p.get("sections")], kept)
+            self._device_spec = (
+                form,
+                [{**p, "collapsed": False} for p in spec["sections"] if p.get("sections")],
+                kept,
+            )
         _, sections, state = self._device_spec
-        shown = [p for p in sections if groups is None
-                 or str(p.get("title", "")).lower().startswith(groups)]
+        shown = [
+            p
+            for p in sections
+            if groups is None or str(p.get("title", "")).lower().startswith(groups)
+        ]
         if not shown:
             return False
         info = m.device.information() if getattr(m, "device", None) is not None else None
         if info is not None:
-            im.text_disabled(tr("{model} {serial}: {res:g} ps per micro-time bin now").format(
-                model=info.model, serial=info.serial_number, res=float(info.base_resolution_ps)))
+            im.text_disabled(
+                tr("{model} {serial}: {res:g} ps per micro-time bin now").format(
+                    model=info.model, serial=info.serial_number, res=float(info.base_resolution_ps)
+                )
+            )
         from emtk.view_form import draw_sections
 
         state.on_used = getattr(getattr(app, "form", None), "on_used", None)
@@ -788,7 +904,12 @@ class SettingsPanel:
                         im.set_item_tooltip(label)
                         if opened:
                             # Render dedicated action buttons for Camera under its section
-                            if label == "camera" and self.app and hasattr(self.app, "video") and self.app.video:
+                            if (
+                                label == "camera"
+                                and self.app
+                                and hasattr(self.app, "video")
+                                and self.app.video
+                            ):
                                 self._draw_camera_actions()
                             elif label == "lasers":
                                 self._draw_laser_devices()
@@ -823,7 +944,7 @@ class SettingsPanel:
                     new_val, problem = typed_number_field(
                         label, item, self._number_buffers, integer=isinstance(item, int)
                     )
-                    changed = (new_val is not None)
+                    changed = new_val is not None
                     if problem:
                         self._json_error = f"{label}: {problem}"
                 else:
@@ -858,13 +979,19 @@ class SettingsPanel:
         system connected to this computer -- pick which one this session drives."""
         m = self.model
         busy = bool(getattr(m, "running", False)) or bool(getattr(m, "connecting", False))
-        im.text_wrapped(tr("Lasers this computer is connected to; switching is idle-only and "
-                           "always starts with the light off."))
+        im.text_wrapped(
+            tr(
+                "Lasers this computer is connected to; switching is idle-only and "
+                "always starts with the light off."
+            )
+        )
         for entry in m.laser_devices():
             im.push_id(entry["key"])
             connected = entry["connected"] or (
-                entry["backend"] == m.laser_kind and m.laser_connected
-                and (not entry["address"] or m.laser_address == entry["address"]))
+                entry["backend"] == m.laser_kind
+                and m.laser_connected
+                and (not entry["address"] or m.laser_address == entry["address"])
+            )
             if connected:
                 im.text_colored((0.4, 0.9, 0.5, 1.0), "●")
             else:
@@ -962,10 +1089,14 @@ class SettingsPanel:
                 parsed = json.loads(self._json_text)
                 self._apply_grouped_data(parsed)
                 self._json_error = ""
-                self._status_msg = tr("Successfully applied JSON configuration to hardware & camera.")
+                self._status_msg = tr(
+                    "Successfully applied JSON configuration to hardware & camera."
+                )
             except Exception as exc:
                 self._json_error = f"{tr('JSON Apply Failed')}: {exc}"
-        im.set_item_tooltip(tr("Parse and commit this JSON document directly into hardware parameters."))
+        im.set_item_tooltip(
+            tr("Parse and commit this JSON document directly into hardware parameters.")
+        )
 
         im.same_line()
         if im.button(f"🧹 {tr('Format JSON')}"):

@@ -188,5 +188,9 @@ def test_files_dropped_together_become_one_group_named_after_their_folder(shell,
     assert group["name"] == "sm_dna (3)"
     top = [r for r in shell.data.datasets.datasets if "." not in str(r.get("number", ""))]
     assert [r["name"] for r in top if r.get("kind") == "photons"] == ["sm_dna (3)"]
-    members = [r for r in shell.data.datasets.datasets if str(r.get("number", "")).startswith(f"{group['number']}.")]
+    members = [
+        r
+        for r in shell.data.datasets.datasets
+        if str(r.get("number", "")).startswith(f"{group['number']}.")
+    ]
     assert sorted(r["name"] for r in members) == ["m000.spc", "m001.spc", "m002.spc"]

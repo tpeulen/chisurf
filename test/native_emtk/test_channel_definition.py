@@ -212,8 +212,7 @@ def test_g_factor_archive_registers_real_reference_provenance(tmp_path, monkeypa
         assert archived["ok"] and archived["calibration_id"]
         assert archived["reference_decay_id"]
         assert (
-            model.data["detectors"]["G|G"]["g_factor_calibration_id"]
-            == archived["calibration_id"]
+            model.data["detectors"]["G|G"]["g_factor_calibration_id"] == archived["calibration_id"]
         )
     finally:
         clear_active_setup_lut()
@@ -243,7 +242,9 @@ def test_failed_setup_persistence_preserves_working_state(tmp_path, monkeypatch)
 
     model = definition(file_path=tmp_path / "setups.json")
     model.save_setup("Original")
-    monkeypatch.setattr("chisurf.plugins.core.formats.setup_store.save_setups", lambda *a, **kw: False)
+    monkeypatch.setattr(
+        "chisurf.plugins.core.formats.setup_store.save_setups", lambda *a, **kw: False
+    )
     for action in (
         lambda: model.save_setup("Other"),
         lambda: model.rename_setup("Other"),

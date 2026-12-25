@@ -103,8 +103,16 @@ class LiveFcs:
         instrument PC and the acquisition fell behind real time.
     """
 
-    def __init__(self, macro_clock_s: float, channels=None, *, n_bins: int = 8, n_casc: int = 25,
-                 n_micro: int = 4096, correlate: bool = True):
+    def __init__(
+        self,
+        macro_clock_s: float,
+        channels=None,
+        *,
+        n_bins: int = 8,
+        n_casc: int = 25,
+        n_micro: int = 4096,
+        correlate: bool = True,
+    ):
         self.correlate = bool(correlate)
         self.macro_clock_s = float(macro_clock_s)
         self.channels = None if channels is None else np.asarray(list(channels), np.int64)
@@ -114,12 +122,16 @@ class LiveFcs:
 
     def clear(self) -> None:
         self.correlator = tttrlib.StreamingCorrelator(self._n_bins, self._n_casc, 1.0)
-        self._correlators: dict[str, tttrlib.StreamingCorrelator] = {
-            "all": self.correlator,
-            "ch0": tttrlib.StreamingCorrelator(self._n_bins, self._n_casc, 1.0),
-            "ch1": tttrlib.StreamingCorrelator(self._n_bins, self._n_casc, 1.0),
-            "cross_01": tttrlib.StreamingCorrelator(self._n_bins, self._n_casc, 1.0),
-        } if self.correlate else {}
+        self._correlators: dict[str, tttrlib.StreamingCorrelator] = (
+            {
+                "all": self.correlator,
+                "ch0": tttrlib.StreamingCorrelator(self._n_bins, self._n_casc, 1.0),
+                "ch1": tttrlib.StreamingCorrelator(self._n_bins, self._n_casc, 1.0),
+                "cross_01": tttrlib.StreamingCorrelator(self._n_bins, self._n_casc, 1.0),
+            }
+            if self.correlate
+            else {}
+        )
         self.photons = 0
         self.channel_photons: dict[str, int] = {"all": 0, "ch0": 0, "ch1": 0}
         self.decays: dict[str, np.ndarray] = {}
@@ -150,8 +162,8 @@ class LiveFcs:
         # Push channel-specific and cross correlations if channel is provided
         if channel is not None and self.correlate:
             ch_arr = np.asarray(channel, dtype=np.int32)
-            sel0 = (ch_arr == 0)
-            sel1 = (ch_arr == 1)
+            sel0 = ch_arr == 0
+            sel1 = ch_arr == 1
             if np.any(sel0):
                 m0 = macro[sel0]
                 self._correlators["ch0"].push_np(m0)
@@ -162,7 +174,7 @@ class LiveFcs:
                 self.channel_photons["ch1"] = self.channel_photons.get("ch1", 0) + int(m1.size)
             if np.any(sel0 | sel1):
                 # Cross correlation: channel 0 and channel 1
-                sel_both = (sel0 | sel1)
+                sel_both = sel0 | sel1
                 m_both = macro[sel_both]
                 c_both = ch_arr[sel_both]
                 self._correlators["cross_01"].push_np(m_both, channels=c_both)
@@ -172,11 +184,13 @@ class LiveFcs:
             mic_arr = np.asarray(micro, dtype=np.int64)
             ch_arr = np.asarray(channel, dtype=np.int32)
             for ch in np.unique(ch_arr):
-                sel = (ch_arr == ch)
+                sel = ch_arr == ch
                 mic = mic_arr[sel]
                 valid = (mic >= 0) & (mic < self.n_micro)
                 if np.any(valid):
-                    counts = np.bincount(mic[valid], minlength=self.n_micro)[:self.n_micro].astype(np.uint64)
+                    counts = np.bincount(mic[valid], minlength=self.n_micro)[: self.n_micro].astype(
+                        np.uint64
+                    )
                     ch_key = str(int(ch))
                     if ch_key not in self.decays:
                         self.decays[ch_key] = np.zeros(self.n_micro, dtype=np.uint64)
@@ -185,7 +199,9 @@ class LiveFcs:
             mic_arr = np.asarray(micro, dtype=np.int64)
             valid = (mic_arr >= 0) & (mic_arr < self.n_micro)
             if np.any(valid):
-                counts = np.bincount(mic_arr[valid], minlength=self.n_micro)[:self.n_micro].astype(np.uint64)
+                counts = np.bincount(mic_arr[valid], minlength=self.n_micro)[: self.n_micro].astype(
+                    np.uint64
+                )
                 if "0" not in self.decays:
                     self.decays["0"] = np.zeros(self.n_micro, dtype=np.uint64)
                 self.decays["0"] += counts
@@ -205,10 +221,18 @@ class LiveFcs:
         amp = _amplitude(tau, g) if tau.size else 0.0
         n_focus = 1.0 / amp if amp > 0 else float("nan")
         tau_d_s = _estimate_diffusion_time_s(tau, g) if tau.size else None
-        snap.update({"correlation": {"tau_s": tau, "g": g}, "correlations": dict(correlations),
-                     "n_focus": float(n_focus),
-                     "brightness_hz": float(rate / n_focus) if np.isfinite(n_focus) and n_focus > 0 else 0.0,
-                     "diffusion_time_s": tau_d_s, "tau_d_s": tau_d_s})
+        snap.update(
+            {
+                "correlation": {"tau_s": tau, "g": g},
+                "correlations": dict(correlations),
+                "n_focus": float(n_focus),
+                "brightness_hz": float(rate / n_focus)
+                if np.isfinite(n_focus) and n_focus > 0
+                else 0.0,
+                "diffusion_time_s": tau_d_s,
+                "tau_d_s": tau_d_s,
+            }
+        )
         return snap
 
     def table(self) -> dict:
@@ -235,13 +259,22 @@ class LiveFcs:
             else 0.0
         )
         rate = self.photons / elapsed if elapsed > 0 else 0.0
-        if not self.correlate:   # the curves come from the setup's correlations
-            return {"photons": self.photons, "bursts": 0, "elapsed_s": float(elapsed),
-                    "background_cps": {}, "histograms": {},
-                    "decays": {k: v.copy() for k, v in self.decays.items()},
-                    "correlation": {"tau_s": np.zeros(0), "g": np.zeros(0)}, "correlations": {},
-                    "count_rate_hz": float(rate), "n_focus": float("nan"), "brightness_hz": 0.0,
-                    "diffusion_time_s": None, "tau_d_s": None}
+        if not self.correlate:  # the curves come from the setup's correlations
+            return {
+                "photons": self.photons,
+                "bursts": 0,
+                "elapsed_s": float(elapsed),
+                "background_cps": {},
+                "histograms": {},
+                "decays": {k: v.copy() for k, v in self.decays.items()},
+                "correlation": {"tau_s": np.zeros(0), "g": np.zeros(0)},
+                "correlations": {},
+                "count_rate_hz": float(rate),
+                "n_focus": float("nan"),
+                "brightness_hz": 0.0,
+                "diffusion_time_s": None,
+                "tau_d_s": None,
+            }
         tau, g = self._extract_curve(self.correlator)
         amp = _amplitude(tau, g)
         n_focus = 1.0 / amp if amp > 0 else float("nan")
@@ -293,9 +326,18 @@ class LiveCorrelations:
     as :meth:`LiveFcs.snapshot` gives them (``tau_s``, ``g`` = G(tau) - 1, count rate, photons).
     """
 
-    def __init__(self, macro_clock_s: float, setup: dict | None, *, n_bins: int = 8,
-                 n_casc: int = 25, combinations: str = "setup", max_lag_fraction: float = 0.1,
-                 min_lag_s: float = 0.0, only=None):
+    def __init__(
+        self,
+        macro_clock_s: float,
+        setup: dict | None,
+        *,
+        n_bins: int = 8,
+        n_casc: int = 25,
+        combinations: str = "setup",
+        max_lag_fraction: float = 0.1,
+        min_lag_s: float = 0.0,
+        only=None,
+    ):
         from .setups import channel_names, unwrap
 
         self.macro_clock_s = float(macro_clock_s)
@@ -314,8 +356,10 @@ class LiveCorrelations:
         self.max_lag_fraction = float(max_lag_fraction)
         setup = unwrap(setup or {})
         names = channel_names(setup)
-        dets = [(str(n).split("|", 1)[0] or str(n), [int(c) for c in (d or {}).get("chs") or []])
-                for n, d in (setup.get("detectors") or {}).items()]
+        dets = [
+            (str(n).split("|", 1)[0] or str(n), [int(c) for c in (d or {}).get("chs") or []])
+            for n, d in (setup.get("detectors") or {}).items()
+        ]
         #: key -> (channels of A, channels of B or None for an autocorrelation)
         self.defs: dict[str, tuple[list[int], list[int] | None]] = {"all": ([], None)}
         for colour, chs in dets:
@@ -327,25 +371,29 @@ class LiveCorrelations:
             if len(chs) == 2:
                 a, b = chs
                 self.defs[f"{names.get(a, a)} × {names.get(b, b)}"] = ([a], [b])
-        if combinations == "all":   # every input alone and every pair of inputs
+        if combinations == "all":  # every input alone and every pair of inputs
             inputs = sorted({c for _, chs in dets for c in chs})
             label = {c: f"{names.get(c, c)} ({c + 1})" for c in inputs}
             for c in inputs:
                 self.defs.setdefault(label[c], ([c], None))
-            have = {frozenset((x[0], y[0])) for x, y in self.defs.values()
-                    if y is not None and len(x) == len(y) == 1}   # the polarisation pairs already
+            have = {
+                frozenset((x[0], y[0]))
+                for x, y in self.defs.values()
+                if y is not None and len(x) == len(y) == 1
+            }  # the polarisation pairs already
             for i, a in enumerate(inputs):
-                for b in inputs[i + 1:]:
+                for b in inputs[i + 1 :]:
                     if frozenset((a, b)) not in have:
                         self.defs.setdefault(f"{label[a]} × {label[b]}", ([a], [b]))
-        if only:   # the user's pick (Settings: Correlation), out of every combination
+        if only:  # the user's pick (Settings: Correlation), out of every combination
             picked = {k: v for k, v in self.defs.items() if k in set(only)}
             self.defs = picked or {"all": self.defs["all"]}
         self.clear()
 
     def clear(self) -> None:
-        self._corr = {k: tttrlib.StreamingCorrelator(self._n_bins, self._n_casc, 1.0)
-                      for k in self.defs}
+        self._corr = {
+            k: tttrlib.StreamingCorrelator(self._n_bins, self._n_casc, 1.0) for k in self.defs
+        }
         self.photons = {k: 0 for k in self.defs}
         self._first: int | None = None
         self._last: int | None = None
@@ -397,8 +445,11 @@ class LiveCorrelations:
             c.flush()
 
     def snapshot(self) -> dict[str, dict]:
-        span = ((self._last - self._first) * self._tick_s
-                if self._first is not None and self._last is not None else 0.0)
+        span = (
+            (self._last - self._first) * self._tick_s
+            if self._first is not None and self._last is not None
+            else 0.0
+        )
         out = {}
         for key, sc in self._corr.items():
             tau = np.asarray(sc.get_x_axis(), dtype=float) * self._tick_s
@@ -407,9 +458,12 @@ class LiveCorrelations:
             tau, g = tau[:n], g[:n]
             limit = span * self.max_lag_fraction if self.max_lag_fraction > 0 else span
             keep = (tau > 0) & np.isfinite(g) & (tau <= limit if span > 0 else True)
-            out[key] = {"tau_s": tau[keep], "g": g[keep] - 1.0,
-                        "count_rate_hz": self.photons[key] / span if span > 0 else 0.0,
-                        "photons": self.photons[key]}
+            out[key] = {
+                "tau_s": tau[keep],
+                "g": g[keep] - 1.0,
+                "count_rate_hz": self.photons[key] / span if span > 0 else 0.0,
+                "photons": self.photons[key],
+            }
         return out
 
 
@@ -418,7 +472,11 @@ def _estimate_diffusion_time_s(tau, g) -> float | None:
     tau = np.asarray(tau, dtype=float)
     g = np.asarray(g, dtype=float)
     sel = (tau >= 1e-5) & (tau <= 5e-5) & np.isfinite(g)
-    amp = float(np.nanmedian(g[sel])) if sel.any() else (float(np.nanmax(g[tau > 0])) if (tau > 0).any() else 0.0)
+    amp = (
+        float(np.nanmedian(g[sel]))
+        if sel.any()
+        else (float(np.nanmax(g[tau > 0])) if (tau > 0).any() else 0.0)
+    )
     if amp <= 0:
         return None
     half = amp / 2.0
@@ -523,8 +581,9 @@ class FcsRecordSession(RecordSession):
 
     dataset_kind = "photons"
 
-    def __init__(self, source, experiment=None, *, channels=None, truth: dict | None = None,
-                 **kwargs):
+    def __init__(
+        self, source, experiment=None, *, channels=None, truth: dict | None = None, **kwargs
+    ):
         self._channels = channels
         #: the simulated sample's known answer (``fcs_truth``), kept with the recording
         self.truth = dict(truth or {})
@@ -567,14 +626,18 @@ class FcsRecordSession(RecordSession):
     def analysis_snapshot(self) -> dict:
         if self._held is not None and getattr(self, "decay_window_s", 0.0):
             return self.analyzer.with_correlations(dict(self._held), self._correlation_snapshot())
-        return self.analyzer.with_correlations(self.analyzer.snapshot(), self._correlation_snapshot())
+        return self.analyzer.with_correlations(
+            self.analyzer.snapshot(), self._correlation_snapshot()
+        )
 
     def table(self) -> dict:
         return {}
 
     def _update_qc(self, table: dict | None = None) -> None:
         with self._lock:
-            snap = self.analyzer.with_correlations(self.analyzer.snapshot(), self._correlation_snapshot())
+            snap = self.analyzer.with_correlations(
+                self.analyzer.snapshot(), self._correlation_snapshot()
+            )
             trace = self.trace_1s()
         try:
             qc = fcs_qc(snap, trace)
@@ -587,7 +650,7 @@ class FcsRecordSession(RecordSession):
     def register(self):
         """The recording into the workspace (a photons dataset, no burst run); the sample's truth
         and the verdict are kept with it."""
-        self._dataset_done.wait()   # built in the background at stop
+        self._dataset_done.wait()  # built in the background at stop
         if self._dataset is not None:
             meta = getattr(self._dataset, "meta_data", None)
             if isinstance(meta, dict):

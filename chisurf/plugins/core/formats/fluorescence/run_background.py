@@ -67,10 +67,20 @@ def _burst_mask(measurement, burst_table: str, n_photons: int) -> np.ndarray:
 
 
 #: The settings of :func:`strict_selection_rates` the native selection takes (all but ``accept``).
-_NATIVE_STRICT = frozenset((
-    "margin_ms", "margin_fraction", "photon_window", "false_alarm", "iterations", "min_fraction",
-    "min_seconds", "rate_khz", "tighten", "max_tighten",
-))
+_NATIVE_STRICT = frozenset(
+    (
+        "margin_ms",
+        "margin_fraction",
+        "photon_window",
+        "false_alarm",
+        "iterations",
+        "min_fraction",
+        "min_seconds",
+        "rate_khz",
+        "tighten",
+        "max_tighten",
+    )
+)
 
 
 def _is_tttr(tttr) -> bool:
@@ -224,27 +234,45 @@ def write_run_background(
     names = [d for d, v in rates.items() if v is not None and np.isfinite(float(v))]
 
     def each(value, det, default):
-        return value.get(det, default) if isinstance(value, Mapping) else (default if value is None else value)
+        return (
+            value.get(det, default)
+            if isinstance(value, Mapping)
+            else (default if value is None else value)
+        )
 
     columns = {
-            "Detector": np.array(names, dtype=object),
-            "Rate": np.array([float(rates[d]) for d in names], dtype=float),
-            "Source": np.array([str(each(sources, d, "")) for d in names], dtype=object),
-            "Seconds": np.array([float(each(seconds, d, np.nan)) for d in names], dtype=float),
-        }
+        "Detector": np.array(names, dtype=object),
+        "Rate": np.array([float(rates[d]) for d in names], dtype=float),
+        "Source": np.array([str(each(sources, d, "")) for d in names], dtype=object),
+        "Seconds": np.array([float(each(seconds, d, np.nan)) for d in names], dtype=float),
+    }
     if details:
-        for column, key in (("Rate VV", "rate_vv_khz"), ("Rate VH", "rate_vh_khz"),
-                            ("Fit window rate", "fit_window_rate_khz")):
-            columns[column] = np.array([
-                float((details.get(d) or {}).get(key) if (details.get(d) or {}).get(key) is not None else np.nan)
-                for d in names
-            ], dtype=float)
+        for column, key in (
+            ("Rate VV", "rate_vv_khz"),
+            ("Rate VH", "rate_vh_khz"),
+            ("Fit window rate", "fit_window_rate_khz"),
+        ):
+            columns[column] = np.array(
+                [
+                    float(
+                        (details.get(d) or {}).get(key)
+                        if (details.get(d) or {}).get(key) is not None
+                        else np.nan
+                    )
+                    for d in names
+                ],
+                dtype=float,
+            )
         for index, column in enumerate(("Gate start (bin)", "Gate stop (bin)")):
-            columns[column] = np.array([
-                float((details.get(d) or {}).get("gate_bins")[index])
-                if (details.get(d) or {}).get("gate_bins") is not None else np.nan
-                for d in names
-            ], dtype=float)
+            columns[column] = np.array(
+                [
+                    float((details.get(d) or {}).get("gate_bins")[index])
+                    if (details.get(d) or {}).get("gate_bins") is not None
+                    else np.nan
+                    for d in names
+                ],
+                dtype=float,
+            )
     table = store_from_arrays(columns)
     name = artifact_name(run, RUN_BACKGROUND)
     for obj in list(measurement._f.objects()):
@@ -260,9 +288,18 @@ def write_run_background(
         row_grain="channel",
         parameters=dict(parameters or {}),
         derived_from=parent_uid or measurement.instrument_uids or measurement.instrument_uid,
-        units=units_for(table, {"Rate": "kilohertz", "Rate VV": "kilohertz", "Rate VH": "kilohertz",
-                                "Fit window rate": "kilohertz", "Seconds": "seconds",
-                                "Gate start (bin)": "dimensionless", "Gate stop (bin)": "dimensionless"}),
+        units=units_for(
+            table,
+            {
+                "Rate": "kilohertz",
+                "Rate VV": "kilohertz",
+                "Rate VH": "kilohertz",
+                "Fit window rate": "kilohertz",
+                "Seconds": "seconds",
+                "Gate start (bin)": "dimensionless",
+                "Gate stop (bin)": "dimensionless",
+            },
+        ),
     )
 
 
@@ -296,7 +333,11 @@ def read_run_background(container: str | Path, run: str) -> dict[str, dict[str, 
 
 
 def write_strict_background(
-    measurement, tttr: Any, detectors: Mapping[str, Mapping[str, Any]], *, run: str = "",
+    measurement,
+    tttr: Any,
+    detectors: Mapping[str, Mapping[str, Any]],
+    *,
+    run: str = "",
     parameters: Mapping[str, Any] | None = None,
 ) -> dict[str, float]:
     """The strict-selection rates of *run*'s bursts (the newest search when empty), written as
@@ -318,11 +359,18 @@ def write_strict_background(
     if not rates:
         return {}
     write_run_background(
-        measurement, run, rates, "strict selection", seconds=info["seconds"],
+        measurement,
+        run,
+        rates,
+        "strict selection",
+        seconds=info["seconds"],
         # The detectors (channels and gates) the rates were measured with, so the
         # estimate can be checked -- and a container's setup read back from it
         # (``alex_suite``'s ``container_setup``) -- without the setup that made it.
-        parameters={"detectors": {str(k): dict(v) for k, v in detectors.items()},
-                    **dict(parameters or {}), "warning": info["warning"]},
+        parameters={
+            "detectors": {str(k): dict(v) for k, v in detectors.items()},
+            **dict(parameters or {}),
+            "warning": info["warning"],
+        },
     )
     return rates

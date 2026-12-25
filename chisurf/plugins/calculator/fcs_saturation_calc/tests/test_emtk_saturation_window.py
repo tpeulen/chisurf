@@ -272,7 +272,9 @@ def assert_series_by_construction(model):
     gauss = 1.0 / (1.0 + tau / tau_d) / np.sqrt(1.0 + tau / (k * k * tau_d))  # the 3-D Gaussian
     gauss = gauss / gauss[0] if model.normalize_fcs else gauss / n
     np.testing.assert_allclose(curves["Unperturbed Gaussian"], gauss, rtol=1e-9)
-    profile = {s["name"]: (np.asarray(s["x"]), np.asarray(s["y"])) for s in model.volume_profile_series}
+    profile = {
+        s["name"]: (np.asarray(s["x"]), np.asarray(s["y"])) for s in model.volume_profile_series
+    }
     r, k_exc = profile["Excitation k_exc(r) / peak"]
     gaussian_beam = np.exp(-2.0 * r**2 / w_r**2) if float(model.power_mW) > 0.0 else 0.0 * r
     np.testing.assert_allclose(k_exc, gaussian_beam, atol=1e-12)  # no light: no excitation
@@ -361,14 +363,18 @@ def test_the_tables_show_the_schemes_rates_and_brightness(app, state):
                 else:
                     assert shown == pytest.approx(rates.get(f"{prefix}{i + 1}_{j + 1}", 0.0))
     q = panel.brightness_rows()
-    assert [r["value"] for r in q] == pytest.approx([float(p.value) for p in sat.brightness._brightness])
+    assert [r["value"] for r in q] == pytest.approx(
+        [float(p.value) for p in sat.brightness._brightness]
+    )
     assert [r["name"] for r in q] == [f"Q({s})" for s in labels]
     optics = {r["name"]: r for r in panel.optics_rows()}
     assert optics["P"]["value"] == pytest.approx(app.model.power_mW)
     assert optics["λ_exc"]["value"] == pytest.approx(app.model.wavelength_nm)
     for row in optics.values():
         if row["_output"]:
-            assert row["fixed"] is None and row["lo"] is None and row["bounds"] is None  # outputs: no bounds
+            assert (
+                row["fixed"] is None and row["lo"] is None and row["bounds"] is None
+            )  # outputs: no bounds
 
 
 def test_every_preset_is_a_shipped_scheme_file_and_its_series_equal_the_core(app):

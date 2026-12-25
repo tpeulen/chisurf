@@ -16,7 +16,9 @@ def _weighted_reference(times, mask_a, mask_b, n_bins, n_casc):
 
     correlator = tttrlib.Correlator(n_bins=n_bins, n_casc=n_casc, make_fine=False)
     correlator.set_macrotimes(times, times)
-    correlator.set_weights(np.asarray(mask_a, dtype=np.float64), np.asarray(mask_b, dtype=np.float64))
+    correlator.set_weights(
+        np.asarray(mask_a, dtype=np.float64), np.asarray(mask_b, dtype=np.float64)
+    )
     return np.asarray(correlator.x_axis), np.asarray(correlator.correlation, dtype=float)
 
 
@@ -78,4 +80,6 @@ def test_single_burst_coarse_equals_weighted():
         times, (routing == 0) & in_gate, (routing == 1) & in_gate, 8, 22
     )
     np.testing.assert_array_equal(g, ref_g)
-    np.testing.assert_array_equal(tau, np.asarray(ref_lags * tttr.header.macro_time_resolution * 1000.0, dtype=float))
+    np.testing.assert_array_equal(
+        tau, np.asarray(ref_lags * tttr.header.macro_time_resolution * 1000.0, dtype=float)
+    )

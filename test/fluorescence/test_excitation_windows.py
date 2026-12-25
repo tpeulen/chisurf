@@ -23,8 +23,16 @@ from chisurf.core.fluorescence.excitation import (
 
 
 def pie_histograms(
-    n=3125, res=32e-12, pulses=((2e-9, "d"), (52e-9, "a")), tau=4e-9, irf=0.12e-9,
-    counts=200_000, bg=0.02, donor_only=False, afterpulse=0.0, seed=0,
+    n=3125,
+    res=32e-12,
+    pulses=((2e-9, "d"), (52e-9, "a")),
+    tau=4e-9,
+    irf=0.12e-9,
+    counts=200_000,
+    bg=0.02,
+    donor_only=False,
+    afterpulse=0.0,
+    seed=0,
 ):
     """``{"green", "red"}`` micro-time histograms of a two-colour PIE measurement.
 
@@ -152,8 +160,9 @@ def test_screenshot_case_windows_for_4096_channels_are_flagged():
     h = pie_histograms(n=1024, res=res, pulses=((3e-9, "d"), (51e-9, "a")))
     r = detect_pie_windows(h, res)
     assert r.kind == "pie"
-    c = check_windows({"prompt": [0, 2000], "delayed": [2000, 4000]}, r,
-                      histogram=h["green"] + h["red"])
+    c = check_windows(
+        {"prompt": [0, 2000], "delayed": [2000, 4000]}, r, histogram=h["green"] + h["red"]
+    )
     assert c.mismatch and c.status == "error"
     codes = {i.code for i in c.issues}
     assert {"outside_range", "window_mixes_pulses"} <= codes
@@ -287,8 +296,10 @@ def test_detector_gates_are_converted_and_checked():
     good = rescale_micro_time_ranges(r.windows, 32e-12, 50e-12)
     setup = {
         "windows": good,
-        "detectors": {"green": {"chs": [0], "micro_time_ranges": [[0, 4095]]},
-                      "red": {"chs": [1], "micro_time_ranges": [[1100, 2000]]}},  # holds neither pulse
+        "detectors": {
+            "green": {"chs": [0], "micro_time_ranges": [[0, 4095]]},
+            "red": {"chs": [1], "micro_time_ranges": [[1100, 2000]]},
+        },  # holds neither pulse
         "tttr_reading": {"micro_time_resolution": 50.0},
     }
     c = check_setup(setup, detection=r, histograms=h)
@@ -296,7 +307,9 @@ def test_detector_gates_are_converted_and_checked():
     assert "gate_misses_pulse" in codes and c.mismatch
     assert c.gates["red"] == [[1719, 3125]] and c.gates["green"] == [[0, 6398]]
     assert c.proposal_gates["red"] == [[0, 3125]]
-    assert c.proposal_gates["green"] == [[0, 3125]]  # a gate that works is kept, clipped to the data
+    assert c.proposal_gates["green"] == [
+        [0, 3125]
+    ]  # a gate that works is kept, clipped to the data
     fixed = apply_check(setup, c)
     assert fixed["detectors"]["red"]["micro_time_ranges"] == [[0, 3125]]
     assert fixed["tttr_reading"]["micro_time_resolution"] == pytest.approx(32.0)
@@ -363,7 +376,9 @@ def test_detector_delays_are_not_pulses_and_a_slow_rise_on_fine_channels_is_foun
     n = 500
     green = _decay(n, 35, 4, 60, 40000, 2000, rng)
     red = _decay(n, 12, 4, 60, 20000, 1800, rng) + _decay(n, 275, 10, 60, 5000, 0, rng)
-    found = detect_pie_windows({"G1": green, "G2": green, "R1": red, "R2": red}, 80e-12, n_channels=n)
+    found = detect_pie_windows(
+        {"G1": green, "G2": green, "R1": red, "R2": red}, 80e-12, n_channels=n
+    )
     assert found.kind == "pie"
     prompt, delayed = found.windows["prompt"], found.windows["delayed"]
     assert prompt[0] <= 12 and 260 <= prompt[1] <= 285  # the green rise at 35 is inside prompt

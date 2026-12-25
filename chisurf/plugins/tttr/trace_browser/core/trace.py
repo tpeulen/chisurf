@@ -168,7 +168,9 @@ def load_trace(
                     tttr_obj = None
             from chisurf.core.fluorescence.excitation import setup_in_data
 
-            applied = setup_in_data(setup_settings, tttr_obj) if tttr_obj is not None else setup_settings
+            applied = (
+                setup_in_data(setup_settings, tttr_obj) if tttr_obj is not None else setup_settings
+            )
             time_axis, counts, labels = bin_trace(
                 tttr_obj if tttr_obj is not None else file_path,
                 time_window_s,
@@ -190,8 +192,11 @@ def load_trace(
             labels,
         )
     # the gates held against the file's excitation pulses (remembered per file and gates)
-    line = (windows_message(remembered_gate_check(file_path, setup_settings, tttr_obj, routine))
-            if gated else None)
+    line = (
+        windows_message(remembered_gate_check(file_path, setup_settings, tttr_obj, routine))
+        if gated
+        else None
+    )
     result = TraceLoadResult(
         path=str(file_path),
         time_axis=np.asarray(time_axis).tolist(),

@@ -96,9 +96,11 @@ class BurstwiseImportViewModel:
 
         stem_count = len(inv.get("tables", {}))
         missing = self.missing_sources()
-        self.status_text = (f"Scanned: {stem_count} measurement stem(s) found"
-                            + (f"; no measurement file for {', '.join(missing)}." if missing else
-                               ", every measurement file found."))
+        self.status_text = f"Scanned: {stem_count} measurement stem(s) found" + (
+            f"; no measurement file for {', '.join(missing)}."
+            if missing
+            else ", every measurement file found."
+        )
         self.messages.append(f"Scanned {self.folder}: {stem_count} stem(s).")
         self.notify("scan")
         return inv
@@ -109,23 +111,29 @@ class BurstwiseImportViewModel:
             return create_mti_resolver(self.old_prefix, self.new_prefix)
         if self.resolver_mode == "beside":
             return create_beside_resolver(self.folder)
-        return create_auto_resolver(self.folder, self.old_prefix, self.new_prefix,
-                                    search_dirs=self.search_dirs)
+        return create_auto_resolver(
+            self.folder, self.old_prefix, self.new_prefix, search_dirs=self.search_dirs
+        )
 
     def sources(self) -> dict[str, Path | None]:
         """Each burst-table stem of the scanned folder and the measurement file it resolves to."""
         resolve = self.build_resolver()
-        return {stem: resolve(stem, self.mti_entries)
-                for stem, roles in sorted(((self.inventory or {}).get("tables") or {}).items())
-                if "bursts" in roles}
+        return {
+            stem: resolve(stem, self.mti_entries)
+            for stem, roles in sorted(((self.inventory or {}).get("tables") or {}).items())
+            if "bursts" in roles
+        }
 
     def locate_folder(self, folder: str | Path) -> list[str]:
         """Search *folder* (first, from now on) for the measurement files; the stems still missing."""
         folder = str(Path(folder).expanduser())
         self.search_dirs = [folder] + [d for d in self.search_dirs if d != folder]
         missing = self.missing_sources()
-        self.status_text = (f"No measurement file for {', '.join(missing)} in {folder}." if missing
-                            else f"Every measurement file found (searched {folder}).")
+        self.status_text = (
+            f"No measurement file for {', '.join(missing)} in {folder}."
+            if missing
+            else f"Every measurement file found (searched {folder})."
+        )
         self.messages.append(self.status_text)
         self.notify("locate")
         return missing

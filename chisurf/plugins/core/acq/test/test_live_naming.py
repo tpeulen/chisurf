@@ -25,20 +25,24 @@ MORNING = datetime.datetime(2026, 10, 30, 9, 30, 15)
 
 # -- Windows-safe components ---------------------------------------------------
 
-@pytest.mark.parametrize("raw, expected", [
-    ("buffer_APO_0d_60b", "buffer_APO_0d_60b"),
-    ("a<b>c:d\"e/f\\g|h|i?j*k", "a_b_c_d_e_f_g_h_i_j_k"),
-    ("Green dye", "Green dye"),                    # spaces are legal on Windows and observed
-    ("trailing dot.", "trailing dot"),             # Windows silently drops it
-    ("trailing space ", "trailing space"),
-    (".hidden", "hidden"),
-    ("0p125\u00b5M", "0p125uM"),                   # the µ actually found in MT200 file names
-    ("caf\u00e9 cr\u00e8me", "cafe creme"),        # accents fold
-    ("control\x01char", "control_char"),
-    ("tab\tand\nnewline", "tab and newline"),
-    ("", "measurement"),                           # never empty
-    ("???", "___"),
-])
+
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        ("buffer_APO_0d_60b", "buffer_APO_0d_60b"),
+        ('a<b>c:d"e/f\\g|h|i?j*k', "a_b_c_d_e_f_g_h_i_j_k"),
+        ("Green dye", "Green dye"),  # spaces are legal on Windows and observed
+        ("trailing dot.", "trailing dot"),  # Windows silently drops it
+        ("trailing space ", "trailing space"),
+        (".hidden", "hidden"),
+        ("0p125\u00b5M", "0p125uM"),  # the µ actually found in MT200 file names
+        ("caf\u00e9 cr\u00e8me", "cafe creme"),  # accents fold
+        ("control\x01char", "control_char"),
+        ("tab\tand\nnewline", "tab and newline"),
+        ("", "measurement"),  # never empty
+        ("???", "___"),
+    ],
+)
 def test_sanitize_component_known_transformations(raw, expected):
     assert sanitize_component(raw) == expected
 
@@ -46,8 +50,9 @@ def test_sanitize_component_known_transformations(raw, expected):
 @pytest.mark.parametrize("reserved", ["CON", "con", "Nul", "COM1", "lpt4", "aux", "nul.txt"])
 def test_sanitize_component_avoids_windows_device_names(reserved):
     assert sanitize_component(reserved) != reserved
-    assert not re.match(r"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$",
-                        sanitize_component(reserved), re.IGNORECASE)
+    assert not re.match(
+        r"^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\..*)?$", sanitize_component(reserved), re.IGNORECASE
+    )
 
 
 def test_sanitize_component_caps_length_and_never_ends_on_a_dot():
@@ -64,9 +69,10 @@ def test_sanitize_component_keeps_ascii_fold_off_when_asked():
 
 # -- the observed MT200 conventions --------------------------------------------
 
+
 def test_initials_follow_the_session_directory_scheme():
     assert initials("Thomas Peulen") == "TP"
-    assert initials("dm") == "DM"                  # the DM_/TP_/PH_ prefixes on C:\Measurements
+    assert initials("dm") == "DM"  # the DM_/TP_/PH_ prefixes on C:\Measurements
     assert initials("M. Random") == "MR"
     assert initials("") == "OP"
 
@@ -88,6 +94,7 @@ def test_session_dir_name_sanitizes_the_description():
 
 # -- collision-free names ------------------------------------------------------
 
+
 def test_next_available_returns_a_free_stem_unchanged():
     assert next_available("CF532", []) == "CF532"
 
@@ -107,11 +114,14 @@ def test_next_available_compares_case_insensitively():
     assert next_available("Test", ["test", "Test_1"]) == "Test_2"
 
 
-@pytest.mark.parametrize("sep, expected", [
-    ("_", "H2O_181_2"),
-    ("", "H2O_1812"),
-    ("r", "H2O_181r2"),
-])
+@pytest.mark.parametrize(
+    "sep, expected",
+    [
+        ("_", "H2O_181_2"),
+        ("", "H2O_1812"),
+        ("r", "H2O_181r2"),
+    ],
+)
 def test_next_available_separator_styles(sep, expected):
     assert next_available("H2O_181", ["H2O_181", f"H2O_181{sep}1"], sep=sep) == expected
 
@@ -126,6 +136,7 @@ def test_measurement_stem_styles():
 
 # -- reservations --------------------------------------------------------------
 
+
 def test_slot_create_reserves_a_family_with_the_sidecar(tmp_path):
     slot = MeasurementSlot.create(tmp_path, "buffer_APO_0d_60b")
     assert slot.stem == "buffer_APO_0d_60b"
@@ -139,7 +150,7 @@ def test_slot_create_never_reuses_a_taken_name(tmp_path):
     first = MeasurementSlot.create(tmp_path, "CF532")
     second = MeasurementSlot.create(tmp_path, "CF532")
     assert first.stem != second.stem
-    assert second.stem == "CF532_1"                # the observed _1 suffixing
+    assert second.stem == "CF532_1"  # the observed _1 suffixing
 
 
 def test_slot_create_resolves_same_second_datetime_collisions(tmp_path):
@@ -147,9 +158,11 @@ def test_slot_create_resolves_same_second_datetime_collisions(tmp_path):
     first = MeasurementSlot.create(tmp_path, "CF532", when=when, style="datetime")
     second = MeasurementSlot.create(tmp_path, "CF532", when=when, style="datetime")
     assert first.stem == "CF532_144610"
-    assert second.stem == "CF532_144610_1"         # same second must not collide
-    assert MeasurementSlot.create(tmp_path, "CF532", when=when, style="datetime").stem \
+    assert second.stem == "CF532_144610_1"  # same second must not collide
+    assert (
+        MeasurementSlot.create(tmp_path, "CF532", when=when, style="datetime").stem
         == "CF532_144610_2"
+    )
 
 
 def test_slot_create_is_case_insensitive_against_existing_files(tmp_path):
@@ -179,7 +192,7 @@ def test_slot_abandon_never_touches_a_measurement_with_data(tmp_path):
     assert slot.abandon() is False
     assert slot.meta_path.exists() and slot.ptu_path.exists()
     slot.write_meta({"operator": "TP"})
-    assert slot.abandon() is False                 # real metadata is data too
+    assert slot.abandon() is False  # real metadata is data too
 
 
 def test_unique_session_dir_resolves_collisions(tmp_path):
@@ -192,7 +205,7 @@ def test_unique_session_dir_resolves_collisions(tmp_path):
 def test_unique_session_dir_refuses_a_missing_root(tmp_path):
     with pytest.raises(NotADirectoryError):
         unique_session_dir(tmp_path / "Z_missing", "TP_20261030")
-    assert not (tmp_path / "Z_missing").exists()   # the root is never auto-created
+    assert not (tmp_path / "Z_missing").exists()  # the root is never auto-created
 
 
 def test_reservation_suffix_constant_is_the_sidecar(tmp_path):

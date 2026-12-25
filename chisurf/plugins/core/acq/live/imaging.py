@@ -447,7 +447,7 @@ class ImageRecordSession(RecordSession):
     def register(self):
         """The recording into the workspace as an *Imaging* photons dataset, its verdict and scan
         kept with it."""
-        self._dataset_done.wait()   # built in the background at stop
+        self._dataset_done.wait()  # built in the background at stop
         if self._dataset is not None:
             meta = getattr(self._dataset, "meta_data", None)
             if isinstance(meta, dict):

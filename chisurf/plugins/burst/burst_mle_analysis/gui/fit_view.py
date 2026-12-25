@@ -49,8 +49,6 @@ def burst_lifetimes(rows: list[dict] | None) -> dict[str, np.ndarray]:
     }
 
 
-
-
 def rejected_fits(rows: list[dict] | None) -> dict[str, dict[int, int]]:
     """Per series, how many bursts' fits were rejected and why: ``{series: {reason: count}}``
     (the reasons of ``_mp_worker.REJECT_REASONS``; series named as :func:`burst_lifetimes`)."""
@@ -64,7 +62,11 @@ def rejected_fits(rows: list[dict] | None) -> dict[str, dict[int, int]]:
                 reason = int(value)
             except (TypeError, ValueError):
                 continue
-            key = match["colour"] if match["state"] is None else f"S{match['state']} {match['colour']}"
+            key = (
+                match["colour"]
+                if match["state"] is None
+                else f"S{match['state']} {match['colour']}"
+            )
             counts = out.setdefault(key, {})
             if reason:
                 counts[reason] = counts.get(reason, 0) + 1

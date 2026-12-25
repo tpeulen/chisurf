@@ -100,7 +100,9 @@ def compute_bva_handler(
         )
 
         detectors = _preflight_detectors(bva_settings, workflow_context)
-        warnings = window_warnings(tttrs, gates_record(detectors, bva_settings.micro_time_resolution_ps), detectors)
+        warnings = window_warnings(
+            tttrs, gates_record(detectors, bva_settings.micro_time_resolution_ps), detectors
+        )
 
         output_paths: dict[str, str] = {}
         if write_output:
@@ -174,7 +176,9 @@ def _settings_from_workflow(
     from chisurf.core.fluorescence.burst.streams import fret_pair_from_workflow
 
     pair = fret_pair_from_workflow(workflow_context)
-    return BvaSettings(**pair["settings"], micro_time_resolution_ps=pair["micro_time_resolution_ps"])
+    return BvaSettings(
+        **pair["settings"], micro_time_resolution_ps=pair["micro_time_resolution_ps"]
+    )
 
 
 def _preflight_detectors(cfg: BvaSettings, workflow_context: dict[str, Any] | None) -> dict:

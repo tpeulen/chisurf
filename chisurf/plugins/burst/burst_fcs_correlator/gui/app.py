@@ -90,8 +90,12 @@ class BurstFcsApp(TourTarget, ImApp):
                     "v",
                     0.5,
                     Region("correlation"),
-                    Split("h", 0.6, Region("curves"),
-                          Split("v", 0.5, Region("diffusion_times"), Region("distribution"))),
+                    Split(
+                        "h",
+                        0.6,
+                        Region("curves"),
+                        Split("v", 0.5, Region("diffusion_times"), Region("distribution")),
+                    ),
                 ),
             ),
             name="burst_fcs",
@@ -114,8 +118,11 @@ class BurstFcsApp(TourTarget, ImApp):
             closable=False,
         )
         self.docks.add_window(
-            "diffusion_times", "Diffusion times", self.draw_diffusion_times,
-            dock="diffusion_times", closable=False,
+            "diffusion_times",
+            "Diffusion times",
+            self.draw_diffusion_times,
+            dock="diffusion_times",
+            closable=False,
         )
         self.docks.add_window(
             "distribution",
@@ -269,13 +276,17 @@ class BurstFcsApp(TourTarget, ImApp):
             rows = self.panel.curve_rows()
         else:
             rows = [binding.record(index) for index in binding.control.order()]
-        values = np.asarray([row.get("td", np.nan) for row in rows if isinstance(row, dict)], dtype=float)
+        values = np.asarray(
+            [row.get("td", np.nan) for row in rows if isinstance(row, dict)], dtype=float
+        )
         return values[np.isfinite(values) & (values > 0)]
 
     def draw_diffusion_times(self, box):
         values = self.visible_diffusion_times()
         self.item_rects["diffusion_histogram"] = self._plot_box()
-        if implot.begin_plot("##diffusion_histogram", im.get_content_region_avail(), implot.FLAGS_NO_LEGEND):
+        if implot.begin_plot(
+            "##diffusion_histogram", im.get_content_region_avail(), implot.FLAGS_NO_LEGEND
+        ):
             implot.setup_axes("Diffusion time tau_D (ms)", "Curves")
             implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
             if values.size:
@@ -289,9 +300,11 @@ class BurstFcsApp(TourTarget, ImApp):
                 implot.plot_line("##times", x, y)
             else:
                 implot.setup_axes_limits(1e-6, 30.0, 0.0, 1.0, implot.COND_ALWAYS)
-                implot.plot_text("No fitted diffusion times", 1e-3, .5)
+                implot.plot_text("No fitted diffusion times", 1e-3, 0.5)
             implot.end_plot()
-            im.set_item_tooltip(tr("Histogram of fitted diffusion times in the filtered curve list."))
+            im.set_item_tooltip(
+                tr("Histogram of fitted diffusion times in the filtered curve list.")
+            )
 
     # -- the plots ---------------------------------------------------------------------------------------------- #
     def _frame(self, key, x, y):
@@ -463,8 +476,12 @@ def receive_bursts(app, payload: dict) -> None:
         app.setup.load_definition(setup)
     selected = payload.get("ranges")
     if selected is not None:
-        ranges = {str(Path(container_of(read_address(str(k)))).resolve()):
-                  [(int(a), int(b)) for a, b in value] for k, value in selected.items()}
+        ranges = {
+            str(Path(container_of(read_address(str(k)))).resolve()): [
+                (int(a), int(b)) for a, b in value
+            ]
+            for k, value in selected.items()
+        }
         by_file = {}
         for path in files:
             container = str(Path(container_of(path)).resolve())
@@ -480,9 +497,11 @@ def receive_bursts(app, payload: dict) -> None:
             app.controller.enabled_pairs = set()
             app.controller.pairs_text = "[]"
     app.controller.add_files(files)
-    app.controller.status = (f"{len(app.controller.files)} input(s) listed."
-                             if setup or selected is None else
-                             "No recorded detector setup; choose channel pairs before running FCS.")
+    app.controller.status = (
+        f"{len(app.controller.files)} input(s) listed."
+        if setup or selected is None
+        else "No recorded detector setup; choose channel pairs before running FCS."
+    )
 
 
 def receive_settings(app, payload: dict) -> None:
@@ -510,6 +529,12 @@ def receive_burst_ids(app, payload: dict) -> None:
     from chisurf.plugins.burst.burst_ids_input import selection_payload
 
     given = selection_payload(payload["ids"])
-    receive_bursts(app, {"files": given["runs"], "ranges": given["ranges"],
-                         "selection": given["selection"],
-                         "selection_artifact": given["selection_artifact"]})
+    receive_bursts(
+        app,
+        {
+            "files": given["runs"],
+            "ranges": given["ranges"],
+            "selection": given["selection"],
+            "selection_artifact": given["selection_artifact"],
+        },
+    )

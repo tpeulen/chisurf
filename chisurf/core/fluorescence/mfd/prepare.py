@@ -743,9 +743,14 @@ def _streams_from_manifest(
     settings = manifest.get("settings") or {}
     detectors = settings.get("detectors")
     if not detectors:
-        detectors = next(((source.get("settings") or {}).get("detectors")
-                          for source in manifest.get("sources") or []
-                          if (source.get("settings") or {}).get("detectors")), None)
+        detectors = next(
+            (
+                (source.get("settings") or {}).get("detectors")
+                for source in manifest.get("sources") or []
+                if (source.get("settings") or {}).get("detectors")
+            ),
+            None,
+        )
     if not isinstance(detectors, Mapping) or not detectors:
         return None
     return _streams_from_detectors(detectors, names)
@@ -788,6 +793,7 @@ def window_columns(frame) -> list[tuple[int, int]]:
         Half-open ``(start, stop)`` windows, de-duplicated.
     """
     from chisurf.core.fluorescence.detector_names import RANGE as pattern  # | lo:hi
+
     out: list[tuple[int, int]] = []
     for column in column_names(frame):
         match = pattern.search(str(column))
@@ -1025,8 +1031,9 @@ def _detector_masks(
     for s, stream in enumerate(streams):
         if not stream.channels:
             continue
-        out[s] = np.isin(channels, np.asarray(stream.channels, dtype=channels.dtype)) & micro_time_mask(
-            micro_times, stream.micro_time_ranges, inclusive=True)
+        out[s] = np.isin(
+            channels, np.asarray(stream.channels, dtype=channels.dtype)
+        ) & micro_time_mask(micro_times, stream.micro_time_ranges, inclusive=True)
     return out
 
 
@@ -1064,8 +1071,10 @@ def _mean_micro_time_from_photons(
     streams_by_file = {}
     for key, tttr in tttrs.items():
         width = (window_records or {}).get(key, {}).get("micro_time_resolution_ps")
-        streams_by_file[key] = [StreamDef(s.name, s.channels, ranges_in_data(
-            s.micro_time_ranges, width, tttr)) for s in streams]
+        streams_by_file[key] = [
+            StreamDef(s.name, s.channels, ranges_in_data(s.micro_time_ranges, width, tttr))
+            for s in streams
+        ]
         resolution = float(getattr(tttr.header, "micro_time_resolution", 0.0) or 0.0)
         cache[key] = (
             np.asarray(tttr.routing_channels),
@@ -1185,7 +1194,8 @@ def prepare_burst_folder(
         # A run records no detector definition beside it: it is inferred from the photons.
         resolved_streams = (
             _streams_from_detectors(container_settings.get("detectors") or {}, names)
-            if preopened is not None else _streams_from_manifest(analysis_dir, names)
+            if preopened is not None
+            else _streams_from_manifest(analysis_dir, names)
         )
         stream_origin = "manifest"
         if resolved_streams is None:
@@ -1282,7 +1292,8 @@ def prepare_burst_folder(
             for key in tttrs:
                 source = reading_settings_for(key, manifest)
                 records[key] = stored_micro_time_windows(
-                    container_settings or source.get("settings") or manifest.get("settings") or {})
+                    container_settings or source.get("settings") or manifest.get("settings") or {}
+                )
         photon_micro, recomputed = _mean_micro_time_from_photons(
             frame, resolved_streams, tttrs, convention, records
         )

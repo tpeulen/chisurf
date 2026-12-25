@@ -14,9 +14,7 @@ SOURCE = Path("test/data/atomic_coordinates/pdb_files/148l.pdb").resolve()
 
 def _configured_reader(require_native=True):
     """Construct the actual scientific row; native retirement is a separate gate."""
-    entry = packaged_experiment_config()[
-        "structure"
-    ]["readers"][0]
+    entry = packaged_experiment_config()["structure"]["readers"][0]
     if require_native:
         assert entry.get("controller_class") is None
     module, class_name = entry["reader_class"].rsplit(".", 1)

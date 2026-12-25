@@ -203,22 +203,39 @@ def test_the_strict_background_stores_the_setup_the_container_adopts(converted, 
     from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.core.formats.staging import open_tttr
 
-    setup = build_setup({"green": (100, 3800), "red": (4100, 7800)}, [demo.DONOR_CHANNEL],
-                        [demo.ACCEPTOR_CHANNEL], demo.PERIOD)
+    setup = build_setup(
+        {"green": (100, 3800), "red": (4100, 7800)},
+        [demo.DONOR_CHANNEL],
+        [demo.ACCEPTOR_CHANNEL],
+        demo.PERIOD,
+    )
     settings = AnalysisSettings()
     settings.burst_detection.min_photons = 20
-    analyze_request(analysis_request_from_payload({
-        "files": [str(converted)], "filetype": "PTO",
-        "windows": gates_record(setup["detectors"], None, setup["windows"]),
-        "detectors": setup["detectors"], "settings": settings,
-        "output_dir": None, "legacy_output": False,
-    }))
+    analyze_request(
+        analysis_request_from_payload(
+            {
+                "files": [str(converted)],
+                "filetype": "PTO",
+                "windows": gates_record(setup["detectors"], None, setup["windows"]),
+                "detectors": setup["detectors"],
+                "settings": settings,
+                "output_dir": None,
+                "legacy_output": False,
+            }
+        )
+    )
     # The demo has too few bursts for a strict selection; the rate is not what is tested here,
     # what the estimate records beside it is.
     from chisurf.plugins.core.formats.fluorescence import run_background
 
-    monkeypatch.setattr(run_background, "strict_selection_rates", lambda tttr, mask, detectors: (
-        {name: 0.5 for name in detectors}, {"seconds": 1.0, "warning": ""}))
+    monkeypatch.setattr(
+        run_background,
+        "strict_selection_rates",
+        lambda tttr, mask, detectors: (
+            {name: 0.5 for name in detectors},
+            {"seconds": 1.0, "warning": ""},
+        ),
+    )
     with Measurement.open(converted, writable=True) as measurement:
         rates = write_strict_background(measurement, open_tttr(str(converted)), setup["detectors"])
     assert rates, "the search wrote a burst run the estimate belongs to"

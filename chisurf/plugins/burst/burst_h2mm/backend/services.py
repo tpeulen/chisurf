@@ -140,8 +140,9 @@ def run_analysis(
     # macro ticks); on the raw clock the model fits the laser alternation as states
     fold_on = bool(getattr(settings, "fold_alternation", True))
     folds = alternation_folds(tttrs, stream_defs, settings.micro_time_resolution_ps, fold_on)
-    base_time_s = (_macro_resolution(tttrs) * fold_tick_scale(folds)
-                   * max(int(settings.time_scale), 1))
+    base_time_s = (
+        _macro_resolution(tttrs) * fold_tick_scale(folds) * max(int(settings.time_scale), 1)
+    )
     data, meta = bursts_from_dataframe(
         df,
         tttrs,
@@ -198,7 +199,8 @@ def run_analysis(
 
     result = _result_from_analysis(ana, settings)
     result.alternation_fold = fold_provenance(
-        next((f for f in folds.values() if f is not None), None), fold_on)
+        next((f for f in folds.values() if f is not None), None), fold_on
+    )
     if window_check:
         from chisurf.core.fluorescence.burst.streams import (
             gates_record,
@@ -207,8 +209,11 @@ def run_analysis(
         )
 
         detectors = stream_detectors(
-            {s.name: (s.channels, s.micro_time_ranges) for s in stream_defs})
-        result.warnings = window_warnings(tttrs, gates_record(detectors, settings.micro_time_resolution_ps), detectors)
+            {s.name: (s.channels, s.micro_time_ranges) for s in stream_defs}
+        )
+        result.warnings = window_warnings(
+            tttrs, gates_record(detectors, settings.micro_time_resolution_ps), detectors
+        )
     bundle = H2mmAnalysisBundle(analysis=ana, data=data, settings=settings)
     bundle.meta = meta
     bundle.burst_df = df
@@ -391,9 +396,7 @@ def write_result_tables(
             micro_time_ns=(micro_ns if micro_ns else None),
             burst_sources=burst_sources,
         )
-        result.output_paths["photons_csv"] = write_csv(
-            tables.photons, out_dir / "h2mm_photons.csv"
-        )
+        result.output_paths["photons_csv"] = write_csv(tables.photons, out_dir / "h2mm_photons.csv")
         result.output_paths["bursts_csv"] = write_csv(tables.bursts, out_dir / "h2mm_bursts.csv")
 
         # Per-dwell table (one row per Viterbi dwell) — the unit ndxplorer filters on

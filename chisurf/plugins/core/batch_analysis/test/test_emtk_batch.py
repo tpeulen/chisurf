@@ -218,9 +218,20 @@ def planted_rows(labels):
     rows = []
     for k, label in enumerate(labels):
         chi2r = 1.0 + 0.05 * k
-        for name, value, fixed in (("tau", 1.0 + 0.5 * k, "No"), ("amplitude", 0.5, "No"), ("offset", 0.0, "Yes")):
+        for name, value, fixed in (
+            ("tau", 1.0 + 0.5 * k, "No"),
+            ("amplitude", 0.5, "No"),
+            ("offset", 0.0, "Yes"),
+        ):
             rows.append(
-                {"Run": str(k + 1), "Filename": label, "Parameter": name, "Fixed": fixed, "Value": value, "Chi2r": chi2r}
+                {
+                    "Run": str(k + 1),
+                    "Filename": label,
+                    "Parameter": name,
+                    "Fixed": fixed,
+                    "Value": value,
+                    "Chi2r": chi2r,
+                }
             )
     return rows
 
@@ -299,7 +310,9 @@ def test_a_batch_writes_the_planted_rows_to_csv_zip_and_docx(tmp_path):
 def test_no_data_no_fit_and_a_missing_csv_are_lines_and_a_chooser():
     native = BatchModel(session=FakeSession())
     native.run()
-    assert native.message == "No data: Select datasets or add files first." and not native.message_ok
+    assert (
+        native.message == "No data: Select datasets or add files first." and not native.message_ok
+    )
     native2 = BatchModel(session=FakeSession(fits=()))
     native2.files = ["/x/a.sm"]
     native2.run()

@@ -24,9 +24,7 @@ def cli() -> None:
 @click.argument("vv_vh_file", type=click.Path(exists=True, dir_okay=False))
 @click.option("--region-min", type=float, required=True, help="Tail match region min channel.")
 @click.option("--region-max", type=float, required=True, help="Tail match region max channel.")
-@click.option(
-    "--shift", type=float, default=0.0, show_default=True, help="VH decay shift."
-)
+@click.option("--shift", type=float, default=0.0, show_default=True, help="VH decay shift.")
 @click.option("--use-bg", is_flag=True, help="Enable background subtraction.")
 @click.option("--bg-min", type=float, default=None, help="Background region min channel.")
 @click.option("--bg-max", type=float, default=None, help="Background region max channel.")

@@ -63,7 +63,7 @@ def test_matrix_capture_copies_mono_before_unlock():
     source = MatrixVisionSource(library=sdk)
     source.open()
     frame = source.read()
-    sdk.buffer[0] = b'\x00'
+    sdk.buffer[0] = b"\x00"
     assert frame.image.shape == (2, 2, 3)
     np.testing.assert_array_equal(frame.image[:, :, 0], [[1, 2], [3, 4]])
     source.close()

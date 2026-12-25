@@ -481,9 +481,7 @@ def check_number_field(
         assert getattr(model, attr) == as_type(typed) and ui.shown(str(typed))
         ui.type_into(key, "not a number")  # text that is no number leaves the value
         assert getattr(model, attr) == as_type(typed)
-        ui.type_into(
-            key, str(maximum * 10 + 1)
-        )  # above the range: clamped to the maximum
+        ui.type_into(key, str(maximum * 10 + 1))  # above the range: clamped to the maximum
         assert getattr(model, attr) == maximum
         ui.type_into(key, str(minimum - 5))  # below it: the minimum
         assert getattr(model, attr) == minimum

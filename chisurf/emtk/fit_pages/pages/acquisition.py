@@ -80,8 +80,10 @@ class _LivePage(Plot):
             # user's zoom stands -- live updates must not yank the view away.
             self._fit_axes = False
             implot.set_next_axes_to_fit()
-        lines = [native.Trace(f"##mean {i}", colour=(200, 200, 200), width=1.0, kind="hline")
-                 for i in range(len(self.mean_lines))]
+        lines = [
+            native.Trace(f"##mean {i}", colour=(200, 200, 200), width=1.0, kind="hline")
+            for i in range(len(self.mean_lines))
+        ]
         for line, (value, label) in zip(lines, self.mean_lines):
             line.label = label
             line.set_data([value], [value])

@@ -13,6 +13,7 @@ Objectives:
 - cpm: an FCS measurement. Cross-correlation of the two polarization channels of one band (no afterpulsing,
   no dead time), fitted for N with a 3D-diffusion model, gives CPM = rate / N.
 """
+
 from __future__ import annotations
 
 import time
@@ -64,6 +65,7 @@ def fcs_fit(macro_a, macro_b, macro_ns, duration_s, aspect=2.4):
     """cross-correlation of two detectors and a 3D diffusion fit: (N, tauD s, rate Hz, curve)"""
     import tttrlib
     from scipy.optimize import curve_fit
+
     c = tttrlib.Correlator()
     c.n_bins, c.n_casc = 8, 25
     c.set_macrotimes(macro_a.astype(np.uint64), macro_b.astype(np.uint64))
@@ -73,9 +75,12 @@ def fcs_fit(macro_a, macro_b, macro_ns, duration_s, aspect=2.4):
     m = (x > 1e-6) & (x < duration_s / 20) & np.isfinite(y)
 
     def g(t, N, td, off):
-        return off + 1 / N / (1 + t / td) / np.sqrt(1 + t / td / aspect ** 2)
+        return off + 1 / N / (1 + t / td) / np.sqrt(1 + t / td / aspect**2)
+
     try:
-        p, _ = curve_fit(g, x[m], y[m], p0=(1.0, 1e-4, 1.0), bounds=([1e-3, 1e-6, 0.5], [1e4, 1.0, 1.5]))
+        p, _ = curve_fit(
+            g, x[m], y[m], p0=(1.0, 1e-4, 1.0), bounds=([1e-3, 1e-6, 0.5], [1e4, 1.0, 1.5])
+        )
     except Exception:
         return np.nan, np.nan, np.nan, (x, y)
     rate = (len(macro_a) + len(macro_b)) / duration_s
@@ -85,6 +90,7 @@ def fcs_fit(macro_a, macro_b, macro_ns, duration_s, aspect=2.4):
 @dataclass
 class CpmObjective:
     """counts per molecule in one band (short or long) from the cross-correlation of its s and p detectors"""
+
     band: str = "short"
     dwell: float = 3.0
 
@@ -112,7 +118,9 @@ class ScanLog:
     note: str = ""
 
 
-def line_scan(axis, objective, photons, center, half_range, n=9, keep=0.9, log=None, lo=None, hi=None):
+def line_scan(
+    axis, objective, photons, center, half_range, n=9, keep=0.9, log=None, lo=None, hi=None
+):
     """scan [center - half_range, center + half_range] in the approach direction; returns (set point, best value,
     edge): edge is -1 / +1 when the best point is the first / last of the scan (the top lies further out), else 0"""
     a, b = center - half_range, center + half_range
@@ -141,7 +149,7 @@ def line_scan(axis, objective, photons, center, half_range, n=9, keep=0.9, log=N
         good = vals >= np.minimum(keep * best, best - 2 * sig[ib])
         w = np.clip(vals[good] - np.min(vals), 1e-12, None)
         set_pt = int(round(np.sum(pos[good] * w) / np.sum(w)))
-        clear = best - np.min(vals) > 3 * sig[ib]                 # a real slope, not noise
+        clear = best - np.min(vals) > 3 * sig[ib]  # a real slope, not noise
         if clear and pos[ib] == pos.max() and pos.max() < (hi if hi is not None else np.inf):
             edge = +1
         elif clear and pos[ib] == pos.min() and pos.min() > (lo if lo is not None else -np.inf):
@@ -150,16 +158,31 @@ def line_scan(axis, objective, photons, center, half_range, n=9, keep=0.9, log=N
     retries = 0
     if np.isfinite(best) and best > 0:
         order = np.argsort(pos)
-        _, retries = settle_check(axis, objective, photons, float(np.interp(set_pt, pos[order], vals[order])),
-                                  float(np.nanmedian(sig)))
+        _, retries = settle_check(
+            axis,
+            objective,
+            photons,
+            float(np.interp(set_pt, pos[order], vals[order])),
+            float(np.nanmedian(sig)),
+        )
     if log is not None:
-        log.append(ScanLog(axis.name, pos.tolist(), vals.tolist(), sig.tolist(), set_pt,
-                           ("edge " if edge else "") + (f"re-approaches {retries}" if retries else "")))
+        log.append(
+            ScanLog(
+                axis.name,
+                pos.tolist(),
+                vals.tolist(),
+                sig.tolist(),
+                set_pt,
+                ("edge " if edge else "") + (f"re-approaches {retries}" if retries else ""),
+            )
+        )
     return set_pt, best, edge
 
 
-MAX_LASH_HS = 250          # more play than this: a loose coupling, a worn gear or old grease (reported, compensated)
-STIFF_LASH_HS = 100        # more than this (fresh: ~40): work the grease in and slow the axis down first
+MAX_LASH_HS = (
+    250  # more play than this: a loose coupling, a worn gear or old grease (reported, compensated)
+)
+STIFF_LASH_HS = 100  # more than this (fresh: ~40): work the grease in and slow the axis down first
 
 
 def _top(pos, vals, sig, keep=0.9):
@@ -184,7 +207,7 @@ def bidir_scan(axis, objective, photons, center, half_range, n=9, log=None, keep
     pos = np.unique(np.round(np.linspace(a, b, n)).astype(int))
     if axis.approach < 0:
         pos = pos[::-1]
-    axis.move_to(int(pos[0]))                     # preloaded in the approach direction
+    axis.move_to(int(pos[0]))  # preloaded in the approach direction
     fv, fs = [], []
     for p in pos:
         axis.raw_move(int(p) - axis.position())
@@ -220,7 +243,14 @@ def bidir_scan(axis, objective, photons, center, half_range, n=9, log=None, keep
     # does the optic respond? Noise alone gives a peak-to-peak of about 4 sigma over 10..20 points: ask for 6
     thr = max(6 * sig, 0.05 * level)
     flat = (np.ptp(fv) < thr) and (np.ptp(bv) < thr)
-    out = {"best": level, "sigma": sig, "flat": bool(flat), "lash_hs": None, "edge": 0, "set_pt": int(center)}
+    out = {
+        "best": level,
+        "sigma": sig,
+        "flat": bool(flat),
+        "lash_hs": None,
+        "edge": 0,
+        "set_pt": int(center),
+    }
     if not flat and level > 0:
         pf, ibf = _top(pos, fv, fs, keep)
         pb, _ = _top(bpos, bv, bs, keep)
@@ -235,12 +265,29 @@ def bidir_scan(axis, objective, photons, center, half_range, n=9, log=None, keep
     axis.move_to(out["set_pt"])
     out["retries"] = 0
     if not flat and level > 0:
-        _, out["retries"] = settle_check(axis, objective, photons, float(np.interp(out["set_pt"], np.sort(pos),
-                                         fv[np.argsort(pos)])), sig)
+        _, out["retries"] = settle_check(
+            axis,
+            objective,
+            photons,
+            float(np.interp(out["set_pt"], np.sort(pos), fv[np.argsort(pos)])),
+            sig,
+        )
     if log is not None:
-        note = "flat both ways" if flat else f"lash {out['lash_hs']:.0f} hs, re-approaches {out['retries']}"
-        log.append(ScanLog(axis.name, pos.tolist() + bpos.tolist(), fv.tolist() + bv.tolist(),
-                           fs.tolist() + bs.tolist(), out["set_pt"], "bidir: " + note))
+        note = (
+            "flat both ways"
+            if flat
+            else f"lash {out['lash_hs']:.0f} hs, re-approaches {out['retries']}"
+        )
+        log.append(
+            ScanLog(
+                axis.name,
+                pos.tolist() + bpos.tolist(),
+                fv.tolist() + bv.tolist(),
+                fs.tolist() + bs.tolist(),
+                out["set_pt"],
+                "bidir: " + note,
+            )
+        )
     return out
 
 
@@ -287,7 +334,7 @@ def nudge(axis, objective, photons, expect, sigma, max_moves=24):
         if v1 > best_v:
             best_v, best_p = v1, axis.position()
         if v1 > v + noise:
-            flat = 0                                  # it follows: keep creeping
+            flat = 0  # it follows: keep creeping
         elif v1 < v - noise:
             # past the top: back off, come in to just before the best place, finer steps
             step = max(2, step // 2)
@@ -297,7 +344,7 @@ def nudge(axis, objective, photons, expect, sigma, max_moves=24):
             v1, s = objective(photons)
         else:
             flat += 1
-            if flat >= 2:                             # held: wind the screw further before it lets go
+            if flat >= 2:  # held: wind the screw further before it lets go
                 step = min(2 * step, int(axis.overshoot))
                 flat = 0
         v = v1
@@ -351,14 +398,17 @@ def spiral_search(g, axes, photons, objective, floor, log=None, step=None, rings
 @dataclass
 class Group:
     """axes of one mount aligned together on one objective"""
+
     name: str
     axes: list
     objective: object
-    range_hs: float                                  # first scan half-range (half-steps)
+    range_hs: float  # first scan half-range (half-steps)
     min_range_hs: float = 8.0
     n: int = 9
     passes: int = 4
-    problems: dict = field(default_factory=dict)  # axis -> what is wrong with it (filled by align_group)
+    problems: dict = field(
+        default_factory=dict
+    )  # axis -> what is wrong with it (filled by align_group)
 
 
 def align_group(g: Group, axes: dict, photons: Photons, log, follow=6):
@@ -389,7 +439,9 @@ def align_group(g: Group, axes: dict, photons: Photons, log, follow=6):
                         # flat both ways: a stuck optic, or a wide plateau (the tolerant mounts after the pinhole).
                         # Free it (out and back), then look 2.5x wider: a moving optic shows the plateau's edges
                         exercise(ax)
-                        res = bidir_scan(ax, g.objective, photons, ax.position(), 2.5 * r, g.n, log=log)
+                        res = bidir_scan(
+                            ax, g.objective, photons, ax.position(), 2.5 * r, g.n, log=log
+                        )
                     if res["flat"] or not res["edge"]:
                         break
                     t = min(max(ax.position() + res["edge"] * r, ax.lo), ax.hi)
@@ -414,12 +466,23 @@ def align_group(g: Group, axes: dict, photons: Photons, log, follow=6):
                     ax.lash_hs = res["lash_hs"]
                     ax.overshoot = int(max(ax.overshoot, 1.5 * res["lash_hs"] + 40))
                     if res["lash_hs"] > MAX_LASH_HS:
-                        g.problems[name] = (f"has {res['lash_hs']:.0f} half-steps of play (old grease, loose coupling "
-                                            "or worn gear): compensated")
+                        g.problems[name] = (
+                            f"has {res['lash_hs']:.0f} half-steps of play (old grease, loose coupling "
+                            "or worn gear): compensated"
+                        )
                 continue
             for _ in range(follow + 1):
-                _, _, edge = line_scan(ax, g.objective, photons, ax.position(), r, g.n, log=log,
-                                       lo=getattr(ax, "lo", None), hi=getattr(ax, "hi", None))
+                _, _, edge = line_scan(
+                    ax,
+                    g.objective,
+                    photons,
+                    ax.position(),
+                    r,
+                    g.n,
+                    log=log,
+                    lo=getattr(ax, "lo", None),
+                    hi=getattr(ax, "hi", None),
+                )
                 if not edge:
                     break
                 # re-centre one range further out (inside the soft limits) and scan again
@@ -438,7 +501,9 @@ def align_group(g: Group, axes: dict, photons: Photons, log, follow=6):
         for n, p in start.items():
             axes[n].move_to(p)
         if log is not None:
-            log.append(ScanLog(g.name, [], [v0, v], [s0, s], -1, "reverted: worse than at the start"))
+            log.append(
+                ScanLog(g.name, [], [v0, v], [s0, s], -1, "reverted: worse than at the start")
+            )
         return g.objective(photons)
     return v, s
 
@@ -469,9 +534,13 @@ def default_procedure(axes: dict, dwell=0.2, final_cpm=True, band="short"):
         if ax:
             groups.append(Group(name, ax, RateObjective(tuple(chans), dwell), rng))
     if final_cpm:
-        fin = [a for a in ("dichroic_a", "dichroic_b", "side_mirror_a", "side_mirror_b") if a in axes]
+        fin = [
+            a for a in ("dichroic_a", "dichroic_b", "side_mirror_a", "side_mirror_b") if a in axes
+        ]
         if fin:
-            groups.append(Group("final_cpm", fin, CpmObjective(band, 3.0), 30, min_range_hs=8, n=7, passes=1))
+            groups.append(
+                Group("final_cpm", fin, CpmObjective(band, 3.0), 30, min_range_hs=8, n=7, passes=1)
+            )
     return groups
 
 
@@ -492,7 +561,9 @@ def run(axes: dict, photons: Photons, groups=None, before_each=None):
         if before_each:
             before_each(g)
         v, s = align_group(g, axes, photons, res.log)
-        res.groups.append({"group": g.name, "value": v, "sigma": s, "objective": type(g.objective).__name__})
+        res.groups.append(
+            {"group": g.name, "value": v, "sigma": s, "objective": type(g.objective).__name__}
+        )
     res.seconds_measured = photons.seconds
     res.wall_s = time.monotonic() - t0
     return res

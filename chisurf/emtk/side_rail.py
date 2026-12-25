@@ -89,7 +89,13 @@ class SideRail:
         im.set_next_window_size(box[2:], im.Cond.ALWAYS)
         if im.begin(f"##{self.key} grip", flags=flags):
             changed, new_left, _ = im.splitter_behavior(
-                box, im.get_id(f"##{self.key}_grip"), im.Axis.X, left, total - left, FOLDED - 8.0, 300.0
+                box,
+                im.get_id(f"##{self.key}_grip"),
+                im.Axis.X,
+                left,
+                total - left,
+                FOLDED - 8.0,
+                300.0,
             )
             if changed:
                 self.width = float(new_left)
@@ -98,7 +104,9 @@ class SideRail:
             colour = im.get_style().color(
                 im.Col.SEPARATOR_ACTIVE
                 if held
-                else im.Col.SEPARATOR_HOVERED if hovered else im.Col.SEPARATOR
+                else im.Col.SEPARATOR_HOVERED
+                if hovered
+                else im.Col.SEPARATOR
             )
             bar = 3.0 if hovered or held else 1.0
             im.get_window_draw_list().add_rect_filled(
@@ -106,20 +114,26 @@ class SideRail:
             )
             if hovered:
                 im.set_tooltip(
-                    tr("Drag to resize the list; narrow, it folds to its icons. Double click: default width.")
+                    tr(
+                        "Drag to resize the list; narrow, it folds to its icons. Double click: default width."
+                    )
                 )
                 if im.is_mouse_double_clicked(0):
                     self.width = None
         im.end()
 
-    def item(self, label: str, selected: bool, key: str, icon: str | None = None, height: float = 28.0) -> bool:
+    def item(
+        self, label: str, selected: bool, key: str, icon: str | None = None, height: float = 28.0
+    ) -> bool:
         """One row of the rail: the icon and *label*, or folded the icon alone (*label* its tooltip).
 
         Returns whether it was clicked. The caller sets the tooltip of an unfolded row; a folded
         row names itself.
         """
         if not self.folded:
-            return im.selectable(label + "##" + key, selected, size=(self._left - 8.0, height), icon=icon)
+            return im.selectable(
+                label + "##" + key, selected, size=(self._left - 8.0, height), icon=icon
+            )
         clicked = im.selectable(
             "##" + key, selected, size=(self._left - 8.0, height), icon=icon or label.strip()[:2]
         )

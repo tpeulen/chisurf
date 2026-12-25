@@ -182,7 +182,9 @@ class TestChrome:
             # chrome no longer carries it.
             assert [lab.text for lab in renderer.frame_arguments()["labels"]] == ["ALA"]
             labelled = renderer._chrome_quads()
-            assert (0 if labelled is None else len(labelled)) == (0 if plain is None else len(plain))
+            assert (0 if labelled is None else len(labelled)) == (
+                0 if plain is None else len(plain)
+            )
         finally:
             renderer._labels = []
 

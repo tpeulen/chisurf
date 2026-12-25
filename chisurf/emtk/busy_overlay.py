@@ -111,8 +111,11 @@ def busy_state(app: Any, _depth: int = 0) -> BusyState | None:
                     return state
         return None
     fraction = next(
-        (f for f in (_fraction(o) for o in [*owners, getattr(app, "model", None)] if o is not None)
-         if f is not None),
+        (
+            f
+            for f in (_fraction(o) for o in [*owners, getattr(app, "model", None)] if o is not None)
+            if f is not None
+        ),
         None,
     )
     message = _message(app)
@@ -179,6 +182,7 @@ class BusyOverlay:
         """Blur *box* (canvas coordinates) and draw the card over it; *pointer* (canvas
         coordinates) lights the Stop button up while it is over it."""
         from emtk.painter import ALIGN_CENTER, ALIGN_LEFT, ALIGN_RIGHT, ALIGN_VCENTER
+
         if not self.visible or self.state is None:
             self.stop_rect = None
             return
@@ -198,12 +202,23 @@ class BusyOverlay:
         elapsed = max(0.0, now - (self.since or now))
         title = "Stopping…" if self.stopping else "Working…"
         painter.text(
-            cx + 14, cy + 10, cw - 28, 20, ALIGN_LEFT | ALIGN_VCENTER, f"{title}  {elapsed:.0f} s",
-            _TEXT, True,
+            cx + 14,
+            cy + 10,
+            cw - 28,
+            20,
+            ALIGN_LEFT | ALIGN_VCENTER,
+            f"{title}  {elapsed:.0f} s",
+            _TEXT,
+            True,
         )
         for row, line in enumerate(lines):
             painter.text(
-                cx + 14, cy + 34 + row * LINE_H, cw - 28, LINE_H, ALIGN_LEFT | ALIGN_VCENTER, line,
+                cx + 14,
+                cy + 34 + row * LINE_H,
+                cw - 28,
+                LINE_H,
+                ALIGN_LEFT | ALIGN_VCENTER,
+                line,
                 _MUTED,
             )
         cy, ch = cy + extra, ch - extra  # the bar and Stop sit under the text, as for one line
@@ -212,8 +227,13 @@ class BusyOverlay:
         if self.state.fraction is not None:
             painter.fill_rect(bx, by, bw * self.state.fraction, bh, _BAR_FG)
             painter.text(
-                bx, by + bh + 2, bw, 16, ALIGN_RIGHT | ALIGN_VCENTER,
-                f"{100 * self.state.fraction:.0f} %", _MUTED,
+                bx,
+                by + bh + 2,
+                bw,
+                16,
+                ALIGN_RIGHT | ALIGN_VCENTER,
+                f"{100 * self.state.fraction:.0f} %",
+                _MUTED,
             )
         else:  # unknown size: a segment sliding across
             seg = 0.25
@@ -228,7 +248,9 @@ class BusyOverlay:
             sx, sy = cx + cw - 14 - sw, cy + ch - 10 - sh
             px, py = pointer if pointer is not None else (-1.0, -1.0)
             hovered = sx <= px <= sx + sw and sy <= py <= sy + sh
-            painter.fill_rect(sx - 1, sy - 1, sw + 2, sh + 2, _STOP_BORDER if hovered else _CARD_BORDER)
+            painter.fill_rect(
+                sx - 1, sy - 1, sw + 2, sh + 2, _STOP_BORDER if hovered else _CARD_BORDER
+            )
             painter.fill_rect(sx, sy, sw, sh, _STOP_HOVER if hovered else _STOP)
             painter.text(sx, sy, sw, sh, ALIGN_CENTER, label, _TEXT, True)
             self.stop_rect = (sx, sy, sw, sh)

@@ -354,4 +354,3 @@ def workspace_setup_rows() -> list[dict]:
         return workspace_rows(parse({"kinds": ["setup"]}))
     except Exception:  # noqa: BLE001 - no workspace (a standalone window): nothing to pick
         return []
-

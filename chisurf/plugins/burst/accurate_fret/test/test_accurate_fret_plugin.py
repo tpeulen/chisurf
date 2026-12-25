@@ -50,10 +50,7 @@ def burst_table(tmp_path):
     """Write a burst table with ndX-style column names."""
     i_dd, i_da, i_aa, tau = _simulate()
     path = tmp_path / "bursts.csv"
-    header = (
-        "G|G Count Rate (KHz),R|G Count Rate (KHz),"
-        "S delayed R|R (kHz),Tau (G|G),Duration (ms)"
-    )
+    header = "G|G Count Rate (KHz),R|G Count Rate (KHz),S delayed R|R (kHz),Tau (G|G),Duration (ms)"
     data = np.column_stack([i_dd, i_da, i_aa, tau, np.full(i_dd.size, 1.0)])
     np.savetxt(path, data, delimiter=",", header=header, comments="", fmt="%.6g")
     return path

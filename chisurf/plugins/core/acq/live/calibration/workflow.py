@@ -196,20 +196,33 @@ class MeasuredResult:
 
     def to_dict(self) -> dict:
         return {
-            "quantity": self.quantity, "value": self.value, "unit": self.unit,
-            "step_id": self.step_id, "step_name": self.step_name, "source": self.source,
-            "measured_at": self.measured_at, "sample": self.sample, "file": self.file,
-            "note": self.note, "extra": dict(self.extra),
+            "quantity": self.quantity,
+            "value": self.value,
+            "unit": self.unit,
+            "step_id": self.step_id,
+            "step_name": self.step_name,
+            "source": self.source,
+            "measured_at": self.measured_at,
+            "sample": self.sample,
+            "file": self.file,
+            "note": self.note,
+            "extra": dict(self.extra),
         }
 
     @classmethod
     def from_dict(cls, doc: dict) -> MeasuredResult:
         return cls(
-            quantity=doc["quantity"], value=doc["value"], unit=doc.get("unit", ""),
-            step_id=doc.get("step_id", ""), step_name=doc.get("step_name", ""),
-            source=doc.get("source", ""), measured_at=doc.get("measured_at", ""),
-            sample=doc.get("sample", ""), file=doc.get("file", ""),
-            note=doc.get("note", ""), extra=dict(doc.get("extra", {})),
+            quantity=doc["quantity"],
+            value=doc["value"],
+            unit=doc.get("unit", ""),
+            step_id=doc.get("step_id", ""),
+            step_name=doc.get("step_name", ""),
+            source=doc.get("source", ""),
+            measured_at=doc.get("measured_at", ""),
+            sample=doc.get("sample", ""),
+            file=doc.get("file", ""),
+            note=doc.get("note", ""),
+            extra=dict(doc.get("extra", {})),
         )
 
 
@@ -268,10 +281,17 @@ class CalibrationWorkflow:
             while f"{spec.id}#{n}" in self.state:
                 n += 1
             spec = StepSpec(
-                id=f"{spec.id}#{n}", spec_id=spec.spec_id or spec.id, name=spec.name,
-                goal=spec.goal, instructions=spec.instructions, inputs=spec.inputs,
-                metrics=spec.metrics, requires=spec.requires, reference=spec.reference,
-                skippable=spec.skippable, guards=spec.guards,
+                id=f"{spec.id}#{n}",
+                spec_id=spec.spec_id or spec.id,
+                name=spec.name,
+                goal=spec.goal,
+                instructions=spec.instructions,
+                inputs=spec.inputs,
+                metrics=spec.metrics,
+                requires=spec.requires,
+                reference=spec.reference,
+                skippable=spec.skippable,
+                guards=spec.guards,
                 result_builders=spec.result_builders,
             )
         self._register(spec)
@@ -383,8 +403,14 @@ class CalibrationWorkflow:
         return rows
 
     # -- limits -----------------------------------------------------------------------------------
-    def configure_limits(self, step_id: str, metric_key: str, *, minimum: float | None = None,
-                         maximum: float | None = None) -> None:
+    def configure_limits(
+        self,
+        step_id: str,
+        metric_key: str,
+        *,
+        minimum: float | None = None,
+        maximum: float | None = None,
+    ) -> None:
         """Set the user's accept/reject bounds on one metric (at least one bound)."""
         step = self._step(step_id)
         metric = step.metric(metric_key)
@@ -431,12 +457,11 @@ class CalibrationWorkflow:
         out = []
         for requirement in step.requires:
             if not self._requirement_satisfied(requirement):
-                names = [o.name for o in self.steps
-                         if o.id == requirement or o.spec_id == requirement]
+                names = [
+                    o.name for o in self.steps if o.id == requirement or o.spec_id == requirement
+                ]
                 where = names[0] if names else "not in the workflow (removed?)"
-                out.append(
-                    f"requires {requirement} ({where}) to be confirmed or skipped first"
-                )
+                out.append(f"requires {requirement} ({where}) to be confirmed or skipped first")
         for spec in step.inputs:
             if spec.required and not self._has_value(state.values, spec):
                 out.append(f"missing input {spec.key!r} ({spec.name})")
@@ -484,9 +509,14 @@ class CalibrationWorkflow:
                 verdict = "within bounds"
             out.append(
                 {
-                    "key": metric.key, "name": metric.name, "unit": metric.unit,
-                    "describe": metric.describe, "value": value, "detail": detail,
-                    "verdict": verdict, "limits": metric.limits.to_dict(),
+                    "key": metric.key,
+                    "name": metric.name,
+                    "unit": metric.unit,
+                    "describe": metric.describe,
+                    "value": value,
+                    "detail": detail,
+                    "verdict": verdict,
+                    "limits": metric.limits.to_dict(),
                     "limits_text": metric.limits.describe(),
                 }
             )
@@ -496,9 +526,7 @@ class CalibrationWorkflow:
     def confirm(self, step_id: str, note: str = "") -> list[MeasuredResult]:
         ok, blockers = self.can_confirm(step_id)
         if not ok:
-            raise ValueError(
-                f"cannot confirm {step_id}: " + "; ".join(blockers)
-            )
+            raise ValueError(f"cannot confirm {step_id}: " + "; ".join(blockers))
         step = self._step(step_id)
         state = self.state[step_id]
         outside = [m["key"] for m in self.metrics(step_id) if m["verdict"] == "outside bounds"]
@@ -525,15 +553,13 @@ class CalibrationWorkflow:
                 if other.id in affected or not self.state[other.id].confirmed:
                     continue
                 depends = any(
-                    r == current or r == self._step(current).spec_id
-                    for r in other.requires
+                    r == current or r == self._step(current).spec_id for r in other.requires
                 )
                 if depends:
                     self.state[other.id].confirmed = False
                     self.state[other.id].note = (
-                        (self.state[other.id].note + " | " if self.state[other.id].note else "")
-                        + f"reopened: prerequisite {current} was unconfirmed"
-                    )
+                        self.state[other.id].note + " | " if self.state[other.id].note else ""
+                    ) + f"reopened: prerequisite {current} was unconfirmed"
                     self.state[other.id].warnings = []
                     affected.append(other.id)
                     frontier.append(other.id)
@@ -592,9 +618,13 @@ class CalibrationWorkflow:
         if raw == "pending" and self.prerequisites_met(step_id):
             state_name = "ready"
         return {
-            "id": step.id, "spec_id": step.spec_id, "name": step.name,
-            "goal": step.goal, "instructions": step.instructions,
-            "requires": list(step.requires), "skippable": step.skippable,
+            "id": step.id,
+            "spec_id": step.spec_id,
+            "name": step.name,
+            "goal": step.goal,
+            "instructions": step.instructions,
+            "requires": list(step.requires),
+            "skippable": step.skippable,
             "reference": step.reference,
             "state": state_name,
             "blockers": self.blockers(step_id) if state_name in ("pending", "ready") else [],
@@ -610,7 +640,8 @@ class CalibrationWorkflow:
         steps = [self.status(step.id) for step in self.steps]
         complete = all(s["state"] in ("confirmed", "skipped") for s in steps)
         return {
-            "kind": self.kind, "name": self.name,
+            "kind": self.kind,
+            "name": self.name,
             "overall": "complete" if complete else "in progress",
             "steps": steps,
         }
@@ -649,11 +680,7 @@ class CalibrationWorkflow:
                 for s in self.steps
             },
             "limits": {
-                s.id: {
-                    m.key: m.limits.to_dict()
-                    for m in s.metrics
-                    if not m.limits.is_empty()
-                }
+                s.id: {m.key: m.limits.to_dict() for m in s.metrics if not m.limits.is_empty()}
                 for s in self.steps
                 if any(not m.limits.is_empty() for m in s.metrics)
             },

@@ -58,6 +58,7 @@ def draw_count_rate(model: Any, state: dict) -> None:
                 implot.plot_stairs(name, x, np.asarray(y, dtype=float) / 1e3)
         if visible.any():  # last, so the traces keep the first colours; translucent over them
             top = max([float(np.max(y)) for _, y in shown.values() if len(y)] or [1.0]) / 1e3
-            implot.plot_shaded(tr("Bursts"), *_span_outline(starts[visible], stops[visible], top),
-                               fill_alpha=0.25)
+            implot.plot_shaded(
+                tr("Bursts"), *_span_outline(starts[visible], stops[visible], top), fill_alpha=0.25
+            )
     implot.end_plot()

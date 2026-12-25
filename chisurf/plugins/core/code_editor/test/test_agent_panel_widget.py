@@ -446,7 +446,9 @@ class TestInputWhileTheAgentWorks:
         steered = [m for m in chat.history.messages if m.metadata.get("note")]
         assert steered and steered[0].metadata["note"] == "· steering the run"
         model.gate.set()
-        _wait(chat, lambda: not chat.is_generating and "Listed and noted." in chat.transcript_text())
+        _wait(
+            chat, lambda: not chat.is_generating and "Listed and noted." in chat.transcript_text()
+        )
         assert any("only the .ptu files" in str(m.get("content")) for m in model.prompts[-1])
         assert steered[0].metadata["note"] == "· steered"
         assert not chat.queued, "a steered message is not sent again"
@@ -492,7 +494,9 @@ class TestGrillAndMemorySwitches:
         from test.agent.test_grilling import ScriptedLLM
 
         assert chat.grill is True and chat.use_memory is True
-        session = AgentSession(ScriptedLLM([]), context=chat.build_agent_context(AgentMode.CHISURF_TOOLS))
+        session = AgentSession(
+            ScriptedLLM([]), context=chat.build_agent_context(AgentMode.CHISURF_TOOLS)
+        )
         assert session.config.grill and session.config.clarification_rounds == 3
         chat.grill, chat.use_memory = False, False
         chat._apply_session_options(session)
@@ -504,6 +508,7 @@ class TestGrillAndMemorySwitches:
 
     def test_the_switches_in_ai_settings_and_model(self):
         from chisurf.plugins.ai_settings.gui.model import AISettingsModel
+
         ai_model = AISettingsModel()
         assert hasattr(ai_model, "busy_mode")
         assert hasattr(ai_model, "grill")

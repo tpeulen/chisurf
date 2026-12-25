@@ -6,8 +6,11 @@ import time
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver, hermetic_env
 
-SETUP = {"detectors": {"G|G": {"chs": [3, 0]}, "R|G": {"chs": [2, 1]}},
-         "windows": {"prompt": [0, 200], "delay": [200, 400]}, "polarization_resolved": True}
+SETUP = {
+    "detectors": {"G|G": {"chs": [3, 0]}, "R|G": {"chs": [2, 1]}},
+    "windows": {"prompt": [0, 200], "delay": [200, 400]},
+    "polarization_resolved": True,
+}
 
 
 def _model(tmp_path, monkeypatch):
@@ -21,8 +24,8 @@ def test_the_presets_and_a_pick(tmp_path, monkeypatch):
     m = _model(tmp_path, monkeypatch)
     every = m.available_rates()
     assert every[0] == "Sync" and every[-1] == "Mean recorded"
-    assert {"G", "R", "GG", "GR", "RR"} <= set(every)                  # detectors, PIE channels
-    assert m.chosen_rates() == set(every)                              # "all": as before
+    assert {"G", "R", "GG", "GR", "RR"} <= set(every)  # detectors, PIE channels
+    assert m.chosen_rates() == set(every)  # "all": as before
     m.rates_preset = "detectors"
     assert not ({"GG", "GR", "RR", "GG VV"} & m.chosen_rates()) and "G" in m.chosen_rates()
     # a click picks; a preset starts again from its set
@@ -133,20 +136,46 @@ def test_table_plot_and_colour_are_separate_controls(tmp_path, monkeypatch):
     m.edit_rate_cell(rows["GG"], "colour", "blue")
     blue = m.curve_colour("GG", (0, 0, 0, 1))
     assert blue != (0, 0, 0, 1)
-    trace = {"streams": [{"name": "DD (donor, donor exc.)", "channels": (3, 0), "window": (0, 200),
-                          "phase": None, "colour": (0, 1, 0, 1), "sign": 1, "counts": []}]}
+    trace = {
+        "streams": [
+            {
+                "name": "DD (donor, donor exc.)",
+                "channels": (3, 0),
+                "window": (0, 200),
+                "phase": None,
+                "colour": (0, 1, 0, 1),
+                "sign": 1,
+                "counts": [],
+            }
+        ]
+    }
     assert m.recoloured_trace(trace)["streams"][0]["colour"] == blue
     m.edit_rate_cell(rows["GG"], "colour", "")
-    assert m.colour_name("GG") == "light green"                    # back to its default
+    assert m.colour_name("GG") == "light green"  # back to its default
     # every row shows the colour it is drawn in -- never an empty cell
     rows = {r["id"]: r for r in m.rate_choice_rows()}
     assert all(r["colour"] for r in rows.values())
-    assert (rows["GVV"]["colour"], rows["GVH"]["colour"], rows["GR"]["colour"],
-            rows["RR"]["colour"], rows["Sync"]["colour"]) == (
-        "light green", "dark green", "light red", "magenta", "white")
+    assert (
+        rows["GVV"]["colour"],
+        rows["GVH"]["colour"],
+        rows["GR"]["colour"],
+        rows["RR"]["colour"],
+        rows["Sync"]["colour"],
+    ) == ("light green", "dark green", "light red", "magenta", "white")
     # the trace's own streams are drawn in those defaults (DA = GR: light red)
-    trace = {"streams": [{"name": "DA (FRET, donor exc.)", "channels": (2, 1), "window": (0, 200),
-                          "phase": None, "colour": (1, 0, 0, 1), "sign": -1, "counts": []}]}
+    trace = {
+        "streams": [
+            {
+                "name": "DA (FRET, donor exc.)",
+                "channels": (2, 1),
+                "window": (0, 200),
+                "phase": None,
+                "colour": (1, 0, 0, 1),
+                "sign": -1,
+                "counts": [],
+            }
+        ]
+    }
     assert m.recoloured_trace(trace)["streams"][0]["colour"] == m.curve_colour("GR", None)
 
 
@@ -156,7 +185,7 @@ def test_the_fcs_curves_take_a_colour_too(tmp_path, monkeypatch):
     rows = {r["id"]: r for r in m.corr_choice_rows()}
     key = next(k for k in rows if "×" in k)
     default = m.correlation_colour(key, 0)
-    assert all(r["colour"] for r in rows.values())                  # every curve shows its colour
+    assert all(r["colour"] for r in rows.values())  # every curve shows its colour
     m.edit_corr_cell(rows[key], "colour", "magenta")
     assert m.correlation_colour(key, 0) != default
     assert m.correlation_swatch(key, 0) != m.correlation_swatch("other", 0)
@@ -189,6 +218,15 @@ def test_a_run_draws_the_picked_rates(tmp_path, monkeypatch):
 def test_the_bar_shows_a_rate_in_four_characters_at_most():
     from chisurf.plugins.core.acq.gui.record_app import _compact_rate
 
-    for hz, text in ((3, "3"), (460, "460"), (999.4, "999"), (1234, "1.2k"), (98e3, "98k"),
-                     (980e3, "980k"), (2.5e6, "2.5M"), (25e6, "25M"), (8.33e6, "8.3M")):
+    for hz, text in (
+        (3, "3"),
+        (460, "460"),
+        (999.4, "999"),
+        (1234, "1.2k"),
+        (98e3, "98k"),
+        (980e3, "980k"),
+        (2.5e6, "2.5M"),
+        (25e6, "25M"),
+        (8.33e6, "8.3M"),
+    ):
         assert _compact_rate(hz) == text and len(text) <= 4, (hz, _compact_rate(hz))

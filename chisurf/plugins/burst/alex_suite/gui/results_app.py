@@ -105,11 +105,15 @@ class ResultsModel:
         done, self._done = self._done, None
         if isinstance(done, Exception):
             self.error = f"{type(done).__name__}: {done}"
-            self.status_text = (f"Stopped: {self.error}. Simple mode is for µs-ALEX data; Advanced "
-                                "has every step with its controls.")
+            self.status_text = (
+                f"Stopped: {self.error}. Simple mode is for µs-ALEX data; Advanced "
+                "has every step with its controls."
+            )
             return True
         self.result = done
-        self.status_text = "Done: every step ran with the choices listed below. Advanced shows each step."
+        self.status_text = (
+            "Done: every step ran with the choices listed below. Advanced shows each step."
+        )
         if callable(self.on_done):
             self.on_done(done)
         return True
@@ -146,15 +150,20 @@ class ResultsApp(ImApp):
         self.spec = json.loads((HERE / "results.view.json").read_text(encoding="utf-8"))
         self.form = FormState()
         self._rects: dict[str, tuple] = {}
-        self.help_window = EmTkHelpWindow(title="ALEX Suite results — Help", resource=HERE / "help.md",
-                                          owner=self)
-        self.tour = EmTkGuidedTour(steps=HERE / "guide.json", owner=self, wait_for_controls=True,
-                                   get_target_rect=lambda key: self.item_rects.get(key))
+        self.help_window = EmTkHelpWindow(
+            title="ALEX Suite results — Help", resource=HERE / "help.md", owner=self
+        )
+        self.tour = EmTkGuidedTour(
+            steps=HERE / "guide.json",
+            owner=self,
+            wait_for_controls=True,
+            get_target_rect=lambda key: self.item_rects.get(key),
+        )
         self.docks = DockManager(Split("h", 0.4, Region("report"), Region("plots")))
-        self.docks.add_window("report", "Automatic analysis", self._draw_report, dock="report",
-                              closable=False)
-        self.docks.add_window("plots", "E–S map", self._draw_plots, dock="plots",
-                              closable=False)
+        self.docks.add_window(
+            "report", "Automatic analysis", self._draw_report, dock="report", closable=False
+        )
+        self.docks.add_window("plots", "E–S map", self._draw_plots, dock="plots", closable=False)
         super().__init__(self.render, continuous=False)
 
     @property
@@ -199,9 +208,13 @@ class ResultsApp(ImApp):
                     implot.set_next_marker_style(implot.MARKER_CIRCLE, 2.0, colour, 0.0, colour)
                     implot.plot_scatter(name, *points[name])
             implot.end_plot()
-        im.set_item_tooltip(tr("The bursts on the accurate E–S map: in colour the FRET population the cleanup "
-                               "kept (0.3 ≤ S ≤ 0.75, no photophysics or multi-molecule outliers, inside the "
-                               "SVA static region)."))
+        im.set_item_tooltip(
+            tr(
+                "The bursts on the accurate E–S map: in colour the FRET population the cleanup "
+                "kept (0.3 ≤ S ≤ 0.75, no photophysics or multi-molecule outliers, inside the "
+                "SVA static region)."
+            )
+        )
         self._rects["es_plot"] = tuple(im.get_item_rect())
 
     def export_settings(self) -> dict:

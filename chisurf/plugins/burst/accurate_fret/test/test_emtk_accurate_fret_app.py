@@ -66,7 +66,12 @@ def test_calibration_recovers_the_planted_factors_and_populations(tmp_path):
     app = _calibrated(_bursts(tmp_path))
     try:
         factors = {row["factor"]: row for row in app.model.factor_rows()}
-        planted = {"\u03b1": (ALPHA, 0.01), "\u03b2": (BETA, 0.07), "\u03b3": (GAMMA, 0.05), "\u03b4": (DELTA, 0.01)}
+        planted = {
+            "\u03b1": (ALPHA, 0.01),
+            "\u03b2": (BETA, 0.07),
+            "\u03b3": (GAMMA, 0.05),
+            "\u03b4": (DELTA, 0.01),
+        }
         for name, (value, tol) in planted.items():
             assert float(factors[name]["value"]) == pytest.approx(value, abs=tol), name
             assert factors[name]["origin"] == "data estimate", name

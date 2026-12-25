@@ -90,6 +90,7 @@ class RecordingBackend:
 
     def __getattr__(self, name: str):
         if name.startswith("set_") or name in ("apply", "laser_off", "open"):
+
             def record(*args, **kwargs):
                 self.mutations.append(name)
 
@@ -99,14 +100,17 @@ class RecordingBackend:
 
 def sepia_state(emission_blocked: bool = False) -> LaserState:
     return LaserState(
-        model="PDL 828", serial="PQ-0123", library="libphacq",
+        model="PDL 828",
+        serial="PQ-0123",
+        library="libphacq",
         heads=[
-            HeadState(slot=0, name="SLM 0", serial="H-488", wavelength_nm=488.0,
-                      intensity_pct=0.0),
-            HeadState(slot=1, name="SLM 1", serial="H-640", wavelength_nm=640.0,
-                      intensity_pct=30.0),
+            HeadState(slot=0, name="SLM 0", serial="H-488", wavelength_nm=488.0, intensity_pct=0.0),
+            HeadState(
+                slot=1, name="SLM 1", serial="H-640", wavelength_nm=640.0, intensity_pct=30.0
+            ),
         ],
-        oscillator=None, emission_blocked=emission_blocked,
+        oscillator=None,
+        emission_blocked=emission_blocked,
     )
 
 
@@ -118,18 +122,26 @@ def fill_conditions(model: CalibrationPanelModel, **over) -> None:
     model.optical_path = over.get("optical_path", "main dichroic, 560 LP")
 
 
-CONFIG_JSON = json.dumps({"heads": [
-    {"name": "LDH-488", "wavelength_nm": 488.0, "serial": "H-488"},
-    {"name": "LDH-640", "wavelength_nm": 640.0, "serial": "H-640"},
-]})
-EMISSION_ON_640 = json.dumps([
-    {"laser": "LDH-488", "on": False, "verified": True},
-    {"laser": "LDH-640", "on": True, "verified": True},
-])
-EMISSION_ALL_OFF = json.dumps([
-    {"laser": "LDH-488", "on": False, "verified": True},
-    {"laser": "LDH-640", "on": False, "verified": True},
-])
+CONFIG_JSON = json.dumps(
+    {
+        "heads": [
+            {"name": "LDH-488", "wavelength_nm": 488.0, "serial": "H-488"},
+            {"name": "LDH-640", "wavelength_nm": 640.0, "serial": "H-640"},
+        ]
+    }
+)
+EMISSION_ON_640 = json.dumps(
+    [
+        {"laser": "LDH-488", "on": False, "verified": True},
+        {"laser": "LDH-640", "on": True, "verified": True},
+    ]
+)
+EMISSION_ALL_OFF = json.dumps(
+    [
+        {"laser": "LDH-488", "on": False, "verified": True},
+        {"laser": "LDH-640", "on": False, "verified": True},
+    ]
+)
 
 
 def capture_via_manual_transcription(model: CalibrationPanelModel) -> None:
@@ -165,11 +177,23 @@ def test_the_panel_draws_every_section_and_keeps_content_reachable(app):
     ui = Driver(app, SIZE)
     ui.draw(3)
     strings = ui.strings()
-    for expected in ("Power calibration", "Laser head", "Hardware readback",
-                     "Quality", "Reference points", "Conversion"):
+    for expected in (
+        "Power calibration",
+        "Laser head",
+        "Hardware readback",
+        "Quality",
+        "Reference points",
+        "Conversion",
+    ):
         assert any(expected in s for s in strings), (expected, strings[:30])
-    for control in ("cal_path", "laser_nm", "capture_dark", "capture_point",
-                    "adopt_save", "probe_raw"):
+    for control in (
+        "cal_path",
+        "laser_nm",
+        "capture_dark",
+        "capture_point",
+        "adopt_save",
+        "probe_raw",
+    ):
         assert control in app.form.rects, (control, sorted(app.form.rects)[:40])
     # the body scrolls: content taller than the window lays out inside the child region
     deepest = max((r[1] + r[3]) for r in app.form.rects.values())
@@ -178,7 +202,9 @@ def test_the_panel_draws_every_section_and_keeps_content_reachable(app):
 
 def test_make_app_and_window_size(app):
     assert isinstance(make_app(), CalibrationPanel)
-    assert isinstance(CalibrationPanel.window_size, tuple) and len(CalibrationPanel.window_size) == 2
+    assert (
+        isinstance(CalibrationPanel.window_size, tuple) and len(CalibrationPanel.window_size) == 2
+    )
 
 
 # -------------------------------------------------------------------------------------------
@@ -267,11 +293,18 @@ def test_a_measured_calibration_round_trips_and_converts_inside_its_band(model, 
     assert len(cal.points) == 3 and cal.dark.raw == 12.0
     assert cal.calibrated == date.today().isoformat()
     today = date.today()
-    assert cal.expires_on() == date(today.year + (today.month + 3 - 1) // 12,
-                                    (today.month + 2) % 12 + 1, today.day)  # +3 calendar months
+    assert cal.expires_on() == date(
+        today.year + (today.month + 3 - 1) // 12, (today.month + 2) % 12 + 1, today.day
+    )  # +3 calendar months
     # the conversion works where it was measured, under the verified state it was measured in
-    conditions = LaserConditions("LDH-640", 640.0, repetition_rate_hz=20e6, mode="pulsed",
-                                 pattern="PIE 1:5", optical_path="main dichroic, 560 LP")
+    conditions = LaserConditions(
+        "LDH-640",
+        640.0,
+        repetition_rate_hz=20e6,
+        mode="pulsed",
+        pattern="PIE 1:5",
+        optical_path="main dichroic, 560 LP",
+    )
     from chisurf.plugins.core.acq.live.power_calibration import ConfigIdentity, EmissionState
 
     emission = EmissionState.from_dict(json.loads(EMISSION_ON_640))
@@ -312,10 +345,12 @@ def test_unverified_emission_blocks_captures_and_the_conversion(model):
     model.config_json = CONFIG_JSON
     assert model.capture_configuration()
     # an emission state whose 488 head is not verified blocks everything downstream
-    model.emission_json = json.dumps([
-        {"laser": "LDH-488", "on": False, "verified": False},
-        {"laser": "LDH-640", "on": True, "verified": True},
-    ])
+    model.emission_json = json.dumps(
+        [
+            {"laser": "LDH-488", "on": False, "verified": False},
+            {"laser": "LDH-640", "on": True, "verified": True},
+        ]
+    )
     assert model.capture_emission()  # recorded as reported; its USE is what is refused
     assert not model.capture_point()
     assert "unverified" in model.error.lower()
@@ -338,8 +373,9 @@ def test_conditions_and_configuration_gates(model):
     assert not model.capture_emission()
     assert model.capture_configuration()
     # a config without the selected head is refused at capture
-    model.config_json = json.dumps({"heads": [
-        {"name": "LDH-488", "wavelength_nm": 488.0, "serial": "H-488"}]})
+    model.config_json = json.dumps(
+        {"heads": [{"name": "LDH-488", "wavelength_nm": 488.0, "serial": "H-488"}]}
+    )
     assert not model.capture_configuration()
     assert "640" in model.error
     model.config_json = CONFIG_JSON
@@ -462,8 +498,12 @@ def test_the_quality_table_draws(app, model):
         ui = Driver(panel, SIZE)
         ui.draw(3)
         texts = [t[5] for t in ui.draw(1).texts]
-        for expected in ("Residual RMS", "Measured anchors", "Calibration expiry",
-                         "Operating state"):
+        for expected in (
+            "Residual RMS",
+            "Measured anchors",
+            "Calibration expiry",
+            "Operating state",
+        ):
             assert any(expected in t for t in texts), (expected, texts[:50])
         assert "metric" in " ".join(texts).lower()
     finally:
@@ -572,7 +612,9 @@ def test_capture_gates_are_disabled_until_their_evidence_exists(model):
 def test_attach_refuses_without_hardware_and_reports_why(model, monkeypatch):
     from chisurf.plugins.core.acq.live import laser as laser_mod
 
-    monkeypatch.setattr(laser_mod, "sepia_available", lambda: (False, "not available: no Sepia II connected"))
+    monkeypatch.setattr(
+        laser_mod, "sepia_available", lambda: (False, "not available: no Sepia II connected")
+    )
     model.laser_kind = "sepia"
     assert not model.attach_laser()
     assert "no Sepia II" in model.error

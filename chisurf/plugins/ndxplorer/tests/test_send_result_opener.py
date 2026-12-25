@@ -21,8 +21,9 @@ class _Gates:
 
 
 def _app(path):
-    gate = SimpleNamespace(name="S", lower=0.3, upper=0.75, invert=False, enabled=True,
-                           parameter_idx=3)
+    gate = SimpleNamespace(
+        name="S", lower=0.3, upper=0.75, invert=False, enabled=True, parameter_idx=3
+    )
     return SimpleNamespace(model=SimpleNamespace(path=path, gates=_Gates([gate])))
 
 
@@ -42,8 +43,11 @@ def handed(monkeypatch):
 
     calls = []
     monkeypatch.setattr(handoff, "available", lambda plugin, kind: True)
-    monkeypatch.setattr(handoff, "hand_off",
-                        lambda plugin, kind, payload, **kw: calls.append((plugin, kind, payload)))
+    monkeypatch.setattr(
+        handoff,
+        "hand_off",
+        lambda plugin, kind, payload, **kw: calls.append((plugin, kind, payload)),
+    )
     return calls
 
 
@@ -83,11 +87,14 @@ def test_chisurf_ndx_installs_the_opener():
         app.close()
 
 
-@pytest.mark.parametrize("target,plugin,key", [
-    ("tcspc", "microtime_histogram", "bursts"),
-    ("fcs", "burst_fcs_correlator", "files"),
-    ("pch", "pch", "files"),
-])
+@pytest.mark.parametrize(
+    "target,plugin,key",
+    [
+        ("tcspc", "microtime_histogram", "bursts"),
+        ("fcs", "burst_fcs_correlator", "files"),
+        ("pch", "pch", "files"),
+    ],
+)
 def test_selected_bursts_open_downstream_with_exact_ranges_and_artifact(
     handed, tmp_path, target, plugin, key
 ):
@@ -146,16 +153,21 @@ def test_saved_pto_population_is_delivered_to_real_pda_receiver(monkeypatch, tmp
     tttrlib.pto_add_store(handle, "burst_table", "run/bi4_bur/m.bur", table)
     assert handle.commit()
     handle.close()
-    source = DataSource.from_columns({
-        "First File": ["m.ptu"] * 3, "Last File": ["m.ptu"] * 3,
-        "First Photon": np.array([0, 20, 40]), "Last Photon": np.array([9, 29, 49]),
-        "value": np.array([0.1, 0.5, 0.9]),
-    })
+    source = DataSource.from_columns(
+        {
+            "First File": ["m.ptu"] * 3,
+            "Last File": ["m.ptu"] * 3,
+            "First Photon": np.array([0, 20, 40]),
+            "Last Photon": np.array([9, 29, 49]),
+            "value": np.array([0.1, 0.5, 0.9]),
+        }
+    )
     source.source_paths = [str(container)]
     gates = GateList()
     gates.add_interval(4, "value", 0.3, 0.7)
-    model = SimpleNamespace(path=f"{container}/run", source=source, gates=gates,
-                            parameter_names=source.parameter_names)
+    model = SimpleNamespace(
+        path=f"{container}/run", source=source, gates=gates, parameter_names=source.parameter_names
+    )
     app = SimpleNamespace(model=model)
     artifact = persist_burst_selection(app)
     document = read_burst_selection(container, artifact["name"])
@@ -164,8 +176,11 @@ def test_saved_pto_population_is_delivered_to_real_pda_receiver(monkeypatch, tmp
     taken = []
     target = SimpleNamespace(take_files=lambda files, slices, label: taken.append((files, slices)))
     monkeypatch.setattr(handoff, "available", lambda *_: True)
-    monkeypatch.setattr(handoff, "hand_off", lambda _plugin, _kind, payload, **_kw:
-                        receive_burst_ids(target, payload))
+    monkeypatch.setattr(
+        handoff,
+        "hand_off",
+        lambda _plugin, _kind, payload, **_kw: receive_burst_ids(target, payload),
+    )
     open_burst_selection(app, "pda", gates.selections(), selected, artifact)
     [(files, slices)] = taken
     assert list(slices.values()) == [[(20, 29)]] and files == list(slices)
@@ -183,7 +198,11 @@ def test_open_burst_selection_hands_the_ids_to_the_pda_histogram_tool(monkeypatc
     container.write_bytes(b"placeholder")
     handed = []
     monkeypatch.setattr(handoff, "available", lambda *_: True)
-    monkeypatch.setattr(handoff, "hand_off", lambda plugin, kind, payload, **kw: handed.append((plugin, kind, payload)))
+    monkeypatch.setattr(
+        handoff,
+        "hand_off",
+        lambda plugin, kind, payload, **kw: handed.append((plugin, kind, payload)),
+    )
     app = SimpleNamespace(
         model=SimpleNamespace(
             path=str(container),
@@ -196,4 +215,3 @@ def test_open_burst_selection_hands_the_ids_to_the_pda_histogram_tool(monkeypatc
     assert "burst IDs" in status
     assert [(p, k) for p, k, _ in handed] == [("pda_histogram", "burst_ids")]
     assert handed[0][2]["ids"] == [str(container / "ndx_selection/abc")]
-

@@ -256,18 +256,23 @@ def receive_bursts(app: Any, payload: dict) -> bool:
     if len(files) != 1:
         raise ValueError("PCH currently accepts selected bursts from one measurement at a time.")
     container = str(Path(container_of(files[0])).resolve())
-    by_container = {str(Path(container_of(read_address(str(path)))).resolve()): pairs
-                    for path, pairs in ranges.items()}
+    by_container = {
+        str(Path(container_of(read_address(str(path)))).resolve()): pairs
+        for path, pairs in ranges.items()
+    }
     selected = by_container.get(container)
     if not selected:
         raise ValueError("No selected burst intervals were supplied for the measurement.")
     setup = recorded_setup_for_runs(files)
     detectors = setup.get("detectors") or {}
     detector = detectors.get("G|G") or next(iter(detectors.values()), {})
-    app.model.pending_selection = {"file": container, "ranges": selected,
-                                   "label": str(payload.get("selection") or ""),
-                                   "artifact": payload.get("selection_artifact"),
-                                   "channels": detector.get("chs") or []}
+    app.model.pending_selection = {
+        "file": container,
+        "ranges": selected,
+        "label": str(payload.get("selection") or ""),
+        "artifact": payload.get("selection_artifact"),
+        "channels": detector.get("chs") or [],
+    }
     return app.model._run("load_selected")
 
 

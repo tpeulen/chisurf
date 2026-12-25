@@ -346,8 +346,11 @@ class H2mmNativeApp(TourTarget, ImApp):
         run = str(self.model.data_folder or "")
         if getattr(self, "pipeline", False):
             # In the pipeline the bursts are Burst Selection's: no Input to pick from.
-            im.text_wrapped(tr("Bursts: {run} from Burst Selection").format(
-                run=Path(run).name if run else tr("none yet")))
+            im.text_wrapped(
+                tr("Bursts: {run} from Burst Selection").format(
+                    run=Path(run).name if run else tr("none yet")
+                )
+            )
         else:
             im.begin_disabled(running)
             draw_form(self.input_spec, self.input, self.input_form)

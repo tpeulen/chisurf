@@ -30,7 +30,9 @@ OS = 16  # sub-bins of the simulation: photons arrive anywhere in a bin
 
 def _fine_irf(n: int = N, dt: float = DT) -> np.ndarray:
     t = (np.arange(n * OS) + 0.5) * dt / OS
-    irf = np.exp(-0.5 * ((t - 2.0) / 0.12) ** 2) + 0.05 * np.exp(-((t - 2.0).clip(0)) / 0.3) * (t > 2.0)
+    irf = np.exp(-0.5 * ((t - 2.0) / 0.12) ** 2) + 0.05 * np.exp(-((t - 2.0).clip(0)) / 0.3) * (
+        t > 2.0
+    )
     return irf / irf.sum()
 
 
@@ -45,7 +47,11 @@ def _decay_of(tau: float, rho: float | None = None, n: int = N, dt: float = DT, 
     r = r0 * np.exp(-t / rho) if rho else np.zeros_like(t)
     out = []
     for pol in (1 + 2 * r, 1 - r):
-        out.append(np.real(np.fft.ifft(np.fft.fft(fine) * np.fft.fft(pol * np.exp(-t / tau)))).reshape(n, OS).sum(1))
+        out.append(
+            np.real(np.fft.ifft(np.fft.fft(fine) * np.fft.fft(pol * np.exp(-t / tau))))
+            .reshape(n, OS)
+            .sum(1)
+        )
     return out
 
 
@@ -179,7 +185,13 @@ def test_reference_dyes_are_recognised_by_name(name, dye):
 
 
 def test_references_beside_the_data_are_found(tmp_path):
-    for name in ("DNA13bp_3.ptu", "Rh110_thick_1.ptu", "Alexa647_thick_1.ptu", "H2O.ptu", "buffer.ptu"):
+    for name in (
+        "DNA13bp_3.ptu",
+        "Rh110_thick_1.ptu",
+        "Alexa647_thick_1.ptu",
+        "H2O.ptu",
+        "buffer.ptu",
+    ):
         (tmp_path / name).write_bytes(b"")
     found = find_reference_measurements([tmp_path / "DNA13bp_3.ptu"])
     assert [p.name for p in found["irf"]] == ["H2O.ptu"]
@@ -203,7 +215,9 @@ def _shifted_reference(shift_bins: float, tau: float = 4.0, rho: float = 0.2, se
     fine = np.roll(_fine_irf(), int(round(shift_bins * OS)))
     r = 0.38 * np.exp(-t / rho)
     out = [
-        np.real(np.fft.ifft(np.fft.fft(fine) * np.fft.fft(pol * np.exp(-t / tau)))).reshape(N, OS).sum(1)
+        np.real(np.fft.ifft(np.fft.fft(fine) * np.fft.fft(pol * np.exp(-t / tau))))
+        .reshape(N, OS)
+        .sum(1)
         for pol in (1 + 2 * r, 1 - r)
     ]
     total = sum(o.sum() for o in out)
@@ -280,7 +294,9 @@ def _reference_with_g(g: float, tau: float = 4.0, rho: float = 0.2, seed: int = 
     fine = _fine_irf()
     r = 0.38 * np.exp(-t / rho)
     out = [
-        np.real(np.fft.ifft(np.fft.fft(fine) * np.fft.fft(pol * np.exp(-t / tau)))).reshape(N, OS).sum(1)
+        np.real(np.fft.ifft(np.fft.fft(fine) * np.fft.fft(pol * np.exp(-t / tau))))
+        .reshape(N, OS)
+        .sum(1)
         for pol in (1 + 2 * r, (1 - r) / g)
     ]
     total = sum(o.sum() for o in out)

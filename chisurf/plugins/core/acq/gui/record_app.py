@@ -122,8 +122,19 @@ def _workspace(kind: str) -> list[Any]:
     return workspace_datasets(kind)
 
 
-class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettingsMixin, AlignmentMixin, AveragePowerMixin, LaserSettingsMixin, ScanPointsMixin, SurveyMixin, WindowCheckMixin,
-                  TestModeMixin, CalibrationMixin):
+class RecordModel(
+    SessionNamesMixin,
+    CorrelationSettingsMixin,
+    CountRateSettingsMixin,
+    AlignmentMixin,
+    AveragePowerMixin,
+    LaserSettingsMixin,
+    ScanPointsMixin,
+    SurveyMixin,
+    WindowCheckMixin,
+    TestModeMixin,
+    CalibrationMixin,
+):
     """The state behind ``record.view.json``.
 
     Parameters
@@ -270,8 +281,19 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         self.overcount_override = False
 
     # -- point or image ---------------------------------------------------------------------------
-    _SCAN_FIELDS = ("pixels_x", "pixels_y", "area_x_um", "area_y_um", "x0_um", "y0_um",
-                    "dwell_ms", "frames", "bidirectional", "z_planes", "z_step_um")
+    _SCAN_FIELDS = (
+        "pixels_x",
+        "pixels_y",
+        "area_x_um",
+        "area_y_um",
+        "x0_um",
+        "y0_um",
+        "dwell_ms",
+        "frames",
+        "bidirectional",
+        "z_planes",
+        "z_step_um",
+    )
 
     def mode_options(self) -> list:
         return [
@@ -330,16 +352,22 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             "{w:.1f} × {h:.1f} µm, dwell {dwell:.3f} ms, {frames} frame(s), {planes} plane(s), "
             "{direction}; markers: line start {ls}, line stop {le}, frame {fr}"
         ).format(
-            w=scan.area_x_um, h=scan.area_y_um, dwell=scan.dwell_ms, frames=scan.frames,
-            planes=scan.z_planes, direction=tr("bidirectional") if scan.bidirectional else
-            tr("one direction"), ls=scan.line_start_marker, le=scan.line_stop_marker,
+            w=scan.area_x_um,
+            h=scan.area_y_um,
+            dwell=scan.dwell_ms,
+            frames=scan.frames,
+            planes=scan.z_planes,
+            direction=tr("bidirectional") if scan.bidirectional else tr("one direction"),
+            ls=scan.line_start_marker,
+            le=scan.line_stop_marker,
             fr=scan.frame_marker or tr("none"),
         )
         return text, detail
 
     def image_map_options(self) -> list:
         names = list(((self.snapshot or {}).get("images") or {}).keys()) or [
-            "Intensity", "Mean arrival time (ns)"
+            "Intensity",
+            "Mean arrival time (ns)",
         ]
         return [(n, tr(n)) for n in names]
 
@@ -359,7 +387,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         """The burst search as set (the sliding window where tttrlib lacks the chosen one)."""
         known = burst_algorithms()
         return BurstParameters(
-            int(self.min_photons), int(self.window_photons), float(self.window_time_ms) / 1e3,
+            int(self.min_photons),
+            int(self.window_photons),
+            float(self.window_time_ms) / 1e3,
             self.burst_algorithm if self.burst_algorithm in known else SLIDING_WINDOW,
             float(self.burst_significance),
         )
@@ -373,8 +403,13 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         set_search = getattr(session, "set_burst_search", None)
         if callable(set_search):
             b = self.burst_parameters()
-            set_search(b.min_photons, b.window_photons, b.window_time_s,
-                       algorithm=b.algorithm, min_significance=b.min_significance)
+            set_search(
+                b.min_photons,
+                b.window_photons,
+                b.window_time_s,
+                algorithm=b.algorithm,
+                min_significance=b.min_significance,
+            )
 
     def trace_changed(self, _value=None) -> None:
         """The running trace's span or bin changed: a running session starts its trace over."""
@@ -387,8 +422,12 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             return [
                 ("simulator", tr("Simulator (scan)")),
                 ("replay", tr("Replay an image")),
-                ("device", tr("TCSPC device and scanner")
-                 if devices.PHACQ else tr("TCSPC device and scanner (libphacq not installed)")),
+                (
+                    "device",
+                    tr("TCSPC device and scanner")
+                    if devices.PHACQ
+                    else tr("TCSPC device and scanner (libphacq not installed)"),
+                ),
             ]
         return [
             ("simulator", tr("Simulator (smFRET)")),
@@ -436,8 +475,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         return _replace(REALISTIC, name="custom", **edited)
 
     def store_options(self) -> list:
-        return [("link", tr("Separate PTU file (default)")),
-                ("embed", tr("Embed in the project"))]
+        return [("link", tr("Separate PTU file (default)")), ("embed", tr("Embed in the project"))]
 
     def scheme_options(self) -> list:
         return [
@@ -459,8 +497,11 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
                 # connected before any listing (a settings file on start): the unit is attached
                 driver, _, serial = str(self.device_index).partition(":")
                 info = self.device.information()
-                self._found = list(self._found) + [devices.DeviceEntry(
-                    driver, serial or str(info.serial_number), str(info.vendor), str(info.model))]
+                self._found = list(self._found) + [
+                    devices.DeviceEntry(
+                        driver, serial or str(info.serial_number), str(info.vendor), str(info.model)
+                    )
+                ]
             return self._found
         now = time.monotonic()
         if now - self._found_at > 2.0:
@@ -481,8 +522,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         rows = [(e.key, e.label) for e in found]
         if self.device_index and self.device_index not in {k for k, _ in rows}:
             # the chosen unit is gone: say so, rather than showing another one as chosen
-            rows.insert(0, (self.device_index, tr("{key} (not attached)").format(
-                key=self.device_index)))
+            rows.insert(
+                0, (self.device_index, tr("{key} (not attached)").format(key=self.device_index))
+            )
         return rows
 
     @property
@@ -498,8 +540,8 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
     # -- the device --------------------------------------------------------------------------------
     @holds_hardware
     def connect_device(self) -> bool:
-        if getattr(self, '_instrument_sim', None) is not None:
-            self.device_text = tr('Select the device source before connecting a real device.')
+        if getattr(self, "_instrument_sim", None) is not None:
+            self.device_text = tr("Select the device source before connecting a real device.")
             return False
         if self.device is not None or not devices.PHACQ:
             return False
@@ -686,23 +728,33 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         for i in range(n_ch):
             rate_hz = float(rates[i]) if i < len(rates) else 0.0
             en = bool(self.device_values.get(f"input_enable[{i}]", True))
-            lvl = int(self.device_values.get(f"input_level_mv[{i}]", self.device_values.get(f"input_cfd_discr_mv[{i}]", -50)))
+            lvl = int(
+                self.device_values.get(
+                    f"input_level_mv[{i}]", self.device_values.get(f"input_cfd_discr_mv[{i}]", -50)
+                )
+            )
             zx = int(self.device_values.get(f"input_cfd_zerox_mv[{i}]", 0))
             off = int(self.device_values.get(f"input_offset_ps[{i}]", 0))
             dt = int(self.device_values.get(f"input_dead_time_ps[{i}]", 800))
-            rate_str = f"{rate_hz / 1e3:.1f} kHz" if rate_hz >= 1e3 else (f"{rate_hz:.0f} Hz" if rate_hz > 0 else "0 Hz")
-            out.append({
-                "index": i,
-                "name": f"Det {i}",
-                "enabled": en,
-                "rate_hz": rate_hz,
-                "rate_str": rate_str,
-                "overload": rate_hz > 1e6,
-                "level_mv": lvl,
-                "zero_cross_mv": zx,
-                "offset_ps": off,
-                "dead_time_ps": dt,
-            })
+            rate_str = (
+                f"{rate_hz / 1e3:.1f} kHz"
+                if rate_hz >= 1e3
+                else (f"{rate_hz:.0f} Hz" if rate_hz > 0 else "0 Hz")
+            )
+            out.append(
+                {
+                    "index": i,
+                    "name": f"Det {i}",
+                    "enabled": en,
+                    "rate_hz": rate_hz,
+                    "rate_str": rate_str,
+                    "overload": rate_hz > 1e6,
+                    "level_mv": lvl,
+                    "zero_cross_mv": zx,
+                    "offset_ps": off,
+                    "dead_time_ps": dt,
+                }
+            )
         return out
 
     def _update_rates(self, force: bool = False) -> None:
@@ -716,7 +768,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         if self.device is None:
             return
         now = time.monotonic()
-        if not force and now - self._rates_at < self.rates_interval_s():   # 50 ms while aligning
+        if not force and now - self._rates_at < self.rates_interval_s():  # 50 ms while aligning
             return
         self._rates_at = now
         try:
@@ -746,8 +798,10 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         rows = [
             (str(d.address), str(getattr(d, "name", "") or d.address)) for d in _workspace(kind)
         ]
-        empty = tr("No image in the workspace") if kind == "image" else tr(
-            "No photon stream in the workspace"
+        empty = (
+            tr("No image in the workspace")
+            if kind == "image"
+            else tr("No photon stream in the workspace")
         )
         return rows or [("", empty)]
 
@@ -790,7 +844,8 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             from .refreshed import Refreshed
 
             self._library_refresh = Refreshed(
-                self._read_library, initial={}, on_change=getattr(self, "request_frame", None))
+                self._read_library, initial={}, on_change=getattr(self, "request_frame", None)
+            )
         if fresh:
             try:
                 return self._library_refresh.now()
@@ -831,26 +886,37 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             if self.device is None:
                 raise SourceUnavailable(tr("Connect the device first."))
             if self.scanner is None:
-                raise SourceUnavailable(tr("Connect the scanner first (a settings file with a "
-                                           "scanner section connects it)."))
+                raise SourceUnavailable(
+                    tr(
+                        "Connect the scanner first (a settings file with a "
+                        "scanner section connects it)."
+                    )
+                )
             try:
                 markers = line_markers(self.scanner_section)
             except ValueError as exc:
                 raise SourceUnavailable(str(exc)) from exc
-            return ScannedSource(devices.DeviceSource(self.device), self.scanner,
-                                 scanner_scan(scan, markers))
+            return ScannedSource(
+                devices.DeviceSource(self.device), self.scanner, scanner_scan(scan, markers)
+            )
         source = ImageSimSource(
-            scan, self.imaging_sample(), self.realism(), speed=float(self.speed),
-            realtime=self.realtime
+            scan,
+            self.imaging_sample(),
+            self.realism(),
+            speed=float(self.speed),
+            realtime=self.realtime,
         )
         if self.simulation_connected:
             from chisurf.plugins.core.acq.live.instrument_sim import SimulatedImagingIllumination
+
             return SimulatedImagingIllumination(self._instrument_sim, source, seed=self.sim_seed)
         return source
 
     def img_sample_options(self) -> list:
-        return [("beads", tr("Beads on a cell")),
-                ("molecules", tr("Single molecules (some pairs)"))]
+        return [
+            ("beads", tr("Beads on a cell")),
+            ("molecules", tr("Single molecules (some pairs)")),
+        ]
 
     def imaging_sample(self) -> ImagingSample:
         """The simulated specimen the Scan panel describes (a running survey's: one sample fixed
@@ -860,13 +926,20 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         taus = (float(self.img_tau_1_ns), float(self.img_tau_2_ns))
         if self.img_sample == "molecules":
             sample = ImagingSample.single_molecules(
-                int(self.img_beads), brightness=float(self.img_brightness),
-                seed=int(self.sim_seed), tau_ns=taus)
+                int(self.img_beads),
+                brightness=float(self.img_brightness),
+                seed=int(self.sim_seed),
+                tau_ns=taus,
+            )
             # a few spots hold two molecules: they bleach in two steps
             sample.per_spot = (1, 3)
             return sample
-        return ImagingSample(n_beads=int(self.img_beads), tau_ns=taus,
-                             bead_brightness=float(self.img_brightness), seed=int(self.sim_seed))
+        return ImagingSample(
+            n_beads=int(self.img_beads),
+            tau_ns=taus,
+            bead_brightness=float(self.img_brightness),
+            seed=int(self.sim_seed),
+        )
 
     def fcs_sample(self) -> tuple[Realism, float]:
         """The simulated FCS sample: its realism (the instrument's, no FRET extras) and the
@@ -876,90 +949,143 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
 
     @property
     def simulation_connected(self):
-        rig=getattr(self,'_instrument_sim',None)
-        return bool(rig is not None and self.laser is rig.laser and self.shutters is rig.shutters
-                    and self.laser_connected and not rig.shutters.closed)
+        rig = getattr(self, "_instrument_sim", None)
+        return bool(
+            rig is not None
+            and self.laser is rig.laser
+            and self.shutters is rig.shutters
+            and self.laser_connected
+            and not rig.shutters.closed
+        )
 
     def connect_instrument_simulator(self):
         if self.running or self.connecting:
-            self.status_detail=tr('Stop local acquisition before changing the simulated instrument.')
+            self.status_detail = tr(
+                "Stop local acquisition before changing the simulated instrument."
+            )
             return False
-        if self.simulation_connected:return True
-        if self.device is not None or self.scanner is not None or self.shutters is not None or (self.laser_connected and self.laser.kind!='simulated'):
-            self.status_detail=tr('Disconnect real instrument connections before using the complete simulator. No hardware was changed.')
+        if self.simulation_connected:
+            return True
+        if (
+            self.device is not None
+            or self.scanner is not None
+            or self.shutters is not None
+            or (self.laser_connected and self.laser.kind != "simulated")
+        ):
+            self.status_detail = tr(
+                "Disconnect real instrument connections before using the complete simulator. No hardware was changed."
+            )
             return False
         from chisurf.plugins.core.acq.live.instrument_sim import SimulationRig
-        if self.laser_connected:self.laser.close()
-        self._simulation_previous={key:getattr(self,key) for key in
-            ('output_dir','archive_directory','setup_address','preset','window_override','gate_override','settings_setup','laser_kind')}
-        self.output_dir=Path(self.output_dir)/'simulator' if Path(self.output_dir).name!='simulator' else Path(self.output_dir)
+
+        if self.laser_connected:
+            self.laser.close()
+        self._simulation_previous = {
+            key: getattr(self, key)
+            for key in (
+                "output_dir",
+                "archive_directory",
+                "setup_address",
+                "preset",
+                "window_override",
+                "gate_override",
+                "settings_setup",
+                "laser_kind",
+            )
+        }
+        self.output_dir = (
+            Path(self.output_dir) / "simulator"
+            if Path(self.output_dir).name != "simulator"
+            else Path(self.output_dir)
+        )
         self.archive_directory = None
-        rig=self._instrument_sim=SimulationRig()
-        self.laser,self.shutters=rig.laser,rig.shutters
-        self.laser_kind='simulated'
-        self.laser_form=None
-        self.laser_program=self.laser.capture()
-        self.laser_applied=True
-        self.shutter_section=dict(rig.shutter_section)
+        rig = self._instrument_sim = SimulationRig()
+        self.laser, self.shutters = rig.laser, rig.shutters
+        self.laser_kind = "simulated"
+        self.laser_form = None
+        self.laser_program = self.laser.capture()
+        self.laser_applied = True
+        self.shutter_section = dict(rig.shutter_section)
         self._shutter_form_from_device()
-        self.shutter_text=tr('SIMULATED excitation, green and red shutters + diode')
-        self.source_kind='simulator';self.sim_scheme='pie'
-        self.setup_address=DEFAULT_SETUP;self.preset=AUTO_PRESET
-        self.window_override=None;self.gate_override={};self.settings_setup=None
+        self.shutter_text = tr("SIMULATED excitation, green and red shutters + diode")
+        self.source_kind = "simulator"
+        self.sim_scheme = "pie"
+        self.setup_address = DEFAULT_SETUP
+        self.preset = AUTO_PRESET
+        self.window_override = None
+        self.gate_override = {}
+        self.settings_setup = None
         rig.seed_power_book(self.power_book)
         self.calibrate_max_power(max_uw=1000.0)
         # The operator's default powers (60 µW blue / 25 µW red) are the heads' targets:
         # the drives stay at zero while idle (passive dark capture), and starting a run
         # applies them together with the simulated emission.
         from chisurf.plugins.core.acq.live.instrument_sim import DEFAULT_LASER_TARGETS_UW
+
         self.power_targets_uw = {
             h.slot: DEFAULT_LASER_TARGETS_UW[int(h.wavelength_nm)]
-            for h in self.laser.state().heads if h.wavelength_nm
-            and int(h.wavelength_nm) in DEFAULT_LASER_TARGETS_UW
+            for h in self.laser.state().heads
+            if h.wavelength_nm and int(h.wavelength_nm) in DEFAULT_LASER_TARGETS_UW
         }
         self.power_poll(force=True)
-        self.power_selected_slot=rig.laser.state().heads[0].slot
+        self.power_selected_slot = rig.laser.state().heads[0].slot
         self._laser_status()
-        self.status_detail=tr('SIMULATION ONLY: two PIE heads, sequencer, shutters and diode. Synthetic calibration/results stay in the simulator folder.')
+        self.status_detail = tr(
+            "SIMULATION ONLY: two PIE heads, sequencer, shutters and diode. Synthetic calibration/results stay in the simulator folder."
+        )
         return True
 
     def disconnect_instrument_simulator(self):
-        if self.running or self.connecting or (self.power_servo is not None and self.power_servo.active):return False
-        if getattr(self, '_instrument_sim', None) is None:return False
+        if (
+            self.running
+            or self.connecting
+            or (self.power_servo is not None and self.power_servo.active)
+        ):
+            return False
+        if getattr(self, "_instrument_sim", None) is None:
+            return False
         self._instrument_sim.close()
-        self._instrument_sim=None
-        self.laser=None;self.shutters=None;self.shutter_form=None;self.shutter_section=None
-        self.laser_applied=False;self._emission_on=False
-        for key,value in self._simulation_previous.items():
-            if key != 'output_dir' or Path(self.output_dir) == Path(value) / 'simulator':
-                setattr(self,key,value)
+        self._instrument_sim = None
+        self.laser = None
+        self.shutters = None
+        self.shutter_form = None
+        self.shutter_section = None
+        self.laser_applied = False
+        self._emission_on = False
+        for key, value in self._simulation_previous.items():
+            if key != "output_dir" or Path(self.output_dir) == Path(value) / "simulator":
+                setattr(self, key, value)
         self._simulation_previous = {}
-        self._power_book=None
+        self._power_book = None
         self.power_poll(force=True)
-        self.status_detail=tr('Simulator disconnected. No real instrument was opened.')
+        self.status_detail = tr("Simulator disconnected. No real instrument was opened.")
         return True
 
     def source_changed(self, _value=None):
         """Change the source and its simulated instrument together, only while idle."""
         previous = self._active_source_kind
         selected = self.source_kind
-        if selected not in ('simulator', 'replay', 'device'):
+        if selected not in ("simulator", "replay", "device"):
             self.source_kind = previous
             return False
-        if self.running or self.connecting or (self.power_servo is not None and self.power_servo.active):
+        if (
+            self.running
+            or self.connecting
+            or (self.power_servo is not None and self.power_servo.active)
+        ):
             self.source_kind = previous
-            self.status_detail = tr('Stop acquisition and power adjustment before changing source.')
+            self.status_detail = tr("Stop acquisition and power adjustment before changing source.")
             return False
-        if selected == 'simulator':
+        if selected == "simulator":
             if not self.connect_instrument_simulator():
                 self.source_kind = previous
                 return False
-        elif getattr(self, '_instrument_sim', None) is not None:
+        elif getattr(self, "_instrument_sim", None) is not None:
             if not self.disconnect_instrument_simulator():
                 self.source_kind = previous
                 return False
         self._active_source_kind = selected
-        self.replay_address = ''
+        self.replay_address = ""
         self.replay_scan = None
         return True
 
@@ -968,15 +1094,25 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             return self.make_image_source()
         if self.source_kind == "simulator":
             if self.simulation_connected:
-                populations = (Population(self.sim_e_low, self.sim_s, self.sim_concentration),
-                               Population(self.sim_e_high, self.sim_s, self.sim_concentration))
+                populations = (
+                    Population(self.sim_e_low, self.sim_s, self.sim_concentration),
+                    Population(self.sim_e_high, self.sim_s, self.sim_concentration),
+                )
                 realism = self.realism()
-                if self.mode == 'fcs':
+                if self.mode == "fcs":
                     realism, population = self.fcs_sample()
-                    populations = (Population(0.0, 1.0, population, float(self.fcs_brightness_khz)),)
-                return self._instrument_sim.source(seed=int(self.sim_seed),realtime=self.realtime,
-                    speed=float(self.speed),duration_s=self._run_duration(),
-                    populations=populations, realism=realism, scheme="two_color" if self.mode == "fcs" else "pie")
+                    populations = (
+                        Population(0.0, 1.0, population, float(self.fcs_brightness_khz)),
+                    )
+                return self._instrument_sim.source(
+                    seed=int(self.sim_seed),
+                    realtime=self.realtime,
+                    speed=float(self.speed),
+                    duration_s=self._run_duration(),
+                    populations=populations,
+                    realism=realism,
+                    scheme="two_color" if self.mode == "fcs" else "pie",
+                )
             scheme, realism = self.sim_scheme, self.realism()
             pops = (
                 Population(self.sim_e_low, self.sim_s, self.sim_concentration),
@@ -1038,7 +1174,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             if self.setup_address == SETTINGS_SETUP and self.settings_setup is not None:
                 setup, name = dict(self.settings_setup), self.settings_name
             elif self.setup_address.startswith(self.LIBRARY_PREFIX):
-                name = self.setup_address[len(self.LIBRARY_PREFIX):]
+                name = self.setup_address[len(self.LIBRARY_PREFIX) :]
                 library = self.library_setups(fresh=True)  # it may have been edited in Settings
                 if name not in library:
                     raise ValueError(f"The setup {name!r} is no longer in the Settings library.")
@@ -1058,8 +1194,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             burst,
             name=name,
             alex_period_s=float(self.alex_period_us) * 1e-6 if preset == "alex" else None,
-            alex_windows_s=(getattr(self, "alex_windows_override", None)
-                            if preset == "alex" else None),
+            alex_windows_s=(
+                getattr(self, "alex_windows_override", None) if preset == "alex" else None
+            ),
         )
 
     def setup_summary(self) -> tuple[str, str]:
@@ -1088,16 +1225,24 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
     def busy(self) -> bool:
         """A recording or a point sequence is under way (a survey runs them one after another),
         or a finished run is still being registered (its recording hashed in the background)."""
-        return (self.session is not None and self.session.running) or self.points_running \
+        return (
+            (self.session is not None and self.session.running)
+            or self.points_running
             or self.finishing
+        )
 
     @property
     def finishing(self) -> bool:
         """The run ended; its dataset is built in the background and it is not registered yet:
         no new run until it is (a new one would replace the session before it is registered)."""
         s = self.session
-        return (s is not None and not s.running and s.result is not None
-                and not self._registered and not getattr(s, "dataset_ready", lambda: True)())
+        return (
+            s is not None
+            and not s.running
+            and s.result is not None
+            and not self._registered
+            and not getattr(s, "dataset_ready", lambda: True)()
+        )
 
     @property
     def running(self) -> bool:
@@ -1121,12 +1266,13 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         (``laser_follows_run``: Standard -- no light between runs)."""
         if not self.laser_connected:
             return
-        if not (self.ui.laser_follows_run if not start
-                else getattr(self.ui, "laser_on_at_start", True)):
+        if not (
+            self.ui.laser_follows_run if not start else getattr(self.ui, "laser_on_at_start", True)
+        ):
             return
         reference = getattr(self, "_calibrating", None)
         if start and reference is not None and not reference.get("laser", True):
-            return   # dark counts: the reference set the laser off
+            return  # dark counts: the reference set the laser off
         if not start:
             self.laser_off(user=True)
         elif not self._emission_on:
@@ -1135,21 +1281,44 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             self.laser_emission_on()
 
     def enabled(self, action: str) -> bool:
-        if action == 'source_kind':
-            return not self.running and not self.connecting and not (self.power_servo is not None and self.power_servo.active)
-        if getattr(self, '_instrument_sim', None) is not None and action in (
-                'laser_kind', 'connect_laser', 'disconnect_laser', 'connect_scanner', 'connect_device'):
+        if action == "source_kind":
+            return (
+                not self.running
+                and not self.connecting
+                and not (self.power_servo is not None and self.power_servo.active)
+            )
+        if getattr(self, "_instrument_sim", None) is not None and action in (
+            "laser_kind",
+            "connect_laser",
+            "disconnect_laser",
+            "connect_scanner",
+            "connect_device",
+        ):
             return False
-        if action=='request_settings_file':return self.can_load_settings_file()
-        if action=='connect_instrument_simulator':return not self.running and not self.simulation_connected
-        if action=='disconnect_instrument_simulator':return not self.running and self.simulation_connected
-        if self.ui.wizard and action in ("start", "start_pause", "connect_device", "load_example", "load_settings"):
+        if action == "request_settings_file":
+            return self.can_load_settings_file()
+        if action == "connect_instrument_simulator":
+            return not self.running and not self.simulation_connected
+        if action == "disconnect_instrument_simulator":
+            return not self.running and self.simulation_connected
+        if self.ui.wizard and action in (
+            "start",
+            "start_pause",
+            "connect_device",
+            "load_example",
+            "load_settings",
+        ):
             return False
         if action == "ui_mode":
             # Simple <-> Advanced also while a run goes on (only views change); Guided is refused
             # in ui_mode_changed during a run (its wizard runs the measurement)
             return not (self.power_servo is not None and self.power_servo.active)
-        if action in ("power_selected_slot", "power_target_uw", "set_power_target", "isolate_power_laser"):
+        if action in (
+            "power_selected_slot",
+            "power_target_uw",
+            "set_power_target",
+            "isolate_power_laser",
+        ):
             return not (self.power_servo is not None and self.power_servo.active)
         mine = self.laser_settings_enabled(action)
         if mine is not None:
@@ -1164,20 +1333,28 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         if mine is not None:
             return mine
         if action == "start_pause":
-            return (self.mode == "point" and not self.points_running) if self.running else self.enabled("start")
+            return (
+                (self.mode == "point" and not self.points_running)
+                if self.running
+                else self.enabled("start")
+            )
         if action == "start":
             if self.power_servo is not None and self.power_servo.active:
                 return False
             if self.mode == "image" and self.source_kind == "device" and self.scanner is None:
                 return False  # a real scan needs the scanner
             if self.operator_missing:
-                return False   # Standard: who measures, first
+                return False  # Standard: who measures, first
             if self.references_block_start():
-                return False   # Simple: today's references in spec first (or Override)
+                return False  # Simple: today's references in spec first (or Override)
             return not self.running and (self.source_kind != "device" or self.device is not None)
         if action == "connect_device":
-            return devices.PHACQ and self.device is None and bool(self.attached()) \
+            return (
+                devices.PHACQ
+                and self.device is None
+                and bool(self.attached())
                 and not self.connecting
+            )
         if action == "disconnect_device":
             return self.device is not None and not self.running
         if action == "stop":
@@ -1211,16 +1388,20 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         # what a run is (nothing written, a wizard, a calibration step): a run ends first
         modal = new.modal or old.modal
         if (self.running and modal and self.ui_mode != self._last_ui_mode) or (
-                self.power_servo is not None and self.power_servo.active):
+            self.power_servo is not None and self.power_servo.active
+        ):
             self.ui_mode = self._last_ui_mode
             self.status_detail = (
                 tr("Stop the measurement before entering or leaving {mode}.").format(
-                    mode=tr((new if new.modal else old).title))
-                if self.running else tr("Stop the power adjustment before changing user mode."))
+                    mode=tr((new if new.modal else old).title)
+                )
+                if self.running
+                else tr("Stop the power adjustment before changing user mode.")
+            )
             return False
-        if new.wizard and self.source_kind=='simulator' and not self.simulation_connected:
+        if new.wizard and self.source_kind == "simulator" and not self.simulation_connected:
             if not self.connect_instrument_simulator():
-                self.ui_mode=self._last_ui_mode
+                self.ui_mode = self._last_ui_mode
                 return False
         if new.wizard and not old.wizard:
             self._guided_configure_allowed = old.expert and old.writes_photons
@@ -1256,8 +1437,18 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             self.source_kind = "simulator"
             # Nyquist-sampled: 100 nm pixels under the simulator's 0.25 um (1/e^2) focus, so an
             # FRC of the recording has a crossing to find; 4 frames give two even/odd halves.
-            self.set_scan(ScanSettings(pixels_x=64, pixels_y=64, area_x_um=6.4, area_y_um=6.4,
-                                       x0_um=10.0, y0_um=10.0, dwell_ms=0.1, frames=4))
+            self.set_scan(
+                ScanSettings(
+                    pixels_x=64,
+                    pixels_y=64,
+                    area_x_um=6.4,
+                    area_y_um=6.4,
+                    x0_um=10.0,
+                    y0_um=10.0,
+                    dwell_ms=0.1,
+                    frames=4,
+                )
+            )
             self.img_sample, self.img_beads = "molecules", 16
             self.img_tau_1_ns, self.img_tau_2_ns = 1.0, 3.5
             self.img_brightness, self.img_bleach_s = 60.0, 1.5
@@ -1316,11 +1507,11 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             return False
         if not self.adopt_settings(doc, Path(address).name, []):
             return False
-        if storage is not None and getattr(self, '_instrument_sim', None) is None:
+        if storage is not None and getattr(self, "_instrument_sim", None) is None:
             self.output_dir = Path(storage.local_directory)
             self.archive_directory = storage.archive_directory
         elif storage is not None:
-            self.settings_detail += tr(' Profile storage is not used during simulation.')
+            self.settings_detail += tr(" Profile storage is not used during simulation.")
         return True
 
     def _run_duration(self) -> float | None:
@@ -1341,13 +1532,15 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         dev = self.device
         if dev is None:
             return ""
-        limit=getattr(dev,'acquisition_limit_s',None)
+        limit = getattr(dev, "acquisition_limit_s", None)
         try:
-            hours=float(limit)/3600. if limit is not None else 0.
-        except (ValueError,TypeError):
-            hours=0.
-        if np.isfinite(hours) and hours>0:
-            return tr('Runs up to {hours:g} h. An unchecked run uses that maximum; it is not unlimited. No timer restarts or timestamp splices are performed.').format(hours=hours)
+            hours = float(limit) / 3600.0 if limit is not None else 0.0
+        except (ValueError, TypeError):
+            hours = 0.0
+        if np.isfinite(hours) and hours > 0:
+            return tr(
+                "Runs up to {hours:g} h. An unchecked run uses that maximum; it is not unlimited. No timer restarts or timestamp splices are performed."
+            ).format(hours=hours)
         try:
             info = dev.information()
             features = {str(f) for f in getattr(info, "features", ()) or ()}
@@ -1391,14 +1584,18 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         except ValueError as exc:
             self.status_text, self.status_detail = tr("Cannot start"), str(exc)
             return False
-        if getattr(self, '_instrument_sim', None) is not None and not self.simulation_connected:
-            self.status_detail = tr('The simulated instrument is disconnected. Select the simulator again while idle.')
+        if getattr(self, "_instrument_sim", None) is not None and not self.simulation_connected:
+            self.status_detail = tr(
+                "The simulated instrument is disconnected. Select the simulator again while idle."
+            )
             return False
-        if self.source_kind != 'simulator' and getattr(self, '_instrument_sim', None) is not None:
-            self.status_detail = tr('Select the source while idle before starting.')
+        if self.source_kind != "simulator" and getattr(self, "_instrument_sim", None) is not None:
+            self.status_detail = tr("Select the source while idle before starting.")
             return False
         if self.power_servo is not None and self.power_servo.active:
-            self.status_detail = tr("Wait for the power target to be verified, or cancel power adjustment first.")
+            self.status_detail = tr(
+                "Wait for the power target to be verified, or cancel power adjustment first."
+            )
             return False
         if self.operator_missing:
             self.status_text = tr("Operator needed")
@@ -1409,7 +1606,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             self.status_detail = self.reference_verdict()[1] + " " + tr("(or Override)")
             return False
         if self.ui.wizard and not self._guided_start_authorized:
-            self.status_detail = tr("Guided measurements can be started only by the current wizard step.")
+            self.status_detail = tr(
+                "Guided measurements can be started only by the current wizard step."
+            )
             return False
         if self.busy:
             return False
@@ -1421,7 +1620,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             experiment = self.make_experiment(source.info.n_micro, source.info.micro_res_s)
             if experiment.setup.get("photon_mle"):
                 # Validate calibration before opening any shutter or starting acquisition.
-                prebuilt_analyzer = experiment.analyzer(source.info.macro_clock_s, source.info.micro_res_s, source.info.n_micro)
+                prebuilt_analyzer = experiment.analyzer(
+                    source.info.macro_clock_s, source.info.micro_res_s, source.info.n_micro
+                )
         except Exception as exc:  # noqa: BLE001 - the user picks something else
             self.status_text = tr("Cannot start")
             self.status_detail = str(exc)
@@ -1434,7 +1635,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             if all_shutters:
                 self._set_shutters({n: True for n in all_shutters})
             else:
-                self.set_shutter('Excitation', True)
+                self.set_shutter("Excitation", True)
         if self.simulation_connected and self.laser is not None:
             # Simulated light only: a run switches the (simulated) emission on and applies
             # the default powers to heads the operator left at zero, so Start measures
@@ -1446,14 +1647,23 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
                 )
                 from chisurf.plugins.core.acq.live.laser import laser_diode_threshold
 
-                max_uw = max((p[1] for name in self.power_book.lasers()
-                              for p in self.power_book.points(name)),
-                             default=1000.0) or 1000.0
+                max_uw = (
+                    max(
+                        (
+                            p[1]
+                            for name in self.power_book.lasers()
+                            for p in self.power_book.points(name)
+                        ),
+                        default=1000.0,
+                    )
+                    or 1000.0
+                )
                 for head in self.laser.state().heads:
                     target = self.power_targets_uw.get(head.slot)
                     if target and head.intensity_pct <= 0.0:
                         drive = laser_diode_drive_for_power(
-                            float(target), float(max_uw), laser_diode_threshold(head))
+                            float(target), float(max_uw), laser_diode_threshold(head)
+                        )
                         if drive > 0.0:
                             self.laser.set_head(head.slot, enabled=True, intensity_pct=drive)
                 if self.laser.state().emission_blocked:
@@ -1469,12 +1679,15 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             self.saved_path = None
         else:
             self.saved_path = recording_dir(self.output_dir) / f"{name}.ptu"
-        session_type=RecordSession
-        session_options={"analyzer": prebuilt_analyzer} if prebuilt_analyzer is not None else {}
+        session_type = RecordSession
+        session_options = {"analyzer": prebuilt_analyzer} if prebuilt_analyzer is not None else {}
         if self._guided_start_authorized:
             from chisurf.plugins.core.acq.live.guided_analysis import GuidedRecordSession
-            session_type=GuidedRecordSession
-            session_options.update(stage=self._guided_analysis_stage, reference_limits=self._guided_analysis_limits)
+
+            session_type = GuidedRecordSession
+            session_options.update(
+                stage=self._guided_analysis_stage, reference_limits=self._guided_analysis_limits
+            )
         try:
             self.session = session_type(
                 source,
@@ -1498,7 +1711,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         self._run_shutters(True)
         self.session.correlation_settings = self.correlation_settings()
         self.session.rate_window_s = float(self.rate_window_s)
-        streams = self.run_trace_streams()   # Settings: Count rates, Plot
+        streams = self.run_trace_streams()  # Settings: Count rates, Plot
         if streams:
             self.session.set_trace_streams(streams)
         self.session.burst_max_rate_hz = float(self.burst_max_rate_khz or 0.0) * 1e3 or None
@@ -1553,7 +1766,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         )
         self.session.correlation_settings = self.correlation_settings()
         self.session.rate_window_s = float(self.rate_window_s)
-        streams = self.run_trace_streams()   # Settings: Count rates, Plot
+        streams = self.run_trace_streams()  # Settings: Count rates, Plot
         if streams:
             self.session.set_trace_streams(streams)
         self.session.burst_max_rate_hz = float(self.burst_max_rate_khz or 0.0) * 1e3 or None
@@ -1640,8 +1853,14 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         self.image_ptu, self.image_uid = self.saved_path, ""
         if replay:
             # the replayed image is a dataset already: its container takes the molecules
-            row = next((d for d in _workspace("image")
-                        if str(getattr(d, "address", "")) == str(self.replay_address)), None)
+            row = next(
+                (
+                    d
+                    for d in _workspace("image")
+                    if str(getattr(d, "address", "")) == str(self.replay_address)
+                ),
+                None,
+            )
             self.image_ptu = Path(str(self.replay_address))
             self.image_uid = str(getattr(row, "unique_identifier", "") or "")
         self.image_map = "Intensity"
@@ -1684,8 +1903,13 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         every recording -- what the archive's transfer reads)."""
         tags = super().run_header_tags()
         if self.simulation_connected:
-            tags['ChiSurf_Simulation']=json.dumps({'simulation':True,'stage':self._instrument_sim.stage,
-                'notice':'Synthetic instrument and calibration. Not a laboratory reference.'})
+            tags["ChiSurf_Simulation"] = json.dumps(
+                {
+                    "simulation": True,
+                    "stage": self._instrument_sim.stage,
+                    "notice": "Synthetic instrument and calibration. Not a laboratory reference.",
+                }
+            )
         for key, value in (
             ("Operator", self.operator_name),
             ("Project", self.project_name),
@@ -1695,7 +1919,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         ):
             if str(value).strip():
                 tags[f"ChiSurf_{key}"] = str(value).strip()
-        room = self.room_temperature()   # the CMC room probe, when there is one
+        room = self.room_temperature()  # the CMC room probe, when there is one
         if room is not None:
             tags["ChiSurf_RoomTemperature_C"] = f"{room:.2f}"
         return tags
@@ -1711,47 +1935,57 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
     def count_rate_rows(self) -> list[dict]:
         """One aligned row per hardware input, with live-analysis fallback and a mean."""
         rates = []
-        snap=self.snapshot or {}
-        raw_t = float(snap.get('received_elapsed_s', 0.0))
-        mean = (float(snap['received_photons']) / raw_t if raw_t > 0 else None) if 'received_photons' in snap else snap.get('count_rate_hz')
-        if 'received_photons' not in snap and mean is None and snap.get('photons') is not None and float(snap.get('elapsed_s',0))>0:
-            mean=float(snap['photons'])/float(snap['elapsed_s'])
+        snap = self.snapshot or {}
+        raw_t = float(snap.get("received_elapsed_s", 0.0))
+        mean = (
+            (float(snap["received_photons"]) / raw_t if raw_t > 0 else None)
+            if "received_photons" in snap
+            else snap.get("count_rate_hz")
+        )
+        if (
+            "received_photons" not in snap
+            and mean is None
+            and snap.get("photons") is not None
+            and float(snap.get("elapsed_s", 0)) > 0
+        ):
+            mean = float(snap["photons"]) / float(snap["elapsed_s"])
         detected = detector_rates(self.snapshot)
         split = []
         if snap.get("channel_rate_hists") and self.session is not None:
             from chisurf.plugins.core.acq.live.setups import split_rates
 
-            split = split_rates(snap["channel_rate_hists"],
-                                float(snap.get("channel_rate_span_s") or 0.0),
-                                self.session.experiment.setup)
+            split = split_rates(
+                snap["channel_rate_hists"],
+                float(snap.get("channel_rate_span_s") or 0.0),
+                self.session.experiment.setup,
+            )
         if split:
             # every split of the photons, the last second: detectors whole and per input
             # (VV, VH), then the PIE channels (GG, GR, RG, RR) whole and per polarisation
-            rates = [(tr('Sync'), self.device_rates_hz[0])] if self.device_rates_hz else []
+            rates = [(tr("Sync"), self.device_rates_hz[0])] if self.device_rates_hz else []
             rates.extend(split)
         elif detected:
             rates = []
             if self.device_rates_hz:
-                rates.append((tr('Sync'), self.device_rates_hz[0]))
-            rates.extend([(row['name'], row['khz'] * 1e3)
-                          for row in detected])
-            if mean is None and 'received_photons' not in snap:
+                rates.append((tr("Sync"), self.device_rates_hz[0]))
+            rates.extend([(row["name"], row["khz"] * 1e3) for row in detected])
+            if mean is None and "received_photons" not in snap:
                 mean_khz = overall_mean_khz(self.snapshot)
                 mean = mean_khz * 1e3 if mean_khz is not None else None
         elif self.device_rates_hz:
             rates = self._named_device_rates()
         if mean is not None:
-            rates.append((tr('Mean recorded'), mean))
-        rates = self.filter_rates(rates)   # Settings: Count rates
+            rates.append((tr("Mean recorded"), mean))
+        rates = self.filter_rates(rates)  # Settings: Count rates
         rows = []
         for channel, hz in rates:
             hz = float(hz)
             if not np.isfinite(hz) or hz < 0:
-                rows.append({'channel': channel, 'value': '—', 'unit': ''})
+                rows.append({"channel": channel, "value": "—", "unit": ""})
                 continue
             divisor, unit = self.rate_unit(hz)
-            rows.append({'channel': channel, 'value': hz / divisor, 'unit': unit})
-        return rows or [{'channel': tr('Not connected'), 'value': '—', 'unit': ''}]
+            rows.append({"channel": channel, "value": hz / divisor, "unit": unit})
+        return rows or [{"channel": tr("Not connected"), "value": "—", "unit": ""}]
 
     def _named_device_rates(self) -> list[tuple[str, float]]:
         """The unit's own input rates (between runs too), named from the setup in use: each
@@ -1760,10 +1994,11 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         from chisurf.plugins.core.acq.live.setups import channel_names, unwrap
 
         sync, inputs = self.device_rates_hz[0], list(self.device_rates_hz[1:])
-        setup = (self.session.experiment.setup if self.session is not None
-                 else self.setup_editor_setup())
+        setup = (
+            self.session.experiment.setup if self.session is not None else self.setup_editor_setup()
+        )
         names = channel_names(setup)
-        rows: list[tuple[str, float]] = [(tr('Sync'), sync)]
+        rows: list[tuple[str, float]] = [(tr("Sync"), sync)]
         taken = set()
         for name, det in (unwrap(setup or {}).get("detectors") or {}).items():
             chs = [int(c) for c in (det or {}).get("chs") or [] if 0 <= int(c) < len(inputs)]
@@ -1773,8 +2008,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             if len(chs) > 1:
                 rows += [(names.get(c, f"input {c}"), inputs[c]) for c in chs]
             taken.update(chs)
-        rows += [(tr('Detector {n}').format(n=c), hz) for c, hz in enumerate(inputs)
-                 if c not in taken]
+        rows += [
+            (tr("Detector {n}").format(n=c), hz) for c, hz in enumerate(inputs) if c not in taken
+        ]
         return rows
 
     def setup_editor_setup(self) -> dict | None:
@@ -1782,16 +2018,21 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         if self.setup_address == SETTINGS_SETUP and self.settings_setup:
             return dict(self.settings_setup)
         if str(self.setup_address).startswith(self.LIBRARY_PREFIX):
-            return dict(self.library_setups().get(
-                str(self.setup_address)[len(self.LIBRARY_PREFIX):]) or {}) or None
+            return (
+                dict(
+                    self.library_setups().get(str(self.setup_address)[len(self.LIBRARY_PREFIX) :])
+                    or {}
+                )
+                or None
+            )
         return None
 
     def align_count_rate(self, row) -> bool:
         """Request the read-only alignment monitor for the activated rate row."""
-        if not isinstance(row,dict) or not row.get('channel'):
+        if not isinstance(row, dict) or not row.get("channel"):
             return False
-        self.alignment_channel=str(row['channel'])
-        self.alignment_requested=True
+        self.alignment_channel = str(row["channel"])
+        self.alignment_requested = True
         return True
 
     def quality_rows(self) -> list[dict]:
@@ -1803,35 +2044,45 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         """
         qc = (self.snapshot or {}).get("qc") or {}
         if not qc.get("ready"):
-            return [{
-                "metric": tr("quality"),
-                "value": "—",
-                "acceptable": "—",
-                "status": tr("no verdict"),
-                "guidance": qc.get("why") or tr("Not enough bursts yet."),
-                "detail": qc.get("why") or tr("Not enough bursts yet."),
-            }]
+            return [
+                {
+                    "metric": tr("quality"),
+                    "value": "—",
+                    "acceptable": "—",
+                    "status": tr("no verdict"),
+                    "guidance": qc.get("why") or tr("Not enough bursts yet."),
+                    "detail": qc.get("why") or tr("Not enough bursts yet."),
+                }
+            ]
         rows = []
         for check in qc.get("checks") or ():
             guidance = str(check.get("action") or check.get("detail") or "")
             detail = str(check.get("detail") or "")
             if check.get("action"):
                 detail = f"{detail}\n\n{check['action']}".strip()
-            rows.append({
-                "metric": str(check.get("name", "")),
-                "value": str(check.get("value", "")),
-                # the checker's own configured range when it names one; never a made-up bound
-                "acceptable": str(check.get("range") or "—"),
-                "status": self._QUALITY_STATUS.get(str(check.get("light", "grey")),
-                                                   tr("no verdict")),
-                "guidance": guidance,
-                "detail": detail,
-            })
-        return rows or [{
-            "metric": tr("quality"), "value": "—", "acceptable": "—",
-            "status": tr("no verdict"), "guidance": tr("This measurement type has no checks."),
-            "detail": "",
-        }]
+            rows.append(
+                {
+                    "metric": str(check.get("name", "")),
+                    "value": str(check.get("value", "")),
+                    # the checker's own configured range when it names one; never a made-up bound
+                    "acceptable": str(check.get("range") or "—"),
+                    "status": self._QUALITY_STATUS.get(
+                        str(check.get("light", "grey")), tr("no verdict")
+                    ),
+                    "guidance": guidance,
+                    "detail": detail,
+                }
+            )
+        return rows or [
+            {
+                "metric": tr("quality"),
+                "value": "—",
+                "acceptable": "—",
+                "status": tr("no verdict"),
+                "guidance": tr("This measurement type has no checks."),
+                "detail": "",
+            }
+        ]
 
     def transfer_pending(self, paths: list[Path] | None = None) -> bool:
         """Hand this session's recordings to the registered transfer hook (the archive drive's
@@ -1849,13 +2100,15 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
 
         def progress(fraction: float, note: str = "") -> None:
             self.transfer_status = tr("Transferring… {p:.0f} %").format(
-                p=float(fraction) * 100.0) + (f" · {note}" if note else "")
+                p=float(fraction) * 100.0
+            ) + (f" · {note}" if note else "")
 
         try:
             self.transfer_hook(files, progress)
         except Exception as exc:  # noqa: BLE001 - nothing is lost: the files stay
             self.transfer_status = tr(
-                "Transfer failed ({e}); the recordings stay in place.").format(e=exc)
+                "Transfer failed ({e}); the recordings stay in place."
+            ).format(e=exc)
             self._log_transfer("failed", files, str(exc))
             return False
         self.transfer_status = tr("Transferred {n} recording(s).").format(n=len(files))
@@ -1866,11 +2119,14 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         """One JSON line beside the recordings: what was transferred, or what to retry."""
         try:
             log = recording_dir(self.output_dir) / "transfer_log.jsonl"
-            entry = json.dumps({
-                "status": status, "error": error,
-                "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
-                "files": [str(p) for p in files],
-            })
+            entry = json.dumps(
+                {
+                    "status": status,
+                    "error": error,
+                    "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "files": [str(p) for p in files],
+                }
+            )
             with log.open("a", encoding="utf-8") as fh:
                 fh.write(entry + "\n")
         except OSError:
@@ -1894,7 +2150,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         ok = self.session.resume() if requested else self.session.pause()
         if ok:
             self.status_text = tr("Ending pause" if requested else "Pausing analysis")
-            self.status_detail = tr("Raw photons continue to be saved. Live analysis remains incomplete after a pause; start a new run to resume it.")
+            self.status_detail = tr(
+                "Raw photons continue to be saved. Live analysis remains incomplete after a pause; start a new run to resume it."
+            )
         else:
             self.status_detail = self.session.pause_error
         return ok
@@ -1939,7 +2197,7 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         self.power_poll(force)
         self._poll_runs(force)
         self.test_mode_poll()
-        self.calibration_poll()   # a Calibration-mode run that ended: its analysis, its result
+        self.calibration_poll()  # a Calibration-mode run that ended: its analysis, its result
         self.window_check_poll()
         self.survey_step()
 
@@ -1963,7 +2221,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             elif self.snapshot.get("analysis_warning"):
                 self.status_detail = self.snapshot["analysis_warning"]
             if type(session) is RecordSession and session.running:
-                self.status_text = tr("Analysis paused; recording" if session.paused else "Recording")
+                self.status_text = tr(
+                    "Analysis paused; recording" if session.paused else "Recording"
+                )
             if isinstance(session, ImageRecordSession):
                 self.image_snapshot = self.snapshot
         # Count rate limit (> 1 MHz/ch) detector protection in simple/basic mode
@@ -1980,7 +2240,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             if any(rate > 1_000_000.0 for rate in rates):
                 self.set_shutter("Excitation", False)
                 self.overcount_alert = True
-                self.overcount_message = tr("Count rate exceeded 1 MHz per channel! Excitation shutter closed to protect detectors.")
+                self.overcount_message = tr(
+                    "Count rate exceeded 1 MHz per channel! Excitation shutter closed to protect detectors."
+                )
                 self.status_detail = tr("Count rate > 1 MHz/ch — Excitation shutter closed.")
         if not session.running and session.result is not None and not self._registered:
             if getattr(self, "_stopped_session", None) is not session:
@@ -1991,8 +2253,10 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
                 # every queued batch correlated (the worker runs beside the acquisition)
                 getattr(session, "finish_correlations", lambda: None)()
                 self.snapshot = session.snapshot()
-                if not getattr(self, "test_mode", False) and not isinstance(session, ImageRecordSession):
-                    self.save_correlations(session)   # an integrated run keeps its correlations
+                if not getattr(self, "test_mode", False) and not isinstance(
+                    session, ImageRecordSession
+                ):
+                    self.save_correlations(session)  # an integrated run keeps its correlations
             if not getattr(session, "dataset_ready", lambda: True)():
                 # the recording is hashed for its link in the background: registered when done,
                 # the window never waits for it
@@ -2028,13 +2292,22 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             if not result.analysis_complete:
                 self.status_text = tr("Live analysis incomplete")
                 warning = (self.snapshot or {}).get("analysis_warning")
-                self.status_detail += " " + (warning or tr("Live analysis contains a gap; raw recording status is reported separately."))
+                self.status_detail += " " + (
+                    warning
+                    or tr(
+                        "Live analysis contains a gap; raw recording status is reported separately."
+                    )
+                )
                 return
             if isinstance(session, FcsRecordSession):
                 snap = self.snapshot or {}
-                self.status_text = tr("{reason}: {photons:,} photons, N ≈ {n:.2g}, {t:.0f} s").format(
-                    reason=result.stop_reason.capitalize(), photons=result.photons,
-                    n=float(snap.get("n_focus", float("nan"))), t=result.elapsed_s,
+                self.status_text = tr(
+                    "{reason}: {photons:,} photons, N ≈ {n:.2g}, {t:.0f} s"
+                ).format(
+                    reason=result.stop_reason.capitalize(),
+                    photons=result.photons,
+                    n=float(snap.get("n_focus", float("nan"))),
+                    t=result.elapsed_s,
                 )
                 return
             self.status_text = tr("{reason}: {bursts} bursts, {t:.0f} s").format(
@@ -2074,7 +2347,9 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
             return
         if not result.analysis_complete:
             self.status_text = tr("Live image analysis incomplete")
-            self.status_detail += " " + (snap.get("analysis_warning") or tr("Live image analysis contains a gap."))
+            self.status_detail += " " + (
+                snap.get("analysis_warning") or tr("Live image analysis contains a gap.")
+            )
 
     def close(self) -> None:
         if self.survey_active:
@@ -2112,7 +2387,11 @@ def _estimate_diffusion_time_s(tau, g) -> float | None:
     tau = np.asarray(tau, dtype=float)
     g = np.asarray(g, dtype=float)
     sel = (tau >= 1e-5) & (tau <= 5e-5) & np.isfinite(g)
-    amp = float(np.nanmedian(g[sel])) if sel.any() else (float(np.nanmax(g[tau > 0])) if (tau > 0).any() else 0.0)
+    amp = (
+        float(np.nanmedian(g[sel]))
+        if sel.any()
+        else (float(np.nanmax(g[tau > 0])) if (tau > 0).any() else 0.0)
+    )
     if amp <= 0:
         return None
     half = amp / 2.0
@@ -2143,8 +2422,11 @@ def _warm_up() -> None:
         icons.preload()
     except Exception:  # noqa: BLE001 - a warm-up that fails leaves the lazy path
         pass
-    for name in ("scipy.optimize", "chisurf.core.fluorescence.anisotropy.rt",
-                 "chisurf.plugins.burst.fret_check.report"):
+    for name in (
+        "scipy.optimize",
+        "chisurf.core.fluorescence.anisotropy.rt",
+        "chisurf.plugins.burst.fret_check.report",
+    ):
         try:
             importlib.import_module(name)
         except Exception:  # noqa: BLE001
@@ -2165,7 +2447,11 @@ def _fit_fcs_curve(tau: np.ndarray, g: np.ndarray, s_kappa: float, bunching_mdl:
     s2 = s_val * s_val
 
     sel_amp = (tau >= 1e-5) & (tau <= 5e-5) & np.isfinite(g)
-    amp = float(np.nanmedian(g[sel_amp])) if sel_amp.any() else (float(np.nanmax(g_fit)) if g_fit.size else 0.5)
+    amp = (
+        float(np.nanmedian(g[sel_amp]))
+        if sel_amp.any()
+        else (float(np.nanmax(g_fit)) if g_fit.size else 0.5)
+    )
     n0 = 1.0 / max(1e-4, amp)
 
     half_g = amp * 0.5
@@ -2175,44 +2461,71 @@ def _fit_fcs_curve(tau: np.ndarray, g: np.ndarray, s_kappa: float, bunching_mdl:
 
     try:
         if bunching_mdl == 0:
+
             def f0(t, N, tau_d):
-                return (1.0 / N) * (1.0 / (1.0 + t / tau_d)) * (1.0 / np.sqrt(1.0 + t / (s2 * tau_d)))
-            popt, _ = curve_fit(f0, tau_fit, g_fit, p0=[n0, tau_d0],
-                                bounds=([1e-3, 1e-6], [1e6, 1.0]), maxfev=800)
+                return (
+                    (1.0 / N) * (1.0 / (1.0 + t / tau_d)) * (1.0 / np.sqrt(1.0 + t / (s2 * tau_d)))
+                )
+
+            popt, _ = curve_fit(
+                f0, tau_fit, g_fit, p0=[n0, tau_d0], bounds=([1e-3, 1e-6], [1e6, 1.0]), maxfev=800
+            )
             n_bright, tau_d = popt
             f_dark = 0.0
             b1 = t1 = b2 = t2 = 0.0
         elif bunching_mdl == 2:
+
             def f2(t, N, tau_d, b1, t1, b2, t2):
-                diff = (1.0 / N) * (1.0 / (1.0 + t / tau_d)) * (1.0 / np.sqrt(1.0 + t / (s2 * tau_d)))
+                diff = (
+                    (1.0 / N) * (1.0 / (1.0 + t / tau_d)) * (1.0 / np.sqrt(1.0 + t / (s2 * tau_d)))
+                )
                 bunch = (1.0 - b1 - b2) + b1 * np.exp(-t / t1) + b2 * np.exp(-t / t2)
                 return diff * bunch
-            popt, _ = curve_fit(f2, tau_fit, g_fit,
-                                p0=[n0, tau_d0, 0.1, 3e-6, 0.05, 50e-6],
-                                bounds=([1e-3, 1e-6, 0.0, 1e-7, 0.0, 1e-6],
-                                        [1e6, 1.0, 0.5, 1e-4, 0.49, 1e-3]), maxfev=1000)
+
+            popt, _ = curve_fit(
+                f2,
+                tau_fit,
+                g_fit,
+                p0=[n0, tau_d0, 0.1, 3e-6, 0.05, 50e-6],
+                bounds=([1e-3, 1e-6, 0.0, 1e-7, 0.0, 1e-6], [1e6, 1.0, 0.5, 1e-4, 0.49, 1e-3]),
+                maxfev=1000,
+            )
             n_bright, tau_d, b1, t1, b2, t2 = popt
             f_dark = min(0.95, b1 + b2)
         else:
+
             def f1(t, N, tau_d, b1, t1):
-                diff = (1.0 / N) * (1.0 / (1.0 + t / tau_d)) * (1.0 / np.sqrt(1.0 + t / (s2 * tau_d)))
+                diff = (
+                    (1.0 / N) * (1.0 / (1.0 + t / tau_d)) * (1.0 / np.sqrt(1.0 + t / (s2 * tau_d)))
+                )
                 bunch = (1.0 - b1) + b1 * np.exp(-t / t1)
                 return diff * bunch
-            popt, _ = curve_fit(f1, tau_fit, g_fit,
-                                p0=[n0, tau_d0, 0.1, 3e-6],
-                                bounds=([1e-3, 1e-6, 0.0, 1e-7],
-                                        [1e6, 1.0, 0.95, 1e-4]), maxfev=800)
+
+            popt, _ = curve_fit(
+                f1,
+                tau_fit,
+                g_fit,
+                p0=[n0, tau_d0, 0.1, 3e-6],
+                bounds=([1e-3, 1e-6, 0.0, 1e-7], [1e6, 1.0, 0.95, 1e-4]),
+                maxfev=800,
+            )
             n_bright, tau_d, b1, t1 = popt
             f_dark = min(0.95, b1)
             b2 = t2 = 0.0
 
         n_total = n_bright / max(1e-4, (1.0 - f_dark))
         tau_smooth = np.logspace(np.log10(max(1e-6, tau_fit[0])), np.log10(tau_fit[-1]), 80)
-        diff_s = (1.0 / n_bright) * (1.0 / (1.0 + tau_smooth / tau_d)) * (1.0 / np.sqrt(1.0 + tau_smooth / (s2 * tau_d)))
+        diff_s = (
+            (1.0 / n_bright)
+            * (1.0 / (1.0 + tau_smooth / tau_d))
+            * (1.0 / np.sqrt(1.0 + tau_smooth / (s2 * tau_d)))
+        )
         if bunching_mdl == 0:
             g_model = diff_s
         elif bunching_mdl == 2:
-            g_model = diff_s * ((1.0 - b1 - b2) + b1 * np.exp(-tau_smooth / t1) + b2 * np.exp(-tau_smooth / t2))
+            g_model = diff_s * (
+                (1.0 - b1 - b2) + b1 * np.exp(-tau_smooth / t1) + b2 * np.exp(-tau_smooth / t2)
+            )
         else:
             g_model = diff_s * ((1.0 - b1) + b1 * np.exp(-tau_smooth / t1))
 
@@ -2222,8 +2535,10 @@ def _fit_fcs_curve(tau: np.ndarray, g: np.ndarray, s_kappa: float, bunching_mdl:
             "n_total": float(n_total),
             "tau_d_s": float(tau_d),
             "f_dark": float(f_dark),
-            "b1": float(b1), "t1": float(t1),
-            "b2": float(b2), "t2": float(t2),
+            "b1": float(b1),
+            "t1": float(t1),
+            "b2": float(b2),
+            "t2": float(t2),
             "tau_smooth": tau_smooth,
             "g_model": g_model,
         }
@@ -2231,9 +2546,14 @@ def _fit_fcs_curve(tau: np.ndarray, g: np.ndarray, s_kappa: float, bunching_mdl:
         return {}
 
 
-def _plot_correlations(correlations: dict, shown: list, height: float,
-                       fit_tau: np.ndarray | None = None, fit_g: np.ndarray | None = None,
-                       colour_of=None) -> None:
+def _plot_correlations(
+    correlations: dict,
+    shown: list,
+    height: float,
+    fit_tau: np.ndarray | None = None,
+    fit_g: np.ndarray | None = None,
+    colour_of=None,
+) -> None:
     """The shown curves, each in its legend-table colour, and the fit of the focused one."""
     from emtk import implot
 
@@ -2241,7 +2561,9 @@ def _plot_correlations(correlations: dict, shown: list, height: float,
 
     order = list(correlations)
     width = im.get_content_region_avail()[0]
-    if implot.begin_plot("##correlation", (width, height), implot.FLAGS_NO_TITLE | implot.FLAGS_NO_LEGEND):
+    if implot.begin_plot(
+        "##correlation", (width, height), implot.FLAGS_NO_TITLE | implot.FLAGS_NO_LEGEND
+    ):
         implot.setup_axes(tr("lag time τ (s)"), tr("G(τ) − 1"))
         implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
         for key in shown:
@@ -2250,8 +2572,12 @@ def _plot_correlations(correlations: dict, shown: list, height: float,
             g = np.asarray(corr.get("g", ()), dtype=float)
             keep = (tau > 0) & np.isfinite(g)
             if keep.any():
-                implot.set_next_line_style(colour_of(key, order.index(key)) if colour_of is not None
-                                           else hex_rgba(PALETTE[order.index(key) % len(PALETTE)]), 1.5)
+                implot.set_next_line_style(
+                    colour_of(key, order.index(key))
+                    if colour_of is not None
+                    else hex_rgba(PALETTE[order.index(key) % len(PALETTE)]),
+                    1.5,
+                )
                 implot.plot_line(f"{key}##corr", tau[keep], g[keep])
         if fit_tau is not None and fit_g is not None and len(fit_tau) > 0:
             # solid: a dashed line is drawn dash by dash (~5 ms a frame on the instrument PC)
@@ -2260,7 +2586,9 @@ def _plot_correlations(correlations: dict, shown: list, height: float,
         implot.end_plot()
 
 
-def _plot_correlation(corr: dict, height: float, fit_tau: np.ndarray | None = None, fit_g: np.ndarray | None = None) -> None:
+def _plot_correlation(
+    corr: dict, height: float, fit_tau: np.ndarray | None = None, fit_g: np.ndarray | None = None
+) -> None:
     """The live correlation curve G(tau) - 1 on a logarithmic lag axis with optional model fit overlay."""
     from emtk import implot
 
@@ -2288,8 +2616,15 @@ def _histogram_display_grid(counts, scale: str, cap: float):
     return grid, limit
 
 
-def _plot_histogram(hist: dict, height: float, view: tuple[float, float, float] = (0.0, 0.0, 0.0),
-                    *, scale: str = "log", cap: float = 0.0, colormap: str = "Viridis") -> None:
+def _plot_histogram(
+    hist: dict,
+    height: float,
+    view: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    *,
+    scale: str = "log",
+    cap: float = 0.0,
+    colormap: str = "Viridis",
+) -> None:
     """One of the analyzer's histograms: 1-D as bars, 2-D as a heatmap with both marginals.
 
     *view* is the user's viewing range (x min, x max, y max; 0 = the data's full range)."""
@@ -2305,8 +2640,7 @@ def _plot_histogram(hist: dict, height: float, view: tuple[float, float, float] 
             implot.setup_axes(hist["x"], tr("bursts"))
             implot.setup_axis_limits(implot.AXIS_X1, x_lo, x_hi, implot.COND_ALWAYS)
             if view[2]:
-                implot.setup_axis_limits(
-                    implot.AXIS_Y1, 0.0, float(view[2]), implot.COND_ALWAYS)
+                implot.setup_axis_limits(implot.AXIS_Y1, 0.0, float(view[2]), implot.COND_ALWAYS)
             implot.plot_bars(f"##{hist['x']}", xc, counts, bar_size=float(xe[1] - xe[0]))
             implot.end_plot()
         return
@@ -2392,11 +2726,13 @@ def detector_rates(snap: dict | None) -> list[dict]:
         total = np.zeros(n)
         for a in arrays:
             total += a[:n]
-        rows.append({
-            "name": name,
-            "khz": float(total[-now_bins:].mean()) / width / 1e3,
-            "mean_khz": float(total.mean()) / width / 1e3,
-        })
+        rows.append(
+            {
+                "name": name,
+                "khz": float(total[-now_bins:].mean()) / width / 1e3,
+                "mean_khz": float(total.mean()) / width / 1e3,
+            }
+        )
     return rows
 
 
@@ -2459,9 +2795,13 @@ def _view_limit(lo: float, hi: float, data_lo: float, data_hi: float) -> tuple[f
     return (float(lo) or float(data_lo), float(hi) or float(data_hi))
 
 
-def _plot_rates(snap: dict, exp: Experiment | None, size,
-                view: tuple[float, float, float] = (0.0, 0.0, 0.0),
-                reference: dict | None = None) -> None:
+def _plot_rates(
+    snap: dict,
+    exp: Experiment | None,
+    size,
+    view: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    reference: dict | None = None,
+) -> None:
     """The count rates per stream over the run (image mode and runs without a mirrored trace).
 
     *view* is the user's viewing range (x min/max in s, y max in kHz; 0 = auto)."""
@@ -2475,7 +2815,7 @@ def _plot_rates(snap: dict, exp: Experiment | None, size,
         t_max = 0.0
         for k, name in enumerate(_shown_streams(snap, exp)):
             counts = np.asarray((trace.get("counts") or {}).get(name, ()), dtype=float)
-            counts = counts[:-1] if counts.size > 1 else counts   # the last bin is still filling
+            counts = counts[:-1] if counts.size > 1 else counts  # the last bin is still filling
             if counts.size == 0 or width <= 0:
                 continue
             t = (trace["first_bin"] + np.arange(counts.size)) * width
@@ -2483,19 +2823,24 @@ def _plot_rates(snap: dict, exp: Experiment | None, size,
             series.append((name, t, counts / width / 1e3, _COLOURS[k % len(_COLOURS)]))
         if view[0] or view[1]:
             implot.setup_axis_limits(
-                implot.AXIS_X1, float(view[0]) or 0.0,
-                float(view[1]) or max(t_max, 1.0), implot.COND_ALWAYS
+                implot.AXIS_X1,
+                float(view[0]) or 0.0,
+                float(view[1]) or max(t_max, 1.0),
+                implot.COND_ALWAYS,
             )
         if view[2]:
-            implot.setup_axis_limits(
-                implot.AXIS_Y1, 0.0, float(view[2]), implot.COND_ALWAYS)
+            implot.setup_axis_limits(implot.AXIS_Y1, 0.0, float(view[2]), implot.COND_ALWAYS)
         for name, t, y, colour in series:
             implot.set_next_line_style(colour)
             implot.plot_line(name, t, y)
-            if reference and name in reference:   # "Set to mean": the pinned level, dashed
+            if reference and name in reference:  # "Set to mean": the pinned level, dashed
                 implot.set_next_line_style(colour)
-                implot.plot_inf_lines(f"##mean {name}", np.asarray([reference[name]]),
-                                      flags=implot.INF_LINES_HORIZONTAL, dash=(6.0, 4.0))
+                implot.plot_inf_lines(
+                    f"##mean {name}",
+                    np.asarray([reference[name]]),
+                    flags=implot.INF_LINES_HORIZONTAL,
+                    dash=(6.0, 4.0),
+                )
         implot.end_plot()
 
 
@@ -2543,8 +2888,9 @@ def _channel_colour(name: str, k: int):
     return pair[1] if name.endswith("VH") else pair[0]
 
 
-def decay_curves(snap: dict, exp: Experiment | None, *, per_channel: bool = True,
-                 bursts_only: bool = False) -> list[tuple[str, np.ndarray, tuple]]:
+def decay_curves(
+    snap: dict, exp: Experiment | None, *, per_channel: bool = True, bursts_only: bool = False
+) -> list[tuple[str, np.ndarray, tuple]]:
     """The decays the Decays dock draws: ``(name, counts, colour)``.
 
     *per_channel*: every routing channel as it is, named from the setup (``GVV``, ``GVH``,
@@ -2563,26 +2909,42 @@ def decay_curves(snap: dict, exp: Experiment | None, *, per_channel: bool = True
     if per_channel and channels and not bursts_only:
         names = channel_names(exp.setup if exp is not None else None)
         out = []
-        for k, ch in enumerate(sorted(channels, key=lambda c: (c not in names, names.get(c, ""), c))):
+        for k, ch in enumerate(
+            sorted(channels, key=lambda c: (c not in names, names.get(c, ""), c))
+        ):
             name = names.get(ch)
             label = f"{name} {inputs([ch])}" if name else f"input {int(ch) + 1}"
-            out.append((label, np.asarray(channels[ch], dtype=float),
-                        _channel_colour(name or label, k)))
+            out.append(
+                (label, np.asarray(channels[ch], dtype=float), _channel_colour(name or label, k))
+            )
         return out
     decays = snap.get("burst_decays" if bursts_only else "decays") or {}
     detectors = [n for n in decays if " " not in n]  # all micro times, per detector
     setup = unwrap((exp.setup if exp is not None else None) or {})
     chs = {n: (d or {}).get("chs") or [] for n, d in (setup.get("detectors") or {}).items()}
-    return [(f"{n} {inputs(chs[n])}".strip() if chs.get(n) else n,
-             np.asarray(decays[n], dtype=float), _COLOURS[k % len(_COLOURS)])
-            for k, n in enumerate(detectors)]
+    return [
+        (
+            f"{n} {inputs(chs[n])}".strip() if chs.get(n) else n,
+            np.asarray(decays[n], dtype=float),
+            _COLOURS[k % len(_COLOURS)],
+        )
+        for k, n in enumerate(detectors)
+    ]
 
 
-def _plot_decays(snap: dict, exp: Experiment | None, size, n_micro: int = 0,
-                 detected: dict | None = None,
-                 view: tuple[float, float, float] = (0.0, 0.0, 0.0),
-                 *, bursts_only: bool = False, micro_res_ns: float = 0.0,
-                 per_channel: bool = True, colour_of=None) -> None:
+def _plot_decays(
+    snap: dict,
+    exp: Experiment | None,
+    size,
+    n_micro: int = 0,
+    detected: dict | None = None,
+    view: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    *,
+    bursts_only: bool = False,
+    micro_res_ns: float = 0.0,
+    per_channel: bool = True,
+    colour_of=None,
+) -> None:
     """The live decays over the micro time, with the run's window edges and -- when they do not
     match -- the detected ones.
 
@@ -2596,22 +2958,25 @@ def _plot_decays(snap: dict, exp: Experiment | None, size, n_micro: int = 0,
 
     to_x = float(micro_res_ns) if micro_res_ns > 0 else 1.0
     if implot.begin_plot("##decays", size, implot.FLAGS_NO_TITLE):
-        implot.setup_axes(tr("time (ns)") if micro_res_ns > 0 else tr("micro-time channel"),
-                          tr("photons"))
+        implot.setup_axes(
+            tr("time (ns)") if micro_res_ns > 0 else tr("micro-time channel"), tr("photons")
+        )
         implot.setup_axis_scale(implot.AXIS_Y1, implot.SCALE_LOG10)
         if view[0] or view[1]:
             implot.setup_axis_limits(
-                implot.AXIS_X1, float(view[0]) or 0.0,
-                float(view[1]) or float(n_micro or 1) * to_x, implot.COND_ALWAYS
+                implot.AXIS_X1,
+                float(view[0]) or 0.0,
+                float(view[1]) or float(n_micro or 1) * to_x,
+                implot.COND_ALWAYS,
             )
         if view[2]:
-            implot.setup_axis_limits(
-                implot.AXIS_Y1, 0.5, float(view[2]), implot.COND_ALWAYS)
-        for name, y, colour in decay_curves(snap, exp, per_channel=per_channel,
-                                            bursts_only=bursts_only):
+            implot.setup_axis_limits(implot.AXIS_Y1, 0.5, float(view[2]), implot.COND_ALWAYS)
+        for name, y, colour in decay_curves(
+            snap, exp, per_channel=per_channel, bursts_only=bursts_only
+        ):
             if y.size == 0:
                 continue
-            if colour_of is not None:   # the curve colour set for the name (Settings)
+            if colour_of is not None:  # the curve colour set for the name (Settings)
                 colour = colour_of(name, colour)
             width = float(n_micro) / y.size if n_micro else 1.0
             implot.set_next_line_style(colour)
@@ -2658,18 +3023,20 @@ def _draw_qc(qc: dict | None, *, summary_only: bool = False, warnings_only: bool
     """The quality checker's verdict: an overall light, then one line per check -- light, name,
     value; what it means and what to do are in the line's tooltip (and in the stored verdict)."""
     if warnings_only:
-        if not qc or not qc.get('ready'):
-            im.text_disabled(tr('Waiting for quality data'))
-            im.set_item_tooltip((qc or {}).get('why',''))
+        if not qc or not qc.get("ready"):
+            im.text_disabled(tr("Waiting for quality data"))
+            im.set_item_tooltip((qc or {}).get("why", ""))
             return
-        warnings=[c for c in qc.get('checks',()) if c.get('light') in ('amber','red')]
+        warnings = [c for c in qc.get("checks", ()) if c.get("light") in ("amber", "red")]
         if not warnings:
-            im.text_disabled(tr('No quality warnings'))
+            im.text_disabled(tr("No quality warnings"))
         for check in warnings:
-            detail=str(check.get('detail',''))
-            if check.get('action'):detail+='\n\n'+str(check['action'])
-            _short_line(f"{check['name']}: {check.get('value','')}",detail,
-                        _LIGHT_COLOURS[check['light']])
+            detail = str(check.get("detail", ""))
+            if check.get("action"):
+                detail += "\n\n" + str(check["action"])
+            _short_line(
+                f"{check['name']}: {check.get('value', '')}", detail, _LIGHT_COLOURS[check["light"]]
+            )
         return
     if not qc or not qc.get("ready"):
         im.text_colored(_LIGHT_COLOURS["grey"], "●")
@@ -2725,24 +3092,24 @@ DOCKS = (
 RUN_BAR_H = 34.0
 
 _DOCK_ACCENTS = {
-    'acquisition': _style.Accent('#235e85'),
-    'laser': _style.Accent('#8a520a'),
-    'shutters': _style.Accent('#8a520a'),
-    'analysis': _style.Accent('#694892'),
-    'settings': _style.Accent('#167a8c'),
-    'phacq': _style.Accent('#167a8c'),
-    'workspace': _style.Accent('#694892'),
-    'plot_hist': _style.Accent('#694892'),
-    'plot_correlation': _style.Accent('#694892'),
-    'plot_polarization': _style.Accent('#694892'),
-    'plot_trace': _style.Accent('#694892'),
-    'plot_decays': _style.Accent('#694892'),
-    'power_calibration': _style.Accent('#694892'),
-    'rates': _style.Accent('#00626b'),
-    'video': _style.Accent('#00626b'),
-    'quality': _style.Accent('#1f5c46'),
-    'setup_quality': _style.Accent('#1f5c46'),
-    'points': _style.Accent('#694892'),
+    "acquisition": _style.Accent("#235e85"),
+    "laser": _style.Accent("#8a520a"),
+    "shutters": _style.Accent("#8a520a"),
+    "analysis": _style.Accent("#694892"),
+    "settings": _style.Accent("#167a8c"),
+    "phacq": _style.Accent("#167a8c"),
+    "workspace": _style.Accent("#694892"),
+    "plot_hist": _style.Accent("#694892"),
+    "plot_correlation": _style.Accent("#694892"),
+    "plot_polarization": _style.Accent("#694892"),
+    "plot_trace": _style.Accent("#694892"),
+    "plot_decays": _style.Accent("#694892"),
+    "power_calibration": _style.Accent("#694892"),
+    "rates": _style.Accent("#00626b"),
+    "video": _style.Accent("#00626b"),
+    "quality": _style.Accent("#1f5c46"),
+    "setup_quality": _style.Accent("#1f5c46"),
+    "points": _style.Accent("#694892"),
 }
 
 
@@ -2752,8 +3119,10 @@ def _layout():
 
 def _trace_overlap(donor, acceptor):
     """Coincident counts in a display bin; not a molecular FRET assignment."""
-    return np.minimum(np.maximum(np.asarray(donor, dtype=float), 0),
-                      np.maximum(np.asarray(acceptor, dtype=float), 0))
+    return np.minimum(
+        np.maximum(np.asarray(donor, dtype=float), 0),
+        np.maximum(np.asarray(acceptor, dtype=float), 0),
+    )
 
 
 def _trace_y_limits(trace: dict) -> tuple[float, float]:
@@ -2763,10 +3132,12 @@ def _trace_y_limits(trace: dict) -> tuple[float, float]:
     may clip. The floor keeps an empty or very dim run readable.
     """
     streams = trace.get("streams", ())
-    positive = sum(max(0.0, float(s.get("run_mean_per_bin", 0.0)))
-                   for s in streams if s.get("sign", 1) > 0)
-    negative = sum(max(0.0, float(s.get("run_mean_per_bin", 0.0)))
-                   for s in streams if s.get("sign", 1) < 0)
+    positive = sum(
+        max(0.0, float(s.get("run_mean_per_bin", 0.0))) for s in streams if s.get("sign", 1) > 0
+    )
+    negative = sum(
+        max(0.0, float(s.get("run_mean_per_bin", 0.0))) for s in streams if s.get("sign", 1) < 0
+    )
     return -max(5.0, 20.0 * negative), max(5.0, 20.0 * positive)
 
 
@@ -2786,12 +3157,14 @@ def _plot_mirrored_trace(trace: dict, size, fill: bool = False) -> None:
         implot.setup_axes(tr("time (s)"), tr("photons per bin"))
         log = implot.axis_is_log(implot.AXIS_Y1)
         y_min, y_max = _trace_y_limits(trace)
-        if log:   # nothing at or below zero: upward from half a photon, room for both signs
+        if log:  # nothing at or below zero: upward from half a photon, room for both signs
             y_min, y_max = 0.5, max(y_max, -y_min)
         implot.setup_axis_limits(implot.AXIS_Y1, y_min, y_max, implot.COND_ALWAYS)
         t = np.asarray(trace["t"], dtype=float)
         implot.setup_axis_limits(
-            implot.AXIS_X1, float(t[0]) - trace["bin_s"], float(t[-1]) + trace["bin_s"],
+            implot.AXIS_X1,
+            float(t[0]) - trace["bin_s"],
+            float(t[-1]) + trace["bin_s"],
             implot.COND_ALWAYS,
         )
         # acceptor curves first (AA under DA), the donor last: each sign's main signal on top
@@ -2818,10 +3191,10 @@ def _plot_mirrored_trace(trace: dict, size, fill: bool = False) -> None:
         donors = [s for s in streams if s["sign"] > 0]
         acceptors = [s for s in streams if s["sign"] < 0 and not s["name"].startswith("AA")]
         if donors and acceptors and not log:
-            donor = sum((np.abs(np.asarray(s["counts"], float)) for s in donors),
-                        np.zeros_like(t))
-            acceptor = sum((np.abs(np.asarray(s["counts"], float)) for s in acceptors),
-                           np.zeros_like(t))
+            donor = sum((np.abs(np.asarray(s["counts"], float)) for s in donors), np.zeros_like(t))
+            acceptor = sum(
+                (np.abs(np.asarray(s["counts"], float)) for s in acceptors), np.zeros_like(t)
+            )
             overlap = _trace_overlap(donor, acceptor)
             if (overlap > 0).any():
                 ts, ys = _to_pixels(t, overlap, size[0] / 2, "max")
@@ -2829,7 +3202,7 @@ def _plot_mirrored_trace(trace: dict, size, fill: bool = False) -> None:
                 if fill:
                     implot.set_next_fill_style((1.0, 1.0, 1.0, 1.0), 1.0)
                     implot.plot_shaded(tr("Coincident (not proof of FRET)"), ts, ys, yref=0.0)
-                else:   # lines alone: the coincidence as a white outline
+                else:  # lines alone: the coincidence as a white outline
                     implot.plot_stairs(tr("Coincident (not proof of FRET)"), ts, ys)
         if not log:
             implot.set_next_line_style((0.6, 0.6, 0.6, 1.0))
@@ -2865,12 +3238,22 @@ def _plot_image(image: np.ndarray, name: str, size, overlay=()) -> tuple[float, 
     scale_w = 70.0
     implot.push_colormap(cmap)
     plot_w = max(120.0, size[0] - scale_w - 8.0)
-    if implot.begin_plot("##live_image", (plot_w, size[1]),
-                         implot.FLAGS_NO_TITLE | implot.FLAGS_EQUAL):
+    if implot.begin_plot(
+        "##live_image", (plot_w, size[1]), implot.FLAGS_NO_TITLE | implot.FLAGS_EQUAL
+    ):
         implot.setup_axes(tr("x (pixel)"), tr("y (line)"), 0, implot.AXIS_FLAGS_INVERT)
         rows, cols = shown.shape
-        implot.plot_heatmap("##map", np.ascontiguousarray(shown), rows, cols, lo, hi, None,
-                            (0.0, float(rows)), (float(cols), 0.0))
+        implot.plot_heatmap(
+            "##map",
+            np.ascontiguousarray(shown),
+            rows,
+            cols,
+            lo,
+            hi,
+            None,
+            (0.0, float(rows)),
+            (float(cols), 0.0),
+        )
         for kind, colour in _POINT_COLOURS.items():
             pts = [(x, y, n) for x, y, n, k in overlay if k == kind]
             if not pts:
@@ -2879,8 +3262,13 @@ def _plot_image(image: np.ndarray, name: str, size, overlay=()) -> tuple[float, 
             ys = np.asarray([p[1] for p in pts], float)
             big = kind in ("selected", "measuring")
             # rings: the molecule under the marker stays visible
-            implot.set_next_marker_style(implot.MARKER_CIRCLE, 9.0 if big else 6.0,
-                                         (0.0, 0.0, 0.0, 0.0), 2.5 if big else 1.5, colour)
+            implot.set_next_marker_style(
+                implot.MARKER_CIRCLE,
+                9.0 if big else 6.0,
+                (0.0, 0.0, 0.0, 0.0),
+                2.5 if big else 1.5,
+                colour,
+            )
             implot.plot_scatter(f"##points_{kind}", xs, ys)
             for x, y, n in pts:
                 implot.plot_text(str(n), float(x), float(y), (10.0, -9.0))
@@ -2896,8 +3284,9 @@ def _plot_image(image: np.ndarray, name: str, size, overlay=()) -> tuple[float, 
                     clicked = (float(where.x), float(where.y))
         implot.end_plot()
     im.same_line()
-    implot.colormap_scale(tr("ns") if flim else tr("photons"), lo, hi, (scale_w, size[1]),
-                          cmap=cmap)
+    implot.colormap_scale(
+        tr("ns") if flim else tr("photons"), lo, hi, (scale_w, size[1]), cmap=cmap
+    )
     implot.pop_colormap()
     return clicked
 
@@ -2929,14 +3318,18 @@ def _plot_point_trace(p: dict, size) -> None:
         implot.plot_stairs(tr("total"), t, total / width / 1e3)
         if p.get("threshold_kcps") is not None:
             implot.set_next_line_style((1.0, 0.75, 0.2, 1.0), 1.5)
-            implot.plot_inf_lines(tr("bleach threshold"), np.asarray([p["threshold_kcps"]]),
-                                  flags=implot.INF_LINES_FLAGS_HORIZONTAL)
+            implot.plot_inf_lines(
+                tr("bleach threshold"),
+                np.asarray([p["threshold_kcps"]]),
+                flags=implot.INF_LINES_FLAGS_HORIZONTAL,
+            )
         if p.get("bleached_at_s") is not None:
             implot.set_next_line_style((0.95, 0.3, 0.3, 1.0), 2.0)
             implot.plot_inf_lines(tr("bleached"), np.asarray([p["bleached_at_s"]]))
         implot.end_plot()
-    if implot.begin_plot("##point_e", (size[0], max(60.0, size[1] - top_h - 6.0)),
-                         implot.FLAGS_NO_TITLE):
+    if implot.begin_plot(
+        "##point_e", (size[0], max(60.0, size[1] - top_h - 6.0)), implot.FLAGS_NO_TITLE
+    ):
         implot.setup_axes(tr("time (s)"), tr("E"))
         implot.setup_axis(implot.AXIS_Y2, tr("⟨t⟩ (ns)"), implot.AXIS_FLAGS_OPPOSITE)
         implot.setup_axis_limits(implot.AXIS_Y1, -0.05, 1.05, implot.COND_ALWAYS)
@@ -2986,8 +3379,9 @@ def _plot_molecule_trace(m, size) -> None:
             implot.set_next_line_style((0.95, 0.3, 0.3, 1.0), 2.0)
             implot.plot_inf_lines(tr("bleached"), np.asarray([m.bleach_s]))
         implot.end_plot()
-    if implot.begin_plot("##molecule_e", (size[0], max(60.0, size[1] - top_h - 6.0)),
-                         implot.FLAGS_NO_TITLE):
+    if implot.begin_plot(
+        "##molecule_e", (size[0], max(60.0, size[1] - top_h - 6.0)), implot.FLAGS_NO_TITLE
+    ):
         implot.setup_axes(tr("time (s)"), tr("E"))
         implot.setup_axis_limits(implot.AXIS_Y1, -0.05, 1.05, implot.COND_ALWAYS)
         if counts.shape[1] >= 2:
@@ -3074,8 +3468,11 @@ class RecordApp(ImApp):
     def __init__(self, model: RecordModel | None = None) -> None:
         self.model = model or RecordModel()
         if not self.model.source_changed():
-            self.model.status_detail = tr('Could not initialize the selected source. Disconnect existing instrument connections first.')
+            self.model.status_detail = tr(
+                "Could not initialize the selected source. Disconnect existing instrument connections first."
+            )
         from chisurf.plugins.core.acq.gui.setup_quality import SetupQualityModel
+
         self.setup_quality = SetupQualityModel(self.model)
         from chisurf.plugins.core.acq.gui.power_controls import SimplePowerPanel
 
@@ -3083,8 +3480,10 @@ class RecordApp(ImApp):
         self.power_form = FormState()
         self.power_form.custom["power_target_slider"] = self._draw_power_target_slider
         from chisurf.plugins.core.acq.gui.record_calibration import ReferenceWizard
+
         self.reference_wizard = ReferenceWizard(self)
         from chisurf.plugins.core.acq.gui.phacq_settings import PhacqSettingsPanel, SettingsPanel
+
         self.settings_panel = SettingsPanel(self.model, self)
         self.phacq_settings = self.settings_panel
         from chisurf.plugins.core.acq.gui.video_panel import VideoPanel
@@ -3099,7 +3498,9 @@ class RecordApp(ImApp):
             self.video.address = ""
             self.video.status = "Camera unavailable: configure a source (right-click)."
         self._video_auto_connect_pending = False
-        self.video.photon_context = lambda: str(self.model.saved_path or "") if self.model.running else ""
+        self.video.photon_context = lambda: (
+            str(self.model.saved_path or "") if self.model.running else ""
+        )
         self.video.output = str(self.model.output_dir / self.video.output)
         video_spec = json.loads((HERE / "video.view.json").read_text(encoding="utf-8"))
         #: The camera surface is uniform; detailed controls live in its context menu.
@@ -3145,8 +3546,10 @@ class RecordApp(ImApp):
         self.save_dialog = None
         self.save_window = None
         from chisurf.plugins.core.acq.gui.record_setup_editor import SetupEditorWindow
+
         self.setup_editor = SetupEditorWindow(self)
         from chisurf.plugins.core.acq.gui.settings_file_dialog import SettingsFileDialog
+
         self.settings_open_dialog = SettingsFileDialog(self.model)
         self.help_window = EmTkHelpWindow(
             title="Record help", resource=HERE / "help.md", owner=self
@@ -3160,7 +3563,7 @@ class RecordApp(ImApp):
         self.form.on_used = self.tour.notify_used
         self.docks = RecordDockManager(_layout(), name="record_docks")
         for key, title, region in DOCKS:
-            is_ws = (region == "main")
+            is_ws = region == "main"
             self.docks.add_window(
                 key,
                 tr(title),
@@ -3180,13 +3583,13 @@ class RecordApp(ImApp):
         #: of a tab in the back brings that tab forward
         self.control_dock = self._map_controls()
         self._tour_focus: tuple | None = None
-        super().__init__(self.render, continuous=False)   # paced by next_frame_in
+        super().__init__(self.render, continuous=False)  # paced by next_frame_in
         threading.Thread(target=_warm_up, daemon=True, name="record-warm-up").start()
 
     def next_frame_in(self) -> float | None:
         """When the window draws next without input: at the live rate while a run goes on, at
         the camera's while its preview is on screen, else a few times a second."""
-        if self.model.alignment_open:   # alignment: snappy, 30 frames a second
+        if self.model.alignment_open:  # alignment: snappy, 30 frames a second
             from chisurf.plugins.core.acq.gui.record_alignment import FRAME_S
 
             own = FRAME_S
@@ -3199,7 +3602,7 @@ class RecordApp(ImApp):
         # a slow PC: wait at least as long as the last frame took, so drawing takes at most
         # half the window thread -- the acquisition's threads and the user's input get the rest
         # (back-to-back 100 ms frames on the instrument PC made the window stutter)
-        if not self.model.alignment_open:   # (the alignment view is cheap: it keeps its 30/s)
+        if not self.model.alignment_open:  # (the alignment view is cheap: it keeps its 30/s)
             own = max(own, 2.0 * float(getattr(self, "_frame_cost_s", 0.0)))
         # counted from the start of the last frame, so the rate holds whatever a frame costs
         own = max(0.0, own - (time.monotonic() - getattr(self, "_frame_started", 0.0)))
@@ -3236,11 +3639,11 @@ class RecordApp(ImApp):
             key = "laser"
         if key == "phacq":
             key = "settings"
-        if key == "analysis":   # the analysis settings live in the Settings menu, on their page
+        if key == "analysis":  # the analysis settings live in the Settings menu, on their page
             self.open_settings()
             self.settings_panel.category = "analysis"
             return
-        if key in ('setup_quality', 'settings') and not self.model.advanced:
+        if key in ("setup_quality", "settings") and not self.model.advanced:
             return
         self.docks.show(key)
         self.docks.focus(key)
@@ -3251,9 +3654,9 @@ class RecordApp(ImApp):
         sub-forms' (drivers' device, laser, shutter and scanner panels)."""
         if self.settings_open_dialog.open:
             return {}
-        dialogs=getattr(self,'_power_change_dialogs',None)
+        dialogs = getattr(self, "_power_change_dialogs", None)
         if dialogs is not None and dialogs.pending:
-            return {'power_change.'+key:rect for key,rect in dialogs.pending[0].rects.items()}
+            return {"power_change." + key: rect for key, rect in dialogs.pending[0].rects.items()}
         out = dict(self.form.rects)
         out.update(self.power_panel.form.rects)
         out.update(self.power_form.rects)
@@ -3304,8 +3707,7 @@ class RecordApp(ImApp):
                 return
 
             panels = self._panels(dock)
-            single = len(panels) == 1 and dock.startswith(
-                ("plot_", "quality", "video", "rates"))
+            single = len(panels) == 1 and dock.startswith(("plot_", "quality", "video", "rates"))
             if single:
                 draw_sections(panels[0]["sections"], self.model, self.form, titles=False)
             else:
@@ -3322,39 +3724,67 @@ class RecordApp(ImApp):
         series = qc.spc_series()
         im.text(tr("Process control"))
         self.form.rects["process_control"] = im.get_item_rect()
-        im.set_item_tooltip(tr("Each quantity as a control chart: centre line and sigma from the first "
-                               "references (moving range), limits at 3 sigma; Western Electric rules "
-                               "(beyond 3σ, 2 of 3 beyond 2σ, 4 of 5 beyond 1σ, 8 on one side, 6 rising "
-                               "or falling); Cpk against the spec limits. Red: a point beyond 3σ, out of "
-                               "spec or Cpk < 1; yellow: another rule or Cpk < 1.33. "
-                               "Limits: quality_control.json."))
+        im.set_item_tooltip(
+            tr(
+                "Each quantity as a control chart: centre line and sigma from the first "
+                "references (moving range), limits at 3 sigma; Western Electric rules "
+                "(beyond 3σ, 2 of 3 beyond 2σ, 4 of 5 beyond 1σ, 8 on one side, 6 rising "
+                "or falling); Cpk against the spec limits. Red: a point beyond 3σ, out of "
+                "spec or Cpk < 1; yellow: another rule or Cpk < 1.33. "
+                "Limits: quality_control.json."
+            )
+        )
         if not series:
             im.text_disabled(tr("No references yet: the charts fill as references are saved."))
             return
-        spec = {"type": "custom", "key": "data_table", "options": {
-            "source": "spc_rows", "height": 250, "selection_note": False, "tooltip_key": "why",
-            "tooltip_plot_call": "spc_preview", "selected_call": "select_spc",
-            "activated_call": "select_spc", "highlight_attr": "selected", "filter": True,
-            "columns": [
-                {"key": "metric", "title": "Quantity", "width": 190},
-                {"key": "group", "title": "Item", "width": 150},
-                {"key": "n", "title": "n", "format": "%d", "width": 35},
-                {"key": "cl", "title": "Centre", "width": 75},
-                {"key": "sigma", "title": "σ", "width": 75},
-                {"key": "last", "title": "Latest", "width": 75},
-                {"key": "when", "title": "Last", "width": 60},
-                {"key": "z", "title": "z", "width": 50},
-                {"key": "cpk", "title": "Cpk", "width": 50},
-                {"key": "status", "title": "State", "width": 60,
-                 "background": {"green": "#24683d", "yellow": "#806523", "red": "#8b3535", "grey": "#4a4a4a"}},
-                {"key": "why", "title": "Why", "width": 220},
-            ]}}
+        spec = {
+            "type": "custom",
+            "key": "data_table",
+            "options": {
+                "source": "spc_rows",
+                "height": 250,
+                "selection_note": False,
+                "tooltip_key": "why",
+                "tooltip_plot_call": "spc_preview",
+                "selected_call": "select_spc",
+                "activated_call": "select_spc",
+                "highlight_attr": "selected",
+                "filter": True,
+                "columns": [
+                    {"key": "metric", "title": "Quantity", "width": 190},
+                    {"key": "group", "title": "Item", "width": 150},
+                    {"key": "n", "title": "n", "format": "%d", "width": 35},
+                    {"key": "cl", "title": "Centre", "width": 75},
+                    {"key": "sigma", "title": "σ", "width": 75},
+                    {"key": "last", "title": "Latest", "width": 75},
+                    {"key": "when", "title": "Last", "width": 60},
+                    {"key": "z", "title": "z", "width": 50},
+                    {"key": "cpk", "title": "Cpk", "width": 50},
+                    {
+                        "key": "status",
+                        "title": "State",
+                        "width": 60,
+                        "background": {
+                            "green": "#24683d",
+                            "yellow": "#806523",
+                            "red": "#8b3535",
+                            "grey": "#4a4a4a",
+                        },
+                    },
+                    {"key": "why", "title": "Why", "width": 220},
+                ],
+            },
+        }
         binding = self.form.tables.get("spc_rows")
         if binding is None or binding.model is not qc:
             binding = self.form.tables["spc_rows"] = TableBinding(spec, qc)
         draw_table(binding, "spc_rows", width=width)
-        colours = {"cl": (0.30, 0.80, 0.40, 1.0), "limit": (0.95, 0.32, 0.27, 1.0),
-                   "zone": (0.6, 0.6, 0.6, 0.6), "spec": (1.0, 0.72, 0.15, 1.0)}
+        colours = {
+            "cl": (0.30, 0.80, 0.40, 1.0),
+            "limit": (0.95, 0.32, 0.27, 1.0),
+            "zone": (0.6, 0.6, 0.6, 0.6),
+            "spec": (1.0, 0.72, 0.15, 1.0),
+        }
         # one chart: the selected row's (the worst one first); every row's series in its tooltip
         cell_w = width
         from chisurf.plugins.core.acq.gui.setup_quality import spc_times
@@ -3370,10 +3800,13 @@ class RecordApp(ImApp):
                 if dated:
                     implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_TIME)
                     span = max(3600.0, float(x[-1] - x[0]))
-                    implot.setup_axis_limits(implot.AXIS_X1, x[0] - 0.05 * span, x[-1] + 0.05 * span,
-                                             implot.COND_ALWAYS)
+                    implot.setup_axis_limits(
+                        implot.AXIS_X1, x[0] - 0.05 * span, x[-1] + 0.05 * span, implot.COND_ALWAYS
+                    )
                 else:
-                    implot.setup_axis_limits(implot.AXIS_X1, 0.5, max(2.0, s["n"] + 0.5), implot.COND_ALWAYS)
+                    implot.setup_axis_limits(
+                        implot.AXIS_X1, 0.5, max(2.0, s["n"] + 0.5), implot.COND_ALWAYS
+                    )
                 cl, sd = s["cl"], s["sigma"]
                 # the y range: the data and the 3-sigma limits (a far spec limit would flatten
                 # them to a line; spec limits are in the tooltip, and drawn where they fall)
@@ -3387,15 +3820,22 @@ class RecordApp(ImApp):
                     implot.set_next_line_style(colours["cl"], 1.5)
                     implot.plot_inf_lines("CL", [cl], flags=implot.INF_LINES_FLAGS_HORIZONTAL)
                     implot.set_next_line_style(colours["limit"], 1.5, (6, 4))
-                    implot.plot_inf_lines("±3σ", [cl - 3 * sd, cl + 3 * sd], flags=implot.INF_LINES_FLAGS_HORIZONTAL)
+                    implot.plot_inf_lines(
+                        "±3σ", [cl - 3 * sd, cl + 3 * sd], flags=implot.INF_LINES_FLAGS_HORIZONTAL
+                    )
                     implot.set_next_line_style(colours["zone"], 1.0, (2, 4))
-                    implot.plot_inf_lines("±1σ, ±2σ", [cl - 2 * sd, cl - sd, cl + sd, cl + 2 * sd],
-                                          flags=implot.INF_LINES_FLAGS_HORIZONTAL)
+                    implot.plot_inf_lines(
+                        "±1σ, ±2σ",
+                        [cl - 2 * sd, cl - sd, cl + sd, cl + 2 * sd],
+                        flags=implot.INF_LINES_FLAGS_HORIZONTAL,
+                    )
                 limits = [v for v in (s["lsl"], s["usl"]) if v is not None]
                 if limits:
                     implot.set_next_line_style(colours["spec"], 2.0)
                     implot.plot_inf_lines("spec", limits, flags=implot.INF_LINES_FLAGS_HORIZONTAL)
-                implot.plot_line("##values", x, s["values"], marker=implot.MARKER_CIRCLE, marker_size=3.0)
+                implot.plot_line(
+                    "##values", x, s["values"], marker=implot.MARKER_CIRCLE, marker_size=3.0
+                )
                 bad = sorted({i for i, _ in s["violations"]})
                 if bad:
                     implot.set_next_marker_style(implot.MARKER_CIRCLE, 5.0, colours["limit"])
@@ -3403,9 +3843,13 @@ class RecordApp(ImApp):
                 implot.end_plot()
             self.form.rects[f"spc_{s['id']}"] = im.get_item_rect()
             spec_txt = " – ".join("—" if v is None else f"{v:.3g}" for v in (s["lsl"], s["usl"]))
-            im.set_item_tooltip(tr("Green: centre line. Red dashed: ±3σ control limits. Grey dotted: "
-                                   "±1σ, ±2σ. Orange: spec limits ({spec}). Red points: a rule hit. "
-                                   "{why}").format(spec=spec_txt, why=s["why"]))
+            im.set_item_tooltip(
+                tr(
+                    "Green: centre line. Red dashed: ±3σ control limits. Grey dotted: "
+                    "±1σ, ±2σ. Orange: spec limits ({spec}). Red points: a rule hit. "
+                    "{why}"
+                ).format(spec=spec_txt, why=s["why"])
+            )
 
     def _draw_setup_quality(self) -> None:
         """The setup's reference dyes: a verdict line, the latest reference per dye as a table,
@@ -3422,17 +3866,23 @@ class RecordApp(ImApp):
         if out_of_bounds:
             _short_line(f"● {tr('Call for maintenance')}: {reason}", reason, _LIGHT_COLOURS["red"])
         elif records:
-            _short_line(f"● {tr('Setup within its reference')} ({len(records)} {tr('references')})",
-                        tr("Each dye's latest reference against its own history."),
-                        _LIGHT_COLOURS["green"])
+            _short_line(
+                f"● {tr('Setup within its reference')} ({len(records)} {tr('references')})",
+                tr("Each dye's latest reference against its own history."),
+                _LIGHT_COLOURS["green"],
+            )
         else:
-            _short_line(f"○ {tr('No reference yet')}",
-                        tr("Measure a reference dye (FCS), then Save reference under New reference."),
-                        _LIGHT_COLOURS["grey"])
+            _short_line(
+                f"○ {tr('No reference yet')}",
+                tr("Measure a reference dye (FCS), then Save reference under New reference."),
+                _LIGHT_COLOURS["grey"],
+            )
         if qc.simulated:
             im.same_line()
             im.text_disabled(tr("(simulation)"))
-            im.set_item_tooltip(tr("A simulated instrument keeps its references apart from the real one's."))
+            im.set_item_tooltip(
+                tr("A simulated instrument keeps its references apart from the real one's.")
+            )
         # the latest reference per dye is in the process control's rows (one table, not two)
         # process control (live/spc.py, quality_control.json): a table of the control charts,
         # then the charts -- centre line, 1/2/3 sigma, spec limits, the rule hits in red
@@ -3442,28 +3892,36 @@ class RecordApp(ImApp):
                 im.text_disabled(qc.message)
             return
         if im.button(f"📥 {tr('Pull from live FCS')}"):
-            live_fcs = getattr(self, '_latest_fcs_fit', None)
+            live_fcs = getattr(self, "_latest_fcs_fit", None)
             if live_fcs:
                 qc.pull_from_live_fcs(live_fcs)
         im.set_item_tooltip(tr("Take τD, κ and the brightness from the running FCS fit."))
         im.same_line()
         if im.button(f"💾 {tr('Save reference')}"):
             qc.save_reference()
-        im.set_item_tooltip(tr("Add this reference to the history. Its time is the entry time "
-                               "(the measurement's own time is not known here)."))
+        im.set_item_tooltip(
+            tr(
+                "Add this reference to the history. Its time is the entry time "
+                "(the measurement's own time is not known here)."
+            )
+        )
 
         # Form as an aligned ImGui table
         from chisurf.plugins.core.acq.gui.setup_quality import (
             REFERENCE_DYES,
             compute_confocal_parameters,
         )
-        if im.begin_table("##setup_cal_table", 2, im.TableFlags.BORDERS_INNER_H | im.TableFlags.ROW_BG):
+
+        if im.begin_table(
+            "##setup_cal_table", 2, im.TableFlags.BORDERS_INNER_H | im.TableFlags.ROW_BG
+        ):
             im.table_setup_column("Property", im.TableColumnFlags.WIDTH_FIXED, 130.0)
             im.table_setup_column("Value", im.TableColumnFlags.WIDTH_STRETCH)
 
             # Row 1: Dye choice
             im.table_next_row()
-            im.table_next_column(); im.text(tr("Calibration dye"))
+            im.table_next_column()
+            im.text(tr("Calibration dye"))
             im.table_next_column()
             dye_keys = [k for k, _ in REFERENCE_DYES]
             dye_lbls = [l for _, l in REFERENCE_DYES]
@@ -3475,88 +3933,108 @@ class RecordApp(ImApp):
 
             # Row 2: Temperature & D(T)
             im.table_next_row()
-            im.table_next_column(); im.text(tr("Temperature (°C)"))
+            im.table_next_column()
+            im.text(tr("Temperature (°C)"))
             im.table_next_column()
             im.set_next_item_width(80.0)
             ch_t, new_t = im.input_float("##cal_temp", float(qc.temperature_c), 0, 0, "%.1f")
-            if ch_t: qc.temperature_c = new_t
+            if ch_t:
+                qc.temperature_c = new_t
 
             tau_ms = float(qc.diffusion_ms) if qc.diffusion_ms else 0.0
-            d_val, w0_nm, veff_fl = compute_confocal_parameters(qc.dye, qc.temperature_c, tau_ms, qc.kappa_s)
+            d_val, w0_nm, veff_fl = compute_confocal_parameters(
+                qc.dye, qc.temperature_c, tau_ms, qc.kappa_s
+            )
 
             im.table_next_row()
-            im.table_next_column(); im.text(tr("Diffusion D(T)"))
+            im.table_next_column()
+            im.text(tr("Diffusion D(T)"))
             im.table_next_column()
             im.text(f"{d_val:.1f} µm²/s")
 
             # Row 3: Diffusion time tau_D
             im.table_next_row()
-            im.table_next_column(); im.text(tr("Diffusion time τ_D"))
+            im.table_next_column()
+            im.text(tr("Diffusion time τ_D"))
             im.table_next_column()
             im.set_next_item_width(100.0)
             _, qc.diffusion_ms = im.input_text("##cal_tau_d", str(qc.diffusion_ms))
-            im.same_line(); im.text("ms")
+            im.same_line()
+            im.text("ms")
 
             # Row 4: Structure parameter s (kappa)
             im.table_next_row()
-            im.table_next_column(); im.text(tr("Aspect ratio s (κ)"))
+            im.table_next_column()
+            im.text(tr("Aspect ratio s (κ)"))
             im.table_next_column()
             im.set_next_item_width(80.0)
             ch_k, new_k = im.input_float("##cal_kappa", float(qc.kappa_s), 0, 0, "%.1f")
-            if ch_k and new_k > 0.5: qc.kappa_s = new_k
+            if ch_k and new_k > 0.5:
+                qc.kappa_s = new_k
 
             # Row 5: Confocal waist w0
             im.table_next_row()
-            im.table_next_column(); im.text(tr("Confocal waist ω₀"))
+            im.table_next_column()
+            im.text(tr("Confocal waist ω₀"))
             im.table_next_column()
             w0_str = f"{w0_nm:.1f} nm" if math.isfinite(w0_nm) else "—"
             im.text(w0_str)
 
             # Row 6: Confocal volume V_eff
             im.table_next_row()
-            im.table_next_column(); im.text(tr("Confocal volume V_eff"))
+            im.table_next_column()
+            im.text(tr("Confocal volume V_eff"))
             im.table_next_column()
             veff_str = f"{veff_fl:.3f} fL" if math.isfinite(veff_fl) else "—"
             im.text(veff_str)
 
             # Row 7: CPM bright & CPM total
             im.table_next_row()
-            im.table_next_column(); im.text(tr("CPM bright (kHz)"))
+            im.table_next_column()
+            im.text(tr("CPM bright (kHz)"))
             im.table_next_column()
             im.set_next_item_width(100.0)
             _, qc.brightness_khz = im.input_text("##cal_cpm_bright", str(qc.brightness_khz))
 
             im.table_next_row()
-            im.table_next_column(); im.text(tr("CPM total (kHz)"))
+            im.table_next_column()
+            im.text(tr("CPM total (kHz)"))
             im.table_next_column()
             im.set_next_item_width(100.0)
             _, qc.cpm_total_khz = im.input_text("##cal_cpm_total", str(qc.cpm_total_khz))
 
             # Row 8: Lifetime
             im.table_next_row()
-            im.table_next_column(); im.text(tr("Lifetime (ns)"))
+            im.table_next_column()
+            im.text(tr("Lifetime (ns)"))
             im.table_next_column()
             im.set_next_item_width(100.0)
             _, qc.lifetime_ns = im.input_text("##cal_lifetime", str(qc.lifetime_ns))
 
             # Row 9: Laser & Power
             im.table_next_row()
-            im.table_next_column(); im.text(tr("Laser (nm) & Power"))
+            im.table_next_column()
+            im.text(tr("Laser (nm) & Power"))
             im.table_next_column()
             im.set_next_item_width(60.0)
             _, qc.laser_nm = im.input_text("##cal_laser_nm", str(qc.laser_nm))
-            im.same_line(); im.text("nm  Pwr:")
-            im.same_line(); im.set_next_item_width(60.0)
+            im.same_line()
+            im.text("nm  Pwr:")
+            im.same_line()
+            im.set_next_item_width(60.0)
             _, qc.power_uw = im.input_text("##cal_pwr_uw", str(qc.power_uw))
-            im.same_line(); im.text("µW")
+            im.same_line()
+            im.text("µW")
 
             # Row 10: Optics & Detector
             im.table_next_row()
-            im.table_next_column(); im.text(tr("Optics & Detector"))
+            im.table_next_column()
+            im.text(tr("Optics & Detector"))
             im.table_next_column()
             im.set_next_item_width(70.0)
             _, qc.optics = im.input_text("##cal_optics", str(qc.optics))
-            im.same_line(); im.set_next_item_width(70.0)
+            im.same_line()
+            im.set_next_item_width(70.0)
             _, qc.detector = im.input_text("##cal_det", str(qc.detector))
 
             im.end_table()
@@ -3577,23 +4055,23 @@ class RecordApp(ImApp):
             "point": {
                 "title": "smFRET (point)",
                 "default_docks": ["plot_hist", "plot_trace", "plot_decays", "video"],
-                "focus_dock": "plot_hist"
+                "focus_dock": "plot_hist",
             },
             "fcs": {
                 "title": "FCS",
                 "default_docks": ["plot_correlation", "plot_decays", "video"],
-                "focus_dock": "plot_correlation"
+                "focus_dock": "plot_correlation",
             },
             "pol": {
                 "title": "Polarization single-molecule",
                 "default_docks": ["plot_polarization", "plot_decays", "plot_trace", "video"],
-                "focus_dock": "plot_polarization"
+                "focus_dock": "plot_polarization",
             },
             "image": {
                 "title": "Image scan",
                 "default_docks": ["plot_image", "points", "plot_trace", "video"],
-                "focus_dock": "plot_image"
-            }
+                "focus_dock": "plot_image",
+            },
         }
 
     def _sync_docks_to_mode(self, force: bool = False) -> None:
@@ -3618,7 +4096,7 @@ class RecordApp(ImApp):
         for dock in self.docks.windows:
             if dock in self._user_dock_overrides:
                 val = self._user_dock_overrides[dock]
-            elif dock in ui.docks:          # the mode's own docks (Calibration's)
+            elif dock in ui.docks:  # the mode's own docks (Calibration's)
                 val = True
             elif dock in expert_docks:
                 val = ui.expert
@@ -3676,7 +4154,7 @@ class RecordApp(ImApp):
         counts change. The status text before it is shortened first (:meth:`_run_bar`); short
         of room even so it tightens its spacing, and only then a cell at the end is left out --
         by the room alone, never by a count. One font size: the bar's. No row of its own."""
-        rects = self.form.rects   # this frame's: the items between the status and the strip
+        rects = self.form.rects  # this frame's: the items between the status and the strip
         first, last = rects.get("laser_off"), rects.get("bar_help")
         if first is not None and last is not None:
             self._bar_items_w = (last[0] + last[2]) - first[0] + 24.0
@@ -3689,13 +4167,24 @@ class RecordApp(ImApp):
         cells = []
         for k, (name, hz) in enumerate(rates):
             head = name.split(" ", 1)[0]
-            colour = (_channel_colour(head, k) if head[:1].upper() in _CHANNEL_COLOURS
-                      and name != "Sync" and not name.startswith("Ch.")
-                      else (0.92, 0.92, 0.92, 1.0))
-            short = name.split(" (", 1)[0]          # "GVH (1)" -> "GVH"; the tooltip has both
-            colour = self.model.curve_colour(short, colour)   # a colour set in the Settings
-            cells.append((short, _compact_rate(hz), colour, im.calc_text_size(short)[0],
-                          f"{name}: {_rate_text(hz)}"))
+            colour = (
+                _channel_colour(head, k)
+                if head[:1].upper() in _CHANNEL_COLOURS
+                and name != "Sync"
+                and not name.startswith("Ch.")
+                else (0.92, 0.92, 0.92, 1.0)
+            )
+            short = name.split(" (", 1)[0]  # "GVH (1)" -> "GVH"; the tooltip has both
+            colour = self.model.curve_colour(short, colour)  # a colour set in the Settings
+            cells.append(
+                (
+                    short,
+                    _compact_rate(hz),
+                    colour,
+                    im.calc_text_size(short)[0],
+                    f"{name}: {_rate_text(hz)}",
+                )
+            )
 
         def width(cs, gap, inner):
             return sum(c[3] + inner + value_w + gap for c in cs)
@@ -3703,7 +4192,7 @@ class RecordApp(ImApp):
         #: the room the strip wants (full spacing): the status text before it gives way to it
         self._strip_need = width(cells, 12.0, 5.0)
         self._strip_right = right
-        im.same_line()   # after the bar's last item, on its line
+        im.same_line()  # after the bar's last item, on its line
         start = im.get_cursor_pos_x() + 12.0
         gap, inner = 12.0, 5.0
         for gap, inner in ((12.0, 5.0), (8.0, 4.0), (5.0, 3.0)):
@@ -3718,7 +4207,7 @@ class RecordApp(ImApp):
             if k:
                 im.same_line()
             im.set_cursor_pos_x(x)
-            im.align_text_to_frame_padding()   # level with the bar's framed buttons
+            im.align_text_to_frame_padding()  # level with the bar's framed buttons
             im.text_colored(grey, name)
             im.same_line()
             im.set_cursor_pos_x(x + name_w + inner)
@@ -3761,7 +4250,22 @@ class RecordApp(ImApp):
             im.push_style_var("frame_padding", (8.0, 4.0))
             for action, label, role, tip in (
                 # colour by what the button does: Start green, Pause amber, Stop red
-                ("start_pause", (f"▶ {tr('Resume')}" if self.model.session and getattr(self.model.session, "_pause_requested", None) and self.model.session._pause_requested.is_set() else f"⏸ {tr('Pause')}") if self.model.running else f"▶ {tr('Start')}", "warning" if self.model.running else "success", tr("Start recording or mark an analysis pause. Raw photons continue; analysis remains incomplete until a new run.")),
+                (
+                    "start_pause",
+                    (
+                        f"▶ {tr('Resume')}"
+                        if self.model.session
+                        and getattr(self.model.session, "_pause_requested", None)
+                        and self.model.session._pause_requested.is_set()
+                        else f"⏸ {tr('Pause')}"
+                    )
+                    if self.model.running
+                    else f"▶ {tr('Start')}",
+                    "warning" if self.model.running else "success",
+                    tr(
+                        "Start recording or mark an analysis pause. Raw photons continue; analysis remains incomplete until a new run."
+                    ),
+                ),
                 ("stop", f"⏹ {tr('Stop')}", "danger", tr("Stop measuring.")),
             ):
                 enabled = model.enabled(action)
@@ -3780,7 +4284,9 @@ class RecordApp(ImApp):
                     im.end_disabled()
                 if action == "start_pause" and not model.running and model.operator_missing:
                     tip = model.operator_block_text()
-                elif action == "start_pause" and not model.running and model.references_block_start():
+                elif (
+                    action == "start_pause" and not model.running and model.references_block_start()
+                ):
                     tip = model.reference_verdict()[1] + "\n" + tr("(or Override in References)")
                 im.set_item_tooltip(tip)
                 im.same_line()
@@ -3792,8 +4298,11 @@ class RecordApp(ImApp):
             if colour is not None:
                 im.push_style_color(im.Col.TEXT, colour)
             im.align_text_to_frame_padding()
-            status = (f"{model.status_text} · {elapsed:.1f} s" if model.running or elapsed > 0
-                      else model.status_text)
+            status = (
+                f"{model.status_text} · {elapsed:.1f} s"
+                if model.running or elapsed > 0
+                else model.status_text
+            )
             im.text(self._fit_status(status, box))
             if colour is not None:
                 im.pop_style_color()
@@ -3805,15 +4314,19 @@ class RecordApp(ImApp):
             can = model.enabled("laser_toggle")
             if not can:
                 im.begin_disabled()
-            if im.button(f"⏻ {model.laser_toggle_label()}##bar_laser_toggle",
-                         role="danger" if emitting else None):
+            if im.button(
+                f"⏻ {model.laser_toggle_label()}##bar_laser_toggle",
+                role="danger" if emitting else None,
+            ):
                 model.laser_toggle()
                 self.tour.notify_used("laser_off")
             if not can:
                 im.end_disabled()
             im.set_item_tooltip(
-                tr("Switch every laser output off now (always available).") if emitting else
-                tr("Switch the laser's emission on (after its program is applied)."))
+                tr("Switch every laser output off now (always available).")
+                if emitting
+                else tr("Switch the laser's emission on (after its program is applied).")
+            )
             self.form.rects["laser_off"] = im.get_item_rect()
             if box[2] >= 850:
                 im.same_line(0.0, 14.0)
@@ -3830,7 +4343,11 @@ class RecordApp(ImApp):
                     self.tour.notify_used("mode")
                 # the one Experiment choice (the panel has none): the tour's "mode" too
                 self.form.rects["bar_mode"] = self.form.rects["mode"] = im.get_item_rect()
-                im.set_item_tooltip(tr("Experiment type: smFRET (point bursts & E-S), FCS (correlation & diffusion), Polarization (single-molecule anisotropy & lifetime), or Image (fast-FLIM scan)."))
+                im.set_item_tooltip(
+                    tr(
+                        "Experiment type: smFRET (point bursts & E-S), FCS (correlation & diffusion), Polarization (single-molecule anisotropy & lifetime), or Image (fast-FLIM scan)."
+                    )
+                )
 
                 im.same_line()
                 ui_opts = model.ui_mode_options()
@@ -3843,22 +4360,34 @@ class RecordApp(ImApp):
                     model.ui_mode = ui_keys[new_ui_idx]
                     model.ui_mode_changed()
                 self.form.rects["bar_ui_mode"] = im.get_item_rect()
-                im.set_item_tooltip(tr("User mode: Standard (routine measurements, daily references), Advanced (full hardware & settings), Instrument setup (nothing stored), Calibration (reference samples)."))
+                im.set_item_tooltip(
+                    tr(
+                        "User mode: Standard (routine measurements, daily references), Advanced (full hardware & settings), Instrument setup (nothing stored), Calibration (reference samples)."
+                    )
+                )
             im.same_line()
             if getattr(model.ui, "alignment", False):
                 if im.button(f"🎯 {tr('Align')}##bar_align", role="primary"):
                     model.open_alignment()
                 self.form.rects["bar_align"] = im.get_item_rect()
-                im.set_item_tooltip(tr("The count rates for aligning, 30 times a second: big numbers, "
-                                       "their means, a mean to beat (Space), lin/log (L), a tone "
-                                       "following the rate (S)."))
+                im.set_item_tooltip(
+                    tr(
+                        "The count rates for aligning, 30 times a second: big numbers, "
+                        "their means, a mean to beat (Space), lin/log (L), a tone "
+                        "following the rate (S)."
+                    )
+                )
                 im.same_line()
             # the Settings menu in any mode: Simple keeps it away until it is asked for
             if im.button("⚙##bar_settings"):
                 self.open_settings()
             self.form.rects["bar_settings"] = im.get_item_rect()
-            im.set_item_tooltip(tr("Settings: the device, the lasers, sync and inputs, timing, "
-                                   "profiles -- in any user mode."))
+            im.set_item_tooltip(
+                tr(
+                    "Settings: the device, the lasers, sync and inputs, timing, "
+                    "profiles -- in any user mode."
+                )
+            )
             im.same_line()
             # one icon: the bar keeps its width for the count rates; the window's own menu arranges
             # the windows
@@ -3891,8 +4420,12 @@ class RecordApp(ImApp):
                 if im.button("Override##bar_overcount_override"):
                     model.overcount_override = True
                     model.overcount_alert = False
-                    model.set_shutter('Excitation', True)
-                im.set_item_tooltip(tr("Count rate exceeded 1 MHz/channel. Excitation shutter was closed to protect detectors. Click to override protection and reopen excitation shutter."))
+                    model.set_shutter("Excitation", True)
+                im.set_item_tooltip(
+                    tr(
+                        "Count rate exceeded 1 MHz/channel. Excitation shutter was closed to protect detectors. Click to override protection and reopen excitation shutter."
+                    )
+                )
                 self.form.rects["overcount_override"] = im.get_item_rect()
 
             # out of spec (a reference): beside the state badge, the details in its tooltip
@@ -3900,36 +4433,61 @@ class RecordApp(ImApp):
             if getattr(model.ui, "requires_references", False) and model.routine_steps():
                 spec_level, spec_text = model.reference_verdict()
             out_of_spec = spec_level == "fail"
-            right = 195.0 + (im.calc_text_size("🔧 " + tr("MAINTAIN"))[0] + 24.0 if out_of_spec else 0.0)
+            right = 195.0 + (
+                im.calc_text_size("🔧 " + tr("MAINTAIN"))[0] + 24.0 if out_of_spec else 0.0
+            )
             self._count_strip(box[2] - right - 10.0)
             # the global indicators, top right: out of spec, the device dot and the run state badge
             im.same_line()
             im.set_cursor_pos_x(max(im.get_cursor_pos_x(), box[2] - right))
             if out_of_spec:
                 im.button(f"🔧 {tr('MAINTAIN')}##out_of_spec", role="danger")
-                im.set_item_tooltip(spec_text + "\n" + tr("A reference is out of spec: call service. "
-                                                          "The results are in Maintenance mode."))
+                im.set_item_tooltip(
+                    spec_text
+                    + "\n"
+                    + tr(
+                        "A reference is out of spec: call service. "
+                        "The results are in Maintenance mode."
+                    )
+                )
                 self.form.rects["out_of_spec"] = im.get_item_rect()
                 im.same_line()
             connected = model.device is not None or model.source_kind != "device"
             im.align_text_to_frame_padding()
             im.text_colored(_LIGHT_COLOURS["green" if connected else "red"], "●")
-            im.set_item_tooltip((model.device_text if model.source_kind == "device"
-                                 else tr("Simulated source")) or tr("No device connected."))
+            im.set_item_tooltip(
+                (model.device_text if model.source_kind == "device" else tr("Simulated source"))
+                or tr("No device connected.")
+            )
             self.form.rects["device_dot"] = im.get_item_rect()
             im.same_line()
             if model.running and getattr(model, "test_mode", False):
-                badge, role, tip = f"● {model.ui.badge or 'TEST'}", "warning", tr(
-                    "Test acquisition in progress: live analysis active, disk writing disabled.")
+                badge, role, tip = (
+                    f"● {model.ui.badge or 'TEST'}",
+                    "warning",
+                    tr(
+                        "Test acquisition in progress: live analysis active, disk writing disabled."
+                    ),
+                )
             elif model.running:
-                badge, role, tip = "● REC", "danger", tr(
-                    "Recording active: saving measurement data to disk.") + (
-                        f"\n{model.saved_path}" if model.saved_path else "")
+                badge, role, tip = (
+                    "● REC",
+                    "danger",
+                    tr("Recording active: saving measurement data to disk.")
+                    + (f"\n{model.saved_path}" if model.saved_path else ""),
+                )
             elif getattr(model, "test_mode", False):
-                badge, role, tip = f"○ {model.ui.badge or 'TEST'}", "warning", tr(
-                    "Test mode (instrument set-up): a run writes nothing to disk.")
+                badge, role, tip = (
+                    f"○ {model.ui.badge or 'TEST'}",
+                    "warning",
+                    tr("Test mode (instrument set-up): a run writes nothing to disk."),
+                )
             else:
-                badge, role, tip = "○ IDLE", None, tr("Acquisition idle: no measurement in progress.")
+                badge, role, tip = (
+                    "○ IDLE",
+                    None,
+                    tr("Acquisition idle: no measurement in progress."),
+                )
             im.button(f"{badge}##acq_indicator", role=role)
             im.set_item_tooltip(tip)
             self.form.rects["acq_indicator"] = im.get_item_rect()
@@ -3951,7 +4509,9 @@ class RecordApp(ImApp):
         _short_line(label, detail, (0.7, 0.7, 0.7, 1.0))
         state.rects["scan_summary"] = (*top, width, 20.0)
 
-    def _draw_reference_runs(self, section, model: RecordModel, state: FormState, width: float) -> None:
+    def _draw_reference_runs(
+        self, section, model: RecordModel, state: FormState, width: float
+    ) -> None:
         from chisurf.plugins.core.acq.gui.record_calibration import draw_reference_buttons
 
         draw_reference_buttons(self, model, width)
@@ -3964,15 +4524,29 @@ class RecordApp(ImApp):
             im.text_disabled(tr("PhotonMLE: waiting for IRF and background calibration"))
         elif snap.get("photon_mle_status") == "active":
             latest = snap.get("photon_mle_latest") or {}
-            lifetimes = [(k, v) for k, v in latest.items()
-                         if k.startswith("PhotonMLE tau (") and np.isfinite(v) and v > 0
-                         and latest.get(k.replace("PhotonMLE tau (", "PhotonMLE reason (").removesuffix(" (ns)")) == 0]
+            lifetimes = [
+                (k, v)
+                for k, v in latest.items()
+                if k.startswith("PhotonMLE tau (")
+                and np.isfinite(v)
+                and v > 0
+                and latest.get(
+                    k.replace("PhotonMLE tau (", "PhotonMLE reason (").removesuffix(" (ns)")
+                )
+                == 0
+            ]
             if lifetimes:
-                _short_line(" · ".join(f"{k}: {v:.2f}" for k, v in lifetimes),
-                            tr("Latest per-burst PhotonMLE lifetimes (ns)."))
+                _short_line(
+                    " · ".join(f"{k}: {v:.2f}" for k, v in lifetimes),
+                    tr("Latest per-burst PhotonMLE lifetimes (ns)."),
+                )
             elif latest:
                 im.text_disabled(tr("PhotonMLE: latest burst was not fitted"))
-                im.set_item_tooltip(tr("The burst may have too few photons, an invalid fit, or exceed the live analysis limit."))
+                im.set_item_tooltip(
+                    tr(
+                        "The burst may have too few photons, an invalid fit, or exceed the live analysis limit."
+                    )
+                )
             else:
                 im.text_disabled(tr("PhotonMLE: waiting for a fitted burst"))
         if model.saved_path is not None and not model.test_mode:  # Test mode stores nothing
@@ -4000,7 +4574,7 @@ class RecordApp(ImApp):
 
     def _draw_settings_status(self, section, model: RecordModel, state: FormState, width: float):
         top = im.get_cursor_screen_pos()
-        if model.settings_loaded:   # which file: the From list's tooltip; a line only for a problem
+        if model.settings_loaded:  # which file: the From list's tooltip; a line only for a problem
             return
         _short_line(model.settings_text, model.settings_detail, (0.7, 0.7, 0.7, 1.0))
         state.rects["settings_status"] = (*top, width, 20.0)
@@ -4035,19 +4609,34 @@ class RecordApp(ImApp):
     def _draw_device_settings(self, section, model: RecordModel, state: FormState, width: float):
         from chisurf.plugins.core.acq.gui.record_settings import draw_trigger_table
 
-        draw_trigger_table(model, state, width)   # level, edge, offset of every used input
-        self._draw_generated("device_settings", model.device_form, state, width,
-                             tr("Connect a device: all its settings appear here."))
+        draw_trigger_table(model, state, width)  # level, edge, offset of every used input
+        self._draw_generated(
+            "device_settings",
+            model.device_form,
+            state,
+            width,
+            tr("Connect a device: all its settings appear here."),
+        )
 
     def _draw_shutter_settings(self, section, model: RecordModel, state: FormState, width: float):
         if model.shutter_form is None and model.simple_ui:
-            return   # Simple: no "load settings with a shutters section" note
-        self._draw_generated("shutter_settings", model.shutter_form, state, width,
-                             tr("Load settings with a shutters section: its shutters appear here."))
+            return  # Simple: no "load settings with a shutters section" note
+        self._draw_generated(
+            "shutter_settings",
+            model.shutter_form,
+            state,
+            width,
+            tr("Load settings with a shutters section: its shutters appear here."),
+        )
 
     def _draw_scanner_settings(self, section, model: RecordModel, state: FormState, width: float):
-        self._draw_generated("scanner_settings", model.scanner_form, state, width,
-                             tr("Connect the scanner: its settings appear here."))
+        self._draw_generated(
+            "scanner_settings",
+            model.scanner_form,
+            state,
+            width,
+            tr("Connect the scanner: its settings appear here."),
+        )
 
     def _draw_survey_map(self, section, model: RecordModel, state: FormState, width: float):
         top = im.get_cursor_screen_pos()
@@ -4056,17 +4645,25 @@ class RecordApp(ImApp):
         side = max(80.0, min(width - 8.0, 240.0))
         draw_survey_map(model, side, side * min(2.0, h / max(w, 1e-9)))
         n = len(model.survey_tiles)
-        _short_line(tr("{n} tile(s) of {w:.1f} × {h:.1f} µm").format(
-            n=n, w=float(model.scan_area_x_um), h=float(model.scan_area_y_um)),
+        _short_line(
+            tr("{n} tile(s) of {w:.1f} × {h:.1f} µm").format(
+                n=n, w=float(model.scan_area_x_um), h=float(model.scan_area_y_um)
+            ),
             "\n".join(model.survey_log[-12:]) or tr("The survey's log appears here."),
-            (0.7, 0.7, 0.7, 1.0))
+            (0.7, 0.7, 0.7, 1.0),
+        )
         state.rects["survey_map"] = (*top, width, im.get_cursor_screen_pos()[1] - top[1])
 
     def _draw_laser_settings(self, section, model: RecordModel, state: FormState, width: float):
         if not model.advanced:
             return
-        self._draw_generated("laser_settings", model.laser_form, state, width,
-                             tr("The simulated laser is set in the program below."))
+        self._draw_generated(
+            "laser_settings",
+            model.laser_form,
+            state,
+            width,
+            tr("The simulated laser is set in the program below."),
+        )
 
     def _avail(self, minimum=(200.0, 120.0)) -> tuple[float, float]:
         w, h = im.get_content_region_avail()[:2]
@@ -4076,14 +4673,14 @@ class RecordApp(ImApp):
         top = im.get_cursor_screen_pos()
         im.text_disabled(text)
         labels = {
-            'live_view': ('E', 'S'),
-            'live_correlation': ('lag time τ (s)', 'G(τ) − 1'),
-            'live_polarization': ('micro-time (ns)', 'anisotropy r(t)'),
-            'live_trace': ('time (s)', 'count rate (kHz)'),
-            'live_decays': ('time (ns)', 'photons'),
-            'live_image': ('x (pixel)', 'y (pixel)'),
+            "live_view": ("E", "S"),
+            "live_correlation": ("lag time τ (s)", "G(τ) − 1"),
+            "live_polarization": ("micro-time (ns)", "anisotropy r(t)"),
+            "live_trace": ("time (s)", "count rate (kHz)"),
+            "live_decays": ("time (ns)", "photons"),
+            "live_image": ("x (pixel)", "y (pixel)"),
         }
-        axes = labels.get(key, ('', ''))
+        axes = labels.get(key, ("", ""))
         avail = self._avail()
         # Draw placeholder rect outline and axis labels cheaply without full implot pipeline
         dl = im.get_window_draw_list()
@@ -4091,37 +4688,49 @@ class RecordApp(ImApp):
         box_w, box_h = avail[0], avail[1]
         dl.add_rect((pos[0], pos[1]), (pos[0] + box_w, pos[1] + box_h), (50, 50, 56, 120))
         if axes[0]:
-            dl.add_text((pos[0] + box_w * 0.5 - 20, pos[1] + box_h - 18), (120, 120, 120, 180), tr(axes[0]))
+            dl.add_text(
+                (pos[0] + box_w * 0.5 - 20, pos[1] + box_h - 18), (120, 120, 120, 180), tr(axes[0])
+            )
         if axes[1]:
             dl.add_text((pos[0] + 6, pos[1] + 6), (120, 120, 120, 180), tr(axes[1]))
         im.dummy(box_w, box_h)
         bottom = im.get_cursor_screen_pos()
-        state.rects[key] = (*top, width, max(28., bottom[1] - top[1]))
+        state.rects[key] = (*top, width, max(28.0, bottom[1] - top[1]))
 
     def _draw_hist(self, section, model: RecordModel, state: FormState, width: float) -> None:
         if not (self.docks.is_shown("plot_hist") or getattr(self, "_in_popup", False)):
             return
         snap = model.snapshot
         if snap is None or model.mode in ("image", "fcs", "pol"):
-            self._placeholder(state, "live_view", tr("Start a run: the bursts build up here."), width)
+            self._placeholder(
+                state, "live_view", tr("Start a run: the bursts build up here."), width
+            )
             return
         top = im.get_cursor_screen_pos()
         if snap.get("live_analysis_dropped") or getattr(model.session, "_burst_overload", False):
             im.push_style_color(im.Col.TEXT, _LIGHT_COLOURS["amber"])
-            im.text(f"⚠ {tr('Live burst analysis not possible for part of the run — it skipped photons and continues; raw photons are intact.')}")
+            im.text(
+                f"⚠ {tr('Live burst analysis not possible for part of the run — it skipped photons and continues; raw photons are intact.')}"
+            )
             im.pop_style_color()
         _short_line(
             f"{tr('Bursts')}: {snap.get('bursts', 0):,} · {snap.get('burst_rate_hz', 0.0):.1f} Hz",
-            tr("{photons:,} analyzed photons in {t:.1f} s").format(photons=snap.get("photons", 0),
-                                                         t=snap.get("received_elapsed_s") or snap.get("elapsed_s", 0.0)),
+            tr("{photons:,} analyzed photons in {t:.1f} s").format(
+                photons=snap.get("photons", 0),
+                t=snap.get("received_elapsed_s") or snap.get("elapsed_s", 0.0),
+            ),
         )
         if snap.get("analysis_restarted_s") is not None:
             _short_line(
                 tr("Burst search changed at {t:.1f} s: bursts from then on").format(
-                    t=float(snap["analysis_restarted_s"])),
-                tr("The live analysis restarted on the new burst search with the next photons. "
-                   "The recording is complete; analyse it again for the whole run."),
-                _LIGHT_COLOURS["amber"])
+                    t=float(snap["analysis_restarted_s"])
+                ),
+                tr(
+                    "The live analysis restarted on the new burst search with the next photons. "
+                    "The recording is complete; analyse it again for the whole run."
+                ),
+                _LIGHT_COLOURS["amber"],
+            )
         hists = snap.get("histograms") or {}
         if hists and model.plot_choice not in hists:
             two_d = [n for n, h in hists.items() if "y" in h]
@@ -4130,26 +4739,30 @@ class RecordApp(ImApp):
         if hists:
             hist = hists[model.plot_choice]
             maps = ("Viridis", "Plasma", "Hot", "Cool", "Greys", "Jet", "Spectral")
-            if "y" in hist and model.advanced:   # Simple: the defaults, no display controls
+            if "y" in hist and model.advanced:  # Simple: the defaults, no display controls
                 # cap widths explicitly: default combos consume the whole dock
                 im.set_next_item_width(max(65.0, min(105.0, width * 0.23)))
-                _, model.hist_scale = im.combo(tr("Intensity"), model.hist_scale,
-                                               ("Linear", "Log counts"))
+                _, model.hist_scale = im.combo(
+                    tr("Intensity"), model.hist_scale, ("Linear", "Log counts")
+                )
                 im.same_line()
                 im.set_next_item_width(max(65.0, min(105.0, width * 0.23)))
                 _, model.hist_colormap = im.combo(tr("Map"), model.hist_colormap, maps)
                 im.same_line()
                 im.set_next_item_width(max(65.0, min(90.0, width * 0.19)))
-                _, model.hist_count_cap = im.input_float(tr("Cap"),
-                                                         model.hist_count_cap)
-                im.set_item_tooltip(tr("Display count cap; zero uses the full range. Raw counts are unchanged."))
+                _, model.hist_count_cap = im.input_float(tr("Cap"), model.hist_count_cap)
+                im.set_item_tooltip(
+                    tr("Display count cap; zero uses the full range. Raw counts are unchanged.")
+                )
                 model.hist_count_cap = max(0.0, model.hist_count_cap)
             _w, h = self._avail()
             _plot_histogram(
-                hist, h,
+                hist,
+                h,
                 scale="log" if model.hist_scale else "linear",
-                cap=model.hist_count_cap, colormap=maps[model.hist_colormap]
-                if "y" in hist else "Viridis")
+                cap=model.hist_count_cap,
+                colormap=maps[model.hist_colormap] if "y" in hist else "Viridis",
+            )
         else:
             im.text_wrapped(tr("This measurement type keeps no histogram."))
         bottom = im.get_cursor_screen_pos()
@@ -4170,7 +4783,7 @@ class RecordApp(ImApp):
         cur_key = model.focus_correlation() or "all"
         rate_opts = [0.5, 1.0, 2.0, 5.0]
         rate_lbls = ["0.5 s", "1.0 s", "2.0 s", "5.0 s"]
-        cur_rate = getattr(self, '_fcs_refresh_s', 1.0)
+        cur_rate = getattr(self, "_fcs_refresh_s", 1.0)
         cur_r_idx = rate_opts.index(cur_rate) if cur_rate in rate_opts else 1
         im.set_next_item_width(75.0)
         ch_r, new_r = im.combo("##fcs_refresh_select", cur_r_idx, rate_lbls)
@@ -4181,17 +4794,19 @@ class RecordApp(ImApp):
         im.same_line()
         bunch_opts = [0, 1, 2]
         bunch_lbls = ["0 bunch", "1 bunch", "2 bunch"]
-        cur_b = getattr(self, '_fcs_bunching_mdl', 1)
+        cur_b = getattr(self, "_fcs_bunching_mdl", 1)
         cur_b_idx = bunch_opts.index(cur_b) if cur_b in bunch_opts else 1
         im.set_next_item_width(85.0)
         ch_b, new_b = im.combo("##fcs_bunch_select", cur_b_idx, bunch_lbls)
         if ch_b and new_b != cur_b_idx:
             self._fcs_bunching_mdl = bunch_opts[new_b]
-        im.set_item_tooltip(tr("Bunching model: 0 (pure diffusion), 1 (triplet), 2 (triplet + microsecond blink)"))
+        im.set_item_tooltip(
+            tr("Bunching model: 0 (pure diffusion), 1 (triplet), 2 (triplet + microsecond blink)")
+        )
 
         im.same_line()
         im.set_next_item_width(55.0)
-        cur_s = getattr(self, '_fcs_s_param', 5.0)
+        cur_s = getattr(self, "_fcs_s_param", 5.0)
         ch_s, new_s = im.input_float("s (κ)##fcs_s", cur_s, 0.0, 0.0, "%.1f")
         if ch_s and new_s > 0.5:
             self._fcs_s_param = float(new_s)
@@ -4207,10 +4822,12 @@ class RecordApp(ImApp):
 
         # Automatic live curve fitting with rate throttling
         now = time.monotonic()
-        last_fit_time = getattr(self, '_fcs_last_fit_time', 0.0)
-        fit_res = getattr(self, '_fcs_cached_fit', None)
-        if fit_res is None or (now - last_fit_time) >= getattr(self, '_fcs_refresh_s', 1.0):
-            fit_res = _fit_fcs_curve(tau, g, getattr(self, '_fcs_s_param', 5.0), getattr(self, '_fcs_bunching_mdl', 1))
+        last_fit_time = getattr(self, "_fcs_last_fit_time", 0.0)
+        fit_res = getattr(self, "_fcs_cached_fit", None)
+        if fit_res is None or (now - last_fit_time) >= getattr(self, "_fcs_refresh_s", 1.0):
+            fit_res = _fit_fcs_curve(
+                tau, g, getattr(self, "_fcs_s_param", 5.0), getattr(self, "_fcs_bunching_mdl", 1)
+            )
             self._fcs_cached_fit = fit_res
             self._fcs_last_fit_time = now
 
@@ -4227,12 +4844,18 @@ class RecordApp(ImApp):
             tau_d_s = _estimate_diffusion_time_s(tau, g)
             fit_tau = fit_g = None
 
-        cpm_bright = (corr_rate_khz / n_bright) if (np.isfinite(n_bright) and n_bright > 0) else (float(snap.get("brightness_hz", 0.0)) / 1000.0)
-        cpm_total = (corr_rate_khz / n_total) if (np.isfinite(n_total) and n_total > 0) else cpm_bright
+        cpm_bright = (
+            (corr_rate_khz / n_bright)
+            if (np.isfinite(n_bright) and n_bright > 0)
+            else (float(snap.get("brightness_hz", 0.0)) / 1000.0)
+        )
+        cpm_total = (
+            (corr_rate_khz / n_total) if (np.isfinite(n_total) and n_total > 0) else cpm_bright
+        )
 
         self._latest_fcs_fit = {
             "tau_d_s": tau_d_s,
-            "s": getattr(self, '_fcs_s_param', 5.0),
+            "s": getattr(self, "_fcs_s_param", 5.0),
             "n_bright": n_bright,
             "n_total": n_total,
             "cpm_bright": cpm_bright,
@@ -4248,21 +4871,33 @@ class RecordApp(ImApp):
                 tau_d_str = f"τ_D ≈ {tau_d_s * 1e3:.2f} ms"
 
         if float(snap.get("correlation_thinned", 1.0)) < 1.0:
-            _short_line(f"⚡ {tr('Correlation thinned to {p:.0f} % of the photons (it keeps up; G(τ) unchanged, noisier)').format(p=100 * float(snap['correlation_thinned']))}",
-                        tr("At high count rates the correlator gets a random subset of the photons so "
-                           "it keeps up: the normalised curve and N are unchanged, only noisier; the "
-                           "count rates are scaled back. The recording has every photon. A longer "
-                           "shortest lag (Settings: Correlation) makes it cheaper."),
-                        _LIGHT_COLOURS["amber"])
+            _short_line(
+                f"⚡ {tr('Correlation thinned to {p:.0f} % of the photons (it keeps up; G(τ) unchanged, noisier)').format(p=100 * float(snap['correlation_thinned']))}",
+                tr(
+                    "At high count rates the correlator gets a random subset of the photons so "
+                    "it keeps up: the normalised curve and N are unchanged, only noisier; the "
+                    "count rates are scaled back. The recording has every photon. A longer "
+                    "shortest lag (Settings: Correlation) makes it cheaper."
+                ),
+                _LIGHT_COLOURS["amber"],
+            )
         if snap.get("correlation_gaps"):
-            _short_line(f"⚠ {tr('Correlation behind: {n} batches skipped (the recording has every photon)').format(n=snap['correlation_gaps'])}",
-                        tr("The correlation runs beside the acquisition and never holds it up; when it "
-                           "cannot keep up, batches go uncorrelated. Fewer correlations or a longer "
-                           "shortest lag (Settings: Correlation) make it cheaper."),
-                        _LIGHT_COLOURS["amber"])
-        if snap.get("correlator_throttled") or getattr(model.session, "_correlator_throttled", False):
+            _short_line(
+                f"⚠ {tr('Correlation behind: {n} batches skipped (the recording has every photon)').format(n=snap['correlation_gaps'])}",
+                tr(
+                    "The correlation runs beside the acquisition and never holds it up; when it "
+                    "cannot keep up, batches go uncorrelated. Fewer correlations or a longer "
+                    "shortest lag (Settings: Correlation) make it cheaper."
+                ),
+                _LIGHT_COLOURS["amber"],
+            )
+        if snap.get("correlator_throttled") or getattr(
+            model.session, "_correlator_throttled", False
+        ):
             im.push_style_color(im.Col.TEXT, _LIGHT_COLOURS["amber"])
-            im.text(f"⚠ {tr('Live correlator throttled — analysis budget protected. Recorded photons are intact.')}")
+            im.text(
+                f"⚠ {tr('Live correlator throttled — analysis budget protected. Recorded photons are intact.')}"
+            )
             im.pop_style_color()
 
         n_str = f"N ≈ {n_bright:.2g}" if np.isfinite(n_bright) else "N: —"
@@ -4272,17 +4907,20 @@ class RecordApp(ImApp):
         r_str = f"{corr_rate_khz:.1f} kHz"
         s_str = f"s(κ) = {getattr(self, '_fcs_s_param', 5.0):.1f}"
 
-        im.text(f"  {n_str}  ·  {n_tot_str}  ·  {b_str}  ·  CPM total: {cpm_t_str}  ·  {tau_d_str}  ·  {s_str}  ·  {r_str}")
+        im.text(
+            f"  {n_str}  ·  {n_tot_str}  ·  {b_str}  ·  CPM total: {cpm_t_str}  ·  {tau_d_str}  ·  {s_str}  ·  {r_str}"
+        )
         im.set_item_tooltip(
-            tr("{photons:,} analyzed photons in {t:.1f} s\n"
-               "N: bright molecules in observation volume\n"
-               "N_total: bright + dark molecules (corrected for bunching fraction)\n"
-               "CPM bright: count rate / N_bright (counts per bright molecule)\n"
-               "CPM total: count rate / N_total (counts per total molecule)\n"
-               "τ_D: translational diffusion time\n"
-               "s (κ): structure parameter (z0 / w0)").format(
-                photons=corr.get("photons", snap.get("photons", 0)),
-                t=snap.get("elapsed_s", 0.0)
+            tr(
+                "{photons:,} analyzed photons in {t:.1f} s\n"
+                "N: bright molecules in observation volume\n"
+                "N_total: bright + dark molecules (corrected for bunching fraction)\n"
+                "CPM bright: count rate / N_bright (counts per bright molecule)\n"
+                "CPM total: count rate / N_total (counts per total molecule)\n"
+                "τ_D: translational diffusion time\n"
+                "s (κ): structure parameter (z0 / w0)"
+            ).format(
+                photons=corr.get("photons", snap.get("photons", 0)), t=snap.get("elapsed_s", 0.0)
             )
         )
 
@@ -4290,14 +4928,30 @@ class RecordApp(ImApp):
         rem_h = max(80.0, im.get_content_region_avail()[1] - 4.0)
         keep = (tau > 0) & np.isfinite(g)
         if keep.any():
-            _plot_correlations(correlations, model.shown_correlations(), rem_h,
-                               fit_tau=fit_tau, fit_g=fit_g, colour_of=model.correlation_colour)
+            _plot_correlations(
+                correlations,
+                model.shown_correlations(),
+                rem_h,
+                fit_tau=fit_tau,
+                fit_g=fit_g,
+                colour_of=model.correlation_colour,
+            )
         else:
             from emtk import implot
-            flags = (implot.FLAGS_NO_TITLE | implot.FLAGS_NO_INPUTS | implot.FLAGS_NO_MENUS |
-                     implot.FLAGS_NO_BOX_SELECT | implot.FLAGS_NO_FRAME)
+
+            flags = (
+                implot.FLAGS_NO_TITLE
+                | implot.FLAGS_NO_INPUTS
+                | implot.FLAGS_NO_MENUS
+                | implot.FLAGS_NO_BOX_SELECT
+                | implot.FLAGS_NO_FRAME
+            )
             if implot.begin_plot("##empty_correlation", (w, rem_h), flags):
-                axis_flags = implot.AXIS_FLAGS_NO_GRID_LINES | implot.AXIS_FLAGS_NO_TICK_MARKS | implot.AXIS_FLAGS_NO_TICK_LABELS
+                axis_flags = (
+                    implot.AXIS_FLAGS_NO_GRID_LINES
+                    | implot.AXIS_FLAGS_NO_TICK_MARKS
+                    | implot.AXIS_FLAGS_NO_TICK_LABELS
+                )
                 implot.setup_axes(tr("lag time τ (s)"), tr("G(τ) − 1"), axis_flags, axis_flags)
                 implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
                 implot.end_plot()
@@ -4316,21 +4970,35 @@ class RecordApp(ImApp):
         # a colour set in the Settings: its own swatch key after the palette's (correlation_swatch)
         swatches.update({" " * (len(PALETTE) + i + 1): c for i, c in enumerate(NAMED.values())})
         swatches["-"] = "#2a2a2a"
-        spec = {"type": "custom", "key": "data_table", "options": {
-            "source": "correlation_rows", "fit_rows": True, "selection_note": False,
-            "selected_call": "toggle_correlation", "activated_call": "toggle_correlation",
-            "highlight_attr": "selected",
-            "description": "Every correlation computed. Click a row to show or hide its curve; the "
-                           "last one switched on gets the fit. N: molecules in focus (1 / G(0)); "
-                           "CPM: counts per molecule; tauD: diffusion time.",
-            "columns": [
-                {"key": "mark", "title": " ", "width": 22, "background": swatches,
-                 "tooltip": "The curve's colour; grey: hidden"},
-                {"key": "curve", "title": "Correlation", "width": 190},
-                {"key": "rate", "title": "kHz", "format": "%.1f", "width": 60},
-                {"key": "n", "title": "N", "format": "%.2g", "width": 55},
-                {"key": "cpm", "title": "CPM kHz", "format": "%.2g", "width": 70},
-                {"key": "tau_d", "title": "τD ms", "format": "%.3g", "width": 65}]}}
+        spec = {
+            "type": "custom",
+            "key": "data_table",
+            "options": {
+                "source": "correlation_rows",
+                "fit_rows": True,
+                "selection_note": False,
+                "selected_call": "toggle_correlation",
+                "activated_call": "toggle_correlation",
+                "highlight_attr": "selected",
+                "description": "Every correlation computed. Click a row to show or hide its curve; the "
+                "last one switched on gets the fit. N: molecules in focus (1 / G(0)); "
+                "CPM: counts per molecule; tauD: diffusion time.",
+                "columns": [
+                    {
+                        "key": "mark",
+                        "title": " ",
+                        "width": 22,
+                        "background": swatches,
+                        "tooltip": "The curve's colour; grey: hidden",
+                    },
+                    {"key": "curve", "title": "Correlation", "width": 190},
+                    {"key": "rate", "title": "kHz", "format": "%.1f", "width": 60},
+                    {"key": "n", "title": "N", "format": "%.2g", "width": 55},
+                    {"key": "cpm", "title": "CPM kHz", "format": "%.2g", "width": 70},
+                    {"key": "tau_d", "title": "τD ms", "format": "%.3g", "width": 65},
+                ],
+            },
+        }
         binding = self.form.tables.get("correlation_rows")
         if binding is None:
             binding = self.form.tables["correlation_rows"] = TableBinding(spec, model)
@@ -4367,10 +5035,13 @@ class RecordApp(ImApp):
                 cur = names[idx]
             self._pol_pair = cur
             self.form.rects["pol_pair"] = im.get_item_rect()
-            im.set_item_tooltip(tr(
-                "The polarisation pair shown: a PIE channel (excitation then detection: GG, GR, "
-                "RG, RR -- the detector's parallel and perpendicular inputs inside that window) "
-                "or a detector whole (G, R)."))
+            im.set_item_tooltip(
+                tr(
+                    "The polarisation pair shown: a PIE channel (excitation then detection: GG, GR, "
+                    "RG, RR -- the detector's parallel and perpendicular inputs inside that window) "
+                    "or a detector whole (G, R)."
+                )
+            )
             _, decay_par, decay_perp = pairs[names.index(cur)]
         else:
             # no pairs in the setup: the routing channels the calibration helper names (the
@@ -4393,50 +5064,79 @@ class RecordApp(ImApp):
         den_cor = (1.0 - 3.0 * l2) * i_par + (2.0 - 3.0 * l1) * g * i_perp
         r_cor = (i_par - g * i_perp) / den_cor if den_cor > 0 else float("nan")
 
-        total_decay = (decay_par + decay_perp) if (decay_par.size > 0 and decay_par.size == decay_perp.size) else (decay_par if decay_par.size > 0 else decay_perp)
+        total_decay = (
+            (decay_par + decay_perp)
+            if (decay_par.size > 0 and decay_par.size == decay_perp.size)
+            else (decay_par if decay_par.size > 0 else decay_perp)
+        )
         tau_life, life_detail = (None, "")
         if total_decay.size > 10 and np.sum(total_decay) > 50:
             from chisurf.plugins.core.acq.live.calibration.measurements import tail_lifetime_ns
+
             peak_idx = int(np.argmax(total_decay))
             start_ns = float((peak_idx + 3) * res_ns)
             stop_ns = float(min(total_decay.size - 1, peak_idx + 100) * res_ns)
             if stop_ns > start_ns:
-                tau_life, life_detail = tail_lifetime_ns(total_decay, bin_ns=res_ns, start_ns=start_ns, stop_ns=stop_ns)
+                tau_life, life_detail = tail_lifetime_ns(
+                    total_decay, bin_ns=res_ns, start_ns=start_ns, stop_ns=stop_ns
+                )
 
         r_str = f"r = {r_cor:.3f}" if np.isfinite(r_cor) else "r: —"
         r_app_str = f"r_app = {r_app:.3f}" if np.isfinite(r_app) else "r_app: —"
         tau_str = f"τ ≈ {tau_life:.2f} ns" if tau_life is not None else "τ: —"
         g_str = f"G = {g:.3f}"
 
-        im.text(f"  {r_str}  ({r_app_str})  ·  {tau_str}  ·  {g_str}  ·  I_VV={i_par:.0f}, I_VH={i_perp:.0f}")
+        im.text(
+            f"  {r_str}  ({r_app_str})  ·  {tau_str}  ·  {g_str}  ·  I_VV={i_par:.0f}, I_VH={i_perp:.0f}"
+        )
         im.set_item_tooltip(
-            tr("Steady-state anisotropy r (Ströhl et al. 2018, DOI 10.1088/2050-6120/aa872e)\n"
-               "r = (I_VV - G*I_VH) / ((1 - 3*l2)*I_VV + (2 - 3*l1)*G*I_VH)\n"
-               "Lifetime τ: Poisson log-linear tail fit ({detail})").format(detail=life_detail or "idle")
+            tr(
+                "Steady-state anisotropy r (Ströhl et al. 2018, DOI 10.1088/2050-6120/aa872e)\n"
+                "r = (I_VV - G*I_VH) / ((1 - 3*l2)*I_VV + (2 - 3*l1)*G*I_VH)\n"
+                "Lifetime τ: Poisson log-linear tail fit ({detail})"
+            ).format(detail=life_detail or "idle")
         )
 
-        if im.tree_node_ex(tr("Calibration helper: G-factor & l1/l2 (Ströhl et al. 2018)##pol_helper"), im.TreeNodeFlags.DEFAULT_OPEN):
-            im.text_wrapped(tr("Calibrate G from a rotating reference dye (e.g. Rhodamine 110 in water, assumed r = 0)."))
+        if im.tree_node_ex(
+            tr("Calibration helper: G-factor & l1/l2 (Ströhl et al. 2018)##pol_helper"),
+            im.TreeNodeFlags.DEFAULT_OPEN,
+        ):
+            im.text_wrapped(
+                tr(
+                    "Calibrate G from a rotating reference dye (e.g. Rhodamine 110 in water, assumed r = 0)."
+                )
+            )
             im.set_next_item_width(80.0)
             _, model.pol_par_channel = im.input_int(tr("VV ch"), model.pol_par_channel)
             im.same_line()
             im.set_next_item_width(80.0)
             _, model.pol_perp_channel = im.input_int(tr("VH ch"), model.pol_perp_channel)
-            im.set_item_tooltip(tr("Routing channel indices of the VV and VH polarization detectors."))
+            im.set_item_tooltip(
+                tr("Routing channel indices of the VV and VH polarization detectors.")
+            )
 
-            _, model.pol_ref_r = im.input_float(tr("Assumed reference r"), model.pol_ref_r, step=0.01, fmt="%.3f")
-            im.set_item_tooltip(tr("Assumed true anisotropy of reference dye (-0.5 < r < 1.0; 0 for fast rotation)."))
+            _, model.pol_ref_r = im.input_float(
+                tr("Assumed reference r"), model.pol_ref_r, step=0.01, fmt="%.3f"
+            )
+            im.set_item_tooltip(
+                tr(
+                    "Assumed true anisotropy of reference dye (-0.5 < r < 1.0; 0 for fast rotation)."
+                )
+            )
 
             _, model.pol_l1 = im.input_float("l1", model.pol_l1, step=0.01, fmt="%.3f")
             im.same_line()
             _, model.pol_l2 = im.input_float("l2", model.pol_l2, step=0.01, fmt="%.3f")
-            im.set_item_tooltip(tr("High-NA objective mixing corrections (Ströhl et al. 2018 Eq. 1; default 0.0)."))
+            im.set_item_tooltip(
+                tr("High-NA objective mixing corrections (Ströhl et al. 2018 Eq. 1; default 0.0).")
+            )
 
             can_calc = i_par > 0 and i_perp > 0
             if not can_calc:
                 im.begin_disabled()
             if im.button(tr("Calculate G from live counts")):
                 from chisurf.plugins.core.acq.live.calibration.measurements import g_factor
+
                 val, detail = g_factor(i_par=i_par, i_perp=i_perp, r_assumed=model.pol_ref_r)
                 if val is not None:
                     model.pol_g_factor = val
@@ -4445,7 +5145,9 @@ class RecordApp(ImApp):
                 im.end_disabled()
                 im.set_item_tooltip(tr("Acquire photons in the VV and VH channels to calculate G."))
             im.same_line()
-            _, model.pol_g_factor = im.input_float(tr("Active G"), model.pol_g_factor, step=0.01, fmt="%.3f")
+            _, model.pol_g_factor = im.input_float(
+                tr("Active G"), model.pol_g_factor, step=0.01, fmt="%.3f"
+            )
             im.tree_pop()
 
         rem_h = max(80.0, h - 80.0)
@@ -4453,7 +5155,12 @@ class RecordApp(ImApp):
 
         from chisurf.core.fluorescence.anisotropy.rt import rt_curves
 
-        has_data = decay_par.size > 0 and decay_perp.size > 0 and decay_par.size == decay_perp.size and (i_par + i_perp > 0)
+        has_data = (
+            decay_par.size > 0
+            and decay_perp.size > 0
+            and decay_par.size == decay_perp.size
+            and (i_par + i_perp > 0)
+        )
         if has_data:
             t_axis = (np.arange(decay_par.size, dtype=float) + 0.5) * res_ns
             t_ret, r_unc, r_cor_t = rt_curves(t_axis, decay_par, decay_perp, g=g, l1=l1, l2=l2)
@@ -4464,17 +5171,35 @@ class RecordApp(ImApp):
                     implot.plot_line(tr("r(t) corrected"), t_ret, r_cor_t)
                 implot.end_plot()
         else:
-            flags = (implot.FLAGS_NO_TITLE | implot.FLAGS_NO_INPUTS | implot.FLAGS_NO_MENUS |
-                     implot.FLAGS_NO_BOX_SELECT | implot.FLAGS_NO_FRAME)
+            flags = (
+                implot.FLAGS_NO_TITLE
+                | implot.FLAGS_NO_INPUTS
+                | implot.FLAGS_NO_MENUS
+                | implot.FLAGS_NO_BOX_SELECT
+                | implot.FLAGS_NO_FRAME
+            )
             if implot.begin_plot("##empty_polarization", (w, rem_h), flags):
-                axis_flags = implot.AXIS_FLAGS_NO_GRID_LINES | implot.AXIS_FLAGS_NO_TICK_MARKS | implot.AXIS_FLAGS_NO_TICK_LABELS
-                implot.setup_axes(tr("micro-time (ns)"), tr("anisotropy r(t)"), axis_flags, axis_flags)
+                axis_flags = (
+                    implot.AXIS_FLAGS_NO_GRID_LINES
+                    | implot.AXIS_FLAGS_NO_TICK_MARKS
+                    | implot.AXIS_FLAGS_NO_TICK_LABELS
+                )
+                implot.setup_axes(
+                    tr("micro-time (ns)"), tr("anisotropy r(t)"), axis_flags, axis_flags
+                )
                 implot.setup_axis_limits(implot.AXIS_Y1, -0.2, 0.5, implot.COND_ALWAYS)
                 implot.end_plot()
         bottom = im.get_cursor_screen_pos()
-        self.form.rects["live_polarization"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
+        self.form.rects["live_polarization"] = (
+            top[0],
+            top[1],
+            width,
+            max(28.0, bottom[1] - top[1]),
+        )
 
-    def _draw_video_panel(self, section, model: RecordModel, state: FormState, width: float) -> None:
+    def _draw_video_panel(
+        self, section, model: RecordModel, state: FormState, width: float
+    ) -> None:
         top = im.get_cursor_screen_pos()
         self.video_form.rects.clear()
         draw_sections(self.video_sections_simple, self.video, self.video_form, titles=False)
@@ -4484,12 +5209,19 @@ class RecordApp(ImApp):
         bottom = im.get_cursor_screen_pos()
         state.rects["video_panel"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
 
-    def _draw_video_frame(self, section, model: RecordModel, state: FormState, width: float) -> None:
+    def _draw_video_frame(
+        self, section, model: RecordModel, state: FormState, width: float
+    ) -> None:
         from emtk import Texture
 
         frame = self.video.frame
         if frame is None:
-            self._placeholder(state, "camera_frame", tr("Waiting for camera preview; right-click for settings."), width)
+            self._placeholder(
+                state,
+                "camera_frame",
+                tr("Waiting for camera preview; right-click for settings."),
+                width,
+            )
             return
         gain = float(self.video.display_gain)
         if not self.model.advanced:
@@ -4503,8 +5235,11 @@ class RecordApp(ImApp):
             rgba = np.empty((*rgb.shape[:2], 4), dtype=np.uint8)
             rgba[:, :, :3] = np.clip(rgb.astype(np.float32) * gain, 0, 255).astype(np.uint8)
             rgba[:, :, 3] = 255
-            if (self._video_texture is None or self._video_texture.width != rgb.shape[1]
-                    or self._video_texture.height != rgb.shape[0]):
+            if (
+                self._video_texture is None
+                or self._video_texture.width != rgb.shape[1]
+                or self._video_texture.height != rgb.shape[0]
+            ):
                 self._video_texture = Texture(rgb.shape[1], rgb.shape[0], rgba.tobytes())
             else:
                 self._video_texture.set_rows(0, rgba.tobytes())
@@ -4518,19 +5253,27 @@ class RecordApp(ImApp):
         snap = model.image_snapshot
         images = (snap or {}).get("images") or {}
         if not images:
-            self._placeholder(state, "live_image", tr("Start a scan: the image builds up here."),
-                              width)
+            self._placeholder(
+                state, "live_image", tr("Start a scan: the image builds up here."), width
+            )
             return
         top = im.get_cursor_screen_pos()
         if model.image_map not in images:
             model.image_map = "Intensity"
         _short_line(
-            tr("Frame {f} · line {l}/{n}").format(f=snap["frame"] + 1, l=snap["line"], n=snap["ny"]),
-            tr("{photons:,} photons, {lines} lines").format(photons=snap["photons"],
-                                                           lines=snap["lines_done"]),
+            tr("Frame {f} · line {l}/{n}").format(
+                f=snap["frame"] + 1, l=snap["line"], n=snap["ny"]
+            ),
+            tr("{photons:,} photons, {lines} lines").format(
+                photons=snap["photons"], lines=snap["lines_done"]
+            ),
         )
-        picked = _plot_image(images[model.image_map], model.image_map, self._avail(),
-                             overlay=self._image_points(model))
+        picked = _plot_image(
+            images[model.image_map],
+            model.image_map,
+            self._avail(),
+            overlay=self._image_points(model),
+        )
         if picked is not None:
             row = model.pick_at_pixel(*picked)
             if row is not None:
@@ -4546,9 +5289,15 @@ class RecordApp(ImApp):
         out = []
         for k, p in enumerate(model.points):
             px, py = model.image_um_to_pixel(p["x_um"], p["y_um"])
-            kind = ("measuring" if measuring == k else "selected"
-                    if model.selected_point == p["index"] else "measured"
-                    if p["index"] in model.molecules else "picked")
+            kind = (
+                "measuring"
+                if measuring == k
+                else "selected"
+                if model.selected_point == p["index"]
+                else "measured"
+                if p["index"] in model.molecules
+                else "picked"
+            )
             out.append((px, py, p["index"] + 1, kind))
         return out
 
@@ -4556,35 +5305,46 @@ class RecordApp(ImApp):
         snap = model.snapshot
         top = im.get_cursor_screen_pos()
         point = (snap or {}).get("point_trace") if model.points_running else None
-        molecule = model.molecules.get(model.selected_point) \
-            if model.selected_point is not None and not model.points_running else None
+        molecule = (
+            model.molecules.get(model.selected_point)
+            if model.selected_point is not None and not model.points_running
+            else None
+        )
         if point is not None or molecule is not None:
             if point is not None:
                 p = point
                 _short_line(
                     tr("Point {k} · live").format(k=p["index"] + 1),
-                    tr("Photons per detector in {b:g} ms bins; the dashed line is the bleach "
-                       "rule's threshold, the red line where it called the molecule bleached.")
-                    .format(b=p["bin_s"] * 1e3), (0.7, 0.7, 0.7, 1.0))
+                    tr(
+                        "Photons per detector in {b:g} ms bins; the dashed line is the bleach "
+                        "rule's threshold, the red line where it called the molecule bleached."
+                    ).format(b=p["bin_s"] * 1e3),
+                    (0.7, 0.7, 0.7, 1.0),
+                )
                 _plot_point_trace(p, self._avail())
             else:
                 m = molecule
                 _short_line(
                     tr("Molecule {k} · {n} states · {s} step(s)").format(
-                        k=m.index + 1, n=m.n_states, s=m.steps),
-                    tr("The recorded trace per detector and the HMM path (the state's rate per "
-                       "bin, black) of the intensity-trace tool's binning and the shared HMM."),
-                    (0.7, 0.7, 0.7, 1.0))
+                        k=m.index + 1, n=m.n_states, s=m.steps
+                    ),
+                    tr(
+                        "The recorded trace per detector and the HMM path (the state's rate per "
+                        "bin, black) of the intensity-trace tool's binning and the shared HMM."
+                    ),
+                    (0.7, 0.7, 0.7, 1.0),
+                )
                 _plot_molecule_trace(m, self._avail())
             bottom = im.get_cursor_screen_pos()
             state.rects["live_trace"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
             return
         if snap is None:
-            self._placeholder(state, "live_trace", tr("The running trace appears during a run."),
-                              width)
+            self._placeholder(
+                state, "live_trace", tr("The running trace appears during a run."), width
+            )
             return
         exp = model.session.experiment if model.session is not None else None
-        if model.test_mode:   # alignment: the count rates against a pinned mean
+        if model.test_mode:  # alignment: the count rates against a pinned mean
             self._draw_alignment_rates(model, snap, exp)
             bottom = im.get_cursor_screen_pos()
             state.rects["live_trace"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
@@ -4592,16 +5352,24 @@ class RecordApp(ImApp):
         if snap.get("live_trace") is not None:
             trace = snap["live_trace"]
             _short_line(
-                tr("Last {w:g} s · {b:g} ms bins").format(w=trace["window_s"],
-                                                          b=trace["bin_s"] * 1e3),
-                tr("Donor: green, above the baseline; acceptor: red, below; white: coincident "
-                   "counts (not proof of FRET)."),
+                tr("Last {w:g} s · {b:g} ms bins").format(
+                    w=trace["window_s"], b=trace["bin_s"] * 1e3
+                ),
+                tr(
+                    "Donor: green, above the baseline; acceptor: red, below; white: coincident "
+                    "counts (not proof of FRET)."
+                ),
                 (0.7, 0.7, 0.7, 1.0),
             )
-            _plot_mirrored_trace(model.recoloured_trace(trace), self._avail(), fill=bool(getattr(model, "trace_fill", False)))
+            _plot_mirrored_trace(
+                model.recoloured_trace(trace),
+                self._avail(),
+                fill=bool(getattr(model, "trace_fill", False)),
+            )
         else:
-            _plot_rates(snap, exp, self._avail(),
-                        reference=getattr(model, "rate_reference_khz", None))
+            _plot_rates(
+                snap, exp, self._avail(), reference=getattr(model, "rate_reference_khz", None)
+            )
         bottom = im.get_cursor_screen_pos()
         state.rects["live_trace"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
 
@@ -4611,9 +5379,12 @@ class RecordApp(ImApp):
         if im.small_button(tr("Set to mean") + "##align_set", role="primary"):
             model.set_rates_to_mean()
         self.form.rects["set_rates_to_mean"] = im.get_current_context().get_item_rect()
-        im.set_item_tooltip(tr("Pin each rate's mean of the last {s:g} s as a dashed line: align "
-                               "the setup to raise every rate above its line.").format(
-                                   s=model.ALIGN_MEAN_S))
+        im.set_item_tooltip(
+            tr(
+                "Pin each rate's mean of the last {s:g} s as a dashed line: align "
+                "the setup to raise every rate above its line."
+            ).format(s=model.ALIGN_MEAN_S)
+        )
         reference = getattr(model, "rate_reference_khz", None) or {}
         if reference:
             im.same_line()
@@ -4624,7 +5395,9 @@ class RecordApp(ImApp):
             parts = []
             for name, ref in reference.items():
                 if name in now and ref > 0:
-                    parts.append(f"{name} {now[name]:.1f} kHz ({(now[name] / ref - 1) * 100:+.0f} %)")
+                    parts.append(
+                        f"{name} {now[name]:.1f} kHz ({(now[name] / ref - 1) * 100:+.0f} %)"
+                    )
             im.text(" · ".join(parts) if parts else tr("waiting for rates"))
         _plot_rates(snap, exp, self._avail(), reference=reference)
 
@@ -4639,9 +5412,17 @@ class RecordApp(ImApp):
         check = model.live_windows.check
         detected = check.proposal if (check is not None and check.mismatch) else None
         res_ns = model.session.source.info.micro_res_s * 1e9 if model.session is not None else 0.0
-        _plot_decays(snap, exp, self._avail(), n_micro, detected,
-                     bursts_only=model.decay_bursts_only, micro_res_ns=res_ns,
-                     per_channel=model.decay_per_channel, colour_of=model.curve_colour)
+        _plot_decays(
+            snap,
+            exp,
+            self._avail(),
+            n_micro,
+            detected,
+            bursts_only=model.decay_bursts_only,
+            micro_res_ns=res_ns,
+            per_channel=model.decay_per_channel,
+            colour_of=model.curve_colour,
+        )
         bottom = im.get_cursor_screen_pos()
         state.rects["live_decays"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
 
@@ -4653,8 +5434,10 @@ class RecordApp(ImApp):
             _short_line(
                 tr("● healthy") if healthy else tr("● data lost"),
                 tr("{batches} batches, {dropped} dropped, {queued} buffered.").format(
-                    batches=snap.get("batches", 0), dropped=snap.get("dropped", 0),
-                    queued=snap.get("queued", 0)),
+                    batches=snap.get("batches", 0),
+                    dropped=snap.get("dropped", 0),
+                    queued=snap.get("queued", 0),
+                ),
                 _LIGHT_COLOURS["green" if healthy else "red"],
             )
             if snap.get("source_error"):
@@ -4663,60 +5446,75 @@ class RecordApp(ImApp):
         bottom = im.get_cursor_screen_pos()
         state.rects["live_qc"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
 
-    def _draw_rates_dock(self, section, model: RecordModel, state: FormState,
-                         width: float) -> None:
+    def _draw_rates_dock(self, section, model: RecordModel, state: FormState, width: float) -> None:
         """Compact shared table: channel labels, aligned numeric rates, separate units."""
         from emtk.widgets.data_table import TableBinding, draw_table
 
-        spec = {"type": "custom", "key": "data_table", "options": {
-            # as tall as its rows: compact for a few, every split for a PIE setup (no cut-off);
-            # the table's own filter box ("GG", "VH") narrows them
-            "source": "count_rate_rows", "fit_rows": True, "filter": True,
-            "activated_call": "align_count_rate",
-            "selection_note": False,
-            "columns": [
-                {"key": "channel", "title": "Channel", "width": 120},
-                {"key": "value", "title": "Rate", "format": "%.2f", "width": 95},
-                {"key": "unit", "title": "Unit", "width": 55},
-            ]}}
+        spec = {
+            "type": "custom",
+            "key": "data_table",
+            "options": {
+                # as tall as its rows: compact for a few, every split for a PIE setup (no cut-off);
+                # the table's own filter box ("GG", "VH") narrows them
+                "source": "count_rate_rows",
+                "fit_rows": True,
+                "filter": True,
+                "activated_call": "align_count_rate",
+                "selection_note": False,
+                "columns": [
+                    {"key": "channel", "title": "Channel", "width": 120},
+                    {"key": "value", "title": "Rate", "format": "%.2f", "width": 95},
+                    {"key": "unit", "title": "Unit", "width": 55},
+                ],
+            },
+        }
         binding = state.tables.get("count_rate_rows")
         if binding is None:
             binding = state.tables["count_rate_rows"] = TableBinding(spec, model)
         top = im.get_cursor_screen_pos()
         draw_table(binding, "count_rate_rows", width=width)
         bottom = im.get_cursor_screen_pos()
-        state.rects["live_rates"] = (top[0], top[1], width, max(28.0, bottom[1]-top[1]))
+        state.rects["live_rates"] = (top[0], top[1], width, max(28.0, bottom[1] - top[1]))
 
-    def _sync_alignment_display(self,box):
-        if not getattr(self.model,'alignment_requested',False):
+    def _sync_alignment_display(self, box):
+        if not getattr(self.model, "alignment_requested", False):
             return
-        self.model.alignment_requested=False
-        key='alignment_rate'
+        self.model.alignment_requested = False
+        key = "alignment_rate"
         if self.docks.window(key) is None:
-            x,y,w,h=box
-            self.docks.add_window(key,tr('Alignment count rate'),self._draw_alignment_display,
-                box=(x+w*.1,y+h*.12,w*.8,h*.78),min_size=(400,240),visible=False,
-                accent=_DOCK_ACCENTS['rates'])
+            x, y, w, h = box
+            self.docks.add_window(
+                key,
+                tr("Alignment count rate"),
+                self._draw_alignment_display,
+                box=(x + w * 0.1, y + h * 0.12, w * 0.8, h * 0.78),
+                min_size=(400, 240),
+                visible=False,
+                accent=_DOCK_ACCENTS["rates"],
+            )
         self.docks.show(key)
         self.docks.focus(key)
 
-    def _draw_alignment_display(self,box):
-        channel=getattr(self.model,'alignment_channel','')
-        row=next((r for r in self.model.count_rate_rows() if r['channel']==channel),None)
+    def _draw_alignment_display(self, box):
+        channel = getattr(self.model, "alignment_channel", "")
+        row = next((r for r in self.model.count_rate_rows() if r["channel"] == channel), None)
         im.text(channel)
-        text='—'
-        if row is not None and isinstance(row.get('value'),(int,float)):
-            hz=row['value']*{'MHz':1e6,'kHz':1e3,'Hz':1.}.get(row['unit'],1.)
-            text=_rate_text(hz)
-        im.text_disabled(tr('No current rate available') if text=='—' else tr('Alignment monitor · read only'))
-        w,h=im.get_content_region_avail()[:2]
-        tw,th=im.calc_text_size(text)
-        scale=max(1.,min(max(1.,w-20)/max(1.,tw),max(1.,h*.68)/max(1.,th)))
+        text = "—"
+        if row is not None and isinstance(row.get("value"), (int, float)):
+            hz = row["value"] * {"MHz": 1e6, "kHz": 1e3, "Hz": 1.0}.get(row["unit"], 1.0)
+            text = _rate_text(hz)
+        im.text_disabled(
+            tr("No current rate available") if text == "—" else tr("Alignment monitor · read only")
+        )
+        w, h = im.get_content_region_avail()[:2]
+        tw, th = im.calc_text_size(text)
+        scale = max(1.0, min(max(1.0, w - 20) / max(1.0, tw), max(1.0, h * 0.68) / max(1.0, th)))
         im.push_font_scale(scale)
         try:
             im.text(text)
-            self.form.rects['alignment_rate_value']=im.get_item_rect()
-        finally:im.pop_font_scale()
+            self.form.rects["alignment_rate_value"] = im.get_item_rect()
+        finally:
+            im.pop_font_scale()
 
     def _draw_power_target_slider(self, section, model, state, width):
         from emtk import SliderFlags
@@ -4727,35 +5525,54 @@ class RecordApp(ImApp):
             im.text_wrapped(tr("Calibrate this laser before setting µW: ") + str(exc))
             return
         enabled = model.enabled("power_target_uw")
-        if not enabled: im.begin_disabled()
+        if not enabled:
+            im.begin_disabled()
         changed, value = im.slider_float(
-            tr("Target (µW)"), model.power_target_uw, points[0][1], points[-1][1],
-            fmt="%.3g µW", flags=SliderFlags.ALWAYS_CLAMP)
+            tr("Target (µW)"),
+            model.power_target_uw,
+            points[0][1],
+            points[-1][1],
+            fmt="%.3g µW",
+            flags=SliderFlags.ALWAYS_CLAMP,
+        )
         state.rects["power_target_uw"] = im.get_current_context().get_item_rect()
-        if changed: model.power_target_uw = value
-        im.set_item_tooltip(tr("Drag, or Ctrl-click to type a target in the measured range. Press Set µW to adjust the selected laser."))
-        if not enabled: im.end_disabled()
+        if changed:
+            model.power_target_uw = value
+        im.set_item_tooltip(
+            tr(
+                "Drag, or Ctrl-click to type a target in the measured range. Press Set µW to adjust the selected laser."
+            )
+        )
+        if not enabled:
+            im.end_disabled()
 
-    def _draw_laser_power(self, section, model: RecordModel, state: FormState,
-                          width: float) -> None:
+    def _draw_laser_power(
+        self, section, model: RecordModel, state: FormState, width: float
+    ) -> None:
         """One drive slider per laser head: the program's intensity, edited in place."""
         top = im.get_cursor_screen_pos()
         from chisurf.plugins.core.acq.gui.laser_cards import draw_laser_cards
+
         draw_laser_cards(self, model, state, width)
         bottom = im.get_cursor_screen_pos()
         state.rects["laser_power"] = (top[0], top[1], width, max(20.0, bottom[1] - top[1]))
 
-    def _draw_transfer_status(self, section, model: RecordModel, state: FormState,
-                              width: float) -> None:
+    def _draw_transfer_status(
+        self, section, model: RecordModel, state: FormState, width: float
+    ) -> None:
         """The archive transfer's state for this session's recordings (nothing without a backend:
         "recordings stay in place" is the default and needs no line on the form)."""
         if getattr(model, "transfer_hook", None) is None:
             return
         top = im.get_cursor_screen_pos()
-        _short_line(model.transfer_status,
-                    tr("The registered backend copies the session's recordings to the archive; "
-                       "this tool never moves or deletes anything."),
-                    (0.7, 0.7, 0.7, 1.0))
+        _short_line(
+            model.transfer_status,
+            tr(
+                "The registered backend copies the session's recordings to the archive; "
+                "this tool never moves or deletes anything."
+            ),
+            (0.7, 0.7, 0.7, 1.0),
+        )
         state.rects["transfer_status"] = (*top, width, 20.0)
 
     # -- the settings file save dialog ---------------------------------------------------------------
@@ -4805,21 +5622,24 @@ class RecordApp(ImApp):
         if getattr(self, "windows_review", None) is not None:
             self.windows_review.draw(box)
 
-    def _draw_inert_background(self,box):
+    def _draw_inert_background(self, box):
         from emtk import IO, frame
-        ctx=im.get_current_context()
-        self._rendering_inert=True
-        if hasattr(self,'_head_edits'):self._head_edits.clear()
-        if not hasattr(self,'_wizard_background_storage'):self._wizard_background_storage={}
-        with frame(ctx.p,box,io=IO(),storage=self._wizard_background_storage):
+
+        ctx = im.get_current_context()
+        self._rendering_inert = True
+        if hasattr(self, "_head_edits"):
+            self._head_edits.clear()
+        if not hasattr(self, "_wizard_background_storage"):
+            self._wizard_background_storage = {}
+        with frame(ctx.p, box, io=IO(), storage=self._wizard_background_storage):
             im.begin_disabled()
             self._sync_docks_to_mode()
             self._run_bar(box)
-            self.docks.draw((box[0],box[1]+RUN_BAR_H,box[2],max(100.,box[3]-RUN_BAR_H)))
+            self.docks.draw((box[0], box[1] + RUN_BAR_H, box[2], max(100.0, box[3] - RUN_BAR_H)))
             im.end_disabled()
-        self._wizard_background_rects=dict(self.form.rects)
+        self._wizard_background_rects = dict(self.form.rects)
         self.form.rects.clear()
-        self._rendering_inert=False
+        self._rendering_inert = False
         self._sync_docks_to_mode(force=True)
 
     # -- one frame ---------------------------------------------------------------------------------
@@ -4833,19 +5653,25 @@ class RecordApp(ImApp):
             self._frame_cost_s = 0.7 * float(getattr(self, "_frame_cost_s", cost)) + 0.3 * cost
 
     def _render_frame(self) -> None:
-        self.video.preview_visible = (not self.model.ui.wizard and self.docks.is_shown("video"))
+        self.video.preview_visible = not self.model.ui.wizard and self.docks.is_shown("video")
         if self._video_auto_connect_pending:
             self._video_auto_connect_pending = False
             self.video.connect()
         # One-time migration of only the old oversized rates split; keep tab placements.
-        if not self.docks.extras.get('compact_rates_v1'):
+        if not self.docks.extras.get("compact_rates_v1"):
             from emtk.docking import Region
+
             for name, split in self.docks.splits.items():
-                if (split.axis == 'v' and isinstance(split.first, Region)
-                        and split.first.name == 'rates' and isinstance(split.second, Region)
-                        and split.second.name == 'side' and split.ratio > .30):
-                    self.docks.set_ratio(name, .30)
-            self.docks.extras['compact_rates_v1'] = True
+                if (
+                    split.axis == "v"
+                    and isinstance(split.first, Region)
+                    and split.first.name == "rates"
+                    and isinstance(split.second, Region)
+                    and split.second.name == "side"
+                    and split.ratio > 0.30
+                ):
+                    self.docks.set_ratio(name, 0.30)
+            self.docks.extras["compact_rates_v1"] = True
         self.model.poll()
         self.model.refresh_shutter_form()
         self._persist_loaded_settings()
@@ -4853,25 +5679,30 @@ class RecordApp(ImApp):
         vp = im.get_main_viewport()
         box = (*vp.pos, *vp.size)
         self.form.rects.clear()
-        if self.settings_open_dialog.open or getattr(self.model,'settings_file_requested',False):
+        if self.settings_open_dialog.open or getattr(self.model, "settings_file_requested", False):
             self._draw_inert_background(box)
             self.settings_open_dialog.draw(box)
             return
-        dialogs=getattr(self,'_power_change_dialogs',None)
+        dialogs = getattr(self, "_power_change_dialogs", None)
         if self.model.pending_power_change is not None or (dialogs is not None and dialogs.pending):
             self._draw_inert_background(box)
             if dialogs is None:
                 from chisurf.plugins.core.acq.gui.power_controls import PowerChangeDialogs
+
                 dialogs = self._power_change_dialogs = PowerChangeDialogs(self.model, width=650)
             if not dialogs.pending:
+
                 def answered(yes):
                     if yes:
-                        if getattr(dialogs, 'ignore_checked', False):
+                        if getattr(dialogs, "ignore_checked", False):
                             self.model.power_change_ignore = True
                         self.model.confirm_power_change()
                     else:
                         self.model.cancel_power_change()
-                dialogs.confirm(tr('Change laser power?'), self.model.power_change_warning, on_answer=answered)
+
+                dialogs.confirm(
+                    tr("Change laser power?"), self.model.power_change_warning, on_answer=answered
+                )
             dialogs.draw(box)
             return
         if self.model.alignment_open:
@@ -4890,18 +5721,18 @@ class RecordApp(ImApp):
         advanced = bool(self.model.advanced)
         if advanced != self._setup_quality_advanced:
             if advanced:
-                self.docks.show('setup_quality')
-                self.docks.show('settings')
+                self.docks.show("setup_quality")
+                self.docks.show("settings")
             else:
-                self.docks.hide('setup_quality')
-                self.docks.hide('settings')
+                self.docks.hide("setup_quality")
+                self.docks.hide("settings")
             self._setup_quality_advanced = advanced
         if getattr(self, "_settings_wanted", False) and not self.docks.windows["settings"].visible:
             self._settings_wanted = False  # closed again: Simple hides it until asked for
         if not advanced:
-            self.docks.hide('setup_quality')
+            self.docks.hide("setup_quality")
             if not getattr(self, "_settings_wanted", False):
-                self.docks.hide('settings')
+                self.docks.hide("settings")
         self._sync_docks_to_mode()
         self._sync_docks_to_video()
         self._follow_tour()
@@ -4948,8 +5779,11 @@ class RecordApp(ImApp):
         would forget what to load on the next start."""
         model = self.model
         loaded = (model.settings_address, model.settings_name)
-        if model.connecting or not model.settings_name or loaded == getattr(
-                self, "_persisted_load", None):
+        if (
+            model.connecting
+            or not model.settings_name
+            or loaded == getattr(self, "_persisted_load", None)
+        ):
             return
         self._persisted_load = loaded
         plugin_id = getattr(self, "_native_state_id", None)
@@ -5048,8 +5882,10 @@ class RecordApp(ImApp):
         ) + tuple(f"scan_{name}" for name in RecordModel._SCAN_FIELDS)
         saved = {k: getattr(self.model, k) for k in keys}
         if self.model.simulation_connected:
-            saved['laser_kind'] = self.model._simulation_previous['laser_kind']
-        saved["video"] = {k: getattr(self.video, k) for k in ("address", "output", "fps", "display_gain")}
+            saved["laser_kind"] = self.model._simulation_previous["laser_kind"]
+        saved["video"] = {
+            k: getattr(self.video, k) for k in ("address", "output", "fps", "display_gain")
+        }
         return saved
 
     def restore_settings(self, settings: dict[str, Any]) -> None:
@@ -5058,17 +5894,17 @@ class RecordApp(ImApp):
                 setattr(self.video, key, value)
         if (settings or {}).get("video", {}).get("address", "").strip():
             self._video_auto_connect_pending = True
-        self.model.source_kind = (settings or {}).get('source_kind', self.model.source_kind)
+        self.model.source_kind = (settings or {}).get("source_kind", self.model.source_kind)
         self.model.source_changed()
-        if self.model.simulation_connected and 'laser_kind' in (settings or {}):
-            self.model._simulation_previous['laser_kind'] = settings['laser_kind']
+        if self.model.simulation_connected and "laser_kind" in (settings or {}):
+            self.model._simulation_previous["laser_kind"] = settings["laser_kind"]
         settings = dict(settings or {})
         if float(settings.get("corr_defaults", 1)) < 2 and settings.get("corr_min_lag_s") == 1e-6:
             # the first default shortest lag (1 us), autosaved before the user ever chose one:
             # the coarser default (5 us, stable FCS at 6 MHz) applies instead
             settings.pop("corr_min_lag_s")
         for key, value in settings.items():
-            if key == 'source_kind' or (key == 'laser_kind' and self.model.simulation_connected):
+            if key == "source_kind" or (key == "laser_kind" and self.model.simulation_connected):
                 continue
             if hasattr(self.model, key) and not key.startswith("_"):
                 setattr(self.model, key, value)
@@ -5088,7 +5924,9 @@ class RecordApp(ImApp):
                 if self.model.choose_settings_for_attached():
                     self.model.settings_chosen()
             elif (settings or {}).get("settings_address"):
-                self.model.settings_detail = tr("Choose Load to apply these settings to connected hardware.")
+                self.model.settings_detail = tr(
+                    "Choose Load to apply these settings to connected hardware."
+                )
 
     def close(self) -> None:
         self.model.cancel_power_target()

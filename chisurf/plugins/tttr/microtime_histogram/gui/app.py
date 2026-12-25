@@ -477,9 +477,11 @@ class HistogramApp(TourTarget, ImApp):
             experiment="TCSPC", ey=np.sqrt(np.maximum(counts, 1.0)),
         )  # fmt: skip
         if added is not None and model.selection_artifact:
-            added.meta_data["burst_selection"] = {"artifact": deepcopy(model.selection_artifact),
-                                                  "label": model.selection_label,
-                                                  "ranges": deepcopy(model.burst_ranges)}
+            added.meta_data["burst_selection"] = {
+                "artifact": deepcopy(model.selection_artifact),
+                "label": model.selection_label,
+                "ranges": deepcopy(model.burst_ranges),
+            }
         return name if added is not None else ""
 
     def export_to_workspace(self):
@@ -869,7 +871,9 @@ def receive_bursts(app: HistogramApp, payload: dict) -> None:
             app.find_sources()
         app.docks.focus("inputs")
         return
-    model.message = tr("{n} selected bursts queued: set up the histogram, then compute.").format(n=n)
+    model.message = tr("{n} selected bursts queued: set up the histogram, then compute.").format(
+        n=n
+    )
     app.docks.focus("inputs")
 
 
@@ -879,6 +883,12 @@ def receive_burst_ids(app: HistogramApp, payload: dict) -> None:
     from chisurf.plugins.burst.burst_ids_input import selection_payload
 
     given = selection_payload(payload["ids"])
-    receive_bursts(app, {"bursts": given["runs"], "ranges": given["ranges"],
-                         "selection": given["selection"],
-                         "selection_artifact": given["selection_artifact"]})
+    receive_bursts(
+        app,
+        {
+            "bursts": given["runs"],
+            "ranges": given["ranges"],
+            "selection": given["selection"],
+            "selection_artifact": given["selection_artifact"],
+        },
+    )

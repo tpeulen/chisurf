@@ -36,7 +36,9 @@ def demo(folder):
 
 @pytest.fixture(scope="module")
 def donor_only(tmp_path_factory):
-    return {"donor_only.ptu": tttrlib.TTTR(str(pie_folder.donor_only(tmp_path_factory.mktemp("d"))))}
+    return {
+        "donor_only.ptu": tttrlib.TTTR(str(pie_folder.donor_only(tmp_path_factory.mktemp("d"))))
+    }
 
 
 def _pair(donor, acceptor):
@@ -45,14 +47,21 @@ def _pair(donor, acceptor):
 
 def test_inclusive_ranges_are_checked_as_the_channels_they_keep():
     assert streams.stream_detectors({"d": ([0], [(50, 1612)])}) == {
-        "d": {"chs": [0], "micro_time_ranges": [[50, 1613]]}}
+        "d": {"chs": [0], "micro_time_ranges": [[50, 1613]]}
+    }
 
 
 def test_the_workflow_setup_is_read_into_inclusive_ranges():
-    pair = streams.fret_pair_from_workflow({"channel_settings": {"detectors": {
-        "G|G": {"chs": [0], "micro_time_ranges": [[0, 1613]]},
-        "R|G": {"chs": [1], "micro_time_ranges": []},
-    }}})
+    pair = streams.fret_pair_from_workflow(
+        {
+            "channel_settings": {
+                "detectors": {
+                    "G|G": {"chs": [0], "micro_time_ranges": [[0, 1613]]},
+                    "R|G": {"chs": [1], "micro_time_ranges": []},
+                }
+            }
+        }
+    )
     assert pair["names"] == ("G|G", "R|G")
     assert pair["settings"]["donor_micro_time_ranges"] == [(0, 1612)]
     assert pair["settings"]["acceptor_micro_time_ranges"] == [FULL]
@@ -96,8 +105,12 @@ def test_a_fret_pair_gated_to_the_prompt_pulse_says_nothing(demo):
 
 
 def test_ungated_streams_are_not_checked(demo):
-    assert _window_warnings(demo, streams.stream_detectors(
-        {"donor": ([0], []), "acceptor": ([1], [])})) == []
+    assert (
+        _window_warnings(
+            demo, streams.stream_detectors({"donor": ([0], []), "acceptor": ([1], [])})
+        )
+        == []
+    )
 
 
 def test_a_donor_only_measurement_gives_no_false_warning(donor_only):
@@ -116,8 +129,9 @@ def test_the_rpc_result_carries_the_warning(folder):
             "acceptor_micro_time_ranges": [FULL],
             "file_type": "PTU",
         }
-        out = compute_bva_handler(analysis_folder=str(folder), settings=settings,
-                                  write_output=False)
+        out = compute_bva_handler(
+            analysis_folder=str(folder), settings=settings, write_output=False
+        )
         assert out.get("ok", True) is not False, out
         return (out.get("result") or out)["warnings"]
 
@@ -149,9 +163,22 @@ def test_the_cli_prints_the_warning(folder):
 
     from chisurf.plugins.burst.burst_bva.cli.main import cli
 
-    args = ["compute", str(folder), "--file-type", "PTU", "--donor-channels", "0",
-            "--acceptor-channels", "1", "--donor-mtr-start", str(WRONG_DONOR[0]),
-            "--donor-mtr-end", str(WRONG_DONOR[1]), "-o", str(folder / "bv4")]
+    args = [
+        "compute",
+        str(folder),
+        "--file-type",
+        "PTU",
+        "--donor-channels",
+        "0",
+        "--acceptor-channels",
+        "1",
+        "--donor-mtr-start",
+        str(WRONG_DONOR[0]),
+        "--donor-mtr-end",
+        str(WRONG_DONOR[1]),
+        "-o",
+        str(folder / "bv4"),
+    ]
     result = CliRunner().invoke(cli, args)
     assert result.exit_code == 0, result.output
     assert "warning: Detector gates do not match the data" in result.output

@@ -58,7 +58,9 @@ def first(tmp_path_factory):
         drv.draw(2)
         drv.click(hub.item_rects["fast_forward"])
         end = time.monotonic() + 240
-        while time.monotonic() < end and not all(hub.step_done(r) for r in ("mle", "variance", "two_cde")):
+        while time.monotonic() < end and not all(
+            hub.step_done(r) for r in ("mle", "variance", "two_cde")
+        ):
             drv.draw(1)
             time.sleep(0.02)
         settle(drv)
@@ -85,10 +87,17 @@ def test_the_recipe_is_the_tuned_pipeline_and_round_trips(first):
     hub = first["hub"]
     recipe = hub.capture_recipe()
     variance = getattr(hub.children.get("variance"), "model", None)
-    assert recipe.ready and recipe.steps() == ["variance", "two_cde"], (  # what ran on the first data
-        recipe.steps(), getattr(variance, "status_text", "no variance step"))
+    assert recipe.ready and recipe.steps() == [
+        "variance",
+        "two_cde",
+    ], (  # what ran on the first data
+        recipe.steps(),
+        getattr(variance, "status_text", "no variance step"),
+    )
     assert {Path(p).name: row for p, row in recipe.workflow["samples"].items()} == {
-        "buffer.ptu": "buffer", "water_irf.ptu": "irf", "Rh110_ref.ptu": "reference"
+        "buffer.ptu": "buffer",
+        "water_irf.ptu": "irf",
+        "Rh110_ref.ptu": "reference",
     }
     assert recipe.setup["detectors"]["G|G"]["g_factor"] == pytest.approx(
         hub.context.channel_settings["detectors"]["G|G"]["g_factor"]
@@ -185,7 +194,10 @@ def test_the_step_takes_dropped_samples_and_runs_them(first):
     assert [m["label"] for m in step.spec["sections"][0]["options"]["context_menu"]] == ["Remove"]
     hub.set_advanced(True)
     assert len(step.spec["sections"]) == 2
-    assert [m["label"] for m in step.spec["sections"][0]["options"]["context_menu"]] == ["Re-run", "Remove"]
+    assert [m["label"] for m in step.spec["sections"][0]["options"]["context_menu"]] == [
+        "Re-run",
+        "Remove",
+    ]
     hub.set_advanced(False)
     # a drop while step 4 is open (the workspace hands photons over) is a sample, not step 1's data
     measurements = list(hub.context.raw_files)
@@ -218,7 +230,9 @@ def test_the_step_takes_dropped_samples_and_runs_them(first):
     hub.set_advanced(False)
 
 
-def test_a_parallel_batch_equals_the_serial_one_and_stays_within_the_cores(first, tmp_path, monkeypatch):
+def test_a_parallel_batch_equals_the_serial_one_and_stays_within_the_cores(
+    first, tmp_path, monkeypatch
+):
     """Several samples in flight (their stages in one shared pool) give exactly what one after
     the other gives; the batch never runs more worker processes than the core budget, and that
     budget never exceeds the physical cores."""
@@ -305,8 +319,9 @@ def test_parallel_samples_share_fit_threads_and_report_fit_progress(monkeypatch,
         return {}
 
     monkeypatch.setattr(ms, "_analyse", analyse)
-    ms.process_sample(object(), sample, pool=object(), workers=4, share=queue.share,
-                      calibration=object())
+    ms.process_sample(
+        object(), sample, pool=object(), workers=4, share=queue.share, calibration=object()
+    )
     sample["status"] = "done"
     assert queue.progress_fraction == pytest.approx(1 / 3)
 
@@ -334,8 +349,15 @@ def test_the_calibration_is_computed_once_per_batch_not_per_sample(first, tmp_pa
 
         monkeypatch.setattr(owner, name, counted)
 
-    for name in ("pattern_histogram", "irf_pattern", "calibrate_shift", "recalibrate_shifts",
-                 "extract_irf_background", "set_pattern_files", "auto_extract"):
+    for name in (
+        "pattern_histogram",
+        "irf_pattern",
+        "calibrate_shift",
+        "recalibrate_shifts",
+        "extract_irf_background",
+        "set_pattern_files",
+        "auto_extract",
+    ):
         spy(engine.MleSession, name)
     spy(dyes, "get_dye")
     spy(workflow_context.BurstWorkflowContext, "references")
@@ -357,14 +379,21 @@ def test_the_calibration_is_computed_once_per_batch_not_per_sample(first, tmp_pa
     assert calls["prepare_calibration"] == 1 and calls["references"] == 1
     assert once["prepare_calibration"] == 1 and once["references"] == 1
     assert once["pattern_histogram"] == once["set_pattern_files"] == 1  # the buffer, read once
-    for name in ("irf_pattern", "calibrate_shift", "recalibrate_shifts", "extract_irf_background",
-                 "auto_extract"):
+    for name in (
+        "irf_pattern",
+        "calibrate_shift",
+        "recalibrate_shifts",
+        "extract_irf_background",
+        "auto_extract",
+    ):
         assert once.get(name, 0) == 0, name
     assert all(r["status"] == "done" for r in rows)
     assert (rows[0]["bursts"], rows[0]["tau"]) == (reference[0]["bursts"], reference[0]["tau"])
     # the arrays every sample gets are the batch's, read-only
     calibration = ms.prepare_calibration(recipe)
-    assert all(not a.flags.writeable for a in (*calibration.irf.values(), *calibration.buffer.values()))
+    assert all(
+        not a.flags.writeable for a in (*calibration.irf.values(), *calibration.buffer.values())
+    )
     handle, block = ms.publish_calibration(calibration)
     try:
         assert ms.calibration_of(handle) is calibration

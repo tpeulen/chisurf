@@ -101,7 +101,8 @@ def test_a_file_dropped_on_a_plugin_dock_enters_the_workspace_and_feeds_the_open
 
         def dropped_rows():
             return [
-                r for r in shell.data.datasets.datasets
+                r
+                for r in shell.data.datasets.datasets
                 if str(source) in str(r.get("source_address") or r.get("source") or "")
             ]
 

@@ -39,8 +39,12 @@ def _reference(t, start, stop, chs, gate):
     idx = sl[keep]
     if idx.size == 0:
         return {"n": 0, "first": -1, "last": -1}
-    return {"n": idx.size, "first": int(idx[0]), "last": int(idx[-1]),
-            "mean_micro": float(np.mean(t.micro_times[idx]))}
+    return {
+        "n": idx.size,
+        "first": int(idx[0]),
+        "last": int(idx[-1]),
+        "mean_micro": float(np.mean(t.micro_times[idx])),
+    }
 
 
 @pytest.mark.parametrize("interleaved", [True, False])
@@ -48,10 +52,13 @@ def test_every_burst_equals_its_per_burst_definition(interleaved):
     t = _Tttr(20000)
     bursts = [(i, i + int(5 + i % 37)) for i in range(0, 19800, 157)]
     bursts += [(7, 7), (30, 2), (19998, 20010)]  # skipped: empty, reversed, past the end
-    detectors = {"green": {"chs": [0, 1], "micro_time_ranges": [[0, 2048]]},
-                 "red": {"chs": [3], "micro_time_ranges": []}}
-    store = generate_burst_dataframe(bursts, "m.ptu", t, {}, detectors,
-                                     include_interleaved_zeros=interleaved)
+    detectors = {
+        "green": {"chs": [0, 1], "micro_time_ranges": [[0, 2048]]},
+        "red": {"chs": [3], "micro_time_ranges": []},
+    }
+    store = generate_burst_dataframe(
+        bursts, "m.ptu", t, {}, detectors, include_interleaved_zeros=interleaved
+    )
     names = column_names(store)
     kept = [(a, b) for a, b in bursts if a < b < len(t) and a >= 0]
     rows = np.arange(1, 2 * len(kept), 2) if interleaved else np.arange(len(kept))
@@ -68,6 +75,8 @@ def test_every_burst_equals_its_per_burst_definition(interleaved):
 
 def test_no_bursts_gives_the_declared_columns_and_no_rows():
     t = _Tttr(100)
-    store = generate_burst_dataframe([], "m.ptu", t, {}, {"green": {"chs": [0], "micro_time_ranges": []}})
+    store = generate_burst_dataframe(
+        [], "m.ptu", t, {}, {"green": {"chs": [0], "micro_time_ranges": []}}
+    )
     assert column_names(store) and all(len(np.asarray(store[c])) == 0 for c in column_names(store))
     assert DETECTOR_SENTINEL is not None

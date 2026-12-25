@@ -29,24 +29,38 @@ EDIT_BG = (20, 22, 28, 255)
 
 # Qt key codes as delivered by the host (emtk.keys uses the same numbers)
 K_LEFT, K_UP, K_RIGHT, K_DOWN = 0x01000012, 0x01000013, 0x01000014, 0x01000015
-K_TAB, K_BACKTAB, K_BACKSPACE, K_RETURN, K_ENTER = 0x01000001, 0x01000002, 0x01000003, 0x01000004, 0x01000005
+K_TAB, K_BACKTAB, K_BACKSPACE, K_RETURN, K_ENTER = (
+    0x01000001,
+    0x01000002,
+    0x01000003,
+    0x01000004,
+    0x01000005,
+)
 K_INSERT, K_DELETE, K_ESCAPE, K_F2 = 0x01000006, 0x01000007, 0x01000000, 0x01000031
 CTRL = 0x04000000
 META = 0x10000000
 
 
 class StepSheet:
-    def __init__(self, rows_get, rows_set, channels_get, hex_rgb, max_rows=512,
-                 clipboard_get=None, clipboard_set=None):
-        self.rows_get = rows_get      # -> list of [duration, [bool, ...]]
+    def __init__(
+        self,
+        rows_get,
+        rows_set,
+        channels_get,
+        hex_rgb,
+        max_rows=512,
+        clipboard_get=None,
+        clipboard_set=None,
+    ):
+        self.rows_get = rows_get  # -> list of [duration, [bool, ...]]
         self.rows_set = rows_set
         self.channels_get = channels_get
         self.hex_rgb = hex_rgb
         self.max_rows = max_rows
         self.clipboard_get = clipboard_get
         self.clipboard_set = clipboard_set
-        self.sel = None               # (row, col) ; col 1 = duration, 2.. = lasers
-        self.edit = None              # text while editing a duration
+        self.sel = None  # (row, col) ; col 1 = duration, 2.. = lasers
+        self.edit = None  # text while editing a duration
         self.top = 0
         self.focused = False
         self.message = ""
@@ -127,11 +141,25 @@ class StepSheet:
                         is_on = k < len(on) and on[k]
                         colour = self.hex_rgb(self.channels_get()[k]["color"], 255 if is_on else 40)
                         p.fill_rect(cx + cw / 2 - 12, ry + 4, 24, ROW_H - 8, colour)
-                        p.text(cx, ry, cw, ROW_H, ALIGN_CENTER, "1" if is_on else "0",
-                               (0, 0, 0, 255) if is_on else DIM)
+                        p.text(
+                            cx,
+                            ry,
+                            cw,
+                            ROW_H,
+                            ALIGN_CENTER,
+                            "1" if is_on else "0",
+                            (0, 0, 0, 255) if is_on else DIM,
+                        )
                     else:
-                        p.text(cx, ry, cw - 8, ROW_H, ALIGN_RIGHT | ALIGN_VCENTER,
-                               "%.3f" % (starts[r] / 1000.0), DIM)
+                        p.text(
+                            cx,
+                            ry,
+                            cw - 8,
+                            ROW_H,
+                            ALIGN_RIGHT | ALIGN_VCENTER,
+                            "%.3f" % (starts[r] / 1000.0),
+                            DIM,
+                        )
                     if selected:
                         p.stroke_rect(cx + 1, ry + 1, cw - 2, ROW_H - 2, SEL)
                     cx += cw
@@ -148,7 +176,12 @@ class StepSheet:
             if len(rows) + 1 > self.visible_rows():
                 frac = self.visible_rows() / float(len(rows) + 1)
                 bar_h = max(16.0, (h - HEAD_H) * frac)
-                bar_y = y + HEAD_H + (h - HEAD_H - bar_h) * (self.top / max(1.0, len(rows) + 1 - self.visible_rows()))
+                bar_y = (
+                    y
+                    + HEAD_H
+                    + (h - HEAD_H - bar_h)
+                    * (self.top / max(1.0, len(rows) + 1 - self.visible_rows()))
+                )
                 p.fill_rect(x + w - 5, bar_y, 4, bar_h, (110, 120, 140, 255))
         finally:
             p.pop_clip()
@@ -165,7 +198,9 @@ class StepSheet:
             v = None
         if v is None or not self.min_duration <= v <= MAX_DURATION:
             self.message = "duration must be %d .. %d us on this control path" % (
-                self.min_duration, MAX_DURATION)
+                self.min_duration,
+                MAX_DURATION,
+            )
             return False
         if r < len(rows):
             rows[r][0] = v
@@ -193,7 +228,9 @@ class StepSheet:
             return
         n = self.n_lasers()
         r = self.sel[0] + (1 if below else 0) if self.sel else len(rows)
-        template = rows[self.sel[0]] if self.sel and self.sel[0] < len(rows) else [1000, [False] * n]
+        template = (
+            rows[self.sel[0]] if self.sel and self.sel[0] < len(rows) else [1000, [False] * n]
+        )
         rows.insert(min(r, len(rows)), [template[0], [False] * n])
         self.sel = (min(r, len(rows) - 1), 1)
 
@@ -238,7 +275,12 @@ class StepSheet:
         first = body.split("\n", 1)[0].split(",")[0].strip()
         try:
             float(first)
-            body = "duration_us," + ",".join(names[: max(0, len(body.split("\n", 1)[0].split(",")) - 1)]) + "\n" + body
+            body = (
+                "duration_us,"
+                + ",".join(names[: max(0, len(body.split("\n", 1)[0].split(",")) - 1)])
+                + "\n"
+                + body
+            )
         except ValueError:
             pass
         steps = steps_text.parse_csv(body, names)

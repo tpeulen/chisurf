@@ -19,8 +19,6 @@ def test_pcf_registered_in_experiment_types():
 def test_pcf_config_block_present():
     """The packaged config carries a pcf block with a reader and the PCF model."""
 
-
-
     cfg = packaged_experiment_config()
     assert "pcf" in cfg
     readers = cfg["pcf"]["readers"]

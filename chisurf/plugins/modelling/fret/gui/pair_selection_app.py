@@ -372,7 +372,9 @@ class PairSelectionCard(CardShell):
             from chisurf.plugins.curve_input import CurveInput
 
             #: The trajectory, its topology and an FPS plan come from the Datasets workspace.
-            self.files_input = CurveInput("fret_docking", self, name="pair_inputs", title="", height=72.0)
+            self.files_input = CurveInput(
+                "fret_docking", self, name="pair_inputs", title="", height=72.0
+            )
         im.begin_disabled(s.running)
         rects: dict = {}
         self.files_input.draw(rects, on_used=lambda _k: self.used("pair_inputs"))

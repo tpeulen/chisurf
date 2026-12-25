@@ -204,4 +204,3 @@ def test_the_decay_editor_opens_on_the_species_it_was_asked_for(make):
     # between the table being built and the cell being activated.
     dialog.open_decay(99)
     assert dialog.decay.cur == 2
-

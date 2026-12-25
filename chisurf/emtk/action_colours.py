@@ -19,9 +19,25 @@ from functools import lru_cache
 
 #: the verb a label starts with -> the role it is drawn with
 VERBS: dict[str, tuple[str, ...]] = {
-    "success": ("start", "run", "measure", "record", "acquire", "fit", "compute", "calculate",
-                "simulate", "sample", "optimise", "optimize", "analyse", "analyze", "correlate",
-                "process", "resume"),
+    "success": (
+        "start",
+        "run",
+        "measure",
+        "record",
+        "acquire",
+        "fit",
+        "compute",
+        "calculate",
+        "simulate",
+        "sample",
+        "optimise",
+        "optimize",
+        "analyse",
+        "analyze",
+        "correlate",
+        "process",
+        "resume",
+    ),
     "warning": ("pause",),
     "danger": ("stop", "abort", "delete", "remove", "clear", "discard"),
 }
@@ -55,7 +71,7 @@ def install() -> None:
     except Exception:  # noqa: BLE001 - a headless use without emtk
         return
     setter = getattr(style, "set_role_policy", None)
-    if setter is not None:   # an emtk older than 0.1.52 draws the declared roles
+    if setter is not None:  # an emtk older than 0.1.52 draws the declared roles
         setter(policy)
 
 

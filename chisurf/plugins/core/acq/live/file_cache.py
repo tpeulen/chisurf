@@ -68,6 +68,7 @@ def read_json(path, default: Any = None) -> Any:
 
 def read_json_lines(path) -> list:
     """The parsed lines of a JSON-lines file (unreadable lines left out; shared)."""
+
     def parse(text: str) -> list:
         out = []
         for line in text.splitlines():

@@ -697,7 +697,9 @@ def open_in_ndxplorer(context: AgentContext, path: str) -> dict[str, Any]:
     """Open single-molecule burst data or a burst folder in NDXplorer."""
     resolved = context.resolve_path(str(path))
     if not resolved.exists():
-        raise ToolError(f"no such file or directory: {resolved}. The {context.describe_working_directory()}")
+        raise ToolError(
+            f"no such file or directory: {resolved}. The {context.describe_working_directory()}"
+        )
 
     from chisurf.core.plugin import handoff
     from chisurf.plugins.ndxplorer.gui.app import open_in_ndx
@@ -713,6 +715,7 @@ def open_in_ndxplorer(context: AgentContext, path: str) -> dict[str, Any]:
     # Read the data source to verify and report statistics
     import sys
     from pathlib import Path
+
     root = Path(__file__).resolve().parents[4] / "modules" / "ndxplorer"
     if root.is_dir() and str(root) not in sys.path:
         sys.path.insert(0, str(root))
@@ -797,7 +800,9 @@ def process_alex_data(
     """Load ALEX photon streams (.sm) and burst runs with provenance, and open NDXplorer."""
     resolved = context.resolve_path(str(path))
     if not resolved.exists():
-        raise ToolError(f"no such file or directory: {resolved}. The {context.describe_working_directory()}")
+        raise ToolError(
+            f"no such file or directory: {resolved}. The {context.describe_working_directory()}"
+        )
 
     from chisurf.core.plugin.workspace_input import register_result
 
@@ -809,21 +814,35 @@ def process_alex_data(
         photon_files = [resolved]
     else:
         photon_files = sorted(
-            f for f in target_dir.iterdir()
+            f
+            for f in target_dir.iterdir()
             if f.is_file() and f.suffix.lower() in photon_extensions and not f.name.startswith(".")
         )
 
     # 2. Discover burst files (*_alex.csv, *_apbs*.csv, .bur, .pto)
     burst_extensions = (".csv", ".tsv", ".txt", ".bur", ".pto")
-    if resolved.is_file() and (resolved.suffix.lower() in burst_extensions or resolved.suffix.lower() in (".csv", ".pto")):
-        burst_files = [resolved] if (
-            "_alex" in resolved.name.lower() or "_apbs" in resolved.name.lower() or resolved.suffix.lower() in (".bur", ".pto")
-        ) else []
+    if resolved.is_file() and (
+        resolved.suffix.lower() in burst_extensions or resolved.suffix.lower() in (".csv", ".pto")
+    ):
+        burst_files = (
+            [resolved]
+            if (
+                "_alex" in resolved.name.lower()
+                or "_apbs" in resolved.name.lower()
+                or resolved.suffix.lower() in (".bur", ".pto")
+            )
+            else []
+        )
     else:
         burst_files = sorted(
-            f for f in target_dir.iterdir()
-            if f.is_file() and not f.name.startswith(".") and (
-                "_alex" in f.name.lower() or "_apbs" in f.name.lower() or f.suffix.lower() in (".bur", ".pto")
+            f
+            for f in target_dir.iterdir()
+            if f.is_file()
+            and not f.name.startswith(".")
+            and (
+                "_alex" in f.name.lower()
+                or "_apbs" in f.name.lower()
+                or f.suffix.lower() in (".bur", ".pto")
             )
         )
 
@@ -835,6 +854,7 @@ def process_alex_data(
 
     if photon_files:
         from chisurf.core.data import PhotonStreamDataset
+
         if resolved.is_dir() or len(photon_files) > 1:
             try:
                 photon_ds = PhotonStreamDataset.from_address(
@@ -850,32 +870,40 @@ def process_alex_data(
             photon_ds.meta_data["all_files"] = [str(f) for f in photon_files]
             ds = register_result(photon_ds, kind="photons")
             parent_photon_uid = str(getattr(ds, "unique_identifier", "") or "")
-            registered_photons.append({
-                "name": folder_name,
-                "uid": parent_photon_uid,
-                "path": str(target_dir),
-                "n_files": len(photon_files),
-                "files": [str(f) for f in photon_files],
-            })
+            registered_photons.append(
+                {
+                    "name": folder_name,
+                    "uid": parent_photon_uid,
+                    "path": str(target_dir),
+                    "n_files": len(photon_files),
+                    "files": [str(f) for f in photon_files],
+                }
+            )
         else:
             p_file = photon_files[0]
             try:
                 ds = register_result(str(p_file), kind="photons")
             except Exception:
                 from chisurf.core.data import LinkedDataset
-                ds = register_result(LinkedDataset(str(p_file), data_kind="photons"), kind="photons")
+
+                ds = register_result(
+                    LinkedDataset(str(p_file), data_kind="photons"), kind="photons"
+                )
             parent_photon_uid = str(getattr(ds, "unique_identifier", "") or "")
-            registered_photons.append({
-                "name": getattr(ds, "name", p_file.name),
-                "uid": parent_photon_uid,
-                "path": str(p_file),
-            })
+            registered_photons.append(
+                {
+                    "name": getattr(ds, "name", p_file.name),
+                    "uid": parent_photon_uid,
+                    "path": str(p_file),
+                }
+            )
 
     # Register burst tables with provenance (result_of = parent photon stream UID)
     # All burst files define a SINGLE combined burst dataset
     registered_bursts: list[dict[str, Any]] = []
     if burst_files:
         from chisurf.core.data import LinkedDataset
+
         if resolved.is_dir() or len(burst_files) > 1:
             burst_ds = LinkedDataset(
                 str(burst_files[0]),
@@ -893,27 +921,33 @@ def process_alex_data(
                 "sources": [{"kind": "alex_photon_stream", "name": f.name} for f in photon_files],
             }
             ds = register_result(burst_ds, kind="bursts", result_of=parent_photon_uid)
-            registered_bursts.append({
-                "name": folder_name,
-                "uid": str(getattr(ds, "unique_identifier", "") or ""),
-                "result_of": parent_photon_uid,
-                "path": str(target_dir),
-                "n_files": len(burst_files),
-                "files": [str(f) for f in burst_files],
-            })
+            registered_bursts.append(
+                {
+                    "name": folder_name,
+                    "uid": str(getattr(ds, "unique_identifier", "") or ""),
+                    "result_of": parent_photon_uid,
+                    "path": str(target_dir),
+                    "n_files": len(burst_files),
+                    "files": [str(f) for f in burst_files],
+                }
+            )
         else:
             b_file = burst_files[0]
             ds = register_result(str(b_file), kind="bursts", result_of=parent_photon_uid)
-            registered_bursts.append({
-                "name": getattr(ds, "name", b_file.name),
-                "uid": str(getattr(ds, "unique_identifier", "") or ""),
-                "result_of": parent_photon_uid,
-                "path": str(b_file),
-            })
+            registered_bursts.append(
+                {
+                    "name": getattr(ds, "name", b_file.name),
+                    "uid": str(getattr(ds, "unique_identifier", "") or ""),
+                    "result_of": parent_photon_uid,
+                    "path": str(b_file),
+                }
+            )
 
     # Open NDXplorer if requested
     ndx_result = None
-    ndx_target = str(resolved if resolved.is_dir() else (burst_files[0] if burst_files else resolved))
+    ndx_target = str(
+        resolved if resolved.is_dir() else (burst_files[0] if burst_files else resolved)
+    )
     if open_ndx:
         try:
             ndx_result = open_in_ndxplorer(context, ndx_target)
@@ -924,6 +958,7 @@ def process_alex_data(
     try:
         import sys
         from pathlib import Path
+
         root = Path(__file__).resolve().parents[4] / "modules" / "ndxplorer"
         if root.is_dir() and str(root) not in sys.path:
             sys.path.insert(0, str(root))
@@ -940,12 +975,19 @@ def process_alex_data(
                 )
                 for c_name in getattr(cached_source, "parameter_names", [])
             }
+
             class _BurstTableWrapper:
                 def __init__(self, cols_dict):
                     self._cols = cols_dict
                     self.n = len(next(iter(cols_dict.values()))) if cols_dict else 0
-                    self.E = cols_dict.get("Proximity ratio", cols_dict.get("Epr", cols_dict.get("E", cols_dict.get("FRET efficiency"))))
-                    self.S = cols_dict.get("Stoichiometry", cols_dict.get("Sraw", cols_dict.get("S")))
+                    self.E = cols_dict.get(
+                        "Proximity ratio",
+                        cols_dict.get("Epr", cols_dict.get("E", cols_dict.get("FRET efficiency"))),
+                    )
+                    self.S = cols_dict.get(
+                        "Stoichiometry", cols_dict.get("Sraw", cols_dict.get("S"))
+                    )
+
                 def columns(self):
                     return self._cols
 
@@ -1115,7 +1157,11 @@ def calibrate_accurate_fret(
                                 pass
         if resolved is None and hasattr(context, "datasets") and context.datasets:
             for d in reversed(context.datasets):
-                d_path = getattr(d, "path", None) or getattr(d, "address", None) or getattr(d, "filename", None)
+                d_path = (
+                    getattr(d, "path", None)
+                    or getattr(d, "address", None)
+                    or getattr(d, "filename", None)
+                )
                 if d_path:
                     try:
                         p = context.resolve_path(str(d_path))
@@ -1146,13 +1192,17 @@ def calibrate_accurate_fret(
         )
         if not calib_res.get("ok"):
             if resolved is not None:
-                logger.info("ndX in-window calibration failed (%s); falling back to direct file calibration", calib_res.get("error"))
+                logger.info(
+                    "ndX in-window calibration failed (%s); falling back to direct file calibration",
+                    calib_res.get("error"),
+                )
                 bridge = None
             else:
-                raise ToolError(f"accurate FRET calibration failed: {calib_res.get('error', 'unknown error')}")
+                raise ToolError(
+                    f"accurate FRET calibration failed: {calib_res.get('error', 'unknown error')}"
+                )
 
         if bridge is not None:
-
             factors = calib_res.get("factors") or {}
             uncertainties = calib_res.get("uncertainties") or {}
             populations = calib_res.get("populations") or []
@@ -1187,12 +1237,16 @@ def calibrate_accurate_fret(
                         )
                         for name in getattr(data_source, "parameter_names", [])
                     }
+
                     class _CalibratedWrapper:
                         def __init__(self, c):
                             self._c = c
                             self.n = len(next(iter(c.values()))) if c else 0
-                            self.E = c.get(x, c.get("FRET efficiency", c.get("Proximity ratio", c.get("Epr"))))
+                            self.E = c.get(
+                                x, c.get("FRET efficiency", c.get("Proximity ratio", c.get("Epr")))
+                            )
                             self.S = c.get(y, c.get("Stoichiometry", c.get("Sraw")))
+
                         def columns(self):
                             return self._c
 
@@ -1233,7 +1287,11 @@ def calibrate_accurate_fret(
             return {
                 "ok": True,
                 "factors": {k: _round(float(v), 4) for k, v in factors.items()},
-                "uncertainties": {k: _round(float(v), 4) for k, v in uncertainties.items() if v is not None and np.isfinite(v)},
+                "uncertainties": {
+                    k: _round(float(v), 4)
+                    for k, v in uncertainties.items()
+                    if v is not None and np.isfinite(v)
+                },
                 "populations": populations,
                 "n_bursts": n_bursts,
                 "x_axis": x,
@@ -1251,6 +1309,7 @@ def calibrate_accurate_fret(
 
     from chisurf.plugins.burst.accurate_fret.core import calibrate as accurate_calibrate
     from chisurf.plugins.burst.accurate_fret.core import guess_columns
+
     root = Path(__file__).resolve().parents[4] / "modules" / "ndxplorer"
     if root.is_dir() and str(root) not in sys.path:
         sys.path.insert(0, str(root))
@@ -1276,7 +1335,9 @@ def calibrate_accurate_fret(
     tau_f = cols.get(mapping.get("tau_f"))
 
     if i_dd is None or i_da is None:
-        raise ToolError(f"could not identify donor and acceptor channels from columns: {list(cols.keys())}")
+        raise ToolError(
+            f"could not identify donor and acceptor channels from columns: {list(cols.keys())}"
+        )
 
     cal_result = accurate_calibrate(
         i_dd,
@@ -1297,6 +1358,7 @@ def calibrate_accurate_fret(
         w_bridge = windows[-1]
         try:
             from chisurf.plugins.ndxplorer.calibration_bridge import push_calibration_to_ndx
+
             push_calibration_to_ndx(w_bridge, cal_result.calibration)
             w_app = getattr(w_bridge, "app", None)
             if w_app is not None and hasattr(w_app, "model"):
@@ -1313,7 +1375,11 @@ def calibrate_accurate_fret(
     return {
         "ok": True,
         "factors": {k: _round(float(v), 4) for k, v in factors.items()},
-        "uncertainties": {k: _round(float(v), 4) for k, v in uncertainties.items() if v is not None and np.isfinite(v)},
+        "uncertainties": {
+            k: _round(float(v), 4)
+            for k, v in uncertainties.items()
+            if v is not None and np.isfinite(v)
+        },
         "populations": populations,
         "n_bursts": len(target_source),
         "report": report,
@@ -1363,7 +1429,9 @@ def set_ndxplorer_plot(
 
     windows = find_ndx_windows()
     if not windows:
-        raise ToolError("no active NDXplorer window found. Run process_alex_data or open_in_ndxplorer first.")
+        raise ToolError(
+            "no active NDXplorer window found. Run process_alex_data or open_in_ndxplorer first."
+        )
 
     bridge = windows[-1]
     app = getattr(bridge, "app", None)
@@ -1387,5 +1455,3 @@ def set_ndxplorer_plot(
         "z": str(z) if z else None,
         "message": f"Updated NDXplorer plot axes to {x} (x) vs {y} (y).",
     }
-
-

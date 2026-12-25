@@ -95,8 +95,10 @@ def model(tmp_path):
     m.duration_s = 4.0
     m.stop_after = True  # the duration cap must be asked for; a run measures until Stop
     # a setup whose windows were made for another instrument, in raw channels
-    m.settings_setup = {"detectors": SPC130["detectors"],
-                        "windows": {"prompt": [2048, 3000], "delayed": [3000, 4000]}}
+    m.settings_setup = {
+        "detectors": SPC130["detectors"],
+        "windows": {"prompt": [2048, 3000], "delayed": [3000, 4000]},
+    }
     m.settings_name = "SPC-130 setup"
     m.setup_address = SETTINGS_SETUP
     m.preset = "pie"
@@ -170,7 +172,8 @@ def alex_stream(tmp_path_factory):
 
 
 def test_an_alex_run_with_the_wrong_period_warns_and_update_takes_period_and_windows(
-        tmp_path, alex_stream):
+    tmp_path, alex_stream
+):
     from chisurf.plugins.core.acq.gui.record_app import RecordModel
     from chisurf.plugins.core.acq.live.setups import Experiment
 
@@ -193,8 +196,9 @@ def test_an_alex_run_without_macro_times_says_so(tmp_path):
     from chisurf.plugins.core.acq.live.setups import Experiment
 
     m = RecordModel(output_dir=tmp_path, realtime=False)
-    exp = Experiment({"detectors": {"G|G": {"chs": [0]}, "R|G": {"chs": [1]}}}, "alex",
-                     alex_period_s=100e-6)
+    exp = Experiment(
+        {"detectors": {"G|G": {"chs": [0]}, "R|G": {"chs": [1]}}}, "alex", alex_period_s=100e-6
+    )
     m.session, m.snapshot = _AlexSession(exp), {"bursts": 0}
     m.window_check_poll()
     assert m.window_check_level == "info"
@@ -202,8 +206,10 @@ def test_an_alex_run_without_macro_times_says_so(tmp_path):
 
 
 def test_detector_gates_of_another_resolution_are_converted_with_the_windows():
-    setup = {**SPC130, "detectors": {"G|G": {"chs": [0], "micro_time_ranges": [[0, 4095]]},
-                                     "R|G": {"chs": [1]}}}
+    setup = {
+        **SPC130,
+        "detectors": {"G|G": {"chs": [0], "micro_time_ranges": [[0, 4095]]}, "R|G": {"chs": [1]}},
+    }
     out, note = convert_setup_windows(setup, RES)
     assert out["detectors"]["G|G"]["micro_time_ranges"] == [[0, 6398]]
     assert "detector gates" in note

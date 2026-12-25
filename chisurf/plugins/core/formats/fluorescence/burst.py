@@ -287,7 +287,6 @@ def _span_features(sources, idxs, start, macro, res, micro_sl, micro_ns) -> dict
     return out
 
 
-
 def has_bursts_of(start_stop) -> bool:
     """Whether *start_stop* holds any burst (a sequence, an array, or anything truthy)."""
     try:
@@ -388,6 +387,7 @@ def _span_columns(sources, mask, starts, stops, macro, res, micro, micro_ns) -> 
         else:
             raise ValueError(f"burst_features.yaml: unknown span source {s!r}")
     return out
+
 
 def generate_burst_dataframe(
     start_stop,
@@ -543,18 +543,34 @@ def generate_burst_dataframe(
     static_q = _static_columns(
         wanted["static"], starts, stops, burst_index, macro, res, confidence, file_name_only
     )
-    det_q = {
-        d: _span_columns(wanted["detector"], det_global[d], starts, stops, macro, res, micro_arr, micro_ns)
-        for d in detectors
-    } if wanted["detector"] else {}
-    win_q = {
-        (w, d): _span_columns(
-            wanted["window_detector"], det_global[d] & win_global[w], starts, stops, macro, res,
-            micro_arr, micro_ns,
-        )
-        for w in windows
-        for d in detectors
-    } if wanted["window_detector"] else {}
+    det_q = (
+        {
+            d: _span_columns(
+                wanted["detector"], det_global[d], starts, stops, macro, res, micro_arr, micro_ns
+            )
+            for d in detectors
+        }
+        if wanted["detector"]
+        else {}
+    )
+    win_q = (
+        {
+            (w, d): _span_columns(
+                wanted["window_detector"],
+                det_global[d] & win_global[w],
+                starts,
+                stops,
+                macro,
+                res,
+                micro_arr,
+                micro_ns,
+            )
+            for w in windows
+            for d in detectors
+        }
+        if wanted["window_detector"]
+        else {}
+    )
 
     n_rows = starts.size
     columns = []

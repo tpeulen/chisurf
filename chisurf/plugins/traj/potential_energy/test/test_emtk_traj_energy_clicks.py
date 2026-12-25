@@ -61,9 +61,7 @@ def test_no_tour_card_button_is_dead_on_any_step():
     assert dead_tour_buttons(make_app, SIZE) == []
 
 
-def test_the_trajectory_row_has_no_browse_button_it_comes_from_the_workspace(
-    folder, monkeypatch
-):
+def test_the_trajectory_row_has_no_browse_button_it_comes_from_the_workspace(folder, monkeypatch):
     monkeypatch.chdir(folder)
     check_browse_row(
         make_app,
@@ -77,9 +75,7 @@ def test_the_trajectory_row_has_no_browse_button_it_comes_from_the_workspace(
     )
 
 
-def test_the_topology_row_has_no_browse_button_it_comes_from_the_workspace(
-    folder, monkeypatch
-):
+def test_the_topology_row_has_no_browse_button_it_comes_from_the_workspace(folder, monkeypatch):
     monkeypatch.chdir(folder)
     check_browse_row(
         make_app,
@@ -347,9 +343,7 @@ def test_process_says_what_is_missing_before_it_asks_for_a_file(folder):
         ui.app.close()
 
 
-def test_processing_through_the_ui_writes_the_energies_of_every_frame(
-    trajectory, tmp_path
-):  # noqa: F811
+def test_processing_through_the_ui_writes_the_energies_of_every_frame(trajectory, tmp_path):  # noqa: F811
     dcd, pdb, _tmp = trajectory
     ui = _ui()
     try:

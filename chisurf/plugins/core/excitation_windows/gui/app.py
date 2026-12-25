@@ -32,16 +32,18 @@ class ExcitationWindowsApp(ImApp):
     window_size = (820, 820)
 
     def __init__(self, setup: dict | None = None, workspace: bool = True) -> None:
-        self.review = WindowsReview(setup, on_accept=self._accepted, workspace=workspace,
-                                    example=load_demo)
+        self.review = WindowsReview(
+            setup, on_accept=self._accepted, workspace=workspace, example=load_demo
+        )
         self.setup_address = ""
         self.setup_text = tr("No setup: the windows are only detected (pick a setup to check it).")
         self.saved_text = ""
         self.setup_input = None
         if workspace:
             try:
-                self.setup_input = WorkspaceInputSection("excitation_windows", "setup", self,
-                                                         height=40)
+                self.setup_input = WorkspaceInputSection(
+                    "excitation_windows", "setup", self, height=40
+                )
             except Exception:  # noqa: BLE001 - a bare host: no setup list
                 self.setup_input = None
         self.form = FormState()
@@ -50,13 +52,14 @@ class ExcitationWindowsApp(ImApp):
             title="Setup: Excitation Windows - Help", resource=HERE / "help.md", owner=self
         )
         self.tour = EmTkGuidedTour(
-            steps=HERE / "guide.json", owner=self, wait_for_controls=True,
+            steps=HERE / "guide.json",
+            owner=self,
+            wait_for_controls=True,
             get_target_rect=lambda key: self.item_rects.get(key),
         )
         self.review.form.on_used = self.tour.notify_used
         self.docks = DockManager(Region("windows"), name="excitation_windows")
-        self.docks.add_window("windows", TITLE, self._draw_window, dock="windows",
-                              closable=False)
+        self.docks.add_window("windows", TITLE, self._draw_window, dock="windows", closable=False)
         super().__init__(gui=self._render, continuous=True)
 
     # -- inputs ---------------------------------------------------------------------------------
@@ -79,16 +82,23 @@ class ExcitationWindowsApp(ImApp):
 
             groups = {dn.DONOR: [0], dn.ACCEPTOR: [1]}
             if detection.donor_detectors and detection.acceptor_detectors:
+
                 def chs(names):
                     return sorted({int(n.split()[-1]) for n in names if n.startswith("ch ")})
 
-                groups = {dn.DONOR: chs(detection.donor_detectors),
-                          dn.ACCEPTOR: chs(detection.acceptor_detectors)}
+                groups = {
+                    dn.DONOR: chs(detection.donor_detectors),
+                    dn.ACCEPTOR: chs(detection.acceptor_detectors),
+                }
             setup = {**setup, "detectors": {k: {"chs": v} for k, v in groups.items() if v}}
-        fixed = apply_to_setup(setup, {
-            "proposal": windows, "detection": detection.to_dict(),
-            "proposal_gates": check.proposal_gates if check is not None else {},
-        })
+        fixed = apply_to_setup(
+            setup,
+            {
+                "proposal": windows,
+                "detection": detection.to_dict(),
+                "proposal_gates": check.proposal_gates if check is not None else {},
+            },
+        )
         stem = Path(self.setup_address or self.review.measurement or "measurement").stem
         path = get_path("settings") / "excitation_windows" / f"{stem}.windows.setup.json"
         address = add_setup(path, fixed)
@@ -197,4 +207,3 @@ def make_app(**kwargs: Any) -> ExcitationWindowsApp:
 
 
 __all__ = ["ExcitationWindowsApp", "make_app", "receive_measurement", "receive_setup"]
-

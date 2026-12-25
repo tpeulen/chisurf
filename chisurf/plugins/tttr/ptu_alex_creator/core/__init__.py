@@ -74,8 +74,6 @@ def load(path: str, filetype: str | None = None) -> tttrlib.TTTR:
     return tttrlib.TTTR(path, filetype) if filetype else tttrlib.TTTR(path)
 
 
-
-
 def apply_alex(tttr: tttrlib.TTTR, alex_period: int, period_shift: int) -> tttrlib.TTTR:
     """Map ALEX macro-time alternation into micro-time, in place, and return it.
 
@@ -101,8 +99,6 @@ def alex_histogram(
     tttr = apply_alex(load(path, filetype), alex_period, period_shift)
     period = int(alex_period)
     return np.bincount(tttr.micro_times, minlength=period)[:period]
-
-
 
 
 def _prepare_output_header(tttr: tttrlib.TTTR, output_format: str, input_format: str):

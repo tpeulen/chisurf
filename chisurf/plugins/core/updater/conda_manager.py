@@ -66,7 +66,9 @@ class CondaManager:
             else:
                 which_solver = shutil.which("mamba") or shutil.which("conda")
             if which_solver:
-                logging.warning(f"Micromamba executable not found; falling back to '{which_solver}'.")
+                logging.warning(
+                    f"Micromamba executable not found; falling back to '{which_solver}'."
+                )
                 micromamba_exe = which_solver
             else:
                 raise CondaCommandError(
@@ -199,9 +201,18 @@ class CondaManager:
         """Install micromamba into the target prefix using conda/mamba if available."""
         target_prefix = prefix or sys.prefix
         solver = shutil.which("mamba") or shutil.which("conda")
-        if not solver and self.conda_exe and os.path.isabs(self.conda_exe) and os.path.isfile(self.conda_exe):
+        if (
+            not solver
+            and self.conda_exe
+            and os.path.isabs(self.conda_exe)
+            and os.path.isfile(self.conda_exe)
+        ):
             solver = self.conda_exe
-        if solver and os.path.isfile(solver) and "micromamba" not in os.path.basename(solver).lower():
+        if (
+            solver
+            and os.path.isfile(solver)
+            and "micromamba" not in os.path.basename(solver).lower()
+        ):
             cmd = [solver, "install", "-y", "-p", target_prefix, "-c", "conda-forge", "micromamba"]
             res = subprocess.run(cmd, capture_output=True, text=True)
             if res.returncode == 0:

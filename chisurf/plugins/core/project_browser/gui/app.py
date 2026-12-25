@@ -504,6 +504,5 @@ class ProjectBrowserApp(ImApp):
         }
 
 
-
 def make_app():
     return ProjectBrowserApp()

@@ -56,7 +56,7 @@ report's id), so every number names what made it.
 import json
 from chisurf.plugins.burst.burst_analysis.api import BurstWorkflow, Recipe
 
-recipe = Recipe.from_payload(json.load(open("recipe.json")))   # or hub.capture_recipe()
+recipe = Recipe.from_payload(json.load(open("recipe.json")))  # or hub.capture_recipe()
 rows = BurstWorkflow.offline().process_more(["m2.ptu", "m3.ptu"], recipe)
 ```
 

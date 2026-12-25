@@ -34,7 +34,6 @@ _log = logging.getLogger(__name__)
 __all__ = ["BleachDetector", "PiScanner", "PointRecordSession", "PointResult", "PointSequence"]
 
 
-
 class PiScanner(ScannerBackend):
     """The PI E-725 piezo stage (MT200) through libphacq's ``pi`` driver.
 
@@ -52,8 +51,14 @@ class PiScanner(ScannerBackend):
 
     name = "PI E-725 piezo stage"
 
-    def __init__(self, address: str = "", *, device=None, learn_s: float | None = None,
-                 turn_ms: float | None = None):
+    def __init__(
+        self,
+        address: str = "",
+        *,
+        device=None,
+        learn_s: float | None = None,
+        turn_ms: float | None = None,
+    ):
         if device is None:
             import phacq
 
@@ -75,11 +80,16 @@ class PiScanner(ScannerBackend):
             return []
         d = self.device
         for name, value in (
-            ("x0_um", scan.x0_um), ("y0_um", scan.y0_um), ("width_um", scan.area_x_um),
-            ("pixels_x", scan.pixels_x), ("lines", scan.pixels_y),
+            ("x0_um", scan.x0_um),
+            ("y0_um", scan.y0_um),
+            ("width_um", scan.area_x_um),
+            ("pixels_x", scan.pixels_x),
+            ("lines", scan.pixels_y),
             ("line_pitch_um", scan.area_y_um / max(1, scan.pixels_y)),
-            ("dwell_ms", scan.dwell_ms), ("bidirectional", 1 if scan.bidirectional else 0),
-            ("learn_s", self.learn_s), ("turn_ms", self.turn_ms),
+            ("dwell_ms", scan.dwell_ms),
+            ("bidirectional", 1 if scan.bidirectional else 0),
+            ("learn_s", self.learn_s),
+            ("turn_ms", self.turn_ms),
         ):
             if value is not None:
                 d.set_parameter(name, float(value))
@@ -189,7 +199,7 @@ class BleachDetector:
         hold = max(1, int(round(self.hold_s / self.bin_s)))
         if thr is None or done < hold or done * self.bin_s < self.min_s:
             return False
-        recent = np.asarray(self.counts[done - hold:done], float) / self.bin_s * 1e-3
+        recent = np.asarray(self.counts[done - hold : done], float) / self.bin_s * 1e-3
         if np.all(recent < thr):
             self.bleached_at_s = (done - hold) * self.bin_s
             return True
@@ -203,14 +213,28 @@ class PointRecordSession(RecordSession):
     #: bin width of the live point trace (s)
     TRACE_BIN_S = 0.01
 
-    def __init__(self, source, *, point: tuple[float, float], index: int,
-                 bleach: BleachDetector | None = None, **kwargs):
+    def __init__(
+        self,
+        source,
+        *,
+        point: tuple[float, float],
+        index: int,
+        bleach: BleachDetector | None = None,
+        **kwargs,
+    ):
         tags = dict(kwargs.pop("header_tags", None) or {})
-        tags.update({"ChiSurf_Point_Index": int(index), "ChiSurf_Point_X_um": float(point[0]),
-                     "ChiSurf_Point_Y_um": float(point[1]),
-                     # SymPhoTime's point measurement: one dimension, ident 6, the stage position
-                     "ImgHdr_Dimensions": 1, "ImgHdr_Ident": 6,
-                     "ImgHdr_X0": float(point[0]), "ImgHdr_Y0": float(point[1])})
+        tags.update(
+            {
+                "ChiSurf_Point_Index": int(index),
+                "ChiSurf_Point_X_um": float(point[0]),
+                "ChiSurf_Point_Y_um": float(point[1]),
+                # SymPhoTime's point measurement: one dimension, ident 6, the stage position
+                "ImgHdr_Dimensions": 1,
+                "ImgHdr_Ident": 6,
+                "ImgHdr_X0": float(point[0]),
+                "ImgHdr_Y0": float(point[1]),
+            }
+        )
         super().__init__(source, header_tags=tags, **kwargs)
         self.point = (float(point[0]), float(point[1]))
         self.index = int(index)
@@ -228,20 +252,23 @@ class PointRecordSession(RecordSession):
             clock = self.source.info.macro_clock_s
             if self._pt_t0 is None:
                 self._pt_t0 = int(photons.macro[0])
-            b = ((photons.macro.astype(np.int64) - self._pt_t0) * clock
-                 / self.TRACE_BIN_S).astype(np.int64)
+            b = ((photons.macro.astype(np.int64) - self._pt_t0) * clock / self.TRACE_BIN_S).astype(
+                np.int64
+            )
             n = int(b.max()) + 1
             if n > self._pt_micro.size:
                 self._pt_micro = np.concatenate([self._pt_micro, np.zeros(n - self._pt_micro.size)])
                 for c in list(self._pt_counts):
                     arr = self._pt_counts[c]
                     self._pt_counts[c] = np.concatenate([arr, np.zeros(n - arr.size, np.int64)])
-            self._pt_micro[:n] += np.bincount(b, weights=photons.micro.astype(np.float64),
-                                              minlength=n)[:n]
+            self._pt_micro[:n] += np.bincount(
+                b, weights=photons.micro.astype(np.float64), minlength=n
+            )[:n]
             channel = photons.channel.astype(np.int64)
             for c in np.unique(channel):
                 arr = self._pt_counts.setdefault(int(c), np.zeros(self._pt_micro.size, np.int64))
                 arr[:n] += np.bincount(b[channel == c], minlength=n)[:n]
+
     def _capture_batch(self, batch) -> None:
         # Bleach detection is a capture control, not optional analysis: it must
         # run for every recorded batch even if the analysis queue is saturated.
@@ -254,10 +281,16 @@ class PointRecordSession(RecordSession):
         """The live trace of this point: photons per detector per bin, the mean micro time per
         bin, and the bleach rule's level, threshold and call."""
         if not self._lock.acquire(blocking=False):
-            return self._last_point_trace or {"index": self.index, "point": self.point,
-                    "bin_s": self.TRACE_BIN_S, "counts": {},
-                    "mean_arrival_ns": np.zeros(0), "level_kcps": None,
-                    "threshold_kcps": None, "bleached_at_s": None}
+            return self._last_point_trace or {
+                "index": self.index,
+                "point": self.point,
+                "bin_s": self.TRACE_BIN_S,
+                "counts": {},
+                "mean_arrival_ns": np.zeros(0),
+                "level_kcps": None,
+                "threshold_kcps": None,
+                "bleached_at_s": None,
+            }
         try:
             counts = {c: a.copy() for c, a in sorted(self._pt_counts.items())}
             micro = self._pt_micro.copy()
@@ -266,8 +299,9 @@ class PointRecordSession(RecordSession):
         total = sum(counts.values()) if counts else np.zeros(micro.size, np.int64)
         info = self.source.info
         with np.errstate(invalid="ignore", divide="ignore"):
-            mean_ns = np.where(total > 0, micro / np.maximum(total, 1) * info.micro_res_s * 1e9,
-                               np.nan)
+            mean_ns = np.where(
+                total > 0, micro / np.maximum(total, 1) * info.micro_res_s * 1e9, np.nan
+            )
         b = self.bleach
         result = {
             "index": self.index,
@@ -328,12 +362,21 @@ class PointSequence:
         position the stage reached is added to each (``ChiSurf_Point_Reached_X_um`` / ``_Y_um``).
     """
 
-    def __init__(self, scanner, source, scan: ScanSettings, *, out_dir=None, name: str = "points",
-                 until_bleached: bool = False,
-                 bleach: Callable[[], BleachDetector] | None = None,
-                 session_kwargs: dict | None = None,
-                 on_point: Callable[[PointResult], None] | None = None,
-                 point_tags: list[dict] | None = None, reserved_paths: list[Path] | None = None):
+    def __init__(
+        self,
+        scanner,
+        source,
+        scan: ScanSettings,
+        *,
+        out_dir=None,
+        name: str = "points",
+        until_bleached: bool = False,
+        bleach: Callable[[], BleachDetector] | None = None,
+        session_kwargs: dict | None = None,
+        on_point: Callable[[PointResult], None] | None = None,
+        point_tags: list[dict] | None = None,
+        reserved_paths: list[Path] | None = None,
+    ):
         if not scan.is_points:
             raise ValueError("a point sequence needs points")
         self.scanner = scanner
@@ -390,7 +433,8 @@ class PointSequence:
             "point": len(self.results) + (1 if session is not None else 0),
             "points": len(self.scan.points),
             "elapsed_s": (time.monotonic() - session.started_at)
-            if session is not None and session.started_at else 0.0,
+            if session is not None and session.started_at
+            else 0.0,
             "error": self.error,
         }
 
@@ -403,30 +447,43 @@ class PointSequence:
                 target = self.reserved_paths[i] if self.reserved_paths else None
                 if target is not None:
                     import tempfile
+
                     stage = Path(tempfile.mkdtemp(prefix=".point-recording-", dir=target.parent))
                     ptu = stage / target.name
                 else:
                     ptu = self.out_dir / f"{self.name}_p{i:03d}.ptu" if self.out_dir else None
                 detector = self.bleach() if self.until_bleached else None
                 kwargs = dict(self.session_kwargs)
-                tags = {**dict(kwargs.pop("header_tags", None) or {}),
-                        **(self.point_tags[i] if i < len(self.point_tags) else {}),
-                        "ChiSurf_Point_Reached_X_um": float(position[0]),
-                        "ChiSurf_Point_Reached_Y_um": float(position[1])}
+                tags = {
+                    **dict(kwargs.pop("header_tags", None) or {}),
+                    **(self.point_tags[i] if i < len(self.point_tags) else {}),
+                    "ChiSurf_Point_Reached_X_um": float(position[0]),
+                    "ChiSurf_Point_Reached_Y_um": float(position[1]),
+                }
                 session = PointRecordSession(
-                    self.source, point=(x, y), index=i, bleach=detector,
-                    duration_s=self.scan.point_ms * 1e-3, ptu_path=ptu,
-                    name=f"{self.name}_p{i:03d}", header_tags=tags, **kwargs)
+                    self.source,
+                    point=(x, y),
+                    index=i,
+                    bleach=detector,
+                    duration_s=self.scan.point_ms * 1e-3,
+                    ptu_path=ptu,
+                    name=f"{self.name}_p{i:03d}",
+                    header_tags=tags,
+                    **kwargs,
+                )
                 self.current = session
                 try:
                     session.start()
                 except Exception as exc:
                     if target is not None:
-                        raise OSError(f"Point start failed; any partial recording is retained at {ptu}: {exc}") from exc
+                        raise OSError(
+                            f"Point start failed; any partial recording is retained at {ptu}: {exc}"
+                        ) from exc
                     raise
                 run = session.wait()
                 if target is not None and run is not None:
                     from .image_storage import publish_point
+
                     # the background hash of the recording reads the file: done before it moves
                     done = getattr(session, "_dataset_done", None)
                     if done is not None:
@@ -434,18 +491,27 @@ class PointSequence:
                     try:
                         final = publish_point(ptu, target)
                     except OSError as exc:
-                        raise OSError(f"Cannot publish point recording; retained at {ptu}: {exc}") from exc
+                        raise OSError(
+                            f"Cannot publish point recording; retained at {ptu}: {exc}"
+                        ) from exc
                     run.ptu = final
                     session.ptu_path = final
                     session._dataset = session._photon_dataset()
                 self.current = None
-                result = PointResult(i, (float(x), float(y)), tuple(position), run,
-                                     detector.bleached_at_s if detector else None, session)
+                result = PointResult(
+                    i,
+                    (float(x), float(y)),
+                    tuple(position),
+                    run,
+                    detector.bleached_at_s if detector else None,
+                    session,
+                )
                 self.results.append(result)
                 # Keep the current recording available, but never proceed to another point
                 # after a capture or writer failure. Optional analysis gaps are distinct.
-                point_error = session.error or ("Point recording failed" if run is None or
-                                                 run.stop_reason == "error" else "")
+                point_error = session.error or (
+                    "Point recording failed" if run is None or run.stop_reason == "error" else ""
+                )
                 if point_error:
                     self.error = f"Point {i + 1} recording error: {point_error}"
                 if self.on_point is not None:

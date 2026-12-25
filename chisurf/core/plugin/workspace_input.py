@@ -209,10 +209,10 @@ def _unique_display_names(rows: list[dict]) -> list[dict]:
             candidate = name
             for depth in range(1, len(parents) + 1):
                 candidate = "/".join(parents[-depth:] + [name])
-                if candidate not in used and sum(
-                    other[-depth:] == parents[-depth:]
-                    for other in paths[name]
-                ) == 1:
+                if (
+                    candidate not in used
+                    and sum(other[-depth:] == parents[-depth:] for other in paths[name]) == 1
+                ):
                     break
             base, suffix = candidate, 2
             while candidate in used:
@@ -293,7 +293,9 @@ def build_payload(spec: WorkspaceInput, rows: list[dict]) -> dict[str, Any]:
     """The hand-off payload for *rows*: the data rows' address (or list of addresses) under
     :attr:`WorkspaceInput.key`, their uids under ``datasets``, a chosen setup row's address under
     ``setup`` (when the spec takes one), and the declared defaults for the rest."""
-    setups = [r for r in rows if spec.with_setup and r.get("kind") == "setup" and not matches(spec, r)]
+    setups = [
+        r for r in rows if spec.with_setup and r.get("kind") == "setup" and not matches(spec, r)
+    ]
     data = [r for r in rows if r not in setups]
     if not data:
         raise ValueError("no workspace data chosen")
@@ -323,10 +325,12 @@ def resolve_dataset(address: str) -> Any:
     pool: list[Any] = []
     for dataset in dataset_objects():
         pool.append(dataset)
-        if isinstance(dataset, DataGroup) or (hasattr(dataset, "__iter__") and not hasattr(dataset, "x")):
+        if isinstance(dataset, DataGroup) or (
+            hasattr(dataset, "__iter__") and not hasattr(dataset, "x")
+        ):
             pool.extend(dataset)
     if address.startswith(SESSION_PREFIX):
-        uid = address[len(SESSION_PREFIX):]
+        uid = address[len(SESSION_PREFIX) :]
         return next((d for d in pool if str(getattr(d, "unique_identifier", "")) == uid), None)
 
     # 1. Exact string match on address or filename
@@ -384,7 +388,9 @@ def read_address(address: str) -> str:
 
 
 # -- which plugins take what ------------------------------------------------------------ #
-def spec_for(manifest: dict | None, *, kind: str | None = None) -> tuple[Any, WorkspaceInput] | None:
+def spec_for(
+    manifest: dict | None, *, kind: str | None = None
+) -> tuple[Any, WorkspaceInput] | None:
     """The first hand-off spec of *manifest* that takes workspace data (of *kind*, when given),
     with its parsed :class:`WorkspaceInput`."""
     from chisurf.core.plugin.handoff import specs_of
@@ -454,12 +460,24 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
                 }
             ],
             "columns": [
-                {"key": "name", "title": "Data name", "width": 180,
-                 "tooltip": "The dataset's name in the workspace."},
-                {"key": "kind_label", "title": "Kind", "width": 120,
-                 "tooltip": "What the dataset is (and, for an image, which representation)."},
-                {"key": "source", "title": "Source", "width": 160,
-                 "tooltip": "The file it comes from; empty for data that lives in the session."},
+                {
+                    "key": "name",
+                    "title": "Data name",
+                    "width": 180,
+                    "tooltip": "The dataset's name in the workspace.",
+                },
+                {
+                    "key": "kind_label",
+                    "title": "Kind",
+                    "width": 120,
+                    "tooltip": "What the dataset is (and, for an image, which representation).",
+                },
+                {
+                    "key": "source",
+                    "title": "Source",
+                    "width": 160,
+                    "tooltip": "The file it comes from; empty for data that lives in the session.",
+                },
             ],
         },
     }
@@ -552,7 +570,8 @@ class WorkspaceInputMixin:
         rows = _unique_display_names(workspace_rows(found[1], tree=True)) if found else []
         self._workspace_input_members = {
             str(r["uid"]): [c for c in rows if c.get("parent") == r["uid"]]
-            for r in rows if r.get("group")
+            for r in rows
+            if r.get("group")
         }
         return rows
 

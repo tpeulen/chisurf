@@ -151,7 +151,10 @@ def test_select_pairs_endpoint_writes_report(tmp_path, monkeypatch):
     out = tmp_path / "report.txt"
     answer = api.run_pair_select(
         api.PairSelectRequest(
-            fps_path=str(fps), pdb_dir=str(tmp_path), output_report=str(out), max_pairs=2,
+            fps_path=str(fps),
+            pdb_dir=str(tmp_path),
+            output_report=str(out),
+            max_pairs=2,
             method="legacy",
         )
     )

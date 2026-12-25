@@ -101,7 +101,12 @@ def _physics_holds(s):
     n = s["conc_nM"] * 1e-9 * s["veff_fL"] * 1e-15 * NA
     assert _close(s["num_mols"], n, rel=2e-3, decimals=DECIMALS.get("num_mols", 6)), (s, n)
     assert _close(s["invN"], 1.0 / s["num_mols"], rel=2e-3), s
-    rh_nm = KB * (s["temp_C"] + 273.15) / (6 * math.pi * s["eta_mPa_s"] * 1e-3 * s["D_um2_s"] * 1e-12) * 1e9
+    rh_nm = (
+        KB
+        * (s["temp_C"] + 273.15)
+        / (6 * math.pi * s["eta_mPa_s"] * 1e-3 * s["D_um2_s"] * 1e-12)
+        * 1e9
+    )
     assert _close(s["rh_nm"], rh_nm, rel=2e-3, decimals=DECIMALS.get("rh_nm", 6)), (s, rh_nm)
 
 
@@ -193,8 +198,22 @@ def test_the_edit_sequence_obeys_the_confocal_physics():
 
 
 SETTINGS_KEYS = {
-    "tau_us", "D_um2_s", "rh_nm", "S", "veff_fL", "temp_C", "eta_mPa_s", "conc_nM", "num_mols",
-    "invN", "use_water_eta", "fix_mode", "dye", "scale_dref", "shape_type", "shape_size_nm",
+    "tau_us",
+    "D_um2_s",
+    "rh_nm",
+    "S",
+    "veff_fL",
+    "temp_C",
+    "eta_mPa_s",
+    "conc_nM",
+    "num_mols",
+    "invN",
+    "use_water_eta",
+    "fix_mode",
+    "dye",
+    "scale_dref",
+    "shape_type",
+    "shape_size_nm",
     "shape_aspect",
 }
 
@@ -218,9 +237,11 @@ def test_settings_round_trip_and_tolerant_import(tmp_path):
     restored.import_json(path)
     assert restored.settings().keys() == m.settings().keys()
     for key, value in m.settings().items():
-        assert restored.settings()[key] == pytest.approx(value, rel=1e-6) if isinstance(
-            value, float
-        ) else restored.settings()[key] == value, key
+        assert (
+            restored.settings()[key] == pytest.approx(value, rel=1e-6)
+            if isinstance(value, float)
+            else restored.settings()[key] == value
+        ), key
     other = ConfocalModel()
     _replay(other)
     before = other.settings()

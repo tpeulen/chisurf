@@ -1,4 +1,5 @@
 """The simulated live acquisition keeps raw photons while fitting bursts."""
+
 import numpy as np
 import pytest
 import tttrlib
@@ -9,23 +10,37 @@ from chisurf.plugins.core.acq.live.sources import SimulatedPieSource
 
 
 @pytest.mark.parametrize("duration_likelihood", [False, True])
-def test_live_photon_mle_uses_configured_calibration_without_losing_recorded_events(tmp_path, duration_likelihood):
+def test_live_photon_mle_uses_configured_calibration_without_losing_recorded_events(
+    tmp_path, duration_likelihood
+):
     source = SimulatedPieSource(duration_s=2.0, realtime=False, seed=21)
     binning = 32
     n = (source.info.n_micro + binning - 1) // binning
     dt = source.info.micro_res_s * 1e9 * binning
     t = np.arange(n)
-    irf = np.exp(-.5 * ((t - 8) / 2.0) ** 2)
+    irf = np.exp(-0.5 * ((t - 8) / 2.0) ** 2)
     bg = np.ones(2 * n) / (2 * n)
     # A synthetic calibration exercises the data path; it is not a physical accuracy claim.
-    config = dict(n=n, binning=binning, dt=dt, period=n * dt,
-                  irf=np.r_[irf, irf].tolist(), background=bg.tolist(),
-                  x0=[3.0, 0.1, 0.38, 1.0], min_photons=5)
+    config = dict(
+        n=n,
+        binning=binning,
+        dt=dt,
+        period=n * dt,
+        irf=np.r_[irf, irf].tolist(),
+        background=bg.tolist(),
+        x0=[3.0, 0.1, 0.38, 1.0],
+        min_photons=5,
+    )
     if duration_likelihood:
         config.update(background_rate_khz=1.0, background_duration_likelihood=True)
     setup = dict(detectors={"D": {"chs": [0, 1]}}, windows={}, photon_mle={"D": config})
-    session = RecordSession(source, Experiment(setup, "single_color"), duration_s=2.0,
-                            ptu_path=tmp_path / "live.ptu", name="live-photonmle")
+    session = RecordSession(
+        source,
+        Experiment(setup, "single_color"),
+        duration_s=2.0,
+        ptu_path=tmp_path / "live.ptu",
+        name="live-photonmle",
+    )
     session.start()
     result = session.wait(120)
     assert result is not None and not session.error
@@ -51,8 +66,11 @@ def test_invalid_photon_calibration_is_rejected_before_shutters_open(tmp_path, m
     from chisurf.plugins.core.acq.gui.record_app import RecordModel
 
     source = SimulatedPieSource(duration_s=0.1, realtime=False, seed=31)
-    setup = dict(detectors={"D": {"chs": [0, 1]}}, windows={},
-                 photon_mle={"D": dict(background=[0., 0.], period=1.0)})
+    setup = dict(
+        detectors={"D": {"chs": [0, 1]}},
+        windows={},
+        photon_mle={"D": dict(background=[0.0, 0.0], period=1.0)},
+    )
     model = RecordModel(output_dir=tmp_path, realtime=False)
     calls = []
     monkeypatch.setattr(model, "make_source", lambda: source)
@@ -70,9 +88,14 @@ def test_mismatched_irf_resolution_is_rejected_before_shutters_open(tmp_path, mo
 
     source = SimulatedPieSource(duration_s=0.1, realtime=False, seed=31)
     n = 128
-    irf = np.zeros(2 * n); irf[5] = irf[n + 5] = 1
-    cfg = dict(irf=irf.tolist(), background=np.full(2 * n, 1 / (2 * n)).tolist(),
-               period=20.0, dt=2 * source.info.micro_res_s * 1e9)
+    irf = np.zeros(2 * n)
+    irf[5] = irf[n + 5] = 1
+    cfg = dict(
+        irf=irf.tolist(),
+        background=np.full(2 * n, 1 / (2 * n)).tolist(),
+        period=20.0,
+        dt=2 * source.info.micro_res_s * 1e9,
+    )
     setup = dict(detectors={"D": {"chs": [0, 1]}}, windows={}, photon_mle={"D": cfg})
     model = RecordModel(output_dir=tmp_path, realtime=False)
     calls = []
@@ -101,8 +124,13 @@ def test_failed_session_start_closes_run_shutters(tmp_path, monkeypatch):
     model = RecordModel(output_dir=tmp_path, realtime=False)
     calls = []
     monkeypatch.setattr(model, "make_source", lambda: source)
-    monkeypatch.setattr(model, "make_experiment", lambda *args: Experiment(
-        dict(detectors={"D": {"chs": [0, 1]}}, windows={}), "single_color"))
+    monkeypatch.setattr(
+        model,
+        "make_experiment",
+        lambda *args: Experiment(
+            dict(detectors={"D": {"chs": [0, 1]}}, windows={}), "single_color"
+        ),
+    )
     monkeypatch.setattr(model, "_run_shutters", calls.append)
     monkeypatch.setattr(record_module, "RecordSession", FailingSession)
     assert not model.start()

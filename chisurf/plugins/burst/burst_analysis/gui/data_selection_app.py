@@ -50,6 +50,7 @@ def shown_file_name(path: Path, peers) -> str:
         return f"{path.parent.name}/{name}"
     return name
 
+
 #: The background a host paints before the first frame.
 WINDOW_BG = (30, 32, 38, 255)
 
@@ -263,9 +264,15 @@ class BurstDataSelectionModel:
                 self.import_path(path)
         if added and self.selected_index is None:
             self.selected_index = 0
-        new_measurements = [
-            p for p in self._paths[len(self._paths) - added:] if self.assignments.get(str(p)) == "measurement"
-        ] if added else []
+        new_measurements = (
+            [
+                p
+                for p in self._paths[len(self._paths) - added :]
+                if self.assignments.get(str(p)) == "measurement"
+            ]
+            if added
+            else []
+        )
         if new_measurements and self.propose:
             self.propose_references(new_measurements, notify=False)
         if added or moved:
@@ -466,7 +473,9 @@ class BurstDataSelectionModel:
     def restore_settings(self, state: dict[str, Any] | None) -> None:
         state = state or {}
         paths = [p for p in state.get("paths", []) if Path(p).exists()]
-        self.dyes = {str(k): dict(v) for k, v in (state.get("dyes") or {}).items() if isinstance(v, dict)}
+        self.dyes = {
+            str(k): dict(v) for k, v in (state.get("dyes") or {}).items() if isinstance(v, dict)
+        }
         self.applied_g = {str(k): float(v) for k, v in (state.get("applied_g") or {}).items()}
         self.calibration = dict(state.get("calibration") or {})
         self.declined = {str(p) for p in state.get("declined") or ()}
@@ -482,7 +491,8 @@ class BurstDataSelectionModel:
                 self.auto_import = auto
                 self.propose = propose
             self.proposed = {
-                str(Path(p).resolve()): str(m) for p, m in (state.get("proposed") or {}).items()
+                str(Path(p).resolve()): str(m)
+                for p, m in (state.get("proposed") or {}).items()
                 if str(Path(p).resolve()) in self.assignments
             }
             for path, row in (state.get("assignments") or {}).items():
@@ -611,7 +621,9 @@ class _SampleInput(NamedWorkspaceInput):
                 "label": label,
                 "group": "Add to",
                 "description": tr("Assign this dataset (or the selected ones) to this row."),
-                "call": lambda rec, row=row: self._deliver_to(self._workspace_input_rows_of(rec), row),
+                "call": lambda rec, row=row: self._deliver_to(
+                    self._workspace_input_rows_of(rec), row
+                ),
             }
             for row, label in app.row_choices()
         ]
@@ -707,13 +719,22 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         section = input_section(found[1], title="Workspace data") if found else None
         if section is not None:
             table = next(
-                (x for x in section.get("sections", []) if (x.get("options") or {}).get("source") == "workspace_input_rows"),
+                (
+                    x
+                    for x in section.get("sections", [])
+                    if (x.get("options") or {}).get("source") == "workspace_input_rows"
+                ),
                 None,
             )
             if table is not None:
-                table["options"]["context_menu"] = list(table["options"].get("context_menu") or []) + [
-                    {"label": "Add to", "items_source": "workspace_input_add_to",
-                     "description": "Assign the row to one row of the table below."}
+                table["options"]["context_menu"] = list(
+                    table["options"].get("context_menu") or []
+                ) + [
+                    {
+                        "label": "Add to",
+                        "items_source": "workspace_input_add_to",
+                        "description": "Assign the row to one row of the table below.",
+                    }
                 ]
                 table["description"] = (
                     "The photon streams in the workspace. Drag a row (a group is one row) onto a "
@@ -741,13 +762,22 @@ class BurstDataSelectionApp(TourTarget, ImApp):
                 "h",
                 0.64,
                 Region("files"),
-                Split("v", 0.3, Region("details"), Split("v", 0.34, Region("summary"), Region("calibration"))),
+                Split(
+                    "v",
+                    0.3,
+                    Region("details"),
+                    Split("v", 0.34, Region("summary"), Region("calibration")),
+                ),
             ),
             name="burst_data_selection",
         )
         self.docks.add_window("files", "Data", self._draw_files, dock="files", closable=False)
-        self.docks.add_window("details", "Details", self._draw_details, dock="details", closable=False)
-        self.docks.add_window("summary", "Summary", self._draw_summary, dock="summary", closable=False)
+        self.docks.add_window(
+            "details", "Details", self._draw_details, dock="details", closable=False
+        )
+        self.docks.add_window(
+            "summary", "Summary", self._draw_summary, dock="summary", closable=False
+        )
         self.docks.add_window(
             "calibration", "Calibration", self._draw_calibration, dock="calibration", closable=False
         )
@@ -802,7 +832,9 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         if changed:
             self.spec = self._table_spec(self.advanced)
             self.form.tables.pop("assignment_rows", None)  # bound again with the mode's columns
-        keep_summary = type(self)._draw_summary_extra is not BurstDataSelectionApp._draw_summary_extra
+        keep_summary = (
+            type(self)._draw_summary_extra is not BurstDataSelectionApp._draw_summary_extra
+        )
         for key in ("details", "calibration") + (() if keep_summary else ("summary",)):
             if key in self.docks.windows:
                 if advanced:
@@ -951,9 +983,12 @@ class BurstDataSelectionApp(TourTarget, ImApp):
             return {"info": "", "tip": str(path)}
         return {
             "info": tr("found"),
-            "tip": str(tr("{path}\nFound beside {measurement} by its name and put into this row; "
-                          "move it to another row, or Delete it (it is not proposed again).")).format(
-                path=path, measurement=beside),
+            "tip": str(
+                tr(
+                    "{path}\nFound beside {measurement} by its name and put into this row; "
+                    "move it to another row, or Delete it (it is not proposed again)."
+                )
+            ).format(path=path, measurement=beside),
         }
 
     def row_numbers(self, row: str, files: list[Path]) -> dict:
@@ -978,8 +1013,12 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         if kind == "buffer":
             rates = ((calibration.get("buffer") or {}).get("rates")) or {}
             if rates:
-                cells["bg"] = float(sum(r["B_kHz"] for r in rates.values() if r["B_kHz"] == r["B_kHz"]))
-                cells["tip"] += " " + ", ".join(f"Bg_{d} {r['B_kHz']:.2f} kHz" for d, r in rates.items())
+                cells["bg"] = float(
+                    sum(r["B_kHz"] for r in rates.values() if r["B_kHz"] == r["B_kHz"])
+                )
+                cells["tip"] += " " + ", ".join(
+                    f"Bg_{d} {r['B_kHz']:.2f} kHz" for d, r in rates.items()
+                )
         elif kind == "irf":
             irf = (calibration.get("irf") or {}).get(colour) or {}
             if irf.get("fwhm_ps"):
@@ -995,30 +1034,40 @@ class BurstDataSelectionApp(TourTarget, ImApp):
                 if swapped:
                     r = float(g[swapped[0]]["r_peak"])
                     cells["info"] = tr("VV/VH swapped?")
-                    cells["tip"] += " " + str(tr(
-                        "The dye's anisotropy right after the pulse is {r:+.2f} on {detectors}; a free "
-                        "dye's is positive: the VV and VH channels look swapped in the setup (step 0). "
-                        "G and the rotation are wrong until they are swapped back."
-                    )).format(r=r, detectors=", ".join(swapped))
+                    cells["tip"] += " " + str(
+                        tr(
+                            "The dye's anisotropy right after the pulse is {r:+.2f} on {detectors}; a free "
+                            "dye's is positive: the VV and VH channels look swapped in the setup (step 0). "
+                            "G and the rotation are wrong until they are swapped back."
+                        )
+                    ).format(r=r, detectors=", ".join(swapped))
                 hand = [d for d in g if d in self.hand_edited_g()]
                 if hand:
                     cells["info"] = tr("hand-edited")
-                    cells["tip"] += " " + tr("The setup's G of {detectors} was edited by hand and is kept.").format(
-                        detectors=", ".join(hand))
+                    cells["tip"] += " " + tr(
+                        "The setup's G of {detectors} was edited by hand and is kept."
+                    ).format(detectors=", ".join(hand))
             if volume:
                 cells.update(
-                    veff=float(volume["veff_fl"]), taud=float(volume["tau_d_ms"]) * 1e3,
-                    w0=float(volume["w0_um"]), s=float(volume["s"]),
+                    veff=float(volume["veff_fl"]),
+                    taud=float(volume["tau_d_ms"]) * 1e3,
+                    w0=float(volume["w0_um"]),
+                    s=float(volume["s"]),
                     cpm=float(volume.get("brightness_khz", float("nan"))),
                 )
-        numbers = [f"{k} {cells[k]:.3g}" for k in ("g", "veff", "taud", "w0", "s", "cpm", "bg", "fwhm")
-                   if isinstance(cells.get(k), float) and cells[k] == cells[k]]
+        numbers = [
+            f"{k} {cells[k]:.3g}"
+            for k in ("g", "veff", "taud", "w0", "s", "cpm", "bg", "fwhm")
+            if isinstance(cells.get(k), float) and cells[k] == cells[k]
+        ]
         if numbers:
             cells["tip"] += " (" + ", ".join(numbers) + ")"
         if busy:
             cells["info"] = tr("computing …")
-        elif kind != "measurement" and calibration.get("errors") and not any(
-            cells[k] is not None for k in ("g", "veff", "bg", "fwhm")
+        elif (
+            kind != "measurement"
+            and calibration.get("errors")
+            and not any(cells[k] is not None for k in ("g", "veff", "bg", "fwhm"))
         ):
             cells["info"] = tr("failed")
             cells["tip"] += " " + "; ".join(calibration["errors"])
@@ -1032,9 +1081,15 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         dets = row_detectors(row, self.setup())
         g = f"{(self.setup_g(dets[0]) if dets else None) or 1.0:.3f}"
         return {
-            "buffer": tr("No buffer: the background is estimated from the photons outside the bursts."),
-            "irf": tr("No IRF: estimated from the non-burst photons, else blindly from the burst decay."),
-            "reference": tr("No reference dye: G from the setup ({g}); no confocal volume.").format(g=g),
+            "buffer": tr(
+                "No buffer: the background is estimated from the photons outside the bursts."
+            ),
+            "irf": tr(
+                "No IRF: estimated from the non-burst photons, else blindly from the burst decay."
+            ),
+            "reference": tr("No reference dye: G from the setup ({g}); no confocal volume.").format(
+                g=g
+            ),
             "measurement": tr("Drop the measurements here."),
         }.get(kind, "")
 
@@ -1052,7 +1107,11 @@ class BurstDataSelectionApp(TourTarget, ImApp):
 
     def cell_editable(self, record, key: str) -> bool:
         """Only a reference row's Dye cell is edited in the table."""
-        return key == "dye" and isinstance(record, dict) and str(record.get("key", "")).startswith("row:reference:")
+        return (
+            key == "dye"
+            and isinstance(record, dict)
+            and str(record.get("key", "")).startswith("row:reference:")
+        )
 
     def cell_edited(self, record, key: str, value) -> None:
         if key == "dye" and self.cell_editable(record, key):
@@ -1161,7 +1220,9 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         from chisurf.core.plugin.workspace_input import register_result
 
         paths = list(paths)
-        measurements = [p for p in expand_paths(paths) if p.suffix.lower().lstrip(".") in _EXTENSIONS]
+        measurements = [
+            p for p in expand_paths(paths) if p.suffix.lower().lstrip(".") in _EXTENSIONS
+        ]
         if measurements:
             datasets = [register_result(str(p), kind="photons") for p in measurements]
             uids = [str(getattr(d, "unique_identifier", "")) for d in datasets]
@@ -1189,7 +1250,10 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         parent: dict[str, tuple[str, str]] = {}
         for dto in listing:
             for member in dto.get("members") or ():
-                parent[str(member.get("uid", ""))] = (str(dto.get("uid", "")), str(dto.get("name", "")))
+                parent[str(member.get("uid", ""))] = (
+                    str(dto.get("uid", "")),
+                    str(dto.get("name", "")),
+                )
                 if (member.get("tags") or {}).get("sample"):
                     tags[str(member.get("uid"))] = str(member["tags"]["sample"])
             if (dto.get("tags") or {}).get("sample"):
@@ -1255,20 +1319,31 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         buffer, IRF and reference-dye files, the detectors and reading of the setup, the D values."""
         setup = self.setup()
         rows_of = getattr(self.source, "rows", None)
-        rows = {p: r for p, r in (rows_of() if callable(rows_of) else {}).items()
-                if r == "buffer" or r.startswith(("reference:", "irf:"))}
+        rows = {
+            p: r
+            for p, r in (rows_of() if callable(rows_of) else {}).items()
+            if r == "buffer" or r.startswith(("reference:", "irf:"))
+        }
         dyes = self.reference_dyes(setup, rows)
         signature = json.dumps(
             # the channels and gates, not the G factors the calibration itself writes
-            [sorted(rows.items()),
-             {d: [i.get("chs"), i.get("micro_time_ranges")] for d, i in (setup.get("detectors") or {}).items()},
-             setup.get("tttr_reading"), sorted((k, sorted(v.items())) for k, v in dyes.items())],
+            [
+                sorted(rows.items()),
+                {
+                    d: [i.get("chs"), i.get("micro_time_ranges")]
+                    for d, i in (setup.get("detectors") or {}).items()
+                },
+                setup.get("tttr_reading"),
+                sorted((k, sorted(v.items())) for k, v in dyes.items()),
+            ],
             sort_keys=True,
             default=str,
         )
         return rows, setup, dyes, signature
 
-    def reference_dyes(self, setup: dict | None = None, rows: dict | None = None) -> dict[str, dict]:
+    def reference_dyes(
+        self, setup: dict | None = None, rows: dict | None = None
+    ) -> dict[str, dict]:
         """``{colour: dye}`` of every reference row with files: the user's choice, else the dye
         the files' header or names give, else the colour's default (kept in the model, so the
         table shows it)."""
@@ -1292,8 +1367,12 @@ class BurstDataSelectionApp(TourTarget, ImApp):
                 found = tuple(current.get("_for") or ())
                 if found != tuple(sorted(files)):
                     name, how = infer_dye(files, colour, colours)
-                    current = {**dye_choice(current, colour), "dye": name, "how": how,
-                               "_for": sorted(files)}
+                    current = {
+                        **dye_choice(current, colour),
+                        "dye": name,
+                        "how": how,
+                        "_for": sorted(files),
+                    }
                     store[colour] = current
             out[colour] = {k: v for k, v in dye_choice(current, colour).items()}
         return out
@@ -1435,7 +1514,9 @@ class BurstDataSelectionApp(TourTarget, ImApp):
                             "label": "Clear",
                             "key": "clear",
                             "enabled": bool(paths),
-                            "tip": "Remove every file from the step." if paths else "No files to remove.",
+                            "tip": "Remove every file from the step."
+                            if paths
+                            else "No files to remove.",
                         }
                     ]
                 ),
@@ -1444,8 +1525,16 @@ class BurstDataSelectionApp(TourTarget, ImApp):
                     []
                     if not self.advanced
                     else [
-                        {"label": action_caption("guide"), "key": "guide", "tip": action_tooltip("guide")},
-                        {"label": action_caption("help"), "key": "help", "tip": action_tooltip("help")},
+                        {
+                            "label": action_caption("guide"),
+                            "key": "guide",
+                            "tip": action_tooltip("guide"),
+                        },
+                        {
+                            "label": action_caption("help"),
+                            "key": "help",
+                            "tip": action_tooltip("help"),
+                        },
                     ]
                 ),
             ],
@@ -1477,7 +1566,9 @@ class BurstDataSelectionApp(TourTarget, ImApp):
             im.text(self.message)
         im.text_disabled(tr("Drag data onto a role ↓"))
         im.set_item_tooltip(
-            tr("Drag workspace data onto a row below to say what it is: measurement, buffer, IRF or reference dye.")
+            tr(
+                "Drag workspace data onto a row below to say what it is: measurement, buffer, IRF or reference dye."
+            )
         )
         self.remember("drag_hint")
         draw_sections(self.spec["sections"], self, self.form)
@@ -1525,7 +1616,11 @@ class BurstDataSelectionApp(TourTarget, ImApp):
     def _draw_details(self, box=None) -> None:
         record = self.selected_entry
         files = self._paths()
-        if record is None and self.selected_index is not None and 0 <= self.selected_index < len(files):
+        if (
+            record is None
+            and self.selected_index is not None
+            and 0 <= self.selected_index < len(files)
+        ):
             # nothing picked in the table yet: the first file (as the step showed it before)
             record = {"path": str(files[self.selected_index]), "index": self.selected_index}
         paths = self._entry_paths(record)
@@ -1535,7 +1630,11 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         if not record.get("path"):
             im.text(str(record.get("name", "")))
             im.text_wrapped(str(self.row_numbers(str(record.get("row", "")), paths).get("tip", "")))
-            im.text(tr("{n} file(s), {size}").format(n=len(paths), size=_format_size(_total_size(paths))))
+            im.text(
+                tr("{n} file(s), {size}").format(
+                    n=len(paths), size=_format_size(_total_size(paths))
+                )
+            )
             for path in paths[:12]:
                 im.bullet_text(path.name)
             return
@@ -1628,10 +1727,14 @@ class BurstDataSelectionApp(TourTarget, ImApp):
             if not any(r == f"reference:{colour}" for r in rows.values()):
                 continue
             shown = True
-            choice = dyes.get(colour) or dye_choice((getattr(self.source, "dyes", {}) or {}).get(colour), colour)
+            choice = dyes.get(colour) or dye_choice(
+                (getattr(self.source, "dyes", {}) or {}).get(colour), colour
+            )
             im.separator_text(f"{choice['dye']} · {tr(group['word'])}")
             im.set_next_item_width(80.0)
-            changed, value = im.input_float(f"°C##T{colour}", float(choice["temperature_c"]), 0.0, 0.0, "%.1f")
+            changed, value = im.input_float(
+                f"°C##T{colour}", float(choice["temperature_c"]), 0.0, 0.0, "%.1f"
+            )
             im.set_item_tooltip(
                 tr(
                     "Temperature of the reference measurement: the database's D (25 °C, water) is "
@@ -1645,8 +1748,12 @@ class BurstDataSelectionApp(TourTarget, ImApp):
             if choice["dye"] == CUSTOM_DYE:
                 im.same_line()
                 im.set_next_item_width(80.0)
-                changed, value = im.input_float(f"D µm²/s##D{colour}", float(choice["custom_D"]), 0.0, 0.0, "%.0f")
-                im.set_item_tooltip(tr("Your own diffusion coefficient of the reference dye, at its temperature."))
+                changed, value = im.input_float(
+                    f"D µm²/s##D{colour}", float(choice["custom_D"]), 0.0, 0.0, "%.0f"
+                )
+                im.set_item_tooltip(
+                    tr("Your own diffusion coefficient of the reference dye, at its temperature.")
+                )
                 self.remember(f"diffusion_{colour}")
                 if changed and value > 0:
                     self.set_dye(colour, custom_D=float(value))
@@ -1713,7 +1820,9 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         if callable(restore):
             restore(state)
         # the calibration shown was computed from what is restored: not again
-        self._calibrated_for = self.calibration_input()[3] if getattr(self.source, "calibration", None) else ""
+        self._calibrated_for = (
+            self.calibration_input()[3] if getattr(self.source, "calibration", None) else ""
+        )
 
     def close(self) -> None:
         pass

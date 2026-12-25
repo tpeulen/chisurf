@@ -96,6 +96,7 @@ def test_scan_autopick_and_point_measurements_in_the_simulator(tmp_path, monkeyp
     assert tags["ImgHdr_X0"] == pytest.approx(model.points[2]["x_um"])
     assert tags["ChiSurf_Point_SourceImage"] == model.image_ptu.name
     from chisurf.plugins.core.acq.live import provenance
+
     for result in model.sequence.results:
         assert Path(str(result.session._dataset.address)) == result.run.ptu
         address, _ = provenance._address_of(result.run.dataset_uid)
@@ -104,6 +105,7 @@ def test_scan_autopick_and_point_measurements_in_the_simulator(tmp_path, monkeyp
     monkeypatch.setattr(provenance, "_container_record", lambda *args: None)
     assert Path(provenance.backtrace(ptus[2])["image_path"]) == model.image_ptu.resolve()
     import tttrlib
+
     assert len(tttrlib.TTTR(str(model.image_ptu))) > 0
     assert all(len(tttrlib.TTTR(str(path))) > 0 for path in ptus)
 
@@ -145,10 +147,12 @@ def test_successful_publication_survives_cleanup_failure(tmp_path, monkeypatch):
     staged = stage / "trace.ptu"
     staged.write_bytes(b"photons")
     original = Path.unlink
+
     def reject_stage(path, *args, **kwargs):
         if path == staged:
             raise OSError("cleanup failed")
         return original(path, *args, **kwargs)
+
     monkeypatch.setattr(Path, "unlink", reject_stage)
     published = publish_point(staged, tmp_path / "trace.ptu")
     assert published.read_bytes() == b"photons" and staged.read_bytes() == b"photons"
@@ -170,15 +174,19 @@ def test_failed_trace_publication_reports_and_retains_recording(tmp_path, monkey
     assert len(staged) == 1 and str(staged[0]) in model.sequence.error
     assert len(tttrlib.TTTR(str(staged[0]))) > 0
     from chisurf.plugins.core.acq.live import provenance
+
     monkeypatch.setattr(provenance, "_address_of", lambda value: (str(value), ""))
     monkeypatch.setattr(provenance, "_container_record", lambda *args: None)
     assert Path(provenance.backtrace(staged[0])["image_path"]) == model.image_ptu.resolve()
     model.close()
 
 
-@pytest.mark.parametrize("name", ["../outside", "/tmp/outside", "dir/scan", "dir\\scan", "..", "C:scan"])
+@pytest.mark.parametrize(
+    "name", ["../outside", "/tmp/outside", "dir/scan", "dir\\scan", "..", "C:scan"]
+)
 def test_recording_names_cannot_escape_output_directory(tmp_path, name):
     from chisurf.plugins.core.acq.live.image_storage import allocate_image, point_paths
+
     with pytest.raises(ValueError):
         allocate_image(tmp_path, name)
     with pytest.raises(ValueError):
@@ -205,17 +213,25 @@ def test_mixed_image_points_are_written_to_their_own_image(tmp_path, monkeypatch
         model.molecules[p["index"]] = object()
     writes = []
     monkeypatch.setattr(provenance, "write_point_record", lambda *args: None)
-    monkeypatch.setattr(provenance, "write_image_points",
-                        lambda path, uid, points: writes.append((path, uid, list(points))))
+    monkeypatch.setattr(
+        provenance,
+        "write_image_points",
+        lambda path, uid, points: writes.append((path, uid, list(points))),
+    )
     model._record_points()
     assert writes == [(str(first), "one", [a]), (str(second), "two", [b])]
     outputs = []
     monkeypatch.setattr(model, "molecule_table", lambda points: ({"n": [len(points)]}, {}))
-    monkeypatch.setattr(provenance, "_put", lambda path, uid, *args, **kw:
-                        outputs.append((path, uid, args[1])) or path)
+    monkeypatch.setattr(
+        provenance,
+        "_put",
+        lambda path, uid, *args, **kw: outputs.append((path, uid, args[1])) or path,
+    )
     model._store_molecules()
     assert [(path, uid, table["n"]) for path, uid, table in outputs] == [
-        (str(first), "one", [1]), (str(second), "two", [1])]
+        (str(first), "one", [1]),
+        (str(second), "two", [1]),
+    ]
     model.close()
 
 
@@ -236,14 +252,17 @@ class _SetBleaching(PointSimSource):
 def test_bleaching_steps_and_times_are_recovered(tmp_path):
     """Spots of one and two molecules, bleaching at set times: the trace analysis (binning of
     the intensity-trace tool, the shared HMM) finds one and two steps at those times."""
-    spots = {(1.0, 1.0): [1.0], (2.0, 1.0): [0.8, 2.0], (3.0, 1.0): [1.5, 3.0],
-             (4.0, 1.0): [2.2]}
+    spots = {(1.0, 1.0): [1.0], (2.0, 1.0): [0.8, 2.0], (3.0, 1.0): [1.5, 3.0], (4.0, 1.0): [2.2]}
     scanner = SimScanner()
     sample = ImagingSample(n_beads=0, bead_brightness=40.0, cell=False)
-    source = _SetBleaching(scanner, ScanSettings(), sample, REALISTIC, realtime=False,
-                           spots=spots)
-    seq = PointSequence(scanner, source, ScanSettings(points=list(spots), point_ms=4500),
-                        out_dir=tmp_path, name="steps")
+    source = _SetBleaching(scanner, ScanSettings(), sample, REALISTIC, realtime=False, spots=spots)
+    seq = PointSequence(
+        scanner,
+        source,
+        ScanSettings(points=list(spots), point_ms=4500),
+        out_dir=tmp_path,
+        name="steps",
+    )
     results = seq.run()
     assert len(results) == 4
     for r in results:
@@ -260,11 +279,15 @@ def test_the_point_trace_is_live_with_the_bleach_rule(tmp_path):
     spots = {(1.0, 1.0): [0.8]}
     scanner = SimScanner()
     sample = ImagingSample(n_beads=0, bead_brightness=40.0, cell=False)
-    source = _SetBleaching(scanner, ScanSettings(), sample, REALISTIC, realtime=False,
-                           spots=spots)
-    seq = PointSequence(scanner, source, ScanSettings(points=list(spots), point_ms=4000),
-                        out_dir=tmp_path, until_bleached=True,
-                        bleach=lambda: BleachDetector(background_kcps=1.4))
+    source = _SetBleaching(scanner, ScanSettings(), sample, REALISTIC, realtime=False, spots=spots)
+    seq = PointSequence(
+        scanner,
+        source,
+        ScanSettings(points=list(spots), point_ms=4000),
+        out_dir=tmp_path,
+        until_bleached=True,
+        bleach=lambda: BleachDetector(background_kcps=1.4),
+    )
     (result,) = seq.run()
     trace = result.session.point_trace()
     assert result.run.stop_reason == "bleached"
@@ -286,23 +309,42 @@ def test_a_real_scan_path_fake_tcspc_and_the_pi_simulator(tmp_path):
     from chisurf.plugins.core.acq.live import devices
 
     model = RecordModel(output_dir=tmp_path, realtime=False)
-    model.references_override = True   # Simple's daily references: their own test
-    model.operator_name = "Test operator"   # Standard: who measures, first
+    model.references_override = True  # Simple's daily references: their own test
+    model.operator_name = "Test operator"  # Standard: who measures, first
     model.mode, model.source_kind = "image", "device"
     dev = devices.open_device("fake:")
-    for name, value in (("raster_lines", 16), ("raster_line_ms", 3.2), ("raster_gap_ms", 1.0),
-                        ("raster_delay_ms", 1.0)):
+    for name, value in (
+        ("raster_lines", 16),
+        ("raster_line_ms", 3.2),
+        ("raster_gap_ms", 1.0),
+        ("raster_delay_ms", 1.0),
+    ):
         dev.set_parameter(name, float(value))
     model.device = dev
     model._device_form_from_device()
     assert not model.enabled("start")  # a real scan needs the scanner
     # the fake unit's raster markers are its inputs 1 and 2 (the MT200's are 3 and 4, falling)
-    assert model.connect_scanner({"driver": "pi", "address": "sim:",
-                                  "line_markers": {"start": 1, "stop": 2, "edge": "rising"},
-                                  "settings": {"learn_s": 0.5}})
+    assert model.connect_scanner(
+        {
+            "driver": "pi",
+            "address": "sim:",
+            "line_markers": {"start": 1, "stop": 2, "edge": "rising"},
+            "settings": {"learn_s": 0.5},
+        }
+    )
     assert model.enabled("start")
-    model.set_scan({"pixels_x": 32, "pixels_y": 16, "area_x_um": 3.2, "area_y_um": 1.6,
-                    "x0_um": 10.0, "y0_um": 10.0, "dwell_ms": 0.1, "frames": 1})
+    model.set_scan(
+        {
+            "pixels_x": 32,
+            "pixels_y": 16,
+            "area_x_um": 3.2,
+            "area_y_um": 1.6,
+            "x0_um": 10.0,
+            "y0_um": 10.0,
+            "dwell_ms": 0.1,
+            "frames": 1,
+        }
+    )
     assert model.start(), model.status_detail
     while model.running:
         model.poll()
@@ -310,8 +352,9 @@ def test_a_real_scan_path_fake_tcspc_and_the_pi_simulator(tmp_path):
     model.poll(force=True)
     snap = model.image_snapshot
     assert snap["lines_done"] == 16 and snap["unclosed_lines"] == 0
-    recorded = np.asarray(tttrlib.CLSMImage(tttr_data=tttrlib.TTTR(str(model.saved_path)))
-                          .intensity).sum(axis=0)
+    recorded = np.asarray(
+        tttrlib.CLSMImage(tttr_data=tttrlib.TTTR(str(model.saved_path))).intensity
+    ).sum(axis=0)
     assert np.array_equal(recorded, snap["images"]["Intensity"].astype(int))
     tags = settings_file.read_ptu_tags(model.saved_path)
     assert tags["ImgHdr_PixX"] == 32 and tags["ImgHdr_PixY"] == 16
@@ -330,9 +373,15 @@ def test_a_real_scan_path_fake_tcspc_and_the_pi_simulator(tmp_path):
 
 def test_the_scanner_comes_from_the_settings_file(tmp_path):
     _phacq_with("pi")
-    doc = settings_file.new_settings(name="scan", scanner={
-        "driver": "pi", "address": "sim:", "settings": {"learn_s": 2.0},
-        "line_markers": {"start": 3, "stop": 4, "edge": "falling"}})
+    doc = settings_file.new_settings(
+        name="scan",
+        scanner={
+            "driver": "pi",
+            "address": "sim:",
+            "settings": {"learn_s": 2.0},
+            "line_markers": {"start": 3, "stop": 4, "edge": "falling"},
+        },
+    )
     assert settings_file.validate(doc) == []
     bad = settings_file.new_settings(scanner={"driver": "galvo", "settings": {"learn_s": -1}})
     problems = " ".join(settings_file.validate(bad))
@@ -370,7 +419,8 @@ def test_picking_on_the_image_and_the_screens(tmp_path):
         model.mode_changed()
         ui.draw(2)
         assert app.docks.windows["points"].visible
-        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
+        ui.app.model.load_example()
+        ui.draw(2)  # Advanced/Test only (Simple has no button)
         if model.laser is not None:
             model.laser.set_head(200, intensity_pct=100)
             model.laser.set_emission(True)
@@ -440,9 +490,12 @@ def test_the_line_markers_come_from_the_settings_file():
         assert line_markers(doc["scanner"]) == {"start": 3, "stop": 4, "edge": "falling"}
     scan = scanner_scan(ScanSettings(), {"start": 3, "stop": 4, "edge": "falling"})
     assert (scan.line_start_marker, scan.line_stop_marker, scan.frame_marker) == (3, 4, 0)
-    for bad in ({}, {"line_markers": {"start": 3, "stop": 3, "edge": "falling"}},
-                {"line_markers": {"start": 3, "stop": 5, "edge": "falling"}},
-                {"line_markers": {"start": 3, "stop": 4, "edge": "both"}}):
+    for bad in (
+        {},
+        {"line_markers": {"start": 3, "stop": 3, "edge": "falling"}},
+        {"line_markers": {"start": 3, "stop": 5, "edge": "falling"}},
+        {"line_markers": {"start": 3, "stop": 4, "edge": "both"}},
+    ):
         with pytest.raises(ValueError):
             line_markers(bad)
     problems = settings_file.validate({"scanner": {"driver": "pi", "address": ""}})

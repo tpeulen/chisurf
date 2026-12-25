@@ -64,11 +64,15 @@ def _dataset_display_name(dto: dict) -> str:
     name = str(dto.get("name", ""))
     if dto.get("kind") != "bursts":
         return name
-    match = re.fullmatch(r"(cusum_sprt|sliding_window|coincident)_(.+?)\s+([0-9.]+)#(\d+)(\s*\(\d+\))?", name)
+    match = re.fullmatch(
+        r"(cusum_sprt|sliding_window|coincident)_(.+?)\s+([0-9.]+)#(\d+)(\s*\(\d+\))?", name
+    )
     if match is None:
         return name
     algorithm, channels, setting, minimum, suffix = match.groups()
-    label = {"cusum_sprt": "CUSUM", "sliding_window": "Sliding window", "coincident": "Coincident"}[algorithm]
+    label = {"cusum_sprt": "CUSUM", "sliding_window": "Sliding window", "coincident": "Coincident"}[
+        algorithm
+    ]
     return f"{label} · {channels} · {setting} · ≥{minimum} photons{suffix or ''}"
 
 
@@ -97,8 +101,9 @@ def _kind_and_source(dto: dict) -> dict:
         # The *Burst IDs* folder under a burst run: it is not a selection of its own.
         count = len(dto.get("members") or [])
         name = ""
-        tooltip = tr("{n} Burst IDs selection(s) exported from this burst run; unfold to see them.").format(
-            n=count)
+        tooltip = tr(
+            "{n} Burst IDs selection(s) exported from this burst run; unfold to see them."
+        ).format(n=count)
     elif kind == "burst_ids" and address:
         # Exported Burst IDs: the selection (gates, bursts, source run) and how it was made; its
         # source is the measurement container, not the selection's SHA-256 object name.
@@ -159,7 +164,9 @@ def _results_under_sources(tree: _Rows, listed: list) -> _Rows:
     out = _Rows(r for r in tree if r not in moved)
     waiting = list(moved)
     while waiting:  # a result of a result (a fusion of a run) waits until its parent is placed
-        placed = [r for r in waiting if any(str(o.get("uid")) == result_of[str(r["uid"])] for o in out)]
+        placed = [
+            r for r in waiting if any(str(o.get("uid")) == result_of[str(r["uid"])] for o in out)
+        ]
         if not placed:  # a cycle cannot happen; never loop on one
             out.extend(waiting)
             break
@@ -264,9 +271,7 @@ class ReadDataModel:
     def browse(self) -> None:
         """*Add data…*: the keyboard twin of a drop -- the chosen file enters the workspace exactly
         as a dropped one does (:meth:`DataDocks.drop`)."""
-        self.docks.open_file_dialog(
-            title=tr("Add data"), done=lambda path: self.docks.drop([path])
-        )
+        self.docks.open_file_dialog(title=tr("Add data"), done=lambda path: self.docks.drop([path]))
 
     def use_demo(self) -> None:
         """Write the demo curve and select it with its file type."""
@@ -454,14 +459,23 @@ class DatasetsModel:
         if isinstance(record, dict) and record.get("kind") == "photons":
             self.docks.shell.feed_from_workspace("photon_table", [record])
         elif isinstance(record, dict) and record.get("kind") in {
-            "table", "bursts", "decay", "correlation", "histogram", "trace", "burst_ids"
+            "table",
+            "bursts",
+            "decay",
+            "correlation",
+            "histogram",
+            "trace",
+            "burst_ids",
         }:
             self.docks.shell.feed_from_workspace("table_viewer", [record])
 
     def curve_preview(self, record: Any):
         """The hovered curve's x/y data, for the table's compact tooltip plot."""
         if not isinstance(record, dict) or record.get("kind") not in {
-            "decay", "correlation", "histogram", "trace"
+            "decay",
+            "correlation",
+            "histogram",
+            "trace",
         }:
             return None
         from chisurf.core.plugin.workspace_input import resolve_dataset
@@ -592,14 +606,22 @@ class DatasetsModel:
         return [
             {
                 "label": tr(label),
-                "call": (lambda _row, pid=plugin_id: shell.feed_from_workspace(pid, rows, new=True)
-                         if pid == "ndxplorer" else shell.feed_from_workspace(pid, rows)),
+                "call": (
+                    lambda _row, pid=plugin_id: (
+                        shell.feed_from_workspace(pid, rows, new=True)
+                        if pid == "ndxplorer"
+                        else shell.feed_from_workspace(pid, rows)
+                    )
+                ),
                 "description": tr("Give the selected data to {tool}.").format(tool=tr(label)),
                 "group": tr(shell.tool_group(plugin_id)) if hasattr(shell, "tool_group") else "",
             }
             for plugin_id, label in sorted(
                 shell.tools_for_rows(rows),
-                key=lambda t: (getattr(shell, "tool_group", lambda _p: "")(t[0]).lower(), t[1].lower()),
+                key=lambda t: (
+                    getattr(shell, "tool_group", lambda _p: "")(t[0]).lower(),
+                    t[1].lower(),
+                ),
             )
         ]
 
@@ -620,7 +642,9 @@ class DatasetsModel:
         return [
             {
                 "label": f"{tr(experiment)} · {tr(reader)}",
-                "call": (lambda _row, e=experiment, n=reader: self.docks.shell.read_as(paths, e, n, kind)),
+                "call": (
+                    lambda _row, e=experiment, n=reader: self.docks.shell.read_as(paths, e, n, kind)
+                ),
                 "description": tr("Read the selected data with {reader} ({experiment}).").format(
                     reader=tr(reader), experiment=tr(experiment)
                 ),
@@ -633,8 +657,10 @@ class DatasetsModel:
     def _feed_rows(self, record: Any = None) -> list:
         """The rows a feed hands over: the selection (members included), else the row clicked."""
         chosen = [r for r in self.selection if isinstance(r, dict) and r.get("uid")]
-        if isinstance(record, dict) and record.get("uid") and not any(
-            str(r["uid"]) == str(record["uid"]) for r in chosen
+        if (
+            isinstance(record, dict)
+            and record.get("uid")
+            and not any(str(r["uid"]) == str(record["uid"]) for r in chosen)
         ):
             chosen = [record]
         return [r for r in chosen if r.get("kind")]
@@ -1867,7 +1893,11 @@ class DataDocks:
             names.append(f"{row.get('name', '')}{where}")
             for node in dependents(row["address"]):
                 if node["address"] not in chosen:
-                    label = node["label"] if node["kind"] == "bursts" else f"{node['label']} of {node['run']}"
+                    label = (
+                        node["label"]
+                        if node["kind"] == "bursts"
+                        else f"{node['label']} of {node['run']}"
+                    )
                     if f"• {label}{where}" not in extra:
                         extra.append(f"• {label}{where}")
         message = tr("Remove {runs} from the project's analysis container?").format(
@@ -1898,7 +1928,12 @@ class DataDocks:
             self.status = tr("Cannot ask before removing an analysis; nothing was removed.")
             return False
         dialogs.confirm(
-            tr("Remove analysis"), message, answered, default=False, yes=tr("Remove"), no=tr("Cancel")
+            tr("Remove analysis"),
+            message,
+            answered,
+            default=False,
+            yes=tr("Remove"),
+            no=tr("Cancel"),
         )
         return True
 
@@ -2038,10 +2073,11 @@ class DataDocks:
         if folder.is_dir() and not (folder / "bi4_bur").is_dir() and not (folder / "bur").is_dir():
             try:
                 candidates = [
-                    d for d in folder.iterdir()
-                    if d.is_dir() and not d.name.startswith(".") and (
-                        (d / "bi4_bur").is_dir() or (d / "bur").is_dir()
-                    )
+                    d
+                    for d in folder.iterdir()
+                    if d.is_dir()
+                    and not d.name.startswith(".")
+                    and ((d / "bi4_bur").is_dir() or (d / "bur").is_dir())
                 ]
                 if candidates:
                     burstwise = [d for d in candidates if d.name.lower().startswith("burstwise")]
@@ -2066,9 +2102,14 @@ class DataDocks:
 
         chosen = self.read.reader()
         found = curve_reader(path)
-        if found is None or found[0] not in self.experiments() or (
-            chosen is not None and self.read.experiment != found[0]
-            and Path(path).suffix.lower() != ".pqres"
+        if (
+            found is None
+            or found[0] not in self.experiments()
+            or (
+                chosen is not None
+                and self.read.experiment != found[0]
+                and Path(path).suffix.lower() != ".pqres"
+            )
         ):
             if chosen is None:
                 self.status = tr("Which experiment is {name}? Choose it in Read data.").format(
@@ -2463,7 +2504,9 @@ class DataDocks:
                         # A burst run is a result of its container's photon stream: its child.
                         parent = streams.get(container)
                         dataset = reader.make_dataset(
-                            address, link=link, result_of=str(parent.unique_identifier) if parent else ""
+                            address,
+                            link=link,
+                            result_of=str(parent.unique_identifier) if parent else "",
                         )
                         dataset.data_reader = reader
                     elif reader is not None:
@@ -2814,7 +2857,9 @@ class DataDocks:
         tool = getattr(self.shell, "tool_at", lambda *_: None)(x, y)
         if not tool:
             return name
-        label = tr(self.shell.by_id[tool].label) if tool in getattr(self.shell, "by_id", {}) else tool
+        label = (
+            tr(self.shell.by_id[tool].label) if tool in getattr(self.shell, "by_id", {}) else tool
+        )
         offered = {pid for pid, _ in self.shell.tools_for_rows(self.datasets._feed_rows(row))}
         if tool in offered:
             return tr("{name} → {tool}").format(name=name, tool=label)

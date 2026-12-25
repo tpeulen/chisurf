@@ -247,7 +247,9 @@ def detect_and_convert(
         period_shift = shift
         break
     if period_shift:
-        logger.info(f"ALEX: a laser window wrapped past phase 0; folded with a shift of {period_shift}")
+        logger.info(
+            f"ALEX: a laser window wrapped past phase 0; folded with a shift of {period_shift}"
+        )
 
     converted: list[pathlib.Path] = []
     failed: list[tuple[pathlib.Path, str]] = []

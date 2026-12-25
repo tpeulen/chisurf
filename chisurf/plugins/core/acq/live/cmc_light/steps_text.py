@@ -80,16 +80,26 @@ def parse_csv(text, channel_names):
     import io
 
     names = [n.lower() for n in channel_names]
-    rows = [r for r in csv.reader(io.StringIO(text))
-            if r and not r[0].strip().startswith("#") and any(c.strip() for c in r)]
+    rows = [
+        r
+        for r in csv.reader(io.StringIO(text))
+        if r and not r[0].strip().startswith("#") and any(c.strip() for c in r)
+    ]
     if not rows:
         raise ValueError("CSV has no rows")
     header = [h.strip().lower() for h in rows[0]]
-    scale = {"duration_us": 1, "duration_ms": 1000, "duration_s": 1000000,
-             "us": 1, "ms": 1000, "s": 1000000}.get(header[0])
+    scale = {
+        "duration_us": 1,
+        "duration_ms": 1000,
+        "duration_s": 1000000,
+        "us": 1,
+        "ms": 1000,
+        "s": 1000000,
+    }.get(header[0])
     if scale is None:
-        raise ValueError("first column must be duration_us, duration_ms or duration_s "
-                         "(got %r)" % rows[0][0])
+        raise ValueError(
+            "first column must be duration_us, duration_ms or duration_s (got %r)" % rows[0][0]
+        )
     columns = []
     for h in header[1:]:
         if h.isdigit() and 1 <= int(h) <= len(names):
@@ -97,8 +107,9 @@ def parse_csv(text, channel_names):
         elif h in names:
             columns.append(names.index(h))
         else:
-            raise ValueError("unknown laser column %r (use %s or 1..%d)"
-                             % (h, "/".join(names), len(names)))
+            raise ValueError(
+                "unknown laser column %r (use %s or 1..%d)" % (h, "/".join(names), len(names))
+            )
     steps = []
     for line_no, row in enumerate(rows[1:], 2):
         try:
@@ -113,7 +124,9 @@ def parse_csv(text, channel_names):
             if cell in _TRUE:
                 mask |= 1 << k
             elif cell not in _FALSE:
-                raise ValueError("row %d: %s must be 1/0, got %r" % (line_no, header[col], row[col]))
+                raise ValueError(
+                    "row %d: %s must be 1/0, got %r" % (line_no, header[col], row[col])
+                )
         steps.append((dur, mask))
     if not steps:
         raise ValueError("CSV has a header but no steps")
@@ -123,6 +136,8 @@ def parse_csv(text, channel_names):
 def format_csv(steps, channel_names):
     out = ["duration_us," + ",".join(channel_names)]
     for dur, mask in steps:
-        out.append("%d,%s" % (dur, ",".join("1" if mask >> k & 1 else "0"
-                                            for k in range(len(channel_names)))))
+        out.append(
+            "%d,%s"
+            % (dur, ",".join("1" if mask >> k & 1 else "0" for k in range(len(channel_names))))
+        )
     return "\n".join(out) + "\n"

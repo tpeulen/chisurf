@@ -89,8 +89,11 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
         self.input_spec = {"sections": [section]} if section else {"sections": []}
         self.input_form = FormState()
         self.help_window = EmTkHelpWindow(
-            title="More samples - Help", resource=HERE / "more_samples_help.md", owner=self,
-            on_start_guide=self.start_guide, size=(680.0, 500.0),
+            title="More samples - Help",
+            resource=HERE / "more_samples_help.md",
+            owner=self,
+            on_start_guide=self.start_guide,
+            size=(680.0, 500.0),
         )
         self.tour = EmTkGuidedTour(
             steps=HERE / "more_samples_guide.json",
@@ -195,7 +198,9 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
         from .data_selection_app import _EXTENSIONS, expand_paths
 
         paths = list(paths)
-        measurements = [p for p in expand_paths(paths) if p.suffix.lower().lstrip(".") in _EXTENSIONS]
+        measurements = [
+            p for p in expand_paths(paths) if p.suffix.lower().lstrip(".") in _EXTENSIONS
+        ]
         if measurements:
             datasets = [register_result(str(p), kind="photons") for p in measurements]
             uids = [str(getattr(d, "unique_identifier", "")) for d in datasets]
@@ -283,12 +288,17 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
     # -- drawing --------------------------------------------------------------------------------- #
     def _draw_recipe_line(self) -> None:
         recipe = self.recipe
-        text = recipe.summary() if recipe is not None else tr("No recipe yet: run 3. Burst MLE first.")
+        text = (
+            recipe.summary() if recipe is not None else tr("No recipe yet: run 3. Burst MLE first.")
+        )
         im.text_disabled(tr("Recipe") + ": " + text)
         im.set_item_tooltip(
             (recipe.details() if recipe is not None else "")
-            + "\n\n" + tr("Read-only: what every sample goes through, taken from the steps as they "
-                          "are set now. Change a step, and the recipe follows.")
+            + "\n\n"
+            + tr(
+                "Read-only: what every sample goes through, taken from the steps as they "
+                "are set now. Change a step, and the recipe follows."
+            )
         )
         self.remember("recipe")
 
@@ -302,10 +312,14 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
                 "label": "Stop" if running else "Run",
                 "key": "run",
                 "enabled": running or (bool(todo) and ready),
-                "tip": tr("Stop after the step each running sample is in.") if running else (
+                "tip": tr("Stop after the step each running sample is in.")
+                if running
+                else (
                     tr("Process the queued (and failed) samples with the recipe.")
-                    if todo and ready else (
-                        tr("Run 3. Burst MLE on the first data first.") if not ready
+                    if todo and ready
+                    else (
+                        tr("Run 3. Burst MLE on the first data first.")
+                        if not ready
                         else tr("Add samples first: drag workspace data into the table.")
                     )
                 ),
@@ -314,13 +328,26 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
         if self.advanced:
             selected = self.selected_path is not None and not running
             buttons += [
-                {"label": "Re-run", "key": "rerun", "enabled": selected and ready,
-                 "tip": tr("Process the selected sample again with the current recipe.")
-                 if selected else tr("Select a sample first.")},
-                {"label": "Remove", "key": "remove", "enabled": selected,
-                 "tip": tr("Take the selected sample out of the list (its results stay).")},
-                {"label": "Clear", "key": "clear", "enabled": bool(self.queue.samples) and not running,
-                 "tip": tr("Take every sample out of the list (their results stay).")},
+                {
+                    "label": "Re-run",
+                    "key": "rerun",
+                    "enabled": selected and ready,
+                    "tip": tr("Process the selected sample again with the current recipe.")
+                    if selected
+                    else tr("Select a sample first."),
+                },
+                {
+                    "label": "Remove",
+                    "key": "remove",
+                    "enabled": selected,
+                    "tip": tr("Take the selected sample out of the list (its results stay)."),
+                },
+                {
+                    "label": "Clear",
+                    "key": "clear",
+                    "enabled": bool(self.queue.samples) and not running,
+                    "tip": tr("Take every sample out of the list (their results stay)."),
+                },
             ]
         pressed = button_row(buttons, remember=self.remember)
         if pressed == "run":
@@ -340,7 +367,11 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
             im.same_line()
             im.text_disabled(
                 tr("{done}/{n} done").format(done=done, n=len(self.queue.samples))
-                + (" · " + tr("{n} failed").format(n=counts["failed"]) if counts.get("failed") else "")
+                + (
+                    " · " + tr("{n} failed").format(n=counts["failed"])
+                    if counts.get("failed")
+                    else ""
+                )
             )
             self.remember("counts")
 
@@ -357,10 +388,12 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
         if self.message:
             im.text(self.message)
         im.text_disabled(tr("Drag measurements here ↓"))
-        im.set_item_tooltip(tr(
-            "Drag workspace data into the table below, or drop files on the window while this step "
-            "is open: each is processed exactly as the first data was."
-        ))
+        im.set_item_tooltip(
+            tr(
+                "Drag workspace data into the table below, or drop files on the window while this step "
+                "is open: each is processed exactly as the first data was."
+            )
+        )
         self.remember("drag_hint")
         draw_sections(self.spec["sections"][:1], self, self.form)
         if "data_table" in self.form.rects:

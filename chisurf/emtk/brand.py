@@ -87,8 +87,12 @@ def brand_for(app: str = "") -> Brand:
             return here / value if value and (here / value).is_file() else None
 
         logo = file("logo")
-        return Brand(name=str(brand["name"]), logo=logo, icon=file("icon") or logo,
-                     app_id=str(brand.get("app_id") or f"Peulen.{brand['name']}"))
+        return Brand(
+            name=str(brand["name"]),
+            logo=logo,
+            icon=file("icon") or logo,
+            app_id=str(brand.get("app_id") or f"Peulen.{brand['name']}"),
+        )
     return CHISURF
 
 
@@ -99,8 +103,15 @@ def _font(size: int):
     try:
         import matplotlib
 
-        candidates.append(str(Path(matplotlib.__file__).parent / "mpl-data" / "fonts" / "ttf"
-                              / "DejaVuSans-BoldOblique.ttf"))
+        candidates.append(
+            str(
+                Path(matplotlib.__file__).parent
+                / "mpl-data"
+                / "fonts"
+                / "ttf"
+                / "DejaVuSans-BoldOblique.ttf"
+            )
+        )
     except Exception:  # noqa: BLE001 - optional
         pass
     for candidate in candidates:
@@ -124,8 +135,9 @@ def splash_art(art: Path, brand: Brand) -> Any:
     draw.rectangle(NAME_BOX, fill=BAND)
     size = min(right - left, bottom - top)
     logo = load_logo(brand.logo, size)
-    image.alpha_composite(logo, (left + (right - left - logo.width) // 2,
-                                 top + (bottom - top - logo.height) // 2))
+    image.alpha_composite(
+        logo, (left + (right - left - logo.width) // 2, top + (bottom - top - logo.height) // 2)
+    )
     nl, nt, nr, nb = NAME_BOX
     points = 66
     font = _font(points)

@@ -22,7 +22,21 @@ import time
 from dataclasses import dataclass, field
 
 CHANNELS = ("R", "G", "B", "S")
-STATS = ("bg", "noise", "peak", "sum", "npix", "cx", "cy", "sx", "sy", "angle", "spot_sum", "spot_bg", "spot_px")
+STATS = (
+    "bg",
+    "noise",
+    "peak",
+    "sum",
+    "npix",
+    "cx",
+    "cy",
+    "sx",
+    "sy",
+    "angle",
+    "spot_sum",
+    "spot_bg",
+    "spot_px",
+)
 BAUD = 115200  # the board always starts here; SYST:BAUD switches to FAST_BAUD
 FAST_BAUD = 460800  # measured best on the CH340: 230400 does not work, 921600 is unreliable
 RANGE_STATES = {0: "in range", 1: "adjusting", 2: "too bright", 3: "too dark"}
@@ -56,15 +70,26 @@ class Reading:
     def parse(cls, line, fields):
         values = line.strip().split(",")
         if len(values) != len(fields):
-            raise SenseError("measurement has %d values, expected %d: %r" % (len(values), len(fields), line[:80]))
+            raise SenseError(
+                "measurement has %d values, expected %d: %r" % (len(values), len(fields), line[:80])
+            )
         d = dict(zip(fields, values))
         ch = {c: {s: float(d["%s_%s" % (c, s)]) for s in STATS} for c in CHANNELS}
-        return cls(frame=int(float(d["frame"])), t_ms=int(float(d["t_ms"])), fps=float(d["fps"]),
-                   exposure=int(float(d["exposure"])), gain=int(float(d["gain"])),
-                   gain_x=float(d["gain_x"]), saturated=int(float(d["saturated"])),
-                   range_state=int(float(d["range_state"])), width=int(float(d["width"])),
-                   height=int(float(d["height"])), bin_px=int(float(d.get("bin", 1))), ch=ch,
-                   t_host=time.monotonic())
+        return cls(
+            frame=int(float(d["frame"])),
+            t_ms=int(float(d["t_ms"])),
+            fps=float(d["fps"]),
+            exposure=int(float(d["exposure"])),
+            gain=int(float(d["gain"])),
+            gain_x=float(d["gain_x"]),
+            saturated=int(float(d["saturated"])),
+            range_state=int(float(d["range_state"])),
+            width=int(float(d["width"])),
+            height=int(float(d["height"])),
+            bin_px=int(float(d.get("bin", 1))),
+            ch=ch,
+            t_host=time.monotonic(),
+        )
 
     def signal(self, c="S", spot=True):
         """Integrated signal per unit exposure x gain (relative power reaching the sensor).
@@ -78,8 +103,11 @@ class Reading:
         """A spot clearly above stray light and noise (not just hot pixels)."""
         st = self.ch[c]
         noise = max(st["noise"], 0.5)
-        return (st["cx"] >= 0 and st["peak"] > 20 * noise
-                and st["spot_sum"] > 10 * noise * math.sqrt(max(1.0, st["spot_px"])))
+        return (
+            st["cx"] >= 0
+            and st["peak"] > 20 * noise
+            and st["spot_sum"] > 10 * noise * math.sqrt(max(1.0, st["spot_px"]))
+        )
 
     @property
     def state(self):
@@ -134,10 +162,10 @@ class Sensor:
     """SCPI client of a cmc-sense camera (serial link or the simulator)."""
 
     _streaming = False
-    _replies = None       # reply queue while the reader thread owns the port
-    _restarting = False   # the board was told to reboot: nothing may be sent to it
-    _reader = None        # the stream reader thread
-    _stream_error = ""    # what stopped the reader, reported by latest()
+    _replies = None  # reply queue while the reader thread owns the port
+    _restarting = False  # the board was told to reboot: nothing may be sent to it
+    _reader = None  # the stream reader thread
+    _stream_error = ""  # what stopped the reader, reported by latest()
     _stream_latest = None
 
     def __init__(self, link, debug=False):
@@ -309,7 +337,9 @@ class Sensor:
         self._stream_partial = None
         self._stream_error = ""
         self._streaming = True
-        self._reader = threading.Thread(target=self._read_stream, name="cmc-sense stream", daemon=True)
+        self._reader = threading.Thread(
+            target=self._read_stream, name="cmc-sense stream", daemon=True
+        )
         self._reader.start()
         self.write("MEAS:STRE ON,%d,%d" % (int(bin), int(profiles_every)))
         self._stream_bin = int(bin)
@@ -615,7 +645,7 @@ class Sensor:
         self._reader = None
         self._replies = None
         port.baudrate = BAUD  # a restarted board is back at its start-up rate
-        time.sleep(boot_s)    # the rest of the boot log, then the camera comes up
+        time.sleep(boot_s)  # the rest of the boot log, then the camera comes up
         end = time.monotonic() + timeout
         while time.monotonic() < end:
             self._drain(quiet_s=0.4, deadline_s=2.0)
@@ -642,8 +672,8 @@ class Sensor:
         self._streaming = False
         self._reader = None
         self._replies = None
-        port.dtr = False   # IO0 high: run the application
-        port.rts = True    # EN low: hold in reset
+        port.dtr = False  # IO0 high: run the application
+        port.rts = True  # EN low: hold in reset
         time.sleep(0.2)
         port.rts = False
         return self.wait_restart(timeout=timeout)
@@ -674,8 +704,11 @@ def find_sensors(ports=None, timeout=0.5, skip=()):
     if ports is None:
         from serial.tools import list_ports
 
-        ports = [p.device for p in list_ports.comports()
-                 if any(hint in p.device for hint in USB_SERIAL_HINTS)]
+        ports = [
+            p.device
+            for p in list_ports.comports()
+            if any(hint in p.device for hint in USB_SERIAL_HINTS)
+        ]
     found = []
     for port in ports:
         if port in skip:
@@ -770,8 +803,39 @@ class SimLink:
                 out.append((k, p))
         return out
 
-    GAIN_X = [1.0, 1.0625, 1.5, 2.0, 2.25, 2.5, 2.75, 4.0, 4.25, 4.5, 4.75, 5.0, 5.25, 5.5, 5.75,
-              16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 23.0, 24.0, 25.0, 26.0, 27.0, 28.0, 29.0, 30.0, 31.0]
+    GAIN_X = [
+        1.0,
+        1.0625,
+        1.5,
+        2.0,
+        2.25,
+        2.5,
+        2.75,
+        4.0,
+        4.25,
+        4.5,
+        4.75,
+        5.0,
+        5.25,
+        5.5,
+        5.75,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0,
+        21.0,
+        22.0,
+        23.0,
+        24.0,
+        25.0,
+        26.0,
+        27.0,
+        28.0,
+        29.0,
+        30.0,
+        31.0,
+    ]
 
     def _analyse(self):
         self.frame += 1
@@ -796,7 +860,13 @@ class SimLink:
                     sat += int(2 * math.pi * sig * sig * math.log(amp / (255.0 - bg[c])))
                 volume = 2 * math.pi * sig * sig * amp
                 if amp > clipped:  # clipping loses the part above full scale
-                    volume -= 2 * math.pi * sig * sig * (amp - clipped - clipped * math.log(amp / clipped))
+                    volume -= (
+                        2
+                        * math.pi
+                        * sig
+                        * sig
+                        * (amp - clipped - clipped * math.log(amp / clipped))
+                    )
                 vol += volume
                 mx += volume * cx
                 my += volume * cy
@@ -812,27 +882,56 @@ class SimLink:
                     prof_y[c][y] += volume * gy[y] / ny
             noise = 0.5 + 0.002 * scale
             tot = vol + self.rng.gauss(0, noise * math.sqrt(w * h))
-            st = dict(bg=bg[c], noise=noise, peak=round(peak_raw) - bg[c], sum=tot, npix=0,
-                      cx=-1.0, cy=-1.0, sx=0.0, sy=0.0, angle=0.0, spot_sum=0.0, spot_bg=0.0, spot_px=0)
+            st = dict(
+                bg=bg[c],
+                noise=noise,
+                peak=round(peak_raw) - bg[c],
+                sum=tot,
+                npix=0,
+                cx=-1.0,
+                cy=-1.0,
+                sx=0.0,
+                sy=0.0,
+                angle=0.0,
+                spot_sum=0.0,
+                spot_bg=0.0,
+                spot_px=0,
+            )
             if st["peak"] > 5 * noise and spots:
                 cxm, cym = mx / vol, my / vol
-                st.update(npix=int(vol / max(1.0, st["peak"])), cx=cxm + self.rng.gauss(0, 0.05),
-                          cy=cym + self.rng.gauss(0, 0.05),
-                          sx=math.sqrt(max(0.0, mxx / vol - cxm * cxm)), sy=math.sqrt(max(0.0, myy / vol - cym * cym)))
+                st.update(
+                    npix=int(vol / max(1.0, st["peak"])),
+                    cx=cxm + self.rng.gauss(0, 0.05),
+                    cy=cym + self.rng.gauss(0, 0.05),
+                    sx=math.sqrt(max(0.0, mxx / vol - cxm * cxm)),
+                    sy=math.sqrt(max(0.0, myy / vol - cym * cym)),
+                )
                 half = 3 * st["sx"] + 3
-                st.update(spot_sum=vol * 0.997 + self.rng.gauss(0, noise * 2 * half), spot_bg=bg[c],
-                          spot_px=int((2 * half) ** 2))
+                st.update(
+                    spot_sum=vol * 0.997 + self.rng.gauss(0, noise * 2 * half),
+                    spot_bg=bg[c],
+                    spot_px=int((2 * half) ** 2),
+                )
             ch[c] = st
-        s = dict(bg=sum(ch[c]["bg"] for c in "RGB"), noise=sum(ch[c]["noise"] for c in "RGB"),
-                 peak=sum(ch[c]["peak"] for c in "RGB"), sum=sum(ch[c]["sum"] for c in "RGB"))
+        s = dict(
+            bg=sum(ch[c]["bg"] for c in "RGB"),
+            noise=sum(ch[c]["noise"] for c in "RGB"),
+            peak=sum(ch[c]["peak"] for c in "RGB"),
+            sum=sum(ch[c]["sum"] for c in "RGB"),
+        )
         wsum = sum(max(0.0, ch[c]["sum"]) for c in "RGB" if ch[c]["cx"] >= 0) or 1.0
         valid = [c for c in "RGB" if ch[c]["cx"] >= 0]
-        s.update(npix=max([ch[c]["npix"] for c in "RGB"] + [0]),
-                 cx=sum(ch[c]["cx"] * max(0.0, ch[c]["sum"]) for c in valid) / wsum if valid else -1.0,
-                 cy=sum(ch[c]["cy"] * max(0.0, ch[c]["sum"]) for c in valid) / wsum if valid else -1.0,
-                 sx=max([ch[c]["sx"] for c in valid] + [0.0]), sy=max([ch[c]["sy"] for c in valid] + [0.0]),
-                 angle=0.0, spot_sum=sum(ch[c]["spot_sum"] for c in "RGB"),
-                 spot_bg=sum(ch[c]["spot_bg"] for c in "RGB"), spot_px=max(ch[c]["spot_px"] for c in "RGB"))
+        s.update(
+            npix=max([ch[c]["npix"] for c in "RGB"] + [0]),
+            cx=sum(ch[c]["cx"] * max(0.0, ch[c]["sum"]) for c in valid) / wsum if valid else -1.0,
+            cy=sum(ch[c]["cy"] * max(0.0, ch[c]["sum"]) for c in valid) / wsum if valid else -1.0,
+            sx=max([ch[c]["sx"] for c in valid] + [0.0]),
+            sy=max([ch[c]["sy"] for c in valid] + [0.0]),
+            angle=0.0,
+            spot_sum=sum(ch[c]["spot_sum"] for c in "RGB"),
+            spot_bg=sum(ch[c]["spot_bg"] for c in "RGB"),
+            spot_px=max(ch[c]["spot_px"] for c in "RGB"),
+        )
         ch["S"] = s
         for i in range(w):
             prof_x["S"][i] = prof_x["R"][i] + prof_x["G"][i] + prof_x["B"][i]
@@ -865,15 +964,37 @@ class SimLink:
 
     def _measurement_line(self):
         (exp, gain), sat, state, ch, _px, _py, fps = self.last
-        head = [self.frame, int((time.monotonic() - self.t0) * 1000), "%.1f" % fps, exp, gain,
-                "%.4f" % self.GAIN_X[gain], sat, state, self.width, self.height, self.bin_px]
+        head = [
+            self.frame,
+            int((time.monotonic() - self.t0) * 1000),
+            "%.1f" % fps,
+            exp,
+            gain,
+            "%.4f" % self.GAIN_X[gain],
+            sat,
+            state,
+            self.width,
+            self.height,
+            self.bin_px,
+        ]
         vals = []
         for c in CHANNELS:
             st = ch[c]
-            vals += ["%.2f" % st["bg"], "%.2f" % st["noise"], "%.2f" % st["peak"], "%.1f" % st["sum"],
-                     str(int(st["npix"])), "%.3f" % st["cx"], "%.3f" % st["cy"], "%.3f" % st["sx"],
-                     "%.3f" % st["sy"], "%.2f" % st["angle"], "%.1f" % st["spot_sum"], "%.2f" % st["spot_bg"],
-                     str(int(st["spot_px"]))]
+            vals += [
+                "%.2f" % st["bg"],
+                "%.2f" % st["noise"],
+                "%.2f" % st["peak"],
+                "%.1f" % st["sum"],
+                str(int(st["npix"])),
+                "%.3f" % st["cx"],
+                "%.3f" % st["cy"],
+                "%.3f" % st["sx"],
+                "%.3f" % st["sy"],
+                "%.2f" % st["angle"],
+                "%.1f" % st["spot_sum"],
+                "%.2f" % st["spot_bg"],
+                str(int(st["spot_px"])),
+            ]
         return ",".join(str(v) for v in head + vals)
 
     def write(self, line):
@@ -890,8 +1011,24 @@ class SimLink:
         elif head in ("SYST:ERR?", "SYSTEM:ERROR?"):
             out.append(self.errors.pop(0) if self.errors else '0,"No error"')
         elif head == "MEAS:FIEL?":
-            out.append(",".join(["frame", "t_ms", "fps", "exposure", "gain", "gain_x", "saturated", "range_state",
-                                 "width", "height", "bin"] + ["%s_%s" % (c, s) for c in CHANNELS for s in STATS]))
+            out.append(
+                ",".join(
+                    [
+                        "frame",
+                        "t_ms",
+                        "fps",
+                        "exposure",
+                        "gain",
+                        "gain_x",
+                        "saturated",
+                        "range_state",
+                        "width",
+                        "height",
+                        "bin",
+                    ]
+                    + ["%s_%s" % (c, s) for c in CHANNELS for s in STATS]
+                )
+            )
         elif head in ("MEAS?", "MEAS:LAST?"):
             self._analyse()
             out.append(self._measurement_line())
@@ -902,8 +1039,10 @@ class SimLink:
             _u, _s, _st, _ch, px, py, _f = self.last
             for prof in (px, py):
                 for c in CHANNELS:
-                    vals = prof[c][::self.bin_px]
-                    out.append(",".join("%.1f" % sum(vals[i:i + b]) for i in range(0, len(vals), b)))
+                    vals = prof[c][:: self.bin_px]
+                    out.append(
+                        ",".join("%.1f" % sum(vals[i : i + b]) for i in range(0, len(vals), b))
+                    )
         elif head == "SENS:EXP":
             self.exposure, self.auto = max(1, min(1200, int(arg))), False
         elif head == "SENS:EXP?":

@@ -5,13 +5,27 @@ from chisurf.core.fluorescence import detector_names as dn
 
 def test_the_default_names_cover_three_colour_fret_in_wavelength_order():
     assert dn.DEFAULT_NAMES == (
-        "B|B", "G|B", "Y|B", "R|B", "G|G", "Y|G", "R|G", "Y|Y", "R|Y", "R|R",
+        "B|B",
+        "G|B",
+        "Y|B",
+        "R|B",
+        "G|G",
+        "Y|G",
+        "R|G",
+        "Y|Y",
+        "R|Y",
+        "R|R",
     )
     assert dn.TWO_COLOUR == ("G|G", "R|G", "R|R")
 
 
 def test_historic_names_are_aliases():
-    assert [dn.canonical(n) for n in ("green", "Red", "YELLOW", "blue")] == ["G|G", "R|G", "R|R", "B|B"]
+    assert [dn.canonical(n) for n in ("green", "Red", "YELLOW", "blue")] == [
+        "G|G",
+        "R|G",
+        "R|R",
+        "B|B",
+    ]
     assert dn.canonical("g|r") == "G|R" and dn.canonical("my APD") == "my APD"
     assert dn.find(["green", "red"], "R|G") == "red"
     assert dn.find(["G|G", "R|G"], "red") == "R|G"
@@ -31,18 +45,30 @@ def test_a_setup_is_read_under_the_names_and_the_store_converted_once(tmp_path):
     from chisurf.core.setup_channel_definition import ChannelDefinition, with_detector_names
 
     data, changed = with_detector_names(
-        {"detectors": {"green": {"chs": [0, 2]}, "red": {"chs": [1, 3]}, "yellow": {"chs": [1, 3]}},
-         "optical_config": {"detectors": [{"name": "green"}]}}
+        {
+            "detectors": {
+                "green": {"chs": [0, 2]},
+                "red": {"chs": [1, 3]},
+                "yellow": {"chs": [1, 3]},
+            },
+            "optical_config": {"detectors": [{"name": "green"}]},
+        }
     )
     assert changed and list(data["detectors"]) == ["G|G", "R|G", "R|R"]
     assert data["optical_config"]["detectors"][0]["name"] == "G|G"
     assert with_detector_names(data)[1] is False
 
     path = tmp_path / "setups.json"
-    path.write_text(json.dumps({"setups": {
-        "lab": {"detectors": {"green": {"chs": [0]}, "red": {"chs": [1]}}},
-        "theirs": {"detectors": {"green": {"chs": [0]}}, "_owner": "someone else"},
-    }}))
+    path.write_text(
+        json.dumps(
+            {
+                "setups": {
+                    "lab": {"detectors": {"green": {"chs": [0]}, "red": {"chs": [1]}}},
+                    "theirs": {"detectors": {"green": {"chs": [0]}}, "_owner": "someone else"},
+                }
+            }
+        )
+    )
     definition = ChannelDefinition(file_path=str(path))
     definition.refresh_setups()
     assert list(definition.setups["lab"]["detectors"]) == ["G|G", "R|G"]
@@ -63,8 +89,17 @@ def test_the_editor_adds_a_detector_by_its_default_name():
 
 
 def test_roles_by_name_alias_or_word():
-    assert [dn.role(n) for n in ("G|G", "R|G", "R|R", "green", "red", "yellow", "my donor", "ch3")] == [
-        "donor", "acceptor", "acceptor_direct", "donor", "acceptor", "acceptor_direct", "donor", None,
+    assert [
+        dn.role(n) for n in ("G|G", "R|G", "R|R", "green", "red", "yellow", "my donor", "ch3")
+    ] == [
+        "donor",
+        "acceptor",
+        "acceptor_direct",
+        "donor",
+        "acceptor",
+        "acceptor_direct",
+        "donor",
+        None,
     ]
     assert dn.detector_of_role(["red", "green"], "donor") == "green"
     assert dn.column_detector("Number of Photons (R|G)") == "R|G"

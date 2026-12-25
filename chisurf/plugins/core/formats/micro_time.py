@@ -14,7 +14,12 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["channels_per_period", "clip_to_excitation_period", "micro_time_resolution", "period_histogram"]
+__all__ = [
+    "channels_per_period",
+    "clip_to_excitation_period",
+    "micro_time_resolution",
+    "period_histogram",
+]
 
 
 def channels_per_period(tttr: Any) -> int:
@@ -35,7 +40,11 @@ def channels_per_period(tttr: Any) -> int:
     sync = _sync_rate(header)
     if sync > 0.0 and micro > 0.0:
         effective = int(round(1.0 / (sync * micro)))
-    get = getattr(header, "get_effective_number_of_micro_time_channels", None) if effective <= 0 else None
+    get = (
+        getattr(header, "get_effective_number_of_micro_time_channels", None)
+        if effective <= 0
+        else None
+    )
     if callable(get):
         try:
             effective = int(get())

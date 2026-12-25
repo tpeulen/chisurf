@@ -10,10 +10,14 @@ from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.core.acq.gui.record_settings import trigger_columns
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver, hermetic_env
 
-VALUES = {"sync_level_mv": -250, "sync_edge": 0, "sync_offset_ps": 5000,
-          **{f"input_level_mv[{c}]": -350 for c in range(4)},
-          **{f"input_edge[{c}]": 1 for c in range(4)},
-          **{f"input_offset_ps[{c}]": 0 for c in range(4)}}
+VALUES = {
+    "sync_level_mv": -250,
+    "sync_edge": 0,
+    "sync_offset_ps": 5000,
+    **{f"input_level_mv[{c}]": -350 for c in range(4)},
+    **{f"input_edge[{c}]": 1 for c in range(4)},
+    **{f"input_offset_ps[{c}]": 0 for c in range(4)},
+}
 
 
 def test_rows_name_the_used_inputs_and_an_edit_reaches_the_device(tmp_path, monkeypatch):
@@ -22,19 +26,34 @@ def test_rows_name_the_used_inputs_and_an_edit_reaches_the_device(tmp_path, monk
     try:
         model.device = object()
         model.device_values = dict(VALUES)
-        monkeypatch.setattr(model, "setup_editor_setup", lambda: {"detectors": {
-            "G|G": {"chs": [3, 0]}, "R|G": {"chs": [2, 1]}}, "polarization_resolved": True})
+        monkeypatch.setattr(
+            model,
+            "setup_editor_setup",
+            lambda: {
+                "detectors": {"G|G": {"chs": [3, 0]}, "R|G": {"chs": [2, 1]}},
+                "polarization_resolved": True,
+            },
+        )
         rows = model.trigger_rows()
-        assert [r["input"] for r in rows] == ["Sync", "Input 1 (GVH)", "Input 2 (RVH)",
-                                              "Input 3 (RVV)", "Input 4 (GVV)"]
+        assert [r["input"] for r in rows] == [
+            "Sync",
+            "Input 1 (GVH)",
+            "Input 2 (RVH)",
+            "Input 3 (RVV)",
+            "Input 4 (GVV)",
+        ]
         assert rows[0]["edge"] == 0 and rows[1]["edge"] == 1 and rows[1]["level_mv"] == -350
         sent = {}
         monkeypatch.setattr(model, "update_device_parameter", lambda k, v: sent.update({k: v}))
         model.edit_trigger(rows[1], "edge", 0)
         model.edit_trigger(rows[0], "offset_ps", "4800")
         assert sent == {"input_edge[0]": 0, "sync_offset_ps": 4800}
-        assert [c["key"] for c in trigger_columns(VALUES)] == ["input", "level_mv", "edge",
-                                                               "offset_ps"]
+        assert [c["key"] for c in trigger_columns(VALUES)] == [
+            "input",
+            "level_mv",
+            "edge",
+            "offset_ps",
+        ]
         assert [c["key"] for c in trigger_columns({"sync_divider": 1})] == ["input"]
     finally:
         model.device = None

@@ -101,6 +101,7 @@ def test_a_donor_only_measurement_offers_nothing(tmp_path):
 
     from chisurf.core.fluorescence.simulation import pie_demo as d
     from chisurf.emtk.excitation_windows import WindowsReview
+
     path = tmp_path / "donly.ptu"
     d.make_demo(path.parent, donor_only=True, name=path.name, n_photons=100_000)
     review = WindowsReview(wrong_setup(), workspace=False)

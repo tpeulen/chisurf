@@ -452,8 +452,10 @@ def stamp_path(source, tool: str) -> Path:
     if source.is_dir():
         return source / "Info" / f"{tool}.stamp.json"
     container = container_of(source)
-    tag = source.as_posix()[len(container.as_posix()):].strip("/").replace("/", "_")
-    return container.parent / "Info" / f"{container.stem}{'_' + tag if tag else ''}.{tool}.stamp.json"
+    tag = source.as_posix()[len(container.as_posix()) :].strip("/").replace("/", "_")
+    return (
+        container.parent / "Info" / f"{container.stem}{'_' + tag if tag else ''}.{tool}.stamp.json"
+    )
 
 
 def is_current(stamp_path, fingerprint_: str, outputs: Sequence[Any] = ()) -> bool:

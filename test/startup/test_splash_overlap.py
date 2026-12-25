@@ -1,4 +1,5 @@
 """The window system starts while a worker imports what the splash needs (chisurf.__main__)."""
+
 from __future__ import annotations
 
 import sys
@@ -23,8 +24,11 @@ def fake_glfw(monkeypatch):
     import emtk.wgpu_host
 
     monkeypatch.setattr(emtk.native, "canvas_module", lambda *a, **k: backend)
-    monkeypatch.setattr(emtk.wgpu_host, "default_device",
-                        lambda: calls.append(("device", threading.current_thread().name)))
+    monkeypatch.setattr(
+        emtk.wgpu_host,
+        "default_device",
+        lambda: calls.append(("device", threading.current_thread().name)),
+    )
     import importlib
 
     real = importlib.import_module
@@ -45,13 +49,20 @@ def test_glfw_starts_on_the_main_thread_while_a_worker_prepares_the_splash(fake_
     assert ("init", main) in fake_glfw and ("poll", main) in fake_glfw
     worker = {thread for what, thread in fake_glfw if what not in ("init", "poll")}
     assert worker == {"chisurf-splash-imports"}
-    assert [what for what, _ in fake_glfw if what in entry.SPLASH_IMPORTS] == list(entry.SPLASH_IMPORTS)
+    assert [what for what, _ in fake_glfw if what in entry.SPLASH_IMPORTS] == list(
+        entry.SPLASH_IMPORTS
+    )
     assert ("device", "chisurf-splash-imports") in fake_glfw
 
 
-@pytest.mark.parametrize("args, canvas", [
-    (["--screenshot", "x.png"], ""), (["--backend", "offscreen"], ""), ([], "offscreen"),
-])
+@pytest.mark.parametrize(
+    "args, canvas",
+    [
+        (["--screenshot", "x.png"], ""),
+        (["--backend", "offscreen"], ""),
+        ([], "offscreen"),
+    ],
+)
 def test_a_headless_launch_starts_no_window_system(fake_glfw, monkeypatch, args, canvas):
     monkeypatch.setenv("EMTK_CANVAS", canvas)
     entry._start_window_system(args)

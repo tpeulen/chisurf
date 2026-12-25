@@ -87,10 +87,17 @@ class BurstParameters:
     def record(self) -> dict:
         """What a run's provenance keeps of the search."""
         if self.algorithm == SLIDING_WINDOW:
-            return {"min_photons": self.min_photons, "window_photons": self.window_photons,
-                    "window_time_s": self.window_time_s}
-        return {"min_photons": self.min_photons, **self.search_parameters(),
-                "block_s": BURST_BLOCK_S[0], "context_s": BURST_BLOCK_S[1]}
+            return {
+                "min_photons": self.min_photons,
+                "window_photons": self.window_photons,
+                "window_time_s": self.window_time_s,
+            }
+        return {
+            "min_photons": self.min_photons,
+            **self.search_parameters(),
+            "block_s": BURST_BLOCK_S[0],
+            "context_s": BURST_BLOCK_S[1],
+        }
 
 
 def unwrap(setup: dict) -> dict:
@@ -157,8 +164,10 @@ def rate_definitions(setup: dict | None, inputs) -> list[tuple[str, tuple, tuple
     """
     setup = unwrap(setup or {})
     names = channel_names(setup)
-    detectors = [(str(n).split("|", 1)[0] or str(n), tuple(int(c) for c in (d or {}).get("chs") or []))
-                 for n, d in (setup.get("detectors") or {}).items()]
+    detectors = [
+        (str(n).split("|", 1)[0] or str(n), tuple(int(c) for c in (d or {}).get("chs") or []))
+        for n, d in (setup.get("detectors") or {}).items()
+    ]
     out: list[tuple[str, tuple, tuple | None, int]] = []
     for k, (colour, chs) in enumerate(detectors):
         sign = 1 if k == 0 else -1
@@ -173,11 +182,16 @@ def rate_definitions(setup: dict | None, inputs) -> list[tuple[str, tuple, tuple
             name = f"{exc}{colour}"
             out.append((name, chs, window, sign))
             if len(chs) == 2 and setup.get("polarization_resolved"):
-                out += [(f"{name} {'VV' if j == 0 else 'VH'}", (c,), window, sign)
-                        for j, c in enumerate(chs)]
+                out += [
+                    (f"{name} {'VV' if j == 0 else 'VH'}", (c,), window, sign)
+                    for j, c in enumerate(chs)
+                ]
     taken = {c for _, chs in detectors for c in chs}
-    out += [(f"input {ch}", (int(ch),), None, 1) for ch in sorted(int(c) for c in inputs)
-            if int(ch) not in taken]
+    out += [
+        (f"input {ch}", (int(ch),), None, 1)
+        for ch in sorted(int(c) for c in inputs)
+        if int(ch) not in taken
+    ]
     return out
 
 
@@ -194,7 +208,7 @@ def split_rates(hists: dict, span_s: float, setup: dict | None) -> list[tuple[st
             if h is None:
                 continue
             h = np.asarray(h)
-            total += float(np.sum(h if window is None else h[window[0]:window[1]]))
+            total += float(np.sum(h if window is None else h[window[0] : window[1]]))
         rows.append((name, total / span_s))
     return rows
 
@@ -207,10 +221,13 @@ def polarisation_pairs(hists: dict, setup: dict | None) -> list[tuple[str, np.nd
     inputs give none.
     """
     setup = unwrap(setup or {})
-    pairs = [(str(n).split("|", 1)[0] or str(n), [int(c) for c in (d or {}).get("chs") or []])
-             for n, d in (setup.get("detectors") or {}).items()]
-    pairs = [(colour, chs) for colour, chs in pairs if len(chs) == 2
-             and all(c in hists for c in chs)]
+    pairs = [
+        (str(n).split("|", 1)[0] or str(n), [int(c) for c in (d or {}).get("chs") or []])
+        for n, d in (setup.get("detectors") or {}).items()
+    ]
+    pairs = [
+        (colour, chs) for colour, chs in pairs if len(chs) == 2 and all(c in hists for c in chs)
+    ]
     out: list[tuple[str, np.ndarray, np.ndarray]] = []
     for win, rng in (setup.get("windows") or {}).items():
         lo, hi = int(rng[0]), int(rng[1])
@@ -301,9 +318,15 @@ class Experiment:
     def analyzer(self, macro_clock_s: float, micro_res_s: float, n_micro: int):
         """The live analyzer for this experiment (tttrlib's class, or the stand-in)."""
         b = self.burst
-        search = {} if b.algorithm == SLIDING_WINDOW else {
-            "search": b.algorithm, "search_parameters": b.search_parameters(),
-            "block": BURST_BLOCK_S}
+        search = (
+            {}
+            if b.algorithm == SLIDING_WINDOW
+            else {
+                "search": b.algorithm,
+                "search_parameters": b.search_parameters(),
+                "block": BURST_BLOCK_S,
+            }
+        )
         return make_analyzer(
             self.setup,
             self.preset,

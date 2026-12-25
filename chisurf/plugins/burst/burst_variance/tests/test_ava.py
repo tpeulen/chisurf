@@ -24,8 +24,9 @@ def mfd_folder(tmp_path_factory):
 
 def test_static_anisotropy_is_inside_its_bound(mfd_folder):
     folder, setup = mfd_folder
-    results, notes = variance.analyse_run(folder, setup, {"ava": None}, store_results=False,
-                                          use_background=False)
+    results, notes = variance.analyse_run(
+        folder, setup, {"ava": None}, store_results=False, use_background=False
+    )
     out = results["ava"]
     assert set(out) == {"G|G", "R|G"}
     assert any("R|R" in n for n in notes)  # not in this single-laser setup
@@ -51,8 +52,9 @@ def test_a_switching_anisotropy_is_dynamic():
         last.append(len(a) - 1)
     a = np.asarray(a)
     # the anisotropy of a few photons is noisy: slices of 30 resolve the two states
-    res = variance.burst_variance(first, last, a, ~a, mode="photons", photons_per_slice=30,
-                                  kind="anisotropy", native=False)
+    res = variance.burst_variance(
+        first, last, a, ~a, mode="photons", photons_per_slice=30, kind="anisotropy", native=False
+    )
     cls = variance.classify(res.sd, variance.static_bound(res))
     assert np.mean(cls == 0) > 0.8
 
@@ -60,6 +62,7 @@ def test_a_switching_anisotropy_is_dynamic():
 def test_one_channel_is_not_polarisation_resolved(mfd_folder):
     folder, setup = mfd_folder
     one = {**setup, "detectors": {"G|G": {"chs": [0], "micro_time_ranges": []}}}
-    results, notes = variance.analyse_run(folder, one, {"ava": {"detectors": ["G|G"]}},
-                                          store_results=False, use_background=False)
+    results, notes = variance.analyse_run(
+        folder, one, {"ava": {"detectors": ["G|G"]}}, store_results=False, use_background=False
+    )
     assert "ava" not in results and any("not polarisation resolved" in n for n in notes)

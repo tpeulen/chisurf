@@ -1,5 +1,5 @@
-"""Tests for CMC Light laser backend integration (3-laser SCPI driver for the tricolor laser box, from the old cmc_light repo).
-"""
+"""Tests for CMC Light laser backend integration (3-laser SCPI driver for the tricolor laser box, from the old cmc_light repo)."""
+
 import pytest
 
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
@@ -32,6 +32,7 @@ def test_cmc_light_open_simulated_and_lifecycle():
     # obis means the real Coherent OBIS through libphacq now (owner round 2026-11-01);
     # obis_sim is its simulator, NOT the CMC shim -- the CMC simulated path is cmc_sim
     from chisurf.plugins.core.acq.live.laser import ObisBackend
+
     assert isinstance(open_laser("obis_sim"), ObisBackend)
 
     st = laser.open()
@@ -137,11 +138,11 @@ def test_cmc_light_alex_sequence_and_pie():
         steps = laser.source.steps()
         assert len(steps) == 6
         assert steps[0] == (500, 1)  # Blue on
-        assert steps[1] == (50, 0)   # gap
+        assert steps[1] == (50, 0)  # gap
         assert steps[2] == (500, 2)  # Green on
-        assert steps[3] == (50, 0)   # gap
+        assert steps[3] == (50, 0)  # gap
         assert steps[4] == (500, 4)  # Red on
-        assert steps[5] == (50, 0)   # gap
+        assert steps[5] == (50, 0)  # gap
 
         # PTU tags
         tags = ptu_tags(laser, laser.capture())
@@ -189,7 +190,9 @@ def test_cmc_light_record_model_and_ui_integration(tmp_path):
         # Control rects exist for all slots (100, 200, 300)
         for slot in (100, 200, 300):
             assert f"laser_on_{slot}" in app.item_rects
-            assert f"laser_drive_{slot}" in app.item_rects or f"laser_target_{slot}" in app.item_rects
+            assert (
+                f"laser_drive_{slot}" in app.item_rects or f"laser_target_{slot}" in app.item_rects
+            )
 
         # Test photodiode reading with CMC Light
         model.laser.set_head(100, intensity_pct=50.0, enabled=True)

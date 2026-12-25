@@ -404,7 +404,9 @@ class TrajToolApp(TourTarget, ImApp):
         """The trajectories and structures of the Datasets workspace; a pick fills the rows."""
         if getattr(self, "workspace_input", None) is None:
             try:
-                plugin = json.loads((self.folder / "manifest.json").read_text(encoding="utf-8"))["id"]
+                plugin = json.loads((self.folder / "manifest.json").read_text(encoding="utf-8"))[
+                    "id"
+                ]
                 from chisurf.plugins.curve_input import CurveInput
 
                 self.workspace_input = CurveInput(plugin, self, name="paths", title="", height=72.0)
@@ -655,4 +657,3 @@ def receive_paths(app: TrajToolApp, payload: dict) -> bool:
     if not app.take_paths(paths):
         raise ValueError(app.status or "no row takes the picked data")
     return True
-

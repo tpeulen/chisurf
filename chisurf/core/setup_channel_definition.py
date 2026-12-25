@@ -89,9 +89,7 @@ def setup_signature(value) -> str:
 
 def _with_order(data):
     data = dict(data)
-    data[ORDER_KEY] = {
-        key: list((data.get(key) or {}).keys()) for key in ("detectors", "windows")
-    }
+    data[ORDER_KEY] = {key: list((data.get(key) or {}).keys()) for key in ("detectors", "windows")}
     return data
 
 
@@ -607,7 +605,9 @@ class ChannelDefinition:
             donor["micro_time_ranges"] = [prompt]
             acceptor["micro_time_ranges"] = [prompt]
             draft["detectors"][dn.ACCEPTOR_DIRECT] = {
-                **acceptor, "chs": list(acceptor["chs"]), "micro_time_ranges": [delayed]
+                **acceptor,
+                "chs": list(acceptor["chs"]),
+                "micro_time_ranges": [delayed],
             }
         self.data["detectors"] = draft["detectors"]
         for key in ("windows", "alex_windows", "alex_period_s"):

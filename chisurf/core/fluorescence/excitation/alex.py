@@ -711,7 +711,13 @@ def detect_alex_period(
         ranked.sort(key=lambda item: item[0], reverse=True)
         # The survey proper: the best few screened candidates, each re-centred on the
         # thinned stream over a few integers either side.
-        trials = sorted({c for _, b in ranked[:4] for c in range(max(min_period, b - 3), min(max_period, b + 3) + 1)})
+        trials = sorted(
+            {
+                c
+                for _, b in ranked[:4]
+                for c in range(max(min_period, b - 3), min(max_period, b + 3) + 1)
+            }
+        )
 
     best, best_score = int(round(coarse)), -np.inf
     for candidate in trials:
@@ -934,8 +940,13 @@ def measure_alex_period(
         )
     busy.sort()
     detected = detect_alex_period(
-        macro_times, rc, donor_channels=busy[0], acceptor_channels=busy[1],
-        min_confidence=min_confidence, min_period=min_period, max_period=max_period,
+        macro_times,
+        rc,
+        donor_channels=busy[0],
+        acceptor_channels=busy[1],
+        min_confidence=min_confidence,
+        min_period=min_period,
+        max_period=max_period,
     )
     confidence = float(detected["confidence"])
     if confidence < min_confidence:

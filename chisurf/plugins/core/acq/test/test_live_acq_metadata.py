@@ -29,6 +29,7 @@ def a_meta() -> AcquisitionMeta:
 
 # -- time stamps ---------------------------------------------------------------
 
+
 def test_start_and_finish_stamp_iso8601_with_utc_offset():
     meta = a_meta()
     assert meta.started_at is None and meta.finished_at is None
@@ -36,8 +37,10 @@ def test_start_and_finish_stamp_iso8601_with_utc_offset():
     finished = meta.finish()
     for stamp in (started, finished):
         parsed = datetime.datetime.fromisoformat(stamp)
-        assert parsed.tzinfo is not None          # the offset survives; UTC alone loses the lab day
-    assert datetime.datetime.fromisoformat(meta.finished_at) >= datetime.datetime.fromisoformat(meta.started_at)
+        assert parsed.tzinfo is not None  # the offset survives; UTC alone loses the lab day
+    assert datetime.datetime.fromisoformat(meta.finished_at) >= datetime.datetime.fromisoformat(
+        meta.started_at
+    )
 
 
 def test_session_stamps_land_in_the_session_section():
@@ -49,6 +52,7 @@ def test_session_stamps_land_in_the_session_section():
 
 
 # -- (de)serialisation ---------------------------------------------------------
+
 
 def test_to_dict_carries_the_schema_and_every_field():
     document = a_meta().to_dict()
@@ -69,13 +73,13 @@ def test_from_dict_keeps_unknown_keys_for_a_newer_writer():
     document["future_field"] = {"whatever": True}
     meta = AcquisitionMeta.from_dict(document)
     assert meta.extra["future_field"] == {"whatever": True}
-    assert meta.to_dict()["future_field"] == {"whatever": True}   # survives a round trip
+    assert meta.to_dict()["future_field"] == {"whatever": True}  # survives a round trip
 
 
 def test_from_dict_tolerates_missing_and_mistyped_fields():
     meta = AcquisitionMeta.from_dict({"operator": "PH", "dyes": "Cy3B", "session": "junk"})
-    assert meta.dyes == ["Cy3B"]                  # a lone dye string becomes the list
-    assert meta.session == {}                     # junk shapes fall back, never raise
+    assert meta.dyes == ["Cy3B"]  # a lone dye string becomes the list
+    assert meta.session == {}  # junk shapes fall back, never raise
     assert AcquisitionMeta.from_dict({}).operator == ""
 
 
@@ -102,6 +106,7 @@ def test_read_meta_rejects_junk(tmp_path):
 
 
 # -- naming integration --------------------------------------------------------
+
 
 def test_name_description_joins_sample_and_dyes_sanitized():
     meta = AcquisitionMeta(sample="MalE 211/322", dyes=["Atto 655"], experiment_type="fcs")

@@ -11,9 +11,7 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
-LFM3_GGUF_URL = (
-    "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/main/LFM3-1.7B-Q4_K_M.gguf"
-)
+LFM3_GGUF_URL = "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/main/LFM3-1.7B-Q4_K_M.gguf"
 
 
 def _has_webgpu() -> bool:
@@ -66,9 +64,7 @@ def choose_provider(settings: dict[str, Any] | None = None) -> Any:
 
     # 2. WebSocket / HTTP fallback to dev machine
     server_url = (
-        settings.get("websocket_url")
-        or settings.get("base_url")
-        or "http://127.0.0.1:8089/v1"
+        settings.get("websocket_url") or settings.get("base_url") or "http://127.0.0.1:8089/v1"
     )
     if server_url:
         from chisurf.core.agent.llm import LLMSettings

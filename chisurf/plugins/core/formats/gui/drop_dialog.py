@@ -47,7 +47,11 @@ def setting_attrs(spec: Any) -> list[str]:
             if not isinstance(section, dict):
                 continue
             attr = section.get("attr")
-            if attr and section.get("type") in _VALUE_TYPES and section.get("kind") not in ("file", "directory"):
+            if (
+                attr
+                and section.get("type") in _VALUE_TYPES
+                and section.get("kind") not in ("file", "directory")
+            ):
                 out.append(str(attr))
             walk(section.get("sections"))
 
@@ -91,9 +95,13 @@ class DropSettings:
         ``map_channels([path])``: the curve import, for curves recorded on setup channels.
     """
 
-    def __init__(self, experiments: Callable[[], dict], load: Callable[[Any, str], bool],
-                 on_loaded: Callable[[str], Any] | None = None,
-                 map_channels: Callable[[list[str]], Any] | None = None) -> None:
+    def __init__(
+        self,
+        experiments: Callable[[], dict],
+        load: Callable[[Any, str], bool],
+        on_loaded: Callable[[str], Any] | None = None,
+        map_channels: Callable[[list[str]], Any] | None = None,
+    ) -> None:
         self._experiments = experiments
         self._load = load
         self.on_loaded = on_loaded
@@ -114,8 +122,14 @@ class DropSettings:
         self.memory_key = ""
 
     # -- queue -------------------------------------------------------------------------
-    def open(self, paths, *, choices: list[tuple[str, str]] | None = None,
-             preset: tuple[str, str] | None = None, memory_key: str = "") -> None:
+    def open(
+        self,
+        paths,
+        *,
+        choices: list[tuple[str, str]] | None = None,
+        preset: tuple[str, str] | None = None,
+        memory_key: str = "",
+    ) -> None:
         """Queue *paths*; the first opens now when no file is waiting. *choices* restricts the
         readers offered, *preset* is the one to start with, *memory_key* names what is remembered
         (default: the file's ending)."""
@@ -141,17 +155,30 @@ class DropSettings:
         remembered = load_memory().get(self._key()) or {}
         names = self.experiment_names()
         if self.preset and self.preset[0] in names:
-            remembered = (remembered if (remembered.get("experiment"), remembered.get("reader")) == self.preset
-                          else {"experiment": self.preset[0], "reader": self.preset[1]})
-        self._experiment = remembered.get("experiment") if remembered.get("experiment") in names else ""
+            remembered = (
+                remembered
+                if (remembered.get("experiment"), remembered.get("reader")) == self.preset
+                else {"experiment": self.preset[0], "reader": self.preset[1]}
+            )
+        self._experiment = (
+            remembered.get("experiment") if remembered.get("experiment") in names else ""
+        )
         if not self._experiment:
             from chisurf.plugins.core.formats.classify import curve_reader
 
             found = curve_reader(self.path)
-            self._experiment = found[0] if found and found[0] in names else (names[0] if names else "")
+            self._experiment = (
+                found[0] if found and found[0] in names else (names[0] if names else "")
+            )
         readers = self.reader_names()
-        self._reader_name = remembered.get("reader") if remembered.get("reader") in readers else (readers[0] if readers else "")
-        self._build(remembered.get("values") if remembered.get("reader") == self._reader_name else None)
+        self._reader_name = (
+            remembered.get("reader")
+            if remembered.get("reader") in readers
+            else (readers[0] if readers else "")
+        )
+        self._build(
+            remembered.get("values") if remembered.get("reader") == self._reader_name else None
+        )
 
     @staticmethod
     def _suffix(path: str) -> str:
@@ -236,8 +263,11 @@ class DropSettings:
             return False
         attrs = setting_attrs(self.app.spec) if self.app is not None else []
         memory = load_memory()
-        memory[self._key()] = {"experiment": self._experiment, "reader": self._reader_name,
-                                           "values": snapshot(reader, attrs)}
+        memory[self._key()] = {
+            "experiment": self._experiment,
+            "reader": self._reader_name,
+            "values": snapshot(reader, attrs),
+        }
         try:
             save_memory(memory)
         except OSError:
@@ -266,12 +296,24 @@ class DropSettings:
         self._next()
 
     # -- drawing --------------------------------------------------------------------------
-    CHOOSER = {"sections": [
-        {"type": "choice", "attr": "experiment", "label": "Experiment", "options_source": "experiment_names",
-         "description": "What the file was measured as; it decides the models a fit can use."},
-        {"type": "choice", "attr": "reader_name", "label": "File type", "options_source": "reader_names",
-         "description": "How the file is read; its settings are below."},
-    ]}
+    CHOOSER = {
+        "sections": [
+            {
+                "type": "choice",
+                "attr": "experiment",
+                "label": "Experiment",
+                "options_source": "experiment_names",
+                "description": "What the file was measured as; it decides the models a fit can use.",
+            },
+            {
+                "type": "choice",
+                "attr": "reader_name",
+                "label": "File type",
+                "options_source": "reader_names",
+                "description": "How the file is read; its settings are below.",
+            },
+        ]
+    }
 
     def draw(self, box) -> None:
         """The window of the file in front (call last in the frame: it is drawn over the shell)."""
@@ -299,8 +341,12 @@ class DropSettings:
             im.text(self.status)
         im.separator()
         chosen = None
-        for key, label in (("load", "Load"), ("skip", "Skip"), ("skip_all", "Skip all"),
-                           ("channels", "Setup channels…")):
+        for key, label in (
+            ("load", "Load"),
+            ("skip", "Skip"),
+            ("skip_all", "Skip all"),
+            ("channels", "Setup channels…"),
+        ):
             if key == "channels" and not callable(self.map_channels):
                 continue
             if key != "load":

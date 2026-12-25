@@ -185,7 +185,9 @@ def test_store_ahead_results_preserves_current_channel_settings(monkeypatch):
 
     monkeypatch.setattr(backend_services, "store_results", store)
     settings = {"polarization_resolved": False, "tttr_reading": {"file_type": "PTU"}}
-    response = backend_services.store_results_handler(files=["m.ptu"], result={}, channel_settings=settings)
+    response = backend_services.store_results_handler(
+        files=["m.ptu"], result={}, channel_settings=settings
+    )
     assert response["ok"] is True
     assert seen == [settings]
 

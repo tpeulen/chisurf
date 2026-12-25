@@ -97,7 +97,10 @@ def test_loading_and_gating_show_the_written_bursts(root):
             setattr(app.model, key, value)
         app.model.refresh()
         inside = (
-            (e >= GATES["e_min"]) & (e <= GATES["e_max"]) & (s >= GATES["s_min"]) & (s <= GATES["s_max"])
+            (e >= GATES["e_min"])
+            & (e <= GATES["e_max"])
+            & (s >= GATES["s_min"])
+            & (s <= GATES["s_max"])
         )
         assert int(inside.sum()) == 120  # the high-FRET population: 2 of 5 of 300
         assert _shown(app.model) == _expected(e[inside], 120, e.size)

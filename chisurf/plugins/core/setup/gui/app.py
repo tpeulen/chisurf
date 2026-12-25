@@ -48,6 +48,8 @@ def _default_rail_width(width: float) -> float:
     needs ~140 px), plus the rows' icon slot."""
     left = SIDEBAR_WIDTH if width >= 1100 else (180.0 if width >= 900 else 152.0)
     return left + im.selectable_icon_width()
+
+
 HEADER_HEIGHT = 34.0
 STATUS_HEIGHT = 34.0
 READY = "Ready"
@@ -676,8 +678,11 @@ class UnifiedSettingsApp(ImApp):
         if opened and self.rail.folded:
             for panel in visible_panels(self.panels, ""):
                 if self.rail.item(
-                    panel.label, self.selected == panel.key, panel.key,
-                    entry_icon(panel, panel.plugin, panel.entry), height=26,
+                    panel.label,
+                    self.selected == panel.key,
+                    panel.key,
+                    entry_icon(panel, panel.plugin, panel.entry),
+                    height=26,
                 ):
                     self.choose(panel.key)
                 self.item_rects["dest_" + panel.key] = im.get_item_rect()

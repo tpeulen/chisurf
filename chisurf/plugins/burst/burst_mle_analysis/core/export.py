@@ -206,20 +206,31 @@ def write_mle_container(
     parent_of = parent or "bursts"
     names = [artifact_name(run, f"mle {colour_of(d)}") for d, t in tables.items() if t is not None]
     names += [artifact_name(run, "mle state lifetimes")]
-    names += [artifact_name(run, f"irf {colour_of(d)}") for d in (experiment or {}).get("detectors", {})]
+    names += [
+        artifact_name(run, f"irf {colour_of(d)}") for d in (experiment or {}).get("detectors", {})
+    ]
     _remove(source, names, out_dir)
     written = ""
-    rates = {d: float(v["rate_khz"]) for d, v in (background or {}).items()
-             if v.get("rate_khz") is not None and np.isfinite(float(v["rate_khz"]))}
+    rates = {
+        d: float(v["rate_khz"])
+        for d, v in (background or {}).items()
+        if v.get("rate_khz") is not None and np.isfinite(float(v["rate_khz"]))
+    }
     if rates and run:
         from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
         from chisurf.plugins.core.formats.fluorescence.run_background import write_run_background
 
         with open_measurement(source, out_dir, raw_data="sidecar") as m:
             write_run_background(
-                m, run, rates, {d: str(background[d].get("source") or "") for d in rates},
+                m,
+                run,
+                rates,
+                {d: str(background[d].get("source") or "") for d in rates},
                 seconds={d: float(background[d].get("seconds") or np.nan) for d in rates},
-                parameters={"by": "burst MLE", **({"settings": dict(parameters)} if parameters else {})},
+                parameters={
+                    "by": "burst MLE",
+                    **({"settings": dict(parameters)} if parameters else {}),
+                },
                 details=background,
             )
     for detector, table in tables.items():
@@ -292,8 +303,11 @@ def write_mle_container(
             # attaches it to the photon stream it calibrated, which is the
             # narrowest true statement available.
             derived_from=(),
-            units={"Channel": "dimensionless", "IRF": "counts",
-                   "Background": entry.get("background_units", "counts_per_second")},
+            units={
+                "Channel": "dimensionless",
+                "IRF": "counts",
+                "Background": entry.get("background_units", "counts_per_second"),
+            },
             out_dir=out_dir,
         )
     return written

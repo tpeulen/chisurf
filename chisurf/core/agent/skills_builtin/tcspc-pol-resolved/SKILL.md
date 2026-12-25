@@ -94,10 +94,16 @@ $$r(t) = \frac{I_{VV}(t) - G\, I_{VH}(t)}{(1 - 3L_2)\, I_{VV}(t) + (2 - 3L_1)\, 
 ```python
 import numpy as np
 from chisurf.plugins.vv_vh_g_factor.core.calculations import calculate_g_factor_core
-p = int(np.argmax(vv.y)); dt = vv.x[1] - vv.x[0]
-res = calculate_g_factor_core(parallel_data=list(vv.y), perpendicular_data=list(vh.y),
-                              region_bounds=[p + int(4 / dt), p + int(14 / dt)],
-                              use_bg=True, bg_region_bounds=[2, p - int(1.5 / dt)])
+
+p = int(np.argmax(vv.y))
+dt = vv.x[1] - vv.x[0]
+res = calculate_g_factor_core(
+    parallel_data=list(vv.y),
+    perpendicular_data=list(vh.y),
+    region_bounds=[p + int(4 / dt), p + int(14 / dt)],
+    use_bg=True,
+    bg_region_bounds=[2, p - int(1.5 / dt)],
+)
 g, g_sd = res["g_factor_corrected"], res["g_factor_stddev_corrected"]
 ```
    If the user already has a calibrated G, use theirs — ask with `ask_user`
@@ -135,8 +141,9 @@ g, g_sd = res["g_factor_corrected"], res["g_factor_stddev_corrected"]
    the same session:
 ```python
 from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import irf_from_reference
+
 ref = irf_from_reference(vv_rh, vh_rh, dt_ns, listed_tau_ns=4.0, dye="Rh110", g_factor=g)
-irf_vv, irf_vh = ref.halves          # each normalised to one; ref.text says how it was made
+irf_vv, irf_vh = ref.halves  # each normalised to one; ref.text says how it was made
 ```
    Measured: water-scatter IRF, χ²r 3–4; Rh110-deconvolved IRFs, χ²r 1.1–2.2
    (same decays, 10⁶–10⁷ photons).
@@ -144,10 +151,19 @@ irf_vv, irf_vh = ref.halves          # each normalised to one; ref.text says how
    per-channel background and IRF shift, and a magic-angle seed:
 ```python
 from chisurf.plugins.fluorescence_decay.lltf.core.polarized import fit_polarized, PolarizedData
-r = fit_polarized(PolarizedData(t_ns, vv, vh, {}), "irf_vv.dat", irf_vh="irf_vh.dat",
-                  config={"lifetime_fit_parameter": {"find_optimal": False, "number_of_lifetimes": 2},
-                          "polarization_parameter": {"number_of_rotations": 2}},
-                  g_factor=g, l1=l1, l2=l2)
+
+r = fit_polarized(
+    PolarizedData(t_ns, vv, vh, {}),
+    "irf_vv.dat",
+    irf_vh="irf_vh.dat",
+    config={
+        "lifetime_fit_parameter": {"find_optimal": False, "number_of_lifetimes": 2},
+        "polarization_parameter": {"number_of_rotations": 2},
+    },
+    g_factor=g,
+    l1=l1,
+    l2=l2,
+)
 r["lifetimes"], r["rotations"], r["r0"], r["reduced_chi_square"], r["model"]["vv"]
 ```
    IRFs are two-column files (t, counts), one per channel. Add lifetimes only

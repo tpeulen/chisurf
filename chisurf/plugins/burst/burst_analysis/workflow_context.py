@@ -59,7 +59,11 @@ class BurstWorkflowContext:
         its detectors."""
         from .samples import colour_groups
 
-        out: dict[str, Any] = {"buffer": [str(p) for p in self.sample_files("buffer")], "irf": {}, "reference": {}}
+        out: dict[str, Any] = {
+            "buffer": [str(p) for p in self.sample_files("buffer")],
+            "irf": {},
+            "reference": {},
+        }
         for group in colour_groups(self.channel_settings):
             for kind in ("irf", "reference"):
                 files = [str(p) for p in self.sample_files(f"{kind}:{group['colour']}")]
@@ -78,7 +82,9 @@ class BurstWorkflowContext:
         rows = set(self.rows().values())
         out: dict[str, str] = {}
         if "buffer" not in rows:
-            out["background"] = "estimated from the photons outside the bursts (no buffer measurement)"
+            out["background"] = (
+                "estimated from the photons outside the bursts (no buffer measurement)"
+            )
         for group in colour_groups(self.channel_settings):
             colour = group["colour"]
             if f"irf:{colour}" not in rows:
@@ -231,7 +237,9 @@ def searched_runs(result: Any, files) -> list[Path]:
     by_file = (result or {}).get("output_paths_by_file") or {} if isinstance(result, dict) else {}
     runs = []
     for path in [str(f) for f in files] or list(by_file):
-        folder = (by_file.get(path) or by_file.get(str(Path(path).resolve())) or {}).get("output_folder")
+        folder = (by_file.get(path) or by_file.get(str(Path(path).resolve())) or {}).get(
+            "output_folder"
+        )
         if folder and is_container_path(Path(folder)) and Path(folder).parent.exists():
             runs.append(Path(folder))
     return runs

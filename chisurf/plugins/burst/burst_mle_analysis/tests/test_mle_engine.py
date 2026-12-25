@@ -43,7 +43,9 @@ def test_the_burst_indices_are_the_photons_of_the_burst_table(session):
 
     table = session.df_bursts
     stem = Path(session.current_filename).stem
-    files = [Path(str(f).replace("\\", "/")).stem for f in np.asarray(table["First File"], dtype=object)]
+    files = [
+        Path(str(f).replace("\\", "/")).stem for f in np.asarray(table["First File"], dtype=object)
+    ]
     first = engine.numeric_column(table, "First Photon").astype(np.int64)
     last = engine.numeric_column(table, "Last Photon").astype(np.int64)
     expected = set()
@@ -85,7 +87,9 @@ def test_auto_extract_gives_a_consistent_decay_irf_and_fit(session):
     assert -0.05 < outcome.two_istar < 5.0
     curves = outcome.curves
     assert curves.data.shape == curves.model.shape == curves.residuals.shape
-    assert curves.model.sum() == pytest.approx(curves.data.sum(), rel=0.05)  # the model holds the photons
+    assert curves.model.sum() == pytest.approx(
+        curves.data.sum(), rel=0.05
+    )  # the model holds the photons
 
 
 def test_a_narrowed_window_fits_only_what_is_inside(session):

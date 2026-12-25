@@ -94,8 +94,10 @@ def test_a_header_tag_names_the_dye(tmp_path):
 
     path = tmp_path / "calibration_01.ptu"
     stream = tttrlib.TTTR(
-        np.arange(100, dtype=np.uint64), np.zeros(100, dtype=np.uint16),
-        np.zeros(100, dtype=np.int8), np.zeros(100, dtype=np.int8),
+        np.arange(100, dtype=np.uint64),
+        np.zeros(100, dtype=np.uint16),
+        np.zeros(100, dtype=np.int8),
+        np.zeros(100, dtype=np.int8),
     )
     stream.header.set_macro_time_resolution(demo.MACRO_S)
     stream.header.set_micro_time_resolution(demo.MICRO_S)
@@ -117,7 +119,10 @@ def test_d_is_the_database_entry_corrected_to_the_temperature():
     assert at_20 == pytest.approx(diffusion_at_temperature(d25, 20.0))
     assert at_20 < at_25  # colder: slower
     assert "Rhodamine 110" in source and "25 °C" in source
-    assert samples.dye_diffusion({"dye": samples.CUSTOM_DYE, "custom_D": 430.0}) == (430.0, "custom D")
+    assert samples.dye_diffusion({"dye": samples.CUSTOM_DYE, "custom_D": 430.0}) == (
+        430.0,
+        "custom D",
+    )
 
 
 # -- rows from the setup ----------------------------------------------------------------------------- #
@@ -125,9 +130,17 @@ def test_the_rows_follow_the_setup_and_a_vanished_colour_is_unassigned():
     assert samples.row_keys({}) == ["measurement", "buffer"]
     assert samples.row_keys(demo.SETUP) == ["measurement", "buffer", "irf:G", "reference:G"]
     assert samples.row_keys(demo.SETUP_PIE) == [
-        "measurement", "buffer", "irf:G", "irf:R", "reference:G", "reference:R",
+        "measurement",
+        "buffer",
+        "irf:G",
+        "irf:R",
+        "reference:G",
+        "reference:R",
     ]
-    assert [g["detectors"] for g in samples.colour_groups(demo.SETUP_PIE)] == [["G|G"], ["R|G", "R|R"]]
+    assert [g["detectors"] for g in samples.colour_groups(demo.SETUP_PIE)] == [
+        ["G|G"],
+        ["R|G", "R|R"],
+    ]
     assert samples.resolve_row("reference:R", demo.SETUP_PIE) == "reference:R"
     assert samples.resolve_row("reference:R", demo.SETUP) == "unassigned"
     assert samples.resolve_row("irf", {}) == "unassigned"
@@ -159,7 +172,7 @@ def test_the_buffer_rate_g_factor_and_volume_of_the_simulated_session(session_fi
     faster = samples.calibrate(
         rows, demo.SETUP, dyes={"G": {**custom["G"], "custom_D": 2 * truth["D_um2_s"]}}
     )["colours"]["G"]["volume"]
-    assert faster["veff_fl"] / volume["veff_fl"] == pytest.approx(2 ** 1.5, rel=1e-6)
+    assert faster["veff_fl"] / volume["veff_fl"] == pytest.approx(2**1.5, rel=1e-6)
     by_db = samples.calibrate(rows, demo.SETUP)["colours"]["G"]
     assert by_db["dye"]["dye"] == "Rhodamine 110" and by_db["dye"]["how"] == "file name"
     warmer = samples.calibrate(
@@ -188,6 +201,6 @@ def test_each_colour_of_a_pie_setup_gets_its_own_g_and_volume(session_files):
     assert redc["g_factor"]["R|R"]["from"] == "R|R"
     assert redc["g_factor"]["R|R"]["g"] == pytest.approx(red["g_factor"], rel=0.02)
     assert redc["volume"]["detector"] == "R|R"
-    truth_v = math.pi ** 1.5 * red["w0_um"] ** 2 * red["z0_um"]
+    truth_v = math.pi**1.5 * red["w0_um"] ** 2 * red["z0_um"]
     assert redc["volume"]["veff_fl"] == pytest.approx(truth_v, rel=0.2)
     assert redc["volume"]["w0_um"] == pytest.approx(red["w0_um"], rel=0.08)

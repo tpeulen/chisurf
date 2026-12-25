@@ -44,7 +44,6 @@ def test_the_experiment_type_and_model_are_registered():
     beside the two-colour ones.
     """
 
-
     config = packaged_experiment_config()
     assert "pda3c" not in config, "three-colour PDA must not be a separate experiment"
     assert "pda3c" not in config["experiment_types"]

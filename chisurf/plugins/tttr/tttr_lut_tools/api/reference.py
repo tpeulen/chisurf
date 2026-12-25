@@ -83,7 +83,7 @@ def reference_windows(
     peak = start + int(np.argmax(smooth[start:stop]))
     tail = (min(stop - 2, peak + int(round(tail_delay / code_width))), stop)
     first = start + 5  # the first codes of a TAC are often irregular
-    base = float(np.median(counts[first:min(first + 50, peak)])) if peak - first > 8 else 0.0
+    base = float(np.median(counts[first : min(first + 50, peak)])) if peak - first > 8 else 0.0
     above = np.flatnonzero(smooth[first:peak] > base + 0.05 * (smooth[peak] - base))
     onset = first + int(above[0]) if above.size else peak
     pre_stop = onset - int(round(pre_gap / code_width))
@@ -193,10 +193,12 @@ def build_reference_tables(
     if not channels:
         raise ValueError("No routing channel has counts.")
     n = len(next(iter(counts_by_channel.values())))
+
     def windows_at(delay: float) -> dict:
         return {
-            ch: reference_windows(counts_by_channel[ch], code_width, range_start, range_stop,
-                                  delay, pre_gap)
+            ch: reference_windows(
+                counts_by_channel[ch], code_width, range_start, range_stop, delay, pre_gap
+            )
             for ch in channels
         }
 
@@ -205,7 +207,9 @@ def build_reference_tables(
     def run(order: int, data: dict[int, np.ndarray], flat: dict | None, windows=windows):
         engine = cls(int(n), float(code_width), float(period))
         engine.set_range(int(range_start), int(range_stop))
-        engine.set_free_edges(int(round(free_start / code_width)), int(round(free_end / code_width)))
+        engine.set_free_edges(
+            int(round(free_start / code_width)), int(round(free_end / code_width))
+        )
         engine.set_gap_window(int(gap_window))
         engine.set_window(int(width_window))
         if fixed_lifetime:
@@ -213,9 +217,13 @@ def build_reference_tables(
         for ch in channels:
             (t0, t1), pre = windows[ch]
             p0, p1 = pre if pre else (-1, -1)
-            engine.add_decay(ch, np.asarray(data[ch], dtype=float), int(t0), int(t1), int(p0), int(p1))
+            engine.add_decay(
+                ch, np.asarray(data[ch], dtype=float), int(t0), int(t1), int(p0), int(p1)
+            )
             if flat and ch in flat:
-                engine.add_flat(ch, np.asarray(flat[ch], dtype=float), int(range_start), int(range_stop))
+                engine.add_flat(
+                    ch, np.asarray(flat[ch], dtype=float), int(range_start), int(range_stop)
+                )
         engine.set_inl_order(int(order))
         engine.compute()
         return engine
@@ -231,15 +239,21 @@ def build_reference_tables(
             later = windows_at(delay)
         except ValueError:  # the tail got too short
             continue
-        by_delay[delay] = float(run(inl_order, counts_by_channel, flat_by_channel, later).get_lifetime())
+        by_delay[delay] = float(
+            run(inl_order, counts_by_channel, flat_by_channel, later).get_lifetime()
+        )
     split_sd = None
     if split_repeats > 0:
         rng = np.random.default_rng(seed)
         taus = []
         for _ in range(int(split_repeats)):
-            half = {ch: rng.binomial(np.asarray(counts_by_channel[ch], dtype=np.int64), 0.5)
-                    for ch in channels}
-            other = {ch: np.asarray(counts_by_channel[ch], dtype=np.int64) - half[ch] for ch in channels}
+            half = {
+                ch: rng.binomial(np.asarray(counts_by_channel[ch], dtype=np.int64), 0.5)
+                for ch in channels
+            }
+            other = {
+                ch: np.asarray(counts_by_channel[ch], dtype=np.int64) - half[ch] for ch in channels
+            }
             for part in (half, other):
                 taus.append(run(inl_order, part, flat_by_channel).get_lifetime())
         # a half has twice the variance of the whole
@@ -253,8 +267,13 @@ def build_reference_tables(
         # period, which is what every decay model with a repetition period assumes
         smooth = int(lut_window) if two_stage else 0
         ntac = np.asarray(main.get_time_lut(ch, int(ntac_required), smooth), dtype=float)
-        lintable = (np.asarray(main.get_linearization(ch, int(ntac_required), smooth, int(lin_window)), dtype=float)
-                    if two_stage else np.ones(int(ntac_required)))
+        lintable = (
+            np.asarray(
+                main.get_linearization(ch, int(ntac_required), smooth, int(lin_window)), dtype=float
+            )
+            if two_stage
+            else np.ones(int(ntac_required))
+        )
         covered = np.asarray(main.get_covered(ch), dtype=bool)
         counts = np.asarray(counts_by_channel[ch], dtype=float)
         tail, pre = windows[ch]
@@ -291,11 +310,27 @@ def build_reference_tables(
     return tables
 
 
-def build_reference_table(counts: np.ndarray, code_width: float, period: float, range_start: int,
-                          range_stop: int, ntac_required: int, noffset: int = 0, **kwargs) -> dict:
+def build_reference_table(
+    counts: np.ndarray,
+    code_width: float,
+    period: float,
+    range_start: int,
+    range_stop: int,
+    ntac_required: int,
+    noffset: int = 0,
+    **kwargs,
+) -> dict:
     """:func:`build_reference_tables` for one channel (channel 0)."""
-    return build_reference_tables({0: np.asarray(counts)}, code_width, period, range_start,
-                                  range_stop, ntac_required, noffset, **kwargs)[0]
+    return build_reference_tables(
+        {0: np.asarray(counts)},
+        code_width,
+        period,
+        range_start,
+        range_stop,
+        ntac_required,
+        noffset,
+        **kwargs,
+    )[0]
 
 
 def default_usable_range(counts: np.ndarray) -> tuple[int, int]:
@@ -343,5 +378,13 @@ def reference_tables_from_files(
         lo, hi = default_usable_range(sum(counts.values()))
         range_start = lo if range_start is None else range_start
         range_stop = hi if range_stop is None else range_stop
-    return build_reference_tables(counts, code_width, period, int(range_start), int(range_stop),
-                                  int(ntac_required or n_bins), int(noffset), **kwargs)
+    return build_reference_tables(
+        counts,
+        code_width,
+        period,
+        int(range_start),
+        int(range_stop),
+        int(ntac_required or n_bins),
+        int(noffset),
+        **kwargs,
+    )

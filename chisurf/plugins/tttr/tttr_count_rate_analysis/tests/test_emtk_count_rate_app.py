@@ -51,8 +51,12 @@ def _file_row():
     data = tttrlib.TTTR(str(PTU))
     photons = len(data)
     time_s = float(data.macro_times[-1]) * data.header.macro_time_resolution
-    return {"channel": "all", "photons": photons, "time_s": time_s,
-            "mean_khz": photons / time_s / 1e3}
+    return {
+        "channel": "all",
+        "photons": photons,
+        "time_s": time_s,
+        "mean_khz": photons / time_s / 1e3,
+    }
 
 
 # 1. the Calculate path gives the file's photon count, duration and rate

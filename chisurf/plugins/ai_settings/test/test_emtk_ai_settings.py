@@ -191,7 +191,9 @@ def test_provider_options_and_defaults_come_from_the_settings_module():
     from chisurf.core.settings.ai_settings import DEFAULT_PROVIDER_SETTINGS, PROVIDERS
 
     app = make_app(provider=None)
-    assert app.model.available_providers() == [(key, label) for label, (key, *_r) in PROVIDERS.items()]
+    assert app.model.available_providers() == [
+        (key, label) for label, (key, *_r) in PROVIDERS.items()
+    ]
     assert next(iter(PROVIDERS)).startswith("On this computer")
     assert app.model.provider == "local"
     local = DEFAULT_PROVIDER_SETTINGS["local"]
@@ -677,7 +679,9 @@ def test_the_sections_have_the_fold_state_of_the_model_view_spec(env):
         ("Generation Settings", True),
         ("Agent Behavior", False),
     ]
-    ref = [s for s in walk(json.loads(MODEL_SPEC_FILE.read_text())["sections"]) if s.get("collapsible")]
+    ref = [
+        s for s in walk(json.loads(MODEL_SPEC_FILE.read_text())["sections"]) if s.get("collapsible")
+    ]
     assert [(p["title"], p["collapsed"]) for p in ref] == [
         (p["title"], p["collapsed"]) for p in panels
     ]

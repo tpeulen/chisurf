@@ -76,9 +76,14 @@ class SessionNamesMixin:
     @property
     def operator_missing(self) -> bool:
         """A mode that requires an operator (Standard) and none chosen: nothing is measured."""
-        real = getattr(self, "source_kind", "") == "device" or getattr(self, "references_for_simulator", False)
-        return bool(getattr(self.ui, "requires_operator", False)) and real and not str(
-            getattr(self, "operator_name", "") or "").strip()
+        real = getattr(self, "source_kind", "") == "device" or getattr(
+            self, "references_for_simulator", False
+        )
+        return (
+            bool(getattr(self.ui, "requires_operator", False))
+            and real
+            and not str(getattr(self, "operator_name", "") or "").strip()
+        )
 
     def operator_block_text(self) -> str:
         return tr("Choose the operator first (Session: Operator).")

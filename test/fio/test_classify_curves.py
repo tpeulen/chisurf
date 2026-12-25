@@ -24,14 +24,22 @@ def test_a_stacked_vv_vh_decay_with_its_footer_is_a_tcspc_curve_read_as_it_says(
     )
     assert classify(path) == "curve"
     assert curve_reader(path) == (
-        "TCSPC", "TXT/CSV", {"skiprows": 0, "x_on": False, "is_vv_vh": True, "dt": 0.008}
+        "TCSPC",
+        "TXT/CSV",
+        {"skiprows": 0, "x_on": False, "is_vv_vh": True, "dt": 0.008},
     )
 
 
 def test_a_two_column_decay_with_a_header_line_is_tcspc(tmp_path):
     path = tmp_path / "irf.dat"
-    path.write_text("time\tcounts\n" + "\n".join(f"{i * 0.05}\t{max(0, 50 - i)}" for i in range(64)))
-    assert curve_reader(path) == ("TCSPC", "TXT/CSV", {"skiprows": 1, "x_on": True, "is_vv_vh": False})
+    path.write_text(
+        "time\tcounts\n" + "\n".join(f"{i * 0.05}\t{max(0, 50 - i)}" for i in range(64))
+    )
+    assert curve_reader(path) == (
+        "TCSPC",
+        "TXT/CSV",
+        {"skiprows": 1, "x_on": True, "is_vv_vh": False},
+    )
 
 
 def test_lag_times_spread_over_decades_are_a_correlation(tmp_path):

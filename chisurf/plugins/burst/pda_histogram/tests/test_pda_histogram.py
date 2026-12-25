@@ -1,4 +1,5 @@
 """The PDA histogram tool: Burst IDs and photons in, S1S2 histograms of the PDA experiment out."""
+
 from __future__ import annotations
 
 import time
@@ -41,10 +42,12 @@ def test_burst_ids_wait_for_the_user_then_become_pda_datasets(monkeypatch):
         return [Curve()]
 
     app.model.get_data = get_data
-    monkeypatch.setattr("chisurf.core.plugin.workspace_input.register_result",
-                        lambda ds, **kw: registered.append((ds, kw)))
+    monkeypatch.setattr(
+        "chisurf.core.plugin.workspace_input.register_result",
+        lambda ds, **kw: registered.append((ds, kw)),
+    )
     app.take_files(["m.pto/stream"], {"m.pto/stream": [(0, 10), (20, 30)]}, "Burst IDs ab")
-    assert reads == [] and registered == []          # nothing runs before the user's Load
+    assert reads == [] and registered == []  # nothing runs before the user's Load
     assert app.model.filename == "m.pto/stream"
     app.compute(app.model.filename)
     _wait(app)
@@ -69,16 +72,20 @@ def test_burst_ids_of_a_real_container_give_s1s2_histograms(tmp_path, monkeypatc
 
     address, _setup = demo_run(tmp_path)
     table = bw._run_columns(address)
-    pairs = [(int(a), int(b)) for a, b in zip(table["First Photon"][:200], table["Last Photon"][:200])]
+    pairs = [
+        (int(a), int(b)) for a, b in zip(table["First Photon"][:200], table["Last Photon"][:200])
+    ]
     container, _ = split_address(address)
     registered = []
-    monkeypatch.setattr("chisurf.core.plugin.workspace_input.register_result",
-                        lambda ds, **kw: registered.append(ds))
+    monkeypatch.setattr(
+        "chisurf.core.plugin.workspace_input.register_result",
+        lambda ds, **kw: registered.append(ds),
+    )
     app = pda_app.create_app()
     app.take_files([str(container)], {str(container): pairs}, "demo")
     app.compute(app.model.filename)
     _wait(app)
-    assert len(registered) == 3                      # the reader's three default time windows
+    assert len(registered) == 3  # the reader's three default time windows
     for curve in registered:
         s1s2 = np.asarray(curve.pda["s1s2"])
         assert s1s2.ndim == 2 and s1s2.sum() > 0
@@ -110,8 +117,11 @@ def test_the_tool_has_no_input_list_and_compute_is_the_first_action(tmp_path):
     app = _handed_burst_ids(tmp_path)
     Driver(app, (480, 1000)).draw(3)
     assert app.enabled("compute_histograms")
-    assert app.item_rects["bursts"][1] < app.item_rects["compute_histograms"][1] \
+    assert (
+        app.item_rects["bursts"][1]
+        < app.item_rects["compute_histograms"][1]
         < app.item_rects["n_colors"][1]
+    )
     try:
         set_advanced_mode(True)
         Driver(app, (480, 1400)).draw(3)
@@ -124,8 +134,10 @@ def test_pressing_compute_adds_the_histograms(tmp_path, monkeypatch):
     from chisurf.plugins.emtk_test_input import Driver
 
     registered = []
-    monkeypatch.setattr("chisurf.core.plugin.workspace_input.register_result",
-                        lambda ds, **kw: registered.append(ds))
+    monkeypatch.setattr(
+        "chisurf.core.plugin.workspace_input.register_result",
+        lambda ds, **kw: registered.append(ds),
+    )
     app = _handed_burst_ids(tmp_path)
     drv = Driver(app, (480, 1000))
     drv.draw(3)
@@ -162,7 +174,7 @@ def test_a_pressed_button_moves_an_awaiting_tour_on():
     app = pda_app.create_app()
     drv = Driver(app, (480, 1000))
     drv.draw(3)
-    app.tour.start(6)                      # "Time windows": waits for +
+    app.tour.start(6)  # "Time windows": waits for +
     drv.draw(2)
     assert app.tour.awaiting
     drv.click(app.item_rects["add_tw"])
@@ -173,8 +185,10 @@ def test_a_pressed_button_moves_an_awaiting_tour_on():
 def _counts(app, monkeypatch):
     """Compute with the queued input; the total S1S2 counts per time window."""
     registered = []
-    monkeypatch.setattr("chisurf.core.plugin.workspace_input.register_result",
-                        lambda ds, **kw: registered.append(ds))
+    monkeypatch.setattr(
+        "chisurf.core.plugin.workspace_input.register_result",
+        lambda ds, **kw: registered.append(ds),
+    )
     app.compute(app.model.filename)
     _wait(app)
     assert not app._busy
@@ -191,14 +205,25 @@ def _export_burst_ids(container, run, n):
 
     slices = burst_run_slices(container, run)
     stream, pairs = next(iter(slices.items()))
-    doc = {"format": "ndx.burst_selection", "schema_version": 1, "source": f"{container}/{run}",
-           "gates": [{"kind": "Interval", "column": "S", "lower": 0.3, "upper": 0.75}],
-           "mask": [True] * n, "burst_slices": {stream: [list(p) for p in pairs[:n]]}}
+    doc = {
+        "format": "ndx.burst_selection",
+        "schema_version": 1,
+        "source": f"{container}/{run}",
+        "gates": [{"kind": "Interval", "column": "S", "lower": 0.3, "upper": 0.75}],
+        "mask": [True] * n,
+        "burst_slices": {stream: [list(p) for p in pairs[:n]]},
+    }
     data = json.dumps(doc, sort_keys=True).encode()
     name = f"ndx_selection/{hashlib.sha256(data).hexdigest()}"
     with Measurement.open(container, writable=True) as m:
-        m.put_blob(name, data, artifact_kind="selection_mask", data_format="json",
-                   operation_type="analysis", mime_type="application/json")
+        m.put_blob(
+            name,
+            data,
+            artifact_kind="selection_mask",
+            data_format="json",
+            operation_type="analysis",
+            mime_type="application/json",
+        )
     return f"{container}/{name}"
 
 
@@ -280,7 +305,7 @@ def test_photons_of_several_measurements_read_each_ones_newest_bursts(tmp_path, 
     pda_app.receive_photons(app, {"files": [stream_a, stream_b]})
     first = app.choices[0]
     assert first["kind"] == "together" and app.choice == 1
-    assert first["addresses"] == [ids_a, f"{b}/{run_b}"]       # newest of each: IDs of a, run of b
+    assert first["addresses"] == [ids_a, f"{b}/{run_b}"]  # newest of each: IDs of a, run of b
     assert set(app.burst_slices) == {stream_a, stream_b}
     both = sum(_counts(app, monkeypatch))
     app.choice = app.choices.index(next(c for c in app.choices if c.get("address") == ids_a)) + 1
@@ -308,14 +333,25 @@ def test_burst_ids_naming_the_raw_file_are_matched_to_the_stream_by_file_name(tm
 
     container, run, stream = _measurement(tmp_path)
     member = stream.rsplit("/", 1)[-1]
-    doc = {"format": "ndx.burst_selection", "schema_version": 1, "source": f"{container}/{run}",
-           "gates": [], "mask": [True, True],
-           "burst_slices": {f"/elsewhere/raw/{member}": [[10, 50], [90, 140]]}}
+    doc = {
+        "format": "ndx.burst_selection",
+        "schema_version": 1,
+        "source": f"{container}/{run}",
+        "gates": [],
+        "mask": [True, True],
+        "burst_slices": {f"/elsewhere/raw/{member}": [[10, 50], [90, 140]]},
+    }
     data = json.dumps(doc, sort_keys=True).encode()
     name = f"ndx_selection/{hashlib.sha256(data).hexdigest()}"
     with Measurement.open(container, writable=True) as m:
-        m.put_blob(name, data, artifact_kind="selection_mask", data_format="json",
-                   operation_type="analysis", mime_type="application/json")
+        m.put_blob(
+            name,
+            data,
+            artifact_kind="selection_mask",
+            data_format="json",
+            operation_type="analysis",
+            mime_type="application/json",
+        )
     given = selection_payload([f"{container}/{name}"])
     assert given["burst_slices"] == {stream: [(10, 50), (90, 140)]}
 

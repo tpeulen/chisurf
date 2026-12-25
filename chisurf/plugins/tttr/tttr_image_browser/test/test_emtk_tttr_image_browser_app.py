@@ -302,9 +302,7 @@ def test_the_docx_report_lists_rating_annotation_and_mosaic_per_file(photon_fold
         "Rating: 2",
         "Annotation: good cell",
     ]
-    assert [k for k, _ in items].count(
-        "image"
-    ) == 1  # the empty file has no picture
+    assert [k for k, _ in items].count("image") == 1  # the empty file has no picture
     from PIL import Image
 
     picture = np.asarray(Image.open(io.BytesIO(media["word/media/image1.png"])))

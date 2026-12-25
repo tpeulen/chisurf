@@ -34,16 +34,61 @@ DEFAULT_LIMIT = 100
 DEFAULT_CONTEXT = 0
 #: Skip these directory names when walking (VCS, caches, build output).
 _SKIP_DIRS = {
-    ".git", ".hg", ".svn", "__pycache__", "node_modules", ".pixi", ".mypy_cache",
-    ".pytest_cache", ".ruff_cache", "build", "dist", ".venv", "venv", ".tox",
-    ".idea", ".vscode",
+    ".git",
+    ".hg",
+    ".svn",
+    "__pycache__",
+    "node_modules",
+    ".pixi",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    "build",
+    "dist",
+    ".venv",
+    "venv",
+    ".tox",
+    ".idea",
+    ".vscode",
 }
 #: Binary-ish suffixes never content-searched.
 _SKIP_SUFFIXES = {
-    ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".svg", ".pdf", ".zip",
-    ".gz", ".tar", ".bz2", ".xz", ".7z", ".whl", ".so", ".dylib", ".dll",
-    ".pyc", ".pyo", ".o", ".a", ".exe", ".bin", ".dat", ".ptu", ".ht3",
-    ".pt3", ".spc", ".sm", ".h5", ".hdf5", ".npy", ".npz", ".pto", ".bur",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".bmp",
+    ".ico",
+    ".svg",
+    ".pdf",
+    ".zip",
+    ".gz",
+    ".tar",
+    ".bz2",
+    ".xz",
+    ".7z",
+    ".whl",
+    ".so",
+    ".dylib",
+    ".dll",
+    ".pyc",
+    ".pyo",
+    ".o",
+    ".a",
+    ".exe",
+    ".bin",
+    ".dat",
+    ".ptu",
+    ".ht3",
+    ".pt3",
+    ".spc",
+    ".sm",
+    ".h5",
+    ".hdf5",
+    ".npy",
+    ".npz",
+    ".pto",
+    ".bur",
 }
 #: Files are only content-read up to this size.
 _MAX_FILE_BYTES = 2 * 1024 * 1024
@@ -90,12 +135,30 @@ def _is_skipped_dir(path: pathlib.Path) -> bool:
         "type": "object",
         "properties": {
             "pattern": {"type": "string", "description": "Regex pattern to search for."},
-            "directory": {"type": "string", "description": "Directory to search. Default: working directory."},
-            "glob": {"type": "string", "description": "Only search files whose name matches this glob, e.g. '*.py' or '*.md'."},
-            "ignore_case": {"type": "boolean", "description": "Case-insensitive search. Default false."},
-            "context_lines": {"type": "integer", "description": "Lines of context before/after each match. Default 0."},
-            "limit": {"type": "integer", "description": "Maximum number of matches to return. Default 100."},
-            "recursive": {"type": "boolean", "description": "Descend into sub-directories. Default true."},
+            "directory": {
+                "type": "string",
+                "description": "Directory to search. Default: working directory.",
+            },
+            "glob": {
+                "type": "string",
+                "description": "Only search files whose name matches this glob, e.g. '*.py' or '*.md'.",
+            },
+            "ignore_case": {
+                "type": "boolean",
+                "description": "Case-insensitive search. Default false.",
+            },
+            "context_lines": {
+                "type": "integer",
+                "description": "Lines of context before/after each match. Default 0.",
+            },
+            "limit": {
+                "type": "integer",
+                "description": "Maximum number of matches to return. Default 100.",
+            },
+            "recursive": {
+                "type": "boolean",
+                "description": "Descend into sub-directories. Default true.",
+            },
         },
         "required": ["pattern"],
     },
@@ -114,7 +177,9 @@ def grep_files(
     """Search file contents under *directory* for *pattern*."""
     root = context.resolve_path(directory) if directory else pathlib.Path(context.working_directory)
     if not root.exists():
-        raise ToolError(f"directory does not exist: {root}. The {context.describe_working_directory()}")
+        raise ToolError(
+            f"directory does not exist: {root}. The {context.describe_working_directory()}"
+        )
     if not root.is_dir():
         # searching a single file is legitimate
         if root.is_file():
@@ -172,7 +237,14 @@ def grep_files(
     }
 
 
-def _grep_one(context: AgentContext, path: pathlib.Path, pattern: str, ignore_case: bool, ctx_lines: int, limit: int) -> dict[str, Any]:
+def _grep_one(
+    context: AgentContext,
+    path: pathlib.Path,
+    pattern: str,
+    ignore_case: bool,
+    ctx_lines: int,
+    limit: int,
+) -> dict[str, Any]:
     try:
         regex = re.compile(pattern, re.IGNORECASE if ignore_case else 0)
     except re.error as error:
@@ -186,13 +258,26 @@ def _grep_one(context: AgentContext, path: pathlib.Path, pattern: str, ignore_ca
             if len(matches) >= int(limit):
                 break
     return {
-        "ok": True, "pattern": pattern, "directory": str(path),
-        "n_files_searched": 1, "n_matches": len(matches),
-        "truncated": len(matches) >= int(limit), "matches": matches,
+        "ok": True,
+        "pattern": pattern,
+        "directory": str(path),
+        "n_files_searched": 1,
+        "n_matches": len(matches),
+        "truncated": len(matches) >= int(limit),
+        "matches": matches,
     }
 
 
-def _grep_rg(context: AgentContext, root: pathlib.Path, regex: re.Pattern[str], pattern: str, glob: str | None, ignore_case: bool, ctx_lines: int, limit: int) -> dict[str, Any]:
+def _grep_rg(
+    context: AgentContext,
+    root: pathlib.Path,
+    regex: re.Pattern[str],
+    pattern: str,
+    glob: str | None,
+    ignore_case: bool,
+    ctx_lines: int,
+    limit: int,
+) -> dict[str, Any]:
     rg = _rg_available()
     assert rg is not None
     cmd = [rg, "--no-heading", "--line-number", f"--max-count={int(limit)}"]
@@ -252,8 +337,14 @@ def _grep_rg(context: AgentContext, root: pathlib.Path, regex: re.Pattern[str], 
     parameters={
         "type": "object",
         "properties": {
-            "pattern": {"type": "string", "description": "Glob pattern, e.g. '*.cor' or '**/*pwr*.cor'."},
-            "directory": {"type": "string", "description": "Directory to search. Default: working directory."},
+            "pattern": {
+                "type": "string",
+                "description": "Glob pattern, e.g. '*.cor' or '**/*pwr*.cor'.",
+            },
+            "directory": {
+                "type": "string",
+                "description": "Directory to search. Default: working directory.",
+            },
             "limit": {"type": "integer", "description": "Maximum number of results. Default 200."},
         },
         "required": ["pattern"],
@@ -269,7 +360,9 @@ def glob_files(
     """Return files under *directory* matching the glob *pattern*."""
     root = context.resolve_path(directory) if directory else pathlib.Path(context.working_directory)
     if not root.exists():
-        raise ToolError(f"directory does not exist: {root}. The {context.describe_working_directory()}")
+        raise ToolError(
+            f"directory does not exist: {root}. The {context.describe_working_directory()}"
+        )
     if not root.is_dir():
         raise ToolError(f"not a directory: {root}")
     recursive = "**" in pattern
@@ -277,7 +370,13 @@ def glob_files(
     out = []
     for path in files:
         try:
-            out.append({"path": str(path), "name": path.name, "size_kb": round(path.stat().st_size / 1024.0, 1)})
+            out.append(
+                {
+                    "path": str(path),
+                    "name": path.name,
+                    "size_kb": round(path.stat().st_size / 1024.0, 1),
+                }
+            )
         except OSError:
             continue
         if len(out) >= int(limit):

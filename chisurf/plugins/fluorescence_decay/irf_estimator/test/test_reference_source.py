@@ -23,7 +23,11 @@ def _reference(seed: int = 2):
     r = 0.38 * np.exp(-t / 0.2)
     out, rng = [], np.random.default_rng(seed)
     for pol in (1 + 2 * r, 1 - r):
-        d = np.real(np.fft.ifft(np.fft.fft(irf) * np.fft.fft(pol * np.exp(-t / 4.0)))).reshape(N, OS).sum(1)
+        d = (
+            np.real(np.fft.ifft(np.fft.fft(irf) * np.fft.fft(pol * np.exp(-t / 4.0))))
+            .reshape(N, OS)
+            .sum(1)
+        )
         out.append(rng.poisson(d / d.sum() * 5e5 + 200.0).astype(float))
     return out
 
@@ -36,9 +40,20 @@ def test_a_reference_dye_handed_over_is_extracted_and_shown():
     try:
         receive_irf_source(
             app,
-            {"irf_source": {"kind": "reference", "vv": vv, "vh": vh, "dt_ns": DT, "window": None,
-                            "name": "Rh110.ptu", "dye": "Rh110", "listed_tau_ns": 4.0,
-                            "detector": "G|G", "origin": "Burst MLE"}},
+            {
+                "irf_source": {
+                    "kind": "reference",
+                    "vv": vv,
+                    "vh": vh,
+                    "dt_ns": DT,
+                    "window": None,
+                    "name": "Rh110.ptu",
+                    "dye": "Rh110",
+                    "listed_tau_ns": 4.0,
+                    "detector": "G|G",
+                    "origin": "Burst MLE",
+                }
+            },
         )
         assert app.future is not None and app.model.source == "reference" and app.model.vv_vh
         end = time.monotonic() + 60

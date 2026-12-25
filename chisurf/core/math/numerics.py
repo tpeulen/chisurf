@@ -964,7 +964,6 @@ def root_scalar(f, args=(), method=None, bracket=None, xtol=None, rtol=None, max
     )
 
 
-
 def minimize_scalar(fun, bracket=None, bounds=None, args=(), method=None, tol=None, options=None):
     """Minimise a scalar function of one variable inside ``bounds``, as
     ``scipy.optimize.minimize_scalar(method="bounded")``.

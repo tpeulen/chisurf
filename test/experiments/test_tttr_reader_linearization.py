@@ -17,7 +17,12 @@ FILE = "test/data/tttr/BH/132/BH_SPC132.spc"
 VV, VH = [0, 8], [1, 9]
 N = 4096
 CODES = np.arange(N)
-TABLES = {0: 1 + 0.1 * np.sin(CODES / 50.0), 8: np.full(N, 0.9), 1: np.full(N, 1.2), 9: 1 + 0.05 * np.cos(CODES / 30.0)}
+TABLES = {
+    0: 1 + 0.1 * np.sin(CODES / 50.0),
+    8: np.full(N, 0.9),
+    1: np.full(N, 1.2),
+    9: 1 + 0.05 * np.cos(CODES / 30.0),
+}
 
 
 def _counts(ch):
@@ -26,9 +31,16 @@ def _counts(ch):
 
 def _reader(apply_lut=True, **kwargs):
     identity = {ch: np.arange(1, N + 1, dtype=float) for ch in TABLES}
-    return TCSPCTTTRReader(experiment=Experiment(name="tcspc"), record_provenance=False, reading_routine="SPC-130",
-                           channel_numbers=VV, channel_luts=identity, apply_lut=apply_lut,
-                           channel_dnl={ch: t.tolist() for ch, t in TABLES.items()}, **kwargs)
+    return TCSPCTTTRReader(
+        experiment=Experiment(name="tcspc"),
+        record_provenance=False,
+        reading_routine="SPC-130",
+        channel_numbers=VV,
+        channel_luts=identity,
+        apply_lut=apply_lut,
+        channel_dnl={ch: t.tolist() for ch, t in TABLES.items()},
+        **kwargs,
+    )
 
 
 def _mix(chs, weights=None):
@@ -73,8 +85,12 @@ def test_a_fit_multiplies_its_model_by_the_readers_table_and_keeps_a_hand_loaded
     table = 1 + 0.2 * np.sin(np.arange(512) / 15.0)
 
     def model(meta):
-        fit = Fit(model_class=for_family("tcspc_lifetime"),
-                  data=chisurf.core.data.DataCurve(x=t, y=y, ey=np.sqrt(y), meta_data=meta), xmin=0, xmax=511)
+        fit = Fit(
+            model_class=for_family("tcspc_lifetime"),
+            data=chisurf.core.data.DataCurve(x=t, y=y, ey=np.sqrt(y), meta_data=meta),
+            xmin=0,
+            xmax=511,
+        )
         m = fit.model
         m.set_dataset("response", chisurf.core.curve.Curve(x=t, y=irf))
         m.set_scalar("period", 25.0)

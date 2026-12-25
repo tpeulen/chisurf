@@ -11,12 +11,15 @@ def _dataset_label(address: str) -> str:
     if not address:
         return ""
     parts = Path(address).parts
-    containers = [i for i, part in enumerate(parts)
-                  if part.lower().endswith(".pto") and not part.lower().endswith(".cs.pto")]
+    containers = [
+        i
+        for i, part in enumerate(parts)
+        if part.lower().endswith(".pto") and not part.lower().endswith(".cs.pto")
+    ]
     if containers:
         index = containers[-1]
         sample = Path(parts[index]).stem
-        member = "/".join(parts[index + 1:])
+        member = "/".join(parts[index + 1 :])
         return f"{sample}: {member}" if member else sample
     return Path(address).name or address
 
@@ -361,7 +364,9 @@ def open_burst_selection(app, target: str, selections, slices, artifact=None):
         opened = str(Path(opened) / str(provenance["run"]))
     opened_container = str(Path(container_of(opened)).resolve()) if opened else ""
     source_runs = getattr(source, "source_runs", {}) or {}
-    runs = [source_runs.get(c) or (opened if opened_container == c else c) for c in sorted(containers)]
+    runs = [
+        source_runs.get(c) or (opened if opened_container == c else c) for c in sorted(containers)
+    ]
     if target == "pch" and len(runs) != 1:
         raise ValueError("PCH currently accepts a selection from one burst run at a time")
 
@@ -369,12 +374,16 @@ def open_burst_selection(app, target: str, selections, slices, artifact=None):
     if artifact and callable(register):
         for entry in artifact.get("artifacts", [artifact]):
             container = str(Path(entry["container"]).resolve())
-            run = source_runs.get(container) or (opened if opened_container == container else container)
+            run = source_runs.get(container) or (
+                opened if opened_container == container else container
+            )
             register(entry, run, label=_selection_label(selections))
 
     ranges = {}
     for path, pairs in slices.items():
-        ranges.setdefault(str(Path(container_of(str(path))).resolve()), []).extend([list(pair) for pair in pairs])
+        ranges.setdefault(str(Path(container_of(str(path))).resolve()), []).extend(
+            [list(pair) for pair in pairs]
+        )
     label = _selection_label(selections) or "gated"
     container = sorted(containers)[0]
     run = runs[0] if runs else container
@@ -384,11 +393,15 @@ def open_burst_selection(app, target: str, selections, slices, artifact=None):
     if target == "pda":
         # The PDA histogram tool takes the exported Burst IDs themselves.
         if not artifact:
-            raise ValueError("The burst IDs could not be saved in the measurement, so PDA cannot take them")
+            raise ValueError(
+                "The burst IDs could not be saved in the measurement, so PDA cannot take them"
+            )
         ids = [str(Path(e["container"]) / e["name"]) for e in artifact.get("artifacts", [artifact])]
         handoff.hand_off(plugin, kind, {"ids": ids}, new=True)
         n = sum(len(r) for r in ranges.values())
-        return f"Exported {n} burst IDs to Burst IDs and opened PDA histograms to set up the analysis."
+        return (
+            f"Exported {n} burst IDs to Burst IDs and opened PDA histograms to set up the analysis."
+        )
     payload = {"ranges": ranges, "selection": label, "selection_artifact": artifact}
     payload[
         {
@@ -401,7 +414,9 @@ def open_burst_selection(app, target: str, selections, slices, artifact=None):
     ] = runs
     handoff.hand_off(plugin, kind, payload, new=True)
     n = sum(len(r) for r in ranges.values())
-    return f"Exported {n} burst IDs to Burst IDs and opened {target.upper()} to set up the analysis."
+    return (
+        f"Exported {n} burst IDs to Burst IDs and opened {target.upper()} to set up the analysis."
+    )
 
 
 def open_send_result(app, target: str, reply: dict):
@@ -426,7 +441,9 @@ def open_send_result(app, target: str, reply: dict):
     if not all(Path(c).suffix.lower() == ".pto" for c in containers):
         return None
     opened = str(getattr(app.model, "path", "") or "")
-    bursts = [opened if opened and str(container_of(opened)) == c else c for c in sorted(containers)]
+    bursts = [
+        opened if opened and str(container_of(opened)) == c else c for c in sorted(containers)
+    ]
     ranges: dict = {}
     for path, pairs in slices.items():
         ranges.setdefault(str(container_of(str(path))), []).extend(pairs)
@@ -496,8 +513,13 @@ def make_app(session_autosave: bool = True, chisurf_rpc=None):
     )
     for name in ("plot_header", "plot_toolbar_full"):
         field = app.specs[name]["sections"][0]["sections"][0]
-        field.update(attr="dataset_identifier", label="Dataset", read_only=True, elide="end",
-                     description=_DatasetTooltip(app))
+        field.update(
+            attr="dataset_identifier",
+            label="Dataset",
+            read_only=True,
+            elide="end",
+            description=_DatasetTooltip(app),
+        )
     if chisurf_rpc is None:
         from chisurf.plugins.ndxplorer.rpc_bridge import make_inprocess_chisurf_client
 

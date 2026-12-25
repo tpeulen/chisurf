@@ -181,7 +181,9 @@ def fit_states(
     # is chosen by log-likelihood, first restart winning a tie, so the answer does not depend on
     # which finished first.
     fits: list[H2mmModel | None] = [None] * restarts
-    with ThreadPoolExecutor(max_workers=min(restarts, 4), thread_name_prefix="h2mm-restart") as pool:
+    with ThreadPoolExecutor(
+        max_workers=min(restarts, 4), thread_name_prefix="h2mm-restart"
+    ) as pool:
         futures = {pool.submit(run, init): r for r, init in enumerate(inits)}
         done = 0
         try:

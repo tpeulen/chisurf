@@ -540,8 +540,13 @@ def test_rows_keep_each_kind_and_python_scalars_both_ways():
     assert store["ok"].numpy().dtype == bool and not store["ok"].valid(2)
     assert store["k"].numpy().dtype == np.int64 and store["k"].valid(2)
     assert not store["late"].valid(0) and store["late"].valid(1)
-    back = rows_from_table({"n": np.array([1, 2]), "f": np.array([0.5, np.nan]),
-                            "o": np.array([np.float32(1.0), "x"], dtype=object)})
+    back = rows_from_table(
+        {
+            "n": np.array([1, 2]),
+            "f": np.array([0.5, np.nan]),
+            "o": np.array([np.float32(1.0), "x"], dtype=object),
+        }
+    )
     assert back == [{"n": 1, "f": 0.5, "o": 1.0}, {"n": 2, "f": back[1]["f"], "o": "x"}]
     assert np.isnan(back[1]["f"])
     assert all(type(v) in (int, float, str) for row in back for v in row.values())

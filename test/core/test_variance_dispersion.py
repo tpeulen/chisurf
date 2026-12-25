@@ -54,8 +54,18 @@ def _bursts(rng, n_bursts, s=0.5, switch_every=0, duration=40 * PERIOD, total=40
 
 def _windows(macro, green, first, last, width=2 * PERIOD, n_min=5):
     """Windows of *width* ticks, the donor-excitation fraction per window (the NumPy engine)."""
-    return variance.burst_variance(first, last, green, ~green, time_axis=macro, mode="time",
-                                   window_ticks=float(width), min_photons=n_min, ddof=1, native=False)
+    return variance.burst_variance(
+        first,
+        last,
+        green,
+        ~green,
+        time_axis=macro,
+        mode="time",
+        window_ticks=float(width),
+        min_photons=n_min,
+        ddof=1,
+        native=False,
+    )
 
 
 def test_constant_stoichiometry_gives_a_flat_p_value_histogram():
@@ -65,7 +75,9 @@ def test_constant_stoichiometry_gives_a_flat_p_value_histogram():
     p, phi0 = variance.quasi_binomial(r.chi2, r.dof)
     tested = np.isfinite(p)
     assert tested.mean() > 0.95
-    assert phi0 == pytest.approx(1.0, abs=0.1), "a pure binomial population has no excess dispersion"
+    assert phi0 == pytest.approx(1.0, abs=0.1), (
+        "a pure binomial population has no excess dispersion"
+    )
     hist, _ = np.histogram(p[tested], bins=10, range=(0, 1))
     expected = tested.sum() / 10
     assert np.all(np.abs(hist - expected) < 5 * np.sqrt(expected)), hist
@@ -104,7 +116,10 @@ def test_untestable_bursts_keep_their_row():
     macro = np.arange(0, 10 * PERIOD, PERIOD // 10, dtype=np.int64)
     green = np.ones(macro.size, bool)
     green[::2] = False
-    first, last = np.array([0, 5]), np.array([4, macro.size - 1])  # the first is shorter than 2 windows
+    first, last = (
+        np.array([0, 5]),
+        np.array([4, macro.size - 1]),
+    )  # the first is shorter than 2 windows
     r = _windows(macro, green, first, last)
     assert r.chi2.shape == (2,)
     assert np.isnan(r.chi2[0]) and r.dof[0] == 0
@@ -137,7 +152,13 @@ def test_tukey_fences_remove_the_bright_tail_and_the_sva_flags():
     selected = np.ones(n, bool)
     keep, thresholds, removed = cleanup.cleanup_mask(values, selected)
     assert not keep[:40].any(), "every aggregate is above the fence on log N"
-    assert set(thresholds) == {"|TGX-TRR| (ms)", "ALEX-2CDE", "Number of Photons", "Duration (ms)", "SVA"}
+    assert set(thresholds) == {
+        "|TGX-TRR| (ms)",
+        "ALEX-2CDE",
+        "Number of Photons",
+        "Duration (ms)",
+        "SVA",
+    }
     assert thresholds["Number of Photons"] > 120
     assert removed["SVA"] == int((values["sva_static"] < 0.5).sum())
     assert 0.8 < keep.mean() < 0.97

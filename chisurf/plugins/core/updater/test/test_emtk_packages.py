@@ -234,7 +234,9 @@ def test_export_writes_the_yaml_the_solver_printed_for_the_selected_environment(
     model.request_export()
     assert model.request == "export"
     model.export_to(str(target))
-    assert fakes.solver_commands == [[SOLVER, "env", "export", "-p", "/fake/mambaforge/envs/analysis"]]
+    assert fakes.solver_commands == [
+        [SOLVER, "env", "export", "-p", "/fake/mambaforge/envs/analysis"]
+    ]
     assert target.read_text() == fakes.popen(None, [SOLVER, "env", "export"])[1]
     fakes.solver_commands.clear()
     model.sel_env = None  # nothing selected: the current environment

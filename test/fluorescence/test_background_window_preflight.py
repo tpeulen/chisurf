@@ -38,6 +38,7 @@ def demo(tmp_path_factory):
 @pytest.fixture(scope="module")
 def donor_only(tmp_path_factory):
     from chisurf.core.fluorescence.simulation import pie_demo as d
+
     path = tmp_path_factory.mktemp("donly") / "donor_only.ptu"
     d.make_demo(path.parent, donor_only=True, name=path.name, n_photons=100_000)
     return tttrlib.TTTR(str(path))

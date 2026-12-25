@@ -47,7 +47,8 @@ def dye_lifetime(name: str) -> tuple[float | None, dict]:
             key = dyes._normalized(name)
             entry = next(
                 (
-                    e for e in dyes._entries_from_package()
+                    e
+                    for e in dyes._entries_from_package()
                     if key in {dyes._normalized(n) for n in [e["name"], *e.get("aliases", [])]}
                 ),
                 entry,
@@ -97,7 +98,8 @@ def _measurements(folder: Path) -> list[Path]:
 
     try:
         return sorted(
-            p for p in folder.iterdir()
+            p
+            for p in folder.iterdir()
             if p.is_file() and p.suffix.lower() in TTTR_EXTENSIONS and not p.name.startswith("._")
         )
     except OSError:

@@ -46,7 +46,6 @@ def main() -> int:
             "Usage: photon-acquisition [--standalone] [--cli SUBCOMMAND ...]\n\n"
             "  (no arguments)   open the Record window\n"
             "  --standalone     the same, spelled out\n"
-
             "  --cli ...        forward to the simulation CLI (try: --cli --help)"
         )
         return 0

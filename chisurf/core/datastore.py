@@ -635,7 +635,9 @@ def rows_from_table(table: Any) -> list[dict[str, Any]]:
         else:
             column = column.tolist()
         columns.append(column[:n])
-    return [dict(zip(names, values)) for values in zip(*columns)] if names else [{} for _ in range(n)]
+    return (
+        [dict(zip(names, values)) for values in zip(*columns)] if names else [{} for _ in range(n)]
+    )
 
 
 def store_from_rows(rows: Sequence[Mapping[str, Any]], columns: Sequence[str] | None = None) -> Any:
@@ -704,11 +706,13 @@ def store_from_rows(rows: Sequence[Mapping[str, Any]], columns: Sequence[str] | 
             # An integer column stays one. Forcing float here is not cosmetic: these rows are
             # written straight out as text, and "10" becoming "10.0" changes a shipped file
             # format that other programs parse.
-            values = np.array([0 if v is None else int(v) for v in raw] if missing else raw,
-                              dtype=np.int64)
+            values = np.array(
+                [0 if v is None else int(v) for v in raw] if missing else raw, dtype=np.int64
+            )
         else:
-            values = np.array([np.nan if v is None else v for v in raw] if missing else raw,
-                              dtype=float)
+            values = np.array(
+                [np.nan if v is None else v for v in raw] if missing else raw, dtype=float
+            )
         store.add(name, values)
         if missing:
             column = store[store.n_columns() - 1]

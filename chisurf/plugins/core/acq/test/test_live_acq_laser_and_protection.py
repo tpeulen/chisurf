@@ -5,6 +5,7 @@
 4. Multi-laser diode offset compensation when adjusting power with other diodes on.
 5. Laser controls UI (concise display with tooltips).
 """
+
 import time
 
 import numpy as np
@@ -33,6 +34,7 @@ def test_adjust_laser_power_and_drive_during_acquisition(tmp_path):
 
         # 1. Adjust drive directly while running
         from chisurf.plugins.core.acq.gui.laser_cards import _request, _set_drive
+
         _set_drive(m, 200, 35.0)
         assert m.laser.state().heads[0].intensity_pct == pytest.approx(35.0)
         assert m.running
@@ -97,7 +99,7 @@ def test_test_mode_button_and_acq_indicator(tmp_path):
         m.poll(force=True)
         assert not m.running
         ui.draw(2)
-        assert any("○ SETUP" in s for s in ui.strings())       # idle, still the Test mode
+        assert any("○ SETUP" in s for s in ui.strings())  # idle, still the Test mode
 
         # back to Simple: runs record again
         m.ui_mode = "simple"
@@ -220,9 +222,13 @@ def test_multi_laser_power_adjustment_with_offset_compensation(tmp_path):
             time.sleep(0.005)
 
         assert m.power_servo.status == "reached", m.power_message
-        assert m.laser.state().heads[0].intensity_pct == pytest.approx(d_green), "Green stayed emitting at ~47.9%"
+        assert m.laser.state().heads[0].intensity_pct == pytest.approx(d_green), (
+            "Green stayed emitting at ~47.9%"
+        )
         d_red = 47.0 + (100.0 - 47.0) * (0.30 - 0.002) / (1.0 - 0.002)
-        assert m.laser.state().heads[1].intensity_pct == pytest.approx(d_red, abs=0.5), "Red reached target"
+        assert m.laser.state().heads[1].intensity_pct == pytest.approx(d_red, abs=0.5), (
+            "Red reached target"
+        )
         assert m.power_servo.context_offset == pytest.approx(200.0, abs=2.5)
     finally:
         app.close()

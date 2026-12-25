@@ -388,7 +388,14 @@ def strict_background_mask(
         )
     counted = float(np.sum(kept & sel)) / seconds / 1e3 if seconds > 0 else 0.0
     return StrictBackground(
-        kept, seconds, total, float(rate), float(threshold), int(np.sum(kept)), done, warning,
+        kept,
+        seconds,
+        total,
+        float(rate),
+        float(threshold),
+        int(np.sum(kept)),
+        done,
+        warning,
         float(rate / counted) if counted > 0 else 1.0,
     )
 
@@ -399,8 +406,12 @@ _FLUORESCENCE_TAUS = tuple(np.geomspace(0.2, 12.0, 16))
 
 
 def flat_scatter_background(
-    counts: np.ndarray, irf: np.ndarray, dt_ns: float, window: tuple[int, int] | None = None,
-    *, margin: int = 2,
+    counts: np.ndarray,
+    irf: np.ndarray,
+    dt_ns: float,
+    window: tuple[int, int] | None = None,
+    *,
+    margin: int = 2,
 ) -> tuple[np.ndarray, dict]:
     """The background of a burst decay from the photons outside the bursts: flat + scatter.
 
@@ -438,18 +449,25 @@ def flat_scatter_background(
     parts, flats, scatters, fluorescence = [], [], [], []
     for k in range(2):
         y = counts[k * half : (k + 1) * half]
-        shape = np.clip(irf[k * half : (k + 1) * half], 0.0, None) if irf.size == counts.size else np.zeros(half)
+        shape = (
+            np.clip(irf[k * half : (k + 1) * half], 0.0, None)
+            if irf.size == counts.size
+            else np.zeros(half)
+        )
         if shape.sum() > 0:
             shape = shape / shape.sum()
-        inside = np.flatnonzero(shape[lo:hi] > 1e-3 * shape.max()) if shape.any() else np.zeros(0, int)
+        inside = (
+            np.flatnonzero(shape[lo:hi] > 1e-3 * shape.max()) if shape.any() else np.zeros(0, int)
+        )
         start = lo + int(inside[0]) if inside.size else hi
         regions = [y[lo + 1 : max(lo + 1, start - margin)], y[hi - max(5, (hi - lo) // 10) : hi]]
         levels = [float(np.median(r)) for r in regions if r.size >= 5]
         flat = min(levels) if levels else float(np.quantile(y[lo:hi], 0.05)) if hi > lo else 0.0
         scatter, fluor = 0.0, 0.0
         if shape.any() and hi - lo > len(kernels) + 2:
-            columns = [shape] + [np.fft.irfft(np.fft.rfft(shape) * np.fft.rfft(kern, half), half)
-                                 for kern in kernels]
+            columns = [shape] + [
+                np.fft.irfft(np.fft.rfft(shape) * np.fft.rfft(kern, half), half) for kern in kernels
+            ]
             design = np.array(columns).T[lo:hi]
             weight = 1.0 / np.sqrt(np.maximum(y[lo:hi], 1.0))
             coef, _ = nnls(design * weight[:, None], (y[lo:hi] - flat) * weight)
@@ -463,9 +481,10 @@ def flat_scatter_background(
         scatters.append(scatter)
         fluorescence.append(fluor)
     return np.hstack(parts), {
-        "flat": tuple(flats), "scatter": tuple(scatters), "fluorescence": tuple(fluorescence),
+        "flat": tuple(flats),
+        "scatter": tuple(scatters),
+        "fluorescence": tuple(fluorescence),
     }
-
 
 
 def extract_irf_background(

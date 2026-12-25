@@ -384,7 +384,12 @@ class BurstTwoCdeGui:
         """Status readout, and the progress of a running computation."""
         if self.model.stale_results:
             im.separator()
-            im.text_wrapped(tr("Older 2CDE results have unrecorded excitation streams; recompute before using them: ") + ", ".join(self.model.stale_results))
+            im.text_wrapped(
+                tr(
+                    "Older 2CDE results have unrecorded excitation streams; recompute before using them: "
+                )
+                + ", ".join(self.model.stale_results)
+            )
         if self.model.is_running and self.model.progress_text:
             im.separator()
             fraction = self.model.progress
@@ -414,7 +419,9 @@ class BurstTwoCdeGui:
         if not ok.any():
             result = (None, (ny, nx), bounds)
         else:
-            counts, _, _ = np.histogram2d(y[ok], x[ok], bins=(ny, nx), range=((0.0, top), (0.0, 1.0)))
+            counts, _, _ = np.histogram2d(
+                y[ok], x[ok], bins=(ny, nx), range=((0.0, top), (0.0, 1.0))
+            )
             result = (np.log1p(np.flipud(counts)).ravel(), (ny, nx), bounds)
         self._hist_cache = (key, result)
         return result
@@ -445,7 +452,9 @@ class BurstTwoCdeGui:
 
                     # The bursts as a 2D histogram (log counts): thousands of circles were
                     # unreadable and cost the window a polygon per burst every frame.
-                    grid, (rows, cols), bounds = self._burst_histogram(plot_data["x"], plot_data["y"])
+                    grid, (rows, cols), bounds = self._burst_histogram(
+                        plot_data["x"], plot_data["y"]
+                    )
                     if grid is not None:
                         implot.plot_heatmap(
                             "Bursts", grid, rows, cols, 0.0, 0.0, None, bounds[0], bounds[1]

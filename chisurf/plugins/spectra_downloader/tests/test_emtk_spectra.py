@@ -123,7 +123,13 @@ def choose(ui, field, label):
 
 # -- the planted staging components (the ``db`` fixture) are what the panels show ----------------------------------------- #
 
-NAMES = ["Alexa Fluor 488", "DMLP550", "EGFP", "ET525/50m", "SPAD 650"]  # the five planted components, sorted by name
+NAMES = [
+    "Alexa Fluor 488",
+    "DMLP550",
+    "EGFP",
+    "ET525/50m",
+    "SPAD 650",
+]  # the five planted components, sorted by name
 
 
 def test_overview_counts_the_planted_components(ui):
@@ -160,14 +166,28 @@ def test_browse_rows_filters_detail_and_push_follow_the_planted_components(ui, d
     ]
     for (search, category, source), names in cases:
         ui.app.model.search, ui.app.model.category, ui.app.model.source = search, category, source
-        assert [r["chromophore_name"] for r in ui.app.model.filtered()] == names, (search, category, source)
-    assert ui.app.category_options()[1:] == ["detector", "dichroic", "filter", "organic_dye", "protein"]
+        assert [r["chromophore_name"] for r in ui.app.model.filtered()] == names, (
+            search,
+            category,
+            source,
+        )
+    assert ui.app.category_options()[1:] == [
+        "detector",
+        "dichroic",
+        "filter",
+        "organic_dye",
+        "protein",
+    ]
     assert ui.app.source_options()[1:] == ["atto", "chroma", "fpbase", "thorlabs"]
     pid = ui.app.model.rows[1]["probe_id"]
     ui.app.model.show(pid)
     detail = ui.app.model.detail
     probe = detail["probe"]
-    assert (probe["chromophore_name"], probe["category"], probe["source"]) == ("DMLP550", "dichroic", "thorlabs")
+    assert (probe["chromophore_name"], probe["category"], probe["source"]) == (
+        "DMLP550",
+        "dichroic",
+        "thorlabs",
+    )
     props = {p["property_name"]: p["property_value"] for p in detail["optical_properties"]}
     assert props["em_max"] == "550"
     assert props["description"] == "Reference fixture"
@@ -175,7 +195,9 @@ def test_browse_rows_filters_detail_and_push_follow_the_planted_components(ui, d
     (spectrum,) = detail["spectra"]
     assert spectrum["spectrum_type"] == "emission"
     x = np.arange(400.0, 701.0, 5.0)  # the planted Gaussian around 550 nm
-    np.testing.assert_allclose(spectrum["intensity"], np.exp(-0.5 * ((x - 550) / 22.0) ** 2), rtol=1e-6)
+    np.testing.assert_allclose(
+        spectrum["intensity"], np.exp(-0.5 * ((x - 550) / 22.0) ** 2), rtol=1e-6
+    )
     calls = []
     monkeypatch.setattr(
         "chisurf.plugins.spectra_downloader.download.merge.push_staging_to_mmfdb",

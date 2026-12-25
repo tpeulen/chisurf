@@ -39,9 +39,15 @@ class FormatsApp(ImApp):
         self.burst_folders = burst_folders_app()
         self.docks = DockManager(Region("main"), name="formats")
         self.docks.add_window("curves", "Curve import", self.draw_curves, dock="main")
-        self.docks.add_window("burst_setup", "Burst folder", self.burst_folders.draw_setup, dock="main")
-        self.docks.add_window("burst_results", "Burst folder: results", self.burst_folders.draw_results, dock="main")
-        self.docks.add_window("burst_log", "Burst folder: log", self.burst_folders.draw_log, dock="main")
+        self.docks.add_window(
+            "burst_setup", "Burst folder", self.burst_folders.draw_setup, dock="main"
+        )
+        self.docks.add_window(
+            "burst_results", "Burst folder: results", self.burst_folders.draw_results, dock="main"
+        )
+        self.docks.add_window(
+            "burst_log", "Burst folder: log", self.burst_folders.draw_log, dock="main"
+        )
         self.docks.focus("curves")
         super().__init__(self.render, continuous=True)
 
@@ -67,9 +73,15 @@ class FormatsApp(ImApp):
 
     def export_settings(self) -> dict:
         m = self.curves
-        return {"curves": {"setup_name": m.setup_name, "layout": m.layout, "dx": m.dx,
-                           "info_path": m.info_path},
-                "burst_folders": self.burst_folders.export_settings()}
+        return {
+            "curves": {
+                "setup_name": m.setup_name,
+                "layout": m.layout,
+                "dx": m.dx,
+                "info_path": m.info_path,
+            },
+            "burst_folders": self.burst_folders.export_settings(),
+        }
 
     def restore_settings(self, settings: dict) -> None:
         s = (settings or {}).get("curves") or {}

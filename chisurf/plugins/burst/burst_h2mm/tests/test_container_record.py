@@ -47,7 +47,13 @@ def recorded(tmp_path_factory):
     burst_df = store_from_arrays({"First File": np.array(["m.spc"] * 4, dtype=object)})
     path = np.array([0, 1, 1, 0, 0])
     written = write_burst_states(
-        burst_df, [1, 3], data, path, np.array([0.2, 0.8]), out, container=container,
+        burst_df,
+        [1, 3],
+        data,
+        path,
+        np.array([0.2, 0.8]),
+        out,
+        container=container,
         photon_meta=meta,
     )
     return container, written, out

@@ -138,9 +138,13 @@ def _deduplicate_legacy_header(header: list[str]) -> list[str]:
         tot = total_counts[name]
         if tot > 1:
             if occ < tot:
-                if name == "Green Count Rate (KHz)" and any("(Green)" in h for h in header[max(0, i - 6):i]):
+                if name == "Green Count Rate (KHz)" and any(
+                    "(Green)" in h for h in header[max(0, i - 6) : i]
+                ):
                     result[i] = "Green Count Rate (Green) (KHz)"
-                elif name == "Red Count Rate (KHz)" and any("(Red)" in h for h in header[max(0, i - 6):i]):
+                elif name == "Red Count Rate (KHz)" and any(
+                    "(Red)" in h for h in header[max(0, i - 6) : i]
+                ):
                     result[i] = "Red Count Rate (Red) (KHz)"
                 else:
                     result[i] = f"{name}_{occ}"
@@ -190,7 +194,9 @@ def read_legacy_table(path: str | Path) -> dict[str, np.ndarray]:
     for i, name in enumerate(header):
         vals = [r[i] for r in data_rows]
         try:
-            columns[name] = np.asarray([float(v) if v != "" else np.nan for v in vals], dtype=np.float64)
+            columns[name] = np.asarray(
+                [float(v) if v != "" else np.nan for v in vals], dtype=np.float64
+            )
         except ValueError:
             columns[name] = np.asarray(vals, dtype=object)
     return columns
@@ -372,7 +378,11 @@ def convert_folder(
     folder = Path(folder)
     if any(p.is_dir() and not p.name.startswith(".") for p in folder.glob("burstwise_*")):
         measurement = folder  # given the measurement itself
-    elif folder.name.lower().startswith("burstwise") or (folder / "bi4_bur").is_dir() or (folder / "bur").is_dir():
+    elif (
+        folder.name.lower().startswith("burstwise")
+        or (folder / "bi4_bur").is_dir()
+        or (folder / "bur").is_dir()
+    ):
         measurement = folder.parent  # given one of its trees
     else:
         # a lone tree without the naming convention: its parent is the
@@ -412,7 +422,9 @@ def convert_measurement(
             for p in folder.iterdir()
             # a tree is a folder that holds the legacy subfolders; the deposition
             # tree names them `burstwise_*`, fixtures and local copies may not
-            if p.is_dir() and not p.name.startswith(".") and ((p / "bi4_bur").is_dir() or (p / "bur").is_dir())
+            if p.is_dir()
+            and not p.name.startswith(".")
+            and ((p / "bi4_bur").is_dir() or (p / "bur").is_dir())
         )
     if not trees:
         raise BurstwiseImportError(f"no burstwise analysis tree in {folder}")

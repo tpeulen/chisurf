@@ -375,4 +375,3 @@ def receive_pair_inputs(app, payload: dict) -> bool:
     if setups:
         card.set_path("fps_json", setups[0])
     return True
-

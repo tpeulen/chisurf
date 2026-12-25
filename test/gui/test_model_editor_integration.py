@@ -41,7 +41,6 @@ def _default_tcspc_model_paths():
     is intentionally ignored here so the test reflects the repo, not a machine).
     """
 
-
     data = packaged_experiment_config()
     return list(data.get("tcspc", {}).get("models", []))
 

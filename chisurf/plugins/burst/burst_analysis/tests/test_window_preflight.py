@@ -36,8 +36,13 @@ def burst_data(tmp_path_factory):
 
 def _bursts(burst_data, detectors):
     table, tttrs = burst_data
-    return Bursts(names=list(tttrs), dataset_uuids=[], table=table,
-                  setup=Setup(detectors=detectors), _tttrs=dict(tttrs))
+    return Bursts(
+        names=list(tttrs),
+        dataset_uuids=[],
+        table=table,
+        setup=Setup(detectors=detectors),
+        _tttrs=dict(tttrs),
+    )
 
 
 PIE = [
@@ -60,8 +65,12 @@ def test_the_pie_setup_says_nothing(burst_data):
     bursts = _bursts(burst_data, PIE)
     assert bursts.bva().warnings == []
     assert bursts.two_cde().warnings == []
-    assert bursts.two_cde(donor="green", acceptor="red", acceptor_excitation="yellow",
-                          variant="alex").warnings == []
+    assert (
+        bursts.two_cde(
+            donor="green", acceptor="red", acceptor_excitation="yellow", variant="alex"
+        ).warnings
+        == []
+    )
     assert bursts.h2mm(states=(1,), engine="em").warnings == []
 
 

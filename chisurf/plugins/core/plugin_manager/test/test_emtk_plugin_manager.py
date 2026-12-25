@@ -221,23 +221,71 @@ def test_rows_columns_and_status_follow_the_planted_plugins(trio):
     assert len(rows) > 100  # the built-in registry is there too
     ours = {r["id"]: r for r in rows}
     # what make_plugin and the trio fixture wrote, with the settings above
-    keys = ("name", "id", "version", "category", "status", "requires", "required_by", "optional",
-            "source", "toolbar", "state")
+    keys = (
+        "name",
+        "id",
+        "version",
+        "category",
+        "status",
+        "requires",
+        "required_by",
+        "optional",
+        "source",
+        "toolbar",
+        "state",
+    )
     planted = {
-        "alpha": ("Alpha", "alpha", "0.1.0", "Tools", "cli only", "", "gamma", "", "user", "yes",
-                  "plugin default"),
-        "delta": ("Delta", "delta", "0.1.0", "", "cli only", "ghost", "", "", "user", "",
-                  "plugin default"),
-        "gamma": ("Gamma", "gamma", "0.1.0", "Setup", "cli only", "alpha", "", "", "user", "",
-                  "plugin default"),
+        "alpha": (
+            "Alpha",
+            "alpha",
+            "0.1.0",
+            "Tools",
+            "cli only",
+            "",
+            "gamma",
+            "",
+            "user",
+            "yes",
+            "plugin default",
+        ),
+        "delta": (
+            "Delta",
+            "delta",
+            "0.1.0",
+            "",
+            "cli only",
+            "ghost",
+            "",
+            "",
+            "user",
+            "",
+            "plugin default",
+        ),
+        "gamma": (
+            "Gamma",
+            "gamma",
+            "0.1.0",
+            "Setup",
+            "cli only",
+            "alpha",
+            "",
+            "",
+            "user",
+            "",
+            "plugin default",
+        ),
     }
-    spec_columns = json.loads(SPEC_FILE.read_text())["sections"][0]["sections"][2]["options"]["columns"]
+    spec_columns = json.loads(SPEC_FILE.read_text())["sections"][0]["sections"][2]["options"][
+        "columns"
+    ]
     assert sorted(keys) == sorted(c["key"] for c in spec_columns)  # every column, shown or hidden
     for plugin_id, cells in planted.items():
         assert {k: str(ours[plugin_id][k]) for k in keys} == dict(zip(keys, cells)), plugin_id
 
     total = len(model.rows)
-    assert re.fullmatch(rf"{total} plugins · 2 disabled · \d+ needing attention", model.status_text())
+    assert re.fullmatch(
+        rf"{total} plugins · 2 disabled · \d+ needing attention", model.status_text()
+    )
 
     # gamma requires alpha (any version): one edge in the dependency table
     model.select_row({"id": "gamma"})

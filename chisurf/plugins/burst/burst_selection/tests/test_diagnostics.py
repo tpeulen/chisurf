@@ -90,9 +90,7 @@ def test_make_ui_dataframe_computes_proximity_ratio() -> None:
 
 def test_histogram_data_uses_computed_proximity_ratio() -> None:
     """Histogram data should use the computed proximity-ratio column."""
-    frame = pd.DataFrame(
-        {"Number of Photons (R|G)": [10, 30], "Number of Photons (G|G)": [40, 70]}
-    )
+    frame = pd.DataFrame({"Number of Photons (R|G)": [10, 30], "Number of Photons (G|G)": [40, 70]})
     assert diag.histogram_data_from_frame(frame, "Proximity Ratio").tolist() == [0.2, 3 / 10]
 
 
@@ -142,6 +140,7 @@ def test_the_destination_is_always_the_measurement_container() -> None:
     decide = diag.output_formats_for_inputs
     for files in ([Path("m000.pto")], [Path("m000.spc")], [Path("a.pto"), Path("b.ptu")], []):
         assert decide(files) == ["pto"], files
+
 
 def test_the_gate_mismatch_is_named() -> None:
     """The sentence that explains an all-zero table, rather than a silent one."""

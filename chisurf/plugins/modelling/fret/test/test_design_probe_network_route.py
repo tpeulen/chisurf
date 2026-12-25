@@ -40,8 +40,15 @@ def _ensemble(directory: pathlib.Path, n: int = 4) -> pathlib.Path:
 def test_the_window_run_reaches_bff(tmp_path, method):
     from ..core.pair_run import PairParams, run_pair_selection
 
-    params = PairParams(trajectory=str(_ensemble(tmp_path)), fps_json=str(FPS), use_av=True,
-                        av_samples=3000, err=0.03, max_pairs=3, method=method)
+    params = PairParams(
+        trajectory=str(_ensemble(tmp_path)),
+        fps_json=str(FPS),
+        use_av=True,
+        av_samples=3000,
+        err=0.03,
+        max_pairs=3,
+        method=method,
+    )
     result = run_pair_selection(params)
     assert result.design is not None
     assert len(result.rows()) >= 1
@@ -53,13 +60,21 @@ def test_the_window_run_reaches_bff(tmp_path, method):
 def test_olga_through_bff_is_the_selector(tmp_path):
     from ..core.pair_run import PairParams, run_pair_selection
 
-    params = PairParams(trajectory=str(_ensemble(tmp_path)), fps_json=str(FPS), use_av=True,
-                        av_samples=3000, err=0.03, max_pairs=4, method="olga")
+    params = PairParams(
+        trajectory=str(_ensemble(tmp_path)),
+        fps_json=str(FPS),
+        use_av=True,
+        av_samples=3000,
+        err=0.03,
+        max_pairs=4,
+        method="olga",
+    )
     d = run_pair_selection(params).design
     p = np.asarray(d.get_predictions())
     keep = [c for c in range(p.shape[1]) if c not in set(d.get_dropped())]
-    pairs, _ = bff.select_probe_pairs(np.ascontiguousarray(p[:, keep]), np.asarray(d.get_rmsd()),
-                                      0.03, 4, True, 0.99)
+    pairs, _ = bff.select_probe_pairs(
+        np.ascontiguousarray(p[:, keep]), np.asarray(d.get_rmsd()), 0.03, 4, True, 0.99
+    )
     assert list(d.get_selected()) == [keep[k] for k in pairs]
 
 
@@ -85,10 +100,28 @@ def test_cli_and_rest(tmp_path):
     pdbs.mkdir()
     _ensemble(pdbs)
     report, plan = tmp_path / "decay.txt", tmp_path / "plan.fps.json"
-    res = CliRunner().invoke(main, ["select-pairs", "--fps", str(FPS), "--pdb-dir", str(pdbs),
-                                    "--output", str(report), "--max-pairs", "3", "--err", "0.03",
-                                    "--method", "network", "--plan", str(plan),
-                                    "--options", json.dumps({"n_samples": 3000})])
+    res = CliRunner().invoke(
+        main,
+        [
+            "select-pairs",
+            "--fps",
+            str(FPS),
+            "--pdb-dir",
+            str(pdbs),
+            "--output",
+            str(report),
+            "--max-pairs",
+            "3",
+            "--err",
+            "0.03",
+            "--method",
+            "network",
+            "--plan",
+            str(plan),
+            "--options",
+            json.dumps({"n_samples": 3000}),
+        ],
+    )
     assert res.exit_code == 0, res.output
     assert len(report.read_text().strip().splitlines()) == 1 + 1 + 3
     assert len(json.loads(plan.read_text())["Distances"]) == 3
@@ -96,9 +129,18 @@ def test_cli_and_rest(tmp_path):
     fastapi = pytest.importorskip("fastapi.testclient")
     from ..api.router import app
 
-    out = fastapi.TestClient(app).post("/fret/select-pairs", json={
-        "fps_path": str(FPS), "pdb_dir": str(pdbs), "output_report": str(tmp_path / "r.txt"),
-        "max_pairs": 3, "err": 0.03, "method": "olga", "options": {"n_samples": 3000}})
+    out = fastapi.TestClient(app).post(
+        "/fret/select-pairs",
+        json={
+            "fps_path": str(FPS),
+            "pdb_dir": str(pdbs),
+            "output_report": str(tmp_path / "r.txt"),
+            "max_pairs": 3,
+            "err": 0.03,
+            "method": "olga",
+            "options": {"n_samples": 3000},
+        },
+    )
     assert out.status_code == 200, out.text
     body = out.json()
     assert body["method"] == "olga" and len(body["selected_pairs"]) == 3

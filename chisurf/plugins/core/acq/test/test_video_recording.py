@@ -145,8 +145,9 @@ def test_source_for_resolves_adapters_and_urls():
     # a camera index, a file, a URL: through OpenCV, and never opened here
     assert source_for("0").address == 0
     assert source_for("C:\\videos\\a.avi").address == "C:\\videos\\a.avi"
-    assert source_for("https://example.org/stream.m3u8").address == \
-        "https://example.org/stream.m3u8"
+    assert (
+        source_for("https://example.org/stream.m3u8").address == "https://example.org/stream.m3u8"
+    )
     assert isinstance(source_for("1"), OpenCVSource)
 
 
@@ -203,10 +204,8 @@ def test_camera_dock_is_available_in_every_mode(tmp_path):
         app.video.frame = VideoFrame(np.full((32, 40, 3), 100, dtype=np.uint8), 1.0)
         ui = Driver(app, (1500, 950))
         ui.draw(3)
-        assert not {"connect", "disconnect", "record", "stop_recording"} & set(
-            app.video_form.rects
-        )
-        assert "address" not in app.video_form.rects          # settings are Advanced
+        assert not {"connect", "disconnect", "record", "stop_recording"} & set(app.video_form.rects)
+        assert "address" not in app.video_form.rects  # settings are Advanced
         assert app.form.rects.get("video_panel") is not None
         assert app.docks.windows["video"].visible
         assert app._video_texture is not None

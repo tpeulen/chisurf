@@ -45,11 +45,9 @@ def test_gates_that_hold_the_pulses_and_ungated_windows_say_nothing(scan):
 
 
 def test_gate_check_converts_setup_width_and_keeps_it_in_cache_key(scan):
-    fine = {"green": {"chs": [0], "micro_time_ranges": [[200, 400]],
-                      "micro_time_resolution_ps": 8}}
+    fine = {"green": {"chs": [0], "micro_time_ranges": [[200, 400]], "micro_time_resolution_ps": 8}}
     assert gate_line(scan, fine) is None
-    wrong_width = {name: {**det, "micro_time_resolution_ps": 32}
-                   for name, det in fine.items()}
+    wrong_width = {name: {**det, "micro_time_resolution_ps": 32} for name, det in fine.items()}
     assert gate_line(scan, wrong_width) is not None
 
 

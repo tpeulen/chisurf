@@ -85,7 +85,9 @@ def test_overlays_are_the_single_exponential_phasor_geometry():
         x, y = _xy(ours[f"tau_phi={tau:g} ns"])  # iso-phase: the ray at phase atan(omega tau)
         np.testing.assert_allclose([x[0], y[0]], [0.0, 0.0], atol=1e-12)
         np.testing.assert_allclose(y, OMEGA * tau * x, atol=1e-12)
-        np.testing.assert_allclose(np.hypot(x[-1], y[-1]), 1.0, rtol=1e-12)  # out to the unit circle
+        np.testing.assert_allclose(
+            np.hypot(x[-1], y[-1]), 1.0, rtol=1e-12
+        )  # out to the unit circle
         x, y = _xy(ours[f"tau_m={tau:g} ns"])  # iso-modulation: the arc of radius |P(tau)|
         np.testing.assert_allclose(np.hypot(x, y), np.hypot(*end), rtol=1e-12)
         np.testing.assert_allclose([x[-1], y[-1]], end, rtol=1e-12)

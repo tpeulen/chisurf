@@ -131,7 +131,10 @@ def test_loading_reads_the_files_and_the_background_correction_follows_its_formu
     set_files(native, files)
     native.load_data()
     n = 256
-    assert (native.region_lb, native.region_ub) == (int(0.3 * n), int(0.8 * n))  # 30 % - 80 % of the range
+    assert (native.region_lb, native.region_ub) == (
+        int(0.3 * n),
+        int(0.8 * n),
+    )  # 30 % - 80 % of the range
     for key in ("irf_vv", "irf_vh", "data_vv", "data_vh"):
         np.testing.assert_allclose(native.data[key].y, np.loadtxt(files[key])[:, 1], err_msg=key)
     raw_vv, raw_vh = (np.loadtxt(files[k])[:, 1] for k in ("irf_vv", "irf_vh"))
@@ -140,7 +143,9 @@ def test_loading_reads_the_files_and_the_background_correction_follows_its_formu
         vv, vh = corrected(raw_vv, raw_vh, lb, ub)
         np.testing.assert_allclose(native.data["irf_vv_bg_norm"].y, vv, err_msg=(lb, ub))
         np.testing.assert_allclose(native.data["irf_vh_bg_norm"].y, vh, err_msg=(lb, ub))
-        assert native.data["irf_vv_bg_norm"].y.sum() == pytest.approx(native.data["irf_vh_bg_norm"].y.sum())
+        assert native.data["irf_vv_bg_norm"].y.sum() == pytest.approx(
+            native.data["irf_vh_bg_norm"].y.sum()
+        )
 
 
 def test_a_crossed_region_is_swapped(files):
@@ -162,7 +167,14 @@ def test_the_check_marks_need_the_files_on_data_and_both_spectra_on_components(u
         ({**files, "data_vh": ""}, False),
     ):
         set_files(native, state)
-        assert [native.step_complete(i) for i in range(6)] == [True, data_ready, True, True, True, True]
+        assert [native.step_complete(i) for i in range(6)] == [
+            True,
+            data_ready,
+            True,
+            True,
+            True,
+            True,
+        ]
     native.lifetime_spectrum = []
     assert [native.step_complete(i) for i in range(6)] == [True, False, True, True, False, True]
 

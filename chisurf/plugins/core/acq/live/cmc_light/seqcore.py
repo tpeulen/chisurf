@@ -80,8 +80,10 @@ def _clamp(p):
 
 def dithered(enabled, powers, power_mode):
     """True for every channel whose power is realised by cycle dithering."""
-    return [power_mode == "cycles" and bool(enabled[ch]) and 0.0 < _clamp(powers[ch]) < 1.0
-            for ch in range(len(enabled))]
+    return [
+        power_mode == "cycles" and bool(enabled[ch]) and 0.0 < _clamp(powers[ch]) < 1.0
+        for ch in range(len(enabled))
+    ]
 
 
 def cycle_lit(c, count, cycles):
@@ -89,8 +91,9 @@ def cycle_lit(c, count, cycles):
     return (c + 1) * count // cycles > c * count // cycles
 
 
-def channel_intervals(steps, enabled, powers, pwm_period_us=1000, min_pulse_us=20,
-                      cycles=1, power_mode="pwm"):
+def channel_intervals(
+    steps, enabled, powers, pwm_period_us=1000, min_pulse_us=20, cycles=1, power_mode="pwm"
+):
     """On-intervals of every channel within one program period.
 
     The program spans ``cycles`` sequence periods (1 unless cycle dithering is
@@ -183,9 +186,18 @@ def dense_run_us(times, period, gap=DENSE_GAP_US):
     return longest
 
 
-def compile_program(steps, gpios, enabled, powers, pwm_period_us=1000,
-                    min_pulse_us=20, active_high=True, sync_gpio=None, sync_us=0,
-                    power_mode="pwm"):
+def compile_program(
+    steps,
+    gpios,
+    enabled,
+    powers,
+    pwm_period_us=1000,
+    min_pulse_us=20,
+    active_high=True,
+    sync_gpio=None,
+    sync_us=0,
+    power_mode="pwm",
+):
     """Compile a sequence to a periodic edge program for the GPIO player.
 
     Returns a dict with ``period`` (us), ``times`` (sorted edge times within
@@ -206,17 +218,40 @@ def compile_program(steps, gpios, enabled, powers, pwm_period_us=1000,
     err = None
     for m in factors:
         try:
-            return _compile(steps, gpios, enabled, powers, pwm_period_us, min_pulse_us,
-                            active_high, sync_gpio, sync_us, power_mode, m)
+            return _compile(
+                steps,
+                gpios,
+                enabled,
+                powers,
+                pwm_period_us,
+                min_pulse_us,
+                active_high,
+                sync_gpio,
+                sync_us,
+                power_mode,
+                m,
+            )
         except ValueError as e:
             err = e
     raise err
 
 
-def _compile(steps, gpios, enabled, powers, pwm_period_us, min_pulse_us, active_high,
-             sync_gpio, sync_us, power_mode, cycles):
+def _compile(
+    steps,
+    gpios,
+    enabled,
+    powers,
+    pwm_period_us,
+    min_pulse_us,
+    active_high,
+    sync_gpio,
+    sync_us,
+    power_mode,
+    cycles,
+):
     period, intervals, duty = channel_intervals(
-        steps, enabled, powers, pwm_period_us, min_pulse_us, cycles, power_mode)
+        steps, enabled, powers, pwm_period_us, min_pulse_us, cycles, power_mode
+    )
     base = period // cycles
     on_ev = {}
     off_ev = {}
@@ -256,8 +291,10 @@ def _compile(steps, gpios, enabled, powers, pwm_period_us, min_pulse_us, active_
     times = sorted(set(on_ev) | set(off_ev))
     if len(times) > MAX_EDGES:
         # no exact count in the text: the firmware stops counting at the limit
-        raise ValueError("sequence needs more than %d edges: lengthen the PWM "
-                         "period or shorten the sequence" % MAX_EDGES)
+        raise ValueError(
+            "sequence needs more than %d edges: lengthen the PWM "
+            "period or shorten the sequence" % MAX_EDGES
+        )
     sets = []
     clrs = []
     for t in times:
@@ -280,10 +317,16 @@ def _compile(steps, gpios, enabled, powers, pwm_period_us, min_pulse_us, active_
     clrs = [clrs[i] for i in keep]
     run = dense_run_us(times, period)
     if run > DENSE_RUN_MAX_US:
-        raise ValueError("edges closer than %d us for %s: the player cannot keep up; use a "
-                         "longer PWM period, equal powers, or a larger min pulse"
-                         % (DENSE_GAP_US + 1, "the whole period" if run >= DENSE_FOREVER else
-                            "more than %d us" % DENSE_RUN_MAX_US))
+        raise ValueError(
+            "edges closer than %d us for %s: the player cannot keep up; use a "
+            "longer PWM period, equal powers, or a larger min pulse"
+            % (
+                DENSE_GAP_US + 1,
+                "the whole period"
+                if run >= DENSE_FOREVER
+                else "more than %d us" % DENSE_RUN_MAX_US,
+            )
+        )
 
     if active_high:
         start_set, start_clr = start_on, (all_bits | sync_bit) & ~start_on
@@ -294,8 +337,14 @@ def _compile(steps, gpios, enabled, powers, pwm_period_us, min_pulse_us, active_
         start_clr = lasers_on | (sync_bit & ~start_on)
         idle_set, idle_clr = all_bits, sync_bit
     return {
-        "period": period, "times": times, "sets": sets, "clrs": clrs,
-        "start_set": start_set, "start_clr": start_clr,
-        "idle_set": idle_set, "idle_clr": idle_clr, "duty": duty,
+        "period": period,
+        "times": times,
+        "sets": sets,
+        "clrs": clrs,
+        "start_set": start_set,
+        "start_clr": start_clr,
+        "idle_set": idle_set,
+        "idle_clr": idle_clr,
+        "duty": duty,
         "cycle_factor": cycles,
     }

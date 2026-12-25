@@ -74,7 +74,6 @@ def agent(ctx: click.Context, agent_args: tuple[str, ...]) -> None:
     raise SystemExit(agent_main(list(agent_args)))
 
 
-
 _LOG = logging.getLogger(__name__)
 
 _PLUGINS_REGISTERED = False

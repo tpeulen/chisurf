@@ -71,7 +71,8 @@ def build_settings_dict(
         },
         "channel_shifts": {int(ch): int(s) for ch, s in channel_shifts.items()},
         "channel_dnl": {
-            int(ch): np.asarray(arr, dtype=float).tolist() for ch, arr in (channel_dnl or {}).items()
+            int(ch): np.asarray(arr, dtype=float).tolist()
+            for ch, arr in (channel_dnl or {}).items()
         },
         "metadata": {
             "created": created,
@@ -104,7 +105,10 @@ def load_settings(path: str) -> dict:
         for k, v in (raw.get("channel_luts") or {}).items()
     }
     shifts = {int(k): int(v) for k, v in (raw.get("channel_shifts") or {}).items()}
-    dnl = {int(k): np.asarray(v, dtype=float).ravel() for k, v in (raw.get("channel_dnl") or {}).items()}
+    dnl = {
+        int(k): np.asarray(v, dtype=float).ravel()
+        for k, v in (raw.get("channel_dnl") or {}).items()
+    }
     return {
         "channel_dnl": dnl,
         "reading_routine": raw.get("reading_routine"),

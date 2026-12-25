@@ -661,7 +661,9 @@ class AnalysisModel:
                 )
             )
             self._used(
-                "load_example" if "demos" in Path(self.data_folder).parts else "workspace_input_rows"
+                "load_example"
+                if "demos" in Path(self.data_folder).parts
+                else "workspace_input_rows"
             )
         elif kind == "sites":
             self.site_models = out
@@ -842,7 +844,10 @@ class AnalysisCard(CardShell):
             from chisurf.plugins.curve_input import CurveInput
 
             self.tables_input = CurveInput(
-                "quenching_estimator", self, name="tables", title="",
+                "quenching_estimator",
+                self,
+                name="tables",
+                title="",
                 height=92.0,
             )
         self.tables_input.draw(state.rects, on_used=self.used)

@@ -1,6 +1,7 @@
 """Tests for 1 mW max power calibration, Full pwr button, threshold warning,
 combined Laser & Shutter dock, and foldable settings.
 """
+
 import re
 
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel

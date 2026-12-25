@@ -41,7 +41,9 @@ def test_shipped_catalogue_has_exactly_the_independent_43_entries():
         if isinstance(settings, dict)
         for path in settings.get("models", [])
     ]
-    assert sorted(configured) == sorted((entry["experiment"], entry["configured_path"]) for entry in CATALOGUE)
+    assert sorted(configured) == sorted(
+        (entry["experiment"], entry["configured_path"]) for entry in CATALOGUE
+    )
     assert len(configured) == 43
 
 

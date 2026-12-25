@@ -16,8 +16,10 @@ pytest.importorskip("tttrlib")
 from chisurf.plugins.burst.burst_fusion.api.models import FusionSettings  # noqa: E402
 from chisurf.plugins.burst.burst_fusion.core.fusion import fuse_folder  # noqa: E402
 
-DETECTORS = {"G|G": {"chs": [0], "micro_time_ranges": []},
-             "R|G": {"chs": [1], "micro_time_ranges": []}}
+DETECTORS = {
+    "G|G": {"chs": [0], "micro_time_ranges": []},
+    "R|G": {"chs": [1], "micro_time_ranges": []},
+}
 WRONG = {"prompt": [0, 2048], "delayed": [2048, 4095]}
 RIGHT = {"prompt": [50, 1613], "delayed": [1613, 3125]}
 RUN = "search"
@@ -35,12 +37,17 @@ def _burst_run(ptu, out_dir) -> str:
     starts = np.linspace(100, n - 2000, 60).astype(int)
     intervals = [(int(s), int(s) + 400) for s in starts]
     bursts = generate_burst_dataframe(
-        intervals, str(ptu), tttr, windows=RIGHT, detectors=DETECTORS,
+        intervals,
+        str(ptu),
+        tttr,
+        windows=RIGHT,
+        detectors=DETECTORS,
         include_interleaved_zeros=False,
     )
     out_dir.mkdir(parents=True, exist_ok=True)
-    container = write_container(ptu, bursts, parameters={"search": 1}, out_dir=out_dir, run=RUN,
-                                raw_data="sidecar")
+    container = write_container(
+        ptu, bursts, parameters={"search": 1}, out_dir=out_dir, run=RUN, raw_data="sidecar"
+    )
     return f"{container}/{RUN}"
 
 
@@ -54,6 +61,7 @@ def pie_run(tmp_path):
 @pytest.fixture
 def donor_only_run(tmp_path):
     from chisurf.core.fluorescence.simulation import pie_demo as d
+
     path = tmp_path / "data" / "donor_only.ptu"
     d.make_demo(path.parent, donor_only=True, name=path.name, n_photons=100_000)
     return _burst_run(path, tmp_path / "analysis")
@@ -63,8 +71,12 @@ def _fuse(run, windows):
     """Fuse *run* with *windows* given as a record of unknown channel width (raw channels)."""
     from tttrlib import micro_time_windows
 
-    return fuse_folder(run, FusionSettings(threshold=0.5), detectors=DETECTORS,
-                       windows=micro_time_windows(windows, {}, None))
+    return fuse_folder(
+        run,
+        FusionSettings(threshold=0.5),
+        detectors=DETECTORS,
+        windows=micro_time_windows(windows, {}, None),
+    )
 
 
 def test_wrong_windows_are_reported_in_the_result(pie_run):

@@ -53,8 +53,14 @@ OPTIONAL_STEPS = ("fusion", "variance", "two_cde", "h2mm")
 STEP_LABELS = {"fusion": "Fusion", "variance": "burst variance", "two_cde": "2CDE", "h2mm": "H2MM"}
 
 #: What the workflow payload keeps of the first data: not its files, bursts or MMFDB records.
-_WORKFLOW_KEYS = ("channel_settings", "setup_name", "samples", "calibration", "estimated",
-                  "calibration_report")
+_WORKFLOW_KEYS = (
+    "channel_settings",
+    "setup_name",
+    "samples",
+    "calibration",
+    "estimated",
+    "calibration_report",
+)
 #: The shift calibration's curves are the report's, not the recipe's.
 _SHIFT_CURVES = ("fit_data", "fit_model", "fit_residuals")
 
@@ -136,7 +142,9 @@ class Recipe:
         if mle_session is not None:
             mle = {
                 "settings": mle_session.settings_payload(),
-                "irf": {d: np.asarray(v, dtype=float) for d, v in (mle_session.irf_np or {}).items()},
+                "irf": {
+                    d: np.asarray(v, dtype=float) for d, v in (mle_session.irf_np or {}).items()
+                },
                 "irf_source": dict(mle_session.irf_source or {}),
                 "irf_choice": dict(mle_session.irf_choice or {}),
                 "shift_calibration": {
@@ -145,23 +153,31 @@ class Recipe:
                 },
                 "split_by_state": bool(getattr(mle_session, "split_by_state", False)),
             }
-        return cls.from_payload({
-            "workflow": workflow,
-            "selection": selection.export_settings() if selection is not None else {},
-            "mle": mle,
-            "optional": {k: v for k, v in (optional or {}).items() if k in OPTIONAL_STEPS and v is not None},
-        })
+        return cls.from_payload(
+            {
+                "workflow": workflow,
+                "selection": selection.export_settings() if selection is not None else {},
+                "mle": mle,
+                "optional": {
+                    k: v
+                    for k, v in (optional or {}).items()
+                    if k in OPTIONAL_STEPS and v is not None
+                },
+            }
+        )
 
     # -- round trip -------------------------------------------------------------------------- #
     def to_payload(self) -> dict[str, Any]:
         """The recipe as JSON-ready data (what the hub's settings and the containers keep)."""
-        return _plain({
-            "schema": SCHEMA,
-            "workflow": self.workflow,
-            "selection": self.selection,
-            "mle": self.mle,
-            "optional": self.optional,
-        })
+        return _plain(
+            {
+                "schema": SCHEMA,
+                "workflow": self.workflow,
+                "selection": self.selection,
+                "mle": self.mle,
+                "optional": self.optional,
+            }
+        )
 
     @classmethod
     def from_payload(cls, payload: Mapping[str, Any] | None) -> Recipe:
@@ -260,34 +276,47 @@ class Recipe:
             return []
         setup = self.setup
         detectors = setup.get("detectors") or {}
-        rows = [{
-            "part": "Setup",
-            "value": self.setup_name or "unsaved",
-            "tip": "Detectors: " + "; ".join(
-                f"{d} ch {v.get('chs')} G {float(v.get('g_factor', 1.0)):.3f}" for d, v in detectors.items()
-            ),
-        }]
+        rows = [
+            {
+                "part": "Setup",
+                "value": self.setup_name or "unsaved",
+                "tip": "Detectors: "
+                + "; ".join(
+                    f"{d} ch {v.get('chs')} G {float(v.get('g_factor', 1.0)):.3f}"
+                    for d, v in detectors.items()
+                ),
+            }
+        ]
         samples = self.workflow.get("samples") or {}
-        rows.append({
-            "part": "Calibration",
-            "value": f"{len(samples)} file(s)",
-            "tip": "\n".join(f"{row}: {Path(p).name}" for p, row in sorted(samples.items(), key=lambda kv: kv[1]))
-            or "No calibration files: background, IRF and G estimated from each measurement.",
-        })
+        rows.append(
+            {
+                "part": "Calibration",
+                "value": f"{len(samples)} file(s)",
+                "tip": "\n".join(
+                    f"{row}: {Path(p).name}"
+                    for p, row in sorted(samples.items(), key=lambda kv: kv[1])
+                )
+                or "No calibration files: background, IRF and G estimated from each measurement.",
+            }
+        )
         report = self.calibration_report_id
-        rows.append({
-            "part": "Report",
-            "value": report or "none",
-            "tip": "The calibration report written into every sample's container with its runs "
-                   f"(burst_calibration); id {report or '—'}.",
-        })
+        rows.append(
+            {
+                "part": "Report",
+                "value": report or "none",
+                "tip": "The calibration report written into every sample's container with its runs "
+                f"(burst_calibration); id {report or '—'}.",
+            }
+        )
         params = self.selection.get("parameters") or {}
-        rows.append({
-            "part": "Search",
-            "value": str(self.selection.get("algorithm") or ""),
-            "tip": "; ".join(f"{k} {v}" for k, v in params.items())
-            + f"; min photons {self.selection.get('min_photons', '')}",
-        })
+        rows.append(
+            {
+                "part": "Search",
+                "value": str(self.selection.get("algorithm") or ""),
+                "tip": "; ".join(f"{k} {v}" for k, v in params.items())
+                + f"; min photons {self.selection.get('min_photons', '')}",
+            }
+        )
         windows = self.fit_window()
         models = self.fit_models()
         sources = self.mle.get("irf_source") or {}
@@ -296,23 +325,39 @@ class Recipe:
         for det in windows:
             lo, hi = windows[det]
             st = det_settings.get(det, {})
-            rows.append({
-                "part": f"Fit {det}",
-                "value": f"{models.get(det, '')} {lo}–{hi}" if lo >= 0 else models.get(det, ""),
-                "tip": f"Model {models.get(det, '')}, fit window bins {lo}–{hi} "
-                       f"(binning {st.get('micro_time_binning', 1)}); IRF from {sources.get(det, '—')}; "
-                       f"shifts VV {float(st.get('shift_sp', 0.0)):.2f}, VH {float(st.get('shift_ss', 0.0)):.2f} bins"
-                       + (f" ({shifts[det].get('source', '')} {shifts[det].get('dye', '')})" if det in shifts else ""),
-            })
+            rows.append(
+                {
+                    "part": f"Fit {det}",
+                    "value": f"{models.get(det, '')} {lo}–{hi}" if lo >= 0 else models.get(det, ""),
+                    "tip": f"Model {models.get(det, '')}, fit window bins {lo}–{hi} "
+                    f"(binning {st.get('micro_time_binning', 1)}); IRF from {sources.get(det, '—')}; "
+                    f"shifts VV {float(st.get('shift_sp', 0.0)):.2f}, VH {float(st.get('shift_ss', 0.0)):.2f} bins"
+                    + (
+                        f" ({shifts[det].get('source', '')} {shifts[det].get('dye', '')})"
+                        if det in shifts
+                        else ""
+                    ),
+                }
+            )
         for step in self.steps():
-            rows.append({
-                "part": STEP_LABELS[step],
-                "value": "on",
-                "tip": "; ".join(f"{k} {v}" for k, v in (self.optional.get(step) or {}).items()
-                                 if not isinstance(v, (dict, list)))[:400],
-            })
-        rows.append({"part": "Recipe", "value": self.recipe_id,
-                     "tip": "Written into each sample's container (burst_recipe) with its runs."})
+            rows.append(
+                {
+                    "part": STEP_LABELS[step],
+                    "value": "on",
+                    "tip": "; ".join(
+                        f"{k} {v}"
+                        for k, v in (self.optional.get(step) or {}).items()
+                        if not isinstance(v, (dict, list))
+                    )[:400],
+                }
+            )
+        rows.append(
+            {
+                "part": "Recipe",
+                "value": self.recipe_id,
+                "tip": "Written into each sample's container (burst_recipe) with its runs.",
+            }
+        )
         return rows
 
     def details(self) -> str:
@@ -443,9 +488,21 @@ def calibration_of(handle) -> Calibration:
 def new_sample(path: str | Path, uid: str = "") -> dict[str, Any]:
     """A sample row: queued, nothing computed yet."""
     path = Path(path)
-    return {"path": str(path), "name": path.stem, "uid": str(uid or ""), "status": "queued",
-            "stage": "", "error": "", "bursts": None, "tau": {}, "E": None, "run": "",
-            "container": "", "recipe_id": "", "report_id": ""}
+    return {
+        "path": str(path),
+        "name": path.stem,
+        "uid": str(uid or ""),
+        "status": "queued",
+        "stage": "",
+        "error": "",
+        "bursts": None,
+        "tau": {},
+        "E": None,
+        "run": "",
+        "container": "",
+        "recipe_id": "",
+        "report_id": "",
+    }
 
 
 class SampleStopped(InterruptedError):
@@ -503,8 +560,9 @@ def _search(handle, path: Path, uid: str, folder: Path, pool, should_stop) -> tu
     run = _call(pool, should_stop, search_task, handle, str(path), uid, str(folder))
     files = [Path(path).resolve()]
     dirs = {str(files[0]): str(folder)}
-    model = SimpleNamespace(files=files, sources={str(files[0]): uid} if uid else {},
-                            container_dirs=lambda: dict(dirs))
+    model = SimpleNamespace(
+        files=files, sources={str(files[0]): uid} if uid else {}, container_dirs=lambda: dict(dirs)
+    )
     return Path(run), model
 
 
@@ -528,8 +586,12 @@ def _fuse(recipe: Recipe, run: Path) -> Path:
     from chisurf.plugins.burst.burst_fusion.core.fusion import fuse_folder
 
     setup = recipe.setup
-    result = fuse_folder(run, settings_from_payload(recipe.optional["fusion"]),
-                         detectors=setup.get("detectors"), windows=setup.get("windows"))
+    result = fuse_folder(
+        run,
+        settings_from_payload(recipe.optional["fusion"]),
+        detectors=setup.get("detectors"),
+        windows=setup.get("windows"),
+    )
     runs = [Path(r) for r in result.get("runs") or ()]
     if not runs:
         raise RuntimeError("the fusion wrote no run")
@@ -557,8 +619,9 @@ def _two_cde(recipe: Recipe, run: Path, pool=None, should_stop=None) -> None:
 
     settings = dict(recipe.optional["two_cde"])
     fingerprint, inputs, params = _stamp_args("two_cde", run, settings)
-    _columns, _variant, note = _call(pool, should_stop, two_cde_task, str(run), settings,
-                                     fingerprint, inputs, params)
+    _columns, _variant, note = _call(
+        pool, should_stop, two_cde_task, str(run), settings, fingerprint, inputs, params
+    )
     if note:
         raise RuntimeError(note.strip(" ()"))
 
@@ -568,8 +631,12 @@ def _variance(recipe: Recipe, run: Path, pool=None, should_stop=None) -> None:
     from chisurf.core.fluorescence.burst import variance
 
     settings = dict(recipe.optional["variance"])
-    variance.analyse_run(str(run), recipe.setup or None, settings["analyses"],
-                         use_background=bool(settings.get("use_background", True)))
+    variance.analyse_run(
+        str(run),
+        recipe.setup or None,
+        settings["analyses"],
+        use_background=bool(settings.get("use_background", True)),
+    )
 
 
 def _h2mm(recipe: Recipe, run: Path) -> None:
@@ -600,7 +667,9 @@ def _fit(calibration: Calibration, run: Path, should_stop, progress, workers=Non
         raise RuntimeError("Burst MLE read no bursts from the run")
     session.set_definition(calibration.setup)  # the workflow's setup on top of the container's
     if calibration.buffer:
-        session.bg_files = {d: [Path(p) for p in calibration.buffer_files] for d in calibration.buffer}
+        session.bg_files = {
+            d: [Path(p) for p in calibration.buffer_files] for d in calibration.buffer
+        }
         session.buffer_np = dict(calibration.buffer)
     known = set(MleSettings.__dataclass_fields__)
     for det, values in calibration.det_settings.items():
@@ -626,8 +695,11 @@ def _fit(calibration: Calibration, run: Path, should_stop, progress, workers=Non
         in_burst = np.zeros(len(tttr), dtype=bool)
         in_burst[index] = True
         patterns = extract_mle_irf_background(
-            tttr, session.detectors, micro_time_binning=session.settings.micro_time_binning,
-            mask=~in_burst, min_photons=max(2, int(session.settings.min_photons)),
+            tttr,
+            session.detectors,
+            micro_time_binning=session.settings.micro_time_binning,
+            mask=~in_burst,
+            min_photons=max(2, int(session.settings.min_photons)),
             irf_model="experimental",
         )
         for det, pattern in patterns.items():
@@ -643,8 +715,12 @@ def _fit(calibration: Calibration, run: Path, should_stop, progress, workers=Non
     return session
 
 
-def write_recipe(source: str | Path, recipe: Recipe | Calibration, out_dir: str | Path | None = None,
-                 runs: Iterable[str] = ()) -> str:
+def write_recipe(
+    source: str | Path,
+    recipe: Recipe | Calibration,
+    out_dir: str | Path | None = None,
+    runs: Iterable[str] = (),
+) -> str:
     """Write *recipe* (or a batch's :class:`Calibration` of it: its payload and ids as computed
     once) into the container of the measurement *source* (replacing the one written before),
     derived from its photon streams, with the runs it made; returns the container."""
@@ -653,10 +729,17 @@ def write_recipe(source: str | Path, recipe: Recipe | Calibration, out_dir: str 
     if isinstance(recipe, Calibration):
         base, recipe_id, report_id = recipe.payload, recipe.recipe_id, recipe.report_id
     else:
-        base, recipe_id, report_id = (recipe.to_payload(), recipe.recipe_id,
-                                      recipe.calibration_report_id)
-    payload = {**base, "recipe_id": recipe_id, "calibration_report_id": report_id,
-               "runs": list(runs)}
+        base, recipe_id, report_id = (
+            recipe.to_payload(),
+            recipe.recipe_id,
+            recipe.calibration_report_id,
+        )
+    payload = {
+        **base,
+        "recipe_id": recipe_id,
+        "calibration_report_id": report_id,
+        "runs": list(runs),
+    }
     data = json.dumps(payload, indent=1, sort_keys=True).encode("utf-8")
     with open_measurement(source, out_dir, raw_data="sidecar") as m:
         for obj in list(m._f.objects()):
@@ -668,8 +751,11 @@ def write_recipe(source: str | Path, recipe: Recipe | Calibration, out_dir: str 
             artifact_kind="parameter_table",
             data_format="json",
             operation_type="analysis_run",
-            parameters={"schema": SCHEMA, "recipe_id": recipe_id,
-                        "calibration_report_id": report_id},
+            parameters={
+                "schema": SCHEMA,
+                "recipe_id": recipe_id,
+                "calibration_report_id": report_id,
+            },
             derived_from=m.instrument_uids or m.instrument_uid,
             mime_type="application/json",
         )
@@ -694,7 +780,9 @@ def _summarise(sample: dict, session: Any) -> None:
     from chisurf.plugins.burst.burst_selection.api.features import proximity_ratio
 
     sample["bursts"] = int(row_count(session.df_bursts))
-    sample["tau"] = {k: float(np.mean(v)) for k, v in burst_lifetimes(session.burst_results).items()}
+    sample["tau"] = {
+        k: float(np.mean(v)) for k, v in burst_lifetimes(session.burst_results).items()
+    }
     e = proximity_ratio(session.df_bursts)
     e = np.asarray(e, dtype=float) if e is not None else np.array([])
     sample["E"] = float(np.nanmean(e)) if np.isfinite(e).any() else None
@@ -729,7 +817,7 @@ def process_sample(
         prefix = "fitting lifetimes "
         if text.startswith(prefix):
             try:
-                done, total = (int(value) for value in text[len(prefix):].split("/", 1))
+                done, total = (int(value) for value in text[len(prefix) :].split("/", 1))
                 if total > 0:
                     sample["_fit_fraction"] = max(0.0, min(1.0, done / total))
             except ValueError:
@@ -745,9 +833,18 @@ def process_sample(
     run, search = _search(handle, path, uid, folder, pool, should_stop)
     sample["search_model"] = search  # the caller registers the run in the workspace
     _check(should_stop)
-    sample.update(_analyse(calibration_of(handle), run, path, folder, pool=pool,
-                           workers=share if callable(share) else workers or None,
-                           should_stop=should_stop, stage=stage))
+    sample.update(
+        _analyse(
+            calibration_of(handle),
+            run,
+            path,
+            folder,
+            pool=pool,
+            workers=share if callable(share) else workers or None,
+            should_stop=should_stop,
+            stage=stage,
+        )
+    )
     stage("")
     return sample
 
@@ -756,8 +853,17 @@ def process_sample(
 RESULT_KEYS = ("run", "container", "recipe_id", "report_id", "bursts", "tau", "E")
 
 
-def _analyse(calibration: Calibration, run: Path, path: Path, folder: Path, *, pool=None,
-             workers=None, should_stop=None, stage=None) -> dict:
+def _analyse(
+    calibration: Calibration,
+    run: Path,
+    path: Path,
+    folder: Path,
+    *,
+    pool=None,
+    workers=None,
+    should_stop=None,
+    stage=None,
+) -> dict:
     """The stages after the search: fusion, BVA, 2CDE, Burst MLE, H2MM, then the calibration
     report and the recipe into the container. Returns :data:`RESULT_KEYS`."""
     from .calibration_report import write_report
@@ -820,7 +926,9 @@ def sample_tip(sample: dict) -> str:
     if sample.get("E") is not None:
         lines.append(f"mean E (proximity ratio): {sample['E']:.3f}")
     if sample.get("recipe_id"):
-        lines.append(f"recipe {sample['recipe_id']}, calibration report {sample.get('report_id') or '—'}")
+        lines.append(
+            f"recipe {sample['recipe_id']}, calibration report {sample.get('report_id') or '—'}"
+        )
     return "\n".join(lines)
 
 
@@ -905,8 +1013,9 @@ def available_memory() -> int:
     return int(free * MEMORY_SHARE)
 
 
-def concurrent_samples(paths: Iterable[str | Path], budget: int | None = None,
-                       memory: int | None = None) -> int:
+def concurrent_samples(
+    paths: Iterable[str | Path], budget: int | None = None, memory: int | None = None
+) -> int:
     """How many samples are in flight at once: every one while there are cores (one process
     each at least) and memory for them -- the largest first, so the bound holds whichever run
     together; at least one."""
@@ -1009,8 +1118,11 @@ class SampleQueue:
         if not self._total:
             return None
         done, _ = self.progress
-        partial = sum(min(0.99, max(0.0, float(s.get("_fit_fraction", 0))))
-                      for s in self.samples if s.get("_batch") and s["status"] == "running")
+        partial = sum(
+            min(0.99, max(0.0, float(s.get("_fit_fraction", 0))))
+            for s in self.samples
+            if s.get("_batch") and s["status"] == "running"
+        )
         return min(1.0, (done + partial) / self._total)
 
     def message(self) -> str:
@@ -1020,12 +1132,19 @@ class SampleQueue:
         if not running:
             return f"{done}/{total} samples processed" if total else ""
         first = running[0]
-        more = f" ({len(running)} in parallel)" if len(running) > 1 else (
-            " (memory limit: one at a time)" if self._memory_limited and any(
-                s.get("_batch") and s["status"] == "queued" for s in self.samples
-            ) else ""
+        more = (
+            f" ({len(running)} in parallel)"
+            if len(running) > 1
+            else (
+                " (memory limit: one at a time)"
+                if self._memory_limited
+                and any(s.get("_batch") and s["status"] == "queued" for s in self.samples)
+                else ""
+            )
         )
-        return f"Sample {done + 1}/{total}{more}: {first['name']} — {first.get('stage') or 'starting'}"
+        return (
+            f"Sample {done + 1}/{total}{more}: {first['name']} — {first.get('stage') or 'starting'}"
+        )
 
     def stop(self) -> None:
         """Stop after the step each running sample is in; the samples not started stay queued."""
@@ -1037,8 +1156,9 @@ class SampleQueue:
             return [s for s in self.samples if s["path"] in wanted and s["status"] != "running"]
         return [s for s in self.samples if s["status"] in ("queued", "failed")]
 
-    def start(self, recipe: Recipe, only: Iterable[str] | None = None,
-              workers: int | None = None) -> bool:
+    def start(
+        self, recipe: Recipe, only: Iterable[str] | None = None, workers: int | None = None
+    ) -> bool:
         """Process the samples not done yet (or *only* these paths, again) in a thread; ``False``
         when nothing was started (running already, nothing to do, or no recipe)."""
         if self.running or recipe is None or not recipe.ready:
@@ -1047,13 +1167,17 @@ class SampleQueue:
         if not targets:
             return False
         self._thread = threading.Thread(
-            target=self._work, args=(recipe, targets, workers), name="burst-more-samples", daemon=True
+            target=self._work,
+            args=(recipe, targets, workers),
+            name="burst-more-samples",
+            daemon=True,
         )
         self._thread.start()
         return True
 
-    def run(self, recipe: Recipe, only: Iterable[str] | None = None,
-            workers: int | None = None) -> list[dict]:
+    def run(
+        self, recipe: Recipe, only: Iterable[str] | None = None, workers: int | None = None
+    ) -> list[dict]:
         """The work of :meth:`start` on this thread; returns the samples processed."""
         if not recipe.ready:
             raise ValueError("the recipe is not complete: run 3. Burst MLE on the first data first")
@@ -1080,19 +1204,29 @@ class SampleQueue:
             except Exception:  # noqa: BLE001 - a window that cannot be woken redraws later
                 pass
 
-    def _one(self, recipe: Recipe, sample: dict, pool=None, budget: int | None = None,
-             calibration=None) -> None:
+    def _one(
+        self, recipe: Recipe, sample: dict, pool=None, budget: int | None = None, calibration=None
+    ) -> None:
         if self._stop.is_set():
             return
         sample.update(status="running", stage="starting", error="")
         self._changed()
         try:
-            process_sample(recipe, sample, should_stop=self._stop.is_set,
-                           on_stage=lambda _text: self._changed(), pool=pool, workers=budget,
-                           share=None if pool is None else self.share, calibration=calibration)
+            process_sample(
+                recipe,
+                sample,
+                should_stop=self._stop.is_set,
+                on_stage=lambda _text: self._changed(),
+                pool=pool,
+                workers=budget,
+                share=None if pool is None else self.share,
+                calibration=calibration,
+            )
             sample["status"] = "done"
         except (SampleStopped, InterruptedError):
-            sample.update(status="queued", stage="", error="Stopped before it finished; Run goes on.")
+            sample.update(
+                status="queued", stage="", error="Stopped before it finished; Run goes on."
+            )
         except Exception as exc:  # noqa: BLE001 - one failed sample never stops the others
             logger.warning("More samples: %s failed: %s", sample["name"], exc, exc_info=True)
             sample.update(status="failed", stage="", error=str(exc) or type(exc).__name__)
@@ -1110,16 +1244,22 @@ class SampleQueue:
         budget = core_budget()
         limit = max(1, min(int(workers or budget), budget, len(targets)))
         memory = available_memory()
-        self._memory_limited = limit > 1 and concurrent_samples(
-            [sample["path"] for sample in targets], budget=limit, memory=memory
-        ) == 1
+        self._memory_limited = (
+            limit > 1
+            and concurrent_samples(
+                [sample["path"] for sample in targets], budget=limit, memory=memory
+            )
+            == 1
+        )
         pool = batch_pool(budget)
         self.budget = budget
         # the calibration once for the batch, in one shared block every worker reads once
         try:
             calibration = prepare_calibration(recipe)
         except Exception as exc:  # noqa: BLE001 - nothing can run: every sample says why
-            logger.warning("More samples: the calibration could not be prepared: %s", exc, exc_info=True)
+            logger.warning(
+                "More samples: the calibration could not be prepared: %s", exc, exc_info=True
+            )
             for sample in targets:
                 sample.update(status="failed", stage="", error=f"calibration: {exc}")
                 with self._lock:
@@ -1138,8 +1278,9 @@ class SampleQueue:
         pending = list(targets)
         running: dict = {}
         self._in_flight = lambda: len(running)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=limit,
-                                                   thread_name_prefix="burst-sample") as threads:
+        with concurrent.futures.ThreadPoolExecutor(
+            max_workers=limit, thread_name_prefix="burst-sample"
+        ) as threads:
             while pending or running:
                 while pending and len(running) < limit and not self._stop.is_set():
                     need = sample_memory(pending[0]["path"])
@@ -1173,8 +1314,20 @@ class SampleQueue:
     # -- persistence ------------------------------------------------------------------------- #
     def export(self) -> list[dict]:
         """The rows, JSON-ready (a running sample is kept as queued)."""
-        keep = ("path", "name", "uid", "status", "error", "bursts", "tau", "E", "run", "container",
-                "recipe_id", "report_id")
+        keep = (
+            "path",
+            "name",
+            "uid",
+            "status",
+            "error",
+            "bursts",
+            "tau",
+            "E",
+            "run",
+            "container",
+            "recipe_id",
+            "report_id",
+        )
         rows = []
         for s in self.samples:
             row = {k: s.get(k) for k in keep}

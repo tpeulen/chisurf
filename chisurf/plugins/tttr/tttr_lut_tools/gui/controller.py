@@ -188,7 +188,10 @@ class LutWorkspace:
 
     def bundle(self):
         return settings.build_settings_dict(
-            self.channel_luts, self.channel_shifts, self.reading_routine, sorted(self.raw),
+            self.channel_luts,
+            self.channel_shifts,
+            self.reading_routine,
+            sorted(self.raw),
             channel_dnl={ch: v for ch, v in self.channel_dnl.items() if ch in self.channel_luts},
         )
 

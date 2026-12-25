@@ -43,8 +43,7 @@ def lag_bin_exposure(intervals, lag_edges):
         return np.zeros(max(0, len(edges) - 1), dtype=object)
     # Translation avoids unnecessary large integer intermediates.
     origin = spans[0][0]
-    endpoints = sorted([(a - origin, 1) for a, _ in spans] +
-                       [(b - origin, -1) for _, b in spans])
+    endpoints = sorted([(a - origin, 1) for a, _ in spans] + [(b - origin, -1) for _, b in spans])
     times = [t for t, _ in endpoints]
     p0, p1, p2 = [0], [0], [0]
     for t, sign in endpoints:
@@ -61,4 +60,6 @@ def lag_bin_exposure(intervals, lag_edges):
         return value // 2
 
     cumulative_values = [cumulative(edge) for edge in edges]
-    return np.asarray([b - a for a, b in zip(cumulative_values, cumulative_values[1:])], dtype=object)
+    return np.asarray(
+        [b - a for a, b in zip(cumulative_values, cumulative_values[1:])], dtype=object
+    )

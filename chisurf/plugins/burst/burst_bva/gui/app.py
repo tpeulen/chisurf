@@ -323,10 +323,14 @@ class BurstBvaGui:
         """Take the picked detectors' channels and micro-time gates, and the file type, into the model."""
         detectors = (settings or {}).get("detectors") or {}
         from tttrlib import setup_micro_time_resolution
+
         width = setup_micro_time_resolution(settings)
         self.model.micro_time_resolution_ps = width * 1e12 if width else None
         self.model.setup_detectors = {str(k): dict(v) for k, v in detectors.items()}
-        self.model.pair_names = (self.donor_detector or "donor", self.acceptor_detector or "acceptor")
+        self.model.pair_names = (
+            self.donor_detector or "donor",
+            self.acceptor_detector or "acceptor",
+        )
         for role, name in (("donor", self.donor_detector), ("acceptor", self.acceptor_detector)):
             det = detectors.get(name)
             if det is None:
@@ -584,7 +588,9 @@ class BurstBvaGui:
         """Draw BVA parameter controls: spin fields (typed or stepped, keyboard-editable)."""
         im.spacing()
         im.text_colored(style.HEADING_4, "Analysis Parameters")
-        draw_sections(PARAM_SECTIONS, ScaledParameters(self.model, {"window_length": 1e3}), self.param_form)
+        draw_sections(
+            PARAM_SECTIONS, ScaledParameters(self.model, {"window_length": 1e3}), self.param_form
+        )
         im.spacing()
         im.text_colored(style.HEADING_4, "Display Options")
         draw_sections(BINS_SECTIONS, self.model, self.param_form)
@@ -810,8 +816,9 @@ class BurstBvaGui:
             if len(dyn_x):
                 # the bursts above their own static bound (BVA Class 0)
                 step = max(1, int(np.ceil(len(dyn_x) / 4000)))
-                implot.set_next_marker_style(implot.MARKER_CIRCLE, 2.5, (214, 39, 40, 230), 0.0,
-                                             (214, 39, 40, 230))
+                implot.set_next_marker_style(
+                    implot.MARKER_CIRCLE, 2.5, (214, 39, 40, 230), 0.0, (214, 39, 40, 230)
+                )
                 implot.plot_scatter("Dynamic (BVA Class 0)", dyn_x[::step], dyn_y[::step])
 
             if plot_data.get("has_data"):

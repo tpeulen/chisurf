@@ -64,17 +64,19 @@ def test_request_is_refused_while_a_load_is_in_flight(model):
     assert not getattr(model, "settings_file_requested", False)
 
 
-def test_file_settings_are_blocked_during_a_power_adjustment(model,tmp_path):
+def test_file_settings_are_blocked_during_a_power_adjustment(model, tmp_path):
     from types import SimpleNamespace
-    path=tmp_path/'power_busy.json'
-    settings_file.save(_json_doc(),path)
-    model.power_servo=SimpleNamespace(active=True)
+
+    path = tmp_path / "power_busy.json"
+    settings_file.save(_json_doc(), path)
+    model.power_servo = SimpleNamespace(active=True)
     try:
         assert not model.request_settings_file()
-        assert not model.enabled('request_settings_file')
+        assert not model.enabled("request_settings_file")
         assert not model.load_settings_path(path)
-        assert model.duration_s!=12.0
-    finally:model.power_servo=None
+        assert model.duration_s != 12.0
+    finally:
+        model.power_servo = None
 
 
 def test_request_is_refused_in_guided_mode(model):
@@ -240,9 +242,7 @@ def test_the_chooser_opens_on_the_request_and_lists_the_accepted_suffixes(model,
 
 
 def test_choosing_a_json_file_loads_it_and_closes(model, chooser_dir):
-    (chooser_dir / "pie.json").write_text(
-        settings_file.dumps(_json_doc()), encoding="utf-8"
-    )
+    (chooser_dir / "pie.json").write_text(settings_file.dumps(_json_doc()), encoding="utf-8")
     model.request_settings_file()
     host = Host(_helper(model, chooser_dir))
     host.frame()
@@ -279,14 +279,15 @@ def test_choosing_a_pto_container_loads_its_measurement(model):
     assert model.device_values
 
 
-def test_open_runs_off_the_frame_and_reports_unsupported_types(model, chooser_dir, tmp_path, monkeypatch):
+def test_open_runs_off_the_frame_and_reports_unsupported_types(
+    model, chooser_dir, tmp_path, monkeypatch
+):
     from chisurf.plugins.core.acq.gui.settings_file_dialog import FILTERS
 
     assert [patterns for _, patterns in FILTERS] == [("*.json", "*.ptu", "*.pto", "*.pus")], (
-        "no catch-all or extra filter invites arbitrary files")
-    (chooser_dir / "pie.json").write_text(
-        settings_file.dumps(_json_doc()), encoding="utf-8"
+        "no catch-all or extra filter invites arbitrary files"
     )
+    (chooser_dir / "pie.json").write_text(settings_file.dumps(_json_doc()), encoding="utf-8")
     # A small JSON adoption can finish before the caller looks again (it did in a full
     # suite run, where the worker had the machine to itself for a scheduler slice), so
     # the visible-connecting contract is pinned with the adoption held open: while it

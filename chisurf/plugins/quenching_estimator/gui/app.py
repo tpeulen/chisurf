@@ -200,9 +200,7 @@ def make_app():
             super().close()
 
         def pick(self, chain: str, residue: int, insertion_code: str = "") -> None:
-            self.status = pick_site(
-                self.session, self.pick_target, chain, residue, insertion_code
-            )
+            self.status = pick_site(self.session, self.pick_target, chain, residue, insertion_code)
             self.used("pick_site")
             self.sync()
 
@@ -319,4 +317,3 @@ def receive_tables(app, payload: dict) -> bool:
             analysis = getattr(app, "analysis", app)
             return bool(analysis.model.open_folder(folder))
     raise ValueError("the picked tables are not the three measurement tables of one folder")
-

@@ -1,4 +1,5 @@
 """A start under its app's brand: ``--app acq`` is PhAcq, ``--app chimol`` ChiMOL, else ChiSurf."""
+
 from __future__ import annotations
 
 import pytest

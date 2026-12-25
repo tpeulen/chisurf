@@ -137,10 +137,12 @@ def test_a_folded_header_written_before_the_fix_still_gives_the_macro_tick():
 
     from chisurf.plugins.core.formats.micro_time import micro_time_resolution
 
-    folded = SimpleNamespace(header=SimpleNamespace(micro_time_resolution=1.0,
-                                                    macro_time_resolution=MACRO_S))
-    tcspc = SimpleNamespace(header=SimpleNamespace(micro_time_resolution=16e-12,
-                                                   macro_time_resolution=MACRO_S))
+    folded = SimpleNamespace(
+        header=SimpleNamespace(micro_time_resolution=1.0, macro_time_resolution=MACRO_S)
+    )
+    tcspc = SimpleNamespace(
+        header=SimpleNamespace(micro_time_resolution=16e-12, macro_time_resolution=MACRO_S)
+    )
     assert micro_time_resolution(folded) == pytest.approx(MACRO_S)
     assert micro_time_resolution(tcspc) == pytest.approx(16e-12)
 
@@ -162,15 +164,21 @@ def test_a_selection_handed_to_the_tool_waits_for_the_users_setup(container, mon
     from chisurf.plugins.tttr.microtime_histogram.gui.app import create_app, receive_bursts
 
     app = create_app()
-    monkeypatch.setattr("chisurf.plugins.burst.workspace_io.recorded_setup_for_runs", lambda _: {
-        "detectors": {"G|G": {"chs": [0, 1]}}, "windows": {}, "tttr_reading": {}})
+    monkeypatch.setattr(
+        "chisurf.plugins.burst.workspace_io.recorded_setup_for_runs",
+        lambda _: {"detectors": {"G|G": {"chs": [0, 1]}}, "windows": {}, "tttr_reading": {}},
+    )
     receive_bursts(
         app,
-        {"bursts": [f"{container}/search"], "ranges": {str(container): [[390, 409]]},
-         "selection": "S 0.3..0.75"},
+        {
+            "bursts": [f"{container}/search"],
+            "ranges": {str(container): [[390, 409]]},
+            "selection": "S 0.3..0.75",
+        },
     )
     app.draw(PixelPainter(1100, 720), 0.0, 0.0, 1100.0, 720.0)
     assert app.model.cumulative_parallel is None and not app.job.running  # nothing ran yet
+
     def compute(snapshot):  # the user's Compute
         if not snapshot.files:
             snapshot.find_corresponding_files()
@@ -196,8 +204,9 @@ def test_selection_without_recorded_setup_waits_for_explicit_channels(container)
     app = create_app()
     try:
         app.set_setup({"detectors": {"old": {"chs": [2, 3]}}, "windows": {}, "tttr_reading": {}})
-        receive_bursts(app, {"bursts": [f"{container}/search"],
-                             "ranges": {str(container): [[390, 409]]}})
+        receive_bursts(
+            app, {"bursts": [f"{container}/search"], "ranges": {str(container): [[390, 409]]}}
+        )
         assert "No detector setup was recorded" in app.model.message
         assert app.model.burst_ranges[str(container)] == [(390, 409)]
     finally:

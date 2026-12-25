@@ -321,12 +321,18 @@ class FlcApp(ImApp):
     def _draw_data(self, box: Any) -> None:
         """The Data tab: the photon stream and the IRF, picked from the Datasets workspace."""
         for name, caption, tip in (
-            ("stream", "Photon stream",
-             "Pick the photon stream from the Datasets workspace (drop photon files on the ChiSurf "
-             "window to add them there)."),
-            ("irf", "IRF",
-             "Pick a photon stream of the instrument response; its micro-time histogram becomes "
-             "the IRF (IRF source: File)."),
+            (
+                "stream",
+                "Photon stream",
+                "Pick the photon stream from the Datasets workspace (drop photon files on the ChiSurf "
+                "window to add them there).",
+            ),
+            (
+                "irf",
+                "IRF",
+                "Pick a photon stream of the instrument response; its micro-time histogram becomes "
+                "the IRF (IRF source: File).",
+            ),
         ):
             im.text_disabled(tr(caption))
             im.set_item_tooltip(tr(tip))

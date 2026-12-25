@@ -170,7 +170,9 @@ def test_themes_are_in_a_submenu_and_keep_their_selection(shell, monkeypatch):
     assert themes.children and all(action.key.startswith("style_") for action in themes.children)
     monkeypatch.setattr(theme, "current_theme", lambda: "dark")
     assert [action.key for action in themes.children if action.checked()] == ["style_dark"]
-    assert not any(action.key.startswith("style_") and action.key != "style_modal_blur" for action in menu)
+    assert not any(
+        action.key.startswith("style_") and action.key != "style_modal_blur" for action in menu
+    )
     driver = Driver(shell, size=(1400, 900))
     driver.frame(2)
     driver.click("menu.Settings")
@@ -524,4 +526,3 @@ def test_reinitialize_clears_all_scientific_data(shell):
     assert not shell.data.windows
     assert shell.data.session.api.list_datasets() == []
     assert shell.data.session.api.list_fits() == []
-

@@ -49,11 +49,11 @@ def test_the_running_trace_s_range_is_set_by_the_user(tmp_path, monkeypatch):
         auto = record_app._trace_y_limits(model.snapshot["live_trace"])
         assert zoomed[1] - zoomed[0] < 0.9 * (auto[1] - auto[0])
         ui.draw(5)
-        assert limits() == pytest.approx(zoomed)                 # it stays as the run goes on
+        assert limits() == pytest.approx(zoomed)  # it stays as the run goes on
         ui.drag((px, py), (px, py + 40))
         ui.draw(2)
         assert limits()[1] > zoomed[1]
-        seen["y"].follow = True                                  # what a double-click does
+        seen["y"].follow = True  # what a double-click does
         ui.draw(2)
         assert limits() == pytest.approx(record_app._trace_y_limits(model.snapshot["live_trace"]))
     finally:

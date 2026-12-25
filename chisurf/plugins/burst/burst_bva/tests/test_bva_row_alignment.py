@@ -131,13 +131,20 @@ def test_bva_converts_gate_for_each_measurement(monkeypatch):
         tttr = tttrlib.TTTR()
         tttr.header.set_micro_time_resolution(resolution)
         tttrs[name] = tttr
-    table = store_from_arrays({
-        "First File": np.array(["fine", "coarse"]),
-        "First Photon": np.array([0, 0]),
-        "Last Photon": np.array([1, 1]),
-    })
-    compute_bva(table, tttrs, donor_micro_time_ranges=[(40, 79)],
-                acceptor_micro_time_ranges=[(40, 79)], micro_time_resolution_ps=8,
-                number_of_photons_per_slice=5)
+    table = store_from_arrays(
+        {
+            "First File": np.array(["fine", "coarse"]),
+            "First Photon": np.array([0, 0]),
+            "Last Photon": np.array([1, 1]),
+        }
+    )
+    compute_bva(
+        table,
+        tttrs,
+        donor_micro_time_ranges=[(40, 79)],
+        acceptor_micro_time_ranges=[(40, 79)],
+        micro_time_resolution_ps=8,
+        number_of_photons_per_slice=5,
+    )
     by_data = {resolution: ranges for resolution, ranges in seen}  # donor and acceptor: one gate
     assert by_data == {8e-12: [(40, 79)], 32e-12: [(10, 19)]}

@@ -56,7 +56,8 @@ paths below are relative to the chisurf package root.
 
 ```python
 from chisurf.plugins.core.acq.live import devices
-rows = devices.attached_devices()          # passive listing, never opens hardware
+
+rows = devices.attached_devices()  # passive listing, never opens hardware
 print([(r.key, r.label) for r in rows])
 ```
 
@@ -69,15 +70,18 @@ grab the live unit — only do it when the user asked for a real measurement).
 from chisurf.plugins.core.acq.live.points import PointSequence, BleachDetector
 from chisurf.plugins.core.acq.live.session import RecordSession
 
-points = [(10.0, 20.0), (30.0, 40.0)]       # µm, stage coordinates
-bleach = BleachDetector(background_cps=200.0, fraction=0.2, bin_s=1.0,
-                        baseline_s=5.0, hold_s=10.0)
-seq = PointSequence(source, points=points, duration_s=2*3600,   # 2 h per point
-                    bleach=bleach)                              # stop when rate too low
+points = [(10.0, 20.0), (30.0, 40.0)]  # µm, stage coordinates
+bleach = BleachDetector(background_cps=200.0, fraction=0.2, bin_s=1.0, baseline_s=5.0, hold_s=10.0)
+seq = PointSequence(
+    source,
+    points=points,
+    duration_s=2 * 3600,  # 2 h per point
+    bleach=bleach,
+)  # stop when rate too low
 seq.start()
-while not seq.finished:                     # poll; each point ends on timeout OR bleach
+while not seq.finished:  # poll; each point ends on timeout OR bleach
     time.sleep(5)
-    print(seq.status())                     # per-point stop_reason: "duration" | "bleached"
+    print(seq.status())  # per-point stop_reason: "duration" | "bleached"
 seq.stop()
 ```
 
@@ -99,9 +103,11 @@ and fit with the `fcs-power-series` skill:
 ```python
 powers_uw = [10, 50, 100, 500, 1000]
 for p in powers_uw:
-    laser.set_power_uw(p)                  # only on a connected real/sim laser
+    laser.set_power_uw(p)  # only on a connected real/sim laser
     session = RecordSession(source, duration_s=60.0, name=f"pwr_{p}uW")
-    session.start(); session.wait(); session.stop()
+    session.start()
+    session.wait()
+    session.stop()
 ```
 
 Each run lands as a dataset; name files so the power is parseable

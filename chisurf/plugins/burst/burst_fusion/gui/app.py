@@ -540,11 +540,13 @@ class BurstFusionApp(ImApp):
         from tttrlib import setup_micro_time_resolution
 
         width = setup_micro_time_resolution(settings)
-        self.model.set_definition({
-            "detectors": dict(settings.get("detectors") or {}),
-            "windows": dict(settings.get("windows") or {}),
-            "micro_time_resolution_ps": width * 1e12 if width else None,
-        })
+        self.model.set_definition(
+            {
+                "detectors": dict(settings.get("detectors") or {}),
+                "windows": dict(settings.get("windows") or {}),
+                "micro_time_resolution_ps": width * 1e12 if width else None,
+            }
+        )
         self.model.windows_check = None
         self.model._preflight_definition = None
         import json

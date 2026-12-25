@@ -114,13 +114,17 @@ class TwoCdeController:
             donor_micro_time_ranges=settings.get("donor_micro_time_ranges", []),
             acceptor_micro_time_ranges=settings.get("acceptor_micro_time_ranges", []),
             acceptor_excitation_channels=settings.get("acceptor_excitation_channels"),
-            acceptor_excitation_micro_time_ranges=settings.get("acceptor_excitation_micro_time_ranges"),
+            acceptor_excitation_micro_time_ranges=settings.get(
+                "acceptor_excitation_micro_time_ranges"
+            ),
             micro_time_resolution_ps=settings.get("micro_time_resolution_ps"),
             alex_donor_channel_ranges=settings.get("alex_donor_channel_ranges"),
             alex_acceptor_channel_ranges=settings.get("alex_acceptor_channel_ranges"),
             donor_macro_phase_ranges=settings.get("donor_macro_phase_ranges", []),
             acceptor_macro_phase_ranges=settings.get("acceptor_macro_phase_ranges", []),
-            acceptor_excitation_macro_phase_ranges=settings.get("acceptor_excitation_macro_phase_ranges", []),
+            acceptor_excitation_macro_phase_ranges=settings.get(
+                "acceptor_excitation_macro_phase_ranges", []
+            ),
             alternation_period_ticks=settings.get("alternation_period_ticks", 0),
             alternation_offset_ticks=settings.get("alternation_offset_ticks", 0),
             tau=settings["tau_us"] * 1e-6,

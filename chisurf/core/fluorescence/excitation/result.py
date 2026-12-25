@@ -141,10 +141,14 @@ class ExcitationWindows:
             self,
             resolution_s=float(resolution_s),
             n_channels=n,
-            windows={k: [int(round(v[0] * f)), min(int(round(v[1] * f)), n)]
-                     for k, v in self.windows.items()},
-            pulses=[dataclasses.replace(p, rise=ch(p.rise), peak=ch(p.peak),
-                                        core_stop=ch(p.core_stop)) for p in self.pulses],
+            windows={
+                k: [int(round(v[0] * f)), min(int(round(v[1] * f)), n)]
+                for k, v in self.windows.items()
+            },
+            pulses=[
+                dataclasses.replace(p, rise=ch(p.rise), peak=ch(p.peak), core_stop=ch(p.core_stop))
+                for p in self.pulses
+            ],
             notes=list(self.notes),
         )
         return out
@@ -247,5 +251,3 @@ class WindowCheck:
             "gates": self.gates,
             "proposal_gates": self.proposal_gates,
         }
-
-

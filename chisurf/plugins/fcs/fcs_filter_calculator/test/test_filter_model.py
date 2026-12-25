@@ -96,9 +96,7 @@ def test_preloaded_patterns_are_convolved_per_detector():
     totals = list(model._total_vectors_by_detector.values())
     fast = model.components[0].source
     assert not np.array_equal(totals[0], totals[1])
-    assert not np.allclose(
-        fast["patterns_by_detector"]["G|G"], fast["patterns_by_detector"]["R|G"]
-    )
+    assert not np.allclose(fast["patterns_by_detector"]["G|G"], fast["patterns_by_detector"]["R|G"])
     assert set(model._irf_by_detector) >= {"G|G", "R|G"}
 
 
@@ -412,7 +410,10 @@ def test_detector_role_keys_are_unambiguous_with_bar_names():
     assert (detectors.width("G|G"), detectors.width("G|G", "par")) == (0.3, 0.4)
     assert detectors.width("R|G", "par") == 0.5 and detectors.width("R|G") == 0.2  # default
     assert sorted(map(Detectors.split_key, detectors.values["width"])) == [
-        ("G|G", ""), ("G|G", "par"), ("R|G", "par")]
+        ("G|G", ""),
+        ("G|G", "par"),
+        ("R|G", "par"),
+    ]
 
 
 # -- instrument -------------------------------------------------------------------------------------

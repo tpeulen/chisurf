@@ -61,8 +61,9 @@ class CurvesModel:
         self.setups[name] = setup
         self.setup_name = name
         self._check_rows()
-        self.status_text = (f"Setup {name!r} from {pathlib.Path(self.info_path).name}: "
-                            + ", ".join(f"{d} ch {d_['chs']}" for d, d_ in setup["detectors"].items()))
+        self.status_text = f"Setup {name!r} from {pathlib.Path(self.info_path).name}: " + ", ".join(
+            f"{d} ch {d_['chs']}" for d, d_ in setup["detectors"].items()
+        )
 
     def channel_choices(self) -> list[dict]:
         """Every channel of the setup, labelled with its detector and polarisation."""
@@ -78,21 +79,51 @@ class CurvesModel:
             {"key": "use", "title": "Use", "width": 40, "editable": True},
             {"key": "file", "title": "File", "width": 180},
             {"key": "slice", "title": "Slice", "width": 90},
-            {"key": "stated", "title": "File says", "width": 70,
-             "tooltip": "The polarisation the file's layout states (VV/VH halves, a VV/VH footer)."},
-            {"key": "kind", "title": "What it is", "width": 170, "editable": True,
-             "choices": [{"value": k, "label": v.label} for k, v in KINDS.items()]},
-            {"key": "channel", "title": "Channel", "width": 160, "editable": True,
-             "choices": self.channel_choices(),
-             "tooltip": "The setup channel the curve was recorded on; its polarisation follows from it."},
-            {"key": "channel2", "title": "Channel 2", "width": 160, "editable": True,
-             "choices": self.channel_choices(),
-             "tooltip": "The second channel of a curve recorded from two (an FCS cross-correlation; "
-                        "an anisotropy's VH)."},
-            {"key": "role", "title": "Role", "width": 110, "editable": True, "choices": list(ROLES)},
+            {
+                "key": "stated",
+                "title": "File says",
+                "width": 70,
+                "tooltip": "The polarisation the file's layout states (VV/VH halves, a VV/VH footer).",
+            },
+            {
+                "key": "kind",
+                "title": "What it is",
+                "width": 170,
+                "editable": True,
+                "choices": [{"value": k, "label": v.label} for k, v in KINDS.items()],
+            },
+            {
+                "key": "channel",
+                "title": "Channel",
+                "width": 160,
+                "editable": True,
+                "choices": self.channel_choices(),
+                "tooltip": "The setup channel the curve was recorded on; its polarisation follows from it.",
+            },
+            {
+                "key": "channel2",
+                "title": "Channel 2",
+                "width": 160,
+                "editable": True,
+                "choices": self.channel_choices(),
+                "tooltip": "The second channel of a curve recorded from two (an FCS cross-correlation; "
+                "an anisotropy's VH).",
+            },
+            {
+                "key": "role",
+                "title": "Role",
+                "width": 110,
+                "editable": True,
+                "choices": list(ROLES),
+            },
             {"key": "sample", "title": "Sample", "width": 120, "editable": True},
-            {"key": "window", "title": "PIE window", "width": 90, "editable": True,
-             "choices": [""] + list(self.setup.get("windows") or {})},
+            {
+                "key": "window",
+                "title": "PIE window",
+                "width": 90,
+                "editable": True,
+                "choices": [""] + list(self.setup.get("windows") or {}),
+            },
             {"key": "sum", "title": "Sum", "width": 90, "format": "%.0f"},
             {"key": "check", "title": "Check", "width": 240},
         ]
@@ -108,14 +139,29 @@ class CurvesModel:
                 continue
             for s in cut:
                 self.slices.append(s)
-                self.rows.append({"id": len(self.rows), "use": True, "file": pathlib.Path(s.file).name,
-                                  "slice": s.label, "stated": s.polarization, "kind": "tcspc_decay",
-                                  "channel": "", "channel2": "", "role": "sample",
-                                  "sample": pathlib.Path(s.file).stem, "window": "",
-                                  "sum": float(s.counts.sum()), "check": "", "detail": s.file})
+                self.rows.append(
+                    {
+                        "id": len(self.rows),
+                        "use": True,
+                        "file": pathlib.Path(s.file).name,
+                        "slice": s.label,
+                        "stated": s.polarization,
+                        "kind": "tcspc_decay",
+                        "channel": "",
+                        "channel2": "",
+                        "role": "sample",
+                        "sample": pathlib.Path(s.file).stem,
+                        "window": "",
+                        "sum": float(s.counts.sum()),
+                        "check": "",
+                        "detail": s.file,
+                    }
+                )
                 added += 1
         self._check_rows()
-        self.status_text = f"{added} curves added." + (" " + "; ".join(problems) if problems else "")
+        self.status_text = f"{added} curves added." + (
+            " " + "; ".join(problems) if problems else ""
+        )
         return added > 0
 
     def recut(self) -> None:
@@ -144,8 +190,13 @@ class CurvesModel:
             if row.get(key):
                 det, ch = str(row[key]).rsplit("/", 1)
                 channels.append({"detector": det, "routing_channel": int(ch)})
-        return {"kind": row["kind"], "sample": row.get("sample", ""), "role": row.get("role", ""),
-                "channels": channels, "window": row.get("window", "")}
+        return {
+            "kind": row["kind"],
+            "sample": row.get("sample", ""),
+            "role": row.get("role", ""),
+            "channels": channels,
+            "window": row.get("window", ""),
+        }
 
     def _check_rows(self) -> None:
         valid = {c["value"] for c in self.channel_choices()}
@@ -158,8 +209,14 @@ class CurvesModel:
                 row["check"] = "not imported"
                 continue
             try:
-                one = L.import_curves([s], [m], self.setup_name, self.setup, {m["sample"]: ""} if m["sample"] else {},
-                                      dx=self.dx or None)
+                one = L.import_curves(
+                    [s],
+                    [m],
+                    self.setup_name,
+                    self.setup,
+                    {m["sample"]: ""} if m["sample"] else {},
+                    dx=self.dx or None,
+                )
             except CurveSetError as e:
                 row["check"] = str(e).split(": ", 1)[-1]
                 continue
@@ -171,15 +228,26 @@ class CurvesModel:
         for row in rows:
             s = self.slices[int(row["id"])]
             step = s.dt_ns or self.dx or 1.0
-            out.append({"x": np.arange(s.counts.size) * step, "y": np.maximum(s.counts, 0.5),
-                        "name": f"{row['file']} {row['slice']}"})
+            out.append(
+                {
+                    "x": np.arange(s.counts.size) * step,
+                    "y": np.maximum(s.counts, 0.5),
+                    "name": f"{row['file']} {row['slice']}",
+                }
+            )
         return out
 
     # -- write ---------------------------------------------------------------------------
     def build(self) -> cs_mod.CurveSet:
         samples = {r["sample"]: r["sample"] for r in self.rows if r.get("use") and r.get("sample")}
-        return L.import_curves(self.slices, [self._mapping_of(r) for r in self.rows], self.setup_name,
-                               self.setup, samples, dx=self.dx or None)
+        return L.import_curves(
+            self.slices,
+            [self._mapping_of(r) for r in self.rows],
+            self.setup_name,
+            self.setup,
+            samples,
+            dx=self.dx or None,
+        )
 
     def write(self) -> pathlib.Path | None:
         if not self.output_path:

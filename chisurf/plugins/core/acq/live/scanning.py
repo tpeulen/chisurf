@@ -28,8 +28,14 @@ from .sources import PhotonSource
 
 _log = logging.getLogger(__name__)
 
-__all__ = ["EDGES", "SCANNER_DRIVERS", "ScannedSource", "line_markers", "open_scanner",
-           "scanner_scan"]
+__all__ = [
+    "EDGES",
+    "SCANNER_DRIVERS",
+    "ScannedSource",
+    "line_markers",
+    "open_scanner",
+    "scanner_scan",
+]
 
 #: The edges a line marker may react to.
 EDGES = ("falling", "rising")
@@ -37,8 +43,19 @@ EDGES = ("falling", "rising")
 #: Scanner drivers a settings file may name.
 SCANNER_DRIVERS = ("pi",)
 #: The scanner's own settings the form shows; the raster itself comes from the Scan panel.
-SCAN_PANEL_KEYS = ("x0_um", "y0_um", "width_um", "pixels_x", "lines", "line_pitch_um", "dwell_ms",
-                   "bidirectional", "target_x_um", "target_y_um", "move_to_target")
+SCAN_PANEL_KEYS = (
+    "x0_um",
+    "y0_um",
+    "width_um",
+    "pixels_x",
+    "lines",
+    "line_pitch_um",
+    "dwell_ms",
+    "bidirectional",
+    "target_x_um",
+    "target_y_um",
+    "move_to_target",
+)
 
 
 def open_scanner(section: dict) -> ScannerBackend:
@@ -71,8 +88,10 @@ def line_markers(section: dict | None) -> dict:
     scanner's triggers are cabled to is the instrument's, so nothing is assumed."""
     markers = (section or {}).get("line_markers")
     if not isinstance(markers, dict):
-        raise ValueError("the settings file's scanner section declares no line_markers "
-                         '(e.g. {"start": 3, "stop": 4, "edge": "falling"})')
+        raise ValueError(
+            "the settings file's scanner section declares no line_markers "
+            '(e.g. {"start": 3, "stop": 4, "edge": "falling"})'
+        )
     try:
         start, stop = int(markers["start"]), int(markers["stop"])
     except (KeyError, TypeError, ValueError) as exc:
@@ -88,8 +107,14 @@ def line_markers(section: dict | None) -> dict:
 def scanner_scan(scan: ScanSettings, markers: dict) -> ScanSettings:
     """*scan* as the E-725 runs it: the line markers *markers* declares (:func:`line_markers`),
     no frame marker (frames are counted in lines), one plane."""
-    return replace(scan, line_start_marker=int(markers["start"]),
-                   line_stop_marker=int(markers["stop"]), frame_marker=0, z_planes=1, points=[])
+    return replace(
+        scan,
+        line_start_marker=int(markers["start"]),
+        line_stop_marker=int(markers["stop"]),
+        frame_marker=0,
+        z_planes=1,
+        points=[],
+    )
 
 
 class ScannedSource(PhotonSource):
@@ -110,8 +135,14 @@ class ScannedSource(PhotonSource):
 
     stops_itself = True
 
-    def __init__(self, tcspc: PhotonSource, scanner: ScannerBackend, scan: ScanSettings, *,
-                 tail_s: float = 0.2):
+    def __init__(
+        self,
+        tcspc: PhotonSource,
+        scanner: ScannerBackend,
+        scan: ScanSettings,
+        *,
+        tail_s: float = 0.2,
+    ):
         self.tcspc = tcspc
         self.scanner = scanner
         self.scan = scan

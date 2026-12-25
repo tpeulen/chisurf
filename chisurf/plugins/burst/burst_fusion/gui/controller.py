@@ -140,10 +140,13 @@ class FusionController:
                 raise ValueError(f"{name}: provide nonnegative routing channels in chs.")
         width = data.get("micro_time_resolution_ps")
         if width is not None and (not isinstance(width, (int, float)) or width <= 0):
-            raise ValueError("micro_time_resolution_ps: the channel width (ps) the windows and "
-                             "gates are in, or null when it is not known.")
-        self.model.set_definition({"detectors": detectors, "windows": windows,
-                                   "micro_time_resolution_ps": width})
+            raise ValueError(
+                "micro_time_resolution_ps: the channel width (ps) the windows and "
+                "gates are in, or null when it is not known."
+            )
+        self.model.set_definition(
+            {"detectors": detectors, "windows": windows, "micro_time_resolution_ps": width}
+        )
         # The window check was made against the previous definition.
         self.model.windows_check = None
         self.model._preflight_definition = None
@@ -258,9 +261,11 @@ class FusionController:
                 "##fusion_channels", self.channel_text, size=(0, 140)
             )
             im.set_item_tooltip(
-                tr("JSON with named detectors (chs and micro_time_ranges), named PIE windows and "
-                   "micro_time_resolution_ps, the channel width (ps) the windows and gates are in "
-                   "(null: applied as raw channels of the data).")
+                tr(
+                    "JSON with named detectors (chs and micro_time_ranges), named PIE windows and "
+                    "micro_time_resolution_ps, the channel width (ps) the windows and gates are in "
+                    "(null: applied as raw channels of the data)."
+                )
             )
             if changed:
                 self.channel_text = text

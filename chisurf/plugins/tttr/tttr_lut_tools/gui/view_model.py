@@ -204,15 +204,28 @@ class LutComputeViewModel:
         """Reference-decay tables of *channels*, fitted together (one dye, one lifetime)."""
         if not (self.code_width_ns > 0 and self.period_ns > 0):
             raise ValueError("Enter the code width and the laser period (ns).")
-        counts = {int(ch): _lut.histogram_micro(self._micro_all[self._route_all == int(ch)],
-                                                self.n_bins).astype(float) for ch in channels}
+        counts = {
+            int(ch): _lut.histogram_micro(
+                self._micro_all[self._route_all == int(ch)], self.n_bins
+            ).astype(float)
+            for ch in channels
+        }
         return _reference.build_reference_tables(
-            counts, float(self.code_width_ns), float(self.period_ns), int(self.linear_start),
-            int(self.linear_stop), int(self.ntac_required), int(self.noffset),
-            inl_order=int(self.inl_order), tail_delay=float(self.tail_delay_ns),
-            split_repeats=int(self.split_repeats), seed=int(self.seed),
-            free_start=float(self.free_start_ns), free_end=float(self.free_end_ns),
-            fixed_lifetime=float(self.lifetime_ns) or None)
+            counts,
+            float(self.code_width_ns),
+            float(self.period_ns),
+            int(self.linear_start),
+            int(self.linear_stop),
+            int(self.ntac_required),
+            int(self.noffset),
+            inl_order=int(self.inl_order),
+            tail_delay=float(self.tail_delay_ns),
+            split_repeats=int(self.split_repeats),
+            seed=int(self.seed),
+            free_start=float(self.free_start_ns),
+            free_end=float(self.free_end_ns),
+            fixed_lifetime=float(self.lifetime_ns) or None,
+        )
 
     def _fallback_region(self, counts: np.ndarray | None = None) -> tuple[int, int]:
         if counts is None:
@@ -306,7 +319,9 @@ class LutComputeViewModel:
             # one lifetime for every channel of the reference dye
             tables = self._reference_tables([int(c) for c in self.available_channels])
             #: stage 2 of the two-stage correction, ``{channel: lintable}``, for the setup
-            self.last_lintables = {ch: np.asarray(t["lintable"], dtype=float) for ch, t in tables.items()}
+            self.last_lintables = {
+                ch: np.asarray(t["lintable"], dtype=float) for ch, t in tables.items()
+            }
             return {ch: np.asarray(t["NTAC_fract"], dtype=float) for ch, t in tables.items()}
         for ch in self.available_channels:
             tbl: dict | None
@@ -354,8 +369,10 @@ class LutComputeViewModel:
             later = sorted(t.get("lifetime_by_tail_delay", {}).items())[1:]
             if later:
                 text += "; tail from " + ", ".join(f"{d:g} ns: {v:.3f}" for d, v in later)
-            return (f"{text}) | {ch}range [{t['linear_start']}, {t['linear_stop']}) | "
-                    f"tail [{t['tail'][0]}, {t['tail'][1]}) | pre {pre}")
+            return (
+                f"{text}) | {ch}range [{t['linear_start']}, {t['linear_stop']}) | "
+                f"tail [{t['tail'][0]}, {t['tail'][1]}) | pre {pre}"
+            )
         ch = f"ch {self.channel} | " if self.channel != "" else ""
         return (
             f"{ch}Range [{t['linear_start']}, {t['linear_stop']}) | "

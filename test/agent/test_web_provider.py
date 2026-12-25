@@ -116,4 +116,3 @@ def test_agent_overlay():
     painter = MagicMock()
     overlay.draw(painter, dt=0.016)
     painter.circle_outline.assert_called_once()
-

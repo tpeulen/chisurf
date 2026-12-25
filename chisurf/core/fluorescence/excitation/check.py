@@ -118,16 +118,22 @@ def check_windows(
     res, n = float(detection.resolution_s), int(detection.n_channels)
     win = {str(k): [int(v[0]), int(v[1])] for k, v in (windows or {}).items()}
     unit = "phase ticks" if detection.domain == "macro" else "micro-time channels"
-    gate = {str(d): [[int(r[0]), int(r[1])] for r in (rs or [])]
-            for d, rs in (gates or {}).items() if rs}
+    gate = {
+        str(d): [[int(r[0]), int(r[1])] for r in (rs or [])]
+        for d, rs in (gates or {}).items()
+        if rs
+    }
     if gate and windows_resolution_s and res > 0 and abs(windows_resolution_s / res - 1) > 0.01:
         gate = rescale_micro_time_ranges(gate, windows_resolution_s, res)
         if not win:
-            issues.append(Issue(
-                "resolution_mismatch", "warning",
-                f"The detector gates are in {windows_resolution_s * 1e12:.4g} ps channels, the "
-                f"data in {res * 1e12:.4g} ps: converted.",
-            ))
+            issues.append(
+                Issue(
+                    "resolution_mismatch",
+                    "warning",
+                    f"The detector gates are in {windows_resolution_s * 1e12:.4g} ps channels, the "
+                    f"data in {res * 1e12:.4g} ps: converted.",
+                )
+            )
     if win and windows_resolution_s and res > 0:
         ratio = float(windows_resolution_s) / res
         if abs(ratio - 1.0) > 0.01:
@@ -138,8 +144,9 @@ def check_windows(
                     "warning",
                     f"The windows are in {windows_resolution_s * 1e12:.4g} ps channels, the data in "
                     f"{res * 1e12:.4g} ps{_binning(ratio)}: converted ("
-                    + ", ".join(f"{k} {win[k][0]}:{win[k][1]} → {conv[k][0]}:{conv[k][1]}"
-                                for k in win)
+                    + ", ".join(
+                        f"{k} {win[k][0]}:{win[k][1]} → {conv[k][0]}:{conv[k][1]}" for k in win
+                    )
                     + ").",
                 )
             )
@@ -180,16 +187,24 @@ def check_windows(
                             name,
                         )
                     )
-    proposal_gates = (_check_gates(gate, detection, histograms, issues, unit, gate_channels)
-                      if gate else {})
-    if (detection.domain == "macro" and detection.alternating and alex_period_ticks
-            and abs(float(alex_period_ticks) / n - 1.0) > 0.005):
-        issues.append(Issue(
-            "alex_period_mismatch", "warning",
-            f"The alternation period is {n} ticks ({n * res * 1e6:.2f} µs), the setup's "
-            f"{float(alex_period_ticks):.0f} ({float(alex_period_ticks) * res * 1e6:.2f} µs): its "
-            "windows fold another cycle.",
-        ))
+    proposal_gates = (
+        _check_gates(gate, detection, histograms, issues, unit, gate_channels) if gate else {}
+    )
+    if (
+        detection.domain == "macro"
+        and detection.alternating
+        and alex_period_ticks
+        and abs(float(alex_period_ticks) / n - 1.0) > 0.005
+    ):
+        issues.append(
+            Issue(
+                "alex_period_mismatch",
+                "warning",
+                f"The alternation period is {n} ticks ({n * res * 1e6:.2f} µs), the setup's "
+                f"{float(alex_period_ticks):.0f} ({float(alex_period_ticks) * res * 1e6:.2f} µs): its "
+                "windows fold another cycle.",
+            )
+        )
         return _verdict(issues, detection, win, dict(detection.windows), gate, proposal_gates)
     if not detection.alternating:
         code = "single_pulse" if detection.kind == "single" else "unclear"
@@ -236,8 +251,11 @@ def check_windows(
                         )
                     )
     for name, (a, b) in win.items():
-        inside = [p for p in detection.pulses if a < b and _inside(p.rise, a, b, n)
-                  and _inside(p.peak, a, b, n)]
+        inside = [
+            p
+            for p in detection.pulses
+            if a < b and _inside(p.rise, a, b, n) and _inside(p.peak, a, b, n)
+        ]
         roles = {p.role for p in inside}
         if len(inside) > 1 and (len(roles) > 1 or "" in roles):
             issues.append(
@@ -254,8 +272,10 @@ def check_windows(
         donor = next(p for p in detection.pulses if p.role == "donor")
         acc = next((p for p in detection.pulses if p.role == "acceptor"), None)
         pa, pb = win["prompt"], win["delayed"]
-        if acc is not None and _inside(acc.rise, pa[0], pa[1], n) and _inside(
-            donor.rise, pb[0], pb[1], n
+        if (
+            acc is not None
+            and _inside(acc.rise, pa[0], pa[1], n)
+            and _inside(donor.rise, pb[0], pb[1], n)
         ):
             issues.append(
                 Issue(
@@ -276,41 +296,55 @@ def _check_gates(gates, detection, histograms, issues, unit, channels=None) -> d
     broken: set[str] = set()
     for d, ranges in gates.items():
         if n and all(lo >= n for lo, _ in ranges):
-            issues.append(Issue(
-                "gate_outside_range", "error",
-                f"The gate of detector {d} starts beyond the data's {n} {unit}: it sees nothing.",
-            ))
+            issues.append(
+                Issue(
+                    "gate_outside_range",
+                    "error",
+                    f"The gate of detector {d} starts beyond the data's {n} {unit}: it sees nothing.",
+                )
+            )
             broken.add(d)
             continue
         mine = set((channels or {}).get(d) or [])
-        siblings = [o for o in gates if o != d and mine
-                    and mine & set((channels or {}).get(o) or [])]
+        siblings = [
+            o for o in gates if o != d and mine and mine & set((channels or {}).get(o) or [])
+        ]
         # A gate that keeps one excitation on purpose (BVA / FRET-2CDE gate the acceptor to the
         # prompt pulse; ALEX-2CDE streams; red/yellow split one detector) is fine: only a gate
         # that holds none of the excitations its detector sees -- here or in a sibling's gate on
         # the same channels -- is wrong.
         seen = [p for p in detection.pulses if d in p.excites]
-        held = [p for p in seen if any(lo <= p.peak < hi for lo, hi in ranges)
-                or any(lo <= p.peak < hi for o in siblings for lo, hi in gates[o])]
+        held = [
+            p
+            for p in seen
+            if any(lo <= p.peak < hi for lo, hi in ranges)
+            or any(lo <= p.peak < hi for o in siblings for lo, hi in gates[o])
+        ]
         if seen and not held:
             peaks = ", ".join(str(p.peak) for p in seen)
-            issues.append(Issue(
-                "gate_misses_pulse", "warning",
-                f"The gate of detector {d} ({_fmt(ranges)}) leaves out every excitation it sees "
-                f"(peaks at {peaks}).",
-            ))
+            issues.append(
+                Issue(
+                    "gate_misses_pulse",
+                    "warning",
+                    f"The gate of detector {d} ({_fmt(ranges)}) leaves out every excitation it sees "
+                    f"(peaks at {peaks}).",
+                )
+            )
             broken.add(d)
         h = (histograms or {}).get(d)
         if h is not None and d not in broken and not siblings:
             h = np.asarray(h, dtype=float).ravel()
             total = float(h.sum())
-            inside = sum(float(h[max(lo, 0):max(min(hi, h.size), 0)].sum()) for lo, hi in ranges)
+            inside = sum(float(h[max(lo, 0) : max(min(hi, h.size), 0)].sum()) for lo, hi in ranges)
             if total > 0 and inside / total < 0.05:
-                issues.append(Issue(
-                    "gate_empty", "warning",
-                    f"The gate of detector {d} ({_fmt(ranges)}) holds "
-                    f"{100 * inside / total:.2g} % of its photons.",
-                ))
+                issues.append(
+                    Issue(
+                        "gate_empty",
+                        "warning",
+                        f"The gate of detector {d} ({_fmt(ranges)}) holds "
+                        f"{100 * inside / total:.2g} % of its photons.",
+                    )
+                )
                 broken.add(d)
     for d in broken:
         proposal[d] = [[0, n]]
@@ -338,14 +372,27 @@ def _verdict(issues, detection, win, proposal, gates=None, proposal_gates=None) 
     codes = {i.code for i in issues}
     if not detection.alternating:
         proposal = {}
-    elif codes == {"resolution_mismatch"} or (
-        win and not codes & _WINDOW_CODES and codes
-    ):
+    elif codes == {"resolution_mismatch"} or (win and not codes & _WINDOW_CODES and codes):
         proposal = dict(win)
-    return WindowCheck(status, issues, detection, win, proposal, dict(gates or {}),
-                       dict(proposal_gates or {}) if (codes - {"single_pulse", "unclear"}) else {})
+    return WindowCheck(
+        status,
+        issues,
+        detection,
+        win,
+        proposal,
+        dict(gates or {}),
+        dict(proposal_gates or {}) if (codes - {"single_pulse", "unclear"}) else {},
+    )
 
 
 #: Findings about the windows themselves (the others are about gates or the channel width).
-_WINDOW_CODES = {"alex_period_mismatch", "outside_range", "no_windows", "pulse_uncovered", "window_cuts_pulse",
-                 "window_mixes_pulses", "windows_swapped", "window_empty"}
+_WINDOW_CODES = {
+    "alex_period_mismatch",
+    "outside_range",
+    "no_windows",
+    "pulse_uncovered",
+    "window_cuts_pulse",
+    "window_mixes_pulses",
+    "windows_swapped",
+    "window_empty",
+}

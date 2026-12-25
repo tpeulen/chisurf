@@ -24,7 +24,9 @@ tttrlib = pytest.importorskip("tttrlib")
 
 from chisurf.core.fluorescence.burst import fused_pipeline  # noqa: E402
 
-pytestmark = pytest.mark.skipif(not fused_pipeline.available(), reason="tttrlib without BurstPipeline")
+pytestmark = pytest.mark.skipif(
+    not fused_pipeline.available(), reason="tttrlib without BurstPipeline"
+)
 
 MACRO_RES = 40e-9
 MICRO_RES = 80e-12
@@ -59,8 +61,14 @@ def _stream(seed=3, n_bursts=250):
         t = ts[-1]
     tttr = tttrlib.TTTR()
     rc = np.concatenate(rout).astype(np.int8)
-    tttr.append_events(np.concatenate(macro).astype(np.uint64), np.concatenate(micro).astype(np.uint16),
-                       rc, np.zeros_like(rc), False, 0)
+    tttr.append_events(
+        np.concatenate(macro).astype(np.uint64),
+        np.concatenate(micro).astype(np.uint16),
+        rc,
+        np.zeros_like(rc),
+        False,
+        0,
+    )
     tttr.header.set_macro_time_resolution(MACRO_RES)
     tttr.header.set_micro_time_resolution(MICRO_RES)
     tttr.header.set_number_of_micro_time_channels(500)
@@ -83,16 +91,28 @@ def _settings(algorithm="cusum_sprt"):
         TttrlibSearchSettings,
     )
 
-    params = ({"min_photons": 5, "background_cps": 3300.0, "signal_to_background_ratio": 3.3,
-               "alpha": 0.05, "beta": 0.05, "_detectors": DETECTORS}
-              if algorithm == "cusum_sprt" else {"L": 10, "m": 8, "T": 2e-5})
+    params = (
+        {
+            "min_photons": 5,
+            "background_cps": 3300.0,
+            "signal_to_background_ratio": 3.3,
+            "alpha": 0.05,
+            "beta": 0.05,
+            "_detectors": DETECTORS,
+        }
+        if algorithm == "cusum_sprt"
+        else {"L": 10, "m": 8, "T": 2e-5}
+    )
     return AnalysisSettings(
         photon_filter=PhotonFilterSettings(
-            filter_active=True, used_filter=BurstFilterMode.TTTRLIB,
+            filter_active=True,
+            used_filter=BurstFilterMode.TTTRLIB,
             tttrlib_search=TttrlibSearchSettings(algorithm=algorithm, parameters=params),
             delta_macro_time_filter=DeltaMacroTimeFilterSettings(
-                dT_min=0.001, dT_max=0.15, dT_min_active=False, dT_max_active=True),
-            max_gap=3, use_gap_fill=True,
+                dT_min=0.001, dT_max=0.15, dT_min_active=False, dT_max_active=True
+            ),
+            max_gap=3,
+            use_gap_fill=True,
         ),
         burst_detection=BurstDetectionSettings(min_photons=30),
     )
@@ -110,18 +130,23 @@ def test_search_and_table_equal_the_python_path(algorithm):
 
     tttr = _stream()
     settings = _settings(algorithm)
-    selected = apply_photon_filters(tttr, settings.photon_filter, burst_detection=settings.burst_detection)
+    selected = apply_photon_filters(
+        tttr, settings.photon_filter, burst_detection=settings.burst_detection
+    )
     ref = drop_short_bursts(find_bursts(selected, max_gap=3), 30)
     # a full path: the table names the file only (`First File`), on both paths
     name = "/data/run/sim.ptu"
     table = generate_burst_dataframe(ref, name, tttr, WINDOWS, DETECTORS)
 
-    fused = fused_pipeline.search_and_summarize(tttr, settings, {"detectors": DETECTORS, "windows": WINDOWS},
-                                                name)
+    fused = fused_pipeline.search_and_summarize(
+        tttr, settings, {"detectors": DETECTORS, "windows": WINDOWS}, name
+    )
     assert fused is not None
     start_stop, got, result = fused
     assert len(ref) > 100
-    np.testing.assert_array_equal(np.asarray(start_stop), np.asarray(ref, dtype=np.int64).reshape(-1, 2))
+    np.testing.assert_array_equal(
+        np.asarray(start_stop), np.asarray(ref, dtype=np.int64).reshape(-1, 2)
+    )
     assert int(result.stats()["selected_photons"]) == int(np.count_nonzero(selected))
     assert column_names(got) == column_names(table)
     for name in column_names(table):
@@ -148,7 +173,7 @@ def test_strict_background_equals_strict_background_mask(rejections):
     first, last = _bursts(tttr)
     in_burst = np.zeros(len(tttr), dtype=bool)
     for a, b in zip(first, last):
-        in_burst[a:b + 1] = True
+        in_burst[a : b + 1] = True
     chs = [0, 1, 2, 3]
     calls = {"mask": 0, "hist": 0}
 
@@ -160,10 +185,12 @@ def test_strict_background_equals_strict_background_mask(rejections):
         calls["hist"] += 1
         return calls["hist"] > rejections
 
-    ref = strict_background_mask(tttr, in_burst, channels=chs, accept=accept_mask if rejections else None,
-                                 min_seconds=0.0)
-    got = fused_pipeline.strict_background(tttr, first, last, chs, accept_hist=accept_hist if rejections else None,
-                                           min_seconds=0.0)
+    ref = strict_background_mask(
+        tttr, in_burst, channels=chs, accept=accept_mask if rejections else None, min_seconds=0.0
+    )
+    got = fused_pipeline.strict_background(
+        tttr, first, last, chs, accept_hist=accept_hist if rejections else None, min_seconds=0.0
+    )
     assert calls["mask"] == calls["hist"]
     assert got.photons == ref.photons
     assert got.iterations == ref.iterations
@@ -175,11 +202,14 @@ def test_strict_background_equals_strict_background_mask(rejections):
         expect = np.bincount(micro[ref.mask & (routing == c)], minlength=got.histograms[c].size)
         np.testing.assert_array_equal(got.histograms[c], expect[: got.histograms[c].size])
     for binning in (1, 2):
-        patterns = extract_mle_irf_background(tttr, DETECTORS, micro_time_binning=binning, mask=ref.mask,
-                                              irf_model="experimental")
+        patterns = extract_mle_irf_background(
+            tttr, DETECTORS, micro_time_binning=binning, mask=ref.mask, irf_model="experimental"
+        )
         mine = fused_pipeline.background_patterns(tttr, got.histograms, DETECTORS, binning)
         for det in DETECTORS:
-            np.testing.assert_array_equal(mine[det], np.asarray(patterns[det]["bg"]), err_msg=f"{det} b={binning}")
+            np.testing.assert_array_equal(
+                mine[det], np.asarray(patterns[det]["bg"]), err_msg=f"{det} b={binning}"
+            )
 
 
 def test_outside_patterns_equal_the_mask_path():
@@ -189,14 +219,20 @@ def test_outside_patterns_equal_the_mask_path():
     first, last = _bursts(tttr)
     inside = np.zeros(len(tttr), dtype=bool)
     for a, b in zip(first, last):
-        inside[a:b + 1] = True
+        inside[a : b + 1] = True
     hist = fused_pipeline.outside_histograms(tttr, first, last, [0, 1, 2, 3])
     for model in ("experimental", "gaussian"):
-        ref = extract_mle_irf_background(tttr, DETECTORS, micro_time_binning=2, mask=~inside, irf_model=model)
-        got = extract_mle_irf_background(tttr, DETECTORS, micro_time_binning=2, histograms=hist, irf_model=model)
+        ref = extract_mle_irf_background(
+            tttr, DETECTORS, micro_time_binning=2, mask=~inside, irf_model=model
+        )
+        got = extract_mle_irf_background(
+            tttr, DETECTORS, micro_time_binning=2, histograms=hist, irf_model=model
+        )
         for det in DETECTORS:
             for key in ("bg", "irf"):
-                np.testing.assert_array_equal(got[det][key], ref[det][key], err_msg=f"{det} {key} {model}")
+                np.testing.assert_array_equal(
+                    got[det][key], ref[det][key], err_msg=f"{det} {key} {model}"
+                )
 
 
 def test_unfused_configurations_fall_back():
@@ -228,19 +264,29 @@ def test_session_outside_patterns_and_gated_photons_equal_the_mask_path():
     first, last = _bursts(tttr)
     inside = np.zeros(len(tttr), dtype=bool)
     for a, b in zip(first, last):
-        inside[a:b + 1] = True
+        inside[a : b + 1] = True
     session = types.SimpleNamespace(
         burst_index_array=lambda: np.flatnonzero(inside),
         settings=types.SimpleNamespace(micro_time_binning=2),
     )
     patterns, hist = fused_pipeline.session_outside_patterns(
-        session, tttr, DETECTORS, irf_model="experimental", with_histograms=True)
-    ref = extract_mle_irf_background(tttr, DETECTORS, micro_time_binning=2, mask=~inside,
-                                     irf_model="experimental")
+        session, tttr, DETECTORS, irf_model="experimental", with_histograms=True
+    )
+    ref = extract_mle_irf_background(
+        tttr, DETECTORS, micro_time_binning=2, mask=~inside, irf_model="experimental"
+    )
     routing, micro = np.asarray(tttr.routing_channels), np.asarray(tttr.micro_times)
     for det, info in DETECTORS.items():
         np.testing.assert_array_equal(patterns[det]["bg"], ref[det]["bg"], err_msg=det)
-        sel = ~inside & channel_mask(routing, info["chs"]) & micro_time_mask(micro, info["micro_time_ranges"])
+        sel = (
+            ~inside
+            & channel_mask(routing, info["chs"])
+            & micro_time_mask(micro, info["micro_time_ranges"])
+        )
         assert fused_pipeline.gated_photons(hist, info) == int(sel.sum()), det
-    assert fused_pipeline.session_outside_patterns(session, tttr, DETECTORS, irf_model="experimental").keys() \
+    assert (
+        fused_pipeline.session_outside_patterns(
+            session, tttr, DETECTORS, irf_model="experimental"
+        ).keys()
         == patterns.keys()
+    )

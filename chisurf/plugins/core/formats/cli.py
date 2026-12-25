@@ -33,7 +33,9 @@ def slices(files, layout) -> None:
     i = 0
     for f in files:
         for s in api.cut(f, layout):
-            click.echo(f"{i}\t{f}\t{s.label}\t{s.polarization or '-'}\t{s.counts.size}\t{s.counts.sum():.0f}")
+            click.echo(
+                f"{i}\t{f}\t{s.label}\t{s.polarization or '-'}\t{s.counts.size}\t{s.counts.sum():.0f}"
+            )
             i += 1
 
 
@@ -49,12 +51,27 @@ def setup(path) -> None:
 
 @cli.command("curves")
 @click.argument("files", nargs=-1, required=True, type=click.Path(exists=True))
-@click.option("--setup", "setup_path", required=True, type=click.Path(exists=True),
-              help="Paris info file, or a JSON {name, detectors, windows, tttr_reading}.")
-@click.option("--map", "map_", multiple=True, required=True,
-              help="One per slice, in 'slices' order: KIND:SAMPLE:ROLE[:DETECTOR/CHANNEL[,DETECTOR/CHANNEL]][:WINDOW], or '-' to leave it out.")
+@click.option(
+    "--setup",
+    "setup_path",
+    required=True,
+    type=click.Path(exists=True),
+    help="Paris info file, or a JSON {name, detectors, windows, tttr_reading}.",
+)
+@click.option(
+    "--map",
+    "map_",
+    multiple=True,
+    required=True,
+    help="One per slice, in 'slices' order: KIND:SAMPLE:ROLE[:DETECTOR/CHANNEL[,DETECTOR/CHANNEL]][:WINDOW], or '-' to leave it out.",
+)
 @click.option("--layout", default="")
-@click.option("--dx", type=float, default=None, help="Bin width (x unit of the kind) for files that state none.")
+@click.option(
+    "--dx",
+    type=float,
+    default=None,
+    help="Bin width (x unit of the kind) for files that state none.",
+)
 @click.option("-o", "--out", required=True, type=click.Path())
 def curves(files, setup_path, map_, layout, dx, out) -> None:
     """Write the curve set OUT from FILES: what each slice is and the setup channels it was recorded on."""
@@ -73,10 +90,22 @@ def curves(files, setup_path, map_, layout, dx, out) -> None:
         parts = m.split(":")
         if not 3 <= len(parts) <= 5:
             raise click.BadParameter(f"{m!r}: KIND:SAMPLE:ROLE[:DETECTOR/CHANNEL[,...]][:WINDOW]")
-        channels = [{"detector": d, "routing_channel": int(c)}
-                    for d, c in (x.rsplit("/", 1) for x in (parts[3].split(",") if len(parts) > 3 and parts[3] else []))]
-        mapping.append({"kind": parts[0], "sample": parts[1], "role": parts[2], "channels": channels,
-                        "window": parts[4] if len(parts) == 5 else ""})
+        channels = [
+            {"detector": d, "routing_channel": int(c)}
+            for d, c in (
+                x.rsplit("/", 1)
+                for x in (parts[3].split(",") if len(parts) > 3 and parts[3] else [])
+            )
+        ]
+        mapping.append(
+            {
+                "kind": parts[0],
+                "sample": parts[1],
+                "role": parts[2],
+                "channels": channels,
+                "window": parts[4] if len(parts) == 5 else "",
+            }
+        )
     click.echo(f"wrote {api.curves_to_pto(list(files), mapping, out, setup, layout=layout, dx=dx)}")
 
 
@@ -107,6 +136,12 @@ def tables_to_pto_cmd(spec, out) -> None:
     s = json.loads(Path(spec).read_text())
     tables = [dict(t, path=str(base / t["path"])) if "path" in t else t for t in s["tables"]]
     raw = [str(base / r) for r in s.get("raw", [])]
-    path = api.tables_to_pto(out, tables, raw=raw, raw_data=s.get("raw_data", "sidecar"),
-                             title=s.get("title", ""), metadata=s.get("metadata"))
+    path = api.tables_to_pto(
+        out,
+        tables,
+        raw=raw,
+        raw_data=s.get("raw_data", "sidecar"),
+        title=s.get("title", ""),
+        metadata=s.get("metadata"),
+    )
     click.echo(str(path))

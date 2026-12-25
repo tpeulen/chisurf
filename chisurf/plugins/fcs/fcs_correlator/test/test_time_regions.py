@@ -204,7 +204,9 @@ def test_burst_selection_enables_standard_fcs_with_tick_exposure(tmp_path):
     stream = _read(path)
     last = min(len(stream) - 1, 500)
     workflow = FcsWorkflow()
-    workflow.set_burst_selection({str(path): [(1, last // 3), (last // 2, last)]}, {"uid": "gate"}, "sel")
+    workflow.set_burst_selection(
+        {str(path): [(1, last // 3), (last // 2, last)]}, {"uid": "gate"}, "sel"
+    )
     workflow.set_files([path], use_filter=False, use_merger=False)
     model = CorrelatorSettingsModel()
     workflow.apply_to_correlator(model)
@@ -225,7 +227,9 @@ def test_a_photon_filter_keeps_the_selected_burst_windows(tmp_path):
     stream = _read(path)
     last = min(len(stream) - 1, 500)
     workflow = FcsWorkflow()
-    workflow.set_burst_selection({str(path): [(1, last // 3), (last // 2, last)]}, {"uid": "gate"}, "sel")
+    workflow.set_burst_selection(
+        {str(path): [(1, last // 3), (last // 2, last)]}, {"uid": "gate"}, "sel"
+    )
     workflow.set_files([path], use_filter=True, use_merger=False)
     filt = FilterSettingsModel()
     workflow.load_files_into_filter(filt)

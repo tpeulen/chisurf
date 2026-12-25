@@ -30,14 +30,22 @@ FITTED, OTHER = "fitted#1", "other#2"
 def container(sample_copy):
     table = read_bur_file(sample_copy / BURST_TABLE)
     raw = sample_copy / "m000.spc"
-    write_container(raw, take_where(table, np.arange(row_count(table)) < 201), parameters={"run": 1}, run=FITTED)
-    write_container(raw, take_where(table, np.arange(row_count(table)) < 81), parameters={"run": 2}, run=OTHER)
+    write_container(
+        raw, take_where(table, np.arange(row_count(table)) < 201), parameters={"run": 1}, run=FITTED
+    )
+    write_container(
+        raw, take_where(table, np.arange(row_count(table)) < 81), parameters={"run": 2}, run=OTHER
+    )
     return sample_copy / "m000.pto"
 
 
 def _burst_table(container, run):
     with Measurement.open(container, writable=False) as m:
-        return next(str(o.name) for o in m.artifacts() if str(o.name).startswith(f"{run}/") and str(o.name).endswith(".bur"))
+        return next(
+            str(o.name)
+            for o in m.artifacts()
+            if str(o.name).startswith(f"{run}/") and str(o.name).endswith(".bur")
+        )
 
 
 def test_the_batch_writes_its_lifetimes_into_the_fitted_run(hermetic_env, container):

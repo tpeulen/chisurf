@@ -118,7 +118,9 @@ def test_every_burst_row_counts_the_photons_of_its_span(hermetic):
     counts = []
     for name, rows in by_name.items():
         channels, seconds = _spc(Path(hermetic[0]).parent / name)
-        bursts = [r for r in rows if r["Number of Photons"]]  # the table interleaves empty spacer rows
+        bursts = [
+            r for r in rows if r["Number of Photons"]
+        ]  # the table interleaves empty spacer rows
         assert bursts and all(r["First File"] == name for r in bursts)
         for r in bursts:
             a, b = int(r["First Photon"]), int(r["Last Photon"])
@@ -250,6 +252,7 @@ def test_preview_then_plots_histogram_gmm_and_exports(model, tmp_path):
     _, provenance = read_burst_bcif(bcif)
     assert [entry["path"] for entry in provenance["source_files"]] == [str(p) for p in model.files]
     import hashlib
+
     for entry in provenance["source_files"]:
         source = Path(entry["path"])
         if source.is_file():

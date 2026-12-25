@@ -143,7 +143,11 @@ def test_from_fit_menu_has_a_row_per_fit_and_target():
     app = FTestApp(fit_provider=_fits)
     app.refresh_fits()
     ours = [f"{fit.name}  {label}" for fit in app.fits for _target, label in LOAD_TARGETS]
-    targets = ["→ F-test model 1 (χ²₁, n₁)", "→ F-test model 2 (χ²₂, n₂)", "→ χ²-max (χ²min, params, ν)"]
+    targets = [
+        "→ F-test model 1 (χ²₁, n₁)",
+        "→ F-test model 2 (χ²₂, n₂)",
+        "→ χ²-max (χ²min, params, ν)",
+    ]
     assert ours == [f"{name}  {t}" for name, *_ in FIT_DATA for t in targets]
 
 

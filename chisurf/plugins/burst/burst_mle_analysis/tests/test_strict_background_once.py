@@ -41,7 +41,9 @@ def counted(monkeypatch):
 
 
 def _selection(session):
-    return dict(session.strict_background), {d: np.asarray(v).copy() for d, v in session.bg_strict_np.items()}
+    return dict(session.strict_background), {
+        d: np.asarray(v).copy() for d, v in session.bg_strict_np.items()
+    }
 
 
 def test_the_hand_over_selects_once_and_as_before(inputs, counted):  # noqa: F811 - the fixture

@@ -72,8 +72,12 @@ def test_the_vv_vh_shift_moves_the_vh_data_and_the_vh_irf_in_whole_bins():
     channel = np.tile(np.array([0, 1], dtype=np.int8), n // 2)
     stream = tttrlib.TTTR(np.arange(n, dtype=np.uint64), micro, channel, np.zeros(n, dtype=np.int8))
     stream.header.set_number_of_micro_time_channels(256)
-    plain = np.asarray(engine.vv_vh_histogram(stream, [0, 1], (0, 0), 1, shift=0, normalize_counts=0))
-    rolled = np.asarray(engine.vv_vh_histogram(stream, [0, 1], (0, 0), 1, shift=2, normalize_counts=0))
+    plain = np.asarray(
+        engine.vv_vh_histogram(stream, [0, 1], (0, 0), 1, shift=0, normalize_counts=0)
+    )
+    rolled = np.asarray(
+        engine.vv_vh_histogram(stream, [0, 1], (0, 0), 1, shift=2, normalize_counts=0)
+    )
     half = plain.size // 2
     assert int(np.argmax(rolled[:half])) == int(np.argmax(plain[:half])) == 100  # VV stays
     assert int(np.argmax(rolled[half:])) == int(np.argmax(plain[half:])) + 2  # VH moves
@@ -101,15 +105,21 @@ def test_r_g_takes_the_red_detectors_calibration_placed_at_the_green_window(red)
     assert record["detector"] == "R|R" and record["offset_bins"] == offset
     # the IRF: R|R's, at the green pulse (the green prompt is at 2.0 ns, the red one 18.4 ns)
     half = session.irf_np["R|G"].size // 2
-    np.testing.assert_allclose(session.irf_np["R|G"][:half], np.roll(session.irf_np["R|R"][:half], offset))
+    np.testing.assert_allclose(
+        session.irf_np["R|G"][:half], np.roll(session.irf_np["R|R"][:half], offset)
+    )
     dt = demo.MICRO_S * 1e9 * binning
-    assert int(np.argmax(session.irf_np["R|G"][:half])) * dt == pytest.approx(demo.TRUTH["prompt_ns"], abs=0.2)
+    assert int(np.argmax(session.irf_np["R|G"][:half])) * dt == pytest.approx(
+        demo.TRUTH["prompt_ns"], abs=0.2
+    )
     # the shifts and the reference fit: R|R's, with R|R's G -- one red calibration
     rr, rg = session.shift_calibration["R|R"], session.shift_calibration["R|G"]
     assert rg["calibrated_on"] == "R|R" and rg["dye"] == "Alexa647"
     assert rg["shift_vv"] == pytest.approx(rr["shift_vv"], abs=1e-9)
     assert rg["shift_vh"] == pytest.approx(rr["shift_vh"], abs=1e-9)
-    assert rg["fit_chi2r"] == pytest.approx(rr["fit_chi2r"]) and rg["fit_g"] == pytest.approx(demo.TRUTH_RED["g_factor"])
+    assert rg["fit_chi2r"] == pytest.approx(rr["fit_chi2r"]) and rg["fit_g"] == pytest.approx(
+        demo.TRUTH_RED["g_factor"]
+    )
     assert rr["fit_chi2r"] < 1.6, rr["fit_text"]
     # G|G sees no red dye: no reference, no calibration from it
     assert session.set_pattern_files("irf", "G|G", [red]) == []
@@ -143,7 +153,10 @@ def test_the_shifts_are_rows_edited_refitted_kept_and_reset(example):
 
     model.edit_parameter(rows["IRF shift VV"], "start", 0.3)  # an edit refits at once
     assert model.session.settings.shift_sp == pytest.approx(0.3)
-    assert _row(model, "IRF shift VV")["start"] == 0.3 and _row(model, "IRF shift VV")["result"] == "0.30"
+    assert (
+        _row(model, "IRF shift VV")["start"] == 0.3
+        and _row(model, "IRF shift VV")["result"] == "0.30"
+    )
     assert model.session.outcome is not None and model.shifts_edited
     assert "set by hand" in _row(model, "IRF shift VV")["tip"]
     model.edit_parameter(_row(model, "Shift VV/VH"), "start", 1)

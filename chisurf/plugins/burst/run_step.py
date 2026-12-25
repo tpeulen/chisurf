@@ -109,7 +109,11 @@ class RunStepModel:
                 return (
                     f"The detector setup has no {', '.join(missing)} detector: this step needs the "
                     "donor and acceptor under donor excitation"
-                    + (" and the acceptor under acceptor excitation (PIE / ALEX)." if "R|R" in missing else ".")
+                    + (
+                        " and the acceptor under acceptor excitation (PIE / ALEX)."
+                        if "R|R" in missing
+                        else "."
+                    )
                 )
         return None
 
@@ -214,7 +218,9 @@ class RunStepApp(ImApp):
         self.input_form = FormState()
         self._rects: dict[str, tuple[float, float, float, float]] = {}
         self.help_window = EmTkHelpWindow(
-            title=f"{self.TITLE} — Help", resource=gui / self.HELP, owner=self,
+            title=f"{self.TITLE} — Help",
+            resource=gui / self.HELP,
+            owner=self,
             on_start_guide=self.start_guide,
         )
         self.tour = EmTkGuidedTour(
@@ -226,10 +232,12 @@ class RunStepApp(ImApp):
         self.form.on_used = self.tour.notify_used
         self.input_form.on_used = self.tour.notify_used
         self.docks = DockManager(Split("h", self.SPLIT, Region("settings"), Region("plots")))
-        self.docks.add_window("settings", self.TITLE, self.draw_settings, dock="settings",
-                              closable=False)
-        self.docks.add_window("plots", self.PLOTS_TITLE, self.draw_plots, dock="plots",
-                              closable=False)
+        self.docks.add_window(
+            "settings", self.TITLE, self.draw_settings, dock="settings", closable=False
+        )
+        self.docks.add_window(
+            "plots", self.PLOTS_TITLE, self.draw_plots, dock="plots", closable=False
+        )
         super().__init__(self.render, continuous=False)
 
     # -- what the hub reads -------------------------------------------------------------------- #

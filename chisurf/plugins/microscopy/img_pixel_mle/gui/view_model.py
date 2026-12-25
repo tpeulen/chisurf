@@ -508,7 +508,9 @@ class PixelMleViewModel(MleObserverMixin):
             return False, "Binning and minimum photons must be positive."
         if float(self.settings.g_factor) <= 0:
             return False, "G factor must be positive."
-        if self.settings.detector_chs_s and set(self.settings.detector_chs_p) & set(self.settings.detector_chs_s):
+        if self.settings.detector_chs_s and set(self.settings.detector_chs_p) & set(
+            self.settings.detector_chs_s
+        ):
             return False, "VV and VH channels must be distinct."
         return True, ""
 

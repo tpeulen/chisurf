@@ -42,13 +42,17 @@ def default_lut(channel):
 @dataclass
 class Calibration:
     sensor: str = ""
-    response: dict = field(default_factory=dict)       # channel -> LUT (raw code -> linear)
+    response: dict = field(default_factory=dict)  # channel -> LUT (raw code -> linear)
     response_report: dict = field(default_factory=dict)
-    exposure_table: list = field(default_factory=list)  # [(lines, effective)], effective == lines if ideal
-    gain_table: dict = field(default_factory=dict)      # "g" -> effective factor (1.0 at g = 0)
-    absolute: dict = field(default_factory=dict)        # laser name -> {"w_per_unit": .., "channel": .., "when": ..}
-    crosstalk: dict = field(default_factory=dict)      # laser name -> {channel: share of its signal}
-    background: dict = field(default_factory=dict)     # channel -> signal with every laser off
+    exposure_table: list = field(
+        default_factory=list
+    )  # [(lines, effective)], effective == lines if ideal
+    gain_table: dict = field(default_factory=dict)  # "g" -> effective factor (1.0 at g = 0)
+    absolute: dict = field(
+        default_factory=dict
+    )  # laser name -> {"w_per_unit": .., "channel": .., "when": ..}
+    crosstalk: dict = field(default_factory=dict)  # laser name -> {channel: share of its signal}
+    background: dict = field(default_factory=dict)  # channel -> signal with every laser off
     created: str = ""
 
     # -- use ---------------------------------------------------------------- #
@@ -69,7 +73,9 @@ class Calibration:
 
     def signal(self, reading, channel="S", spot=True):
         value = reading.ch[channel]["spot_sum" if spot else "sum"]
-        return value / max(1e-12, self.exposure_eff(reading.exposure) * self.gain_eff(reading.gain, reading.gain_x))
+        return value / max(
+            1e-12, self.exposure_eff(reading.exposure) * self.gain_eff(reading.gain, reading.gain_x)
+        )
 
     # -- background and crosstalk ------------------------------------------- #
     def background_signal(self, channel):
@@ -129,6 +135,7 @@ def calibration_path(folder, identity):
 # --------------------------------------------------------------------------- #
 # fitting (pure functions, unit-tested)
 
+
 def response_lut(points, channel, lut_max=LUT_MAX):
     """Response table from (relative light, raw 8-bit code of the brightest pixel) pairs.
 
@@ -151,8 +158,9 @@ def response_lut(points, channel, lut_max=LUT_MAX):
         if not curve or l > curve[-1][1]:
             curve.append((c, l))
     if len(curve) < 4:
-        raise ValueError("response: only %d distinct codes measured (need 4): widen the light range"
-                         % len(curve))
+        raise ValueError(
+            "response: only %d distinct codes measured (need 4): widen the light range" % len(curve)
+        )
     curve = [(0.0, 0.0)] + curve  # dark is zero light (codes are background-free at the peak)
 
     def light_at(code8):
@@ -163,7 +171,9 @@ def response_lut(points, channel, lut_max=LUT_MAX):
     # full scale: the light at code 255, extrapolated from the last measured segment
     scale = lut_max / max(1e-12, light_at(255.0))
     n = LUT_SIZE[channel]
-    lut = [int(max(0, min(lut_max, round(light_at(i * 255.0 / (n - 1)) * scale)))) for i in range(n)]
+    lut = [
+        int(max(0, min(lut_max, round(light_at(i * 255.0 / (n - 1)) * scale)))) for i in range(n)
+    ]
     for i in range(1, n):  # strictly usable: never decreasing
         lut[i] = max(lut[i], lut[i - 1])
     return lut
@@ -246,6 +256,7 @@ def linear_fit(xs, ys):
 # pulse timing enters; the laser drivers need 90..180 us before they emit at all, so
 # short pulses are not a linear light source.
 
+
 class OneLaser:
     """Only laser *k* on, continuous, at *power*; the previous laser state restored after."""
 
@@ -256,8 +267,11 @@ class OneLaser:
     def __enter__(self):
         src = self.laser
         n = src.n_channels
-        self._saved = dict(on=[src.emission(i + 1) for i in range(n)], power=[src.power(i + 1) for i in range(n)],
-                           source=src.source())
+        self._saved = dict(
+            on=[src.emission(i + 1) for i in range(n)],
+            power=[src.power(i + 1) for i in range(n)],
+            source=src.source(),
+        )
         src.abort()
         src.set_source("CW")
         if self.power is not None:
@@ -318,14 +332,18 @@ def usable_powers(sensor, laser, k, progress=print):
         laser.set_power(k + 1, p)
         time.sleep(0.15)
         e = largest_unsaturated_exposure(sensor)
-        progress("power %.3f: longest unsaturated exposure %s lines" % (p, e or "< %d" % LADDER_EXPOSURES[0]))
+        progress(
+            "power %.3f: longest unsaturated exposure %s lines"
+            % (p, e or "< %d" % LADDER_EXPOSURES[0])
+        )
         if e is not None and e >= LADDER_EXPOSURES[1]:
             return [q for q in sorted(LADDER_POWERS) if q >= p]
     raise ValueError(
         "the spot is too bright to calibrate: even at %.0f %% laser power it saturates at %d exposure "
         "lines (%.0f ms). Attenuate it by about %dx more (another diffuser layer, an ND filter, or more "
         "distance) so that the spot peaks around 200 counts at ~300 lines."
-        % (100 * min(LADDER_POWERS), LADDER_EXPOSURES[0], 0.2 * LADDER_EXPOSURES[0], 30))
+        % (100 * min(LADDER_POWERS), LADDER_EXPOSURES[0], 0.2 * LADDER_EXPOSURES[0], 30)
+    )
 
 
 def response_ladder(levels):
@@ -354,9 +372,13 @@ def response_ladder(levels):
         if not pts:
             continue
         if curve:
-            factors = [known / (l * 1.0) for c, l in pts for known in [light_of(c)] if known and l > 0]
+            factors = [
+                known / (l * 1.0) for c, l in pts for known in [light_of(c)] if known and l > 0
+            ]
             if not factors:
-                raise ValueError("response: light levels do not overlap in code; use smaller power steps")
+                raise ValueError(
+                    "response: light levels do not overlap in code; use smaller power steps"
+                )
             scale = _median(factors)
         add([(c, l * scale) for c, l in pts])
     if len(curve) < 4:
@@ -395,8 +417,10 @@ def measure_response(sensor, laser, k, progress=print, keep=None):
                 codes = {c: _median([r.ch[c]["peak"] + r.ch[c]["bg"] for r in rs]) for c in "RGB"}
                 spots = {c: _median([r.ch[c]["spot_sum"] for r in rs]) for c in "RGB"}
                 rows.append(dict(power=p, exposure=e, saturated=sat, codes=codes, spots=spots))
-                progress("power %.3f, exposure %3d lines: codes R%.0f G%.0f B%.0f%s"
-                         % (p, e, codes["R"], codes["G"], codes["B"], ", saturated" if sat else ""))
+                progress(
+                    "power %.3f, exposure %3d lines: codes R%.0f G%.0f B%.0f%s"
+                    % (p, e, codes["R"], codes["G"], codes["B"], ", saturated" if sat else "")
+                )
                 if sat:
                     break
                 for c in "RGB":
@@ -414,7 +438,9 @@ def measure_response(sensor, laser, k, progress=print, keep=None):
         for c in "RGB":
             top = max([code for lvl in levels[c] for _e, code in lvl] or [0])
             if top < 100:
-                errors[c] = "only reaches code %.0f: calibrate this channel with its own laser" % top
+                errors[c] = (
+                    "only reaches code %.0f: calibrate this channel with its own laser" % top
+                )
                 continue
             try:
                 curve = response_ladder(levels[c])
@@ -424,7 +450,9 @@ def measure_response(sensor, laser, k, progress=print, keep=None):
             except ValueError as e:
                 errors[c] = str(e)
         if not measured:
-            raise ValueError("no usable response curve: %s" % "; ".join("%s: %s" % kv for kv in errors.items()))
+            raise ValueError(
+                "no usable response curve: %s" % "; ".join("%s: %s" % kv for kv in errors.items())
+            )
         for c, lut in luts.items():
             sensor.write("CAL:LUT %s,%s" % (c, ",".join(str(v) for v in lut)))
         # check: with the tables, the signal follows light (exposure) at a fixed power
@@ -441,7 +469,9 @@ def measure_response(sensor, laser, k, progress=print, keep=None):
         xs = [eff.get(e, e) for e, _ in check]
         report["linearity_worst"] = linear_fit(xs, [v for _, v in check])[1]
         report["linearity_channel"] = ch
-    report.update(levels=levels, rows=rows, luts=luts, measured=measured, errors=errors, check=check)
+    report.update(
+        levels=levels, rows=rows, luts=luts, measured=measured, errors=errors, check=check
+    )
     return report
 
 
@@ -485,7 +515,11 @@ def measure_pulse_response(sensor, laser, k, period_us=4000, exposure=100, progr
     rows = []
     src = laser
     n = src.n_channels
-    saved = [src.emission(i + 1) for i in range(n)], [src.power(i + 1) for i in range(n)], src.source()
+    saved = (
+        [src.emission(i + 1) for i in range(n)],
+        [src.power(i + 1) for i in range(n)],
+        src.source(),
+    )
     try:
         src.abort()
         src.set_power_mode("PWM")
@@ -500,7 +534,9 @@ def measure_pulse_response(sensor, laser, k, period_us=4000, exposure=100, progr
             src.start()
             time.sleep(0.15)
             rs = _readings(sensor)
-            rows.append((on, _median([r.ch["S"]["spot_sum"] for r in rs]), max(r.saturated for r in rs)))
+            rows.append(
+                (on, _median([r.ch["S"]["spot_sum"] for r in rs]), max(r.saturated for r in rs))
+            )
             progress("pulse %d us: spot %.0f, saturated px %d" % rows[-1])
     finally:
         src.abort()
@@ -526,8 +562,12 @@ def set_absolute(cal, reading, laser_name, power_w, channel="S"):
     sig = cal.signal(reading, channel)
     if sig <= 0:
         raise ValueError("no signal to calibrate against")
-    cal.absolute[laser_name] = dict(w_per_unit=power_w / sig, channel=channel, reference_w=power_w,
-                                    when=time.strftime("%Y-%m-%d %H:%M"))
+    cal.absolute[laser_name] = dict(
+        w_per_unit=power_w / sig,
+        channel=channel,
+        reference_w=power_w,
+        when=time.strftime("%Y-%m-%d %H:%M"),
+    )
     return cal.absolute[laser_name]
 
 

@@ -25,7 +25,8 @@ def test_a_burst_search_edit_during_a_run_restarts_the_live_analysis(tmp_path, m
     app = RecordApp(model)
     try:
         ui = Driver(app, (1500, 950))
-        ui.app.model.load_example(); ui.draw(2)  # Advanced/Test only (Simple has no button)
+        ui.app.model.load_example()
+        ui.draw(2)  # Advanced/Test only (Simple has no button)
         assert model.start(), model.status_detail
         session = model.session
         _pump(ui, lambda: session._received[0] > 0)
@@ -34,9 +35,14 @@ def test_a_burst_search_edit_during_a_run_restarts_the_live_analysis(tmp_path, m
         model.burst_search_changed()
         _pump(ui, lambda: session.analysis_restarts)
         assert session.experiment.burst.min_photons == 60
-        assert model.session is session and model.running          # the run went on
-        _pump(ui, lambda: model.poll(force=True)
-              or (model.snapshot or {}).get("analysis_restarted_s") is not None)
+        assert model.session is session and model.running  # the run went on
+        _pump(
+            ui,
+            lambda: (
+                model.poll(force=True)
+                or (model.snapshot or {}).get("analysis_restarted_s") is not None
+            ),
+        )
         assert session._received[0] > received
         app.focus_dock("plot_hist")
         ui.draw(2)

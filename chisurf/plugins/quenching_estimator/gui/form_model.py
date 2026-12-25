@@ -255,9 +255,10 @@ class ProjectFormModel:
         if path is None:
             object.__setattr__(self, name, value)
             return
-        if path.endswith(("attachment.residue", "attachment.chain")) and _get_path(
-            self._project, path
-        ) != value:
+        if (
+            path.endswith(("attachment.residue", "attachment.chain"))
+            and _get_path(self._project, path) != value
+        ):
             # A typed residue number names the residue without an insertion
             # code; a 52A picked before must not ride along to the new site.
             attachment = _get_path(self._project, path.rsplit(".", 1)[0])

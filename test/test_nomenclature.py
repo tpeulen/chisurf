@@ -55,18 +55,25 @@ def current() -> dict:
 def test_no_new_retired_names(current):
     """No file has a retired term the allow-list does not hold, nor more of them."""
     allowed = _load_allowlist()
-    new = sorted(f"{rule:<19} {path}  {n} (allowed {allowed.get((rule, path), 0)})"
-                 for (rule, path), n in current.items() if n > allowed.get((rule, path), 0))
+    new = sorted(
+        f"{rule:<19} {path}  {n} (allowed {allowed.get((rule, path), 0)})"
+        for (rule, path), n in current.items()
+        if n > allowed.get((rule, path), 0)
+    )
     assert not new, (
         "Retired nomenclature (G|G detector names, Bg_<detector>, VV/VH, Tau (G|G), a:b ranges, "
         "no HDF5) -- see `python -m build_tools.dev_utils.nomenclature_audit --hits`:\n  "
-        + "\n  ".join(new))
+        + "\n  ".join(new)
+    )
 
 
 def test_nomenclature_allowlist_shrinks(current):
     """Every allow-listed count is still reached: a cleaned file is lowered or struck."""
-    stale = sorted(f"{rule:<19} {path}  now {current.get((rule, path), 0)} (listed {n})"
-                   for (rule, path), n in _load_allowlist().items()
-                   if current.get((rule, path), 0) < n)
-    assert not stale, ("Lower or strike these lines of test/nomenclature_allowlist.txt:\n  "
-                       + "\n  ".join(stale))
+    stale = sorted(
+        f"{rule:<19} {path}  now {current.get((rule, path), 0)} (listed {n})"
+        for (rule, path), n in _load_allowlist().items()
+        if current.get((rule, path), 0) < n
+    )
+    assert not stale, (
+        "Lower or strike these lines of test/nomenclature_allowlist.txt:\n  " + "\n  ".join(stale)
+    )

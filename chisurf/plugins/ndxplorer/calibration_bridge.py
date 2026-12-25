@@ -144,6 +144,7 @@ def find_ndx_windows() -> list:
     if not found:
         try:
             from chisurf.plugins.ndxplorer.gui.app import ChiSurfNdxSource, open_ndx_apps
+
             for app in open_ndx_apps():
                 src = getattr(app, "_chisurf_native_source", None)
                 if src is None:

@@ -13,15 +13,19 @@ from chisurf.core.datastore import numeric_column
 from chisurf.plugins.burst.burst_selection.api.io import load_tttr
 from chisurf.plugins.burst.burst_selection.api.selection import summarize_bursts
 
-DATA = Path(__file__).resolve().parents[2] / "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/m000.spc"
+DATA = (
+    Path(__file__).resolve().parents[2]
+    / "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/m000.spc"
+)
 
 
 def test_a_detector_without_the_gate_key_is_ungated():
     tttr = load_tttr(DATA)
     start_stop = np.array([[0, 99], [200, 399]])
     without = summarize_bursts(start_stop, DATA, tttr, windows={}, detectors={"ch0": {"chs": [0]}})
-    empty = summarize_bursts(start_stop, DATA, tttr, windows={},
-                             detectors={"ch0": {"chs": [0], "micro_time_ranges": []}})
+    empty = summarize_bursts(
+        start_stop, DATA, tttr, windows={}, detectors={"ch0": {"chs": [0], "micro_time_ranges": []}}
+    )
     a = numeric_column(without, "Number of Photons (ch0)")
     b = numeric_column(empty, "Number of Photons (ch0)")
     assert np.array_equal(a, b, equal_nan=True) and np.nansum(a) > 0

@@ -342,7 +342,9 @@ class GFactorApp(TourTarget, ImApp):
         self.draw_input(
             "reference",
             mark("Reference standard"),
-            mark("The VV/VH decay of a fast-rotating reference dye, picked in the Datasets workspace."),
+            mark(
+                "The VV/VH decay of a fast-rotating reference dye, picked in the Datasets workspace."
+            ),
         )
         self.draw_input(
             "slow",

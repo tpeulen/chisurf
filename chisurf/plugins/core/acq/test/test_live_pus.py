@@ -43,12 +43,20 @@ def test_a_pus_is_symphotime_s_tcspc_setup(tmp_path):
     doc, missing = settings_file.from_address(str(write_pus(tmp_path / "PIE.pus")))
     assert settings_file.validate(doc) == []
     dev = doc["device"]
-    assert (dev["model"], dev["serial"], dev["mode"], dev["binning"]) == ("MultiHarp", "0000000", "T3", 0)
+    assert (dev["model"], dev["serial"], dev["mode"], dev["binning"]) == (
+        "MultiHarp",
+        "0000000",
+        "T3",
+        0,
+    )
     assert dev["sync"] == {"divider": 2, "level_mv": -250, "edge": "falling", "offset_ps": 5000}
     # 1-based SymPhoTime channels -> phacq inputs 0..3; the edges are SymPhoTime's
     assert [(c["channel"], c["level_mv"], c["offset_ps"], c["edge"]) for c in dev["inputs"]] == [
-        (0, -350, -2900, "rising"), (1, -350, -3100, "rising"),
-        (2, -500, 300, "rising"), (3, -350, -1000, "rising")]
+        (0, -350, -2900, "rising"),
+        (1, -350, -3100, "rising"),
+        (2, -500, 300, "rising"),
+        (3, -350, -1000, "rising"),
+    ]
     assert "edges are SymPhoTime's" in doc["source"]
     assert any(m.startswith("laser (SymPhoTime's pulse rate 25") for m in missing)
     assert "device.mode" not in missing

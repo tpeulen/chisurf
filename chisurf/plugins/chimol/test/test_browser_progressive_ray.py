@@ -36,7 +36,9 @@ def page():
     port = _free_port()
     server = subprocess.Popen(
         [sys.executable, "-m", "chimol.hosts.web.serve", "--port", str(port), "--no-open"],
-        cwd=str(root), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        cwd=str(root),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
     )
     for _ in range(100):
         try:
@@ -101,7 +103,7 @@ def _column(page, path):
     dpr = page.evaluate("() => window.devicePixelRatio || 1")
     # The viewport is in device pixels; the screenshot in CSS pixels at dpr 1.
     s = 1.0 / float(dpr)
-    return img[int(y * s):int((y + h) * s), int(x * s):int((x + w) * s)]
+    return img[int(y * s) : int((y + h) * s), int(x * s) : int((x + w) * s)]
 
 
 def test_quality_traces_the_still_view_on_the_gpu(page, tmp_path):

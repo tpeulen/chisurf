@@ -1,6 +1,7 @@
 """Tests for simulated laser diode minimum driver power thresholds (35% blue/green, 47% red)
 and the physical laser diode L-I power curve.
 """
+
 import pytest
 
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel

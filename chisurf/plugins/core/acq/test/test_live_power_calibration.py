@@ -37,8 +37,7 @@ def _conds(laser="Red", nm=640.0, rep=40e6, mode="pulsed", **kw) -> P.LaserCondi
 def _solo(on_laser="Red", verified=True, extra_off=()) -> P.EmissionState:
     """Verified readback: one laser emitting, every other named laser confirmed off."""
     others = ["Blue", *extra_off] if on_laser == "Red" else ["Red", *extra_off]
-    return P.EmissionState(((on_laser, True, verified),
-                            *((o, False, verified) for o in others)))
+    return P.EmissionState(((on_laser, True, verified), *((o, False, verified) for o in others)))
 
 
 def _alloff(*names, verified=True) -> P.EmissionState:
@@ -47,26 +46,38 @@ def _alloff(*names, verified=True) -> P.EmissionState:
 
 
 #: The verified configuration the examples were calibrated in: two heads, read back.
-CONFIG = P.ConfigIdentity((P.HeadIdentity("Red", 640.0, "SN-R"),
-                           P.HeadIdentity("Blue", 488.0, "SN-B")))
+CONFIG = P.ConfigIdentity(
+    (P.HeadIdentity("Red", 640.0, "SN-R"), P.HeadIdentity("Blue", 488.0, "SN-B"))
+)
 CONFIG_RED_ONLY = P.ConfigIdentity((P.HeadIdentity("Red", 640.0, "SN-R"),))
-CONFIG_BLUE_MOVED = P.ConfigIdentity((P.HeadIdentity("Red", 640.0, "SN-R"),
-                                      P.HeadIdentity("Blue", 488.0, "SN-B2")))
-CONFIG_THREE = P.ConfigIdentity((P.HeadIdentity("Red", 640.0, "SN-R"),
-                                 P.HeadIdentity("Blue", 488.0, "SN-B"),
-                                 P.HeadIdentity("Green", 530.0, "SN-G")))
+CONFIG_BLUE_MOVED = P.ConfigIdentity(
+    (P.HeadIdentity("Red", 640.0, "SN-R"), P.HeadIdentity("Blue", 488.0, "SN-B2"))
+)
+CONFIG_THREE = P.ConfigIdentity(
+    (
+        P.HeadIdentity("Red", 640.0, "SN-R"),
+        P.HeadIdentity("Blue", 488.0, "SN-B"),
+        P.HeadIdentity("Green", 530.0, "SN-G"),
+    )
+)
 
 RED_CONDS, BLUE_CONDS = _conds(), _conds("Blue", 488.0)
 SOLO, SOLO_BLUE = _solo(), _solo("Blue")
 ALLOFF = _alloff()
 
 
-def _complete(cal: P.PowerCalibration, calibrated="2026-10-30", dark_raw=100.0,
-              points=((200.0, 1.0), (400.0, 3.0)), config=CONFIG,
-              conditions=None) -> P.PowerCalibration:
+def _complete(
+    cal: P.PowerCalibration,
+    calibrated="2026-10-30",
+    dark_raw=100.0,
+    points=((200.0, 1.0), (400.0, 3.0)),
+    config=CONFIG,
+    conditions=None,
+) -> P.PowerCalibration:
     """A calibration a person finished measuring: dated, configured, dark with verified readback."""
-    solo = _solo(cal.key.laser, extra_off=tuple(h.name for h in config.heads
-                                                if h.name != cal.key.laser))
+    solo = _solo(
+        cal.key.laser, extra_off=tuple(h.name for h in config.heads if h.name != cal.key.laser)
+    )
     all_off = _alloff(*(h.name for h in config.heads))
     cal.calibrated = calibrated
     cal.config = config
@@ -74,8 +85,16 @@ def _complete(cal: P.PowerCalibration, calibrated="2026-10-30", dark_raw=100.0,
         cal.conditions = conditions
     cal.set_dark(P.DarkOffset(raw=dark_raw, measured=calibrated, emission=all_off))
     for raw, uw in points:
-        cal.add_point(_point(raw, uw, meter="PM100D S/N 1234", meter_calibrated="2026-01-15",
-                             measured=calibrated, emission=solo))
+        cal.add_point(
+            _point(
+                raw,
+                uw,
+                meter="PM100D S/N 1234",
+                meter_calibrated="2026-01-15",
+                measured=calibrated,
+                emission=solo,
+            )
+        )
     return cal
 
 
@@ -119,10 +138,15 @@ def test_the_available_choices_are_the_four_known_wavelengths() -> None:
 
 def test_calibrations_are_kept_per_laser_and_wavelength() -> None:
     book = P.CalibrationSet()
-    red = _complete(book.calibration_for("Red", 640.0, conditions=RED_CONDS, create=True),
-                    points=((200.0, 1.0),))
-    blue = _complete(book.calibration_for("Blue", 488.0, conditions=BLUE_CONDS, create=True),
-                     dark_raw=120.0, points=((200.0, 2.0),))
+    red = _complete(
+        book.calibration_for("Red", 640.0, conditions=RED_CONDS, create=True),
+        points=((200.0, 1.0),),
+    )
+    blue = _complete(
+        book.calibration_for("Blue", 488.0, conditions=BLUE_CONDS, create=True),
+        dark_raw=120.0,
+        points=((200.0, 2.0),),
+    )
     # The same raw reading belongs to whichever laser measured it -- never to both.
     assert book.calibration_for("red", 640.2, conditions=RED_CONDS) is red
     assert book.calibration_for("BLUE", 488.4, conditions=BLUE_CONDS) is blue
@@ -134,8 +158,9 @@ def test_calibrations_are_kept_per_laser_and_wavelength() -> None:
 
 def test_a_calibration_is_never_reused_across_lasers() -> None:
     book = P.CalibrationSet()
-    _complete(book.calibration_for("Old head", 485.0, conditions=_conds("Old head", 485.0),
-                                   create=True))
+    _complete(
+        book.calibration_for("Old head", 485.0, conditions=_conds("Old head", 485.0), create=True)
+    )
     # The 488 laser is a different laser: the 485 nm calibration is not its calibration.
     assert book.calibration_for("Blue", 488.0, conditions=BLUE_CONDS) is None
     fresh = book.calibration_for("Blue", 488.0, conditions=BLUE_CONDS, create=True)
@@ -167,8 +192,9 @@ def test_the_book_keeps_one_calibration_per_condition_set() -> None:
 # Nothing is usable before it was measured and configured
 # -------------------------------------------------------------------------------------------
 def test_an_empty_calibration_converts_nothing() -> None:
-    cal = P.PowerCalibration("Red", 640.0, conditions=RED_CONDS, config=CONFIG,
-                             calibrated="2026-10-30")
+    cal = P.PowerCalibration(
+        "Red", 640.0, conditions=RED_CONDS, config=CONFIG, calibrated="2026-10-30"
+    )
     assert not cal.usable
     c = cal.convert(250.0, on=TODAY)
     assert c.valid is False and c.uw is None
@@ -180,8 +206,9 @@ def test_an_empty_calibration_converts_nothing() -> None:
 
 
 def test_references_without_a_dark_offset_are_not_usable() -> None:
-    cal = P.PowerCalibration("Red", 640.0, conditions=RED_CONDS, config=CONFIG,
-                             calibrated="2026-10-30")
+    cal = P.PowerCalibration(
+        "Red", 640.0, conditions=RED_CONDS, config=CONFIG, calibrated="2026-10-30"
+    )
     cal.add_point(_point(200.0, 1.0, emission=SOLO))
     assert not cal.usable
     assert cal.convert(200.0, on=TODAY).status == "uncalibrated"
@@ -200,8 +227,9 @@ def test_an_undated_calibration_is_not_usable() -> None:
 
 
 def test_a_bad_calibration_date_is_a_problem() -> None:
-    cal = P.PowerCalibration("Red", 640.0, conditions=RED_CONDS, config=CONFIG,
-                             calibrated="30.10.2026")
+    cal = P.PowerCalibration(
+        "Red", 640.0, conditions=RED_CONDS, config=CONFIG, calibrated="30.10.2026"
+    )
     cal.set_dark(P.DarkOffset(raw=100.0, emission=ALLOFF))
     cal.add_point(_point(200.0, 1.0, emission=SOLO))
     assert not cal.usable
@@ -271,8 +299,9 @@ def test_an_unverified_emission_readback_blocks_a_reference() -> None:
 
 def test_every_connected_head_must_appear_in_the_verified_readback() -> None:
     def _cal() -> P.PowerCalibration:
-        return P.PowerCalibration("Red", 640.0, conditions=RED_CONDS, config=CONFIG_THREE,
-                                  calibrated="2026-10-30")
+        return P.PowerCalibration(
+            "Red", 640.0, conditions=RED_CONDS, config=CONFIG_THREE, calibrated="2026-10-30"
+        )
 
     cal = _cal()
     cal.set_dark(P.DarkOffset(raw=100.0, emission=_alloff("Red", "Blue")))
@@ -287,8 +316,9 @@ def test_every_connected_head_must_appear_in_the_verified_readback() -> None:
 
 
 def test_a_dark_offset_without_a_verified_all_off_readback_is_a_problem() -> None:
-    cal = P.PowerCalibration("Red", 640.0, conditions=RED_CONDS, config=CONFIG,
-                             calibrated="2026-10-30")
+    cal = P.PowerCalibration(
+        "Red", 640.0, conditions=RED_CONDS, config=CONFIG, calibrated="2026-10-30"
+    )
     cal.add_point(_point(200.0, 1.0, emission=SOLO))
     cal.set_dark(P.DarkOffset(raw=100.0))  # no readback recorded
     assert not cal.usable
@@ -339,8 +369,9 @@ def test_conversion_requires_the_configuration_identity() -> None:
 
 
 def test_the_configuration_identity_is_order_insensitive_but_content_sensitive() -> None:
-    reordered = P.ConfigIdentity((P.HeadIdentity("Blue", 488.0, "SN-B"),
-                                  P.HeadIdentity("Red", 640.0, "SN-R")))
+    reordered = P.ConfigIdentity(
+        (P.HeadIdentity("Blue", 488.0, "SN-B"), P.HeadIdentity("Red", 640.0, "SN-R"))
+    )
     assert reordered.identity() == CONFIG.identity()
     assert not CONFIG.differences(reordered)
     assert any("serial" in d.lower() for d in CONFIG.differences(CONFIG_BLUE_MOVED))
@@ -353,8 +384,7 @@ def test_a_repetition_rate_mismatch_does_not_convert() -> None:
     assert c.status == "conditions-mismatch"
     assert "repetition" in c.reason.lower()
     with pytest.raises(ValueError, match="repetition"):
-        cal.require_uw(300.0, conditions=_conds(rep=20e6), emission=SOLO, config=CONFIG,
-                       on=TODAY)
+        cal.require_uw(300.0, conditions=_conds(rep=20e6), emission=SOLO, config=CONFIG, on=TODAY)
 
 
 def test_mode_pattern_and_optical_path_changes_require_their_own_calibration() -> None:
@@ -362,9 +392,12 @@ def test_mode_pattern_and_optical_path_changes_require_their_own_calibration() -
     for changed in (_conds(mode="cw"), _conds(pattern="PIE slot 2"), _conds(optical_path="fibre")):
         c = cal.convert(300.0, conditions=changed, emission=SOLO, config=CONFIG, on=TODAY)
         assert c.status == "conditions-mismatch" and c.uw is None
-    assert "optical path" in cal.convert(
-        300.0, conditions=_conds(optical_path="fibre"), emission=SOLO, config=CONFIG,
-        on=TODAY).reason.lower()
+    assert (
+        "optical path"
+        in cal.convert(
+            300.0, conditions=_conds(optical_path="fibre"), emission=SOLO, config=CONFIG, on=TODAY
+        ).reason.lower()
+    )
 
 
 def test_a_claim_without_stated_conditions_is_refused() -> None:
@@ -390,10 +423,12 @@ def test_a_calibration_expires_three_calendar_months_after_its_date() -> None:
 
 
 def test_the_expiry_clamps_to_the_end_of_shorter_months() -> None:
-    assert P.PowerCalibration("Red", 640.0, calibrated="2026-08-31").expires_on() \
-        == dt.date(2026, 11, 30)
-    assert P.PowerCalibration("Red", 640.0, calibrated="2025-11-30").expires_on() \
-        == dt.date(2026, 2, 28)
+    assert P.PowerCalibration("Red", 640.0, calibrated="2026-08-31").expires_on() == dt.date(
+        2026, 11, 30
+    )
+    assert P.PowerCalibration("Red", 640.0, calibrated="2025-11-30").expires_on() == dt.date(
+        2026, 2, 28
+    )
 
 
 def test_an_expired_calibration_hands_out_no_uw() -> None:
@@ -415,10 +450,14 @@ def test_an_expired_calibration_hands_out_no_uw() -> None:
 
 def test_expiry_is_per_laser() -> None:
     book = P.CalibrationSet()
-    red = _complete(book.calibration_for("Red", 640.0, conditions=RED_CONDS, create=True),
-                    calibrated="2026-07-30")  # expires 2026-10-30
-    blue = _complete(book.calibration_for("Blue", 488.0, conditions=BLUE_CONDS, create=True),
-                     calibrated="2026-10-01")  # good into 2027
+    red = _complete(
+        book.calibration_for("Red", 640.0, conditions=RED_CONDS, create=True),
+        calibrated="2026-07-30",
+    )  # expires 2026-10-30
+    blue = _complete(
+        book.calibration_for("Blue", 488.0, conditions=BLUE_CONDS, create=True),
+        calibrated="2026-10-01",
+    )  # good into 2027
     assert red.is_expired(on=TODAY)
     assert not blue.is_expired(on=TODAY)
 
@@ -442,8 +481,7 @@ def test_the_dark_reading_itself_is_zero_and_measured() -> None:
 
 
 def test_one_reference_interpolates_between_dark_and_the_point() -> None:
-    cal = _complete(P.PowerCalibration("Red", 640.0, conditions=RED_CONDS),
-                    points=((200.0, 1.0),))
+    cal = _complete(P.PowerCalibration("Red", 640.0, conditions=RED_CONDS), points=((200.0, 1.0),))
     # Halfway between the dark reading and the reference, in raw counts and µW alike.
     c = _conv(cal, 150.0)
     assert c.valid and c.status == "interpolated"
@@ -491,8 +529,7 @@ def test_the_fit_reports_slope_and_residuals_over_the_measured_range() -> None:
 
 
 def test_the_fit_needs_three_or_more_measured_anchors() -> None:
-    cal = _complete(P.PowerCalibration("Red", 640.0, conditions=RED_CONDS),
-                    points=((200.0, 1.0),))
+    cal = _complete(P.PowerCalibration("Red", 640.0, conditions=RED_CONDS), points=((200.0, 1.0),))
     assert cal.linear_fit() is None
     assert _conv(cal, 150.0).uncertainty_uw is None
 
@@ -575,8 +612,9 @@ def test_the_same_raw_with_two_powers_is_a_conflict() -> None:
 
 
 def test_non_monotonic_references_are_a_problem() -> None:
-    cal = P.PowerCalibration("Red", 640.0, conditions=RED_CONDS, config=CONFIG,
-                             calibrated="2026-10-30")
+    cal = P.PowerCalibration(
+        "Red", 640.0, conditions=RED_CONDS, config=CONFIG, calibrated="2026-10-30"
+    )
     cal.set_dark(P.DarkOffset(raw=100.0, emission=ALLOFF))
     cal.add_point(_point(200.0, 3.0, emission=SOLO))
     cal.add_point(_point(400.0, 1.0, emission=SOLO))
@@ -603,10 +641,16 @@ def test_repeated_identical_readings_collapse_without_conflict() -> None:
 def test_the_module_exposes_no_way_to_switch_a_laser() -> None:
     """The calibration records and judges readings; switching anything is another module's job,
     and an automatic emission change would need the user's explicit consent besides."""
-    banned = ("laser_off", "set_emission", "set_head", "set_oscillator", "apply", "open_",
-              "connect")
-    names = [n for n in vars(P)
-             if not n.startswith("_") and any(b in n.lower() for b in banned)]
+    banned = (
+        "laser_off",
+        "set_emission",
+        "set_head",
+        "set_oscillator",
+        "apply",
+        "open_",
+        "connect",
+    )
+    names = [n for n in vars(P) if not n.startswith("_") and any(b in n.lower() for b in banned)]
     assert not names, f"the calibration module must not drive hardware: {names}"
 
 
@@ -615,9 +659,14 @@ def test_the_module_exposes_no_way_to_switch_a_laser() -> None:
 # -------------------------------------------------------------------------------------------
 def test_a_reference_records_where_its_numbers_came_from() -> None:
     pt = _point(
-        200.0, 1.0, meter="PM100D S/N 1234", meter_calibrated="2026-01-15",
-        measured="2026-10-30", intensity_pct=47.0,
-        note="at the objective, emission head on", emission=SOLO,
+        200.0,
+        1.0,
+        meter="PM100D S/N 1234",
+        meter_calibrated="2026-01-15",
+        measured="2026-10-30",
+        intensity_pct=47.0,
+        note="at the objective, emission head on",
+        emission=SOLO,
     )
     assert pt.meter and pt.meter_calibrated and pt.measured and pt.intensity_pct == 47.0
     cal = _measured()
@@ -632,9 +681,18 @@ def test_a_reference_records_where_its_numbers_came_from() -> None:
 # -------------------------------------------------------------------------------------------
 def test_a_calibration_round_trips_through_its_dict() -> None:
     cal = _measured()
-    cal.add_point(_point(500.0, 3.6, meter="PM100D", meter_calibrated="2026-01-15",
-                         measured="2026-10-31", intensity_pct=95.0, note="full drive",
-                         emission=SOLO))
+    cal.add_point(
+        _point(
+            500.0,
+            3.6,
+            meter="PM100D",
+            meter_calibrated="2026-01-15",
+            measured="2026-10-31",
+            intensity_pct=95.0,
+            note="full drive",
+            emission=SOLO,
+        )
+    )
     back = P.PowerCalibration.from_dict(cal.to_dict())
     assert back.key == cal.key
     assert back.calibrated == cal.calibrated
@@ -671,17 +729,38 @@ def test_loading_refuses_a_schema_it_does_not_read(tmp_path) -> None:
 
 def _book_doc(**cal_overrides) -> dict:
     cal = {
-        "laser": "Red", "wavelength_nm": 640.0, "calibrated": "2026-10-30",
-        "conditions": {"laser": "Red", "wavelength_nm": 640.0,
-                       "repetition_rate_hz": 40e6, "mode": "pulsed"},
-        "config": {"heads": [{"name": "Red", "wavelength_nm": 640.0, "serial": "SN-R"},
-                             {"name": "Blue", "wavelength_nm": 488.0, "serial": "SN-B"}]},
-        "dark": {"raw": 100.0,
-                 "emission": [{"laser": "Red", "on": False, "verified": True},
-                              {"laser": "Blue", "on": False, "verified": True}]},
-        "points": [{"raw": 200.0, "uw": 1.0,
-                    "emission": [{"laser": "Red", "on": True, "verified": True},
-                                 {"laser": "Blue", "on": False, "verified": True}]}],
+        "laser": "Red",
+        "wavelength_nm": 640.0,
+        "calibrated": "2026-10-30",
+        "conditions": {
+            "laser": "Red",
+            "wavelength_nm": 640.0,
+            "repetition_rate_hz": 40e6,
+            "mode": "pulsed",
+        },
+        "config": {
+            "heads": [
+                {"name": "Red", "wavelength_nm": 640.0, "serial": "SN-R"},
+                {"name": "Blue", "wavelength_nm": 488.0, "serial": "SN-B"},
+            ]
+        },
+        "dark": {
+            "raw": 100.0,
+            "emission": [
+                {"laser": "Red", "on": False, "verified": True},
+                {"laser": "Blue", "on": False, "verified": True},
+            ],
+        },
+        "points": [
+            {
+                "raw": 200.0,
+                "uw": 1.0,
+                "emission": [
+                    {"laser": "Red", "on": True, "verified": True},
+                    {"laser": "Blue", "on": False, "verified": True},
+                ],
+            }
+        ],
     }
     cal.update(cal_overrides)
     return {"schema": P.CALIBRATION_SCHEMA, "calibrations": [cal]}

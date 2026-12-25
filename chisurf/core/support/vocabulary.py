@@ -67,15 +67,19 @@ def _parser_source() -> bytes:
 def _key(paths: list[Path]) -> str:
     """Content key of a parse of *paths*: their names and bytes, the parser, the Python."""
     digest = hashlib.sha256()
-    digest.update(f"format {CACHE_FORMAT}|python {sys.version_info[0]}.{sys.version_info[1]};".encode())
+    digest.update(
+        f"format {CACHE_FORMAT}|python {sys.version_info[0]}.{sys.version_info[1]};".encode()
+    )
     digest.update(hashlib.sha256(_parser_source()).digest())
     for path in paths:
         digest.update(f"{path.name}|".encode())
         try:
             with path.open("rb") as stream:
-                digest.update(hashlib.file_digest(stream, "sha256").digest()
-                              if hasattr(hashlib, "file_digest")
-                              else hashlib.sha256(stream.read()).digest())
+                digest.update(
+                    hashlib.file_digest(stream, "sha256").digest()
+                    if hasattr(hashlib, "file_digest")
+                    else hashlib.sha256(stream.read()).digest()
+                )
         except OSError:
             digest.update(b"<missing>")  # the parser skips a missing file; so does the key
         digest.update(b";")

@@ -30,7 +30,9 @@ def test_start_and_stop_drive_the_laser_in_simple_mode_only(tmp_path, monkeypatc
     try:
         ui = Driver(app, (1500, 950))
         model.load_example()
-        assert model.laser_connected or model.connect_laser()   # the simulated instrument brings its laser
+        assert (
+            model.laser_connected or model.connect_laser()
+        )  # the simulated instrument brings its laser
         model.laser_off()
         ui.draw(2)
         assert model.ui_mode == "simple"
@@ -38,7 +40,7 @@ def test_start_and_stop_drive_the_laser_in_simple_mode_only(tmp_path, monkeypatc
         model.ui_mode = "advanced"
         model.ui_mode_changed()
         on, after = _run(model, ui)
-        assert after == on   # Advanced: the run's end leaves the laser as it was
+        assert after == on  # Advanced: the run's end leaves the laser as it was
         model.laser_off()
     finally:
         app.close()

@@ -387,6 +387,8 @@ def test_the_histogram_scales_to_the_data_not_to_the_fit_tail():
         app.draw(painter, 0, 0, 1200, 800)
     exponents = [int(s.split("e-")[1]) for s in painter.strings if s.startswith("1e-")]
     assert exponents and max(exponents) <= 7, exponents
+
+
 def test_selected_burst_handoff_loads_channels_and_records_provenance(monkeypatch, tmp_path):
     from chisurf.plugins.burst import workspace_io
     from chisurf.plugins.pch.gui.app import receive_bursts
@@ -399,23 +401,38 @@ def test_selected_burst_handoff_loads_channels_and_records_provenance(monkeypatc
         def compute(self, **kwargs):
             assert kwargs["ranges"] == [[1, 20]]
             assert kwargs["channels"] == [4, 5]
-            return {"k_vals": [0, 1], "p_exp": [0.5, 0.5], "hist_counts": [1, 1],
-                    "total_bins": 2, "trace_t": [0.0, 0.1], "trace_counts": [0, 1], "settings": {}}
+            return {
+                "k_vals": [0, 1],
+                "p_exp": [0.5, 0.5],
+                "hist_counts": [1, 1],
+                "total_bins": 2,
+                "trace_t": [0.0, 0.1],
+                "trace_counts": [0, 1],
+                "settings": {},
+            }
 
-    monkeypatch.setattr(workspace_io, "recorded_setup_for_runs",
-                        lambda paths: {"detectors": {"G|G": {"chs": [4, 5]}}})
+    monkeypatch.setattr(
+        workspace_io,
+        "recorded_setup_for_runs",
+        lambda paths: {"detectors": {"G|G": {"chs": [4, 5]}}},
+    )
     model = PchModel(client=Client())
     app = SimpleNamespace(model=model)
     container = tmp_path / "sample.pto"
-    container.write_bytes(b"")   # an address resolves to its container when that is a file
+    container.write_bytes(b"")  # an address resolves to its container when that is a file
     artifact = {"address": f"{container}/run/selection"}
-    assert receive_bursts(app, {"files": [f"{container}/run"],
-                                "ranges": {str(container): [[1, 20]]},
-                                "selection": "FRET population", "selection_artifact": artifact})
+    assert receive_bursts(
+        app,
+        {
+            "files": [f"{container}/run"],
+            "ranges": {str(container): [[1, 20]]},
+            "selection": "FRET population",
+            "selection_artifact": artifact,
+        },
+    )
     assert model.result.settings["selection_artifact"] == artifact
     assert model.result.settings["selection_ranges"] == [[1, 20]]
     assert model.result.settings["selection"] == "FRET population"
     assert not model.enabled("fit") and model.enabled("save")
     model.fit()
     assert "does not account for burst selection" in model.error_text
-

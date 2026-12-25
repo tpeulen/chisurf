@@ -129,7 +129,15 @@ def test_the_hydropp_flavour_writes_its_input_and_reads_the_planted_answers(worl
 PARAMETER_SETS = [
     {},
     {"aer": 4.8, "indmode": "2", "nsig": -1},
-    {"aer": 6.1, "eta": 0.0089, "indmode": "4", "rho": 1.002, "rm": 14300.0, "t": 25.0, "vbar": 0.72},
+    {
+        "aer": 6.1,
+        "eta": 0.0089,
+        "indmode": "4",
+        "rho": 1.002,
+        "rm": 14300.0,
+        "t": 25.0,
+        "vbar": 0.72,
+    },
     {"idif": False, "nq": 20, "ns": 30, "ntrials": 1000, "qmax": 35000000.0, "rmax": 1.2e-06},
     {"nsig": 8, "sigmax": 3.0, "sigmin": 0.5},
 ]
@@ -147,7 +155,14 @@ def test_every_parameter_set_writes_its_values_into_the_input_file(world, fields
     dat = dat_values(job_input(world["home"]))
     assert dat["TITLE"] == dat["FILENAME"] == "148l" and dat["INPUT"] == "148l.pdb"
     assert int(dat["INDMODE"]) == expected.indmode
-    for tag, name in (("AER", "aer"), ("T", "t"), ("ETA", "eta"), ("RM", "rm"), ("VBAR", "vbar"), ("RHO", "rho")):
+    for tag, name in (
+        ("AER", "aer"),
+        ("T", "t"),
+        ("ETA", "eta"),
+        ("RM", "rm"),
+        ("VBAR", "vbar"),
+        ("RHO", "rho"),
+    ):
         assert float(dat[tag]) == pytest.approx(getattr(expected, name)), tag
     # HYDROPRO 10 manual: NSIG only in the shell modes; SIGMIN/SIGMAX only with an explicit NSIG.
     shell = expected.indmode in (1, 2)
@@ -172,7 +187,7 @@ def test_a_failing_run_reports_the_error(world):
     drain(model)
     assert model.status.startswith("Error: ") and "Permission denied" in model.status
     assert str(world["noexec"]) in model.status
-    assert model.log_text.endswith(f"ERROR: {model.status[len('Error: '):]}")
+    assert model.log_text.endswith(f"ERROR: {model.status[len('Error: ') :]}")
     assert model.output_status == "Failed."
     assert model.results == []
     assert model.enabled("save_csv") is False
@@ -257,7 +272,22 @@ def test_defaults_are_the_manuals_defaults():
 
 
 #: The numeric fields of ``hydropro.view.json``, in spec order; the integer ones are counts.
-NUMERIC = ["aer", "nsig", "sigmin", "sigmax", "t", "eta", "rm", "vbar", "rho", "nq", "qmax", "ns", "rmax", "ntrials"]
+NUMERIC = [
+    "aer",
+    "nsig",
+    "sigmin",
+    "sigmax",
+    "t",
+    "eta",
+    "rm",
+    "vbar",
+    "rho",
+    "nq",
+    "qmax",
+    "ns",
+    "rmax",
+    "ntrials",
+]
 
 
 def test_every_numeric_field_is_a_spin_field_with_the_specs_limits_and_step():

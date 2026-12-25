@@ -107,7 +107,9 @@ class ScaledParameters:
         if factor is not None and value is not None:
             value = float(value) / factor
             current = getattr(self._target, name, None)
-            if current is not None and abs(float(current) - value) <= 1e-12 * max(abs(value), 1e-300):
+            if current is not None and abs(float(current) - value) <= 1e-12 * max(
+                abs(value), 1e-300
+            ):
                 return  # the round trip through the display unit is not an edit
         setattr(self._target, name, value)
 
@@ -115,4 +117,11 @@ class ScaledParameters:
         return self.__getattr__(name)
 
 
-__all__ = ["RATE_UNITS", "TIME_UNITS", "ScaledParameters", "rate_unit", "scaled_sections", "time_unit"]
+__all__ = [
+    "RATE_UNITS",
+    "TIME_UNITS",
+    "ScaledParameters",
+    "rate_unit",
+    "scaled_sections",
+    "time_unit",
+]

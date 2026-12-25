@@ -35,8 +35,9 @@ def test_a_steering_message_joins_the_run_after_the_tool_call(context):
         ],
         at=0,
         # Sent from another thread while the first model call is in flight.
-        hook=lambda: threading.Thread(target=holder["agent"].steer, args=("also export them",))
-        .start(),
+        hook=lambda: threading.Thread(
+            target=holder["agent"].steer, args=("also export them",)
+        ).start(),
     )
     agent = holder["agent"] = AgentSession(model, context=context)
     events = []
@@ -47,9 +48,7 @@ def test_a_steering_message_joins_the_run_after_the_tool_call(context):
     assert result.ok
     second = model.prompts[1]
     roles = [m["role"] for m in second]
-    steer_at = next(
-        i for i, m in enumerate(second) if "also export them" in str(m.get("content"))
-    )
+    steer_at = next(i for i, m in enumerate(second) if "also export them" in str(m.get("content")))
     assert second[steer_at]["role"] == "user"
     assert roles[steer_at - 1] == "tool", "after the tool result, before the next model call"
     assert "agent.steered" in events

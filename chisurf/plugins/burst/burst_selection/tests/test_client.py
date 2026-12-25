@@ -1,5 +1,4 @@
-"""``BurstSelectionClient``: what it forwards to the backend and how it reads a file for the diagnostics.
-"""
+"""``BurstSelectionClient``: what it forwards to the backend and how it reads a file for the diagnostics."""
 
 from __future__ import annotations
 

@@ -39,7 +39,13 @@ GATED_COLUMN_HINTS: dict[str, tuple[str, ...]] = {
     "i_dd": ("s_g|g", "prompt g|g (photons)", "prompt g|g"),
     "i_da": ("s_r|g", "prompt r|g (photons)", "prompt r|g"),
     # a two-detector PIE table: the acceptor detector in the acceptor-excitation window
-    "i_aa": ("s_r|r", "delayed r|r (photons)", "delayed r|r", "delayed r|g (photons)", "delayed r|g"),
+    "i_aa": (
+        "s_r|r",
+        "delayed r|r (photons)",
+        "delayed r|r",
+        "delayed r|g (photons)",
+        "delayed r|g",
+    ),
 }
 DETECTOR_COLUMN_HINTS: dict[str, tuple[str, ...]] = {
     "i_dd": ("number of photons (g|g)", "g|g count rate"),

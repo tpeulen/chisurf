@@ -120,13 +120,20 @@ def window_warnings(prep) -> list[str]:
     warnings = []
     for name, tttr in tttrs.items():
         source = reading_settings_for(name, manifest)
-        settings = ((getattr(prep, "summary", {}) or {}).get("container_settings")
-                    or source.get("settings") or manifest.get("settings") or {})
+        settings = (
+            (getattr(prep, "summary", {}) or {}).get("container_settings")
+            or source.get("settings")
+            or manifest.get("settings")
+            or {}
+        )
         record = stored_micro_time_windows(settings)
-        record = gates_record(detectors, record.get("micro_time_resolution_ps"), record.get("windows"))
+        record = gates_record(
+            detectors, record.get("micro_time_resolution_ps"), record.get("windows")
+        )
         lines = window_warnings({name: tttr}, record, detectors)
-        warnings.extend(f"{Path(str(name)).name}: {line}" if len(tttrs) > 1 else line
-                        for line in lines)
+        warnings.extend(
+            f"{Path(str(name)).name}: {line}" if len(tttrs) > 1 else line for line in lines
+        )
     return warnings
 
 
@@ -151,7 +158,6 @@ def _photon_streams(prep) -> dict:
         return dict(_read_burst_analysis_from_container(folder)[1])
     keys = [k for k in dict.fromkeys(prep.file_key.tolist()) if not is_sentinel_file_reference(k)]
     return open_sources(resolve_sources(folder, keys))
-
 
 
 def describe_preparation() -> dict:

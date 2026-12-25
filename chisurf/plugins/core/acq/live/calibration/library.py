@@ -33,19 +33,27 @@ __all__ = ["build_workflow", "optics_catalog", "step_spec", "STEP_SPECS"]
 
 # -- small builders ------------------------------------------------------------------------------
 
+
 def _num(key, name, unit="", describe="", required=True, default=None):
-    return workflow.InputSpec(key=key, name=name, kind="number", describe=describe,
-                              unit=unit, required=required, default=default)
+    return workflow.InputSpec(
+        key=key,
+        name=name,
+        kind="number",
+        describe=describe,
+        unit=unit,
+        required=required,
+        default=default,
+    )
 
 
 def _txt(key, name, describe="", required=True, default=None):
-    return workflow.InputSpec(key=key, name=name, kind="text", describe=describe,
-                              required=required, default=default)
+    return workflow.InputSpec(
+        key=key, name=name, kind="text", describe=describe, required=required, default=default
+    )
 
 
 def _file(key, name, describe="", required=True):
-    return workflow.InputSpec(key=key, name=name, kind="file", describe=describe,
-                              required=required)
+    return workflow.InputSpec(key=key, name=name, kind="file", describe=describe, required=required)
 
 
 def _flag(key, name, describe=""):
@@ -53,51 +61,100 @@ def _flag(key, name, describe=""):
 
 
 def _choice(key, name, choices, describe="", required=True):
-    return workflow.InputSpec(key=key, name=name, kind="choice", describe=describe,
-                              choices=tuple(choices), required=required)
+    return workflow.InputSpec(
+        key=key,
+        name=name,
+        kind="choice",
+        describe=describe,
+        choices=tuple(choices),
+        required=required,
+    )
 
 
 def _metric(key, name, unit, describe, compute, needs_workflow=False):
     return workflow.MetricSpec(
-        key=key, name=name, unit=unit, describe=describe, compute=compute,
+        key=key,
+        name=name,
+        unit=unit,
+        describe=describe,
+        compute=compute,
         needs_workflow=needs_workflow,
     )
 
 
 def _result(wf, step, *, quantity, value, unit, source, values, extra=None, note=""):
     return workflow.MeasuredResult(
-        quantity=quantity, value=value, unit=unit, step_id=step.id, step_name=step.name,
-        source=source, measured_at=workflow._now_iso(),
+        quantity=quantity,
+        value=value,
+        unit=unit,
+        step_id=step.id,
+        step_name=step.name,
+        source=source,
+        measured_at=workflow._now_iso(),
         sample=str(values.get("sample", "") or ""),
-        file=str(values.get("file", "") or ""), note=note, extra=dict(extra or {}),
+        file=str(values.get("file", "") or ""),
+        note=note,
+        extra=dict(extra or {}),
     )
 
 
 def _record_metric(quantity, unit):
     """Record one metric's computed value on confirmation."""
+
     def build(wf, step):
         for m in wf.metrics(step.id):
             if m["key"] == quantity and m["value"] is not None:
-                return [_result(wf, step, quantity=quantity, value=float(m["value"]),
-                                unit=unit, source="computed", values=wf.state[step.id].values,
-                                note=m["detail"])]
+                return [
+                    _result(
+                        wf,
+                        step,
+                        quantity=quantity,
+                        value=float(m["value"]),
+                        unit=unit,
+                        source="computed",
+                        values=wf.state[step.id].values,
+                        note=m["detail"],
+                    )
+                ]
         return []
+
     return build
 
 
 def _record_preferred(quantity, unit, entered_key, computed_key):
     """Record the user's own fitted value when given, else the computed one."""
+
     def build(wf, step):
         values = wf.state[step.id].values
         if values.get(entered_key) is not None:
-            return [_result(wf, step, quantity=quantity, value=float(values[entered_key]),
-                            unit=unit, source="entered", values=values,
-                            note="entered by the operator (own fit)")]
+            return [
+                _result(
+                    wf,
+                    step,
+                    quantity=quantity,
+                    value=float(values[entered_key]),
+                    unit=unit,
+                    source="entered",
+                    values=values,
+                    note="entered by the operator (own fit)",
+                )
+            ]
         for m in wf.metrics(step.id):
             if m["key"] == computed_key and m["value"] is not None:
-                return [_result(wf, step, quantity=quantity, value=float(m["value"]),
-                                unit=unit, source="computed", values=values, note=m["detail"])]
+                return [
+                    _result(
+                        wf,
+                        step,
+                        quantity=quantity,
+                        value=float(m["value"]),
+                        unit=unit,
+                        source="computed",
+                        values=values,
+                        note=m["detail"],
+                    )
+                ]
         return []
+
     return build
 
 
@@ -109,10 +166,12 @@ def _guard_metric_computable(metric_key, message):
                     return message + f" ({m['detail']})"
                 return None
         return message
+
     return guard
 
 
 # -- shared stages -------------------------------------------------------------------------------
+
 
 def _instrument_setup(polarization: bool = False) -> workflow.StepSpec:
     if polarization:
@@ -125,7 +184,8 @@ def _instrument_setup(polarization: bool = False) -> workflow.StepSpec:
         goal = "The shared Instrument setup (channels, beam splitters, filters) this calibration applies to"
         extra = "Identify the donor and acceptor detection channels and the excitation windows. "
     return workflow.StepSpec(
-        id="instrument_setup", spec_id="instrument_setup",
+        id="instrument_setup",
+        spec_id="instrument_setup",
         name="Instrument setup",
         goal=goal,
         instructions=(
@@ -134,12 +194,15 @@ def _instrument_setup(polarization: bool = False) -> workflow.StepSpec:
             "to them. The editable optics catalog (see the GUI) lists the dyes "
             "(Alexa488, Cy3, Cy5, Rh110, Alexa647, Atto655) and beam splitters -- fill in "
             "the wavelengths and bands from YOUR instrument's data sheets; the catalog "
-            "ships empty on purpose. " + extra +
-            "Nothing is switched or aligned from here; alignment is the operator's work."
+            "ships empty on purpose. "
+            + extra
+            + "Nothing is switched or aligned from here; alignment is the operator's work."
         ),
         inputs=[
             _txt("setup_name", "Setup name", "the Instrument setup this calibration applies to"),
-            _txt("setup_notes", "Setup notes", "beam splitters, filters, detectors", required=False),
+            _txt(
+                "setup_notes", "Setup notes", "beam splitters, filters, detectors", required=False
+            ),
         ],
         metrics=[],
     )
@@ -147,7 +210,8 @@ def _instrument_setup(polarization: bool = False) -> workflow.StepSpec:
 
 def _water_irf() -> workflow.StepSpec:
     return workflow.StepSpec(
-        id="water_irf", spec_id="water_irf",
+        id="water_irf",
+        spec_id="water_irf",
         name="Water IRF (instrument response)",
         goal="The instrument's timing response, measured on a scattering solution of water",
         instructions=(
@@ -159,12 +223,18 @@ def _water_irf() -> workflow.StepSpec:
         ),
         inputs=[
             _file("file", "Recording / histogram", "the water-scatter measurement"),
-            _num("micro_time_resolution_ns", "Micro time resolution", unit="ns",
-                 describe="the TCSPC bin width of the recording"),
+            _num(
+                "micro_time_resolution_ns",
+                "Micro time resolution",
+                unit="ns",
+                describe="the TCSPC bin width of the recording",
+            ),
         ],
         metrics=[
             _metric(
-                "irf_fwhm_ns", "IRF full width at half maximum", "ns",
+                "irf_fwhm_ns",
+                "IRF full width at half maximum",
+                "ns",
                 "linear interpolation of the half-maximum crossings around the histogram peak",
                 lambda v: measurements.irf_fwhm_ns(
                     measurements.load_histogram(v.get("file", "")) if v.get("file") else None,
@@ -180,7 +250,8 @@ def _water_irf() -> workflow.StepSpec:
 
 def _buffer_background() -> workflow.StepSpec:
     return workflow.StepSpec(
-        id="buffer_background", spec_id="buffer_background",
+        id="buffer_background",
+        spec_id="buffer_background",
         name="Buffer background",
         goal="The background count rate the sample corrections subtract",
         instructions=(
@@ -191,14 +262,15 @@ def _buffer_background() -> workflow.StepSpec:
             "stages can compare like with like."
         ),
         inputs=[
-            _num("photons", "Photons in the buffer run",
-                 describe="photons collected over the run"),
+            _num("photons", "Photons in the buffer run", describe="photons collected over the run"),
             _num("acquisition_time_s", "Acquisition time", unit="s"),
             _txt("sample", "Buffer", "composition and conditions", required=False),
         ],
         metrics=[
             _metric(
-                "background_rate_khz", "Background count rate", "kHz",
+                "background_rate_khz",
+                "Background count rate",
+                "kHz",
                 "photons divided by the acquisition time",
                 lambda v: measurements.background_rate_khz(
                     photons=v.get("photons"), acquisition_time_s=v.get("acquisition_time_s")
@@ -213,7 +285,8 @@ def _buffer_background() -> workflow.StepSpec:
 
 def _reference_dye(step_id, name, dye_hint, quantity) -> workflow.StepSpec:
     return workflow.StepSpec(
-        id=step_id, spec_id=step_id,
+        id=step_id,
+        spec_id=step_id,
         name=name,
         goal=f"The reference lifetime of the {dye_hint} in the detection channel it calibrates",
         instructions=(
@@ -226,22 +299,34 @@ def _reference_dye(step_id, name, dye_hint, quantity) -> workflow.StepSpec:
         inputs=[
             _file("file", "Recording / histogram"),
             _num("micro_time_resolution_ns", "Micro time resolution", unit="ns"),
-            _num("tail_start_ns", "Tail window start", unit="ns",
-                 describe="where the tail fit starts (after the IRF; your call)"),
+            _num(
+                "tail_start_ns",
+                "Tail window start",
+                unit="ns",
+                describe="where the tail fit starts (after the IRF; your call)",
+            ),
             _num("tail_stop_ns", "Tail window stop", unit="ns"),
-            _num("lifetime_fit_ns", "Your fitted lifetime", unit="ns", required=False,
-                 describe="a reconvolution-fit lifetime of yours; it overrides the tail estimate"),
+            _num(
+                "lifetime_fit_ns",
+                "Your fitted lifetime",
+                unit="ns",
+                required=False,
+                describe="a reconvolution-fit lifetime of yours; it overrides the tail estimate",
+            ),
             _txt("sample", "Sample", "dye, buffer, concentration"),
         ],
         metrics=[
             _metric(
-                "tail_lifetime_ns", "Tail-fit lifetime", "ns",
+                "tail_lifetime_ns",
+                "Tail-fit lifetime",
+                "ns",
                 "counts-weighted log-linear single-exponential fit over the tail window "
                 "(first-order; a reconvolution fit is the proper analysis)",
                 lambda v: measurements.tail_lifetime_ns(
                     measurements.load_histogram(v.get("file", "")) if v.get("file") else None,
                     v.get("micro_time_resolution_ns"),
-                    start_ns=v.get("tail_start_ns"), stop_ns=v.get("tail_stop_ns"),
+                    start_ns=v.get("tail_start_ns"),
+                    stop_ns=v.get("tail_stop_ns"),
                 ),
             ),
         ],
@@ -268,7 +353,8 @@ def _donor_only_crosstalk() -> workflow.StepSpec:
         return float(i_ad) / float(i_dd), "alpha = I_Aem|Dex / I_Dem|Dex of the donor-only sample"
 
     return workflow.StepSpec(
-        id="donor_only_crosstalk", spec_id="donor_only_crosstalk",
+        id="donor_only_crosstalk",
+        spec_id="donor_only_crosstalk",
         name="Donor-only crosstalk (alpha)",
         goal="The donor leakage into the acceptor channel, from a donor-only sample",
         instructions=(
@@ -279,14 +365,23 @@ def _donor_only_crosstalk() -> workflow.StepSpec:
             "Hellenkamp et al. 2018 (eq. 12), alpha is their ratio."
         ),
         inputs=[
-            _num("i_dd", "Donor channel under donor excitation", "counts",
-                 describe="background-corrected mean of the donor-only sample"),
+            _num(
+                "i_dd",
+                "Donor channel under donor excitation",
+                "counts",
+                describe="background-corrected mean of the donor-only sample",
+            ),
             _num("i_ad_raw", "Acceptor channel under donor excitation", "counts"),
             _txt("sample", "Sample", "what was measured"),
         ],
         metrics=[
-            _metric("alpha", "Donor leakage alpha", "1",
-                    "I_Aem|Dex / I_Dem|Dex of the donor-only population", compute),
+            _metric(
+                "alpha",
+                "Donor leakage alpha",
+                "1",
+                "I_Aem|Dex / I_Dem|Dex of the donor-only population",
+                compute,
+            ),
         ],
         requires=("buffer_background",),
         result_builders=(_record_metric("alpha", "1"),),
@@ -300,10 +395,13 @@ def _acceptor_only_direct() -> workflow.StepSpec:
             return None, "set 'i_aa' and 'i_ad_raw' first"
         if float(i_aa) <= 0:
             return None, "i_aa must be positive"
-        return float(i_ad) / float(i_aa), "delta = I_Aem|Dex / I_Aem|Aex of the acceptor-only sample"
+        return float(i_ad) / float(
+            i_aa
+        ), "delta = I_Aem|Dex / I_Aem|Aex of the acceptor-only sample"
 
     return workflow.StepSpec(
-        id="acceptor_only_direct", spec_id="acceptor_only_direct",
+        id="acceptor_only_direct",
+        spec_id="acceptor_only_direct",
         name="Acceptor-only direct excitation (delta)",
         goal="Direct acceptor excitation by the donor laser, from an acceptor-only sample",
         instructions=(
@@ -319,8 +417,13 @@ def _acceptor_only_direct() -> workflow.StepSpec:
             _txt("sample", "Sample", "what was measured"),
         ],
         metrics=[
-            _metric("delta", "Direct excitation delta", "1",
-                    "I_Aem|Dex / I_Aem|Aex of the acceptor-only population", compute),
+            _metric(
+                "delta",
+                "Direct excitation delta",
+                "1",
+                "I_Aem|Dex / I_Aem|Aex of the acceptor-only population",
+                compute,
+            ),
         ],
         requires=("buffer_background",),
         result_builders=(_record_metric("delta", "1"),),
@@ -330,12 +433,17 @@ def _acceptor_only_direct() -> workflow.StepSpec:
 def _pie_metric(field_name: str):
     def compute(values):
         out, detail = measurements.pie_gamma(
-            i_dd=values.get("i_dd"), i_ad_raw=values.get("i_ad_raw"), i_aa=values.get("i_aa"),
-            alpha=values.get("alpha"), delta=values.get("delta"), beta=values.get("beta"),
+            i_dd=values.get("i_dd"),
+            i_ad_raw=values.get("i_ad_raw"),
+            i_aa=values.get("i_aa"),
+            alpha=values.get("alpha"),
+            delta=values.get("delta"),
+            beta=values.get("beta"),
         )
         if out is None:
             return None, detail
         return out[field_name], detail
+
     return compute
 
 
@@ -350,7 +458,8 @@ def _guard_stoichiometry(wf, step) -> str | None:
 
 def _dna_pie_gamma() -> workflow.StepSpec:
     return workflow.StepSpec(
-        id="dna_pie_gamma", spec_id="dna_pie_gamma",
+        id="dna_pie_gamma",
+        spec_id="dna_pie_gamma",
         name="DNA-PIE gamma",
         goal="The detection correction gamma, from one doubly-labelled DNA sample under PIE",
         instructions=(
@@ -365,27 +474,42 @@ def _dna_pie_gamma() -> workflow.StepSpec:
             "exactly for 1:1 labelling."
         ),
         inputs=[
-            _num("i_dd", "Donor under donor excitation", "counts",
-                 describe="background-corrected mean of the doubly-labelled population"),
+            _num(
+                "i_dd",
+                "Donor under donor excitation",
+                "counts",
+                describe="background-corrected mean of the doubly-labelled population",
+            ),
             _num("i_ad_raw", "Acceptor under donor excitation (raw)", "counts"),
             _num("i_aa", "Acceptor under acceptor excitation (raw)", "counts"),
             _num("alpha", "Leakage alpha", "1", describe="from the donor-only stage"),
             _num("delta", "Direct excitation delta", "1", describe="from the acceptor-only stage"),
-            _num("beta", "Excitation normalisation beta", "1",
-                 describe="acceptor/donor excitation strength ratio under YOUR pulse scheme"),
-            _flag("stoichiometry_confirmed", "1:1 stoichiometry confirmed",
-                  "the sample carries exactly one donor and one acceptor per molecule"),
+            _num(
+                "beta",
+                "Excitation normalisation beta",
+                "1",
+                describe="acceptor/donor excitation strength ratio under YOUR pulse scheme",
+            ),
+            _flag(
+                "stoichiometry_confirmed",
+                "1:1 stoichiometry confirmed",
+                "the sample carries exactly one donor and one acceptor per molecule",
+            ),
             _txt("sample", "Sample", "construct, sequences, labelling"),
         ],
         metrics=[
             _metric(
-                "fret_efficiency_pie", "FRET efficiency (PIE ratio)", "1",
+                "fret_efficiency_pie",
+                "FRET efficiency (PIE ratio)",
+                "1",
                 "E = F_AD/F_AA: sensitized over directly excited acceptor emission -- "
                 "the same detection channel, so detector sensitivity cancels",
                 _pie_metric("fret_efficiency"),
             ),
             _metric(
-                "gamma_pie", "gamma", "1",
+                "gamma_pie",
+                "gamma",
+                "1",
                 "gamma = (F_AA - F_AD)/F_DD per Müller et al. 2005, with alpha, delta and "
                 "beta applied as in Hellenkamp et al. 2018",
                 _pie_metric("gamma"),
@@ -406,7 +530,8 @@ def _dna_pie_gamma() -> workflow.StepSpec:
 
 def _fret_summary() -> workflow.StepSpec:
     return workflow.StepSpec(
-        id="fret_summary", spec_id="fret_summary",
+        id="fret_summary",
+        spec_id="fret_summary",
         name="Calibration summary (sign-off)",
         goal="The recorded calibrations, accepted as the working set",
         instructions=(
@@ -423,7 +548,8 @@ def _fret_summary() -> workflow.StepSpec:
 
 def _polarization_reference() -> workflow.StepSpec:
     return workflow.StepSpec(
-        id="polarization_reference", spec_id="polarization_reference",
+        id="polarization_reference",
+        spec_id="polarization_reference",
         name="Polarisation factor G (Rh110)",
         goal="The detection polarisation factor G, from a fast-rotating reference dye",
         instructions=(
@@ -435,26 +561,39 @@ def _polarization_reference() -> workflow.StepSpec:
             "the assumption is yours to make and is recorded with the result."
         ),
         inputs=[
-            _num("i_par", "VV channel counts", "counts",
-                 describe="background-corrected steady-state"),
+            _num(
+                "i_par", "VV channel counts", "counts", describe="background-corrected steady-state"
+            ),
             _num("i_perp", "VH channel counts", "counts"),
-            _num("r_assumed", "Assumed true anisotropy", "1", required=False, default=0.0,
-                 describe="0 for a fast-rotating reference; verify for YOUR dye and conditions"),
+            _num(
+                "r_assumed",
+                "Assumed true anisotropy",
+                "1",
+                required=False,
+                default=0.0,
+                describe="0 for a fast-rotating reference; verify for YOUR dye and conditions",
+            ),
             _txt("sample", "Sample", "dye, solvent, temperature"),
         ],
         metrics=[
             _metric(
-                "g_factor", "Polarisation factor G", "1",
+                "g_factor",
+                "Polarisation factor G",
+                "1",
                 "(I_par/I_perp)(1-r)/(1+2r) at the assumed true anisotropy r",
                 lambda v: measurements.g_factor(
                     i_par=v.get("i_par"), i_perp=v.get("i_perp"), r_assumed=v.get("r_assumed", 0.0)
                 ),
             ),
             _metric(
-                "apparent_anisotropy_raw", "Apparent anisotropy (G = 1)", "1",
+                "apparent_anisotropy_raw",
+                "Apparent anisotropy (G = 1)",
+                "1",
                 "the raw anisotropy without G correction -- shown to make the correction's "
                 "effect transparent",
-                lambda v: measurements.apparent_anisotropy(i_par=v.get("i_par"), i_perp=v.get("i_perp")),
+                lambda v: measurements.apparent_anisotropy(
+                    i_par=v.get("i_par"), i_perp=v.get("i_perp")
+                ),
             ),
         ],
         requires=("buffer_background",),
@@ -469,7 +608,8 @@ def _polarization_reference() -> workflow.StepSpec:
 
 def _polarization_summary() -> workflow.StepSpec:
     return workflow.StepSpec(
-        id="polarization_summary", spec_id="polarization_summary",
+        id="polarization_summary",
+        spec_id="polarization_summary",
         name="Calibration summary (sign-off)",
         goal="The recorded polarisation calibrations, accepted as the working set",
         instructions=(
@@ -550,26 +690,32 @@ def _draft_calibration(wf, *, with_points: bool):
         # the dark offset carries its OWN emission states: every laser verified OFF
         dark_emission = _emission_state(dark.values.get("emission_states"))
         if dark_emission is not None:
-            cal.set_dark(power_calibration.DarkOffset(
-                raw=float(dark.values.get("dark_raw", float("nan"))),
-                emission=dark_emission,
-            ))
+            cal.set_dark(
+                power_calibration.DarkOffset(
+                    raw=float(dark.values.get("dark_raw", float("nan"))),
+                    emission=dark_emission,
+                )
+            )
     if with_points:
         points = wf.state["power_points"].values.get("points") or []
         measured = wf.state["power_points"].values.get("measured_on", "")
         meter = wf.state["objective_meter_setup"].values
         for row in points:
-            cal.add_point(power_calibration.ReferencePoint(
-                raw=float(row["diode_raw"]), uw=float(row["meter_uw"]),
-                emission=emission or power_calibration.EmissionState(),
-                meter=str(meter.get("meter", "") or ""),
-                meter_calibrated=str(meter.get("meter_calibrated", "") or ""),
-                measured=str(measured or ""),
-                intensity_pct=float(row["drive"]),
-            ))
+            cal.add_point(
+                power_calibration.ReferencePoint(
+                    raw=float(row["diode_raw"]),
+                    uw=float(row["meter_uw"]),
+                    emission=emission or power_calibration.EmissionState(),
+                    meter=str(meter.get("meter", "") or ""),
+                    meter_calibrated=str(meter.get("meter_calibrated", "") or ""),
+                    measured=str(measured or ""),
+                    intensity_pct=float(row["drive"]),
+                )
+            )
         c = wf.state["power_points"].values
         cal.conditions = power_calibration.LaserConditions(
-            name, nm,
+            name,
+            nm,
             repetition_rate_hz=c.get("rep_rate_hz"),
             mode=str(c.get("mode", "") or "pulsed"),
             pattern=str(c.get("pattern", "") or ""),
@@ -676,7 +822,8 @@ def _guard_config_unchanged(wf, step) -> str | None:
 
 def _laser_selection() -> workflow.StepSpec:
     return workflow.StepSpec(
-        id="laser_selection", spec_id="laser_selection",
+        id="laser_selection",
+        spec_id="laser_selection",
         name="Laser selection",
         goal="The laser to calibrate, chosen among the heads verified installed",
         instructions=(
@@ -689,10 +836,18 @@ def _laser_selection() -> workflow.StepSpec:
             "verification in the inventory before selecting it here."
         ),
         inputs=[
-            _choice("laser_nm", "Laser wavelength (nm)", AVAILABLE_LASERS_NM,
-                    describe="only lasers verified installed may be selected"),
-            _txt("laser_name", "Head name", "the head's name in the hardware configuration",
-                 required=False),
+            _choice(
+                "laser_nm",
+                "Laser wavelength (nm)",
+                AVAILABLE_LASERS_NM,
+                describe="only lasers verified installed may be selected",
+            ),
+            _txt(
+                "laser_name",
+                "Head name",
+                "the head's name in the hardware configuration",
+                required=False,
+            ),
         ],
         metrics=[],
         requires=(),
@@ -702,14 +857,16 @@ def _laser_selection() -> workflow.StepSpec:
 
 def _verify_setup() -> workflow.StepSpec:
     return workflow.StepSpec(
-        id="verify_setup", spec_id="verify_setup",
+        id="verify_setup",
+        spec_id="verify_setup",
         name="Verified configuration",
         goal="Which laser heads are connected, as the hardware readback shows",
         instructions=(
             "Read the hardware configuration and record every connected head: name, "
             "wavelength and serial number. The power calibration is bound to this "
             "verified configuration; a head swapped later invalidates it. Paste the "
-            "readback as JSON " + _POWER_JSON
+            "readback as JSON "
+            + _POWER_JSON
             + '{"heads": [{"name": "LDH-488", "wavelength_nm": 488.0, "serial": "1234"}]}.'
         ),
         inputs=[
@@ -723,14 +880,16 @@ def _verify_setup() -> workflow.StepSpec:
 
 def _verify_single_laser() -> workflow.StepSpec:
     return workflow.StepSpec(
-        id="verify_single_laser", spec_id="verify_single_laser",
+        id="verify_single_laser",
+        spec_id="verify_single_laser",
         name="Verified single-laser state",
         goal="Evidence that ONLY the selected laser emits while the diode is read",
         instructions=(
             "The power diode integrates ALL laser light, so the calibration is only "
             "valid with every OTHER laser OFF. Switch all other lasers off, record every "
             "laser's emission state as verified by readback (JSON "
-            + _POWER_JSON + '[{"laser": "LDH-488", "on": true, "verified": true}, ...] -- '
+            + _POWER_JSON
+            + '[{"laser": "LDH-488", "on": true, "verified": true}, ...] -- '
             "an unverified or unknown state blocks the claim), paste the readback text, "
             "and confirm the switch-off. Isolation is NEVER inferred from the requested "
             "or intended state -- only the verified readback counts. The same readback "
@@ -738,12 +897,21 @@ def _verify_single_laser() -> workflow.StepSpec:
             "calibration aborts."
         ),
         inputs=[
-            _flag("all_other_lasers_off_confirmed", "All other lasers switched OFF and verified",
-                  "confirmed by the operator from the instrument readback"),
-            _txt("emission_states", "Emission states (verified readback)",
-                 "JSON list of every laser's on/off state"),
-            _txt("emission_state_readback", "Emission-state readback",
-                 "the captured readback of every laser's emission state"),
+            _flag(
+                "all_other_lasers_off_confirmed",
+                "All other lasers switched OFF and verified",
+                "confirmed by the operator from the instrument readback",
+            ),
+            _txt(
+                "emission_states",
+                "Emission states (verified readback)",
+                "JSON list of every laser's on/off state",
+            ),
+            _txt(
+                "emission_state_readback",
+                "Emission-state readback",
+                "the captured readback of every laser's emission state",
+            ),
         ],
         metrics=[],
         requires=("verify_setup",),
@@ -753,21 +921,30 @@ def _verify_single_laser() -> workflow.StepSpec:
 
 def _dark_offset() -> workflow.StepSpec:
     return workflow.StepSpec(
-        id="dark_offset", spec_id="dark_offset",
+        id="dark_offset",
+        spec_id="dark_offset",
         name="Dark offset",
         goal="The diode's raw reading with the emission blocked -- the µW zero",
         instructions=(
             "Block the selected laser's emission and read the diode: this raw reading is "
             "the zero every reference is measured against. Record the emission states as "
-            "verified by readback (JSON " + _POWER_JSON
+            "verified by readback (JSON "
+            + _POWER_JSON
             + '[{"laser": "LDH-488", "on": false, "verified": true}, ...]) -- every '
             "laser must read verified OFF, or the zero is not a zero."
         ),
         inputs=[
-            _num("dark_raw", "Dark raw reading", unit="counts",
-                 describe="the diode's raw reading with the emission blocked"),
-            _txt("emission_states", "Emission states (verified readback)",
-                 "JSON list of every laser's on/off state"),
+            _num(
+                "dark_raw",
+                "Dark raw reading",
+                unit="counts",
+                describe="the diode's raw reading with the emission blocked",
+            ),
+            _txt(
+                "emission_states",
+                "Emission states (verified readback)",
+                "JSON list of every laser's on/off state",
+            ),
         ],
         metrics=[],
         requires=("verify_single_laser",),
@@ -777,7 +954,8 @@ def _dark_offset() -> workflow.StepSpec:
 
 def _objective_meter_setup() -> workflow.StepSpec:
     return workflow.StepSpec(
-        id="objective_meter_setup", spec_id="objective_meter_setup",
+        id="objective_meter_setup",
+        spec_id="objective_meter_setup",
         name="Objective power meter setup",
         goal="The external power meter in place, reading at the objective",
         instructions=(
@@ -812,10 +990,12 @@ def _power_points() -> workflow.StepSpec:
                 "a linearity report, never the converter"
             )
             return float(getattr(fit, field)), detail
+
         return compute
 
     return workflow.StepSpec(
-        id="power_points", spec_id="power_points",
+        id="power_points",
+        spec_id="power_points",
         name="Power points (diode vs. meter)",
         goal="The multi-point diode-to-µW scale of the selected laser, entered from the meter",
         instructions=(
@@ -829,36 +1009,63 @@ def _power_points() -> workflow.StepSpec:
         ),
         inputs=[
             workflow.InputSpec(
-                key="points", name="Measured points", kind="table",
+                key="points",
+                name="Measured points",
+                kind="table",
                 fields=("drive", "meter_uw", "diode_raw"),
                 describe="rows of drive setting, meter µW at the objective, diode raw reading",
             ),
             _txt("measured_on", "Measured on", "YYYY-MM-DD of the captures"),
-            _txt("config_readback", "Emission-state readback (at capture)",
-                 "the same readback, pasted again at capture; a difference aborts"),
-            _num("rep_rate_hz", "Repetition rate", unit="Hz",
-                 describe="the laser rep rate the calibration is keyed to"),
+            _txt(
+                "config_readback",
+                "Emission-state readback (at capture)",
+                "the same readback, pasted again at capture; a difference aborts",
+            ),
+            _num(
+                "rep_rate_hz",
+                "Repetition rate",
+                unit="Hz",
+                describe="the laser rep rate the calibration is keyed to",
+            ),
             _choice("mode", "Pulse mode", ("cw", "pulsed")),
-            _txt("pattern", "Pulse timing",
-                 "e.g. the PIE pattern or pulse picker ratio"),
-            _txt("optical_path", "Optical path",
-                 "beam splitters and filters in the beam"),
+            _txt("pattern", "Pulse timing", "e.g. the PIE pattern or pulse picker ratio"),
+            _txt("optical_path", "Optical path", "beam splitters and filters in the beam"),
         ],
         metrics=[
-            _metric("n_anchors", "Measured anchors", "1",
-                    "the measured anchors of the response curve: the dark zero and the "
-                    "reference points",
-                    fit_metric("n_points"), needs_workflow=True),
-            _metric("slope_uw_per_raw", "Linearity slope", "µW/count",
-                    "µW per raw count above dark -- how the response measures, reported "
-                    "only (the conversion interpolates between measured points)",
-                    fit_metric("slope"), needs_workflow=True),
-            _metric("rms_residual_uw", "Residual RMS", "µW",
-                    "RMS residual of the linearity report -- how straight the response measured",
-                    fit_metric("rms_residual_uw"), needs_workflow=True),
-            _metric("max_residual_uw", "Residual max", "µW",
-                    "worst residual of the linearity report",
-                    fit_metric("max_residual_uw"), needs_workflow=True),
+            _metric(
+                "n_anchors",
+                "Measured anchors",
+                "1",
+                "the measured anchors of the response curve: the dark zero and the "
+                "reference points",
+                fit_metric("n_points"),
+                needs_workflow=True,
+            ),
+            _metric(
+                "slope_uw_per_raw",
+                "Linearity slope",
+                "µW/count",
+                "µW per raw count above dark -- how the response measures, reported "
+                "only (the conversion interpolates between measured points)",
+                fit_metric("slope"),
+                needs_workflow=True,
+            ),
+            _metric(
+                "rms_residual_uw",
+                "Residual RMS",
+                "µW",
+                "RMS residual of the linearity report -- how straight the response measured",
+                fit_metric("rms_residual_uw"),
+                needs_workflow=True,
+            ),
+            _metric(
+                "max_residual_uw",
+                "Residual max",
+                "µW",
+                "worst residual of the linearity report",
+                fit_metric("max_residual_uw"),
+                needs_workflow=True,
+            ),
         ],
         requires=("dark_offset", "objective_meter_setup"),
         guards=(_guard_config_unchanged, _guard_laser_installed),
@@ -875,11 +1082,15 @@ def _draft_calibration_for_metrics(wf, values):
     if dark_step is not None:
         emission = _emission_state(dark_step.values.get("emission_states"))
         if emission is not None:
-            cal.set_dark(power_calibration.DarkOffset(
-                raw=float(dark_step.values.get("dark_raw", float("nan"))), emission=emission))
+            cal.set_dark(
+                power_calibration.DarkOffset(
+                    raw=float(dark_step.values.get("dark_raw", float("nan"))), emission=emission
+                )
+            )
     for row in values.get("points") or []:
-        cal.add_point(power_calibration.ReferencePoint(
-            raw=float(row["diode_raw"]), uw=float(row["meter_uw"])))
+        cal.add_point(
+            power_calibration.ReferencePoint(raw=float(row["diode_raw"]), uw=float(row["meter_uw"]))
+        )
     return cal
 
 
@@ -907,11 +1118,16 @@ def _power_calibration_builder(wf, step) -> list:
     expires = cal.expires_on()
     return [
         _result(
-            wf, step, quantity="power_calibration",
+            wf,
+            step,
+            quantity="power_calibration",
             value=float(fit.slope) if fit is not None else None,
-            unit="µW/count", source="fitted",
-            values={**wf.state["power_points"].values,
-                    "sample": f"{cal.key.laser} at {cal.key.wavelength_nm:g} nm"},
+            unit="µW/count",
+            source="fitted",
+            values={
+                **wf.state["power_points"].values,
+                "sample": f"{cal.key.laser} at {cal.key.wavelength_nm:g} nm",
+            },
             extra={
                 "power_calibration": doc,  # round-trips through PowerCalibration.from_dict
                 "operator_note": note,
@@ -927,7 +1143,8 @@ def _power_calibration_builder(wf, step) -> list:
 
 def _power_summary() -> workflow.StepSpec:
     return workflow.StepSpec(
-        id="power_summary", spec_id="power_summary",
+        id="power_summary",
+        spec_id="power_summary",
         name="Power calibration (sign-off)",
         goal="The keyed per-laser power scale, adopted as a measured calibration",
         instructions=(
@@ -953,6 +1170,7 @@ def _power_summary() -> workflow.StepSpec:
 
 # -- the catalog and the workflows ---------------------------------------------------------------
 
+
 def optics_catalog() -> dict:
     """The editable dye / beam splitter catalog: named placeholders, NO numbers.
 
@@ -960,9 +1178,16 @@ def optics_catalog() -> dict:
     bands from their instrument's data sheets; shipping them prefilled would
     put someone else's numbers into someone else's calibration.
     """
+
     def dye(name, role):
-        return {"name": name, "role": role, "excitation_nm": None,
-                "emission_nm": None, "filter": "", "notes": ""}
+        return {
+            "name": name,
+            "role": role,
+            "excitation_nm": None,
+            "emission_nm": None,
+            "filter": "",
+            "notes": "",
+        }
 
     return {
         "lasers_nm": list(AVAILABLE_LASERS_NM),
@@ -976,8 +1201,18 @@ def optics_catalog() -> dict:
         ],
         "beam_splitters": [
             {"name": "main dichroic (name yours)", "cutoff_nm": None, "bands": None, "notes": ""},
-            {"name": "PIE / ALEX splitter (name yours)", "cutoff_nm": None, "bands": None, "notes": ""},
-            {"name": "polarisation beamsplitter (name yours)", "cutoff_nm": None, "bands": None, "notes": ""},
+            {
+                "name": "PIE / ALEX splitter (name yours)",
+                "cutoff_nm": None,
+                "bands": None,
+                "notes": "",
+            },
+            {
+                "name": "polarisation beamsplitter (name yours)",
+                "cutoff_nm": None,
+                "bands": None,
+                "notes": "",
+            },
         ],
     }
 
@@ -990,7 +1225,10 @@ STEP_SPECS = {
         "green_reference", "Green reference (Rh110)", "Rh110", "lifetime_green_ns"
     ),
     "red_reference": lambda: _reference_dye(
-        "red_reference", "Red reference (Alexa647 / Atto655)", "Alexa647 or Atto655", "lifetime_red_ns"
+        "red_reference",
+        "Red reference (Alexa647 / Atto655)",
+        "Alexa647 or Atto655",
+        "lifetime_red_ns",
     ),
     "donor_only_crosstalk": _donor_only_crosstalk,
     "acceptor_only_direct": _acceptor_only_direct,
@@ -1020,19 +1258,39 @@ def step_spec(spec_id: str) -> workflow.StepSpec:
 WORKFLOW_LAYOUTS = {
     "fret": (
         "FRET calibration (PIE)",
-        ["instrument_setup", "water_irf", "buffer_background", "green_reference",
-         "red_reference", "donor_only_crosstalk", "acceptor_only_direct",
-         "dna_pie_gamma", "fret_summary"],
+        [
+            "instrument_setup",
+            "water_irf",
+            "buffer_background",
+            "green_reference",
+            "red_reference",
+            "donor_only_crosstalk",
+            "acceptor_only_direct",
+            "dna_pie_gamma",
+            "fret_summary",
+        ],
     ),
     "polarization": (
         "Polarization calibration (MFD)",
-        ["instrument_setup", "water_irf", "buffer_background", "polarization_reference",
-         "polarization_summary"],
+        [
+            "instrument_setup",
+            "water_irf",
+            "buffer_background",
+            "polarization_reference",
+            "polarization_summary",
+        ],
     ),
     "power_diode": (
         "Laser power (diode) calibration",
-        ["laser_selection", "verify_setup", "verify_single_laser", "dark_offset",
-         "objective_meter_setup", "power_points", "power_summary"],
+        [
+            "laser_selection",
+            "verify_setup",
+            "verify_single_laser",
+            "dark_offset",
+            "objective_meter_setup",
+            "power_points",
+            "power_summary",
+        ],
     ),
 }
 

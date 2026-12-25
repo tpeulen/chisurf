@@ -52,7 +52,9 @@ def _drag(drv, x0, dx, y):
     drv.frame(3)
 
 
-@pytest.mark.parametrize("make", [_settings, _imaging, _mmfdb], ids=["settings", "imaging", "mmfdb"])
+@pytest.mark.parametrize(
+    "make", [_settings, _imaging, _mmfdb], ids=["settings", "imaging", "mmfdb"]
+)
 def test_the_rail_drags_folds_unfolds_and_is_saved(make):
     app = make()
     try:

@@ -14,7 +14,9 @@ tttrlib = pytest.importorskip("tttrlib")
 from chisurf.core.fluorescence.burst import fused_pipeline  # noqa: E402
 from test.core.test_fused_burst_pipeline import DETECTORS, _stream  # noqa: E402
 
-pytestmark = pytest.mark.skipif(not fused_pipeline.available(), reason="tttrlib without BurstPipeline")
+pytestmark = pytest.mark.skipif(
+    not fused_pipeline.available(), reason="tttrlib without BurstPipeline"
+)
 
 N, BINNING = 100, 5
 
@@ -27,11 +29,17 @@ def _session(n_bursts=180):
     first, last = edges[0::2], edges[1::2]
     keep = last - first >= 20
     first, last = first[keep], last[keep]
-    table = {"First File": np.array(["m.ptu"] * first.size, dtype=object),
-             "First Photon": first.astype(float), "Last Photon": last.astype(float)}
+    table = {
+        "First File": np.array(["m.ptu"] * first.size, dtype=object),
+        "First Photon": first.astype(float),
+        "Last Photon": last.astype(float),
+    }
     return SimpleNamespace(
-        split_by_state=False, df_bursts=table, settings=SimpleNamespace(shift=0),
-        tttrs={"m": tttr}, detectors=DETECTORS,
+        split_by_state=False,
+        df_bursts=table,
+        settings=SimpleNamespace(shift=0),
+        tttrs={"m": tttr},
+        detectors=DETECTORS,
         timing_ns=lambda t, b: (0.08 * b, 40.0),
     ), int(first.size)
 
@@ -40,11 +48,27 @@ def _configs():
     x = np.arange(N)
     g = np.exp(-0.5 * ((x - 4) / 1.0) ** 2)
     irf = np.concatenate([g, g])
-    base = dict(sb=1, eb=N - 2, vh_sb=1, vh_eb=N - 2, half_len=N, g_factor=1.05, l1=0.01, l2=0.02,
-                p2s_twoIstar=True, BIFL_scatter=False, min_photons=30, state_min_photons=20,
-                irf=irf, bg=np.ones(2 * N), model="fit23", param_names=["tau", "gamma", "r0", "rho"],
-                fit_window=(1, N - 2), x0=np.array([2.0, 0.05, 0.38, 1.2]),
-                fixed=np.array([0, 0, 1, 0], np.int32))
+    base = dict(
+        sb=1,
+        eb=N - 2,
+        vh_sb=1,
+        vh_eb=N - 2,
+        half_len=N,
+        g_factor=1.05,
+        l1=0.01,
+        l2=0.02,
+        p2s_twoIstar=True,
+        BIFL_scatter=False,
+        min_photons=30,
+        state_min_photons=20,
+        irf=irf,
+        bg=np.ones(2 * N),
+        model="fit23",
+        param_names=["tau", "gamma", "r0", "rho"],
+        fit_window=(1, N - 2),
+        x0=np.array([2.0, 0.05, 0.38, 1.2]),
+        fixed=np.array([0, 0, 1, 0], np.int32),
+    )
     return {d: dict(base) for d in DETECTORS}
 
 

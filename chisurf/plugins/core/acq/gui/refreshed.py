@@ -42,9 +42,16 @@ class Refreshed:
         Called (from the worker) after a refresh landed -- a host's ``request_frame``.
     """
 
-    def __init__(self, fetch: Callable[[], Any], every: float = 2.0, initial: Any = None, *,
-                 hardware: bool = False, skip: Callable[[], bool] | None = None,
-                 on_change: Callable[[], Any] | None = None) -> None:
+    def __init__(
+        self,
+        fetch: Callable[[], Any],
+        every: float = 2.0,
+        initial: Any = None,
+        *,
+        hardware: bool = False,
+        skip: Callable[[], bool] | None = None,
+        on_change: Callable[[], Any] | None = None,
+    ) -> None:
         self._fetch, self.every, self.value = fetch, float(every), initial
         self.hardware, self.skip, self.on_change = hardware, skip, on_change
         self._at = -1e18
@@ -78,7 +85,11 @@ class Refreshed:
         """The last value at once; starts a background refresh when it is stale."""
         now = time.monotonic()
         running = self._thread is not None and self._thread.is_alive()
-        if not running and now - self._at > self.every and not (callable(self.skip) and self.skip()):
+        if (
+            not running
+            and now - self._at > self.every
+            and not (callable(self.skip) and self.skip())
+        ):
             self._at = now
             self._thread = threading.Thread(target=self._work, daemon=True, name="record-refresh")
             self._thread.start()

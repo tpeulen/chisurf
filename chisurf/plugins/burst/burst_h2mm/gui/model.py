@@ -212,10 +212,13 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
         from chisurf.core.fluorescence.burst.streams import preflight_detectors
 
         detectors = self.setup.get("detectors") or {}
-        streams = {s.name: (s.channels, s.micro_time_ranges)
-                   for s in self.streams() if s.name in detectors}
-        return {"detectors": preflight_detectors(streams, detectors),
-                "tttr_reading": copy.deepcopy(self.setup.get("tttr_reading") or {})}
+        streams = {
+            s.name: (s.channels, s.micro_time_ranges) for s in self.streams() if s.name in detectors
+        }
+        return {
+            "detectors": preflight_detectors(streams, detectors),
+            "tttr_reading": copy.deepcopy(self.setup.get("tttr_reading") or {}),
+        }
 
     def take_preflight_setup(self, setup: dict) -> None:
         """The user took the detected gates: they become the detectors' gates of the next fit."""
@@ -225,10 +228,17 @@ class H2mmViewModel(WindowsPreflightMixin, RunPickerMixin):
             if name in detectors:
                 detectors[name]["micro_time_ranges"] = copy.deepcopy(det.get("micro_time_ranges"))
         self.set_setup(full)
-        self.status_text = "Detector gates from the data: " + format_ranges(
-            {n: d["micro_time_ranges"] for n, d in (setup.get("detectors") or {}).items()
-             if d.get("micro_time_ranges")}
-        ) + ". Press Run."
+        self.status_text = (
+            "Detector gates from the data: "
+            + format_ranges(
+                {
+                    n: d["micro_time_ranges"]
+                    for n, d in (setup.get("detectors") or {}).items()
+                    if d.get("micro_time_ranges")
+                }
+            )
+            + ". Press Run."
+        )
         self.notify("detected_windows")
 
     def check_windows(self, tttrs) -> str | None:

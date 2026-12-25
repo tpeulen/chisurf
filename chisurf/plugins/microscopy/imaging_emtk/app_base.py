@@ -53,6 +53,8 @@ def _flatten(section: dict) -> list[dict]:
         if isinstance(child, dict):
             out.extend(_flatten(child))
     return out
+
+
 #: Payload key of a workspace input -> the model method that takes it (a list for ``many``).
 RECEIVERS: dict[str, str] = {
     "file": "open_path",
@@ -440,9 +442,10 @@ class ImagingToolApp(ImApp):
                 if key in self._data_keys:
                     # The step points at an input, the file list it fills or its old button.
                     self.docks.focus(DATA_TAB_TITLE)
-                elif key not in self._window_keys and self.docks.active_tab(
-                    self._data_dock
-                ) == DATA_TAB_TITLE:
+                elif (
+                    key not in self._window_keys
+                    and self.docks.active_tab(self._data_dock) == DATA_TAB_TITLE
+                ):
                     # Any other control of the settings dock sits on the settings tab.
                     self.docks.focus(self._settings_title)
 

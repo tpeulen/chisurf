@@ -72,10 +72,18 @@ def test_a_remote_search_gets_rows_and_the_same_bursts(step):  # noqa: F811
 def test_a_json_request_cannot_ask_for_the_tables(step):  # noqa: F811
     m = step.model
     dispatcher = BurstSelectionClient._make_local_client()._dispatcher
-    params = {"files": [str(p) for p in m.files], **m.search_ahead_request(),
-              "in_process": repr(IN_PROCESS)}
-    out = json.loads(json.dumps(dispatcher.dispatch("burst_selection.jobs.analyze_files",
-                                                    json.loads(json.dumps(params)))))
+    params = {
+        "files": [str(p) for p in m.files],
+        **m.search_ahead_request(),
+        "in_process": repr(IN_PROCESS),
+    }
+    out = json.loads(
+        json.dumps(
+            dispatcher.dispatch(
+                "burst_selection.jobs.analyze_files", json.loads(json.dumps(params))
+            )
+        )
+    )
     assert out["ok"], out
     assert RESULT_TABLES not in out["result"]
     assert all(out["result"]["dataframes"][str(p)] for p in m.files)

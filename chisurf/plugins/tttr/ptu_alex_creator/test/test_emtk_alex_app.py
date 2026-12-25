@@ -236,7 +236,9 @@ def test_another_output_container_holds_the_same_photons(ui, source, tmp_path):
     assert ui.app.output_format == "HT3"
     assert ui.app.save(tmp_path / "ours.ht3")
     ui.settle()
-    assert_converted(source, tmp_path / "ours.ht3", ui.app.model.alex_period, ui.app.model.period_shift)
+    assert_converted(
+        source, tmp_path / "ours.ht3", ui.app.model.alex_period, ui.app.model.period_shift
+    )
 
 
 # -- the file row ---------------------------------------------------------------------------------------------------- #

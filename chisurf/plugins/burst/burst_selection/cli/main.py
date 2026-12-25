@@ -193,6 +193,7 @@ def analyze(
     window_values = load_json_file(windows_json)
     if not window_values:
         from chisurf.core.fluorescence.burst.streams import gates_record
+
         window_values = gates_record(detector_values, None)
 
     if use_mmfdb:

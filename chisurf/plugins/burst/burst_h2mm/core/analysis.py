@@ -827,14 +827,29 @@ def _dwells_and_transitions(
     dwell_durs: dict[int, list[int]] = {s: [] for s in range(n_states)}
     dwells: list[Dwell] = []
     rows = zip(
-        burst_of.tolist(), states.tolist(), dur.tolist(), starts.tolist(), stops.tolist(),
-        e_meas.tolist(), s_meas.tolist(), edge.tolist(),
+        burst_of.tolist(),
+        states.tolist(),
+        dur.tolist(),
+        starts.tolist(),
+        stops.tolist(),
+        e_meas.tolist(),
+        s_meas.tolist(),
+        edge.tolist(),
     )
     for b, st, du, g0, g1, e, sm, ed in rows:
         dwell_durs[st].append(int(du))
         dwells.append(
-            Dwell(burst=b, state=st, dur=int(du), n_photons=g1 - g0, e=float(e), s=float(sm),
-                  start=g0, stop=g1, is_edge=bool(ed))
+            Dwell(
+                burst=b,
+                state=st,
+                dur=int(du),
+                n_photons=g1 - g0,
+                e=float(e),
+                s=float(sm),
+                start=g0,
+                stop=g1,
+                is_edge=bool(ed),
+            )
         )
 
     # A transition at every dwell end inside its burst: into the next dwell's state, at the
@@ -843,7 +858,11 @@ def _dwells_and_transitions(
     fret = np.asarray(fret)
     transitions = [
         Transition(
-            burst=b, state_from=f, state_to=t, e_from=float(fret[f]), e_to=float(fret[t]),
+            burst=b,
+            state_from=f,
+            state_to=t,
+            e_from=float(fret[f]),
+            e_to=float(fret[t]),
             time=int(tm),
         )
         for b, f, t, tm in zip(

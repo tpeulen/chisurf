@@ -677,9 +677,15 @@ def correlate_burst_file(
 
     from chisurf.core.fluorescence.excitation.alternation_fold import alternation_fold_for
 
-    windows = [(int(r[0]), int(r[1]) - 1) for p in pairs for r in (p.micro_a or []) + (p.micro_b or [])
-               if len(r) >= 2]
-    fold = alternation_fold_for(tttr, windows, enabled=bool(getattr(settings, "fold_alternation", True)))
+    windows = [
+        (int(r[0]), int(r[1]) - 1)
+        for p in pairs
+        for r in (p.micro_a or []) + (p.micro_b or [])
+        if len(r) >= 2
+    ]
+    fold = alternation_fold_for(
+        tttr, windows, enabled=bool(getattr(settings, "fold_alternation", True))
+    )
     folded_all = fold.fold_tttr(tttr) if fold is not None and not settings.make_fine else None
 
     curves: list[dict[str, Any]] = []

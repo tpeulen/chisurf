@@ -34,9 +34,13 @@ class TestModeMixin:
         """Every frame: the session's decay window, and the restart after a live edit."""
         session = self.session
         if session is not None and hasattr(session, "decay_window_s"):
-            session.decay_window_s = (float(self.test_window_s or 0.0)
-                                      if getattr(self, "test_mode", False) else 0.0)
-        if (self._test_restart and not self.running
-                and (session is None or session.result is not None)):
+            session.decay_window_s = (
+                float(self.test_window_s or 0.0) if getattr(self, "test_mode", False) else 0.0
+            )
+        if (
+            self._test_restart
+            and not self.running
+            and (session is None or session.result is not None)
+        ):
             self._test_restart = False
             self.start()

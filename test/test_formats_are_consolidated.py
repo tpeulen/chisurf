@@ -117,7 +117,9 @@ def test_the_readers_say_what_they_read():
     """A reader that knows the axis must record it — that is where the
     knowledge is, and the only place it exists.
     """
-    fcs = (ROOT / "plugins" / "core" / "formats" / "fluorescence" / "fcs" / "__init__.py").read_text()
+    fcs = (
+        ROOT / "plugins" / "core" / "formats" / "fluorescence" / "fcs" / "__init__.py"
+    ).read_text()
     assert 'curve.X_UNITS = "milliseconds"' in fcs
 
     tcspc = (ROOT / "plugins" / "core" / "formats" / "fluorescence" / "tcspc.py").read_text()

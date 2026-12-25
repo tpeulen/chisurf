@@ -106,17 +106,28 @@ def _need_shutters_driver():
 
 
 def _sim_bit(b):
-    return {"type": "can_bit", "bus": "box", "command_id": "0x200", "bit": b,
-            "state_id": "0x100", "state_bit_means": "closed"}
+    return {
+        "type": "can_bit",
+        "bus": "box",
+        "command_id": "0x200",
+        "bit": b,
+        "state_id": "0x100",
+        "state_bit_means": "closed",
+    }
 
 
 SIM_SHUTTERS = {
     "buses": {"box": {"type": "can", "backend": "sim"}},
-    "shutters": [{"name": "Excitation", "role": "excitation", "endpoint": _sim_bit(0)},
-                 {"name": "Detector 1", "role": "detector", "endpoint": _sim_bit(1)}],
-    "open_at_start": ["Excitation", "Detector 1"], "close_at_end": ["Excitation"],
-    "power_diode": {"endpoint": {"type": "can_word", "bus": "box", "can_id": "0x101",
-                                 "bytes": [4, 5]}, "au_per_raw": 0.81},
+    "shutters": [
+        {"name": "Excitation", "role": "excitation", "endpoint": _sim_bit(0)},
+        {"name": "Detector 1", "role": "detector", "endpoint": _sim_bit(1)},
+    ],
+    "open_at_start": ["Excitation", "Detector 1"],
+    "close_at_end": ["Excitation"],
+    "power_diode": {
+        "endpoint": {"type": "can_word", "bus": "box", "can_id": "0x101", "bytes": [4, 5]},
+        "au_per_raw": 0.81,
+    },
 }
 
 
@@ -135,9 +146,9 @@ def test_a_run_end_closes_the_excitation_shutter_and_leaves_the_laser_alone(mode
     dev = model.shutters
     _run(model)
     s = dev.settings()
-    assert s["open_detector_1"] and not s["open_excitation"]   # opened at Start, Exc closed
+    assert s["open_detector_1"] and not s["open_excitation"]  # opened at Start, Exc closed
     assert model.laser is laser and laser.is_open
-    assert laser.events[-1] == "emission on"                   # the laser untouched
+    assert laser.events[-1] == "emission on"  # the laser untouched
     model.close()
     assert not laser.is_open and model.shutters is None
 
@@ -154,7 +165,7 @@ def test_the_run_header_carries_the_shutters_and_the_power_diode(model):
     tags = model.run_header_tags()
     assert tags["ChiSurf_ShutterOpen_Excitation"] is True
     assert tags["ChiSurf_PowerDiodeRaw"] == 234
-    assert tags["UsrPowerDiode"] == pytest.approx(234 * 0.81)   # SymPhoTime's name, a.u.
+    assert tags["UsrPowerDiode"] == pytest.approx(234 * 0.81)  # SymPhoTime's name, a.u.
     model.disconnect_shutters()
 
 
@@ -266,7 +277,7 @@ def test_the_laser_program_is_advanced_and_simple_keeps_the_power(model):
 def test_the_laser_section_renders(tmp_path):
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
     model.laser_kind = "simulated"
-    model.ui_mode = "advanced"   # Connect/Disconnect: Advanced (Simple connects on its own)
+    model.ui_mode = "advanced"  # Connect/Disconnect: Advanced (Simple connects on its own)
     app = RecordApp(model)
     try:
         app.focus_dock("laser")  # the Laser window is a tab beside Acquisition by default
@@ -351,7 +362,7 @@ def test_a_shutter_checkbox_opens_and_closes_it(tmp_path):
     from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
     model = RecordModel(output_dir=tmp_path / "rec", realtime=False)
-    model.ui_mode = "advanced"   # the Shutters panel is Advanced and Test (Simple: automatic)
+    model.ui_mode = "advanced"  # the Shutters panel is Advanced and Test (Simple: automatic)
     app = RecordApp(model)
     try:
         assert model.connect_shutters(SIM_SHUTTERS)
@@ -376,18 +387,18 @@ def test_the_laser_button_toggles_and_changes_colour(model):
     """Green Laser on (once a program is applied) switches emission on; then it is a red Laser
     off that blocks it -- always available while the laser emits."""
     model.connect_laser()
-    assert not model.enabled("laser_toggle")                 # nothing applied yet
+    assert not model.enabled("laser_toggle")  # nothing applied yet
     _pie_program(model)
     assert model.apply_laser_program()
     assert model.enabled("laser_toggle")
     assert (model.laser_toggle_label(), model.laser_toggle_role()) == ("Laser on", "success")
     assert model.laser_toggle() and model.laser.events[-1] == "emission on"
     assert (model.laser_toggle_label(), model.laser_toggle_role()) == ("Laser off", "danger")
-    assert model.laser_toggle() and model.laser.heads_stopped     # the heads stop, the sync runs on
+    assert model.laser_toggle() and model.laser.heads_stopped  # the heads stop, the sync runs on
     assert model.laser.events[-1] != "emission off"
     assert model.laser_toggle_label() == "Laser on"
     assert model.laser_toggle() and not model.laser.heads_stopped  # on again: the heads restart
-    model.laser_off_keeps_sync = False                             # the setting off: the soft lock
+    model.laser_off_keeps_sync = False  # the setting off: the soft lock
     assert model.laser_toggle() and model.laser.events[-1] == "emission off"
 
 
@@ -407,8 +418,8 @@ def test_advanced_is_one_switch_for_all_the_hardware(tmp_path):
         ui = Driver(app, (1500, 1100))
         app.focus_dock("acquisition")
         ui.draw(3)
-        model.ui_mode = "advanced"      # the User-mode choice below the settings line: Advanced
-        model.ui_mode_changed()         # selects every driver's expert settings at once
+        model.ui_mode = "advanced"  # the User-mode choice below the settings line: Advanced
+        model.ui_mode_changed()  # selects every driver's expert settings at once
         ui.draw(2)
         assert model.advanced
         assert "reported_excitation" in model.shutter_form.params()

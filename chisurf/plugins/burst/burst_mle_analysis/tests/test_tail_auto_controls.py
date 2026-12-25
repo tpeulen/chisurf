@@ -1,4 +1,5 @@
 """Tail-window editing is available in Advanced, with a safe Simple default."""
+
 from types import SimpleNamespace
 
 from chisurf.core.fluorescence.burst.fused_pipeline import _fit_entry
@@ -29,7 +30,13 @@ def test_tail_window_controls_are_advanced_only(monkeypatch):
 
 
 def test_explicit_tail_start_reaches_native_burst_fitter():
-    cfg = {"model": "tail", "sb": 0, "eb": 100, "min_photons": 5,
-           "fit_window": (0, 100), "tail_start": 35}
+    cfg = {
+        "model": "tail",
+        "sb": 0,
+        "eb": 100,
+        "min_photons": 5,
+        "fit_window": (0, 100),
+        "tail_start": 35,
+    }
     entry, fitter = _fit_entry("G|G", cfg, 100, 0, (0.032, 12.8))
     assert entry["tail_start"] == 35 and fitter is None

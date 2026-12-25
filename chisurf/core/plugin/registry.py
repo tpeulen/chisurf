@@ -309,10 +309,9 @@ def _package_dirs(base_path: pathlib.Path) -> list[tuple[pathlib.Path, tuple[str
                     name = entry.name
                     if name == "__init__.py":
                         found.append(parts)
-                    elif (
-                        not (name.startswith(".") or name == "__pycache__" or "{{" in name)
-                        and entry.is_dir(follow_symlinks=False)
-                    ):
+                    elif not (
+                        name.startswith(".") or name == "__pycache__" or "{{" in name
+                    ) and entry.is_dir(follow_symlinks=False):
                         stack.append((*parts, name))
         except OSError:
             continue

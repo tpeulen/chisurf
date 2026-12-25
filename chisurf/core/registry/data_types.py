@@ -47,11 +47,33 @@ _FILE = pathlib.Path(__file__).resolve().parent / "data_types.json"
 
 #: What :func:`chisurf.plugins.core.formats.classify.classify` returns -- the ways a file enters the workspace.
 CLASSIFY_RESULTS: frozenset[str] = frozenset(
-    {"project", "container", "photons", "image", "structure", "trajectory", "trace", "table",
-     "setup", "curve", "companion", "burst_folder"}
+    {
+        "project",
+        "container",
+        "photons",
+        "image",
+        "structure",
+        "trajectory",
+        "trace",
+        "table",
+        "setup",
+        "curve",
+        "companion",
+        "burst_folder",
+    }
 )
 
-_KEYS = {"id", "label", "classify", "kind", "suffixes", "pto_profile", "opens_with", "icon", "description"}
+_KEYS = {
+    "id",
+    "label",
+    "classify",
+    "kind",
+    "suffixes",
+    "pto_profile",
+    "opens_with",
+    "icon",
+    "description",
+}
 
 
 class DataTypeError(ValueError):
@@ -80,33 +102,51 @@ def _parse(entry: Any, source: str) -> DataType:
         raise DataTypeError(f"{source}: a data type must be an object, not {entry!r}")
     unknown = set(entry) - _KEYS
     if unknown:
-        raise DataTypeError(f"{source}: data type {entry.get('id')!r} has unknown keys {sorted(unknown)}")
+        raise DataTypeError(
+            f"{source}: data type {entry.get('id')!r} has unknown keys {sorted(unknown)}"
+        )
     for key in ("id", "label", "classify"):
         if not str(entry.get(key) or "").strip():
             raise DataTypeError(f"{source}: a data type needs {key!r} ({entry!r})")
     if entry["classify"] not in CLASSIFY_RESULTS:
-        raise DataTypeError(f"{source}: {entry['id']}: classify {entry['classify']!r} is not one of "
-                            f"{sorted(CLASSIFY_RESULTS)}")
+        raise DataTypeError(
+            f"{source}: {entry['id']}: classify {entry['classify']!r} is not one of "
+            f"{sorted(CLASSIFY_RESULTS)}"
+        )
     suffixes = tuple(str(s).lower() for s in entry.get("suffixes") or ())
     if any(not s.startswith(".") for s in suffixes):
         raise DataTypeError(f"{source}: {entry['id']}: a suffix starts with a dot ({suffixes})")
     profile = str(entry.get("pto_profile") or "")
     if not suffixes and not profile:
-        raise DataTypeError(f"{source}: {entry['id']}: give suffixes or a pto_profile to recognise it by")
+        raise DataTypeError(
+            f"{source}: {entry['id']}: give suffixes or a pto_profile to recognise it by"
+        )
     kind = str(entry.get("kind") or "")
     if kind:
         from chisurf.core.data_kinds import KINDS
 
         if kind not in KINDS:
-            raise DataTypeError(f"{source}: {entry['id']}: kind {kind!r} is not a data kind ({sorted(KINDS)})")
+            raise DataTypeError(
+                f"{source}: {entry['id']}: kind {kind!r} is not a data kind ({sorted(KINDS)})"
+            )
     opens_with = str(entry.get("opens_with") or ("" if source == "core" else source))
-    return DataType(id=str(entry["id"]), label=str(entry["label"]), classify=str(entry["classify"]),
-                    suffixes=suffixes, pto_profile=profile, kind=kind, opens_with=opens_with,
-                    icon=str(entry.get("icon") or ""), description=str(entry.get("description") or ""),
-                    source=source)
+    return DataType(
+        id=str(entry["id"]),
+        label=str(entry["label"]),
+        classify=str(entry["classify"]),
+        suffixes=suffixes,
+        pto_profile=profile,
+        kind=kind,
+        opens_with=opens_with,
+        icon=str(entry.get("icon") or ""),
+        description=str(entry.get("description") or ""),
+        source=source,
+    )
 
 
-def load_data_types(core: list | None = None, plugins: dict[str, list] | None = None) -> list[DataType]:
+def load_data_types(
+    core: list | None = None, plugins: dict[str, list] | None = None
+) -> list[DataType]:
     """Parse and check ChiSurf's types (``core``, default: ``data_types.json``) and the plugins'
     (``{plugin_id: [entry, ...]}``, default: every discovered manifest's ``data_types``).
 
@@ -124,12 +164,16 @@ def load_data_types(core: list | None = None, plugins: dict[str, list] | None = 
     claims: dict[tuple[str, str], DataType] = {}
     for t in types:
         if t.id in seen:
-            raise DataTypeError(f"data type {t.id!r} is declared by {seen[t.id].source} and {t.source}")
+            raise DataTypeError(
+                f"data type {t.id!r} is declared by {seen[t.id].source} and {t.source}"
+            )
         seen[t.id] = t
         for claim in [(s, t.pto_profile) for s in t.suffixes] or [("", t.pto_profile)]:
             if claim in claims:
-                raise DataTypeError(f"{t.id} ({t.source}) and {claims[claim].id} ({claims[claim].source}) "
-                                    f"both claim suffix {claim[0]!r} with profile {claim[1]!r}")
+                raise DataTypeError(
+                    f"{t.id} ({t.source}) and {claims[claim].id} ({claims[claim].source}) "
+                    f"both claim suffix {claim[0]!r} with profile {claim[1]!r}"
+                )
             claims[claim] = t
     return types
 
@@ -143,7 +187,9 @@ def _plugin_entries() -> dict[str, list]:
         registry.discover()
     except Exception:  # noqa: BLE001 - no plugins: ChiSurf's own types still work
         logger.debug("plugin discovery failed", exc_info=True)
-    return {m.id: list(m.data_types) for m in registry.all_manifests if getattr(m, "data_types", None)}
+    return {
+        m.id: list(m.data_types) for m in registry.all_manifests if getattr(m, "data_types", None)
+    }
 
 
 _TYPES: list[DataType] | None = None
@@ -157,7 +203,9 @@ def data_types(*, refresh: bool = False) -> list[DataType]:
         try:
             _TYPES = load_data_types()
         except DataTypeError:
-            logger.exception("the data-type register is inconsistent; using ChiSurf's own types only")
+            logger.exception(
+                "the data-type register is inconsistent; using ChiSurf's own types only"
+            )
             _TYPES = load_data_types(plugins={})
     return _TYPES
 
@@ -171,14 +219,19 @@ def experiments_config() -> dict:
     out: dict = {"experiment_types": {}}
     for key, entry in declared.items():
         section = {
-            "readers": [{"reader_class": r["class"], "reader_params": dict(r.get("params") or {})}
-                        for r in entry.get("readers") or ()],
+            "readers": [
+                {"reader_class": r["class"], "reader_params": dict(r.get("params") or {})}
+                for r in entry.get("readers") or ()
+            ],
             "models": list(entry.get("models") or ()),
         }
         if key == "global":
             section.update(name=entry.get("name", key), hidden=bool(entry.get("hidden", False)))
         else:
-            out["experiment_types"][key] = {"name": entry.get("name", key), "hidden": bool(entry.get("hidden", False))}
+            out["experiment_types"][key] = {
+                "name": entry.get("name", key),
+                "hidden": bool(entry.get("hidden", False)),
+            }
         out[key] = section
     return out
 
@@ -197,9 +250,13 @@ def readers_for(kind: str) -> list[tuple[str, str]]:
     """``(experiment name, reader name)`` of every reader the register says takes workspace data
     of *kind* (``photons``: the TTTR readers -- PDA, TCSPC, PCH, image correlation)."""
     declared = json.loads(_FILE.read_text(encoding="utf-8")).get("experiments") or {}
-    return [(entry.get("name", key), str((r.get("params") or {}).get("name", "")))
-            for key, entry in declared.items() if not entry.get("hidden")
-            for r in entry.get("readers") or () if kind in (r.get("reads") or ())]
+    return [
+        (entry.get("name", key), str((r.get("params") or {}).get("name", "")))
+        for key, entry in declared.items()
+        if not entry.get("hidden")
+        for r in entry.get("readers") or ()
+        if kind in (r.get("reads") or ())
+    ]
 
 
 def clear_cache() -> None:
@@ -239,7 +296,12 @@ def data_type(path: str | pathlib.Path, types: list[DataType] | None = None) -> 
                 found = [t for t in profiled if t.pto_profile == profile]
                 if found:
                     # the profile decides; among types sharing it, the longest matching suffix
-                    return max(found, key=lambda t: max((len(s) for s in t.suffixes if name.endswith(s)), default=0))
+                    return max(
+                        found,
+                        key=lambda t: max(
+                            (len(s) for s in t.suffixes if name.endswith(s)), default=0
+                        ),
+                    )
     best, length = None, 0
     for t in types:
         for s in t.suffixes:

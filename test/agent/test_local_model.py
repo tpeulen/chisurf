@@ -165,7 +165,10 @@ def test_canonical_model_name_resolves_lfm3_aliases(alias):
 def test_canonical_model_name_preserves_custom_and_quant_models():
     assert local_model.canonical_model_name("/path/to/my_model.gguf") == "/path/to/my_model.gguf"
     assert local_model.canonical_model_name("repo/model:Q8_0") == "repo/model:Q8_0"
-    assert local_model.canonical_model_name("LiquidAI/LFM3-1.7B-GGUF:Q8_0") == "LiquidAI/LFM3-1.7B-GGUF:Q8_0"
+    assert (
+        local_model.canonical_model_name("LiquidAI/LFM3-1.7B-GGUF:Q8_0")
+        == "LiquidAI/LFM3-1.7B-GGUF:Q8_0"
+    )
 
 
 def test_port_detection_and_finding(monkeypatch):
@@ -215,4 +218,3 @@ def test_parse_response_handles_pre_parsed_dict_arguments():
     assert call.name == "run_fit"
     assert call.arguments == {"fit": 0, "algorithm": "marquardt"}
     assert '"fit": 0' in call.raw_arguments
-

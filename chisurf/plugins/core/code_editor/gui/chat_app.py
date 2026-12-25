@@ -139,7 +139,10 @@ class ChatModel:
         self.input_text = ""
         # Agent behavior settings (configured globally on AI Settings page)
         from chisurf.core.settings import ai_settings
-        _agent_cfg = ai_settings.get_agent_settings() if hasattr(ai_settings, "get_agent_settings") else {}
+
+        _agent_cfg = (
+            ai_settings.get_agent_settings() if hasattr(ai_settings, "get_agent_settings") else {}
+        )
         #: What Enter does while the agent works (see :data:`BUSY_MODES`).
         self.busy_mode = _agent_cfg.get("busy_mode", "interrupt")
         #: Interview the user before an analysis (``AgentConfig.grill``).
@@ -679,19 +682,23 @@ class ChatModel:
         if len(parts) == 1:
             self.history.add_message(
                 "system",
-                tr("While the agent works, Enter will: {mode}. Change it with /busy "
-                   "interrupt, /busy queue or /busy steer.").format(mode=self.busy_mode),
+                tr(
+                    "While the agent works, Enter will: {mode}. Change it with /busy "
+                    "interrupt, /busy queue or /busy steer."
+                ).format(mode=self.busy_mode),
             )
             return
         if self.set_busy_mode(parts[1].lower()):
             self.history.add_message(
-                "system", tr("While the agent works, Enter now does: {mode}.").format(
-                    mode=self.busy_mode)
+                "system",
+                tr("While the agent works, Enter now does: {mode}.").format(mode=self.busy_mode),
             )
         else:
             self.history.add_message(
-                "error", tr("Unknown busy mode {mode!r}: use interrupt, queue or steer.").format(
-                    mode=parts[1])
+                "error",
+                tr("Unknown busy mode {mode!r}: use interrupt, queue or steer.").format(
+                    mode=parts[1]
+                ),
             )
 
     def send_prompt(self, text: str) -> None:
@@ -1022,8 +1029,9 @@ class ChatGui:
         busy_tips = {
             "interrupt": tr("Stop the running request and send this message instead."),
             "queue": tr("Send this message when the running request has finished."),
-            "steer": tr("Hand this message to the running agent; it reads it after its next "
-                        "tool call."),
+            "steer": tr(
+                "Hand this message to the running agent; it reads it after its next tool call."
+            ),
         }
         new_prompt, send_requested = draw_chat_input_bar(
             self.model.input_text,
@@ -1098,9 +1106,11 @@ class ChatGui:
             "##busy_mode", index, [tr(BUSY_MODE_LABELS[m]) for m in BUSY_MODES]
         )
         im.set_item_tooltip(
-            tr("What Enter does while the agent works: Interrupt stops the run and sends the "
-               "new message; Queue sends it when the run ends; Steer hands it to the running "
-               "agent after its next tool call. Stop always interrupts. Also: /busy <mode>.")
+            tr(
+                "What Enter does while the agent works: Interrupt stops the run and sends the "
+                "new message; Queue sends it when the run ends; Steer hands it to the running "
+                "agent after its next tool call. Stop always interrupts. Also: /busy <mode>."
+            )
         )
         self.remember("busy_mode")
         if changed:
@@ -1108,9 +1118,11 @@ class ChatGui:
         im.same_line()
         changed, value = im.checkbox(tr("Grill first"), model.grill)
         im.set_item_tooltip(
-            tr("Before an analysis the agent asks about the choices that change the result "
-               "(files, gates, models, correction factors, output), up to three rounds. Off: "
-               "it asks once, and only when a request is ambiguous.")
+            tr(
+                "Before an analysis the agent asks about the choices that change the result "
+                "(files, gates, models, correction factors, output), up to three rounds. Off: "
+                "it asks once, and only when a request is ambiguous."
+            )
         )
         self.remember("grill")
         if changed:
@@ -1119,8 +1131,10 @@ class ChatGui:
         installed = _memory_installed()
         changed, value = im.checkbox(tr("Use memory (Mnemosyne)"), model.use_memory)
         im.set_item_tooltip(
-            tr("Recall what earlier sessions learned (preferences, fixes, dataset settings) "
-               "and keep new lessons, in the memory your other agents share.")
+            tr(
+                "Recall what earlier sessions learned (preferences, fixes, dataset settings) "
+                "and keep new lessons, in the memory your other agents share."
+            )
             if installed
             else tr("Mnemosyne is not installed: the agent works without memory.")
         )

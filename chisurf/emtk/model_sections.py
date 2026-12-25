@@ -1210,10 +1210,14 @@ class SectionViews:
         if data.get("time_resolved"):
             im.same_line()
             if (
-                im.radio_button(tr("time-resolved κ²") + f"##k2-tr-{ident}", mode == "time_resolved")
+                im.radio_button(
+                    tr("time-resolved κ²") + f"##k2-tr-{ident}", mode == "time_resolved"
+                )
                 and mode != "time_resolved"
             ):
-                self.call(ident, "set_mode", {"mode": "time_resolved"}, tr("Setting the κ² regime…"))
+                self.call(
+                    ident, "set_mode", {"mode": "time_resolved"}, tr("Setting the κ² regime…")
+                )
             self._rect(state, "kappa2.time_resolved")
             im.set_item_tooltip(
                 tr(
@@ -1252,7 +1256,9 @@ class SectionViews:
                 self.dialogs.append(Kappa2MotionDialog(self, ident, data.get("motion") or {}))
             self._rect(state, "kappa2.motion")
             im.set_item_tooltip(
-                tr("Set the dyes' D and S (fit parameters) for time-resolved κ²: entered, from residual anisotropy, or from r(t).")
+                tr(
+                    "Set the dyes' D and S (fit parameters) for time-resolved κ²: entered, from residual anisotropy, or from r(t)."
+                )
             )
         im.same_line()
         im.begin_disabled(not data.get("can_set_r0"))

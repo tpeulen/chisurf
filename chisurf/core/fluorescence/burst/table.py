@@ -269,6 +269,7 @@ def fret_detectors(settings: dict | None) -> dict[str, dict]:
             found[part] = dict(detector or {})
     return found
 
+
 def maps_fret_channels(path, extra_hints: dict | None = None) -> bool:
     """Whether a burst table carries the columns a FRET analysis needs.
 

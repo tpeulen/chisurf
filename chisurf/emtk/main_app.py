@@ -419,7 +419,6 @@ class ShellDockManager(DockManager):
         ctx.windows[:] = earlier + mine + later
 
 
-
 def _watch_containers(docks: Any, app: Any = None) -> None:
     """Refresh *docks*' dataset list after every analysis-container write (held weakly).
 
@@ -801,8 +800,9 @@ class EmtkShellApp(ImApp):
                 bx, by, bw, bh = 0.0, 0.0, 800.0, 600.0
             width = min(max(240.0, float(size[0])), bw)
             height = min(max(160.0, float(size[1])), bh)
-            self.docks.undock(hosted.key, (bx + (bw - width) / 2, by + (bh - height) / 2,
-                                           width, height))
+            self.docks.undock(
+                hosted.key, (bx + (bw - width) / 2, by + (bh - height) / 2, width, height)
+            )
         if focus:
             self.docks.focus(hosted.key)
             self._focus = hosted.key
@@ -948,7 +948,9 @@ class EmtkShellApp(ImApp):
                 return True
         return False
 
-    def feed_from_workspace(self, plugin_id: str, rows: list[dict], *, new: bool = False) -> HostedPlugin | None:
+    def feed_from_workspace(
+        self, plugin_id: str, rows: list[dict], *, new: bool = False
+    ) -> HostedPlugin | None:
         """Give *plugin_id* the workspace *rows* (Open in…, or rows dragged onto the tool).
 
         The plugin's manifest says what it takes (``accepts[].from_workspace``); the payload carries
@@ -1295,7 +1297,11 @@ class EmtkShellApp(ImApp):
         if project is None:
             return
         document = project.document
-        name = str(document.path).replace("\\", "/").rsplit("/", 1)[-1] if document.path else f"{document.name}.cs.pto"
+        name = (
+            str(document.path).replace("\\", "/").rsplit("/", 1)[-1]
+            if document.path
+            else f"{document.name}.cs.pto"
+        )
         text = f"{'• ' if project.dirty else ''}📁 {name}"
         if project.temporary:
             text += "  " + tr("(temporary — not saved)")
@@ -1736,7 +1742,9 @@ class EmtkShellApp(ImApp):
                 lambda: "setup" in self.by_id,
             ),
             MenuAction(
-                "styles", tr("Themes"), lambda: None,
+                "styles",
+                tr("Themes"),
+                lambda: None,
                 description=tr("Choose the application theme."),
                 children=tuple(a for a in theme_actions if a.key != "style_modal_blur"),
             ),
@@ -2159,7 +2167,12 @@ class EmtkShellApp(ImApp):
                     if row_h > 0 and not im.is_rect_visible((1.0, row_h)):
                         x, y = im.get_cursor_screen_pos()
                         # where the row is (a dummy records no item rect of its own)
-                        self.item_rects["tools." + entry.plugin_id] = (x, y, self._tool_row_w, row_h)
+                        self.item_rects["tools." + entry.plugin_id] = (
+                            x,
+                            y,
+                            self._tool_row_w,
+                            row_h,
+                        )
                         im.dummy(1.0, row_h)
                         continue
                     label = entry_label(entry)
@@ -2269,7 +2282,7 @@ class EmtkShellApp(ImApp):
         colours = (
             (100, 180, 220, 245),  # CPU: bright cyan/blue
             (100, 200, 100, 245),  # Mem: bright green
-            (240, 150, 60, 245),   # GPU: bright amber/orange
+            (240, 150, 60, 245),  # GPU: bright amber/orange
         )
         im.push_font_scale(0.85)
         try:
@@ -2305,10 +2318,14 @@ class EmtkShellApp(ImApp):
                 mx, my = im.get_mouse_pos()
                 if bx <= mx <= bx + box_w and by <= my <= by + box_h:
                     cpu_s = f"CPU: {self._usage[0]:.0f}%" if self._usage is not None else "CPU: --"
-                    mem_s = f"Mem: {self._usage[1]:.0f} MB" if self._usage is not None else "Mem: --"
+                    mem_s = (
+                        f"Mem: {self._usage[1]:.0f} MB" if self._usage is not None else "Mem: --"
+                    )
                     gpu_s = (
                         f" · GPU: {self._usage[2]:.0f}%"
-                        if self._usage is not None and len(self._usage) > 2 and self._usage[2] is not None
+                        if self._usage is not None
+                        and len(self._usage) > 2
+                        and self._usage[2] is not None
                         else ""
                     )
                     fps_s = f"{fps:.0f} fps" if fps > 0.0 else "-- fps"
@@ -2359,7 +2376,16 @@ class EmtkShellApp(ImApp):
             im.pop_font_scale()
 
     def _draw_watermark_sparkline(
-        self, draw, gx: float, gy: float, spark_w: float, gh: float, spark: int, track_fill, track_border, colour
+        self,
+        draw,
+        gx: float,
+        gy: float,
+        spark_w: float,
+        gh: float,
+        spark: int,
+        track_fill,
+        track_border,
+        colour,
     ) -> None:
         draw.add_rect_filled((gx, gy), (gx + spark_w, gy + gh), track_fill, 2.0)
         draw.add_rect((gx, gy), (gx + spark_w, gy + gh), track_border, 2.0)
@@ -2369,11 +2395,7 @@ class EmtkShellApp(ImApp):
             if len(sample) > spark and sample[spark] is not None
         ]
         if history:
-            top = (
-                max(100.0, max(history))
-                if spark in (0, 2)
-                else max(max(history) * 1.15, 50.0)
-            )
+            top = max(100.0, max(history)) if spark in (0, 2) else max(max(history) * 1.15, 50.0)
             step = spark_w / max(self.WATERMARK_SAMPLES - 1, 1)
             if len(history) < 2:
                 y_val = gy + gh - 1.0 - (history[0] / top) * (gh - 2.0)
@@ -2447,7 +2469,9 @@ class EmtkShellApp(ImApp):
 
                 overlay = hosted.extra["busy"] = BusyOverlay()
             if overlay.update(hosted.app) or overlay.since is not None:
-                overlay.draw(im.get_current_context().p, hosted.box, pointer=tuple(self.io.mouse_pos))
+                overlay.draw(
+                    im.get_current_context().p, hosted.box, pointer=tuple(self.io.mouse_pos)
+                )
                 self.request_frame()  # the bar moves while the tool works
         elif hosted.error:
             im.text_wrapped(tr("The tool could not be opened."))
@@ -2580,7 +2604,9 @@ class EmtkShellApp(ImApp):
 
     def _busy_overlay_took(self, child_id: str | None, x: float, y: float) -> bool:
         """A press on a tool that waits behind its busy overlay is the overlay's (Stop, or nothing)."""
-        hosted = next((h for h in self.hosted.values() if h.key == child_id), None) if child_id else None
+        hosted = (
+            next((h for h in self.hosted.values() if h.key == child_id), None) if child_id else None
+        )
         overlay = hosted.extra.get("busy") if hosted is not None else None
         return bool(overlay is not None and overlay.press(x, y))
 
@@ -2779,14 +2805,20 @@ class EmtkShellApp(ImApp):
             self._drop_settings = DropSettings(self.data.experiments, self.data.load)
         window = self._drop_settings
         window.on_loaded, window.map_channels = None, None
-        window.open(paths, choices=readers_for(kind), preset=(experiment, reader),
-                    memory_key=f"read_as:{kind}")
+        window.open(
+            paths,
+            choices=readers_for(kind),
+            preset=(experiment, reader),
+            memory_key=f"read_as:{kind}",
+        )
         self.request_frame()
 
     def _drop_modal(self) -> bool:
         return self._drop_settings is not None and self._drop_settings.modal
 
-    def _sort_drop(self, paths: list[str], tool: str = "") -> tuple[list[str], list[str], list[str], str]:
+    def _sort_drop(
+        self, paths: list[str], tool: str = ""
+    ) -> tuple[list[str], list[str], list[str], str]:
         """The drop as the plugin declaring a ``drop`` entrypoint (formats) sorts it: the paths
         ready to read, the curves that need mapping first -- a format that cannot be told, or a
         curve stating no setup channels dropped on a tool that takes only curve sets -- the setup
@@ -2798,9 +2830,12 @@ class EmtkShellApp(ImApp):
         target_manifest = self.catalog.get(tool) if tool else None
 
         def sets_only(item) -> bool:
-            return (not item.channels_stated and target_manifest is not None
-                    and spec_for(target_manifest, kind="curve_set") is not None
-                    and spec_for(target_manifest, kind=item.kind) is None)
+            return (
+                not item.channels_stated
+                and target_manifest is not None
+                and spec_for(target_manifest, kind="curve_set") is not None
+                and spec_for(target_manifest, kind=item.kind) is None
+            )
 
         for plugin_id, manifest in self.catalog.items():
             target = ((manifest or {}).get("entrypoints") or {}).get("drop")
@@ -2839,7 +2874,9 @@ class EmtkShellApp(ImApp):
             app.curves.on_written = written
 
         try:
-            self.hand_off(sorter, "curves", {"curves": curves, "setups": setups}, on_delivered=delivered)
+            self.hand_off(
+                sorter, "curves", {"curves": curves, "setups": setups}, on_delivered=delivered
+            )
         except HandoffError as exc:
             self.status_strip.show_message(str(exc))
             _log.warning("cannot map the dropped curves: %s", exc)
@@ -2864,7 +2901,11 @@ class EmtkShellApp(ImApp):
                 wanted.add(_drop_key(path))
         if wanted:
             self._drop_feeds.append(
-                {"tool": plugin_id, "paths": wanted, "until": time.monotonic() + self.DROP_FEED_SECONDS}
+                {
+                    "tool": plugin_id,
+                    "paths": wanted,
+                    "until": time.monotonic() + self.DROP_FEED_SECONDS,
+                }
             )
 
     def _feed_dropped(self) -> None:
@@ -2879,7 +2920,9 @@ class EmtkShellApp(ImApp):
         now = time.monotonic()
         for feed in list(self._drop_feeds):
             tool = feed["tool"]
-            if now > feed["until"] or not any(h.entry.plugin_id == tool for h in self.hosted.values()):
+            if now > feed["until"] or not any(
+                h.entry.plugin_id == tool for h in self.hosted.values()
+            ):
                 self._drop_feeds.remove(feed)
                 continue
             arrived: dict[str, list[dict]] = {}
@@ -3139,9 +3182,13 @@ def main(argv: list[str] | None = None) -> int:
     from chisurf.emtk.splash import run_with_splash
 
     brand = brand_for(app_id)
-    return run_with_splash(make_app, title=brand.name, size=size,
-                           on_ready=(lambda shell: shell.present_tool(app_id)) if app_id else None,
-                           brand=brand)
+    return run_with_splash(
+        make_app,
+        title=brand.name,
+        size=size,
+        on_ready=(lambda shell: shell.present_tool(app_id)) if app_id else None,
+        brand=brand,
+    )
 
 
 def startup_app(args: list[str]) -> str:

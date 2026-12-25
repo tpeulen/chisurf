@@ -14,6 +14,7 @@ from chisurf.plugins.core.code_editor.gui.editor_app import make_editor_app
 
 SIZE = (1400, 860)
 
+
 @pytest.fixture
 def app(tmp_path, monkeypatch):
     monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path / "settings"))

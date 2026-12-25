@@ -122,9 +122,13 @@ def _normalised(part: np.ndarray) -> np.ndarray:
     return part / total if total > 0 else part
 
 
-def _result(parts: Sequence[np.ndarray], source: str, text: str, info: dict | None = None) -> IrfResult:
+def _result(
+    parts: Sequence[np.ndarray], source: str, text: str, info: dict | None = None
+) -> IrfResult:
     counts = tuple(float(np.clip(p, 0.0, None).sum()) for p in parts)
-    return IrfResult(np.hstack([_normalised(p) for p in parts]), source, text, counts, dict(info or {}))
+    return IrfResult(
+        np.hstack([_normalised(p) for p in parts]), source, text, counts, dict(info or {})
+    )
 
 
 # -- scatter ------------------------------------------------------------------------------- #
@@ -263,11 +267,21 @@ def reference_lifetime(
     consistent = True
     if listed is None:
         used, how = tail, "from its tail"
-    elif tail is None or abs(tail - listed) <= tolerance * listed or not 0.5 * listed < tail < 2.0 * listed:
+    elif (
+        tail is None
+        or abs(tail - listed) <= tolerance * listed
+        or not 0.5 * listed < tail < 2.0 * listed
+    ):
         used, how = listed, "listed"
     else:
         used, how, consistent = tail, "from its tail", False
-    return used, {"listed": listed, "tail": tail, "used": used, "how": how, "consistent": consistent}
+    return used, {
+        "listed": listed,
+        "tail": tail,
+        "used": used,
+        "how": how,
+        "consistent": consistent,
+    }
 
 
 def reference_anisotropy(
@@ -371,8 +385,13 @@ def richardson_lucy(
     y = np.asarray(data, dtype=float)
     m = np.ones_like(y) if mask is None else np.asarray(mask, dtype=float)
     return _richardson_lucy_rows(
-        [y], [kernel], [m], iterations=iterations, floors=[floor],
-        observed=[observed], max_iterations=max_iterations,
+        [y],
+        [kernel],
+        [m],
+        iterations=iterations,
+        floors=[floor],
+        observed=[observed],
+        max_iterations=max_iterations,
     )[0]
 
 
@@ -410,7 +429,9 @@ def _richardson_lucy_rows(
     inside = [m[i] > 0 for i in range(rows)]
     floors = [float(f) for f in floors]
     counts = [
-        (y[i] + floors[i] if observed[i] is None else np.asarray(observed[i], dtype=float))[inside[i]]
+        (y[i] + floors[i] if observed[i] is None else np.asarray(observed[i], dtype=float))[
+            inside[i]
+        ]
         for i in range(rows)
     ]
     target = 1.0  # a looser target (1 + sqrt(2/n)) stopped a three-bin IRF at TV 0.13 for 0.09
@@ -465,8 +486,14 @@ def reference_irf(
     part of the IRF: on a simulated Rh110 it cut 0.16 ns off the IRF's centre and biased a
     2.5 ns sample to 2.67 ns.
     """
-    return _reference_irfs([counts], [kernel], window=window, floor_quantile=floor_quantile,
-                           iterations=iterations, trim=trim)[0]
+    return _reference_irfs(
+        [counts],
+        [kernel],
+        window=window,
+        floor_quantile=floor_quantile,
+        iterations=iterations,
+        trim=trim,
+    )[0]
 
 
 def _reference_irfs(
@@ -491,21 +518,32 @@ def _reference_irfs(
         # (measured against the gate's median: against the low floor quantile pure noise stands up)
         level = float(np.median(raw[lo:hi]))
         i, j = _peak_support(raw - level, np.sqrt(np.clip(raw, 1.0, None)), lo, hi, 2.0)
-        if j - i < 2 or float((raw[i:j] - level).sum()) < 5.0 * np.sqrt(max(float(raw[i:j].sum()), 1.0)):
+        if j - i < 2 or float((raw[i:j] - level).sum()) < 5.0 * np.sqrt(
+            max(float(raw[i:j].sum()), 1.0)
+        ):
             prepared.append(None)
             continue
         mask = np.zeros(raw.size)
         mask[lo:hi] = 1.0
         prepared.append((raw, y, floor, mask))
     todo = [r for r, p in enumerate(prepared) if p is not None]
-    solved = dict(zip(todo, _richardson_lucy_rows(
-        [prepared[r][1] * prepared[r][3] for r in todo],
-        [np.asarray(kernels[r])[: prepared[r][0].size] for r in todo],
-        [prepared[r][3] for r in todo],
-        iterations=iterations,
-        floors=[prepared[r][2] for r in todo],
-        observed=[prepared[r][0] for r in todo],
-    ))) if todo else {}
+    solved = (
+        dict(
+            zip(
+                todo,
+                _richardson_lucy_rows(
+                    [prepared[r][1] * prepared[r][3] for r in todo],
+                    [np.asarray(kernels[r])[: prepared[r][0].size] for r in todo],
+                    [prepared[r][3] for r in todo],
+                    iterations=iterations,
+                    floors=[prepared[r][2] for r in todo],
+                    observed=[prepared[r][0] for r in todo],
+                ),
+            )
+        )
+        if todo
+        else {}
+    )
     out_rows = []
     for r, p in enumerate(prepared):
         if p is None:
@@ -650,13 +688,20 @@ def _reference_key(vv, vh, dt_ns, kwargs: dict) -> tuple:
         a = np.ascontiguousarray(a, dtype=float)
         return a.shape, hashlib.sha1(a.tobytes()).hexdigest()
 
-    return (digest(vv), digest(vh), float(dt_ns), tuple(sorted(
-        (k, tuple(v) if isinstance(v, (list, tuple)) else v) for k, v in kwargs.items())))
+    return (
+        digest(vv),
+        digest(vh),
+        float(dt_ns),
+        tuple(
+            sorted((k, tuple(v) if isinstance(v, (list, tuple)) else v) for k, v in kwargs.items())
+        ),
+    )
 
 
 def _copied(result: IrfResult) -> IrfResult:
-    return dataclasses.replace(result, irf=np.array(result.irf, dtype=float, copy=True),
-                               info=copy.deepcopy(result.info))
+    return dataclasses.replace(
+        result, irf=np.array(result.irf, dtype=float, copy=True), info=copy.deepcopy(result.info)
+    )
 
 
 def irf_from_reference(
@@ -683,8 +728,17 @@ def irf_from_reference(
     references) gets the same IRF back without extracting it again. Concurrent calls with the
     same inputs extract once. Each caller gets its own copy.
     """
-    kwargs = dict(tau_ns=tau_ns, listed_tau_ns=listed_tau_ns, rho_ns=rho_ns, window=window,
-                  name=name, dye=dye, r0=r0, g_factor=g_factor, tau_how=tau_how)
+    kwargs = dict(
+        tau_ns=tau_ns,
+        listed_tau_ns=listed_tau_ns,
+        rho_ns=rho_ns,
+        window=window,
+        name=name,
+        dye=dye,
+        r0=r0,
+        g_factor=g_factor,
+        tau_how=tau_how,
+    )
     key = _reference_key(vv, vh, dt_ns, kwargs)
     with _reference_guard:
         lock = _reference_locks.setdefault(key, threading.Lock())
@@ -762,10 +816,14 @@ def _irf_from_reference(
     if tau_ns is None:
         magic = vv + 2.0 * vh if two else vv
         tau_ns = reference_tail_lifetime(magic, dt_ns, window=window)
-        if listed_tau_ns is not None and (tau_ns is None or not 0.5 * listed_tau_ns < tau_ns < 2.0 * listed_tau_ns):
+        if listed_tau_ns is not None and (
+            tau_ns is None or not 0.5 * listed_tau_ns < tau_ns < 2.0 * listed_tau_ns
+        ):
             tau_ns, how = float(listed_tau_ns), "listed"
         elif tau_ns is None:
-            return _result([np.zeros_like(vv)] * (2 if two else 1), "reference", f"{name}: no tail to fit")
+            return _result(
+                [np.zeros_like(vv)] * (2 if two else 1), "reference", f"{name}: no tail to fit"
+            )
         else:
             how = "from its tail"
     rotation = ""
@@ -776,8 +834,11 @@ def _irf_from_reference(
         def deconvolved(r0s: Sequence[float], rho_: float | None) -> list:
             """``(rho, [VV IRF, VH IRF])`` at each initial anisotropy of *r0s*, the rotation from
             the data unless given: the searches side by side, the deconvolutions in one batch."""
-            rhos = (_reference_rotations(vv, vh, dt_ns, tau_ns, r0s, window=window)
-                    if rho_ is None else [rho_] * len(r0s))
+            rhos = (
+                _reference_rotations(vv, vh, dt_ns, tau_ns, r0s, window=window)
+                if rho_ is None
+                else [rho_] * len(r0s)
+            )
             kernels = []
             for r0_, rho_s in zip(r0s, rhos):
                 kernels.extend(polarised_kernels(vv.size, dt_ns, tau_ns, rho_s, r0_))
@@ -787,8 +848,16 @@ def _irf_from_reference(
         def quality(r0_: float, rho_: float, parts_) -> float:
             if not all(np.any(p) for p in parts_):
                 return np.inf
-            return reference_fit([vv, vh], [_normalised(p) for p in parts_], dt_ns, tau_ns=tau_ns,
-                                 rho_ns=rho_, r0=r0_, g_factor=g_factor, window=window).chi2r
+            return reference_fit(
+                [vv, vh],
+                [_normalised(p) for p in parts_],
+                dt_ns,
+                tau_ns=tau_ns,
+                rho_ns=rho_,
+                r0=r0_,
+                g_factor=g_factor,
+                window=window,
+            ).chi2r
 
         rho_ns, parts = deconvolved([r0], rho_ns)[0]
         if from_data and g_factor is not None:
@@ -800,7 +869,11 @@ def _irf_from_reference(
                     trials.append((quality(step, rho_s, parts_s), step, rho_s, parts_s))
                 fit_chi2r, r0, rho_ns, parts = min(trials, key=lambda t: t[0])
         if from_data:
-            rotation = f", rotation {rho_ns:.2f} ns" + ("" if r0 == R0 else f", r0 {r0:.2f}") + " from the data"
+            rotation = (
+                f", rotation {rho_ns:.2f} ns"
+                + ("" if r0 == R0 else f", r0 {r0:.2f}")
+                + " from the data"
+            )
         else:
             rotation = f", rotation {rho_ns:.2f} ns"
     else:
@@ -815,9 +888,17 @@ def _irf_from_reference(
     label = f"{dye}, " if dye else ""
     text = f"{name} ({label}{tau_ns:.2f} ns {how}{rotation}, deconvolved)"
     return _result(
-        parts, "reference", text,
-        {"tau_ns": float(tau_ns), "tau_how": how, "rho_ns": rho_ns, "r0": float(r0), "dye": dye,
-         "fit_chi2r": fit_chi2r},
+        parts,
+        "reference",
+        text,
+        {
+            "tau_ns": float(tau_ns),
+            "tau_how": how,
+            "rho_ns": rho_ns,
+            "r0": float(r0),
+            "dye": dye,
+            "fit_chi2r": fit_chi2r,
+        },
     )
 
 
@@ -909,14 +990,24 @@ def gaussian_prompt(prompt: np.ndarray, shape: float = 0.0) -> np.ndarray:
 
         if shape != 0.0:
             popt, _ = curve_fit(
-                _skew_gauss, xw, yw, p0=[peak_val, float(pk), sigma0, shape],
-                sigma=weights, absolute_sigma=False, maxfev=5000,
+                _skew_gauss,
+                xw,
+                yw,
+                p0=[peak_val, float(pk), sigma0, shape],
+                sigma=weights,
+                absolute_sigma=False,
+                maxfev=5000,
             )
             g = _skew_gauss(x, 1.0, popt[1], abs(popt[2]), popt[3])
         else:
             popt, _ = curve_fit(
-                _gauss, xw, yw, p0=[peak_val, float(pk), sigma0],
-                sigma=weights, absolute_sigma=False, maxfev=5000,
+                _gauss,
+                xw,
+                yw,
+                p0=[peak_val, float(pk), sigma0],
+                sigma=weights,
+                absolute_sigma=False,
+                maxfev=5000,
             )
             g = _gauss(x, 1.0, popt[1], abs(popt[2]))
     except Exception:
@@ -931,7 +1022,13 @@ def gaussian_prompt(prompt: np.ndarray, shape: float = 0.0) -> np.ndarray:
 
 
 #: The shapes :func:`irf_from_prompt` fits, by the names the windows offer.
-PROMPT_MODELS = {"gaussian": 0.0, "skewed": 1.5, "skewed_gaussian": 1.5, "experimental": None, "raw": None}
+PROMPT_MODELS = {
+    "gaussian": 0.0,
+    "skewed": 1.5,
+    "skewed_gaussian": 1.5,
+    "experimental": None,
+    "raw": None,
+}
 
 
 def irf_from_prompt(
@@ -969,7 +1066,9 @@ def irf_from_prompt(
             out.append(prompt)
         else:
             out.append(gaussian_prompt(prompt, skew))
-    label = {"gaussian": "gaussian", "experimental": "experimental", "raw": "experimental"}.get(key, "skewed gaussian")
+    label = {"gaussian": "gaussian", "experimental": "experimental", "raw": "experimental"}.get(
+        key, "skewed gaussian"
+    )
     return _result(out, "non_burst", f"{name} ({label})", {"model": key})
 
 
@@ -1069,7 +1168,12 @@ def _poisson_fit(data: np.ndarray, shape: np.ndarray, mask: np.ndarray) -> float
         m = np.maximum(a * f + b, 1e-12)
         r = y / m - 1.0
         g = np.array([np.dot(r, f), r.sum()])
-        h = np.array([[np.dot(y / m**2, f * f), np.dot(y / m**2, f)], [np.dot(y / m**2, f), (y / m**2).sum()]])
+        h = np.array(
+            [
+                [np.dot(y / m**2, f * f), np.dot(y / m**2, f)],
+                [np.dot(y / m**2, f), (y / m**2).sum()],
+            ]
+        )
         try:
             step = np.linalg.solve(h + 1e-12 * np.eye(2), g)
         except np.linalg.LinAlgError:
@@ -1161,7 +1265,13 @@ def calibrate_shifts(
     else:
         magic = parts[0] + 2.0 * parts[1] if two else parts[0]
         start = reference_tail_lifetime(magic, dt_ns, window=window) or 2.0
-        tau = float(np.exp(_golden(lambda lt: fit(float(np.exp(lt)))[1], np.log(start / 2), np.log(start * 2), 0.01)))
+        tau = float(
+            np.exp(
+                _golden(
+                    lambda lt: fit(float(np.exp(lt)))[1], np.log(start / 2), np.log(start * 2), 0.01
+                )
+            )
+        )
     shifts, deviance = fit(tau)
     if len(shifts) == 1:
         shifts = shifts * 2
@@ -1169,9 +1279,17 @@ def calibrate_shifts(
     joint = None
     if fit_model:
         joint = reference_fit(
-            parts if two else parts[:1], irf_parts if two else irf_parts[:1], dt_ns,
-            tau_ns=tau, rho_ns=rho_ns if two else None, r0=r0, g_factor=g_factor, l1=l1, l2=l2,
-            window=window, shifts=shifts,
+            parts if two else parts[:1],
+            irf_parts if two else irf_parts[:1],
+            dt_ns,
+            tau_ns=tau,
+            rho_ns=rho_ns if two else None,
+            r0=r0,
+            g_factor=g_factor,
+            l1=l1,
+            l2=l2,
+            window=window,
+            shifts=shifts,
         )
         shifts = [joint.shift_vv, joint.shift_vh]
     text = (
@@ -1181,8 +1299,15 @@ def calibrate_shifts(
     if joint is not None:
         text += "; " + joint.text
     return ShiftCalibration(
-        shifts[0], shifts[1], tau, known, rho_ns, deviance, text,
-        {"name": name, "window": (lo, hi), "dt_ns": float(dt_ns)}, joint,
+        shifts[0],
+        shifts[1],
+        tau,
+        known,
+        rho_ns,
+        deviance,
+        text,
+        {"name": name, "window": (lo, hi), "dt_ns": float(dt_ns)},
+        joint,
     )
 
 
@@ -1223,7 +1348,10 @@ def _reference_model(params, irfs, dt_ns, tau, rho, r0, l1, l2, n, g):
     plain, _ = polarised_kernels(n, dt_ns, tau, None)
     if rho is not None and rho > 0 and len(irfs) > 1:
         rotating, _ = polarised_kernels(n, dt_ns, 1.0 / (1.0 / tau + 1.0 / rho), None)
-        kernels = (plain + r0 * (2.0 - 3.0 * l1) * rotating, (plain + r0 * (3.0 * l2 - 1.0) * rotating) / g)
+        kernels = (
+            plain + r0 * (2.0 - 3.0 * l1) * rotating,
+            (plain + r0 * (3.0 * l2 - 1.0) * rotating) / g,
+        )
     else:
         kernels = (plain, plain / g)
     amplitude, flats, shifts = params[0], params[1 : 1 + len(irfs)], params[1 + len(irfs) :]
@@ -1268,9 +1396,21 @@ def reference_fit(
     lo, hi = _window(n, window)
     weights = [1.0 / np.sqrt(np.maximum(d[lo:hi], 1.0)) for d in data]
     floor = [max(float(np.quantile(d[lo:hi], 0.05)), 0.0) for d in data]
-    shape = _reference_model([1.0] + [0.0] * k + list(shifts[:k]), irfs, dt_ns, tau_ns, rho_ns, r0, l1, l2, n,
-                             g_factor or 1.0)
-    amplitude = float(sum(d[lo:hi].sum() for d in data) / max(sum(s[lo:hi].sum() for s in shape), 1e-12))
+    shape = _reference_model(
+        [1.0] + [0.0] * k + list(shifts[:k]),
+        irfs,
+        dt_ns,
+        tau_ns,
+        rho_ns,
+        r0,
+        l1,
+        l2,
+        n,
+        g_factor or 1.0,
+    )
+    amplitude = float(
+        sum(d[lo:hi].sum() for d in data) / max(sum(s[lo:hi].sum() for s in shape), 1e-12)
+    )
 
     def solve(g_free: bool, g0: float, at=None):
         def residuals(p):
@@ -1281,7 +1421,11 @@ def reference_fit(
         start = list(shifts[:k]) if at is None else list(at)
         x0 = [amplitude] + floor + start + ([g0] if g_free else [])
         # shifts free, or held (within 1e-4 bin) at the ones the G-free fit found
-        low_s, high_s = ([-5.0] * k, [5.0] * k) if at is None else ([v - 1e-4 for v in at], [v + 1e-4 for v in at])
+        low_s, high_s = (
+            ([-5.0] * k, [5.0] * k)
+            if at is None
+            else ([v - 1e-4 for v in at], [v + 1e-4 for v in at])
+        )
         lower = [0.0] + [0.0] * k + low_s + ([0.05] if g_free else [])
         upper = [np.inf] + [np.inf] * k + high_s + ([20.0] if g_free else [])
         x = np.asarray(least_squares(residuals, np.asarray(x0, float), bounds=(lower, upper)).x)
@@ -1310,9 +1454,23 @@ def reference_fit(
     shift_vh = float(x[1 + k + 1]) if two else shift_vv
     text = f"reference fit chi2_r {chi2r:.2f} (lifetime {tau_ns:.2f} ns fixed"
     if two:
-        text += f", G {g:.3f}" + ("" if g_factor is None else f"; G free {g_fitted:.3f}: chi2_r {chi2r_free:.2f}")
+        text += f", G {g:.3f}" + (
+            "" if g_factor is None else f"; G free {g_fitted:.3f}: chi2_r {chi2r_free:.2f}"
+        )
     text += ")"
     return ReferenceFit(
-        np.hstack(data), np.hstack(model), np.hstack(res), chi2r, shift_vv, shift_vh, g, float(g_fitted),
-        float(chi2r_free), float(tau_ns), rho_ns, (lo, hi), tuple(float(b) for b in x[1 : 1 + k]), text,
+        np.hstack(data),
+        np.hstack(model),
+        np.hstack(res),
+        chi2r,
+        shift_vv,
+        shift_vh,
+        g,
+        float(g_fitted),
+        float(chi2r_free),
+        float(tau_ns),
+        rho_ns,
+        (lo, hi),
+        tuple(float(b) for b in x[1 : 1 + k]),
+        text,
     )

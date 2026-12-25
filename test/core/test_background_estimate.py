@@ -57,7 +57,9 @@ def test_the_channels_add_up_to_the_whole_stream():
     rng = np.random.default_rng(3)
     green = _stream(rng, 1600.0, 20.0, n_bursts=300)
     red = _stream(rng, 700.0, 20.0, n_bursts=300, per_burst=80)
-    tttr = _TTTR(np.concatenate([green, red]), np.r_[np.zeros(green.size), np.ones(red.size)].astype(np.int8))
+    tttr = _TTTR(
+        np.concatenate([green, red]), np.r_[np.zeros(green.size), np.ones(red.size)].astype(np.int8)
+    )
     g = estimate_background_cps(tttr, channels=[0])
     r = estimate_background_cps(tttr, channels=[1])
     total = estimate_background_cps(tttr)
@@ -124,10 +126,15 @@ def test_cusum_reads_the_selecting_detectors_and_their_background(monkeypatch):
     monkeypatch.setattr(ts, "describe", lambda name: {})
     tttr = _three_channels(np.random.default_rng(5))
     detectors = {"green": {"chs": [0]}, "red": {"chs": [1]}}
-    found = np.asarray(ts.search(tttr, "cusum_sprt", {"background_cps": 0.0, ts.SEARCH_DETECTORS: detectors}))
+    found = np.asarray(
+        ts.search(tttr, "cusum_sprt", {"background_cps": 0.0, ts.SEARCH_DETECTORS: detectors})
+    )
     searched = _FullTTTR.last
     assert set(np.unique(searched.routing_channels).tolist()) == {0, 1}  # channel 5 is not read
     assert ts.SEARCH_DETECTORS not in searched.searched_with
     assert abs(searched.searched_with["background_cps"] - 2300.0) < 0.06 * 2300.0
-    assert set(tttr.routing_channels[found].tolist()) <= {0, 1}  # full-stream indices of detector photons
+    assert set(tttr.routing_channels[found].tolist()) <= {
+        0,
+        1,
+    }  # full-stream indices of detector photons
     assert found.max() < len(tttr)

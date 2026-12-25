@@ -107,7 +107,9 @@ def test_a_simulation_gives_the_species_curves_and_status():
         ]
         for d, r in zip(ours, reference, strict=True):
             assert np.asarray(d["x"], float) == pytest.approx(np.asarray(r["x"], float))
-            assert np.asarray(d["y"], float) == pytest.approx(np.asarray(r["y"], float), nan_ok=True)
+            assert np.asarray(d["y"], float) == pytest.approx(
+                np.asarray(r["y"], float), nan_ok=True
+            )
         assert app.message == (
             f"3 species correlation(s); filter condition number {condition:.1f}."
         )

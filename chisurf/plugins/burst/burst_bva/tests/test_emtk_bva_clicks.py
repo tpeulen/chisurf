@@ -61,7 +61,10 @@ def burst_run(measurement, workspace):
 
     bur = sorted((measurement / "bi4_bur").glob("*.bur"))[0]
     container = write_container(
-        measurement.parent / "m000.spc", read_bur_file(bur), parameters={"run": 1}, run="runBursts#1"
+        measurement.parent / "m000.spc",
+        read_bur_file(bur),
+        parameters={"run": 1},
+        run="runBursts#1",
     )
     (_, photons), (_, run) = container_entries(container)
     stream = register_result(photons, kind="photons")
@@ -309,8 +312,9 @@ def test_there_is_no_folder_button_field_or_drop_hook(app):
     draw(app)
     assert not {"folder"} & set(app.item_rects) and not hasattr(app, "files_dropped")
     assert not hasattr(app.controller, "browse")
-    assert "Nothing in the workspace yet: drop files on the ChiSurf window to add data." in " ".join(
-        draw(app).strings
+    assert (
+        "Nothing in the workspace yet: drop files on the ChiSurf window to add data."
+        in " ".join(draw(app).strings)
     )  # the hint wraps
 
 
@@ -331,7 +335,9 @@ def test_a_burst_run_picked_in_the_input_section_runs_and_its_result_goes_back(
     assert app.model.df is not None and app.model.status_text.startswith("Done")
     # the BVA table is a companion of the run in its container, read with the run by ndX's reader --
     # not a workspace row of its own
-    assert not [d for d in dataset_objects() if getattr(d, "result_of", "") == burst_run.unique_identifier]
+    assert not [
+        d for d in dataset_objects() if getattr(d, "result_of", "") == burst_run.unique_identifier
+    ]
     from test.gui.burst_workspace import run_columns
 
     assert {"Proximity Ratio Mean", "SD(Proximity Ratio)"} <= set(run_columns(burst_run.address))
@@ -344,8 +350,13 @@ def test_open_in_hands_the_run_over_as_the_input_section_does(app, burst_run):
 
     handoff, inputs = spec_for(manifests()["burst_bva"])
     assert [s.name for s in specs_of(manifests()["burst_bva"])] == ["bursts"]
-    row = {"uid": burst_run.unique_identifier, "kind": "bursts", "filename": burst_run.address,
-           "name": burst_run.name, "link_status": "ok"}
+    row = {
+        "uid": burst_run.unique_identifier,
+        "kind": "bursts",
+        "filename": burst_run.address,
+        "name": burst_run.name,
+        "link_status": "ok",
+    }
     from chisurf.plugins.burst.burst_bva.gui.app import receive_bursts
 
     receive_bursts(app, build_payload(inputs, [row]))
@@ -663,9 +674,8 @@ def test_the_flow_works_in_the_small_window_too(app, measurement):
     app.model.set_folder(measurement)
     click(app, app.item_rects["run"], SMALL)
     settle(app, SMALL)
-    assert (
-        app.model.df is not None
-        and "Done – 60 of 60 bursts tested" in " ".join(draw(app, SMALL).strings)
+    assert app.model.df is not None and "Done – 60 of 60 bursts tested" in " ".join(
+        draw(app, SMALL).strings
     )
     type_number(app, "bins_x", 90, SMALL)
     assert app.model.bins_x > 51

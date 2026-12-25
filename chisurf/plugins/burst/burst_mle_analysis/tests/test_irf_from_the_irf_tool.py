@@ -88,7 +88,11 @@ def test_the_irf_tool_button_hands_the_source_to_the_irf_tool(session, files):
             self.sent = []
 
         def accepts(self, plugin_id, kind):
-            return handoff.accepted(plugin_id, kind, manifest) if plugin_id == "irf_estimator" else None
+            return (
+                handoff.accepted(plugin_id, kind, manifest)
+                if plugin_id == "irf_estimator"
+                else None
+            )
 
         def hand_off(self, plugin_id, kind, payload, **_extra):
             self.sent.append((plugin_id, kind, payload))
@@ -101,9 +105,12 @@ def test_the_irf_tool_button_hands_the_source_to_the_irf_tool(session, files):
         window.model.session.irf_inputs["G|G"] = session.irf_inputs["G|G"]
         window.model.session.current_detector = "G|G"
         assert window.open_in_irf_tool()
-        (plugin_id, kind, payload), = host.sent
+        ((plugin_id, kind, payload),) = host.sent
         assert (plugin_id, kind) == ("irf_estimator", "irf_source")
-        assert payload["irf_source"]["detector"] == "G|G" and payload["irf_source"]["origin"] == "Burst MLE"
+        assert (
+            payload["irf_source"]["detector"] == "G|G"
+            and payload["irf_source"]["origin"] == "Burst MLE"
+        )
         tool = tool_app.IRFEstimatorApp()
         try:
             tool_app.receive_irf_source(tool, payload)
@@ -136,7 +143,11 @@ def test_an_irf_tuned_in_the_irf_tool_comes_back_and_is_fitted(files):
 
     class Host:  # the shell: opens the tool and delivers the payload to its receive hook
         def accepts(self, plugin_id, kind):
-            return handoff.accepted(plugin_id, kind, manifest) if plugin_id == "irf_estimator" else None
+            return (
+                handoff.accepted(plugin_id, kind, manifest)
+                if plugin_id == "irf_estimator"
+                else None
+            )
 
         def hand_off(self, plugin_id, kind, payload, **_extra):
             tool_app.receive_irf_source(tool, payload)
@@ -215,9 +226,17 @@ def test_the_shift_is_calibrated_against_the_single_molecule_dye_first():
 
     def record(shift, sm, seed):
         vv, vh = _shifted_reference(shift, seed=seed)
-        return {"path": f"Rh110_{'sm' if sm else 'bulk'}.ptu", "dye": "Rh110", "vv": vv, "vh": vh,
-                "dt_ns": DT, "window": None, "single_molecule": sm, "tau_ns": 4.0,
-                "tau_source": {"sources": [{"citation": "ISS"}]}}
+        return {
+            "path": f"Rh110_{'sm' if sm else 'bulk'}.ptu",
+            "dye": "Rh110",
+            "vv": vv,
+            "vh": vh,
+            "dt_ns": DT,
+            "window": None,
+            "single_molecule": sm,
+            "tau_ns": 4.0,
+            "tau_source": {"sources": [{"citation": "ISS"}]},
+        }
 
     session.reference_records["G|G"] = [record(0.0, False, 1), record(1.25, True, 2)]
     found = session.calibrate_shift("G|G")
@@ -240,7 +259,9 @@ def test_the_shift_is_calibrated_against_the_single_molecule_dye_first():
     del session.burst_count_rate_khz
     session.shift_edits["G|G"] = {"shift_vv": 0.4, "shift_vh": -0.3, "source": "IRF tool"}  # wins
     found = session.calibrate_shift("G|G")
-    assert (settings.shift_sp, settings.shift_ss) == (0.4, -0.3) and found["edit_source"] == "IRF tool"
+    assert (settings.shift_sp, settings.shift_ss) == (0.4, -0.3) and found[
+        "edit_source"
+    ] == "IRF tool"
     assert found["edited"] == ["shift_vh", "shift_vv"]
     assert found["calibrated_vv"] == pytest.approx(0.0, abs=0.15)  # the calibration is kept beside
 

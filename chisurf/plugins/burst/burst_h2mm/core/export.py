@@ -276,7 +276,9 @@ def build_dwell_table(
         values = np.full(len(dwells), np.nan)
         if micro_time_ns is not None:
             some = k > 0
-            values[some] = (total[stops][some] - total[starts][some]) / k[some] * float(micro_time_ns)
+            values[some] = (
+                (total[stops][some] - total[starts][some]) / k[some] * float(micro_time_ns)
+            )
         cols[f"Mean Microtime ({name})"] = values
     cols["FRET efficiency"] = e_meas
     cols["Proximity ratio"] = e_meas.copy()

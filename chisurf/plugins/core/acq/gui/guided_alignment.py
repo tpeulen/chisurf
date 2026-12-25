@@ -35,14 +35,27 @@ HERE = Path(__file__).resolve().parent
 SECTIONS = json.loads((HERE / "guided_alignment.view.json").read_text(encoding="utf-8"))["sections"]
 
 STEPS = ("preflight", "signal", "motors", "detectors", "verify")
-STEP_LABELS = {"preflight": "Motors check", "signal": "Signal", "motors": "Automatic alignment",
-               "detectors": "Detectors", "verify": "Result"}
-_GREEN, _RED, _AMBER, _GREY, _BLUE = ((0.30, 0.80, 0.40, 1.0), (0.92, 0.33, 0.28, 1.0), (0.95, 0.70, 0.20, 1.0),
-                                      (0.60, 0.60, 0.62, 1.0), (0.40, 0.65, 0.95, 1.0))
+STEP_LABELS = {
+    "preflight": "Motors check",
+    "signal": "Signal",
+    "motors": "Automatic alignment",
+    "detectors": "Detectors",
+    "verify": "Result",
+}
+_GREEN, _RED, _AMBER, _GREY, _BLUE = (
+    (0.30, 0.80, 0.40, 1.0),
+    (0.92, 0.33, 0.28, 1.0),
+    (0.95, 0.70, 0.20, 1.0),
+    (0.60, 0.60, 0.62, 1.0),
+    (0.40, 0.65, 0.95, 1.0),
+)
 ADVICE_COLOUR = {"TURN": _BLUE, "BACK": _AMBER, "STOP": _GREEN, "OTHER KNOB?": _RED}
-ADVICE_TEXT = {"TURN": "keep turning, slowly", "BACK": "worse: turn the other way",
-               "STOP": "best position: stop and press the green button",
-               "OTHER KNOB?": "nothing changes: is it the right knob?"}
+ADVICE_TEXT = {
+    "TURN": "keep turning, slowly",
+    "BACK": "worse: turn the other way",
+    "STOP": "best position: stop and press the green button",
+    "OTHER KNOB?": "nothing changes: is it the right knob?",
+}
 
 
 class Aborted(RuntimeError):
@@ -57,10 +70,12 @@ class GuidedAlignmentModel(Operator):
         self.lock = threading.Lock()
         self.log: list[tuple[str, str]] = []
         self.status = {s: "todo" for s in STEPS}
-        self.instruction = tr("Put a drop of the calibration dye on a cover slip, then press Start alignment.")
+        self.instruction = tr(
+            "Put a drop of the calibration dye on a cover slip, then press Start alignment."
+        )
         self.instruction_kind = "do"
-        self.question: tuple | None = None          # (text, options) while the procedure waits for a click
-        self.task: KnobTask | None = None           # a knob to turn, while the meter runs
+        self.question: tuple | None = None  # (text, options) while the procedure waits for a click
+        self.task: KnobTask | None = None  # a knob to turn, while the meter runs
         self.meter: dict | None = None
         self.report: dict | None = None
         self.running = False
@@ -116,13 +131,14 @@ class GuidedAlignmentModel(Operator):
     def adjust(self, task, meter):
         with self.lock:
             self.task, self.meter, self._answer = task, None, None
-            self.instruction = tr("Turn knob {k} ({w}) slowly, a little at a time, and watch the meter.").format(
-                k=task.knob, w=task.where)
+            self.instruction = tr(
+                "Turn knob {k} ({w}) slowly, a little at a time, and watch the meter."
+            ).format(k=task.knob, w=task.where)
             self.instruction_kind = "do"
         self._changed()
         try:
             while True:
-                m = meter()                          # one reading (it measures for its dwell)
+                m = meter()  # one reading (it measures for its dwell)
                 with self.lock:
                     self.meter = m
                     answer = self._answer
@@ -158,16 +174,24 @@ class GuidedAlignmentModel(Operator):
             try:
                 self.report = self.run_procedure(self)
                 ok = bool(self.report and self.report.get("ok"))
-                self.instruction = (tr("Aligned. The instrument is ready to measure.") if ok else
-                                    self.instruction)
+                self.instruction = (
+                    tr("Aligned. The instrument is ready to measure.") if ok else self.instruction
+                )
                 self.instruction_kind = "ok" if ok else "fail"
             except Aborted:
-                self.instruction, self.instruction_kind = tr("Stopped. Press Start alignment to run it again."), "warn"
-            except Exception as e:                   # noqa: BLE001  shown, never swallowed
-                self.instruction, self.instruction_kind = tr("Internal error: {e}. Call service.").format(e=e), "fail"
+                self.instruction, self.instruction_kind = (
+                    tr("Stopped. Press Start alignment to run it again."),
+                    "warn",
+                )
+            except Exception as e:  # noqa: BLE001  shown, never swallowed
+                self.instruction, self.instruction_kind = (
+                    tr("Internal error: {e}. Call service.").format(e=e),
+                    "fail",
+                )
             finally:
                 self.running, self.task, self.question = False, None, None
                 self._changed()
+
         self._thread = threading.Thread(target=work, name="guided-alignment", daemon=True)
         self._thread.start()
 
@@ -208,7 +232,9 @@ class GuidedAlignmentPanel(ImApp):
         vp = im.get_main_viewport()
         im.set_next_window_pos(vp.pos, im.Cond.ALWAYS)
         im.set_next_window_size(vp.size, im.Cond.ALWAYS)
-        flags = im.WindowFlags.NO_DECORATION | im.WindowFlags.NO_MOVE | im.WindowFlags.NO_SAVED_SETTINGS
+        flags = (
+            im.WindowFlags.NO_DECORATION | im.WindowFlags.NO_MOVE | im.WindowFlags.NO_SAVED_SETTINGS
+        )
         if im.begin(tr("Guided alignment") + "##panel", None, flags):
             draw_sections(SECTIONS, self.model, self.form)
         im.end()
@@ -228,7 +254,8 @@ class GuidedAlignmentPanel(ImApp):
 
     def _draw_instruction(self, section, model, state, width) -> None:
         colour = {"do": (0.95, 0.95, 0.97, 1.0), "ok": _GREEN, "fail": _RED, "warn": _AMBER}.get(
-            model.instruction_kind, (0.9, 0.9, 0.9, 1.0))
+            model.instruction_kind, (0.9, 0.9, 0.9, 1.0)
+        )
         im.set_window_font_scale(1.6)
         im.push_style_color(im.Col.TEXT, colour)
         im.text_wrapped(model.instruction)
@@ -246,7 +273,9 @@ class GuidedAlignmentPanel(ImApp):
             im.text_disabled(tr("measuring ..."))
             return
         adv = m["advice"]
-        im.progress_bar(max(0.0, min(1.0, m["percent"] / 100.0)), (width, 54.0), f"{m['percent']:.0f} %")
+        im.progress_bar(
+            max(0.0, min(1.0, m["percent"] / 100.0)), (width, 54.0), f"{m['percent']:.0f} %"
+        )
         im.set_window_font_scale(2.0)
         im.text_colored(ADVICE_COLOUR.get(adv, _GREY), tr(adv))
         im.set_window_font_scale(1.0)
@@ -281,11 +310,12 @@ def twin_procedure(config: dict | None = None, scenario: str | None = None, real
     def run(op):
         bench.prepare(sc)
         ph = bench.stream(sc.seed + 1000, sc.sample, sc.conc_scale, sc.laser_on)
-        if realtime:                                 # watchable: the twin's photons at `realtime` x real time
+        if realtime:  # watchable: the twin's photons at `realtime` x real time
             read = ph.read
             ph.read = lambda dt: (time.sleep(dt / realtime), read(dt))[1]
         inst = Instrument(bench.axes, ph, bench.reference, power_monitor=bench._monitor(ph))
         return GuidedAlignment(inst, op, bench.knobs).run(AL.default_procedure(bench.axes))
+
     return run, bench
 
 

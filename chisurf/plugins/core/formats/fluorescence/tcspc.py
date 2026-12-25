@@ -169,7 +169,9 @@ def read_tcspc_csv(
             selected.append(int(col_ex))
         if error_y_on:
             selected.append(int(col_ey))
-    csvSetup = chisurf.plugins.core.formats.ascii.Csv(*args, file_type=file_type, colspecs=colspecs, **kwargs)
+    csvSetup = chisurf.plugins.core.formats.ascii.Csv(
+        *args, file_type=file_type, colspecs=colspecs, **kwargs
+    )
     csvSetup.load(
         filename,
         skiprows=skiprows,

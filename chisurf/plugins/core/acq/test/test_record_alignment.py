@@ -19,7 +19,7 @@ def test_the_alignment_view(tmp_path, monkeypatch):
         model.ui_mode = "simple"
         model.ui_mode_changed()
         ui.draw(2)
-        assert "bar_align" not in app.form.rects          # Standard: no alignment
+        assert "bar_align" not in app.form.rects  # Standard: no alignment
         model.ui_mode = "test"
         model.ui_mode_changed()
         ui.draw(2)
@@ -27,7 +27,7 @@ def test_the_alignment_view(tmp_path, monkeypatch):
         time.sleep(1.5)
         ui.click("bar_align")
         assert model.alignment_open and model.rates_interval_s() == 0.05
-        assert app.next_frame_in() <= FRAME_S + 1e-9          # 30 frames a second
+        assert app.next_frame_in() <= FRAME_S + 1e-9  # 30 frames a second
         for _ in range(40):
             ui.draw(1)
             time.sleep(0.03)

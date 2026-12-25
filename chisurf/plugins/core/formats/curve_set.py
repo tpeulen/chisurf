@@ -29,8 +29,16 @@ import numpy as np
 
 PROFILE = "ChiSurf.CurveSet"
 PROFILE_VERSION = 1
-ROLES = ("sample", "donor_only", "acceptor_only", "reference", "irf", "background", "buffer",
-         "calibration")
+ROLES = (
+    "sample",
+    "donor_only",
+    "acceptor_only",
+    "reference",
+    "irf",
+    "background",
+    "buffer",
+    "calibration",
+)
 POLARIZATIONS = ("VV", "VH", "VM")
 OPERATION = "tcspc_curve_load"
 
@@ -58,8 +66,17 @@ KINDS: dict[str, Kind] = {
 }
 
 __all__ = [
-    "Curve", "CurveSet", "CurveSetError", "KINDS", "PROFILE", "POLARIZATIONS", "ROLES",
-    "channel_polarization", "read_curves_container", "validate", "write_curves_container",
+    "Curve",
+    "CurveSet",
+    "CurveSetError",
+    "KINDS",
+    "PROFILE",
+    "POLARIZATIONS",
+    "ROLES",
+    "channel_polarization",
+    "read_curves_container",
+    "validate",
+    "write_curves_container",
 ]
 
 
@@ -103,8 +120,12 @@ class Curve:
 
     @property
     def key(self) -> tuple:
-        return (self.kind, self.sample, self.role,
-                tuple((c["detector"], int(c["routing_channel"])) for c in self.channels))
+        return (
+            self.kind,
+            self.sample,
+            self.role,
+            tuple((c["detector"], int(c["routing_channel"])) for c in self.channels),
+        )
 
 
 @dataclass
@@ -123,8 +144,10 @@ def channel_polarization(setup: dict, detector: str, channel: int) -> str:
     """VV / VH / VM of *channel* of *detector* in *setup* (the position in ``chs``)."""
     det = (setup.get("detectors") or {}).get(detector)
     if det is None:
-        raise CurveSetError(f"detector {detector!r} is not in the setup "
-                            f"(it has {', '.join(setup.get('detectors') or {}) or 'none'})")
+        raise CurveSetError(
+            f"detector {detector!r} is not in the setup "
+            f"(it has {', '.join(setup.get('detectors') or {}) or 'none'})"
+        )
     chs = [int(c) for c in det.get("chs") or det.get("channels") or []]
     if int(channel) not in chs:
         raise CurveSetError(f"channel {channel} is not a channel of detector {detector!r} {chs}")
@@ -139,7 +162,9 @@ def validate(cs: CurveSet) -> None:
     problems, seen = [], {}
     windows = set(cs.setup.get("windows") or {})
     for i, c in enumerate(cs.curves):
-        where = ", ".join(f"{ch.get('detector', '?')} ch{ch.get('routing_channel', '?')}" for ch in c.channels)
+        where = ", ".join(
+            f"{ch.get('detector', '?')} ch{ch.get('routing_channel', '?')}" for ch in c.channels
+        )
         label = f"curve {i + 1} ({c.kind} {c.sample or '?'} {c.role or '?'}{' ' + where if where else ''})"
         kind = KINDS.get(c.kind)
         if kind is None:
@@ -148,7 +173,9 @@ def validate(cs: CurveSet) -> None:
             least, most = kind.channels
             if not least <= len(c.channels) <= most:
                 need = f"{least}" if least == most else f"{least} to {most}"
-                problems.append(f"{label}: a {kind.label} names {need} setup channel(s), not {len(c.channels)}")
+                problems.append(
+                    f"{label}: a {kind.label} names {need} setup channel(s), not {len(c.channels)}"
+                )
             c.x_units = c.x_units or kind.x_units
             c.y_units = c.y_units or kind.y_units
         if c.sample not in cs.samples:
@@ -157,17 +184,24 @@ def validate(cs: CurveSet) -> None:
             problems.append(f"{label}: role {c.role!r} is not one of {', '.join(ROLES)}")
         for ch in c.channels:
             try:
-                implied = channel_polarization(cs.setup, ch.get("detector", ""), ch.get("routing_channel", -1))
+                implied = channel_polarization(
+                    cs.setup, ch.get("detector", ""), ch.get("routing_channel", -1)
+                )
             except (CurveSetError, TypeError, ValueError) as e:
                 problems.append(f"{label}: {e}")
                 continue
             if ch.get("polarization") and ch["polarization"] != implied:
-                problems.append(f"{label}: stated {ch['polarization']}, but the channel's position in "
-                                f"the detector makes it {implied}")
+                problems.append(
+                    f"{label}: stated {ch['polarization']}, but the channel's position in "
+                    f"the detector makes it {implied}"
+                )
             ch["polarization"] = implied
             ch["routing_channel"] = int(ch["routing_channel"])
-        if c.kind == "anisotropy_curve" and len(c.channels) == 2 and \
-                sorted(ch.get("polarization", "") for ch in c.channels) != ["VH", "VV"]:
+        if (
+            c.kind == "anisotropy_curve"
+            and len(c.channels) == 2
+            and sorted(ch.get("polarization", "") for ch in c.channels) != ["VH", "VV"]
+        ):
             problems.append(f"{label}: an anisotropy names a VV and a VH channel")
         if c.window and c.window not in windows:
             problems.append(f"{label}: window {c.window!r} is not a window of the setup")
@@ -181,7 +215,9 @@ def validate(cs: CurveSet) -> None:
         if c.x is not None and np.asarray(c.x).shape != y.shape:
             problems.append(f"{label}: x and y differ in length")
         if c.key in seen:
-            problems.append(f"{label}: same kind, sample, role and channels as curve {seen[c.key] + 1}")
+            problems.append(
+                f"{label}: same kind, sample, role and channels as curve {seen[c.key] + 1}"
+            )
         seen.setdefault(c.key, i)
     if not cs.curves:
         problems.append("the set has no curves")
@@ -196,18 +232,30 @@ def _setup_metadata(name: str, setup: dict) -> dict:
         if reading.get(key):
             head[key] = reading[key]
     channels = [
-        {"id": i + 1, "setup_id": name, "name": det_name,
-         "channels": json.dumps([int(c) for c in det.get("chs") or det.get("channels") or []]),
-         "micro_time_ranges": json.dumps(det.get("micro_time_ranges") or []),
-         "g_factor": det.get("g_factor", 1.0), "l1": det.get("l1", 0.0), "l2": det.get("l2", 0.0),
-         **({"g_factor_channels": json.dumps(det["g_factor_channels"])} if det.get("g_factor_channels") else {})}
+        {
+            "id": i + 1,
+            "setup_id": name,
+            "name": det_name,
+            "channels": json.dumps([int(c) for c in det.get("chs") or det.get("channels") or []]),
+            "micro_time_ranges": json.dumps(det.get("micro_time_ranges") or []),
+            "g_factor": det.get("g_factor", 1.0),
+            "l1": det.get("l1", 0.0),
+            "l2": det.get("l2", 0.0),
+            **(
+                {"g_factor_channels": json.dumps(det["g_factor_channels"])}
+                if det.get("g_factor_channels")
+                else {}
+            ),
+        }
         for i, (det_name, det) in enumerate((setup.get("detectors") or {}).items())
     ]
     meta: dict[str, Any] = {"mmfdb_setup": head}
     if channels:
         meta["mmfdb_setup_detector_channel"] = channels
-    windows = [{"id": i + 1, "setup_id": name, "name": w, "start": rng[0], "end": rng[1]}
-               for i, (w, rng) in enumerate((setup.get("windows") or {}).items())]
+    windows = [
+        {"id": i + 1, "setup_id": name, "name": w, "start": rng[0], "end": rng[1]}
+        for i, (w, rng) in enumerate((setup.get("windows") or {}).items())
+    ]
     if windows:
         meta["mmfdb_setup_pie_window"] = windows
     return meta
@@ -215,20 +263,30 @@ def _setup_metadata(name: str, setup: dict) -> dict:
 
 def _setup_from_metadata(meta: dict) -> tuple[str, dict]:
     head = (meta.get("mmfdb_setup") or [{}])[0]
-    reading = {k: float(head[k]) for k in ("micro_time_resolution", "macro_time_resolution") if head.get(k)}
+    reading = {
+        k: float(head[k]) for k in ("micro_time_resolution", "macro_time_resolution") if head.get(k)
+    }
     if head.get("micro_time_binning"):
         reading["micro_time_binning"] = int(float(head["micro_time_binning"]))
     detectors = {
-        row["name"]: {"chs": json.loads(row.get("channels") or "[]"),
-                      "micro_time_ranges": json.loads(row.get("micro_time_ranges") or "[]"),
-                      "g_factor": float(row.get("g_factor") or 1.0),
-                      "l1": float(row.get("l1") or 0.0), "l2": float(row.get("l2") or 0.0),
-                      **({"g_factor_channels": json.loads(row["g_factor_channels"])}
-                         if row.get("g_factor_channels") else {})}
+        row["name"]: {
+            "chs": json.loads(row.get("channels") or "[]"),
+            "micro_time_ranges": json.loads(row.get("micro_time_ranges") or "[]"),
+            "g_factor": float(row.get("g_factor") or 1.0),
+            "l1": float(row.get("l1") or 0.0),
+            "l2": float(row.get("l2") or 0.0),
+            **(
+                {"g_factor_channels": json.loads(row["g_factor_channels"])}
+                if row.get("g_factor_channels")
+                else {}
+            ),
+        }
         for row in meta.get("mmfdb_setup_detector_channel") or []
     }
-    windows = {row["name"]: [float(row["start"]), float(row["end"])]
-               for row in meta.get("mmfdb_setup_pie_window") or []}
+    windows = {
+        row["name"]: [float(row["start"]), float(row["end"])]
+        for row in meta.get("mmfdb_setup_pie_window") or []
+    }
     setup = {"detectors": detectors, "windows": windows}
     if reading:
         setup["tttr_reading"] = reading
@@ -240,7 +298,9 @@ def _curve_name(i: int, c: Curve) -> str:
     return f"{i + 1:03d} {c.kind} {c.sample} {c.role}{' ' + where if where else ''}"
 
 
-def write_curves_container(path: str | pathlib.Path, cs: CurveSet, *, title: str = "") -> pathlib.Path:
+def write_curves_container(
+    path: str | pathlib.Path, cs: CurveSet, *, title: str = ""
+) -> pathlib.Path:
     """Validate *cs* and write it to a new ``.pto`` at *path* (an existing file is refused)."""
     from chisurf.plugins.core.formats.pto import Measurement
 
@@ -249,19 +309,32 @@ def write_curves_container(path: str | pathlib.Path, cs: CurveSet, *, title: str
     if path.exists():
         raise FileExistsError(f"{path} exists; a curve set is written once")
     meta = _setup_metadata(cs.setup_name, cs.setup)
-    meta["flr_sample"] = [{"id": sid, "sample_description": text or sid} for sid, text in cs.samples.items()]
+    meta["flr_sample"] = [
+        {"id": sid, "sample_description": text or sid} for sid, text in cs.samples.items()
+    ]
     m = Measurement.create_empty(path, title=title or path.stem)
     try:
         m.set_profile(PROFILE, PROFILE_VERSION)
         m.put_metadata(meta)
         for i, c in enumerate(cs.curves):
             m.put_curve(
-                _curve_name(i, c), c.axis(), np.asarray(c.y, dtype=float),
+                _curve_name(i, c),
+                c.axis(),
+                np.asarray(c.y, dtype=float),
                 ey=None if c.ey is None else np.asarray(c.ey, dtype=float),
-                artifact_kind=c.kind, operation_type=OPERATION, x_units=c.x_units, y_units=c.y_units,
-                parameters={"sample": c.sample, "role": c.role, "channels": [dict(ch) for ch in c.channels],
-                            "window": c.window, "dx": c.dx, "description": dict(c.description),
-                            "source": dict(c.source)},
+                artifact_kind=c.kind,
+                operation_type=OPERATION,
+                x_units=c.x_units,
+                y_units=c.y_units,
+                parameters={
+                    "sample": c.sample,
+                    "role": c.role,
+                    "channels": [dict(ch) for ch in c.channels],
+                    "window": c.window,
+                    "dx": c.dx,
+                    "description": dict(c.description),
+                    "source": dict(c.source),
+                },
             )
         m.commit()
     finally:
@@ -276,7 +349,9 @@ def read_curves_container(path: str | pathlib.Path) -> CurveSet:
     with Measurement.open(path) as m:
         meta = m.metadata_categories()
         name, setup = _setup_from_metadata(meta)
-        samples = {row["id"]: row.get("sample_description", "") for row in meta.get("flr_sample") or []}
+        samples = {
+            row["id"]: row.get("sample_description", "") for row in meta.get("flr_sample") or []
+        }
         curves = []
         for obj in m.artifacts(operation_type=OPERATION):
             p = m.provenance(obj.uid)["settings"]
@@ -284,14 +359,23 @@ def read_curves_container(path: str | pathlib.Path) -> CurveSet:
                 continue
             data = m.get_curve(obj.uid)
             dx = p.get("dx")
-            curves.append(Curve(
-                y=np.asarray(data["y"], dtype=float), kind=obj.kind, sample=p["sample"], role=p["role"],
-                x=None if dx else np.asarray(data["x"], dtype=float), dx=dx,
-                channels=[dict(ch) for ch in p["channels"]], window=p.get("window", ""),
-                x_units=data.get("x_units", ""), y_units=data.get("y_units", ""),
-                ey=np.asarray(data["ey"], dtype=float) if "ey" in data else None,
-                description=dict(p.get("description") or {}), source=dict(p.get("source") or {}),
-            ))
+            curves.append(
+                Curve(
+                    y=np.asarray(data["y"], dtype=float),
+                    kind=obj.kind,
+                    sample=p["sample"],
+                    role=p["role"],
+                    x=None if dx else np.asarray(data["x"], dtype=float),
+                    dx=dx,
+                    channels=[dict(ch) for ch in p["channels"]],
+                    window=p.get("window", ""),
+                    x_units=data.get("x_units", ""),
+                    y_units=data.get("y_units", ""),
+                    ey=np.asarray(data["ey"], dtype=float) if "ey" in data else None,
+                    description=dict(p.get("description") or {}),
+                    source=dict(p.get("source") or {}),
+                )
+            )
     cs = CurveSet(setup_name=name, setup=setup, samples=samples, curves=curves)
     validate(cs)
     return cs

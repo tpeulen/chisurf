@@ -23,7 +23,9 @@ def test_a_file_in_the_settings_folder_changes_nothing(tmp_path, monkeypatch) ->
 
     monkeypatch.setenv("CHISURF_SETTINGS_DIR", str(tmp_path))
     before = _experiment_config()
-    (tmp_path / "experiment_configs.yaml").write_text("rics: {name: RICS, readers: [], models: []}\n")
+    (tmp_path / "experiment_configs.yaml").write_text(
+        "rics: {name: RICS, readers: [], models: []}\n"
+    )
     assert _experiment_config() == before
 
 

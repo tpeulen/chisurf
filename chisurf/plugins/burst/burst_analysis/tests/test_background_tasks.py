@@ -15,7 +15,10 @@ from chisurf.core.datastore import column_names
 from chisurf.plugins.burst.burst_analysis.gui import background_tasks as bt
 
 DATA = Path(__file__).resolve().parents[2] / "burst_selection/tests/data/bh_spc132_sm_dna/m000.spc"
-DETECTORS = {"green": {"chs": [0, 1], "micro_time_ranges": []}, "red": {"chs": [8, 9], "micro_time_ranges": []}}
+DETECTORS = {
+    "green": {"chs": [0, 1], "micro_time_ranges": []},
+    "red": {"chs": [8, 9], "micro_time_ranges": []},
+}
 
 
 def _run(tmp_path) -> Path:
@@ -29,8 +32,13 @@ def _run(tmp_path) -> Path:
     settings.output_formats = ["pto"]
     out = tmp_path / "analysis"
     result = analyze_request(
-        AnalysisRequest(files=[str(photons)], settings=settings, detectors=DETECTORS,
-                        output_dir=str(out), container_dirs={str(photons): str(out)})
+        AnalysisRequest(
+            files=[str(photons)],
+            settings=settings,
+            detectors=DETECTORS,
+            output_dir=str(out),
+            container_dirs={str(photons): str(out)},
+        )
     )
     return Path(result.output_paths_by_file[str(photons)]["output_folder"])
 
@@ -58,10 +66,15 @@ def test_the_2cde_task_matches_the_steps_own_computation(tmp_path):
     assert variant == s["variant"]
     df, tttrs = cde.read_burst_analysis(run, s["file_type"], pattern="bi4_bur")
     own = cde.compute_2cde(
-        df, tttrs, donor_channels=s["donor_channels"], acceptor_channels=s["acceptor_channels"],
+        df,
+        tttrs,
+        donor_channels=s["donor_channels"],
+        acceptor_channels=s["acceptor_channels"],
         donor_micro_time_ranges=s.get("donor_micro_time_ranges", []),
         acceptor_micro_time_ranges=s.get("acceptor_micro_time_ranges", []),
-        tau=s["tau_us"] * 1e-6, kernel=s["kernel"], variant=s["variant"],
+        tau=s["tau_us"] * 1e-6,
+        kernel=s["kernel"],
+        variant=s["variant"],
     )
     _same(bt._store(columns), own)
 

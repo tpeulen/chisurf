@@ -227,7 +227,9 @@ def analysis_graph(container: Any) -> list[dict]:
         else:
             node["kind"] = "table"
             node["label"] = operation_label(operation)
-            node["address"] = run_path(container, f"{run}/{node['tables'][0]}" if run else node["tables"][0])
+            node["address"] = run_path(
+                container, f"{run}/{node['tables'][0]}" if run else node["tables"][0]
+            )
         found = []
         for uid in node["uids"]:
             for parent in parents_of[uid]:
@@ -273,7 +275,9 @@ def derived_datasets(only: Any = None, known: Any = None) -> list:
                 if str(node["address"]) in known:
                     continue
                 if node["kind"] == "bursts":
-                    dataset = reader.make_dataset(node["address"], result_of="" if uid == "_" else uid)
+                    dataset = reader.make_dataset(
+                        node["address"], result_of="" if uid == "_" else uid
+                    )
                     dataset.data_reader = reader
                 else:
                     dataset = LinkedDataset(node["address"], data_kind="table", name=node["label"])

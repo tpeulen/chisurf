@@ -27,8 +27,13 @@ def test_points_are_imp_bff_points(residue):
     from chisurf.core.structure.av import BasicAV
 
     av = BasicAV(
-        Structure(filename=str(PDB)), residue_seq_number=residue, atom_name="CA",
-        linker_length=20.5, linker_width=1.5, radius1=3.5, simulation_type="AV1",
+        Structure(filename=str(PDB)),
+        residue_seq_number=residue,
+        atom_name="CA",
+        linker_length=20.5,
+        linker_width=1.5,
+        radius1=3.5,
+        simulation_type="AV1",
     )
     reference = np.asarray(av._upstream_av.get_points(), dtype=float).reshape(-1, 4)
     reference = reference[reference[:, 3] > 0]

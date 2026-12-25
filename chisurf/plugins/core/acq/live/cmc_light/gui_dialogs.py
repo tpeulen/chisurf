@@ -18,8 +18,12 @@ def _center_box(w, h, bw, bh):
 
 
 def _dialog_flags():
-    return (im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_COLLAPSE
-            | im.WindowFlags.NO_SAVED_SETTINGS | im.WindowFlags.NO_MOVE)
+    return (
+        im.WindowFlags.NO_TITLE_BAR
+        | im.WindowFlags.NO_COLLAPSE
+        | im.WindowFlags.NO_SAVED_SETTINGS
+        | im.WindowFlags.NO_MOVE
+    )
 
 
 TITLE_H = 24.0
@@ -46,8 +50,15 @@ class FileDialog:
     cancelled, and ``None`` while still open.
     """
 
-    def __init__(self, mode, directory=None, filename="settings.json", ext=".json",
-                 what="settings", purpose="settings"):
+    def __init__(
+        self,
+        mode,
+        directory=None,
+        filename="settings.json",
+        ext=".json",
+        what="settings",
+        purpose="settings",
+    ):
         self.mode = mode  # "save" | "load"
         self.what = what
         self.purpose = purpose
@@ -114,7 +125,7 @@ class FileDialog:
             self.page, self._page_for = 0, self.dir
         self.page = min(self.page, pages - 1)
         start = self.page * per_page
-        for name, is_dir in entries[start:start + per_page]:
+        for name, is_dir in entries[start : start + per_page]:
             label = ("[%s]" % name) if is_dir else name
             if im.selectable(label, (not is_dir) and name == self.filename):
                 if is_dir:
@@ -162,7 +173,8 @@ def draw_about(w, h, identity, version):
         "Three TTL-modulated lasers driven by an ESP8266 running the cmc-light "
         "SCPI firmware. The computer either switches the lasers live, or uploads "
         "an excitation sequence (e.g. ALEX for smFRET) that the microcontroller "
-        "plays with microsecond timing.")
+        "plays with microsecond timing."
+    )
     im.separator()
     im.text("instrument: %s" % (identity or "not connected"))
     im.text_disabled("SCPI over USB serial (115200) or WiFi (TCP 5025, cmc-light.local)")
@@ -234,31 +246,60 @@ class HelpViewer:
 
 
 TUTORIAL = [
-    ("Welcome", "This tour walks you through a first ALEX measurement setup. Lasers will "
-     "only switch on at the step that says so. Use Next / Back; Close ends the tour."),
-    ("1. Connect", "Pick the ESP8266 port (marked [LIGHT-3 ...]) in the device list and "
-     "press Connect. No hardware at hand? Pick 'Simulator'. The header turns green and "
-     "shows the instrument identity."),
-    ("2. Safety first", "Put on laser safety glasses and block or dump the beams. The red "
-     "OFF button at the top switches everything off at any time; ON brings back what was on."),
-    ("3. Set relative powers", "In 'Lasers', drag the power sliders: e.g. blue 60 %, green "
-     "100 %, red 35 %. Leave PWM period at 1000 us to start with."),
-    ("4. Try computer-driven mode", "Select 'computer-driven' and tick 'on' for one laser: "
-     "it lights immediately. Untick it again."),
-    ("5. Build an ALEX sequence", "Select 'programmed sequence'. In the Sequence programmer set "
-     "the ALEX on-window (e.g. 500 us) and dark gap (e.g. 50 us): the Sequence table follows "
-     "every change at once, and the timing preview shows exactly what will be played."),
-    ("6. Sync and run time", "To trigger or tag your detector on output D5, tick the 'sync' "
-     "column for the steps where it should be high. Set a run time in seconds (0 = endless)."),
-    ("7. Enable the lasers", "Tick 'on' for the lasers that take part. The table is sent to "
-     "the MCU and played by itself - there is nothing to press. The status line shows "
-     "RUNNING, cycles and 'late max'; the red OFF button stops everything."),
-    ("8. Edit the table", "Click cells in the Sequence table, drag bars in the timing preview, "
-     "or type a text form such as '1000 B+S; 100 -; 500 G+R' and press 'apply text'."),
-    ("9. Save your settings", "File > Save settings stores everything except the laser "
-     "'on' state. File > Load settings brings it back next time."),
-    ("Done", "Press Stop or OFF when finished. Help > Help has the details for every "
-     "control."),
+    (
+        "Welcome",
+        "This tour walks you through a first ALEX measurement setup. Lasers will "
+        "only switch on at the step that says so. Use Next / Back; Close ends the tour.",
+    ),
+    (
+        "1. Connect",
+        "Pick the ESP8266 port (marked [LIGHT-3 ...]) in the device list and "
+        "press Connect. No hardware at hand? Pick 'Simulator'. The header turns green and "
+        "shows the instrument identity.",
+    ),
+    (
+        "2. Safety first",
+        "Put on laser safety glasses and block or dump the beams. The red "
+        "OFF button at the top switches everything off at any time; ON brings back what was on.",
+    ),
+    (
+        "3. Set relative powers",
+        "In 'Lasers', drag the power sliders: e.g. blue 60 %, green "
+        "100 %, red 35 %. Leave PWM period at 1000 us to start with.",
+    ),
+    (
+        "4. Try computer-driven mode",
+        "Select 'computer-driven' and tick 'on' for one laser: "
+        "it lights immediately. Untick it again.",
+    ),
+    (
+        "5. Build an ALEX sequence",
+        "Select 'programmed sequence'. In the Sequence programmer set "
+        "the ALEX on-window (e.g. 500 us) and dark gap (e.g. 50 us): the Sequence table follows "
+        "every change at once, and the timing preview shows exactly what will be played.",
+    ),
+    (
+        "6. Sync and run time",
+        "To trigger or tag your detector on output D5, tick the 'sync' "
+        "column for the steps where it should be high. Set a run time in seconds (0 = endless).",
+    ),
+    (
+        "7. Enable the lasers",
+        "Tick 'on' for the lasers that take part. The table is sent to "
+        "the MCU and played by itself - there is nothing to press. The status line shows "
+        "RUNNING, cycles and 'late max'; the red OFF button stops everything.",
+    ),
+    (
+        "8. Edit the table",
+        "Click cells in the Sequence table, drag bars in the timing preview, "
+        "or type a text form such as '1000 B+S; 100 -; 500 G+R' and press 'apply text'.",
+    ),
+    (
+        "9. Save your settings",
+        "File > Save settings stores everything except the laser "
+        "'on' state. File > Load settings brings it back next time.",
+    ),
+    ("Done", "Press Stop or OFF when finished. Help > Help has the details for every control."),
 ]
 
 

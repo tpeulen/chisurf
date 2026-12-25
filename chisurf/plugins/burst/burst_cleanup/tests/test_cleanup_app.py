@@ -39,7 +39,9 @@ def test_cleanup_stores_a_mask(run):
     result = app.model.result
     assert result is not None, app.model.status_text
     assert np.array_equal(read_cleanup_mask(address), result.keep)
-    assert {"|TGX-TRR| (ms)", "ALEX-2CDE", "Number of Photons", "Duration (ms)", "SVA"} == set(result.thresholds)
+    assert {"|TGX-TRR| (ms)", "ALEX-2CDE", "Number of Photons", "Duration (ms)", "SVA"} == set(
+        result.thresholds
+    )
     assert len(app.model.histograms()) == 4
 
 
@@ -50,9 +52,10 @@ def test_run_step_prefers_the_run_recorded_setup(monkeypatch):
 
     recorded = {"detectors": {"G|G": {"chs": [7]}}}
     monkeypatch.setattr(workspace_io, "recorded_setup_for_runs", lambda _runs: recorded)
-    monkeypatch.setattr(alternation_model, "container_setup", lambda _path: {"detectors": {"G|G": {"chs": [3]}}})
+    monkeypatch.setattr(
+        alternation_model, "container_setup", lambda _path: {"detectors": {"G|G": {"chs": [3]}}}
+    )
     assert RunStepModel._stored_setup("/tmp/m.pto/run") == recorded
-
 
 
 def test_controls_have_tooltips_and_the_tour_points_at_them(run):

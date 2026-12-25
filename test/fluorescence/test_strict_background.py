@@ -30,7 +30,9 @@ def _micro(rng, n, kind):
         out = np.where(flat, rng.integers(0, N_BINS, n), rng.choice(N_BINS, n, p=irf))
         return out
     prompt = rng.choice(N_BINS, n, p=irf)
-    return np.mod(prompt + np.round(rng.exponential(4.0 / DT_NS, n)).astype(int), N_BINS)  # periodic
+    return np.mod(
+        prompt + np.round(rng.exponential(4.0 / DT_NS, n)).astype(int), N_BINS
+    )  # periodic
 
 
 def _simulate(seed=1, seconds=300.0, bg_khz=1.0, dim_hz=40.0, bright_hz=1.0):
@@ -96,7 +98,9 @@ def test_the_strict_selection_is_the_buffer_where_the_inverted_burst_selection_i
 def test_too_little_background_time_is_said():
     """A sample whose molecules never leave the focus has no stretch at the background level."""
     tttr, *_ = _simulate(dim_hz=2000.0, seconds=30.0)
-    strict = strict_background_mask(tttr, np.zeros(tttr.macro_times.size, bool), rate_khz=1.0, iterations=1)
+    strict = strict_background_mask(
+        tttr, np.zeros(tttr.macro_times.size, bool), rate_khz=1.0, iterations=1
+    )
     assert strict.warning and strict.fraction < 0.05
 
 
@@ -112,7 +116,9 @@ def test_interval_lookup_and_window_merge_match_the_plain_versions():
     lo, hi = irf_bg._merged(lo, lo + rng.uniform(0, 0.5, lo.size))
     assert np.array_equal(irf_bg._inside(t, lo, hi), irf_bg._inside(t, lo, hi, t_sorted=False))
     exact = np.r_[t[0], t[5000]]
-    assert np.array_equal(irf_bg._inside(t, exact, exact), irf_bg._inside(t, exact, exact, t_sorted=False))
+    assert np.array_equal(
+        irf_bg._inside(t, exact, exact), irf_bg._inside(t, exact, exact, t_sorted=False)
+    )
     for m in (2, 10):
         k = np.flatnonzero(rng.random(t.size - m + 1) < 0.3)
         a = irf_bg._merged_windows(t[k], t[k + m - 1])

@@ -58,7 +58,7 @@ class SetupEditorWindow:
             return dict(m.settings_setup)
         prefix = getattr(m, "LIBRARY_PREFIX", "library:")
         if address.startswith(prefix):
-            return dict(m.library_setups().get(address[len(prefix):]) or {}) or None
+            return dict(m.library_setups().get(address[len(prefix) :]) or {}) or None
         return None
 
     def show(self) -> None:
@@ -78,8 +78,9 @@ class SetupEditorWindow:
 
             self._loading = True
             try:
-                self.editor = ChannelDefinitionWidget(settings=setup, on_changed=self._edited,
-                                                      host_app=self.app)
+                self.editor = ChannelDefinitionWidget(
+                    settings=setup, on_changed=self._edited, host_app=self.app
+                )
             finally:
                 self._loading = False
         elif (force or text != self._seen) and setup:

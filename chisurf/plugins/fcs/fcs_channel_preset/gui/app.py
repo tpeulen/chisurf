@@ -230,8 +230,10 @@ class PresetApp(ImApp):
         )
         im.text_disabled(tr("Import a library"))
         im.set_item_tooltip(
-            tr("Pick a channel preset library (a setup row of the Datasets workspace) to import "
-               "and persist it.")
+            tr(
+                "Pick a channel preset library (a setup row of the Datasets workspace) to import "
+                "and persist it."
+            )
         )
         named = self.workspace_input
         draw_form(named.spec, named, named.form)

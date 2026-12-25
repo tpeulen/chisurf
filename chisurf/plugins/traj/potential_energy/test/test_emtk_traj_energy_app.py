@@ -84,7 +84,8 @@ def test_process_writes_the_radius_of_gyration_of_every_frame(trajectory):
 
 # 2. the knowledge-based potentials default to the tables shipped with chisurf
 @pytest.mark.parametrize(
-    "name, table", [("H-Bond", "hb.npy"), ("Iso-UNRES", "unres.npy"), ("Miyazawa-Jernigan", "mj.npy")]
+    "name, table",
+    [("H-Bond", "hb.npy"), ("Iso-UNRES", "unres.npy"), ("Miyazawa-Jernigan", "mj.npy")],
 )
 def test_potential_files_default_to_the_shipped_tables(name, table):
     params = [p for p in get_spec(name).params if p.kind == "file"]

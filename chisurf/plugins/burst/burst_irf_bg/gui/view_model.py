@@ -128,6 +128,7 @@ class IrfBackgroundViewModel:
             strict_background_mask,
         )
         from chisurf.core.fluorescence.channels import channel_mask
+
         channels = self._channels()
         time_window_s = float(self.time_window_ms) / 1000.0
         q = float(np.clip(self.baseline_quantile, 0.0, 1.0))
@@ -158,8 +159,10 @@ class IrfBackgroundViewModel:
             chs = sorted({int(c) for d in channels.values() for c in d.get("chs", [])})
             strict = strict_background_mask(tttr, ~keep, channels=chs or None)
             self.selection[str(path)] = {
-                "seconds": strict.seconds, "fraction": strict.fraction,
-                "rate_khz": strict.rate_khz, "warning": strict.warning,
+                "seconds": strict.seconds,
+                "fraction": strict.fraction,
+                "rate_khz": strict.rate_khz,
+                "warning": strict.warning,
             }
             if not strict.warning:
                 keep = strict.mask
@@ -170,11 +173,16 @@ class IrfBackgroundViewModel:
                 rout, micro = np.asarray(tttr.routing_channel), np.asarray(tttr.micro_times)
                 for name, det in per.items():
                     info = channels[name]
-                    n_kept = int(np.sum(
-                        keep & channel_mask(rout, np.asarray(info.get("chs", []), dtype=int))
-                        & micro_time_mask(micro, info.get("micro_time_ranges"))
-                    ))
-                    det.background_khz = n_kept / max(strict.seconds, 1e-12) * strict.rate_scale / 1e3
+                    n_kept = int(
+                        np.sum(
+                            keep
+                            & channel_mask(rout, np.asarray(info.get("chs", []), dtype=int))
+                            & micro_time_mask(micro, info.get("micro_time_ranges"))
+                        )
+                    )
+                    det.background_khz = (
+                        n_kept / max(strict.seconds, 1e-12) * strict.rate_scale / 1e3
+                    )
             perm = extract_mle_irf_background(
                 tttr,
                 channels,
@@ -216,7 +224,11 @@ class IrfBackgroundViewModel:
                 half = pattern["irf"].size // 2
                 irf = pattern["irf"][:half] + pattern["irf"][half:]
                 irf = irf / irf.sum()
-                step = float(slot["time_ns"][1] - slot["time_ns"][0]) if slot["time_ns"].size > 1 else 1.0
+                step = (
+                    float(slot["time_ns"][1] - slot["time_ns"][0])
+                    if slot["time_ns"].size > 1
+                    else 1.0
+                )
                 slot["time_ns"] = np.arange(half) * step * binning
                 slot["irf"] = irf
                 slot["prompt_ns"] = float(slot["time_ns"][int(np.argmax(irf))])

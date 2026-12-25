@@ -1,4 +1,5 @@
 """Tests for nag-free laser power adjustments in advanced mode and ignore checkbox in simple mode."""
+
 import time
 from pathlib import Path
 
@@ -22,24 +23,24 @@ def settle(m):
     while m.power_servo.active and time.monotonic() < end:
         m.power_poll(force=True)
         time.sleep(0.005)
-    assert m.power_servo.status == 'reached', m.power_message
+    assert m.power_servo.status == "reached", m.power_message
 
 
 def test_advanced_mode_power_target_does_not_nag(tmp_path):
     m = make_model(tmp_path)
     try:
-        m.recorded_paths.append(Path('prior-measurement.ptu'))
+        m.recorded_paths.append(Path("prior-measurement.ptu"))
         m.advanced = True
         assert m.power_change_nags_suppressed()
 
         # In advanced mode, adjusting power target directly applies without confirmation
         assert m.request_power_target(3)
         assert m.pending_power_change is None
-        assert m.power_change_state == 'idle'
+        assert m.power_change_state == "idle"
         settle(m)
         assert m.power_target_uw == 3
         assert len(m.power_change_invalidations) == 1
-        assert m.power_change_invalidations[0]['kind'] == 'timing_irf'
+        assert m.power_change_invalidations[0]["kind"] == "timing_irf"
     finally:
         m.close()
 
@@ -47,8 +48,8 @@ def test_advanced_mode_power_target_does_not_nag(tmp_path):
 def test_ui_mode_advanced_power_target_does_not_nag(tmp_path):
     m = make_model(tmp_path)
     try:
-        m.recorded_paths.append(Path('prior-measurement.ptu'))
-        m.ui_mode = 'advanced'
+        m.recorded_paths.append(Path("prior-measurement.ptu"))
+        m.ui_mode = "advanced"
         m.ui_mode_changed()
         assert m.advanced
         assert m.power_change_nags_suppressed()
@@ -65,7 +66,7 @@ def test_simple_mode_nags_until_ignore_checked_then_persists_for_session(tmp_pat
     m = make_model(tmp_path)
     app = RecordApp(m)
     try:
-        m.recorded_paths.append(Path('prior-measurement.ptu'))
+        m.recorded_paths.append(Path("prior-measurement.ptu"))
         assert not m.advanced
         assert not m.power_change_ignore
         assert not m.power_change_nags_suppressed()
@@ -77,13 +78,13 @@ def test_simple_mode_nags_until_ignore_checked_then_persists_for_session(tmp_pat
         ui = Driver(app, (1500, 950))
         ui.draw(3)
         strings = ui.strings()
-        assert 'Change laser power?' in strings
-        assert 'Ignore' in strings
-        assert 'power_change.checkbox' in app.item_rects
+        assert "Change laser power?" in strings
+        assert "Ignore" in strings
+        assert "power_change.checkbox" in app.item_rects
 
         # Click the 'Ignore' checkbox and 'Yes'
-        ui.click_text('Ignore')
-        ui.click_text('Yes')
+        ui.click_text("Ignore")
+        ui.click_text("Yes")
         assert m.power_change_ignore is True
         assert m.power_change_nags_suppressed() is True
         assert m.pending_power_change is None
@@ -103,16 +104,16 @@ def test_simple_mode_without_ignore_continues_nagging(tmp_path):
     m = make_model(tmp_path)
     app = RecordApp(m)
     try:
-        m.recorded_paths.append(Path('prior-measurement.ptu'))
+        m.recorded_paths.append(Path("prior-measurement.ptu"))
         assert not m.request_power_target(3)
         assert m.pending_power_change == 3
 
         ui = Driver(app, (1500, 950))
         ui.draw(3)
-        assert 'Change laser power?' in ui.strings()
+        assert "Change laser power?" in ui.strings()
 
         # Answer Yes WITHOUT checking Ignore
-        ui.click_text('Yes')
+        ui.click_text("Yes")
         assert m.power_change_ignore is False
         assert m.pending_power_change is None
         settle(m)
@@ -128,32 +129,38 @@ def test_laser_cards_confirm_or_apply_suppressed_in_advanced_and_ignored(tmp_pat
     m = make_model(tmp_path)
     app = RecordApp(m)
     try:
-        m.recorded_paths.append(Path('prior-measurement.ptu'))
+        m.recorded_paths.append(Path("prior-measurement.ptu"))
         applied = []
 
         # 1. Advanced mode: applies immediately without dialog
         m.advanced = True
-        _confirm_or_apply(app, m, lambda: applied.append('adv'))
-        assert applied == ['adv']
-        assert any(inv['reason'] == 'laser drive or pulse mode changed' for inv in m.power_change_invalidations)
-        assert getattr(app, '_power_change_dialogs', None) is None or not app._power_change_dialogs.pending
+        _confirm_or_apply(app, m, lambda: applied.append("adv"))
+        assert applied == ["adv"]
+        assert any(
+            inv["reason"] == "laser drive or pulse mode changed"
+            for inv in m.power_change_invalidations
+        )
+        assert (
+            getattr(app, "_power_change_dialogs", None) is None
+            or not app._power_change_dialogs.pending
+        )
 
         # 2. Simple mode without ignore: prompts dialog
         m.advanced = False
         m.power_change_ignore = False
-        _confirm_or_apply(app, m, lambda: applied.append('simple'))
+        _confirm_or_apply(app, m, lambda: applied.append("simple"))
         assert app._power_change_dialogs is not None
         assert app._power_change_dialogs.pending
-        assert 'Change laser drive / pulse mode?' in app._power_change_dialogs.pending[0].title
+        assert "Change laser drive / pulse mode?" in app._power_change_dialogs.pending[0].title
 
         # Check Ignore and answer Yes
         app._power_change_dialogs.ignore_checked = True
-        app._power_change_dialogs.answer(key='yes')
+        app._power_change_dialogs.answer(key="yes")
         assert m.power_change_ignore is True
-        assert applied == ['adv', 'simple']
+        assert applied == ["adv", "simple"]
 
         # 3. Simple mode with ignore: applies immediately without dialog
-        _confirm_or_apply(app, m, lambda: applied.append('ignored'))
-        assert applied == ['adv', 'simple', 'ignored']
+        _confirm_or_apply(app, m, lambda: applied.append("ignored"))
+        assert applied == ["adv", "simple", "ignored"]
     finally:
         app.close()

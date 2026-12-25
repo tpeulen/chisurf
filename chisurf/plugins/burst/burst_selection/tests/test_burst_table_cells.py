@@ -51,7 +51,9 @@ def test_display_rows_are_cached_and_follow_the_current_table(monkeypatch):
     frame = {"First Photon": np.arange(12), "Last Photon": np.arange(12) + 1}
     model.display_frame = frame
     calls = []
-    monkeypatch.setattr(selection, "_display_rows_frame", lambda value: calls.append(value) or value)
+    monkeypatch.setattr(
+        selection, "_display_rows_frame", lambda value: calls.append(value) or value
+    )
     first = model.burst_rows(limit=3)
     assert len(first) == 3 and first[2]["First Photon"] == "2"
     assert model.burst_rows(limit=3) is first

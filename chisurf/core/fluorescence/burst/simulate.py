@@ -927,7 +927,10 @@ class SimulatedSmfret:
                 "chs": [MFD_STREAMS["g_par"], MFD_STREAMS["g_perp"]],
                 "micro_time_ranges": [],
             },
-            ACCEPTOR: {"chs": [MFD_STREAMS["r_par"], MFD_STREAMS["r_perp"]], "micro_time_ranges": []},
+            ACCEPTOR: {
+                "chs": [MFD_STREAMS["r_par"], MFD_STREAMS["r_perp"]],
+                "micro_time_ranges": [],
+            },
             "green_par": {"chs": [MFD_STREAMS["g_par"]], "micro_time_ranges": []},
             "green_perp": {"chs": [MFD_STREAMS["g_perp"]], "micro_time_ranges": []},
         }

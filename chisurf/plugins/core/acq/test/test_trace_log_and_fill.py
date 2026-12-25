@@ -11,18 +11,43 @@ from chisurf.plugins.core.acq.gui import record_app
 
 def _trace():
     t = np.linspace(-1.0, 0.0, 200)
-    return {"t": t, "bin_s": 0.005, "window_s": 1.0, "streams": [
-        {"name": "DD", "sign": 1, "colour": (0.2, 0.8, 0.2, 1.0), "counts": 5 + 0 * t,
-         "run_mean_per_bin": 5.0},
-        {"name": "DA", "sign": -1, "colour": (0.9, 0.2, 0.2, 1.0), "counts": 3 + 0 * t,
-         "run_mean_per_bin": 3.0}]}
+    return {
+        "t": t,
+        "bin_s": 0.005,
+        "window_s": 1.0,
+        "streams": [
+            {
+                "name": "DD",
+                "sign": 1,
+                "colour": (0.2, 0.8, 0.2, 1.0),
+                "counts": 5 + 0 * t,
+                "run_mean_per_bin": 5.0,
+            },
+            {
+                "name": "DA",
+                "sign": -1,
+                "colour": (0.9, 0.2, 0.2, 1.0),
+                "counts": 3 + 0 * t,
+                "run_mean_per_bin": 3.0,
+            },
+        ],
+    }
 
 
 def _draw(monkeypatch, fill=False, log=False):
     calls = {"shaded": 0, "ys": []}
     real_stairs = implot.plot_stairs
-    monkeypatch.setattr(implot, "plot_shaded", lambda *a, **k: calls.__setitem__("shaded", calls["shaded"] + 1))
-    monkeypatch.setattr(implot, "plot_stairs", lambda label, x, y, *a, **k: (calls["ys"].append(np.asarray(y)), real_stairs(label, x, y, *a, **k)))
+    monkeypatch.setattr(
+        implot, "plot_shaded", lambda *a, **k: calls.__setitem__("shaded", calls["shaded"] + 1)
+    )
+    monkeypatch.setattr(
+        implot,
+        "plot_stairs",
+        lambda label, x, y, *a, **k: (
+            calls["ys"].append(np.asarray(y)),
+            real_stairs(label, x, y, *a, **k),
+        ),
+    )
     monkeypatch.setattr(implot, "axis_is_log", lambda axis: log)
     with emtk.frame(RecordingPainter(), (0, 0, 800, 600), io=emtk.IO(), storage={}):
         emtk.begin("w")

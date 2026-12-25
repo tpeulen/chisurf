@@ -542,28 +542,62 @@ def _window_mask(n: int, fitrange) -> np.ndarray:
     return mask
 
 
-def _polarized_design(irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, shift_vv, shift_vh, scatter, n):
+def _polarized_design(
+    irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, shift_vv, shift_vh, scatter, n
+):
     import IMP.bff as bff
 
     design = np.asarray(
         bff.bayesian_polarized_basis(
-            list(np.asarray(irf_vv, float)), list(np.asarray(irf_vh, float)), float(dt), float(period),
-            float(shift_vv), float(shift_vh), list(tau), list(rho), float(r0), float(g), float(l1), float(l2),
+            list(np.asarray(irf_vv, float)),
+            list(np.asarray(irf_vh, float)),
+            float(dt),
+            float(period),
+            float(shift_vv),
+            float(shift_vh),
+            list(tau),
+            list(rho),
+            float(r0),
+            float(g),
+            float(l1),
+            float(l2),
         )
     ).reshape(2 * n, -1)
     if scatter:
         extra = np.zeros((2 * n, 2))
         for k, (resp, shift) in enumerate(((irf_vv, shift_vv), (irf_vh, shift_vh))):
             resp = np.asarray(resp, dtype=float)
-            f = np.fft.rfft(resp) * np.exp(-2j * np.pi * np.arange(n // 2 + 1) / n * float(shift) / float(dt))
+            f = np.fft.rfft(resp) * np.exp(
+                -2j * np.pi * np.arange(n // 2 + 1) / n * float(shift) / float(dt)
+            )
             shifted = np.clip(np.fft.irfft(f, n), 0.0, None)
             extra[k * n : (k + 1) * n, k] = shifted / max(shifted.sum(), 1e-300)
         design = np.concatenate([design, extra], axis=1)
     return design
 
 
-def _fit_shifts(vv, vh, irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, shift_vv, shift_vh,
-                background_vv, background_vh, fitrange_vv, fitrange_vh, scatter, bounds):
+def _fit_shifts(
+    vv,
+    vh,
+    irf_vv,
+    irf_vh,
+    dt,
+    period,
+    tau,
+    rho,
+    r0,
+    g,
+    l1,
+    l2,
+    shift_vv,
+    shift_vh,
+    background_vv,
+    background_vh,
+    fitrange_vv,
+    fitrange_vh,
+    scatter,
+    bounds,
+):
     from chisurf.core.math.numerics import minimize_scalar, nnls
 
     vv, vh = np.asarray(vv, float).ravel(), np.asarray(vh, float).ravel()
@@ -575,13 +609,19 @@ def _fit_shifts(vv, vh, irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, shi
     target = (y - additive)[active] / sigma
 
     def chisq(sv, sh):
-        A = _polarized_design(irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, sv, sh, scatter, n)[active]
+        A = _polarized_design(
+            irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, sv, sh, scatter, n
+        )[active]
         return nnls(A / sigma[:, None], target, maxiter=50 * A.shape[1])[1] ** 2
 
     sv, sh = float(shift_vv), float(shift_vh)
     for _ in range(2):
-        sv = minimize_scalar(lambda x: chisq(x, sh), bounds=bounds, method="bounded", options={"xatol": 2e-3}).x
-        sh = minimize_scalar(lambda x: chisq(sv, x), bounds=bounds, method="bounded", options={"xatol": 2e-3}).x
+        sv = minimize_scalar(
+            lambda x: chisq(x, sh), bounds=bounds, method="bounded", options={"xatol": 2e-3}
+        ).x
+        sh = minimize_scalar(
+            lambda x: chisq(sv, x), bounds=bounds, method="bounded", options={"xatol": 2e-3}
+        ).x
     return float(sv), float(sh)
 
 
@@ -629,9 +669,28 @@ def solve_anisotropy_mem(
     import IMP.bff as bff
 
     if optimize_shifts:
-        shift_vv, shift_vh = _fit_shifts(vv, vh, irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2,
-                                         shift_vv, shift_vh, background_vv, background_vh, fitrange_vv,
-                                         fitrange_vh, scatter, shift_bounds)
+        shift_vv, shift_vh = _fit_shifts(
+            vv,
+            vh,
+            irf_vv,
+            irf_vh,
+            dt,
+            period,
+            tau,
+            rho,
+            r0,
+            g,
+            l1,
+            l2,
+            shift_vv,
+            shift_vh,
+            background_vv,
+            background_vh,
+            fitrange_vv,
+            fitrange_vh,
+            scatter,
+            shift_bounds,
+        )
     vv, vh = (np.asarray(x, dtype=float).ravel() for x in (vv, vh))
     n = vv.size
     if vh.size != n:
@@ -639,8 +698,9 @@ def solve_anisotropy_mem(
     tau = np.asarray(tau, dtype=float).ravel()
     rho = np.asarray(rho, dtype=float).ravel()
     columns = tau.size * rho.size
-    design = _polarized_design(irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, shift_vv, shift_vh,
-                               scatter, n)
+    design = _polarized_design(
+        irf_vv, irf_vh, dt, period, tau, rho, r0, g, l1, l2, shift_vv, shift_vh, scatter, n
+    )
     grid_columns = columns
     columns = design.shape[1]
     y = np.concatenate([vv, vh])
@@ -664,8 +724,16 @@ def solve_anisotropy_mem(
             raise ValueError("prior must have one weight per grid point")
         prior_vec = np.where(prior_vec > 0.0, prior_vec, MIN_PROB)
         prior_vec = prior_vec / prior_vec.sum()
-    solution = bff.maxent_solve(list(H.ravel()), list(g0), list(prior_vec), constant, float(nu),
-                                int(max_iter), float(tol), MIN_PROB)
+    solution = bff.maxent_solve(
+        list(H.ravel()),
+        list(g0),
+        list(prior_vec),
+        constant,
+        float(nu),
+        int(max_iter),
+        float(tol),
+        MIN_PROB,
+    )
     p_all = np.asarray(solution.amplitudes, dtype=float)
     model = additive + design @ (p_all * scale)
     p = p_all[:grid_columns]
@@ -679,11 +747,13 @@ def solve_anisotropy_mem(
     grid2d = fraction.reshape(tau.size, rho.size)
     # anisotropy of the recovered ensemble: r(t) = r0 sum_ij p_ij exp(-t/tau_i) exp(-t/rho_j) / sum p_ij exp(-t/tau_i)
     times = np.arange(n) * float(dt)
-    life = np.exp(-times[:, None] / tau[None, :]) @ grid2d                       # n x n_rho
+    life = np.exp(-times[:, None] / tau[None, :]) @ grid2d  # n x n_rho
     rot = np.where(rho > 0, np.exp(-times[:, None] / np.where(rho > 0, rho, 1.0)), 0.0)
     rot = np.where(np.isinf(rho)[None, :], 1.0, rot)
     total = life.sum(1)
-    r_t = np.where(total > 0, float(r0) * (life * rot).sum(1) / np.where(total > 0, total, 1.0), 0.0)
+    r_t = np.where(
+        total > 0, float(r0) * (life * rot).sum(1) / np.where(total > 0, total, 1.0), 0.0
+    )
     return {
         "p": fraction,
         "p_tau_rho": grid2d,

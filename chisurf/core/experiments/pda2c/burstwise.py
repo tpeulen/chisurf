@@ -114,19 +114,33 @@ def accurate_calibration(run: str) -> dict:
         records = [(a.uid, m.provenance(a.uid)) for a in m.artifacts()]
         # The run's burst table, then what was derived from it: the accurate values
         # name the table as their parent, the calibration names the accurate values.
-        tables = {uid for uid, p in records
-                  if p.get("kind") == "burst_table" and str(p.get("name", "")).startswith(prefix)}
-        accurate = [uid for uid, p in records
-                    if p.get("name") == "accurate fret" and tables & set(p.get("parents") or [])]
+        tables = {
+            uid
+            for uid, p in records
+            if p.get("kind") == "burst_table" and str(p.get("name", "")).startswith(prefix)
+        }
+        accurate = [
+            uid
+            for uid, p in records
+            if p.get("name") == "accurate fret" and tables & set(p.get("parents") or [])
+        ]
         if not accurate:
             return {}
         values_uid = accurate[-1]  # newest
-        calibration = [uid for uid, p in records
-                       if p.get("name") == "accurate fret calibration"
-                       and values_uid in set(p.get("parents") or [])]
-        for uid, keys, scalar in ((values_uid, ("E", "S", "Population"), False),
-                                  *(((calibration[-1], ("alpha", "beta", "gamma", "delta", "r0"), True),)
-                                    if calibration else ())):
+        calibration = [
+            uid
+            for uid, p in records
+            if p.get("name") == "accurate fret calibration"
+            and values_uid in set(p.get("parents") or [])
+        ]
+        for uid, keys, scalar in (
+            (values_uid, ("E", "S", "Population"), False),
+            *(
+                ((calibration[-1], ("alpha", "beta", "gamma", "delta", "r0"), True),)
+                if calibration
+                else ()
+            ),
+        ):
             store = m.get_store(uid)
             columns = {store.column(i).name(): store.column(i) for i in range(store.n_columns())}
             for key in keys:
@@ -245,7 +259,9 @@ def window_counts(
         starts = fold.cycle_starts(macro, micro)
     else:
         macro = np.asarray(tttr.macro_times, dtype=np.int64)
-    resolution = float(tttr.header.macro_time_resolution) * (fold.tick_scale if fold is not None else 1.0)
+    resolution = float(tttr.header.macro_time_resolution) * (
+        fold.tick_scale if fold is not None else 1.0
+    )
     ticks = float(window_length) / resolution
     if abs(ticks - round(ticks)) < 1e-9 * ticks:
         # 1 ms / 12.5 ns is 80000.00000000001 in floating point; a photon on the boundary
@@ -345,8 +361,9 @@ def pda_curve(
         fold_provenance,
     )
 
-    fold = alternation_fold_for(tttr, [green.micro_time_range, red.micro_time_range],
-                                enabled=fold_alternation)
+    fold = alternation_fold_for(
+        tttr, [green.micro_time_range, red.micro_time_range], enabled=fold_alternation
+    )
     g, r, burst = window_counts(tttr, population, green, red, window_length, fold=fold)
     total = g + r
     keep = (total >= int(min_photons)) & (total <= int(max_photons))
@@ -410,8 +427,11 @@ def pda_curve(
             "windows": int(g.size),
             "window_length_s": float(window_length),
             "alternation_fold": fold_provenance(fold, fold_alternation),
-            "selection": {k: (list(v) if isinstance(v, tuple) else v) for k, v in selection.items()
-                          if not isinstance(v, np.ndarray)},
+            "selection": {
+                k: (list(v) if isinstance(v, tuple) else v)
+                for k, v in selection.items()
+                if not isinstance(v, np.ndarray)
+            },
         },
     }
     data = chisurf.core.data.DataCurve(
@@ -696,11 +716,18 @@ def fit_dynamic(
         for curve in curves:
             fit = fit_mod.Fit(model_class=Pda2cDynamicTwoStateModel, data=curve)
             model = fit.model
-            window = float(curve.pda.get("observation_time") or curve.pda["minimum_time_window_length"])
+            window = float(
+                curve.pda.get("observation_time") or curve.pda["minimum_time_window_length"]
+            )
             apply_accurate_corrections(
-                model, alpha=corrections["alpha"], beta=corrections["beta"], gamma=corrections["gamma"],
-                delta=corrections["delta"], background_green_khz=background_green_khz,
-                background_red_khz=background_red_khz, window_length=window,
+                model,
+                alpha=corrections["alpha"],
+                beta=corrections["beta"],
+                gamma=corrections["gamma"],
+                delta=corrections["delta"],
+                background_green_khz=background_green_khz,
+                background_red_khz=background_red_khz,
+                window_length=window,
             )
             fret = model.fret_parameters
             fret.forster_radius = float(forster_radius)
@@ -709,9 +736,14 @@ def fit_dynamic(
             fret._xDonly.fixed = not donor_only
             model.fit_settings.n_min = int(curve.pda["minimum_number_of_photons"])
             st = model.states
-            for p, v, lb, ub in ((st._R1, starts[0], 20.0, 100.0), (st._R2, starts[1], 20.0, 100.0),
-                                 (st._s1, sigma, 1.0, 15.0), (st._s2, sigma, 1.0, 15.0),
-                                 (st._x1, 0.5, 0.0, 1.0), (st._kex, k_start, 0.0, 1e5)):
+            for p, v, lb, ub in (
+                (st._R1, starts[0], 20.0, 100.0),
+                (st._R2, starts[1], 20.0, 100.0),
+                (st._s1, sigma, 1.0, 15.0),
+                (st._s2, sigma, 1.0, 15.0),
+                (st._x1, 0.5, 0.0, 1.0),
+                (st._kex, k_start, 0.0, 1e5),
+            ):
                 p.value, p.lb, p.ub, p.bounds_on, p.fixed = float(v), lb, ub, True, False
             fits.append(fit)
         lead = fits[0].model.states
@@ -727,7 +759,17 @@ def fit_dynamic(
         host.run()
         chi2r = float(host.chi2r)
         if best is None or chi2r < best.chi2r:
-            states = [{"R": float(lead.R1), "sigma": float(lead.s1)}, {"R": float(lead.R2), "sigma": float(lead.s2)}]
-            best = DynamicFit(host, fits, [1e3 * float(f.data.pda["observation_time"]) for f in fits],
-                              states, float(lead.x1), float(lead.k_ex), chi2r)
+            states = [
+                {"R": float(lead.R1), "sigma": float(lead.s1)},
+                {"R": float(lead.R2), "sigma": float(lead.s2)},
+            ]
+            best = DynamicFit(
+                host,
+                fits,
+                [1e3 * float(f.data.pda["observation_time"]) for f in fits],
+                states,
+                float(lead.x1),
+                float(lead.k_ex),
+                chi2r,
+            )
     return best

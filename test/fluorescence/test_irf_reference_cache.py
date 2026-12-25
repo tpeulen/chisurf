@@ -17,8 +17,10 @@ def _counts(seed: int = 7):
     rng = np.random.default_rng(seed)
     vv, vh = _decay_of(4.0, rho=0.2)
     total = vv.sum() + vh.sum()
-    return (rng.poisson(vv / total * 4e5 + 100.0).astype(float),
-            rng.poisson(vh / total * 4e5 + 100.0).astype(float))
+    return (
+        rng.poisson(vv / total * 4e5 + 100.0).astype(float),
+        rng.poisson(vh / total * 4e5 + 100.0).astype(float),
+    )
 
 
 def _counting(monkeypatch):
@@ -45,8 +47,12 @@ def test_the_same_reference_is_extracted_once_and_gives_the_same_irf(monkeypatch
     fresh = inner(vv, vh, DT, **kwargs)
     for got in (first, again):
         np.testing.assert_array_equal(got.irf, fresh.irf)
-        assert (got.text, got.source, got.counts, got.info) == (fresh.text, fresh.source,
-                                                                 fresh.counts, fresh.info)
+        assert (got.text, got.source, got.counts, got.info) == (
+            fresh.text,
+            fresh.source,
+            fresh.counts,
+            fresh.info,
+        )
     # each caller owns its copy: editing one leaves the kept IRF as it was
     first.irf[:] = 0.0
     first.info["rho_ns"] = -1.0
@@ -83,8 +89,12 @@ def test_concurrent_hand_overs_extract_once(monkeypatch):
     monkeypatch.setattr(ex, "_reference_cache", type(ex._reference_cache)())
     vv, vh = _counts()
     got = []
-    threads = [threading.Thread(target=lambda: got.append(
-        ex.irf_from_reference(vv, vh, DT, tau_ns=4.0, rho_ns=0.2))) for _ in range(3)]
+    threads = [
+        threading.Thread(
+            target=lambda: got.append(ex.irf_from_reference(vv, vh, DT, tau_ns=4.0, rho_ns=0.2))
+        )
+        for _ in range(3)
+    ]
     for t in threads:
         t.start()
     for t in threads:

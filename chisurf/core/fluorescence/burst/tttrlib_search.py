@@ -149,7 +149,9 @@ def _coincident_detectors(tttr, parameters: dict, detectors) -> np.ndarray:
     for detector in groups:
         mask = _detector_mask(tttr, {"detector": detector})
         if np.any(already & mask):
-            raise ValueError("Coincidence detectors overlap: their channel and micro-time gates must be distinct.")
+            raise ValueError(
+                "Coincidence detectors overlap: their channel and micro-time gates must be distinct."
+            )
         already |= mask
         index = np.flatnonzero(mask)
         if index.size < 2:
@@ -244,19 +246,22 @@ def _search_detectors(tttr, algorithm: str, parameters: dict, detectors) -> np.n
     if algorithm == "cusum_sprt" and float(parameters.get("background_cps") or 0.0) <= 0.0:
         total = sum(detector_backgrounds_cps(tttr, detectors).values())
         if total <= 0:
-            total = estimate_background_cps(tttr, sorted({c for d in detectors.values() for c in (d or {}).get("chs", [])}))
+            total = estimate_background_cps(
+                tttr, sorted({c for d in detectors.values() for c in (d or {}).get("chs", [])})
+            )
         if total > 0:
             parameters["background_cps"] = total
     found = np.asarray(tttr[index].burst_search_by_name(algorithm, **parameters), dtype=np.int64)
     return index[found] if found.size else np.zeros((0, 2), dtype=np.int64)
 
 
-
 #: The inter-photon times above this quantile are the background's: bursts add short gaps only.
 BACKGROUND_GAP_QUANTILE = 0.9
 
 
-def estimate_background_cps(tttr: typing.Any, channels: typing.Sequence[int] | None = None) -> float:
+def estimate_background_cps(
+    tttr: typing.Any, channels: typing.Sequence[int] | None = None
+) -> float:
     """Background count rate (counts/s) of *tttr* (of its *channels*, if given).
 
     Background photons arrive at random, so the gaps between them are exponential with the

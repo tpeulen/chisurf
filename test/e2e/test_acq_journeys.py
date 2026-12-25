@@ -63,9 +63,19 @@ LEGS: dict[str, Leg] = {
         "simulated scan -> every imaging tool",
         "Image (scan)",
         (
-            "img_pixel_intensity", "img_pixel_micro_time", "img_pixel_phasor", "img_pixel_nb",
-            "img_pixel_mle", "img_coloc", "img_drift", "img_flow", "img_tracking", "spot_finder",
-            "region_mle", "psf_determination", "img_calibration",
+            "img_pixel_intensity",
+            "img_pixel_micro_time",
+            "img_pixel_phasor",
+            "img_pixel_nb",
+            "img_pixel_mle",
+            "img_coloc",
+            "img_drift",
+            "img_flow",
+            "img_tracking",
+            "spot_finder",
+            "region_mle",
+            "psf_determination",
+            "img_calibration",
         ),
     ),  # fmt: skip
     "smfret_pie": Leg(
@@ -73,7 +83,9 @@ LEGS: dict[str, Leg] = {
         "Point (smFRET)",
         ("burst_bva", "burst_mle_analysis", "burst_h2mm", "burst_2cde", "ndxplorer"),
     ),
-    "smfret_two_color": Leg("two-colour recording -> burst search -> PR histogram", "Point (smFRET)"),
+    "smfret_two_color": Leg(
+        "two-colour recording -> burst search -> PR histogram", "Point (smFRET)"
+    ),
     "lifetime": Leg(
         "recording -> microtime histogram -> decay tools",
         "Point (smFRET)",
@@ -81,8 +93,10 @@ LEGS: dict[str, Leg] = {
     ),
     "fret_check": Leg("PIE recording -> FRET check", "Point (smFRET)", ("fret_check",)),
     "project_roundtrip": Leg("a recording and its runs survive save + reopen", "Point (smFRET)"),
-    "fcs": Leg("FCS recording -> correlator -> correlation in Datasets -> FCS fit (truth D, N)",
-               "FCS (point)"),
+    "fcs": Leg(
+        "FCS recording -> correlator -> correlation in Datasets -> FCS fit (truth D, N)",
+        "FCS (point)",
+    ),
     "fcs_pch": Leg("FCS recording -> PCH", "FCS (point)", ("pch",)),
 }
 
@@ -168,6 +182,7 @@ class AcqWalk:
 
     def press(self, caption: str, *, region=None, last: bool = True) -> None:
         """Click the drawn caption containing *caption* (what the user sees), inside *region*."""
+
         def label(text: str) -> bool:  # the whole label, allowing a leading icon ("▶ Start")
             text = text.strip()
             return text == caption or (text.endswith(caption) and len(text) - len(caption) <= 4)
@@ -241,8 +256,9 @@ class AcqWalk:
         current = dict(model.mode_options()).get(model.mode, "")
         if current != mode:
             self.choose(current, mode)
-            self.walk.wait_for(lambda: dict(model.mode_options()).get(model.mode) == mode, 10,
-                               f"Mode {mode!r}")
+            self.walk.wait_for(
+                lambda: dict(model.mode_options()).get(model.mode) == mode, 10, f"Mode {mode!r}"
+            )
         self.press("Load example")
         if setup is not None:
             setup(model)  # documented per-leg model settings (e.g. the simulator scheme)
@@ -395,9 +411,7 @@ def _search(w: AcqWalk, row: dict) -> dict:
     sel = w.feed("burst_selection", [row])
     w.run_tool("burst_selection", sel)
     run = w.walk.wait_for(
-        lambda: next(
-            (r for r in _burst_runs(w, row) if str(r.get("uid")) not in before), None
-        ),
+        lambda: next((r for r in _burst_runs(w, row) if str(r.get("uid")) not in before), None),
         300,
         "the burst run as a child of the recording",
     )
@@ -575,8 +589,10 @@ def leg_fcs(w: AcqWalk) -> dict:
         120,
         "the correlation in Datasets (a child of the recording): rows "
         + str([(r.get("name"), r.get("parent")) for r in w.walk.rows()])
-        + " sources " + str(getattr(corr.ensure_child("files"), "source_datasets", None))
-        + " source_of " + str(corr._correlation_source()),
+        + " sources "
+        + str(getattr(corr.ensure_child("files"), "source_datasets", None))
+        + " source_of "
+        + str(corr._correlation_source()),
     )
     w.step("correlated", curve={k: curve.get(k) for k in ("name", "kind", "experiment")})
     data = w.shell.data
@@ -588,8 +604,11 @@ def leg_fcs(w: AcqWalk) -> dict:
     assert FCS_MODEL in data.datasets.model_names(), data.datasets.model_names()
     data.datasets.model = FCS_MODEL
     w.walk.driver.click("datasets.add_fit")
-    w.walk.wait_for(lambda: data.windows and data.analysis.info, 120,
-                    "the fit window: " + str(getattr(w.shell, "status", "")))
+    w.walk.wait_for(
+        lambda: data.windows and data.analysis.info,
+        120,
+        "the fit window: " + str(getattr(w.shell, "status", "")),
+    )
     # The focus calibration is known, as it is at the instrument (a dye of known D calibrates
     # it): w_r and w_z are set to the simulated focus and fixed in the parameter table (set
     # through its model -- numeric cells -- as a user types them). Left free, w_z collapses onto
@@ -643,8 +662,13 @@ def leg_fcs(w: AcqWalk) -> dict:
     # 35 % covers it plus the statistics of a short run.
     assert abs(n_fit / truth["n"] - 1.0) < 0.35, (n_fit, truth)
     assert abs(td_fit_s / truth["tau_d_s"] - 1.0) < 0.35, (td_fit_s, truth)
-    return {"n_fit": n_fit, "tau_d_fit_s": td_fit_s, "d_fit": d_fit, "w_r_um": w_r_um,
-            "truth": truth}
+    return {
+        "n_fit": n_fit,
+        "tau_d_fit_s": td_fit_s,
+        "d_fit": d_fit,
+        "w_r_um": w_r_um,
+        "truth": truth,
+    }
 
 
 def leg_fcs_pch(w: AcqWalk) -> dict:

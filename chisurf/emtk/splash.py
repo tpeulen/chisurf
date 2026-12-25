@@ -189,8 +189,9 @@ class SplashApp:
     #: The window opens at the art's natural size.
     window_size = ART_SIZE
 
-    def __init__(self, state: SplashState, on_frame: Callable[[], None] | None = None,
-                 brand: Any = None) -> None:
+    def __init__(
+        self, state: SplashState, on_frame: Callable[[], None] | None = None, brand: Any = None
+    ) -> None:
         self.state = state
         #: Whose logo and name the art shows (:mod:`chisurf.emtk.brand`); ChiSurf's by default.
         self.brand = brand
@@ -420,8 +421,11 @@ class SplashRun:
 
 
 def run_with_splash(
-    make_app: Callable[..., Any], title: str = "ChiSurf", size: tuple[int, int] | None = None,
-    on_ready: Callable[[Any], Any] | None = None, brand: Any = None,
+    make_app: Callable[..., Any],
+    title: str = "ChiSurf",
+    size: tuple[int, int] | None = None,
+    on_ready: Callable[[Any], Any] | None = None,
+    brand: Any = None,
 ) -> int:
     """Show the splash window, build the shell behind it, open the main window when ready.
 

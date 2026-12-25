@@ -523,16 +523,20 @@ def create_user_skill(name: str, description: str = "", template: str = "") -> p
     skill_file = dest_dir / SKILL_FILENAME
     if not skill_file.exists():
         desc = description.strip() or f"Description for {safe_name}. Use when ..."
-        content = template.strip() if template else (
-            f"---\n"
-            f"name: {safe_name}\n"
-            f"description: {desc}\n"
-            f"triggers: [{safe_name}]\n"
-            f"experiments: []\n"
-            f"tools: []\n"
-            f"---\n\n"
-            f"# {safe_name.replace('-', ' ').title()}\n\n"
-            f"Describe the procedure step-by-step for the agent here.\n"
+        content = (
+            template.strip()
+            if template
+            else (
+                f"---\n"
+                f"name: {safe_name}\n"
+                f"description: {desc}\n"
+                f"triggers: [{safe_name}]\n"
+                f"experiments: []\n"
+                f"tools: []\n"
+                f"---\n\n"
+                f"# {safe_name.replace('-', ' ').title()}\n\n"
+                f"Describe the procedure step-by-step for the agent here.\n"
+            )
         )
         skill_file.write_text(content, encoding="utf-8")
     return skill_file
@@ -572,4 +576,3 @@ def copy_skill_to_user(skill: Skill) -> pathlib.Path:
         )
     skill_file.write_text(content, encoding="utf-8")
     return skill_file
-

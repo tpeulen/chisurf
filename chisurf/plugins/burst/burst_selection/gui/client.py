@@ -196,7 +196,11 @@ class BurstSelectionClient:
         stored = svc_result.get("result", {}) or {}
         return {
             **result,
-            **{key: stored[key] for key in ("output_paths", "output_paths_by_file", "warnings") if key in stored},
+            **{
+                key: stored[key]
+                for key in ("output_paths", "output_paths_by_file", "warnings")
+                if key in stored
+            },
         }
 
     def save_bur(self, dataframe, path: Path) -> None:
