@@ -492,6 +492,7 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
                     "type": "info",
                     "key": "workspace_input_hint",
                     "source": "workspace_input_hint",
+                    "wrap": True,
                     "description": "What is chosen, or how to add data.",
                 },
                 {
@@ -516,6 +517,7 @@ def input_section(spec: WorkspaceInput, *, title: str = "Input") -> dict:
                 "type": "info",
                 "key": "workspace_input_hint",
                 "source": "workspace_input_hint",
+                "wrap": True,
                 "description": "What is chosen, or how to add data.",
             },
         ],
