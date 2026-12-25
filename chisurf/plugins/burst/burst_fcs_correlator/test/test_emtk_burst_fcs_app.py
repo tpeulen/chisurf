@@ -362,7 +362,7 @@ def test_every_tab_draws_and_the_layout_is_clean(drv, data, size, tab):
     painter = draw_clip(drv.app, size)
     plots = [
         tuple(drv.app.item_rects[k])
-        for k in ("correlation_plot", "distribution_plot")
+        for k in ("correlation_plot", "distribution_plot", "diffusion_histogram")
         if k in drv.app.item_rects
     ]
     problems = layout_problems(painter, size, ignore=plots) + clipped_texts(painter, ignore=plots)

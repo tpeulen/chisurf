@@ -90,7 +90,8 @@ class BurstFcsApp(TourTarget, ImApp):
                     "v",
                     0.5,
                     Region("correlation"),
-                    Split("h", 0.6, Region("curves"), Region("distribution")),
+                    Split("h", 0.6, Region("curves"),
+                          Split("v", 0.5, Region("diffusion_times"), Region("distribution"))),
                 ),
             ),
             name="burst_fcs",
@@ -111,6 +112,10 @@ class BurstFcsApp(TourTarget, ImApp):
             self.draw_correlation,
             dock="correlation",
             closable=False,
+        )
+        self.docks.add_window(
+            "diffusion_times", "Diffusion times", self.draw_diffusion_times,
+            dock="diffusion_times", closable=False,
         )
         self.docks.add_window(
             "distribution",
@@ -255,6 +260,38 @@ class BurstFcsApp(TourTarget, ImApp):
     def draw_curves(self, box):
         self.form("curves")
         self.remember("curves_window", tuple(box))
+
+    def visible_diffusion_times(self):
+        """Finite fitted times from every row passing the curve table's filter."""
+        state = self.forms.get("curves")
+        binding = state.tables.get("curve_rows") if state is not None else None
+        if binding is None:
+            rows = self.panel.curve_rows()
+        else:
+            rows = [binding.record(index) for index in binding.control.order()]
+        values = np.asarray([row.get("td", np.nan) for row in rows if isinstance(row, dict)], dtype=float)
+        return values[np.isfinite(values) & (values > 0)]
+
+    def draw_diffusion_times(self, box):
+        values = self.visible_diffusion_times()
+        self.item_rects["diffusion_histogram"] = self._plot_box()
+        if implot.begin_plot("##diffusion_histogram", im.get_content_region_avail(), implot.FLAGS_NO_LEGEND):
+            implot.setup_axes("Diffusion time tau_D (ms)", "Curves")
+            implot.setup_axis_scale(implot.AXIS_X1, implot.SCALE_LOG10)
+            if values.size:
+                lo, hi = float(values.min()), float(values.max())
+                if lo == hi:
+                    lo, hi = lo / 1.2, hi * 1.2
+                edges = np.geomspace(lo, hi, min(40, max(5, int(np.sqrt(values.size)))) + 1)
+                counts, edges = np.histogram(values, bins=edges)
+                x, y = np.repeat(edges, 2)[1:-1], np.repeat(counts, 2)
+                self._frame("diffusion_histogram", x, y)
+                implot.plot_line("##times", x, y)
+            else:
+                implot.setup_axes_limits(1e-6, 30.0, 0.0, 1.0, implot.COND_ALWAYS)
+                implot.plot_text("No fitted diffusion times", 1e-3, .5)
+            implot.end_plot()
+            im.set_item_tooltip(tr("Histogram of fitted diffusion times in the filtered curve list."))
 
     # -- the plots ---------------------------------------------------------------------------------------------- #
     def _frame(self, key, x, y):

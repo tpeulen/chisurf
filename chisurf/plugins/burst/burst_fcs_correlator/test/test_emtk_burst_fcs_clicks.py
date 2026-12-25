@@ -550,6 +550,10 @@ def test_the_curve_filter_narrows_the_list(drv):
     drv.click_at(x + w / 2, y + h / 2)
     drv.type_text("cross")
     assert 0 < len(drv.control("curve_rows").order()) == demo.N_BURSTS
+    binding = drv.app.forms["curves"].tables["curve_rows"]
+    expected = [float(binding.record(i)["td"]) for i in binding.control.order()]
+    expected = [value for value in expected if np.isfinite(value) and value > 0]
+    np.testing.assert_allclose(drv.app.visible_diffusion_times(), expected)
 
 
 def test_export_curves_writes_the_curves_as_json(drv, tmp_path):
@@ -626,9 +630,12 @@ def test_the_detector_setup_tab_embeds_the_shared_editor_and_adds_detectors(drv)
     assert "Use setup for pairs" in painter.strings and any(
         s.endswith("TTTR Reading routine") for s in painter.strings
     )
-    drv.click_text("Add")
+    name = drv.app.setup.unused_detector_names()[0]
+    drv.click_text("Add detector ...")
+    drv.draw(2)
+    drv.click_text(name)
     drv.draw(3)
-    assert len(drv.app.setup.model.get_settings().get("detectors", {})) >= 1
+    assert name in drv.app.setup.model.get_settings().get("detectors", {})
 
 
 def test_use_setup_for_pairs_replaces_the_pairs_by_the_setup_detectors(drv):
