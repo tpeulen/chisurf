@@ -185,7 +185,7 @@ def test_picked_streams_and_their_setup_row_are_used(ui, tmp_path):
     receive_photons(ui.app, {"files": [str(SPC)], "datasets": ["u-spc"], "setup": str(setup)})
     ui.settle()
     assert ui.app.model.files == [str(SPC.resolve())] or ui.app.model.files == [str(SPC)]
-    assert list(ui.app.model.setup["detectors"]) == ["B|B"]  # the name "blue" stands for
+    assert list(ui.app.model.setup["detectors"]) == ["B|B"]
     assert ui.shown("1 photon stream(s) queued. Press Compute.")
 
 
