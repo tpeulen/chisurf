@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 
+- 2026-12-25: **Large recordings no longer stall the window.** Detection, setup proposal, FRET check and IRF files run on workers; photon columns are views; the shared reading of a multi-file dataset is no longer appended to (its photons grew with every call); caches go after 5 idle minutes; the imaging worker process is gone. Rules, numbers and what is left: okf/plugins/tttr.md, "Large recordings".
 - 2026-12-25: TAC LUT on hGBP1 — Q525C shares the Q344C.Q525C time axis (same codes, H2O peak, Rh101 tail); its own Rh110 is ~2 % long and must not be used as the 4.0 ns reference; Rh110-thin is not Rh110; remaining full-fit day dependence sits in the rise (H2O IRF). Resume point in okf/usecases/tttr-lut-calibration.md.
 
 ## 2026-12-18

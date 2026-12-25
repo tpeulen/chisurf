@@ -265,6 +265,7 @@ def _measurement(report, key, path, scenario, redetect):
     exp = detect_experiment(raw)
     data = with_phase(raw, exp.alex_period) if exp.alex_period else raw
     entry = {"raw": raw, "data": data, "exp": exp, "micro": micro_histograms(data, exp)}
+    report(0.18, "detecting the experiment")  # a cancelled job ends here and leaves nothing behind
     _CACHE[key] = entry
     return entry
 

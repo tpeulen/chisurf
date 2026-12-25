@@ -51,19 +51,20 @@ def _json_safe(value):
     return value
 
 
-def file_entry(path: str | Path) -> dict[str, Any]:
+def file_entry(path: str | Path, read: bool = True) -> dict[str, Any]:
     """``{"path", "name", "size", "sha256"}`` of a file (no hash when it cannot be read).
 
     The digest is the project's (:func:`chisurf.core.project.links.file_digest`, remembered per
     path, size and modification time): the measurement's container hashed the same file when the
-    data arrived, so the report does not read 300 MB again (0.6 s on the UI thread)."""
-    from chisurf.core.project.links import file_digest
+    data arrived, so the report does not read 300 MB again (0.6 s on the UI thread). Without
+    *read*, a digest nobody made yet is left out instead of reading the file."""
+    from chisurf.core.project.links import digest_known, file_digest
 
     p = Path(path)
     try:
         stat = p.stat()
         return {"path": str(p), "name": p.name, "size": int(stat.st_size),
-                "sha256": file_digest(p)[1]}
+                "sha256": file_digest(p)[1] if read or digest_known(p) else None}
     except OSError:
         return {"path": str(p), "name": p.name, "size": None, "sha256": None}
 
@@ -76,6 +77,7 @@ def build_report(
     estimated: Mapping[str, str] | None = None,
     applied_g: Mapping[str, Any] | None = None,
     irf_shift: Mapping[str, Mapping] | None = None,
+    read_files: bool = True,
 ) -> dict[str, Any]:
     """The complete calibration record of a session.
 
@@ -101,6 +103,8 @@ def build_report(
         the IRF and the burst model at those shifts: ``fit_chi2r`` (with the setup's G),
         ``fit_g_fitted`` / ``fit_chi2r_g_free`` (G free), ``fit_window`` and the weighted
         residuals ``fit_residuals`` (null outside the window, VV then VH).
+    read_files : bool
+        Read a file whose checksum is not known yet; else its ``sha256`` is null for now.
     """
     from chisurf.core.fluorescence.dyes import get_dye
 
@@ -111,7 +115,7 @@ def build_report(
         "schema": SCHEMA,
         "setup_name": str((setup or {}).get("setup_name") or ""),
         "files": [
-            {**file_entry(path), "role": row}
+            {**file_entry(path, read_files), "role": row}
             for path, row in sorted(rows.items(), key=lambda kv: kv[1])
         ],
         "buffer": dict(calibration.get("buffer") or {}),

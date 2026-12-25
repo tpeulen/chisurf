@@ -33,7 +33,7 @@ class ExcitationWindowsApp(ImApp):
 
     def __init__(self, setup: dict | None = None, workspace: bool = True) -> None:
         self.review = WindowsReview(setup, on_accept=self._accepted, workspace=workspace,
-                                    example=load_demo)
+                                    example=load_demo, background=True)
         self.setup_address = ""
         self.setup_text = tr("No setup: the windows are only detected (pick a setup to check it).")
         self.saved_text = ""

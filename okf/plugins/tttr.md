@@ -160,3 +160,54 @@ overflow records into the macro times. Docs: guide 108, `gui/help.md`.
 4. Measure: parity baseline: BH_SPC132 (no markers) still matches the recorded Qt tool
    word for word except the deliberate renames listed in the parity test's
    docstring (`Record`, `First record`, `records 0–200`, the Kind column/filter).
+
+## Large recordings: what stalls the window and what holds memory (2026-12-25)
+
+**The read is not the stall.** tttrlib (0.27) releases the GIL while it reads a file, fills an
+image or computes its maps (65 M photons: longest hold 5-20 ms). A window stands still for work
+done *on the UI thread*, or for Python / numpy that loops over all photons holding the GIL.
+
+Rules for a tool that takes photons:
+
+- Read through `staging.open_tttr` (`apply_lut=False` for stored micro times): one shared reading
+  per file. **Never change a shared handle**; `append` lengthened the first file of a dataset for
+  every other tool with every call. Several files: `staging.open_tttr_joined`, or `cache=False`.
+- Take columns with `photon_views.photon_column` (a read-only view). `tttr.macro_times` and the
+  others copy the column on every access.
+- The channels of a file: `tttr.get_used_routing_channels()`, never `set(int(c) for c in ...)`.
+- Work on a worker: `emtk.jobs`, `SnapshotJob`, or `BackgroundBuild` (start, `collect()` per frame).
+  Compute what a frame shows once per file or filter, not per frame.
+- An in-process service client passes arrays, not JSON lists (54 M Python integers for 18 M photons).
+- A file checksum reads the whole file: `links.digest_known` first, and a worker when it is not.
+- Stored per-frame counts: `imaging.compact_counts` (1-2 bytes a pixel, not 8).
+
+What is kept, and for how long: the readings (512 MB, the newest whatever its size) and the filled
+images (`pixel_maps`, 512 MB) go after `TTTR_CACHE_IDLE_S` = 5 minutes without a read. The imaging
+worker process is gone: it existed because reads used to hold the GIL.
+
+A trace of any length is cheap to draw: emtk reduces a dense left-to-right line to the first,
+lowest, highest and last point of each pixel column (2 M points: 1260 -> 34 ms a frame).
+
+Measured with an 18 M photon PTU, 12 s after handing it to the tool (longest stall on the UI thread):
+
+| Tool | before | after | peak memory |
+| --- | --- | --- | --- |
+| FRET check | 10.8 s | none over 0.1 s | 1359 -> 1299 MB |
+| ALEX suite | 6 s | 0.3 s | see below |
+| Excitation windows | 2.7 s, 6.5 s in all | 0.1 s | 315 -> 435 MB |
+| Burst analysis | 2.4 s | 0.3 s | 700 -> 496 MB |
+| 2D-FLC | 1.9 s | none | 1424 -> 327 MB |
+| Burst MLE, IRF file | 1.4 s | none | 722 -> 838 MB |
+| Photon table | 1.0 s, 10 s in all | none | 655 -> 394 MB |
+| Time windows | 0.9 s, 8.5 s in all | none | 521 -> 377 MB |
+
+### Where to pick this up
+
+- ALEX suite peaks at 1.2-1.7 GB in the background: `detect_alex_period` (`alex.py`).
+- FRET check at 1.3 GB: `_micro_histograms` (`detect.py`) and `_burst_sum` (`pipeline.py`) build
+  several 8-byte arrays per photon.
+- tttrlib's `CLSMImage` takes 16 bytes per pixel and frame, and three times that once a per-frame
+  mean time or phasor was asked for (it keeps a photon list per pixel): 0.4 -> 1.3 GB for 93 frames of
+  512 x 512 with 3 M photons. `pixel_maps._drop_clsm` lets it go; the repair belongs in tttrlib.
+- `TTTR.acquisition_time` in tttrlib copies all macro times twice for one difference.
+- What is left of the stalls (0.3 s, once) are first imports and the mmfdb client's start.

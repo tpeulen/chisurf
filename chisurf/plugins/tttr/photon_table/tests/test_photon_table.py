@@ -260,3 +260,25 @@ assert app.load_file('/missing/file.ptu') is True
 """
     result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+
+
+def test_a_page_across_blocks_is_the_one_of_all_records(monkeypatch):
+    """A page is found from per-block counts, not from an index of every record of the file."""
+    from chisurf.plugins.tttr.photon_table.core import model as module
+
+    monkeypatch.setattr(module, "BLOCK", 7)
+    rng = np.random.default_rng(2)
+    tttr = _FakeTTTR()
+    n = 200
+    tttr.routing_channels = np.where(np.arange(n) < 40, 0, rng.integers(0, 3, n)).astype(np.uint8)
+    tttr.micro_times = rng.integers(0, 4096, n).astype(np.uint16)
+    tttr.macro_times = np.arange(n, dtype=np.uint64)
+    m = module.PhotonTableModel()
+    m.load_tttr(tttr, "/data/blocks.ptu")
+    assert m.used_channels == [0, 1, 2]
+    for channel in (None, 0, 1, 2, 3):
+        indices = m.filtered_indices(channel)
+        assert m.filtered_count(channel) == len(indices)
+        for first in (0, 1, 6, 7, 30, len(indices)):
+            start = m.clamp_first(first, 20, channel)
+            assert [r["idx"] for r in m.page(first, 20, channel)] == list(indices[start : start + 20])

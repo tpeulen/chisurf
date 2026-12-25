@@ -271,13 +271,12 @@ class SmFretApp(ImApp):
     def close(self) -> None:
         """Release what the window holds: a running job, the hosted ndX, the measurement.
 
-        With the inline runner the decoded measurement lives in this process
+        Outside a page the decoded measurement lives in this process
         (:data:`..jobs._CACHE`); a page's worker keeps its own and ends with it.
         """
         self.session.cancel()
         self.ndx.close()
-        if self.session.runner == "sync":
-            jobs._CACHE.clear()
+        jobs._CACHE.clear()
         base = getattr(super(), "close", None)
         if base is not None:
             base()

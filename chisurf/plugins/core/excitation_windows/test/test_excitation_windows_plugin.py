@@ -86,6 +86,8 @@ def test_the_tool_draws_and_accept_saves_a_setup(demo, tmp_path, monkeypatch):
     )
     app = ExcitationWindowsApp(setup=wrong_setup(), workspace=False)
     app.review.set_measurement(str(demo))
+    assert app.review.busy  # a drawn review detects on a worker: the window stays usable
+    app.review.wait()
     for _ in range(3):
         painter = RecordingPainter()
         app.draw(painter, 0.0, 0.0, 860.0, 900.0)
