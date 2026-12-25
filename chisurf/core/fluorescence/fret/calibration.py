@@ -555,7 +555,9 @@ def refine_calibration(
     data_sigma : float, optional
         Uncertainty of the data ``gamma`` estimate; bootstrapped if omitted.
     n_bootstrap : int, optional
-        Bootstrap resamples used to estimate ``data_sigma``.
+        Bootstrap resamples used to estimate ``data_sigma``. With fewer than three, and no
+        ``data_sigma`` given, ``data_sigma`` is NaN: the prior is not combined and ``gamma``
+        is the data estimate.
     seed : int, optional
         Bootstrap RNG seed.
 
