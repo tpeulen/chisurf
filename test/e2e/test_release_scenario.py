@@ -247,10 +247,10 @@ class Scenario:
             model.session.current_detector = detector
             model.session.auto_extract()
         model.run_batch()
-        assert len(model.burst_results) == 2 * demo.N_BURSTS, model.status_text  # green and red
+        assert len(model.burst_results) == 2 * demo.N_BURSTS, model.status_text  # G|G and R|G
         assert model.export_results() >= 1, model.status_text
         tables = self._tables(operation="burst_lifetime_fitting")
-        assert {"mle green", "mle red"} <= {n.rpartition("/")[2] for n in tables}, tables
+        assert {"mle G|G", "mle R|G"} <= {n.rpartition("/")[2] for n in tables}, tables
         assert all(rows == demo.N_BURSTS for rows in tables.values()), tables
         return {"status": model.status_text, "tables": tables}
 
@@ -262,7 +262,7 @@ class Scenario:
         demo, pto = self.state["demo"], self.state["pto"]
         model = H2mmViewModel()
         model.set_setup({**demo.SETUP})
-        model.donor, model.acceptor = "green", "red"
+        model.donor, model.acceptor = "G|G", "R|G"
         model.data_folder = str(pto)
         model.select_run(model.run_rows()[-1])
         model.max_states = 2
@@ -416,22 +416,23 @@ class Scenario:
         }
 
     def autosave(self):
-        """The project is written beside the working folder by the timer, with no dialog."""
+        """The project is written by the timer, with no dialog."""
         self.need("fit")
         gui = self.state["gui"]
         gui.project.autosave_now()
-        found = self.wait_for(
-            lambda: sorted((self.scratch / "work").rglob("*.autosave.cs.pto")),
-            30,
-            "the autosave file",
-        )
+        # A session nobody saved yet lives in a temporary project: that file is the working copy
+        # and the autosave writes it in place, without a sibling ``*.autosave.cs.pto``.
+        assert gui.project.temporary, "the walk saved nothing, yet the project is not temporary"
+        project = gui.project
+        self.wait_for(lambda: project._temp_written, 30, "the autosave")
         self.pump(1.5)  # one more tick, so the file holds the state after sampling
+        found = [Path(project.document.path)]
         assert not gui.project.dialogs.modal, "autosave raised a modal dialog"
         from chisurf.core.project import storage
         from chisurf.core.project.lifecycle import snapshot_fingerprint
 
         loaded = storage.load_file(found[0])
-        assert snapshot_fingerprint(loaded) == gui.project.autosave._last_fingerprint
+        assert snapshot_fingerprint(loaded) == project._temp_written
         self.state["autosave"] = found[0]
         return {"file": str(found[0]), "bytes": found[0].stat().st_size}
 
