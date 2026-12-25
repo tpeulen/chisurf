@@ -102,10 +102,10 @@ COUNT_AGREEMENT_REQUIRED = 0.98
 class UnresolvedPhotonSource(RuntimeError):
     """A burst folder's photon stream could not be located, opened, or read.
 
-    Raised rather than returning an empty stream: ``tttrlib`` raises for a file that
-    does not exist, but a file of the wrong container type can come back with zero
-    photons, and the analysis that follows would report a measurement with no signal
-    instead of a failure.
+    Raised rather than returning an empty stream: ``tttrlib`` opens a file that does
+    not exist, or one of the wrong container type, as a stream with zero photons, and
+    the analysis that follows would report a measurement with no signal instead of a
+    failure.
     """
 
 

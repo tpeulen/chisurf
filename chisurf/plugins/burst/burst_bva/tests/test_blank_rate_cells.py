@@ -31,6 +31,7 @@ def _write(path, rate):
 def test_an_empty_rate_cell_is_missing_and_the_files_stack(tmp_path):
     bur = tmp_path / "analysis" / "bi4_bur"
     bur.mkdir(parents=True)
+    (tmp_path / "m.spc").touch()  # the raw file the tables name; only the table is read here
     _write(bur / "a.bur", "12.5")
     _write(bur / "b.bur", "")
     # second burst of b has a rate: an otherwise numeric column with one blank

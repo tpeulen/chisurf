@@ -519,6 +519,9 @@ def open_tttr(
     found, member = split_address(src)
     path = found if found is not None else Path(os.fspath(src))
     selector = member or ""
+    if not path.exists():
+        # tttrlib opens a missing file as a stream without photons
+        raise FileNotFoundError(f"no such photon file: {path}")
 
     # A `.pto` names its own members' formats. The routine a caller carries is
     # the detector setup's *vendor* type ("SPC-130"), which describes the file
