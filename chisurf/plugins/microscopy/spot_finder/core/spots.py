@@ -566,7 +566,9 @@ def load_intensity(
             clsm = clsm_from_scan(tttr, pixels, channels=channels)
         else:
             clsm = tttrlib.CLSMImage(tttr, channels=list(channels), fill=True)
-        data = np.asarray(clsm.intensity, dtype=float)
+        from chisurf.core.fluorescence.imaging.intensity import clsm_counts
+
+        data = clsm_counts(clsm)
 
     if not data.size:
         raise ValueError(
@@ -576,4 +578,4 @@ def load_intensity(
         data = data.sum(axis=0)
     if data.ndim == 3:
         data = data.sum(axis=0) if frame < 0 else data[int(frame)]
-    return data
+    return np.asarray(data, dtype=float)
