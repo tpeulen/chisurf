@@ -63288,5 +63288,37 @@ so a run started here can be finished anywhere.
             <source>intensity</source>
             <translation>intensidade</translation>
         </message>
+        <message>
+            <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Fitted rates carry a systematic offset of some tens of percent that more sampling does not remove; read them as an exchange timescale rather than a rate measurement, and see the concept page.</source>
+            <translation>Tratar as espécies como estados conformacionais que se interconvertem durante a rajada, em vez de como uma mistura estática. Sem taxas, as duas primeiras espécies trocam com K_ex = (k12 + k21)·T, a janela de observação em unidades do tempo de relaxação: zero é o limite estático, pelo que o modelo dinâmico contém o estático, e da terceira em diante mantêm-se estáticas. Os estados são as espécies que introduziu, não as populações espelho que a correção de marcações acrescenta: uma molécula mantém as suas marcações, pelo que os espelhos se interconvertem entre si e ambas as marcações se misturam com F(labeling). Introduzir taxas muda para o esquema completo abaixo, onde qualquer número de estados é tratado amostrando os tempos de ocupação, exato em distribuição para qualquer matriz. As taxas ajustadas têm um enviesamento sistemático de dezenas de por cento que não desaparece com mais amostragem: leia-as como uma escala de tempo de troca.</translation>
+        </message>
+        <message>
+            <source>Förster radius of the dye pair. It converts the efficiency into a distance and shapes the FRET lines. It enters the efficiency only when gamma is taken from the lifetime, through the static line.</source>
+            <translation>Raio de Förster do par de corantes. Converte a eficiência numa distância e determina a forma das linhas FRET. Só entra na eficiência quando gama é obtido a partir do tempo de vida, através da linha estática.</translation>
+        </message>
+        <message>
+            <source>Fit the same photons with the discrete-time H2MM engine and compare. Both maximise the same likelihood with independent code: agreement shows that the fit converged and the clock tick is right. It does not test what both assume (no background, equal brightness of the states).</source>
+            <translation>Ajustar os mesmos fotões com o motor H2MM de tempo discreto e comparar. Ambos maximizam a mesma verosimilhança com código independente: o acordo mostra que o ajuste convergiu e que o passo do relógio está correto. Não testa o que ambos supõem (sem fundo, igual brilho dos estados).</translation>
+        </message>
+        <message>
+            <source>Full width of the macro-time lag window (ddT): pairs from lag - win/2 to lag + win/2 count. Wider = more photon pairs but coarser lag resolution.</source>
+            <translation>Largura total da janela de atraso de macrotempo (ddT): contam os pares de atraso - win/2 a atraso + win/2. Mais larga = mais pares de fotões mas pior resolução.</translation>
+        </message>
+        <message>
+            <source>Estimate each channel's background as a low intensity quantile of that channel and subtract it. A constant offset does not change Pearson over all pixels, but it changes Manders' overlap coefficient and, through the thresholds, M1 and M2: subtract it before comparing numbers.</source>
+            <translation>Estimar o fundo de cada canal como um quantil baixo desse canal e subtraí-lo. Um fundo constante não altera o Pearson sobre todos os píxeis, mas altera o coeficiente de sobreposição de Manders e, através dos limiares, M1 e M2: subtraia-o antes de comparar números.</translation>
+        </message>
+        <message>
+            <source>How long the tracks are. A distribution piled up at the shortest lengths means the linking is shattering trajectories — raise the max step or allow a gap — and it biases D low, because the long steps that end a track are missing from it.</source>
+            <translation>Qual é o comprimento dos trajetos. Uma distribuição amontoada nos mais curtos indica que a ligação fragmenta trajetórias —aumente o passo máximo ou permita lacunas— e enviesa D para baixo, porque faltam no trajeto os passos longos que o terminam.</translation>
+        </message>
+        <message>
+            <source>Largest displacement that may be called the same particle between consecutive frames. This is the whole safety margin — set it from the physics, never from what makes the tracks look longest. The rms step of a Brownian particle is sqrt(4·D·dt) per frame and 37 % of the steps are longer: use two to three times the rms step.</source>
+            <translation>Deslocamento máximo que pode ser chamado a mesma partícula entre fotogramas. É toda a margem de segurança: defina-o pela física, não pelo que alonga os trajetos. O passo rms de uma partícula browniana é sqrt(4·D·dt) por fotograma e 37 % dos passos são mais longos: use duas a três vezes o passo rms.</translation>
+        </message>
+        <message>
+            <source>Shortest track admitted to the fit. A higher value lowers the noise per track but removes fast particles preferentially, because they exceed the max step or leave the focal plane sooner: check that D does not change with it.</source>
+            <translation>Trajeto mais curto admitido ao ajuste. Um valor maior reduz o ruído por trajeto, mas elimina preferencialmente as partículas rápidas, porque excedem o passo máximo ou saem mais cedo do plano focal: verifique que D não muda com ele.</translation>
+        </message>
     </context>
 </TS>

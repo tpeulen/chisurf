@@ -63283,5 +63283,37 @@ so a run started here can be finished anywhere.
             <source>intensity</source>
             <translation>интенсивность</translation>
         </message>
+        <message>
+            <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Fitted rates carry a systematic offset of some tens of percent that more sampling does not remove; read them as an exchange timescale rather than a rate measurement, and see the concept page.</source>
+            <translation>Считать компоненты конформационными состояниями, взаимопревращающимися в течение вспышки, а не статической смесью. Если скорости не заданы, первые две компоненты обмениваются с K_ex = (k12 + k21)·T — окном наблюдения в единицах времени релаксации: ноль соответствует статическому пределу, поэтому динамическая модель вкладывает в себя статическую, а компоненты начиная с третьей остаются статическими. Состояния — это введённые вами компоненты, а не зеркальные популяции, добавляемые поправкой на перепутанные метки: молекула сохраняет свои метки, поэтому зеркала превращаются друг в друга, а два варианта мечения смешиваются через F(labeling). Ввод скоростей переключает на полную схему ниже, где любое число состояний обрабатывается выборкой времён пребывания — точно по распределению для любой матрицы скоростей. Подогнанные скорости несут систематическое смещение в несколько десятков процентов, которое не устраняется увеличением выборки; читайте их как временную шкалу обмена, а не как измерение скорости, и смотрите страницу концепции.</translation>
+        </message>
+        <message>
+            <source>Förster radius of the dye pair. It converts the efficiency into a distance and shapes the FRET lines. It enters the efficiency only when gamma is taken from the lifetime, through the static line.</source>
+            <translation>Радиус Фёрстера пары красителей. Он переводит эффективность в расстояние и определяет форму FRET-линий. На эффективность он влияет, только если гамма берётся из времени жизни, через статическую линию.</translation>
+        </message>
+        <message>
+            <source>Fit the same photons with the discrete-time H2MM engine and compare. Both maximise the same likelihood with independent code: agreement shows that the fit converged and the clock tick is right. It does not test what both assume (no background, equal brightness of the states).</source>
+            <translation>Подогнать те же фотоны движком H2MM с дискретным временем и сравнить. Оба максимизируют одно и то же правдоподобие независимым кодом: согласие показывает, что подгонка сошлась и такт часов верен. Оно не проверяет то, что предполагают оба (нет фона, одинаковая яркость состояний).</translation>
+        </message>
+        <message>
+            <source>Full width of the macro-time lag window (ddT): pairs from lag - win/2 to lag + win/2 count. Wider = more photon pairs but coarser lag resolution.</source>
+            <translation>Полная ширина окна лагов макровремени (ddT): учитываются пары от лаг - win/2 до лаг + win/2. Шире = больше пар фотонов, но грубее разрешение по лагу.</translation>
+        </message>
+        <message>
+            <source>Estimate each channel's background as a low intensity quantile of that channel and subtract it. A constant offset does not change Pearson over all pixels, but it changes Manders' overlap coefficient and, through the thresholds, M1 and M2: subtract it before comparing numbers.</source>
+            <translation>Оценить фон каждого канала как низкий квантиль этого канала и вычесть его. Постоянный сдвиг не меняет коэффициент Пирсона по всем пикселям, но меняет коэффициент перекрытия Мандерса и, через пороги, M1 и M2: вычитайте его перед сравнением чисел.</translation>
+        </message>
+        <message>
+            <source>How long the tracks are. A distribution piled up at the shortest lengths means the linking is shattering trajectories — raise the max step or allow a gap — and it biases D low, because the long steps that end a track are missing from it.</source>
+            <translation>Каковы длины треков. Распределение, скученное у наименьших длин, означает, что связывание дробит траектории — увеличьте максимальный шаг или разрешите пропуск — и оно занижает D, потому что длинные шаги, обрывающие трек, в нём отсутствуют.</translation>
+        </message>
+        <message>
+            <source>Largest displacement that may be called the same particle between consecutive frames. This is the whole safety margin — set it from the physics, never from what makes the tracks look longest. The rms step of a Brownian particle is sqrt(4·D·dt) per frame and 37 % of the steps are longer: use two to three times the rms step.</source>
+            <translation>Наибольшее смещение, которое ещё считается той же частицей между соседними кадрами. Это весь запас надёжности — задавайте его из физики, а не из того, при чём треки выглядят самыми длинными. Среднеквадратичный шаг броуновской частицы равен sqrt(4·D·dt) за кадр, и 37 % шагов длиннее: берите от двух до трёх среднеквадратичных шагов.</translation>
+        </message>
+        <message>
+            <source>Shortest track admitted to the fit. A higher value lowers the noise per track but removes fast particles preferentially, because they exceed the max step or leave the focal plane sooner: check that D does not change with it.</source>
+            <translation>Кратчайший трек, допускаемый к подгонке. Большее значение снижает шум на трек, но удаляет преимущественно быстрые частицы, потому что они раньше превышают максимальный шаг или покидают фокальную плоскость: проверьте, что D при этом не меняется.</translation>
+        </message>
     </context>
 </TS>
