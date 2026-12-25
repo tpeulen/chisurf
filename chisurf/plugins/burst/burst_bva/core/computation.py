@@ -120,9 +120,8 @@ def read_burst_analysis(
 
     # One pass over the *distinct* file names, not over the burst rows: a
     # measurement of 20 000 bursts names one file 20 000 times. Sentinel rows
-    # ("0") are skipped -- tttrlib does not raise on that non-existent path, it
-    # returns an empty object, and caching one here would put an empty
-    # measurement into the mapping the BVA engine slices bursts out of.
+    # ("0") name no measurement and are skipped; any other name that is not there
+    # raises, with the path tttrlib was given.
     from chisurf.core.fluorescence.burst.photons import is_sentinel_file_reference
 
     tttrs: dict[str, tttrlib.TTTR] = {}

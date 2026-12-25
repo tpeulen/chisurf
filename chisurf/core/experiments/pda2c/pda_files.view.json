@@ -48,6 +48,7 @@
     {
       "type": "info",
       "source": "windows_check_text",
+      "wrap": true,
       "hidden_when": {"attr": "windows_check_quiet", "equals": true},
       "description": "Three colours: the excitation-window check of the measurement just added. The two micro-time windows (the blue and the green excitation period of the PIE cycle) do not hold its excitation pulses, so photons would be counted under the wrong excitation; the windows detected in the data are named."
     },
@@ -82,6 +83,7 @@
     {
       "type": "info",
       "source": "status",
+      "wrap": true,
       "hidden_when": {
         "attr": "status",
         "equals": ""

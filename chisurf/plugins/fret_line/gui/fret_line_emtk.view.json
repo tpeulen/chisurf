@@ -443,6 +443,7 @@
         {
           "type": "info",
           "source": "message",
+          "wrap": true,
           "description": "What the last action did."
         }
       ]
@@ -456,6 +457,7 @@
         {
           "type": "info",
           "source": "dialog_text",
+          "wrap": true,
           "description": "What happened."
         },
         {

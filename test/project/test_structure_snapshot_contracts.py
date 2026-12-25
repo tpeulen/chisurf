@@ -18,15 +18,10 @@ from chisurf.core.models.structure.proteinmc_model import ProteinMCModel
 def _sampling_unavailable() -> str:
     """Why the native ProteinMC sampler cannot run here, or the empty string.
 
-    Real sampling needs ``IMP.cgmol`` (the potentials) and an IMP.bff built with RMF (the
-    trajectory writer, ``RmfStructureWriter``). An environment without either cannot run it;
-    the open known issue "ProteinMC RMF output missing from canonical core provider" records
-    the RMF half. Everything else in this file runs without sampling.
+    Real sampling needs an IMP.bff built with RMF (the trajectory writer,
+    ``RmfStructureWriter``); the open known issue "ProteinMC RMF output missing from canonical
+    core provider" records it. Everything else in this file runs without sampling.
     """
-    try:
-        import IMP.cgmol  # noqa: F401
-    except ImportError:
-        return "IMP.cgmol is not installed in this environment"
     import IMP.bff as bff
 
     if not hasattr(bff, "RmfStructureWriter"):

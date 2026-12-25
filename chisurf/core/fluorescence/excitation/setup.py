@@ -14,7 +14,7 @@ tttrlib's ``from_setup``, ChiSurf and ndXplorer. What is here builds on the wind
   (reading manifest, burst run, workflow manifest) keeps; an old record without the width is read
   as raw channels;
 * :func:`merge_gates` -- detected gates written into a detectors mapping;
-* :func:`format_ranges` -- ``"prompt 50–1613, delayed 1613–3125"``;
+* :func:`format_ranges` -- ``"prompt 50:1613, delayed 1613:3125"``;
 * :func:`gate_check`, :func:`remembered_gate_check`, :data:`GATE_CODES` -- the pre-flight of a
   tool that applies only detector gates (an image, a trace), its findings restricted to gates.
 """
@@ -142,7 +142,7 @@ def merge_gates(detectors: Mapping[str, Mapping], gates: Mapping[str, Sequence])
 
 
 def format_ranges(ranges: Mapping[str, Sequence]) -> str:
-    """``{"prompt": [50, 1613]}`` (or a gate list per name) as ``"prompt 50–1613"``."""
+    """``{"prompt": [50, 1613]}`` (or a gate list per name) as ``"prompt 50:1613"``."""
     parts = []
     for name, r in (ranges or {}).items():
         rs = r if r and isinstance(r[0], (list, tuple)) else [r]

@@ -24,11 +24,13 @@
             {
               "type": "info",
               "source": "status_text",
+              "wrap": true,
               "description": "What the last check found, or what the update is doing."
             },
             {
               "type": "info",
               "source": "solver_text",
+              "wrap": true,
               "description": "The package manager (micromamba, mamba or conda) that runs the update, and where it lives."
             },
             {
@@ -122,6 +124,7 @@
         {
           "type": "info",
           "source": "dialog_text",
+          "wrap": true,
           "description": "What will happen if you confirm."
         },
         {
@@ -168,6 +171,7 @@
         {
           "type": "info",
           "source": "update_message",
+          "wrap": true,
           "description": "The latest step of the update: download, command, hand-over to the update window."
         },
         {

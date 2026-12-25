@@ -31,7 +31,7 @@ This plugin's window is an EMTK app without declarative parameter sections: its 
 ## Theory and workflow
 
 - **Theory** — [Burst variance analysis: one engine for BVA, SVA and AVA](/concepts/burst_variance.md)
-- **Workflow** — [Burst variance: BVA, SVA and AVA in one tool](/guides/119_burst_variance.md)
+- **Workflow** — [Burst Variance Analysis (BVA)](/guides/08_burst_variance_analysis.md), [Burst variance: BVA, SVA and AVA in one tool](/guides/119_burst_variance.md)
 
 ## Source
 

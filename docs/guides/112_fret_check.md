@@ -2,7 +2,7 @@
 type: Guide
 title: Checking an smFRET measurement
 description: Drop a TTTR file (or simulate an example) into the FRET check, read the quality verdict, check the detected channels, and export the report, the burst table and the QC JSON.
-tags: [guides, smfret, bursts, quality-control]
+tags: [guides, fret, smfret, bursts, tttr, photons, file-formats, simulation]
 ---
 
 # Checking an smFRET measurement

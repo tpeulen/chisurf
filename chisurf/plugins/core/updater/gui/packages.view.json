@@ -315,6 +315,7 @@
         {
           "type": "info",
           "source": "dialog_text",
+          "wrap": true,
           "description": "What will happen if you confirm."
         },
         {

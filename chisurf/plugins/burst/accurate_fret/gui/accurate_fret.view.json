@@ -339,6 +339,7 @@
             {
               "type": "info",
               "source": "results_html",
+              "wrap": true,
               "height": 120,
               "max_height": 320
             }

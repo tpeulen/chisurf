@@ -3,7 +3,7 @@ type: Plugin Reference
 title: AI Settings
 description: AI Settings plugin for configuring API providers and backends.
 resource: chisurf/plugins/ai_settings/
-tags: [reference, plugins, ai-settings, tools]
+tags: [reference, plugins, ai-settings, tools, settings]
 anchor: plugin-ai_settings
 generator: build_tools/docs/generate_plugin_docs.py
 ---
@@ -19,7 +19,7 @@ AI Settings plugin for configuring API providers and backends.
 | --- | --- |
 | Plugin id | `ai_settings` |
 | Menu path | not in the menus (opened from a hub or another tool); display name Tools → **AI Settings** |
-| Categories | Tools |
+| Categories | Tools, Settings |
 | Version | 1.0.0 |
 | Surfaces | emtk |
 
@@ -54,6 +54,14 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Temperature | `temperature` | float |  | 0.0 … 2.0 (step 0.1) | Sampling temperature (0 = deterministic, higher = more random). |
 | Top-p | `top_p` | float |  | 0.0 … 1.0 (step 0.05) | Nucleus-sampling probability mass. |
 | Max tokens | `max_tokens` | int |  | 1 … 1000000 | Maximum number of tokens to generate per response. |
+
+### Agent Behavior
+
+| Parameter | Attribute | Type | Default | Range / options | Meaning |
+| --- | --- | --- | --- | --- | --- |
+| While working | `busy_mode` | choice |  | choices: `available_busy_modes` | What Enter does while the agent works: Interrupt stops the run and sends the new message; Queue sends it when the run ends; Steer hands it to the running agent after its next tool call. |
+| Grill first | `grill` | bool |  |  | Before an analysis the agent asks about the choices that change the result (files, gates, models, correction factors, output), up to three rounds. Off: it asks once, and only when a request is ambiguous. |
+| Use memory (Mnemosyne) | `use_memory` | bool |  |  | Recall what earlier sessions learned (preferences, fixes, dataset settings) and keep new lessons, in the memory your other agents share. |
 
 ## Theory and workflow
 

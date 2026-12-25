@@ -2,7 +2,7 @@
 type: Guide
 title: Linked data in a project — find moved files, make a project self-contained
 description: The Project data window lists the files a project links, finds moved originals by name and checksum, and stores every linked file inside the project before it is shared or deposited.
-tags: [guides, project, links, data]
+tags: [guides, file-formats, project, data]
 ---
 
 # Linked data in a project — find moved files, make a project self-contained

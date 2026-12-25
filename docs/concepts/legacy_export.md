@@ -2,7 +2,7 @@
 type: Concept
 title: 'Legacy export: the burst folder and the ALEX-Suite CSVs as views of a container'
 description: What the legacy export writes from a .pto container -- the Seidel/Margarita burst folder and the five ALEX-Suite CSVs -- why the folder is merged by position, and what the export loses.
-tags: [concepts, bursts, export, legacy, pto]
+tags: [concepts, bursts, legacy, export]
 anchor: concept-legacy-export
 ---
 

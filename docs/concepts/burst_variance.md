@@ -1,8 +1,8 @@
 ---
 type: Concept
-title: Burst variance analysis (BVA, SVA and AVA on one engine)
+title: 'Burst variance analysis: one engine for BVA, SVA and AVA'
 description: The computation BVA, SVA and anisotropy variance (AVA) share — slicing a burst, the scatter of a two-stream photon statistic over its slices, a per-burst static bound from binomial simulations of the burst's own slices (optionally with the measured background), and the integer classifier (1 static, 0 dynamic, -1 untested) stored beside the bursts.
-tags: [concepts, bursts, bva, sva, ava, anisotropy, variance-analysis, smfret]
+tags: [concepts, bursts, anisotropy, photons, corrections]
 anchor: concept-burst-variance
 ---
 

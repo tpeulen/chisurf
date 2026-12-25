@@ -51,6 +51,7 @@
             {
               "type": "info",
               "source": "summary_html",
+              "wrap": true,
               "max_height": 180,
               "description": "What the file is: its size, the profile and dictionary revision it was written against, and how many objects it holds."
             },
@@ -122,12 +123,14 @@
                 {
                   "type": "info",
                   "source": "detail_html",
+                  "wrap": true,
                   "description": "Everything recorded about the selected object, including the settings — which are the identity of the run, not a label on it: changing one produces a new artifact rather than overwriting this one."
                 },
                 {
                   "type": "info",
                   "title": "Lineage",
                   "source": "lineage_html",
+                  "wrap": true,
                   "max_height": 220,
                   "description": "The path from this object back to the primary data, with every operation and every setting in between. This is what makes a derived number reproducible rather than merely labelled."
                 }

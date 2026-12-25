@@ -1,8 +1,7 @@
 """The native potential-energy app on a small random peptide trajectory.
 
 The radius-of-gyration column written by Process is checked against
-``sqrt(mean |r_i - r_mean|^2)`` computed here from the frames. IMP-backed potentials
-need ``modules/imp-tricks/src`` on the path (``IMP.cgmol``).
+``sqrt(mean |r_i - r_mean|^2)`` computed here from the frames.
 """
 
 from __future__ import annotations
@@ -27,7 +26,6 @@ POTENTIALS = [("Radius of Gyration", 1.0), ("Clash potential", 0.5)]
 
 @pytest.fixture(scope="module")
 def trajectory(tmp_path_factory):
-    pytest.importorskip("IMP.cgmol")
     tmp = tmp_path_factory.mktemp("traj")
     dcd = tmp / "pep.dcd"
     pdb = _peptide_trajectory(str(dcd))

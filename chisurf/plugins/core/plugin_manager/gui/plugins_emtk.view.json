@@ -182,6 +182,7 @@
         {
           "type": "info",
           "source": "status_text",
+          "wrap": true,
           "description": "How many plugins were found, how many are off, how many need attention, and whether anything is unsaved."
         }
       ]
@@ -290,6 +291,7 @@
         {
           "type": "info",
           "source": "dialog_text",
+          "wrap": true,
           "description": "What will happen if you confirm."
         },
         {

@@ -1,5 +1,10 @@
 # Update Log
 
+## 2026-12-25
+
+- 2026-12-25 — Release preparation: ChiSurf no longer needs imp-tricks. The structural potentials call IMP.bff's kernels directly (`chisurf/core/structure/potential/kernels.py`, same numbers); `build-imp-tricks` could not work on a fresh checkout because `modules/imp-tricks` is not tracked.
+- 2026-12-25: TAC LUT on hGBP1 — Q525C shares the Q344C.Q525C time axis (same codes, H2O peak, Rh101 tail); its own Rh110 is ~2 % long and must not be used as the 4.0 ns reference; Rh110-thin is not Rh110; remaining full-fit day dependence sits in the rise (H2O IRF). Resume point in okf/usecases/tttr-lut-calibration.md.
+
 ## 2026-12-21
 
 - 2026-12-21 — PDB insertion codes (52A between 52 and 53) are part of a residue's identity, as in IMP.bff and labelizer.org: `chisurf/core/structure/insertion_code.py` (parse "52A", label, `residue_mask`, `site_residue`). The readers (IMP.bff table, native PDB, string PDB) append an `insertion_code` field to the atom array only when the file has a code -- files without keep chimol's dtype exactly; `write_pdb` writes column 27. fps.json positions read `insertion_code` (absent/"" = none; written only where non-empty): `find_atom_index`, BasicAV/ACV/Dye, the modelling AV door (`compute_avs_for_structure`, attachment + residue strip), trajectory label positions, proteinMC position lookup, QuEst AV/scan/sites/window picker (shows 52A). Residue 52 now means 52 without a code (before: the first atom with number 52, so a 52A site computed its AV on 52). Selections: residues split at the code, `icode A`. Identity: 33 outputs on files without codes (readers, writer, selections, topology, AVs, QuEst, fps.json round trip) byte-equal to the base. Tests: `test/structure/test_insertion_codes.py`. Not done: the coarse protein model (ProteinCentroid / residue_dict) and the QuEst site table still key residues by number; the QuEst form's residue field is a number (52A comes from fps.json or the residue list).

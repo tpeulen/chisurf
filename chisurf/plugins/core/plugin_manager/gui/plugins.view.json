@@ -111,6 +111,7 @@
             {
               "type": "info",
               "source": "status_text",
+              "wrap": true,
               "max_height": 40,
               "description": "How many plugins were found, how many are off, and whether anything is unsaved."
             }

@@ -21,7 +21,6 @@ for _mod in [
     '../modules/chimol',
     '../modules/ndxplorer',
     '../modules/mmfdb/src',
-    '../modules/imp-tricks/src',
     '../modules/chinet',
 ]:
     _abs = os.path.abspath(_mod)

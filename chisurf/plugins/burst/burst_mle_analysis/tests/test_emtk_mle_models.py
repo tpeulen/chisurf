@@ -40,7 +40,7 @@ def model(hermetic_env):
 
 def test_the_choice_is_writable_validated_and_model_aware(model):
     """The parameter rows follow the selected registered model and remember another model's edits."""
-    assert model.fit_model_options() == ["fit23", "fit24", "fit25", "tail"]
+    assert model.fit_model_options() == ["fit23", "fit24", "fit25", "photonmle", "tail"]
     model.fit_model = "fit25"
     assert model.fit_model == "fit25"
     names = [r["name"] for r in model.parameter_records()]
@@ -76,7 +76,7 @@ def test_the_model_choice_round_trips_through_the_settings_payload(model):
     assert model.parameter_records()[0]["start"] == 0.75
     # a detector whose stored settings name no model is the default one
     model.session.apply_settings_payload({"detector_settings": {det: {"tau": 3.0}}})
-    assert model.fit_model == "fit23"
+    assert model.fit_model == engine.MleSettings().model == "photonmle"
     # and a stored model nobody registered is refused rather than half applied
     with pytest.raises(ValueError):
         model.session.apply_settings_payload({"detector_settings": {det: {"model": "fit_nexp"}}})

@@ -2,7 +2,7 @@
 type: Concept
 title: FRET check — is this smFRET measurement usable?
 description: How the FRET check detects the experiment from the photons, finds and reduces the bursts, corrects E and S, and grades the measurement with a fixed set of quality checks.
-tags: [concepts, smfret, bursts, quality-control, alex, pie]
+tags: [concepts, fret, smfret, bursts]
 ---
 
 # FRET check — is this smFRET measurement usable?

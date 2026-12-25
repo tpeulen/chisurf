@@ -15,8 +15,9 @@ def test_add_detector_rows(tmp_path):
     try:
         ui = native_driver(page)
         ui.draw(2)
-        ui.click("add_detector")
-        ui.click("add_detector")
+        for _ in range(2):
+            ui.click("add_detector")
+            ui.click("Custom name")
         detectors = page.get_settings()["detectors"]
         assert len(detectors) == 2 and all(name.startswith("New Detector") for name in detectors)
         for detector in detectors.values():

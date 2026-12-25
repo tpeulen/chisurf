@@ -49,7 +49,7 @@ FONT_CACHE = Path(tempfile.gettempdir()) / "chisurf-frames-emtk-cache"
 def _env(scratch: str) -> dict:
     """Environment for a hermetic worker."""
     env = dict(os.environ)
-    paths = [str(REPO), str(REPO / "modules" / "chinet"), str(REPO / "modules" / "imp-tricks" / "src"),
+    paths = [str(REPO), str(REPO / "modules" / "chinet"),
              str(REPO / "modules" / "mmfdb" / "src")]
     if env.get("PYTHONPATH"):
         paths.append(env["PYTHONPATH"])

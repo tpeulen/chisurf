@@ -109,7 +109,7 @@
               {"action": "delete_row", "label": "Delete row", "role": "danger", "description": "Remove the picked row (Save all writes the change)."}
             ]}
          ]},
-        {"type": "info", "source": "status_line", "description": "Which sample is open, how many keys it has, or what was saved."}
+        {"type": "info", "source": "status_line", "wrap": true, "description": "Which sample is open, how many keys it has, or what was saved."}
       ]
     },
     {
@@ -308,7 +308,7 @@
            {"type": "button_row", "description": "Export.",
             "buttons": [{"action": "export_selected", "label": "Export…", "icon": "📤", "description": "Export the experiment to eLabFTW."}]}
          ]},
-        {"type": "info", "source": "status_text", "description": "The connection and the last result."}
+        {"type": "info", "source": "status_text", "wrap": true, "description": "The connection and the last result."}
       ]
     },
     {
@@ -365,7 +365,7 @@
            {"type": "button_row", "weight": 0, "description": "Set it.",
             "buttons": [{"action": "set_field", "label": "Set field", "description": "Set the field of the picked study."}]}
          ]},
-        {"type": "info", "source": "message_text", "description": "The last result."}
+        {"type": "info", "source": "message_text", "wrap": true, "description": "The last result."}
       ]
     },
     {
@@ -411,7 +411,7 @@
            {"type": "button_row", "weight": 0, "description": "Create it.",
             "buttons": [{"action": "create_protocol", "label": "Create / new version", "description": "Create the protocol, or a new version of it."}]}
          ]},
-        {"type": "info", "source": "message_text", "description": "The last result."}
+        {"type": "info", "source": "message_text", "wrap": true, "description": "The last result."}
       ]
     },
     {
@@ -444,7 +444,7 @@
              {"key": "created_at", "title": "When", "tooltip": "When it happened."},
              {"key": "reason", "title": "Reason", "tooltip": "Why."}
            ]}},
-        {"type": "info", "source": "message_text", "description": "The last result."}
+        {"type": "info", "source": "message_text", "wrap": true, "description": "The last result."}
       ]
     },
     {
@@ -479,7 +479,7 @@
            {"type": "button_row", "description": "Register it.",
             "buttons": [{"action": "register", "label": "Register (user-provided)", "description": "Register the value as user-provided."}]}
          ]},
-        {"type": "info", "source": "message_text", "description": "The last result."}
+        {"type": "info", "source": "message_text", "wrap": true, "description": "The last result."}
       ]
     },
     {
@@ -521,7 +521,7 @@
            {"type": "button_row", "description": "Create it.",
             "buttons": [{"action": "create_lot", "label": "Create lot", "description": "Create the lot."}]}
          ]},
-        {"type": "info", "source": "message_text", "description": "The last result."}
+        {"type": "info", "source": "message_text", "wrap": true, "description": "The last result."}
       ]
     },
     {
@@ -560,7 +560,7 @@
              {"key": "operation_count", "title": "Ops", "tooltip": "How many operations it recorded."},
              {"key": "pipeline_run_id", "title": "Run ID", "tooltip": "Its id."}
            ]}},
-        {"type": "info", "source": "message_text", "description": "The last result."}
+        {"type": "info", "source": "message_text", "wrap": true, "description": "The last result."}
       ]
     }
   ]

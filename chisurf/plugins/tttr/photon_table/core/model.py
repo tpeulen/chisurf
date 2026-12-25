@@ -12,7 +12,6 @@ object drives the EMTK app and a script.
 from __future__ import annotations
 
 import pathlib
-import warnings
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
@@ -28,8 +27,6 @@ KIND_ALL = "all"
 KIND_MARKERS = "markers"
 #: The key of the photon kind (every other kind is a marker).
 KIND_PHOTON = "photon"
-#: tttrlib's ``CLSM_RECORD_OTHER_MARKER``, for a tttrlib build that predates it.
-_OTHER_MARKER = 5
 
 
 @dataclass(frozen=True)
@@ -97,20 +94,6 @@ def classify_records(tttr: Any) -> np.ndarray:
     if event_types is None:
         return np.zeros(n, dtype=np.int8)
     import tttrlib
-
-    if not hasattr(tttrlib.CLSMImage, "classify_records_events"):
-        # A tttrlib built before the record classifier: the markers cannot be
-        # named, so every one is an "other" marker until tttrlib is rebuilt.
-        warnings.warn(
-            "this tttrlib build lacks CLSMImage.classify_records_events / get_record_kinds; "
-            "the Photon Table lists every marker as 'other'. Rebuild tttrlib "
-            "(pixi run build-tttrlib) to name pixel, line and frame markers.",
-            RuntimeWarning,
-            stacklevel=2,
-        )
-        codes = np.zeros(n, dtype=np.int8)
-        codes[np.asarray(event_types)[:n] != 0] = _OTHER_MARKER
-        return codes
 
     if _is_scan(tttr):
         try:

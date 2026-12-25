@@ -46,9 +46,6 @@ def test_native_add_and_remove_potential_workflow():
     index = potential_names().index("Radius of Gyration")
     app.selected_potential_index = index
     name = potential_names()[index]
-    # Constructing the core class needs the IMP kernels; the app itself stays
-    # importable and renderable without them (registry imports are lazy).
-    pytest.importorskip("IMP.cgmol")
     potential = make_potential(name, {})
     app.model.add_potential(potential, 1.5, name=name)
     rows = app.model.added_potentials()

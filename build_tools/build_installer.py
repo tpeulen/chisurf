@@ -14,7 +14,7 @@ linuxdeploy/build.sh, build-setup.bat and its helpers).
 The conda recipe (`pip install .`) produces a package containing only chisurf
 itself, so the installer assembles a full runtime env on top of
 it: chisurf (conda) + runtime libs + tttrlib + latexify-py +
-imp-tricks + the local ``modules/*`` (ndxplorer/quest). It then
+the local ``modules/*`` (ndxplorer/quest). It then
 slims the env aggressively (strip debug symbols, build tools, test
 suites) before wrapping it.
 
@@ -51,9 +51,6 @@ APP_NAME = "ChiSurf"
 
 IS_WIN = sys.platform.startswith("win")
 IS_MAC = sys.platform == "darwin"
-
-IMP_TRICKS_REPO = os.environ.get("IMP_TRICKS_REPO", "https://gitlab.peulen.xyz/tpeulen/imp-tricks.git")
-IMP_TRICKS_REF = os.environ.get("IMP_TRICKS_REF", "main")
 
 #: Where the source of the bundled IMP.bff comes from. LGPL 2.1 §6 is met by
 #: publishing that source -- the sdist of the exact imp-bff version in the
@@ -211,11 +208,7 @@ def make_runtime(prefix: Path, *, conda_extras: list[str], pip_nodeps: list[str]
     for pkg in pip_withdeps:
         run([py, "-m", "pip", "install", pkg], env=env)
 
-    _install_imp_tricks(py, env)
-
     for mod in sorted(MODULES_DIR.iterdir()):
-        if mod.name == "imp-tricks":  # installed separately above
-            continue
         if (mod / "setup.py").exists() or (mod / "pyproject.toml").exists():
             run([py, "-m", "pip", "install", mod, "--no-deps"], env=env)
 
@@ -390,17 +383,6 @@ def build_imp_bff_sdist(py: Path, out_dir: Path) -> Path:
         return dest
     finally:
         rmtree(work)
-
-
-def _install_imp_tricks(py: Path, env: dict) -> None:
-    local = MODULES_DIR / "imp-tricks"
-    if (local / "pyproject.toml").exists():
-        src = local
-        run([py, "-m", "pip", "install", src, "--no-deps"], env=env)
-        return
-    tmp = Path(tempfile.mkdtemp(prefix="imp-tricks-")) / "imp-tricks"
-    run(["git", "clone", "--depth", "1", "--branch", IMP_TRICKS_REF, IMP_TRICKS_REPO, tmp])
-    run([py, "-m", "pip", "install", tmp, "--no-deps"], env=env)
 
 
 # --------------------------------------------------------------------------- #

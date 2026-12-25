@@ -44,6 +44,7 @@
         {
           "type": "info",
           "source": "log_html",
+          "wrap": true,
           "description": "Clash-filter settings, the number of sampled frames retained and the output trajectory path.",
           "height": 100
         }

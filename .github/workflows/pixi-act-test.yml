@@ -5,6 +5,9 @@ on:
 
 env:
   PIXI_VERSION: latest
+  # tpeulen/mmfdb's main is older than ChiSurf needs (curation, links, insertion
+  # codes); the release branch carries them until it is merged there.
+  MMFDB_REF: release-prep
   # See test-coverage.yml: pixi.toml's per-task env didn't reach the pytest
   # subprocess on real CI; setting it at the workflow level is unambiguous.
   PYTHONUNBUFFERED: "1"
@@ -21,7 +24,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build build-essential xvfb libgl1-mesa-dev
+          sudo apt-get install -y cmake ninja-build build-essential xvfb libgl1-mesa-dev mesa-vulkan-drivers
 
       - name: Checkout repository
         uses: actions/checkout@v4

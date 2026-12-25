@@ -289,6 +289,7 @@
       {
         "type": "info",
         "source": "summary_lines",
+        "wrap": true,
         "description": "The size of the volume, the lateral and axial FWHM measured on it, and the scalar 0.51 lambda/NA prediction."
       }
     ]

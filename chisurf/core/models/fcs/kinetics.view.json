@@ -84,6 +84,7 @@
         {
           "type": "info",
           "source": "saturation.status_html",
+          "wrap": true,
           "description": "What the model is computing right now: the peak excitation rate the scheme is being driven at, or a note that P = 0 leaves you with the analytical Gaussian."
         }
       ],

@@ -124,6 +124,7 @@
      {
       "type": "info",
       "source": "mixed_label",
+      "wrap": true,
       "description": "The loaded mixed decay: file names or the built-in example."
      },
      {

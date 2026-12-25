@@ -8,7 +8,7 @@ measurement.
 Run standalone::
 
     CHISURF_SETTINGS_DIR=<scratch> \
-    PYTHONPATH="modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:." \
+    PYTHONPATH="modules/mmfdb/src:modules/chinet:." \
     python docs/guides/screenshots/guides_47_52.py
 """
 

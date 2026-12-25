@@ -330,6 +330,7 @@
         {
           "type": "info",
           "source": "report_text",
+          "wrap": true,
           "title": "Report",
           "description": "Detections per frame, track statistics, the fitted D and alpha, and the cautions that apply to this run."
         }

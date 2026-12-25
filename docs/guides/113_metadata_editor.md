@@ -2,7 +2,7 @@
 type: Guide
 title: Editing a metadata record
 description: Open, edit, check and save a JSON metadata record in the Metadata Editor, and use the same editor inside Burst Selection and the Zenodo deposit.
-tags: [guides, metadata, flrcif, zenodo]
+tags: [guides, bursts, metadata, editor]
 ---
 
 # Editing a metadata record

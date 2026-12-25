@@ -58,7 +58,7 @@ DETECTOR_COLUMN_HINTS: dict[str, tuple[str, ...]] = {
 def guess_columns(names, extra_hints: dict | None = None) -> dict:
     """``tttrlib.guess_burst_columns`` with the detector-name hints: the gated streams first,
     then *extra_hints*, then :data:`DETECTOR_COLUMN_HINTS`."""
-    from chisurf.core.fluorescence.detector_names import guess_burst_columns
+    import tttrlib
 
     extra = extra_hints or {}
     hints: dict[str, list[str]] = {}
@@ -68,7 +68,7 @@ def guess_columns(names, extra_hints: dict | None = None) -> dict:
             *extra.get(role, ()),
             *DETECTOR_COLUMN_HINTS.get(role, ()),
         ]
-    return guess_burst_columns(list(names), hints)
+    return tttrlib.guess_burst_columns([str(n) for n in names], hints)
 
 
 __all__ = [

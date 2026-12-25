@@ -7,7 +7,7 @@ repository root in the project environment, with settings isolated so a grab nev
 writes the user's real preferences::
 
     CHISURF_SETTINGS_DIR=$(mktemp -d) \
-    PYTHONPATH="modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:." \
+    PYTHONPATH="modules/mmfdb/src:modules/chinet:." \
     python docs/guides/screenshots/run.py guides_26_36 [_grab_name ...]
 
 With no names every ``_grab_*`` function in the module runs. Grabs that need

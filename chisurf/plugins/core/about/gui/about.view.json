@@ -36,6 +36,7 @@
     {
       "type": "info",
       "source": "copy_status_text",
+      "wrap": true,
       "hidden_when": {
         "attr": "copy_status",
         "equals": ""
