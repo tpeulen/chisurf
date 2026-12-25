@@ -86,11 +86,11 @@ Open front, in order:
    live/session.py + record_app (needs IRF + background calibration) -- build the histograms on
    those columns, do not fork it. Polarisation in RVZMT150 is per channel (G = [3, 0]), so
    anisotropy needs VV/VH streams the PIE preset does not declare.
-   (b) a SymPhoTime-like count-rate strip (Sync, Ch1..Ch8 always visible above the plots).
+   (b) a count-rate strip like the vendor software's (Sync, Ch1..Ch8 always visible above the plots).
    (c) fewer visual breaks in emtk forms (titles, separators, frames); the owner keeps the
    monospace bitmap font (no system fonts needed). A roomier spacing (5,3)/(8,4) was tried and
    reverted: it reads calmer but breaks 8 picture tests -- decide together with (c).
-   (d) **trigger edges**: SymPhoTime's PIE.pus stores no edges and its UI shows the inputs
+   (d) **trigger edges**: the vendor software's PIE.pus stores no edges and its UI shows the inputs
    *Falling*; PhAcq's profile uses *Rising* (from the PTU headers HWInpChan_TrgEdge 1). Check
    with a laser-on test run, switching Input 1's edge, before trusting either.
 0. **UI stutter on the timeharp PC = the Record window's own CPU.** The PC has 4 logical cores
@@ -107,16 +107,16 @@ Open front, in order:
    half of a frame (wgpu `proxy_func`); image mode's colour bar fills one rect per pixel row
    (`implot.render_color_bar`); the live FCS fit (`_fit_fcs_curve`, ~3 ms) still runs on the UI
    thread once a second.
-1. **The profile's TCSPC set-up is SymPhoTime's, not yet run through PhAcq on the unit.**
+1. **The profile's TCSPC set-up is the vendor software's, not yet run through PhAcq on the unit.**
    `timeharp_mh150_25mhz.json` now carries PIE.pus (sync div 2, -250 mV falling, +5000 ps;
    inputs -350/-350/-500/-350 mV *rising*, offsets -2900/-3100/+300/-1000 ps). The edges are not
-   in a .pus: they come from SymPhoTime's MultiHarp PTU headers (HWSync_TrgEdge 0,
-   HWInpChan_TrgEdge 1). Measure: a laser-on test run must give SymPhoTime's rates (~0.3-0.8 kcps
+   in a .pus: they come from the vendor software's MultiHarp PTU headers (HWSync_TrgEdge 0,
+   HWInpChan_TrgEdge 1). Measure: a laser-on test run must give the vendor software's rates (~0.3-0.8 kcps
    per input, not 1-5 kHz) and one green prompt peak at ~3.5 ns, red at ~2 and ~23 ns (compare
    DNA13bp_3.ptu, which the Decays dock reproduces). Trap: with the old -50 mV levels input 2
    showed peaks at 14.4/28.8 ns even with emission blocked -- noise/ringing, not pulses.
 2. **Sync divider 2 relies on `phacq.mhlib`'s `macro_sync_divider` = 1** (libphacq bd70a2d): the
-   MultiHarp compensates the divider in T3 (SymPhoTime's files: 40 ns global resolution, micro
+   MultiHarp compensates the divider in T3 (the vendor software's files: 40 ns global resolution, micro
    0..502). An older deployed mhlib would make the period 80 ns (half the rep rate).
 3. **The red polarisation pair may be swapped in RVZMT150** ([2, 1] = RVV, RVH): an earlier
    anisotropy check read r = -0.12 on that pair (+0.14 swapped). Check before trusting RVV/RVH.
@@ -145,14 +145,14 @@ empty stream.
 
 **2026-10-30, HH400: SOLVED, measuring natively (zcode continuation).**
 `phacq.pqusb` (libphacq fdf88c1, pure Python, deployed to the MT200's phacq
-as .py files) drives SymPhoTime's own `HHSPT64_V2.dll` through the classic
-HH_* API -- PQUSB64 underneath, nothing installed, SymPhoTime untouched, and
+as .py files) drives the vendor software's own `HHSPT64_V2.dll` through the classic
+HH_* API -- PQUSB64 underneath, nothing installed, the vendor software untouched, and
 session-0 safe: the year of "HH_ERROR_DEVICE_BUSY (-2) with nothing holding
 the unit" was a **session-0 bug** (the HH libraries create
 `Global\\pqusbN_busy` and then `pqusbN_busy` -- the *same kernel object* in
 session 0, so every SSH/service process reads the benign
 ERROR_ALREADY_EXISTS as busy; interactive sessions never see it, which is why
-SymPhoTime always worked and every agent-launched attempt "never worked").
+The vendor software always worked and every agent-launched attempt "never worked").
 snAPI's own hhlib64 is additionally USB2-only (rejects PID 0x0009 after the
 descriptor roundtrip -- proven by rewriting the PID through an IAT hook: open
 succeeds, initialize stops at -34). pqusb clears the mutex error by patching
@@ -248,7 +248,7 @@ no tttrlib), never all at once on the laptop. Open front, in order:
    `IntensityTraceModel`, steps, bleach time, E, tau) and the molecules table in the image's container.
    phacq reaches the real E-725 on Windows through PI's GCS library (read-only check: POS? 50.002/50.000).
    Measured on the instrument 2026-10-29 (no light, piezo only; libphacq docs/pi_e725_scanner.md):
-   line triggers reach HydraHarp markers 3/4, falling (SymPhoTime's ImgHdr_LineStart 3/Stop 4), one
+   line triggers reach HydraHarp markers 3/4, falling (the vendor software's ImgHdr_LineStart 3/Stop 4), one
    pair per line -- declared in the settings file's scanner.line_markers, never in code; the previous
    image's triggers fired during learning (fixed in libphacq 4c80b37, TWC before learning); a point
    move returns in 0.22 s within 6 nm and settles below 3 nm (no extra settle needed); per tile

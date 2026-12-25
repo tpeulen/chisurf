@@ -40,25 +40,25 @@ nor ndXplorer needs it; it moves to tttrlib C++ the day one of them does.
 
 Open front:
 
-1. **The arm64 env runs tttrlib 2634e77b7 + 0fe7061ef** (installed with `pip install --no-deps
+1. Open: **The arm64 env runs tttrlib 2634e77b7 + 0fe7061ef** (installed with `pip install --no-deps
    --no-build-isolation .`, `CMAKE_ARGS=-DTTTRLIB_LTO=OFF`; a pythoncode-only change needs
    `touch ext/python/tttrlib.i` or the cached `build/cp312-*` skips SWIG). chisurf now *requires*
    these tttrlib symbols; `pixi.lock` must move with the next tttrlib pin (see the "code ahead of
    the pins" known issue).
-2. **Tools apply windows as raw channels, ignoring the setup's channel width.** Only Record converts
+2. Open: **Tools apply windows as raw channels, ignoring the setup's channel width.** Only Record converts
    (`convert_setup_windows`). Making the others convert is a behaviour change -- decide, then do it
    once (a `tttrlib` "setup in data channels" helper). [known issues](../references/known-issues.md).
-3. **Not equivalent, so not merged:** `fret_check._find_alternation` (64 coarse bins, donor-dark rule,
+3. Open: **Not equivalent, so not merged:** `fret_check._find_alternation` (64 coarse bins, donor-dark rule,
    folded µsALEX without an acceptor rise) vs `detect_pie_windows`; `alex_suite.detect_and_convert`
    (user period/channels, folded TTTR for the plot, its own refusal message) vs `detect_alex_windows`;
    fusion `_detector_definition` vs mfd_prepare `_recorded_windows` (different source choice/raise).
-4. **`NamedWorkspaceInput` lives in `plugins/tttr/workspace_io`** and is imported across plugins; the
+4. Open: **`NamedWorkspaceInput` lives in `plugins/tttr/workspace_io`** and is imported across plugins; the
    review panel now builds its input from the core contract (`chisurf.emtk.excitation_windows.WorkspaceInputSection`).
    The other plugins should move to it and the tttr helper be deleted.
-5. **2CDE's window passes empty ranges** (ALEX-2CDE cannot separate excitations on PIE data); the
+5. Open: **2CDE's window passes empty ranges** (ALEX-2CDE cannot separate excitations on PIE data); the
    `burst_background` plugin does not pass `warnings=`; PDA's two-colour form shows windows it never
    applies; the image browser keeps an ungated detector as a blank tile (`ungated_means_all`).
-6. **Live µs-ALEX** checks the first 2 M photons only.
+6. Open: **Live µs-ALEX** checks the first 2 M photons only.
 
 Measurements to re-derive: `pytest test/fluorescence/test_excitation_windows.py` plus every
 `*/test_window_preflight.py` (`find chisurf test -name test_window_preflight.py -o -name

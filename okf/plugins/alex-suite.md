@@ -23,55 +23,59 @@ timestamp: '2026-09-08T17:01:52+02:00'
 
 ## Where to pick this up
 
-0000. 2026-11-16 — **The ALEX Suite is Burst Analysis's pipeline with µs-ALEX in front, with a
-   Simple and an Advanced mode.** Measure: `pytest chisurf/plugins/burst/alex_suite/tests`
-   (83 pass; `test_step_apps::test_titration_takes_burst_runs_from_the_workspace` is the known
-   order-dependent run-picker failure below) and `chisurf/plugins/burst/{burst_variance,burst_cleanup}/tests`.
-   - **Simple** (default): rail `1. Files`, `2. Results`. Files arriving start
-     `api/auto.run_auto` (alternation → CUSUM-SPRT search from `api/auto_search.json` with the
-     inter-photon-tail background → strict background → accurate FRET (20 bootstrap, R0 52 Å
-     unless typed) → SVA → cleanup → PDA 1/2/3 states), the same choices as the headless batch
-     `~/projects/BmrA/pipeline` (burst count identical on the BmrA C436A-L62C container: 39 356;
-     SVA bound/keep and cleanup mask identical to `sva.static_bound` / `photophysics.filter_mask`).
-     The Results step lists every choice; `adopt_auto_result` hands its container/setup/run to
-     the Advanced steps. Trap: the Simple search is **not** the Burst Selection window's
-     `cusum_sprt` (tttrlib_search) but the photon-filter `cusum` of `analyze_request` -- two
-     implementations; the window's cusum_sprt would not reproduce the batch's bursts.
-   - **Advanced**: `STEPS` is built from Burst Analysis's own `STEPS` by role (`_step`): Setup,
-     Files, Alternation, Burst search [4.1 Fusion, 4.2 BVA, 4.3 2CDE, 4.4 SVA], 5 Accurate FRET
-     (Next calibrates once the background estimate is in), 6 E–S (ndX), 7 Burst cleanup,
-     8 Burst PDA; side tools Burst properties, Background, Titration. No MLE/H2MM/IRF (the
-     µs-ALEX micro time is a phase). Hand-offs for sva/cleanup/pda and the busy-arrival fix of
-     Accurate FRET live in Burst Analysis (`_to_run_step`, `_take_pending_table`), used by both.
-   - **Parity (before → after, control inventory, Advanced, demo walk)**: every control of every
-     old step is present in the same step; only rail rows changed. Deliberate: `5. Background`
-     (numbered step) → side tool `Background`, estimated by itself when the bursts arrive;
-     side tool `BVA` → sub-step `4.2 Burst BVA` (runs with defaults in Simple); renumbering
-     6→5 Accurate FRET, 7→6 E–S. New: Advanced toggle, 4.1 Fusion, 4.3 2CDE, 4.4 SVA,
-     7 Burst cleanup, 8 Burst PDA, Results (Simple), Finish. Captures (before/after PNG +
-     `inventory.json`): `~/projects/BmrA/chisurf_sva_work/{before,after/alex}`.
-   Open: (a) **More samples** (Burst Analysis step 4) does not replay SVA/cleanup/PDA -- its
-   `Recipe.capture` lists bva/two_cde/h2mm only (`more_samples.py` had another agent's uncommitted
-   work, not touched). (b) Simple refuses PIE data (detection below `MIN_CONFIDENCE` raises): a
-   PIE Simple path needs a setup pick, i.e. input. (c) The demo is dim (≈3 kHz bursts), so few of
-   its bursts have two 5-photon SVA windows; SVA is meaningful on real data, not on the demo.
-   (d) `samples.guess_sample_type` raises `ReferenceSourceUnavailable` when `MMFDB_DATABASE_PATH`
-   points to a missing database (another agent's uncommitted `samples.py`): Load example fails
-   silently in that environment; `test_simple_mode.py` runs without the variable.
+2026-11-16 — **The ALEX Suite is Burst Analysis's pipeline with µs-ALEX in front, with a
+Simple and an Advanced mode.** Measure: `pytest chisurf/plugins/burst/alex_suite/tests`
+(83 pass; `test_step_apps::test_titration_takes_burst_runs_from_the_workspace` is the known
+order-dependent run-picker failure below) and `chisurf/plugins/burst/{burst_variance,burst_cleanup}/tests`.
 
-000. 2026-11-16 — **headless end to end, and what is still open there.** A full µs-ALEX
-   batch (BmrA, ~60 sample folders) now runs without the window: `detect_and_convert` →
-   burst search (`analyze_request` on the container, CUSUM-SPRT S/B 20 at the tail
-   background rate) → `write_strict_background` → `csc accurate-fret <run>` (stores) →
-   `csc alex-suite pda <run>`. Driver: `~/projects/BmrA/pipeline/{bmra,run_all}.py`.
-   Open: (a) **γ when a measurement has one FRET population** — the E–S route is not
-   identified and the factor is *retained*; pool across conditions of the same day or
-   take it from the day's standard, nothing does that automatically yet; (b) the
-   per-measurement multi-start state fit can stop in a local minimum (seen: 2 states
-   with a higher χ²r than 1) — the global, MCTS-searched PDA model is the answer
-   being built (PDA family in IMP.bff); (c) a container now carries several runs when
-   searched with different settings, and `write_container`'s `derived_from` resolves
-   by the run address — always pass the run, never the bare container.
+**Simple** (default): rail `1. Files`, `2. Results`. Files arriving start
+`api/auto.run_auto` (alternation → CUSUM-SPRT search from `api/auto_search.json` with the
+inter-photon-tail background → strict background → accurate FRET (20 bootstrap, R0 52 Å
+unless typed) → SVA → cleanup → PDA 1/2/3 states), the same choices as the headless batch
+`~/projects/BmrA/pipeline` (burst count identical on the BmrA C436A-L62C container: 39 356;
+SVA bound/keep and cleanup mask identical to `sva.static_bound` / `photophysics.filter_mask`).
+The Results step lists every choice; `adopt_auto_result` hands its container/setup/run to
+the Advanced steps. Trap: the Simple search is **not** the Burst Selection window's
+`cusum_sprt` (tttrlib_search) but the photon-filter `cusum` of `analyze_request` -- two
+implementations; the window's cusum_sprt would not reproduce the batch's bursts.
+
+**Advanced**: `STEPS` is built from Burst Analysis's own `STEPS` by role (`_step`): Setup,
+Files, Alternation, Burst search [4.1 Fusion, 4.2 BVA, 4.3 2CDE, 4.4 SVA], 5 Accurate FRET
+(Next calibrates once the background estimate is in), 6 E–S (ndX), 7 Burst cleanup,
+8 Burst PDA; side tools Burst properties, Background, Titration. No MLE/H2MM/IRF (the
+µs-ALEX micro time is a phase). Hand-offs for sva/cleanup/pda and the busy-arrival fix of
+Accurate FRET live in Burst Analysis (`_to_run_step`, `_take_pending_table`), used by both.
+
+**Parity (before → after, control inventory, Advanced, demo walk)**: every control of every
+old step is present in the same step; only rail rows changed. Deliberate: `5. Background`
+(numbered step) → side tool `Background`, estimated by itself when the bursts arrive;
+side tool `BVA` → sub-step `4.2 Burst BVA` (runs with defaults in Simple); renumbering
+6→5 Accurate FRET, 7→6 E–S. New: Advanced toggle, 4.1 Fusion, 4.3 2CDE, 4.4 SVA,
+7 Burst cleanup, 8 Burst PDA, Results (Simple), Finish. Captures (before/after PNG +
+`inventory.json`): `~/projects/BmrA/chisurf_sva_work/{before,after/alex}`.
+
+Open: (a) **More samples** (Burst Analysis step 4) does not replay SVA/cleanup/PDA -- its
+`Recipe.capture` lists bva/two_cde/h2mm only (`more_samples.py` had another agent's uncommitted
+work, not touched). (b) Simple refuses PIE data (detection below `MIN_CONFIDENCE` raises): a
+PIE Simple path needs a setup pick, i.e. input. (c) The demo is dim (≈3 kHz bursts), so few of
+its bursts have two 5-photon SVA windows; SVA is meaningful on real data, not on the demo.
+(d) `samples.guess_sample_type` raises `ReferenceSourceUnavailable` when `MMFDB_DATABASE_PATH`
+points to a missing database (another agent's uncommitted `samples.py`): Load example fails
+silently in that environment; `test_simple_mode.py` runs without the variable.
+
+2026-11-16 — **headless end to end, and what is still open there.** A full µs-ALEX
+batch (BmrA, ~60 sample folders) now runs without the window: `detect_and_convert` →
+burst search (`analyze_request` on the container, CUSUM-SPRT S/B 20 at the tail
+background rate) → `write_strict_background` → `csc accurate-fret <run>` (stores) →
+`csc alex-suite pda <run>`. Driver: `~/projects/BmrA/pipeline/{bmra,run_all}.py`.
+Open: (a) **γ when a measurement has one FRET population** — the E–S route is not
+identified and the factor is *retained*; pool across conditions of the same day or
+take it from the day's standard, nothing does that automatically yet; (b) the
+per-measurement multi-start state fit can stop in a local minimum (seen: 2 states
+with a higher χ²r than 1) — the global, MCTS-searched PDA model is the answer
+being built (PDA family in IMP.bff); (c) a container now carries several runs when
+searched with different settings, and `write_container`'s `derived_from` resolves
+by the run address — always pass the run, never the bare container.
 
 00. Measure: 2026-10-20 — **period detection on long records.** A 300 s µs-ALEX `.sm`
    aliased the period spectrum (bin 5722 > T/2), returned 20189 and the Suite

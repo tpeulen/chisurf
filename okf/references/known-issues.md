@@ -6,7 +6,7 @@ description: Open, resolved and withdrawn defects with their measurement, owner 
 
 ## A parameter cannot store "undefined": IMP.bff's port turns NaN into 2.2e-308 (found 2026-12-25)
 
-status: open, with the owner; left as it is for IMP.bff 0.15.0a2. `GraphPort.cpp:48` replaces a written
+status: open — with the owner; left as it is for IMP.bff 0.15.0a2. `GraphPort.cpp:48` replaces a written
 NaN by the smallest positive double and an infinity by the largest one, so an undefined result written
 into a `Parameter` is read back as a finite number near 0. Re-derive: `p = Parameter(value=1.0);
 p.value = float("nan"); p.value` gives 2.2250738585072014e-308. Changing the port touches every
@@ -31,6 +31,8 @@ inter-photon time, where `estimate_khz` is NaN.
 
 ## Waves after the decay peak: uneven TAC codes or an instrumental ripple? (found 2026-12-11)
 
+status: open
+
 A reference-dye LUT leaves waves after the response peak whenever they are slower than
 ±16 codes. This is deliberate. From one measurement the counts fix only the product of the code
 widths and a ripple locked to the laser pulse (timing-electronics ringing, reflections). That
@@ -53,15 +55,18 @@ SPC-130 check: flat light plus Rh110 at two delays.
 
 ## acq survey screenshot test races the simulated survey (found 2026-11-25)
 
+status: resolved 2026-12-25 — the test holds the survey at the points of a later tile.
+
 `chisurf/plugins/core/acq/test/test_record_survey.py::test_the_survey_on_screen` asserts a
 mid-run survey text (`'Tile' in model.survey_text`), but the simulated 4 x 4 survey sometimes
 finishes before the check ("Survey area done: 16 tile(s) ..."). Fails about one run in three,
 alone or in the suite, independent of the code under change. Fix: hold the survey (or the
 source) at a known tile before asserting the mid-run state, rather than racing it.
 
-status: resolved 2026-12-25 — the test holds the survey at the points of a later tile.
 
 ## Uncommitted work held back after the 2026-11-24 targeted commits (found 2026-11-24)
+
+status: open
 
 The shared tree's other-session work was split into tested units and committed on 2026-11-24
 (formats, ndX, shell/Datasets, agent, burst selection, FCS on bursts, emtk 0.1.49, ...). These
@@ -104,7 +109,7 @@ HEAD failures seen in the same check, not from these commits: microtime-histogra
 
 ## The all-models fit-window page sweep cannot run: its GUI probe was deleted (found 2026-11-23)
 
-status: resolved 2026-11-24 -- the probe is rewritten emtk-only (no Qt main window) and all 43 models pass; see PRD-163. Was: `test/gui/test_fit_window_pages_all_models.py` (slow, `--run-slow`) runs
+status: resolved 2026-11-24 — the probe is rewritten emtk-only (no Qt main window) and all 43 models pass; see PRD-163. Was: `test/gui/test_fit_window_pages_all_models.py` (slow, `--run-slow`) runs
 `python -m test.gui.fit_window_page_probe` per catalogued model, but that module was removed in
 `a38b9c5df` ("retire the Qt widget tests under test/gui"). Every case dies with
 `FileNotFoundError: .../<case>.json` (the child exits "No module named ..."), so the sweep has
@@ -116,7 +121,7 @@ then the per-page guards are `test/gui/test_native_fit_pages.py` and the page te
 
 ## Red reference G from Alexa647 ~6 % high: the tail starts before the dye depolarised (found 2026-11-23)
 
-status: open. `burst_analysis.samples._tail_region` starts the tail a fixed 1.5 ns after the
+status: open — `burst_analysis.samples._tail_region` starts the tail a fixed 1.5 ns after the
 peak. Alexa647 (TP_20261120_HBDNA_AP, `Alexa647_2.ptu`, chs 2/1, gate 250:500) still carries
 polarisation there: background-subtracted VV/VH sums are 2.67 (bins 300:313), 2.19 (313:330),
 then a plateau 2.02 / 2.01 (330:358, 358:400); the calibration's region 313:358 gives 2.14.
@@ -126,7 +131,7 @@ is unaffected (flat 1.61 from 1 ns on).
 
 ## VV/VH G-factor batch test expects no "add" button on the batch list (found 2026-11-23)
 
-status: open, predates the G-estimator change (red on a clean HEAD worktree).
+status: open — predates the G-estimator change (red on a clean HEAD worktree).
 `vv_vh_g_factor/test/test_emtk_vv_vh_g_factor.py::test_batch_input_queues_and_selected_remove_and_clear_are_real_actions`
 asserts `batch_files.add` is absent ("the batch comes from the workspace"), but the GUI draws
 it. Either the `path_list` section now always shows add, or the view spec gained it; left to the
@@ -134,7 +139,7 @@ owner of the batch-input design.
 
 ## H2MM adds a sub-microsecond state on simulated single-species bursts (found 2026-11-16)
 
-status: open. `burst_h2mm.core.analysis.analyze` (engine `em`, BIC, 1-4 states, 2 restarts) on
+status: open — `burst_h2mm.core.analysis.analyze` (engine `em`, BIC, 1-4 states, 2 restarts) on
 160 simulated bursts of ONE static species selects an extra state with a dwell of 1-100 ticks
 (rates 5e5-4e7/s, tiny population, E 0 or nan) in about half of the seeds -- also on PIE-like
 streams with no alternation at all (seeds 2, 6 of 1, 2, 6, 7), so it is not the alternation fold.
@@ -145,7 +150,7 @@ fast state.
 
 ## Burst FCS detector-setup click test red: "Add" is now "Add detector ..." (found 2026-11-16)
 
-status: open -- `burst_fcs_correlator/test/test_emtk_burst_fcs_clicks.py::
+status: open — `burst_fcs_correlator/test/test_emtk_burst_fcs_clicks.py::
 test_the_detector_setup_tab_embeds_the_shared_editor_and_adds_detectors` clicks a button
 `Add` that the shared detector editor now labels `Add detector ...` (committed 4 days ago in
 `chisurf/emtk/channel_definition.py`). Unrelated to the alternation fold; left to the owner of
@@ -153,7 +158,7 @@ the editor change.
 
 ## µs-ALEX containers converted before 2026-11-16 carry micro-time resolution 1 s (found 2026-11-16)
 
-status: open (mitigated). The ALEX conversion (`ptu_alex_creator.core.apply_alex`) folded the
+status: open — (mitigated). The ALEX conversion (`ptu_alex_creator.core.apply_alex`) folded the
 alternation into the micro time but left the source header: a `.sm` gives
 `MeasDesc_Resolution 1.0`, `MeasDesc_NumberMicrotimes 1`. Fixed for new conversions (the
 header now says one macro tick, `period` channels). Existing containers (the BmrA
@@ -167,7 +172,7 @@ Fix: re-convert, or teach `channels_per_period` the same rule (with the occupied
 
 ## Microtime Histogram tests red before the ndX selection change (found 2026-11-16)
 
-status: open -- red on a clean worktree of `d2fd02d52`: `test_emtk_histogram_clicks.py::
+status: open — red on a clean worktree of `d2fd02d52`: `test_emtk_histogram_clicks.py::
 test_picked_streams_and_their_setup_row_are_used` (detectors `['B|B']`, expected `['blue']`)
 and, when the clicks module runs first, the three `test_emtk_histogram_layout.py` layout
 tests (`detector_setup.json` overlaps the Input hint: workspace rows left by the clicks
@@ -188,6 +193,8 @@ Workaround: leave the yields at 1 (the defaults). Fix: decide one place for the 
 algebra) and guard it with a test; not changed here because both call sites have users.
 
 ## PDA 1-D axis "S1/(S0+S1)" plots the green fraction, its comment says red (found 2026-11-16)
+
+status: open
 
 Measured on a real burst-wise S1S2 (rows green, columns red, the orientation
 `tttrlib.Pda.get_S1S2_matrix` uses): the data's mean red fraction is 0.39, the
@@ -224,7 +231,7 @@ lane of the rho / shift-parameter changes; re-pin with the rejected rule and the
 
 ## tttrlib fit23 with soft BIFL and the Poisson objective depends on the fit before it (found 2026-11-05)
 
-status: fixed in tttrlib (2026-11-05, `b493a510d`, after a partial `887dc5aaa`). The xfail is
+status: resolved 2026-11-05 — fixed in tttrlib (`b493a510d`, after a partial `887dc5aaa`). The xfail is
 removed from `burst_mle_analysis/tests/test_fit_many_equivalence.py`.
 
 **What was wrong.** It was more than the order in `fit()`. With soft BIFL and P+2S off, fit23
@@ -275,6 +282,8 @@ status: open — tttrlib's to fix.
 
 ## Burst MLE "IRF tool" reported hanging; not reproduced (found 2026-11-05)
 
+status: open
+
 The owner saw the shell hang after Burst MLE's *IRF tool* button. A native sample of the
 live process showed every thread idle (main loop in kevent, pool workers on their queues):
 no deadlock and no running compute, so the estimate had finished or never started and
@@ -312,7 +321,7 @@ finds a `chisurf` that "is not a package"); mmfdb
 
 ## `from_setup` reads `tttr_reading.micro_time_resolution` as ns; the setup editor writes ps (found 2026-10-29)
 
-status: **resolved 2026-10-29** — tttrlib e44ba1f23 (`from_setup` reads ps, with
+status: resolved 2026-10-29 — tttrlib e44ba1f23 (`from_setup` reads ps, with
 `micro_time_resolution_unit` for ns/s), then 2634e77b7 (the reading lives in `ChannelSetup.py`,
 `setup_micro_time_resolution`); Record's stand-in copy of the analyzer was deleted (ef1833c40). Was: owner: tttrlib streaming (`modules/streaming/include/Streaming.i:367`) and the
 Record stand-in `chisurf/plugins/core/acq/live/analyzer.py` (`from_setup`), which copies it.
@@ -342,7 +351,7 @@ lane's scope); `test_package_data_covers_shipped_files::test_the_known_uncovered
 
 ## `TTTRMask.select_microtime_ranges` dropped the first channel of every range (found 2026-10-29)
 
-status: **resolved 2026-10-29** — tttrlib 2634e77b7: ranges were open at both ends (`(2, 5)` kept 3,
+status: resolved 2026-10-29 — tttrlib 2634e77b7: ranges were open at both ends (`(2, 5)` kept 3,
 4); half-open now (2, 3, 4). Callers whose counts move by one channel at a range start: burst
 selection's photon filter (`api/selection.py`), the FCS correlator (`correlator_model.py`,
 `filter_model.py`).
@@ -357,7 +366,7 @@ another session's uncommitted edits to `core/fio/fluorescence/burst_container.py
 
 ## Code ahead of the pins: relock before the release cut (found 2026-10-26)
 
-status: relocked 2026-12-25 to emtk 22fb4bb and imp-bff aa031e795 (`EMTK_MIN_VERSION` 0.1.58)
+status: resolved 2026-12-25 — relocked to emtk 22fb4bb and imp-bff aa031e795 (`EMTK_MIN_VERSION` 0.1.58)
 — owner: release cut.
 As found: `pixi.lock` pins emtk 55829995 (0.1.32) and imp-bff 127e1b104; the tree already uses newer work:
 fret_check's report needs emtk >= 0.1.33 (`Figure(margin=)`, `hgap`/`vgap`, `ax(span=)` kept; emtk
@@ -396,7 +405,7 @@ layout side.
 
 ## kappa2_dist's kappasq returns negative kappa-squared for reachable anisotropies (found 2026-10-25)
 
-status: resolved 2026-12-25. The three negative values came from the donor's order parameter:
+status: resolved 2026-12-25 — The three negative values came from the donor's order parameter:
 the negative root was taken also for r_inf / r0 > 1/4, where S = (3 cos² - 1) / 2 has no value below -1/2.
 `order_parameters` (`chisurf/core/fluorescence/anisotropy/kappa2.py`) takes the positive root there, and
 the inputs give 2.54, 3.13 and 2.85 instead of -0.67, -1.28 and -1.62.
@@ -4574,7 +4583,7 @@ separate refusal documented under PRD-121 in `okf/prds/prd-121.md`.
 
 ## `AnisotropySpectrum` applied the G-factor before the mixing — resolved (2026-12-25)
 
-status: resolved
+status: resolved 2026-12-25
 
 The engine node divided the ideal VH spectrum by ``G`` before the ``l1``/``l2``
 mixing, so the parallel light that ``l2`` mixes into the VH detector kept a stray
@@ -9110,6 +9119,8 @@ re-inspecting; that is its own change, with its own before/after images.
 ---
 
 ## Order-dependent and SDK-drift test failures in the burst / core suites (2026-11-02)
+
+status: open
 
 Found while verifying the burst setup / MLE / speed change; all reproduce with that change's
 caches switched off, so they predate it.

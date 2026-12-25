@@ -19,8 +19,8 @@ the dormant hub rewrite, ndX AVA templates) in [PRD-162](../prds/prd-162.md) "Wh
 
 **µs-ALEX alternation folded out by default (2026-11-16).** Owner: "folding out the alternation
 should always be done, should be the default way of processing ALEX data, in tttrlib as well as
-chisurf." Kernel: tttrlib `AlternationFold` (header-only `modules/core/include/AlternationFold.h`)
-+ `TTTR.get_folded_macro_times` / `get_alternation_period`; chisurf
+chisurf." Kernel: tttrlib `AlternationFold` (header-only `modules/core/include/AlternationFold.h`) and
+`TTTR.get_folded_macro_times` / `get_alternation_period`; chisurf
 `core/fluorescence/excitation/alternation_fold.py` (same fold, NumPy fallback for older tttrlib
 builds, pinned equal in `test/core/test_alternation_fold.py`). Concept
 `docs/concepts/alternation_fold.md`, guide `docs/guides/118_alternation_fold.md`. Folded by
@@ -31,21 +31,23 @@ folded donor stream, `_folded_stream`), SVA (windows = whole periods from the fi
 one), burst PDA (`window_counts` from the first complete period), burst FCS (macro grid). Shared
 path: `core/fluorescence/burst/photons.extract_burst_photons` (`alternation_folds`,
 `fold_tick_scale`). NOT folded: burst search, durations, count rates.
-1. **Two findings that shaped the fold, both measured on simulated static molecules (seeds
-   1-8, `test/core/test_alternation_fold.py::simulate`)**: (a) the partial first/last period of a
-   burst gives an extra S≈0/1 state at ~15 000/s -> photon-by-photon analyses drop them
-   (`AlternationFold.interior`); (b) gates of unequal length/offset (BmrA 578-3782 vs 278-3762
-   in their half periods) leave µs per period with one excitation gated -> an S=0 state at
-   ~3e5/s; fixed by centre-aligning the gates on a common window (`in_common_window`, tttrlib
-   `from_windows`). Tried and rejected: stretching each gate onto the slot (integer
-   quantisation patterns gave 1e6/s states). The BmrA reference
-   (`~/projects/BmrA/pipeline/h2mm_states.py`) has neither (a) nor (b): its "three FRET levels
-   split by donor brightness" should be re-run through `burst_h2mm` before it is interpreted.
-2. **Real data** (BmrA 20261105 C8 resting, run `cusum_All 0.1500#60`, 1500 bursts >= 90
-   photons, DD/DA/AA, 1-6 states; driver was a scratch script): raw clock -> six states with S
-   exactly 0 or 1 cycling at 4.9-5.3e4/s; folded -> intermediate S, all rates < 900/s. SVA on the
-   same run: folded 306/12852 flagged (phi0 1.57) vs raw 272/12864 (1.53).
-3. **Open**: containers converted before 2026-11-16 have no period in the header and are NOT
+
+**Two findings that shaped the fold, both measured on simulated static molecules (seeds
+1-8, `test/core/test_alternation_fold.py::simulate`)**: (a) the partial first/last period of a
+burst gives an extra S≈0/1 state at ~15 000/s -> photon-by-photon analyses drop them
+(`AlternationFold.interior`); (b) gates of unequal length/offset (BmrA 578-3782 vs 278-3762
+in their half periods) leave µs per period with one excitation gated -> an S=0 state at
+~3e5/s; fixed by centre-aligning the gates on a common window (`in_common_window`, tttrlib
+`from_windows`). Tried and rejected: stretching each gate onto the slot (integer
+quantisation patterns gave 1e6/s states). The BmrA reference
+(`~/projects/BmrA/pipeline/h2mm_states.py`) has neither (a) nor (b): its "three FRET levels
+split by donor brightness" should be re-run through `burst_h2mm` before it is interpreted.
+
+**Real data** (BmrA 20261105 C8 resting, run `cusum_All 0.1500#60`, 1500 bursts >= 90
+photons, DD/DA/AA, 1-6 states; driver was a scratch script): raw clock -> six states with S
+exactly 0 or 1 cycling at 4.9-5.3e4/s; folded -> intermediate S, all rates < 900/s. SVA on the
+same run: folded 306/12852 flagged (phi0 1.57) vs raw 272/12864 (1.53).
+3. Open: containers converted before 2026-11-16 have no period in the header and are NOT
    folded (a warning says so; known-issues "µs-ALEX containers converted before 2026-11-16");
    a tttrlib with `AlternationFold` must be installed into the arm64 env for the native path
    (built and tested in `tttrlib/build/alexfold`, not installed -- other lanes' work is in that

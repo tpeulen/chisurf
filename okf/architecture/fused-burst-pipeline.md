@@ -14,39 +14,39 @@ The pipeline landed on 2026-11-05 and is ChiSurf's default (`burst.fused_pipelin
 `CHISURF_FUSED_BURST_PIPELINE=0` turns it off). Its equivalence on DNA13bp_3 is in "Measured"
 below. The open front, in order of measured cost:
 
-1. **The fit is now the cost: `run_batch` 12 s, of which 10.7 s is native DecayFit23.**
-   - That is about 3 ms per 1000-channel fit on one core, times 21 808 bursts × 2 fit23
+1. Open: **The fit is now the cost: `run_batch` 12 s, of which 10.7 s is native DecayFit23.**
+   That is about 3 ms per 1000-channel fit on one core, times 21 808 bursts × 2 fit23
      detectors, on 8 threads.
-   - It is tttrlib's model cost, not overhead. Both paths are equal here.
-   - The levers are a cheaper objective per evaluation, or fewer bins (fit window cut, binning).
+   It is tttrlib's model cost, not overhead. Both paths are equal here.
+   The levers are a cheaper objective per evaluation, or fewer bins (fit window cut, binning).
      More threads are not a lever: home is shared.
-   - Re-derive: `fused_stats.fit.native_s` in `stages.json` of `fused_pipeline_equivalence run`.
-2. **The `run_batch` preamble still copies about 149 MB a file** (`run --count`).
-   - The copies come from `ensure_background`, `burst_decay_of` (`tttr[idx]` plus
+   Re-derive: `fused_stats.fit.native_s` in `stages.json` of `fused_pipeline_equivalence run`.
+2. Open: **The `run_batch` preamble still copies about 149 MB a file** (`run --count`).
+   The copies come from `ensure_background`, `burst_decay_of` (`tttr[idx]` plus
      `vv_vh_histogram`) and the shift refinement (`build_decay` and `fit` per detector with an
      unfixed shift).
-   - `BurstPipeline.decays(...).decay_sum(g)` is the summed burst decay those need. Port
+   `BurstPipeline.decays(...).decay_sum(g)` is the summed burst decay those need. Port
      `burst_decay_of` to it. It is MLE-lane code, so coordinate on the agent board.
-3. **The plugin's search stage is 3.7 s, of which the native pass is 0.54 s.** The rest is:
-   - the container write: about 203 k calls into tttrlib, the same count with and without the
+3. Open: **The plugin's search stage is 3.7 s, of which the native pass is 0.54 s.** The rest is:
+   the container write: about 203 k calls into tttrlib, the same count with and without the
      fused path;
-   - the window pre-flight: `windows_preflight` copies `micro_times`, 24 MB.
+   the window pre-flight: `windows_preflight` copies `micro_times`, 24 MB.
 
    The run read is another 197 k calls. All of this belongs to the hub/selection copy audit.
-4. **Not fused; these fall back to the Python path, and `search_config` returns `None` for them:**
-   - other registry searches (maxtree, BOCPD, Kalman, …), non-registry filter modes and the
+4. Open: **Not fused; these fall back to the Python path, and `search_config` returns `None` for them:**
+   other registry searches (maxtree, BOCPD, Kalman, …), non-registry filter modes and the
      channel / micro-time pre-filter;
-   - a split by state in Burst MLE;
-   - the accept test of the strict selection, which stays in Python by design (an NNLS on
+   a split by state in Burst MLE;
+   the accept test of the strict selection, which stays in Python by design (an NNLS on
      histograms, one call per tightening).
-5. **Fits inside `run()` (overlapping the pass) need the background up front.**
-   - The background depends on the strict selection, which depends on every burst. So in the
+5. Open: **Fits inside `run()` (overlapping the pass) need the background up front.**
+   The background depends on the strict selection, which depends on every burst. So in the
      app's flow the fits are the second call on the CSR, as implemented.
-   - The overlap pays off for a replay with a known background (More samples with a recorded
+   The overlap pays off for a replay with a known background (More samples with a recorded
      buffer). It is not wired there yet.
-6. **IMP.bff** can take the columns through its numpy `*_array` entry points (one memcpy a
+6. Open: **IMP.bff** can take the columns through its numpy `*_array` entry points (one memcpy a
    column). True zero copy needs a view type there (see "IMP.bff").
-7. **Not benchmarked with an LTO build.** Both modes ran on the same non-LTO build. The table
+7. Open: **Not benchmarked with an LTO build.** Both modes ran on the same non-LTO build. The table
    in `plugins/burst.md` "Pipeline wall time" was measured with LTO; compare shares, not seconds.
 
 # Why

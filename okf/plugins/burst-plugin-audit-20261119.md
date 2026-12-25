@@ -9,17 +9,17 @@ status: active
 
 ## Where to pick this up
 
-1. Once ndX and the integrated burst workflow provide all of Burst Browser's
+1. Open: Once ndX and the integrated burst workflow provide all of Burst Browser's
    gated table and row-selection behavior, compare those workflows against the
    browser tests before retiring its embedded view. Its current hidden GUI is
    still a Burst Analysis step; the whole plugin must not be marked deprecated
    merely because its standalone menu item is hidden.
-2. Before retiring BID→Analysis, give Formats a tested, documented API for
+2. Open: Before retiring BID→Analysis, give Formats a tested, documented API for
    resolving an external `.bid`/`.bst` against its photon stream and writing a
    provenance-linked PTO burst run. The other converter outputs are separately
    available features; neither the normal search nor the current ndX gate is
    equivalent to this import operation.
-3. Legacy Export remains the explicit source of ALEX-Suite CSV and historic
+3. Open: Legacy Export remains the explicit source of ALEX-Suite CSV and historic
    burst-folder outputs. If those formats are eventually retired, deprecate the
    relevant output commands individually; do not remove modern PTO operations.
 

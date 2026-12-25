@@ -2,7 +2,7 @@
 type: Subsystem
 title: Burst-analysis companion files
 description: The one contract every burst-analysis plugin follows when writing results beside the bursts — per-measurement files in a directory ending in "4", one row per burst including the ones it skipped — so a burst folder merges into a single table without misaligning.
-resource: chisurf/core/fio/fluorescence/burst_companion.py
+resource: chisurf/plugins/core/formats/fluorescence/burst_companion.py
 tags: [burst, file-format, interop, ndxplorer, conventions]
 timestamp: '2026-07-28T00:00:00Z'
 ---
@@ -12,7 +12,7 @@ timestamp: '2026-07-28T00:00:00Z'
 Companions are no longer written by any burst plugin: `grep -rn "write_companion(" chisurf/plugins`
 is empty. A step writes a **run into the measurement's `.pto`**, and the one place a companion
 is made is
-[`legacy_export.export_legacy`](../../chisurf/core/fio/fluorescence/legacy_export.py) (PTO inspector
+[`legacy_export.export_legacy`](../../chisurf/plugins/core/formats/fluorescence/legacy_export.py) (PTO inspector
 *Export legacy…*, `csg_pto_inspect export-legacy`). Open front, in order:
 
 1. Measure: (done 2026-10-13) **a result is derived from the search its rows came from.** MLE, H2MM and burst FCS are runs
@@ -76,7 +76,7 @@ that gets the layout wrong does not fail — it *shifts*, and burst 900's lifeti
 is reported against burst 899's efficiency. The contract is therefore
 load-bearing, and it lives in one writer rather than in each plugin's head: it
 stood at six independent implementations of the same format until
-[`burst_companion.py`](../../chisurf/core/fio/fluorescence/burst_companion.py).
+[`burst_companion.py`](../../chisurf/plugins/core/formats/fluorescence/burst_companion.py).
 
 # The write side is one explicit export
 
