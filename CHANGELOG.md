@@ -80,6 +80,9 @@
 
 ### Fixed
 
+- Burst cleanup reports the quantile the SVA cut was made with (it said 99 % for a cut at 95 %), and
+  cuts on the newest SVA of a run when the SVA was repeated with other settings.
+
 - `csc burst-selection analyze`, the RPC jobs and `AnalysisSettings()` search as the Burst Selection
   window does (sliding window; 1130 bursts in the ten example files). They used a count-rate filter
   (4611 bursts); `--search count_rate` still selects it. Values of `--settings-file` are only
