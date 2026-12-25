@@ -351,6 +351,15 @@ class ShellDockManager(DockManager):
             return self._app.workspace_docks.show(key)
         return super().show(key)
 
+    def toggle(self, key: str) -> bool:
+        if hasattr(self._app, "workspace_docks") and key in self._app.workspace_docks.windows:
+            if self.is_visible(key) and self.is_shown(key):
+                self.hide(key)
+            else:
+                self.focus(key)
+            return self.is_visible(key)
+        return super().toggle(key)
+
     def focus(self, key: str):
         if hasattr(self._app, "workspace_docks") and key in self._app.workspace_docks.windows:
             super().show("workspace")

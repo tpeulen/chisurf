@@ -983,15 +983,28 @@ class DataDocks:
 
         register_source("project_links", self)
         docks = shell.docks
-        docks.add_window(READ_KEY, mark("Read data"), self._draw_read, dock="left", closable=False)
+        # core: they belong to the window, so closing a project keeps them.
         docks.add_window(
-            DATASETS_KEY, mark("Datasets"), self._draw_datasets, dock="left", closable=False
+            READ_KEY, mark("Read data"), self._draw_read, dock="left", closable=False, core=True
         )
         docks.add_window(
-            ANALYSIS_KEY, mark("Analysis"), self._draw_analysis, dock="left", closable=False
+            DATASETS_KEY,
+            mark("Datasets"),
+            self._draw_datasets,
+            dock="left",
+            closable=False,
+            core=True,
         )
         docks.add_window(
-            PLOT_KEY, mark("Plot settings"), self._draw_plot, dock="left", closable=False
+            ANALYSIS_KEY,
+            mark("Analysis"),
+            self._draw_analysis,
+            dock="left",
+            closable=False,
+            core=True,
+        )
+        docks.add_window(
+            PLOT_KEY, mark("Plot settings"), self._draw_plot, dock="left", closable=False, core=True
         )
 
     # -- plumbing ------------------------------------------------------------ #
