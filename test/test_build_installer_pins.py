@@ -89,3 +89,30 @@ def test_the_wheel_is_the_one_of_the_commit(github, tmp_path, commit, content):
 def test_a_commit_without_a_wheel_stops_the_build(github, tmp_path):
     with pytest.raises(SystemExit, match="no wheel of 5555"):
         build_installer.imp_bff_wheel("https://github.com/x/IMP.bff.git", "5" * 40, tmp_path)
+
+
+def test_the_modules_are_built_for_the_runtime_not_for_the_build_environment(tmp_path, monkeypatch):
+    """tttrlib refuses an HDF5 that is not the active environment's: the runtime is the active one."""
+    seen = []
+
+    class RuntimeComplete(Exception):
+        """The modules are installed; what follows needs the real environment."""
+
+    def run(command, env=None, **_kwargs):
+        seen.append(([str(c) for c in command], env))
+        if "-c" in seen[-1][0] and any("import tttrlib" in c for c in seen[-1][0]):
+            raise RuntimeComplete
+
+    module = tmp_path / "modules" / "tttrlib"
+    module.mkdir(parents=True)
+    (module / "pyproject.toml").write_text("")
+    prefix = tmp_path / "dist" / "runtime"
+    monkeypatch.setenv("CONDA_PREFIX", str(tmp_path / "build-environment"))
+    monkeypatch.setattr(build_installer, "run", run)
+    monkeypatch.setattr(build_installer, "MODULES_DIR", module.parent)
+    monkeypatch.setattr(build_installer, "install_pinned", lambda *_args: COMMIT)
+    monkeypatch.setattr(build_installer, "bundle_vcpkg_hdf5", lambda *_args: None)
+    with pytest.raises(RuntimeComplete):
+        build_installer.make_runtime(prefix, conda_extras=[], pip_nodeps=[], pip_withdeps=[])
+    env = next(env for command, env in seen if str(module) in command)
+    assert env["CONDA_PREFIX"] == str(prefix) == env["CMAKE_PREFIX_PATH"]

@@ -349,6 +349,9 @@ def make_runtime(prefix: Path, *, conda_extras: list[str], pip_nodeps: list[str]
     # tttrlib is compiled: against the prefix, with the arguments build-tttrlib uses.
     env = dict(os.environ)
     env["PATH"] = str(prefix / ("Scripts" if IS_WIN else "bin")) + os.pathsep + env.get("PATH", "")
+    # The prefix is the environment that is built for, not the build environment this runs in:
+    # tttrlib refuses the HDF5 of another environment than the active one.
+    env["CONDA_PREFIX"] = str(prefix)
     env["CMAKE_PREFIX_PATH"] = str(prefix)
     env["CMAKE_ARGS"] = tttrlib_cmake_args(prefix)
 
