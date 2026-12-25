@@ -296,6 +296,18 @@ def test_a_long_status_does_not_cover_back_and_next(hub):
     assert hub.status.endswith("…") or len(hub.status) < 120
 
 
+def test_bursts_found_ahead_ask_for_no_step_the_suite_has_not(hub):
+    """The burst hub fits ahead of Next; without a Burst MLE step the status showed a ValueError."""
+    from emtk.testing import Driver
+
+    selection = hub.ensure_child("selection")
+    selection.ahead_bursts = lambda: ("key", {"m.ptu": object()})
+    hub.status = "Ready"
+    Driver(hub, (1100, 720)).frame(2)
+    assert "mle" not in hub.status and "Error" not in hub.status
+    assert "mle" not in hub.children
+
+
 def test_guide_steps_point_at_real_controls(hub):
     steps = json.loads((GUI / "guide.json").read_text(encoding="utf-8"))["steps"]
     drv = Driver(hub, (1200, 800))
