@@ -143,6 +143,21 @@ def test_channels_without_counts_do_not_matter():
     assert mismatch(found.irf, true) < 0.08
 
 
+def test_the_climb_at_the_edge_of_the_time_window_is_no_decay():
+    """The counts of many recordings rise over their last channels. A twentieth of the peak is
+    enough to turn a 2.5 ns decay into one with a 250 ns part."""
+    counts, true = simulated((2.5,), n=2048, dt=0.008, centre=2.5, fwhm=0.2, background=30.0)
+    edge = 400.0 * np.exp((np.arange(120) - 119.0) / 40.0)
+    counts[1700:1820] += np.random.default_rng(3).poisson(edge)
+    counts[1820:] = 0.0
+    found = blind_irf(counts)
+    assert found.tail.stop <= 1760
+    assert found.lifetimes * 0.008 == pytest.approx([2.5], rel=0.03)
+    assert found.background == pytest.approx(30.0, abs=15.0)
+    assert found.chi2r < 1.2
+    assert mismatch(found.irf, true) < 0.08
+
+
 def test_a_known_background_is_kept():
     counts, _true = simulated((2.5,), n=1024, dt=0.02, centre=3.0, background=20.0)
     assert blind_irf(counts, background=20.0).background == 20.0

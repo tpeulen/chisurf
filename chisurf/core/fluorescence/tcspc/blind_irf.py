@@ -115,7 +115,8 @@ def tail_range(counts: np.ndarray) -> tuple[int, int, int, int]:
 
     ``onset`` is where the decay leaves the noise before the pulse. The tail, free of the pulse,
     runs from ``start`` -- as long after the peak as the rise took from :data:`RISE_LEVEL` to
-    it -- to ``stop``: the last filled bin, or where the decay climbs again (the next pulse).
+    it -- to ``stop``: the last filled bin, or where the decay climbs again (the next pulse, the
+    edge of the time window).
     """
     y = np.asarray(counts, dtype=float)
     smooth = _smooth(y, 5)
@@ -139,7 +140,23 @@ def tail_range(counts: np.ndarray) -> tuple[int, int, int, int]:
         climbs = np.flatnonzero(late - lowest > NEXT_PULSE * height + noise)
         if climbs.size:
             stop = start + int(np.argmin(late[: climbs[0]])) + 1
-    return first, onset, start, stop
+    return first, onset, start, _before_the_edge(y, start, stop)
+
+
+def _before_the_edge(y: np.ndarray, start: int, stop: int) -> int:
+    """*stop*, or where the counts begin to climb towards it.
+
+    The last channels of a time window often fill up (the edge of a TAC range, a closing gate).
+    No decay does that, however small the climb is beside the peak.
+    """
+    width = max(5, (stop - start) // 20)
+    if stop - start < 6 * width:
+        return stop
+    late = _smooth(y[start:stop], width)
+    level = float(np.median(late[-late.size // 3 :]))
+    if late[-width:].max() - level <= SIGNIFICANT * np.sqrt(max(level, 1.0) / width):
+        return stop
+    return start + int(np.argmin(late)) + 1
 
 
 def exponential_kernel(n: int, tau: float) -> np.ndarray:
