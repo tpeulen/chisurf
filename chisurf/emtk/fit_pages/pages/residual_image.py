@@ -638,7 +638,7 @@ class Residual2DPlot(plotbase.Plot):
         except Exception as exc:
             cs.logging.warning("the 2D index accessor %r failed: %s", self._index_accessor, exc)
             return None
-        if indices is None or np.shape(indices) != np.shape(self._image):
+        if indices is None or self._image is None or np.shape(indices) != np.shape(self._image):
             return None
         return np.asarray(indices)
 

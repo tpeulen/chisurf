@@ -841,6 +841,7 @@ class LinePlot(plotbase.Plot):
         y0, y1 = limits.y_min, limits.y_max
         draw_list = implot.get_plot_draw_list()
         brush = native.rgba(self.region.brush)
+        assert brush is not None  # a colour tuple
         top_left = implot.plot_to_pixels(lo, y1)
         bottom_right = implot.plot_to_pixels(hi, y0)
         draw_list.add_rect_filled(top_left, bottom_right, brush)

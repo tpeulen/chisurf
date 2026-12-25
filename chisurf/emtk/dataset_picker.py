@@ -134,7 +134,7 @@ class DatasetPicker:
         kinds: Sequence[str] | None = None,
         formats: Sequence[str] | None = None,
         scope: str = "all",
-        on_selected: Callable[[DatasetSelection], None] | None = None,
+        on_selected: Callable[[DatasetSelection], Any] | None = None,
         on_paths: Callable[[list[Path]], None] | None = None,
     ) -> None:
         self.client = client

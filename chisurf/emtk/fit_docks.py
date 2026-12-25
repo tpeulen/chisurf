@@ -24,7 +24,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Sequence
 
 from emtk import im
 from emtk import style as _style
@@ -1872,7 +1872,7 @@ class DataDocks:
             tr("Removing the dataset…"), lambda: api.remove_datasets(dataset_uids=uids)
         )
 
-    def remove_runs(self, runs: list[dict], others: list[str] = ()) -> bool:
+    def remove_runs(self, runs: list[dict], others: Sequence[str] = ()) -> bool:
         """Remove the analysis rows *runs* (burst runs, and analyses of a run: BVA, 2CDE, ...) from
         their analysis containers, with everything computed from them, after a warning that names
         what goes with them; *others* (dataset uids) go too.
@@ -2412,6 +2412,8 @@ class DataDocks:
         size = meta.get("size_bytes")
         uri = f"mmfdb://artifact/{selection.artifact_id}"
         try:
+            if size is None:
+                raise ValueError("no size recorded")
             link = link_for(uri, size=int(size), sha256=sha, name=name)
         except Exception:  # noqa: BLE001 - no size/hash recorded for the artifact
             self.status = tr(
@@ -2419,7 +2421,7 @@ class DataDocks:
             ).format(name=name)
             return False
         if kind == "photons":
-            dataset = PhotonStreamDataset(uri, link=link, name=name)
+            dataset: LinkedDataset = PhotonStreamDataset(uri, link=link, name=name)
         else:
             dataset = LinkedDataset(uri, data_kind=kind, link=link, name=name)
         dataset.link_status, dataset.link_problem = "fetching", f"fetching {uri}…"
@@ -2451,12 +2453,12 @@ class DataDocks:
         label = (tr("Embedding {names}{more}") if embed else tr("Linking {names}{more}")).format(
             names=names, more=more
         )
-        progress = {"name": "", "done": 0, "total": 0, "shown": 0.0}
+        progress: dict[str, Any] = {"name": "", "done": 0, "total": 0, "shown": 0.0}
         wake = self.request_frame
 
         def build() -> tuple[list, list[str]]:
             from chisurf.core.data import LinkedDataset, PhotonStreamDataset
-            from chisurf.core.experiments.linked import reader_for_kind
+            from chisurf.core.experiments.linked import BurstRunReader, reader_for_kind
             from chisurf.core.project.links import add_link
             from chisurf.plugins.core.formats.address import container_of, split_address
             from chisurf.plugins.core.formats.classify import container_entries
@@ -2470,11 +2472,13 @@ class DataDocks:
                     problems.append(f"{Path(path).name}: {exc}")
             sizes = {}
             for _kind, address in items:
-                container = container_of(address)
-                if container is not None and container.is_file():
-                    sizes[str(container)] = container.stat().st_size
+                box = container_of(address)
+                if box is not None and box.is_file():
+                    sizes[str(box)] = box.stat().st_size
             progress["total"] = sum(sizes.values()) or 1
-            datasets, base, hashed = [], 0, {}
+            datasets: list[LinkedDataset] = []
+            base = 0
+            hashed: dict[str, dict] = {}
             streams: dict[str, Any] = {}  # container -> its (first) photon dataset
             for kind, address in items:
                 progress["name"] = Path(address).name
@@ -2500,7 +2504,7 @@ class DataDocks:
                     # Read by the experiment that reads the kind (chisurf.core.experiments.linked),
                     # so the dataset carries its experiment like any other.
                     reader = reader_for_kind(kind)
-                    if reader is not None and kind == "bursts":
+                    if isinstance(reader, BurstRunReader):
                         # A burst run is a result of its container's photon stream: its child.
                         parent = streams.get(container)
                         dataset = reader.make_dataset(

@@ -738,7 +738,7 @@ class ShellProject:
 
     def _linked_note(self) -> str:
         """Which data the saved project links instead of carrying (named), or ``""``."""
-        data = getattr(self.shell, "data", None)
+        data: Any = getattr(self.shell, "data", None)
         linked = data.linked_datasets() if hasattr(data, "linked_datasets") else []
         outside = [d for d in linked if not (getattr(d, "link", None) or {}).get("embedded")]
         if not outside:
@@ -865,7 +865,7 @@ class ShellProject:
         """A project whose linked data files are not all found opens the *Locate missing data* tool."""
         from chisurf.core.project.remote_links import FETCHING, SIGN_IN
 
-        data = getattr(self.shell, "data", None)
+        data: Any = getattr(self.shell, "data", None)
         linked = data.linked_datasets() if hasattr(data, "linked_datasets") else []
         # Linked MMFDB objects are fetched first (in the background); they are not missing.
         if hasattr(data, "prefetch_links"):
