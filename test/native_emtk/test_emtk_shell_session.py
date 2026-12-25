@@ -370,6 +370,35 @@ def test_the_close_guard_asks_once(shell, isolated):
     assert shell.close_request() is True, "after the answer the window closes"
 
 
+def test_close_project_keeps_the_results_until_the_answer(shell, isolated, monkeypatch):
+    """Cancel leaves the datasets and the analysis containers; Don't Save removes both."""
+    from chisurf.core.project import analysis
+
+    monkeypatch.setattr(analysis, "_SESSION", None)  # a session folder of this test
+    driver = Driver(shell, size=(1400, 900))
+    driver.frame(2)
+    project = shell.project
+    _demo_fit(driver, shell)
+    container = analysis.session_dir() / "dataset" / "bursts.pto"
+    container.parent.mkdir(parents=True)
+    container.write_bytes(b"results")
+
+    project.close_project()
+    _settle(driver, lambda: project.dialogs.modal, "the unsaved-changes question")
+    assert container.is_file(), "nothing goes while the question is open"
+    _click_answer(driver, shell, "cancel")
+    _settle(driver, lambda: _idle(shell), "the cancelled close")
+    assert container.is_file()
+    assert shell.data.session.api.list_datasets() and shell.data.session.api.list_fits()
+
+    project.close_project()
+    _settle(driver, lambda: project.dialogs.modal, "the question again")
+    _click_answer(driver, shell, "discard")
+    _settle(driver, lambda: _idle(shell) and not shell.data.datasets.datasets, "the empty session")
+    assert not container.exists()
+    assert not shell.data.session.api.list_datasets() and not shell.data.session.api.list_fits()
+
+
 def test_a_saved_session_quits_without_a_question(shell, isolated):
     driver = Driver(shell, size=(1400, 900))
     driver.frame(2)
