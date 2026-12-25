@@ -13,8 +13,9 @@ linuxdeploy/build.sh, build-setup.bat and its helpers).
 
 The conda recipe (`pip install .`) produces a package containing only chisurf
 itself, so the installer assembles a full runtime env on top of
-it: chisurf (conda) + runtime libs + tttrlib + latexify-py +
-the local ``modules/*`` (ndxplorer/quest). It then
+it: chisurf (conda) + runtime libs + emtk and imp-bff at the versions of
+``pixi.lock`` (no conda channel carries them, see :func:`install_pinned`) +
+latexify-py + the local ``modules/*`` (tttrlib/ndxplorer/chimol/mmfdb). It then
 slims the env aggressively (strip debug symbols, build tools, test
 suites) before wrapping it.
 
@@ -26,13 +27,21 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import io
+import json
 import os
+import platform
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
+import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_tttrlib import _cmake_args as tttrlib_cmake_args  # noqa: E402
 
 # --------------------------------------------------------------------------- #
 # Paths / constants
@@ -178,6 +187,142 @@ def site_packages(prefix: Path) -> Path:
     return prefix / ("Lib" if IS_WIN else f"lib/python{PYVER}") / "site-packages"
 
 
+# --------------------------------------------------------------------------- #
+# emtk and imp-bff: on no conda channel at the version ChiSurf needs
+# --------------------------------------------------------------------------- #
+def locked_requirement(name: str) -> tuple[str, str]:
+    """``(repository, commit)`` of the package *name* in ``pixi.lock``, or ``("", version)``.
+
+    The environment the tests ran in and the installer are thereby one pin, set by the
+    package's line in ``pixi.toml``. A package that moved to PyPI there has a version and
+    no repository. One that moved to a conda channel belongs into the recipe's ``run:``
+    list and out of :func:`install_pinned`.
+    """
+    text = (REPO_ROOT / "pixi.lock").read_text(encoding="utf-8")
+    for entry in re.split(r"^- (?=pypi:|conda:)", text, flags=re.MULTILINE):
+        if not re.search(rf"^  name: {re.escape(name)}$", entry, flags=re.MULTILINE):
+            continue
+        git = re.match(r"pypi: git\+(https://[^?#\s]+)[^#\s]*#([0-9a-f]{40})", entry)
+        if git:
+            return git.group(1), git.group(2)
+        version = re.search(r"^  version: (\S+)$", entry, flags=re.MULTILINE)
+        if entry.startswith("pypi:") and version:
+            return "", version.group(1)
+    sys.exit(f"ERROR: pixi.lock has no pip package {name}; is it in the recipe's run: list?")
+
+
+def _github(url: str, *, raw: bool = False):
+    """The JSON at the GitHub API address *url* (the bytes with *raw*).
+
+    ``GH_TOKEN`` / ``GITHUB_TOKEN`` is sent when set: GitHub hands out a workflow artifact only
+    to somebody signed in. It is not sent on to the storage host the download redirects to.
+    """
+    request = urllib.request.Request(url, headers={"User-Agent": "chisurf-build"})
+    # A release asset is its description unless octet-stream is asked for; the archive of a
+    # workflow artifact is refused (415) when it is.
+    asset = raw and "/releases/assets/" in url
+    request.add_header("Accept", "application/octet-stream" if asset else "application/json")
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
+    with urllib.request.urlopen(request, timeout=300) as reply:
+        body = reply.read()
+    return body if raw else json.loads(body)
+
+
+def _wheel_fits(filename: str) -> bool:
+    """Whether the wheel *filename* is for this system, processor and :data:`PYVER`."""
+    system = "win" if IS_WIN else "macosx" if IS_MAC else "manylinux"
+    machine = {"aarch64": "aarch64", "arm64": "arm64"}.get(platform.machine().lower(), "64")
+    tag = f"cp{PYVER.replace('.', '')}"
+    python, _abi, target = filename.removesuffix(".whl").split("-")[-3:]
+    if machine == "64" and ("arm64" in target or "aarch64" in target):
+        return False
+    return python == tag and target.startswith(system) and machine in target
+
+
+def imp_bff_wheel(repository: str, commit: str, dest: Path) -> Path:
+    """The published wheel of IMP.bff *commit* for this machine, downloaded into *dest*.
+
+    From the GitHub release whose tag is that commit; without one, from the ``wheels-*``
+    artifacts its CI run uploaded (kept for 90 days, needs a token). ``IMP_BFF_WHEELS``
+    names a folder to take the wheel from instead. Building it here would need IMP.bff's
+    whole toolchain and give a wheel nobody tested.
+    """
+    dest.mkdir(parents=True, exist_ok=True)
+    local = os.environ.get("IMP_BFF_WHEELS")
+    if local:
+        found = [w for w in sorted(Path(local).glob("imp_bff-*.whl")) if _wheel_fits(w.name)]
+        if len(found) != 1:
+            sys.exit(f"ERROR: IMP_BFF_WHEELS={local} holds {len(found)} fitting wheels, not one")
+        return found[0]
+    api = "https://api.github.com/repos/" + repository.removesuffix(".git").split("github.com/")[1]
+    for release in _github(f"{api}/releases?per_page=50"):
+        for asset in release["assets"]:
+            name = asset["name"]
+            if not (name.startswith("imp_bff-") and name.endswith(".whl") and _wheel_fits(name)):
+                continue
+            if _github(f"{api}/commits/{release['tag_name']}")["sha"] != commit:
+                break
+            print(f"[imp-bff] {name} of release {release['tag_name']}", flush=True)
+            (dest / name).write_bytes(_github(asset["url"], raw=True))
+            return dest / name
+    for page in range(1, 11):
+        artifacts = _github(f"{api}/actions/artifacts?per_page=100&page={page}")["artifacts"]
+        for artifact in artifacts:
+            if (
+                artifact["expired"]
+                or not artifact["name"].startswith("wheels-")
+                or artifact["workflow_run"]["head_sha"] != commit
+            ):
+                continue
+            with zipfile.ZipFile(
+                io.BytesIO(_github(artifact["archive_download_url"], raw=True))
+            ) as archive:
+                for member in archive.namelist():
+                    name = Path(member).name
+                    if name.startswith("imp_bff-") and _wheel_fits(name):
+                        print(f"[imp-bff] {name} of artifact {artifact['name']}", flush=True)
+                        (dest / name).write_bytes(archive.read(member))
+                        return dest / name
+        if len(artifacts) < 100:
+            break
+    sys.exit(
+        f"ERROR: {repository} has no wheel of {commit} for this machine, neither in a release "
+        "nor in the artifacts of its CI. Pin a commit whose CI is green, or set IMP_BFF_WHEELS."
+    )
+
+
+def install_pinned(py: Path, env: dict) -> str:
+    """Install emtk and imp-bff into the runtime of *py*; returns the IMP.bff commit
+    (``""`` when it came from PyPI, where the version is the tag)."""
+    pip = [py, "-m", "pip", "install", "--no-deps"]
+    repository, version = locked_requirement("emtk")
+    run([*pip, f"emtk @ git+{repository}@{version}" if repository else f"emtk=={version}"], env=env)
+    repository, version = locked_requirement("imp-bff")
+    if not repository:
+        run([*pip, f"imp-bff=={version}"], env=env)
+        return ""
+    with tempfile.TemporaryDirectory(prefix="imp-bff-wheel-") as folder:
+        run([*pip, imp_bff_wheel(repository, version, Path(folder))], env=env)
+    return version
+
+
+def bundle_vcpkg_hdf5(prefix: Path) -> None:
+    """Windows: put the DLLs tttrlib was linked to beside its extension.
+
+    tttrlib builds against vcpkg's HDF5 there (see ``build_tttrlib``), which is on the build
+    machine and on no user's. Windows looks for a DLL in the folder of the extension first.
+    """
+    if not IS_WIN:
+        return
+    root = Path(os.environ.get("VCPKG_INSTALLATION_ROOT") or r"C:\vcpkg")
+    package = site_packages(prefix) / "tttrlib"
+    for dll in sorted((root / "installed" / "x64-windows" / "bin").glob("*.dll")):
+        shutil.copy2(dll, package / dll.name)
+        print(f"[tttrlib] bundled {dll.name}", flush=True)
+
+
 def make_runtime(prefix: Path, *, conda_extras: list[str], pip_nodeps: list[str],
                  pip_withdeps: list[str]) -> Path:
     """Create a slimmed, self-contained runtime env at ``prefix`` from the
@@ -194,15 +339,14 @@ def make_runtime(prefix: Path, *, conda_extras: list[str], pip_nodeps: list[str]
 
     py = prefix / ("python.exe" if IS_WIN else "bin/python")
 
-    # Env so the pip installs below find the prefix and its toolchain. The
-    # local modules/* no longer need any of it: ndxplorer, quest and chinet are
-    # plain setuptools packages now, whatever this comment used to claim.
+    # Env so the pip installs below find the prefix. Of the local modules/* only
+    # tttrlib is compiled: against the prefix, with the arguments build-tttrlib uses.
     env = dict(os.environ)
     env["PATH"] = str(prefix / ("Scripts" if IS_WIN else "bin")) + os.pathsep + env.get("PATH", "")
     env["CMAKE_PREFIX_PATH"] = str(prefix)
-    eigen_inc = prefix / ("Library/include/eigen3" if IS_WIN else "include/eigen3")
-    env["CMAKE_ARGS"] = f"-DEIGEN3_INCLUDE_DIR={eigen_inc}"
+    env["CMAKE_ARGS"] = tttrlib_cmake_args(prefix)
 
+    imp_bff_commit = install_pinned(py, env)
     for pkg in pip_nodeps:
         run([py, "-m", "pip", "install", pkg, "--no-deps"], env=env)
     for pkg in pip_withdeps:
@@ -211,13 +355,16 @@ def make_runtime(prefix: Path, *, conda_extras: list[str], pip_nodeps: list[str]
     for mod in sorted(MODULES_DIR.iterdir()):
         if (mod / "setup.py").exists() or (mod / "pyproject.toml").exists():
             run([py, "-m", "pip", "install", mod, "--no-deps"], env=env)
+    bundle_vcpkg_hdf5(prefix)
+    # Fail here, with a traceback, rather than at the installed app's first start.
+    run([py, "-c", "import tttrlib, IMP.bff, emtk; print(tttrlib.__version__, emtk.__version__)"])
 
     # Slimming is optional for correctness — isolate it in a child process so a
     # crash (e.g. a native tool segfaulting) can't fail the installer build.
     rc = subprocess.call([sys.executable, str(Path(__file__).resolve()), "--strip-only", str(prefix)])
     if rc != 0:
         print(f"WARNING: slimming step exited {rc}; shipping un-slimmed env", file=sys.stderr, flush=True)
-    sdist = build_imp_bff_sdist(py, DIST)
+    sdist = build_imp_bff_sdist(py, DIST, imp_bff_commit)
     install_licence_texts(prefix, py, imp_bff_sdist=sdist.name)
     return py
 
@@ -338,14 +485,13 @@ def _direct_url(py: Path, dist: str) -> dict | None:
         return None
     if not out:
         return None
-    import json
     try:
         return json.loads(out)
     except ValueError:
         return None
 
 
-def build_imp_bff_sdist(py: Path, out_dir: Path) -> Path:
+def build_imp_bff_sdist(py: Path, out_dir: Path, commit: str = "") -> Path:
     """Build the sdist of the imp-bff version bundled in the runtime of *py*.
 
     LGPL 2.1 §6: the installer carries IMP.bff as object code, so its complete
@@ -358,7 +504,7 @@ def build_imp_bff_sdist(py: Path, out_dir: Path) -> Path:
     source is not releasable.
     """
     version = bundled_imp_bff_version(py)
-    rev = imp_bff_source_revision(version, _direct_url(py, "imp-bff"))
+    rev = commit or imp_bff_source_revision(version, _direct_url(py, "imp-bff"))
     print(f"[sdist] imp-bff {version} -> {IMP_BFF_REPO} @ {rev}", flush=True)
     work = Path(tempfile.mkdtemp(prefix="imp-bff-sdist-"))
     try:
@@ -552,7 +698,7 @@ def relocate_scripts(bin_dir: Path, build_prefix: Path) -> int:
 def package_macos(version: str, info: dict) -> Path:
     prefix = DIST / "osx"
     make_runtime(prefix,
-                 conda_extras=["tttrlib", "cmake<3.27", "zstd", "libarchive", "libffi",
+                 conda_extras=["hdf5", "zstd", "libarchive", "libffi",
                                "openblas", "libgfortran5", "llvm-openmp"],
                  pip_nodeps=[], pip_withdeps=["latexify-py"])
 
@@ -597,7 +743,7 @@ def package_macos(version: str, info: dict) -> Path:
 def package_linux(version: str, info: dict) -> Path:
     prefix = DIST / "linux" / "runtime"
     make_runtime(prefix,
-                 conda_extras=["tttrlib", "cmake<3.27", "zstd", "libarchive", "openblas"],
+                 conda_extras=["hdf5", "zstd", "libarchive", "openblas"],
                  pip_nodeps=[], pip_withdeps=["latexify-py"])
 
     appdir = Path(tempfile.mkdtemp(prefix="chisurf-appdir-"))
@@ -634,9 +780,8 @@ def package_linux(version: str, info: dict) -> Path:
 def package_windows(version: str, info: dict) -> Path:
     prefix = DIST / "win"
     make_runtime(prefix,
-                 conda_extras=["cmake<3.27", "ninja", "eigen", "pybind11", "swig", "cython",
-                               "pythran", "vs2022_win-64", "hdf5", "zstd", "libarchive", "openblas"],
-                 pip_nodeps=["tttrlib"],  # no win-64 bioconda tttrlib
+                 conda_extras=["vs2022_win-64", "hdf5", "zstd", "libarchive", "openblas"],
+                 pip_nodeps=[],
                  pip_withdeps=["latexify-py"])
 
     icon = REPO_ROOT / "chisurf" / str(info["setup_icon"]).lstrip("/")
