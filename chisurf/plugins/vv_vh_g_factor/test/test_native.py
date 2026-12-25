@@ -125,6 +125,10 @@ def test_load_example_recovers_the_simulated_g_and_mixing(tmp_path):
     assert model.fast_file == str(files["fast"]) and model.slow_file == str(files["slow"])
     assert model.g_factor == pytest.approx(DEMO["g_factor"], rel=0.05)
     assert model.result["g_factor_stddev_corrected"] > abs(model.g_factor - DEMO["g_factor"])
+    # both errors are shown: the scatter between the channels and the uncertainty of G
+    shown = next(row["error"] for row in model.parameter_rows() if row["key"] == "g")
+    scatter, sem = model.result["g_factor_stddev_corrected"], model.result["g_factor_sem"]
+    assert shown == f"± {scatter:.4g} (SD), ± {sem:.2g} (SE)"
     assert (
         model.fp_result["l1"] is not None
         and abs(model.fp_result["l1"] - DEMO.get("l1", 0.0)) < 0.05

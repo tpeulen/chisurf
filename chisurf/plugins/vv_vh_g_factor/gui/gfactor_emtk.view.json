@@ -153,7 +153,7 @@
                     "min_width": 70,
                     "title": "Error",
                     "editable": false,
-                    "tooltip": "Uncertainty / standard deviation from calibration."
+                    "tooltip": "Uncertainty from the calibration. For G first the scatter of VV/VH between the channels (SD), then the uncertainty of G itself (SE)."
                   }
                 ]
               }

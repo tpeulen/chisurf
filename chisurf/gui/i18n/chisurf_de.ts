@@ -84278,6 +84278,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>Yellow</source>
             <translation type="unfinished" />
         </message>
+        <message>
+            <source>Uncertainty from the calibration. For G first the scatter of VV/VH between the channels (SD), then the uncertainty of G itself (SE).</source>
+            <translation>Unsicherheit aus der Kalibrierung. Bei G zuerst die Streuung von VV/VH zwischen den Kanälen (SD), dann die Unsicherheit von G selbst (SE).</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
