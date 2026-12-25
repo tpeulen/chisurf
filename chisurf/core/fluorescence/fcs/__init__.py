@@ -5,6 +5,7 @@ import typing
 import numpy as np
 
 import chisurf.core.fluorescence.fcs.correlate
+import chisurf.logging
 from chisurf.core.fluorescence.fcs import normalization
 
 weightCalculations = ["Koppel", "none"]
@@ -276,6 +277,18 @@ def complete_noise(
     return np.where(usable, sd, sd[usable].max())
 
 
+def _signal_fraction(total_khz: float, background_khz: float) -> float:
+    """``(S - B) / S``, or NaN with a logged warning when no signal is left above the background."""
+    total, background = float(total_khz), float(background_khz)
+    if np.isfinite(total) and 0.0 <= background < total:
+        return (total - background) / total
+    chisurf.logging.warning(
+        f"No background correction: a count rate of {total:g} kHz has no signal above a "
+        f"background of {background:g} kHz."
+    )
+    return float("nan")
+
+
 def background_factor_ac(signal_cr_khz: float, background_cr_khz: float) -> float:
     """Return background attenuation factor for an autocorrelation model.
 
@@ -303,23 +316,12 @@ def background_factor_ac(signal_cr_khz: float, background_cr_khz: float) -> floa
     Returns
     -------
     float
-        Attenuation factor ``k_bg`` in the range (0, 1]. If the inputs are
-        non-finite or ``S <= B`` or ``S <= 0``, ``1.0`` is returned and no
-        correction should be applied.
+        Attenuation factor ``k_bg`` in the range (0, 1], or NaN with a logged
+        warning when there is none: a rate that is not finite, a negative
+        background, or no signal above it (``S <= B``).
     """
-    try:
-        S = float(signal_cr_khz)
-        B = float(background_cr_khz)
-    except Exception:
-        return 1.0
-
-    if not np.isfinite(S) or not np.isfinite(B):
-        return 1.0
-    if S <= 0.0 or B < 0.0 or B >= S:
-        return 1.0
-
-    ratio = (S - B) / S
-    return float(ratio * ratio)
+    ratio = _signal_fraction(signal_cr_khz, background_cr_khz)
+    return ratio * ratio
 
 
 def background_factor_cc(
@@ -351,28 +353,13 @@ def background_factor_cc(
     Returns
     -------
     float
-        Attenuation factor ``k_bg`` in the range (0, 1]. If any input is
-        non-finite or inconsistent (e.g. ``Si <= Bi`` or ``Si <= 0``), ``1.0``
-        is returned and no correction should be applied.
+        Attenuation factor ``k_bg`` in the range (0, 1], or NaN with a logged
+        warning when one of the channels has none (see
+        :func:`background_factor_ac`).
     """
-    try:
-        S1 = float(signal1_cr_khz)
-        B1 = float(background1_cr_khz)
-        S2 = float(signal2_cr_khz)
-        B2 = float(background2_cr_khz)
-    except Exception:
-        return 1.0
-
-    if not (np.isfinite(S1) and np.isfinite(B1) and np.isfinite(S2) and np.isfinite(B2)):
-        return 1.0
-    if S1 <= 0.0 or S2 <= 0.0:
-        return 1.0
-    if B1 < 0.0 or B2 < 0.0 or B1 >= S1 or B2 >= S2:
-        return 1.0
-
-    r1 = (S1 - B1) / S1
-    r2 = (S2 - B2) / S2
-    return float(r1 * r2)
+    return _signal_fraction(signal1_cr_khz, background1_cr_khz) * _signal_fraction(
+        signal2_cr_khz, background2_cr_khz
+    )
 
 
 def _spline_local_residual_std(
