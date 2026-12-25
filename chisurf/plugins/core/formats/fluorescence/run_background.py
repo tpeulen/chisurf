@@ -195,6 +195,7 @@ def write_run_background(
     *,
     seconds: Mapping[str, float] | float | None = None,
     parameters: Mapping[str, Any] | None = None,
+    details: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> int:
     """Write *rates* as ``<run>/background``, derived from the run's burst table; its UID.
 
@@ -222,14 +223,26 @@ def write_run_background(
     def each(value, det, default):
         return value.get(det, default) if isinstance(value, Mapping) else (default if value is None else value)
 
-    table = store_from_arrays(
-        {
+    columns = {
             "Detector": np.array(names, dtype=object),
             "Rate": np.array([float(rates[d]) for d in names], dtype=float),
             "Source": np.array([str(each(sources, d, "")) for d in names], dtype=object),
             "Seconds": np.array([float(each(seconds, d, np.nan)) for d in names], dtype=float),
         }
-    )
+    if details:
+        for column, key in (("Rate VV", "rate_vv_khz"), ("Rate VH", "rate_vh_khz"),
+                            ("Fit window rate", "fit_window_rate_khz")):
+            columns[column] = np.array([
+                float((details.get(d) or {}).get(key) if (details.get(d) or {}).get(key) is not None else np.nan)
+                for d in names
+            ], dtype=float)
+        for index, column in enumerate(("Gate start (bin)", "Gate stop (bin)")):
+            columns[column] = np.array([
+                float((details.get(d) or {}).get("gate_bins")[index])
+                if (details.get(d) or {}).get("gate_bins") is not None else np.nan
+                for d in names
+            ], dtype=float)
+    table = store_from_arrays(columns)
     name = artifact_name(run, RUN_BACKGROUND)
     for obj in list(measurement._f.objects()):
         if str(getattr(obj, "name", "")) == name:
@@ -244,7 +257,9 @@ def write_run_background(
         row_grain="channel",
         parameters=dict(parameters or {}),
         derived_from=parent_uid or measurement.instrument_uids or measurement.instrument_uid,
-        units=units_for(table, {"Rate": "kilohertz", "Seconds": "seconds"}),
+        units=units_for(table, {"Rate": "kilohertz", "Rate VV": "kilohertz", "Rate VH": "kilohertz",
+                                "Fit window rate": "kilohertz", "Seconds": "seconds",
+                                "Gate start (bin)": "dimensionless", "Gate stop (bin)": "dimensionless"}),
     )
 
 
