@@ -34,7 +34,8 @@ the fit with a noise model.
 
 ---
 
-## Seidel Kristine `.cor` {#fcs-kristine}
+(fcs-kristine)=
+## Seidel Kristine `.cor`
 
 Implemented in `chisurf.plugins.core.formats.fluorescence.fcs.kristine` as
 `read_kristine` / `write_kristine`.
@@ -67,7 +68,8 @@ Implemented in `chisurf.plugins.core.formats.fluorescence.fcs.kristine` as
 
 ---
 
-## FCS-CSV (generic ASCII) {#fcs-csv}
+(fcs-csv)=
+## FCS-CSV (generic ASCII)
 
 When `experiment_reader: csv`, `read_fcs` loads the file with the generic
 `chisurf.plugins.core.formats.ascii.Csv` loader (which handles the header, the delimiter
@@ -84,7 +86,8 @@ At least three columns are required; further columns are ignored.
 
 ---
 
-## Zeiss Confocor3 `.fcs` {#fcs-confocor3}
+(fcs-confocor3)=
+## Zeiss Confocor3 `.fcs`
 
 Implemented in `chisurf.plugins.core.formats.fluorescence.fcs.confocor3` as
 `read_zeiss_fcs` on top of `openFCS` / `openFCS_Multiple` / `openFCS_Single`.
@@ -154,7 +157,7 @@ The trace column is already a **rate** (kHz), so the mean count rate is the
 number of bins per unit time — a factor set only by how the trace happened to
 be binned — and the resulting count rate feeds the noise model, silently
 rescaling every weight derived from it. The `china-mat` reader still does this
-([below](#fcs-china-mat)).
+({ref}`below <fcs-china-mat>`).
 ```
 
 ### One file, many curves
@@ -181,7 +184,8 @@ together. Fitting the group creates one fit with one member per curve.
 
 ---
 
-## China FCS MATLAB `.mat` {#fcs-china-mat}
+(fcs-china-mat)=
+## China FCS MATLAB `.mat`
 
 Implemented in `chisurf.plugins.core.formats.fluorescence.fcs.china` as `read_china_mat`.
 
@@ -252,7 +256,8 @@ These are used with the correlation data to compute
 
 ---
 
-## PyCorrFit CSV {#fcs-pycorrfit}
+(fcs-pycorrfit)=
+## PyCorrFit CSV
 
 Implemented in `chisurf.plugins.core.formats.fluorescence.fcs.pycorrfit` as `read_pycorrfit`
 (on top of `openCSV`). The format is flexible but the reader assumes a
@@ -322,7 +327,8 @@ These are combined to compute noise-based
 
 ---
 
-## ALV-Correlator `.asc` {#fcs-alv}
+(fcs-alv)=
+## ALV-Correlator `.asc`
 
 Implemented in `chisurf.plugins.core.formats.fluorescence.fcs.asc_alv` as `read_asc`, built on
 `openASC` / `openASC_old` / `openASC_ALV_7004`.
@@ -401,7 +407,8 @@ In the newer format, the correlation and count-rate blocks look like:
 
 ---
 
-## Ries SFCS `.mat` {#fcs-ries-mat}
+(fcs-ries-mat)=
+## Ries SFCS `.mat`
 
 Implemented in `chisurf.plugins.core.formats.fluorescence.fcs.ries_mat` as
 `read_ries_mat`. The file must hold the MATLAB `g` structure written by the
@@ -415,7 +422,8 @@ weights therefore carry only relative, not absolute, information.
 
 ---
 
-## Correlator.com `.sin` {#fcs-sin}
+(fcs-sin)=
+## Correlator.com `.sin`
 
 Implemented in `chisurf.plugins.core.formats.fluorescence.fcs.sin_correlator` as
 `read_sin`, without a PyCorrFit dependency. The `Mode=` line decides the

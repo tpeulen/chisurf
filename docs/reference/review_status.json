@@ -31,14 +31,14 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "e0c38cbbfd7469cf0a8999e62c6c4e6d3411efdedbf7a76e9db4b7fa95ab7ad0",
+    "sha256": "f2ac10bd481b8a5b590e5d97b480359559647e3a1ed400c7fc9b1499a76dcdf3",
     "status": "ai-reviewed"
   },
   "file_formats/ics_files.md": {
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "b82e6a85babd0cc7060cc59b18aba103cda8369dd0f63f2a969d3835a341da0f",
+    "sha256": "d77e1c78fd23b1b03df6ea3dc7ca8e9d8c94172940799eb8f8ff9b7754021ef6",
     "status": "ai-reviewed"
   },
   "file_formats/index.md": {

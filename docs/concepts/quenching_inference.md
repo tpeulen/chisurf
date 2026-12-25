@@ -121,9 +121,11 @@ QuEst describes the dye's position in three ways. They are not rival
 models, but three views of one diffusion problem:
 
 1. **Equilibrium ensemble.** The stationary occupancy
+
    $$
    p(x) \propto \prod_g s_g^{-n_g(x)},
    $$
+
    with no motion during the excited state (static limit). This serves the
    static $\tau_X$ / QY of a site and the inverse fit. It is fast, deterministic,
    and does not depend on whether a walk would equilibrate.
@@ -189,10 +191,12 @@ counts is the **rate model** (`site_model.yaml: rate_model`):
 
 - **`kernel` (the default): distance-continuous.** With
   $u = r - R_q$, the distance beyond the reference contact radius,
+
   $$
   f(u) = \min\!\left(1,\ e^{-u/\ell}\right)
   \qquad c_q(x) = \sum_\text{centres} w\, f(u).
   $$
+
   The decay length $\ell$ replaces the contact offset. A free offset ρ would be
   degenerate with κ in the tail, because
   $\kappa e^{-(u-\rho)/\ell} = e^{-(u-\rho-\ell\ln\kappa)/\ell}$. So κ is the rate
@@ -305,9 +309,11 @@ $\mathcal N(K_\text{mean}, K_\text{sd})$.
    stored point).
 2. **Model error.** The measurement error alone is too small for a model with
    grid and side-chain approximations. $s$ solves
+
    $$
    \operatorname{median}_i \frac{r_i^2}{\sigma_{\text{meas},i}^2 + s^2} = 0.455 ,
    $$
+
    the median of $\chi^2_1$, with a floor of 0.05 ns. Lifetimes with
    $|r_i|/\sigma_i > 3$ are outliers; $s$ is then recomputed without them.
 3. **Joint fit.** All blocks and all $K$ together, Gaussian likelihood,

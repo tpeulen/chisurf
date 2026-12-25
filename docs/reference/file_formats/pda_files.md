@@ -5,7 +5,8 @@ description: How the PDA experiment builds photon-distribution histograms from T
 tags: [reference, file-formats, pda, tttr, photons, bursts]
 ---
 
-# PDA TTTR files {#pda-tttr}
+(pda-tttr)=
+# PDA TTTR files
 
 How the **PDA** experiment turns photon streams into the histograms photon
 distribution analysis fits. Theory: {doc}`/concepts/pda2c` and

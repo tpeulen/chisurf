@@ -106,7 +106,7 @@ workflow’s receiver; standalone use reports when that receiver is unavailable.
 
 The `burst_mle_analysis` plugin fits the selected registered lifetime model per burst per
 detector using tttrlib's C++ maximum-likelihood estimator (the Maus-2001 `2I*`
-`Fit23`, and `Fit24`/`Fit25` variants), wrapped by one Qt-free harness:
+`Fit23`, `PhotonMLE`, and the `Fit24`/`Fit25` variants), wrapped by one Qt-free harness:
 
 ```python
 from chisurf.core.fluorescence.mle import DecayMLE, DecayMLESettings, assemble_vv_vh
@@ -115,7 +115,7 @@ from chisurf.core.fluorescence.mle import DecayMLE, DecayMLESettings, assemble_v
 # setup, reused across every burst
 settings = DecayMLESettings(dt=micro_resolution_ns, period=laser_period_ns,
                          irf=irf_vv_vh, background=background_vv_vh)
-fit = DecayMLE(settings)                              # Fit23 by default
+fit = DecayMLE(settings)      # Fit23; the Burst MLE window starts with PhotonMLE
 
 # one burst: stack the parallel/perpendicular micro-time histograms
 data = assemble_vv_vh(burst_vv, burst_vh)
@@ -134,7 +134,8 @@ quantities are named result columns: `res.r_scatter`, `res.r_experimental`,
 The estimator variants differ in what they solve for: **Fit23** (`tau`, `gamma`,
 `r0`, `rho`) is the single-lifetime + anisotropy workhorse, **Fit24** fits a
 two-exponential decay (`tau1`, `gamma`, `tau2`, `A2`, `offset`), and **Fit25**
-selects among four fixed lifetimes. Pass `DecayMLEModel.FIT24` / `FIT25` as the
+selects among four fixed lifetimes. **PhotonMLE** takes the parameters of Fit23. Pass
+`DecayMLEModel.PHOTONMLE` / `FIT24` / `FIT25` as the
 second argument to `DecayMLE` to switch; `fit.parameter_names` always reports the
 matching parameter order, and `fixed=` pins individual parameters.
 
@@ -274,13 +275,13 @@ calibration until **Reset shifts** (shown under the table when a shift was set);
 unticking *Fixed* lets the fit refine the shift within ±0.5 bin (±1 for Shift
 VV/VH) and fits the bursts with the refined value. The edits are kept with the
 step's settings, and the calibration report records calibrated and used values.
-A tail fit has no IRF and no shift rows. That is `R|G`'s default, on purpose:
+A tail fit has no IRF and no shift rows. It is the start model of `R|G` and `R|R`. For `R|G` that is on purpose:
 the acceptor's sensitised emission is not the IRF convolved with one decay but
 the donor's decay feeding the acceptor's -- a rise, then the acceptor's
-lifetime -- so a burst fit with Fit23 would put the transfer into a wrong
+lifetime -- so a burst fit with PhotonMLE or Fit23 would put the transfer into a wrong
 lifetime; the tail after the rise is the acceptor's alone. `R|G`'s IRF (R|R's at
 the green pulse) is there for a model with the donor-acceptor kinetics, which the
-registry does not have yet; choosing Fit23 for `R|G` brings its shift rows.
+registry does not have yet; choosing PhotonMLE or Fit23 for a red detector brings its shift rows.
 
 ```{figure} figures/21_burst_mle_shift_rows.png
 :name: fig-21-burst-mle-shift-rows
@@ -378,10 +379,26 @@ Select **Fit model** before running the preview or batch:
 
 | Model | Inputs in parameter order | Interpretation |
 |---|---|---|
-| Fit23 | `tau`, `gamma`, `r0`, `rho` | Single lifetime with polarization. |
+| PhotonMLE | `tau`, `gamma`, `r0`, `rho` | Single lifetime with polarization, computed photon by photon. The start model of the donor (`G|G`). |
+| Fit23 | `tau`, `gamma`, `r0`, `rho` | The same model fitted to the burst's VV/VH histogram. |
 | Fit24 | `tau1`, `gamma`, `tau2`, `A2`, `offset` | Two-lifetime mixture; `A2` is the effective second-component amplitude. |
 | Fit25 | `tau1`, `tau2`, `tau3`, `tau4`, `gamma` | Four editable, fixed candidate lifetimes; the result reports the winning `selected_index` (0-based). |
-| Tail fit (multi-exp) | `tail_start`, `tau1`, `tau2` | Sum of exponentials fitted to the tail of the VV+VH decay from channel `tail_start`; no IRF is deconvolved, so it needs only a background. A preview of the current decay: it is not offered for **Fit bursts**. |
+| Tail fit (single-exp) | `tail_start`, `tau` | One exponential fitted to the tail of the VV+VH decay from channel `tail_start`; no IRF is deconvolved. The start model of `R|G` and `R|R`. |
+
+(photonmle-or-fit23)=
+**PhotonMLE or Fit23?** Both describe one lifetime with a rotation, take the same four parameters and use the
+same rule for a free `rho`, so their results can be compared directly. Fit23 allows two scores that PhotonMLE does
+not have: with PhotonMLE leave **2I\*: P+2S** off, and do not tick **BIFL scatter**; both stop the preview fit with
+an error. To use either, choose Fit23 first. In a simulation (300 bursts, τ 3.0 ns, ρ 1.2 ns, 10 % flat background,
+fit window 230 of 256 bins, `tau`, `gamma` and `rho` free) the median lifetimes with their spread were:
+
+| Photons per burst | PhotonMLE (ns) | Fit23 (ns) |
+|---|---|---|
+| 30 | 2.81 ± 0.85 | 2.75 ± 0.76 |
+| 100 | 2.96 ± 0.59 | 2.85 ± 0.50 |
+| 500 | 3.02 ± 0.29 | 2.87 ± 0.23 |
+
+PhotonMLE is closer to the true value, Fit23 scatters less. Use one of them for all bursts that you compare.
 
 **Fit bursts** fits each detector's bursts in chunks of 256 with one
 `DecayMLE.fit_many` call per chunk, on as many threads as there are cores but one

@@ -150,7 +150,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "82f56e6ffc6f7707c9844ac0b7a05ff2fb2bb33892ed788742c997f8a5b30526",
+    "sha256": "8c8b0653d72ef43a040d0f8f085fcd202845926a486a2982a5580db091f1a922",
     "status": "ai-reviewed"
   },
   "ebfret.md": {
@@ -423,7 +423,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a2d0b060ff1c6a4c31df5621ede44d49655d40218dbd30cf6458f1a131daee38",
+    "sha256": "2b4fa74fb48dacc251d5863b6a5e6c98df45e39d25f54fb2489cb6417ad5f90b",
     "status": "ai-reviewed"
   },
   "particle_tracking.md": {
@@ -493,7 +493,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a0b208d3f29e0eebf8ca6528dedaacd44981f5ffb58e179035caccc64b8aa11a",
+    "sha256": "d56553d89be8ac2ffcac64243a7fb49c3df73d489902dc1c74f5181655abd402",
     "status": "ai-reviewed"
   },
   "recurrence.md": {
