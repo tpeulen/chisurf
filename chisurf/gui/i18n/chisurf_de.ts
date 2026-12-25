@@ -2108,11 +2108,11 @@ p, li { white-space: pre-wrap; }
         </message>
         <message>
             <source>photon</source>
-            <translation type="obsolete">Photon</translation>
+            <translation>Photon</translation>
         </message>
         <message>
             <source>pixel</source>
-            <translation type="obsolete">Pixel</translation>
+            <translation>Pixel</translation>
         </message>
         <message>
             <source>Sampling…</source>
@@ -3130,7 +3130,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11890" />
             <source>↑ Parent</source>
-            <translation type="obsolete">↑ Übergeordnet</translation>
+            <translation>↑ Übergeordnet</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11904" />
@@ -3145,7 +3145,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="404" />
             <source>✖ Close</source>
-            <translation type="obsolete">✖ Schließen</translation>
+            <translation>✖ Schließen</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11937" />
@@ -4345,7 +4345,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1161" />
             <source>Bin width (ms):</source>
-            <translation type="obsolete">Klassenbreite (ms):</translation>
+            <translation>Klassenbreite (ms):</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1172" />
@@ -4365,22 +4365,22 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1181" />
             <source>Bins X:</source>
-            <translation type="obsolete">Klassen X:</translation>
+            <translation>Klassen X:</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1182" />
             <source>Bins Y:</source>
-            <translation type="obsolete">Klassen Y:</translation>
+            <translation>Klassen Y:</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1194" />
             <source>Bins with fewer counts than this are ignored when fitting the tail.</source>
-            <translation type="obsolete">Klassen mit weniger Zählungen als diesem Wert werden beim Anpassen des Ausläufers ignoriert.</translation>
+            <translation>Klassen mit weniger Zählungen als diesem Wert werden beim Anpassen des Ausläufers ignoriert.</translation>
         </message>
         <message>
             <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="404" />
             <source>Bootstrap</source>
-            <translation type="obsolete">Bootstrap</translation>
+            <translation>Bootstrap</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1220" />
@@ -4765,7 +4765,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1707" />
             <source>Close Help</source>
-            <translation type="obsolete">Hilfe schließen</translation>
+            <translation>Hilfe schließen</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1794" />
@@ -5975,7 +5975,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3597" />
             <source>Fit from (ms):</source>
-            <translation type="obsolete">Fit ab (ms):</translation>
+            <translation>Fit ab (ms):</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3605" />
@@ -6035,7 +6035,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3640" />
             <source>Fit to (ms):</source>
-            <translation type="obsolete">Fit bis (ms):</translation>
+            <translation>Fit bis (ms):</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3645" />
@@ -6305,7 +6305,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4102" />
             <source>Histogram bin width of the inter-photon-time distribution in milliseconds.</source>
-            <translation type="obsolete">Klassenbreite der Verteilung der Photonenzwischenzeiten in Millisekunden.</translation>
+            <translation>Klassenbreite der Verteilung der Photonenzwischenzeiten in Millisekunden.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4103" />
@@ -6860,7 +6860,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5132" />
             <source>Lower edge of the inter-photon-time tail window (in ms) fitted as background.</source>
-            <translation type="obsolete">Untere Kante des Zwischenzeit-Ausläuferfensters (in ms), das als Hintergrund angepasst wird.</translation>
+            <translation>Untere Kante des Zwischenzeit-Ausläuferfensters (in ms), das als Hintergrund angepasst wird.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5134" />
@@ -7060,7 +7060,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5470" />
             <source>Min counts / bin:</source>
-            <translation type="obsolete">Min. Zählungen je Klasse:</translation>
+            <translation>Min. Zählungen je Klasse:</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5191" />
@@ -7230,7 +7230,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5409" />
             <source>Next ▶</source>
-            <translation type="obsolete">Weiter ▶</translation>
+            <translation>Weiter ▶</translation>
         </message>
         <message>
             <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="404" />
@@ -7475,7 +7475,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5779" />
             <source>No tool matches the search.</source>
-            <translation type="obsolete">Kein Werkzeug entspricht der Suche.</translation>
+            <translation>Kein Werkzeug entspricht der Suche.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5780" />
@@ -7585,12 +7585,12 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5886" />
             <source>Number of histogram bins along the mean proximity-ratio axis.</source>
-            <translation type="obsolete">Anzahl der Histogrammklassen entlang der Achse des mittleren Proximity-Ratios.</translation>
+            <translation>Anzahl der Histogrammklassen entlang der Achse des mittleren Proximity-Ratios.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5887" />
             <source>Number of histogram bins along the standard-deviation axis.</source>
-            <translation type="obsolete">Anzahl der Histogrammklassen entlang der Standardabweichungsachse.</translation>
+            <translation>Anzahl der Histogrammklassen entlang der Standardabweichungsachse.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5894" />
@@ -7605,7 +7605,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5916" />
             <source>Number of photons per slice when splitting bursts for the variance analysis.</source>
-            <translation type="obsolete">Anzahl der Photonen je Teilstück, wenn Bursts für die Varianzanalyse zerlegt werden.</translation>
+            <translation>Anzahl der Photonen je Teilstück, wenn Bursts für die Varianzanalyse zerlegt werden.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5927" />
@@ -8015,7 +8015,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6615" />
             <source>Photons per slice:</source>
-            <translation type="obsolete">Photonen je Teilstück:</translation>
+            <translation>Photonen je Teilstück:</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6300" />
@@ -8535,7 +8535,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7160" />
             <source>Refit</source>
-            <translation type="obsolete">Neu anpassen</translation>
+            <translation>Neu anpassen</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7532" />
@@ -8800,7 +8800,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="404" />
             <source>Run H2MM</source>
-            <translation type="obsolete">H2MM ausführen</translation>
+            <translation>H2MM ausführen</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8044" />
@@ -9830,7 +9830,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10536" />
             <source>Upper edge of the inter-photon-time tail window (in ms) fitted as background.</source>
-            <translation type="obsolete">Obere Kante des Zwischenzeit-Ausläuferfensters (in ms), das als Hintergrund angepasst wird.</translation>
+            <translation>Obere Kante des Zwischenzeit-Ausläuferfensters (in ms), das als Hintergrund angepasst wird.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10538" />
@@ -10195,7 +10195,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11842" />
             <source>τ (window):</source>
-            <translation type="obsolete">τ (Fenster):</translation>
+            <translation>τ (Fenster):</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11221" />
@@ -10395,7 +10395,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1141" />
             <source>Becker-Hickl</source>
-            <translation type="obsolete">Becker-Hickl</translation>
+            <translation>Becker-Hickl</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1218" />
@@ -10405,7 +10405,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1230" />
             <source>BrickMic</source>
-            <translation type="obsolete">BrickMic</translation>
+            <translation>BrickMic</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1256" />
@@ -10555,7 +10555,7 @@ p, li { white-space: pre-wrap; }
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2597" />
             <source>Device type</source>
-            <translation type="obsolete">Gerätetyp</translation>
+            <translation>Gerätetyp</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2704" />
@@ -10764,7 +10764,7 @@ Wechselt das geöffnete ChiSurf-Hauptfenster zwischen der klassischen Menüleist
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6690" />
             <source>PicoQuant</source>
-            <translation type="obsolete">PicoQuant</translation>
+            <translation>PicoQuant</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6696" />
@@ -10889,7 +10889,7 @@ Wechselt das geöffnete ChiSurf-Hauptfenster zwischen der klassischen Menüleist
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8231" />
             <source>Save settings</source>
-            <translation type="obsolete">Einstellungen speichern</translation>
+            <translation>Einstellungen speichern</translation>
         </message>
         <message>
             <location filename="../../plugins/vv_vh_g_factor/wizard.ui" line="404" />
@@ -12854,7 +12854,7 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="492" />
             <source>Custom (OpenAI-compatible)</source>
-            <translation type="obsolete">Benutzerdefiniert (OpenAI-kompatibel)</translation>
+            <translation>Benutzerdefiniert (OpenAI-kompatibel)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2357" />
@@ -13254,7 +13254,7 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2746" />
             <source>Donor fluorescence quantum yield.</source>
-            <translation type="obsolete">Fluoreszenz-Quantenausbeute des Donors.</translation>
+            <translation>Fluoreszenz-Quantenausbeute des Donors.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2757" />
@@ -13554,7 +13554,7 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3257" />
             <source>Experiments</source>
-            <translation type="obsolete">Experimente</translation>
+            <translation>Experimente</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3288" />
@@ -13624,7 +13624,7 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3356" />
             <source>FCS channel definition plugin per detector setup</source>
-            <translation type="obsolete">FCS-Kanaldefinitions-Plugin je Detektoraufbau</translation>
+            <translation>FCS-Kanaldefinitions-Plugin je Detektoraufbau</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3359" />
@@ -16129,7 +16129,7 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1435" />
             <source>OpenAI (ChatGPT)</source>
-            <translation type="obsolete">OpenAI (ChatGPT)</translation>
+            <translation>OpenAI (ChatGPT)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6214" />
@@ -16424,7 +16424,7 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4854" />
             <source>Peak per-pixel brightness (the brightest pixel).</source>
-            <translation type="obsolete">Helligkeit des hellsten Pixels (Spitzenwert pro Pixel).</translation>
+            <translation>Helligkeit des hellsten Pixels (Spitzenwert pro Pixel).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6503" />
@@ -17894,7 +17894,7 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1972" />
             <source>Sigma</source>
-            <translation type="obsolete">Sigma</translation>
+            <translation>Sigma</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6525" />
@@ -17949,7 +17949,7 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8804" />
             <source>Skew</source>
-            <translation type="obsolete">Schiefe</translation>
+            <translation>Schiefe</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8805" />
@@ -18274,7 +18274,7 @@ Das größte reduzierte χ², das beim gewählten Konfidenzniveau noch mit dem �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9120" />
             <source>Style Manager Plugin for ChiSurf</source>
-            <translation type="obsolete">Stil-Manager-Plugin für ChiSurf</translation>
+            <translation>Stil-Manager-Plugin für ChiSurf</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9124" />
@@ -19992,7 +19992,7 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11926" />
             <source>➕</source>
-            <translation type="obsolete">➕</translation>
+            <translation>➕</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11928" />
@@ -20032,7 +20032,7 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9201" />
             <source>💾 Save</source>
-            <translation type="obsolete">💾 Speichern</translation>
+            <translation>💾 Speichern</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11963" />
@@ -20132,7 +20132,7 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7316" />
             <source>Rate (kHz)</source>
-            <translation type="obsolete">Rate (kHz)</translation>
+            <translation>Rate (kHz)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="340" />
@@ -20212,7 +20212,7 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7769" />
             <source>Save failed</source>
-            <translation type="obsolete">Speichern fehlgeschlagen</translation>
+            <translation>Speichern fehlgeschlagen</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8238" />
@@ -20222,7 +20222,7 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7843" />
             <source>Saved</source>
-            <translation type="obsolete">Gespeichert</translation>
+            <translation>Gespeichert</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7846" />
@@ -20232,7 +20232,7 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7978" />
             <source>Select a detector setup first.</source>
-            <translation type="obsolete">Wählen Sie zuerst ein Detektor-Setup aus.</translation>
+            <translation>Wählen Sie zuerst ein Detektor-Setup aus.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10901" />
@@ -20313,7 +20313,7 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="73" />
             <source>About</source>
-            <translation type="obsolete">Über</translation>
+            <translation>Über</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="74" />
@@ -20348,7 +20348,7 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1668" />
             <source>Cleared</source>
-            <translation type="obsolete">Geleert</translation>
+            <translation>Geleert</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="412" />
@@ -20368,7 +20368,7 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="697" />
             <source>Exit</source>
-            <translation type="obsolete">Beenden</translation>
+            <translation>Beenden</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4080" />
@@ -20378,12 +20378,12 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1021" />
             <source>Intensity (counts)</source>
-            <translation type="obsolete">Intensität (Counts)</translation>
+            <translation>Intensität (Counts)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1034" />
             <source>Intensity trace preview</source>
-            <translation type="obsolete">Vorschau des Intensitätsverlaufs</translation>
+            <translation>Vorschau des Intensitätsverlaufs</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5445" />
@@ -20403,7 +20403,7 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1635" />
             <source>Preview failed</source>
-            <translation type="obsolete">Vorschau fehlgeschlagen</translation>
+            <translation>Vorschau fehlgeschlagen</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1636" />
@@ -20413,17 +20413,17 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6766" />
             <source>Preview unavailable</source>
-            <translation type="obsolete">Vorschau nicht verfügbar</translation>
+            <translation>Vorschau nicht verfügbar</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6815" />
             <source>Processing failed</source>
-            <translation type="obsolete">Verarbeitung fehlgeschlagen</translation>
+            <translation>Verarbeitung fehlgeschlagen</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6816" />
             <source>Processing files…</source>
-            <translation type="obsolete">Dateien werden verarbeitet…</translation>
+            <translation>Dateien werden verarbeitet…</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7462" />
@@ -20539,7 +20539,7 @@ Mit **Aus Fit ▾** in der Werkzeugleiste lassen sich n_points, n_free und χ²r
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4919" />
             <source>MMFDB check unavailable</source>
-            <translation type="obsolete">MMFDB-Prüfung nicht verfügbar</translation>
+            <translation>MMFDB-Prüfung nicht verfügbar</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5148" />
@@ -20564,7 +20564,7 @@ Mit **Aus Fit ▾** in der Werkzeugleiste lassen sich n_points, n_free und χ²r
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5394" />
             <source>New file (not in MMFDB)</source>
-            <translation type="obsolete">Neue Datei (nicht in MMFDB)</translation>
+            <translation>Neue Datei (nicht in MMFDB)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5718" />
@@ -20619,7 +20619,7 @@ Mit **Aus Fit ▾** in der Werkzeugleiste lassen sich n_points, n_free und χ²r
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9141" />
             <source>Success</source>
-            <translation type="obsolete">Erfolg</translation>
+            <translation>Erfolg</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8723" />
@@ -20694,7 +20694,7 @@ Mit **Aus Fit ▾** in der Werkzeugleiste lassen sich n_points, n_free und χ²r
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1329" />
             <source>Caches</source>
-            <translation type="obsolete">Caches</translation>
+            <translation>Caches</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1486" />
@@ -20829,7 +20829,7 @@ Mit **Aus Fit ▾** in der Werkzeugleiste lassen sich n_points, n_free und χ²r
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4697" />
             <source>Language:</source>
-            <translation type="obsolete">Sprache:</translation>
+            <translation>Sprache:</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4704" />
@@ -20869,7 +20869,7 @@ Mit **Aus Fit ▾** in der Werkzeugleiste lassen sich n_points, n_free und χ²r
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6086" />
             <source>Open</source>
-            <translation type="obsolete">Öffnen</translation>
+            <translation>Öffnen</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6350" />
@@ -22693,7 +22693,7 @@ Die Oberfläche spricht über RPC mit dem Backend des TTTR-Bildbrowsers, um Date
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1904" />
             <source>Compute the histogram first.</source>
-            <translation type="obsolete">Berechnen Sie zuerst das Histogramm.</translation>
+            <translation>Berechnen Sie zuerst das Histogramm.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1996" />
@@ -23078,7 +23078,7 @@ Die Oberfläche spricht über RPC mit dem Backend des TTTR-Bildbrowsers, um Date
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4696" />
             <source>Load a TTTR file first.</source>
-            <translation type="obsolete">Laden Sie zuerst eine TTTR-Datei.</translation>
+            <translation>Laden Sie zuerst eine TTTR-Datei.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5182" />
@@ -23628,7 +23628,7 @@ Die Oberfläche spricht über RPC mit dem Backend des TTTR-Bildbrowsers, um Date
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9094" />
             <source>The fit did not produce a result — see the report.</source>
-            <translation type="obsolete">Die Anpassung hat kein Ergebnis geliefert — siehe Bericht.</translation>
+            <translation>Die Anpassung hat kein Ergebnis geliefert — siehe Bericht.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9095" />
@@ -26588,7 +26588,7 @@ Die Oberfläche spricht über RPC mit dem Backend des TTTR-Bildbrowsers, um Date
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="630" />
             <source>Add entry</source>
-            <translation type="obsolete">Eintrag hinzufügen</translation>
+            <translation>Eintrag hinzufügen</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="631" />
@@ -26703,7 +26703,7 @@ Die Oberfläche spricht über RPC mit dem Backend des TTTR-Bildbrowsers, um Date
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="661" />
             <source>Add or replace the entry for this key.</source>
-            <translation type="obsolete">Den Eintrag für diesen Schlüssel hinzufügen oder ersetzen.</translation>
+            <translation>Den Eintrag für diesen Schlüssel hinzufügen oder ersetzen.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="662" />
@@ -28364,7 +28364,7 @@ Es kann auch programmatisch über convert_bid_file(pathlike) aufgerufen werden.<
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1314" />
             <source>Burst folder</source>
-            <translation type="obsolete">Burst-Ordner</translation>
+            <translation>Burst-Ordner</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1321" />
@@ -30040,7 +30040,7 @@ Funktionen:
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2079" />
             <source>Configure plot appearance, colors, and rendering backend</source>
-            <translation type="obsolete">Darstellung, Farben und Renderingbackend der Diagramme konfigurieren</translation>
+            <translation>Darstellung, Farben und Renderingbackend der Diagramme konfigurieren</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2035" />
@@ -33911,7 +33911,7 @@ Formaten.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3773" />
             <source>Flexible residues</source>
-            <translation type="obsolete">Flexible Reste</translation>
+            <translation>Flexible Reste</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3711" />
@@ -34001,7 +34001,7 @@ Formaten.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3759" />
             <source>Folder…</source>
-            <translation type="obsolete">Ordner…</translation>
+            <translation>Ordner…</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3765" />
@@ -35388,7 +35388,7 @@ Bitte laden Sie das offizielle ZIP-Archiv herunter und wählen Sie die ausführb
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4295" />
             <source>IRF: </source>
-            <translation type="obsolete">IRF: </translation>
+            <translation>IRF: </translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4296" />
@@ -36371,7 +36371,7 @@ mit überlappenden Verteilungen zu erkennen.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4656" />
             <source>Keys: </source>
-            <translation type="obsolete">Schlüssel: </translation>
+            <translation>Schlüssel: </translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4657" />
@@ -36880,19 +36880,19 @@ mit überlappenden Verteilungen zu erkennen.</translation>
         </message>
         <message>
             <source>Linked</source>
-            <translation type="obsolete">Verknüpft</translation>
+            <translation>Verknüpft</translation>
         </message>
         <message>
             <source>Link target</source>
-            <translation type="obsolete">Verknüpfungsziel</translation>
+            <translation>Verknüpfungsziel</translation>
         </message>
         <message>
             <source>Linked to another parameter (Link target).</source>
-            <translation type="obsolete">Mit einem anderen Parameter verknüpft (Verknüpfungsziel).</translation>
+            <translation>Mit einem anderen Parameter verknüpft (Verknüpfungsziel).</translation>
         </message>
         <message>
             <source>The parameter this one is linked to.</source>
-            <translation type="obsolete">Der Parameter, mit dem dieser verknüpft ist.</translation>
+            <translation>Der Parameter, mit dem dieser verknüpft ist.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4861" />
@@ -37217,7 +37217,7 @@ mit überlappenden Verteilungen zu erkennen.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5009" />
             <source>Load settings...</source>
-            <translation type="obsolete">Einstellungen laden...</translation>
+            <translation>Einstellungen laden...</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5011" />
@@ -38102,12 +38102,12 @@ mit überlappenden Verteilungen zu erkennen.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5404" />
             <source>Metadata key.</source>
-            <translation type="obsolete">Metadatenschlüssel.</translation>
+            <translation>Metadatenschlüssel.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5405" />
             <source>Metadata value.</source>
-            <translation type="obsolete">Metadatenwert.</translation>
+            <translation>Metadatenwert.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5410" />
@@ -38482,7 +38482,7 @@ mit überlappenden Verteilungen zu erkennen.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5603" />
             <source>Music and sound effects (off by default).</source>
-            <translation type="obsolete">Musik und Soundeffekte (standardmäßig aus).</translation>
+            <translation>Musik und Soundeffekte (standardmäßig aus).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5607" />
@@ -38752,7 +38752,7 @@ mit überlappenden Verteilungen zu erkennen.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5770" />
             <source>No sound here: this window has no audio output.</source>
-            <translation type="obsolete">Kein Ton: Dieses Fenster hat keine Audioausgabe.</translation>
+            <translation>Kein Ton: Dieses Fenster hat keine Audioausgabe.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5771" />
@@ -39757,7 +39757,7 @@ mit überlappenden Verteilungen zu erkennen.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6121" />
             <source>Open a photon container.</source>
-            <translation type="obsolete">Photonen-Container öffnen.</translation>
+            <translation>Photonen-Container öffnen.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6122" />
@@ -40747,7 +40747,7 @@ mit überlappenden Verteilungen zu erkennen.</translation>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6569" />
             <source>Photon</source>
-            <translation type="obsolete">Photon</translation>
+            <translation>Photon</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6572" />
@@ -46593,7 +46593,7 @@ Detektor: {name}. Den gespeicherten Ausläufer ohne Oberfläche verwenden oder d
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8850" />
             <source>Sound</source>
-            <translation type="obsolete">Ton</translation>
+            <translation>Ton</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8856" />
@@ -51463,7 +51463,7 @@ Dieses Werkzeug ist besonders wertvoll für große Datensätze aus lang andauern
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10246" />
             <source>Time [ns]</source>
-            <translation type="obsolete">Zeit [ns]</translation>
+            <translation>Zeit [ns]</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="10248" />
@@ -53877,7 +53877,7 @@ in einem einzigen Werkzeug mit Navigation links zusammen. Aufgebaut auf der wied
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11059" />
             <source>Window length</source>
-            <translation type="obsolete">Fensterlänge</translation>
+            <translation>Fensterlänge</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11061" />
@@ -54152,7 +54152,7 @@ in einem einzigen Werkzeug mit Navigation links zusammen. Aufgebaut auf der wied
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11151" />
             <source>Write the fused bursts as a new burst-analysis folder.</source>
-            <translation type="obsolete">Die fusionierten Bursts als neuen Burst-Analyseordner schreiben.</translation>
+            <translation>Die fusionierten Bursts als neuen Burst-Analyseordner schreiben.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11153" />
@@ -54637,7 +54637,7 @@ in einem einzigen Werkzeug mit Navigation links zusammen. Aufgebaut auf der wied
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11478" />
             <source>default</source>
-            <translation type="obsolete">Standard</translation>
+            <translation>Standard</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11305" />
@@ -55182,7 +55182,7 @@ in einem einzigen Werkzeug mit Navigation links zusammen. Aufgebaut auf der wied
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11523" />
             <source>not available</source>
-            <translation type="obsolete">nicht verfügbar</translation>
+            <translation>nicht verfügbar</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11527" />
@@ -57887,7 +57887,7 @@ in einem einzigen Werkzeug mit Navigation links zusammen. Aufgebaut auf der wied
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2834" />
             <source>Explain the rules, controls and sound support for this game.</source>
-            <translation type="obsolete">Regeln, Steuerung und Tonunterstützung dieses Spiels erklären.</translation>
+            <translation>Regeln, Steuerung und Tonunterstützung dieses Spiels erklären.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3534" />
@@ -57932,7 +57932,7 @@ in einem einzigen Werkzeug mit Navigation links zusammen. Aufgebaut auf der wied
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2834" />
             <source>Left/Right: move. Up: rotate. Down: soft drop. Space: hard drop.</source>
-            <translation type="obsolete">Links/Rechts: bewegen. Auf: drehen. Ab: sanft fallen. Leertaste: sofort fallen.</translation>
+            <translation>Links/Rechts: bewegen. Auf: drehen. Ab: sanft fallen. Leertaste: sofort fallen.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5691" />
@@ -57962,7 +57962,7 @@ in einem einzigen Werkzeug mit Navigation links zusammen. Aufgebaut auf der wied
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2834" />
             <source>Restart after game over (Up or R).</source>
-            <translation type="obsolete">Nach Spielende neu starten (Auf oder R).</translation>
+            <translation>Nach Spielende neu starten (Auf oder R).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7903" />
@@ -58012,7 +58012,7 @@ in einem einzigen Werkzeug mit Navigation links zusammen. Aufgebaut auf der wied
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2834" />
             <source>Walk through the real Restart and Help buttons without changing the round automatically.</source>
-            <translation type="obsolete">Die echten Schaltflächen Neustart und Hilfe kennenlernen, ohne die Runde automatisch zu ändern.</translation>
+            <translation>Die echten Schaltflächen Neustart und Hilfe kennenlernen, ohne die Runde automatisch zu ändern.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11317" />
@@ -58407,7 +58407,7 @@ in einem einzigen Werkzeug mit Navigation links zusammen. Aufgebaut auf der wied
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2834" />
             <source>Application details copied.</source>
-            <translation type="obsolete">Programminformationen kopiert.</translation>
+            <translation>Programminformationen kopiert.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="859" />
@@ -58417,7 +58417,7 @@ in einem einzigen Werkzeug mit Navigation links zusammen. Aufgebaut auf der wied
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2834" />
             <source>Clipboard unavailable. Try another host or copy the displayed details.</source>
-            <translation type="obsolete">Zwischenablage nicht verfügbar. Anderen Host nutzen oder Angaben selbst kopieren.</translation>
+            <translation>Zwischenablage nicht verfügbar. Anderen Host nutzen oder Angaben selbst kopieren.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1784" />
@@ -58447,12 +58447,12 @@ in einem einzigen Werkzeug mit Navigation links zusammen. Aufgebaut auf der wied
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2834" />
             <source>Explain the version, developer and contact details shown here.</source>
-            <translation type="obsolete">Version, Entwicklung und Kontaktdaten erläutern.</translation>
+            <translation>Version, Entwicklung und Kontaktdaten erläutern.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2834" />
             <source>Follow the real Help, Copy details and Close controls.</source>
-            <translation type="obsolete">Die echten Schaltflächen Hilfe, Infos kopieren und Schließen kennenlernen.</translation>
+            <translation>Die echten Schaltflächen Hilfe, Infos kopieren und Schließen kennenlernen.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6097" />
@@ -58692,7 +58692,7 @@ in einem einzigen Werkzeug mit Navigation links zusammen. Aufgebaut auf der wied
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1346" />
             <source>Bursts in the run's table.</source>
-            <translation type="obsolete">Bursts in der Tabelle des Laufs.</translation>
+            <translation>Bursts in der Tabelle des Laufs.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1418" />
@@ -61843,7 +61843,7 @@ Der Korrelator-Workflow ist kein eigenständiger Menüeintrag mehr: Er wird als 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1208" />
             <source>Blue</source>
-            <translation type="obsolete">Blau</translation>
+            <translation>Blau</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1209" />
@@ -62033,7 +62033,7 @@ Der Korrelator-Workflow ist kein eigenständiger Menüeintrag mehr: Er wird als 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5723" />
             <source>No files</source>
-            <translation type="obsolete">Keine Dateien</translation>
+            <translation>Keine Dateien</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5728" />
@@ -65055,7 +65055,7 @@ Verwenden Sie Lesen, dann Diagramm: Der Mikrozeit-Zerfall Ihrer Daten wird mit I
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8958" />
             <source>Load demo</source>
-            <translation type="obsolete">Demo laden</translation>
+            <translation>Demo laden</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5035" />
@@ -65065,12 +65065,12 @@ Verwenden Sie Lesen, dann Diagramm: Der Mikrozeit-Zerfall Ihrer Daten wird mit I
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8958" />
             <source>The project as the quest command line and the RPC methods read it (read only).</source>
-            <translation type="obsolete">Das Projekt, wie es die quest-Kommandozeile und die RPC-Methoden lesen (nur lesbar).</translation>
+            <translation>Das Projekt, wie es die quest-Kommandozeile und die RPC-Methoden lesen (nur lesbar).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8958" />
             <source>Write the form as project JSON, the file the quest command line reads.</source>
-            <translation type="obsolete">Das Formular als Projekt-JSON schreiben, die Datei, die die quest-Kommandozeile liest.</translation>
+            <translation>Das Formular als Projekt-JSON schreiben, die Datei, die die quest-Kommandozeile liest.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7195" />
@@ -65140,22 +65140,22 @@ Verwenden Sie Lesen, dann Diagramm: Der Mikrozeit-Zerfall Ihrer Daten wird mit I
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8958" />
             <source>Plots &amp; Dynamics</source>
-            <translation type="obsolete">Plots &amp; Dynamik</translation>
+            <translation>Plots &amp; Dynamik</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8958" />
             <source>3D Structure</source>
-            <translation type="obsolete">3D-Struktur</translation>
+            <translation>3D-Struktur</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8958" />
             <source>Quenching Chemistry</source>
-            <translation type="obsolete">Löschchemie</translation>
+            <translation>Löschchemie</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8958" />
             <source>Project JSON</source>
-            <translation type="obsolete">Projekt-JSON</translation>
+            <translation>Projekt-JSON</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9030" />
@@ -66744,27 +66744,27 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Box (bounds only)</source>
-            <translation type="obsolete">Box (nur Grenzen)</translation>
+            <translation>Box (nur Grenzen)</translation>
         </message>
         <message>
             <source>Truncated Gaussian</source>
-            <translation type="obsolete">Gestutzte Gauß-Verteilung</translation>
+            <translation>Gestutzte Gauß-Verteilung</translation>
         </message>
         <message>
             <source>Log-normal</source>
-            <translation type="obsolete">Log-Normal</translation>
+            <translation>Log-Normal</translation>
         </message>
         <message>
             <source>Half-normal</source>
-            <translation type="obsolete">Halb-Normal</translation>
+            <translation>Halb-Normal</translation>
         </message>
         <message>
             <source>Exponential</source>
-            <translation type="obsolete">Exponentiell</translation>
+            <translation>Exponentiell</translation>
         </message>
         <message>
             <source>Beta</source>
-            <translation type="obsolete">Beta</translation>
+            <translation>Beta</translation>
         </message>
         <message>
             <source>Ungroup</source>
@@ -66804,7 +66804,7 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Box keeps the plain lower/upper bounds; a family (Gaussian, Log-normal, ...) attaches a smooth prior pulling the fit toward a value. Type a family and its shape parameters, e.g. Gaussian(4, 0.4); right-click the row for the list.</source>
-            <translation type="obsolete">Box behält die einfachen unteren/oberen Grenzen; eine Familie (Gauß, Log-Normal, ...) legt einen glatten Prior an, der den Fit zu einem Wert zieht. Familie und Formparameter eintippen, z. B. Gaussian(4, 0.4); Rechtsklick auf die Zeile für die Liste.</translation>
+            <translation>Box behält die einfachen unteren/oberen Grenzen; eine Familie (Gauß, Log-Normal, ...) legt einen glatten Prior an, der den Fit zu einem Wert zieht. Familie und Formparameter eintippen, z. B. Gaussian(4, 0.4); Rechtsklick auf die Zeile für die Liste.</translation>
         </message>
         <message>
             <source>Box keeps the plain lower/upper bounds; a family (Gaussian, Log-normal, ...) attaches a smooth prior pulling the fit toward a value. Type a family and its shape parameters, e.g. Gaussian(4, 0.4).</source>
@@ -66872,15 +66872,15 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Ask about anything ChiSurf's documentation covers: what a method means, how to carry out an analysis, what a setting does. The answer names the pages it came from, and clicking one opens it.</source>
-            <translation type="obsolete">Fragen Sie nach allem, was die ChiSurf-Dokumentation behandelt: was eine Methode bedeutet, wie man eine Analyse durchführt, was eine Einstellung bewirkt. Die Antwort nennt die Seiten, aus denen sie stammt, und ein Klick öffnet sie.</translation>
+            <translation>Fragen Sie nach allem, was die ChiSurf-Dokumentation behandelt: was eine Methode bedeutet, wie man eine Analyse durchführt, was eine Einstellung bewirkt. Die Antwort nennt die Seiten, aus denen sie stammt, und ein Klick öffnet sie.</translation>
         </message>
         <message>
             <source>The assistant only reads documentation. It cannot load data or run a fit.</source>
-            <translation type="obsolete">Der Assistent liest nur Dokumentation. Er kann keine Daten laden und keinen Fit ausführen.</translation>
+            <translation>Der Assistent liest nur Dokumentation. Er kann keine Daten laden und keinen Fit ausführen.</translation>
         </message>
         <message>
             <source>For example, what does the gamma correction factor do?</source>
-            <translation type="obsolete">Zum Beispiel: Was bewirkt der Gamma-Korrekturfaktor?</translation>
+            <translation>Zum Beispiel: Was bewirkt der Gamma-Korrekturfaktor?</translation>
         </message>
         <message>
             <source>Fit to window</source>
@@ -67016,7 +67016,7 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Optical components</source>
-            <translation type="obsolete">Optische Komponenten</translation>
+            <translation>Optische Komponenten</translation>
         </message>
         <message>
             <source>Show or hide this part of the optical setup.</source>
@@ -67064,19 +67064,19 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Export validation failed</source>
-            <translation type="obsolete">Exportprüfung fehlgeschlagen</translation>
+            <translation>Exportprüfung fehlgeschlagen</translation>
         </message>
         <message>
             <source>Populate demo MMFDB data</source>
-            <translation type="obsolete">MMFDB mit Demodaten füllen</translation>
+            <translation>MMFDB mit Demodaten füllen</translation>
         </message>
         <message>
             <source>Finding Duplicates</source>
-            <translation type="obsolete">Duplikate suchen</translation>
+            <translation>Duplikate suchen</translation>
         </message>
         <message>
             <source>Analyzing probes for duplicates...</source>
-            <translation type="obsolete">Sonden werden auf Duplikate geprüft...</translation>
+            <translation>Sonden werden auf Duplikate geprüft...</translation>
         </message>
         <message>
             <source>1.6 µs</source>
@@ -71773,15 +71773,15 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Use selected</source>
-            <translation type="obsolete">Auswahl verwenden</translation>
+            <translation>Auswahl verwenden</translation>
         </message>
         <message>
             <source>Pick what this tool works on.</source>
-            <translation type="obsolete">Wählen Sie, womit dieses Werkzeug arbeitet.</translation>
+            <translation>Wählen Sie, womit dieses Werkzeug arbeitet.</translation>
         </message>
         <message>
             <source>Nothing in the workspace yet: drop files on the ChiSurf window to add data.</source>
-            <translation type="obsolete">Noch nichts im Arbeitsbereich: Dateien auf das ChiSurf-Fenster ziehen, um Daten hinzuzufügen.</translation>
+            <translation>Noch nichts im Arbeitsbereich: Dateien auf das ChiSurf-Fenster ziehen, um Daten hinzuzufügen.</translation>
         </message>
         <message>
             <source>No trace: pick a photon stream in the Input section (drop files on ChiSurf to add them).</source>
@@ -71797,7 +71797,7 @@ fortgesetzt werden.
         </message>
         <message>
             <source>Single photon counting</source>
-            <translation type="obsolete">Einzelphotonenzählung</translation>
+            <translation>Einzelphotonenzählung</translation>
         </message>
         <message>
             <source>Instrument setup</source>
@@ -71805,7 +71805,7 @@ fortgesetzt werden.
         </message>
         <message>
             <source>intensity</source>
-            <translation type="obsolete">Intensität</translation>
+            <translation>Intensität</translation>
         </message>
         <message>
             <source>Burst runs in this analysis</source>
@@ -75834,7 +75834,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Pick a VV/VH file before saving outputs.</source>
-            <translation type="obsolete">Wählen Sie eine VV/VH-Datei, bevor Sie Ergebnisse speichern.</translation>
+            <translation>Wählen Sie eine VV/VH-Datei, bevor Sie Ergebnisse speichern.</translation>
         </message>
         <message>
             <source>Pick a VV/VH file, save the results, or process many files with the same settings.</source>
@@ -75890,7 +75890,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Beads</source>
-            <translation type="obsolete">Beads</translation>
+            <translation>Beads</translation>
         </message>
         <message>
             <source>Bidirectional</source>
@@ -76358,15 +76358,15 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>nothing picked</source>
-            <translation type="obsolete">nichts gewählt</translation>
+            <translation>nichts gewählt</translation>
         </message>
         <message>
             <source>no settings picked</source>
-            <translation type="obsolete">keine Einstellungen gewählt</translation>
+            <translation>keine Einstellungen gewählt</translation>
         </message>
         <message>
             <source>no structure picked</source>
-            <translation type="obsolete">keine Struktur gewählt</translation>
+            <translation>keine Struktur gewählt</translation>
         </message>
         <message>
             <source>&lt;b&gt;Load example&lt;/b&gt; loads T4 lysozyme (PDB 148L), puts the dye on the Cβ of Ser 36 and sets a short run. It ships with ChiSurf, so nothing has to be downloaded. With your own structure, drop it on ChiSurf and pick it in the &lt;b&gt;Structure&lt;/b&gt; input; a valid attachment site is picked for you.</source>
@@ -76578,11 +76578,11 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Queue</source>
-            <translation type="obsolete">Einreihen</translation>
+            <translation>Einreihen</translation>
         </message>
         <message>
             <source>Steer</source>
-            <translation type="obsolete">Lenken</translation>
+            <translation>Lenken</translation>
         </message>
         <message>
             <source>While the agent works, Enter will: {mode}. Change it with /busy interrupt, /busy queue or /busy steer.</source>
@@ -76674,7 +76674,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Add to</source>
-            <translation type="obsolete">Hinzufügen zu</translation>
+            <translation>Hinzufügen zu</translation>
         </message>
         <message>
             <source>Apply G to the setup</source>
@@ -76682,7 +76682,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Assign a measurement first.</source>
-            <translation type="obsolete">Zuerst eine Messung zuordnen.</translation>
+            <translation>Zuerst eine Messung zuordnen.</translation>
         </message>
         <message>
             <source>Assign it to this row instead.</source>
@@ -76690,7 +76690,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Assign the row to one row of the table below.</source>
-            <translation type="obsolete">Die Zeile einer Zeile der Tabelle darunter zuordnen.</translation>
+            <translation>Die Zeile einer Zeile der Tabelle darunter zuordnen.</translation>
         </message>
         <message>
             <source>Assign this dataset (or the selected ones) to this row.</source>
@@ -76710,7 +76710,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Background rates from the buffer …</source>
-            <translation type="obsolete">Hintergrundraten aus dem Puffer …</translation>
+            <translation>Hintergrundraten aus dem Puffer …</translation>
         </message>
         <message>
             <source>Calibrating with the buffer and reference-dye files …</source>
@@ -76718,7 +76718,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Choose a setup in 0. Setup Selection for the IRF and reference-dye rows.</source>
-            <translation type="obsolete">Für die IRF- und Referenzfarbstoff-Zeilen ein Setup in 0. Setup-Auswahl wählen.</translation>
+            <translation>Für die IRF- und Referenzfarbstoff-Zeilen ein Setup in 0. Setup-Auswahl wählen.</translation>
         </message>
         <message>
             <source>Choose the dye in the Dye cell of the row (the dye database).</source>
@@ -76762,7 +76762,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Go on to 2. Burst Selection with the measurements.</source>
-            <translation type="obsolete">Mit den Messungen weiter zu 2. Burst-Auswahl.</translation>
+            <translation>Mit den Messungen weiter zu 2. Burst-Auswahl.</translation>
         </message>
         <message>
             <source>Going on without them: {warning}</source>
@@ -76774,7 +76774,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>IRFs</source>
-            <translation type="obsolete">IRFs</translation>
+            <translation>IRFs</translation>
         </message>
         <message>
             <source>Its &lt;b&gt;Dye&lt;/b&gt; cell picks the dye from the dye database — found in the file's header or name, else the colour's usual dye. Its D gives the confocal volume; its decays give the G factor.</source>
@@ -76814,11 +76814,11 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Other (custom D)</source>
-            <translation type="obsolete">Andere (eigenes D)</translation>
+            <translation>Andere (eigenes D)</translation>
         </message>
         <message>
             <source>Proceed to Burst Selection</source>
-            <translation type="obsolete">Weiter zur Burst-Auswahl</translation>
+            <translation>Weiter zur Burst-Auswahl</translation>
         </message>
         <message>
             <source>Purpose · result</source>
@@ -76830,11 +76830,11 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Remove every file from the step.</source>
-            <translation type="obsolete">Alle Dateien aus dem Schritt entfernen.</translation>
+            <translation>Alle Dateien aus dem Schritt entfernen.</translation>
         </message>
         <message>
             <source>Remove the selected file, group or row's files from the step.</source>
-            <translation type="obsolete">Die ausgewählte Datei, Gruppe oder die Dateien der Zeile aus dem Schritt entfernen.</translation>
+            <translation>Die ausgewählte Datei, Gruppe oder die Dateien der Zeile aus dem Schritt entfernen.</translation>
         </message>
         <message>
             <source>Role / data</source>
@@ -76842,7 +76842,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Select an entry in the table first.</source>
-            <translation type="obsolete">Zuerst einen Eintrag in der Tabelle auswählen.</translation>
+            <translation>Zuerst einen Eintrag in der Tabelle auswählen.</translation>
         </message>
         <message>
             <source>Take this file, group or row's files out of the workflow.</source>
@@ -76870,7 +76870,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>The photon streams in the workspace. Drag a row (a group is one row) onto a row of the table below to say what it is: measurement, buffer, IRF or reference dye; or right-click it › Add to.</source>
-            <translation type="obsolete">Die Photonenströme im Arbeitsbereich. Eine Zeile (eine Gruppe ist eine Zeile) auf eine Zeile der Tabelle darunter ziehen, um zu sagen, was sie ist: Messung, Puffer, IRF oder Referenzfarbstoff; oder Rechtsklick › Hinzufügen zu.</translation>
+            <translation>Die Photonenströme im Arbeitsbereich. Eine Zeile (eine Gruppe ist eine Zeile) auf eine Zeile der Tabelle darunter ziehen, um zu sagen, was sie ist: Messung, Puffer, IRF oder Referenzfarbstoff; oder Rechtsklick › Hinzufügen zu.</translation>
         </message>
         <message>
             <source>The reference dye</source>
@@ -76890,7 +76890,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Unassigned</source>
-            <translation type="obsolete">Nicht zugeordnet</translation>
+            <translation>Nicht zugeordnet</translation>
         </message>
         <message>
             <source>What is estimated instead</source>
@@ -76914,7 +76914,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Workspace data</source>
-            <translation type="obsolete">Arbeitsbereichsdaten</translation>
+            <translation>Arbeitsbereichsdaten</translation>
         </message>
         <message>
             <source>Write these G factors into the G-Factor column of 0. Setup Selection.</source>
@@ -76926,11 +76926,11 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>a fast-rotating free dye: G factor and confocal volume</source>
-            <translation type="obsolete">ein schnell rotierender freier Farbstoff: G-Faktor und konfokales Volumen</translation>
+            <translation>ein schnell rotierender freier Farbstoff: G-Faktor und konfokales Volumen</translation>
         </message>
         <message>
             <source>background</source>
-            <translation type="obsolete">Hintergrund</translation>
+            <translation>Hintergrund</translation>
         </message>
         <message>
             <source>background {rate:.2f} kHz</source>
@@ -76946,7 +76946,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>buffers</source>
-            <translation type="obsolete">Puffer</translation>
+            <translation>Puffer</translation>
         </message>
         <message>
             <source>burst data</source>
@@ -76954,7 +76954,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>burst data: searched in 2. Burst Selection</source>
-            <translation type="obsolete">Burst-Daten: in 2. Burst-Auswahl durchsucht</translation>
+            <translation>Burst-Daten: in 2. Burst-Auswahl durchsucht</translation>
         </message>
         <message>
             <source>computing …</source>
@@ -76974,11 +76974,11 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>file name</source>
-            <translation type="obsolete">Dateiname</translation>
+            <translation>Dateiname</translation>
         </message>
         <message>
             <source>from</source>
-            <translation type="obsolete">aus</translation>
+            <translation>aus</translation>
         </message>
         <message>
             <source>from file name</source>
@@ -76994,19 +76994,19 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>header</source>
-            <translation type="obsolete">Header</translation>
+            <translation>Header</translation>
         </message>
         <message>
             <source>its row is not in this setup: drag it to a row</source>
-            <translation type="obsolete">seine Zeile gibt es in diesem Setup nicht: auf eine Zeile ziehen</translation>
+            <translation>seine Zeile gibt es in diesem Setup nicht: auf eine Zeile ziehen</translation>
         </message>
         <message>
             <source>measurement</source>
-            <translation type="obsolete">Messung</translation>
+            <translation>Messung</translation>
         </message>
         <message>
             <source>measurements</source>
-            <translation type="obsolete">Messungen</translation>
+            <translation>Messungen</translation>
         </message>
         <message>
             <source>no IRF: estimated from the non-burst photons</source>
@@ -77042,7 +77042,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>reference dyes</source>
-            <translation type="obsolete">Referenzfarbstoffe</translation>
+            <translation>Referenzfarbstoffe</translation>
         </message>
         <message>
             <source>scatter / water</source>
@@ -77050,11 +77050,11 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>scatter / water: the IRF of Burst MLE</source>
-            <translation type="obsolete">Streuung / Wasser: die IRF der Burst-MLE</translation>
+            <translation>Streuung / Wasser: die IRF der Burst-MLE</translation>
         </message>
         <message>
             <source>setup</source>
-            <translation type="obsolete">Setup</translation>
+            <translation>Setup</translation>
         </message>
         <message>
             <source>the IRF of Burst MLE</source>
@@ -77062,7 +77062,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>the buffer without dye: background rate, scatter correction</source>
-            <translation type="obsolete">der Puffer ohne Farbstoff: Hintergrundrate, Streukorrektur</translation>
+            <translation>der Puffer ohne Farbstoff: Hintergrundrate, Streukorrektur</translation>
         </message>
         <message>
             <source>used as the IRF of Burst MLE</source>
@@ -77070,7 +77070,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>user</source>
-            <translation type="obsolete">Benutzer</translation>
+            <translation>Benutzer</translation>
         </message>
         <message>
             <source>volume stored</source>
@@ -77306,23 +77306,23 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Blind</source>
-            <translation type="obsolete">Blind</translation>
+            <translation>Blind</translation>
         </message>
         <message>
             <source>Skewed</source>
-            <translation type="obsolete">Schief</translation>
+            <translation>Schief</translation>
         </message>
         <message>
             <source>Dye lifetime</source>
-            <translation type="obsolete">Farbstoff-Lebensdauer</translation>
+            <translation>Farbstoff-Lebensdauer</translation>
         </message>
         <message>
             <source>Rotation (ρ)</source>
-            <translation type="obsolete">Rotation (ρ)</translation>
+            <translation>Rotation (ρ)</translation>
         </message>
         <message>
             <source>IRF counts</source>
-            <translation type="obsolete">IRF-Zählungen</translation>
+            <translation>IRF-Zählungen</translation>
         </message>
         <message>
             <source>IRF tool</source>
@@ -77362,7 +77362,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Estimate from the data</source>
-            <translation type="obsolete">Aus den Daten schätzen</translation>
+            <translation>Aus den Daten schätzen</translation>
         </message>
         <message>
             <source>IRF tool (tuned)</source>
@@ -77370,43 +77370,43 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>The best there is, in this order: the reference dye (measured in the same conditions as the sample, so it comes first), the IRF measurement (water, Ludox), the photons outside the bursts, an estimate from the data.</source>
-            <translation type="obsolete">Das Beste, was es gibt, in dieser Reihenfolge: der Referenzfarbstoff (unter denselben Bedingungen wie die Probe gemessen, daher zuerst), die IRF-Messung (Wasser, Ludox), die Photonen außerhalb der Bursts, eine Schätzung aus den Daten.</translation>
+            <translation>Das Beste, was es gibt, in dieser Reihenfolge: der Referenzfarbstoff (unter denselben Bedingungen wie die Probe gemessen, daher zuerst), die IRF-Messung (Wasser, Ludox), die Photonen außerhalb der Bursts, eine Schätzung aus den Daten.</translation>
         </message>
         <message>
             <source>The IRF measurement of Data Selection (water, Ludox): scattered light, the IRF itself after its background (and the buffer) is taken off.</source>
-            <translation type="obsolete">Die IRF-Messung der Datenauswahl (Wasser, Ludox): Streulicht, die IRF selbst, nachdem ihr Untergrund (und der Puffer) abgezogen ist.</translation>
+            <translation>Die IRF-Messung der Datenauswahl (Wasser, Ludox): Streulicht, die IRF selbst, nachdem ihr Untergrund (und der Puffer) abgezogen ist.</translation>
         </message>
         <message>
             <source>The reference dye of Data Selection (Rh110, Alexa647): its decay is the IRF times the dye's known decay; the IRF tool takes the dye's decay out (deconvolution).</source>
-            <translation type="obsolete">Der Referenzfarbstoff der Datenauswahl (Rh110, Alexa647): seine Abklingkurve ist die IRF mal der bekannten Abklingkurve des Farbstoffs; das IRF-Werkzeug nimmt die Abklingkurve des Farbstoffs heraus (Entfaltung).</translation>
+            <translation>Der Referenzfarbstoff der Datenauswahl (Rh110, Alexa647): seine Abklingkurve ist die IRF mal der bekannten Abklingkurve des Farbstoffs; das IRF-Werkzeug nimmt die Abklingkurve des Farbstoffs heraus (Entfaltung).</translation>
         </message>
         <message>
             <source>The scattered light between the molecules of this measurement: a pulse fitted to its rising edge (the fluorescence of dim molecules is left behind).</source>
-            <translation type="obsolete">Das Streulicht zwischen den Molekülen dieser Messung: ein an seine ansteigende Flanke angepasster Puls (die Fluoreszenz schwacher Moleküle bleibt zurück).</translation>
+            <translation>Das Streulicht zwischen den Molekülen dieser Messung: ein an seine ansteigende Flanke angepasster Puls (die Fluoreszenz schwacher Moleküle bleibt zurück).</translation>
         </message>
         <message>
             <source>Estimated from the burst decay itself (blind): the last resort, when nothing was measured.</source>
-            <translation type="obsolete">Aus der Burst-Abklingkurve selbst geschätzt (blind): der letzte Ausweg, wenn nichts gemessen wurde.</translation>
+            <translation>Aus der Burst-Abklingkurve selbst geschätzt (blind): der letzte Ausweg, wenn nichts gemessen wurde.</translation>
         </message>
         <message>
             <source>The IRF computed in the IRF tool.</source>
-            <translation type="obsolete">Die im IRF-Werkzeug berechnete IRF.</translation>
+            <translation>Die im IRF-Werkzeug berechnete IRF.</translation>
         </message>
         <message>
             <source>No IRF measurement (water, Ludox) of this detector in Data Selection.</source>
-            <translation type="obsolete">Keine IRF-Messung (Wasser, Ludox) dieses Detektors in der Datenauswahl.</translation>
+            <translation>Keine IRF-Messung (Wasser, Ludox) dieses Detektors in der Datenauswahl.</translation>
         </message>
         <message>
             <source>No reference dye of known lifetime seen by this detector in Data Selection.</source>
-            <translation type="obsolete">Kein Referenzfarbstoff bekannter Lebensdauer, den dieser Detektor sieht, in der Datenauswahl.</translation>
+            <translation>Kein Referenzfarbstoff bekannter Lebensdauer, den dieser Detektor sieht, in der Datenauswahl.</translation>
         </message>
         <message>
             <source>No photons outside the bursts in this detector's gate.</source>
-            <translation type="obsolete">Keine Photonen außerhalb der Bursts im Fenster dieses Detektors.</translation>
+            <translation>Keine Photonen außerhalb der Bursts im Fenster dieses Detektors.</translation>
         </message>
         <message>
             <source>No bursts loaded.</source>
-            <translation type="obsolete">Keine Bursts geladen.</translation>
+            <translation>Keine Bursts geladen.</translation>
         </message>
         <message>
             <source>Discard the IRF tuned in the IRF tool?</source>
@@ -77534,7 +77534,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Time shift</source>
-            <translation type="obsolete">Zeitverschiebung</translation>
+            <translation>Zeitverschiebung</translation>
         </message>
         <message>
             <source>The IRF's time shift in VV against the reference dye, as Burst MLE calibrated it (the dye's decay fitted with the IRF, its lifetime fixed). Changed here, it goes back with the IRF and replaces the calibrated one.</source>
@@ -77598,15 +77598,15 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>the buffer</source>
-            <translation type="obsolete">der Puffer</translation>
+            <translation>der Puffer</translation>
         </message>
         <message>
             <source>strict background selection</source>
-            <translation type="obsolete">strenge Hintergrundauswahl</translation>
+            <translation>strenge Hintergrundauswahl</translation>
         </message>
         <message>
             <source>flat + scatter model</source>
-            <translation type="obsolete">Modell flach + Streulicht</translation>
+            <translation>Modell flach + Streulicht</translation>
         </message>
         <message>
             <source>No stretch at the background level: flat + scatter model.</source>
@@ -77618,7 +77618,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>4. More samples</source>
-            <translation type="obsolete">4. Weitere Proben</translation>
+            <translation>4. Weitere Proben</translation>
         </message>
         <message>
             <source>Add samples first: drag workspace data into the table.</source>
@@ -77634,7 +77634,7 @@ Background (kHz): {bg}</source>
         </message>
         <message>
             <source>Further measurements, processed exactly as the first data: the same setup, calibration, burst search, Burst MLE settings and fit window, and the optional steps that ran.</source>
-            <translation type="obsolete">Weitere Messungen, genau wie die ersten Daten verarbeitet: dasselbe Setup, dieselbe Kalibrierung, Burst-Suche, Burst-MLE-Einstellungen und dasselbe Fit-Fenster sowie die optionalen Schritte, die gelaufen sind.</translation>
+            <translation>Weitere Messungen, genau wie die ersten Daten verarbeitet: dasselbe Setup, dieselbe Kalibrierung, Burst-Suche, Burst-MLE-Einstellungen und dasselbe Fit-Fenster sowie die optionalen Schritte, die gelaufen sind.</translation>
         </message>
         <message>
             <source>How many bursts the search found in this sample, with the first data's search settings.</source>
@@ -78290,7 +78290,7 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
         </message>
         <message>
             <source>Both channels and their joint fit, log scale, with the analysis range; their weighted residuals above, on the same time axis.</source>
-            <translation type="obsolete">Beide Kanäle und ihre gemeinsame Anpassung, logarithmisch, mit dem Analysebereich; darüber ihre gewichteten Residuen auf derselben Zeitachse.</translation>
+            <translation>Beide Kanäle und ihre gemeinsame Anpassung, logarithmisch, mit dem Analysebereich; darüber ihre gewichteten Residuen auf derselben Zeitachse.</translation>
         </message>
         <message>
             <source>Weighted residuals (data - fit) / sigma over the fit range.</source>
@@ -84100,7 +84100,7 @@ s (κ): structure parameter (z0 / w0)</source>
         </message>
         <message>
             <source>Run remaining</source>
-            <translation type="obsolete">Rest ausführen</translation>
+            <translation>Rest ausführen</translation>
         </message>
         <message>
             <source>The dye's anisotropy right after the pulse is {r:+.2f} on {detectors}; a free dye's is positive: the VV and VH channels look swapped in the detector setup. G and the rotation are wrong until they are swapped back.</source>

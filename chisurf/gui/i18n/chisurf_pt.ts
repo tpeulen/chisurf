@@ -2505,7 +2505,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="84" />
             <source>About</source>
-            <translation type="obsolete">Acerca de</translation>
+            <translation>Acerca de</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="85" />
@@ -3795,7 +3795,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="342" />
             <source>Caches</source>
-            <translation type="obsolete">Caches</translation>
+            <translation>Caches</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1389" />
@@ -4125,7 +4125,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="408" />
             <source>Cleared</source>
-            <translation type="obsolete">Limpo</translation>
+            <translation>Limpo</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1807" />
@@ -4385,7 +4385,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="460" />
             <source>Compute the histogram first.</source>
-            <translation type="obsolete">Calcule primeiro o histograma.</translation>
+            <translation>Calcule primeiro o histograma.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1996" />
@@ -4820,7 +4820,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="547" />
             <source>Custom (OpenAI-compatible)</source>
-            <translation type="obsolete">Personalizado (compatível com OpenAI)</translation>
+            <translation>Personalizado (compatível com OpenAI)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2357" />
@@ -5440,7 +5440,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2746" />
             <source>Donor fluorescence quantum yield.</source>
-            <translation type="obsolete">Rendimento quântico de fluorescência do dador.</translation>
+            <translation>Rendimento quântico de fluorescência do dador.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2747" />
@@ -6015,7 +6015,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="786" />
             <source>Exit</source>
-            <translation type="obsolete">Sair</translation>
+            <translation>Sair</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3245" />
@@ -6045,7 +6045,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3257" />
             <source>Experiments</source>
-            <translation type="obsolete">Experiências</translation>
+            <translation>Experiências</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3271" />
@@ -6165,7 +6165,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3356" />
             <source>FCS channel definition plugin per detector setup</source>
-            <translation type="obsolete">Extensão de definição de canais FCS por configuração de detetor</translation>
+            <translation>Extensão de definição de canais FCS por configuração de detetor</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3359" />
@@ -7810,7 +7810,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1145" />
             <source>Intensity (counts)</source>
-            <translation type="obsolete">Intensidade (contagens)</translation>
+            <translation>Intensidade (contagens)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4501" />
@@ -7875,7 +7875,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1158" />
             <source>Intensity trace preview</source>
-            <translation type="obsolete">Pré-visualização do traço de intensidade</translation>
+            <translation>Pré-visualização do traço de intensidade</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4521" />
@@ -8090,7 +8090,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4697" />
             <source>Language:</source>
-            <translation type="obsolete">Idioma:</translation>
+            <translation>Idioma:</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4703" />
@@ -8565,7 +8565,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1296" />
             <source>Load a TTTR file first.</source>
-            <translation type="obsolete">Carregue primeiro um ficheiro TTTR.</translation>
+            <translation>Carregue primeiro um ficheiro TTTR.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4939" />
@@ -8780,7 +8780,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1339" />
             <source>MMFDB check unavailable</source>
-            <translation type="obsolete">Verificação de MMFDB indisponível</translation>
+            <translation>Verificação de MMFDB indisponível</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5175" />
@@ -9685,7 +9685,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1521" />
             <source>New file (not in MMFDB)</source>
-            <translation type="obsolete">Ficheiro novo (não está na MMFDB)</translation>
+            <translation>Ficheiro novo (não está na MMFDB)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5684" />
@@ -10100,7 +10100,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6086" />
             <source>Open</source>
-            <translation type="obsolete">Abrir</translation>
+            <translation>Abrir</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6140" />
@@ -10610,7 +10610,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1707" />
             <source>Peak per-pixel brightness (the brightest pixel).</source>
-            <translation type="obsolete">Brilho máximo por píxel (o píxel mais brilhante).</translation>
+            <translation>Brilho máximo por píxel (o píxel mais brilhante).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1708" />
@@ -11295,7 +11295,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1844" />
             <source>Preview failed</source>
-            <translation type="obsolete">Falha na pré-visualização</translation>
+            <translation>Falha na pré-visualização</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1845" />
@@ -11305,7 +11305,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1846" />
             <source>Preview unavailable</source>
-            <translation type="obsolete">Pré-visualização indisponível</translation>
+            <translation>Pré-visualização indisponível</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7079" />
@@ -11390,12 +11390,12 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1863" />
             <source>Processing failed</source>
-            <translation type="obsolete">Falha no processamento</translation>
+            <translation>Falha no processamento</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1864" />
             <source>Processing files…</source>
-            <translation type="obsolete">A processar ficheiros…</translation>
+            <translation>A processar ficheiros…</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7123" />
@@ -11695,7 +11695,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7316" />
             <source>Rate (kHz)</source>
-            <translation type="obsolete">Taxa (kHz)</translation>
+            <translation>Taxa (kHz)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7320" />
@@ -12755,7 +12755,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2136" />
             <source>Save failed</source>
-            <translation type="obsolete">Falha ao guardar</translation>
+            <translation>Falha ao guardar</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2137" />
@@ -12810,7 +12810,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2147" />
             <source>Saved</source>
-            <translation type="obsolete">Guardado</translation>
+            <translation>Guardado</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2148" />
@@ -12995,7 +12995,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2184" />
             <source>Select a detector setup first.</source>
-            <translation type="obsolete">Selecione primeiro uma configuração de detetor.</translation>
+            <translation>Selecione primeiro uma configuração de detetor.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2185" />
@@ -13220,7 +13220,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2229" />
             <source>Sigma</source>
-            <translation type="obsolete">Sigma</translation>
+            <translation>Sigma</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8725" />
@@ -13320,7 +13320,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8802" />
             <source>Skew</source>
-            <translation type="obsolete">Assimetria</translation>
+            <translation>Assimetria</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8803" />
@@ -13795,7 +13795,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9118" />
             <source>Style Manager Plugin for ChiSurf</source>
-            <translation type="obsolete">Extensão gestora de estilos do ChiSurf</translation>
+            <translation>Extensão gestora de estilos do ChiSurf</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9122" />
@@ -13840,7 +13840,7 @@ Use **A partir do ajuste ▾** na barra para obter n_points, n_free e χ²r de q
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9139" />
             <source>Success</source>
-            <translation type="obsolete">Sucesso</translation>
+            <translation>Sucesso</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9140" />
@@ -14219,7 +14219,7 @@ A GUI fala com o backend por RPC para listar ficheiros, metadados e carregar ima
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2422" />
             <source>The fit did not produce a result — see the report.</source>
-            <translation type="obsolete">O ajuste não produziu qualquer resultado — consulte o relatório.</translation>
+            <translation>O ajuste não produziu qualquer resultado — consulte o relatório.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2423" />
@@ -15402,7 +15402,7 @@ Guardar um ficheiro LUT ou um settings.tttr.json (separador ②) é opcional: s�
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11148" />
             <source>Write the fused bursts as a new burst-analysis folder.</source>
-            <translation type="obsolete">Escrever as rajadas fundidas como uma nova pasta de análise.</translation>
+            <translation>Escrever as rajadas fundidas como uma nova pasta de análise.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11151" />
@@ -16877,7 +16877,7 @@ Guardar um ficheiro LUT ou um settings.tttr.json (separador ②) é opcional: s�
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2960" />
             <source>💾 Save</source>
-            <translation type="obsolete">💾 Guardar</translation>
+            <translation>💾 Guardar</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11960" />
@@ -16992,7 +16992,7 @@ Guardar um ficheiro LUT ou um settings.tttr.json (separador ②) é opcional: s�
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2977" />
             <source>Explain the rules, controls and sound support for this game.</source>
-            <translation type="obsolete">Explicar as regras, os controles e o som deste jogo.</translation>
+            <translation>Explicar as regras, os controles e o som deste jogo.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3534" />
@@ -17042,7 +17042,7 @@ Guardar um ficheiro LUT ou um settings.tttr.json (separador ②) é opcional: s�
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2977" />
             <source>Left/Right: move. Up: rotate. Down: soft drop. Space: hard drop.</source>
-            <translation type="obsolete">Esquerda/Direita: mover. Cima: girar. Baixo: queda suave. Espaço: queda rápida.</translation>
+            <translation>Esquerda/Direita: mover. Cima: girar. Baixo: queda suave. Espaço: queda rápida.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5691" />
@@ -17072,7 +17072,7 @@ Guardar um ficheiro LUT ou um settings.tttr.json (separador ②) é opcional: s�
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2977" />
             <source>Restart after game over (Up or R).</source>
-            <translation type="obsolete">Reiniciar ao terminar (Cima ou R).</translation>
+            <translation>Reiniciar ao terminar (Cima ou R).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7903" />
@@ -17122,7 +17122,7 @@ Guardar um ficheiro LUT ou um settings.tttr.json (separador ②) é opcional: s�
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2977" />
             <source>Walk through the real Restart and Help buttons without changing the round automatically.</source>
-            <translation type="obsolete">Conhecer os botões Reiniciar e Ajuda sem alterar a rodada automaticamente.</translation>
+            <translation>Conhecer os botões Reiniciar e Ajuda sem alterar a rodada automaticamente.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11314" />
@@ -17547,7 +17547,7 @@ Guardar um ficheiro LUT ou um settings.tttr.json (separador ②) é opcional: s�
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2977" />
             <source>Application details copied.</source>
-            <translation type="obsolete">Informações copiadas.</translation>
+            <translation>Informações copiadas.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="859" />
@@ -17557,7 +17557,7 @@ Guardar um ficheiro LUT ou um settings.tttr.json (separador ②) é opcional: s�
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2977" />
             <source>Clipboard unavailable. Try another host or copy the displayed details.</source>
-            <translation type="obsolete">Área de transferência indisponível. Tente outro host ou copie os dados exibidos.</translation>
+            <translation>Área de transferência indisponível. Tente outro host ou copie os dados exibidos.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1784" />
@@ -17587,12 +17587,12 @@ Guardar um ficheiro LUT ou um settings.tttr.json (separador ②) é opcional: s�
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2977" />
             <source>Explain the version, developer and contact details shown here.</source>
-            <translation type="obsolete">Explicar a versão, o desenvolvedor e os dados de contato.</translation>
+            <translation>Explicar a versão, o desenvolvedor e os dados de contato.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2977" />
             <source>Follow the real Help, Copy details and Close controls.</source>
-            <translation type="obsolete">Usar os botões reais Ajuda, Copiar dados e Fechar.</translation>
+            <translation>Usar os botões reais Ajuda, Copiar dados e Fechar.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6097" />
@@ -36266,7 +36266,7 @@ Switches the open ChiSurf main window between the traditional menu bar and the r
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5603" />
             <source>Music and sound effects (off by default).</source>
-            <translation type="obsolete">Música e efeitos sonoros (desligados por padrão).</translation>
+            <translation>Música e efeitos sonoros (desligados por padrão).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5606" />
@@ -36921,7 +36921,7 @@ Switches the open ChiSurf main window between the traditional menu bar and the r
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5770" />
             <source>No sound here: this window has no audio output.</source>
-            <translation type="obsolete">Sem som aqui: esta janela não tem saída de áudio.</translation>
+            <translation>Sem som aqui: esta janela não tem saída de áudio.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5771" />
@@ -47780,7 +47780,7 @@ Detector: {name}. Use the stored tail headlessly, or inspect the full calculator
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8848" />
             <source>Sound</source>
-            <translation type="obsolete">Som</translation>
+            <translation>Som</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8850" />
@@ -63254,15 +63254,15 @@ so a run started here can be finished anywhere.
         </message>
         <message>
             <source>Use selected</source>
-            <translation type="obsolete">Usar seleção</translation>
+            <translation>Usar seleção</translation>
         </message>
         <message>
             <source>Pick what this tool works on.</source>
-            <translation type="obsolete">Escolha com o que esta ferramenta trabalha.</translation>
+            <translation>Escolha com o que esta ferramenta trabalha.</translation>
         </message>
         <message>
             <source>Nothing in the workspace yet: drop files on the ChiSurf window to add data.</source>
-            <translation type="obsolete">Nada no espaço de trabalho ainda: solte arquivos na janela do ChiSurf para adicionar dados.</translation>
+            <translation>Nada no espaço de trabalho ainda: solte arquivos na janela do ChiSurf para adicionar dados.</translation>
         </message>
         <message>
             <source>No trace: pick a photon stream in the Input section (drop files on ChiSurf to add them).</source>
@@ -63278,7 +63278,7 @@ so a run started here can be finished anywhere.
         </message>
         <message>
             <source>Single photon counting</source>
-            <translation type="obsolete">Contagem de fótons únicos</translation>
+            <translation>Contagem de fótons únicos</translation>
         </message>
         <message>
             <source>Instrument setup</source>
@@ -63286,7 +63286,7 @@ so a run started here can be finished anywhere.
         </message>
         <message>
             <source>intensity</source>
-            <translation type="obsolete">intensidade</translation>
+            <translation>intensidade</translation>
         </message>
         <message>
             <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Fitted rates carry a systematic offset of some tens of percent that more sampling does not remove; read them as an exchange timescale rather than a rate measurement, and see the concept page.</source>

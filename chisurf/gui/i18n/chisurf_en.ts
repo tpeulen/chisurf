@@ -60829,15 +60829,15 @@ so a run started here can be finished anywhere.
         </message>
         <message>
             <source>Use selected</source>
-            <translation type="obsolete">Use selected</translation>
+            <translation>Use selected</translation>
         </message>
         <message>
             <source>Pick what this tool works on.</source>
-            <translation type="obsolete">Pick what this tool works on.</translation>
+            <translation>Pick what this tool works on.</translation>
         </message>
         <message>
             <source>Nothing in the workspace yet: drop files on the ChiSurf window to add data.</source>
-            <translation type="obsolete">Nothing in the workspace yet: drop files on the ChiSurf window to add data.</translation>
+            <translation>Nothing in the workspace yet: drop files on the ChiSurf window to add data.</translation>
         </message>
         <message>
             <source>No trace: pick a photon stream in the Input section (drop files on ChiSurf to add them).</source>
@@ -60853,7 +60853,7 @@ so a run started here can be finished anywhere.
         </message>
         <message>
             <source>Single photon counting</source>
-            <translation type="obsolete">Single photon counting</translation>
+            <translation>Single photon counting</translation>
         </message>
         <message>
             <source>Instrument setup</source>
@@ -60865,7 +60865,7 @@ so a run started here can be finished anywhere.
         </message>
         <message>
             <source>intensity</source>
-            <translation type="obsolete">intensity</translation>
+            <translation>intensity</translation>
         </message>
         <message>
             <source>No curve ticked: the merge averages all of them.</source>

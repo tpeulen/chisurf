@@ -1,6 +1,7 @@
 """The catalogue extractor follows the actual form's authored text vocabulary."""
 
 import json
+import xml.etree.ElementTree as ET
 
 from build_tools.i18n import extract_strings as extractor
 
@@ -255,6 +256,37 @@ def test_the_merge_keeps_adds_obsoletes_and_revives_without_qt_tools(tmp_path):
         "kept": 4,
         "reused": 0,
     }
+
+
+def test_a_translated_label_that_a_helper_draws_stays_in_use(tmp_path):
+    """``{"label": "Save settings"}`` is translated by the button row, not by a ``tr("…")`` call."""
+    path = tmp_path / "chisurf_de.ts"
+    path.write_text(
+        "<TS><context><name>chisurf</name>"
+        "<message><source>Save settings</source>"
+        "<translation>Einstellungen speichern</translation></message>"
+        "<message><source>Refit</source>"
+        '<translation type="obsolete">Neu anpassen</translation></message>'
+        "<message><source>Never translated</source>"
+        '<translation type="obsolete"/></message>'
+        "<message><source>Gone</source><translation>Weg</translation></message>"
+        "</context></TS>",
+        encoding="utf-8",
+    )
+    literals = {"Save settings", "Refit", "Never translated"}
+    counts = extractor.merge_catalogue(path, set(), "de", literals)
+    assert (counts["kept"], counts["revived"], counts["obsoleted"]) == (1, 1, 1)
+    kinds = {
+        m.findtext("source"): m.find("translation").get("type")
+        for m in ET.parse(path).getroot().iter("message")
+    }
+    assert kinds == {
+        "Save settings": None,
+        "Refit": None,
+        "Never translated": "obsolete",
+        "Gone": "obsolete",
+    }
+    assert "Save settings" in extractor.shipped_literals()
 
 
 def test_a_missing_catalogue_is_created_with_unfinished_entries(tmp_path):

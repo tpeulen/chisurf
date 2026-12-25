@@ -14,7 +14,9 @@ them into ``chisurf/gui/i18n/chisurf_<code>.ts`` for each target locale, in pure
 Qt ``pylupdate5`` merge went with the Qt shell): a string already in the catalogue keeps its
 translation, a new one is added ``unfinished``, a string no longer collected -- and every
 message of a retired Qt form's context -- is marked ``obsolete``, which keeps its translation
-on record without installing it. The emtk shell reads the ``.ts`` files directly
+on record without installing it. A translated text that is no ``tr("…")`` argument but still a
+literal of the shipped code (the ``label`` of a button that a shared helper draws) stays in
+use: the text is drawn through ``tr(label)``, which no walk of the call can see. The emtk shell reads the ``.ts`` files directly
 (:mod:`chisurf.emtk.i18n`); nothing is compiled.
 """
 
@@ -245,7 +247,29 @@ def _write_ts(tree: ET.ElementTree, path: pathlib.Path) -> None:
     )
 
 
-def merge_catalogue(path: pathlib.Path, strings: set[str], language: str) -> dict[str, int]:
+def shipped_literals() -> set[str]:
+    """Every string constant of the shipped Python code.
+
+    A label is often a literal in a table (``{"label": "Save settings", …}``) and is translated by
+    the helper that draws it. Such a text is not collected as new, but a translation it already
+    has must not be retired.
+    """
+    literals: set[str] = set()
+    for path in sorted(CHISURF.rglob("*.py")):
+        if _not_shipped(path):
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), filename=str(path))):
+            if isinstance(node, ast.Constant) and isinstance(node.value, str):
+                literals.add(node.value)
+    return literals
+
+
+def merge_catalogue(
+    path: pathlib.Path,
+    strings: set[str],
+    language: str,
+    literals: set[str] | frozenset[str] = frozenset(),
+) -> dict[str, int]:
     """Merge the collected *strings* into the ``.ts`` catalogue at *path* (created if absent).
 
     A string without a translation takes the one a retired Qt form's context has on record for
@@ -259,6 +283,9 @@ def merge_catalogue(path: pathlib.Path, strings: set[str], language: str) -> dic
         Every source string collected for the ``chisurf`` context.
     language : str
         The catalogue's ``language`` attribute for a new file.
+    literals : set of str
+        Strings of the shipped code (:func:`shipped_literals`): a message with a translation
+        stays in use while its text is among them.
 
     Returns
     -------
@@ -298,7 +325,8 @@ def merge_catalogue(path: pathlib.Path, strings: set[str], language: str) -> dic
             if translation is None:
                 translation = ET.SubElement(message, "translation", {"type": "unfinished"})
             kind = translation.get("type")
-            if own and source in strings:
+            drawn = source in literals and "".join(translation.itertext()).strip()
+            if own and (source in strings or drawn):
                 seen.add(source)
                 if kind in {"obsolete", "vanished"}:
                     # Back in use: a translation on record is reinstated, an empty one
@@ -385,9 +413,10 @@ def main() -> int:
     print("Collecting strings from view.json + manifest.json + i18n.tr() calls …")
     strings = collect_strings()
     print(f"  {len(strings)} unique source strings")
+    literals = shipped_literals()
     for code in args.locales:
         ts = I18N_DIR / f"chisurf_{code}.ts"
-        counts = merge_catalogue(ts, strings, code)
+        counts = merge_catalogue(ts, strings, code, literals)
         print(f"  → {ts.relative_to(REPO)} {counts}")
     return 0
 

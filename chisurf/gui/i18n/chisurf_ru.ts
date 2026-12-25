@@ -2500,7 +2500,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="84" />
             <source>About</source>
-            <translation type="obsolete">О программе</translation>
+            <translation>О программе</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="85" />
@@ -3775,7 +3775,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="339" />
             <source>Caches</source>
-            <translation type="obsolete">Кэши</translation>
+            <translation>Кэши</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1389" />
@@ -4105,7 +4105,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="405" />
             <source>Cleared</source>
-            <translation type="obsolete">Очищено</translation>
+            <translation>Очищено</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1807" />
@@ -4365,7 +4365,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="457" />
             <source>Compute the histogram first.</source>
-            <translation type="obsolete">Сначала вычислите гистограмму.</translation>
+            <translation>Сначала вычислите гистограмму.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1996" />
@@ -4795,7 +4795,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="543" />
             <source>Custom (OpenAI-compatible)</source>
-            <translation type="obsolete">Другой (OpenAI-совместимый)</translation>
+            <translation>Другой (OpenAI-совместимый)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2357" />
@@ -5410,7 +5410,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2746" />
             <source>Donor fluorescence quantum yield.</source>
-            <translation type="obsolete">Квантовый выход флуоресценции донора.</translation>
+            <translation>Квантовый выход флуоресценции донора.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2747" />
@@ -5975,7 +5975,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="779" />
             <source>Exit</source>
-            <translation type="obsolete">Выход</translation>
+            <translation>Выход</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3245" />
@@ -6005,7 +6005,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3257" />
             <source>Experiments</source>
-            <translation type="obsolete">Эксперименты</translation>
+            <translation>Эксперименты</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3271" />
@@ -6120,7 +6120,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3356" />
             <source>FCS channel definition plugin per detector setup</source>
-            <translation type="obsolete">Плагин определения каналов FCS для каждой конфигурации детектора</translation>
+            <translation>Плагин определения каналов FCS для каждой конфигурации детектора</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3359" />
@@ -7765,7 +7765,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1137" />
             <source>Intensity (counts)</source>
-            <translation type="obsolete">Интенсивность (отсчёты)</translation>
+            <translation>Интенсивность (отсчёты)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4501" />
@@ -7830,7 +7830,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1150" />
             <source>Intensity trace preview</source>
-            <translation type="obsolete">Предпросмотр трассы интенсивности</translation>
+            <translation>Предпросмотр трассы интенсивности</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4521" />
@@ -8045,7 +8045,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4697" />
             <source>Language:</source>
-            <translation type="obsolete">Язык:</translation>
+            <translation>Язык:</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4703" />
@@ -8520,7 +8520,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1288" />
             <source>Load a TTTR file first.</source>
-            <translation type="obsolete">Сначала загрузите файл TTTR.</translation>
+            <translation>Сначала загрузите файл TTTR.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="4939" />
@@ -8735,7 +8735,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1331" />
             <source>MMFDB check unavailable</source>
-            <translation type="obsolete">Проверка MMFDB недоступна</translation>
+            <translation>Проверка MMFDB недоступна</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5175" />
@@ -9625,7 +9625,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1510" />
             <source>New file (not in MMFDB)</source>
-            <translation type="obsolete">Новый файл (нет в MMFDB)</translation>
+            <translation>Новый файл (нет в MMFDB)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5684" />
@@ -10035,7 +10035,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6086" />
             <source>Open</source>
-            <translation type="obsolete">Открыть</translation>
+            <translation>Открыть</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6140" />
@@ -10540,7 +10540,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1694" />
             <source>Peak per-pixel brightness (the brightest pixel).</source>
-            <translation type="obsolete">Пиковая яркость на пиксель (самый яркий пиксель).</translation>
+            <translation>Пиковая яркость на пиксель (самый яркий пиксель).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1695" />
@@ -11220,7 +11220,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1830" />
             <source>Preview failed</source>
-            <translation type="obsolete">Предпросмотр не удался</translation>
+            <translation>Предпросмотр не удался</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1831" />
@@ -11230,7 +11230,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1832" />
             <source>Preview unavailable</source>
-            <translation type="obsolete">Предпросмотр недоступен</translation>
+            <translation>Предпросмотр недоступен</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7079" />
@@ -11315,12 +11315,12 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1849" />
             <source>Processing failed</source>
-            <translation type="obsolete">Обработка не удалась</translation>
+            <translation>Обработка не удалась</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1850" />
             <source>Processing files…</source>
-            <translation type="obsolete">Обработка файлов…</translation>
+            <translation>Обработка файлов…</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7123" />
@@ -11620,7 +11620,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7316" />
             <source>Rate (kHz)</source>
-            <translation type="obsolete">Скорость (кГц)</translation>
+            <translation>Скорость (кГц)</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7323" />
@@ -12635,7 +12635,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2113" />
             <source>Save failed</source>
-            <translation type="obsolete">Сохранить не удалось</translation>
+            <translation>Сохранить не удалось</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2114" />
@@ -12690,7 +12690,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2124" />
             <source>Saved</source>
-            <translation type="obsolete">Сохранено</translation>
+            <translation>Сохранено</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2125" />
@@ -12870,7 +12870,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2160" />
             <source>Select a detector setup first.</source>
-            <translation type="obsolete">Сначала выберите конфигурацию детектора.</translation>
+            <translation>Сначала выберите конфигурацию детектора.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2161" />
@@ -13090,7 +13090,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2204" />
             <source>Sigma</source>
-            <translation type="obsolete">Сигма</translation>
+            <translation>Сигма</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8727" />
@@ -13185,7 +13185,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8802" />
             <source>Skew</source>
-            <translation type="obsolete">Асимметрия</translation>
+            <translation>Асимметрия</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8803" />
@@ -13660,7 +13660,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9118" />
             <source>Style Manager Plugin for ChiSurf</source>
-            <translation type="obsolete">Плагин менеджера стилей ChiSurf</translation>
+            <translation>Плагин менеджера стилей ChiSurf</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9122" />
@@ -13705,7 +13705,7 @@ Use **From fit ▾** in the toolbar to pull n_points, n_free and χ²r straight 
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9139" />
             <source>Success</source>
-            <translation type="obsolete">Успешно</translation>
+            <translation>Успешно</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="9140" />
@@ -14079,7 +14079,7 @@ GUI общается с бэкендом браузера изображений
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2395" />
             <source>The fit did not produce a result — see the report.</source>
-            <translation type="obsolete">Подгонка не дала результата — см. отчёт.</translation>
+            <translation>Подгонка не дала результата — см. отчёт.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2396" />
@@ -15242,7 +15242,7 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11148" />
             <source>Write the fused bursts as a new burst-analysis folder.</source>
-            <translation type="obsolete">Записать слитые вспышки как новую папку анализа вспышек.</translation>
+            <translation>Записать слитые вспышки как новую папку анализа вспышек.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11151" />
@@ -16677,7 +16677,7 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2921" />
             <source>💾 Save</source>
-            <translation type="obsolete">💾 Сохранить</translation>
+            <translation>💾 Сохранить</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11960" />
@@ -16792,7 +16792,7 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2938" />
             <source>Explain the rules, controls and sound support for this game.</source>
-            <translation type="obsolete">Объяснить правила, управление и поддержку звука в этой игре.</translation>
+            <translation>Объяснить правила, управление и поддержку звука в этой игре.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="3534" />
@@ -16842,7 +16842,7 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2938" />
             <source>Left/Right: move. Up: rotate. Down: soft drop. Space: hard drop.</source>
-            <translation type="obsolete">Влево/Вправо: движение. Вверх: поворот. Вниз: плавный спуск. Пробел: быстрый сброс.</translation>
+            <translation>Влево/Вправо: движение. Вверх: поворот. Вниз: плавный спуск. Пробел: быстрый сброс.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5691" />
@@ -16872,7 +16872,7 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2938" />
             <source>Restart after game over (Up or R).</source>
-            <translation type="obsolete">Начать заново после конца игры (Вверх или R).</translation>
+            <translation>Начать заново после конца игры (Вверх или R).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="7903" />
@@ -16922,7 +16922,7 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2938" />
             <source>Walk through the real Restart and Help buttons without changing the round automatically.</source>
-            <translation type="obsolete">Познакомиться с кнопками Заново и Помощь без автоматического изменения партии.</translation>
+            <translation>Познакомиться с кнопками Заново и Помощь без автоматического изменения партии.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11314" />
@@ -17347,7 +17347,7 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2938" />
             <source>Application details copied.</source>
-            <translation type="obsolete">Сведения скопированы.</translation>
+            <translation>Сведения скопированы.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="859" />
@@ -17357,7 +17357,7 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2938" />
             <source>Clipboard unavailable. Try another host or copy the displayed details.</source>
-            <translation type="obsolete">Буфер обмена недоступен. Используйте другой хост или скопируйте показанные данные.</translation>
+            <translation>Буфер обмена недоступен. Используйте другой хост или скопируйте показанные данные.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="1784" />
@@ -17387,12 +17387,12 @@ Saving a LUT file or a settings.tttr.json (tab ②) is optional — only for sha
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2938" />
             <source>Explain the version, developer and contact details shown here.</source>
-            <translation type="obsolete">Объяснить версию, сведения о разработчике и контакты.</translation>
+            <translation>Объяснить версию, сведения о разработчике и контакты.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2938" />
             <source>Follow the real Help, Copy details and Close controls.</source>
-            <translation type="obsolete">Пройти по настоящим кнопкам Помощь, Копировать и Закрыть.</translation>
+            <translation>Пройти по настоящим кнопкам Помощь, Копировать и Закрыть.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="6097" />
@@ -36116,7 +36116,7 @@ Switches the open ChiSurf main window between the traditional menu bar and the r
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5603" />
             <source>Music and sound effects (off by default).</source>
-            <translation type="obsolete">Музыка и звуковые эффекты (по умолчанию выключены).</translation>
+            <translation>Музыка и звуковые эффекты (по умолчанию выключены).</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5606" />
@@ -36776,7 +36776,7 @@ Switches the open ChiSurf main window between the traditional menu bar and the r
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5770" />
             <source>No sound here: this window has no audio output.</source>
-            <translation type="obsolete">Звука нет: у этого окна нет аудиовыхода.</translation>
+            <translation>Звука нет: у этого окна нет аудиовыхода.</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="5771" />
@@ -47710,7 +47710,7 @@ Detector: {name}. Use the stored tail headlessly, or inspect the full calculator
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8848" />
             <source>Sound</source>
-            <translation type="obsolete">Звук</translation>
+            <translation>Звук</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="8850" />
@@ -63249,15 +63249,15 @@ so a run started here can be finished anywhere.
         </message>
         <message>
             <source>Use selected</source>
-            <translation type="obsolete">Использовать выбранное</translation>
+            <translation>Использовать выбранное</translation>
         </message>
         <message>
             <source>Pick what this tool works on.</source>
-            <translation type="obsolete">Выберите, с чем работает этот инструмент.</translation>
+            <translation>Выберите, с чем работает этот инструмент.</translation>
         </message>
         <message>
             <source>Nothing in the workspace yet: drop files on the ChiSurf window to add data.</source>
-            <translation type="obsolete">В рабочей области пока ничего нет: перетащите файлы в окно ChiSurf, чтобы добавить данные.</translation>
+            <translation>В рабочей области пока ничего нет: перетащите файлы в окно ChiSurf, чтобы добавить данные.</translation>
         </message>
         <message>
             <source>No trace: pick a photon stream in the Input section (drop files on ChiSurf to add them).</source>
@@ -63273,7 +63273,7 @@ so a run started here can be finished anywhere.
         </message>
         <message>
             <source>Single photon counting</source>
-            <translation type="obsolete">Счёт одиночных фотонов</translation>
+            <translation>Счёт одиночных фотонов</translation>
         </message>
         <message>
             <source>Instrument setup</source>
@@ -63281,7 +63281,7 @@ so a run started here can be finished anywhere.
         </message>
         <message>
             <source>intensity</source>
-            <translation type="obsolete">интенсивность</translation>
+            <translation>интенсивность</translation>
         </message>
         <message>
             <source>Treat the species as conformational states that interconvert during the burst, rather than a static mixture. With no rates entered, the first two species exchange at K_ex = (k12 + k21)·T, the observation window in units of the relaxation time: zero is the static limit, so the dynamic model nests the static one, and species three onward stay static. The states are the species you entered, not the mirror populations the swapped-label correction adds — a molecule keeps its labels, so the mirrors interconvert among themselves and the two labellings are mixed by F(labeling). Entering rates switches to the full scheme below, where any number of states is handled by sampling the occupation times — exact in distribution for any rate matrix. Fitted rates carry a systematic offset of some tens of percent that more sampling does not remove; read them as an exchange timescale rather than a rate measurement, and see the concept page.</source>
