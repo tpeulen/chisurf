@@ -38,7 +38,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 ## Theory and workflow
 
 - **Theory** — [The photon container: one measurement, one file](/concepts/photon_container.md)
-- **Workflow** — [The photon-data tools and count rates (Tools › Photon data)](/guides/101_photon_data_tools.md), [Reading the photons of a TTTR file](/guides/108_photon_table.md), [Handling TTTR files (and Photon-HDF5)](/guides/12_handling_tttr_files.md)
+- **Workflow** — [The photon-data tools and count rates (Tools › Photon data)](/guides/101_photon_data_tools.md), [Reading the photons of a TTTR file](/guides/108_photon_table.md), [Handling TTTR files](/guides/12_handling_tttr_files.md)
 
 ## Source
 

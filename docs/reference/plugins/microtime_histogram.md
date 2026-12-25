@@ -74,7 +74,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 ## Theory and workflow
 
 - **Theory** — [Micro-time histograms: the decay of a detector, a polarization and a window](/concepts/microtime_histogram.md)
-- **Workflow** — [Handling TTTR files (and Photon-HDF5)](/guides/12_handling_tttr_files.md), [Decays and correlation curves straight from a photon file](/guides/73_tttr_decay_and_correlation.md)
+- **Workflow** — [Handling TTTR files](/guides/12_handling_tttr_files.md), [Decays and correlation curves straight from a photon file](/guides/73_tttr_decay_and_correlation.md)
 
 ## Source
 

@@ -19,7 +19,7 @@ def test_reference_g_recovers_known_sensitivity_and_matches_decay_convention():
     # lower by G; the common intensity scale cancels.
     parallel = 1200 * (1 + 2 * reference_r)
     perpendicular = 1200 * (1 - reference_r) / true_g
-    measured_g, _ = g_factor(i_par=parallel, i_perp=perpendicular, r_assumed=reference_r)
+    measured_g, _ = g_factor(i_vv=parallel, i_vh=perpendicular, r_assumed=reference_r)
     assert measured_g == pytest.approx(true_g)
     _, _, corrected = rt_curves([0], [parallel], [perpendicular], g=measured_g)
     assert corrected[0] == pytest.approx(reference_r)

@@ -98,19 +98,19 @@ def test_background_rate_refuses_nonpositive_time():
 
 
 def test_g_factor_of_a_fast_rotating_reference_is_the_intensity_ratio():
-    value, _ = m.g_factor(i_par=1800.0, i_perp=1000.0, r_assumed=0.0)
+    value, _ = m.g_factor(i_vv=1800.0, i_vh=1000.0, r_assumed=0.0)
     assert value == pytest.approx(1.8)
 
 
 def test_g_factor_inverts_the_anisotropy_model_at_nonzero_anisotropy():
     # intensities of a sample with true G = 1.8 and true anisotropy r = 0.1, from
     # r = (I_par - G I_perp) / (I_par + 2 G I_perp) with I_perp = 1000:
-    value, _ = m.g_factor(i_par=2400.0, i_perp=1000.0, r_assumed=0.1)
+    value, _ = m.g_factor(i_vv=2400.0, i_vh=1000.0, r_assumed=0.1)
     assert value == pytest.approx(1.8)
 
 
 def test_g_factor_refuses_nonpositive_perpendicular_counts():
-    value, detail = m.g_factor(i_par=100.0, i_perp=0.0, r_assumed=0.0)
+    value, detail = m.g_factor(i_vv=100.0, i_vh=0.0, r_assumed=0.0)
     assert value is None and detail
 
 
@@ -128,12 +128,12 @@ def test_g_factor_refuses_nonpositive_perpendicular_counts():
     ],
 )
 def test_g_factor_rejects_invalid_reference_inputs(parallel, perpendicular, anisotropy):
-    value, detail = m.g_factor(i_par=parallel, i_perp=perpendicular, r_assumed=anisotropy)
+    value, detail = m.g_factor(i_vv=parallel, i_vh=perpendicular, r_assumed=anisotropy)
     assert value is None and detail
 
 
 def test_apparent_anisotropy_reports_the_uncorrected_value():
-    value, _ = m.apparent_anisotropy(i_par=2400.0, i_perp=1000.0)
+    value, _ = m.apparent_anisotropy(i_vv=2400.0, i_vh=1000.0)
     assert value == pytest.approx((2400.0 - 1000.0) / (2400.0 + 2 * 1000.0))
 
 

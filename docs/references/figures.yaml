@@ -4197,7 +4197,7 @@ guides/figures/65_points_running.png:
 
 guides/figures/65_points_done.png:
   caption: 'The sequence done: one row per molecule; the selected molecule''s trace per detector with
-    its HMM path (yellow) and the bleach time (red), two steps down.'
+    its HMM path in yellow and the bleach time in red, two steps down.'
   kind: screenshot
   origin: hand-driven headless capture of the tool the guide describes (no generating script)
   recipe: No script draws this image. Open the tool described in docs/guides/65_live_acquisition.md, section

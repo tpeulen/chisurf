@@ -188,8 +188,8 @@ class ReferenceWatch:
             m["decay_peak_counts"] = float(max(h.max() for h in lit))
         pair = colour_pair(self.setup, self.colour)
         if pair is not None:
-            par, perp = (float(hists.get(c, np.zeros(1)).sum()) for c in pair)
-            m["g_factor"] = par / perp if perp > 0 else None
+            vv, vh = (float(hists.get(c, np.zeros(1)).sum()) for c in pair)
+            m["g_factor"] = vv / vh if vh > 0 else None
         if self.until.get("irf", False):
             from .live_steps import irf_shapes
 

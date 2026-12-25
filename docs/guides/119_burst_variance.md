@@ -34,7 +34,7 @@ and not the shot-noise line, is in [burst variance](../concepts/burst_variance.m
    (`R|R`). Without it SVA is skipped with a note and BVA still runs.
 4. **Anisotropy variance (AVA)** tab: tick `G|G` (donor), `R|G` (FRET-sensitised acceptor) and
    `R|R` (acceptor, PIE / ALEX); `Photons per slice` (default 10: the anisotropy of a few photons
-   is noisy), `Static bound`. A detector without separate parallel and perpendicular channels is
+   is noisy), `Static bound`. A detector without separate VV and VH channels is
    skipped with a note. The detector's `g_factor`, `l1` and `l2` from the setup are used.
 5. **Background-aware bounds** (on by default): the run's stored background rates are mixed into
    every static simulation ([theory](../concepts/burst_variance.md)). Without a stored background
@@ -57,7 +57,7 @@ The combined map of the same run, with 0.2 ms SVA windows. Blue: static; orange:
 ```
 
 ```{figure} figures/119_burst_variance_ava.png
-:alt: Anisotropy variance tab: SD(r) against the burst anisotropy for G|G (green) and R|G (orange), dynamic bursts in red; the settings and summary on the left
+:alt: Anisotropy variance tab: SD(r) against the burst anisotropy for G|G in green and R|G in orange, dynamic bursts in red; the settings and summary on the left
 
 Anisotropy variance of simulated polarisation-resolved data (static molecules, ρ = 1 ns, 2105
 bursts): 75 of 1796 tested bursts (4.2 %, `G|G`) and 65 of 1247 (5.2 %, `R|G`) are above their
@@ -103,8 +103,8 @@ import numpy as np
 import tttrlib
 
 bv = tttrlib.BurstVariance(tttr)
-bv.set_stream_a([1])                 # acceptor channels: A of A / (A + B)
-bv.set_stream_b([0])                 # donor channels
+bv.set_stream_a([1])                 # R|G: A of A / (A + B)
+bv.set_stream_b([0])                 # G|G
 bv.compute(bursts, bv.PHOTONS, 5, 0.0, 0.0, 0.0, 1, 2, 0)   # (n, 2) inclusive ranges
 bound = bv.static_bound(0.95, 300, 11, 1.0, 0)
 classes = tttrlib.BurstVariance.classify(bv.sd, bound)   # 1 static, 0 dynamic, -1 untested

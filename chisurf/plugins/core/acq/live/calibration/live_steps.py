@@ -277,9 +277,9 @@ def g_factor(run: dict, params: dict) -> tuple[dict, str]:
         if len(chs) != 2:
             continue
         par, perp = _counts(run, [chs[0]], None), _counts(run, [chs[1]], None)
-        g, why = measurements.g_factor(i_par=par, i_perp=perp, r_assumed=r)
+        g, why = measurements.g_factor(i_vv=par, i_vh=perp, r_assumed=r)
         colour = str(name).split("|", 1)[0]
-        out[colour] = {"g": g, "detail": why, "i_par": par, "i_perp": perp}
+        out[colour] = {"g": g, "detail": why, "i_vv": par, "i_vh": perp}
         parts.append(f"G({colour}) {g:.3f}" if g else f"G({colour}) -")
     return out, ", ".join(parts) or "no polarisation pairs"
 

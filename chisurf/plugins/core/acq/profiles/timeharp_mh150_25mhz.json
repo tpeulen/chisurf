@@ -127,6 +127,6 @@
         "micro_time_resolution": 80
       }
     },
-    "note": "The channel definition of the RVZMT150 detector setup (chisurf's detector-setup library, from TP_20261031_DNA_KHM DNA13bp_3.ptu on this rig): green detectors on phacq inputs 3 and 0, red on 2 and 1 (polarisation pairs, [parallel, perpendicular]: GVV 3, GVH 0, RVV 2, RVH 1), prompt and delayed windows in 80 ps micro-time bins of the 40 ns period. The PIE preset makes GG (prompt G|G), GR (prompt R|G), RG (delayed G|G) and RR (delayed R|G)."
+    "note": "The channel definition of the RVZMT150 detector setup (chisurf's detector-setup library, from TP_20261031_DNA_KHM DNA13bp_3.ptu on this rig): green detection on phacq inputs 3 and 0, red on 2 and 1 (polarisation pairs, [VV, VH]: GVV 3, GVH 0, RVV 2, RVH 1), prompt and delayed windows in 80 ps micro-time bins of the 40 ns period. The PIE preset makes GG (prompt G|G), GR (prompt R|G), RG (delayed G|G) and RR (delayed R|G)."
   }
 }

@@ -562,9 +562,9 @@ def _polarization_reference() -> workflow.StepSpec:
         ),
         inputs=[
             _num(
-                "i_par", "VV channel counts", "counts", describe="background-corrected steady-state"
+                "i_vv", "VV channel counts", "counts", describe="background-corrected steady-state"
             ),
-            _num("i_perp", "VH channel counts", "counts"),
+            _num("i_vh", "VH channel counts", "counts"),
             _num(
                 "r_assumed",
                 "Assumed true anisotropy",
@@ -582,7 +582,7 @@ def _polarization_reference() -> workflow.StepSpec:
                 "1",
                 "(I_par/I_perp)(1-r)/(1+2r) at the assumed true anisotropy r",
                 lambda v: measurements.g_factor(
-                    i_par=v.get("i_par"), i_perp=v.get("i_perp"), r_assumed=v.get("r_assumed", 0.0)
+                    i_vv=v.get("i_vv"), i_vh=v.get("i_vh"), r_assumed=v.get("r_assumed", 0.0)
                 ),
             ),
             _metric(
@@ -591,9 +591,7 @@ def _polarization_reference() -> workflow.StepSpec:
                 "1",
                 "the raw anisotropy without G correction -- shown to make the correction's "
                 "effect transparent",
-                lambda v: measurements.apparent_anisotropy(
-                    i_par=v.get("i_par"), i_perp=v.get("i_perp")
-                ),
+                lambda v: measurements.apparent_anisotropy(i_vv=v.get("i_vv"), i_vh=v.get("i_vh")),
             ),
         ],
         requires=("buffer_background",),

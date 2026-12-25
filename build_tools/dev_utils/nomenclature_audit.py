@@ -59,6 +59,7 @@ MIGRATION_FILES = {
     "chisurf/core/fluorescence/nomenclature_migration.py",
     "build_tools/dev_utils/nomenclature_audit.py",
     "okf/references/nomenclature.md",  # the rule's own page names what it retires
+    "docs/concepts/flrcif_vocabulary.md",  # generated: the descriptions of the mmfdb dictionary
 }
 
 

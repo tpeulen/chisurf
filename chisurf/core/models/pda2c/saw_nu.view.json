@@ -134,7 +134,7 @@
               "collapsible": false
             }
           ],
-          "description": "Input: background count rates of the green and red channels."
+          "description": "Input: background count rates of G|G and R|G."
         },
         {
           "type": "panel",

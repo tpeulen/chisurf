@@ -281,7 +281,7 @@ the donor's decay feeding the acceptor's -- a rise, then the acceptor's
 lifetime -- so a burst fit with PhotonMLE or Fit23 would put the transfer into a wrong
 lifetime; the tail after the rise is the acceptor's alone. `R|G`'s IRF (R|R's at
 the green pulse) is there for a model with the donor-acceptor kinetics, which the
-registry does not have yet; choosing PhotonMLE or Fit23 for a red detector brings its shift rows.
+registry does not have yet; choosing PhotonMLE or Fit23 for `R|G` or `R|R` brings its shift rows.
 
 ```{figure} figures/21_burst_mle_shift_rows.png
 :name: fig-21-burst-mle-shift-rows
@@ -328,8 +328,8 @@ Before: the IRF deconvolved at 1.15 ns and the shifts fitted at 1.0 ns gave
 :name: fig-21-reference-fits-per-detector
 :width: 100%
 
-The reference fits of the three detectors on the owner's session, the red
-channels put in order: G|G on Rh110_thick_1 (χ²ᵣ 1.40); R|G and R|R one
+The reference fits of the three detectors on the owner's session, with the
+red VV and VH put in order: G|G on Rh110_thick_1 (χ²ᵣ 1.40); R|G and R|R one
 calibration on Alexa647_thick_1 in R|R's window (τ 1.16 ns, ρ 1.04 ns, r0 0.15,
 χ²ᵣ 1.66). Weighted residuals below.
 ```
@@ -698,7 +698,7 @@ went from χ²ᵣ 212 (ρ 1.22 fixed) to 1.21 (ρ free, the burst floor). Below 
 photons a burst's ρ is biased low (−40 % at 20 photons): read it from the
 distribution or the summed decay.
 
-By default the parallel and perpendicular channels are scored as two Poisson channels.
+By default VV and VH are scored as two Poisson channels.
 **2I*: P+2S** (off by default) scores the sum $C_p + 2C_s$ instead, the rotation-free
 total intensity, with the exact likelihood of such a sum; 2I* itself is the statistic of
 {cite}`maus2001`. **BIFL scatter** subtracts a soft term for the expected background

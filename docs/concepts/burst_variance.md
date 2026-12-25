@@ -17,7 +17,7 @@ more than shot noise allows? They differ only in the streams and the statistic.
 |---|---|---|---|---|
 | BVA | acceptor, donor excitation | donor, donor excitation | proximity ratio $n_A/N$ | FRET dynamics inside the burst |
 | SVA | donor excitation (both detectors) | acceptor excitation | stoichiometry $n_A/N$ | bleaching, blinking, two molecules |
-| AVA | parallel channel of one detector | its perpendicular channel | anisotropy $r$ (below) | the dye's rotational freedom or environment changed |
+| AVA | VV of one detector | its VH | anisotropy $r$ (below) | the dye's rotational freedom or environment changed |
 
 AVA runs per polarisation-resolved detector: `G|G` (the donor), `R|G` (the FRET-sensitised
 acceptor) and `R|R` (the directly excited acceptor, PIE / ALEX). Its slice statistic is
@@ -36,7 +36,7 @@ ChiSurf computes all three with one engine, `tttrlib.BurstVariance`
 ## Declaring an analysis
 
 The analyses are data, not code. `chisurf/core/fluorescence/burst/variance_analyses.yaml`
-declares each one: its two streams (setup detectors, or the parallel and perpendicular channels
+declares each one: its two streams (setup detectors, or VV and VH
 of one detector), the statistic (`ratio` or `anisotropy`), the slicing and clock, the ddof, the
 quantile, the dispersion model, the plot axis, the stored run and operation type, and its columns.
 One generic runner (`chisurf.core.fluorescence.burst.variance.analyse_run`) computes any entry;

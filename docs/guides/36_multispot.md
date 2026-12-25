@@ -34,7 +34,7 @@ shares the population efficiencies across spots while letting amplitudes vary.
 from chisurf.plugins.burst.burst_analysis.api.workflow import BurstWorkflow, Setup
 
 wf = BurstWorkflow.demo()
-handle = wf.register("multispot_measurement.hdf5")
+handle = wf.register("multispot_measurement.ptu")
 per_spot = {}
 for spot, (g_ch, r_ch) in enumerate(spot_channel_pairs):   # e.g. [((0,), (8,)), ((1,), (9,)), ...]
     bursts = wf.select_bursts(handle, setup=Setup.from_channels(green=g_ch, red=r_ch))

@@ -83,8 +83,8 @@ _SKIP_SUFFIXES = {
     ".pt3",
     ".spc",
     ".sm",
-    ".h5",
-    ".hdf5",
+    ".h5",  # nomenclature: ok (third-party files)
+    ".hdf5",  # nomenclature: ok
     ".npy",
     ".npz",
     ".pto",

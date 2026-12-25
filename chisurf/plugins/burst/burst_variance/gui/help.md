@@ -9,7 +9,7 @@ gives.
 |---|---|---|
 | **BVA** (FRET variance) | proximity ratio n_A / (n_A + n_D) under donor excitation | FRET dynamics: the molecule changes conformation inside the burst |
 | **SVA** (stoichiometry variance) | stoichiometry n_G / (n_G + n_R) | bleaching, blinking, two molecules in the focus |
-| **AVA** (anisotropy variance), per detector G\|G, R\|G, R\|R | anisotropy (n_∥ − G n_⊥) / ((1 − 3l₂) n_∥ + (2 − 3l₁) G n_⊥) | a dye that sticks, unsticks or changes its environment |
+| **AVA** (anisotropy variance), per detector G\|G, R\|G, R\|R | anisotropy (n_VV − G n_VH) / ((1 − 3l₂) n_VV + (2 − 3l₁) G n_VH) | a dye that sticks, unsticks or changes its environment |
 
 ## Slices
 
@@ -18,8 +18,8 @@ gives.
 - **SVA** uses windows of whole alternation periods under µs-ALEX, or of `Window length` under
   PIE, so every window samples both lasers equally. Windows with fewer than
   `Min photons per slice` photons do not count.
-- **AVA** slices the parallel and perpendicular photons of one detector, `Photons per slice`
-  (default 10) at a time; it needs separate parallel and perpendicular channels.
+- **AVA** slices the VV and VH photons of one detector, `Photons per slice`
+  (default 10) at a time; it needs separate VV and VH channels.
 
 A burst with fewer than two counted slices is *untested* (class -1).
 
@@ -60,7 +60,7 @@ operations, not as columns. In ndX the *static BVA* and *static SVA* cut templat
 - **Stoichiometry variance (SVA)**: SD(Sapp) against S, with the shot-noise curve and √φ₀ times it.
 - **Anisotropy variance (AVA)**: SD(r) against the burst's anisotropy, one colour per detector;
   the dynamic bursts highlighted.
-- **Combined map**: SD(Sapp) against SD(Proximity Ratio). Bursts dynamic in E only (green) are
+- **Combined map**: SD(Sapp) against SD(Proximity Ratio). Bursts dynamic in E only, in green, are
   conformational dynamics; bursts dynamic in S (purple, red) are photophysics or coincidences.
 
 ## Headless

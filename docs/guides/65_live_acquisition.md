@@ -243,7 +243,7 @@ into the image dataset's container (`molecules.table`, one row per molecule).
 :width: 100%
 
 The sequence done: one row per molecule; the selected molecule's trace per
-detector with its HMM path (yellow) and the bleach time (red), two steps down.
+detector with its HMM path in yellow and the bleach time in red, two steps down.
 ```
 
 The same from Python, without a window:

@@ -1,11 +1,11 @@
 ---
 type: Guide
-title: Handling TTTR files (and Photon-HDF5)
+title: Handling TTTR files
 description: Time-tagged time-resolved (TTTR) data records, for every photon, a macro time (arrival on the experiment clock), a micro time (delay after the laser pulse — the TCSPC channel) and a routing channel (detector).
 tags: [guides, tttr, photons, tcspc]
 ---
 
-# Handling TTTR files (and Photon-HDF5)
+# Handling TTTR files
 
 :::{admonition} Theory
 :class: seealso

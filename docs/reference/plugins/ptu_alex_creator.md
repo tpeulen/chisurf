@@ -73,7 +73,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 ## Theory and workflow
 
 - **Theory** — [µs-ALEX — alternating excitation, and the titration it enables](/concepts/us_alex.md)
-- **Workflow** — [Turning ALEX alternation into micro-time (ALEX Creator)](/guides/100_alex_creator.md), [The photon-data tools and count rates (Tools › Photon data)](/guides/101_photon_data_tools.md), [Handling TTTR files (and Photon-HDF5)](/guides/12_handling_tttr_files.md)
+- **Workflow** — [Turning ALEX alternation into micro-time (ALEX Creator)](/guides/100_alex_creator.md), [The photon-data tools and count rates (Tools › Photon data)](/guides/101_photon_data_tools.md), [Handling TTTR files](/guides/12_handling_tttr_files.md)
 
 ## Source
 

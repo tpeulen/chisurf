@@ -213,7 +213,7 @@ c_green, c_red = nanomolar(0.76, V_green), nanomolar(3.44, V_red)
 
 alpha = (0.87 + 0.85) / (5.18 + 5.15)
 delta = (1.54 + 1.68) / (3.88 + 4.12)
-B_green, B_red = (5.18 + 5.15) / 0.76, (3.88 + 4.12) / 3.44
+brightness_green, brightness_red = (5.18 + 5.15) / 0.76, (3.88 + 4.12) / 3.44
 
 D_dna = (w_green**2 / (4 * 434e-6) + w_red**2 / (4 * 474e-6)) / 2
 w_pie, z_pie, V_pie = volume(D_dna, 520, 4.63)

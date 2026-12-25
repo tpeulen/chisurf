@@ -415,9 +415,9 @@ def build_pda_histogram_function(model, axis: str):
         a, b = 2.0 - 3.0 * l1, 1.0 - 3.0 * l2
 
         def polarization_function(ch1, ch2, _g=G, _a=a, _b=b, _axis=axis):
-            """Polarisation P or anisotropy r of (parallel, perpendicular) counts.
+            """Polarisation P or anisotropy r of (VV, VH) counts.
 
-            The perpendicular channel is divided by G first; ``r`` then inverts
+            VH is divided by G first; ``r`` then inverts
             Kalinin et al. 2007 eq. (4) with the mixing factors l1, l2.
             """
             par, perp = float(ch1), float(ch2) / _g

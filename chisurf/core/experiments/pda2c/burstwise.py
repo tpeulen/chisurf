@@ -504,8 +504,9 @@ def apply_accurate_corrections(
         "cRA": 1.0,
         "ExDG": 1.0,
         "ExAG": float(delta) * float(beta),
-        "BG": float(background_green_khz) * 1e3 * float(window_length),
-        "BR": float(background_red_khz) * 1e3 * float(window_length),
+        # the PDA model's parameter names
+        "BG": float(background_green_khz) * 1e3 * float(window_length),  # nomenclature: ok
+        "BR": float(background_red_khz) * 1e3 * float(window_length),  # nomenclature: ok
     }
     for key, value in values.items():
         setattr(n, key, value)

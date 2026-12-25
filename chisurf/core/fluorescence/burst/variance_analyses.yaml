@@ -12,8 +12,8 @@
 #   statistic    ratio (n_A / N) | anisotropy ((n_A - G n_B) / ((1 - 3 l2) n_A + (2 - 3 l1) G n_B),
 #                with the detector's g_factor, l1, l2)
 #   a, b         the two streams: a list of setup detectors (their channels and gates; `role`
-#                donor / acceptor finds a detector under another name), or `parallel` /
-#                `perpendicular` of one detector (with per_detector)
+#                donor / acceptor finds a detector under another name), or `VV` /
+#                `VH` of one detector (with per_detector)
 #   per_detector the detectors the analysis runs for, one result each (its columns use {detector})
 #   slices       mode photons | time; photons_per_slice; window_ms; min_photons; min_slices;
 #                clock macro (raw) | folded (µs-ALEX laser alternation overlaid, real seconds)
@@ -39,7 +39,7 @@ analyses:
     dispersion: none
     axis: {x: mean, x_label: "Proximity ratio (mean of the slices)", x_range: [-0.02, 1.02],
            y_label: "SD(Proximity Ratio)", y_range: [0.0, 0.5], line: shot_noise}
-    needs: "a donor and an acceptor detector under donor excitation (G|G, R|G)"
+    needs: "the donor and the FRET detector under donor excitation (G|G, R|G)"
     run: bva
     operation: burst_variance_analysis
   sva:
@@ -60,15 +60,15 @@ analyses:
     label: Anisotropy variance (AVA)
     statistic: anisotropy
     per_detector: ["G|G", "R|G", "R|R"]
-    a: parallel
-    b: perpendicular
+    a: VV
+    b: VH
     slices: {mode: photons, photons_per_slice: 10, window_ms: 1.0, min_photons: 1, min_slices: 2, clock: macro}
     ddof: 1
     quantile: 0.95
     dispersion: none
     axis: {x: pooled, x_label: "Anisotropy r (pooled, of the burst)", x_range: [-0.25, 0.65],
            y_label: "SD(r)", y_range: [0.0, 0.8]}
-    needs: "a detector with separate parallel and perpendicular channels"
+    needs: "a detector with separate VV and VH channels"
     run: ava
     operation: anisotropy_variance_analysis
 

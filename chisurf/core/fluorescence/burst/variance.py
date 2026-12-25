@@ -745,14 +745,14 @@ def streams(name: str, setup: Mapping, detector: str = "") -> tuple[dict, dict] 
     sides = []
     for key in ("a", "b"):
         side = spec[key]
-        if isinstance(side, str):  # parallel / perpendicular of one detector
+        if isinstance(side, str):  # VV / VH of one detector
             det = _detector(setup, detector)
             if not det:
                 return f"no {detector} detector"
             ch_p, ch_s = tttrlib.polarization_channels(det)
             if not ch_p or not ch_s or set(ch_p) & set(ch_s):
-                return f"{detector} is not polarisation resolved (no separate parallel and perpendicular channels)"
-            chs = ch_p if side == "parallel" else ch_s
+                return f"{detector} is not polarisation resolved (no separate VV and VH channels)"
+            chs = ch_p if side == "VV" else ch_s
             sides.append({int(c): list(det.get("micro_time_ranges") or []) for c in chs})
             continue
         stream: dict = {}

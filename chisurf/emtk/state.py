@@ -74,9 +74,9 @@ DATA_SUFFIXES = (
     ".phu",
     ".sptw",
     ".sm",
-    ".hdf",
-    ".h5",
-    ".hdf5",
+    ".hdf",  # nomenclature: ok (third-party files)
+    ".h5",  # nomenclature: ok
+    ".hdf5",  # nomenclature: ok
     ".bur",
     ".bv4",
     ".br4",

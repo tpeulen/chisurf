@@ -118,7 +118,7 @@ alike. The fixes, in the order to try them:
    (width, skew, shift) together with the lifetimes:
    `chisurf.core.fluorescence.decay_fit_model.fit_lifetime_model(decay, bin_width=dt, irf=None, fit_irf=True, n_components=2, fit_background=True)`.
 4. **Polarisation.** A sum of two polarisation channels is a magic-angle decay
-   only with the right G and the right parallel channel. Otherwise rotation
+   only with the right G and the right VV channel. Otherwise rotation
    leaks into it as a fake fast component. Prefer the joint VV/VH fit
    (`tcspc-pol-resolved` skill). It fitted the same data to χ²r 1.1–2.2 where
    the magic-angle sum had given 31–55.

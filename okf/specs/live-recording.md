@@ -85,7 +85,7 @@ Open front, in order:
    PhotonMLE columns ("PhotonMLE tau (D) (ns)") are another session's uncommitted work in
    live/session.py + record_app (needs IRF + background calibration) -- build the histograms on
    those columns, do not fork it. Polarisation in RVZMT150 is per channel (G = [3, 0]), so
-   anisotropy needs par/perp streams the PIE preset does not declare.
+   anisotropy needs VV/VH streams the PIE preset does not declare.
    (b) a SymPhoTime-like count-rate strip (Sync, Ch1..Ch8 always visible above the plots).
    (c) fewer visual breaks in emtk forms (titles, separators, frames); the owner keeps the
    monospace bitmap font (no system fonts needed). A roomier spacing (5,3)/(8,4) was tried and

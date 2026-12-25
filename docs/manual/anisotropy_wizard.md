@@ -1,7 +1,7 @@
 ---
 type: Manual Page
 title: Anisotropy Wizard
-description: Set up a joint fit of the parallel and perpendicular decay in six steps - files, IRF background, corrections, lifetimes and rotations - with all shared parameters linked.
+description: Set up a joint fit of the VV and VH decays in six steps - files, IRF background, corrections, lifetimes and rotations - with all shared parameters linked.
 tags: [manual, anisotropy, wizard]
 ---
 

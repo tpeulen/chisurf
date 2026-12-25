@@ -438,8 +438,8 @@ def test_the_polarization_workflow_records_the_g_factor(inventory, hist):
     _set(
         wf,
         "polarization_reference",
-        i_par=2400.0,
-        i_perp=1000.0,
+        i_vv=2400.0,
+        i_vh=1000.0,
         r_assumed=0.1,
         sample="Rh110 in water, fast rotation",
     )

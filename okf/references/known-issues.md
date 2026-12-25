@@ -91,10 +91,10 @@ then the per-page guards are `test/gui/test_native_fit_pages.py` and the page te
 
 status: open. `burst_analysis.samples._tail_region` starts the tail a fixed 1.5 ns after the
 peak. Alexa647 (TP_20261120_HBDNA_AP, `Alexa647_2.ptu`, chs 2/1, gate 250:500) still carries
-polarisation there: background-subtracted VV/VH sums are 2.67 (bins 300-313), 2.19 (313-330),
-then a plateau 2.02 / 2.01 (330-358, 358-400); the calibration's region 313:358 gives 2.14.
+polarisation there: background-subtracted VV/VH sums are 2.67 (bins 300:313), 2.19 (313:330),
+then a plateau 2.02 / 2.01 (330:358, 358:400); the calibration's region 313:358 gives 2.14.
 Re-derive: `samples._vv_vh` on that file, ratio of sums per window. Fix direction: start the tail
-where the per-window ratio stops falling (a plateau test), not at a fixed offset; Rh110 (green)
+where the per-window ratio stops falling (a plateau test), not at a fixed offset; Rh110
 is unaffected (flat 1.61 from 1 ns on).
 
 ## VV/VH G-factor batch test expects no "add" button on the batch list (found 2026-11-23)

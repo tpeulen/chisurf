@@ -179,8 +179,8 @@ builds (`test/core/test_global_pda.py` pins the S1S2 matrices equal).
 ```python
 from chisurf.core.experiments.pda2c import burstwise, global_pda
 
-green = burstwise.Stream((0, 2), (0, 2047))   # donor detectors, donor-excitation gate
-red = burstwise.Stream((1, 3), (0, 2047))     # acceptor detectors, same gate
+green = burstwise.Stream((0, 2), (0, 2047))   # G|G: donor detection, donor-excitation gate
+red = burstwise.Stream((1, 3), (0, 2047))     # R|G: acceptor detection, same gate
 items = []
 for construct, condition, run, cal, (bg_g, bg_r) in measured:
     curve = burstwise.pda_curve(run, green=green, red=red, window_length=1e-3,

@@ -76,8 +76,8 @@ donor-only bursts are near 0. The blue box is a movable region to read off the a
 About half of all static bursts lie above the line, because it is their *mean* scatter. Judge single bursts by the
 red dots, and a population by its profile.
 
-With *Advanced* on (the switch in Burst Analysis) there is a third tab, **Channel Definitions**: pick the **Donor detector**
-and the **Acceptor detector** of the setup, or type the routing channels, micro-time ranges and file type by hand.
+With *Advanced* on (the switch in Burst Analysis) there is a third tab, **Channel Definitions**: pick the setup's detector of the
+donor and of the acceptor, or type the routing channels, micro-time ranges and file type by hand.
 
 The static line belongs to the run that is shown: after you change a field it moves only with the next run. For slices
 of a fixed photon number it uses that number. Windows of a fixed time hold different photon numbers, and the line is

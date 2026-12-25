@@ -30,7 +30,7 @@ This plugin's window is an EMTK app without declarative parameter sections: its 
 ## Theory and workflow
 
 - **Theory** — [File tools: operations on the container, not the measurement](/concepts/file_tools.md)
-- **Workflow** — [Handling TTTR files (and Photon-HDF5)](/guides/12_handling_tttr_files.md)
+- **Workflow** — [Handling TTTR files](/guides/12_handling_tttr_files.md)
 
 ## Source
 

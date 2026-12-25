@@ -112,7 +112,7 @@ fits every burst.
 :width: 100%
 
 Step 3 after **1. Auto IRF/background**: the model *PhotonMLE (global lifetime and anisotropy)* on
-the photons of `G|G` in the bursts of the first file, parallel then perpendicular channel. τ = 2.06 ns
+the photons of `G|G` in the bursts of the first file, VV then VH. τ = 2.06 ns
 with 12 % background, 2I* = 0.87. The rotation time ends at its lower limit: with G = 1 and
 no reference measurement, the anisotropy of this short decay is not determined.
 ```
@@ -151,7 +151,7 @@ wf.close()
 
 On `m000.spc` of that dataset this finds 114 bursts with a mean FRET-2CDE of 12.2; 5 % of the
 bursts are above the static bound of BVA, the rate a static population gives. The burst table holds
-the photon count of every detector of the setup (`Number of Photons (green)`, …).
+the photon count of every detector of the setup (`Number of Photons (G|G)`, …).
 
 With PIE data, give the acceptor-excitation photons a detector of their own through micro-time
 windows: `Setup([Detector("G|G", (0, 8)), Detector("R|G", (1, 9), ((0, 2048),)),

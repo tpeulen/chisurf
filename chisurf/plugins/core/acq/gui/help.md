@@ -345,7 +345,7 @@ entering or leaving them.
 
 The **Decays** dock draws the time after the sync in ns. **Every detector input** (on by default)
 shows each input as it is, named from the setup: a polarisation-resolved setup gives GVV, GVH,
-RVV, RVH (per colour the parallel and the perpendicular channel); off, one decay per detector.
+RVV, RVH (VV and VH of each colour); off, one decay per detector.
 The PIE windows (GG, GR, RG, RR are detector x window) are the vertical lines.
 
 **Settings** (Advanced) gathers the connected unit's own settings, generated from its driver:

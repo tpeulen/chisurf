@@ -138,14 +138,12 @@ def _deduplicate_legacy_header(header: list[str]) -> list[str]:
         tot = total_counts[name]
         if tot > 1:
             if occ < tot:
-                if name == "Green Count Rate (KHz)" and any(
-                    "(Green)" in h for h in header[max(0, i - 6) : i]
+                # a colour's rate stands again among the fit columns of that colour
+                colour = name.split(" ", 1)[0]
+                if name in ("Green Count Rate (KHz)", "Red Count Rate (KHz)") and any(
+                    f"({colour})" in h for h in header[max(0, i - 6) : i]
                 ):
-                    result[i] = "Green Count Rate (Green) (KHz)"
-                elif name == "Red Count Rate (KHz)" and any(
-                    "(Red)" in h for h in header[max(0, i - 6) : i]
-                ):
-                    result[i] = "Red Count Rate (Red) (KHz)"
+                    result[i] = f"{colour} Count Rate ({colour}) (KHz)"
                 else:
                     result[i] = f"{name}_{occ}"
             else:

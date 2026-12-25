@@ -20,7 +20,7 @@ Alternating Laser Excitation (ALEX / µsALEX / PIE) alternates green (donor) and
 3. **Accurate FRET Calibration**:
    - When asked to calibrate accurate FRET or display the FRET efficiency vs Stoichiometry 2D plot, call `calibrate_accurate_fret(path=..., x="FRET efficiency", y="Stoichiometry")`.
    - This automatically calculates:
-     - $\alpha$: donor crosstalk / leakage into acceptor channel from donor-only bursts
+     - $\alpha$: donor crosstalk (leakage of donor photons into `R|G`) from donor-only bursts
      - $\delta$: direct acceptor excitation from acceptor-only bursts
      - $\gamma$: detection efficiency and quantum yield ratio $(g_A \Phi_A) / (g_D \Phi_D)$
      - $\beta$: excitation efficiency ratio
@@ -46,6 +46,6 @@ When the user asks: *"process ALEX data in <folder> and open in ndx. do a accura
 
 ### C. Fresh Burst Search on Raw Streams
 When no burst tables exist yet:
-1. Call `detect_smfret(path="...")` to verify donor/acceptor channels and alternating periods.
+1. Call `detect_smfret(path="...")` to verify the detectors (`G|G`, `R|G`, `R|R`) and the alternation period.
 2. Call `run_burst_analysis(path="...")` (with parameters such as `min_photons_burst=30`).
 3. Call `open_in_ndxplorer(container)` to display the detected bursts in NDXplorer.

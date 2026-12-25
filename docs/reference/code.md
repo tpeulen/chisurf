@@ -870,7 +870,7 @@ marker and is still compiled.
 | 847 | `python` | From the console | 2 | compiled | [docs/manual/creating_fits.md](/manual/creating_fits.md) |
 | 848 | `text` | With the Read data dock | 4 | — | [docs/manual/data_import.md](/manual/data_import.md) |
 | 849 | `text` | With the Read data dock | 3 | — | [docs/manual/data_import.md](/manual/data_import.md) |
-| 850 | `text` | Parallel and perpendicular decays | 3 | — | [docs/manual/data_import.md](/manual/data_import.md) |
+| 850 | `text` | VV and VH decays | 3 | — | [docs/manual/data_import.md](/manual/data_import.md) |
 | 851 | `text` | Working with the list | 3 | — | [docs/manual/data_import.md](/manual/data_import.md) |
 | 852 | `text` | Working with the list | 3 | — | [docs/manual/data_import.md](/manual/data_import.md) |
 | 853 | `python` | From the console | 7 | compiled | [docs/manual/data_import.md](/manual/data_import.md) |

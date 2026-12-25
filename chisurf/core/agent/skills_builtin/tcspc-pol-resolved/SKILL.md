@@ -76,7 +76,7 @@ $$r(t) = \frac{I_{VV}(t) - G\, I_{VH}(t)}{(1 - 3L_2)\, I_{VV}(t) + (2 - 3L_1)\, 
    with `list_datasets`/`get_curve` to tell which dataset is which channel.
    Name files so the channel is unambiguous (`*_vv.dat`, `*_vh.dat`).
    **From a photon file, check which detector is parallel.** Routing numbers
-   do not say it. With G from the reference dye's tail, the parallel channel
+   do not say it. With G from the reference dye's tail, the VV channel
    is the one *above* G times the other at early times (r > 0). A swapped pair
    turns every anisotropy negative and every magic-angle sum wrong. Seen on
    real data: ch2 was VV and ch0 was VH, and the earlier analysis had assumed

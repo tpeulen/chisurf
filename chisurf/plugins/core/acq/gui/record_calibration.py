@@ -1036,9 +1036,9 @@ class ReferenceWizard:
             im.text("   ".join(f"{tr(label)}: {value}" for label, value in watch.shown()))
             self.form.rects["ref_flow_live"] = im.get_item_rect()
         lights = watch.lights if watch else []
-        green = [tr(label) for level, label, _ in lights if level == "green"]
-        if green:  # the green ones on one line; each yellow or red one with what to do
-            im.text_colored(_GREEN, "● " + "   ● ".join(green))
+        passed = [tr(label) for level, label, _ in lights if level == "green"]
+        if passed:  # the green ones on one line; each yellow or red one with what to do
+            im.text_colored(_GREEN, "● " + "   ● ".join(passed))
         for level, label, advice in lights:
             if level == "green":
                 continue

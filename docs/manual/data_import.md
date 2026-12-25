@@ -40,7 +40,7 @@ references with **Fetch** and **Diff vs Reference**, mutations) and selects it. 
 without one.
 
 (import-vv-vh)=
-### Parallel and perpendicular decays
+### VV and VH decays
 
 Two layouts are common. Two files with two columns each (time in ns, counts), one per polarisation. Or
 one **VV/VH file** with a single column of counts: the parallel (VV) decay first, then the

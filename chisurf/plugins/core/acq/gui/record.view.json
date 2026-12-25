@@ -2017,7 +2017,7 @@
           "type": "toggle",
           "attr": "decay_per_channel", "hidden_when": {"attr": "advanced", "equals": false},
           "label": "Every detector input (off: per detector)",
-          "description": "On: the decay of every detector input as it is, named from the setup (a polarisation-resolved setup gives GVV, GVH, RVV, RVH: per colour the parallel and the perpendicular channel). Off: one decay per detector of the setup, the sum of its inputs. The excitation windows (GG, GR, RG, RR are detector x window) are the vertical lines either way. Burst photons only always shows the detectors."
+          "description": "On: the decay of every detector input as it is, named from the setup (a polarisation-resolved setup gives GVV, GVH, RVV, RVH: VV and VH of each colour). Off: one decay per detector of the setup, the sum of its inputs. The excitation windows (GG, GR, RG, RR are detector x window) are the vertical lines either way. Burst photons only always shows the detectors."
         },
         {
           "type": "custom",

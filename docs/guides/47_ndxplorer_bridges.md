@@ -179,7 +179,7 @@ reference the correction factors need.
   ChiSurf dataset. Use the scripted bridge above to fit them.
 - **The decay's channel names are defaults.** `tcspc.from_bursts` labels
   routing channel 0 *green* and 1 *red*; a measurement wired the other way
-  round (the BmrA µs-ALEX files: channel 0 is the acceptor detector) is
+  round (the BmrA µs-ALEX files: channel 0 detects the acceptor) is
   labelled wrongly in the message, while the Microtime Histogram tool takes its
   channels from the detector setup chosen there.
 - **`First File` is a leaf name.** The bridge resolves it against the folder the

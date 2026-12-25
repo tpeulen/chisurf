@@ -157,14 +157,14 @@ def background_rate_khz(*, photons, acquisition_time_s) -> tuple[float | None, s
 # -- the polarisation factor --------------------------------------------------------------------
 
 
-def g_factor(*, i_par, i_perp, r_assumed) -> tuple[float | None, str]:
+def g_factor(*, i_vv, i_vh, r_assumed) -> tuple[float | None, str]:
     """G from a reference with known anisotropy, using background-corrected intensities.
 
     The convention corrects the VH channel (Ströhl et al.,
     DOI: 10.1088/2050-6120/aa872e, Eq. 1). This alone does not calibrate
     high-NA polarization mixing or establish that the reference is appropriate.
     """
-    par, perp, r = _number(i_par), _number(i_perp), _number(r_assumed)
+    par, perp, r = _number(i_vv), _number(i_vh), _number(r_assumed)
     if perp is None or perp <= 0:
         return None, "the VH intensity must be positive"
     if par is None or par <= 0:
@@ -183,9 +183,9 @@ def g_factor(*, i_par, i_perp, r_assumed) -> tuple[float | None, str]:
     )
 
 
-def apparent_anisotropy(*, i_par, i_perp) -> tuple[float | None, str]:
+def apparent_anisotropy(*, i_vv, i_vh) -> tuple[float | None, str]:
     """The raw anisotropy under the G = 1 assumption -- why the G factor is needed."""
-    par, perp = _number(i_par), _number(i_perp)
+    par, perp = _number(i_vv), _number(i_vh)
     if par is None or perp is None or par + 2.0 * perp <= 0:
         return None, "set positive parallel and perpendicular intensities"
     return float(
