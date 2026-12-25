@@ -80,24 +80,24 @@ LEGS: dict[str, Leg] = {
     ),  # fmt: skip
     "smfret_pie": Leg(
         "PIE smFRET recording -> burst search -> burst consumers",
-        "Point (smFRET)",
+        "smFRET (point)",
         ("burst_bva", "burst_mle_analysis", "burst_h2mm", "burst_2cde", "ndxplorer"),
     ),
     "smfret_two_color": Leg(
-        "two-colour recording -> burst search -> PR histogram", "Point (smFRET)"
+        "two-colour recording -> burst search -> PR histogram", "smFRET (point)"
     ),
     "lifetime": Leg(
         "recording -> microtime histogram -> decay tools",
-        "Point (smFRET)",
+        "smFRET (point)",
         ("lltf", "maxent_decay", "irf_estimator"),
     ),
-    "fret_check": Leg("PIE recording -> FRET check", "Point (smFRET)", ("fret_check",)),
-    "project_roundtrip": Leg("a recording and its runs survive save + reopen", "Point (smFRET)"),
+    "fret_check": Leg("PIE recording -> FRET check", "smFRET (point)", ("fret_check",)),
+    "project_roundtrip": Leg("a recording and its runs survive save + reopen", "smFRET (point)"),
     "fcs": Leg(
         "FCS recording -> correlator -> correlation in Datasets -> FCS fit (truth D, N)",
-        "FCS (point)",
+        "FCS (correlation)",
     ),
-    "fcs_pch": Leg("FCS recording -> PCH", "FCS (point)", ("pch",)),
+    "fcs_pch": Leg("FCS recording -> PCH", "FCS (correlation)", ("pch",)),
 }
 
 
@@ -284,7 +284,8 @@ class AcqWalk:
         self.walk.show_workspace()
         self.step("recorded", row={k: row.get(k) for k in ("name", "kind", "representation",
                                                            "experiment", "embedded")})  # fmt: skip
-        assert row.get("embedded"), "a fresh recording is embedded in the project"
+        # Settings > Recording: a separate PTU file (default) or embedded in the project.
+        assert bool(row.get("embedded")) == (model.recording_store == "embed")
         return row
 
     # tools ------------------------------------------------------------------------------------- #
@@ -469,7 +470,7 @@ def _container_writes() -> list:
 
 
 def leg_smfret_pie(w: AcqWalk) -> dict:
-    row = w.record("Point (smFRET)", duration_s=60.0, speed=50.0)
+    row = w.record("smFRET (point)", duration_s=60.0, speed=50.0)
     writes = _container_writes()
     run = _search(w, row)
     assert writes, "the burst search wrote its run without the container-changed notification"
@@ -494,13 +495,13 @@ def leg_smfret_two_color(w: AcqWalk) -> dict:
     def two_color(model):
         model.sim_scheme = "two_color"
 
-    row = w.record("Point (smFRET)", duration_s=60.0, speed=50.0, setup=two_color)
+    row = w.record("smFRET (point)", duration_s=60.0, speed=50.0, setup=two_color)
     run = _search(w, row)
     return _two_populations(_proximity(run, row, pie=False), 0.25, 0.78)
 
 
 def leg_fret_check(w: AcqWalk) -> dict:
-    row = w.record("Point (smFRET)", duration_s=40.0, speed=50.0)
+    row = w.record("smFRET (point)", duration_s=40.0, speed=50.0)
     app = w.feed("fret_check", [row])
     # FRET check analyses what it is given at once; its result is drawn as "analysed"
     w.walk.wait_for(lambda: "analysed" in w.names(app), 600, "FRET check's analysis")
@@ -509,7 +510,7 @@ def leg_fret_check(w: AcqWalk) -> dict:
 
 
 def leg_lifetime(w: AcqWalk) -> dict:
-    row = w.record("Point (smFRET)", duration_s=40.0, speed=50.0)
+    row = w.record("smFRET (point)", duration_s=40.0, speed=50.0)
     before = {str(r.get("uid")) for r in w.walk.rows()}
     hist = w.feed("microtime_histogram", [row])
     w.run_tool("microtime_histogram", hist)
@@ -532,7 +533,7 @@ def leg_lifetime(w: AcqWalk) -> dict:
 
 
 def leg_project_roundtrip(w: AcqWalk) -> dict:
-    row = w.record("Point (smFRET)", duration_s=30.0, speed=50.0)
+    row = w.record("smFRET (point)", duration_s=30.0, speed=50.0)
     run = _search(w, row)
     project = w.shell.project
     saved = w.walk.scratch / "acq_roundtrip.cs.pto"
@@ -561,7 +562,7 @@ FCS_MODEL = "FCS (general: diffusion + bunching/anticorr)"
 
 
 def _fcs_recording(w: AcqWalk, seconds: float = 20.0) -> tuple[dict, dict]:
-    row = w.record("FCS (point)", duration_s=seconds, speed=50.0)
+    row = w.record("FCS (correlation)", duration_s=seconds, speed=50.0)
     truth = dict(getattr(w.rec.model.session, "truth", {}) or {})
     assert truth, "the simulated FCS sample states its truth"
     return row, truth
