@@ -21,7 +21,7 @@ import numpy as np
 
 from chisurf.core.fluorescence.detector_names import ACCEPTOR, ACCEPTOR_DIRECT, DONOR
 
-from .intensity import clsm_intensity_counts
+from .intensity import clsm_intensity_counts, compact_counts
 from .number_brightness import nb_pipeline
 
 
@@ -104,8 +104,11 @@ _logger = _logging.getLogger(__name__)
 _CLSM_CACHE: OrderedDict[tuple, Any] = OrderedDict()
 _CACHE_LOCK = threading.RLock()  # cache is touched by the UI + a prefill thread
 _CLSM_MAX = 16
+#: The filled images are kept up to this many bytes (the newest whatever its size); an image of
+#: 93 frames of 512 x 512 pixels takes 0.4 GB (:func:`_clsm_bytes`).
+_CLSM_BYTES = 512 * 1024 * 1024
 #: The windowed images of at most this many files are kept: the tools work on one measurement
-#: at a time, and a per-entry bound let 16 images of 16 different scans pile up in the worker.
+#: at a time, and a per-entry bound let 16 images of 16 different scans pile up.
 _CLSM_FILES = 2
 
 
@@ -124,9 +127,17 @@ def get_tttr(filename: str) -> Any:
     second one held three readers here regardless of their size, and kept every one of them
     alive after the budgeted cache had let it go.
     """
-    from chisurf.plugins.core.formats.staging import open_tttr
+    from chisurf.plugins.core.formats import staging
 
-    return open_tttr(str(filename))
+    if _clear_clsm_cache not in staging.ON_IDLE:
+        staging.ON_IDLE.append(_clear_clsm_cache)
+    return staging.open_tttr(str(filename))
+
+
+def _clear_clsm_cache() -> None:
+    """Let the filled images go (with the measurements they index, when neither is used)."""
+    with _CACHE_LOCK:
+        _CLSM_CACHE.clear()
 
 
 def cached_clsm(filename: str, channels, micro_time_ranges=None, micro_time_resolution_ps=None) -> Any:
@@ -135,7 +146,7 @@ def cached_clsm(filename: str, channels, micro_time_ranges=None, micro_time_reso
     Shared across the imaging tools (and warmed by the background prefill) so a
     given window's image is built once. Thread-safe: the fill runs outside the
     lock so a background prefill and the UI never block on each other for the
-    dict (only the GIL serialises the actual C++ fill).
+    dict.
     """
     chs = tuple(int(x) for x in (channels or [0]))
     tttr = get_tttr(filename)
@@ -153,9 +164,28 @@ def cached_clsm(filename: str, channels, micro_time_ranges=None, micro_time_reso
         recent = list(dict.fromkeys(k[0] for k in reversed(_CLSM_CACHE)))[:_CLSM_FILES]
         for stale in [k for k in _CLSM_CACHE if k[0] not in recent]:
             del _CLSM_CACHE[stale]
-        while len(_CLSM_CACHE) > _CLSM_MAX:
+        while len(_CLSM_CACHE) > _CLSM_MAX or (
+            len(_CLSM_CACHE) > 1 and sum(map(_clsm_bytes, _CLSM_CACHE.values())) > _CLSM_BYTES
+        ):
             _CLSM_CACHE.popitem(last=False)
     return clsm
+
+
+def _clsm_bytes(clsm: Any) -> int:
+    """About what a filled image holds: tttrlib keeps 16 bytes per pixel of every frame."""
+    try:
+        return 16 * int(clsm.n_frames) * int(clsm.n_lines) * int(clsm.n_pixel)
+    except (AttributeError, TypeError, ValueError):
+        return 0
+
+
+def _drop_clsm(clsm: Any) -> None:
+    """Let one image go. A per-frame map makes tttrlib list the photons of every pixel of every
+    frame inside the image, and keep the lists: 0.4 GB became 1.3 GB. Filling it again, should
+    another tool want the window, takes less than a second."""
+    with _CACHE_LOCK:
+        for key in [k for k, held in _CLSM_CACHE.items() if held is clsm]:
+            del _CLSM_CACHE[key]
 
 
 def prefill_windows(filename: str, windows: dict) -> None:
@@ -196,49 +226,21 @@ def clear_imaging_cache() -> None:
     clear_tttr_cache()
 
 
-# --- worker process for GIL-holding reads -------------------------------------
-# The tttrlib file read (``TTTR(path)``) holds the GIL for the bulk of the read,
-# so binning on a background *thread* still freezes the UI. A worker *process*
-# does the read + binning; only the small histogram arrays cross back. Spawn is
-# safe here because this module is Qt-free (importing it in the child does not
-# pull in the Qt stack), so the child stays lightweight.
-_PROC_POOL: Any = None
-_PROC_POOL_LOCK = threading.Lock()
+def calibration_histograms(filename, chs, ch_p, ch_s, irf_files) -> dict:
+    """Read + bin the calibration decay/IRF histograms.
 
-
-def _get_proc_pool():
-    """Return the lazily-created single-worker spawn process pool."""
-    global _PROC_POOL
-    with _PROC_POOL_LOCK:
-        if _PROC_POOL is None:
-            from chisurf.core.runtime.idle_pool import IdlePool
-
-            # its TTTR cache is let go with the process after a minute without a read
-            _PROC_POOL = IdlePool(1, name="imaging-read")
-        return _PROC_POOL
-
-
-def shutdown_proc_pool() -> None:
-    """Shut down the worker process (best-effort; frees the child's TTTR cache)."""
-    global _PROC_POOL
-    with _PROC_POOL_LOCK:
-        if _PROC_POOL is not None:
-            try:
-                _PROC_POOL.shutdown(wait=False, cancel_futures=True)
-            except Exception:
-                _logger.debug("proc pool shutdown failed", exc_info=True)
-            _PROC_POOL = None
-
-
-def _calibration_hist_worker(filename, chs, ch_p, ch_s, irf_files):
-    """Read + bin the calibration decay/IRF histograms (runs in the worker process)."""
+    Call it from a background thread: tttrlib releases the GIL while it reads, so the window
+    stays responsive, and the photons are the shared reading the other tools use.
+    """
+    chs, ch_p, ch_s = list(chs or []), list(ch_p or []), list(ch_s or [])
+    irf_files = list(irf_files or [])
     tttr = get_tttr(filename)
     data = micro_time_histogram(tttr, chs)
     n = len(data)
     data_vv = micro_time_histogram(tttr, ch_p or chs, n_channels=n)
     data_vh = micro_time_histogram(tttr, ch_s, n_channels=n) if ch_s else np.zeros(n)
     raw = (
-        raw_irf_components(list(irf_files), ch_p or chs, ch_s, n_channels=n)
+        raw_irf_components(irf_files, ch_p or chs, ch_s, n_channels=n)
         if irf_files
         else {"vv": None, "vh": None}
     )
@@ -252,42 +254,20 @@ def _calibration_hist_worker(filename, chs, ch_p, ch_s, irf_files):
     }
 
 
-def calibration_histograms(filename, chs, ch_p, ch_s, irf_files) -> dict:
-    """Compute the calibration decay/IRF histograms in a worker process.
-
-    The tttrlib file read holds the GIL, so a background *thread* still freezes
-    the UI; a worker process keeps the caller's UI fully responsive and only the
-    small histogram arrays cross the process boundary. Falls back to an in-process
-    read if the pool is unavailable (e.g. a platform without spawn).
-    """
-    args = (
-        str(filename),
-        list(chs or []),
-        list(ch_p or []),
-        list(ch_s or []),
-        list(irf_files or []),
-    )
-    try:
-        return _get_proc_pool().submit(_calibration_hist_worker, *args).result()
-    except Exception:
-        _logger.debug("calibration histogram worker failed; falling back in-process", exc_info=True)
-        shutdown_proc_pool()  # drop a broken pool so the next call recreates it
-        return _calibration_hist_worker(*args)
-
-
 # --- per-window compute -------------------------------------------------------
-# Runs in a worker PROCESS (see ``compute_windows``): both the TTTR read and the
-# CLSM fill hold the GIL, so a background *thread* still freezes the UI — only a
-# separate process keeps it responsive. Spawn is cheap here because this module
-# is Qt-free (the child does NOT re-import the Qt stack). A single worker keeps
-# the read/fill cached across windows; only the resulting arrays cross back.
-def _window_worker(payload):
+def _counts(clsm: Any) -> tuple[np.ndarray, np.ndarray]:
+    """The summed intensity of *clsm* and its frames, these as small integers."""
+    stack = clsm_intensity_counts(clsm)
+    return stack.sum(axis=0), compact_counts(stack)
+
+
+def _window_maps(payload):
     """Compute one window's maps (with optional per-detector IRF / BG calibration).
 
     Every result also carries a display-only per-frame intensity stack under
     ``"frames"`` (and, for phasor, per-frame ``"g_frames"`` / ``"s_frames"``) so
-    the movie docks never rebuild a CLSM on the UI/pipeline thread. Run in a
-    worker process (:func:`compute_windows`) because the CLSM fill holds the GIL.
+    the movie docks never rebuild a CLSM on the UI/pipeline thread. These are kept for as long
+    as the tool shows the file: counts as small integers, the others in single precision.
     """
     filename, chs, ch_p, ch_s, mtr, kind, params, irf_files, bg, width = payload
     clsm = cached_clsm(filename, chs, mtr, width)
@@ -302,11 +282,11 @@ def _window_worker(payload):
             "n": nb["n"],
             "mean": nb["mean"],
             "variance": nb["variance"],
-            "frames": stack,
+            "frames": compact_counts(stack),
         }
     if kind == "mean_micro_time":
         tttr = get_tttr(filename)
-        stack = clsm_intensity_counts(clsm)
+        intensity, frames = _counts(clsm)
         # Resolve the micro-time resolution (s → ns) so the map is in nanoseconds;
         # -1 keeps tttrlib's default (units of the micro-time channel).
         res_ns = float(params.get("microtime_resolution", -1.0) or -1.0)
@@ -318,24 +298,21 @@ def _window_worker(payload):
         # stack_frames=True → a single (1, n_lines, n_pixel) frame.
         if mt.ndim == 3:
             mt = mt[0]
-        # Unstacked (per-frame) stack for the movie dock — computed here in the
-        # worker so the movie never rebuilds a CLSM on the UI/pipeline thread.
-        mt_frames = np.maximum(
-            np.nan_to_num(
-                np.asarray(clsm.get_mean_micro_time(tttr, res_ns, n_ph, False), dtype=float)
-            ),
-            0.0,
-        )
+        # Unstacked (per-frame) stack for the movie dock — computed here, in the
+        # background, so the movie never rebuilds a CLSM on the UI thread.
+        mt_frames = np.asarray(clsm.get_mean_micro_time(tttr, res_ns, n_ph, False), np.float32)
+        _drop_clsm(clsm)
+        np.maximum(np.nan_to_num(mt_frames, copy=False), 0.0, out=mt_frames)
         return {
-            "intensity": stack.sum(axis=0),
+            "intensity": intensity,
             # tttrlib uses -1 for below-threshold pixels; imaging tools have
             # always represented those discriminated pixels as zero.
             "mean_micro_time": np.maximum(np.nan_to_num(mt), 0.0),
-            "frames": stack,
+            "frames": frames,
             "mt_frames": mt_frames,
         }
     if kind == "phasor":
-        stack = clsm_intensity_counts(clsm)
+        intensity, frames = _counts(clsm)
         # Per-detector IRF list (from the calibration step) takes precedence.
         irf_file = (irf_files[0] if irf_files else None) or params.get("irf")
         irf = get_tttr(irf_file) if irf_file else None
@@ -344,14 +321,15 @@ def _window_worker(payload):
         n_ph = params.get("n_ph_min", 2)
         ph = phasor_maps(clsm, tttr, frequency=freq, tttr_irf=irf, n_ph_min=n_ph)
         pf = phasor_frames(clsm, tttr, frequency=freq, tttr_irf=irf, n_ph_min=n_ph)
+        _drop_clsm(clsm)
         return {
-            "intensity": stack.sum(axis=0),
+            "intensity": intensity,
             "g": ph["g"],
             "s": ph["s"],
             "n_photons": ph["n_photons"],
-            "frames": stack,
-            "g_frames": pf["g"],
-            "s_frames": pf["s"],
+            "frames": frames,
+            "g_frames": pf["g"].astype(np.float32, copy=False),
+            "s_frames": pf["s"].astype(np.float32, copy=False),
         }
     if kind == "intensity":
         base_chs = ch_p or chs
@@ -368,28 +346,26 @@ def _window_worker(payload):
             "durations": durations,
             "n_pixel": n_pixel,
             "bg": float(bg),
-            "frames": clsm_intensity_counts(clsm),
+            "frames": compact_counts(clsm_intensity_counts(clsm)),
         }
     raise ValueError(f"unknown window kind {kind!r}")
 
 
-def compute_windows(filename, windows, kind, params=None, progress=None, use_process=True):
+def compute_windows(filename, windows, kind, params=None, progress=None):
     """Compute every window's maps (cached, sequential).
 
     Returns ``{window_name: {key: 2-D array (or scalar)}}`` and reports per-window
     progress so a progress dialog advances immediately. Each window dict may carry
     per-detector calibration: ``irf`` (file path) and ``bg`` (background kHz).
 
-    The per-window work (TTTR read + CLSM fill) both hold the GIL, so it runs in a
-    **worker process** (``use_process``): only the resulting arrays cross back, and
-    the caller's UI thread stays fully responsive. A single worker keeps the read
-    cached across windows; it falls back in-process if the pool is unavailable.
+    Call it from a background thread. tttrlib releases the GIL while it reads a file, fills an
+    image and computes its maps, so the window stays responsive; the worker process this used
+    to need held an interpreter and a second copy of the recording.
     """
     params = params or {}
     items = list(windows.items())
     n = len(items)
     results: dict = {}
-    pool = _get_proc_pool() if use_process else None
     for i, (name, det) in enumerate(items):
         if callable(progress):
             progress(i / max(n, 1), f"Window {name} ({i + 1}/{n})")
@@ -405,15 +381,7 @@ def compute_windows(filename, windows, kind, params=None, progress=None, use_pro
             float(det.get("bg") or 0.0),
             det.get("micro_time_resolution_ps"),
         )
-        if pool is not None:
-            try:
-                results[name] = pool.submit(_window_worker, payload).result()
-                continue
-            except Exception:
-                _logger.debug("window worker (process) failed; in-process fallback", exc_info=True)
-                shutdown_proc_pool()
-                pool = None
-        results[name] = _window_worker(payload)
+        results[name] = _window_maps(payload)
     if callable(progress):
         progress(1.0, "Done")
     return results
@@ -679,9 +647,8 @@ def phasor_frames(
     map and are not written to the HDF5).
     """
     ph = np.asarray(
-        clsm.get_phasor(tttr, tttr_irf, float(frequency), int(n_ph_min), False),
-        dtype=float,
-    )
+        clsm.get_phasor(tttr, tttr_irf, float(frequency), int(n_ph_min), False)
+    )  # single precision, as tttrlib makes them
     # (n_frames, n_lines, n_pixel, 2) with stack_frames=False.
     return {"g": np.nan_to_num(ph[..., 0]), "s": np.nan_to_num(ph[..., 1])}
 

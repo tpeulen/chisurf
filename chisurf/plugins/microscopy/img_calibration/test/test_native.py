@@ -114,10 +114,10 @@ def test_async_cache_rejects_changed_detector_and_error_does_not_spin(monkeypatc
 def test_real_leica_histograms_match_photon_arrays():
     import tttrlib
 
-    from chisurf.core.fluorescence.imaging.pixel_maps import _calibration_hist_worker
+    from chisurf.core.fluorescence.imaging.pixel_maps import calibration_histograms
 
     path = Path(__file__).resolve().parents[5] / "test/data/clsm/Leica_SP5.ptu"
-    hist = _calibration_hist_worker(str(path), [0, 1], [0], [1], [str(path)])
+    hist = calibration_histograms(str(path), [0, 1], [0], [1], [str(path)])
     tttr = tttrlib.TTTR(str(path))
     channels = np.asarray(tttr.routing_channels)
     microtimes = np.asarray(tttr.micro_times)

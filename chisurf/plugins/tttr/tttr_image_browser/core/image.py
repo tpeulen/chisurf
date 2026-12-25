@@ -245,7 +245,8 @@ def compute_entry_stack_cached(
     intensity = clsm_intensity_counts(clsm)
     if not np.asarray(intensity).size:
         raise ValueError("No scanner image reconstructed; check marker/pixel-layout metadata.")
-    img = np.array(intensity)
+    img = intensity.astype(np.float32)  # what the stacks of a combination are summed in
+    del intensity
     if img.ndim == 2:
         img3 = img[None, ...]
     elif img.ndim == 3:

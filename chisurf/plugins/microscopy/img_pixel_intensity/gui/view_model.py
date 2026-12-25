@@ -41,7 +41,6 @@ class IntensityViewModel(ImagingMapViewModel):
         try:
             from chisurf.core.fluorescence.imaging import compute_windows, mfd_intensity_column
 
-            # Detector windows are computed in parallel across processes.
             results = compute_windows(
                 self.filename, self._windows(), "intensity", progress=progress
             )

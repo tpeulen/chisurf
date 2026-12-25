@@ -216,7 +216,7 @@ class ImagingMapViewModel:
         """Return the raw per-frame intensity stack ``(n_frames, y, x)`` of the window.
 
         Display-only source for the image ``movie`` control. The stack is produced
-        by the compute **worker process** (stashed under ``"frames"``) so the movie
+        by the background compute (stashed under ``"frames"``) so the movie
         never rebuilds a CLSM on the UI thread; when it is missing (standalone use
         with no compute yet) it falls back to a lazily-built, memoized CLSM fill.
         """
@@ -233,10 +233,10 @@ class ImagingMapViewModel:
         sig = (self.filename, self.display_window, tuple(chs), tuple(tuple(r) for r in mtr), win.get("micro_time_resolution_ps"))
 
         def build():
-            from chisurf.core.fluorescence.imaging import cached_clsm, clsm_intensity_counts
+            from chisurf.core.fluorescence.imaging import cached_clsm, clsm_intensity_counts, compact_counts
 
             clsm = cached_clsm(self.filename, chs, mtr, win.get("micro_time_resolution_ps"))
-            return clsm_intensity_counts(clsm)
+            return compact_counts(clsm_intensity_counts(clsm))
 
         return self._cached_stack("frame_stack", sig, build)
 

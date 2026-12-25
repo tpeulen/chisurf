@@ -234,8 +234,7 @@ class CalibrationViewModel:
     def ensure_histograms(self) -> dict | None:
         """Bin the data + raw-IRF histograms (BLOCKING — run on a background thread).
 
-        The read + binning happens in a **worker process** (the tttrlib file read
-        holds the GIL, so a background thread alone still freezes the UI). The raw
+        tttrlib releases the GIL while it reads, so the window stays responsive. The raw
         photons are binned only when the file, detector, or IRF list changes; the
         result is cached so interactive shift/bg/region ops are cheap.
         """

@@ -52,7 +52,7 @@ class MicroTimeViewModel(ImagingMapViewModel):
         ``get_mean_micro_time`` estimate as :meth:`mean_micro_time_map` but
         **unstacked** (``stack_frames=False``), so each acquisition frame is a
         separate mean-micro-time image. Display-only (not written to the HDF5).
-        Prefers the worker-process stack (stashed under ``mt_frames``) so the movie
+        Prefers the background compute's stack (stashed under ``mt_frames``) so the movie
         never rebuilds a CLSM on the UI thread; falls back to a lazy build.
         """
         import numpy as np

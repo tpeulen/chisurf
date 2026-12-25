@@ -202,6 +202,8 @@ def _stack_from_tttr(path: str, channels, windows) -> tuple[np.ndarray, list[str
     when *windows* (``{name: {"chs": [...], "micro_time_ranges": [...]}}``) is
     given — so a PIE/micro-time-gated window is a "colour" like any other.
     """
+    from chisurf.plugins.core.formats.photon_views import photon_column
+
     from .pixel_maps import build_clsm_windowed, get_tttr, ranges_for_data
 
     tttr = get_tttr(str(path))
@@ -218,8 +220,8 @@ def _stack_from_tttr(path: str, channels, windows) -> tuple[np.ndarray, list[str
             # marker code — so enumerating every distinct routing channel invents
             # an image channel per marker (a scan with line/frame markers 1/2/4
             # came back as five channels, four of them empty).
-            routing = np.asarray(tttr.get_routing_channel())
-            event_type = np.asarray(tttr.get_event_type())
+            routing = photon_column(tttr, "routing_channels")
+            event_type = photon_column(tttr, "event_types")
             if event_type.shape == routing.shape:
                 routing = routing[event_type == 0]
             used = [int(c) for c in np.unique(routing)]
@@ -229,17 +231,22 @@ def _stack_from_tttr(path: str, channels, windows) -> tuple[np.ndarray, list[str
     if not specs:
         raise ValueError(f"no detector channels found in {path}")
 
-    planes = []
-    names = []
-    for name, chs, mtr in specs:
-        clsm = build_clsm_windowed(tttr, chs, mtr)
-        intensity = clsm_intensity_counts(clsm).astype(np.float32, copy=False)
+    # Each channel goes into the stack as it is made and its image is let go: all of them kept
+    # until a final stacking held the whole measurement twice.
+    stack = None
+    names = [name for name, _, _ in specs]
+    n_frames = 0
+    for i, (_, chs, mtr) in enumerate(specs):
+        intensity = clsm_intensity_counts(build_clsm_windowed(tttr, chs, mtr))
         if intensity.ndim == 2:
             intensity = intensity[np.newaxis]
-        planes.append(intensity)
-        names.append(name)
-    n_frames = min(p.shape[0] for p in planes)
-    stack = np.stack([p[:n_frames] for p in planes], axis=1)
+        if stack is None:
+            n_frames = intensity.shape[0]
+            stack = np.empty((n_frames, len(specs), *intensity.shape[1:]), dtype=np.float32)
+        n_frames = min(n_frames, intensity.shape[0])
+        stack[:n_frames, i] = intensity[:n_frames]
+        del intensity
+    stack = stack[:n_frames]
     # ChiSurf-generated PTU demos carry their requested visible frame count in
     # a private header tag. Scanner marker reconstruction describes frames by
     # intervals, so the final interval can be absent even though the requested

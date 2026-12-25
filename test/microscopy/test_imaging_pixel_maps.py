@@ -59,7 +59,7 @@ def test_mean_micro_time_replaces_below_threshold_sentinels(monkeypatch):
         "get_tttr",
         lambda _path: SimpleNamespace(header=SimpleNamespace(micro_time_resolution=1e-9)),
     )
-    result = pixel_maps._window_worker(
+    result = pixel_maps._window_maps(
         ("sample.ptu", [0], [], [], [], "mean_micro_time", {"n_ph_min": 2}, [], None, None)
     )
     np.testing.assert_array_equal(result["mean_micro_time"], [[2.5, 0.0]])
