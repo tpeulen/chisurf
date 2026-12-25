@@ -251,25 +251,28 @@ def open_measurement(
     from chisurf.plugins.core.formats.pto import Measurement, is_measurement
 
     target = container_for(source, out_dir)
-    if is_measurement(target) and _stale(source, target):
-        # The instrument file was written after its container (re-recorded, replaced): the container's
-        # photons are another measurement's. Keep it aside, never analyse it as this file.
-        import logging
-        import time
+    # One thread at a time decides and creates: a container another thread is making (here or in
+    # ensure_container, which holds the lock already) is waited for, never opened half-made.
+    with contextlib.nullcontext() if _ahead else _creating(target):
+        if is_measurement(target) and _stale(source, target):
+            # The instrument file was written after its container (re-recorded, replaced): the
+            # container's photons are another measurement's. Keep it aside, never analyse it as
+            # this file.
+            import logging
+            import time
 
-        aside = target.with_name(
-            f"{target.stem}.stale-{time.strftime('%Y%m%d-%H%M%S')}{target.suffix}"
-        )
-        target.rename(aside)
-        logging.getLogger(__name__).warning(
-            "%s is newer than its container; the old container was moved to %s", source, aside.name
-        )
-    if not _ahead:
-        with _creating(target):  # a container being made ahead (ensure_container) is waited for
-            pass
-    if is_measurement(target):
-        return Measurement.open(target, writable=True)
-    return Measurement.create(source, out_dir=out_dir, raw_data=raw_data)
+            aside = target.with_name(
+                f"{target.stem}.stale-{time.strftime('%Y%m%d-%H%M%S')}{target.suffix}"
+            )
+            target.rename(aside)
+            logging.getLogger(__name__).warning(
+                "%s is newer than its container; the old container was moved to %s",
+                source,
+                aside.name,
+            )
+        if not is_measurement(target):
+            return Measurement.create(source, out_dir=out_dir, raw_data=raw_data)
+    return Measurement.open(target, writable=True)
 
 
 #: target container -> the lock held while :func:`ensure_container` makes it

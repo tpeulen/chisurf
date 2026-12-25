@@ -32,6 +32,7 @@ from __future__ import annotations
 import dataclasses
 import pathlib
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -315,7 +316,7 @@ def compute_cleanup(
         setup = container_setup(container)
     table = read_burst_table(str(run))
     two_cde = _two_cde(str(run), setup, table, tau)
-    values = {
+    values: dict[str, Any] = {
         "tgx_trr": tgx_trr_ms(table),
         "alex_2cde": two_cde["ALEX-2CDE"],
         "fret_2cde": two_cde["FRET-2CDE"],

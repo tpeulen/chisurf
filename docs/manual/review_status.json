@@ -17,7 +17,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "a0e614fe1dd9e6ff09c181d419d7904b432a64f80247940a1f7162e8c0dc1712",
+    "sha256": "e784def7037d707ef703eff895fd6d5199f413078788a13cc316304fff44aa97",
     "status": "ai-reviewed"
   },
   "changing_visualizations.md": {
@@ -52,7 +52,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "9797f949d13114f92d4ed0f62b803ad548f97eb4324527d0827d3a89e2575fda",
+    "sha256": "e2365df3b5454657cc99b67e1abe3ec0ff73a665c58d6f1073528da917e7d8e3",
     "status": "ai-reviewed"
   },
   "discrete_fret_rate_constants.md": {
@@ -80,7 +80,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "7f538c6f747bbc0a4384d84f0c504831f78070667f615a79c6bb9a3b252d440e",
+    "sha256": "572754510d0475b5ad37bc1e56d936813bdc2b222292625d6173627e066d7c63",
     "status": "ai-reviewed"
   },
   "fcs_fret_dynamics.md": {

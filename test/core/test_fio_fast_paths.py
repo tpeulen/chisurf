@@ -75,3 +75,37 @@ def test_a_container_made_ahead_is_the_one_the_search_writes_into(tmp_path):
     stamp = made["path"].stat().st_mtime_ns
     assert ensure_container(photons, out, raw_data="sidecar") == made["path"]
     assert made["path"].stat().st_mtime_ns == stamp  # an existing container is left alone
+
+
+def test_a_container_asked_for_while_a_writer_makes_it_is_not_made_twice(tmp_path, monkeypatch):
+    """The other order: the writer came first, and the one made ahead waits for the writer's."""
+    import threading
+
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
+        ensure_container,
+        open_measurement,
+    )
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    photons = tmp_path / "m000.spc"
+    shutil.copy(DATA, photons)
+    made, creations, create = {}, [], Measurement.create
+    ahead = threading.Thread(
+        target=lambda: made.setdefault(
+            "path", ensure_container(photons, tmp_path, raw_data="sidecar")
+        )
+    )
+
+    def slow_create(*args, **kwargs):
+        creations.append(threading.current_thread())
+        if len(creations) == 1:
+            ahead.start()
+            ahead.join(0.3)  # long enough to make one of its own, if it did not wait
+        return create(*args, **kwargs)
+
+    monkeypatch.setattr(Measurement, "create", slow_create)
+    with open_measurement(photons, tmp_path, raw_data="sidecar"):
+        pass
+    ahead.join()
+    assert creations == [threading.current_thread()]
+    assert made["path"] == tmp_path / "m000.pto" and is_measurement(made["path"])
