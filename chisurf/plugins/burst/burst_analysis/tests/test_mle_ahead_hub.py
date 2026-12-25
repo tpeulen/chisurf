@@ -39,7 +39,10 @@ def _hub(selection, mle):
         references=lambda: {"buffer": []},
     )
     hub = SimpleNamespace(
-        children={"selection": selection, "mle": mle}, context=context, wants_frame=False
+        children={"selection": selection, "mle": mle},
+        context=context,
+        wants_frame=False,
+        tools=[{"role": "selection"}, {"role": "mle"}],
     )
     hub.ensure_child = lambda role: hub.children.get(role)
     return hub
