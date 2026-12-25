@@ -132,14 +132,12 @@ def test_mle_batch_rows_carry_the_run_and_two_searches_keep_two_fits(box: Path):
         assert identity == run_path(container, run), identity
         # What the batch does with an identity: one result row per burst.
         rows += [
-            {"First Stem": identity, "Detector": "green", "Tau (green)": 2.0}
+            {"First Stem": identity, "Detector": "G|G", "Tau (G|G)": 2.0}
             for _ in range(int(len(numeric_column(table, "First Photon"))))
         ]
-    write_container_tables(
-        rows, {"green": ("green", "g", ["Tau (green)"])}, {"model": "same settings"}
-    )
+    write_container_tables(rows, {"G|G": ("G|G", "g", ["Tau (G|G)"])}, {"model": "same settings"})
 
-    parents = _parent_runs(box, "mle green")
+    parents = _parent_runs(box, "mle G|G")
     assert sorted(parents.values()) == [[_bur_of(OLD)], [_bur_of(NEW)]], (
         "the same settings on two searches are two fits, each derived from its own search",
         parents,

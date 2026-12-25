@@ -118,7 +118,7 @@
         {"label": "🔗 Fit group", "action": "send_to_fit", "role": "default", "description": "Add the generated data as a dataset and create a fit group with the Lifetime model — same route as a VV/VH data load: VV and VH become group members with vv/vh polarizations and g, l1, l2 are carried over from the simulation."}
       ]
     },
-    {"type": "info", "source": "status_text", "description": "Generator status."},
+    {"type": "info", "source": "status_text", "wrap": true, "description": "Generator status."},
     {
       "type": "plot",
       "source": "decay_series",

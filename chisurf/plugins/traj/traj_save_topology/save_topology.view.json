@@ -15,6 +15,7 @@
         {
           "type": "info",
           "source": "log_html",
+          "wrap": true,
           "description": "First-frame loading and structure export messages, including any save failure.",
           "height": 120
         }

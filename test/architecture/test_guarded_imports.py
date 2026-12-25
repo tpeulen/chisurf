@@ -27,6 +27,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2] / "chisurf"
 OPTIONAL = {
     # hardware / vendor SDKs
     "mcculw": "Measurement Computing DAQ SDK, Windows-only",
+    "phacq": "the PicoQuant device package of the acquisition computer",
+    "cmc_light": "the stand-alone laser package; without it the laser window opens without an instrument",
     "quest": "optional QuEsT accessible-volume extension",
     # the pyodide runtime the web page runs on: js and pyodide.ffi exist
     # only inside the browser (the ?app= plugin pages import them guarded)
@@ -37,6 +39,7 @@ OPTIONAL = {
     "chisurf.core._version": "written by the installer build only; a source checkout reads git",
     # platform
     "ctypes": "ctypes.wintypes exists on Windows only",
+    "winsound": "Windows only; the alignment tone is silent elsewhere",
     # heavy or niche third-party extras
     "OpenGL": "3-D viewers degrade without it",
     "pyopencl": "GPU acceleration is optional",

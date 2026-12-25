@@ -23,8 +23,8 @@
       "title": "Result",
       "description": "What the data shows, how the current windows compare, and the proposal.",
       "sections": [
-        {"type": "info", "source": "status_text", "description": "The verdict: PIE / µs-ALEX found, one pulse only (donor-only or not PIE), or unclear; and whether the current windows match."},
-        {"type": "info", "source": "detail_text", "description": "Each finding of the check (a window outside the range, a pulse no window holds, a boundary cutting a pulse, a window mixing two pulses, a channel-width mismatch)."},
+        {"type": "info", "source": "status_text", "wrap": true, "description": "The verdict: PIE / µs-ALEX found, one pulse only (donor-only or not PIE), or unclear; and whether the current windows match."},
+        {"type": "info", "source": "detail_text", "wrap": true, "description": "Each finding of the check (a window outside the range, a pulse no window holds, a boundary cutting a pulse, a window mixing two pulses, a channel-width mismatch)."},
         {"type": "custom", "key": "windows_plot", "description": "The micro-time decays (log counts) with the current window edges (grey) and the detected ones (orange)."},
         {
           "type": "custom",

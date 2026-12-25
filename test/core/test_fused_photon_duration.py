@@ -85,7 +85,7 @@ def test_scalar_photon_fit_reaches_native_without_anisotropy(monkeypatch):
     rows = fused_pipeline.fit_session(session, configs, ["G|G"], BINNING, threads=1)
     assert len(rows) == n and seen[0]["polarization_resolved"] is False
     assert any(np.isfinite(row["Tau (G|G)"]) for row in rows)
-    assert all(np.isnan(row["r0 (G|G)"]) for row in rows)
+    assert not any("r0 (G|G)" in row for row in rows)  # no anisotropy, no column for it
 
 
 def test_scalar_histogram_models_use_scalar_facade():

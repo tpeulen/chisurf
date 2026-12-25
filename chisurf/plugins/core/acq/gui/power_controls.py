@@ -931,8 +931,8 @@ class AveragePowerMixin:
                     },
                 ],
             },
-            {"type": "info", "source": "power_change_warning"},
-            {"type": "info", "source": "power_message"},
+            {"type": "info", "source": "power_change_warning", "wrap": True},
+            {"type": "info", "source": "power_message", "wrap": True},
         ]
 
 

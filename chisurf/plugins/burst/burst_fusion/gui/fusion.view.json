@@ -76,6 +76,7 @@
             {
               "type": "info",
               "source": "windows_check_text",
+              "wrap": true,
               "hidden_when": {"attr": "windows_check_quiet", "equals": true},
               "description": "The PIE windows the fused bursts are regenerated with, held against the excitation pulses the first measurement shows (the check every PIE analysis runs; Estimate runs it): a warning when a window misses a pulse, cuts one, mixes two or lies outside the data, or a detector gate hides a pulse; a note when only one pulse is seen (donor-only or not PIE)."
             },

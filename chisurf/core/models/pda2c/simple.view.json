@@ -178,11 +178,13 @@
         {
           "type": "info",
           "source": "lightpath_html",
+          "wrap": true,
           "max_height": 90
         },
         {
           "type": "info",
           "source": "consistency_html",
+          "wrap": true,
           "max_height": 90
         }
       ],

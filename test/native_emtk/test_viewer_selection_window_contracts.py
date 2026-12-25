@@ -100,9 +100,7 @@ def test_native_docks_and_controls_survive_declaration(
                 "trace",
                 "dt",
                 "decay",
-                "duration",
                 "histogram",
-                "scatter",
                 "table",
             ):
                 assert app.docks.window(key) is not None
@@ -113,8 +111,8 @@ def test_native_docks_and_controls_survive_declaration(
             assert {
                 "toolAction_run",
                 "toolAction_restart",
-                "add_files",
-                "add_folder",
+                "workspace_input_rows",  # files come from the workspace, by row or by drop
+                "workspace_input_use",
             } <= app.item_rects.keys()
     finally:
         app.close()

@@ -251,11 +251,13 @@ def test_clear_history_drops_finished_rows_only(tmp_path):
 
 @pytest.fixture
 def workspace():
-    """The session's dataset list, restored afterwards (it is process-wide)."""
+    """The session's dataset list, empty (the tests above leave their containers in it, and a
+    second m000.spc is shown under a longer name) and restored afterwards."""
     from chisurf.core.api import dataset_container
 
     held = dataset_container()
     before = list(held)
+    held[:] = []
     yield held
     held[:] = before
 

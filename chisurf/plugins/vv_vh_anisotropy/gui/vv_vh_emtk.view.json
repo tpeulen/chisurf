@@ -163,6 +163,7 @@
           "type": "info",
           "key": "status",
           "source": "message",
+          "wrap": true,
           "description": "What was loaded or saved, or why an action failed."
         }
       ]
@@ -313,6 +314,7 @@
           "type": "info",
           "key": "batch_status",
           "source": "message",
+          "wrap": true,
           "description": "What was queued, processed or saved, or why an action failed."
         }
       ]

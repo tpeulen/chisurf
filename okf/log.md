@@ -4,6 +4,7 @@
 
 - 2026-12-25 — Release preparation: ChiSurf no longer needs imp-tricks. The structural potentials call IMP.bff's kernels directly (`chisurf/core/structure/potential/kernels.py`, same numbers); `build-imp-tricks` could not work on a fresh checkout because `modules/imp-tricks` is not tracked.
 - 2026-12-25 — Documentation release pass: concepts, guides and manual checked against the program and the literature; the manual is down to one page per task; `test/test_docs_commands_and_menus.py` checks that every `csc` command and ribbon path on a page exists. Record: [documentation browser](subsystems/documentation-browser.md).
+- 2026-12-25: TAC LUT on hGBP1 — Q525C shares the Q344C.Q525C time axis (same codes, H2O peak, Rh101 tail); its own Rh110 is ~2 % long and must not be used as the 4.0 ns reference; Rh110-thin is not Rh110; remaining full-fit day dependence sits in the rise (H2O IRF). Resume point in okf/usecases/tttr-lut-calibration.md.
 
 ## 2026-12-21
 

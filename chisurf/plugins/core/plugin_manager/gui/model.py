@@ -449,9 +449,13 @@ class PluginManagerModel(PluginManagerViewModel):
             return
         from chisurf.core.settings import ai_settings
 
+        # the first provider that has an image model: the first of the list is the language model
+        # on this computer, which draws nothing
         providers = [key for key, *_rest in ai_settings.PROVIDERS.values()]
-        self.icon_provider = providers[0] if providers else ""
-        self._provider_defaults()
+        for self.icon_provider in providers:
+            self._provider_defaults()
+            if self.icon_model:
+                break
         self.icon_status = ""
         self.icon_changed = False
         icon_file = self.icon_file

@@ -23,7 +23,7 @@
         },
         {"type": "info", "key": "source_text", "source": "source_text",
          "description": "Which project the table shows."},
-        {"type": "info", "key": "summary", "source": "summary_text",
+        {"type": "info", "key": "summary", "source": "summary_text", "wrap": true,
          "description": "How many data files the project links, how many are embedded, found, and not found or changed."},
         {
           "type": "table", "key": "data_files", "source": "dataset_rows", "row_key": "uid",
@@ -92,7 +92,7 @@
              "description": "Write the demonstration (or another project opened here) back to its file. The open session is saved with File > Save Project."}
           ]
         },
-        {"type": "info", "key": "status", "source": "status_text",
+        {"type": "info", "key": "status", "source": "status_text", "wrap": true,
          "description": "What the last action did, and what is left to do."}
       ]
     }

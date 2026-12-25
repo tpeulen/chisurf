@@ -33,6 +33,7 @@
         {
           "type": "info",
           "source": "log_html",
+          "wrap": true,
           "description": "Input files, alignment progress and the destination of the aligned trajectory.",
           "height": 100
         }

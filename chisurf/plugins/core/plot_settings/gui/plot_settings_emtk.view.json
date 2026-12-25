@@ -286,6 +286,7 @@
         {
           "type": "info",
           "source": "status",
+          "wrap": true,
           "description": "What the last change did."
         }
       ]

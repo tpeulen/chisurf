@@ -289,6 +289,8 @@ def test_a_structure_ensemble():
     channel, and no longer dependent on whether IMP is linked). Regenerated 2026-10-26 when IMP.bff's
     seeded draws became platform-independent (imp.bff 924be7949): a different 50,000-pair sample,
     at most 8.5e-4 per channel (Monte Carlo noise); macOS and Linux now give the same curve.
+    Regenerated 2026-12-25: BasicAV's points lie on IMP.bff's grid (b641e4c44), and the default link
+    search is "fast" (imp.bff b9f3676c7); undoing both gives the replaced curve to 1e-9.
     """
     import json
     import pathlib

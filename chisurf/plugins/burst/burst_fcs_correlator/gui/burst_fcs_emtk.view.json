@@ -328,6 +328,7 @@
    {
     "type": "info",
     "source": "status_line",
+    "wrap": true,
     "description": "What the tool did last."
    }
   ]

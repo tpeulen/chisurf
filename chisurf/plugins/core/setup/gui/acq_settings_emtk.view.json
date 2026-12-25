@@ -175,7 +175,8 @@
          "type": "info",
          "text": "",
          "description": "Read-only summary of the stored sample definition.",
-         "source": "sample_summary"
+         "source": "sample_summary",
+         "wrap": true
         }
        ]
       },

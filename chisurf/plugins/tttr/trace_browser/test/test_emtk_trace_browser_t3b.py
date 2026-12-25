@@ -304,9 +304,12 @@ def type_into_annotation(app, text, monkeypatch):
 
 
 def test_an_annotation_edit_persists_and_shows_in_the_notes_cell(alex_dir, monkeypatch):
+    from chisurf.plugins.tttr.trace_browser.gui import app as gui
+
     app = make_alex_app()
     try:
         open_and_show(app, alex_dir)
+        monkeypatch.setattr(gui, "NOTES_FLUSH_S", 60.0)  # not over before the frames below are
         type_into_annotation(app, "good molecule, two bursts", monkeypatch)
         model = app.model
         assert model.get_notes(alex_dir / "m000.spc") == "good molecule, two bursts"
@@ -318,7 +321,7 @@ def test_an_annotation_edit_persists_and_shows_in_the_notes_cell(alex_dir, monke
         assert "good molecule, two bursts" in " | ".join(frames(app))
         # debounced: the file is written once the annotation rested, not on every key
         assert app._notes_dirty_at is not None
-        time.sleep(0.4)
+        monkeypatch.setattr(gui, "NOTES_FLUSH_S", 0.0)
         frames(app, n=1)
         assert app._notes_dirty_at is None
         saved = json.loads((alex_dir / META).read_text())
@@ -520,6 +523,23 @@ def test_a_filter_that_hides_the_shown_file_clears_the_plot(alex_dir):
 
 
 # 6. precompute
+def hold_after_the_first(model, monkeypatch):
+    """The precompute computes one trace and waits before the second until the returned event is
+    set, so the running job is there to be seen and stopped however slow the frames are."""
+    import threading
+
+    real, go, calls = model.compute_trace_cached, threading.Event(), []
+
+    def held(path, window_ms=None):
+        calls.append(path)
+        if len(calls) > 1:
+            go.wait(60)
+        return real(path, window_ms)
+
+    monkeypatch.setattr(model, "compute_trace_cached", held)
+    return go
+
+
 def slow_down(model, seconds, monkeypatch):
     """Make every trace computation take *seconds* (so the job can be seen and stopped)."""
     real = model.compute_trace_cached
@@ -575,8 +595,8 @@ def test_precompute_after_a_scan_reports_progress_and_caches_every_trace(many_di
 def test_the_stop_button_cancels_the_precompute(many_dir, monkeypatch):
     app = make_alex_app(precompute=False)
     try:
-        slow_down(app.model, 0.3, monkeypatch)
         open_and_show(app, many_dir)
+        go = hold_after_the_first(app.model, monkeypatch)
         assert app.model.enabled("precompute_traces") and not app.model.enabled("stop_precompute")
         with pressing(monkeypatch, "Precompute"):
             frames(app, n=1)
@@ -591,6 +611,7 @@ def test_the_stop_button_cancels_the_precompute(many_dir, monkeypatch):
         assert "Precomputing traces" in " | ".join(frames(app))
         with pressing(monkeypatch, "Stop"):
             frames(app, n=1)
+        go.set()
         while app.pre_job.busy and time.time() < deadline:
             frames(app, n=1)
             time.sleep(0.02)

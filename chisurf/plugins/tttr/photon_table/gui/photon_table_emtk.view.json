@@ -31,7 +31,7 @@
           "description": "The file whose photons are listed."
         },
         {
-          "type": "info", "key": "file_summary", "source": "summary_text",
+          "type": "info", "key": "file_summary", "source": "summary_text", "wrap": true,
           "hidden_when": {"attr": "not_loaded", "equals": "true"},
           "description": "How many photons the file holds (and how many marker records besides them), how long the measurement lasted (the last macro-time times the header's resolution) and how many micro-time channels the header declares."
         },
@@ -46,7 +46,7 @@
           "description": "The routing channels that occur in the file."
         },
         {
-          "type": "info", "key": "status_text", "source": "status_text",
+          "type": "info", "key": "status_text", "source": "status_text", "wrap": true,
           "description": "What was loaded, why a file could not be opened, or what was copied."
         }
       ]

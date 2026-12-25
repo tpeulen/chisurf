@@ -70,8 +70,8 @@
           "type": "panel",
           "title": "States",
           "sections": [
-            {"type": "info", "source": "states_html", "height": 130, "max_height": 190},
-            {"type": "info", "source": "transitions_html", "height": 120, "max_height": 190},
+            {"type": "info", "source": "states_html", "wrap": true, "height": 130, "max_height": 190},
+            {"type": "info", "source": "transitions_html", "wrap": true, "height": 120, "max_height": 190},
             {"type": "plot", "source": "dwell_series", "title": "Dwell times",
              "x_label": "dwell time", "y_label": "occurrences", "legend": true, "log_y": true,
              "description": "Dwell-time histogram per state. A single exponential (a straight line on this log axis) is what a Markov state predicts; curvature means the state hides substructure."},

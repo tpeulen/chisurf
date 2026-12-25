@@ -20,7 +20,7 @@
             {"type": "value", "attr": "frequency", "label": "Frequency (MHz, -1=auto)", "kind": "float",
              "decimals": 3, "minimum": -1.0, "maximum": 1000.0, "step": 1.0,
              "description": "Modulation frequency; -1 auto-derives from the TTTR header."},
-            {"type": "info", "source": "results_html", "height": 90},
+            {"type": "info", "source": "results_html", "wrap": true, "height": 90},
             {"type": "custom", "key": "region_list", "target": "cursors", "title": "Phasor cursors",
              "options": {"extent_attr": "cursor_extent", "refresh_on": ["cursor", "done", "display"]},
              "description": "Cursors on the (g, s) plane. Draw an ellipse round a lifetime cluster, a polygon round one that is neither round nor elliptical, or several combined; ~ selects everything outside. The Selected dock shows the pixels they pick out."}

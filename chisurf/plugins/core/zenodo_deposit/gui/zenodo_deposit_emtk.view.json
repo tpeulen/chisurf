@@ -853,6 +853,7 @@
                                     "type": "info",
                                     "key": "remote_text",
                                     "source": "remote_text",
+                                    "wrap": true,
                                     "description": "The Zenodo draft and whether its file matches the local package."
                                 },
                                 {
@@ -959,6 +960,7 @@
             "type": "info",
             "key": "status_text",
             "source": "status_text",
+            "wrap": true,
             "description": "What was just done, or what is running."
         }
     ]

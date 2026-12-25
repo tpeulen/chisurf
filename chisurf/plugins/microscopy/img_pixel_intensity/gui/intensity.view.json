@@ -14,7 +14,7 @@
           "sections": [
             {"type": "value", "attr": "filename", "label": "TTTR file", "kind": "file",
              "description": "PTU/HT3 imaging file (or drop one onto the window); CLSM markers auto-detected."},
-            {"type": "info", "source": "results_html", "height": 90}
+            {"type": "info", "source": "results_html", "wrap": true, "height": 90}
           ]
         },
         {"type": "custom", "description": "Photon count image of the selected detector window.", "key": "image", "target": "intensity_map", "title": "Intensity",

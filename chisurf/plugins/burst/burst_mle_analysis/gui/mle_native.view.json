@@ -32,11 +32,13 @@
         {
           "type": "info",
           "source": "model_availability",
+          "wrap": true,
           "description": "Available registered estimators and the additional inputs required by models unavailable in this workflow."
         },
         {
           "type": "info",
           "source": "model_result_summary",
+          "wrap": true,
           "tooltip_source": "model_result_text",
           "description": "The current fit's primary lifetime and score. Fit25 additionally reports the registered winning candidate index (0-based); candidate lifetimes remain input parameters."
         },
@@ -89,6 +91,7 @@
         {
           "type": "info",
           "source": "calibration_summary",
+          "wrap": true,
           "tooltip_source": "calibration_text",
           "description": "The detector's G factor and leakages l1, l2 (set in the Detector setup tab) and the rate of its background in kHz: the buffer's, else the strict background selection's (the measurement's stretches at the background level, away from every burst), else the flat + scatter part of the photons outside the bursts; beside it the rate of all photons outside the bursts (mostly molecules below the burst threshold) and how much time the strict selection kept. The status line names what the background is and why."
         },
@@ -329,6 +332,7 @@
         {
           "type": "info",
           "source": "state_lifetime_text",
+          "wrap": true,
           "description": "The pooled lifetime of each state and detector from the last Fit bursts (also written to Info/state_lifetimes.csv)."
         }
       ]

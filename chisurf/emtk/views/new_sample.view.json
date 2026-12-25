@@ -199,7 +199,8 @@
     },
     {
       "type": "info",
-      "source": "message"
+      "source": "message",
+      "wrap": true
     }
   ]
 }

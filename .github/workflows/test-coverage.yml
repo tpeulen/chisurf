@@ -6,6 +6,11 @@ on:
     branches: [mcts-native-baseline, development, main]
   pull_request:
 
+# A newer push of the same branch replaces the run of the older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   PIXI_VERSION: latest
   # pixi.toml's per-task env = { PYTHONUNBUFFERED = "1" } (test/test-cov)
@@ -53,24 +58,22 @@ jobs:
       - name: MyPy ratchet
         run: pixi run --environment dev pytest test/test_mypy_baseline.py -m slow -q
 
+  # The whole selection takes 2.6 h in one process on a fast laptop and one process keeps the
+  # memory of every test. Each job runs one of SHARDS parts of the test files: `--shard K/N`
+  # (test/shards.py) splits by file, balanced by the durations in test/test_durations.json,
+  # and every file is in exactly one part. Markers select as in the pixi tasks.
   tests:
-    name: Tests (${{ matrix.os }})
+    name: Tests (${{ matrix.os }}, ${{ matrix.shard }}/8)
     runs-on: ${{ matrix.os }}
-    # No prior run of this job has ever completed in CI (each failed earlier
-    # in the pipeline before this fix round), so 30 min is a generous first
-    # guess, not a measured baseline. It exists so a hang fails the job with
-    # a log ending at whatever was running -- pytest-timeout's per-test cap
-    # doesn't cover collection-phase hangs (e.g. --doctest-modules importing
-    # every module in the tree), which multiple runs stuck 30-70+ min with
-    # no failure suggest is exactly where this is stuck. Revisit once a real
-    # green run exists to measure against.
-    timeout-minutes: 120
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-22.04, macos-latest, windows-2022]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
 
     env:
+      SHARDS: "8"
       CHIMOL_KEY: ${{ secrets.CHIMOL_DEPLOY_KEY }}
 
     steps:
@@ -255,7 +258,9 @@ jobs:
 
       - name: Run tests with coverage (Linux)
         if: runner.os == 'Linux'
-        run: xvfb-run -a pixi run --environment test test-cov
+        run: |
+          xvfb-run -a pixi run --environment test test-cov \
+            --shard "${{ matrix.shard }}/$SHARDS" --junitxml=junit.xml
 
       - name: Upload coverage to Codecov
         if: runner.os == 'Linux'
@@ -269,21 +274,56 @@ jobs:
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
-          name: coverage-${{ matrix.os }}
-          path: |
-            coverage.xml
-            htmlcov/
+          name: coverage-${{ matrix.os }}-${{ matrix.shard }}
+          path: coverage.xml
           retention-days: 30
 
       - name: Run tests (macOS / Windows)
         if: runner.os != 'Linux'
-        run: pixi run --environment test test
+        shell: bash
+        run: |
+          pixi run --environment test test \
+            --shard "${{ matrix.shard }}/$SHARDS" --junitxml=junit.xml
+
+      # For the summary job, and to refresh test/test_durations.json (test/shards.py)
+      - name: Upload the test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-${{ matrix.os }}-${{ matrix.shard }}
+          path: junit.xml
+          if-no-files-found: warn
+          retention-days: 30
+
+  tests-summary:
+    name: Tests (all shards)
+    runs-on: ubuntu-latest
+    needs: tests
+    if: always()
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch the test reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: junit-*
+          path: reports
+
+      # Red when a shard failed, was cancelled, or left no report.
+      - name: Sum up
+        shell: bash
+        env:
+          RESULT: ${{ needs.tests.result }}
+        run: |
+          python3 test/shards.py --summary reports --expect 24 --result "$RESULT" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
 
   e2e:
     name: Click every plugin (headless)
     runs-on: ubuntu-22.04
     timeout-minutes: 90
-    needs: []
     env:
       CHIMOL_KEY: ${{ secrets.CHIMOL_DEPLOY_KEY }}
 

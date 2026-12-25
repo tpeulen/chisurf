@@ -58,6 +58,7 @@
         {
           "type": "info",
           "source": "windows_check_text",
+          "wrap": true,
           "hidden_when": {"attr": "windows_check_quiet", "equals": true},
           "description": "The excitation-window check of a photon stream: the detectors' micro-time gates from the Setup do not hold the measurement's excitation pulses (another TAC range or PIE delay), so a gated channel images the wrong excitation or nothing. The windows detected in the data are named."
         },
@@ -219,6 +220,7 @@
         {
           "type": "info",
           "source": "summary_text",
+          "wrap": true,
           "title": "Resolution",
           "description": "The headline number, the criterion it was read against, and what the measurement was made from."
         }

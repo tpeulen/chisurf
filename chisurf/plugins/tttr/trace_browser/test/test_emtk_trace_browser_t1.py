@@ -179,7 +179,7 @@ def test_continue_without_a_setup_auto_detects_channels(tmp_path):
 # 4. selected_channels, the file type and the labels, by their rule from the setup:
 #    the selected channels are the sorted union of the detectors' channels; the file type is the
 #    reading block's unless it is "auto"; a channel's label lists every detector holding it
-#    ("name, lo-hi", joined by " + ") and an unnamed channel is its number.
+#    ("name, lo:hi", joined by " + ") and an unnamed channel is its number.
 def derived(setup):
     channels = sorted({c for d in setup["detectors"].values() for c in d["chs"]})
     file_type = (setup.get("tttr_reading") or {}).get("file_type")
@@ -187,7 +187,7 @@ def derived(setup):
 
     def label(channel):
         named = [
-            f"{name}, {lo}-{hi}"
+            f"{name}, {lo}:{hi}"
             for name, d in setup["detectors"].items()
             if channel in d["chs"]
             for lo, hi in d["micro_time_ranges"]

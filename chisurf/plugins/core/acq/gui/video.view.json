@@ -8,7 +8,8 @@
     },
     {
       "type": "info",
-      "source": "status"
+      "source": "status",
+      "wrap": true
     }
   ],
   "sections": [
@@ -50,7 +51,8 @@
     },
     {
       "type": "info",
-      "source": "status"
+      "source": "status",
+      "wrap": true
     },
     {
       "type": "value",

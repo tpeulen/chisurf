@@ -19,12 +19,12 @@ from chisurf.plugins.burst.burst_fcs_correlator.core.algorithms import (
 def _wahl_reference(times, weights_a, weights_b, n_bins, n_casc):
     """Count weighted event pairs directly on each integer Wahl cascade."""
     times = np.asarray(times, dtype=np.uint64)
+    # a bin is labelled with the coarse lag it counts: in cascade c the integer lags
+    # (axis[c * n_bins] >> c) + m, m = 1..n_bins, in steps of 2**c
     axis = [0]
-    step = 1
-    for index in range(1, n_bins * n_casc + 1):
-        axis.append(axis[-1] + step)
-        if index % n_bins == 0:
-            step *= 2
+    for cascade in range(n_casc):
+        offset = axis[-1] >> cascade
+        axis.extend((offset + m) << cascade for m in range(1, n_bins + 1))
     axis = np.asarray(axis, dtype=np.uint64)
     counts = np.zeros(len(axis))
     pair_weights = weights_a[:, None] * weights_b[None, :]
@@ -135,7 +135,8 @@ def test_actual_burst_worker_includes_zero_microtime_photon(tmp_path, monkeypatc
     sdk_mask.select_microtime_ranges(segment, [[0, 2048]])
     sdk_mask.flip()
     sdk_weights = sdk_mask.mask.astype(bool) & np.isin(segment.routing_channels, channels)
-    assert int(sdk_weights.sum()) == 215  # SDK's different public contract is preserved.
+    # tttrlib's own micro-time ranges are half-open too, since 0.27
+    np.testing.assert_array_equal(sdk_weights, weights.astype(bool))
     settings = BurstFcsSettings(
         n_bins=3, n_casc=20, make_fine=fine, padding_ms=0.0, fit_mode="none"
     )

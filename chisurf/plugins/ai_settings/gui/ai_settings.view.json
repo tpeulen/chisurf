@@ -173,6 +173,7 @@
     {
       "type": "info",
       "source": "status_source",
+      "wrap": true,
       "max_height": 72
     }
   ]
