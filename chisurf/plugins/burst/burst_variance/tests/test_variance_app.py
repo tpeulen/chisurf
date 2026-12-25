@@ -117,3 +117,10 @@ def test_cli_prints_and_stores(run, tmp_path):
     assert out.exit_code == 0, out.output
     only = json.loads(out.output[out.output.index("{") :])
     assert "bva" in only and "sva" not in only
+
+
+def test_the_summary_is_shown_whole():
+    """It was cut to one line: which bursts were not tested was in the tooltip only."""
+    view = json.loads((GUI / "view.json").read_text(encoding="utf-8"))
+    summary = next(s for s in view["sections"] if s.get("source") == "summary_text")
+    assert summary["wrap"] is True
