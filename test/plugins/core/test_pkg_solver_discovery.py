@@ -92,6 +92,7 @@ def test_conda_manager_discovers_micromamba_or_falls_back(tmp_path):
     fake_micro.chmod(0o755)
 
     with patch("sys.prefix", str(tmp_path)):
-        with patch.dict(os.environ, {"CONDA_PREFIX": ""}):
+        # No PATH: a micromamba installed on this machine is found first, and rightly so.
+        with patch.dict(os.environ, {"CONDA_PREFIX": "", "PATH": ""}):
             cm = CondaManager(conda_executable=str(fake_micro))
             assert cm.micromamba_exe == str(fake_micro)

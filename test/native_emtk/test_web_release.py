@@ -591,11 +591,15 @@ result["app"] = type(app).__name__
 
 painter = RecordingPainter()
 frames = 0
-for _ in range(300):
+# The session starts on a worker: wait for it, however many frames a busy machine draws meanwhile.
+import time
+deadline = time.monotonic() + 300
+while time.monotonic() < deadline:
     app.draw(painter, 0, 0, 1200, 800)
     frames += 1
     if app.data.session is not None and not app.data.starting:
         break
+    time.sleep(0.01)
 result["frames"] = frames
 result["strings"] = len(painter.strings)
 session = app.data.session

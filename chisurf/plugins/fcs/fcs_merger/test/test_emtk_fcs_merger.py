@@ -61,7 +61,14 @@ def _press(app, x, y, clicks=1, size=(1200, 800)):
 
 
 def _click(app, key, size=(1200, 800)):
-    _draw(app, size)
+    # Click where the control stays: after a longer status text the table above it takes a few
+    # frames to give the lines back, and how many depends on the length of the path in it.
+    rect = None
+    for _ in range(30):
+        _draw(app, size)
+        if app.item_rects[key] == rect:
+            break
+        rect = app.item_rects[key]
     x, y, w, h = app.item_rects[key]
     _press(app, x + w / 2, y + h / 2, size=size)
 

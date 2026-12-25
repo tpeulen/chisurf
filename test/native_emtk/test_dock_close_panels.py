@@ -20,7 +20,7 @@ from chisurf.emtk.main_app import EmtkShellApp
 SHOTS = Path(os.environ.get("CHISURF_NATIVE_SCREENSHOTS", "/private/tmp/chisurf-native-gpu"))
 CATALOG = {
     "setup": {"display_name": "Setup:Settings", "entrypoints": {"emtk": "x:y"}},
-    "filetools": {"display_name": "File:Data:File tools", "entrypoints": {"emtk": "x:y"}},
+    "filetools": {"display_name": "File:Data:Formats", "entrypoints": {"emtk": "x:y"}},
     "games": {"display_name": "Tools:System:Games", "entrypoints": {"emtk": "x:y"}},
 }
 #: The core docks of the shell's outer dock manager. Start is not among them: it lives in the
@@ -136,8 +136,8 @@ def test_tab_titles_follow_the_language_switched_after_the_tool_opened():
     i18n.set_locale("de")
     driver.frame(3)
     drawn = {t[5].strip() for t in driver.painter.texts}
-    assert {"Einstellungen", "Datei-Werkzeuge", "Spiele"} <= drawn
-    assert not {"Settings", "File tools"} & drawn
+    assert {"Einstellungen", "Formate", "Spiele"} <= drawn
+    assert not {"Settings", "Formats"} & drawn
 
 
 def test_tab_menu_is_translated_into_german_and_french():

@@ -178,9 +178,9 @@ def test_the_stage_labels_are_translated(monkeypatch):
     state = SplashState()
     try:
         set_locale("de")
-        state.stage_started({"id": "emtk_imports", "label": "Loading modules", "progress": 10})
+        state.stage_started({"id": "session", "label": "Preparing the session", "progress": 10})
         lines = state.lines()
-        assert lines["stage"] == "Module werden geladen"
+        assert lines["stage"] == "Sitzung wird vorbereitet"
         assert lines["contributors_title"] == "Entwickler & Mitwirkende:"
         state.stage = splash_mod.STARTING
         assert state.lines()["stage"] == "Wird gestartet…"

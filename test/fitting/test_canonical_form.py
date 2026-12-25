@@ -516,8 +516,12 @@ def _weak_component(seed=0, weak=0.10):
     fit.fit_range = 0, len(fit.model.y)
     fit.model.func = "a*exp(-x/s)+b*exp(-x/t)"
     fit.model.find_parameters()
+    # The two terms are exchangeable: from equal starts, rounding decides which one becomes the weak
+    # one (it differed between processors). Start near the truth, so that b, t is the weak term.
+    start = {"a": 1.6, "s": 0.7, "b": weak, "t": 4.0}
     for p in fit.model.parameters_all:
-        if p.name in ("a", "b", "s", "t"):
+        if p.name in start:
+            p.value = start[p.name]
             p.bounds = (0.0, np.inf)
             p.bounds_on = True
     fit.run()

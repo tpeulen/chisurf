@@ -43,7 +43,7 @@ def test_a_burst_search_edit_during_a_run_restarts_the_live_analysis(tmp_path, m
                 or (model.snapshot or {}).get("analysis_restarted_s") is not None
             ),
         )
-        assert session._received[0] > received
+        _pump(ui, lambda: session._received[0] > received)
         app.focus_dock("plot_hist")
         ui.draw(2)
         assert any("Burst search changed at" in s for s in ui.strings())
