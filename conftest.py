@@ -56,7 +56,8 @@ atexit.register(shutil.rmtree, _HERMETIC_SETTINGS_DIR, ignore_errors=True)
 # PermissionError: '/private'); elsewhere the folder goes under the system temp directory.
 if sys.platform != "darwin":
     os.environ.setdefault(
-        "CHISURF_NATIVE_SCREENSHOTS", str(pathlib.Path(tempfile.gettempdir()) / "chisurf-native-gpu")
+        "CHISURF_NATIVE_SCREENSHOTS",
+        str(pathlib.Path(tempfile.gettempdir()) / "chisurf-native-gpu"),
     )
 
 # Matplotlib must not open windows during a test run. The default backend on
@@ -114,20 +115,34 @@ def _guard_real_user_db():
     yield
 
 
+def _load_by_path(name: str):
+    """Module ``test/<name>.py``, or ``None`` for a copy of this file in a pytester sandbox.
 
-def pytest_configure(config):
-    """Load ``test/resource_guard.py``: per-test memory/thread record and a hard memory cap.
-
-    Loaded by path, not as ``test.resource_guard``: the standard library has a ``test``
-    package of its own, and which one wins depends on ``sys.path`` order.
+    Loaded by path, not as ``test.<name>``: the standard library has a ``test`` package of its
+    own, and which one wins depends on ``sys.path`` order.
     """
-    path = pathlib.Path(__file__).parent / "test" / "resource_guard.py"
-    if not path.is_file():  # a copy of this file in a pytester sandbox
-        return
-    spec = importlib.util.spec_from_file_location("chisurf_test_resource_guard", path)
+    path = pathlib.Path(__file__).parent / "test" / f"{name}.py"
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location(f"chisurf_test_{name}", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    config.pluginmanager.register(module, "chisurf_test_resource_guard")
+    return module
+
+
+def pytest_addoption(parser):
+    """``--shard K/N``: one of N parts of the test files (``test/shards.py``)."""
+    parser.addoption("--shard", metavar="K/N", default=None, help="run part K of N, by test file")
+
+
+def pytest_configure(config):
+    """Load ``test/resource_guard.py`` (per-test memory/thread record, a hard memory cap) and the shard."""
+    guard = _load_by_path("resource_guard")
+    if guard is not None:
+        config.pluginmanager.register(guard, "chisurf_test_resource_guard")
+    if config.getoption("--shard", default=None):
+        shards = _load_by_path("shards")
+        config.pluginmanager.register(shards.Shard(config.getoption("--shard")), "chisurf_shard")
 
 
 @pytest.fixture(autouse=True)
