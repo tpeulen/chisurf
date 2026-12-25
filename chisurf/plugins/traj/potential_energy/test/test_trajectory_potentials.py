@@ -74,32 +74,77 @@ def test_iso_unres(tmp_path):
     assert np.ptp(energy) > 0.0
 
 
-def test_iso_unres_is_in_units_of_kT():
-    """The UNRES table is in kcal/mol (well depths up to 1.6, Liwo et al. 1997); kT = 0.592 at 298 K.
-
-    The energy was multiplied by kT instead of divided, 2.8 times too small beside
-    the other terms of a Monte Carlo run.
-    """
+def _unres_energy(names, distance, **kwargs):
+    """Energy in kcal/mol and contacts of residues with only a C-beta, on a line ``distance`` apart."""
     from types import SimpleNamespace
 
     from chisurf.core.structure.potential.potentials import CEPotential
     from chisurf.core.structure.protein import res2id
 
-    # Three residues with only a C-beta (column 4); the last one is not scored.
-    lookup = np.full((3, 5), -1, dtype=np.int32)
-    lookup[:, 4] = range(3)
-    distance = 6.0
-    pair = SimpleNamespace(
-        xyz=np.array([[0.0, 0.0, 0.0], [distance, 0.0, 0.0], [90.0, 0.0, 0.0]]),
-        dist_ca=np.full((3, 3), distance),
-        residue_types=np.array([res2id["ILE"], res2id["LEU"], res2id["ALA"]]),
-        l_res=lookup,
+    n = len(names)
+    lookup = np.full((n, 5), -1, dtype=np.int32)
+    lookup[:, 4] = range(n)
+    x = distance * np.arange(n, dtype=float)
+    potential = CEPotential(
+        SimpleNamespace(
+            xyz=np.stack([x, 0 * x, 0 * x], axis=1),
+            dist_ca=np.abs(x[:, None] - x[None, :]),
+            residue_types=np.array([res2id[name] for name in names]),
+            l_res=lookup,
+        ),
+        **kwargs,
     )
-    potential = CEPotential(pair)
-    kcal_per_mol = potential.potential[res2id["ILE"], res2id["LEU"], round(distance / 0.05)]
-    assert -1.6 < kcal_per_mol < -0.5
     boltzmann = 1.987204e-3  # kcal / (mol K)
-    assert potential.getEnergy() == pytest.approx(kcal_per_mol / (boltzmann * 298.15), rel=2e-3)
+    return potential.getEnergy() * boltzmann * 298.15, potential.getNbrContacts()
+
+
+#: sigma and r0 in Å (Liwo et al. 1997, GBV potential), pair energies in kcal/mol
+_SHAPE = {
+    "ILE": (2.5919, 4.4859),
+    "LEU": (2.8905, 3.3121),
+    "GLU": (2.5933, 1.2819),
+    "LYS": (2.7249, 0.2712),
+    "PRO": (2.7230, 3.3320),
+}
+
+
+@pytest.mark.parametrize(
+    "first, second, energy",
+    [("ILE", "LEU", 1.59), ("GLU", "LYS", 1.30), ("PRO", "CYS", 0.82), ("GLU", "GLU", -1.58)],
+)
+def test_iso_unres_pair_from_the_published_parameters(first, second, energy):
+    """Half of the table held standard deviations: Leu-Ile attracted with 0.01, Ile-Leu with 1.58.
+
+    A negative energy (like charges) is repulsion at every distance; the table had a well.
+    """
+    shape = {**_SHAPE, "CYS": (2.3204, 5.7866)}
+    (s1, r1), (s2, r2) = shape[first], shape[second]
+    sigma, r0 = np.hypot(s1, s2), r1 + r2
+
+    def published(r):
+        x = r0 / (r - sigma + r0)
+        return min(4.0 * (abs(energy) * x**12 - energy * x**6), 1.6)
+
+    for r in (3.62, 4.52, 5.52, 8.02):
+        grid = 0.05 * int(r / 0.05)  # the table is read at the lower edge of its 0.05 Å step
+        expected = published(grid) - published(19.95)
+        for names in ((first, second), (second, first)):
+            value, contacts = _unres_energy(names, r)
+            assert contacts == 1
+            assert value == pytest.approx(expected, abs=5e-3), (names, r)
+        if energy < 0:
+            assert value > 0.0
+
+
+def test_iso_unres_counts_the_last_residue():
+    """Three residues have three pairs; those with the last one were left out."""
+    leu, contacts = _unres_energy(("LEU", "ALA", "ILE"), 5.52)
+    assert contacts == 3
+    pairs = [
+        _unres_energy(pair, r)[0]
+        for pair, r in ((("LEU", "ALA"), 5.52), (("ALA", "ILE"), 5.52), (("LEU", "ILE"), 11.04))
+    ]
+    assert leu == pytest.approx(sum(pairs), rel=1e-6)
 
 
 def test_miyazawa_jernigan(tmp_path):
@@ -107,6 +152,44 @@ def test_miyazawa_jernigan(tmp_path):
     # A folded protein has many favourable side-chain contacts.
     assert np.all(energy < -500.0)
     assert potential.getNbrContacts() > 200
+
+
+def test_miyazawa_jernigan_pairs_are_the_published_ones():
+    """The table was in one-letter order (Ala, Cys, Asp ...), read in the order of ``res2id``.
+
+    Cys-Cys scored as Ala-Ala (-2.72 for -5.44). ``cont-eng.dat`` names its rows; the values
+    are Miyazawa & Jernigan, J. Mol. Biol. 256 (1996) 623-644 (AAindex MIYS960101).
+    """
+    from types import SimpleNamespace
+
+    from chisurf.core.settings.path_utils import get_path
+    from chisurf.core.structure.potential.potentials import MJPotential
+    from chisurf.core.structure.protein import res2id
+
+    lines = (
+        (get_path("chisurf") / "core/structure/potential/database/cont-eng.dat")
+        .read_text()
+        .splitlines()
+    )
+    rows = [line.split() for line in lines if len(line.split()) == 21][:20]
+    published = {
+        (row[0], column[0]): float(value)
+        for row in rows
+        for column, value in zip(rows, row[1:], strict=True)
+    }
+    assert published["PHE", "PHE"] == -7.26 and published["LYS", "LYS"] == -0.12
+
+    lookup = np.full((2, 5), -1, dtype=np.int32)
+    lookup[:, 4] = range(2)
+    distance = np.array([[0.0, 5.0], [5.0, 0.0]])
+    for (first, second), energy in published.items():
+        pair = SimpleNamespace(
+            xyz=np.array([[0.0, 0.0, 0.0], [5.0, 0.0, 0.0]]),
+            dist_ca=distance,
+            residue_types=np.array([res2id[first], res2id[second]]),
+            l_res=lookup,
+        )
+        assert MJPotential(pair).getEnergy() == pytest.approx(energy), (first, second)
 
 
 def test_go_native_is_the_first_frame(tmp_path):

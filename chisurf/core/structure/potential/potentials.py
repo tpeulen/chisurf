@@ -94,7 +94,7 @@ def centroid2(
         yi = r[c_beta_atom_nbr_i, 1]
         zi = r[c_beta_atom_nbr_i, 2]
 
-        for residue_j in range(residue_i + 1, nRes - 1):
+        for residue_j in range(residue_i + 1, nRes):
             c_beta_atom_nbr_j = atom_lookup[residue_j, centroid_pos]
             if c_beta_atom_nbr_j < 0 or ca_dist[residue_i, residue_j] > cutoff:
                 continue
@@ -620,12 +620,11 @@ class CEPotential:
     Examples
     --------
 
-    >>> import chisurf.core.structure
-    >>> import chisurf.core.structure.potential
-    >>> s = chisurf.core.structure.Structure('./test/data/model/hgbp1/hGBP1_closed.pdb', verbose=True, make_coarse=True)
-    >>> pce = chisurf.core.structure.potential.potentials.CEPotential(s, ca_cutoff=64.0)
-    >>> pce.getEnergy()
-    -0.45205955744608245
+    >>> from chisurf.core.structure.protein import ProteinCentroid
+    >>> from chisurf.core.structure.potential.potentials import CEPotential
+    >>> s = ProteinCentroid('./test/data/atomic_coordinates/pdb_files/hGBP1_closed.pdb')
+    >>> round(CEPotential(s).getEnergy())
+    -1731
     """
 
     name = "Iso-UNRES"

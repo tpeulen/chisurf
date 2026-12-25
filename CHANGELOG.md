@@ -49,10 +49,22 @@ Corrected calculations. A result computed before differs by the amount given.
   Simulator): photons emitted after the laser period are counted in the next one. They were
   left out, so a periodic fit of the example gave 3.30 and 2.08 ns for 3.6 and 2.2 ns; it
   now gives 3.54 and 2.15 ns. The stored example files are written again.
-- **Iso-UNRES potential** (Monte Carlo of proteins, potential energy of trajectories): the
-  energy is converted from kcal/mol to kT by division by 0.593; it was multiplied. Energies
-  are 2.84 times larger. In a Monte Carlo run with the default weight 1 the term weighs
-  that much more against the other terms; a weight of 0.35 gives the former balance.
+- **Iso-UNRES potential** (Monte Carlo of proteins, potential energy of trajectories). Four
+  errors, all in one direction: the term was far too weak.
+  - One half of the table held the standard deviations of the energies. Leu before Ile in the
+    sequence attracted with 0.01 kcal/mol, Ile before Leu with 1.58. The table is symmetric now.
+  - Like charges (15 pairs with a negative energy, among them Glu-Glu, Asp-Glu and Arg-Lys) had
+    a narrow well of up to −1.5 kcal/mol; they repel at every distance, as in UNRES.
+  - The last residue of the structure was left out.
+  - The energy is converted from kcal/mol to kT by division by 0.593; it was multiplied.
+
+  Over 90 frames of the T4 lysozyme example the mean is −298 kT; five of its frames score
+  −622, −66, −236, −228 and −235 instead of −128, 62, 1, 5 and 3. In a Monte Carlo run the
+  term now holds the side chains together; check the weight of runs that used it.
+- **Miyazawa-Jernigan potential.** The table was in the order Ala, Cys, Asp ... and read in the
+  order Cys, Met, Phe ..., so each pair scored with the energy of another one (Cys-Cys −2.72,
+  that of Ala-Ala, instead of −5.44). T4 lysozyme frames score −1121 instead of −910 on
+  average. A table of your own must be in the order given in `POTENTIAL_FILES.md`.
 - **H2MM, unmeasured rates.** A rate out of a state is listed as a bound when it predicts
   less than one event in the time spent in that state, not in all bursts. For a state with
   4 % occupancy the bound is 25 times higher (7 instead of 0.25 1/s in the DNA example).
