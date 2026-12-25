@@ -7,12 +7,12 @@ import sys
 
 from chisurf.core.plugin.discovery import PackageResolver
 from chisurf.core.plugin.manifest import load_manifest
-from chisurf.core.settings.path_utils import get_path
+from chisurf.core.user_folder import user_folder
 
 _log = logging.getLogger(__name__)
 
 # The user's plugins, in the settings folder (``~/.chisurf``, or CHISURF_SETTINGS_DIR)
-user_plugins_dir = get_path("settings") / "plugins"
+user_plugins_dir = user_folder() / "plugins"
 chisurf_user_dir = user_plugins_dir.parent
 
 # Ensure the plugins directory exists
