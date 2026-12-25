@@ -254,6 +254,27 @@ jobs:
           done
           exit 1
 
+      # A tomogram and a trajectory of chimol's demos are not in its repository (22 MB); its web
+      # page refuses to be built without them, and so do the tests that build it.
+      - name: Key of chimol's demo data
+        id: chimol-data
+        shell: bash
+        run: echo "sum=$(git hash-object ../chimol/chimol/data/registry.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache chimol's demo data
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/chimol-data
+          key: chimol-data-${{ steps.chimol-data.outputs.sum }}
+          enableCrossOsArchive: true
+
+      - name: Fetch chimol's demo data
+        shell: bash
+        run: |
+          chimol="$GITHUB_WORKSPACE/../chimol"
+          PYTHONPATH="$chimol" pixi run --environment test python "$chimol/tools/data_registry.py" \
+            --fetch --cache "$RUNNER_TEMP/chimol-data"
+
       - name: Run tests with coverage (Linux)
         if: runner.os == 'Linux'
         run: |
