@@ -340,7 +340,7 @@ def compute_cleanup(
                 )
             result = results["sva"][""]
             classes, settings = result.classes, result.parameters
-        values["sva_quantile"] = float(settings.get("quantile", np.nan))
+        values["sva_quantile"] = np.float64(settings.get("quantile", np.nan))
         # class 0: S changed inside the burst; static (1) and untested (-1) bursts are kept
         values["sva_static"] = (np.asarray(classes, dtype=float) != 0.0).astype(float)
     s, source = population_s(table)

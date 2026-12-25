@@ -80,8 +80,8 @@ def create_settings(
     window = {k: v for k, v in window.items() if v is not None}
     if window and photon_filter.used_filter == BurstFilterMode.TTTRLIB:
         algorithm = photon_filter.tttrlib_search.algorithm
-        known = tttrlib_search.defaults(algorithm)
-        if any(name not in known for name in window):
+        defaults = tttrlib_search.defaults(algorithm)
+        if any(name not in defaults for name in window):
             raise click.UsageError(
                 f"The search {algorithm} has no photon window or time window; set its parameters "
                 "in --settings-file."
