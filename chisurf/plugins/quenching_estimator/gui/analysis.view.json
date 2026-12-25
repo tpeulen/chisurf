@@ -115,6 +115,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "state_text",
           "description": "What the last action did, or why it did not."
         }
@@ -338,6 +339,7 @@
                 },
                 {
                   "type": "info",
+                  "wrap": true,
                   "source": "stage_text",
                   "is_markdown": true,
                   "description": "The stage's result in words, written from its numbers."
@@ -466,6 +468,7 @@
               "sections": [
                 {
                   "type": "info",
+                  "wrap": true,
                   "source": "summary_text",
                   "is_markdown": true,
                   "description": "One line per dye, written from the numbers."

@@ -56,6 +56,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "key_help",
           "description": "What the picked key means (from the dictionary)."
         },
@@ -127,6 +128,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "drop_hint",
           "description": "How to add references, and where detector / channel information goes."
         }

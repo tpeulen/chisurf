@@ -15,7 +15,7 @@
           "n_col": 1,
           "collapsed": false,
           "sections": [
-            {"type": "info", "source": "info_html", "max_height": 56},
+            {"type": "info", "wrap": true, "source": "info_html", "max_height": 56},
             {"type": "custom", "key": "path_list", "target": "sel_files", "title": "Traces",
              "options": {"add_folders": false, "max_height": 120, "dialog_filter": "Traces (*.csv *.txt *.dat *.npy);;All files (*)"},
              "description": "Binned trace files: rows are time bins, columns are detection channels. Several files are fitted jointly as separate sequences."},

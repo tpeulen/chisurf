@@ -23,6 +23,7 @@
       "sections": [
         {
           "type": "info",
+          "wrap": true,
           "text": "Two exchanging Gaussian-distance states (R, s). x1 is the occupancy of state 1, k_ex = k1+k2 in Hz. One dataset fixes only k_ex\u00d7T, the time bin in units of the relaxation time 1/k_ex: fit several bin widths together to pin the rate."
         },
         {

@@ -13,7 +13,7 @@
           "n_col": 1,
           "collapsed": false,
           "sections": [
-            {"type": "info", "source": "info_html", "height": 60},
+            {"type": "info", "wrap": true, "source": "info_html", "height": 60},
             {"type": "custom", "key": "path_list", "target": "sel_files", "title": "CLSM imaging files",
              "options": {"add_folders": false, "dialog_filter": "Photon data (*.pto *.ptu *.ht3 *.spc *.pt3);;All files (*)"},
              "description": "Confocal (CLSM) TTTR image file(s) to analyse. Drag-drop to add."},

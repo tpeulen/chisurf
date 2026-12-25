@@ -298,6 +298,7 @@
     "sections": [
       {
         "type": "info",
+        "wrap": true,
         "source": "effective_text",
         "description": "The effective frequency: the laser repetition rate times the harmonic."
       },

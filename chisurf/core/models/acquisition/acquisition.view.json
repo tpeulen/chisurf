@@ -3,6 +3,7 @@
   "sections": [
     {
       "type": "info",
+      "wrap": true,
       "text": "Live acquisition: the pages show the running photon stream. Their settings are under Plot settings.",
       "description": "The Acquisition model has no parameters to fit."
     }

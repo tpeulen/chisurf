@@ -1564,7 +1564,7 @@ class BurstDataSelectionApp(TourTarget, ImApp):
         )
         self.remember("filter")
         if self.message:
-            im.text(self.message)
+            im.text_wrapped(self.message)
         im.text_disabled(tr("Drag data onto a role ↓"))
         im.set_item_tooltip(
             tr(

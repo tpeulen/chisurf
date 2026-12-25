@@ -14,7 +14,7 @@
           "n_col": 1,
           "collapsed": false,
           "sections": [
-            {"type": "info", "source": "info_html", "height": 64},
+            {"type": "info", "wrap": true, "source": "info_html", "height": 64},
             {"type": "value", "attr": "sel_intensity", "kind": "file", "label": "Intensity image",
              "description": "Intensity image (TIFF or .npy/.npz); sets the per-pixel brightness."},
             {"type": "custom", "key": "path_list", "target": "sel_lifetime_files", "title": "Lifetime map(s)",

@@ -10,6 +10,7 @@
      "sections": [
       {
        "type": "info",
+       "wrap": true,
        "text": "Routing channels of the four decay windows are set under Routing and output; they apply when an acquisition starts.",
        "description": "Where the decay channel map lives."
       },
@@ -67,6 +68,7 @@
       },
       {
        "type": "info",
+       "wrap": true,
        "source": "qc_text",
        "description": "Live burst count and phasor from the same photon pass as the decay."
       }

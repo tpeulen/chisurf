@@ -14,6 +14,7 @@
       "sections": [
         {
           "type": "info",
+          "wrap": true,
           "key": "deprecation",
           "text": "Deprecated: VV/VH Anisotropy Decay is deprecated/obsolete. Use the VV/VH G-Factor plugin and reader-integrated anisotropy workflow instead.",
           "description": "This tool is obsolete; the VV/VH G-Factor plugin and the reader-integrated anisotropy workflow replace it."

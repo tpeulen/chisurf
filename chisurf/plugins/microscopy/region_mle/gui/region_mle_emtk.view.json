@@ -13,7 +13,7 @@
           "title": "Analysis",
           "n_col": 1,
           "sections": [
-            {"type": "info", "source": "info_html", "height": 60},
+            {"type": "info", "wrap": true, "source": "info_html", "height": 60},
             {"type": "custom", "key": "path_list", "target": "sel_files", "title": "CLSM imaging files",
              "options": {"add": "add_files"},
              "description": "Confocal (CLSM) TTTR image file(s) to analyse, picked from the Datasets workspace (drop the files on the ChiSurf window to add them there)."},

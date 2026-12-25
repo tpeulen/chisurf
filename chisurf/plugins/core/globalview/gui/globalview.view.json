@@ -173,6 +173,7 @@
       "sections": [
         {
           "type": "info",
+          "wrap": true,
           "source": "selection_hint"
         },
         {

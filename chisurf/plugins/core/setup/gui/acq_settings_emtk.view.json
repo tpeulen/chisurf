@@ -83,6 +83,7 @@
       },
       {
        "type": "info",
+       "wrap": true,
        "text": "No specific configuration is edited here for this device type. Its card setup dialog (vendor settings) opens from the Acquisition tool.",
        "description": "Vendor devices keep their own setup dialog.",
        "hidden_when": {

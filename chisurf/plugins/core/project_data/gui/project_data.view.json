@@ -21,7 +21,7 @@
              "description": "Read every linked file and compare its SHA-256 with the recorded one; opening a project compares the sizes only. Runs in the background."}
           ]
         },
-        {"type": "info", "key": "source_text", "source": "source_text",
+        {"type": "info", "wrap": true, "key": "source_text", "source": "source_text",
          "description": "Which project the table shows."},
         {"type": "info", "key": "summary", "source": "summary_text", "wrap": true,
          "description": "How many data files the project links, how many are embedded, found, and not found or changed."},

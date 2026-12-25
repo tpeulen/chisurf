@@ -14,6 +14,7 @@
           "sections": [
             {
               "type": "info",
+              "wrap": true,
               "source": "welcome_html",
               "height": 220
             },
@@ -49,7 +50,7 @@
           "icon": "🛠️",
           "subtitle": "Create missing settings files or restore packaged defaults.",
           "sections": [
-            {"type": "info", "source": "repair_intro_html", "height": 120},
+            {"type": "info", "wrap": true, "source": "repair_intro_html", "height": 120},
             {
               "type": "button_row",
               "buttons": [
@@ -67,7 +68,7 @@
           "icon": "📦",
           "subtitle": "Check optional Python packages used by specific features.",
           "sections": [
-            {"type": "info", "source": "deps_html"},
+            {"type": "info", "wrap": true, "source": "deps_html"},
             {
               "type": "button_row",
               "buttons": [
@@ -122,7 +123,7 @@
           "subtitle": "You are ready to start working.",
           "optional": true,
           "sections": [
-            {"type": "info", "source": "finish_html", "height": 220},
+            {"type": "info", "wrap": true, "source": "finish_html", "height": 220},
             {
               "type": "button_row",
               "buttons": [

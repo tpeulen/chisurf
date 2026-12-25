@@ -12,7 +12,7 @@
           "icon": "🔬",
           "subtitle": "Build a linked VV/VH global anisotropy fit.",
           "sections": [
-            {"type": "info", "source": "welcome_html", "height": 260}
+            {"type": "info", "wrap": true, "source": "welcome_html", "height": 260}
           ]
         },
         {
@@ -65,7 +65,7 @@
           "subtitle": "Create the linked VV/VH global anisotropy fit.",
           "optional": true,
           "sections": [
-            {"type": "info", "source": "finish_html", "height": 240},
+            {"type": "info", "wrap": true, "source": "finish_html", "height": 240},
             {
               "type": "button_row",
               "buttons": [
