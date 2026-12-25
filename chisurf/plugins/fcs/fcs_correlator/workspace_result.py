@@ -53,7 +53,7 @@ def _fcs_reader():
     ensure_experiments_registered()
     import chisurf
 
-    experiment = chisurf.cs.experiment.get("FCS") if hasattr(chisurf.cs, "experiment") else None
+    experiment = chisurf.experiment.get("FCS")
     if experiment is None:
         from chisurf.core.experiments import types
 

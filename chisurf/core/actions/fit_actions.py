@@ -177,6 +177,22 @@ def set_fit_range(fit_index: int, xmin: int, xmax: int):
     return {"source_uid": str(getattr(fit_obj, "unique_identifier", ""))}
 
 
+def change_fit_range(fit, xmin: int, xmax: int) -> None:
+    """Set *fit*'s range: through ``fit.range.set`` when the fit is one of the session's
+    (undoable, replayed, seen by every view), directly when it is not -- the action looks the
+    fit up by its index in the session and cannot reach a fit outside it.
+    """
+    index = getattr(fit, "fit_idx", None)
+    if index is None:
+        fit.fit_range = (int(xmin), int(xmax))
+        fit.update()
+        return
+    cs.core.actions.dispatch(
+        name="fit.range.set",
+        payload={"xmin": int(xmin), "xmax": int(xmax), "fit_index": int(index)},
+    )
+
+
 @action("fit.set_dataset", schema={"fit_index": int, "dataset_index": int})
 def set_fit_dataset(fit_index: int, dataset_index: int = -1):
     """Assign a dataset to a fit."""
