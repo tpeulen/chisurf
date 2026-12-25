@@ -366,16 +366,17 @@ layout side.
 
 ## kappa2_dist's kappasq returns negative kappa-squared for reachable anisotropies (found 2026-10-25)
 
-status: partly resolved 2026-12-25. The three negative values came from the donor's order parameter:
+status: resolved 2026-12-25. The three negative values came from the donor's order parameter:
 the negative root was taken also for r_inf / r0 > 1/4, where S = (3 cos² - 1) / 2 has no value below -1/2.
 `order_parameters` (`chisurf/core/fluorescence/anisotropy/kappa2.py`) takes the positive root there, and
 the inputs give 2.54, 3.13 and 2.85 instead of -0.67, -1.28 and -1.62.
 
-Open: `AnisotropyToKappaModel` calls `kappasq` with beta1 = beta2 = 0 and the angle delta from the
-sensitized anisotropy. Both cone axes on the connecting line means delta = 0, so for any other delta the
-combination does not exist, and kappa-squared can still leave 0 to 4 (-2.5 to 9 over the whole range of
-S and delta). The kappa2 calculator averages over the beta angles and is not affected. Choices: average
-over beta at the given delta, as the calculator does, or drop the model, which no window uses.
+`AnisotropyToKappaModel` called `kappasq` with beta1 = beta2 = 0 and the angle delta from the sensitized
+anisotropy. Both cone axes on the connecting line means delta = 0, so for any other delta the combination
+does not exist, and kappa-squared left 0 to 4 (-2.5 to 9 over the whole range of S and delta). It now
+gives the mean over all directions of the connecting line at the given delta, as the calculator's
+distribution: 2/3 (1 + S_D S_A S_delta / 5), checked with simulated dipoles. The formula
+`kappasq` itself is right (eq. 9 of Sindbert et al.); its angles must belong together.
 
 ---
 

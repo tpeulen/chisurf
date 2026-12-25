@@ -20,7 +20,8 @@ to read a measured efficiency or lifetime as a distance. Theory: [FRET](../conce
 :width: 100%
 
 HeteroFRET at $\tau_{D0}$ = 4 ns, $R_0$ = 52 Å, $R$ = 50 Å, σ = 6 Å. Left, the linked fields; right, the Gaussian
-(solid) and non-central χ (dashed) distance distribution and the transfer-rate distribution each induces.
+(solid) and non-central χ (dashed) distance distribution and the transfer-rate distribution each induces. Both are probability densities:
+the area under a curve is a probability, so $p(k)=p(R)\,R/(6k)$ has its maximum below $k(\langle R\rangle)$.
 ```
 
 The fields are $\tau_{D0}$ (donor without acceptor), $R_0$, $R$, $\tau_\mathrm{DA}$, $E$, $k_\mathrm{FRET}$ and the

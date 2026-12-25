@@ -266,9 +266,8 @@ def test_a_plot_redraws_with_the_curves_after_a_field_edit(app):
     assert {"Gaussian", "chi"} <= set(first.strings)
     type_into(app, "sigma", "20")
     series = {s["name"]: s for s in app.model.hetero.distance_plot_series()}
-    assert (
-        max(series["Gaussian"]["y"]) < 0.02
-    )  # a broad distribution: lower peak than the sigma = 6 default (0.0166)
+    # the peak of a normal density, 1 / (sigma sqrt(2 pi)): 0.0199 for 20 Å, 0.0665 for 6 Å
+    assert max(series["Gaussian"]["y"]) == pytest.approx(0.0199, rel=1e-2)
     assert series["Gaussian"]["x"][0] == 0.0
 
 

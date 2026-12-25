@@ -87,8 +87,13 @@ Corrected calculations. A result computed before differs by the amount given.
   isomer back, with 0.04 of the absorption of the trans form. About 40 % of the molecules are in the
   isomer at low FCS powers instead of 97 %, and the predicted G(0) at 0.05 mW and 640 nm is 2.5
   instead of 270 times the unsaturated one.
-- **κ² from anisotropies (`AnisotropyToKappaModel`)** takes the positive order parameter for a donor
-  with r∞/r0 above 1/4. κ² came out negative there, or not at all (r∞ = 0.1 for both dyes).
+- **κ² from anisotropies (`AnisotropyToKappaModel`)** is the mean over all directions of the
+  donor-acceptor vector, ⟨κ²⟩ = ⅔ (1 + S_D S_A S_δ / 5), always between 0.6 and 0.8. The model placed
+  both cone axes on that vector, whatever the angle between them, and gave values from −2.5 to 9.
+  Contradictory anisotropies give NaN; the value read as 0.
+- **FRET calculator, plots.** p(R), p(k) and p(τ) are probability densities. The curves showed the
+  weight of each sampled distance, so the maximum of p(k) was at the rate of the mean distance
+  (0.32 1/ns in the example; the density has it at 0.19 1/ns). The numbers in the fields are unchanged.
 - **Image correlation and pair correlation: error bars.** The standard error over the frame pairs
   (ICS) and over the time segments (pCF) divides by n − 1. Error bars grow by 41 % for two, 15 % for
   four, 7 % for eight (the default number of pCF segments) and 1 % for fifty; χ²r falls by the

@@ -36,10 +36,12 @@ def default_client() -> SimpleNamespace:
 
 
 def distribution_series(mean, sigma, chi_active, xform=None, wide=False, trim=False):
-    """Build Gaussian + chi distribution series for the plots.
+    """Build Gaussian + chi distribution series for the plots: probability densities.
 
     ``xform`` maps the sampled distances to the plotted x-axis (identity for the
-    distance distribution, a rate / time transform for the derived plots). The
+    distance distribution, a monotonic rate / time transform for the derived plots). The
+    density over ``x`` is that over the distance divided by ``|dx/dr|``, so the area under
+    a curve is a probability and does not depend on the sampling. The
     active distribution is drawn solid, the other dashed. ``wide`` evaluates the
     distance distribution on a broad common grid (so a sharp peak at large R is
     still shown in context); ``trim`` drops the extreme weight tails (used for
@@ -59,21 +61,23 @@ def distribution_series(mean, sigma, chi_active, xform=None, wide=False, trim=Fa
 
     out = []
     for kind, color in (("gaussian", "#1f77b4"), ("chi", "#d62728")):
-        r, w = distance_distribution(mean, sigma, kind, bins=bins)
+        r, w = distance_distribution(mean, sigma, kind, n_points=400, bins=bins)
         x = np.asarray(xform(r) if xform is not None else r, dtype=float)
         w = np.asarray(w, dtype=float)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            density = w / np.abs(np.gradient(x))  # r is equally spaced
         order = np.argsort(x)
-        x, w = x[order], w[order]
+        x, w, density = x[order], w[order], density[order]
         if trim and w.sum() > 0:
             cw = np.cumsum(w) / w.sum()
             keep = (cw >= 0.005) & (cw <= 0.995)
             if keep.any():
-                x, w = x[keep], w[keep]
+                x, density = x[keep], density[keep]
         active = chi_active if kind == "chi" else not chi_active
         out.append(
             {
                 "x": x,
-                "y": w,
+                "y": density,
                 "name": "chi" if kind == "chi" else "Gaussian",
                 "color": color,
                 "width": 2 if active else 1,
