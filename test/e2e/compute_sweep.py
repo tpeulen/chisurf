@@ -128,25 +128,10 @@ def _busy_with(driver):
     return ", ".join(held) or "its own animating()"
 
 
-def compute(harness, plugin_id, result, png_path):
-    """Load the example of *plugin_id*, press its computing buttons, judge what it shows.
-
-    Parameters
-    ----------
-    harness : module
-        The click sweep running as the worker (its helpers and its variant).
-    plugin_id : str
-        Manifest id.
-    result : dict
-        Worker result; findings are appended to ``errors``.
-    png_path : Path
-        Picture of the last state; the pages go beside it as ``<plugin>__NN.png``.
-    """
+def control_recorder(harness):
+    """A recorder of the controls each frame draws: kind, label, rectangle and whether enabled."""
     from emtk import im
-    from emtk.testing import Driver
 
-    from chisurf.emtk import job_gate
-    from chisurf.emtk.plugins import load_plugin
     from test.gui.emtk_port_parity import ControlRecorder
 
     class Recorder(ControlRecorder):
@@ -173,6 +158,70 @@ def compute(harness, plugin_id, result, png_path):
 
             return record
 
+    return Recorder()
+
+
+def layout_findings(painter, rows, region=None) -> list[str]:
+    """Texts of the drawn frame a user cannot read whole: cut, clipped or on top of each other.
+
+    Table cells and list rows hold content and are cut by design, with the whole text in the
+    tooltip; what is left are captions, hints, status lines and results. For a person to look at,
+    not judged. *region* ``(x, y, w, h)`` limits the search to a part of the window.
+    """
+    from emtk.testing_realistic import clipped_texts
+
+    from test.gui.emtk_layout_checks import boxes
+
+    content = [
+        row["rect"]
+        for row in rows
+        if row.get("kind") in ("begin_table", "selectable", "tree_node", "list_box")
+        and row.get("rect")
+    ]
+
+    def inside(rect, x, y):
+        return rect[0] <= x <= rect[0] + rect[2] and rect[1] <= y <= rect[1] + rect[3]
+
+    def wanted(x, y):
+        return (region is None or inside(region, x, y)) and not any(
+            inside(rect, x, y) for rect in content
+        )
+
+    shown = [b for b in boxes(painter) if wanted(b[0] + 1.0, b[1] + b[3] / 2.0)]
+    found = [f"cut: {b[4].strip()}" for b in shown if b[4].strip().endswith("\u2026")]
+    found += [
+        f"clipped {hit['hidden_px']:.0f} px: {hit['text'].strip()}"
+        for hit in clipped_texts(painter)
+        if wanted(hit["visible"][0] + 1.0, hit["visible"][1] + 2.0)
+    ]
+    for i, a in enumerate(shown):
+        for b in shown[i + 1 :]:
+            w = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
+            h = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
+            if w > 2.0 and h > 3.0 and a[4] != b[4]:
+                found.append(f"overlap: {a[4].strip()} / {b[4].strip()}")
+    return found
+
+
+def compute(harness, plugin_id, result, png_path):
+    """Load the example of *plugin_id*, press its computing buttons, judge what it shows.
+
+    Parameters
+    ----------
+    harness : module
+        The click sweep running as the worker (its helpers and its variant).
+    plugin_id : str
+        Manifest id.
+    result : dict
+        Worker result; findings are appended to ``errors``.
+    png_path : Path
+        Picture of the last state; the pages go beside it as ``<plugin>__NN.png``.
+    """
+    from emtk.testing import Driver
+
+    from chisurf.emtk import job_gate
+    from chisurf.emtk.plugins import load_plugin
+
     watch = _Watch()
     root = logging.getLogger()
     root.addHandler(watch)
@@ -189,7 +238,8 @@ def compute(harness, plugin_id, result, png_path):
     harness.checkpoint(result)
     app = harness.CURRENT_APP = load_plugin(plugin_id, persist=False)
     driver = Driver(app, harness.VARIANT.get("size", harness.SIZE))
-    recorder = Recorder()
+    recorder = control_recorder(harness)
+    seen_layout: set = set()
     seen_messages: set = set()
     reported: set = set()
     unrested = plugin_id in harness.ALWAYS_ANIMATED
@@ -266,12 +316,22 @@ def compute(harness, plugin_id, result, png_path):
             judge("workspace row")
             dismiss()
 
+    def layout(where):
+        """Record the texts of this state a user cannot read whole."""
+        for text in layout_findings(driver.painter, recorder.rows):
+            if text not in seen_layout:
+                seen_layout.add(text)
+                result.setdefault("layout", []).append(f"{where}: {text[:200]}")
+
     def shoot(where):
         """Keep a picture of this state."""
         if len(result["shots"]) >= MAX_SHOTS:
             return
         path = Path(png_path).with_name(f"{Path(png_path).stem}__{len(result['shots']):02d}.png")
         driver.hover((-1, -1))
+        recorder.rows.clear()
+        driver.frame()
+        layout(where)
         driver.screenshot(path)
         result["shots"].append([where, path.name])
 
