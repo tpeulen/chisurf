@@ -72,13 +72,13 @@ def tail_background_cps(tttr, tail_s: float = TAIL_S) -> float:
     """Total background count rate from the exponential tail of the inter-photon times.
 
     Gaps longer than *tail_s* are between bursts; for a Poisson background their excess over
-    *tail_s* is exponential with mean ``1 / rate``.
+    *tail_s* is exponential with mean ``1 / rate``. NaN when no gap is that long.
     """
     macro = np.asarray(tttr.macro_times, dtype=np.int64)
     dt = np.diff(macro) * float(tttr.header.macro_time_resolution)
     tail = dt[dt > tail_s]
     if tail.size == 0:
-        return 0.0
+        return float("nan")
     return float(1.0 / (tail.mean() - tail_s))
 
 
@@ -94,6 +94,11 @@ def burst_search(pto: str | pathlib.Path, setup: dict, background_cps: float | N
     base = copy.deepcopy(search_settings())
     if background_cps is None:
         background_cps = tail_background_cps(open_tttr(str(pto)))
+    if not np.isfinite(background_cps):
+        raise ValueError(
+            f"no two photons are more than {TAIL_S * 1e3:g} ms apart, so the background rate the "
+            "burst search needs cannot be estimated; this is not a measurement of single molecules"
+        )
     base["photon_filter"]["cusum_filter"]["background_rate"] = int(round(background_cps))
     request = analysis_request_from_payload(
         {
@@ -128,8 +133,24 @@ def _runs(pto: pathlib.Path) -> dict[int, str]:
     return names
 
 
-def accurate_fret(run: str, forster_radius: float, bootstrap: int) -> dict:
-    """Calibrate accurate FRET on *run* (as ``csc accurate-fret <run> --store``); return the factors."""
+#: Donor-only bursts with a lifetime needed for the donor's lifetime without FRET.
+MIN_DONOR_ONLY = 20
+
+
+def accurate_fret(run: str, forster_radius: float, bootstrap: int) -> tuple[dict, str]:
+    """Calibrate accurate FRET on *run* (as ``csc accurate-fret <run> --store``).
+
+    The donor's lifetime without FRET is the median burst lifetime of the donor-only
+    population. A run without burst lifetimes, or with fewer than :data:`MIN_DONOR_ONLY`
+    donor-only bursts, is calibrated from the intensities alone: a detector setup holds no
+    donor lifetime, and an assumed one would shift gamma without a sign of it.
+
+    Returns
+    -------
+    tuple
+        ``(factors, note)``: the correction factors, and what was used for the donor
+        lifetime and the background.
+    """
     from chisurf.plugins.burst.accurate_fret import core
     from chisurf.plugins.ndxplorer.calibration_bridge import background_from_container
 
@@ -142,28 +163,53 @@ def accurate_fret(run: str, forster_radius: float, bootstrap: int) -> dict:
 
     stored = background_from_container(run)
     background = [stored.get(name, 0.0) for name, _detector in core.BACKGROUND_RATES]
-    (i_dd, i_da, i_aa), _missing = core.subtract_background(
+    (i_dd, i_da, i_aa), missing = core.subtract_background(
         [column("i_dd"), column("i_da"), column("i_aa")], background, columns
     )
-    result = core.calibrate(
-        i_dd,
-        i_da,
-        i_aa,
-        column("tau_f"),
-        donor_lifetime=4.0,
-        forster_radius=float(forster_radius),
-        linker_sigma=6.0,
-        gamma_source="auto",
-        n_bootstrap=int(bootstrap),
-        lightpath=None,
-        use_priors=True,
-        max_fret_populations=3,
-    )
+
+    def calibrate(tau_f, donor_lifetime):
+        return core.calibrate(
+            i_dd,
+            i_da,
+            i_aa,
+            tau_f,
+            donor_lifetime=donor_lifetime,
+            forster_radius=float(forster_radius),
+            linker_sigma=6.0,
+            gamma_source="auto",
+            n_bootstrap=int(bootstrap),
+            lightpath=None,
+            use_priors=True,
+            max_fret_populations=3,
+        )
+
+    # From the intensities; its donor-only bursts then give the lifetime without FRET.
+    result = calibrate(None, float("nan"))
+    tau_f, donor_lifetime = column("tau_f"), float("nan")
+    if tau_f is None:
+        note = "no burst lifetimes, gamma from the intensities"
+    else:
+        donor_only = tau_f[(result.labels == -1) & np.isfinite(tau_f) & (tau_f > 0)]
+        if donor_only.size < MIN_DONOR_ONLY:
+            note = (
+                f"burst lifetimes not used: {donor_only.size} donor-only bursts are too few for "
+                "the donor's lifetime"
+            )
+        else:
+            donor_lifetime = float(np.median(donor_only))
+            result = calibrate(tau_f, donor_lifetime)
+            note = (
+                f"donor lifetime {donor_lifetime:.2f} ns (median of {donor_only.size} "
+                "donor-only bursts)"
+            )
+    missing += [name for name, _detector in core.BACKGROUND_RATES if name not in stored]
+    if missing:
+        note += f"; no background or no burst duration for {', '.join(missing)}, none subtracted"
     core.write_container(
         run,
         result,
         parameters={
-            "donor_lifetime": 4.0,
+            "donor_lifetime": donor_lifetime if np.isfinite(donor_lifetime) else None,
             "forster_radius": float(forster_radius),
             "linker_sigma": 6.0,
             "background": [float(b) for b in background],
@@ -173,7 +219,7 @@ def accurate_fret(run: str, forster_radius: float, bootstrap: int) -> dict:
             "max_fret_populations": 3,
         },
     )
-    return {k: float(v) for k, v in result.factors.items()}
+    return {k: float(v) for k, v in result.factors.items()}, note
 
 
 @dataclasses.dataclass
@@ -269,15 +315,16 @@ def run_auto(
     out.choices.append(("Background", f"strict selection around the bursts: {shown}"))
 
     say("4/6 Accurate FRET...")
-    factors = accurate_fret(out.run, forster_radius, int(ACCURATE["bootstrap"]))
+    factors, note = accurate_fret(out.run, forster_radius, int(ACCURATE["bootstrap"]))
     out.numbers["factors"] = factors
     out.choices.append(
         (
             "Accurate FRET",
             (
                 "alpha {alpha:.3f}, beta {beta:.3f}, gamma {gamma:.3f}, delta {delta:.3f} from the donor-only, "
-                "acceptor-only and FRET populations ({b} bootstrap resamples); R0 {r0:g} Å".format(
+                "acceptor-only and FRET populations ({b} bootstrap resamples); R0 {r0:g} Å; {note}".format(
                     b=ACCURATE["bootstrap"],
+                    note=note,
                     r0=forster_radius,
                     **{
                         k: factors.get(k, float("nan")) for k in ("alpha", "beta", "gamma", "delta")
