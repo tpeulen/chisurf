@@ -74,6 +74,20 @@ def test_analysis_modes_agree(analyzed):
         assert np.allclose(fret, GROUND_TRUTH, atol=0.07)
 
 
+def test_slow_exchange_is_recovered(tmp_path):
+    """500 1/s, dwells of 2 ms: two states with the simulated efficiencies and rates."""
+    wf = BurstWorkflow.demo(workdir=tmp_path)
+    try:
+        sim = wf.simulate(fret=(0.3, 0.7), exchange_rate=0.5)
+        fit = wf.select_bursts(sim.handle, setup=sim.setup).h2mm(states=(1, 2, 3)).analysis
+    finally:
+        wf.close()
+    assert fit.best.n_states == 2
+    np.testing.assert_allclose(np.sort(fit.fret), (0.3, 0.7), atol=0.02)
+    rates = np.asarray(fit.trans_rates)
+    np.testing.assert_allclose([rates[0, 1], rates[1, 0]], 500.0, rtol=0.15)
+
+
 def test_plot_methods_return_axes(analyzed, tmp_path):
     """Every H2MM plot helper returns a panel whose figure is written as a PNG."""
     _, _, _, h2mm = analyzed

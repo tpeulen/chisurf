@@ -40,10 +40,18 @@ print(result.summary())
 wf.close()
 ```
 
-`exchange_rate` is in 1/ms. This run finds 990 bursts, selects two states at
-E = 0.30 and 0.70 and returns exchange rates of 195 and 203 s⁻¹
-(`result.analysis.trans_rates`) against the simulated 200 s⁻¹; at
-`exchange_rate=0.05` it returns 42 and 36 s⁻¹ against 50 s⁻¹.
+`exchange_rate` is in 1/ms. This run finds 1007 bursts, selects two states at
+E = 0.30 and 0.70 and returns exchange rates of 207 and 204 s⁻¹
+(`result.analysis.trans_rates`) against the simulated 200 s⁻¹. Two states at the same
+efficiencies are also found for faster and slower exchange:
+
+| `exchange_rate` (1/ms) | simulated (s⁻¹) | returned (s⁻¹) |
+|---|---|---|
+| 0.05 | 50 | 44, 40 |
+| 0.2 | 200 | 207, 204 |
+| 0.5 | 500 | 518, 518 |
+| 1.0 | 1000 | 1025, 976 |
+| 2.0 | 2000 | 1990, 1832 |
 
 The uncertainty of a fit is its bootstrap over bursts. The core API exposes the
 simulator of the model itself, which is the quickest way to check recovery and
@@ -91,13 +99,6 @@ from 1 to 2 states and stays flat after. *State path*: one burst switching from
 S0 to S1. The *Decays* tab stays empty because the simulation has no micro
 times.
 ```
-
-:::{admonition} Known defects
-:class: warning
-- At `exchange_rate=0.5` (500 s⁻¹) the facade simulation above is *not*
-  recovered: BIC picks three states, one at E = 0.44 holding 96 % of the
-  photons and two at E = 1.00 with rates of order 10⁵ s⁻¹.
-:::
 
 ## Result
 
