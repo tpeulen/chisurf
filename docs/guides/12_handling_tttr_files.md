@@ -107,7 +107,7 @@ import numpy as np
 import tttrlib
 
 d = tttrlib.TTTR("measurement.ptu", "PTU")      # or "HT3", "SPC-130", "PHOTON-HDF5"
-assert len(d), "no photons: wrong path or type"  # a missing file gives an empty stream, no error
+assert len(d), "no photons: wrong path or type"  # tttrlib opens a missing file as an empty stream
 macro = np.asarray(d.macro_times)               # experiment-clock ticks
 micro = np.asarray(d.micro_times)               # TCSPC channel per photon
 route = np.asarray(d.routing_channels)          # detector per photon
@@ -123,6 +123,14 @@ time_ns = np.arange(n) * res_micro * 1e9
 
 # export to the interoperable Photon-HDF5 format -- name the container type
 d.write("measurement.h5", "PHOTON-HDF5")
+```
+
+The tools of ChiSurf read through `open_tttr`, which stops at a missing file and names it:
+
+```python
+from chisurf.plugins.core.formats.staging import open_tttr
+
+d = open_tttr("measurement.ptu")                # FileNotFoundError with the path when it is not there
 ```
 
 Do not use `np.histogram(micro_times, bins=n)` for a decay: it divides the range from the first to the last
