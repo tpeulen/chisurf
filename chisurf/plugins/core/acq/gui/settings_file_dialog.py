@@ -87,6 +87,7 @@ class SettingsFileDialog:
             or ""
         )
         title = tr("Load acquisition settings")
+        # not-input: the Record tool's own settings file
         self.dialog = FileDialog(
             title,
             mode="open",

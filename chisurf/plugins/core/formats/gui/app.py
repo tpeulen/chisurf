@@ -87,11 +87,8 @@ class FormatsApp(ImApp):
         im.separator()
         draw_sections(self.curve_sections, self.curves, self.form, titles=True)
 
-    def on_files_dropped(self, paths) -> bool:
-        return self.curves.add_paths([str(p) for p in paths or ()])
-
     def add_paths(self, paths) -> bool:
-        return self.curves.add_paths(paths)
+        return self.curves.add_paths([str(p) for p in paths or ()])
 
     def export_settings(self) -> dict:
         m = self.curves

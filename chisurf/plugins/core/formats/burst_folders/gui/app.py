@@ -452,6 +452,7 @@ class BurstwiseImportApp(ImApp, TourTarget):
             if self.model.search_dirs
             else (str(Path(self.model.folder).parent) if self.model.folder else None)
         )
+        # not-input: finds the photon files a legacy burst folder refers to
         self.folder_dialog = FileDialog(tr("Locate the TTTR files"), mode="folder", directory=start)
         self.folder_window = DialogWindow(
             tr("Locate the folder with the TTTR files"), size=(760, 540), modal=True

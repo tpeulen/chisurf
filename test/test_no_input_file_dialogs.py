@@ -11,7 +11,8 @@ the three ways an input file used to come in:
 * ``dialog`` -- an emtk ``FileDialog`` that is not a save dialog, or a helper asked for one
   (``choose_file``, ``ask``, ``open_file_dialog``, ... called with mode ``"open"``/``"folder"``);
 * ``drop`` -- a drop hook (``files_dropped``, ``on_files_dropped``, ``on_paths_dropped``,
-  ``take_drop``): files dropped on a plugin go to the workspace through the shell;
+  ``take_drop``): files dropped on a plugin go to the workspace through the shell (or, for a hub's
+  step named in :data:`DROP_JOINS_WORKSPACE`, through the step, which registers them there first);
 * ``mmfdb`` -- the MMFDB ``DatasetPicker``, which hands a plugin a local file path.
 
 A dialog that is not an input -- it repairs a link, or names where an output goes -- carries a
@@ -88,6 +89,14 @@ NOT_INPUT = {
         "The imaging tools' dialogs: save dialogs (exports, HDF5, regions) and a tool's own state "
         "files (STATE_DIALOGS: saved regions); a request for measurement data is refused -- it comes "
         "from the workspace."
+    ),
+    "chisurf/plugins/core/acq/gui/settings_file_dialog.py": (
+        "Record, Settings: Load…: the acquisition settings file the tool saved (its state, not "
+        "measurement data)."
+    ),
+    "chisurf/plugins/core/formats/burst_folders/gui/app.py": (
+        "Locate the TTTR files: the moved originals of a legacy burst folder that was dropped on the "
+        "workspace -- a repair of its links, not data entering it."
     ),
     "chisurf/plugins/core/project_data/gui/app.py": (
         "Locate missing data: 'Search in folder…' / 'Use this file' find the moved original of a "
@@ -187,6 +196,17 @@ NOT_INPUT = {
 }
 
 
+_BURST_GUI = "chisurf/plugins/burst/burst_analysis/gui"
+#: Steps of a hub that take a drop themselves, because the step it lands on says what the files are
+#: (the first data, further samples, the recording a setup is read from), and that put every file into
+#: the workspace before they use it: ``{file: file that registers what the hook takes}``.
+DROP_JOINS_WORKSPACE = {
+    f"{_BURST_GUI}/data_selection_app.py": f"{_BURST_GUI}/data_selection_app.py",
+    f"{_BURST_GUI}/more_samples_app.py": f"{_BURST_GUI}/more_samples_app.py",
+    f"{_BURST_GUI}/setup_selection_app.py": f"{_BURST_GUI}/native.py",
+}
+
+
 def _skipped(path: pathlib.Path) -> bool:
     parts = set(path.relative_to(PLUGINS).parts)
     return bool(parts & {"test", "tests", "cli", "cookiecutter-chisurf-plugin"}) or (
@@ -268,8 +288,11 @@ def current_entries() -> set[str]:
     for path in sorted(PLUGINS.rglob("*.py")):
         if _skipped(path):
             continue
+        name = path.relative_to(ROOT).as_posix()
         for kind in findings_of(path):
-            entries.add(f"{path.relative_to(ROOT).as_posix()}: {kind}")
+            if kind == "drop" and name in DROP_JOINS_WORKSPACE:
+                continue
+            entries.add(f"{name}: {kind}")
     return entries
 
 
@@ -313,6 +336,21 @@ def test_a_not_input_dialog_is_only_allowed_where_the_guard_names_its_reason():
         f"input; a repair or output dialog is named there with its reason): {unexplained}"
     )
     assert not sorted(set(NOT_INPUT) - set(marked)), "NOT_INPUT names a file with no marked dialog"
+
+
+def _registers(path: pathlib.Path) -> bool:
+    """Whether *path* calls ``register_result``: what it takes becomes a workspace dataset."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    return any(
+        isinstance(node, ast.Call) and _name(node.func) == "register_result"
+        for node in ast.walk(tree)
+    )
+
+
+def test_a_step_that_takes_a_drop_registers_it_in_the_workspace():
+    for hook, registrar in DROP_JOINS_WORKSPACE.items():
+        assert "drop" in findings_of(ROOT / hook), f"{hook} has no drop hook any more: strike it"
+        assert _registers(ROOT / registrar), f"{registrar} does not register what {hook} takes"
 
 
 def test_the_scanner_sees_each_route():
