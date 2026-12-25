@@ -14,11 +14,12 @@ See {ref}`concept-tcspc-lifetime` for the IRF and the reconvolution model it fee
 
 ## Overview
 
-IRF estimation infers the instrument response function (IRF) blindly from a
-measured fluorescence decay, without a separate IRF measurement: a truncated
-exponential is fitted to the decay tail, and the IRF is recovered from the decay
-by Richardson–Lucy deconvolution with that exponential. This works for a sample with
-**one lifetime**. Any faster component ends up in the recovered IRF.
+The tool takes the instrument response function (IRF) from what was measured: a reference dye, a
+scatter, the photons outside the bursts, or, when there is nothing else, from the fluorescence decay
+itself (**blind**). For a blind estimate one to three lifetimes are fitted to the decay's tail, and
+its prompt is deconvolved with them (Richardson–Lucy). The idea, that the tail fixes the
+exponential and the rest of the decay then gives the IRF, is that of the blind IRF identification of
+{cite}`gomezsanchez2024`, who show it for one lifetime.
 
 Two entry points:
 
@@ -36,7 +37,7 @@ extracts an IRF of its own ([theory](../concepts/irf_extraction.md)):
 
 | Source | What the data is | How the IRF is taken |
 |---|---|---|
-| Blind | a fluorescence decay | truncated exponential + Richardson–Lucy (below) |
+| Blind | a fluorescence decay | the lifetimes of its tail, then Richardson–Lucy (below) |
 | Reference dye | a dye of one known lifetime (Rh110, Alexa647) | its polarised exponential deconvolved (Richardson–Lucy); τ from the tail of VV + 2VH, ρ from VV and VH |
 | Scatter | water, Ludox | the prompt above the floor (and a buffer) |
 | Non-burst | the photons outside the bursts | a (skewed) Gaussian fitted to the prompt's rising edge |
@@ -96,28 +97,54 @@ difference IRF[i] = D[i] − exp(−Δt/τ)·D[i−1] used before was 0.16 (TV) 
 IRF and moved a 2.5 ns sample to 2.63 ns; the deconvolution is 0.03 off and
 gives 2.50 ns. Details in the [concept](../concepts/irf_extraction.md).
 
-## Algorithm Pipeline
+## How the blind estimate works
 
-1. **Decay Boundary Detection**: Uses Savitzky-Golay filtering to identify decay start (t0) and end (t1)
-2. **Exponential Fitting**: Fits truncated exponential model to decay region
-3. **Kernel Generation**: Creates normalized deconvolution kernel from fitted parameters
-4. **Richardson-Lucy Deconvolution**: Iteratively deconvolves IRF from measured data
-5. **Regularization**: Applies median filtering for noise reduction
+1. **The tail.** It starts where the response is over. It ends with the data, at the next pulse's
+   rise, or where the counts climb towards the edge of the time window. A rise counts only when it
+   is larger than the counting noise.
+2. **Its lifetimes.** A sum of exponentials on a constant background is fitted, each channel weighted
+   by its Poisson noise. It begins with one lifetime; a second and a third are taken only when the
+   fit improves by more than two further parameters cost (BIC). Channels before the rise belong to
+   the fit: they hold the background and, when the window is as long as the pulse period, the end of
+   the previous decay.
+3. **The IRF.** The same exponentials, started at the pulse, are what the IRF was smeared with.
+   Richardson–Lucy deconvolution takes them out of the prompt. The IRF is zero where the tail has
+   begun, and the iteration stops when the prompt is described at its counting noise.
 
 ```{figure} figures/irf_estimator.png
 :name: fig-irf-estimator
 :width: 100%
 
-The **IRF Estimator** plugin on a simulated decay whose answer is known — a
-single exponential at $\tau = 4.0$ ns reconvolved with a Gaussian instrument
-response of 1.18 ns FWHM centred at 5.0 ns. The recovered IRF (**green**) peaks
-at 5 ns with about the right width; the ragged tail beyond it is
-Richardson-Lucy ringing at the one-count level, not instrument response. The
-orange **forward model** is the check that matters: it is the estimated IRF
-reconvolved with the fitted exponential, so where it lies on the measured decay
-(**blue**) the estimate reproduces the data — across the whole 50 ns here. The
-fitted offset comes back at 10 counts against a true 8.
+The **IRF Estimator** plugin on a simulated decay whose answer is known: $\tau = 4.0$ ns behind a
+Gaussian instrument response of 1.18 ns FWHM centred at 5.0 ns, 8 counts of background. The
+recovered IRF (**green**) sits at 5 ns with the right width. The orange **forward model** is the IRF
+convolved with the fitted decay plus the background; it lies on the measured decay (**blue**), and
+the residuals above show no structure.
 ```
+
+### How far to trust it
+
+Simulated decays of known answer, Gaussian IRF, eight sets of photons each. The mismatch is half the
+summed difference of the two normalised IRFs (0: the same, 1: nothing in common).
+
+| Decay | Peak counts | Lifetimes found | IRF mismatch |
+|---|---|---|---|
+| 1.1 ns (70 %) + 3.9 ns (30 %), 10 ns window (**Load example**) | 10 000 | 1.07–1.13 and 3.81–3.97 ns | 0.03 |
+| 2.5 ns or 3.9 ns, 10 ns window | 10 000 | within 0.02 ns | 0.03 |
+| 0.3, 1.5 and 4.0 ns | 200 000 | 0.24–0.31, 1.46–1.52, 3.99–4.01 ns | below 0.05 |
+| a decay of a burst selection | 300 | within 12 % | 0.16, centre within 40 ps |
+
+Against measured IRFs of the same instrument the mismatch is 0.03 for a bright decay with one main
+lifetime (4.06 ns; a fit with the measured IRF gives 4.20 ns) and 0.09 to 0.4 for quenched samples
+and broad IRFs.
+
+What it cannot do:
+
+- **A component as short as the IRF** cannot be told from it. It ends up in the IRF, or the IRF in it.
+- **An IRF with a slow part** (the diffusion tail of an avalanche diode) is read as a decay component
+  for the same reason. Only a measured IRF shows it.
+- **An IRF estimated from a decay is no check of a fit to that decay.** It has taken up whatever the
+  model lacks. Use it on another measurement.
 
 ### In the window
 
@@ -125,9 +152,8 @@ fitted offset comes back at 10 counts against a true 8.
 :name: fig-irf-estimator-native-window
 :width: 100%
 
-The native estimator at its declared first-use size on the independent
-Gaussian/exponential reference. Peak recovery does not imply an unbiased
-lifetime: the displayed estimate is about 3.62 ns for a 4 ns input.
+**Load example**: a decay of 1.1 ns (70 %) and 3.9 ns (30 %) behind an IRF of 0.18 ns FWHM at
+0.4 ns. **Est Results** lists both lifetimes with their shares and the background.
 ```
 
 The standalone native estimator declares **1100 × 720** pixels on first use.
@@ -137,11 +163,8 @@ preferences retain geometry and docks, while a reopened analysis starts empty:
 load the decay and estimate again. Check **Time/Channel (ns)** when the input has
 no time metadata; the fallback is 1 ns per channel, not a measured calibration.
 
-The estimated IRF peak and the fitted lifetime are distinct checks. In the
-known 4 ns exponential/Gaussian reference, the peak is near 5.11 ns but the blind
-fit returns about 3.62 ns. Inspect the reconvolved forward curve and residual
-agreement as well as the recovered peak; an estimated IRF alone does not prove
-that a measured decay fits the assumed exponential model.
+**Manual Background** 0 leaves the background to the fit. Type a value only when you measured it.
+The last channels of a short window do not tell it, they still hold fluorescence.
 
 1. Pick the decay in the **Input** section, which lists the decays of the Datasets workspace. Drop a
    file on the ChiSurf window to add one. **Load example** loads a simulated decay with a known IRF.

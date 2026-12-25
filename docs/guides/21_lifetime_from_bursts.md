@@ -457,8 +457,8 @@ In the pipeline the IRF of each detector is taken, in this order (Auto), from:
    prompt is used.
 4. **The burst decay itself**, the last resort, when fewer than 500 photons lie
    outside the bursts in the detector's gate: the blind estimate of
-   [IRF Estimation](irf_estimation.md) (a truncated exponential fit and
-   Richardson-Lucy deconvolution), trimmed to its prompt by a skewed Gaussian.
+   [IRF Estimation](irf_estimation.md) (the lifetimes of the decay's tail, taken
+   out of its prompt by Richardson-Lucy deconvolution).
 
 Every one of these is extracted by the **IRF Estimation** tool, the one
 implementation in ChiSurf (`irf_estimator/core/extraction.py`); Burst MLE only

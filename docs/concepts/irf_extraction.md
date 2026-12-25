@@ -107,11 +107,23 @@ the measured position and width and leaves the tail behind.
 
 ## Blind, from the decay itself
 
-The last resort: a truncated exponential fitted to the decay's tail and
-Richardson–Lucy deconvolution with it {cite}`gomezsanchez2024`. What a
-multi-exponential sample leaves of its decay in the estimate is shed by fitting
-a skewed Gaussian to its prompt. An IRF estimated from the decay it then fits
-absorbs whatever the model lacks: a good fit is no evidence.
+The last resort. Once the response is over, the decay is a sum of exponentials
+on a constant background: one to three lifetimes are fitted to that tail, as
+many as its counts support, and the prompt is deconvolved with them
+(Richardson–Lucy). That the tail fixes the kernel is the idea of
+{cite}`gomezsanchez2024`, shown there for one lifetime.
+
+One lifetime is not enough in general. For 1.1 ns (70 %) and 3.9 ns (30 %) in a
+10 ns window a single exponential reads 1.1 ns and takes the slow component for a
+background of a thousand counts; the mismatch goes into the IRF. Nor can the
+background be read off the last channels of such a window: they still hold
+fluorescence. It is fitted together with the lifetimes, and the channels before
+the rise fix it.
+
+A component as short as the response itself, or a response with a slow part,
+cannot be separated by any method that sees the decay only. An IRF estimated
+from the decay it then fits absorbs whatever the model lacks: a good fit is no
+evidence. Numbers are in the [guide](../guides/irf_estimation.md).
 
 ## The time shift, calibrated against a reference dye
 

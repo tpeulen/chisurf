@@ -444,6 +444,7 @@ class IRFEstimatorApp(ImApp):
         )
 
         def draw_data():
+            implot.setup_legend(implot.LOCATION_NORTH_EAST)  # the rise, top left, stays in sight
             if m.decay_data_original is None:  # nothing loaded: sensible empty axes, not 1e-4 .. 1
                 implot.setup_axis_limits(implot.AXIS_Y1, 1.0, 1000.0, implot.COND_ONCE)
             for curve in m.plot_series():
