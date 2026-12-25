@@ -73,6 +73,12 @@ def is_tool_name(name: str) -> bool:
 #: Content-chunk types that carry a model's scratch work rather than its answer.
 _REASONING_CHUNKS = {"thinking", "reasoning", "redacted_thinking", "reference"}
 
+#: How providers that answer 400 instead of 404 say that they do not have the model.
+_NO_SUCH_MODEL = re.compile(
+    r"not a valid model|model\b.*\b(not found|not exist|deprecated|decommissioned|retired)",
+    re.IGNORECASE | re.DOTALL,
+)
+
 #: Inline reasoning wrappers some models emit in plain text.
 _REASONING_TAGS = re.compile(
     r"<\s*(think|thinking|reasoning|scratchpad)\s*>.*?<\s*/\s*\1\s*>",
@@ -236,7 +242,7 @@ class LLMSettings:
             Provider key (``"openai"``, ``"openrouter"``, ``"mistral"``,
             ``"local"``, ``"custom"``).  Defaults to the selected provider.
         **overrides
-            Fields to override, e.g. ``model="openai/gpt-4o-mini"``.
+            Fields to override, e.g. ``model="openai/gpt-6-luna"``.
 
         Returns
         -------
@@ -366,6 +372,8 @@ class LLMClient:
         -------
         dict
         """
+        from chisurf.core.settings.ai_settings import request_for_model
+
         payload: dict[str, Any] = {
             "model": self.settings.model,
             "messages": list(messages),
@@ -378,7 +386,7 @@ class LLMClient:
             payload["tool_choice"] = "auto"
         for key, value in self.settings.extra_body.items():
             payload.setdefault(key, value)
-        return payload
+        return request_for_model(payload)
 
     # ── response parsing ──────────────────────────────────────────────
 
@@ -586,10 +594,11 @@ class LLMClient:
                 f"the API key for {self.settings.base_url} was rejected "
                 f"(HTTP {status}). Check the key in Settings → AI. {body}"
             )
-        if status == 404:
+        if status in (404, 410) or (status == 400 and _NO_SUCH_MODEL.search(body)):
             return (
                 f"model {self.settings.model!r} is not available at "
-                f"{self.settings.base_url} (HTTP 404). {body}"
+                f"{self.settings.base_url} (HTTP {status}); the provider may have switched it "
+                f"off. Choose another model in Settings → AI. {body}"
             )
         if status == 402:
             # Providers reserve `max_tokens` up front, so a large reservation

@@ -80,6 +80,11 @@
 
 ### Fixed
 
+- The AI assistant asks `gpt-6-luna` by default with OpenAI and OpenRouter; OpenAI switches the
+  former defaults `gpt-4o` and `gpt-4o-mini` off on 14 January 2027. A model the provider no longer
+  has is reported with what to do (choose another one in Settings → AI). A saved model setting is
+  not changed.
+
 - Burst cleanup reports the quantile the SVA cut was made with (it said 99 % for a cut at 95 %), and
   cuts on the newest SVA of a run when the SVA was repeated with other settings.
 
