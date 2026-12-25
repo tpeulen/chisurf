@@ -34,6 +34,8 @@ _LINE_LOW, _LINE_HIGH = 101, 102
 class PchApp(ImApp):
     """Photon Counting Histogram: load, compute, fit and save."""
 
+    tour: EmTkGuidedTour
+
     def __init__(self, model: PchModel | None = None) -> None:
         self.model = model or PchModel()
         self.job = SnapshotJob(self.model)
@@ -265,7 +267,7 @@ def receive_bursts(app: Any, payload: dict) -> bool:
         raise ValueError("No selected burst intervals were supplied for the measurement.")
     setup = recorded_setup_for_runs(files)
     detectors = setup.get("detectors") or {}
-    detector = detectors.get("G|G") or next(iter(detectors.values()), {})
+    detector: dict = detectors.get("G|G") or next(iter(detectors.values()), {})
     app.model.pending_selection = {
         "file": container,
         "ranges": selected,

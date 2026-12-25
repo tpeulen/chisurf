@@ -136,6 +136,7 @@ class CleanupApp(RunStepApp):
     GUIDE = "guide.json"
     TITLE = "Burst cleanup"
     PLOTS_TITLE = "Cut quantities inside the S selection"
+    model: CleanupModel
 
     def __init__(self, model: CleanupModel | None = None) -> None:
         super().__init__(model if model is not None else CleanupModel())

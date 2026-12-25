@@ -92,13 +92,13 @@ def rgba(colour: Any) -> tuple[int, int, int, int] | None:
         text = colour.lstrip("#")
         if len(text) in (6, 8):
             values = [int(text[i : i + 2], 16) for i in range(0, len(text), 2)]
-            return (*values[:3], values[3] if len(values) == 4 else 255)
+            return (values[0], values[1], values[2], values[3] if len(values) == 4 else 255)
         return None
     floats = [float(v) for v in colour]
     if floats and all(isinstance(v, float) for v in colour) and max(floats) <= 1.0:
         floats = [v * 255.0 for v in floats]  # 0..1 floats
     values = [int(round(v)) for v in floats]
-    return (*values[:3], values[3] if len(values) == 4 else 255)
+    return (values[0], values[1], values[2], values[3] if len(values) == 4 else 255)
 
 
 @dataclass
@@ -188,8 +188,8 @@ def draw(traces: Iterable[Trace]) -> None:
             )
             implot.plot_scatter(trace.label, x, y)
             continue
-        if trace.fill is not None and trace.kind in ("line", "stairs"):
-            fill = rgba(trace.fill)
+        fill = rgba(trace.fill) if trace.kind in ("line", "stairs") else None
+        if fill is not None:
             alpha = fill[3] / 255.0 if fill[3] < 255 else trace.alpha
             implot.set_next_fill_style((*fill[:3], 255), alpha)
             if trace.kind == "stairs":
@@ -493,7 +493,7 @@ class Panel:
 
         app = ImApp(gui)
         scale = float(width) / max(w, 1) if width else 1.0
-        painter = None
+        painter: Any = None
         try:
             for _ in range(3):  # the first frames settle the layout and the axes' fit
                 painter = PilPainter(max(int(w * scale), 1), max(int(h * scale), 1))
@@ -641,7 +641,7 @@ def colormap_colours(name: str, n: int = 32) -> list[tuple[int, int, int]]:
         table = np.asarray(colormaps.lookup_table(str(name), n), dtype=int)
     except (KeyError, ValueError):
         table = np.asarray(colormaps.lookup_table("gray", n), dtype=int)
-    return [tuple(int(v) for v in row[:3]) for row in table]
+    return [(int(row[0]), int(row[1]), int(row[2])) for row in table]
 
 
 def heatmap(

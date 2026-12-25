@@ -48,6 +48,7 @@ import math
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from typing import TYPE_CHECKING, Iterable, Literal, overload
 
 __all__ = [
     "CALIBRATION_SCHEMA",
@@ -219,6 +220,10 @@ class EmissionState:
     """
 
     lasers: tuple[LaserEmission, ...] = ()
+
+    if TYPE_CHECKING:
+
+        def __init__(self, lasers: Iterable[LaserEmission | tuple[str, bool, bool]] = ()): ...
 
     def __post_init__(self):
         object.__setattr__(
@@ -865,7 +870,9 @@ class PowerCalibration:
         ok, why = emission.confirmed_single(self.key.laser)
         if not ok:
             return self._refusal(raw, "emission-unverified", why)
-        xs, ys = self._anchors()
+        anchors = self._anchors()
+        assert anchors is not None  # complete: validated above
+        xs, ys = anchors
         value, kind = _interpolate(xs, ys, raw)
         fit = self.linear_fit()
         uncertainty = fit.max_residual_uw if fit else None
@@ -964,7 +971,9 @@ class PowerCalibration:
         ok, why = emission.confirmed_single(self.key.laser)
         if not ok:
             return self._refusal(uw, "emission-unverified", why)
-        xs, ys = self._anchors()
+        anchors = self._anchors()
+        assert anchors is not None  # complete: validated above
+        xs, ys = anchors
         value, kind = _interpolate(ys, xs, uw)  # the anchors, µW -> raw
         if kind == "below":
             return Conversion(
@@ -1088,6 +1097,22 @@ class CalibrationSet:
             out = [c for c in out if not c.conditions.differences(conditions)]
         return out
 
+    @overload
+    def calibration_for(
+        self,
+        laser: str,
+        wavelength_nm: float,
+        conditions: LaserConditions,
+        create: Literal[True],
+    ) -> PowerCalibration: ...
+    @overload
+    def calibration_for(
+        self,
+        laser: str,
+        wavelength_nm: float,
+        conditions: LaserConditions | None = None,
+        create: bool = False,
+    ) -> PowerCalibration | None: ...
     def calibration_for(
         self,
         laser: str,

@@ -182,10 +182,11 @@ class WindowsReview:
 
     def accept(self) -> bool:
         """Take the detected windows (the caller's ``on_accept`` applies them)."""
-        if not self.enabled("accept"):
+        check = self.check
+        if not self.enabled("accept") or check is None:
             return False
         if self.on_accept is not None:
-            self.on_accept(dict(self.check.proposal), self.check.detection, self.check)
+            self.on_accept(dict(check.proposal), check.detection, check)
         self.done = "accepted"
         return True
 
@@ -257,13 +258,15 @@ class WindowsReview:
                 }
             )
         for name, ranges in c.gates.items():
-            new = c.proposal_gates.get(name)
+            gates = c.proposal_gates.get(name)
             rows.append(
                 {
                     "window": f"gate {name}",
                     "current": ", ".join(f"{a}:{b}" for a, b in ranges),
-                    "proposed": ", ".join(f"{a}:{b}" for a, b in new) if new else "—",
-                    "ns": ", ".join(f"{a * f:.2f}:{b * f:.2f}" for a, b in new) if new else "—",
+                    "proposed": ", ".join(f"{a}:{b}" for a, b in gates) if gates else "—",
+                    "ns": (
+                        ", ".join(f"{a * f:.2f}:{b * f:.2f}" for a, b in gates) if gates else "—"
+                    ),
                     "excites": tr("detector gate"),
                 }
             )
@@ -389,7 +392,7 @@ class WindowsReviewDialog:
 
     def draw(self, frame) -> None:
         """Draw the window in *frame* (the host's viewport box)."""
-        if not self.open:
+        if not self.open or self.review is None:
             return
         pressed = self.window.begin(frame)
         self.review.draw()

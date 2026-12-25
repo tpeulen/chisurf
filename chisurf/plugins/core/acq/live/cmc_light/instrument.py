@@ -14,20 +14,24 @@ laser convention. See docs/SCPI.md for the command reference.
 Kept lean: the ESP8266 has ~35 kB of heap.
 """
 
+TYPE_CHECKING = False  # typing's, for the type checker; MicroPython has no typing module
+
 try:
     from . import seqcore
 except (ImportError, ValueError):
-    try:
-        import seqcore
-    except ImportError:  # host package
-        from cmc_light import seqcore
+    if not TYPE_CHECKING:  # the same module, beside this file or from the host package
+        try:
+            import seqcore
+        except ImportError:  # host package
+            from cmc_light import seqcore
 
 try:
     from gc import collect as _gc
 except ImportError:
+    if not TYPE_CHECKING:
 
-    def _gc():
-        pass
+        def _gc():
+            pass
 
 
 VERSION = "2.0"

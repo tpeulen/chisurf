@@ -31,6 +31,9 @@ def stored_setups() -> dict[str, dict]:
 
 
 class CurvesModel:
+    #: The app that hosts the form, set by it (the workspace Input section's receive hook).
+    workspace_input_app: Any
+
     def __init__(self) -> None:
         self.setups: dict[str, dict] = stored_setups()
         self.setup_name = next(iter(self.setups), "")

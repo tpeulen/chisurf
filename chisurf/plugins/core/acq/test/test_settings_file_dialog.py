@@ -10,6 +10,7 @@ existing :meth:`RecordModel.adopt_settings`). The dialog itself is the helper in
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 from emtk.i18n import tr
@@ -186,8 +187,9 @@ class Host:
 
     def __init__(self, helper: SettingsFileDialog):
         self.helper = helper
-        self.io, self.storage = emtk.IO(), {}
-        self.painter = None
+        self.io = emtk.IO()
+        self.storage: dict = {}
+        self.painter: Any = None
 
     def frame(self) -> bool:
         self.painter = RecordingPainter()

@@ -18,6 +18,7 @@ stream's rates).
 from __future__ import annotations
 
 import math
+import sys
 import threading
 import time
 from collections import deque
@@ -25,6 +26,8 @@ from collections import deque
 import numpy as np
 from emtk import im
 from emtk.i18n import tr
+
+from chisurf.plugins.core.acq.gui.record_host import RecordHost
 
 #: the running mean's span (s)
 MEAN_S = 1.0
@@ -82,6 +85,8 @@ class AlignmentSound:
         self._on.clear()
 
     def _run(self) -> None:
+        if sys.platform != "win32":  # never started there: ``available`` is False
+            return
         import winsound
 
         while self._on.is_set():
@@ -91,7 +96,7 @@ class AlignmentSound:
             time.sleep(0.03)
 
 
-class AlignmentMixin:
+class AlignmentMixin(RecordHost):
     """The Record model's alignment state (mixed into it)."""
 
     alignment_open = False
@@ -134,7 +139,7 @@ class AlignmentMixin:
                 out.append(
                     (
                         str(r.get("channel", "")),
-                        float(v) * {"MHz": 1e6, "kHz": 1e3, "Hz": 1.0}.get(r.get("unit"), 1.0),
+                        float(v) * {"MHz": 1e6, "kHz": 1e3, "Hz": 1.0}.get(str(r.get("unit")), 1.0),
                     )
                 )
         return out

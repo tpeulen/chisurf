@@ -633,7 +633,7 @@ def detect_alex_period(
     # Their positions are sharp: the peak frequency is known to an FFT bin,
     # 1 / record, so a candidate period P is known to P**2 / record -- a
     # fraction of a unit on any file long enough to alias.
-    centres = {}
+    centres: dict = {}
     for spec in spectra:
         f_alias = 1.0 / spec["coarse"]
         f_sample = 1.0 / spec["width"]

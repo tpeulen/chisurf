@@ -63,7 +63,7 @@ class Bursts:
 
     @property
     def size(self) -> np.ndarray:
-        return sum(self.counts.values())
+        return np.asarray(sum(self.counts.values()))
 
     @property
     def count_rate(self) -> np.ndarray:

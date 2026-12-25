@@ -117,7 +117,7 @@ def window_warnings(prep) -> list[str]:
     )
 
     manifest = read_analysis_manifest(Path(str(prep.folder))) or {}
-    warnings = []
+    warnings: list[str] = []
     for name, tttr in tttrs.items():
         source = reading_settings_for(name, manifest)
         settings = (

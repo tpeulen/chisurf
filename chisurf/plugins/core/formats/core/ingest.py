@@ -80,7 +80,7 @@ def ingest_one(path: str | pathlib.Path) -> Item:
             type_id,
             {"experiment": reader[0], "file_type": reader[1], "settings": reader[2]},
         )
-    meta = {"layout": sniff_layout(path)}
+    meta: dict = {"layout": sniff_layout(path)}
     if reader is None:
         return Item(
             path,

@@ -457,6 +457,7 @@ def publish_calibration(calibration: Calibration):
 
     blob = pickle.dumps(calibration, protocol=pickle.HIGHEST_PROTOCOL)
     block = shared_memory.SharedMemory(create=True, size=max(1, len(blob)))
+    assert block.buf is not None  # open
     block.buf[: len(blob)] = blob
     _SHARED[calibration.key] = calibration
     return (calibration.key, block.name, len(blob)), block
@@ -476,6 +477,7 @@ def calibration_of(handle) -> Calibration:
     # the pool's workers share the batch's resource tracker: the block stays the batch's to unlink
     block = shared_memory.SharedMemory(name=name)
     try:
+        assert block.buf is not None  # open
         calibration = pickle.loads(bytes(block.buf[:size]))
     finally:
         block.close()
@@ -527,23 +529,23 @@ def search_task(handle, path: str, uid: str, container_dir: str) -> str:
     calibration = calibration_of(handle)
     setup, setup_name = calibration.setup, calibration.recipe.setup_name
     selection = calibration.recipe.selection
-    path = Path(path)
+    file = Path(path)
 
     try:  # said plainly here: the search's own worker reports an unreadable file as "Unknown"
-        open_tttr(str(path))
+        open_tttr(str(file))
     except Exception as exc:  # noqa: BLE001 - the sample fails with the reason
-        reason = str(exc).replace(str(path), path.name).split(". ")[0]
-        raise ValueError(f"{path.name} cannot be read as a photon stream: {reason}") from exc
+        reason = str(exc).replace(str(file), file.name).split(". ")[0]
+        raise ValueError(f"{file.name} cannot be read as a photon stream: {reason}") from exc
     model = BurstSelectionModel()
     model.set_setup({**setup, "setup_name": setup_name})
     model.import_settings(selection)
     # the pipeline writes .pto only; zipped folders are Legacy Export's
     model.zip_output = model.remove_folder = False
-    if not model.add_paths([path]):
-        raise ValueError(f"{path.name} is not a photon file Burst Selection reads")
+    if not model.add_paths([file]):
+        raise ValueError(f"{file.name} is not a photon file Burst Selection reads")
     model.sources = {str(Path(p).resolve()): uid for p in model.files} if uid else {}
     dirs = {str(p): str(container_dir) for p in model.files}
-    model.container_dirs = lambda: dict(dirs)
+    setattr(model, "container_dirs", lambda: dict(dirs))
     why = model.prepare_run(force=True)
     if why is not None:
         raise RuntimeError(why)
@@ -1062,12 +1064,12 @@ class SampleQueue:
 
     def add(self, paths: Iterable[str | Path], uids: Iterable[str] = ()) -> int:
         """Queue measurements not listed yet; returns how many were added."""
-        paths = [Path(str(p)) for p in paths]
-        uids = list(uids) + [""] * len(paths)
+        files = [Path(str(p)) for p in paths]
+        uids = list(uids) + [""] * len(files)
         known = {str(Path(p).resolve()) for p in self.paths()}
         added = 0
         with self._lock:
-            for path, uid in zip(paths, uids):
+            for path, uid in zip(files, uids):
                 key = str(path.resolve())
                 if key in known:
                     if key in known and uid:  # handed again with its dataset: keep the uid

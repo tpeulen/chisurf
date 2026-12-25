@@ -198,10 +198,10 @@ def av_filtered_fcs_weights(
     """
     lifetime_spectrum = av_lifetime_spectrum(structure, **kwargs)
     convolve = kwargs.get("convolve", None)
-    if isinstance(convolve, chisurf.core.fluorescence.tcspc.convolve.Convolve):
+    if convolve is not None:
         decay = convolve.convolve(data=lifetime_spectrum, **kwargs)
     else:
-        time_axis, decay = chisurf.core.fluorescence.calculate_fluorescence_decay(
+        time_axis, decay = chisurf.core.fluorescence.general.calculate_fluorescence_decay(
             lifetime_spectrum, time_axis=time_axis
         )
     weights = np.dot(lifetime_filters, decay)

@@ -76,7 +76,9 @@ class LinkedDataReader(ExperimentReader):
             raise ValueError(f"{type(self).__name__} needs an address to link")
         dataset = self.make_dataset(address, link=link)
         dataset.data_reader = self
-        group = chisurf.core.data.ExperimentDataGroup(seq=[dataset])
+        group: chisurf.core.data.ExperimentDataGroup = chisurf.core.data.ExperimentDataGroup(
+            seq=[dataset]
+        )
         group.data_reader = self
         self.filename = address
         return group

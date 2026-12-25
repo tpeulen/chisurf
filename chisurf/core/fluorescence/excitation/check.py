@@ -267,8 +267,8 @@ def check_windows(
                     name,
                 )
             )
-    roles = {p.window: p.role for p in detection.pulses}
-    if "prompt" in win and "delayed" in win and roles.get("prompt") == "donor":
+    role_of = {p.window: p.role for p in detection.pulses}
+    if "prompt" in win and "delayed" in win and role_of.get("prompt") == "donor":
         donor = next(p for p in detection.pulses if p.role == "donor")
         acc = next((p for p in detection.pulses if p.role == "acceptor"), None)
         pa, pb = win["prompt"], win["delayed"]

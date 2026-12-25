@@ -351,9 +351,8 @@ def _span_columns(sources, mask, starts, stops, macro, res, micro, micro_ns) -> 
         first[some] = picked[lo[some]]
         last[some] = picked[hi[some] - 1]
     out = {}
-    d_ms = None
+    d_ms = np.full(starts.size, -1.0)
     if {"duration_ms", "count_rate_khz"} & set(sources):
-        d_ms = np.full(starts.size, -1.0)
         d_ms[some] = (macro[last[some]] - macro[first[some]]) * res * 1e3
     for s in sources:
         if s == "first_photon":
@@ -714,11 +713,11 @@ def _read_burst_analysis_from_container(path: pathlib.Path) -> tuple:
     set_constant(df, RUN_COLUMN, run_path(container, run))
 
     tttr = open_tttr(str(container))
-    names = set()
+    recorded: set[str] = set()
     if "First File" in column_names(df):
-        names = {str(v) for v in np.asarray(df["First File"]).tolist()}
-    names.add(container.name)
-    return df, {name: tttr for name in names}
+        recorded = {str(v) for v in np.asarray(df["First File"]).tolist()}
+    recorded.add(container.name)
+    return df, {name: tttr for name in recorded}
 
 
 def read_burst_analysis(

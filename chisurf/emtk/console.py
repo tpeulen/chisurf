@@ -66,7 +66,7 @@ import sys
 import threading
 import time
 from collections import deque
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any, Callable, Literal
 
 if TYPE_CHECKING:
     from chisurf.emtk.background_build import _FinishedThread
@@ -120,12 +120,13 @@ FRAME_BUDGET = 0.05
 _FRAME_MODULES = ("emtk", "chisurf.emtk", "chisurf.gui")
 
 
-def _async_raise(thread_id: int, exc: type[BaseException] | None) -> int:
+def _async_raise(thread_id: int | None, exc: type[BaseException] | None) -> int:
     """Raise *exc* in the thread *thread_id* at its next bytecode; ``None`` withdraws a pending one.
 
     ``PyThreadState_SetAsyncExc``, the standard way to interrupt a Python thread from another.
     Returns the number of threads it was set on.
     """
+    assert thread_id is not None  # the worker that opened the interruptible window
     target = ctypes.py_object(exc) if exc is not None else None
     return int(ctypes.pythonapi.PyThreadState_SetAsyncExc(ctypes.c_ulong(thread_id), target))
 
@@ -202,7 +203,7 @@ class _InterruptWindow:
         self.active = True
         return self
 
-    def __exit__(self, *exc_info: Any) -> bool:
+    def __exit__(self, *exc_info: Any) -> Literal[False]:
         if self.active:
             console = self.console
             with console._lock:

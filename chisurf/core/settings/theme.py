@@ -123,13 +123,13 @@ def available_styles() -> list[str]:
     now = time.monotonic()
     if cached is not None and now - cached[2] < STYLES_RECHECK_S:
         return list(cached[1])
-    stamps = []
+    found: list[tuple[str, int | None]] = []
     for folder in _style_dirs():
         try:
-            stamps.append((str(folder), folder.stat().st_mtime_ns))
+            found.append((str(folder), folder.stat().st_mtime_ns))
         except OSError:
-            stamps.append((str(folder), None))
-    stamps = tuple(stamps)
+            found.append((str(folder), None))
+    stamps = tuple(found)
     if cached is not None and cached[0] == stamps:
         _STYLES_CACHE = (stamps, cached[1], now)
         return list(cached[1])

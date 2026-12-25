@@ -358,3 +358,11 @@ def test_burst_ids_naming_the_raw_file_are_matched_to_the_stream_by_file_name(tm
     app = pda_app.create_app()
     pda_app.receive_photons(app, {"files": [stream]})
     assert app.choice == 1 and app.burst_slices == {stream: [(10, 50), (90, 140)]}
+
+
+def test_a_file_the_form_does_not_take_is_declined_after_data_was_handed_over():
+    """The addresses handed over are not the reader form's declared file inputs."""
+    app = pda_app.create_app()
+    app.drop_handlers.clear()  # nothing takes the drop before the declared inputs
+    app.handed_over = ["m.pto/stream"]
+    assert app.on_files_dropped(["notes.txt"]) is False

@@ -99,8 +99,8 @@ class SmFretApp(ImApp):
         self._plots_version = -1
         self._pending = None
         self._pending_frames = 0
-        self._mode = None
-        self._outcome = (None, None)
+        self._mode: str | None = None
+        self._outcome: tuple[str | None, int | None] = (None, None)
         self.ndx = NdxView(self.request_frame)
         self._ndx_drawn = False
         root = Split("h", 0.27, Region("left"), Region("main"), min_size=220.0)

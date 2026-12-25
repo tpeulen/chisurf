@@ -15,6 +15,7 @@ import logging
 import os
 import pathlib
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 import tttrlib
@@ -123,7 +124,7 @@ class CountRateViewModel:
         per_file: dict[str, dict[str, float]] = {}
         per_file_photons: dict[str, dict[str, int]] = {}
         meas_times: dict[str, float] = {}
-        window_checks: dict[str, object] = {}
+        window_checks: dict[str, Any] = {}
         warnings: list[str] = []
 
         for index, path in enumerate(self.files):

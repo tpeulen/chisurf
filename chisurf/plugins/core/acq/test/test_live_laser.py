@@ -30,6 +30,7 @@ def test_outputs_are_off_after_open_and_apply_keeps_them_off() -> None:
     assert st.emission_blocked
     st = sim.apply(_pie_program())
     assert st.emission_blocked, "applying a program must not switch the light on"
+    assert st.oscillator is not None
     assert st.oscillator.divider == 4 and st.oscillator.burst_lengths[:2] == [1, 1]
     assert [h.intensity_pct for h in st.heads] == [40.0, 25.0]
     sim.set_emission(True)
@@ -50,11 +51,13 @@ def test_an_error_switches_the_light_off() -> None:
         sim.set_head(200, intensity_pct=140.0)
 
 
-def test_laser_off_never_raises() -> None:
+def test_laser_off_never_raises(monkeypatch) -> None:
     sim = L.SimLaser()
     sim.laser_off()  # not open: still fine
     sim.open()
-    sim._set_emission = lambda on: (_ for _ in ()).throw(RuntimeError("usb gone"))  # noqa: SLF001
+    monkeypatch.setattr(
+        sim, "_set_emission", lambda on: (_ for _ in ()).throw(RuntimeError("usb gone"))
+    )
     sim.laser_off()
     assert sim._state.emission_blocked  # noqa: SLF001
 

@@ -580,8 +580,9 @@ class DistributionPlot(plotbase.Plot):
                 if kind == "stairs":
                     x, y = _stairs(x, y)
                 trace.set_data(x, y)
-                if fill_first and i == 0:
-                    trace.fill = (*native.rgba(colour)[:3], 128)
+                shade = native.rgba(colour)
+                if fill_first and i == 0 and shade is not None:
+                    trace.fill = (*shade[:3], 128)
                 traces.append(trace)
         else:
             cur = _sanitize_curve(*r)
@@ -592,8 +593,8 @@ class DistributionPlot(plotbase.Plot):
                 curve.colour = pen if pen is not None else appearance.curve_color("data")
                 curve.width = width
                 curve.marker = native.marker(p.pop("symbol", "o"))
-                fill = p.pop("fillBrush", None)
-                curve.fill = None if fill is None else (*native.rgba(fill)[:3], 128)
+                shade = native.rgba(p.pop("fillBrush", None))
+                curve.fill = None if shade is None else (*shade[:3], 128)
                 step = p.pop("stepMode", False)
                 if bar_mode == "sticks":
                     curve.kind = "stems"

@@ -254,11 +254,9 @@ def write_run_background(
         ):
             columns[column] = np.array(
                 [
-                    float(
-                        (details.get(d) or {}).get(key)
-                        if (details.get(d) or {}).get(key) is not None
-                        else np.nan
-                    )
+                    float(value)
+                    if (value := (details.get(d) or {}).get(key)) is not None
+                    else np.nan
                     for d in names
                 ],
                 dtype=float,
@@ -266,8 +264,8 @@ def write_run_background(
         for index, column in enumerate(("Gate start (bin)", "Gate stop (bin)")):
             columns[column] = np.array(
                 [
-                    float((details.get(d) or {}).get("gate_bins")[index])
-                    if (details.get(d) or {}).get("gate_bins") is not None
+                    float(bins[index])
+                    if (bins := (details.get(d) or {}).get("gate_bins")) is not None
                     else np.nan
                     for d in names
                 ],

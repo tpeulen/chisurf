@@ -216,7 +216,7 @@ def write_mle_container(
         for d, v in (background or {}).items()
         if v.get("rate_khz") is not None and np.isfinite(float(v["rate_khz"]))
     }
-    if rates and run:
+    if background and rates and run:
         from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
         from chisurf.plugins.core.formats.fluorescence.run_background import write_run_background
 
@@ -277,18 +277,18 @@ def write_mle_container(
 
     for detector, entry in (experiment or {}).get("detectors", {}).items():
         irf = np.asarray(entry.get("irf") or [], dtype=float)
-        background = np.asarray(entry.get("background") or [], dtype=float)
-        if irf.size == 0 and background.size == 0:
+        level = np.asarray(entry.get("background") or [], dtype=float)
+        if irf.size == 0 and level.size == 0:
             continue
-        n = max(irf.size, background.size)
+        n = max(irf.size, level.size)
         curve = {"Channel": np.arange(n, dtype=np.int64)}
         # Only the arrays that are actually there. Padding the shorter one would
         # invent counts, and the whole point of writing these as a curve is that
         # what was measured is recoverable.
         if irf.size == n:
             curve["IRF"] = irf
-        if background.size == n:
-            curve["Background"] = background
+        if level.size == n:
+            curve["Background"] = level
         written = write_burst_artifact(
             source,
             store_from_arrays(curve),

@@ -9,6 +9,7 @@ and measures, the way a dropped file is handled.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from chisurf.plugins.microscopy import demo_stack
 
@@ -16,7 +17,7 @@ STEM = "frc_demo"
 #: The spatial frequency the object is band-limited to (cycles/px).
 CUTOFF = 0.15
 #: The generator's parameters: the cached stack is this, seeded.
-DEMO = {"cutoff": CUTOFF, "seed": 3, "object_seed": 1}
+DEMO: dict[str, Any] = {"cutoff": CUTOFF, "seed": 3, "object_seed": 1}
 
 
 def demo_folder() -> Path:

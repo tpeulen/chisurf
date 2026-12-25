@@ -204,6 +204,8 @@ class LutComputeViewModel:
         """Reference-decay tables of *channels*, fitted together (one dye, one lifetime)."""
         if not (self.code_width_ns > 0 and self.period_ns > 0):
             raise ValueError("Enter the code width and the laser period (ns).")
+        assert self._micro_all is not None and self._route_all is not None  # a file is loaded
+        assert self.n_bins is not None
         counts = {
             int(ch): _lut.histogram_micro(
                 self._micro_all[self._route_all == int(ch)], self.n_bins

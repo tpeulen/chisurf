@@ -130,7 +130,8 @@ def project_files(taken: set[str]) -> tuple[list, dict[str, list[str]]]:
     """
     from .pto import ProjectFile
 
-    files, mapping = [], {}
+    files: list[ProjectFile] = []
+    mapping: dict[str, list[str]] = {}
     for uid, paths in containers().items():
         for path in paths:
             name = path.name
@@ -257,10 +258,10 @@ def derived_datasets(only: Any = None, known: Any = None) -> list:
     (the addresses the workspace lists already) are not made again -- making a row links (hashes)
     its container."""
     from chisurf.core.data import LinkedDataset
-    from chisurf.core.experiments.linked import reader_for_kind
+    from chisurf.core.experiments.linked import BurstRunReader, reader_for_kind
 
     reader = reader_for_kind("bursts")
-    if reader is None:
+    if not isinstance(reader, BurstRunReader):
         return []
     wanted = None if only is None else {_resolved(p) for p in only}
     known = set(known or ())

@@ -101,8 +101,7 @@ def _find_detector_series(table, role: str) -> np.ndarray | None:
     names = _names(table)
     cols = _find_detector_columns(names, role)
     if cols:
-        arrays = [_numeric(table, c) for c in cols]
-        arrays = [a for a in arrays if a is not None]
+        arrays = [a for a in (_numeric(table, c) for c in cols) if a is not None]
         if arrays:
             total = np.zeros_like(arrays[0], dtype=float)
             for a in arrays:
@@ -110,8 +109,7 @@ def _find_detector_series(table, role: str) -> np.ndarray | None:
             return total
     rates = _find_rate_columns(names, role)
     if rates:
-        arrays = [_numeric(table, c) for c in rates]
-        arrays = [a for a in arrays if a is not None]
+        arrays = [a for a in (_numeric(table, c) for c in rates) if a is not None]
         if arrays:
             total = np.zeros_like(arrays[0], dtype=float)
             for a in arrays:

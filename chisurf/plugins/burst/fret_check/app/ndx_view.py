@@ -13,16 +13,18 @@ ndX lives in ChiSurf (``chisurf/modules/ndxplorer``). Without it installed
 
 from __future__ import annotations
 
+from typing import Any
+
 __all__ = ["NdxView"]
 
 
 class NdxView:
     def __init__(self, request_frame=None) -> None:
-        self.app = None
+        self.app: Any = None  # ndxplorer.app.frame.NdxApp, made when first shown
         self.error = ""
         self._version = None
         self._request_frame = request_frame
-        self.box = (0.0, 0.0, 0.0, 0.0)
+        self.box: tuple[float, ...] = (0.0, 0.0, 0.0, 0.0)
         self.focus = False
 
     @staticmethod

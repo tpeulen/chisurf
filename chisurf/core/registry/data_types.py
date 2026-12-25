@@ -218,7 +218,7 @@ def experiments_config() -> dict:
     declared = json.loads(_FILE.read_text(encoding="utf-8")).get("experiments") or {}
     out: dict = {"experiment_types": {}}
     for key, entry in declared.items():
-        section = {
+        section: dict[str, Any] = {
             "readers": [
                 {"reader_class": r["class"], "reader_params": dict(r.get("params") or {})}
                 for r in entry.get("readers") or ()

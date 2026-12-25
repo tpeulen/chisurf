@@ -36,14 +36,14 @@ def _token_sections() -> list:
     panel = find(spec)
     if panel is None:
         raise LookupError("the deposit spec has no 'Zenodo token' panel")
-    sandbox = {
+    toggle = {
         "type": "toggle",
         "attr": "sandbox",
         "label": "Sandbox (sandbox.zenodo.org)",
         "description": "Show and set the token of the Zenodo sandbox instead of zenodo.org; "
         "each has its own token.",
     }
-    sandbox = {"type": "row", "n_col": 1, "sections": [sandbox]}
+    sandbox = {"type": "row", "n_col": 1, "sections": [toggle]}
     return [
         sandbox,
         *panel["sections"],

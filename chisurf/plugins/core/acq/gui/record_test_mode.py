@@ -12,8 +12,10 @@ from __future__ import annotations
 
 from emtk.i18n import tr
 
+from chisurf.plugins.core.acq.gui.record_host import RecordHost
 
-class TestModeMixin:
+
+class TestModeMixin(RecordHost):
     """Mixed into :class:`~chisurf.plugins.core.acq.gui.record_app.RecordModel`."""
 
     #: the test mode's integration time (s): the decays shown are the last this many seconds

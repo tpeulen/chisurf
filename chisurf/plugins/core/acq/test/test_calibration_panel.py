@@ -644,3 +644,11 @@ def test_adopt_refuses_an_incomplete_calibration(model):
     assert model.adopt_and_save() != []  # the blockers come back instead of a file
     assert not Path(model.cal_path).exists()
     assert model.error
+
+
+def test_adopting_before_anything_was_measured_names_what_is_missing(model) -> None:
+    """A laser is set but no draft was started: refused with the reasons, nothing raised."""
+    verified_640(model)
+    model.laser_nm = 640  # the field alone, without the choice's callback
+    assert model._draft is None and model.adopt_and_save()
+    assert "not complete" in model.error

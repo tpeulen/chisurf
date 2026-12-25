@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import dataclasses
 from collections.abc import Iterable, Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
@@ -79,6 +79,10 @@ class AlternationFold:
     period: int
     slot_starts: tuple[int, ...]
     windows: tuple[tuple[int, int], ...] = ()
+
+    if TYPE_CHECKING:  # no fields: set by __post_init__ from the ones above
+        _lo: np.ndarray | None = dataclasses.field(init=False)
+        _common: int = dataclasses.field(init=False)
 
     def __post_init__(self):
         p = int(self.period)
@@ -205,12 +209,12 @@ class AlternationFold:
             hi = min(a - i * length for i, (a, b) in enumerate(merged))
             if lo <= hi:
                 eq = cls.equal(period, n, _floordiv(lo + hi, 2))
-                return cls(period, eq.slot_starts, tuple(map(tuple, merged)))
+                return cls(period, eq.slot_starts, tuple((a, b) for a, b in merged))
         starts = []
         for i, (a, _b) in enumerate(merged):
             prev_end = merged[i - 1][1] - (period if i == 0 else 0)
             starts.append(_floordiv(prev_end + 1 + a, 2) % period)
-        return cls(period, tuple(starts), tuple(map(tuple, merged)))
+        return cls(period, tuple(starts), tuple((a, b) for a, b in merged))
 
     # -- folding ------------------------------------------------------------------------------
     def native_fold(self):

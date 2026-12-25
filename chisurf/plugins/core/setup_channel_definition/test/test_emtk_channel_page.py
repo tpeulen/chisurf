@@ -834,7 +834,7 @@ def test_the_page_fits_the_width_and_the_setup_row_wraps_instead_of_clipping(mak
 
 # ============================================================================== 8. typed texts and what they parse to
 #: (detector, column key, typed text, field, value it parses to), applied in order to :data:`DATA`.
-CELL_EDITS = (
+CELL_EDITS: tuple[tuple, ...] = (
     ("G|G", "chs", "9;1;2", "chs", [9, 1, 2]),
     ("G|G", "ranges", "20:10", "micro_time_ranges", [[10, 20]]),  # a reversed range is ordered
     ("R|G", "ranges", "5:5", "micro_time_ranges", [[5, 5]]),

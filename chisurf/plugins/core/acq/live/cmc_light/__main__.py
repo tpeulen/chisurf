@@ -1,11 +1,13 @@
 """python -m cmc_light [--sim | --port PORT | --tcp HOST]  (no option: USB instrument, else simulator)"""
 
 import argparse
+from typing import TYPE_CHECKING
 
 try:
     from .gui import AUTO, SIMULATOR, run
 except (ImportError, ValueError):
-    from cmc_light.gui import AUTO, SIMULATOR, run
+    if not TYPE_CHECKING:  # the same names, from the installed package
+        from cmc_light.gui import AUTO, SIMULATOR, run
 
 
 def main():

@@ -301,9 +301,11 @@ class Topology:
 
     def _with_code_field(self) -> np.ndarray:
         """The atoms with an (empty) insertion-code field appended."""
-        descr = [(n, self._atoms.dtype.fields[n][0]) for n in self._atoms.dtype.names]
+        names, fields = self._atoms.dtype.names, self._atoms.dtype.fields
+        assert names is not None and fields is not None  # a structured array
+        descr = [(n, fields[n][0]) for n in names]
         out = np.zeros(len(self._atoms), dtype=np.dtype(descr + [(FIELD, "U1")]))
-        for n in self._atoms.dtype.names:
+        for n in names:
             out[n] = self._atoms[n]
         return out
 

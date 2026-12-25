@@ -19,7 +19,7 @@ def colour_of(det: str) -> str:
 def letter_of(det: str) -> str:
     """The ``b?4`` table letter of *det*: by its role (``G|G`` g, ``R|G`` r, ``R|R`` y), else its first
     character -- ``R|G`` and ``R|R`` share their first letter."""
-    return _ROLE_LETTER.get(role(det)) or colour_of(det)[0]
+    return _ROLE_LETTER.get(role(det) or "") or colour_of(det)[0]
 
 
 def _hist2_split_core_classlut(

@@ -20,11 +20,13 @@ find_instruments()                         # [(serial port, *IDN? reply), ...]
 import re
 import threading
 import time
+from typing import TYPE_CHECKING
 
 try:
     from . import seqcore
 except (ImportError, ValueError):
-    from cmc_light import seqcore
+    if not TYPE_CHECKING:  # the same module, from the installed package
+        from cmc_light import seqcore
 
 
 class ScpiError(RuntimeError):

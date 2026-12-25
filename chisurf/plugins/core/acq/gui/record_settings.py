@@ -26,6 +26,7 @@ from typing import Any
 import numpy as np
 from emtk.i18n import tr
 
+from chisurf.plugins.core.acq.gui.record_host import RecordHost
 from chisurf.plugins.core.acq.live import laser as laser_mod
 from chisurf.plugins.core.acq.live import settings_file
 from chisurf.plugins.core.acq.live.project import workspace_datasets
@@ -115,7 +116,7 @@ def draw_trigger_table(model, state, width: float, key: str = "trigger_rows") ->
     draw_table(binding, key, width=width)
 
 
-class LaserSettingsMixin:
+class LaserSettingsMixin(RecordHost):
     """Laser control and acquisition settings files for the Record model."""
 
     def _init_laser_settings(self) -> None:
@@ -496,6 +497,7 @@ class LaserSettingsMixin:
     def apply_laser_program(self) -> bool:
         if not self.laser_connected:
             return False
+        assert self.laser is not None  # laser_connected
         try:
             self.laser.apply(self.laser_program)
         except Exception as exc:  # noqa: BLE001 - the backend switched the outputs off
@@ -523,6 +525,7 @@ class LaserSettingsMixin:
     def laser_emission_on(self) -> bool:
         if not (self.laser_connected and self.laser_applied):
             return False
+        assert self.laser is not None  # laser_connected
         try:
             self._enable_program_heads()
             self.laser.set_emission(True)
@@ -535,6 +538,8 @@ class LaserSettingsMixin:
     def _enable_program_heads(self) -> None:
         """The heads the program has on, on at the laser too: an output left disabled (a laser
         off before PhAcq restarted, which forgot it) would leave emission on without light."""
+        if self.laser is None:
+            return
         try:
             st = self.laser.state()
             osc = st.oscillator
@@ -558,6 +563,7 @@ class LaserSettingsMixin:
     def _laser_status(self) -> None:
         if not self.laser_connected:
             return
+        assert self.laser is not None  # laser_connected
         st = self.laser.state()
         heads = ", ".join(
             f"{h.name} {h.wavelength_nm:.0f} nm" if h.wavelength_nm else h.name for h in st.heads
@@ -612,6 +618,7 @@ class LaserSettingsMixin:
     def _edited(self) -> None:
         self.laser_applied = False  # the laser holds an older program: Apply again
         if self.laser_connected:
+            assert self.laser is not None  # laser_connected
             self.laser.laser_off()
             self._laser_status()
 
@@ -654,6 +661,7 @@ class LaserSettingsMixin:
         the laser offers no choice)."""
         modes = []
         if self.laser_connected:
+            assert self.laser is not None  # laser_connected
             try:
                 modes = [(hz, t) for hz, t in self.laser.oscillator_modes() if hz > 0]
             except Exception:  # noqa: BLE001 - a backend without the list
@@ -716,6 +724,7 @@ class LaserSettingsMixin:
             res = float(self.device.information().base_resolution_ps) * 1e-12
             period = 0.0
             if self.laser_connected:
+                assert self.laser is not None  # laser_connected
                 osc = self.laser.state().oscillator
                 period = osc.sequence_period_s if osc is not None else 0.0
             return (max(1, int(round(period / res))) if period else 2**15), res
@@ -728,6 +737,7 @@ class LaserSettingsMixin:
         """The applied program's excitation slots as the setup's micro-time windows."""
         if not self.laser_connected:
             return False
+        assert self.laser is not None  # laser_connected
         n_micro, res = self._clock()
         patch = laser_mod.propose_pie_windows(
             self.laser.state(), res, n_micro=n_micro, sync_offset_s=self.sync_offset_ps * 1e-12

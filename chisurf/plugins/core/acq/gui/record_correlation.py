@@ -18,6 +18,8 @@ from pathlib import Path
 import numpy as np
 from emtk.i18n import tr
 
+from chisurf.plugins.core.acq.gui.record_host import RecordHost
+
 FORMAT = "chisurf-correlations/1"
 
 #: the curves' colours, in the plot and as the legend table's swatches (c0, c1 ...)
@@ -47,7 +49,8 @@ def swatch_key(index: int) -> str:
 
 def hex_rgba(colour: str) -> tuple[float, float, float, float]:
     c = colour.lstrip("#")
-    return tuple(int(c[i : i + 2], 16) / 255.0 for i in (0, 2, 4)) + (1.0,)
+    r, g, b = (int(c[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
+    return r, g, b, 1.0
 
 
 def curve_metrics(corr: dict) -> dict:
@@ -69,7 +72,7 @@ def curve_metrics(corr: dict) -> dict:
     }
 
 
-class CorrelationSettingsMixin:
+class CorrelationSettingsMixin(RecordHost):
     """The Record model's correlator settings (mixed into it)."""
 
     corr_combinations = "setup"
@@ -105,12 +108,9 @@ class CorrelationSettingsMixin:
         ]
 
     def _setup_for_correlations(self) -> dict | None:
+        session = getattr(self, "session", None)
         try:
-            return (
-                self.session.experiment.setup
-                if getattr(self, "session", None) is not None
-                else self.setup_editor_setup()
-            )
+            return session.experiment.setup if session is not None else self.setup_editor_setup()
         except Exception:  # noqa: BLE001 - no setup: the all-photons curve only
             return None
 

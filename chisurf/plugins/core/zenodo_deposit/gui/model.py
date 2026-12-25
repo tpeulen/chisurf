@@ -23,6 +23,7 @@ import threading
 import time
 from concurrent.futures import Future
 from pathlib import Path
+from typing import Any
 
 from mmfdb.deposit import (
     DepositRecord,
@@ -222,7 +223,7 @@ class ZenodoDepositModel:
         self.busy_step = ""
         self._busy_since = 0.0
         #: The build's process while it runs: the one job that can be cancelled.
-        self._proc = None
+        self._proc: subprocess.Popen[str] | None = None
         self._client_factory = client_factory or (lambda base: ZenodoClient(base=base))
         #: ``opener(path)`` -- ndX's ``open_in_ndx`` unless a test supplies one.
         self._ndx_opener = ndx_opener
@@ -711,7 +712,8 @@ class ZenodoDepositModel:
         self.record.save()
         self.refresh_records()
 
-    def _text_field(key):  # noqa: N805 - a property factory used in the class body
+    @staticmethod
+    def _text_field(key: str) -> Any:  # a property factory used in the class body
         return property(
             lambda self: str(self._meta().get(key, "")),
             lambda self, v: self._set_meta(key, str(v).strip()),
@@ -1142,7 +1144,7 @@ class ZenodoDepositModel:
             ]
             self._files_of[parent_key] = rows
             return rows
-        rows: list[dict] = []
+        rows = []
         if p.is_dir():
             from mmfdb.deposit.record import content_files
 
@@ -1599,7 +1601,7 @@ class ZenodoDepositModel:
     def approve_all(self, row: dict | None = None) -> None:
         """Approve every open item at its current content, each with the note "approve all"."""
         todo = self._approvable()
-        if not todo or self.job.running:
+        if self.record is None or not todo or self.job.running:
             return
         note = self.note.strip()
         for it in todo:
@@ -2291,6 +2293,7 @@ class ZenodoDepositModel:
             bufsize=1,
         )
         self._proc = proc
+        assert proc.stdout is not None  # piped
         lines = []
         try:
             for line in proc.stdout:

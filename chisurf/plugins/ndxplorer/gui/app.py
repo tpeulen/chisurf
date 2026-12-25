@@ -379,7 +379,7 @@ def open_burst_selection(app, target: str, selections, slices, artifact=None):
             )
             register(entry, run, label=_selection_label(selections))
 
-    ranges = {}
+    ranges: dict[str, list] = {}
     for path, pairs in slices.items():
         ranges.setdefault(str(Path(container_of(str(path))).resolve()), []).extend(
             [list(pair) for pair in pairs]

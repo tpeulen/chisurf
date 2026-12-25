@@ -268,7 +268,7 @@ def write_image_points(image_ptu, image_uid: str, points: list[dict]) -> str:
     if not image_ptu or not image_uid or not points:
         return ""
     rows = [_point_row(p) for p in points]
-    table = {k: [r[k][0] for r in rows] for k in rows[0]}
+    table: dict[str, Any] = {k: [r[k][0] for r in rows] for k in rows[0]}
     datasets, index = lookup(
         [
             {"point_uid": p.get("dataset_uid"), "point_name": Path(str(p.get("ptu", ""))).name}

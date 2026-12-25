@@ -42,7 +42,7 @@ def colour_of(detector: str) -> str:
     acceptor excitation), else by a colour word in its name."""
     from chisurf.core.fluorescence.detector_names import role
 
-    key = _ROLE_COLOUR.get(role(str(detector)), str(detector).lower())
+    key = _ROLE_COLOUR.get(role(str(detector)) or "", str(detector).lower())
     return COLOUR_RGB.get(key, "#999999")
 
 

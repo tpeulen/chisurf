@@ -78,9 +78,11 @@ class ProjectDataModel(LinkRepairModel):
         """Compare every linked file's checksum (reads the files; in the background)."""
         self.job = "check"
 
-    def make_self_contained(self) -> None:
-        """Embed every link (each checked by its checksum first; in the background)."""
+    def make_self_contained(self) -> list[str]:
+        """Embed every link (each checked by its checksum first; in the background: what could
+        not be embedded is said when the job ends, none is known here)."""
         self.job = "self_contained"
+        return []
 
     def save_project(self) -> None:
         """Write a project file opened here back to disk."""

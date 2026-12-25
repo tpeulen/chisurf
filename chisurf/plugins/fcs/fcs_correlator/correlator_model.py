@@ -144,8 +144,8 @@ class CorrelatorSettingsModel:
         count = max(n, 6)
 
         def colour(index: int) -> tuple[int, int, int, int]:
-            rgb = colorsys.hsv_to_rgb((index % count) / count, 1.0, 1.0)
-            return (*(int(round(255 * c)) for c in rgb), 255)
+            r, g, b = colorsys.hsv_to_rgb((index % count) / count, 1.0, 1.0)
+            return int(round(255 * r)), int(round(255 * g)), int(round(255 * b)), 255
 
         return [
             {

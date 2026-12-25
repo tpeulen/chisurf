@@ -187,7 +187,7 @@ def _run_burst_search(
 
         lee = settings.lee_filter
         detection = burst_detection or BurstDetectionSettings()
-        kw = dict(
+        kw: dict[str, Any] = dict(
             m=int(lee.m),
             s0=float(lee.s0),
             threshold=float(lee.threshold),
@@ -731,7 +731,7 @@ def analyze_file(
 
     fused = (
         fused_pipeline.search_and_summarize(
-            tttr, analysis_settings, applied, _measurement_name(path), output_resolution
+            tttr, analysis_settings, applied, str(_measurement_name(path)), output_resolution
         )
         if fused_pipeline.enabled()
         else None

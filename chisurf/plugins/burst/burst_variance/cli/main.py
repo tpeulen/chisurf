@@ -70,7 +70,7 @@ def run_command(run, names, settings, no_background, setup_file, no_store, as_js
     from chisurf.core.fluorescence.burst import variance
 
     setup = json.loads(pathlib.Path(setup_file).read_text()) if setup_file else None
-    wanted = {n: {} for n in (names or variance.ANALYSES)}
+    wanted: dict[str, dict] = {n: {} for n in (names or variance.ANALYSES)}
     for item in settings:
         key, _, value = item.partition("=")
         name, _, field = key.partition(".")

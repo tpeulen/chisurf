@@ -314,7 +314,7 @@ class MleNativeApp(TourTarget, ImApp):
         import threading
 
         self.drop_ahead()
-        self._ahead_key = str(key)
+        self._ahead_key: str | None = str(key)
         self._ahead_inputs = self._ahead_input_signature(settings, prepare_from, references)
         self._ahead_dropped = threading.Event()  # its own: a dropped one runs out beside the next
         self._ahead_hurry = threading.Event()  # Next: its fit takes every thread
@@ -920,7 +920,7 @@ class MleNativeApp(TourTarget, ImApp):
         pending = self.__dict__.get("_tuned_pending")
         if not pending or self.job.busy:
             return
-        self._tuned_pending = {}
+        self._tuned_pending: dict = {}
         for det, (irf, text, inputs) in pending.items():
             self.model.take_tuned_irf(det, irf, text, inputs)
 

@@ -141,6 +141,12 @@ def _trigger(problems: list[str], where: str, t: Any) -> None:
         problems.append(f"{where}.enabled: expected true or false")
 
 
+def _section(doc: dict, key: str) -> dict:
+    """The object under *key*; ``{}`` when it is missing or no object."""
+    value = doc.get(key)
+    return value if isinstance(value, dict) else {}
+
+
 def validate(doc: Any) -> list[str]:
     """Every problem in *doc*, each with its path; an empty list means valid."""
     p: list[str] = []
@@ -156,11 +162,11 @@ def validate(doc: Any) -> list[str]:
     for key in ("device", "laser", "experiment", "run", "simulator", "scan", "shutters", "scanner"):
         if key in doc and not isinstance(doc[key], dict):
             p.append(f"{key}: expected an object")
-    shut = doc.get("shutters") if isinstance(doc.get("shutters"), dict) else {}
+    shut = _section(doc, "shutters")
     if shut:
         # buses by name (type can / i2c, a backend), an endpoint per shutter and for the diode;
         # the endpoint types themselves are phacq.shutterbox's
-        buses = shut.get("buses") if isinstance(shut.get("buses"), dict) else {}
+        buses = _section(shut, "buses")
         if not buses:
             p.append("shutters.buses: expected an object {name: {type, backend, ...}}")
         for name, bus in buses.items():
@@ -190,7 +196,7 @@ def validate(doc: Any) -> list[str]:
             for name in shut.get(key) or []:
                 if str(name) not in names:
                     p.append(f"shutters.{key}: {name!r} is not one of the shutters")
-    scanner = doc.get("scanner") if isinstance(doc.get("scanner"), dict) else {}
+    scanner = _section(doc, "scanner")
     if scanner:
         # the sample scanner: libphacq's driver ("pi": the PI E-725) and the address it opens
         # ("" the first unit on USB, a USB serial, "tcp:host[:port]", "sim:" the simulator)
@@ -219,7 +225,7 @@ def validate(doc: Any) -> list[str]:
             )
             if value is not None:
                 _num(p, f"scanner.settings.{key}", value, lo, hi)
-    dev = doc.get("device") if isinstance(doc.get("device"), dict) else {}
+    dev = _section(doc, "device")
     if "mode" in dev:
         _choice(p, "device.mode", dev["mode"], tuple(MODES))
     if "refsource" in dev:
@@ -246,7 +252,7 @@ def validate(doc: Any) -> list[str]:
         _num(p, "device.binning", dev["binning"], 0, 24, integer=True)
     if "offset_ns" in dev:
         _num(p, "device.offset_ns", dev["offset_ns"], 0, 1e9, integer=True)
-    las = doc.get("laser") if isinstance(doc.get("laser"), dict) else {}
+    las = _section(doc, "laser")
     for i, h in enumerate(las.get("heads") or []):
         where = f"laser.heads[{i}]"
         if not isinstance(h, dict):
@@ -274,12 +280,12 @@ def validate(doc: Any) -> list[str]:
                 osc.get("burst_lengths") or [] if isinstance(osc.get("burst_lengths"), list) else []
             ):
                 _num(p, f"laser.oscillator.burst_lengths[{j}]", n, 0, 2**24, integer=True)
-    exp = doc.get("experiment") if isinstance(doc.get("experiment"), dict) else {}
+    exp = _section(doc, "experiment")
     if "preset" in exp and exp["preset"] not in (None, "", "auto"):
         _choice(p, "experiment.preset", exp["preset"], PRESETS + ("auto",))
     if "setup" in exp and not isinstance(exp["setup"], dict):
         p.append("experiment.setup: expected an object (a channel definition)")
-    burst = exp.get("burst") if isinstance(exp.get("burst"), dict) else {}
+    burst = _section(exp, "burst")
     if "min_photons" in burst:
         _num(p, "experiment.burst.min_photons", burst["min_photons"], 1, 1e9, integer=True)
     if "window_photons" in burst:
@@ -292,7 +298,7 @@ def validate(doc: Any) -> list[str]:
         _num(p, "experiment.burst.min_significance", burst["min_significance"], 0, 50)
     if "window_time_ms" in burst:
         _num(p, "experiment.burst.window_time_ms", burst["window_time_ms"], 1e-6, 1e6)
-    trace = exp.get("trace") if isinstance(exp.get("trace"), dict) else {}
+    trace = _section(exp, "trace")
     if "window_s" in trace:
         _num(p, "experiment.trace.window_s", trace["window_s"], 1e-3, 3600)
     if "bin_ms" in trace:
@@ -306,7 +312,7 @@ def validate(doc: Any) -> list[str]:
             p.append(f"scan: {exc}")
         else:
             p += [f"scan.{problem}" for problem in scan.validate()]
-    run = doc.get("run") if isinstance(doc.get("run"), dict) else {}
+    run = _section(doc, "run")
     if "duration_s" in run and run["duration_s"] is not None:
         _num(p, "run.duration_s", run["duration_s"], 0, 360_000)
     if "project_data" in run:

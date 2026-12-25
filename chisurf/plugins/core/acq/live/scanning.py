@@ -21,10 +21,13 @@ import logging
 import threading
 import time
 from dataclasses import replace
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .scanner import ScannerBackend, ScanSettings
 from .sources import PhotonSource
+
+if TYPE_CHECKING:
+    from .points import PiScanner
 
 _log = logging.getLogger(__name__)
 
@@ -58,7 +61,7 @@ SCAN_PANEL_KEYS = (
 )
 
 
-def open_scanner(section: dict) -> ScannerBackend:
+def open_scanner(section: dict) -> PiScanner:
     """Open the scanner a settings file's ``scanner`` section names.
 
     Parameters

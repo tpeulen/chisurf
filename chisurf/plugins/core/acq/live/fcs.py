@@ -143,6 +143,7 @@ class LiveFcs:
         if macro.size == 0:
             return
 
+        mask: np.ndarray | slice
         if self.channels is not None and channel is not None:
             mask = np.isin(np.asarray(channel, np.int64), self.channels)
             macro_sel = macro[mask]
@@ -427,6 +428,7 @@ class LiveCorrelations:
             if b is None:
                 self._corr[key].push_np(m)
             else:
+                assert in_a is not None  # only "all" selects nothing, and it has no second set
                 self._corr[key].push_np(m, channels=np.where(in_a[sel], 0, 1).astype(np.int32))
 
     def _lut(self, channels, top: int) -> np.ndarray:
@@ -624,7 +626,7 @@ class FcsRecordSession(RecordSession):
             self._interval_start = first
 
     def analysis_snapshot(self) -> dict:
-        if self._held is not None and getattr(self, "decay_window_s", 0.0):
+        if self._held is not None and float(getattr(self, "decay_window_s", 0.0) or 0.0):
             return self.analyzer.with_correlations(dict(self._held), self._correlation_snapshot())
         return self.analyzer.with_correlations(
             self.analyzer.snapshot(), self._correlation_snapshot()
