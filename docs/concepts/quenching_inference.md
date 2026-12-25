@@ -458,12 +458,13 @@ joint one:**
   Atto655 HOLO 72, 92 and 95 all put 99.999 % of the weight on one voxel next
   to two aromatic residues, so which voxels are reachable decides the optimum.
 
-The κ–ℓ trade-off is the old κ–δ trade-off in the kernel's parameters (κ·e^−u/ℓ
-is invariant along κ→κe^t, ℓ→ℓ+t·ℓ): without a prior tying them — for example
-the free-amino-acid contact volume ∫κ f 4πr²dr fixed by the titrations — the
-weak-long and strong-short families fit equally well. That reparametrisation is
-proposed in the migration plan but not implemented. Before the widening, the
-full refit had κ = 10.0 on its old bound for AF488 and both Atto655 stages.
+The κ–ℓ trade-off is the old κ–δ trade-off in the kernel's parameters: at a distance u,
+κ·e^(−u/ℓ) is unchanged along κ→κe^t, ℓ→ℓ−tℓ²/u for small t, so a stronger contact rate
+is paid for by a shorter reach. Without a prior tying them — for example the
+free-amino-acid contact volume ∫κ f 4πr²dr fixed by the titrations — the weak-long and
+strong-short families fit equally well. That reparametrisation is proposed in the
+migration plan but not implemented. Before the widening, the full refit had κ = 10.0 on
+its old bound for AF488 and both Atto655 stages.
 
 Naive H₂O test (full kernel refit): median |dev| 0.45 ns, 16 of 18 sites above
 τ₀(H₂O). Water-access r is 0.44 with all sites and 0.22 without site 322; the

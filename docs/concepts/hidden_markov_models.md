@@ -93,24 +93,25 @@ $$
 \mathrm{AIC} = -2\ln L + 2k, \qquad \mathrm{BIC} = -2\ln L + k \ln n
 $$
 
-with $k$ free parameters and $n$ time bins. Take the **minimum** — not the elbow
-of the likelihood curve. BIC's penalty grows with the amount of data and
-generally returns the smaller model, which is usually the one a kinetic
-interpretation can carry. If the criterion keeps falling to the edge of the
-range, suspect an assumption rather than a rich state structure: bleaching,
-drift, or a continuum. The opposite error is just as common: a two-state fit
-applied to a molecule that genuinely visits many states returns two clean states
-and two confident rates, none of them real. Where the photon budget allows the
-question to be asked properly, folding landscapes have turned out to be
-networks rather than pairs [^stigler].
+with $k$ free parameters and $n$ time bins. Take the **minimum** — not the elbow of the
+likelihood curve. BIC's penalty grows with the amount of data and generally returns the
+smaller model, which is usually the one a kinetic interpretation can carry. If the
+criterion keeps falling to the edge of the range, suspect an assumption rather than a
+rich state structure: bleaching, drift, or a continuum. The opposite error is just as
+common: a two-state fit applied to a molecule that genuinely visits many states returns
+two clean states and two confident rates, none of them real. Where the data resolve it,
+folding landscapes have turned out to be networks rather than pairs: for calmodulin in
+optical tweezers, a hidden-Markov analysis found four intermediates between the unfolded
+and the native state [^stigler].
 
-Be modest about what the answer is worth. A blind benchmark of the kinetic
-inference tools in this field — the same simulated trajectories analysed by many
-groups, each with their own method and their own hands — found rate constants
-agreeing to roughly a factor of two, and the *number of states* recovered
-correctly far less often than the rates [^goetz]. The spread came from analyst
-choices as much as from algorithms. Report a rate as an order of magnitude with a
-model attached, not as a number with three digits.
+Be modest about what the answer is worth. A blind benchmark of kinetic inference tools
+on simulated and experimental trajectories found rate constants within 12 % of the
+ground truth for a simple two-state system, and a spread of 12–16 % between the tools on
+experimental data that rose to 33–45 % at low signal [^goetz]. Every tool found the
+right number of states when their FRET efficiencies were clearly separated. Accuracy
+fell as the model grew: states that share one FRET efficiency, and the connectivity of
+the states, remained the main problem, and reported uncertainties were often too small.
+Report a rate with its uncertainty and the model it belongs to.
 
 ## Reading the result
 
@@ -171,8 +172,7 @@ too many states looks like.
 
 [^rabiner]: {cite}`rabiner1989` — the tutorial every HMM implementation is
     written against: forward-backward, Viterbi and Baum-Welch in one place.
-[^huang]: {cite}`huang2001` — the scaled recursions in the form used here
-    (pp. 443-445).
+[^huang]: {cite}`huang2001` — the MAP re-estimation formulas of the M-step under conjugate priors (pp. 443-445).
 [^squarem]: {cite}`varadhan2008` — SQUAREM, the acceleration applied to the EM
     iteration.
 

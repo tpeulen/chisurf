@@ -269,11 +269,11 @@ than a smooth $1/r^n$ falloff. {cite}`doose2009` develops the same contact
 quenching into a reporter for conformational dynamics, and is the reference for
 what the technique measures once the quenching is deliberate rather than a
 nuisance. For ATTO 655, the dye most used for PET work,
-{cite}`vandeLinde2018` separates the static and dynamic contributions at the
+{cite}`sharma2017` separates the static and dynamic contributions at the
 single-molecule level and finds both a ground-state complex and a sphere of
 action alongside the dynamic term — the three mechanisms of
 {ref}`fundamentals-quenching` in one system. For Alexa 488, the donor in much of
-the FRET work here, {cite}`chen2012` tracks how tryptophan quenching changes
+the FRET work here, {cite}`lindhoud2012` tracks how tryptophan quenching changes
 between folded, molten-globule and unfolded states, which is the clearest
 demonstration that $Q_D$ is a property of the *conformation* and not of the dye.
 
@@ -295,8 +295,8 @@ demonstration that $Q_D$ is a property of the *conformation* and not of the dye.
 - Literature: {cite}`seidel1996` for the nucleobase ordering and the quenching
   constants behind it; {cite}`steenken1997` for the redox potentials it tracks;
   {cite}`doose2005` and {cite}`doose2009` for contact quenching by tryptophan and
-  what it can be used to measure; {cite}`vandeLinde2018` for ATTO 655 and
-  {cite}`chen2012` for Alexa 488; {cite}`rehm1970` for the driving-force
+  what it can be used to measure; {cite}`sharma2017` for ATTO 655 and
+  {cite}`lindhoud2012` for Alexa 488; {cite}`rehm1970` for the driving-force
   dependence;
   {cite}`gehlen2020` for the Stern–Volmer deviations these mechanisms produce;
   {cite}`lakowicz2006`, the chapter on quenching mechanisms and dynamics, for the

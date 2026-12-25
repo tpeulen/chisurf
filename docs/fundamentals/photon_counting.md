@@ -30,8 +30,7 @@ systematically discards late photons, and the measured decay is shortened and
 distorted. This is **pile-up**.
 
 The classical rule of thumb is to keep detected photons below 1% of excitation
-pulses. That is conservative: the shift in a measured lifetime is under 1% up to
-about a 10% detection rate, and the distortion is still modest at 30%. Modern
+pulses. That is conservative: a measured lifetime shifts by about a quarter of the detection probability, 0.25% at a 1% rate and 2.5% at 10%, and the shift can be corrected. Modern
 electronics also time-stamp rather than start–stop, which changes the details
 but not the principle. ChiSurf's forward model applies a per-channel pile-up
 correction rather than requiring a low rate

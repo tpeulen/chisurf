@@ -25,9 +25,10 @@ alternation and a few hundred kHz count rate, five photons fall inside **one** l
 half-period, and *S* of the segment jumps between 0 and 1 by the alternation alone. SVA cuts
 every burst into abutting windows of a fixed **time**, aligned to the burst's first photon:
 
-- **µs-ALEX**: whole alternation periods (default 2 periods = 200 µs), so every window samples
-  donor and acceptor excitation equally;
-- **PIE**: any fixed time (default 0.2 ms) — both lasers fire every few ns.
+- **µs-ALEX**: whole alternation periods, so every window samples donor and acceptor
+  excitation equally; the default window length of 1 ms is rounded up to whole periods
+  (10 at 100 µs);
+- **PIE**: any fixed time (default 1 ms) — both lasers fire every few ns.
 
 The trailing partial window is dropped. Under µs-ALEX the windows are cut on the
 [folded clock](alternation_fold.md) by default: a window is a number of whole periods counted

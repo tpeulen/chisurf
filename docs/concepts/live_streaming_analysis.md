@@ -99,11 +99,16 @@ second one on, with nothing raising.
 
 ## The acquisition plugin
 
-**Tools › Views › Acquisition** (`chisurf/plugins/core/acq/`) applies this to a running measurement. One Qt-free `AcquisitionPipeline` decodes the device
-words with the photon library's record decoder (a carried decode state keeps macro times absolute across chunks) and feeds
-streaming consumers for the decay, correlation, count rate, MCS and macro time. The sources are Simulation, Becker-Hickl,
-PicoQuant and BrickMic. Selecting hardware never contacts it: you press **Initialize device** first, and a missing driver
-is reported rather than replaced by the simulator. A run needs at least one positive stop condition (time, photon count).
+**Tools › Views › Acquisition** (`chisurf/plugins/core/acq/`) applies this to a running
+measurement. One Qt-free `AcquisitionPipeline` decodes the device words with the photon
+library's record decoder (a carried decode state keeps macro times absolute across
+chunks) and feeds streaming consumers for the decay, correlation, count rate, MCS and
+macro time. The sources are the simulator, the replay of a recorded photon stream, and
+TCSPC hardware driven through the phacq library (PicoQuant MultiHarp, PicoHarp 330 and
+HydraHarp 500; Becker & Hickl SPC cards). Selecting the device does not contact the
+hardware: **Connect** opens it, and a missing phacq library is reported rather than
+replaced by the simulator. A run needs at least one positive stop condition (time,
+photon count).
 
 **Simulation** uses the photon library's confocal simulator: Brownian diffusion of molecules through a Gaussian focus
 with N-state photophysics and FRET, rotational anisotropy and CW or pulsed emission. Rates and diffusion share one

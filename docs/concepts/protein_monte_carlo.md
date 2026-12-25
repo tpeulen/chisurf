@@ -53,12 +53,16 @@ E_\text{restr} = \sum_j \left(\frac{d_j - \bar d_j}{\sigma_j^\pm}\right)^2,
 \sigma_j^\pm = \sigma_j^+ \;\text{for}\; d_j \ge \bar d_j
 $$
 
-with the asymmetric errors `error_neg` and `error_pos` of the file. A position is resolved by chain, residue and
-atom name (CA when that atom is missing) and else by its attachment-atom index. **The distance is measured between
-the attachment atoms, not between dye centres**: the linker and dye are not simulated here. The distance targets
-should therefore be the mean attachment-to-attachment distances implied by the FRET measurement, which is what the
-accessible-volume model computes ([accessible volume](accessible_volume.md)). A `χ²` entry in the file selects a
-subset of the distances (`score_set`).
+with the asymmetric errors `error_neg` and `error_pos` of the file. A position is
+resolved by chain, residue and atom name (CA when that atom is missing) and else by its
+attachment-atom index. **The distance is measured between the attachment atoms, not
+between dye centres**: the linker and dye are not simulated here. The distance targets
+therefore have to be attachment-atom distances. A FRET measurement gives a dye-to-dye
+distance, and the accessible-volume model ([accessible volume](accessible_volume.md))
+predicts, for a structure, the dye-to-dye distance of a pair of attachment atoms. The
+difference between the two, several ångström and different for every pair, has to be
+taken off the measured distance (or added to its error) before it is used here. A `χ²`
+entry in the file selects a subset of the distances (`score_set`).
 
 **Structural potentials**, each a name in the run settings:
 

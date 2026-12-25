@@ -48,11 +48,10 @@ $$
 s_E = \sqrt{\frac{1}{m}\sum_{i=1}^{m}\bigl(E_i - \bar{E}\bigr)^2},
 $$
 
-taken over the $m$ slices of the burst. Each burst therefore contributes a single
-point $(\bar{E},\, s_E)$ to a two-dimensional plot {cite}`torella2011`. ChiSurf
-uses the population ($1/m$) form above and keeps the final, shorter remainder
-slice of each burst, which adds slightly more scatter than an $n$-photon slice
-would.
+taken over the $m$ slices of the burst. Each burst therefore contributes a single point
+$(\bar{E},\, s_E)$ to a two-dimensional plot {cite}`torella2011`. ChiSurf uses the
+population ($1/m$) form above and drops the final, incomplete slice of each burst, so
+every slice holds exactly $n$ photons.
 
 ## The shot-noise floor: a static molecule's expected scatter
 
@@ -79,14 +78,13 @@ Plotted against $E$ this is a **semicircle-like curve** — zero at $E=0$ and $E
 narrows as the slice size $n$ grows. It is the **static line** (also "BVA line"):
 the scatter you *must* observe from shot noise alone, with no dynamics
 whatsoever. ChiSurf evaluates the static line in closed form
-(`chisurf.core.fluorescence.burst.variance.shot_noise_sd`). It is the *mean* scatter: a burst is
-classified against its own static bound instead (see [burst variance](burst_variance.md)).
+(`chisurf.core.fluorescence.burst.variance.shot_noise_sd`). It is the scatter of a static molecule with many slices: a burst is classified against its own static bound instead (see [burst variance](burst_variance.md)).
 
 ```{figure} figures/bva_static_line.png
 :name: fig-bva-static-line
 :width: 100%
 
-**The floor a static molecule cannot go below.** Static lines from {src}`chisurf/core/fluorescence/burst/variance.py#shot_noise_sd` for slice sizes $n$ = 5, 10 and 20 photons — the scatter shot noise alone produces, largest at $E = 0.5$ and shrinking as $\sqrt{n}$. The grey points are bursts carrying sub-burst exchange: they sit *above* the line for their own slice size, which is the whole of the BVA test.
+**The floor a static molecule cannot go below.** Static lines from {src}`chisurf/core/fluorescence/burst/variance.py#shot_noise_sd` for slice sizes $n$ = 5, 10 and 20 photons — the scatter shot noise alone produces, largest at $E = 0.5$ and shrinking as $1/\sqrt{n}$. The grey points are bursts carrying sub-burst exchange: they sit *above* the line for their own slice size, which is the whole of the BVA test.
 ```
 
 ## Reading the 2-D (E, s_E) plot
@@ -179,11 +177,12 @@ window* {cite}`torella2011`. Filtered FCS {cite}`felekyan2012` and ns-FCS
 
 ## Per-burst classification
 
-The static line is the *mean* scatter of a static molecule, so about half of all static bursts
-lie above it, and the fewer slices a burst has the further. ChiSurf therefore classifies each
-burst against its own **static bound**: the 95 % quantile of the SD of binomial simulations with
-the burst's slice photon numbers and proximity ratio. `BVA Class` is 1 (static), 0 (dynamic) or
-−1 (untested), stored beside `SD(Proximity Ratio)`; see
+The static line is the root-mean-square scatter of a static molecule with many slices. A
+fifth (bursts of 4 slices) to two fifths (40 slices) of all static bursts lie above it,
+and the fewer slices a burst has the further. ChiSurf therefore classifies each burst
+against its own **static bound**: the 95 % quantile of the SD of binomial simulations
+with the burst's slice photon numbers and proximity ratio. `BVA Class` is 1 (static), 0
+(dynamic) or −1 (untested), stored beside `SD(Proximity Ratio)`; see
 [burst variance](burst_variance.md) for the engine BVA shares with [SVA](sva.md).
 
 ## See also

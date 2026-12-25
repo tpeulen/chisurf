@@ -69,8 +69,7 @@ $k_i = (\kappa_i^2/\tfrac{2}{3})\,(R_0/R)^6/\tau_0$, so its fluorescence-weighte
 lifetime $\langle\tau\rangle_F$ is pulled towards the slowly transferring
 (small-$\kappa^2$) molecules. For a Gaussian distance distribution
 ($R_0 = 52$ Å, $\sigma = 6$ Å, $\tau_{D(0)} = 4$ ns) the static-isotropic line lies
-up to $\Delta E = 0.17$ below the dynamic one at the same mean distance; at $R = 20$ Å it gives
-$\langle\tau\rangle_F = 1.2$ ns where dynamic averaging gives 0.1 ns. The FRET
+up to $\Delta E = 0.17$ below the dynamic one at the same mean distance; at $R = 20$ Å the exact average gives $\langle\tau\rangle_F \approx 2$ ns, half of $\tau_{D(0)}$, because the molecules with $\kappa^2 \approx 0$ still emit; dynamic averaging gives 0.1 ns. (ChiSurf samples the isotropic density on 128 points between $\kappa^2 = 0.01$ and 4. That is accurate beyond about $0.75\,R_0$; at shorter distances the mean lifetime comes out too short, 1.2 ns at 20 Å, while the limit for strong transfer is $\tau_{D(0)}/2$.) The FRET
 Line Generator's editor switches the regime per component
 ({doc}`/guides/82_fret_lines`).
 
@@ -123,27 +122,33 @@ where the inferred distance diverges. Computed with
 
 The experimental handle is the residual anisotropy. A dye that reorients freely
 depolarizes completely; one that is restricted retains anisotropy at long times.
-The second-rank order parameter
+The second-rank order parameter $S^{(2)} = \langle P_2(\cos\theta)\rangle$ (the
+"(2)" is the rank, not an exponent) follows from it as
 
 $$
-S^2 = \frac{r_\infty}{r_0}
+\bigl(S^{(2)}\bigr)^2 = \frac{r_\infty}{r_0},
+\qquad
+\bigl|S^{(2)}\bigr| = \sqrt{\frac{r_\infty}{r_0}} .
 $$
 
-is 0 for a freely reorienting dye and 1 for a rigidly fixed one, and it is the
-quantity both models take as input. ChiSurf calls the donor and acceptor values
-$S_D^2$ and $S_A^2$, obtained from the residual anisotropies of the donor and of
-the *directly excited* acceptor.
+It is 0 for a freely reorienting dye and ±1 for a rigidly fixed one. ChiSurf uses
+$S^{(2)}_D = -\sqrt{r_{\infty,D}/r_0}$ for the donor and
+$S^{(2)}_A = +\sqrt{r_{\infty,A}/r_0}$ for the acceptor, obtained from the residual
+anisotropies of the donor and of the *directly excited* acceptor. An order parameter
+cannot be smaller than $-\tfrac{1}{2}$, so the negative sign is physical only up to
+$r_{\infty,D}/r_0 = 0.25$; above it the calculated distribution contains impossible
+negative $\kappa^2$.
 
-A third measurement adds the piece the first two cannot supply. $S_D^2$ and
-$S_A^2$ describe how much each dye moves, but not how the two are oriented
+A third measurement adds the piece the first two cannot supply. $S^{(2)}_D$ and
+$S^{(2)}_A$ describe how much each dye moves, but not how the two are oriented
 *relative to each other*. The residual anisotropy of the **FRET-sensitized**
 acceptor, $r_\infty^{AD}$, does, because the sensitized acceptor inherits its
 orientation from the donor. From it,
 
 $$
-S^2_\delta = \frac{r_\infty^{AD}}{r_0\,S_D^2\,S_A^2},
+S^{(2)}_\delta = \frac{r_\infty^{AD}}{r_0\,S^{(2)}_D\,S^{(2)}_A},
 \qquad
-\delta = \arccos\sqrt{\frac{2S^2_\delta + 1}{3}},
+\delta = \arccos\sqrt{\frac{2S^{(2)}_\delta + 1}{3}},
 $$
 
 with $\delta$ the angle between the two dyes' symmetry axes
@@ -170,9 +175,9 @@ $\beta_1$ over $(0, \pi/2)$ weighted by $\sin\beta_1$, and $\varphi$ over
 $(0, 2\pi)$ — and evaluating
 
 $$
-\kappa^2 = \tfrac{2}{3}\Bigl[1 + S_D^2\,\Sigma_{\beta_1}
-  + S_A^2\,\Sigma_{\beta_2}
-  + S_D^2 S_A^2\bigl(\Sigma_\delta + 6\Sigma_{\beta_1}\Sigma_{\beta_2} + 1
+\kappa^2 = \tfrac{2}{3}\Bigl[1 + S^{(2)}_D\,\Sigma_{\beta_1}
+  + S^{(2)}_A\,\Sigma_{\beta_2}
+  + S^{(2)}_D S^{(2)}_A\bigl(\Sigma_\delta + 6\Sigma_{\beta_1}\Sigma_{\beta_2} + 1
   + 2\Sigma_{\beta_1} + 2\Sigma_{\beta_2}
   - 9\cos\beta_1\cos\beta_2\cos\delta\bigr)\Bigr],
 $$
@@ -187,8 +192,7 @@ Use WIC when you have the anisotropies and want the range of $\kappa^2$ that is
 *geometrically consistent* with them.
 
 **Diffusion with traps (DWT).** A different physical picture: a fraction of the
-molecules has the dye trapped in a fixed orientation while the rest reorients
-freely, and $S^2$ is read as that trapped fraction rather than as a cone angle.
+molecules has the dye trapped in a fixed orientation while the rest reorients freely. The trapped fractions are $x_D = r_{\infty,D}/r_0$ and $x_A = r_{\infty,A}/r_0$: a trapped dye keeps $r_0$, a free one depolarizes completely.
 Four sub-populations follow — both free, donor trapped, acceptor trapped, both
 trapped — each with its own transfer rate. The observable efficiency is their
 weighted sum, and the reported $\kappa^2$ is the single value that would
@@ -220,12 +224,12 @@ distance error ({src}`chisurf/core/fluorescence/general.py#kappa2_to_distance_ra
 That distribution is the number to quote — a distance with a stated systematic
 range, rather than a distance with an unstated assumption.
 
-Typical outcomes: dyes on long flexible linkers with $S^2 \lesssim 0.2$ give
-distance errors under about 10%, which is smaller than most people expect and is
-the empirical reason $\kappa^2 = 2/3$ has survived. Order parameters above
-roughly 0.5 in either dye widen the bound quickly, and a large $r_\infty^{AD}$
-with small $\delta$ is the worst case, because it means the dyes are both
-restricted *and* mutually aligned.
+Typical outcomes: dyes on long flexible linkers with $r_\infty/r_0 \lesssim 0.2$ give
+distance errors under about 10% (95% of the WIC distribution), which is smaller than
+most people expect and is the empirical reason $\kappa^2 = 2/3$ has survived. Values of
+$r_\infty/r_0$ above roughly 0.5 in either dye widen the bound quickly, and a large
+$r_\infty^{AD}$ with small $\delta$ is the worst case, because it means the dyes are
+both restricted *and* mutually aligned.
 
 The $\kappa^2$ distribution can also be propagated into a fitted distance
 distribution rather than reported alongside it, which is what

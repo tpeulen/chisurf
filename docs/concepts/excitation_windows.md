@@ -29,9 +29,10 @@ afterpulsing.
 
 For each detector, and for their sum:
 
-1. The histogram (``n`` channels per sync period) is binned to about 256 coarse bins of
-   ``k = n // 256`` channels, and treated as **circular** — a pulse near the end of the range
-   decays into its start, and the sync offset can put a rise anywhere.
+1. The histogram (``n`` channels per sync period) is binned to about 256 coarse bins
+   (fewer on fine channels: a coarse bin is at least 0.25 ns wide), and treated as
+   **circular** — a pulse near the end of the range decays into its start, and the sync
+   offset can put a rise anywhere.
 2. A bin ``i`` is a rise when, with ``p_i`` the lowest of the three bins before it and
    ``l_i = (h_i + h_{i+1}) / 2`` the level after it,
 
@@ -41,9 +42,11 @@ For each detector, and for their sum:
    l_i - p_i > 5\sqrt{p_i + l_i}
    ```
 
-   with ``f = 0.15``: a sizeable fraction of the detector's dynamic range, held over two bins (a
-   single noisy bin is not a pulse) and five Poisson sigmas of the difference. Rise bins within
-   two of each other are one edge. Edges of all detectors closer than 1.5 ns are one pulse.
+   with ``f = 0.15``: a sizeable fraction of the detector's dynamic range, held over two
+   bins (a single noisy bin is not a pulse) and five Poisson sigmas of the difference.
+   Rise bins within two of each other are one edge. Within one detector, edges closer
+   than 1.5 ns are one pulse; the detector that sees the most pulses says how many there
+   are, and an edge of another detector belongs to the nearest of them.
 3. At full resolution the rise is where the smoothed signal first crosses 20 % of its step;
    the peak follows, and the pulse **core** ends where the signal is back below half height.
 4. **Windows** tile the period: each starts 0.3 ns before its pulse's rise and ends where the

@@ -213,23 +213,21 @@ from a 300 kDa assembly. Measuring large complexes needs a longer-lived probe.
 
 ### When the rotor is not a sphere
 
-Everything above assumes one rotational diffusion coefficient, which is true only
-for a sphere. A general rigid body has three principal axes and three diffusion
-coefficients, and the anisotropy decay it produces is a sum of **five**
-exponentials in general — reducing to three for a body with an axis of symmetry,
-and to one only in the spherical limit {cite}`perrin1934,perrin1936`. Their
-amplitudes depend on where the absorption and emission dipoles sit relative to
-those axes, so two dyes on the same protein can report visibly different decays
+Everything above assumes one rotational diffusion coefficient, which is true only for a sphere. A
+general rigid body has three principal axes and three diffusion coefficients, and the anisotropy
+decay it produces is a sum of **five** exponentials in general — reducing to three for a body with
+an axis of symmetry, and to one only in the spherical limit {cite}`belford1972`, building on
+{cite}`perrin1934,perrin1936`. Their amplitudes depend on where the absorption and emission dipoles
+sit relative to those axes, so two dyes on the same protein can report visibly different decays
 without either being wrong.
 
 Two consequences matter in practice:
 
-- **A multi-exponential anisotropy decay is not evidence of two populations.**
-  A single rigid ellipsoid produces one. Before reading a second correlation time
-  as a second species or a segmental motion, check whether the shape alone
-  accounts for it — a 2:1 axial ratio already spreads the correlation times by
-  roughly a factor of two, which is the same separation a fit can just barely
-  resolve.
+- **A multi-exponential anisotropy decay is not evidence of two populations.** A single
+  rigid ellipsoid produces one. Before reading a second correlation time as a second
+  species or a segmental motion, check whether the shape alone accounts for it — a 2:1
+  axial ratio already spreads the correlation times by a factor of 1.6 and a 3:1 ratio
+  by 2.4, about the separation a fit can just barely resolve.
 - **The volume from a Perrin fit is a sphere-equivalent volume.** For an
   elongated body it overestimates the true volume, because the slowest of the
   three motions dominates the observable decay. Quote it as a hydrodynamic
@@ -249,12 +247,13 @@ the same channel arrays.
 ## Practical notes and pitfalls
 
 **Calibration first.** The $G$ factor is not optional. It corrects the unequal
-transmission/detection of the two polarizations, and an uncorrected $G$ biases
-$r(t)$ at *every* time point — including $r_0$ and $r_\infty$, the two numbers
-usually of interest. ChiSurf defaults to $G = 1$ and $l_1 = l_2 = 0$, i.e. an
-ideal instrument; these are placeholders to be replaced with measured values, not
-safe defaults. $l_1, l_2$ describe polarization mixing from the high-aperture
-objective and matter most in confocal geometries.
+transmission/detection of the two polarizations, and an uncorrected $G$ biases $r(t)$ at *every*
+time point — including $r_0$ and $r_\infty$, the two numbers usually of interest. ChiSurf's decay
+models start at $G = 1$, $l_1 = 0.0308$ and $l_2 = 0.0368$, the mixing factors of a high-NA
+water-immersion objective (Lazy Lifetime Analysis starts at $l_1 = l_2 = 0$). These are placeholders
+to be replaced with values measured on your instrument, not safe defaults; for a cuvette instrument
+with low-aperture collection set $l_1 = l_2 = 0$. $l_1, l_2$ describe polarization mixing from the
+high-aperture objective and matter most in confocal geometries.
 
 **$r_0$ is a ceiling, and fitted values above it signal a problem.** The
 theoretical maximum for one-photon excitation is $r_0 = 0.4$ (collinear

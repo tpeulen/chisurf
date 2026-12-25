@@ -103,11 +103,16 @@ else about the path matters.
 They do not depend on it the *same way*, though, and the difference is easy to
 miss because one half genuinely is `f`:
 
-* **Channel counts are the `f`-weighted mixture, exactly.** A photon picks a state
-  with probability `f_s` and is then detected in the acceptor channel with that
-  state's probability `p_s`, so marginally it is an acceptor photon with
-  probability `f·p`, *independently of every other photon*. The acceptor count is
-  therefore exactly `Binomial(S, f·p)` — not approximately.
+* **Channel counts are the `f`-weighted mixture.** A photon picks a state with
+  probability `f_s` and is then detected in the acceptor channel with that state's
+  probability `p_s`, so marginally it is an acceptor photon with probability
+  `f·p`, *independently of every other photon*, and the acceptor count is
+  `Binomial(S, f·p)`. This is exact when all states are equally bright
+  (`γ = 1 + α` without direct excitation). Otherwise a photon comes from state `s`
+  in proportion to `f_s B_s`, with `B_s` the state's total detected count rate, and
+  the model, which leaves `B_s` out, is an approximation: for `E` = 0.2 and 0.8 at
+  equal times and `γ = 0.5` it gives 0.39 acceptor photons per photon instead of
+  0.33.
 * **The micro times are not.** They are read from the donor photons alone, and
   those are a **biased sample** of the burst: a state contributes donor photons in
   proportion to `f_s (1 − p_s)`, so the mixture the mean delay is drawn from is

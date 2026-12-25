@@ -69,10 +69,11 @@ a cluster.
 
 ## The hierarchy, and why it replaces a threshold
 
-DBSCAN takes a single density threshold $\varepsilon$ and calls everything denser
-than it a cluster. On a table with a crowded population and a sparse one there is
-no value of $\varepsilon$ that is right for both: raise it and the sparse
-population dissolves, lower it and the crowded populations merge.
+DBSCAN takes a single neighbourhood radius $\varepsilon$, which with `min_samples` is a
+single density threshold, and calls everything denser than that a cluster. On a table
+with a crowded population and a sparse one there is no value of $\varepsilon$ that is
+right for both: lower it and the sparse population dissolves into noise, raise it and
+the crowded populations merge.
 
 HDBSCAN {cite}`campello2013` removes the choice by doing *all* thresholds at
 once. Build the minimum spanning tree of the mutual-reachability graph, then add
@@ -114,8 +115,9 @@ suspicious of.
 
 ## The parameters, in the order that matters
 
-These are the arguments of the photon library's `hdbscan`. ndX exposes the
-first two, both defaulting to 5.
+These are the arguments of the photon library's `hdbscan`. ndX exposes the first two;
+its panel starts at `min_samples` = 5 and `min_cluster_size` = 50 (the library defaults
+are 5 and `min_cluster_size`).
 
 | Parameter | What it decides |
 |---|---|

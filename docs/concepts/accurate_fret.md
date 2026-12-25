@@ -82,9 +82,9 @@ the laser wavelength),
 $$
 \gamma = \frac{g_R\,c_{A,\mathrm{red}}\,\Phi_A}{g_G\,c_{D,\mathrm{green}}\,\Phi_D},
 \qquad
-\alpha = \frac{g_R\,c_{D,\mathrm{red}}}{g_G\,c_{D,\mathrm{green}} + g_R\,c_{D,\mathrm{red}}},
+\alpha = \frac{g_R\,c_{D,\mathrm{red}}}{g_G\,c_{D,\mathrm{green}}},
 \qquad
-\delta = \frac{x_{G,A}}{x_{G,D}} .
+\delta = \frac{x_{G,A}}{x_{R,A}} .
 $$
 
 ChiSurf's light-path calculator computes those matrices from the actual spectra,
@@ -359,11 +359,12 @@ $$
                     + \left(\frac{\sigma_E}{6E(1-E)}\right)^2 } .
 $$
 
-A FRET distance is therefore only quotable near $R \approx R_0$; outside roughly
-$0.2 < E < 0.8$ the error bar grows faster than the information does. Note also
-that $R_0$ itself is calibration-dependent — it scales with the donor quantum
-yield and with the orientation factor $\kappa^2$ ({ref}`concept-fret`), and its
-uncertainty enters every distance directly.
+The relative error is smallest at $E = 0.5$ and doubles by $E \approx 0.15$ and $0.85$;
+in the multi-laboratory benchmark distances between $0.6\,R_0$ and $1.6\,R_0$ were found
+to within 6 Å {cite}`hellenkamp2018`. Note also that $R_0$ itself is
+calibration-dependent — it scales with the donor quantum yield and with the orientation
+factor $\kappa^2$ ({ref}`concept-fret`), and its uncertainty enters every distance
+directly.
 
 ## How well it can work
 

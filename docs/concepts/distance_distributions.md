@@ -87,12 +87,13 @@ physics enters. ChiSurf ships four distribution models, roughly in increasing
 amount of assumed structure, plus a discrete one.
 
 **Gaussian** (`FRET: Gaussian distances`). One or more Gaussians in $R$, each with a
-mean and a width. Assumes nothing about the polymer, which makes it the default
-when the question is "how broad is this?" rather than "which chain model
-applies?". Several Gaussians describe discrete conformational states, and the
-usual caution applies — two Gaussians will fit a broad unimodal distribution
-convincingly. The Gaussian is the form used since the first decay-based distance
-distributions {cite}`haas1975`.
+mean and a width. Assumes nothing about the polymer, which makes it the default when the
+question is "how broad is this?" rather than "which chain model applies?". Several
+Gaussians describe discrete conformational states, and the usual caution applies — two
+Gaussians will fit a broad unimodal distribution convincingly. The Gaussian is the form
+used since the first decay-based distance distributions {cite}`haas1975`. On the default distance axis
+the weights are those of $G(R)/R$ rather than $G(R)$, see
+[the weights on the distance axis](#the-weights-on-the-distance-axis).
 
 **Worm-like chain** (`FRET: worm-like chain`). $p(R)$ from a contour length
 and a persistence length, the standard model for a semi-flexible chain such as
@@ -127,6 +128,32 @@ impose a shape on it.
 
 For the workflow and worked parameter sweeps, see
 {doc}`/guides/03_polymer_distance_distributions`.
+
+## The weights on the distance axis
+
+The models are evaluated on a grid of distances, by default 96 points from 1 to 130 Å spaced
+**logarithmically**. The value of $p(R)$ at each grid point is used as the weight of that point, and
+the weights are normalised to sum 1. Points on a logarithmic axis lie closer together at short
+distances, so the distribution actually used is
+
+$$
+p(R) \propto \frac{G(R)}{R} \quad\text{(logarithmic axis)}, \qquad
+p(R) \propto G(R) \quad\text{(linear axis)}.
+$$
+
+This holds for the Gaussian, SAW-ν and Ising models of TCSPC and for the Gaussian and SAW-ν models
+of PDA. It shifts the mean to about $\mu - \sigma^2/\mu$. With $R_0 = 52$ Å and
+$\tau_{D(0)} = 4$ ns:
+
+| $\mu$, $\sigma$ | mean lifetime, log axis | mean lifetime, linear axis | $E$, log axis | $E$, linear axis |
+|---|---|---|---|---|
+| 50 Å, 6 Å | 1.680 ns | 1.759 ns | 0.580 | 0.560 |
+| 50 Å, 12 Å | 1.490 ns | 1.764 ns | 0.628 | 0.559 |
+
+More grid points do not change this. For a Gaussian in $R$, switch on **Linear distance axis** in the
+TCSPC model, or set **Scale** to *lin* on the **FRET distance axis** page of
+**File → Setup → Settings** for PDA. When you report a mean and a width, say which axis was used, and
+compare only results obtained on the same axis.
 
 ## The dye is not at the attachment point
 

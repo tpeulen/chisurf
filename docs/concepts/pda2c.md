@@ -107,10 +107,11 @@ increasing realism:
 - **Single / few discrete distances.** Each species is one $(E, \text{amplitude})$
   pair; the histogram is a mixture of shot-noise-broadened peaks. This is the
   minimal test of "one state vs. two".
-- **Gaussian-distributed distances.** Flexible linkers and conformational
-  softness make $R$ itself a distribution. A Gaussian $p(R)$ with mean $\bar R$
-  and width $\sigma$ broadens the peak *beyond* shot noise; PDA separates the two
-  contributions because it already accounts for the shot-noise part exactly:
+- **Gaussian-distributed distances.** Flexible linkers and conformational softness make
+  $R$ itself a distribution. A Gaussian $p(R)$ with mean $\bar R$ and width $\sigma$
+  broadens the peak *beyond* shot noise; PDA separates the two contributions because it
+  already accounts for the shot-noise part exactly (for the weights on ChiSurf's default
+  logarithmic distance axis see {ref}`concept-distance-distributions`):
 
   $$
   P(F_D, F_A) = \int p(R)\; P\big(F_D, F_A \mid E(R)\big)\, \mathrm{d}R .
@@ -123,16 +124,18 @@ increasing realism:
 
 ## Dynamic PDA: dynamics inside the integration time
 
-If a molecule interconverts between states *during* the burst, no single $E$
-describes it. What matters is how the total transfer accumulated over the
-observation window compares with the exchange time. PDA handles this by
-modelling the **fraction of the window** $f$ that the molecule spends in state 1
-of a two-state (telegraph) process {cite}`kalinin2010`. For a stationary two-state Markov system
-$f$ has a known law $w(f)$ with two boundary masses (the molecule stayed in one
-state the whole window) and an interior density expressed through modified
-Bessel functions, governed by a single dimensionless exchange parameter
-$K = (k_1 + k_2)\,T$ — the mean number of transitions per window. The
-time-averaged per-photon green probability is then
+If a molecule interconverts between states *during* the burst, no single $E$ describes
+it. What matters is how the total transfer accumulated over the observation window
+compares with the exchange time. PDA handles this by modelling the **fraction of the
+window** $f$ that the molecule spends in state 1 of a two-state (telegraph) process
+{cite}`kalinin2010`. For a stationary two-state Markov system $f$ has a known law $w(f)$
+with two boundary masses (the molecule stayed in one state the whole window) and an
+interior density expressed through modified Bessel functions, governed by a single
+dimensionless exchange parameter $K = (k_1 + k_2)\,T$ — the window length in units of
+the relaxation time $1/(k_1+k_2)$. The mean number of transitions per window is
+$2x_1x_2K$, or $K/2$ for equal populations. For states that are equally bright (the same
+total detected count rate, which the ChiSurf models assume), the time-averaged
+per-photon green probability is then
 
 $$
 p_G(f) = f\,p_{G,1} + (1 - f)\,p_{G,2},
@@ -173,13 +176,14 @@ a pair of rates can be linked to impose detailed balance. Because the model read
 the observation time from its dataset, the rates are absolute (Hz).
 
 **Two states have a closed form; more do not.** The two-state occupation-time
-distribution above is exact, boundary atoms included. Beyond two states the
-N-state model offers a choice. The default keeps the first two moments of
-the time average — exact for any rate matrix — and matches a bounded shape to
-them (Gopich & Szabo); it is deterministic, which matters because a stochastic
-objective makes the optimiser chase sampling scatter. Where that is not enough,
-because slow exchange makes the distribution multi-modal and no two-parameter
-shape has three peaks, the occupation times can be **sampled** instead.
+distribution above is exact, boundary atoms included. Beyond two states the N-state
+model offers a choice. The default keeps the first two moments of the time average —
+exact for any rate matrix — and matches a single beta distribution to them. This is
+simpler than the sum of Gaussians of {cite}`gopich2010`, which keeps a separate peak for
+every state that did not switch during the window. It is deterministic, which matters
+because a stochastic objective makes the optimiser chase sampling scatter. Where that is
+not enough, because slow exchange makes the distribution multi-modal and no
+two-parameter shape has three peaks, the occupation times can be **sampled** instead.
 
 The choice between them is not a matter of taste, and the boundary is
 measurable — it is set by the number of states, not by the exchange rate. What
@@ -241,16 +245,15 @@ exactly $\sqrt{4} = 2$. Anything less is real width, and you have established
 that before fitting a single model.
 :::
 
-**Reading the dynamic parameter.** $K = (k_1+k_2)T$ is the mean number of
-transitions per observation window, so it is fixed by the experiment as much as
-by the molecule. With a $T = 1$ ms window, $K = 1$ corresponds to
-$k_1 + k_2 = 10^3\ \mathrm{s^{-1}}$. Sensitivity is limited to roughly
-$0.1 \lesssim K \lesssim 10$: below that the boundary masses dominate and the
-result is indistinguishable from two static states; above it $w(f)$ has already
-collapsed onto the average and only the mixing fraction is recoverable, not the
-rates. Because $K$ scales with $T$, changing the burst-size (i.e. time) window
-shifts the accessible rate range — analysing two windows is the way to confirm
-that a fitted $K$ is real.
+**Reading the dynamic parameter.** $K = (k_1+k_2)T$ is the observation window in units
+of the relaxation time, so it is fixed by the experiment as much as by the molecule.
+With a $T = 1$ ms window, $K = 1$ corresponds to $k_1 + k_2 = 10^3\ \mathrm{s^{-1}}$.
+Sensitivity is limited to roughly $0.1 \lesssim K \lesssim 10$: below that the boundary
+masses dominate and the result is indistinguishable from two static states; above it
+$w(f)$ has already collapsed onto the average and only the mixing fraction is
+recoverable, not the rates. Because $K$ scales with $T$, changing the burst-size (i.e.
+time) window shifts the accessible rate range — analysing two windows is the way to
+confirm that a fitted $K$ is real.
 
 ## Pitfalls
 
@@ -265,9 +268,10 @@ shifts the peak position and is absorbed by the fit as a distance change.
 Determine them independently ({ref}`concept-smfret-bursts`) rather than fitting
 them alongside the model.
 
-**Background rates must be measured, not assumed.** The background convolution
-uses $B_D$, $B_R$ as fixed Poisson rates; underestimating them makes a peak look
-narrower than it is, which PDA then reports as spurious homogeneity.
+**Background rates must be measured, not assumed.** The background convolution uses
+$B_D$, $B_R$ as fixed Poisson rates; underestimating them makes the predicted peak
+narrower than the measured one, and the fit makes up the difference with extra width or
+an extra state. Overestimating them hides real heterogeneity.
 
 **A wide peak has more than one explanation.** A static Gaussian $p(R)$, a
 two-state mixture, and slow exchange can all reproduce a broadened peak. Prefer

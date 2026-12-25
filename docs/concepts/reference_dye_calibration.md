@@ -153,16 +153,9 @@ provenance).
 
 ## References
 
-- Gendron P-O, Avaltroni F, Wilkinson KJ (2008). Diffusion coefficients of several rhodamine
-  derivatives as determined by pulsed field gradient-nuclear magnetic resonance and fluorescence
-  correlation spectroscopy. *J Fluoresc* 18:1093–1101.
-  [10.1007/s10895-008-0357-7](https://doi.org/10.1007/s10895-008-0357-7)
-- Petrášek Z, Schwille P (2008). Precise measurement of diffusion coefficients using scanning
-  fluorescence correlation spectroscopy. *Biophys J* 94:1437–1448.
-  [10.1529/biophysj.107.108811](https://doi.org/10.1529/biophysj.107.108811)
-- Kapusta P (2010). Absolute diffusion coefficients: compilation of reference data for FCS
-  calibration. PicoQuant application note.
-  [appnote_diffusioncoefficients.pdf](https://www.picoquant.com/images/uploads/page/files/7353/appnote_diffusioncoefficients.pdf)
-- Lakowicz JR (2006). *Principles of Fluorescence Spectroscopy*, 3rd ed., ch. 10 (G factor).
+- {cite}`gendron2008` — D of rhodamine 110, 6G and others from PFG-NMR and FCS.
+- {cite}`petrasek2008` — D of reference dyes from scanning FCS, without a calibrated volume.
+- {cite}`kapusta2010` — the compilation most reference values here come from.
+- {cite}`lakowicz2006` — chapter 10: the G factor.
 - Related: {ref}`concept-anisotropy`, {ref}`concept-fcs-correlation`,
   {ref}`concept-smfret-bursts`.

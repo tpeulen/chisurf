@@ -77,10 +77,11 @@ is SVA's dispersion statistic.
 
 ## The static bound
 
-A static molecule's slices are binomial, $n_{A,i} \sim \mathrm{Bin}(N_i, p)$. Their mean scatter
-is the shot-noise line $\sigma_\mathrm{sn} = \sqrt{p(1-p)/N}$. That is a *mean*, and about half
-of all static bursts lie above it. It also ignores how many slices a burst has, and a burst with
-three slices scatters far more around it than one with thirty.
+A static molecule's slices are binomial, $n_{A,i} \sim \mathrm{Bin}(N_i, p)$. The
+root-mean-square scatter of many slices is the shot-noise line
+$\sigma_\mathrm{sn} = \sqrt{p(1-p)/N}$, and a fifth to two fifths of all static bursts
+lie above it. It ignores how many slices a burst has, and a burst with three slices
+scatters far more around it than one with thirty.
 
 The bound is therefore per burst. Each tested burst is simulated $n_\mathrm{MC}$ times (default
 300) with its own slice photon numbers $N_i$ and its own $p$. The SD of every simulation is taken
@@ -129,8 +130,9 @@ unpolarised, half in each channel.
 | 0 | dynamic: $\mathrm{SD}(r) > b$ |
 | −1 | untested: fewer than two counted slices |
 
-Two columns per analysis are stored beside the bursts, one row per burst (untested ones
-included, so the results stay aligned with the burst table):
+The SD and the class of every analysis (for BVA also the mean proximity ratio of the
+slices) are stored beside the bursts, one row per burst (untested ones included, so the
+results stay aligned with the burst table):
 
 | column | run | |
 |---|---|---|

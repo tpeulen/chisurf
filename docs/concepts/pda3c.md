@@ -165,12 +165,12 @@ exchange is therefore evaluated once per labelling — over the intended species
 and over their mirrors — and the two are mixed by the labelling fraction. That
 is exact, since labelling and conformation are independent.
 
-**Brightness** follows from the optics. Energy transfer moves photons between
-channels whose detection efficiencies differ, so a high-FRET species can be
-genuinely dimmer and produce smaller bursts. Ignoring that over-weights it — it
-is credited the same amplitude while contributing fewer photons — so each
-species gets its own burst-size distribution, stretched by a brightness derived
-from its distances rather than fitted.
+**Brightness** follows from the optics. Energy transfer moves photons between channels
+whose detection efficiencies differ, so a high-FRET species can be genuinely dimmer and
+produce smaller bursts. Ignoring that over-weights it — it is credited the same
+amplitude while contributing fewer photons — so with **Species brightness** on (it is
+off by default) each species gets its own burst-size distribution, stretched by a
+brightness derived from its distances rather than fitted.
 
 ## Dynamics
 
@@ -180,10 +180,9 @@ is available exactly, including the two boundary atoms — molecules that never
 switched, which are finite-probability events rather than density and which
 carry the entire static limit.
 
-Beyond two states there is no closed form. The two-colour models take the
-approach of Gopich and Szabo — keep the first two moments of the time-averaged
-observable, which *are* exact for any rate matrix, and match a shape to them.
-The variance carries the physics,
+Beyond two states there is no closed form. The two-colour models keep the first two
+moments of the time-averaged observable, which *are* exact for any rate matrix
+{cite}`gopich2010`, and match a shape to them. The variance carries the physics,
 
 $$
 \sigma^2_{\bar x}(T) = \frac{2}{T^2}\int_0^T (T-t)\,C(t)\,dt,
@@ -201,16 +200,16 @@ because well-separated states give a multi-modal distribution that a
 two-moment match cannot follow — but slow exchange means the states are
 *resolved*, and a static multi-species fit describes that case directly.
 
-**Three colours do not use it.** A two-moment match is exact for a *scalar*
-observable, which is what a two-colour burst averages. A three-colour burst
-needs a whole probability vector, and building one from independently matched
-per-channel marginals imposes a dependence the moments say nothing about:
-pairing the channels by quantile makes them perfectly correlated, whereas they
-are physically *anti*-correlated — time spent in a high-FRET state raises one
-channel and lowers another. The two routes then agree on the mean vector to
-$10^{-4}$ and disagree on the likelihood by 5%, which is the joint being wrong
-rather than the marginals. So the three-colour model always **samples** the
-occupation times, which is exact in distribution for any rate matrix.
+**Three colours do not use it.** A two-moment match is enough for a *scalar* observable,
+which is what a two-colour burst averages: its two moments are exact and only the shape
+is approximated. A three-colour burst needs a whole probability vector, and building one
+from independently matched per-channel marginals imposes a dependence the moments say
+nothing about: pairing the channels by quantile makes them perfectly correlated, whereas
+they are physically *anti*-correlated — time spent in a high-FRET state raises one
+channel and lowers another. The two routes then agree on the mean vector to $10^{-4}$
+and disagree on the likelihood by 5%, which is the joint being wrong rather than the
+marginals. So the three-colour model always **samples** the occupation times, which is
+exact in distribution for any rate matrix.
 
 That sampling runs inside the photon simulator's kinetics rather than
 in ChiSurf: the simulator records a *state trajectory* — every transition, with
@@ -263,7 +262,7 @@ parametric bootstrap.
 
 ## References
 
-- {cite}`gopich2010` — the multistate time-averaging approximation used for dynamics.
+- {cite}`gopich2010` — the moments of the time-averaged efficiency used for dynamics.
 - {cite}`antonik2006` — two-colour PDA, the foundation.
 - {cite}`kalinin2008` — several molecular states in one PDA fit.
 - {cite}`kalinin2010` — dynamic PDA: exchange during a burst, and how the histogram reports it.

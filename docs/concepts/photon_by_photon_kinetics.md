@@ -54,9 +54,13 @@ L = \mathbf{1}^{T}\,
 $$
 
 with $\Delta t_i = t_{i+1} - t_i$ and $\mathbf{p}_{\mathrm{eq}}$ the equilibrium
-populations. Read right to left: start at equilibrium, emit the first photon,
-propagate for the real gap to the next photon, emit that one, and so on;
-finally sum over whichever state the molecule ended in.
+populations. Read right to left: start at equilibrium, emit the first photon, propagate
+for the real gap to the next photon, emit that one, and so on; finally sum over
+whichever state the molecule ended in. This form assumes that every state has the same
+total (donor + acceptor) count rate, for a pure distance change $\gamma = 1$. If the
+states differ in brightness, the propagator is $e^{(K-N)\Delta t}$ with $N$ the diagonal
+matrix of the total count rates {cite}`gopich2009`; ChiSurf implements the
+equal-brightness form.
 
 Everything the method knows is in $e^{K \Delta t}$. Because $\Delta t$ is the
 *actual* gap between two photons — a real number, not a bin index — there is no
@@ -209,8 +213,8 @@ Two failure modes deserve naming:
   excitation and detection efficiency. Calibrate ({doc}`accurate_fret`) and
   interpret them in the same frame.
 * The **macro-time resolution** is not optional information. Every fitted rate is
-  proportional to it, so a wrong tick period rescales the entire answer with no
-  other symptom.
+  inversely proportional to it, so a wrong tick period rescales the entire answer with
+  no other symptom.
 * A **Viterbi state path** is a point estimate with no error bar. It assigns a
   definite state to every photon, including in bursts containing no evidence for
   any transition. It illustrates a fitted model; it does not measure one.

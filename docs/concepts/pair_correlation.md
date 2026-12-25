@@ -40,7 +40,7 @@ distance $\delta$ apart in time. For the single-point analogue, see
 
 | transport | peak of $G(\tau,\delta)$ | scaling |
 | --- | --- | --- |
-| free diffusion, 1-D | $\tau_\mathrm{max} = \delta^2/(4D)$ | $\delta^2$ |
+| free diffusion in 2-D (membrane, or a focus long along $z$) | $\tau_\mathrm{max} = \delta^2/(4D)$ for $\delta \gg w$; $\delta^2/(2dD)$ in $d$ dimensions | $\delta^2$ |
 | directed flow $v$ | $\tau_\mathrm{max} = \delta/v$ | $\delta$ |
 | anomalous, exponent $\alpha$ | $\tau_\mathrm{max}\propto \delta^{2/\alpha}$ | — |
 

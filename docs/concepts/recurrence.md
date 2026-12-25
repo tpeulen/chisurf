@@ -1,7 +1,7 @@
 ---
 type: Concept
 title: Recurrence analysis of single particles (RASP)
-description: In freely-diffusing single-molecule FRET, a molecule crosses the confocal volume in about a millisecond and produces one burst — far too short to observe slow (ms–s) conformational kinetics.
+description: In freely-diffusing single-molecule FRET, a molecule crosses the confocal volume in about a millisecond and produces one burst — far too short to observe conformational kinetics on the 1–100 ms scale.
 tags: [concepts, fret, bursts, kinetics]
 anchor: concept-recurrence
 ---
@@ -10,8 +10,7 @@ anchor: concept-recurrence
 # Recurrence analysis of single particles (RASP)
 
 In freely-diffusing single-molecule FRET, a molecule crosses the confocal volume
-in about a **millisecond** and produces one burst — far too short to observe
-slow (ms–s) conformational kinetics. **Recurrence analysis of single particles
+in about a **millisecond** and produces one burst — far too short to observe conformational kinetics on the 1–100 ms scale. **Recurrence analysis of single particles
 (RASP)** {cite}`hoffmann2011` recovers those slow timescales without immobilization by exploiting a
 simple observation: a molecule that just produced a burst does not vanish. It
 lingers near the focus and, by diffusion, is likely to **recur** — re-enter the
@@ -93,11 +92,11 @@ This makes RASP complementary to the intra-burst dynamics probes:
 - {ref}`concept-burst-2cde` (two-channel kernel density) flags photon-stream
   asymmetry within a burst on the sub-millisecond scale {cite}`tomov2012`.
 
-RASP reaches the opposite regime: interconversion **slower** than a burst but
-faster than the mean time between visits of the same molecule (below the bulk
-diffusion time), the ms–s window that intra-burst methods cannot see. Together the
-three cover dynamics from sub-burst to seconds, and each conditions on the FRET
-value rather than only reporting a marginal histogram.
+RASP reaches the opposite regime: interconversion **slower** than a burst but faster
+than the mean time between visits of the same molecule (below the bulk diffusion time),
+the window from about a millisecond to 100 ms that intra-burst methods cannot see.
+Together the three cover dynamics from sub-burst to about 100 ms, and each conditions on
+the FRET value rather than only reporting a marginal histogram.
 
 ## The recurrence histogram is a mixture
 

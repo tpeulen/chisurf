@@ -311,19 +311,18 @@ structurally {cite}`ha2012`.
 
 - **FCS.** A bright/dark process produces a bunching term at the lag time of the
   dark-state kinetics, well separated from diffusion and fitted as an
-  exponential relaxation ({ref}`concept-fcs-correlation`). Two consequences: the
-  apparent number of molecules $N = 1/G(0)$ is inflated if the term is omitted,
-  because the blinking amplitude adds to the same intercept; and the amplitude
+  exponential relaxation ({ref}`concept-fcs-correlation`). Two consequences: the apparent number of molecules $N = 1/G(0)$ comes out too small, by the factor $1-T$ for a dark-state fraction $T$, if the term is omitted, because the blinking amplitude adds to the same intercept; and the amplitude
   grows with power, so a "brighter" measurement can have a *worse*
   signal-to-noise ratio in the diffusion part ({ref}`concept-fcs-saturation`).
   Because the dark-state term and afterpulsing occupy the same lag range,
   cross-correlating two detectors is what makes the term trustworthy
   ({ref}`fundamentals-instrumentation`).
-- **smFRET.** Blinking broadens efficiency histograms beyond the shot-noise
-  width, so a population that is merely blinking can look heterogeneous or
-  dynamic ({ref}`concept-bva`, {ref}`concept-pda2c`). Donor blinking depresses
-  the apparent efficiency; acceptor blinking raises it and, if long enough,
-  splits off a spurious donor-only population.
+- **smFRET.** Blinking broadens efficiency histograms beyond the shot-noise width, so a
+  population that is merely blinking can look heterogeneous or dynamic
+  ({ref}`concept-bva`, {ref}`concept-pda2c`). Acceptor blinking lowers the apparent
+  efficiency and, if long enough, splits off a spurious donor-only (zero-FRET)
+  population; donor blinking removes photons (shorter, dimmer bursts and a lower
+  stoichiometry) without lowering the efficiency.
 - **Lifetime.** A dark state removes molecules from the emitting population
   without changing the decay of those that do emit, so it behaves like static
   quenching: intensity falls, $\tau$ does not. That is the diagnostic that

@@ -335,11 +335,13 @@ def fig_bva_static_line():
 
 def fig_pch_brightness():
     """Two samples with the same mean count rate and different histograms."""
-    from chisurf.plugins.pch.api.algorithms import pch_open_system
+    from chisurf.core.models.pch.pch import pch_open_system
 
     k = np.arange(0, 12)
-    few_bright = pch_open_system(k, 1.0, 2.0)
-    many_dim = pch_open_system(k, 0.5, 4.0)
+    # N counts molecules in the volume of the PSF; the function's avgN in 4 pi w^3
+    per_psf_volume = 4 * np.pi / (np.pi / 2) ** 1.5
+    few_bright = pch_open_system(k, 1.0, 2.0 * per_psf_volume, maxN=120)
+    many_dim = pch_open_system(k, 0.5, 4.0 * per_psf_volume, maxN=120)
 
     fig, ax = plt.subplots(figsize=(5.4, 3.2))
     width = 0.4
