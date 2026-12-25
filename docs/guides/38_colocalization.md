@@ -17,8 +17,8 @@ registration check are explained in the concept page {ref}`concept-colocalizatio
 ## What it does
 
 The **Colocalization** tool (`img_coloc`, **Spectroscopy → Imaging → Image Tools →
-Colocalization**; align first — a channel registration error reads as
-anti-correlation) takes one image with at least
+Colocalization**; align first — a shift between the channels lowers every
+coefficient) takes one image with at least
 two channels and reports the standard colocalization coefficient set for a chosen
 channel pair — Pearson, Manders (overlap and split), Li's ICQ, Spearman — with
 Costes automatic thresholds, a Costes randomization significance test, and van

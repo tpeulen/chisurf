@@ -152,7 +152,7 @@ model.do_export_tiff("tiffs")                  # the stacks of the selected file
 | symptom | cause |
 |---|---|
 | the list is empty after **Use setup and continue** | the setup's **TTTR format** reads another extension than the files have |
-| every tile is black or one tile shows everything | the detectors' routing channels are not the file's (the SP8 file has channel 1, the SP5 file 0 to 2) |
+| every tile is black or one tile shows everything | the detectors' routing channels are not the file's (the SP8 file has its photons in channel 1, the SP5 file in channel 0; other numbers in these files are scanner markers) |
 | a file says "no image could be reconstructed" | it has no scanner markers (a point measurement), or the reading routine is wrong |
 | the image looks unchanged after **Clear caches** | the mosaic is rebuilt from the file at once; only the cache was cleared |
 

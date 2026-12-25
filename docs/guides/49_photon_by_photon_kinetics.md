@@ -67,7 +67,7 @@ simulation parameters.
 4. Leave **Macro-time tick** at 0 to read it from the file header.
 
 :::{warning}
-Every fitted rate is proportional to the macro-time tick. A wrong value rescales
+Every fitted rate is inversely proportional to the macro-time tick. A wrong value rescales
 the whole answer with no other symptom — no bad fit, no warning, just rates that
 are off by whatever factor the tick is wrong by. If you override it, be sure.
 :::
