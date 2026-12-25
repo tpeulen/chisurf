@@ -80,6 +80,11 @@
 
 ### Fixed
 
+- FCS photon filter: *invert* keeps the photons the filter rejects and no longer brings back those
+  of other channels, micro times or above *max dMT* (modes *burst*, *bocpd*, *kalman*, *cusum*;
+  *count_rate* already did so). A Photon-HDF5 file with one group per spot (`/photon_data0`, …) is
+  refused with the groups named; it opened as an empty measurement.
+
 - Global View saves networks as `.graphml` (it wrote GraphML into a `.gml` file, which other
   programs take for another format) and opens both. An `experiment_configs.yaml` left in the
   settings folder, which is not read any more, is named in the log at the start.

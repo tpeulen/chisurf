@@ -147,6 +147,23 @@ def test_burst_threshold_enable_and_invert(stream):
     hub.app.close()
 
 
+@pytest.mark.parametrize("mode", ["burst", "count_rate", "cusum"])
+def test_invert_does_not_bring_back_photons_of_other_channels(stream, mode):
+    """``~`` ran over the combined mask: the photons of the channels left out came back."""
+    hub, model = _filter_step(stream)
+    channels = np.asarray(model._tttr.routing_channels)
+    model.channel_numbers, model.filter_mode = str(int(channels[0])), mode
+    selected = channels == channels[0]
+    assert not selected.all()
+    dt_ms = np.diff(np.asarray(model._tttr.macro_times), prepend=model._tttr.macro_times[0])
+    dt_ms = dt_ms * model._tttr.header.macro_time_resolution * 1e3
+    model.invert = True
+    kept = model.compute_selection(model._tttr)
+    assert not (kept & ~selected).any()
+    assert (dt_ms[kept] <= model.max_dmt).all(), "the dMT limit still applies"
+    hub.app.close()
+
+
 def test_the_correlator_receives_what_the_filter_kept_and_sees_a_larger_amplitude(stream):
     hub, model = _filter_step(stream)
     hub.click("use_max")

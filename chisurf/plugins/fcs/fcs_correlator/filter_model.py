@@ -242,6 +242,7 @@ class FilterSettingsModel:
         if self.filter_enabled:
             mode = self.filter_mode
             tw = float(self.max_dmt) / 1000.0
+            found = np.ones(n, dtype=bool)
             if mode == "count_rate":
                 idx = burstmod.count_rate_filter(
                     tttr=tttr,
@@ -250,9 +251,9 @@ class FilterSettingsModel:
                     invert=bool(self.invert),
                     make_mask=True,
                 )
-                s &= np.asarray(idx) >= 0
+                found = np.asarray(idx) >= 0
             elif mode == "burst":
-                sel = np.asarray(
+                found = np.asarray(
                     burstmod.burst_filter(
                         tttr=tttr,
                         min_ph=int(self.min_ph),
@@ -260,13 +261,12 @@ class FilterSettingsModel:
                         time_window=tw,
                     )
                 ).astype(bool)
-                s &= sel
             elif mode in ("bocpd", "kalman"):
-                s &= self._changepoint_selection(tttr, mode)
+                found = self._changepoint_selection(tttr, mode)
             elif mode == "cusum":
                 import chisurf.core.fluorescence.burst.cusum as cusum_mod
 
-                sel = np.asarray(
+                found = np.asarray(
                     cusum_mod.cusum_filter(
                         tttr=tttr,
                         min_ph=int(self.min_ph),
@@ -276,11 +276,10 @@ class FilterSettingsModel:
                         beta=float(self.cusum_beta),
                     )
                 ).astype(bool)
-                s &= sel
 
-            # ``count_rate`` handles inversion internally; invert the others here.
-            if self.invert and mode != "count_rate":
-                s = ~s
+            # ``invert`` is of this filter only: the channel, micro-time and dMT selections always
+            # apply. ``count_rate`` inverts its own windows.
+            s &= ~found if self.invert and mode != "count_rate" else found
 
         if self.use_gap_fill and int(self.max_gap) > 0:
             from chisurf.core.math.signal import fill_small_gaps_in_array

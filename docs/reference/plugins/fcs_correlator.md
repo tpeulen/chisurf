@@ -71,7 +71,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | enable | `filter_enabled` | bool |  |  | Apply the burst/count-rate filter (channel/µt/dMT selections always apply). |
 | Min photons | `min_ph` | int |  | 1 … 100000 | Minimum photons per burst (burst) / max photons in window (count-rate). |
 | Photon window | `cr_tw` | int |  | 1 … 100000 | Number of photons over which the local count rate is computed (burst mode). |
-| invert | `invert` | bool |  |  | Invert the selection (keep the rejected photons). |
+| invert | `invert` | bool |  |  | Keep the photons this filter rejects instead. The channel, micro-time and dMT selections still apply. |
 
 ### Change-point parameters (BOCPD / Kalman / CUSUM)
 

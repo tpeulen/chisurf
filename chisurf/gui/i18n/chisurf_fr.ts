@@ -78710,6 +78710,10 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>Save the current parameter network to a GraphML file (.graphml).</source>
             <translation>Enregistrer le réseau de paramètres courant dans un fichier GraphML (.graphml).</translation>
         </message>
+        <message>
+            <source>Keep the photons this filter rejects instead. The channel, micro-time and dMT selections still apply.</source>
+            <translation>Conserver au contraire les photons que ce filtre rejette. Les sélections par canal, micro-temps et dMT s'appliquent toujours.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

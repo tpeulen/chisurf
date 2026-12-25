@@ -78572,6 +78572,10 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <source>Save the current parameter network to a GraphML file (.graphml).</source>
             <translation>Das aktuelle Parameternetzwerk in einer GraphML-Datei (.graphml) speichern.</translation>
         </message>
+        <message>
+            <source>Keep the photons this filter rejects instead. The channel, micro-time and dMT selections still apply.</source>
+            <translation>Stattdessen die Photonen behalten, die dieser Filter verwirft. Die Auswahl nach Kanal, Mikrozeit und dMT gilt weiterhin.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
