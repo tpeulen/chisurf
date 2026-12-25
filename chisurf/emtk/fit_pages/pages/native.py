@@ -188,8 +188,8 @@ def draw(traces: Iterable[Trace]) -> None:
             )
             implot.plot_scatter(trace.label, x, y)
             continue
-        fill = rgba(trace.fill)
-        if fill is not None and trace.kind in ("line", "stairs"):
+        fill = rgba(trace.fill) if trace.kind in ("line", "stairs") else None
+        if fill is not None:
             alpha = fill[3] / 255.0 if fill[3] < 255 else trace.alpha
             implot.set_next_fill_style((*fill[:3], 255), alpha)
             if trace.kind == "stairs":
