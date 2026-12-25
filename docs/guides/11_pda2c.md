@@ -72,6 +72,12 @@ list of Gaussian components (mean $R_{P}$, width $s_{P}$, fraction $x_{P}$);
 $\gamma$; **Diagnostics** is described below. These map onto the forward model in {ref}`concept-pda2c`.
 ```
 
+On the default logarithmic distance axis a component is $G(R)/R$, not a Gaussian in $R$: at 50 Å with
+a width of 6 Å its mean is 49.3 Å and its efficiency 0.580 instead of 0.560. For a Gaussian in $R$, set
+**Scale** to *lin* on the **FRET distance axis** page of **File → Setup → Settings**
+([details](../concepts/distance_distributions.md#the-weights-on-the-distance-axis)).
+
+
 ## Building the histograms
 
 The **PDA histograms** tool (*Spectroscopy → Single-Molecule → PDA histograms*,
@@ -268,10 +274,11 @@ print(result["p_value"], result["consistent"])
 
 ## Measuring an exchange rate: several time bins, one rate
 
-A dynamic PDA histogram responds to exchange only through the number of
-transitions per observation, $K = (k_1 + k_2)\,T$. That has a consequence worth
-being explicit about: **one histogram cannot test a kinetic model.** Some $K$
-will fit it whether or not two-state exchange is the right description, so a
+A dynamic PDA histogram responds to exchange only through the relaxation rate times the
+observation time, $K = (k_1 + k_2)\,T$, and the equilibrium populations. (The mean
+number of transitions per window is $2 p_1 p_2 K$, at most $K/2$.) That has a
+consequence worth being explicit about: **one histogram cannot test a kinetic model.**
+Some $K$ will fit it whether or not two-state exchange is the right description, so a
 good $\chi^2_r$ from a single time window is not evidence.
 
 Requiring one rate to reproduce *several* bin widths is a constraint the data

@@ -97,12 +97,13 @@ the MFD fit.
 * **A detector `UNVERIFIED`**: its photons would be counted under the wrong
   colour. Record the detectors in the analysis manifest, or pass `streams=`
   explicitly (below). Do not fit with it.
-* **`UnresolvedPhotonSource`**: a photon file moved or never existed. The
-  bursts can be displayed, but ⟨t⟩, the IRF and the background, which the MFD
-  fit takes from the photons, cannot be computed.
-* **Many bursts with no photons in one detector** (here 1231 of 2980 in
-  `R|R`): donor-only bursts, or an acceptor that bleached. Expected in PIE
-  data, and it becomes the donor-only population in the fit.
+* **`UnresolvedPhotonSource`**: a photon file moved or never existed. The bursts can be
+  displayed, but ⟨t⟩, the IRF and the background, which the MFD fit takes from the
+  photons, cannot be computed. * **Many bursts with no photons in one detector** (here
+  1231 of 2980 in `R|R`): with PIE data these are donor-only bursts, or an acceptor that
+  bleached, and they become the donor-only population in the fit. In the example they
+  mean nothing: it was recorded with one laser, and its `R|R` window holds only the late
+  tail of the red decay.
 
 ## 4. Headless
 

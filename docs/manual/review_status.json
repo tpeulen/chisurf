@@ -98,10 +98,10 @@
     "status": "ai-reviewed"
   },
   "correlator.md": {
-    "date": "2026-10-06",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "eaa3e9911810e5096feed51ad88b48490bf1cff3e64875995877fb14e9cb9064",
+    "sha256": "e517b0b75d7cc52eb88a11b80ced32cf4aa65d41231a3f7099ecd5243c09522a",
     "status": "ai-reviewed"
   },
   "creating_fits.md": {
@@ -259,10 +259,10 @@
     "status": "ai-reviewed"
   },
   "fret_lines.md": {
-    "date": "2026-09-28",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "88234b60a3fc4a1ae3837da18177a88f87a5a2b6921098d7f184a0dca3b6c6ba",
+    "sha256": "0b61fa124ddd2254c658cad368e189a83538a976ac1ea7b18fe5fae3692c6098",
     "status": "ai-reviewed"
   },
   "global_fit_of_auto_and_crosscorrelation_curves.md": {

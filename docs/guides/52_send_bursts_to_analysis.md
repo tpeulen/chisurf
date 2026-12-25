@@ -114,11 +114,12 @@ them directly. Gating does not distort any of those.
 PCH is different, and the difference is easy to miss because it produces a
 perfectly plausible-looking histogram either way.
 
-PCH's usual meaning — molecular brightness ε and occupancy N from the *shape* of
-P(k) — assumes the counting bins are a fair sample of the trace, **including the
-empty stretches between molecules**. Bursts are by construction the bright
-stretches. Bin only their interiors and you truncate the low-k side of P(k);
-fit brightness to that and ε comes out too high and N too low.
+PCH's usual meaning — molecular brightness ε and occupancy N from the *shape* of P(k) —
+assumes the counting bins are a fair sample of the trace, **including the empty
+stretches between molecules**. Bursts are by construction the bright stretches. Bin only
+their interiors and you truncate the low-k side of P(k): the contrast between "molecule"
+and "no molecule" is gone, and a brightness fit returns an ε that is too low and an N
+that is far too high.
 
 So `pch.from_bursts` offers both readings and always says which one it used:
 

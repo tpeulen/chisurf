@@ -120,19 +120,18 @@ cell to type a number, click a *Fixed* or *Bounds* box to flip it. The groups th
   donor.
 * **FRET parameters**: τ0, R0, κ² and the donor-only fraction x_D,0 (keep it 0
   for a line).
-* **Orientation factor κ²** (above the subcomponents): **dynamic κ²** gives
-  every donor-acceptor pair the one scalar κ² of the model (the dyes reorient
-  within the donor lifetime); **static κ²** gives every molecule its own κ² from
-  a distribution of frozen orientations, so even one distance becomes a spread
-  of rates. That distribution is the one **compute κ²** left on the component,
-  and the isotropic one of random orientations until anything was computed. The two are different lines: for the
-  standard Gaussian line (R0 = 52 Å, σ = 6 Å, τ_D0 = 4 ns) the static-κ² line
-  lies up to ΔE = 0.17 below the dynamic one at the same mean distance, and at R_DA = 20 Å its τ_F is
-  1.2 ns instead of 0.1 ns, because the molecules with small κ² still emit.
-  **show κ²** draws the distribution in use (in dynamic mode, the one scalar κ²)
-  and what it does to the apparent distance,
-  **compute κ²** derives one from the dyes' anisotropies, **calc R0** opens the
-  Förster-radius calculator. See {ref}`concept-kappa2-orientation`.
+* **Orientation factor κ²** (above the subcomponents): **dynamic κ²** gives every donor-acceptor
+  pair the one scalar κ² of the model (the dyes reorient within the donor lifetime); **static κ²**
+  gives every molecule its own κ² from a distribution of frozen orientations, so even one distance
+  becomes a spread of rates. That distribution is the one **compute κ²** left on the component, and
+  the isotropic one of random orientations until anything was computed. The two are different lines:
+  for the standard Gaussian line (R0 = 52 Å, σ = 6 Å, τ_D0 = 4 ns) the static-κ² line lies up to ΔE
+  = 0.17 below the dynamic one at the same mean distance, and at R_DA = 20 Å its τ_F is 1.2 ns
+  instead of 0.1 ns, because the molecules with small κ² still emit (the exact value is 2 ns; the κ²
+  grid of the program starts at 0.01). **show κ²** draws the distribution in use (in dynamic mode,
+  the one scalar κ²) and what it does to the apparent distance, **compute κ²** derives one from the
+  dyes' anisotropies, **calc R0** opens the Förster-radius calculator. See
+  {ref}`concept-kappa2-orientation`.
 * **Gaussian distances** (or **Discrete distances**, or the chain parameters):
   R_DA, the width w (= σ, the linker width), the shape k, and the amplitude x
   of each distance (`RDA0`, `s0`, `k0`, `x0` for the first). **Add
@@ -178,18 +177,17 @@ with two distances (**Add subcomponent** under *distances*), sweeping the amplit
 
 ## Read the result
 
-With τ_D0 = 4 ns, R0 = 52 Å and σ = 6 Å, the static line runs from E = 0.994
-(R_DA = 20 Å, τ_F = 0.12 ns) through E = 0.580 (50 Å, 1.93 ns) to E = 0.021
-(100 Å, 3.92 ns). It lies above the diagonal $E = 1 - \tau_F/\tau_{D(0)}$ by up
-to 0.08 at short distances, where the linker distribution spreads the
-lifetimes most. At τ_F = 2.0 ns it passes through E = 0.559 against 0.500 on the
+With τ_D0 = 4 ns, R0 = 52 Å and σ = 6 Å, the static line runs from E = 0.99 (R_DA = 20 Å,
+τ_F = 0.14 ns) through E = 0.56 (50 Å, 1.99 ns) to E = 0.021 (100 Å, 3.92 ns). It lies above
+the diagonal $E = 1 - \tau_F/\tau_{D(0)}$ by up to 0.08, near E ≈ 0.8 (R_DA ≈ 40 Å). (The *FD
+(Gaussian)* component labels the same points with distances about 1 Å larger, see *Known defects*.) At τ_F = 2.0 ns it passes through E = 0.559 against 0.500 on the
 diagonal.
 
-The dynamic line between 40 and 70 Å joins the static line at its two ends
-(E = 0.822 at τ_F = 1.04 ns and E = 0.164 at τ_F = 3.37 ns) and bows out to
-longer lifetimes in between. At a 50:50 mixture it is at τ_F = 2.96 ns,
-E = 0.493, where the static line at the same efficiency sits near 2.2 ns. A
-burst population found in that gap exchanges within the burst duration.
+The dynamic line between two *FD (Gaussian)* components at 40 and 70 Å joins the static
+line at its two ends (E = 0.822 at τ_F = 1.04 ns and E = 0.164 at τ_F = 3.37 ns) and
+bows out to longer lifetimes in between. At a 50:50 mixture it is at τ_F = 2.96 ns, E =
+0.493, where the static line at the same efficiency sits near 2.2 ns. A burst population
+found in that gap exchanges within the burst duration.
 
 The **τ_X(τ_F)** plot shows the same information as a conversion curve. Its
 distance from the dashed diagonal is how much the fluorescence-averaged
@@ -315,8 +313,10 @@ closed form (see below). The curve $E(\tau_F)$ is the same either way.
   and `s(G,1)`. That returns `'FRET: Gaussian distances' has no parameter
   'R(G,1)'`. Use the canonical ids shown above
   (`chisurf/plugins/fret_line/__main__.py`, module docstring).
-* **The Gaussian model's mean is shifted by about 1 Å.** At `distance.mean.0` =
-  40 Å and σ = 6 Å, the lifetime spectrum of *FD (Gaussian)* implies
+* **The Gaussian model's mean is shifted by about 1 Å** on the default logarithmic distance axis,
+  where the weights are G(R)/R
+  ([details](../concepts/distance_distributions.md#the-weights-on-the-distance-axis)). At
+  `distance.mean.0` = 40 Å and σ = 6 Å, the lifetime spectrum of *FD (Gaussian)* implies
   ⟨R⟩ = 39.05 Å and gives E = 0.822. A Gaussian with mean 40 Å averaged
   directly, as `lines.static_fret_line` does, gives 0.804 (60 Å: 0.330 against
   0.317). The line as a curve $E(\tau_F)$ agrees to within 0.002. Only the

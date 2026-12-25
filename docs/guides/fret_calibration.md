@@ -47,7 +47,7 @@ Four correction factors (Greek-letter convention):
 | leakage | $\alpha$ | donor emission bleeding into `R\|G` |
 | direct excitation | $\delta$ | acceptor directly excited by the donor laser |
 | detection | $\gamma$ | detection·quantum-yield ratio $(g_R\,\Phi_A)/(g_G\,\Phi_D)$ |
-| excitation flux | $\beta$ | green/red excitation-flux ratio (stoichiometry) |
+| excitation | $\beta$ | how strongly the acceptor is excited by its own laser relative to the donor by the donor laser, $(\sigma_{A\|R}\,I_{Aex})/(\sigma_{D\|G}\,I_{Dex})$ |
 
 These four scalars are the **two-colour special case** of the general
 correction. Physically, leakage and detection live in the **emission crosstalk

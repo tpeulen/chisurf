@@ -17,14 +17,13 @@ page {ref}`concept-filtered-fcs`.
 
 ## What it does
 
-When two species share the same diffusion time but differ in **fluorescence
-lifetime** (or spectrum, or polarisation), ordinary FCS cannot separate them.
-**Filtered FCS** ({cite}`gregor2005,felekyan2012`) uses the
-micro-time (TCSPC) pattern as a fingerprint: from the species' reference decay
-patterns it computes statistical **weighting filters** such that correlating the
-filter-weighted photons yields the *species-selective* auto- and
-cross-correlations. **2D-FLCS** extends this to a lifetime–lifetime correlation
-map.
+When two species share the same diffusion time but differ in **fluorescence lifetime**
+(or spectrum, or polarisation), ordinary FCS cannot separate them. **Filtered FCS**
+({cite}`boehmer2002,kapusta2007,felekyan2012`) uses the micro-time (TCSPC) pattern as a
+fingerprint: from the species' reference decay patterns it computes statistical
+**weighting filters** such that correlating the filter-weighted photons yields the
+*species-selective* auto- and cross-correlations. **2D-FLCS** extends this to a
+lifetime–lifetime correlation map.
 
 The filters are the weighted least-squares solution
 $F = (D^\top W D)^{-1} D^\top W$ for the column-normalised pattern matrix $D$ and

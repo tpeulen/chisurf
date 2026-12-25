@@ -65,7 +65,9 @@ fixed at 40), the bond lengths `bS`/`bU` (4 and 8 Å), the cooperativity `J`
 (1.5) and the field `h` (0). The donor lifetimes, `R0`, `κ²` and the donor-only
 fraction `xD,0` sit in the usual **Donor** and **FRET parameters** panels, and
 `EFRET` is computed (0.679 for the SAW defaults, 0.892 for the Ising defaults at
-`τ0` = 4 ns, `R0` = 52 Å).
+`τ0` = 4 ns, `R0` = 52 Å). These values belong to the default logarithmic distance axis, which weights
+$p(R)$ by $1/R$; with **Linear distance axis** they are 0.540 and 0.790
+([details](../concepts/distance_distributions.md#the-weights-on-the-distance-axis)).
 
 ```{figure} figures/03_saw_nu_editor.png
 :name: fig-saw-nu-editor
