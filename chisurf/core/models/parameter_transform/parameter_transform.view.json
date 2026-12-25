@@ -15,6 +15,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "description",
           "max_height": 160,
           "description": "What the selected transform computes."

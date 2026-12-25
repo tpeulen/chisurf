@@ -447,6 +447,7 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
     # -- files ----------------------------------------------------------------------------------------------- #
     def add_paths(self, paths) -> int:
         """Add TTTR files and the TTTR files of folders (sorted); return how many were added."""
+        from chisurf.plugins.burst.workspace_io import photon_file
         from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 
         added = 0
@@ -458,10 +459,9 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
                     for child in path.iterdir()
                     if child.is_file() and child.suffix.lower() in TTTR_EXTENSIONS
                 )
-            elif path.is_file():
-                children = [path.resolve()]
             else:
-                children = []
+                found = photon_file(path)
+                children = [] if found is None else [found]
             for child in children:
                 if child not in self.files:
                     self.files.append(child)
@@ -2125,13 +2125,14 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         if frame is None:
             return None
         try:
-            data = diag_mod.histogram_data_from_frame(frame, self.hist_feature)
+            data = diag_mod.feature_values(frame, self.hist_feature)
         except Exception:  # noqa: BLE001 - a feature the run's table lacks selects nothing in particular
             return None
-        if data.size == 0:
+        finite = data[np.isfinite(data)]
+        if finite.size == 0:
             return None
-        lo, hi = self.histogram_range(data)
-        return (data >= lo) & (data <= hi)
+        lo, hi = self.histogram_range(finite)
+        return (data >= lo) & (data <= hi)  # one entry per burst; one without the feature is out
 
     def write_decay(self) -> str:
         """Write the decay of the selected bursts of the chosen run (the *Decay from selected bursts* button).
@@ -2155,6 +2156,11 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
             run_path = self.run_path
         try:
             mask = self.decay_selection(run_path)
+            if mask is not None and not mask.any():
+                raise ValueError(
+                    f"no burst has a {self.hist_feature} between {self.hist_min:g} and "
+                    f"{self.hist_max:g}; press Auto range or set another range"
+                )
             stream = {
                 "channels": self.channels or list(range(64)),
                 "micro_time_ranges": [list(r) for r in self.microtime_ranges],

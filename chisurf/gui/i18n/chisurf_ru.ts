@@ -63323,5 +63323,5515 @@ so a run started here can be finished anywhere.
             <source>Mean R_DA/R_app</source>
             <translation>Среднее R_DA/R_app</translation>
         </message>
+        <message>
+            <source>1. The phase plot of step 3 shows the donor/acceptor crossover.&lt;br/&gt;2. Donor-only bursts sit at E ≈ 0 after step 5.&lt;br/&gt;3. The FRET populations do not drift with burst size (plot E against Number of Photons in step 6).&lt;br/&gt;4. The SVA p-values of the population are flat apart from an excess near 0, and few bursts are outside the static region.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Help&lt;/b&gt; (top left) has the full map from the old program's windows to these steps.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>&lt;b&gt;Advanced&lt;/b&gt; shows every step and every setting: Burst Fusion (merging the bursts of one molecule that left and came back), burst variance (BVA, SVA, anisotropy) and 2CDE with their plots, H2MM (a state for every photon) and the split of the MLE by H2MM state, and each tool's detector setup and tables.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>&lt;b&gt;Auto-pick&lt;/b&gt; runs the spot finder's single-molecule workflow on the intensity image and adds the molecules it finds as points, brightest first (&lt;b&gt;Max molecules&lt;/b&gt;, &lt;b&gt;Min&lt;/b&gt;/&lt;b&gt;Max photons&lt;/b&gt; limit it). Each point gets a numbered ring on the image and a row in the table.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>&lt;b&gt;Bursts&lt;/b&gt; lists that processing, newest first, and takes the newest Burst IDs (else the newest burst run). Pick another entry, or &lt;b&gt;Whole photon streams&lt;/b&gt; to ignore the bursts. Hover it for the selection's gates and source run.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A reference dye's decay, for data without a flat measurement.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A settings file (⚙), a profile (★) or a measurement (⏱) of the workspace. Choosing a settings file or profile loads it at once: it connects the device and the laser it names and applies its settings (the laser's emission stays off). Settings files enter ChiSurf through the drop, like every input.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A simulated instrument keeps its references apart from the real one's.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A tone whose pitch follows the selected detector's rate -- higher is more light; align without looking (S). Click a detector to choose.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Add this diode/µW pair to this laser's calibration (automatically saved).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Add this reference to the history. Its time is the entry time (the measurement's own time is not known here).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>After each point its trace is segmented into states (the intensity-trace tool's binning and the shared HMM): bleaching steps, bleach time, photons, E before any bleaching and a fast lifetime fill its row. Select a row: its trace and HMM path appear in &lt;b&gt;Trace&lt;/b&gt; and its ring is highlighted. The table is stored with the image.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>An integrated run (not Instrument setup) writes its correlation functions -- every curve computed -- beside the recording: &lt;recording&gt;.correlations.json (also when the photons go into the project's .cs.pto).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>An unchecked run may end on the hardware's timer. No backend here demonstrates a truly unlimited acquisition. Tick Stop after for a guaranteed length.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>An unchecked run stops after 1 h. This unit's pqusb backend measures a fixed time: it is not unlimited. Tick Stop after for a chosen length, or stop the run yourself before the hour ends.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Background rate B of the row's detector in kHz (1000 counts per second): Bg_G|G, Bg_R|G, Bg_R|R in Accurate FRET and ndX, which read it from the measurement.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Brightness scales with the excitation power: references compare only at the same power. Set asks the power calibration for the standard power on this colour's laser; Start waits until it is within ±{tol:.0f} %. Each reference keeps the power it had and its brightness per µW.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Burst MLE fits one fluorescence lifetime per burst and detector, with the detectors of step 0 — no setup to repeat here. It is the last required step: once its lifetimes are there, &lt;b&gt;Finish&lt;/b&gt; appears beside Next.&lt;br/&gt;&lt;br/&gt;BVA and 2CDE — does a burst's FRET efficiency stay steady while it crosses? — run on their own with their defaults as soon as the bursts are there.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bursts fitted, median and mean lifetime of each detector. Each burst's lifetime goes into the burst table: plot its distribution in ndX, where it can be gated. A single burst's lifetime is noisy: read the distribution, not one value.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bursts whose fit is not a lifetime: too few photons, not converged, not finite, a lifetime at or below half a bin or longer than the fit window, or every photon given to the background. Written as the skipped sentinel, never averaged in; the row's tooltip says why.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Check a setup's windows against a measurement: issues with severity and a proposal.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Choose your saved detector setup: each colour row takes its detector's routing channels. Under PIE or µs-ALEX set the micro-time window to the donor-excitation gate. Without a saved setup, type the routing channels into the Donor and Acceptor rows.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Clear this laser's in-memory measured points before replacing an expired calibration.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Count with the windows (and gates, in the data's channel width) detected from the analysed file's micro-time decays instead of the setup's; press Calculate again. The saved setup file is not changed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detect the PIE pulses (micro time) or µs-ALEX alternation (macro time) of a measurement, propose prompt/delayed windows, and check a setup's windows against the data.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detector, fit window (in bins of the setup's micro-time binning) and minimum photons per burst.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Drag a window's title to float it or dock it elsewhere (several in one place become tabs), resize it from any edge, double-click a title to fold it. &lt;b&gt;❓ → Reset layout&lt;/b&gt; puts everything back.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Drag the green lines to set the fit window (in either half); the decay is fitted again when a line is let go. Orange: where the IRF is. Background (fit): what the model adds as background (gamma of the window's photons) -- flat at the burst decay's own floor before the prompt (dark counts, afterpulsing, uncorrelated light), plus the scatter.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Dye motion: the fit's parameters</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Each dye's latest reference against its own history.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Each molecule's results</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Each point is a burst: the scatter of its slice proximity ratio against its mean. Orange is the scatter a static molecule shows on average. Red: above the burst's &lt;b&gt;own&lt;/b&gt; 95 % static bound, which takes its slice count into account. Those bursts changed their FRET efficiency inside the burst.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Each tile in the order it is visited: orange now, green measured, dark empty, red failed; dots are measured molecules. Tile, molecules, elapsed time and the time left are on the line above; the log is the tooltip of the line under the map. One table of all molecules is stored with the first tile's image.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Edit the settings' JSON source; Apply to Hardware commits it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Estimating the dyes' motion…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Every correlation the setup allows. Compute: the live correlator computes it (from the next run); a preset above starts again from its set. Each curve costs about as much CPU as the photons it sees. Colour: the curve's colour in the FCS plot and its legend.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Every count rate the setup allows. Table: the Count rates dock lists it (and the top bar, if it shows the picked rates). Plot: the running trace draws it (the setup's first detector up, the others down; untouched, the trace is the measurement type's own: PIE DD, DA, AA). Colour: its colour wherever that name is drawn -- the trace, the decays, the top bar. A preset above starts the Table ticks again.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Every setting of the connected device, as its driver describes it: sync, each input on its own panel, timing, markers. An edit is sent to the device at once (between runs); a value the device refuses is named here and the panel shows the device's values again.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Every split: the sync, each detector and its inputs, the PIE channels (excitation x detection: GG, GR, RR) and, with polarisation, per channel and polarisation. The detectors and their inputs: without the PIE channels. The unit's inputs only: the sync and each input. A preset replaces a pick in the table below.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fast lifetime: the mean arrival time of the photons before the bleach, after the decay's peak.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Find the molecules in the image with the spot finder's single-molecule workflow, within a count and brightness limit.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Find the molecules in the intensity image with the spot finder's single-molecule workflow (Gaussian smoothing, Otsu threshold, watershed; spots touching the edge dropped) and add them as points, brightest first.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>First micro-time bin of the fit window, in bins of the setup's micro-time binning. Drag the green line or type it; until set, the window is the detector's gate. It may reach past the gate.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fit each burst once more per H2MM state (Tau S0 (G|G) ... beside Tau (G|G)), after a fit of each state's decay pooled over the measurement, whose lifetime also starts the per-burst fits. Needs an H2MM run of this burst folder.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Free text (e.g. PIE smFRET), in every recording's header.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>From ChiSurf's dye database. The measured lifetime must be within ±{tol:.0f} % of it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Generated from the settings file's shutters section (each shutter linked to its own endpoint: a CAN or I2C bus, a bit): a checkbox per shutter (ticked opens it), what the hardware reports (it differs while a box's own buttons have taken over), and the power diode (raw; in a.u. once the settings calibrate it).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How far a burst's photons must exceed the local background, in standard deviations of the background. Lower finds dimmer bursts and more background clumps.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How far neighbouring tiles overlap. With an overlap of at least twice the edge guard a molecule on a tile's edge is measured whole from its neighbour; a molecule measured already is never measured again.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How long to measure, the recording's name, how the photons are stored, and Start / Stop.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How the states are decoded. A run is recorded in the measurement's .pto (burst states, dwells, photon states, state decays); Export tables also writes the files below.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>If you have no flat-light measurement, &lt;b&gt;LUT from&lt;/b&gt; switches to a reference-dye decay (Rh110, fluorescein, same TAC settings). The region then covers the whole TAC, and the info line reports the dye's lifetime at INL order 1 and 0 — check it against the known value.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Image a large area tile by tile and measure its molecules automatically: each tile is imaged with the Scan panel's raster (the tile is Width × Height), auto-picked and its molecules measured, then the stage moves on -- outward from where you focused, until Stop, a stop condition or the whole area is done. A tile without molecules is passed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>In &lt;b&gt;Simple&lt;/b&gt; mode (the default) there are two steps: drop your µs-ALEX files on &lt;b&gt;1. Files&lt;/b&gt; and the whole analysis runs by itself — alternation, burst search, background, accurate FRET, SVA, cleanup — and &lt;b&gt;2. Results&lt;/b&gt; lists every choice it made. This tour walks &lt;b&gt;Advanced&lt;/b&gt;: the same pipeline step by step, every control in reach.&lt;br/&gt;&lt;br/&gt;The list on the left is Burst Analysis's pipeline with µs-ALEX in front of it: setup, files, the alternation, burst search, corrections, E vs S, cleanup. Seven numbered steps; below them the side tools.&lt;br/&gt;&lt;br/&gt;You walk it with &lt;b&gt;Next&lt;/b&gt;: each step hands its result to the next one, so from your files to a cleaned FRET population is a handful of Next presses. The tour points at the buttons; you press them. About three minutes, on a simulated µs-ALEX measurement whose answer is known.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>In the unit of the curve kind's x axis (ns for a decay). Used for files that state no axis; a file that does and disagrees is refused.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Inspect a dataset's numeric columns, a stored table, or an exported Burst IDs selection with its provenance.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Lags per cascade: the curve's resolution (more: smoother, slower).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Load the chosen settings file again: connect the device and the laser it names, fill the form and send it to them. The laser's emission stays off.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Make the tiles with the gates (and windows, in the data's channel width) detected from this file's micro-time decays instead of the setup's; the mosaics are made again and the Detector setup tab shows the new values. The saved setup file is not changed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Micro-time bin after the last bin of the fit window. Leave out the noisy tail. Until set, the window is the detector's gate; it may reach past the gate.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Mix the run's stored background rates (the ones ndX shows as Bg_&lt;detector&gt;) into every static simulation: slices of different length then carry different background fractions, as in the data. Off: shot noise only.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Molecules picked on the image and measured one by one: the focus parks on each point and the TCSPC device records it, for a set time or until the molecule has bleached. Each point's trace is then segmented into states and its results fill the table.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Off (default): measure until Stop or the backend's advertised single-acquisition limit. On: stop after Duration. The connected backend's limit is reported below; a finite hardware timer is never called unlimited.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Off: live decay from all recorded photons. On: decay accumulated from photons in all accepted bursts, using tttrlib's burst-decay accumulator. This is not the last individual burst. Changing this view does not change the PTU or burst search.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>On the burst search, Next runs it, waits until every file is searched, and moves on. The bursts are kept inside the measurement's &lt;code&gt;.pto&lt;/code&gt;, and every later step reads them from there.&lt;br/&gt;&lt;br/&gt;Once they are in, the &lt;b&gt;background&lt;/b&gt; is estimated by itself (the &lt;code&gt;bkg_DD&lt;/code&gt; / &lt;code&gt;bkg_DA&lt;/code&gt; / &lt;code&gt;bkg_AA&lt;/code&gt; fields you used to type), and BVA, 2CDE and &lt;b&gt;SVA&lt;/b&gt; run with their defaults: their results go beside the bursts.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Open &lt;b&gt;Survey&lt;/b&gt; in the Points window: it does all of the above by itself, tile after tile -- image a tile (the Scan panel's raster; the tile is Width × Height), Auto-pick, Measure points, move on -- until Stop, a stop condition or the whole area (by default the scanner's whole range) is done. Tiles without molecules are passed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Opens the Settings on its Detector setup page, the setup the run reads: which routing channels are which detector (G, R, polarisation pairs) and the PIE windows (prompt, delayed), giving the GG, GR, RG and RR channels. Edits apply to the next run and go into Save as…; the editor's Save keeps the setup in the library (listed under Experiment setup).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Opens the Settings on its Detector setup page: the setup in use -- detectors and their routing channels, polarisation pairs, PIE windows. Edits apply to the next run; the editor's Save keeps it in the library.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Photons per detector in {b:g} ms bins; the dashed line is the bleach rule's threshold, the red line where it called the molecule bleached.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Pin each rate's mean of the last {s:g} s as a dashed line: align the setup to raise every rate above its line.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Record the camera's frames to a file.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Record the sample for the step's time; its result is stored when the run ends (laser: {laser}).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Regenerate the fused bursts with the windows (and detector gates) detected from this measurement's micro-time decays instead of the given ones; they replace the detector definitions below. The saved setup is not changed: save it in the setup editor (Auto-detect) to keep them.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Remove the selected datasets (a member of a group removes its group). A burst run under its photons is removed from the project's analysis container, together with every analysis computed from it (fusions, analyses of those); you are asked first, with those analyses named.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Remove {runs} from the project's analysis container?</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Rotational diffusion coefficient D (1/ns) and order parameter S = ⟨P2⟩ about the wobbling axis (r∞/r0 = S²; not the Lipari–Szabo S²), per dye. They are the model's parameters fret.d_* and fret.s_*: OK writes them as starting values; free, fix or link them in the parameter table.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>SIMULATED laser attached -- not live hardware. Every capture is refused: the simulator's readback is not evidence.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Search only photons inside this PIE window. All: the full decay. DCBS uses each checked detector's gate.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Search this detector's routing channels and micro-time gate. All: every photon.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Search with the windows detected from this measurement's micro-time decays instead of the setup's. The setup itself is not changed: save it in the setup editor (Auto-detect) to keep them.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Separate PTU file (default): the photons stay their own .ptu file on disk and the project links its path and checksum -- the recording survives a crashed project file and the archive picks it up. Embed: a copy is stored inside the project's .cs.ptu when the run stops. Written beside the project while measuring, so a crash leaves the photons on disk.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Set the dyes' D and S (fit parameters) for time-resolved κ²: entered, from residual anisotropy, or from r(t).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Set this colour's laser to the standard power, from its power calibration.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Set up the FCS analysis on exported Burst IDs (a burst run's Burst IDs folder).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Set up the TCSPC analysis on exported Burst IDs (a burst run's Burst IDs folder).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Setting the dyes' motion…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Spots closer than this to a tile's edge are left to the neighbouring tile (cut spots have biased positions and brightness).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Switch &lt;b&gt;Mode&lt;/b&gt; to &lt;b&gt;Image (scan)&lt;/b&gt;. With a TCSPC device and the scanner of the settings file (the MT200's PI E-725) the device records the scanner's line markers while it rasters; without hardware the simulator scans a sample.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Switch the fitted histogram between the raw channel fraction or ratio and the polarization / anisotropy axes. Changing the axis resets the range to that axis' defaults.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Switch the laser's emission on (after its program is applied).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Sync and the setup's inputs</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Tabulate the bursts with the windows (and detector gates, and their channel width) detected from this measurement's micro-time decays: they replace the working detector setup's. The saved setup is not changed until you save it in the setup editor.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Take the excitation windows of an earlier FRET measurement: pick it in the workspace, its PIE pulses (or µs-ALEX alternation) are detected and shown against the current windows, and you decide. The windows are converted to this device's channels.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Take the micro-time gates detected from the measurement's decays as the donor and acceptor ranges and run BVA again (an automatic update does; otherwise press Run). The burst selection is not changed, and the saved detector setup is not written.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Take the micro-time gates detected from the measurement's decays into the detector definition this window fits with, then press Run. The burst selection is not changed, and the saved detector setup file is not written.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Test mode (user mode Test, for setting up the instrument; nothing is written): the decays show the photons of the last this many seconds, as SymPhoTime's test integration time; 0 shows the whole test run. A device setting edited during a test run (a threshold, an edge, a channel offset, the binning) restarts the run with it at once.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The acceptable range as the checker configures it ('—' where this check names none).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The archive transfer of this session's recordings: what the registered backend did (hover for what it does).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The area to survey, in stage coordinates; it is clamped into the scanner's range.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The area's centre</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The area's corner on the fast axis.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The area's corner on the slow axis.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The area's height.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The area's width.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The channels' count rates in large digits (Hz, kHz or MHz as fits): during a run one row per detector with the whole-run mean, idle the connected device's sync and input rates.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The connected laser driver's own controls: per laser head the pulsed / continuous switch, the repetition rate (its own oscillator or an external trigger) and the intensity; the soft lock switches all outputs. Changes reach the laser at once.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The correlation's first lag: photons are binned to it before they are correlated. Below the photons' mean spacing every cascade costs a step per photon, so 1 µs makes each curve about 3x cheaper than the 40 ns macro tick (measured on the instrument PC); the default 5 µs keeps the correlation stable at 6 MHz there (45 % of a core for the setup's four curves, 1 µs: 71 %) and covers diffusion (0.1-1 ms) fully -- and below about 1 µs a detector's own curve shows its dead time and afterpulsing, not the sample. Native: for antibunching on a pair's cross-correlation.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The count rate without a molecule, which the bleach rule's threshold sits above (0: the simulator's background, else none).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The count rates, large enough to read from the desk: per detector while measuring, the device's sync and inputs while idle.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The curve's colour in every plot</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The curve's colour in the FCS plot and its legend</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The detected window, in the data's channels: from a little before its pulse rises to where the next window starts.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The detector setup's PIE windows held against the excitation pulses the first queued measurement shows (the check every PIE analysis runs; every converted file is checked again and reported in the log): a warning when a window misses a pulse, cuts one, mixes two or lies outside the data, or a detector gate hides a pulse; a note when only one pulse is seen (donor-only or not PIE).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The detector setup's micro-time gates held against the excitation pulses of the file shown (the check every PIE analysis runs): a warning when a gate, taken as channels of the data as the tiles take it, lies outside the data, hides a pulse its detector sees or holds almost none of its photons. The setup's PIE windows do not shape a tile and are not checked here.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The detector setup's micro-time gates held against the excitation pulses of the file shown, above its mosaic.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The detector's G factor and leakages l1, l2 (set in the Detector setup tab) and the rate of its background in kHz: the buffer's, else the strict background selection's (the measurement's stretches at the background level, away from every burst), else the flat + scatter part of the photons outside the bursts; beside it the rate of all photons outside the bursts (mostly molecules below the burst threshold) and how much time the strict selection kept. The status line names what the background is and why.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The donor and acceptor micro-time ranges held against the excitation pulses the measurements show (the check every PIE analysis runs): a warning when a range leaves out a pulse its detector sees, holds almost none of its photons or lies beyond the data's channels. Detectors of the setup on the same routing channels are checked with the pair (PIE's prompt/delayed split of one detector). The BVA result is not changed by it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The dyes in the sample (e.g. Atto488+Atto647N), in every recording's header.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The excitation-window check of a photon stream: the detectors' micro-time gates from the Setup do not hold the measurement's excitation pulses (another TAC range or PIE delay), so a gated channel images the wrong excitation or nothing. The windows detected in the data are named.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The excitation-window check of the file shown: the setup's detector gates (micro-time ranges) do not hold the measurement's excitation pulses (another TAC range or PIE delay), so a gated detector counts the wrong excitation or nothing. The windows and gates detected in the data are named.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The excitation-window check of the last photon file read: the micro-time ranges the stack is filled through (from the detector of the setup) do not hold the measurement's excitation pulses (another TAC range or PIE delay), so the image holds the wrong excitation or nothing. The gate detected in the data is named.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The excitation-window check of the measurement: the detectors' micro-time gates (and the run's PIE windows) do not hold its excitation pulses, with the windows detected in the data. The bursts were selected with these gates, so correct the setup (Excitation Windows or the setup editor's Auto-detect) and search the bursts again.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The excitation-window check of the photon stream, made when Run is pressed: the detector windows' micro-time gates (from the Detectors tab or the Imaging Tools setup step) do not hold the measurement's excitation pulses (another TAC range or PIE delay), so a gated window images the wrong excitation or nothing. The gates detected in the data are named.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The fence factor: Q3 + k IQR. 1.5 is Tukey's; larger keeps more.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The image building up line by line from the scan's markers; a click adds a point (Points).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The image's corner on the fast axis, in stage coordinates (the MT200's E-725 travels 0–100 µm; SymPhoTime starts its images at 10 µm). Picked points are stage coordinates too.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The image's corner on the slow axis, in stage coordinates.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The image's raster -- pixels, area, the corner on the stage, dwell time, frames, bidirectional, z planes -- the simulated sample, and the scanner that rasters it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The laser's heads: on/off, drive intensity and pulsed/CW, edited into the program (Apply sends it).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The laser's repetition rate now, and the program's in the tooltip.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The loaded image, the pair of channels and the Pearson coefficient; a warning of the analysis when there is one -- also the excitation-window check of a photon stream filled through a setup's gated windows: their micro-time gates do not hold the measurement's excitation pulses (another TAC range or PIE delay), and the gates detected in the data are named.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The longest lag shown, as a fraction of the time measured so far. Near the run's length there are hardly any photon pairs left and G(tau) turns up -- an artefact, not the sample; a tenth of the run is the usual limit.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The microscope's shutters and power diode, as the loaded settings file defines them (its shutters section: the MT200's shutter box on the CAN card). Start opens the shutters the settings name and the end of a run closes the excitation shutter; the laser is not touched.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The molecule's trace</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The offer of the detected gates, shown when a stream detector's gates do not match the data.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The offer of the detected gates, shown when the setup's gates do not match the file.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The offer of the detected windows, shown when the setup's windows or gates do not match the data.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The oscillator's base frequency (the laser's own list: the Sepia II's SOM 828 offers internal oscillators, and external triggers in its settings below). Divided by the Divider it gives the repetition rate.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The picked points and, once measured, each molecule's results: photons, bleach time, bleaching steps, FRET efficiency, stoichiometry (with alternating excitation only) and lifetime. Select a row to see its trace and states; ✕ or Delete removes a point.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The point's number (its marker on the image).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The polarisation pair shown: a PIE channel (excitation then detection: GG, GR, RG, RR -- the detector's parallel and perpendicular inputs inside that window) or a detector whole (G, R).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The project the session belongs to: pick one, or type a new one (it is kept). In every recording's header.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The quality checker's traffic lights: FRET (Point) or imaging (Image) checks, worst first, each with what to do -- as a table.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The quantity's histogram inside the S selection. The red line is the Tukey upper fence Q3 + k IQR: the bursts right of it are removed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The rates in the top bar: the sync and the setup's inputs (the unit's counters, also between runs), the rates picked in the table above, or none.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The recorded trace per detector and the HMM path (the state's rate per bin, black) of the intensity-trace tool's binning and the shared HMM.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The reference dye's lifetime when it is known (Rh110 in water: 4.0 ns), used as given; 0 fits it. A known lifetime is physics: it removes the trade-off between the lifetime and the slow trend that a short pre-pulse block leaves. On real SPC-130 data with a fitted lifetime the trend and the lifetime were not separable; with 4.0 ns given, held-out Rh110 fitted at 3.98-4.06 ns.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The registered backend copies the session's recordings to the archive; this tool never moves or deletes anything.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The run's length with Stop after ticked (s); 0 with the tick means no limit. Without the tick nothing stops the run but your Stop.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The running trace (Point), the count rates (Image), or a point's live single-molecule trace and an analysed molecule's trace with its HMM path (Points).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The sample scanner that rasters while the TCSPC device records its line markers: the MT200's PI E-725 piezo stage through libphacq. A settings file's scanner section connects it on load.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The scan's geometry and timing: what the scanner rasters and how the image's pixels are laid out.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The scanner's own settings, as its driver describes them: the stage position (writing it moves the stage) and, in Advanced, the controller's learning time and line turnaround. The raster itself is the Scan panel's.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The setup's PIE windows and detector gates held against the excitation pulses of the analysed files.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The setup's: detectors, their cross, polarisation pairs</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The setup's: every detector (its inputs together), the two detectors' cross-correlation and each polarisation pair's cross-correlation (parallel x perpendicular: free of afterpulsing). Every combination: also each input alone and every pair of inputs -- more curves, more CPU (each costs about as much as the photons it sees). Applies from the next run; the FCS dock picks which to show.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The simulator's two FRET populations (E, S) and their concentration, and the excitation scheme.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The span the rates average over: the run's last seconds. Short: they follow fast changes (alignment) but scatter more; long: steadier numbers. Applies from the next run; between runs the unit's own counters are shown (about once a second).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The stored reference fits per dye: lifetime, diffusion time and brightness, each with its status ('missing' where no reference is stored; never green without verified power and user-established bounds).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The stream detectors' micro-time gates held against the excitation pulses of the measurements the last fit read (the check every PIE analysis runs): a warning when a gate leaves out a pulse its detector sees, holds almost none of its photons or lies beyond the data's channels; detectors on one routing channel split by their gates (prompt red, delayed yellow) are understood. The fit is not changed by it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The stream detectors' micro-time gates held against the excitation pulses of the measurements the last fit read; shown only when there is something to say.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The survey's log appears here.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The table lists each window: the current one (from the setup, converted to the data's channel width), the detected one in channels and nanoseconds, and which excitation it holds. &lt;i&gt;prompt&lt;/i&gt; is the donor's pulse, &lt;i&gt;delayed&lt;/i&gt; the acceptor's.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The trace's y axis: logarithmic or linear (L).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The unit's inputs only</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The window as the setup has it, in the data's channels (converted when the setup gives another channel width).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Time between laser pulses. Taken from the header's macro-time resolution, which is the sync period for PicoQuant T3 data; for Becker &amp; Hickl SPC files enter it (1 / sync rate).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Type a time window in &lt;b&gt;TW [ms]&lt;/b&gt; and press &lt;b&gt;+&lt;/b&gt;: every entry of the list becomes its own dataset. Several windows fitted together turn a dynamic model's exchange into an absolute rate.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Type or paste JSON. Click 'Apply to Hardware' to commit.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What is on the microscope, in every recording's header.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What the check found and the windows it detected (in this device's micro-time channels).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What the fit compares, and what the histogram plot shows: number of bins, the x range of the fitted axis, and the photon-number range of the bursts (never narrower than the dataset's own). The data, the model and the plotted histograms all use these.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What the loaded settings did: the file's name, and in the tooltip what was applied and what the hardware refused.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Where the spiral starts: where you focused -- the centre of the last image (default; the scanner parks at the stage centre after every image, so its position is not the focus) -- or the area's centre.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Which measurement sets the dyes' motion.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Who measured what, in the header of every recording of the session, and the archive transfer's state.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Who measured: pick from the operators this instrument knows, or type a new name (it is kept for next time). In every recording's header (the archive's transfer reads it). Standard mode measures nothing without one.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Write the bursts of a search that wrote nothing (run ahead of time) into the measurements' containers.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>the Background tool's estimate</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>the file's device</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>the head's wavelength in slot {slot} (the readback does not say)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>α, β, γ and δ remove the biases the optics and the dyes put into the raw counts. Before they are set, an efficiency is a number about your microscope; after, it is a number about your molecule and comparable with anyone else's.&lt;br/&gt;&lt;br/&gt;The check that catches most errors: the &lt;b&gt;donor-only population must land at E ≈ 0&lt;/b&gt;. It is the one answer you know in advance.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;Accurate FRET&lt;/b&gt; is a side tool: tick &lt;b&gt;Advanced&lt;/b&gt; to see it in the rail.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>κ² averaged over the time since excitation, at every time of the decay,
+from the dyes' motion: fit parameters D (rotational diffusion) and S (order).
+Holds the static and dynamic regimes as its limits.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source> (not available)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source> Profile storage is not used during simulation.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source> ph</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source> ticks</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source> ×</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>(default)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>(or Override in References)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>(or Override)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>(simulation)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>+ New Skill</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>, measured non-linearity ±{u:.4g} µW</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>5 µs (default)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>5 — α, δ, γ and β from your own bursts</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>6 — E vs S and the Dataset Viewer, in one</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>7 — clean the FRET population</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>&lt;b&gt;Export burst CIF&lt;/b&gt; writes the displayed table and provenance as MMFDB dictionary-based mmCIF or BinaryCIF. &lt;b&gt;Open in ndX&lt;/b&gt; explores the burst run.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>&lt;b&gt;Load example&lt;/b&gt; writes a simulated two-colour PIE measurement (32 ps channels, donor pulse at 2 ns, acceptor pulse at 52 ns) into the workspace and detects its windows. Your own measurements come from the workspace list above it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>&lt;b&gt;Mode&lt;/b&gt; chooses a single-molecule measurement at one spot (Point: bursts, E–S, the running trace) or a scan (Image: the image builds up line by line, molecules are picked on it and measured one by one). Keep &lt;b&gt;Point&lt;/b&gt; for now; the tour comes back to Image at the end.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>&lt;b&gt;Next&lt;/b&gt; runs the open step where it has a run (Burst Selection searches) and moves on once it has finished. &lt;b&gt;Run remaining&lt;/b&gt; walks every remaining pipeline step in order, waiting for each; pressed again it stops after the current one. Fusion (Advanced) is never run by walking past it. Once the last required step is done, &lt;b&gt;Finish&lt;/b&gt; closes the workflow; an active job still asks for confirmation.&lt;br/&gt;&lt;br/&gt;The line beside them says which setup, how many files and which burst folder the later steps read.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>&lt;b&gt;Use detected windows&lt;/b&gt; saves the setup with the detected windows into the workspace; nothing changes before. A donor-only measurement shows one pulse only: windows cannot be placed from it, and the button stays off.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>&lt;b&gt;nPh min&lt;/b&gt; and &lt;b&gt;nPh max&lt;/b&gt; bound the photons of an observation. Too few photons and shot noise dominates; too many and only the brightest bursts are kept.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A 2-D TIFF image, a 3-D TIFF bead stack or a photon image (a recorded bead scan) of the workspace.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A Paris/Margarita info.txt: its green/red/yellow ch# entries, g factors, l1/l2 and TAC calibration become a setup.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A burst inside the FRET stoichiometry window can still be an acceptor that bleached, two molecules at once, or an aggregate. Each cut removes the bursts above the &lt;b&gt;Tukey upper fence&lt;/b&gt; (Q3 + 1.5 IQR) of its quantity, measured inside the S selection. Four steps.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A burst search gives observations of variable duration. A dynamic PDA model needs a known observation time: choose &lt;b&gt;Fixed time bins&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A click on the image (not a drag, which pans it) adds a point there; its position is the stage coordinate under the pointer.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A click on the image (not a drag, which pans) adds a point at that stage position; ✕ in a row or Delete removes one.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A detector setup whose windows are checked against the measurement.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A flat measurement: every code collects photons in proportion to its width.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A photon stream whose excitation pulses (PIE) or alternation (µs-ALEX) are detected.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A recording is running</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A reference is out of spec: call service. The results are in Maintenance mode.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A settings file is loading</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A setup from an info file</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A simulated scan of single molecules (a few spots hold two) with lifetimes of 1.0 and 3.5 ns, 64 × 64 pixels of 100 nm, 4 frames. Press Start, then Auto-pick and Measure points.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A spot needs at least this many photons in the image (its summed intensity) to be taken.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A static molecule keeps its FRET efficiency and its stoichiometry while it crosses the focus. This tool asks both questions of every burst:&lt;br/&gt;• &lt;b&gt;BVA&lt;/b&gt;: does the proximity ratio scatter inside the burst more than shot noise allows (FRET dynamics)?&lt;br/&gt;• &lt;b&gt;SVA&lt;/b&gt;: does the stoichiometry (bleaching, blinking, two molecules)?&lt;br/&gt;• &lt;b&gt;AVA&lt;/b&gt;: does the anisotropy of the donor, the FRET-sensitised acceptor or the acceptor (a dye that sticks, unsticks or changes its environment)?</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A survey images: choose Image mode.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A survey needs the simulator or the TCSPC device and scanner.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A tile with fewer molecules to measure is logged as empty and passed (Max molecules and Min/Max photons of Auto-pick apply per tile).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>A tour that points at each control in turn.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>ADC</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>AI Agent</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>ALEX period and windows from the data</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>ALEX windows not checked live; checked when the run is analysed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>ALEX windows: waiting for photons to check them.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>ALEX-2CDE</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>AVI FPS</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Above the shot-noise line</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Above this detected count rate (all detectors) the sample is too bright for single molecules: the live burst selection pauses -- the costliest part of the analysis, so the window stays responsive -- and only the trace (coarser bins), FCS, decays and count rates go on; it resumes below 80 %. The recording keeps every photon. 0: never pause.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor D (1/ns)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor S</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor anisotropy amplitudes.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor b_i</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor correlation times.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor lifetime the steady-state anisotropy was measured at.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor order parameter.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor r_ss</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor rotational diffusion coefficient.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor r∞</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor signal under acceptor excitation (ALEX/PIE) — the R|R channel. Optional, but without it there is no stoichiometry: donor-only and acceptor-only bursts can then not be found automatically and every burst is assumed to be doubly labelled. Type to filter the list.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor ρ_i (ns)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acceptor τ (ns)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Acquisition idle: no measurement in progress.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Active G</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Add a detector by its name: emission|excitation colour, B G Y R (G|G green under green excitation, R|G red under green -- the FRET acceptor --, R|R red under red excitation). The analyses know these names. Then set its channels and gates in the table.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Add detector ...</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Add measured point</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Add the correlation curves to ChiSurf Workspace Datasets panel as FCS datasets ready for fitting.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Add the measurements in 1. Data Selection first.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Added to Datasets: {name}.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Adopt &amp; save</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Adopt</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Adopting records {today} as the calibration date; it expires {expires} (3 calendar months).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Advanced quality report: metric, value, configured limit and status. Explanations and actions appear only on hover.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Agent Behavior</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Agent skills provide domain procedures and recipes for the AI assistant.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Aligned. The instrument is ready to measure.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Alignment count rate</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Alignment monitor · read only</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>All (combined)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>All OK — the instrument is in spec</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Analysis pause is available for point photon recordings only.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Anisotropy decay components</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Anisotropy decay</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Anisotropy inside a burst</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Anisotropy r (G, l1, l2-corrected)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Applied JSON settings to hardware.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Applied NIM preset (-50 mV, falling edge).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Applied SPAD preset (-80 mV, 800 ps dead time).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Applied TTL preset (+1.5 V, rising edge).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Apply currently selected settings profile onto hardware.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Apply this excitation micro-time window (half-open: start included, stop excluded), or include all windows.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Apply to Hardware</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Applying the settings…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Area</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Asks before an install, update-all or removal runs, and takes the names an action needs (environment, clone, channel).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Aspect ratio s (κ)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Assumed reference r</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Assumed true anisotropy of reference dye (-0.5 &lt; r &lt; 1.0; 0 for fast rotation).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>At high count rates the correlator gets a random subset of the photons so it keeps up: the normalised curve and N are unchanged, only noisier; the count rates are scaled back. The recording has every photon. A longer shortest lag (Settings: Correlation) makes it cheaper.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>At your power on {head}: no calibrated reading -- set the power you measure with; it is not known here.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>At your power on {head}: now {now:.3g} µW (kept with the result)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Attach laser</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Attached laser does not answer: {e}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Attached: {model} serial {serial} (readback only).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Auto (hardware, else simulated)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Auto-detect</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Auto-pick ({flow}): {n} molecule(s) added of {found} found.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Auto-pick found no molecule in the image.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Auto-pick the molecules</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Auto-pick</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Automatic (Hz, kHz or MHz)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Automatic</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Automatic: Hz, kHz or MHz as fits each rate. A fixed unit lines the numbers up for comparing channels.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Averaged over</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>BVA cuts each burst into slices of a few photons and computes the proximity ratio of every slice. Five photons per slice is a common choice: more photons, less shot noise, fewer slices.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>BVA slices</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Background from burst duration</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Background rate B of the detector (Bg_G|G, Bg_R|G, Bg_R|R in Accurate FRET and ndX) from the non-burst photons, averaged over the files.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Background rate of each detector (kHz), subtracted from every burst as rate × burst duration before the correction factors are estimated. Burst Analysis fills them with the background it estimated for the measurement; the calibration never changes them.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Background rate of the FRET detector R|G (I_DA), kHz.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Background rate of the acceptor-excitation detector R|R (I_AA), kHz.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Background rate: {} (kcps per channel: {}). The search reads the photons of the detectors the bursts are selected on.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Background, dye and detection constants, and the correction factors computed from them. Usually left as they are: the inputs are physical constants of the setup, the outputs (α, γ, δ) are computed and never fitted.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Background-aware bounds</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Base oscillator</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Beads on a cell</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Before the population is analysed (send it to the PDA histograms tool from ndX), the cleanup removes the bursts above a Tukey fence of |T_GX − T_RR| and ALEX-2CDE (acceptor photophysics), of photons and duration (several molecules at once), and the bursts &lt;b&gt;SVA&lt;/b&gt; flags because their stoichiometry changes inside the burst. Next cleans up and stores the mask beside the bursts.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Below the Setup row the page has four folding sections. &lt;b&gt;TTTR Reading routine&lt;/b&gt; takes timing from a measurement; &lt;b&gt;Detectors&lt;/b&gt; and &lt;b&gt;PIE Windows&lt;/b&gt; hold the routing channels and the micro-time ranges; &lt;b&gt;LUT handling&lt;/b&gt; the linearization tables. Click a header to fold it; nothing changes until you edit a cell (double-click, type, Enter). Under &lt;b&gt;PIE Windows&lt;/b&gt;, &lt;b&gt;Auto-detect&lt;/b&gt; finds the windows from the excitation pulses of a measurement you read, shows them against the current ones, and changes nothing until you take them.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Below the line: &lt;b&gt;Burst properties&lt;/b&gt;, &lt;b&gt;Background&lt;/b&gt; and &lt;b&gt;Titration&lt;/b&gt; (a concentration series fitted together, seeded with your bursts and γ / β). The old five-CSV export is &lt;b&gt;csc alex-suite export-legacy&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bg_G|G (kHz)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bg_R|G (kHz)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bg_R|R (kHz)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bin the traces through the gates detected in this measurement (a broken gate is opened to the whole micro-time range): the trace is loaded again and the setup page shows the gates. The saved setup is not changed until you save it there.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bin width of the count-rate trace (ms).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bin</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bleach</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bleaching (s)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bleaching steps: each drop to a level dimmer than every level before (one molecule bleaches in one step).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bright spots in the field: beads, or molecules (single, a few pairs); half of them with each lifetime.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Brighten the live preview to inspect dim backreflection. Recorded image data is unchanged.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Brightness (kHz)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Browse for a PTU, PTO, or JSON acquisition settings file.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Buffer measurements of the selected detector (histograms in counts per second, summed): they correct a scatter (water, Ludox) IRF for its background. The background of the fit is always the photons outside the bursts. Delete removes a file.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Build PDA S1S2 histograms for fitting from photon streams of the workspace, with the burst runs and Burst IDs recorded for them: colours, detectors, segmentation (burst search or time bins), photon-number window and time windows are set here, each time window becomes a dataset of the PDA experiment.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bunching model: 0 (pure diffusion), 1 (triplet), 2 (triplet + microsecond blink)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Burst IDs sent by ndX (Send selection to → PDA) with their provenance: only those bursts enter the PDA histograms; several are read together.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Burst Variance</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Burst cleanup</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Burst cleanup: Tukey fences on photophysics and multi-molecule quantities and the SVA flag, stored beside the bursts as a keep mask.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Burst duration: the same multi-molecule tail in time.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Burst photons only (off: total decay)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Burst runs (m.pto/&lt;run&gt;): the photons of their bursts enter the PDA histograms.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Burst search changed at {t:.1f} s: bursts from then on</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Burst variance analysis: FRET (BVA), stoichiometry (SVA) and anisotropy (AVA: green, FRET-sensitised, red) variance of every burst on one slicing engine, with SD and an integer class (1 static, 0 dynamic, -1 untested) per analysis stored beside the bursts.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bursts are imported only with their photons. Locate the folder that holds the measurement files.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Bursts or fixed time bins</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>CMC Light (not available)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>CMC Light (simulated)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>CMC Light not available</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>CMC Light</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>CPM bright (kHz)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>CPM total (kHz)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Calculate G from live counts</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Calibrate G from a rotating reference dye (e.g. Rhodamine 110 in water, assumed r = 0).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Calibrate this laser before setting µW: </source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Calibrated: {step}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Calibration dye</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Calibration file</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Calibration helper: G-factor &amp; l1/l2 (Ströhl et al. 2018)##pol_helper</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Call for maintenance</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Camera Connected</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Camera Disconnected</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Camera index, Matrix Vision device, video file, or supported stream URL. Connect opens the selected source.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Cannot ask before removing an analysis; nothing was removed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Cannot connect: the device is not attached any more.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Cannot measure points</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Cannot read the measurement</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Cap</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Capture configuration</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Capture dark</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Capture emission state</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Capture point</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Captured {at} ({route}): {states}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Change laser power?</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Channel fraction S_par/(S_par+S_perp)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Channel ratio S_par/S_perp (log)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Check JSON syntax.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Check a setup</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Check every used row against the setup and write the curve set.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Choose &lt;b&gt;Image (scan)&lt;/b&gt; as the &lt;b&gt;Mode&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Choose Load to apply these settings to connected hardware.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Choose the application theme.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Choose the detector setup the curves were measured with. Its channels are offered in the table below, and they decide which curve is VV and which is VH.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Choose the folder with the TTTR files; it is searched by the file names the .mti recorded and by the measurement names, and remembered.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Choose the operator first (Session: Operator).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Clean the population before fitting it</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Clean up a burst run of a measurement container.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Clean up</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Clear all channel offsets and sync delay to 0 ps.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Clear limits</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Click adds a point</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Click the image to pick a point, or Auto-pick.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Close the camera.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Close this workflow? Its results are kept.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Close without changing anything.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Close without changing the model.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Code width [ns]</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Coincident (not proof of FRET)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Complete: ready to adopt (expires {e}).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Compute D and S of both dyes from these measurements (IMP.bff).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Compute every cut quantity (2CDE and SVA when the run has none), set the fences, and store the keep mask beside the bursts (&lt;run&gt;/cleanup) with the thresholds. Next does the same; the PDA step reads the mask.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Computed by the live correlator from the next run</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Conditions</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Configuration (transcribed readback)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Configure AI providers, models and editor integration.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Confirm the step the panel asked for.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Confocal structure parameter s = z0 / w0 (aspect ratio kappa)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Confocal volume V_eff</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Confocal waist ω₀</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Connect a device: all its settings appear here.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Connect the device and the scanner first.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Connect the scanner first (a settings file with a scanner section connects it).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Connect the scanner first: it parks the focus on each point.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Connect the scanner: its settings appear here.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Connect this laser system for the session.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Connected, {n} inputs.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Connecting the laser…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Connecting the scanner…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Connecting the shutters…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Connecting to {name}…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Conversion</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Copy to user folder for custom editing</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Correction factors (outputs, computed)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Correlation behind: {n} batches skipped (the recording has every photon)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Correlation thinned to {p:.0f} % of the photons (it keeps up; G(τ) unchanged, noisier)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Could not initialize the selected source. Disconnect existing instrument connections first.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Count photons in selected burst intervals.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Count rate &gt; 1 MHz/ch — Excitation shutter closed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Count rate exceeded 1 MHz per channel! Excitation shutter closed to protect detectors.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Count rate exceeded 1 MHz/channel. Excitation shutter was closed to protect detectors. Click to override protection and reopen excitation shutter.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Count rates</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Create a new skill template in your user folder and open in editor</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Current and proposed windows side by side, in channels and nanoseconds, with the excitation each window holds.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Curve import</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Curve set</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Custom area</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Custom name</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Customize</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Cut again with this layout</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Cut the checked inputs (photon streams, Burst IDs, burst tables) into S1S2 histograms with the settings above: one dataset of the PDA experiment per time window.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Cuts</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Dark offset</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Dark raw {raw:g} (captured {when})</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Delete everything in {folder}? It cannot be brought back.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Delete point</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Delete the {n} style files in {folder}?</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detect automatically</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detect the PIE windows from a measurement: the excitation pulses are found in its micro-time decays and shown against the current windows; you decide whether to take them. A donor-only measurement shows one pulse and changes nothing.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detect the excitation scheme of a measurement (pie / alex / single / unclear) and propose windows.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detect the excitation windows of a measurement and compare them with the current ones; nothing changes until Use detected windows is pressed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detected (ns)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detected and current windows</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detected: </source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detection and dyes</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detection efficiency of the acceptor (R|G) channel.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detection efficiency of the donor (G|G) channel, beyond what the light path already models.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detector setup whose named detectors (G|G, R|G, R|R, …) say which detection channels this measurement has. Picking one helps the channel columns below map themselves even when the table uses site-specific names, and it names the detectors when the optical model supplies the prior.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detector setup…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Detector {n}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Development status: devices and the Sepia II laser come through libphacq (every setting a device describes is offered); a Record run on real TCSPC hardware has not been made yet, and the Sepia oscillator module (sequencer) is not driven.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Device not connected: {name} is not attached.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Device not connected: {why}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Device settings not applied: they are for {want}, and {have} is attached.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Diffusion D(T)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Diffusion coefficient of the dye; with the simulated focus it sets the diffusion time.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Diffusion time τ_D</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Dilute the {dye} stock in water to about 1 nM.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Diode raw</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Diode reading automatically sampled from connected diode.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Diode reading</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Diode value</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Discard unapplied edits and refresh JSON from connected device.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Disconnect real instrument connections before using the complete simulator. No hardware was changed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Discover</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Display count cap; zero uses the full range. Raw counts are unchanged.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Do not ask again during this session</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Does a burst change while it is observed?</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor D (1/ns)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor D = {dd:.4f}/ns, S = {sd:.3f} (φ = {pd:.3f} ns); acceptor D = {da:.4f}/ns, S = {sa:.3f} (φ = {pa:.3f} ns)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor S</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor and acceptor</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor anisotropy amplitudes, e.g. 0.28, 0.10</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor b_i</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor correlation times, e.g. 0.6, 20</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor lifetime the steady-state anisotropy was measured at.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor order parameter (0: free, 0.9: the trained limit).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor r_ss</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor rotational diffusion coefficient; free rotation has φ = 1/(6D).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor r∞</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor ρ_i (ns)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor τ (ns)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Donor: green, above the baseline; acceptor: red, below; white: coincident counts (not proof of FRET).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Double click a cell to change it. Only the copy in this window changes; the line above the table then says &lt;b&gt;edited locally; not saved&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Drag to resize the list; narrow, it folds to its icons. Double click: default width.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Drag, or Ctrl-click to type a target in the measured range. Press Set µW to adjust the selected laser.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Drawn in the running trace</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Drive (%)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Drop a measurement on ChiSurf to add it to the workspace.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Drop the curve files on the window. &lt;b&gt;auto&lt;/b&gt; reads columns and ChiSurf VV/VH files. A single column with VV and VH stacked cannot be recognised: choose &lt;b&gt;halves&lt;/b&gt;, then press &lt;b&gt;Cut again with this layout&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Dropped files</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>During a run the live decays are checked against the windows: a warning when they do not match (a window outside the range, a pulse no window holds, a boundary inside a pulse, a window mixing two pulses), an info line when only one pulse is seen (donor-only or not PIE). Hover the details below.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Dye motion from</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Dyes and setup (inputs)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Dyes</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>E (proximity ratio)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Each cut removes the bursts above the Tukey upper fence Q3 + k IQR of its quantity, measured inside the S selection.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Each finding of the check (a window outside the range, a pulse no window holds, a boundary cutting a pulse, a window mixing two pulses, a channel-width mismatch).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Each quantity as a control chart: centre line and sigma from the first references (moving range), limits at 3 sigma; Western Electric rules (beyond 3σ, 2 of 3 beyond 2σ, 4 of 5 beyond 1σ, 8 on one side, 6 rising or falling); Cpk against the spec limits. Red: a point beyond 3σ, out of spec or Cpk &lt; 1; yellow: another rule or Cpk &lt; 1.33. Limits: quality_control.json.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Edge guard (px)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Edit point</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Edit source (JSON)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Editing</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Emission states (transcribed readback)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Emp</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>End a point early once its molecule has bleached: the count rate stays down near the background (the threshold is drawn in the trace).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>End the survey after this many empty tiles in a row (0: never) -- a ring of empty tiles far out usually means the sample has left the focus.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>End the survey after this many tiles (0: no limit).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>End the survey after this much time (0: no limit).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>End the survey once this many molecules have been measured (0: no limit).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Enter D and S directly: from a label model (rotamer ensemble, free-label MD), or S = 0 and D = 1/(6ρ) of a tabulated correlation time.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Enter a raw diode reading and convert.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Enter the simultaneous objective power reading from your calibrated external meter.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Estimate</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Estimating…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Every automatic choice and its outcome, step by step: what was measured, which settings were used, how many bursts each step kept. Switch to Advanced to change any of them.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Every combination: each input alone and every pair of inputs</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Every detector input (off: per detector)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Every file format of other software in one place, and the first stop of every file dropped on ChiSurf. Curve import: curves without setup metadata (ASCII columns, VV/VH halves, ChiSurf VV/VH files) become a curve set, each curve stating what it is (a decay, an IRF, an FCS correlation, ...), its sample and role and the setup channels it was recorded from, its polarisation following from the channel; the setup comes from the store or a Paris/Margarita info.txt. Burst folders: legacy burstwise analysis folders (bi4_bur, bg4/br4, BIDs, Info, .mti) become one .pto per measurement holding its TTTR files and its burst runs. Curves enter from the Datasets workspace or by dropping files on the window. Scripts: chisurf.plugins.core.formats.api; command line: chisurf-formats.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Every quantity is computed (2CDE and SVA when the run has none), fenced, and the keep mask stored beside the bursts (&lt;code&gt;&amp;lt;run&amp;gt;/cleanup&lt;/code&gt;) with the thresholds. The PDA step reads it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Every split: detectors, inputs and the PIE channels</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Every tile (slowest)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Excitation Windows</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Excitation windows check</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Excitation windows</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Experiment type</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Experiment type: smFRET (point bursts &amp; E-S), FCS (correlation &amp; diffusion), Polarization (single-molecule anisotropy &amp; lifetime), or Image (fast-FLIM scan).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Experimental: use the measured buffer rate and first-to-last selected-photon duration in the PhotonMLE likelihood. Requires a buffer measurement and a free background fraction. Assumes a stationary Poisson rate; burst-search selection and rate uncertainty are not yet modeled.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Export dataset to Workspace</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Extract the IRF another tool took (Burst MLE: a reference dye, a scatter, the photons outside the bursts) from the same histograms, to show and tune it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>FCS (correlation)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>FCS analysis refresh rate</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>FCS: one freely diffusing dye, N ≈ 4 in the focus, D = 80 µm²/s (τD ≈ 0.28 ms), 150 kHz per molecule. Press Start.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>FRET efficiency E (accurate)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>FRET efficiency of the first level (before any bleaching): acceptor over the sum, background subtracted.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fence k (× IQR)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fence on log N: the bright tail (aggregates, several molecules at once).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fill each curve down to the baseline. Off (the default): the lines alone. A log y axis (right-click the axis: Log Scale) draws every stream upward, without fill.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fill the channels through the gates detected in this measurement (a broken gate is opened to the whole micro-time range) and read the file again. The shared Setup is not changed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fill the curves</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fill the detector windows through the gates detected in this measurement (a broken gate is opened to the whole micro-time range) and compute the maps again. The shared Setup is not changed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fill the two channels through the gates detected in this measurement (a broken gate is opened to the whole micro-time range) and compute again. The saved setup is not changed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Filter the setting groups by name.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Find a setting</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Find the excitation pulses (PIE: rising edges in the micro-time decays) or the µs-ALEX alternation (macro time) and propose windows.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Finish the video recording while keeping the preview open.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Finish the workflow and keep its results.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Finished</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Finishing</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>First bin after the flat linear region. For a reference decay: end of the range the LUT covers (default: the last counted code; a widening end is fitted in the free end zone).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>First bin of the flat linear region (or drag the orange region in the plot). For a reference decay: first code the LUT covers (default: the first counted code).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>First tile only</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>First tile, re-check line triggers</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fit did not converge.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fit histogram and range</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fit parallel and perpendicular detection separately. Off: combine the detector channels into one scalar lifetime observation with no anisotropy or rotational correlation parameters. A single detection channel always uses the scalar fit.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fitted lifetime of each burst. A burst whose fit is not a lifetime (too few photons, not converged, outside the physical range) is excluded from the statistics; hover a row for why.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fitted {count} bursts.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Flat light: a measurement of uncorrelated light (room light, lamp, scatter), whose TAC histogram is flat. Reference-dye decay: for data without one -- the decay of a reference dye (Rh110, fluorescein) recorded with the same TAC settings; the code widths come from its tail and its pre-pulse block, and the region becomes the TAC range the LUT covers.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fluorescence correlation curve and real-time diffusion parameters.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fold ALEX alternation</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Follow it on the map</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Forget the buffer files; a scatter IRF is then corrected by its flat floor only.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Forget the files (nothing on disk changes).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Format Failed</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Format JSON</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Formatted JSON with standard 2-space indentation.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Free end [ns]</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Free start [ns]</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>From Meas.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>From a measurement…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>From bursts to S1S2 histograms</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>From##phacq_from</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Fundamental anisotropy; 0 takes the sum of the amplitudes.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Further design_probe_network options, e.g. {"weights": {"resolution": 1, "confidence": 0.5}, "min_confidence": 70}.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Förster radius of the dye pair: only the distances of the PDA states depend on it. Not required: 52 Å unless you change it, then Run again.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>G(τ) − 1</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>G-factor calibrated: {g:.3f}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>GPU: {gpu:.0f}%</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Gate check</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Global rotational correlation time; 0 for none.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Green dye, red dye and IRF, measured within a day and in spec, let real measurements start. Out of spec: call service -- the reference recordings and calibration/reference_history.jsonl are kept for inspection.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Green: centre line. Red dashed: ±3σ control limits. Grey dotted: ±1σ, ±2σ. Orange: spec limits ({spec}). Red points: a rule hit. {why}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Guided alignment</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Guided measurements can be started only by the current wizard step.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Guided tour</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>HMM path</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Halve the photons this many times and fit each half: the scatter gives a statistical error of the lifetime (0: skip; each repeat fits twice).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Hardware Presets</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Hardware readback</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Hashing the recording for the workspace…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Head name</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Help, the guided tour, Reset layout.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>High-NA objective mixing corrections (Ströhl et al. 2018 Eq. 1; default 0.0).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>High-speed SPAD / PDM levels (-80 mV, 800 ps dead time).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Histogram of fitted diffusion times in the filtered curve list.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Hover the row for the explanation and recommended action.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How a file holds its curves. auto: a ChiSurf VV/VH footer names its channels, otherwise every value column is one curve. halves: one column, the first half VV, the second VH.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How bursts are found. Max-tree (recommended) needs no rate threshold: each burst is found at its own level above the local background, dim and bright ones alike. Bayesian blocks places the edges most exactly but costs the most time above 100 kHz. Sliding window is the fixed rate threshold, without delay. CUSUM tests a burst rate against the background rate. All but the sliding window show a burst about 0.75 s after it was measured. Changing the search during a run starts its burst table over; the recording keeps every photon.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How far the point measurements are: points done and the time of the current one.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How it takes your messages</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How long each point is recorded, and whether it ends once its molecule has bleached.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How real the simulated measurement looks: donor-only and acceptor-only molecules, bleaching, crosstalk, background, IRF, dead time, drift. Realistic by default; Advanced only.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How the agent interacts, interviews before analysis, and handles concurrent input.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How the file is cut</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How the pairs are chosen (IMP.bff design_probe_network; needs an FPS JSON and the AV backend, else Olga is used). Network (default): resolution plus the terms set under Options (labelling, confidence, benefit, kinetics). Olga: the pair that most lowers the expected RMSD, one at a time (Dimura et al.). Sites: labelling sites one at a time, every pair the chosen sites imply measured (homo-oligomers).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>How the text decays are read: the column layout, the header and the channel width.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>INL order</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>IRF and background ready: Next fits the bursts.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Ignore</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Image each tile again after its molecules were measured, to see what bleached (a second image dataset per tile).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Image: scan a sample</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Import a legacy burstwise analysis folder dropped on the ChiSurf window: its TTTR files (found through the .mti) and its burst runs become one container; the runs appear as children of their photon streams.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>In &lt;b&gt;AI Settings&lt;/b&gt;, box &lt;b&gt;Agent Behavior&lt;/b&gt;: what Enter does while the agent works (interrupt, queue or steer), whether it interviews you before an analysis (&lt;b&gt;Grill first&lt;/b&gt;), and whether it uses the shared memory.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>In spec</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Include {detector} using its channels and PIE gate.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Input, physical parameters: quantum yields QYD/QYA, detection efficiencies gG/gR, excitation probabilities ExDG/ExAG and the emission/detection matrix cGD, cGA, cRD, cRA. γ is computed from them.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Input: background count rates of the green and red channels.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Inputs: drop TTTR files, burst tables or analysis folders, or use the Inputs above</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Inspect dataset columns.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Integration time (s)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Internal error: {e}. Call service.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Invalid JSON</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>It stops by itself when the quality is good.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>JSON Apply Failed</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>JSON syntax valid.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Keep current windows</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Keep the changes</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Keep the correlations with the recording</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Keep the windows as they are. The check asks again only when the decays show another pulse pattern.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Kept bursts of the selection, the thresholds and how many each cut removed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Kernel-density burst-dynamics filter of the two excitation streams (computed and stored when the run has none): acceptor photophysics.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Knob {k}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Known lifetime [ns]</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>LUT from</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Lags per cascade</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Laser (nm) &amp; Power</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Laser (nm)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Laser / color</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Laser head</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Laser not connected: {why}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Laser on</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Laser period [ns]</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Lasers this computer is connected to; switching is idle-only and always starts with the light off.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Latest per-burst PhotonMLE lifetimes (ns).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Length of the visible window (s); 0 shows the whole file (slow on a large file).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Length</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Limit</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Lin</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>List operating-system video devices without opening them. Device names do not determine OpenCV indices.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Listed in the Count rates dock</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Live analysis contains a gap; raw recording status is reported separately.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Live analysis incomplete</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Live burst analysis not possible for part of the run — it skipped photons and continues; raw photons are intact.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Live correlator throttled — analysis budget protected. Recorded photons are intact.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Live image analysis contains a gap.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Live image analysis incomplete</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Live preview; right-click for camera settings.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Load Active Profile</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Load acquisition settings from a PTU measurement, PTO container or JSON file. Browsing or cancelling changes nothing.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Load acquisition settings</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Load settings with a shutters section: its shutters appear here.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Load the image example</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Load the selected acquisition settings document onto hardware.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Loaded active profile settings onto hardware.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Loaded profile settings onto hardware.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Loading the chosen settings onto the hardware: finding and connecting the device, connecting the laser, applying the settings.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Local residual anisotropy of the directly excited acceptor.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Local residual anisotropy of the donor.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Locate the TTTR files</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Locate the folder with the TTTR files</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Longest lag (fraction of the run)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Looking for {name}…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Low</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Lower edge of the S selection: the doubly labelled population.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>MAINTAIN</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Matrix Vision</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Max molecules</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Max photons</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Mean fitted lifetime of the bursts not excluded.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Mean macro time of the donor-excited minus the acceptor-excited photons: an acceptor that bleaches or blinks during the burst shifts the two apart.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Mean number of molecules in the focal volume (the inverse amplitude of the correlation curve).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Mean recorded</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Mean time a simulated molecule shines under the parked focus of a point measurement before it bleaches (each molecule on its own; 0 never bleaches).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measure a reference dye (FCS), then Save reference under New reference.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measure again</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measure points</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measure the points</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measure the references first</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measure without in-spec references. Allowed, and written to the reference log.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measured IRF files instead of the estimate from the non-burst photons, and buffer files that correct a scatter IRF for its background. The background of the fit is always the photons outside the bursts (the reverse burst selection), whatever the IRF came from.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measured at {then:.3g} µW; the power is now {now:.3g} µW</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measured with {old}; now {new}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measured {when}; due again</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measurement: {name}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measurements are allowed without in-spec references; noted in the log.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measuring a reference …</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measuring points…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Measuring</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Meter calibrated</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Meter says STOP: done</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Meter µW</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Meter</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Metric</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Micro-time decays of the loaded measurement</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Micro-time histograms over the time after the sync (ns), per detector input or per detector, with the windows of the setup.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Min molecules</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Min photons per burst</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Minimum significance (σ)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Molecule {k} · {n} states · {s} step(s)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Molecules in focus N</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Molecules not stored: the image is not a dataset of the project.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Molecules not stored: {e}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Multi-tau cascades: each doubles the lag range (with 8 lags per cascade and a 40 ns macro tick, 25 reach ~10 s).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>N&lt;sub&gt;max&lt;/sub&gt; photons (0: all)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>NIM (-50mV)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Native (the macro tick)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Needed when the file has no time axis: the time per channel, in ns for a decay. If the file states one, leave this at 0.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Needs maintenance — call service: {what}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Network: weighted terms</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>New file for recorded frames. A name ending in .tif or .tiff records a multi-page TIFF: every captured frame becomes one page, needing no OpenCV. Any other name records a video file through the optional OpenCV package. Existing files are never overwritten; frame timestamps are saved alongside.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>New reference</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Next runs the step, Run remaining runs the rest</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Next: the bursts are written when the search is done.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No IRF and background yet: Next estimates them and fits.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No TCSPC device found</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No analysis settings.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No bursts yet: press {run} (or wait for the preview of the visible window).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No calibration points for this laser yet.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No calibration steps (calibration_steps.json).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No choice of base frequency</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No current rate available</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No dark offset captured yet.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No detector setup editor.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No detector setup was recorded for these bursts. Choose a detector setup before computing.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No emission state captured yet.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No flat light? Use a reference dye</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No head verified installed yet: read the hardware configuration, then record the verification (evidence = the readback). Available models {nm} -- available is NOT installed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No laser attached. Capturing from the hardware needs a connected Sepia II -- readback only; this panel never switches anything.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No matching groups.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No measurement file for {stems}: locate the folder with the TTTR files first.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No measurement yet.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No power: {status}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No quality warnings</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No reference yet</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No references yet: the charts fill as references are saved.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No scanner</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No search yet: add TTTR files and press {run}. The key figures of the run appear here.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No setup stored yet? Pick a Paris/Margarita info.txt above and press this button: its channels, g-factors and bin width become a setup.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No setup: the windows are only detected (pick a setup to check it).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No shutters</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No skills found in this category.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No sound on this computer.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No trace.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No transfer backend registered; recordings stay in place.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>No user plugins found.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Nominal width of one raw TAC code, from the file header (micro-time resolution).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Not a list of numbers: {error}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Not a zero: {why}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Not adoptable yet: {problems}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Not applied: {notes}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Not connected to this computer</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Not connected</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Not done — fix the sample and measure again</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Not loaded</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Not measured yet</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Not usable for {head}: {why}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Nothing helps</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Nothing to transfer.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>OBIS (Coherent)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>OK, done</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Objective power (µW)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Objective power meter</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Old burst-analysis folders</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Olga: greedy over pairs</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>On Export tables: also write the photons with their decoded state, beside each source measurement.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>On: the decay of every detector input as it is, named from the setup (a polarisation-resolved setup gives GVV, GVH, RVV, RVH: per colour the parallel and the perpendicular channel). Off: one decay per detector of the setup, the sum of its inputs. The excitation windows (GG, GR, RG, RR are detector x window) are the vertical lines either way. Burst photons only always shows the detectors.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>One button for the laser: red &lt;b&gt;Laser off&lt;/b&gt; while it emits blocks all emission at once (always there, never fails); green &lt;b&gt;Laser on&lt;/b&gt; switches emission on once a program is applied. The end of a run closes the excitation shutter; the laser itself is not touched.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>One excitation pulse seen — donor-only or not PIE; windows not checked.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>One freely diffusing dye under the green laser, so the FCS fit has a known answer: the number of molecules in the focus and the diffusion coefficient (diffusion time = w0² / 4D).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>One histogram per cut, inside the S selection; the red line is the fence. Check that it cuts a tail, not the middle of the population.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>One row per curve. Set &lt;b&gt;What it is&lt;/b&gt;, &lt;b&gt;Channel&lt;/b&gt;, &lt;b&gt;Role&lt;/b&gt; and &lt;b&gt;Sample&lt;/b&gt;. &lt;b&gt;Check&lt;/b&gt; shows ok and the polarisation, or what is still missing. Untick &lt;b&gt;Use&lt;/b&gt; to leave a curve out.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>One row per curve: what it is, the setup channel(s) it was recorded on, its role and sample. Untick Use to leave it out. The check column says what would be written or why not.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Open &lt;b&gt;Survey&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Open and edit this SKILL.md in the editor</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Open and initialise the device and show its identity, count rates and every setting it has. Nothing is recorded until Start.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Open in Editor</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Open it on your data</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Open the &lt;b&gt;Combined map&lt;/b&gt; tab.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Open the camera at the address above.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Open the detector setup editor (setups, PIE windows, detectors, LUT handling, optical setup). A change re-bins the file.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Open the scanner the settings name (or the address). Nothing moves until a scan or a point measurement.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Open the selected video source.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Operating state: not verified -- capture the emission readback (every other laser confirmed off).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Operating state: {state}, captured {at} ({route}).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Operator needed</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Operator</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Optical path</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Optics &amp; Detector</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Options (JSON)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Or pick by hand</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Order of the slow (integral) non-linearity. 0: code-to-code widths only. 1 (default): also an exponential-shaped trend along the TAC, separated from the lifetime through the pre-pulse block one laser period after the previous pulse. Higher orders are fitted from the order below; on real data order 1 was the stable choice.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Out of spec — needs maintenance, call service</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Out of spec: {step} -- call service</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Output, not inputs and never fitted: crosstalk α (donor into red) and α_A (acceptor into green), detection ratio γ = (gR·cRA·QYA)/(gG·cGD·QYD) and direct excitation δ = ExAG/ExDG, all computed from the dyes and setup above. The E and R histogram axes use γ.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Override</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>PDA histograms</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>PIE, two FRET populations (E 0.25 and 0.75, S 0.5) in a realistic sample: donor-only and acceptor-only molecules, bleaching, crosstalk, background. Press Start.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Paris info file</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Park the focus on each point in turn and record it (one recording per point, in Datasets). The shutters open as for a run; Stop ends the sequence.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Parse and commit this JSON document directly into hardware parameters.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Paste a key and it is saved and tested immediately (press Enter, or click elsewhere). It is drawn as stars; the &lt;b&gt;Show key&lt;/b&gt; check box shows it in clear text for this session only. It goes into &lt;code&gt;ai_api_settings.json&lt;/code&gt; in your settings directory, written so only your account can read it.&lt;br&gt;&lt;br&gt;If you already export &lt;code&gt;MISTRAL_API_KEY&lt;/code&gt; or &lt;code&gt;OPENAI_API_KEY&lt;/code&gt; in your shell, you can leave this empty — ChiSurf finds it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Per dye, the amplitudes b_i and correlation times ρ_i (ns) of a fitted r(t), comma separated. The slowest component is the global rotation. r0 = 0 takes the sum of the amplitudes.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Per dye: r∞ (local, not decayed by global rotation), r_ss and its lifetime. Global rotation ρ_g (0: none) and the fundamental anisotropy r0 are shared.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Phot.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Photon intervals selected from recorded burst runs, retaining the original photon timestamps.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Photon streams of the workspace; the burst runs and Burst IDs their container records are offered as the bursts to read (the newest is chosen).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>PhotonMLE: latest burst was not fitted</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>PhotonMLE: waiting for IRF and background calibration</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>PhotonMLE: waiting for a fitted burst</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Photons per millisecond of one molecule at the focus centre.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Photons per observation</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Photons recorded at the point, in thousands.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Photophysics apart from FRET dynamics</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Pick a detector setup to hold its windows against the data. A setup made for another TCSPC (another channel width or range) is converted and flagged; a window that misses a pulse, cuts one or mixes two is reported.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Pick a measurement, then press Detect.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Pick the measurement in the workspace list; it is read and its windows detected.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Pin mean</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Playback frame rate of an AVI or other video-file recording. A TIFF recording stores every captured frame with its own capture time, so this does not apply to it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Point (smFRET), FCS or Image, and where the photons come from: the simulator, a replay of a workspace dataset, or the TCSPC device (with the scanner for an image).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Point measurements need the simulator or a TCSPC device.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Point mode (the default) measures single molecules at one spot. The example: two populations with E 0.2 and 0.8, both at stoichiometry S 0.5, measured with the default PIE setup.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Point recording error: {k} of {n}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Point {k} of {n}…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Point {k} · live</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Points done: {k} of {n}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Polarization (single-molecule)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Polarization P (G-corrected)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Power calibration — measured entries only</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Power calibration</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Precalculated</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Prepare the sample</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;+&lt;/b&gt; to add a time window.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Auto-pick&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Clean up&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Compute S1S2 histograms&lt;/b&gt;. The line under it says how many datasets were added; open &lt;b&gt;Analysis&lt;/b&gt; and choose a PDA model to fit them.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Compute S1S2 histograms&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Measure points&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Next&lt;/b&gt; to open 7. Burst cleanup.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Next&lt;/b&gt;: the calibration runs, then 6. E–S histogram opens.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Next&lt;/b&gt;: the cleanup runs and its mask is stored.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Next&lt;/b&gt;: the search runs, then 5. Accurate FRET opens.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Run variance analysis&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Save edited copy…&lt;/b&gt;; you can cancel the file window.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Start survey&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Start&lt;/b&gt; and wait for the four frames.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press &lt;b&gt;Write curve set&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press Load example, then Start: anisotropy and lifetime build up.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press Load example, then Start: the correlation curve builds up.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Press Use detected windows, or skip.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Preview and record a selected camera, capture card, video file or stream independently of photon acquisition. The Camera dock is available in every mode, including the simulator.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Preview gain</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Probe raw</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Process control</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Pull from live FCS</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Pulse pattern</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Put a drop of the calibration dye on a cover slip, then press Start alignment.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>RDAMean</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>RDAMeanE</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Rating from 0 (unrated) to 3 stars. Double click, type a whole number and press Enter. Sorting by this column orders by the number.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Raw photons continue to be saved. Live analysis remains incomplete after a pause; start a new run to resume it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Re-image after measuring</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Re-indent and prettify JSON syntax.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Read as…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Read diode</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Read setup from info file</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Read the files again under the chosen layout; their mapping is reset.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Read the selected data with another reader (PDA from photon streams, ...): its settings window opens with what was used last.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Read the selected data with {reader} ({experiment}).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Reading the settings…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Record or replay an image first: Auto-pick looks at it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Record single-molecule measurements with pulsed interleaved excitation and watch the E–S histogram build up live: bursts are searched, counted into DD/DA/AA and placed in E and S while the photons arrive, written to a PTU, and the run lands in the project (photons dataset with its burst run). Sources: the built-in tttrlib photon simulator (PIE smFRET with known E/S), replay of a workspace photon stream, and TCSPC hardware through the phacq library (native drivers for PicoQuant MultiHarp/PicoHarp 330/HydraHarp 500, Becker &amp; Hickl SPC cards and the PicoQuant Sepia II laser; no vendor libraries).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Record video frames and timestamps to a new file.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Recording active: saving measurement data to disk.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Recording error</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Recording file</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Recover from Meas.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Recover settings from selected PTU measurement file header.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Recover settings from the chosen measurement file header.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Reference decay</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Reference not finished</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Reference points</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>References needed</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>References overridden</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>References</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Release the scanner so another program can drive it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Reload skills from disk</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Remove analysis</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Remove every point and its results.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Remove the bursts outside the SVA static region (their window-S SD is above the static bound (default 95 % quantile) of static simulations with their own window photon numbers): S changed inside the burst. SVA is computed and stored when the run has none.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Remove this point.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Removing the analysis…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Replace the windows by the detected ones (and record the channel width they are in). Offered only when the data shows two or more excitations.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Reset JSON editor to current hardware values.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Reset sync and channel delays to 0 ps.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Reset to Hardware</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Residual and steady-state anisotropy</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Residual anisotropy</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Return the burst-folder import workflow contract.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Right of the red line</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Rmp</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Root must be a JSON object / dictionary.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Run 2. Burst Selection first: this step reads its bursts.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Run BVA, SVA and AVA on a burst run of a measurement container.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Run again</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Run every ticked analysis of variance_analyses.yaml on every burst and store its SD and class columns beside the bursts. Next does the same.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Run the whole analysis again on the files (it runs by itself when they arrive): alternation, burst search, background, accurate FRET, SVA, cleanup.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Run variance analysis</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Runs the whole alignment. You only do what the panel asks.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Runs up to {hours:g} h. An unchecked run uses that maximum; it is not unlimited. No timer restarts or timestamp splices are performed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>S and D from the components of a fitted anisotropy decay r(t); its slowest component is the global rotation and is removed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>S from the residual anisotropy r∞; D from the steady-state anisotropy and the lifetime.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>S from</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>SIMULATED excitation, green and red shutters + diode</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>SIMULATION ONLY: settings were read without connecting or changing hardware.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>SIMULATION ONLY: two PIE heads, sequencer, shutters and diode. Synthetic calibration/results stay in the simulator folder.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>SPAD (-80mV)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>SVA flag</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Save Profile As…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Save active settings and calibration to a new profile.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Save current hardware, laser, and experiment settings to a JSON file.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Save reference</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Saved the setup with the detected windows: {name}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Say what curve files are and which setup channels they were recorded from; write a curve set.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Scan system for USB cameras and capture devices.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Scanner learning</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Scanner not connected: {e}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Scanner: {e}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Scanner: {model} ({where})</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Score the rotation-free sum P + 2S with its exact likelihood (Maus et al. 2001) instead of the default global VV/VH likelihood. PhotonMLE uses the global likelihood.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Search by name, trigger, tool, or keyword…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Search detectors</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Search groups...</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Search setting names; matching entries retain parent section names.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Select &lt;b&gt;Burst MLE&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Select a connected laser and set its calibrated average objective power in µW; raw drive percentages are advanced controls.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Select an acquisition settings file, profile, or measurement PTU.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Select the device source before connecting a real device.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Select the device source before connecting a scanner.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Select the first Matrix Vision SDK capture device.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Select the source while idle before starting.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Send the computed TCSPC decay directly to ChiSurf Workspace Datasets panel ready for fitting.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Separate PTU file (default)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Sequencer output (1–8).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Serpentine rows</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Session</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Set {p:g} µW</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Setting updated.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Settings &amp; measurements</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Settings of a LUT from a reference-dye decay; the linear start/stop below are the usable TAC range.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Settings — Hardware, Camera, Simulation &amp; Acquisition</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Settings: the device, the lasers, sync and inputs, timing, profiles -- in any user mode.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Setup quality</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Setup quality: externally fitted reference measurements per dye, compared only at matching conditions; the reference entry form sits below the rows.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Setup to check</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Setup within its reference</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Shift the VH time axis by this many TAC bins, fractional bins included.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Shortest lag</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Shows the numbers behind a dataset. Select a table or a curve in &lt;b&gt;Datasets&lt;/b&gt; and open it here; every dataset gets its own tab.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Shutters &amp; Diode</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Shutters not connected: {why}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Shutters: {e}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Shutters: {names}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Side tools</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Simple: only the essential steps and inputs (the setup of step 0 covers the detectors; checks run with their defaults in the background). Advanced: every step, every setting.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Simulated FCS sample</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Simulated source</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Simulator disconnected. No real instrument was opened.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Single molecules (some pairs)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Single molecules on a coverslip (a few spots hold two), 64 × 64 pixels of 100 nm, four frames.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Single-molecule polarization, anisotropy decay r(t), lifetime, and G-factor helper.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Sites: greedy over labelling sites</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Sound off</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Sound on</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Spiral (default): the start tile, then ring after ring around it -- a coverslip is rarely flat, so the tiles nearest the focused spot come first. Serpentine: row by row, alternating direction.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Spiral centre</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Spiral out from the start</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Split repeats</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Spots brighter than this are left out (aggregates, beads); 0 sets no limit.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Spots</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stage position, fast axis.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stage position, slow axis.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Standard NIM logic levels (-50 mV, falling edge) across all channels.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Standard TTL/CMOS logic levels (+1.5 V, rising edge) across all channels.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Standard power {target:g} µW on {head}: no calibrated reading -- brightness will not compare across days.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Standard power {target:g} µW on {head}: now {now:.3g} µW</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Start alignment</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Start new set</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Start of the visible window in the active file (s). The count rate, the inter-photon times, the decay, the preview and the histogram are computed for this slice only.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Start recording or mark an analysis pause. Raw photons continue; analysis remains incomplete until a new run.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Start survey</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Start the survey</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Start the survey: the shutters open once, tiles are imaged, picked and measured until Stop, a stop condition or the end of the area. Stop keeps everything measured so far.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Start with an example</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Steady-state anisotropy of the directly excited acceptor.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Steady-state anisotropy of the donor.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stoichiometry S (accurate)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stoichiometry: needs alternating excitation (PIE), which a point recording of one colour does not have.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stop acquisition and power adjustment before changing source.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stop after (min)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stop after empty tiles</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stop after molecules</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stop after tiles</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stop after</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stop capture and close the source.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stop local acquisition before changing the simulated instrument.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stop recording and close the file.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stop the measurement before entering or leaving {mode}.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stop the power adjustment before changing user mode.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stopped -- nothing was stored.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stopped. Press Start alignment to run it again.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stopped: {k} of {n} points</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Stops the alignment. The motors stay where they are.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Successfully applied JSON configuration to hardware &amp; camera.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Survey a larger area</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Survey of {n} tile(s) started.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Survey table not stored: {e}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Survey {why}: {t} tile(s), {m} molecule(s) in {s:.0f} s.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Survey</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Survey: image the area tile by tile, pick and measure each.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Survey: tile {i}/{n}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Switch between structured grouped settings and the complete JSON source editor.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Sync OK</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>TCSPC device (PicoQuant, Becker &amp; Hickl)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>TCSPC device (libphacq not installed)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>TCSPC device and scanner (libphacq not installed)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>TCSPC device and scanner</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>TCSPC devices need libphacq, which is not installed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>TTL (+1.5V)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Table Viewer</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Tail delay [ns]</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Tail lifetime: {lifetimes} ns; score: {score:.4g}.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Take at most this many molecules, brightest first (0: every one found).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Take the detected windows. The next run uses them; this run is recorded whole and can be re-analysed with them.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Take the excitation periods detected in the data.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Take the gate detected in the data.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Take the gates detected in the data.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Take the setup the info file states and select it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Take τD, κ and the brightness from the running FCS fit.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Target (µW)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Temperature (°C)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Test acquisition in progress: live analysis active, disk writing disabled.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Test measurement finished (no data written to disk).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Test mode (instrument set-up): a run writes nothing to disk.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Test mode: no data written to disk</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Test mode: the edit is applied, the test run restarts.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Tested and dynamic bursts of each analysis and detector, the shared dispersion where one is measured, and what did not run and why.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Testing…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The .pto to write (default: beside the first file, .curves.pto). An existing file is never replaced.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The &lt;b&gt;Camera&lt;/b&gt; dock previews a camera or capture card next to the plots -- in every mode, including the simulator, because it watches the sample, not the photons. Enter a camera index, a Matrix Vision device (mv:0) or a file, press &lt;b&gt;Connect&lt;/b&gt;, and judge the coverslip distance from the backreflection; &lt;b&gt;Preview gain&lt;/b&gt; brightens a dim feed without touching recordings. Recording to a name ending in .tif or .tiff writes every frame to a multi-page TIFF; any other name needs the optional OpenCV package.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The &lt;b&gt;Combined map&lt;/b&gt; tab plots SD(Sapp) against SD(Proximity Ratio). Bursts dynamic in E only are conformational dynamics. Bursts dynamic in S are bleaching, blinking or two molecules, which a FRET analysis should leave out.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The Excitation Windows tool: a setup to check (optional) above the shared windows-review panel (chisurf/emtk/excitation_windows.view.json).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The Instrument setup (detectors, micro-time windows) read as one measurement type, and the burst rule of the live analysis.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The PIE windows and detector gates held against the excitation pulses the analysed files show (the check every PIE analysis runs): a warning when a window or gate misses a pulse, cuts one, mixes two or lies outside the data; a note when only one pulse is seen (donor-only or not PIE). The count rates are not changed by it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The PIE windows held against the excitation pulses the previewed measurement shows (the check every PIE analysis runs): a warning when a window misses a pulse, cuts one, mixes two or lies outside the data; a note when only one pulse is seen (donor-only or not PIE).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The PIE windows the fused bursts are regenerated with, held against the excitation pulses the first measurement shows (the check every PIE analysis runs; Estimate runs it): a warning when a window misses a pulse, cuts one, mixes two or lies outside the data, or a detector gate hides a pulse; a note when only one pulse is seen (donor-only or not PIE).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The S selection</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The TCSPC devices connected (PicoQuant MultiHarp, PicoHarp 330, HydraHarp 500 over USB; Becker &amp; Hickl SPC cards over PCI), driven natively by libphacq. Connect opens and initialises it (PicoQuant: T3 mode, B&amp;H: FIFO mode).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The analyses read a finished burst run and add one row per burst beside it. Inside Burst Analysis or the ALEX Suite the run comes from the burst search; on its own, pick it in the &lt;b&gt;Input&lt;/b&gt; section.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The analyses run and are stored beside the bursts: &lt;b&gt;SD(Proximity Ratio)&lt;/b&gt;, &lt;b&gt;BVA Class&lt;/b&gt;, &lt;b&gt;SD(Sapp)&lt;/b&gt;, &lt;b&gt;SVA Class&lt;/b&gt; and per detector &lt;b&gt;SD(r G|G)&lt;/b&gt;, &lt;b&gt;AVA Class G|G&lt;/b&gt; (1 static, 0 dynamic, -1 untested). ndX can then cut on the classes.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The buffer files serve every detector; each detector reads its own channels from them. Off: files are set for the selected detector only.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The burst may have too few photons, an invalid fit, or exceed the live analysis limit.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The burst run (container / run) the analyses read and store their results into (&lt;run&gt;/bva, &lt;run&gt;/sva).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The burst run (container / run). Inside a pipeline: the run the burst search wrote.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The burst run both analyses read: a run of a measurement container. Inside Burst Analysis or the ALEX Suite it is the run the burst search wrote.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The burst run the cleanup reads, and writes its keep mask into (&lt;run&gt;/cleanup).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The burst table is loaded. Next &lt;b&gt;calibrates&lt;/b&gt; (once the background estimate is in): the step classifies donor-only, acceptor-only and FRET bursts, takes α and δ from the single-labelled ones and γ and β from the FRET populations, stores them in the measurement, and opens the E–S histogram, which picks them up.&lt;br/&gt;&lt;br/&gt;The check that catches most errors: &lt;b&gt;donor-only must land at E ≈ 0&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The bursts of step 2; run another search there to fit other bursts.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The bursts on the accurate E–S map: in colour the FRET population the cleanup kept (0.3 ≤ S ≤ 0.75, no photophysics or multi-molecule outliers, inside the SVA static region).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The camera</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The check: what the quality checker measures.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The connected TCSPC unit through libphacq: choose, connect, its count rates and every setting its driver describes.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The connected laser and its state, plus why it cannot emit (hover).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The correlation runs beside the acquisition and never holds it up; when it cannot keep up, batches go uncorrelated. Fewer correlations or a longer shortest lag (Settings: Correlation) make it cheaper.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The count rates for aligning, 30 times a second: big numbers, their means, a mean to beat (Space), lin/log (L), a tone following the rate (S).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The count rates: which are listed (the Count rates dock) and shown in the top bar, the span they average over and their unit.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The count-rate trace of the visible window: all photons, and the photons the search kept. Move the window with &lt;b&gt;Start&lt;/b&gt; and &lt;b&gt;Length&lt;/b&gt; above the plot.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The curve draws the measured anchors: capture the dark offset and two or more references.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The daily references -- dark counts, buffer, the reference dye (also the anisotropy G factor). Each button measures one; all in spec: All OK, measurements can start. Out of spec: call service. Override measures without them (logged).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The daily references, measured before real measurements.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The detected window in nanoseconds from the start of the range.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The detectors and their inputs</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The detectors the bursts are selected on (Channel selection; all by default). Each of their routing channels is fitted to the tail of its inter-photon times in one shared window, as the Background tool does; the search tests against the sum. Type a rate to use that instead.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The fences are measured on the doubly labelled population: the bursts inside this stoichiometry window (accurate S when the Accurate FRET step stored one).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The focus parks on each point in turn and the device records it -- for &lt;b&gt;Time per point&lt;/b&gt;, or less with &lt;b&gt;Until bleached&lt;/b&gt;: a point ends once its count rate has stepped down to the background. Each point is a recording of its own in Datasets.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The image builds up line by line in the &lt;b&gt;Image&lt;/b&gt; window, from the line markers in the photon stream.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The laser button</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The laser head on this output.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The laser is driven from the Record tool; this panel only reads it and never switches anything.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The laser refused</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The laser whose average power you are measuring. Only connected heads need calibration.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The lifetimes</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The live analysis restarted on the new burst search with the next photons. The recording is complete; analyse it again for the whole run.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The live correlation curve G(tau) - 1, amplitude N, molecular brightness, and diffusion time.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The live correlator: what it computes, how far its lags reach, its resolution, and whether a run keeps its correlations.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The live histograms of the measurement type (E–S for PIE), building up burst by burst.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The loaded datasets. Select one (ctrl or shift-click for several) to add a fit to each; drag one onto a fit window to fit that dataset instead; Delete removes it (a burst run also from the analysis container, with the analyses computed from it, after a warning); right-click for Save, Load, Remove, Embed in project, Link to file, Group, Ungroup and Refresh; a 📦 before the source means the data is stored inside the project; a group unfolds with its triangle. A narrow panel drops Experiment, then Source; right-click the header to choose the columns.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The longest a point is recorded.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The measurement could not start.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The measurement files the analysis runs on (dropped on 1. Files).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The meter does not move whatever you do. The panel will tell you what to do next.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The micro-time decays (log counts) with the current window edges (grey) and the detected ones (orange).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The micro-time decays of each detector over the micro-time channels, with the excitation windows marked. During the run Record finds the excitation pulses in these decays: when the windows do not hold them, the detected edges are drawn in orange and the Experiment setup panel offers &lt;b&gt;Update windows&lt;/b&gt; or &lt;b&gt;Keep&lt;/b&gt; -- you decide; the run goes on.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The micro-time decays per detector, with the excitation windows marked.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The model that answers. The dot beside it is green when the provider is configured; hover it to see what is missing. Address, key and model are set in &lt;b&gt;File → Setup → Settings → AI Settings&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The offer of the detected gates, shown when the donor or acceptor ranges do not match the data.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The other tabs import a folder of an older burst-analysis program. Drop the folder on the ChiSurf window; that tab has its own Guide.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The path the .mti recorded when it exists here, else that path with the prefix below replaced, else its file name searched near the folder, else &lt;stem&gt;.&lt;ext&gt; beside the folder.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The photon stream the windows are detected from: a photons row of the Datasets workspace (drop a TTTR file on ChiSurf to add one).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The plot shows the micro-time decay of every detector. Each excitation pulse is a rising edge; the detected window edges are drawn in orange, the current ones in grey.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The rates picked here</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The running means now become the rates to beat (Space).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The sample the simulated scan sees, and how long its molecules shine under a parked focus.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The scanner learns its pattern (linearization and line triggers) before an image; that is learn_s (5 s on the MT200) per tile. All tiles of a survey have the same raster, so it can learn once: First tile only reuses everything for the next tiles; First tile, re-check line triggers (default) also re-measures the line triggers per tile in one recorded period (well under a second). Every tile learns each time, as for a single image.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The search runs in the background as soon as the files, the setup and the settings are known, and again when a setting changes. Next uses its bursts (only writing them takes a moment); you can go on working meanwhile.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The selected curve, or the first eight.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The sequencer: per output its burst length, enable and sync, edited into the program.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The setup the decays were measured with: its detectors and their routing channels, parallel first (chs[0::2] VV, chs[1::2] VH).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The setup</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The simulated instrument is disconnected. Select the simulator again while idle.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The simulated laser is set in the program below.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The span and bin width of the running smFRET trace (Trace window).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The stoichiometry window the fences are measured in (accurate S when the Accurate FRET step stored one, else raw S).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The surveyed area: tiles in visiting order (numbers and the path), grey pending, orange now, green measured, dark empty, red failed; dots are measured molecules. The log is the tooltip of the line under it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The tail fit range is selected automatically. Switch to Advanced to adjust it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The tiles spiral outward from where you focused (a coverslip is rarely flat: the nearest tiles are the best focused). The shutters open once and close when the survey ends; Stop keeps everything measured so far.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The time window the plots show, above the plots in every mode.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The value measured in this run.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The verdict: PIE / µs-ALEX found, one pulse only (donor-only or not PIE), or unclear; and whether the current windows match.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The whole travel of the scanner (the E-725: 0–100 µm on both axes; read from its driver), or a custom area.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The windows do not match the data: </source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The windows match the data.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The {kind} file(s) show no detector a response; nothing changed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>The µs-ALEX files of 1. Files, analysed together as one measurement.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Themes</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>These analyses were computed from it and are removed with it:
+{dependents}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>This measurement type has no checks.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>This step reads a run of a measurement container; these bursts are a folder.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>This tool counts the green and red photons of every observation and builds the S1S2 histograms PDA fits. Each time window becomes one dataset of the PDA experiment in the Datasets workspace; you fit it in &lt;b&gt;Analysis&lt;/b&gt;. Nothing is computed until you press &lt;b&gt;Compute S1S2 histograms&lt;/b&gt;.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>This tool has no input list. Open it on the data: right-click photons, a burst run or Burst IDs in the &lt;b&gt;Datasets&lt;/b&gt; and choose &lt;b&gt;Open in… → PDA histograms&lt;/b&gt;, or in ndX use &lt;b&gt;Send selection to → PDA&lt;/b&gt;. Photons bring what was done to them: the burst runs searched on them and the Burst IDs exported from ndX, recorded with their provenance.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>This tool turns plain curve files into a curve set: decays, IRFs or correlations that state what they are, which detector channel recorded them and which sample they belong to.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Three colours: the excitation-window check of the measurement just added. The two micro-time windows (the blue and the green excitation period of the PIE cycle) do not hold its excitation pulses, so photons would be counted under the wrong excitation; the windows detected in the data are named.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Tile overlap (µm)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Tile {i} failed: {e}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Tile {i}/{n} · {m} molecule(s) · {e} elapsed · ETA {r}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Tile {i}: measuring {k} of {n} spot(s).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Tile {i}: the points did not start: {e}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Tile {i}: {k} molecule(s) measured.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Tile {i}: {n} spot(s), {k} to measure{why}: empty, passed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Tiles done of the survey, molecules measured so far, the time it has run and how long the rest will take at this pace.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Time after the peak where the fitted tail begins (default 1.5 ns). The instrument response must be over by then. The info line also gives the lifetime with the tail starting 0.5 and 1 ns later: if it still moves, the detector response has a slow tail -- start later.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Time per point (s)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Time-resolved anisotropy decay r(t), lifetime estimate, and G-factor calibration helper.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Time-resolved κ²: a donor excited at 0 has averaged κ² only over the time since excitation. How fast that averaging is depends on how each dye moves: its rotational diffusion coefficient D and order parameter S (r∞/r0 = S²), fit parameters of the model.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Time-resolved κ²: dye motion</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Top bar</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Transfer failed ({e}); the recordings stay in place.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Transferred {n} recording(s).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Transferring… {p:.0f} %</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Turn knob {k} ({w}) slowly, a little at a time, and watch the meter.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Type a request in plain words, then press &lt;b&gt;Enter&lt;/b&gt; or &lt;b&gt;Send&lt;/b&gt; (Shift+Enter starts a new line; ↑ and ↓ bring back earlier requests). Before an analysis the agent asks about the open choices first; answer in the same box.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Type in the filter box to see only matching rows, click a column title to sort, right click it to choose the columns to show.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Unsupported file type</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Until bleached</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Unverify</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Update windows</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Upper edge of the S selection.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Use all photons. For DCBS, use the default G|G and R|G pair.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Use detected windows</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Use this motion and switch the model to time-resolved κ².</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>User mode: Standard (routine measurements, daily references), Advanced (full hardware &amp; settings), Instrument setup (nothing stored), Calibration (reference samples).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Validate JSON syntax and parameter boundaries.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Validation error</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Verification evidence</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Verified installed: {list}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Verify installed</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Verify wavelength (nm)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Video source, live preview and recording.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Video</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Wait for the power target to be verified, or cancel power adjustment first.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Waiting for camera preview; right-click for settings.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Waiting for photons…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Waiting for quality data</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Waiting, running, bleached (ended by the bleach rule), done (its full time) or stopped.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What Connect opens without a settings file: empty for the first E-725 on USB, a USB serial, tcp:&lt;host&gt; over the network, sim: the simulator.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What Enter does while the agent works: Interrupt stops the run and sends the new message; Queue sends it when the run ends; Steer hands it to the running agent after its next tool call.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What each curve is</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What every window and control does.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What is predicted per frame: E the AV-averaged efficiency (Olga), Emp the efficiency at the mean-position distance, or a distance (RDAMean, RDAMeanE, Rmp; the error is then in Angstrom).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What the analysis is doing, or why it cannot run.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What the cleanup is doing, or why it cannot run.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What the data shows</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What the data shows, how the current windows compare, and the proposal.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What the simulated scan sees: beads (a few emitters each) on the dim outline of a cell, or single molecules on a clean coverslip (a few spots hold two molecules, which bleach in two steps) -- the sample to try picking and point measurements on.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>What was read, mapped or written last.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>When the trace reached its final, dimmest level (s; the HMM path).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Where I focused (the last image)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Which bursts</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Which cuts</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Which excitation the window holds and which detectors see light in it.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Which measurement (or live decay) the detection used.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Which step is running, or that the analysis is done (or why it stopped).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>While a point records, &lt;b&gt;Trace&lt;/b&gt; shows its count rate per detector with the bleach threshold (dashed) and the moment the rule called it bleached, and under it the FRET efficiency and the mean arrival time per bin.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>While working</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Whole piezo range</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Window name: prompt (donor excitation), delayed (acceptor excitation), or one per pulse.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Windows from a measurement</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Windows from the data</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Windows from the measurement: {windows}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Windows kept although they do not match the data.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Windows updated from the decays; the next run uses them (this one is recorded whole and can be re-analysed).</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>With polarisation-resolved detectors the &lt;b&gt;Anisotropy variance&lt;/b&gt; tab does the same for the anisotropy of each detector: G|G (donor), R|G (FRET-sensitised acceptor) and R|R (acceptor). A dye that sticks to the protein for part of a burst scatters above its bound.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Write a simulated two-colour PIE measurement (32 ps channels, pulses at 2 and 52 ns) into the workspace and detect its windows.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Write curve set</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Write the N&amp;B table as an nb artifact into the container beside the photon file.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Write the curve set</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Write the excitation periods detected in this measurement into the two micro-time windows, earliest first. The saved setup is not changed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Write the micro-time gate detected in this measurement onto the reader (a broken gate is opened to the whole micro-time range); the next read applies it. The saved setup is not changed.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Write the phasor table as a phasor artifact into the container beside the photon file.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Write the same table as a mean_micro_time artifact into the container beside the photon file.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Write the same table as a pixel-map artifact into the container beside the photon file.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Writes a new CSV and, beside it, a record of every change. The original data stay as they are. For a table of a measurement file, &lt;b&gt;Save in project&lt;/b&gt; adds the edited table to the project instead.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Writes one .curves.pto beside the first file (or where you say) and adds it to Datasets. An existing file is never replaced.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>X start (µm)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Y start (µm)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>You decide</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>You turned the knob until the meter said STOP.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>Zero Delays</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>
+excitation (absorption) {ex:g} nm, emission {em:g} nm</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>act now</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>amber</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>analysis failed: {e}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>anisotropy r(t)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>area done</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>bleach threshold</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>bleached</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>bursts (density)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>camera</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>checking…</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>clean up to see the fences</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>count rate (Hz)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>current</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>dark green</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>dark red</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>date</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>detected</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>detector gate</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>detector {c}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>device</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>diode raw (counts)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>done</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>dye motion</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>first on USB</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>fit (diffusion + bunching)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>good</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>hardware, else the simulator</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>hardware_driver</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>in use</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>indigo</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>inputs</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>its laser</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>jade</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>khaki</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>lag time τ (s)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>lasers</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>libphacq is not installed</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>lifetime unknown: not checked</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>light green</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>light red</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>magenta</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>mean arrival</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>measured (dark + references)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>measured anchors</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>measuring ...</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>micro-time (ns)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>ndX shows FRET efficiency against stoichiometry for your bursts: the demo has a low-FRET and a high-FRET population at S ≈ 0.5, and the few donor-only (S ≈ 1) and acceptor-only (S ≈ 0) bursts. Any burst property can go on either axis — &lt;b&gt;SVA p&lt;/b&gt; and &lt;b&gt;ALEX-2CDE&lt;/b&gt; too — and a region drawn here selects those bursts.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>no verdict</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>not measured</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>ns at the end of the TAC whose widths are fitted code by code, outside the lifetime fit. The end of a TAC often widens steeply (the decay curves up without a LUT); 1.4 ns covers the ~350 codes of an SPC-130. Too short, and the widening pulls the lifetime and the trend.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>ns at the start of the range whose widths are fitted code by code (counts over the decay the rest predicts), outside the lifetime fit. 0: none.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>of</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>off</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>olive</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>on</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>orange</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>overridden</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>phase (ticks)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>pink</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>power (µW)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>press Set first.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>probe</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>pulses in step with the simulation</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>quality</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>r(t) corrected</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>realism</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>recording error</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>references</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>running</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>s##calib_duration</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>scanner</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>seconds ago</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>silver</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>simulator</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>slate</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>smFRET (point)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>smFRET limit (kHz)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>stopped</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>storage</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>sync {sync:.2f} MHz. Inputs {rates}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>sync</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>teal</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>the E–S map appears when accurate FRET is done</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>the device</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>time is up</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>time-resolved κ²</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>timing</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>total</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>typed; the Background tool estimates {:.2f}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>violet</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>waiting for rates</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>waiting</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>watch</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>white</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>windows from the data</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>windows from the laser</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>windows from the measurement</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>x µm</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>y µm</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{dye} in water, about 1 nM</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{head} · {n} reference(s) · dark {dark} · conditions {rep}{mode}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{key} (not attached)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{model} {serial}: {res:g} ps per micro-time bin now</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{n} Burst IDs selection(s) exported from this burst run; unfold to see them.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{n} empty tiles in a row</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{n} excitation-window warnings: see the conversion log.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{n} molecule(s) stored with the first tile: {where}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{n} molecule(s) stored with the image: {where}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{n} molecules measured</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{n} point(s), {d} measured.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{n} selected bursts queued: set up the histogram, then compute.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{n} tile(s) of {w:.1f} × {h:.1f} µm</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{n} tiles done</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{photons:,} analyzed photons in {t:.1f} s</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{photons:,} analyzed photons in {t:.1f} s
+N: bright molecules in observation volume
+N_total: bright + dark molecules (corrected for bunching fraction)
+CPM bright: count rate / N_bright (counts per bright molecule)
+CPM total: count rate / N_total (counts per total molecule)
+τ_D: translational diffusion time
+s (κ): structure parameter (z0 / w0)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{raw:g} raw = {uw:.6g} µW ({kind})</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{reason}: {frames} frame(s), {photons:,} analyzed photons</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{reason}: {photons:,} photons, N ≈ {n:.2g}, {t:.0f} s</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{run} keeps them.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>{v:.0f} photons in the image</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>|T_GX − T_RR| and ALEX-2CDE catch acceptor photophysics, photons and duration the multi-molecule tail, the &lt;b&gt;SVA flag&lt;/b&gt; bursts whose stoichiometry changes inside the burst. FRET-2CDE is stored, never cut.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>|T_GX − T_RR|</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>µs-ALEX data: correlate on the folded clock (laser alternation overlaid); lags stay in real time. No effect on PIE/TCSPC data or the fine grid.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>µs-ALEX data: correlate on the folded clock (the two laser half-periods overlaid), so the curve does not oscillate with the alternation period; lags stay in real time. No effect on PIE/TCSPC data or the fine grid.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>µs-ALEX data: overlay the two laser half-periods before the fit, as if both lasers were on together. Off, the model fits the laser alternation as states cycling at the alternation rate. Rates stay in real seconds. No effect on PIE/TCSPC data.</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>ρ_g (ns)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>τ ns</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>⏺ Record</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>⚠ No TTTR file found for {n} measurement(s): {stems}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>⚠ The windows do not match the data: {why}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>⚠ {e}</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>⟨t⟩ (ns)</source>
+            <translation type="unfinished"/>
+        </message>
+        <message>
+            <source>📂  Locate folder…</source>
+            <translation type="unfinished"/>
+        </message>
     </context>
 </TS>

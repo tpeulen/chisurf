@@ -24,11 +24,13 @@ def test_the_window_is_paced_idle_and_while_a_run_goes_on(tmp_path, monkeypatch)
         ui.draw(2)  # Advanced/Test only (Simple has no button)
         ui.draw(3)
         assert not app.animating()
+        app._frame_cost_s = 0.0  # a busy machine's slow frame lengthens the pause, on purpose
         assert 0 < app.next_frame_in() <= ra.IDLE_FRAME_INTERVAL_S
         model.test_mode = True
         assert model.start(), model.status_detail
         ui.draw(3)
         assert not app.animating()
+        app._frame_cost_s = 0.0
         assert 0 <= app.next_frame_in() <= ra.LIVE_FRAME_INTERVAL_S < ra.IDLE_FRAME_INTERVAL_S
         model.stop()
         end = time.monotonic() + 60

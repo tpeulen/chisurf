@@ -21,6 +21,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.core.metadata_editor.core import zenodo_schema
 from chisurf.plugins.core.metadata_editor.gui.widget import MetadataEditorWidget
 from chisurf.plugins.emtk_layout import action_button, window_size
@@ -30,7 +31,7 @@ from .model import ZenodoDepositModel
 HERE = Path(__file__).parent
 
 
-class ZenodoDepositApp(ImApp):
+class ZenodoDepositApp(RestsWhenIdle, ImApp):
     """Review a deposition record and upload it to Zenodo."""
 
     def __init__(self, model: ZenodoDepositModel | None = None) -> None:
@@ -82,7 +83,7 @@ class ZenodoDepositApp(ImApp):
         self.docks.add_window(
             "deposit", "Zenodo deposit", self.draw_deposit, dock="deposit", closable=False
         )
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     def render(self) -> None:
         self.model.poll()

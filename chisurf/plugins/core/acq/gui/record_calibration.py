@@ -1099,6 +1099,9 @@ class ReferenceWizard:
                 tr("Set {p:g} µW").format(p=float(step["power_uw"])) + "##ref_power", role="primary"
             ):
                 self.model.set_reference_power(step)
+            im.set_item_tooltip(
+                tr("Set this colour's laser to the standard power, from its power calibration.")
+            )
             self.form.rects["ref_power_set"] = im.get_item_rect()
 
     def _dye_choice(self, step: dict) -> None:

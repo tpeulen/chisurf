@@ -154,7 +154,7 @@
       "title": "Working",
       "description": "A long task running: how far it got, and Cancel.",
       "sections": [
-        {"type": "info", "source": "progress_text", "description": "What is being done."},
+        {"type": "info", "wrap": true, "source": "progress_text", "description": "What is being done."},
         {"type": "progress", "attr": "fraction", "text_source": "percent_text",
          "description": "How far the task got."},
         {"type": "button_row", "description": "Stop the task.",
@@ -235,7 +235,7 @@
       "title": "Jump to branch",
       "description": "Start a user branch at a recorded operation.",
       "sections": [
-        {"type": "info", "source": "jump_text", "description": "What this does."},
+        {"type": "info", "wrap": true, "source": "jump_text", "description": "What this does."},
         {"type": "value", "kind": "str", "attr": "operation_id", "label": "Operation ID",
          "description": "The recorded operation the new branch starts at (required)."},
         {"type": "value", "kind": "str", "attr": "branch_name", "label": "Branch name",
@@ -303,7 +303,7 @@
       "title": "Find and Merge Duplicates",
       "description": "Probably-duplicate probes, grouped; merge each group into its primary.",
       "sections": [
-        {"type": "info", "source": "info_text", "description": "How the groups were found and what merging does."},
+        {"type": "info", "wrap": true, "source": "info_text", "description": "How the groups were found and what merging does."},
         {"type": "custom", "key": "duplicates_body", "title": "",
          "description": "Left: the groups (tick a group to merge it, tick a probe to make it the primary). Right: the picked group's spectra and metadata."},
         {"type": "button_row", "description": "Merge or close.",

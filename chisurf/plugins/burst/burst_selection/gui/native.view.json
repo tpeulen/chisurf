@@ -174,6 +174,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "search_summary",
           "description": "What the selected search does (from the registry)."
         }
@@ -194,6 +195,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "channel_text",
           "description": "The routing channels the filter keeps."
         },
@@ -206,6 +208,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "window_text",
           "description": "The micro-time ranges the filter keeps."
         },

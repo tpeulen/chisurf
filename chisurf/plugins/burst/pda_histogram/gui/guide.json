@@ -20,12 +20,9 @@
     },
     {
       "title": "Donor and acceptor",
-      "text": "Choose your saved detector setup: each colour row takes its detector's routing channels. Under PIE or µs-ALEX set the micro-time window to the donor-excitation gate.",
+      "text": "Choose your saved detector setup: each colour row takes its detector's routing channels. Under PIE or µs-ALEX set the micro-time window to the donor-excitation gate. Without a saved setup, type the routing channels into the Donor and Acceptor rows.",
       "target": {
         "name": "setup"
-      },
-      "await": {
-        "hint": "Choose a <b>Setup</b>."
       }
     },
     {

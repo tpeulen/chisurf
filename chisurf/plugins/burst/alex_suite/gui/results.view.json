@@ -15,7 +15,7 @@
     ]},
     {"type": "info", "source": "status_text", "wrap": true,
      "description": "Which step is running, or that the analysis is done (or why it stopped)."},
-    {"type": "info", "source": "report_text", "is_markdown": true,
+    {"type": "info", "wrap": true, "source": "report_text", "is_markdown": true,
      "description": "Every automatic choice and its outcome, step by step: what was measured, which settings were used, how many bursts each step kept. Switch to Advanced to change any of them."}
   ]
 }

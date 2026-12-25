@@ -16,6 +16,7 @@ from emtk.view_form import FormState, draw_form, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import window_size
 
 from .controller import AccurateFretController
@@ -305,11 +306,13 @@ class AccurateFretGui(TourTarget):
             elif section.get("type") != "info":
                 draw_sections([section], self.model, self.form_state, n_col=1, titles=False)
         im.end_disabled()
+        im.begin_disabled(not (controller and controller.running))
         self._button(
             "Stop calibration / read",
             "Cancel at the next numerical checkpoint and keep the previous successful result.",
             controller.stop,
         )
+        im.end_disabled()
         self._button(
             "Guide",
             "Start a step-by-step tour of accurate FRET calibration.",
@@ -469,7 +472,7 @@ class AccurateFretGui(TourTarget):
             self.tour.draw(float(w), float(h))
 
 
-class AccurateFretApp(ImApp):
+class AccurateFretApp(RestsWhenIdle, ImApp):
     def __init__(
         self,
         model=None,
@@ -506,7 +509,7 @@ class AccurateFretApp(ImApp):
         self.accurate_gui.controller = self.controller
         self.accurate_gui.app = self  # the Input section hands a pick to receive_bursts(self, ...)
         self.gui = self.accurate_gui
-        super().__init__(gui=self._render, continuous=True)
+        super().__init__(gui=self._render)
 
     def start_guide(self):
         self.accurate_gui.start_guide()

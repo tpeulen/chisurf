@@ -1506,33 +1506,59 @@ class ShellProject:
         )
 
     def clear_user_styles(self) -> None:
-        """*Clear user styles*: the style files in the settings folder."""
+        """*Clear user styles*: the style files in the settings folder, after a question."""
         import chisurf
 
         folder = chisurf.core.settings.get_path("settings") / "styles"
         files = list(folder.glob("*.css")) if folder.is_dir() else []
-        for path in files:
-            try:
-                path.unlink()
-            except OSError as exc:
-                _log.warning("could not delete style file %s: %s", path, exc)
-        self.dialogs.message(
-            tr("Styles Reset"),
-            tr(
-                "User style files have been cleared. Restart the application to apply default styles."
-            )
-            if files
-            else tr("No user style files found."),
+        if not files:
+            self.dialogs.message(tr("Styles Reset"), tr("No user style files found."))
+            return
+
+        def clear() -> None:
+            for path in files:
+                path.unlink(missing_ok=True)
+
+        def answered(yes: bool) -> None:
+            if yes:
+                self._done(
+                    clear,
+                    tr("Styles Reset"),
+                    tr(
+                        "User style files have been cleared. Restart the application to apply default styles."
+                    ),
+                )
+
+        self.dialogs.confirm(
+            tr("Clear user styles"),
+            tr("Delete the {n} style files in {folder}?").format(n=len(files), folder=folder),
+            answered,
         )
 
     def clear_user_plugins(self) -> None:
-        """*Clear user plugins*."""
+        """*Clear user plugins*, after a question: what the user wrote or installed is gone."""
+        import chisurf
         from chisurf.core.settings.cleanup import clear_user_plugins_folder
 
-        self._done(
-            clear_user_plugins_folder,
-            tr("User Plugins Reset"),
-            tr("User plugins folder has been cleared. Restart the application to apply changes."),
+        folder = chisurf.core.settings.get_path("settings") / "plugins"
+        if not (folder.is_dir() and any(folder.iterdir())):
+            self.dialogs.message(tr("User Plugins Reset"), tr("No user plugins found."))
+            return
+
+        def answered(yes: bool) -> None:
+            if yes:
+                self._done(
+                    clear_user_plugins_folder,
+                    tr("User Plugins Reset"),
+                    tr(
+                        "User plugins folder has been cleared. Restart the application to apply changes."
+                    ),
+                )
+
+        self.dialogs.confirm(
+            tr("Clear user plugins"),
+            tr("Delete everything in {folder}? It cannot be brought back.").format(folder=folder),
+            answered,
         )
 
     def _done(self, action: Callable[[], Any], title: str, message: str) -> None:

@@ -15,8 +15,13 @@ def test_make_demo_states_the_simulator_parameters():
 
 def test_load_example_simulates_and_runs():
     """The affordance simulates the stream and runs the analysis on the worker."""
+    from emtk.testing import Driver
+
     app = make_app()
+    driver = Driver(app, (1100, 720))
     app.load_example()
+    assert app.job.busy  # the click returns at once: the window stays alive
+    driver.settle(300.0)
     model = app.model
     assert model.tttr is not None
     assert model.spectrum2d is not None

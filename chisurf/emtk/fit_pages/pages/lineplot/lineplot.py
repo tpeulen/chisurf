@@ -792,11 +792,9 @@ class LinePlot(plotbase.Plot):
             y_limits, reset_y = framed, False
         elif y_limits is None:
             reset_y = False
-        label_y = (
-            self.STRIP_LABELS.get(key)
-            if strip
-            else (self._reference_y_label_override or self._base_y_label)
-        )
+        label_y: str | None = self._reference_y_label_override or self._base_y_label
+        if strip:
+            label_y = tr(self.STRIP_LABELS[key]) if key in self.STRIP_LABELS else None
         flags = 0 if (not strip and self.show_legend) else implot.FLAGS_NO_LEGEND
         with native.plot(
             f"##lineplot-{key}",

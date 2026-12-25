@@ -12,6 +12,7 @@ from emtk import im
 from emtk.file_dialog import FileDialog
 
 from chisurf.core.support.i18n import tr
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.tttr.workspace_io import NamedWorkspaceInput, register_outputs
 
 from .app import SplitterApp
@@ -194,7 +195,7 @@ SPLITTER_FIELDS = (
 )
 
 
-class _StandaloneApp(SplitterApp):
+class _StandaloneApp(RestsWhenIdle, SplitterApp):
     def export_settings(self):
         """Return the split/convert options as JSON-able preferences."""
         return {name: getattr(self.tool._model, name) for name in SPLITTER_FIELDS}
@@ -212,7 +213,6 @@ class _StandaloneApp(SplitterApp):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.continuous = True
         self.splitter_gui.docks.window("io").draw = self._draw_io
 
     def _draw_io(self, box):

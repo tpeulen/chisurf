@@ -584,6 +584,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "device_text",
           "hidden_when": {
             "attr": "source_kind",
@@ -808,6 +809,7 @@
       "sections": [
         {
           "type": "info",
+          "wrap": true,
           "source": "shutter_text", "hidden_when": {"attr": "simple_ui", "equals": true}
         },
         {
@@ -1272,6 +1274,7 @@
           "sections": [
             {
               "type": "info",
+              "wrap": true,
               "source": "scanner_text"
             },
             {
@@ -1534,6 +1537,7 @@
       "sections": [
         {
           "type": "info",
+          "wrap": true,
           "source": "points_text"
         },
         {

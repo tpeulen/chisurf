@@ -132,6 +132,11 @@ class FlcApp(ImApp):
             self.model.busy = True
         return started
 
+    def run_simulated(self) -> None:
+        """Analyse the stream just simulated (the example's second job)."""
+        self._job_finished("simulate")  # the guide's step "the stream is there" is done
+        self.start_job("run")
+
     def _on_event(self, event: str) -> None:
         """Turn the buttons' ``start_*`` announcements into work (draw thread only)."""
         if event == "show_help":

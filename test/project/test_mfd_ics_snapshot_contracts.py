@@ -53,6 +53,22 @@ def test_mfd_adapter_restores_three_state_topology_before_parameter_routing():
     ]
 
 
+def test_a_state_added_in_the_table_is_saved_with_its_rates():
+    """The table's *add* left the rate matrix at two states, and recording the change failed:
+    "parameter count changed (28 != 22)"."""
+    fit = _measured_mfd_fit()
+    model = fit.model
+    before = model.n_states
+    model.state_group.append()
+    assert model.n_states == before + 1 and model.kinetics.n_states == before + 1
+    other = _measured_mfd_fit()
+    other.model.set_state(model.get_state())
+    names = [p.name for p in model.parameters_all]
+    assert [p.name for p in other.model.parameters_all] == names
+    model.state_group.pop()
+    assert model.kinetics.n_states == before
+
+
 def test_real_mfd_payload_preserves_typed_measurements_and_scientific_evaluation():
     """A detached payload supplies the same real histogram and burst-time measure."""
     fit = _measured_mfd_fit()

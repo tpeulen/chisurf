@@ -256,3 +256,28 @@ def test_a_same_named_file_in_another_folder_is_not_the_dataset(tmp_path, monkey
     monkeypatch.setattr("chisurf.core.api.dataset_objects", lambda: [old, beside])
     assert wi.resolve_dataset(str(tmp_path / "data" / "fcs_demo.spc")) is None
     assert wi.resolve_dataset(str(tmp_path / "data" / "m.ptu")) is beside
+
+
+@pytest.mark.parametrize("many", [False, True])
+def test_the_hint_says_the_whole_sentence_in_a_narrow_column(many):
+    """It was cut to "... drop files on the ChiSurf win…", the one line that says how data gets in."""
+    from emtk import im
+    from emtk.app import ImApp
+    from emtk.testing import Driver
+    from emtk.view_form import FormState, draw_sections
+
+    section = input_section(WorkspaceInput(kinds=["decay"], many=many))
+    model, form = _Taker().model, FormState()
+    model.workspace_input_rows = lambda: []
+
+    def render():
+        im.begin("Tool")
+        im.set_window_pos((0, 0))
+        im.set_window_size((240, 400))
+        draw_sections([section], model, form)
+        im.end()
+
+    driver = Driver(ImApp(render), (240, 400))
+    driver.frame(3)
+    text = " ".join(driver.painter.strings)
+    assert "drop files on the ChiSurf window to add data." in " ".join(text.split())

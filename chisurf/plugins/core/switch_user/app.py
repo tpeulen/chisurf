@@ -19,6 +19,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import action_button, window_size
 
@@ -36,7 +37,7 @@ def _logo() -> Path:
     return Path(chisurf.__file__).parent / "gui" / "resources" / "icons" / "cs_logo.png"
 
 
-class SwitchUserApp(ImApp):
+class SwitchUserApp(RestsWhenIdle, ImApp):
     """The MMFDB login as an emtk window."""
 
     def __init__(self, model: SwitchUserModel | None = None, client=None) -> None:
@@ -66,7 +67,7 @@ class SwitchUserApp(ImApp):
         )
         self.form.on_used = self.tour.notify_used
         self.model.runner = self.start_job
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     # -- jobs -------------------------------------------------------------
     def start_job(self, method: str) -> bool:

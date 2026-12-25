@@ -65,3 +65,33 @@ def test_the_user_can_drag_the_card_and_it_stays_there():
         app.draw(Painter(), 0, 0, 1200, 800)
     dx, dy = tour.card_offset
     assert (round(dx), round(dy)) == (-60, 90)
+
+
+def test_next_waits_for_a_control_that_is_shown_and_passes_one_that_is_not():
+    """A guide must not end where the tool hides the control a step awaits (an example hidden
+    while a device is connected, a field on another page)."""
+    from emtk.app import ImApp
+    from emtk.testing import Driver
+
+    from chisurf.emtk.help_guide import EmTkGuidedTour
+
+    rects = {"run": (20.0, 20.0, 60.0, 18.0)}
+    tour = EmTkGuidedTour(
+        [
+            {"title": "Run", "text": "Press it.", "target": "run", "await": {"hint": "Run"}},
+            {"title": "End", "text": "Done."},
+        ],
+        get_target_rect=rects.get,
+        wait_for_controls=True,
+    )
+    driver = Driver(ImApp(lambda: tour.draw(800.0, 600.0)), (800, 600))
+    tour.start()
+    driver.frame(30)
+    assert tour.awaiting  # shown: Next waits for it
+    rects.clear()
+    driver.frame(EmTkGuidedTour.MISSING_FRAMES // 2)
+    assert tour.awaiting  # a page may still be opening
+    driver.frame(EmTkGuidedTour.MISSING_FRAMES)
+    assert not tour.awaiting
+    tour.next()
+    assert tour.step_idx == 1

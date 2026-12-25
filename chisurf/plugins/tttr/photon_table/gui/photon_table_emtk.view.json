@@ -20,7 +20,8 @@
           ]
         },
         {
-          "type": "info", "key": "empty_hint",
+          "type": "info",
+          "wrap": true, "key": "empty_hint",
           "text": "Pick a photon stream in the Input section to inspect its photons.",
           "hidden_when": {"attr": "loaded", "equals": "true"},
           "description": "Shown until a file is loaded."
@@ -36,12 +37,14 @@
           "description": "How many photons the file holds (and how many marker records besides them), how long the measurement lasted (the last macro-time times the header's resolution) and how many micro-time channels the header declares."
         },
         {
-          "type": "info", "key": "file_kinds", "source": "kinds_text",
+          "type": "info",
+          "wrap": true, "key": "file_kinds", "source": "kinds_text",
           "hidden_when": {"attr": "not_loaded", "equals": "true"},
           "description": "How many records of each kind the file holds: photons, and the scanner's pixel, line-start, line-stop and frame markers as the file header names them. Markers the header does not name count as 'other marker'."
         },
         {
-          "type": "info", "key": "file_channels", "source": "channels_text",
+          "type": "info",
+          "wrap": true, "key": "file_channels", "source": "channels_text",
           "hidden_when": {"attr": "not_loaded", "equals": "true"},
           "description": "The routing channels that occur in the file."
         },
@@ -72,7 +75,8 @@
           ]
         },
         {
-          "type": "info", "key": "range_text", "source": "range_text",
+          "type": "info",
+          "wrap": true, "key": "range_text", "source": "range_text",
           "description": "Which records of the filtered selection the table shows now."
         },
         {

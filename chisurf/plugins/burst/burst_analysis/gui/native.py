@@ -936,8 +936,8 @@ class BurstAnalysisHubApp(ToolHubApp):
         before the first store, and only with every photon file's table in this process."""
         selection = self.children.get("selection")
         ahead = getattr(selection, "ahead_bursts", None)
-        if not callable(ahead):
-            return
+        if not callable(ahead) or not any(tool["role"] == "mle" for tool in self.tools):
+            return  # a pipeline without Burst MLE (the ALEX suite) has nothing to run ahead
         found = ahead()
         mle = self.children.get("mle")
         if found is None:

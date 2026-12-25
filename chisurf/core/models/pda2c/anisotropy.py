@@ -369,6 +369,27 @@ class Pda2cAnisotropyModel(Pda2cModelMixin, ModelCurve):
         # 1D residuals are usually preferred (histogram of r or r_exp)
         self.residual_mode = "1D"
 
+    def get_state(self) -> dict:
+        """Include the number of species, which a new model does not have."""
+        state = super().get_state()
+        state["n_species"] = len(self.species)
+        return state
+
+    def set_state(self, state: dict) -> None:
+        """Bring the species to the saved number before the parameters are restored.
+
+        Parameters
+        ----------
+        state : dict
+            Explicit model state; without ``n_species`` the species stay as they are.
+        """
+        target = int(state.get("n_species", len(self.species)))
+        while len(self.species) < target:
+            self.species.append()
+        while len(self.species) > target:
+            self.species.pop()
+        super().set_state(state)
+
     def _update_model(self, verbose: bool | None = None, **kwargs):
         """Update the model curve from current nuisance and species parameters.
 

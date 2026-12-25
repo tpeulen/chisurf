@@ -404,6 +404,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "icon_status",
           "description": "What the last icon action did."
         },

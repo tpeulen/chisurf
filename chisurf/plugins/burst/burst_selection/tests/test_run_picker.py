@@ -70,6 +70,29 @@ def test_decay_from_selected_bursts_writes_the_decay_beside_the_run(model):
     assert str(int(numeric_column(decay, "Counts").sum())) in verdict
 
 
+def test_a_burst_without_the_feature_is_left_out_of_the_decay(model, monkeypatch):
+    """A burst with no photon in either detector has no proximity ratio: the selection had an entry
+    less than the run has bursts, and no decay was written."""
+    from chisurf.plugins.burst.burst_selection.gui import diagnostics
+
+    model.select_run(model.run_rows()[0])
+    monkeypatch.setattr(
+        diagnostics, "numeric_column", lambda rows, name: np.array([0.2, np.nan, 0.4, 3.0])
+    )
+    model.hist_feature, model.hist_min, model.hist_max = "Some ratio", 0.0, 1.0
+    assert model.decay_selection(model.run_path).tolist() == [True, False, True, False]
+    assert model.write_decay().startswith("Decay of 2 bursts"), model.status_text
+
+
+def test_an_empty_range_says_which_range_holds_no_burst(model, monkeypatch):
+    from chisurf.plugins.burst.burst_selection.gui import diagnostics
+
+    monkeypatch.setattr(diagnostics, "numeric_column", lambda rows, name: np.full(4, 1.2))
+    model.hist_feature, model.hist_min, model.hist_max = "Duration (ms)", 0.0, 1.0
+    verdict = model.write_decay()
+    assert "no burst has a Duration (ms) between 0 and 1" in verdict and "Auto range" in verdict
+
+
 def test_without_a_container_there_is_no_run_to_take_a_decay_from(tmp_path):
     from chisurf.plugins.burst.burst_selection.gui.model import BurstSelectionModel
 

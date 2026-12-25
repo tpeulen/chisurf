@@ -346,6 +346,25 @@ def test_native_app_is_qt_free():
     assert result["ok"], result["output"]
 
 
+def test_a_photon_stream_inside_a_container_is_searched_through_it(tmp_path):
+    """A ``.pto`` dropped on ChiSurf is a row ``m.pto/m.spc``; the tool refused it ("nothing new
+    to add (already listed, or not a photon file)")."""
+    from chisurf.plugins.burst.burst_selection import demo
+    from chisurf.plugins.burst.burst_selection.gui.native import create_app, receive_photons
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    raw = demo.make_demo(tmp_path)
+    with Measurement.create(raw, title="demo") as measurement:
+        container = Path(measurement.path).resolve()
+        (stream,) = measurement.photon_member_names()
+    app = create_app(restore=False)
+    receive_photons(app, {"files": [f"{container}/{stream}"], "datasets": ["photons-uid"]})
+    assert app.model.files == [container]
+    assert app.sources == {str(container): "photons-uid"}
+    with pytest.raises(ValueError, match="not a photon file"):
+        receive_photons(app, {"files": [f"{container}/nothing.spc"]})
+
+
 def test_settings_survive_a_restart(files):
     from chisurf.plugins.burst.burst_selection.gui.native import create_app
 

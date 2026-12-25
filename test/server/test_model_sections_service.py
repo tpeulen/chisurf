@@ -303,3 +303,87 @@ def test_kappa2_controls_time_resolved_regime_and_dye_motion(session):
         "ok"
     ]
     assert model.orientation_parameter.mode == "slow"
+
+
+def test_a_plain_fit_takes_and_drops_a_curve_and_gets_a_range(session):
+    """Projects of the MFD preparation hold fits that are no group, on data without a file type."""
+    from chisurf.core.data import DataCurve
+    from chisurf.core.fitting.fit import Fit
+
+    api, state = session
+    group = state.fits[_index(state, _fit(state, "FRET: Gaussian distances"))]
+    curve = group.data
+    plain = Fit(
+        data=DataCurve(x=curve.x, y=curve.y, ey=curve.ey), model_class=type(group.model), xmax=10
+    )
+    state.fits.append(plain)
+    uid = str(plain.unique_identifier)
+    prompt = str(state.datasets[0].unique_identifier)
+    assert api.model_curve_set("convolve.irf", prompt, fit_uid=uid)["ok"]
+    assert api.model_curve_unload("convolve.irf", fit_uid=uid)["ok"]
+    result = api.auto_fit_range(fit_uid=uid)
+    assert (result["xmin"], result["xmax"]) == (0, len(curve.x) - 1)
+
+
+def _index(state, uid: str) -> int:
+    return next(i for i, fit in enumerate(state.fits) if str(fit.unique_identifier) == uid)
+
+
+def test_removing_a_fit_ends_the_links_into_it(session):
+    """The project could not be recorded, saved or autosaved any more: "dangling parameter link"."""
+    from chisurf.server.services import fits
+
+    _api, state = session
+    source, middle, follower = (
+        state.fits[_index(state, _fit(state, "Lifetime"))] for _number in range(3)
+    )
+    first, second, third = (
+        list(fit.model.lifetimes.parameters_all[:2]) for fit in (source, middle, follower)
+    )
+    first[1].value, second[0].value = 3.5, 0.25
+    second[1].link = first[1]
+    third[0].link, third[1].link = second
+    result = fits.remove_fits(state, fit_uids=[str(middle.unique_identifier)])
+    assert result["ok"] and middle not in state.fits
+    assert third[1].link is first[1]  # it followed the source through the removed fit
+    assert third[0].link is None and third[0].value == pytest.approx(0.25)  # this keeps its value
+    first[1].value = 4.5
+    assert third[1].value == pytest.approx(4.5)
+
+
+def test_a_fit_another_model_computes_from_is_not_removed_alone(session, monkeypatch):
+    from chisurf.server.services import fits
+
+    _api, state = session
+    used = state.fits[_index(state, _fit(state, "FRET: Gaussian distances"))]
+    user = state.fits[_index(state, _fit(state, "FRET: Gaussian distances"))]
+    models = [getattr(m, "model", None) for m in getattr(used, "grouped_fits", None) or [used]]
+    target = (getattr(user, "grouped_fits", None) or [user])[0].model
+    monkeypatch.setattr(
+        type(target),
+        "get_model_references",
+        lambda self: {"sources": models} if self is target else {},
+        raising=False,
+    )
+    refused = fits.remove_fits(state, fit_uids=[str(used.unique_identifier)])
+    assert not refused["ok"] and "computes from the fit to remove" in refused["error"]
+    assert used in state.fits
+    both = [str(used.unique_identifier), str(user.unique_identifier)]
+    assert fits.remove_fits(state, fit_uids=both)["removed_count"] == 2
+
+
+def test_the_corner_of_an_l_curve_is_picked():
+    """It failed: "The truth value of an array with more than one element is ambiguous"."""
+    from chisurf.core.api import ChiSurfAPI
+
+    state = SessionState()
+    api = ChiSurfAPI(mode="local", state=state)
+    state.add_dataset(_reader("FCS", "Seidel Kristine").get_data(filename=str(KRISTINE)))
+    fit = _fit(state, "FCS MaxEnt", dataset=0)
+    ident = next(key for key in _sections(api.model_editor(fit_uid=fit)) if "lcurve" in key)
+    scan = {"n_points": 5, "log10_min": -4.0, "log10_max": 0.0}
+    assert api.model_section_call(ident, "compute", scan, fit_uid=fit)["ok"]
+    picked = api.model_section_call(ident, "select", {"index": 3}, fit_uid=fit)
+    assert picked["ok"], picked
+    refused = api.model_section_call(ident, "select", {"index": 5}, fit_uid=fit)
+    assert not refused["ok"] and "no point 5" in refused["error"]

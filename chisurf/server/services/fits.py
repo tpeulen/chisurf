@@ -496,7 +496,18 @@ def remove_fits(
             error_code=NOT_FOUND,
         )
 
+    from chisurf.core.fitting import removal
+
     kept = [f for i, f in enumerate(fits) if i not in to_remove]
+    removed = [f for i, f in enumerate(fits) if i in to_remove]
+    users = removal.users_of(removed, kept)
+    if users:
+        return service_error(
+            f"{', '.join(repr(name) for name in users)} computes from the fit to remove: "
+            "remove it first, or take the fit out of its sources",
+            error_code=INVALID_STATE,
+        )
+    removal.detach(removed, kept)
     state.fits[:] = kept
     if event_bus is not None:
         event_bus.publish(
@@ -1381,9 +1392,11 @@ def fit_range_auto(
         if data is None:
             return service_error("fit has no data", error_code=INVALID_STATE)
         reader = getattr(data, "data_reader", None)
-        if reader is None or not hasattr(reader, "autofitrange"):
-            return service_error("data reader has no autofitrange", error_code=INVALID_STATE)
-        fit_range = reader.autofitrange(data)
+        choose = getattr(reader, "autofitrange", None)
+        if callable(choose):
+            fit_range = choose(data)
+        else:  # data made by a tool or a script, without a file type: all of it
+            fit_range = (0, len(data) - 1)
         xmin, xmax = fit_range
         fit.fit_range = (int(xmin), int(xmax))
         result: dict[str, Any] = {

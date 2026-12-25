@@ -24,6 +24,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import action_button, layout_spec, window_size
 
@@ -41,7 +42,7 @@ CHANGELOG_WIDTH = 640.0
 AUTO_CHECK_DELAY = 0.6
 
 
-class UpdaterApp(ImApp):
+class UpdaterApp(RestsWhenIdle, ImApp):
     """Check for updates and install one without a Qt host."""
 
     window_title = "ChiSurf Updater"
@@ -107,7 +108,7 @@ class UpdaterApp(ImApp):
             get_target_rect=lambda key: self.item_rects.get(key) or self.form.rects.get(key),
         )
         self.form.on_used = self.tour.notify_used
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     # -- jobs ------------------------------------------------------------------------------------------------------ #
     def start_job(self, method: str, *args: Any) -> bool:

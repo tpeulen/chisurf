@@ -12,13 +12,14 @@ from emtk.app import ImApp
 from emtk.file_dialog import FileDialog
 
 from chisurf.core.plugin.workspace_input import WorkspaceInputMixin
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 
 from .app import HeaderEditorGui
 from .view_model import HeaderEditorViewModel
 
 
-class NativeHeaderEditor(WorkspaceInputMixin, ImApp):
+class NativeHeaderEditor(RestsWhenIdle, WorkspaceInputMixin, ImApp):
     workspace_input_plugin = "tttr_header_edit"
 
     def __init__(self, json_data=None):
@@ -37,7 +38,7 @@ class NativeHeaderEditor(WorkspaceInputMixin, ImApp):
         self.header_gui = HeaderEditorGui(self, on_save=self.choose_save)
         self.workspace_input_on_used = self.header_gui.tour.notify_used
         self.docks = self.header_gui.docks
-        super().__init__(gui=self.render, continuous=True)
+        super().__init__(gui=self.render)
 
     def load(self, path):
         if self.job.running:

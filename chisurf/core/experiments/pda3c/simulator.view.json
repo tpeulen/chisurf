@@ -1,7 +1,7 @@
 {
   "_comment": "Settings of the three-colour PDA simulator (Pda3cSimulatorReader): the ground truth a simulated burst table is drawn from.",
   "sections": [
-    {"type": "info", "text": "Draws a synthetic three-colour burst table from the model below; no file is read."},
+    {"type": "info", "wrap": true, "text": "Draws a synthetic three-colour burst table from the model below; no file is read."},
     {"type": "panel", "title": "Distances",
       "description": "The three dye-pair distances the simulated molecules have, drawn as correlated Gaussians.", "collapsible": false, "n_col": 2, "sections": [
       {"type": "value", "attr": "r_gr", "kind": "float", "label": "R GR [Å]", "decimals": 1, "minimum": 0,

@@ -9,6 +9,7 @@
 - TAC LUT on hGBP1 — Q525C shares the Q344C.Q525C time axis (same codes, H2O peak, Rh101 tail); its own Rh110 is ~2 % long and must not be used as the 4.0 ns reference; Rh110-thin is not Rh110; remaining full-fit day dependence sits in the rise (H2O IRF). Resume point in okf/usecases/tttr-lut-calibration.md.
 
 - Manual and user guide checked against the program: PhotonMLE in Burst MLE (guide 21), the current BVA window (guide 08), convolution types of the decay models (a parsed equation is always convolved for one laser pulse), parameter.link direction (action: target follows; RPC: the named parameter follows). New doc tests: unrendered heading ids and table rows with a wrong column count.
+- UI coverage page: 127 tools and 43 model editors by sweep, CI's 36 failures sorted, what is left ([UI coverage](workflows/ui-coverage.md)).
 
 ## 2026-12-21
 

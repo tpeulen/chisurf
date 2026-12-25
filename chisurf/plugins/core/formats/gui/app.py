@@ -14,6 +14,7 @@ from emtk.view_form import FormState, draw_sections
 
 from chisurf.core.plugin.workspace_input import spec_for, with_workspace_input
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import action_button, window_size
 
 from .curves import CurvesModel
@@ -21,7 +22,7 @@ from .curves import CurvesModel
 HERE = Path(__file__).parent
 
 
-class FormatsApp(ImApp):
+class FormatsApp(RestsWhenIdle, ImApp):
     def __init__(self) -> None:
         self.curves = CurvesModel()
         spec = json.loads((HERE / "curves.view.json").read_text(encoding="utf-8"))
@@ -60,7 +61,7 @@ class FormatsApp(ImApp):
             get_target_rect=self.form.rects.get,
         )
         self.form.on_used = self.tour.notify_used
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     @property
     def model(self) -> CurvesModel:

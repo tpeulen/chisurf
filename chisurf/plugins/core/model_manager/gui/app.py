@@ -22,6 +22,7 @@ from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import action_button, window_size
 
@@ -35,7 +36,7 @@ _REGISTERED, _SELECTED, _CONFIRM = "registered", "selected", "confirm"
 TABLE_NAME = "model_rows"
 
 
-class ModelManagerApp(ImApp):
+class ModelManagerApp(RestsWhenIdle, ImApp):
     """Browse the registered fitting models and choose which are offered."""
 
     def __init__(self, model: ModelManagerModel | None = None) -> None:
@@ -71,7 +72,7 @@ class ModelManagerApp(ImApp):
         self.docks.add_window(
             "selected", "Selected model", self.draw_selected, dock="selected", closable=False
         )
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     # ── jobs ───────────────────────────────────────────────────────────
     def start_job(self, method: str) -> bool:

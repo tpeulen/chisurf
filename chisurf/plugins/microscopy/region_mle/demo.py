@@ -31,11 +31,5 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
 
 def load_into(app) -> Path:
     """The tool's own demo load: generate the field and detect its regions (worker)."""
-    import time
-
     app.start_job("load_demo")
-    deadline = 300.0
-    while app.job.busy and deadline > 0:
-        time.sleep(0.05)
-        deadline -= 0.05
     return make_demo()

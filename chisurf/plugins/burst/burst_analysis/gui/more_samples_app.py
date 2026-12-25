@@ -381,7 +381,7 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
             self.item_rects[name] = tuple(rect)
         im.separator()
         if self.message:
-            im.text(self.message)
+            im.text_wrapped(self.message)
         im.text_disabled(tr("Drag measurements here ↓"))
         im.set_item_tooltip(
             tr(

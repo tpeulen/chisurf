@@ -39,18 +39,7 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
 
 def load_into(app) -> Path:
     """Load the example, then measure (loading alone does not measure)."""
-    import time
-
     path = make_demo()
-    model = app.model
-    model.open_path(str(path))
-    while app.job.busy:  # the load runs on the worker; poll it like a drawn frame would
-        app.job.poll()
-        time.sleep(0.05)
-    app.job.poll()
-    model.measure()
-    while app.job.busy:
-        app.job.poll()
-        time.sleep(0.05)
-    app.job.poll()
+    app.model.open_path(str(path))
+    app.job.then(app.model.measure)
     return path

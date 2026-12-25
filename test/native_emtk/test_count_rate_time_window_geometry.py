@@ -7,6 +7,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from emtk.app import ImApp
 from emtk.testing import Driver
 
 from chisurf.emtk.state import attach_native_state
@@ -29,7 +30,8 @@ def test_base_and_standalone_share_the_primary_window_default(tools, plugin_id):
     app = tools[plugin_id]()
     try:
         assert app.window_size == (1100, 720)
-        base = type(app).__bases__[0](app.tool)
+        base_class = next(b for b in type(app).__bases__ if issubclass(b, ImApp))
+        base = base_class(app.tool)
         assert base.window_size == (1100, 720)
         Driver(base, base.window_size).draw(3)
     finally:

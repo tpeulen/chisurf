@@ -181,7 +181,7 @@ def test_picked_streams_and_their_setup_row_are_used(ui, tmp_path):
     import json
 
     setup = tmp_path / "setup.json"
-    setup.write_text(json.dumps(SETUP | {"detectors": {"blue": {"chs": [3], "g_factor": 1.0}}}))
+    setup.write_text(json.dumps(SETUP | {"detectors": {"B|B": {"chs": [3], "g_factor": 1.0}}}))
     receive_photons(ui.app, {"files": [str(SPC)], "datasets": ["u-spc"], "setup": str(setup)})
     ui.settle()
     assert ui.app.model.files == [str(SPC.resolve())] or ui.app.model.files == [str(SPC)]

@@ -14,7 +14,7 @@
           "n_col": 1,
           "collapsed": false,
           "sections": [
-            {"type": "info", "source": "info_html", "height": 60},
+            {"type": "info", "wrap": true, "source": "info_html", "height": 60},
             {"type": "choice", "attr": "display_detector", "label": "Detector",
              "options_source": "window_names", "call": "refresh_display",
              "description": "Detector to calibrate (settings are per detector)."},

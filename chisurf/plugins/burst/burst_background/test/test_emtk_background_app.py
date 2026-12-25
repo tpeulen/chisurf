@@ -266,3 +266,17 @@ def test_every_control_has_a_tooltip():
         assert emtk_inventory(app)["controls_without_tooltip"] == []
     finally:
         app.close()
+
+
+def test_a_long_file_name_stays_in_its_column(tmp_path):
+    """The File text ran over the Detector column; names of one run differ at their end."""
+    app = create_app()
+    try:
+        long = str(tmp_path / ("2026-12-25_a_rather_long_sample_name_of_one_measurement_run" * 2))
+        app.model.backgrounds = {f"{long}_{i:03d}.ptu": {"G|G": 1.0 + i} for i in range(2)}
+        texts = _draw(app, (900, 600)).strings
+        shown = [text for text in texts if "…" in text and text.endswith(".ptu")]
+        assert {text[-7:] for text in shown} == {"000.ptu", "001.ptu"}
+        assert not any("measurement_run2026" in text for text in texts)
+    finally:
+        app.close()

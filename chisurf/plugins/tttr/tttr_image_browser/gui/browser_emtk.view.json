@@ -201,6 +201,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "info_text",
           "description": "How many files are listed in the opened folder and how many are selected."
         },

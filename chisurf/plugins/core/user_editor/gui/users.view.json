@@ -91,6 +91,7 @@
           "sections": [
             {
               "type": "info",
+              "wrap": true,
               "source": "details_text",
               "is_markdown": true,
               "max_height": 64,

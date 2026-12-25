@@ -46,11 +46,13 @@
     },
     {
       "type": "info",
+      "wrap": true,
       "source": "summary_text",
       "description": "Tested and dynamic bursts of each analysis and detector, the shared dispersion where one is measured, and what did not run and why."
     },
     {
       "type": "info",
+      "wrap": true,
       "source": "status_text",
       "description": "What the analysis is doing, or why it cannot run."
     }

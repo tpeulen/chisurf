@@ -17,6 +17,7 @@ from emtk.view_form import FormState, draw_form
 
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.residual_plot import ResidualPlot, Residuals
 from chisurf.plugins.emtk_layout import window_size
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
@@ -56,7 +57,7 @@ COMPONENT_COLOURS = (
 MIN_CONTROLS = 420.0
 
 
-class FilterApp(TourTarget, ImApp):
+class FilterApp(RestsWhenIdle, TourTarget, ImApp):
     def __init__(self, workflow_context=None, parameter_linker=None):
         self.window_size = window_size(SPEC, (1100, 720))
         self.model = FilterModel()
@@ -143,7 +144,7 @@ class FilterApp(TourTarget, ImApp):
             ("reconstruction", "Reconstruction", self.draw_reconstruction, "reconstruction"),
         ):
             self.docks.add_window(key, title, draw, dock=dock)
-        super().__init__(gui=self.render, continuous=True)
+        super().__init__(gui=self.render)
         self.last_settings = self.settings_fingerprint()
         self.submit(lambda model: model.compute())
 

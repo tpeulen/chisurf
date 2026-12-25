@@ -25,6 +25,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import action_button, window_size
 
@@ -40,7 +41,7 @@ TABLE_NAME = "plugin_rows"
 DEPENDENCY_TABLE = "dependency_rows"
 
 
-class PluginManagerApp(ImApp):
+class PluginManagerApp(RestsWhenIdle, ImApp):
     """Browse, configure, install and remove plugins without a Qt host."""
 
     window_title = "ChiSurf Plugin Manager"
@@ -91,7 +92,7 @@ class PluginManagerApp(ImApp):
         self.docks.add_window(
             "details", "Selected plugin", self.draw_selected, dock="details", closable=False
         )
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     # ── jobs ───────────────────────────────────────────────────────────
     def start_job(self, method: str) -> bool:

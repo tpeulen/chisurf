@@ -21,6 +21,7 @@ from emtk.view_form import FormState, draw_sections
 
 from chisurf.core.plugin.workspace_input import spec_for, with_workspace_input
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import action_button, window_size
 
 from .model import TttrToPtoModel
@@ -29,7 +30,7 @@ HERE = Path(__file__).parent
 TABLE_NAME = "records"
 
 
-class TttrToPtoApp(ImApp):
+class TttrToPtoApp(RestsWhenIdle, ImApp):
     """Pack vendor photon streams into a .pto, or unpack a .pto, as picked from the workspace."""
 
     def __init__(self, converter=None, extractor=None) -> None:
@@ -57,7 +58,7 @@ class TttrToPtoApp(ImApp):
         self.model.workspace_input_on_used = self.tour.notify_used
         self.docks = DockManager(Region("conversion"))
         self.docks.add_window("conversion", "TTTR ⇄ .pto", self.draw_conversion, dock="conversion")
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     # ── compatibility with the earlier app's surface ───────────────────
     @property

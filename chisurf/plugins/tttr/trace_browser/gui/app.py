@@ -59,6 +59,7 @@ from chisurf.core.fluorescence import detector_names as dn
 from chisurf.core.setup_channel_definition import ChannelDefinition
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.core.formats import setup_store as store
 from chisurf.plugins.emtk_layout import action_button, action_caption, action_tooltip, window_size
@@ -257,7 +258,7 @@ class _TraceTask:
         self.model.run_precompute()
 
 
-class TraceBrowserApp(ImApp):
+class TraceBrowserApp(RestsWhenIdle, ImApp):
     """Trace Browser: setup page (T1), browser page (T2), trace plot and annotation (T3b).
 
     Parameters
@@ -342,7 +343,7 @@ class TraceBrowserApp(ImApp):
         self.browser_docks.add_window(
             "plot", "Trace plot", self.draw_plot, dock="plot", closable=False
         )
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
         # The Qt constructor calls ``_on_continue()`` itself: with a setup at hand the
         # app opens on the Browser page too (the last used saved setup is selected).
         if self._load_saved_setups(select_last=True):

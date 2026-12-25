@@ -23,6 +23,7 @@
       "sections": [
         {
           "type": "info",
+          "wrap": true,
           "text": "N exchanging states with Gaussian distances (R, s) and a free n\u00d7n rate scheme k_ij (state i to j, Hz). Nothing about the scheme is baked in: fix the rates you do not want (a linear chain is the cycle with k13 and k31 at zero), free the ones you do, link a pair to impose detailed balance. The observation time comes from the dataset \u2014 it is how the data was segmented, not a setting \u2014 so the rates are absolute and a global fit over several time-bin widths shares them."
         },
         {

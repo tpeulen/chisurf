@@ -19,6 +19,6 @@
       {"label": "+ Data", "action": "load",
        "description": "Read the file with the selected file type and add it to the datasets."}
     ]},
-    {"type": "info", "source": "reader_note", "hidden_when": {"attr": "reader_note", "equals": ""}}
+    {"type": "info", "wrap": true, "source": "reader_note", "hidden_when": {"attr": "reader_note", "equals": ""}}
   ]
 }

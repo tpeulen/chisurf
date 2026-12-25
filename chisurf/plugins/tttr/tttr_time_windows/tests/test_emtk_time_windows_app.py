@@ -103,7 +103,16 @@ def test_the_job_and_file_windows_are_sized(app):
 # 3/4. labels, both sizes
 @pytest.mark.parametrize("size", [(1200, 800), (800, 600)])
 def test_labels_have_no_pictograms_and_draw_at_both_sizes(app, size):
-    painter = _draw(app, size)
+    from chisurf.core.api import dataset_container
+
+    # Kind icons of the workspace rows are data, not labels; an earlier test may have left rows.
+    held = dataset_container()
+    before = list(held)
+    held[:] = []
+    try:
+        painter = _draw(app, size)
+    finally:
+        held[:] = before
     from chisurf.plugins.emtk_layout import ACTIONS, action_caption
 
     shared = {action_caption(key) for key in ACTIONS}  # the shared vocabulary draws its own icons

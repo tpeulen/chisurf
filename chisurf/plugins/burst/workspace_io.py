@@ -22,6 +22,7 @@ __all__ = [
     "NamedWorkspaceInput",
     "input_spec",
     "is_burst_source",
+    "photon_file",
     "register_container",
     "run_of",
 ]
@@ -139,3 +140,25 @@ def register_container(container) -> list:
                 )
             )
     return added
+
+
+def photon_file(address) -> Path | None:
+    """The file a search reads the photons of *address* from: the file itself, or the container
+    whose first photon stream *address* names (``m000.pto/m000.spc`` -> ``m000.pto``; that is the
+    stream read when only the container is given). ``None`` for anything else."""
+    from chisurf.plugins.core.formats.address import split_address
+
+    container, member = split_address(str(address))
+    if container is None:
+        return None
+    if member:
+        from chisurf.plugins.core.formats.pto import Measurement
+
+        try:
+            with Measurement.open(container) as measurement:
+                names = measurement.photon_member_names()
+        except (OSError, RuntimeError, ValueError):  # not a container with photons
+            return None
+        if names[:1] != [member]:
+            return None
+    return container.resolve()

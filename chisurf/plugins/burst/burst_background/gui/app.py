@@ -31,7 +31,7 @@ from emtk.i18n import tr
 from emtk.im_core import get_current_context
 from emtk.view_form import FormState, draw_sections
 
-from chisurf.plugins.emtk_layout import action_button, window_size
+from chisurf.plugins.emtk_layout import action_button, shorten_middle, window_size
 
 from ..view_model import BackgroundViewModel
 
@@ -364,6 +364,7 @@ class BurstBackgroundGui:
 
         # Left subpane: Rate bar chart
         rows = self.model.rate_rows()
+        res_rows = self.model.results_rows()
         if rows:
             rx, ry = im.get_cursor_screen_pos()
             self.remember("bg_rate_plot", (rx, ry, half_w, avail_h - 10.0))
@@ -394,11 +395,12 @@ class BurstBackgroundGui:
                 implot.end_plot()
         else:
             im.text_disabled(tr("No rate data available."))
+            if not res_rows:
+                return
 
         im.same_line()
 
         # Right subpane: Results Table
-        res_rows = self.model.results_rows()
         tbl_w = max(avail_w - half_w - 8.0, 150.0)
         if im.begin_table(
             "bg_results_tbl",
@@ -407,15 +409,17 @@ class BurstBackgroundGui:
             size=(tbl_w, avail_h - 10.0),
         ):
             im.table_setup_scroll_freeze(0, 1)
-            im.table_setup_column("File")
-            im.table_setup_column("Detector")
-            im.table_setup_column("B (kHz)")
+            im.table_setup_column("File", im.TableColumnFlags.WIDTH_STRETCH, 3.0)
+            im.table_setup_column("Detector", im.TableColumnFlags.WIDTH_STRETCH, 1.2)
+            im.table_setup_column("B (kHz)", im.TableColumnFlags.WIDTH_STRETCH, 1.0)
             im.table_headers_row()
 
             for r in res_rows:
                 im.table_next_row()
                 im.table_next_column()
-                im.text(str(r.get("file", "")))
+                name = str(r.get("file", ""))
+                im.text(shorten_middle(name, im.get_content_region_avail()[0]))
+                im.set_item_tooltip(name)
                 im.table_next_column()
                 im.text(str(r.get("detector", "")))
                 im.table_next_column()
