@@ -537,6 +537,7 @@ def fit_states(
     donor_only: bool = True,
     starts: Sequence[Sequence[float]] | None = None,
     r_max: float = 100.0,
+    sigma_min: float | None = None,
 ) -> StateFit:
     """Fit ``n_states`` Gaussian distance states with the corrections fixed.
 
@@ -559,6 +560,10 @@ def fit_states(
         R0 in Å.
     background_green_khz, background_red_khz : float
         Gated background rates of the two streams.
+    sigma_min : float, optional
+        Lower bound of every state width in Å. Without it a state can collapse
+        to a needle (σ ≈ 1 Å) that the shot-noise-limited histogram cannot
+        tell from a physical width (linker, κ², acceptor brightness: ≳ 4 Å).
     """
     from chisurf.core.fitting.fit import Fit
     from chisurf.core.models.pda2c.pdagauss import Pda2cGaussianDistanceModel
@@ -594,8 +599,12 @@ def fit_states(
             distances._means[i].value = float(start[i])
             distances._means[i].ub = float(r_max)
             distances._means[i].fixed = False
-            distances._sigmas[i].value = 6.0
+            distances._sigmas[i].value = max(6.0, float(sigma_min or 0.0))
             distances._sigmas[i].fixed = False
+            if sigma_min is not None:
+                distances._sigmas[i].lb = float(sigma_min)
+                distances._sigmas[i].ub = 60.0
+                distances._sigmas[i].bounds_on = True
             distances._amplitudes[i].value = 1.0 / n_states
             distances._amplitudes[i].lb = 0.0
             distances._amplitudes[i].ub = 1.0
