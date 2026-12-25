@@ -127,6 +127,7 @@ def test_cached_photons_keep_their_detector_context_when_controls_change(measure
 @pytest.mark.parametrize("use_lut", [False, True])
 def test_worker_publication_uses_frozen_reader_and_result_context(measured, use_lut):
     """Controls edited after snapshot cannot be substituted into computed metadata."""
+    from chisurf.core.project.analysis import container_dir
     from chisurf.core.setup_channel_definition import ChannelDefinition
     from chisurf.plugins.burst.burst_background.gui.controller import BackgroundController
 
@@ -159,8 +160,12 @@ def test_worker_publication_uses_frozen_reader_and_result_context(measured, use_
         controller._publish(snapshot)
         assert model.binsize_ms == 0.3
         assert controller.channel_definition.model.get_settings() == current
-        with Measurement.open(measured.with_suffix(".pto")) as measurement:
-            for obj in measurement.artifacts(artifact_kind="background_data"):
+        # what a window computes goes into the project, never beside the user's photons
+        assert not measured.with_suffix(".pto").exists()
+        with Measurement.open(container_dir("") / "m000.pto") as measurement:
+            written_objects = measurement.artifacts(artifact_kind="background_data")
+            assert written_objects
+            for obj in written_objects:
                 written = measurement.provenance(obj.uid)["settings"]
                 assert written["detectors"] == expected["detectors"]
                 assert written["input_settings"] == expected
