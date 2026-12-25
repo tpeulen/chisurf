@@ -9,7 +9,12 @@ a look every :data:`REST_SECONDS` otherwise.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from emtk.app import ImApp as _App
+else:
+    _App = object  # a mixin: the app class follows it
 
 #: Seconds between two frames of a tool at rest.
 REST_SECONDS = 0.5
@@ -41,7 +46,7 @@ def at_work(app: Any, depth: int = 2) -> bool:
     )
 
 
-class RestsWhenIdle:
+class RestsWhenIdle(_App):
     """Mixin, before :class:`emtk.app.ImApp`: frames while a job runs, else a look now and then."""
 
     def animating(self) -> bool:
