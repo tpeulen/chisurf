@@ -170,6 +170,27 @@ def _restore_api_globals():
             setattr(chisurf, name, before)
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _workspace_of_this_file():
+    """A test file leaves the workspace -- the session's datasets and fits -- as it found it.
+
+    Both lists are process-wide. A dataset one file registers through a tool shifts the rows of
+    every Input table drawn after it and gives a second ``m000.spc`` a longer name, so a file
+    passed or failed by which files ran before it, and a CI shard runs other files before it.
+    Per file, not per test: module-scoped fixtures fill these lists for their own tests.
+    """
+    names = ("imported_datasets", "fits")
+    chisurf = sys.modules.get("chisurf")
+    held = {n: getattr(chisurf, n, None) for n in names}
+    before = {n: list(v) if isinstance(v, list) else [] for n, v in held.items()}
+    yield
+    chisurf = sys.modules.get("chisurf")
+    for name in names:
+        now = getattr(chisurf, name, None)
+        if isinstance(now, list):
+            now[:] = before[name]
+
+
 @pytest.fixture(autouse=True)
 def _restore_ui_language():
     """Leave the toolkit language as the test found it.
