@@ -664,7 +664,8 @@ def _lcurve_select(model, section, fit, state, index: int) -> dict:
     if not callable(fn):
         raise _Refused("no weight can be picked on this L-curve")
     data = _lcurve_data(model, section)
-    count = len(getattr(data, "reg", ()) or ()) if data is not None else 0
+    weights = getattr(data, "reg", None)  # an array: no truth value
+    count = 0 if weights is None else len(weights)
     if not 0 <= int(index) < count:
         raise _Refused(f"the L-curve has no point {index}")
     fn(int(index))

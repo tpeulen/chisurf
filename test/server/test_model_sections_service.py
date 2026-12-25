@@ -370,3 +370,20 @@ def test_a_fit_another_model_computes_from_is_not_removed_alone(session, monkeyp
     assert used in state.fits
     both = [str(used.unique_identifier), str(user.unique_identifier)]
     assert fits.remove_fits(state, fit_uids=both)["removed_count"] == 2
+
+
+def test_the_corner_of_an_l_curve_is_picked():
+    """It failed: "The truth value of an array with more than one element is ambiguous"."""
+    from chisurf.core.api import ChiSurfAPI
+
+    state = SessionState()
+    api = ChiSurfAPI(mode="local", state=state)
+    state.add_dataset(_reader("FCS", "Seidel Kristine").get_data(filename=str(KRISTINE)))
+    fit = _fit(state, "FCS MaxEnt", dataset=0)
+    ident = next(key for key in _sections(api.model_editor(fit_uid=fit)) if "lcurve" in key)
+    scan = {"n_points": 5, "log10_min": -4.0, "log10_max": 0.0}
+    assert api.model_section_call(ident, "compute", scan, fit_uid=fit)["ok"]
+    picked = api.model_section_call(ident, "select", {"index": 3}, fit_uid=fit)
+    assert picked["ok"], picked
+    refused = api.model_section_call(ident, "select", {"index": 5}, fit_uid=fit)
+    assert not refused["ok"] and "no point 5" in refused["error"]
