@@ -195,27 +195,33 @@ def _suffix(path: Path) -> str:
 
 def is_burst_folder(path: str | Path) -> bool:
     """Whether *path* is a legacy burstwise analysis folder: one holding ``.bur`` burst tables
-    (in ``bi4_bur/``, ``bur/``, itself, or a nested ``burstwise_*`` folder)."""
+    (in ``bi4_bur/``, ``bur/``, itself, or a nested ``burstwise_*`` folder),
+    or ALEX/smFRET burst CSV files (*_alex.csv, *_apbs*.csv)."""
     folder = Path(path)
     if not folder.is_dir():
         return False
 
-    def _has_bur(d: Path) -> bool:
+    def _has_burst_files(d: Path) -> bool:
         if not d.is_dir():
             return False
         try:
-            return any(p.suffix.lower() == ".bur" and not p.name.startswith(".") for p in d.iterdir() if p.is_file())
+            return any(
+                (p.suffix.lower() == ".bur" or "_alex" in p.name.lower() or "_apbs" in p.name.lower())
+                and not p.name.startswith(".")
+                for p in d.iterdir()
+                if p.is_file()
+            )
         except OSError:
             return False
 
-    if any(_has_bur(candidate) for candidate in (folder / "bi4_bur", folder / "bur", folder)):
+    if any(_has_burst_files(candidate) for candidate in (folder / "bi4_bur", folder / "bur", folder)):
         return True
 
     try:
         for child in folder.iterdir():
             if child.is_dir() and not child.name.startswith("."):
                 if child.name.lower().startswith("burstwise") and any(
-                    _has_bur(cand) for cand in (child / "bi4_bur", child / "bur", child)
+                    _has_burst_files(cand) for cand in (child / "bi4_bur", child / "bur", child)
                 ):
                     return True
     except OSError:
@@ -333,6 +339,16 @@ def is_table(path: str | Path) -> bool:
     lines = [line for line in head if line.strip() and not line.lstrip().startswith(("#", "%", "!"))]
     if len(lines) < 2:
         return False
+
+    # Check for APBS / ALEX CSV format which starts with a METADATA block followed by DATA
+    for i, line in enumerate(lines[:35]):
+        if line.strip() == "DATA" and i + 1 < len(lines):
+            data_header_line = lines[i + 1]
+            sep_data = "," if "," in data_header_line else ("\t" if "\t" in data_header_line else None)
+            d_header = [f.strip() for f in (data_header_line.split(sep_data) if sep_data else data_header_line.split())]
+            if len(d_header) >= TABLE_MIN_COLUMNS:
+                return True
+
     sep = "\t" if "\t" in lines[0] else ("," if "," in lines[0] else (";" if ";" in lines[0] else None))
     header = [f.strip() for f in (lines[0].split(sep) if sep else lines[0].split())]
     if len(header) < TABLE_MIN_COLUMNS:
