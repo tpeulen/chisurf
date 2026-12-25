@@ -78317,6 +78317,18 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <translation>Pixelweises MLE-Zerfallsmodell. fit23 = eine Lebensdauer + Anisotropie; fit24 = biexponentiell; fit25 = die beste von vier festen Lebensdauern wählen. Die tau-Karte ist für jedes Modell x[0].</translation>
         </message>
         <message>
+            <source>Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23 and PhotonMLE; without one, fit23's historical term, which weighs a single photon. Off by default.</source>
+            <translation>Weiches BIFL. Mit einer Untergrundrate (Untergrund aus der Rate) ist es der Prior auf die Untergrundphotonen von fit23 und PhotonMLE; ohne sie der historische Term von fit23, der nur ein Photon wiegt. Standardmäßig aus.</translation>
+        </message>
+        <message>
+            <source>Background from the rate</source>
+            <translation>Untergrund aus der Rate</translation>
+        </message>
+        <message>
+            <source>Hold a free background fraction at the background the rate predicts: the burst's background photons are Poisson with mean rate x burst duration (fit23 and PhotonMLE). The rate is the buffer's when one is attached, else the burst pipeline's background estimate. Without it the fraction trades off against the lifetime when the background looks like fluorescence (free dye), and r Scatter rises past r0. The burst table records the expected background per burst. On by default.</source>
+            <translation>Hält einen freien Untergrundanteil bei dem Untergrund, den die Rate vorhersagt: die Untergrundphotonen eines Bursts sind Poisson-verteilt mit Mittelwert Rate × Burstdauer (fit23 und PhotonMLE). Die Rate ist die des Puffers, wenn einer angehängt ist, sonst die Untergrundschätzung der Burst-Pipeline. Ohne sie tauscht der Anteil mit der Lebensdauer, wenn der Untergrund wie Fluoreszenz aussieht (freier Farbstoff), und r Scatter steigt über r0. Die Bursttabelle hält den erwarteten Untergrund je Burst fest. Standardmäßig an.</translation>
+        </message>
+        <message>
             <source>Where the photons come from: this tool takes what it is handed, it has no input list of its own.</source>
             <translation>Woher die Photonen kommen: dieses Werkzeug nimmt, was ihm übergeben wird, und hat keine eigene Eingabeliste.</translation>
         </message>

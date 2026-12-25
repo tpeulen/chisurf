@@ -78455,6 +78455,18 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <translation>Modèle de déclin MLE par pixel. fit23 = une durée de vie + anisotropie ; fit24 = bi-exponentielle ; fit25 = choisit la meilleure parmi quatre durées de vie fixes. La carte de tau est x[0] pour chaque modèle.</translation>
         </message>
         <message>
+            <source>Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23 and PhotonMLE; without one, fit23's historical term, which weighs a single photon. Off by default.</source>
+            <translation>BIFL doux. Avec un taux de fond (Fond à partir du taux), c'est l'a priori sur les photons de fond de fit23 et PhotonMLE ; sans taux, le terme historique de fit23, qui pèse un seul photon. Désactivé par défaut.</translation>
+        </message>
+        <message>
+            <source>Background from the rate</source>
+            <translation>Fond à partir du taux</translation>
+        </message>
+        <message>
+            <source>Hold a free background fraction at the background the rate predicts: the burst's background photons are Poisson with mean rate x burst duration (fit23 and PhotonMLE). The rate is the buffer's when one is attached, else the burst pipeline's background estimate. Without it the fraction trades off against the lifetime when the background looks like fluorescence (free dye), and r Scatter rises past r0. The burst table records the expected background per burst. On by default.</source>
+            <translation>Maintient une fraction de fond libre au fond que prédit le taux : les photons de fond d'une bouffée suivent une loi de Poisson de moyenne taux × durée de la bouffée (fit23 et PhotonMLE). Le taux est celui du tampon s'il est joint, sinon l'estimation du fond par le pipeline de bouffées. Sans cela, la fraction s'échange avec la durée de vie quand le fond ressemble à de la fluorescence (colorant libre), et r Scatter dépasse r0. La table des bouffées enregistre le fond attendu par bouffée. Activé par défaut.</translation>
+        </message>
+        <message>
             <source>Where the photons come from: this tool takes what it is handed, it has no input list of its own.</source>
             <translation>D'où viennent les photons : cet outil prend ce qu'on lui transmet et n'a pas de liste d'entrées propre.</translation>
         </message>
