@@ -111,9 +111,9 @@ The legacy layouts hold less than the container:
 - **Run history.** Repeated runs of one analysis collapse to the most recent.
 - **Unregistered analyses.** They get no companion, only the text dump.
 
-Keep the `.pto` as the record and export again when a reader needs the old
-layout. The way back in, a legacy burstwise folder to `.pto`, is
-**Burstwise→PTO** (`chisurf/plugins/core/formats/burst_folders/`).
+Keep the `.pto` as the record and export again when a reader needs the old layout. The
+way back in, a legacy burstwise folder to `.pto`, is the **Burst folder** tab of **File
+› Data › Formats** (`chisurf/plugins/core/formats/burst_folders/`).
 
 ## See also
 

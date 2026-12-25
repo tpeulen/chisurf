@@ -479,6 +479,36 @@ def test_auto_update_checkbox_and_a_parameter_drag_recompute_without_writing(app
     assert not app.controller.running and app.model.df is result  # off: typing recomputes nothing
 
 
+def test_the_static_line_belongs_to_the_run_that_is_shown(app, measurement):
+    """A changed field does not move the line under the points of the last run."""
+    app.model.auto_update = False
+    run_and_wait(app, measurement)
+    used = app.model.photons_per_slice
+    line = app.model.get_plot_data()["static_y"].max()
+    assert line == pytest.approx(0.5 / used**0.5)
+    type_number(app, "photons_per_slice", 4 * used)
+    assert app.model.get_plot_data()["static_y"].max() == pytest.approx(line)
+    press(app, "run")
+    settle(app)
+    assert app.model.get_plot_data()["static_y"].max() == pytest.approx(line / 2)
+
+
+def test_slices_of_a_fixed_time_are_reachable(app, measurement):
+    """Slice by photons off: the window length sets the slices, the line their median photons."""
+    app.model.auto_update = False
+    run_and_wait(app, measurement)
+    by_photons = _std(app.model.df)
+    press(app, "slice_by_photons")
+    assert app.model.slice_by_photons is False
+    app.model.window_length = 5e-4
+    press(app, "run")
+    settle(app)
+    run = app.model.df.bva_diagnostics
+    assert run["mode"] == "time" and run["window_ms"] == pytest.approx(0.5)
+    assert not np.allclose(_std(app.model.df), by_photons, equal_nan=True)
+    assert app.model.static_line_photons() == run["median_slice_photons"] > 0
+
+
 # -- the channel definitions tab ------------------------------------------------------------------------------------ #
 
 

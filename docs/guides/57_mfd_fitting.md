@@ -122,8 +122,8 @@ The three regimes are worth recognising in the plot:
 
 * **Slow** (far below one transition per burst) — indistinguishable from two static
   populations. If the fit lands here, the data does not support exchange.
-* **Fast** (thousands per burst) — one averaged population, narrower than either
-  state.
+* **Fast** (many transitions per burst; the simulator's `"fast"` regime has 60) — one averaged
+  population at the population-weighted mean, as wide as the shot noise at that mean.
 * **Intermediate** — bursts caught mid-exchange fill the space *between* the states
   and pull the cloud off the static line. That displacement is the signal.
 

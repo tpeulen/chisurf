@@ -44,7 +44,9 @@ raise FRET-2CDE are impurities, not conformational change.
 **τ** (default 100 µs) sets the timescale over which brightness is averaged. It
 must be short enough to resolve a within-burst change and long enough to collect
 several photons per kernel; 40–100 µs sits between the microsecond inter-photon
-spacing and the millisecond burst duration.
+spacing and the millisecond burst duration. The published filters use 45 µs for
+FRET-2CDE and 75 µs for ALEX-2CDE {cite}`tomov2012`: set these for a comparison with
+the paper.
 
 **Kernel.** Laplace is the published choice and what a comparison with the
 literature should use. Gaussian estimates the rate more accurately and depends

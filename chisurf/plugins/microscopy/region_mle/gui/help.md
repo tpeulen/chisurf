@@ -62,9 +62,12 @@ percentile with a floor so one bad channel cannot flatten the rest.
 
 **Load demo** simulates a field whose four objects have lifetimes of 1.0,
 3.6, 2.2 and 0.6 ns, detects them with the standard workflow and fills this
-panel in. Fit it and compare. The long lifetimes come back a few percent low,
-and that is real rather than a defect: a 3.6 ns decay is not finished inside the
-demo's 8.2 ns excitation period.
+panel in. Fit it and compare. The long lifetimes come back low (about 3.3 instead
+of 3.6 ns and 2.1 instead of 2.2 ns). This is a limit of the simulated data, not of
+the method: the simulation does not carry the photons that arrive after the 8.2 ns
+excitation period into the next one, while the fit is periodic and expects them
+there. A measurement with pulsed excitation contains these photons and does not show
+this bias.
 
 ## Further reading
 

@@ -14,15 +14,17 @@ See {ref}`concept-smfret-bursts` for the accurate FRET efficiency E the histogra
 
 ## What it does
 
-The proximity-ratio / FRET-efficiency histogram of a burst set is a sum of
-populations, each broadened by shot noise (and possibly dynamics). Fitting it
-with a **mixture of Gaussians** turns the qualitative picture into numbers: the
-**centre** (mean FRET efficiency), **width** and **fraction** of every
-population. These are the quantities compared across mutants, ligand conditions
-or time points, and the input to distance interpretation via the
-[polymer / distance-distribution models](03_polymer_distance_distributions.md).
-A kernel-density estimate (KDE) of the histogram gives a robust starting guess
-for the peak positions.
+The proximity-ratio / FRET-efficiency histogram of a burst set is a sum of populations,
+each broadened by shot noise (and possibly dynamics). Fitting it with a **mixture of
+Gaussians** turns the qualitative picture into numbers: the **centre**, **width** and
+**fraction** of every population. The centre is the mean FRET efficiency only when the
+histogram is built from the corrected efficiency E. The proximity ratio used below still
+contains leakage, direct excitation and the detection ratio γ: compare it only between
+measurements on the same setup, and correct it ([accurate FRET](41_accurate_fret.md))
+before you interpret distances with the
+[polymer / distance-distribution models](03_polymer_distance_distributions.md). A
+kernel-density estimate (KDE) of the histogram gives a robust starting guess for the
+peak positions.
 
 ## In ChiSurf
 

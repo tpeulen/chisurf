@@ -1,0 +1,43 @@
+[
+  {
+    "title": "Curve import",
+    "text": "This tool turns plain curve files into a curve set: decays, IRFs or correlations that state what they are, which detector channel recorded them and which sample they belong to."
+  },
+  {
+    "title": "The setup",
+    "text": "Choose the detector setup the curves were measured with. Its channels are offered in the table below, and they decide which curve is VV and which is VH.",
+    "target": "setup_name"
+  },
+  {
+    "title": "A setup from an info file",
+    "text": "No setup stored yet? Pick a Paris/Margarita info.txt above and press this button: its channels, g-factors and bin width become a setup.",
+    "target": "read_info_file"
+  },
+  {
+    "title": "How the file is cut",
+    "text": "Drop the curve files on the window. <b>auto</b> reads columns and ChiSurf VV/VH files. A single column with VV and VH stacked cannot be recognised: choose <b>halves</b>, then press <b>Cut again with this layout</b>.",
+    "target": "layout"
+  },
+  {
+    "title": "Bin width",
+    "text": "Needed when the file has no time axis: the time per channel, in ns for a decay. If the file states one, leave this at 0.",
+    "target": "dx"
+  },
+  {
+    "title": "What each curve is",
+    "text": "One row per curve. Set <b>What it is</b>, <b>Channel</b>, <b>Role</b> and <b>Sample</b>. <b>Check</b> shows ok and the polarisation, or what is still missing. Untick <b>Use</b> to leave a curve out.",
+    "target": "rows"
+  },
+  {
+    "title": "Write the curve set",
+    "text": "Writes one .curves.pto beside the first file (or where you say) and adds it to Datasets. An existing file is never replaced.",
+    "target": "write",
+    "await": {
+      "hint": "Press <b>Write curve set</b>."
+    }
+  },
+  {
+    "title": "Old burst-analysis folders",
+    "text": "The other tabs import a folder of an older burst-analysis program. Drop the folder on the ChiSurf window; that tab has its own Guide."
+  }
+]

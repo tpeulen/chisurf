@@ -28,7 +28,7 @@
     },
     {
       "title": "2 — the step that decides what a burst is",
-      "text": "The search slides a window of <i>m</i> photons along the stream and opens a burst where the count rate rises a factor above the <b>local</b> background. Local is what matters: tied to the background estimated nearby, the threshold survives laser power drifting over a long acquisition.<br/><br/>Search <b>permissively</b> and cut on size afterwards. A size cut applied inside the search biases which molecules you ever see.",
+      "text": "The search slides a window of <i>m</i> photons along the stream and opens a burst where they fall inside a time <i>T</i>. That is <b>one fixed rate threshold</b>, <i>m</i>/<i>T</i>, for the whole measurement: set it several times above the background rate, and check it when the laser power drifts.<br/><br/>Search <b>permissively</b> and cut on size afterwards. A size cut applied inside the search biases which molecules you ever see.",
       "target": {
         "panel": "Burst Selection"
       },
@@ -72,7 +72,7 @@
     },
     {
       "title": "The background is not a detail",
-      "text": "Every corrected quantity is a count <i>minus a background</i>. Get it wrong and <i>E</i> moves for the dim bursts while the bright ones stay put — which looks exactly like a real sub-population, and is the most common way a burst histogram lies.<br/><br/>Estimate it from the measurement itself, not from a blank.<br/><br/>The <b>Background</b> tool is a side tool: tick <b>Advanced</b> to see it in the rail.",
+      "text": "Every corrected quantity is a count <i>minus a background</i>. Get it wrong and <i>E</i> moves for the dim bursts while the bright ones stay put — which looks exactly like a real sub-population, and is the most common way a burst histogram lies.<br/><br/>With a <b>Buffer</b> in step 1 the workflow takes it from there; without one it is estimated from the photons outside the bursts.<br/><br/>The <b>Background</b> tool is a side tool: tick <b>Advanced</b> to see it in the rail.",
       "target": {}
     },
     {

@@ -31,8 +31,10 @@ differ only through the polarisation algebra.
 
 **g = S_VV/S_VH** is the instrument's *detection* bias between the two
 polarisations — gratings and detectors are not polarisation-neutral. It
-multiplies I_VH throughout, so **g scales r(t) as a whole**: a 10 % error in g is
-roughly a 10 % error in every anisotropy you report, including r₀. Measure it
+multiplies I_VH in the numerator and in the denominator, so an error in g **shifts
+r(t) by a nearly constant offset**: a g that is 10 % too large lowers every
+anisotropy by about 0.035. That is about 10 % of r₀, but most of a small residual
+anisotropy. The shift does not decay and is easily mistaken for r∞. Measure g
 (tail-matching on a fast-rotating dye, or horizontal excitation), do not assume
 1.0.
 
@@ -74,7 +76,7 @@ the lifetime. A long-lived probe buys slower rotations; nothing else does.
 
 ## Before believing the numbers
 
-- **Was g measured, or left at 1?** It scales everything.
+- **Was g measured, or left at 1?** An error in g shifts the whole r(t).
 - **Are l1/l2 appropriate to the objective?** Zero is right only for a low-NA
   setup.
 - **Was the background region picked in a genuinely dark part of the record?**

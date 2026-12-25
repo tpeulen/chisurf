@@ -28,12 +28,10 @@ There is no histogram to bin and no burst-size distribution to supply.
 
 ## In ChiSurf
 
-Three colours is a **setting of the PDA experiment**, not an experiment of its
-own: pick `PDA`, set **Colours** to 3, and the AutoForm-rendered model in
-`chisurf/core/models/pda3c/` appears in the model list. The colour count is what
-decides whether a burst becomes a cell of an S1S2 histogram or a row of a
-five-column photon table — everything before that (the files, the burst search,
-the time windows) is shared.
+Photon files become three-colour PDA data in the **PDA histograms** tool
+(**Spectroscopy → Single-Molecule → PDA histograms**, {doc}`120_pda_histograms`): set **Colours**
+to 3. The colour count decides whether a burst becomes a cell of an S1S2 histogram or a row of a
+five-column photon table; the files, the burst search and the time windows are shared.
 
 The model list follows the loaded dataset: a three-colour dataset offers
 `PDA3c (three-colour)` and a two-colour one offers the `PDA2c-*` models, so a
@@ -41,15 +39,13 @@ model that cannot fit what you loaded is never on the menu.
 
 ### Loading data
 
-Three readers, all under the PDA experiment:
-
-| reader | use it for |
+| source | use it for |
 | --- | --- |
-| **PTU/HT3/SPC** | real measurements — the *same* reader as two-colour PDA, with **Colours** set to 3 |
-| **Burst table (CSV/NPZ)** | a five-column table produced elsewhere |
-| **Simulator (3-colour)** | trying the model, or checking a fit against a known truth |
+| **PDA histograms** tool, **Colours** 3 | photon files and burst runs |
+| **Burst table (CSV/NPZ)**, a reader of the PDA experiment | a five-column table produced elsewhere |
+| **Simulator (3-colour)**, a reader of the PDA experiment | trying the model, or checking a fit against a known truth |
 
-The TTTR reader picks its path from the **Colours** selector, which defaults to
+The tool picks its path from the **Colours** selector, which defaults to
 the number of configured detection-channel groups — so a three-channel setup
 selects the three-colour path on its own. Setting it to 3 grows the detector
 panel a third (blue) row and turns the micro-time fields into the two
@@ -93,11 +89,11 @@ condition you have to assert:
   enough to change its burst sizes. It alters the likelihood normalisation, so
   $\chi^2_r$ is not comparable across the switch.
 
-**Exchange (dynamic)** — treats the species as interconverting states. With no
-rates entered, the first two exchange at `K_ex`, the mean number of transitions
-per observation window, and species three onward stay static; zero is the static
-limit, so the dynamic model nests the static one exactly. Entering rates
-switches to the full scheme — see below.
+**Exchange (dynamic)** — treats the species as interconverting states. With no rates
+entered, the first two exchange at `K_ex` = (k₁₂ + k₂₁)·T, the relaxation rate times the
+observation window, and species three onward stay static; zero is the static limit, so
+the dynamic model nests the static one exactly. Entering rates switches to the full
+scheme — see below.
 
 The states are the species you entered, *not* the mirror populations that
 *Swapped labels* adds: a molecule keeps its labels for its lifetime, so the
@@ -182,7 +178,7 @@ for name in ("k1_2", "k2_1", "k2_3", "k3_2"):
     rates[name].fixed = False            # fit the rest
 model.find_parameters()                  # <- populates the free-parameter list
 
-rates["k2_1"].link = rates["k1_2"]       # or impose detailed balance
+rates["k2_1"].link = rates["k1_2"]       # or impose a symmetry (equal rates)
 ```
 
 The scheme resizes with the species: adding a population adds a row and a
@@ -212,15 +208,10 @@ model.species.means_of(0)[0].prior = NormalPrior(mu=50.0, sigma=2.0)  # MAP
 chain = chisurf.core.fitting.sample.walk_mcmc(fit=fit, steps=600, step_size=0.01)
 ```
 
-:::{admonition} Prefer the MCMC interval
+:::{admonition} Both intervals are valid
 :class: note
-Both routes bracket the true value, but the support-plane interval is currently
-unreliable on this objective, for two reasons: its threshold uses the F-test
-form, which rescales by $\chi^2_r$ and is right for least squares with unknown
-variance but wrong for a likelihood deviance; and the adaptive scan was
-returning its own grid edge rather than a crossing. Quote the **MCMC** interval
-— it samples $e^{-\text{deviance}/2}$, the actual posterior here, and matches
-the corrected likelihood-ratio interval to 2%.
+The support-plane scan uses the likelihood-ratio level of a deviance (99 %: Δ = 6.63), and MCMC
+samples $e^{-\text{deviance}/2}$, so the two intervals agree to about 2 %.
 :::
 
 Read $\chi^2_r$ as a **relative** measure here — it settles near 2.4 for a good

@@ -63,28 +63,32 @@ On a grid of spacing $\Delta$ (~0.5–1 Å) around the attachment atom, a point 
 $\le L_\text{link}$ that does not cut through the biomolecule, and the dye body
 does not clash with any atom (each carrying its van-der-Waals radius).
 Reachability is a shortest-path flood-fill from the attachment point, so the
-cloud hugs the surface rather than filling a naïve sphere. The flood fill is
-FPS's {cite}`kalinin2012`: every grid point within half a linker width of the
-attachment atom is a start, and from every point it reaches the linker hops up to
-three grid steps along each axis at once (a $7\times7\times7$ cube), landing on any
-free point at its straight-line length. A hop can cross a wall thinner than three
-grid steps, which is what lets a linker leave a crowded attachment site. IMP.bff
-also offers a faster search that hops only out of the start sphere and then steps
-to the 74 nearest neighbours (`link_search = "fast"`); it returns ~7 % less
-volume. The result is a **weighted point cloud** — the
+cloud hugs the surface rather than filling a naïve sphere. Every
+grid point within half a linker width of the attachment atom is a start, and out
+of this start sphere the linker hops up to three grid steps along each axis at
+once (a $7\times7\times7$ cube), landing on any free point at its straight-line
+length. A hop can cross a wall thinner than three grid steps, which is what lets
+a linker leave a crowded attachment site. From there the default search
+(`link_search = "fast"`) steps to the 74 nearest neighbours. FPS's own search
+{cite}`kalinin2012` makes the $7\times7\times7$ hop from *every* point it reaches
+(`link_search = "fps"`, or the environment variable
+`IMP_BFF_AV_LINK_SEARCH=fps`); the default returns ~7 % less volume than it.
+The result is a **weighted point cloud** — the
 allowed grid points $\mathbf{r}_i$ with weights $w_i$.
 
-Two rules keep the attachment atom from walling in its own dye, both FPS's and both
-on by default. The **attachment atom is not an obstacle** — the atom alone, as FPS
-drops it; the rest of its residue stays (the fps.json `strip_mask` removes more when
-a document asks for it). And inside the **allowed sphere** (`allowed_sphere_radius`)
-the linker ignores obstacles: FPS's `LinkerInitialSphere` of half a linker width,
-2.25 Å at the default 4.5 Å width. A position that does not set it gets half its own
-linker width; the dye itself must still fit where it ends up.
+Two rules keep the attachment atom from walling in its own dye, both FPS's and both on
+by default. The **attachment atom is not an obstacle**. IMP.bff, like FPS, drops the
+atom alone. ChiSurf removes more of the labelled residue before it calls IMP.bff:
+`BasicAV` keeps only the residue's backbone (N, CA, C, O) and the attachment atom, and
+the FRET tools remove the whole residue (the fps.json `strip_mask` removes more when a
+document asks for it). And inside the **allowed sphere** (`allowed_sphere_radius`) the
+linker ignores obstacles: FPS's `LinkerInitialSphere` of half a linker width, 2.25 Å at
+the default 4.5 Å width. A position that does not set it gets half its own linker width;
+the dye itself must still fit where it ends up.
 
 **How big an atom is.** An obstacle's radius is the one IMP's structure reader
 gives the atom — a CHARMM united-atom radius that carries implicit hydrogens
-(carbon 1.85–2.275 Å) — times one factor, the **obstacle-radius scale**
+(carbon 1.80–2.275 Å) — times one factor, the **obstacle-radius scale**
 (`radius_scale`, default 0.84). FPS uses element Bondi radii (carbon 1.70,
 nitrogen 1.55, oxygen 1.52 Å), about 16 % smaller; rather than carry a second
 radii table, the factor is fitted to them. Over the heavy atoms of T4 lysozyme
@@ -155,8 +159,10 @@ $$
 The true average separation. Because FRET is nonlinear in $R$, still not what a
 measured efficiency reports.
 
-**3. FRET-averaged distance, $\langle R_{DA}\rangle_E$:** FRET averages the *rate*,
-not the distance, so average the efficiency first and invert only then:
+**3. FRET-averaged distance, $\langle R_{DA}\rangle_E$:** an intensity measurement
+ averages the *efficiency* over the dye positions, not the distance: a dye moves through
+ its volume slowly compared with the transfer, so each position transfers with its own
+ $E$. Average the efficiency first and invert only then:
 
 $$
 \langle E\rangle = \frac{\sum w\,E(R)}{\sum w},
@@ -269,8 +275,10 @@ hands the network to an AV-restraint scoring function for docking and refinement
   {src}`chisurf/plugins/modelling/fret/core/av.py` and
   {src}`chisurf/plugins/modelling/fret/core/distance.py`; editor
   `chimol.plugins.labelling` (ChiMOL **Tools ▸ Labelling**; headless `chimol-fps`).
-- Key literature: {cite}`sindbert2011` introduces the accessible volume and
-  measures what the linker does to a distance; {cite}`kalinin2012` is the FPS
-  toolkit and its benchmark; {cite}`dimura2016` reviews FRET-restrained
+- Key literature: {cite}`sindbert2011` establishes the accessible-volume model in the
+  form used here and measures what the linker does to a distance (dye volumes were first
+  used for FRET positioning by
+  {cite}`muschielok2008`); {cite}`kalinin2012` is
+  the FPS toolkit and its benchmark; {cite}`dimura2016` reviews FRET-restrained
   integrative modelling.
 

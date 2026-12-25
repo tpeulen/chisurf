@@ -32,16 +32,17 @@ line.
 BVA reads the `.bur` tables of a burst folder together with the companion
 directories whose names end in `4`, or a `.pto` container.
 
-The engine is `tttrlib.BurstVariance`, the slicing engine BVA shares with SVA (parallel over
-bursts; see [burst variance](../concepts/burst_variance.md)); the `burst_bva` plugin wraps it.
-Per burst it stores `Proximity Ratio Mean`, `SD(Proximity Ratio)` and `BVA Class` (1 static: SD
-within the burst's own 95 % static bound, 0 dynamic, −1 untested: fewer than two slices). Photon
-slices are cut from the gated donor and acceptor photons, without the trailing partial slice; time
-slices are a fixed grid from the burst's first photon. The
-[Burst Variance](119_burst_variance.md) tool runs BVA and SVA together. Open it as step **4. Burst BVA** of
-**Spectroscopy → Single-Molecule → Burst Analysis** — the burst folder and detector setup of step
-2 carry over. It has no menu entry of its own; `python -m chisurf.emtk --plugin burst_bva`
-opens it alone.
+The engine is `tttrlib.BurstVariance`, the slicing engine BVA shares with SVA (parallel
+over bursts; see [burst variance](../concepts/burst_variance.md)); the `burst_bva`
+plugin wraps it. Per burst it stores `Proximity Ratio Mean`, `SD(Proximity Ratio)` and
+`BVA Class` (1 static: SD within the burst's own 95 % static bound, 0 dynamic, −1
+untested: fewer than two slices). Photon slices are cut from the gated donor and
+acceptor photons, without the trailing partial slice; time slices are a fixed grid from
+the burst's first photon. The [Burst Variance](119_burst_variance.md) tool runs BVA, SVA
+and the anisotropy variance together; it is step **2.2 Burst variance** of
+**Spectroscopy → Single-Molecule → Burst Analysis**, and the one to use in a pipeline.
+This page describes the stand-alone BVA tool, which works on whole burst folders:
+`python -m chisurf.emtk --plugin burst_bva` opens it (it has no menu entry).
 
 Point the plugin at a burst-analysis folder either with the **Folder** toolbar button or
 by **dropping the folder anywhere on the BVA window**. BVA reads a whole folder,
@@ -109,12 +110,13 @@ grid = np.linspace(0.01, 0.99, 200)
 shot_noise_sd = tttrlib.BurstVariance.shot_noise_sd(grid, [5.0])
 ```
 
-`compute` takes the bounds as an `(n, 2)` array and its arguments
-**positionally** — a flat `burst_search` result raises *"Array must have 2
-dimensions"*, and keywords raise *"unexpected keyword argument"*. On `m000.spc`
+`compute` takes the bounds as an `(n, 2)` array; a flat `burst_search` result raises
+*"Array must have 2 dimensions"*. The other arguments go by position or by name
+(`slice_mode`, `photons_per_slice`, `window_ticks`, `align_ticks`, `align_offset`,
+`min_photons`, `min_slices`, `ddof`). `ddof` defaults to 1; BVA uses 0. On `m000.spc`
 this gives 223 bursts, all tested, mean proximity ratio 0.277, mean slice standard
-deviation 0.147 and 16 dynamic bursts at the 95 % bound; the shot-noise line at $p = 0.5$,
-$n = 5$ is 0.2236 ($\sqrt{0.25/5}$).
+deviation 0.147 and 16 dynamic bursts at the 95 % bound; the shot-noise line at
+$p = 0.5$, $n = 5$ is 0.2236 ($\sqrt{0.25/5}$).
 
 From the guided workflow: `bursts.bva("G|G", "R|G", photons_per_slice=5)`
 returns a `Bva` result with `.dynamic_fraction` and `.plot()`. The dynamic fraction is the

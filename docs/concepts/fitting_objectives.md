@@ -30,7 +30,7 @@ distinguishes the variants is entirely where $\sigma_i$ comes from.
 | statistic | weight | notes |
 |---|---|---|
 | **Neyman** $\chi^2$ | $\sigma_i^2 = \max(d_i, 1)$ — from the **data** | fast, familiar, **biased low** at small counts |
-| **Pearson** $\chi^2$ | $\sigma_i^2 = m_i$ — from the **model** | nearly unbiased; the weights move as the fit moves |
+| **Pearson** $\chi^2$ | $\sigma_i^2 = m_i$ — from the **model** | **biased high**, by about half a count per bin; the weights move as the fit moves |
 | **Poisson MLE** ($2I^*$) | none — a likelihood, not a weighted square | the correct estimator for counts |
 
 Decay and general fits choose between Neyman (`default`) and Poisson
@@ -52,9 +52,9 @@ single rate:
 
 | counts per bin | Neyman (data-weighted) | Pearson (model-weighted) |
 |---|---|---|
-| 3 | −31.1 % | +0.12 % |
-| 10 | −11.5 % | +0.04 % |
-| 100 | −1.0 % | −0.01 % |
+| 3 | −31.1 % | +15.4 % |
+| 10 | −11.5 % | +4.9 % |
+| 100 | −1.0 % | +0.5 % |
 
 Two things follow, and the second is the one that matters for decays.
 

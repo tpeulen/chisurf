@@ -133,8 +133,7 @@ micro time — afterpulses are flat in micro time, unlike fluorescence
 
 $G$ at each lag is an average over photon pairs, so its noise depends on the
 measurement time, the count rate, $N$ and the bin width; long lags, with wide
-bins, are better determined than short ones. {cite}`koppel1974` gives the
-standard deviation for a Gaussian volume; the multiple-tau correlator's own
+bins, are better determined than short ones. {cite}`koppel1974` gives the standard deviation for an exponentially decaying correlation function; the multiple-tau correlator's own
 noise is analysed in {cite}`schatzel1990`. The FCS **Correlator** cuts the
 measurement into equal-time **Splits** and correlates each; the **FCS Merger**
 averages them and takes the error bar from their spread, and a single curve
@@ -235,9 +234,12 @@ $w_{xy}=\sqrt{4D\,\tau_D}$.
 
 ## The photodynamics factor
 
-- **Triplet / blinking** (`… bunching`, `… triplet`) — a transiently dark
-  fraction *bunches* photons, raising the curve at short lag:
-  $\big(1+\tfrac{\Theta}{1-\Theta}e^{-\tau/\tau_\text{trip}}\big)$.
+- **Triplet / blinking** (`… bunching`, `… triplet`) — a transiently dark fraction
+  *bunches* photons, raising the curve at short lag:
+  $\big(1-\Theta+\Theta\,e^{-\tau/\tau_\text{trip}}\big)$. In this form the fitted $N$
+  counts the molecules that are not dark, $N = N_\text{total}(1-\Theta)$. The form
+  $1+\tfrac{\Theta}{1-\Theta}e^{-\tau/\tau_\text{trip}}$ found in the literature has the
+  same shape and gives $N_\text{total}$.
 - **Anti-correlation** — a short-lag *dip* from reversible reaction/conformational
   exchange, relaxation time $\tau_R=(k_\text{on}+k_\text{off})^{-1}$.
 - **Rotational depolarization** also fluctuates the detected signal, on the
@@ -319,15 +321,14 @@ least for $G(0)$ and most for $\tau_D$ {cite}`qian1991`. Watch for:
 - **Photobleaching** shortens the apparent transit time — a "faster" diffusing
   species that gets faster still as you raise the laser power is bleaching, not
   diffusing. Check for power dependence.
-- **Optical saturation and aberrations** distort the volume away from Gaussian;
-  the fitted $N$ then no longer converts to a true concentration. Refractive-index
-  mismatch (a coverslip-corrected objective used dry, or deep imaging) is the
-  usual cause {cite}`hess2002`. Saturation acts in the same direction as
-  bleaching — it flattens the centre of the profile, widening the effective
-  volume and lengthening the apparent $\tau_D$ — so a power series is the test
-  for both {cite}`loman2008`. Two-focus FCS is comparatively robust here, because
-  the known separation of the two volumes fixes the length scale even when their
-  shape is wrong {cite}`muellercb2008`.
+- **Optical saturation and aberrations** distort the volume away from Gaussian; the fitted $N$ then
+  no longer converts to a true concentration. Refractive-index mismatch (a coverslip-corrected
+  objective used dry, or deep imaging) is the usual cause {cite}`hess2002`. Saturation acts in the
+  opposite direction to bleaching: it flattens the centre of the profile, widening the effective
+  volume and lengthening the apparent $\tau_D$. Both grow with the excitation power, so a power
+  series is the test for both {cite}`loman2008`. Two-focus FCS is comparatively robust here, because
+  the known separation of the two volumes fixes the length scale even when their shape is wrong
+  {cite}`muellercb2008`.
 - **Two components need to be well separated before a fit can see them.** Two
   species resolve only when their diffusion times differ by roughly a factor of
   1.6, and even then only at high signal — which, since $\tau_D \propto D^{-1}$

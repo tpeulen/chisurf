@@ -109,10 +109,10 @@ its criterion is not a result.** Quote both.
   background all degrade it.
 * Correcting drift before measuring matters ({ref}`concept-drift-correction`):
   drift blurs the summed image, and the FRC will faithfully report the blur.
-* **No crossing is an answer.** Either the halves agree at every frequency the
-  sampling can show — the image is oversampled relative to its resolution, and
-  finer pixels would be needed to see the limit — or they agree nowhere, which
-  means too few photons or a split that was not independent.
+* **No crossing is an answer.** Either the halves agree at every frequency the sampling
+  can show — the image is undersampled relative to its resolution, and finer pixels
+  would be needed to see the limit — or they agree nowhere, which means too few photons
+  or a split that was not independent.
 * The estimate is itself noisy near the crossing, where the curve is flat;
   treat the last digit as decoration. Smoothing the curve over a few rings
   before reading the crossing is standard and is what the tool does.

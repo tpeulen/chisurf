@@ -158,7 +158,7 @@
                   "maximum": 200.0,
                   "step": 0.5,
                   "decimals": 2,
-                  "description": "Förster radius of the dye pair. It does not affect the efficiency at all — only the distance derived from it, and the shape of the FRET lines."
+                  "description": "Förster radius of the dye pair. It converts the efficiency into a distance and shapes the FRET lines. It enters the efficiency only when gamma is taken from the lifetime, through the static line."
                 },
                 {
                   "type": "value",

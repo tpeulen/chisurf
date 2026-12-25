@@ -48,6 +48,5 @@ make it the project root. **Symbols** lists the classes, functions and methods o
 Python document; click one to jump to it. **Kernel** is the terminal of the active notebook's
 shell, with **Restart**; it says so when no notebook is open.
 
-The **Agent** (AI Assistant) dock offers **Things to ask** (shipped example prompts that fill
-the input) and **Wiki** (browse the LLM Wiki the assistant reads, or populate it from the
-codebase).
+The **Agent** dock holds the AI assistant: choose the provider and what it may do, type a request,
+press Enter. Its settings are in *File → Setup → Settings → AI Settings*.

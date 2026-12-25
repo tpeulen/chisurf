@@ -77,9 +77,13 @@ populations $A$ and $B$, each carrying its own multi-exponential lifetime
 spectrum, coupled by transfer rates in **both** directions. The parameters that
 matter, beyond the two decays:
 
-- **$\alpha_A$, $\alpha_B$** (`AtB`, `BtA`) — the transfer efficiencies
-  $A\!\to\!B$ and $B\!\to\!A$. They are independent, and their inequality is what "partial"
-  refers to: migration is not symmetric when the two sites are not equivalent.
+- **`AtB`, `BtA`** ($f_{AB}$, $f_{BA}$) — factors on the transfer rate in each
+  direction, $k_{A\to B} = f_{AB}\,k(R)$ and $k_{B\to A} = f_{BA}\,k(R)$, with
+  $k(R) = \tau_0^{-1}(R_0/R)^6$ from the distance distribution. They are
+  independent: 1 and 0 is one-way transfer, 1 and 1 symmetric migration back and
+  forth, unequal values describe sites that are not equivalent. `alpha_A` and
+  `alpha_B` are results, not parameters: the shares of the two sites in the
+  emission, $m_A/(m_A+m_B)$ and $m_B/(m_A+m_B)$.
 - **Excitation probabilities $p_x^A$, $p_x^B$** (`xA`, `xB`) — how the initial excitation is
   divided between the sites, set by the two absorption cross-sections at the
   excitation wavelength.
@@ -113,20 +117,19 @@ Two consequences worth knowing before fitting such a sample:
   fit will describe it with components that are not species. This is the same
   trap as in {ref}`concept-maximum-entropy`, arriving from a different direction.
 
-For acceptors distributed at random in three dimensions there is a
-characteristic concentration at which transfer becomes efficient,
-$C_0 = 447/R_0^3$ M with $R_0$ in Å — for $R_0 = 25$ Å about 30 mM, which is why homo-transfer between
-freely diffusing dyes needs concentrations far above those used in
-single-molecule work and is a non-issue there.
+For acceptors distributed at random in three dimensions there is a characteristic concentration at
+which transfer becomes efficient, $C_0 = (\tfrac{4}{3}\pi R_0^3)^{-1} = 396/R_0^3$ M with $R_0$ in Å
+({ref}`concept-distributed-acceptors`) — for $R_0 = 25$ Å about 25 mM, which is why homo-transfer between
+freely diffusing dyes needs concentrations far above those used in single-molecule work and is a
+non-issue there.
 
 ## Reading a result
 
 - **Check the anisotropy first.** If a construct's anisotropy is not depressed
   relative to the free dye, there is no migration to model, and a PDDEM fit will
   find transfer efficiencies that are fitting something else.
-- **Do not read $\alpha_A \ne \alpha_B$ as an error.** Asymmetric efficiencies
-  are the expected result for non-equivalent sites; symmetric ones are the
-  special case.
+- **Do not read $f_{AB} \ne f_{BA}$ as an error.** Asymmetric rates are the
+  expected result for non-equivalent sites; symmetric ones are the special case.
 - **Fix what you can measure.** The excitation and emission probabilities follow
   from the spectra and the filter set. Releasing all of them alongside two
   lifetime spectra and a distance distribution over-parameterizes the fit badly

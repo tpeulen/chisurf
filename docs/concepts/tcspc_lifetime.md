@@ -93,11 +93,10 @@ fit applies the first two to the *model* (*The nuisance terms*, below, and
   laser and corrected by a per-channel table {cite}`becker2005,wahl2015`. Binning
   by $b$ averages the ripple down roughly as $1/\sqrt{b}$ when channel errors are
   independent, but a periodic pattern survives binning by its own period.
-- **Pile-up.** In start-stop timing only the first photon per excitation period
-  is recorded, so early photons are over-represented and the decay looks too
-  short. The effect scales with the detected photons per pulse: the classical
-  limit is 1 %, the lifetime shift stays near 1 % up to about 10 %, and the
-  correction of {cite}`coates1968` recovers the rest
+- **Pile-up.** In start-stop timing only the first photon per excitation period is recorded, so
+  early photons are over-represented and the decay looks too short. The effect scales with the
+  detected photons per pulse $P$: the lifetime shifts by about $P/4$ (0.25 % at the classical limit
+  of 1 %, 1 % at 4 %, 2.5 % at 10 %), and the correction of {cite}`coates1968` recovers it
   {cite}`oconnor1984,becker2005`.
 - **Dead time.** After each detection the detector and the timing channel are
   blind for a dead time $t_d$ (typically tens of ns up to ~100 ns, detector and
@@ -189,8 +188,8 @@ The count in channel $i$ is not $M_i$ alone. The forward model layers several
 instrument/sample nuisances on the reconvolved decay:
 
 $$
-y_i^{\text{model}} = L_i \cdot \big[\, s\,\mathrm{IRF}_i
-        + (\mathrm{IRF}\otimes I)_i \,\big] \cdot P_i \;+\; b,
+y_i^{\text{model}} = L_i \cdot \Big\{ \big[\, s\,\mathrm{IRF}_i
+        + (\mathrm{IRF}\otimes I)_i \,\big] \cdot P_i \;+\; b \Big\},
 $$
 
 - **Scatter $s$** — elastic/Raman scatter arrives with the IRF shape; a scaled

@@ -343,15 +343,21 @@ def _project_from_payload(project: Project | dict, resources: dict | None) -> Pr
 
 
 def reset_project(state: SessionState) -> ServiceResult:
-    """Replace with canonical empty science through the public lifecycle boundary."""
+    """Replace with canonical empty science through the public lifecycle boundary.
+
+    The analysis containers and the rest of the session go only after the transition went
+    through: a declined or failed reset leaves the datasets, the fits and their results.
+    """
     try:
         from chisurf.core.project.analysis import clear_containers
 
-        clear_containers()
-        state.clear()
-        return _public_transition(
+        result = _public_transition(
             state, lambda: (capture_session([], [], name="untitled"), None), reset=True
         )
+        if result.get("ok"):
+            clear_containers()
+            state.clear()
+        return result
     except Exception as exc:
         return service_error(str(exc), error_code=OPERATION_FAILED, exception=exc)
 

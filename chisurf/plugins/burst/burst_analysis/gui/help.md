@@ -17,15 +17,11 @@ it holds, and (•) which analysis steps have bursts to work on.
 
 ## One shared setup
 
-In the native hub, step0 owns the complete detector definition. Burst Selection,
-both MLE steps, Background, IRF/Background, H2MM, Accurate FRET and Burst FCS
-share it; their **Edit setup…** link returns here. Same-name edits and late-created
-children use the current setup. Standalone tools retain their editor.
+Step 0 owns the detector definition. Burst Selection, Burst MLE, Background, IRF & Background,
+H2MM, Accurate FRET and Burst FCS use it; their **Edit setup…** link returns here. An edit reaches
+every open step.
 
-Running snapshot jobs keep their original inputs and receive the latest setup
-after completion. Re-run affected results. Restore retains sources, provenance,
-fused-folder selection and measured patterns; old child definitions cannot
-replace the shared authority.
+A running job finishes with the setup it started with. Run again what an edit affects.
 
 ## Why the steps are numbered
 
@@ -110,17 +106,19 @@ archived and cited, not any single file inside it.
 
 ## The three settings that decide the answer
 
-**The burst-search threshold and window** (step 2). The search slides a window of
-*m* photons and opens a burst where the instantaneous rate rises some factor
-above the *local* background. Tying it to the local background is what lets it
-survive slow drift in laser power over a long acquisition. Search permissively
+**The burst-search threshold and window** (step 2). The default search slides a
+window of *m* photons and opens a burst where they fall inside a time *T*: one
+fixed rate threshold *m*/*T* for the whole measurement. Set it several times above
+the background rate, and check it when the laser power drifts over a long
+acquisition; the Max-tree and Bayesian searches follow the local rate instead. Search permissively
 and impose the real size cut afterwards, on the background-corrected size — a
 size cut applied inside the search biases the selection.
 
 **The background** (side panel *Background*, and *IRF & Background*). Every
 corrected quantity is a count minus a background, so an error here moves *E* for
 the dim bursts and leaves the bright ones alone — which looks exactly like a real
-sub-population. Estimate it from the measurement itself, not from a blank.
+sub-population. With a **Buffer** in step 1 the workflow takes the background from
+that measurement; without one it is estimated from the photons outside the bursts.
 
 **The correction factors** (side panel *Accurate FRET*). α, β, γ and δ turn an
 apparent *E* into an accurate one. Until they are set, *E* is an instrument

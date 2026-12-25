@@ -10,7 +10,7 @@ This plugin estimates background count rates from TTTR single-molecule data.
 
 ## Usage
 
-- Open the plugin from the ChiSurf **Plugins → Single-Molecule → Burst Background Estimation** menu (exact label may vary).
+- Open **Spectroscopy → Single-Molecule → Burst Analysis**, tick *Advanced* and pick **Background** among the side tools.
 - Configure detectors and PIE windows in the *Channel Definition* tab.
 - Load TTTR files in the *Files & Results* tab.
 - Click **Estimate Background** to run the analysis and populate the results table.

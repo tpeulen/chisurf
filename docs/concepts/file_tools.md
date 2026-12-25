@@ -12,19 +12,18 @@ anchor: concept-file-tools
 A recording exists twice: as photons (detector, macro time, micro time) and as a *file* that carries them with a header
 and a vendor layout. Some operations act on the second only. They split, convert, pack, inspect, window or relabel,
 and none of them estimates a physical quantity. The File tools are ordinary tools in **File › Data**, each in its own window
-(`tttr_splitter`, `tttr_to_pto`, `pto_inspector`, `tttr_header_edit`, `tttr_time_windows`, `bid_to_analysis`,
-`mfd_prepare`, `burstwise_import`).
+(`tttr_splitter`, `tttr_to_pto`, `pto_inspector`, `tttr_header_edit`, `tttr_time_windows`, `bid_to_analysis`, `mfd_prepare`, `formats`).
 
 | tool | does |
 |---|---|
 | Split/Convert | splits a recording into files of $N$ photons; converts between container formats |
 | ⇄ .pto | packs vendor files into a `.pto` container and unpacks one back |
 | PTO Inspector | lists what a `.pto` contains before it is used |
-| TTTR Header editor | shows and corrects the tags a vendor wrote into the header; the edited header is saved as a **new** PTU |
+| TTTR Inspector | shows the first photon records and the tags a vendor wrote into the header, and corrects the tags; the edited header is saved as a **new** PTU |
 | TTTR→Time-Window BIDs | cuts each recording into fixed-duration windows, written as a burst-ID (`.bst`) file with one row per window |
 | BID→Analysis | turns a BID/`.bst` file into a burst table in the measurement's `.pto` |
 | MFD Prepare | resolves the photon sources of a burst folder, checks channel counts and computes mean micro times before MFD analysis |
-| Burstwise→PTO | reads a legacy burstwise analysis folder back in — `bi4_bur/`, the `…4` companions, `BIDs/`, `Info/`, `.mti` — and writes one `.pto` container per measurement |
+| Formats | says which files of other software ChiSurf reads and writes; its **Burst folder** tab reads a legacy burstwise analysis folder back in — `bi4_bur/`, the `…4` companions, `BIDs/`, `Info/`, `.mti` — and writes one `.pto` container per measurement |
 
 ## What stays the same
 
@@ -43,6 +42,6 @@ The one-measurement-one-file arrangement behind the `.pto` is explained in
 - [MFD Prepare](../guides/85_mfd_prepare.md)
 
 Tools: Split/Convert (`chisurf/plugins/tttr/tttr_splitter/`), ⇄ .pto (`chisurf/plugins/core/tttr_to_pto/`),
-PTO Inspector (`chisurf/plugins/core/pto_inspector/`), TTTR Header editor (`chisurf/plugins/tttr/tttr_header_edit/`),
+PTO Inspector (`chisurf/plugins/core/pto_inspector/`), TTTR Inspector (`chisurf/plugins/tttr/tttr_header_edit/`),
 TTTR→Time-Window BIDs (`chisurf/plugins/tttr/tttr_time_windows/`), BID→Analysis (`chisurf/plugins/burst/bid_to_analysis/`),
-MFD Prepare (`chisurf/plugins/burst/mfd_prepare/`), Burstwise→PTO (`chisurf/plugins/core/formats/burst_folders/`).
+MFD Prepare (`chisurf/plugins/burst/mfd_prepare/`), Formats (`chisurf/plugins/core/formats/`).

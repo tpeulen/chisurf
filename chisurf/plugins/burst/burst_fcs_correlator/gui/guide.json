@@ -33,7 +33,7 @@
     },
     {
       "title": "Choose the fit",
-      "text": "On the <b>Settings</b> tab the <b>Mode</b> chooses the fit: <b>None</b> shows the raw curves, <b>Simple</b> fits one diffusing species with a triplet, <b>MaxEnt</b> inverts the curve into a distribution of diffusion times. Click <b>MaxEnt</b>, then press <b>Run FCS</b> again to see the distribution in the lower plot.",
+      "text": "On the <b>Settings</b> tab the <b>Mode</b> chooses the fit: <b>None</b> shows the raw curves, <b>Simple</b> fits one diffusing species (no triplet term), <b>MaxEnt</b> inverts the curve into a distribution of diffusion times. Click <b>MaxEnt</b>, then press <b>Run FCS</b> again to see the distribution in the lower plot.",
       "target": {"attr": "fit_mode"},
       "await": true,
       "tab": "Settings"

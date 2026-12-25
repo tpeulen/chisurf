@@ -20,8 +20,10 @@ intrinsically disordered proteins the *shape* of $P(R)$ is set by polymer
 statistics. ChiSurf provides the common analytic models in one place
 (`chisurf.core.math.functions.rdf`):
 
-- `gaussian_chain` — the ideal (theta) chain.
-- `worm_like_chain` — semi-flexible chain (persistence length).
+- `gaussian_chain` — the ideal (theta) chain. - `worm_like_chain` — semi-flexible chain
+(persistence length). It returns the end-to-end *vector* density without the factor
+$4\pi R^2$, and the fit model uses it that way: short distances weigh more than in
+$P(R)$ ([details](../concepts/distance_distributions.md)).
 - **`saw_nu`** — the self-avoiding walk with Flory exponent $\nu$ (des Cloizeaux
   form; {cite}`zheng2018`):
   $P(R)\propto R^{2+\theta}\,e^{-(R/r_0)^{\delta}}$, $\theta=(\gamma-1)/\nu$,
@@ -65,7 +67,9 @@ fixed at 40), the bond lengths `bS`/`bU` (4 and 8 Å), the cooperativity `J`
 (1.5) and the field `h` (0). The donor lifetimes, `R0`, `κ²` and the donor-only
 fraction `xD,0` sit in the usual **Donor** and **FRET parameters** panels, and
 `EFRET` is computed (0.679 for the SAW defaults, 0.892 for the Ising defaults at
-`τ0` = 4 ns, `R0` = 52 Å).
+`τ0` = 4 ns, `R0` = 52 Å). These values belong to the default logarithmic distance axis, which weights
+$p(R)$ by $1/R$; with **Linear distance axis** they are 0.540 and 0.790
+([details](../concepts/distance_distributions.md#the-weights-on-the-distance-axis)).
 
 ```{figure} figures/03_saw_nu_editor.png
 :name: fig-saw-nu-editor

@@ -67,7 +67,7 @@ def test_controls_have_tooltips_and_the_tour_points_at_them(run):
     app.model.set_run(*run)
     Driver(app, (1200, 780)).draw(3)
     assert emtk_inventory(app, (1200, 780))["controls_without_tooltip"] == []
-    for step in json.loads((GUI / "cleanup_guide.json").read_text())["steps"]:
+    for step in json.loads((GUI / "guide.json").read_text())["steps"]:
         name = (step.get("target") or {}).get("name")
         if name and name not in ("workspace_input_rows", "fences"):
             assert name in app.item_rects, name

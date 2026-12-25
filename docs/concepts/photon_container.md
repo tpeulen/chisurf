@@ -270,8 +270,7 @@ silently re-interpreting old data.
   importing and reading photon data in practice.
 - {doc}`Burst fusion </concepts/burst_fusion>` and {doc}`H2MM </concepts/h2mm>`
   — the two analyses whose shapes the older format could not hold.
-- {doc}`File tools </guides/74_intensity_traces_and_file_tools>` — the seven
-  *File → Data* tools: packing, inspecting, editing headers, splitting and
-  preparing burst results.
+- {doc}`File tools </guides/74_intensity_traces_and_file_tools>` — the *File → Data*
+  tools: packing, inspecting, editing headers, splitting and preparing burst results.
 - Tools: PTO Inspector (`chisurf/plugins/core/pto_inspector/`), Photon Table
   (`chisurf/plugins/tttr/photon_table/`).

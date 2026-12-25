@@ -31,11 +31,13 @@ calibration are {doc}`accurate_fret`.
   acceptor-excitation window is below 0.15 of its mean in the donor-excitation window. The
   dark channels are the donor detectors, the others the acceptor detectors; the two windows are
   the Dex and Aex windows.
-* **Alternation only in the macro time (µsALEX).** `find_alex_period` bins each channel's
-  count rate in 5 µs bins and takes the strongest peak of its spectrum between 1 and 50 kHz,
-  if it stands at least 30× above the band's median; the period is refined (±0.5 %) to the
-  integer number of macro-time ticks whose fold has the deepest per-channel contrast. The data are then re-read with the phase
-  `macro % period` as micro time (`with_phase`), so every later step treats µsALEX like PIE.
+* **Alternation only in the macro time (µsALEX).** `find_alex_period` measures the
+  period as every µs-ALEX tool does ([excitation windows](excitation_windows.md)): the
+  strongest line, with a period between 2 µs and 2 ms, in the spectrum of the photon
+  stream with the two busiest channels counted +1 and −1. A line less than 50× above the
+  band's median is refused; the period is the integer number of macro-time ticks whose
+  fold is most modulated. The data are then re-read with the phase `macro % period` as
+  micro time (`with_phase`), so every later step treats µsALEX like PIE.
 * **cw.** One excitation. Donor and acceptor are assigned from the bursts (`assign_cw`):
   channels of one colour rise and fall together from burst to burst, and the donor colour is
   the one with bursts of its own (donor-only molecules). Without a donor-only population the
@@ -65,8 +67,8 @@ Per burst (`Bursts.columns`, ChiSurf/Seidel `.bur` names, so ndX and ChiSurf rea
 | Quantity | Definition |
 | --- | --- |
 | Proximity ratio $E$ | $I_{DA} / (I_{DD} + I_{DA})$ |
-| Stoichiometry $S$ (ALEX/PIE) | $(I_{DD} + I_{DA}) / (I_{DD} + I_{DA} + I_{AA})$ ([10.1073/pnas.0401787101](https://doi.org/10.1073/pnas.0401787101), [10.1529/biophysj.105.064766](https://doi.org/10.1529/biophysj.105.064766)) |
-| FRET-2CDE, ALEX-2CDE | tttrlib `TwoCDE`, Laplace kernel of width `cde_tau` (default 100 µs) ([10.1016/j.bpj.2012.01.012](https://doi.org/10.1016/j.bpj.2012.01.012)) |
+| Stoichiometry $S$ (ALEX/PIE) | $(I_{DD} + I_{DA}) / (I_{DD} + I_{DA} + I_{AA})$ ([10.1073/pnas.0401690101](https://doi.org/10.1073/pnas.0401690101), [10.1529/biophysj.105.064766](https://doi.org/10.1529/biophysj.105.064766)) |
+| FRET-2CDE, ALEX-2CDE | tttrlib `TwoCDE`, Laplace kernel of width `cde_tau` (default 100 µs) ([10.1016/j.bpj.2011.11.4025](https://doi.org/10.1016/j.bpj.2011.11.4025)) |
 | `Tau (G\|G)`, `Tau (R\|R)` | mean micro time of the burst's DD (AA) photons after the half-rise of that stream's whole decay — model-free, no IRF; TCSPC micro time only, not µsALEX |
 | `r Experimental (G\|G)`, `r Experimental (R\|G)` | $(I_\parallel - G I_\perp)/(I_\parallel + 2 G I_\perp)$ with $G = 1$, no $l_1/l_2$ or background correction (polarization only) |
 | `TGX-TRR` | mean macro time of donor-excited minus acceptor-excited photons, ms (ALEX/PIE) |
@@ -115,7 +117,7 @@ Every measurement (cw or ALEX/PIE, one or two colours):
 | short gaps | gaps < 2 median burst durations, observed / expected | < 2 / < 5 / ≥ 5 (info under 300 bursts) |
 | concentration | $\lambda / (N_A V_\mathrm{eff})$, $V_\mathrm{eff}$ = 1 fL unless set | info |
 | dilution | $\lambda / \lambda_{2\%}$, the factor to reach 2 % multi-molecule events | ≤ 1 info / < 3 warn / bad |
-| time in bursts | summed burst duration / measurement duration | < 10 % / < 30 % / ≥ 30 % |
+| time in bursts | the same occupancy as a percentage (summed burst duration / measurement duration), with wider limits | < 10 % / < 30 % / ≥ 30 % |
 | brightness | median in-burst count rate minus total background | info |
 | signal / background | brightness / total background | > 10 / > 3 / ≤ 3 (info without out-of-burst time) |
 | background (kHz) | count rate outside bursts per stream | info |

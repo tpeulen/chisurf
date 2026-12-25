@@ -368,6 +368,34 @@ petrasek2008:
   doi: 10.1529/biophysj.107.108811
   topics: [fcs]
 
+muschielok2008:
+  authors: A. Muschielok, J. Andrecka, A. Jawhari, F. Brückner, P. Cramer, J. Michaelis
+  title: A nano-positioning system for macromolecular structural analysis
+  journal: Nature Methods
+  year: 2008
+  volume: 5
+  pages: 965-971
+  doi: 10.1038/nmeth.1259
+  topics: [fret, structure]
+
+gendron2008:
+  authors: P.-O. Gendron, F. Avaltroni, K. J. Wilkinson
+  title: Diffusion Coefficients of Several Rhodamine Derivatives as Determined by Pulsed Field Gradient–Nuclear Magnetic Resonance and Fluorescence Correlation Spectroscopy
+  journal: Journal of Fluorescence
+  year: 2008
+  volume: 18
+  pages: 1093-1101
+  doi: 10.1007/s10895-008-0357-7
+  topics: [fcs]
+
+kapusta2010:
+  authors: P. Kapusta
+  title: Absolute Diffusion Coefficients - Compilation of Reference Data for FCS Calibration
+  journal: PicoQuant application note
+  year: 2010
+  url: https://www.picoquant.com/images/uploads/page/files/7353/appnote_diffusioncoefficients.pdf
+  topics: [fcs]
+
 siegel2013:
   authors: A. P. Siegel, M. A. Baird, M. W. Davidson, R. N. Day
   title: Strengths and weaknesses of recently engineered red fluorescent proteins evaluated in live cells using fluorescence correlation spectroscopy
@@ -597,7 +625,7 @@ digman2012:
 
 hebert2005:
   authors: B. Hebert, S. Costantino, P. W. Wiseman
-  title: Spatiotemporal image correlation spectroscopy (STICS)
+  title: "Spatiotemporal image correlation spectroscopy (STICS) theory, verification, and application to protein velocity mapping in living CHO cells"
   journal: Biophysical Journal
   year: 2005
   volume: 88
@@ -612,7 +640,7 @@ cardarelli2010:
   year: 2010
   volume: 5
   pages: e10475
-  doi: 10.1016/j.bpj.2009.12.4114
+  doi: 10.1371/journal.pone.0010475
   topics: [imaging]
 
 petersen1993:
@@ -828,11 +856,12 @@ costes2004:
 
 li2004:
   authors: Q. Li, A. Lau, T. J. Morris, et al.
-  title: A syntaxin 1, Gαo, and N-type calcium channel complex at a presynaptic nerve terminal
+  title: "A syntaxin 1, Gαo, and N-type calcium channel complex at a presynaptic nerve terminal: analysis by quantitative immunocolocalization"
   journal: Journal of Neuroscience
   year: 2004
   volume: 24
   pages: 4070-4081
+  doi: 10.1523/JNEUROSCI.0346-04.2004
   topics: [colocalisation]
 
 bolte2006:
@@ -986,6 +1015,16 @@ balzarotti2017:
   doi: 10.1126/science.aak9913
   note: "MINFLUX: probing with a zero-intensity point rather than a maximum, so few photons localise very precisely."
   topics: [resolution]
+
+hansen2018:
+  authors: A. S. Hansen, M. Woringer, J. B. Grimm, L. D. Lavis, R. Tjian, X. Darzacq
+  title: Robust model-based analysis of single-particle tracking experiments with Spot-On
+  journal: eLife
+  year: 2018
+  volume: 7
+  pages: e33125
+  doi: 10.7554/eLife.33125
+  topics: [imaging]
 
 thompson2002:
   authors: R. E. Thompson, D. R. Larson, W. W. Webb
@@ -1525,6 +1564,7 @@ perrin1926:
   year: 1926
   volume: 7
   pages: 390-401
+  doi: 10.1051/jphysrad:01926007012039000
   note: Depolarization by rotational diffusion; the equation relating anisotropy, lifetime and correlation time.
   topics: [anisotropy]
 
@@ -1557,6 +1597,7 @@ lippert1955:
   year: 1955
   volume: 10
   pages: 541-545
+  doi: 10.1515/zna-1955-0707
   note: General solvent effects; the orientation-polarizability form of the Stokes shift.
   topics: [photophysics]
 
@@ -1567,6 +1608,7 @@ mataga1956:
   year: 1956
   volume: 29
   pages: 465-470
+  doi: 10.1246/bcsj.29.465
   note: The independent derivation usually cited together with Lippert.
   topics: [photophysics]
 
@@ -1577,7 +1619,7 @@ dale1979:
   year: 1979
   volume: 26
   pages: 161-193
-  doi: 10.1016/S0006-3495(79)85271-6
+  doi: 10.1016/S0006-3495(79)85243-1
   note: How measured depolarization bounds kappa-squared, and hence the systematic distance error.
   topics: [fret, anisotropy]
 
@@ -1643,6 +1685,7 @@ rehm1970:
   year: 1970
   volume: 8
   pages: 259-271
+  doi: 10.1002/ijch.197000029
   note: The free-energy expression, and the measurement showing the rate plateaus at the diffusion limit instead of turning over.
   topics: [photophysics]
 
@@ -1668,18 +1711,19 @@ doose2009:
   note: Contact quenching used deliberately; the basis of PET-FCS.
   topics: [photophysics, fcs]
 
-vandeLinde2018:
-  authors: S. van de Linde, et al.
+sharma2017:
+  authors: A. Sharma, J. Enderlein, M. Kumbhakar
   title: Photon antibunching reveals static and dynamic quenching interaction of tryptophan with Atto-655
   journal: Journal of Physical Chemistry Letters
   year: 2017
   volume: 8
   pages: 5821-5826
+  doi: 10.1021/acs.jpclett.7b02430
   note: ATTO 655 and tryptophan - a ground-state complex, a sphere of action and a dynamic term in one system.
   topics: [photophysics]
 
-chen2012:
-  authors: H. Chen, et al.
+lindhoud2012:
+  authors: S. Lindhoud, A. H. Westphal, A. J. W. G. Visser, J. W. Borst, C. P. M. van Mierlo
   title: Fluorescence of Alexa Fluor dye tracks protein folding
   journal: PLOS ONE
   year: 2012
@@ -1688,6 +1732,17 @@ chen2012:
   doi: 10.1371/journal.pone.0046838
   note: Alexa 488 quenching by tryptophan changes between folded, molten-globule and unfolded states - the donor quantum yield is a property of the conformation.
   topics: [photophysics, fret]
+
+belford1972:
+  authors: G. G. Belford, R. L. Belford, G. Weber
+  title: Dynamics of fluorescence polarization in macromolecules
+  journal: Proceedings of the National Academy of Sciences
+  year: 1972
+  volume: 69
+  pages: 1392-1393
+  doi: 10.1073/pnas.69.6.1392
+  note: The anisotropy decay of a rigid ellipsoid is a sum of up to five exponentials; three for an ellipsoid of revolution.
+  topics: [anisotropy]
 
 perrin1934:
   authors: F. Perrin
@@ -1856,6 +1911,16 @@ axelrod1976:
   note: The FRAP analysis itself - the recovery curve, and the diffusion coefficient and mobile fraction read from it.
   topics: [frap, imaging]
 
+deschout2010:
+  authors: H. Deschout, J. Hagman, S. Fransson, J. Jonasson, M. Rudemo, N. Lorén, K. Braeckmans
+  title: Straightforward FRAP for quantitative diffusion measurements with a laser scanning microscope
+  journal: Optics Express
+  year: 2010
+  volume: 18
+  pages: "22886"
+  doi: 10.1364/OE.18.022886
+  topics: [imaging]
+
 soumpasis1983:
   authors: D. M. Soumpasis
   title: Theoretical analysis of fluorescence photobleaching recovery experiments
@@ -1903,7 +1968,7 @@ denk1990:
   topics: [two-photon, microscopy]
 
 xu1996:
-  authors: C. Xu, W. Zipfel, J. B. Shear, R. M. Williams, W. W. Webb
+  authors: C. Xu, W. W. Webb
   title: Measurement of two-photon excitation cross sections of molecular fluorophores with data from 690 to 1050 nm
   journal: Journal of the Optical Society of America B
   year: 1996
@@ -2034,15 +2099,26 @@ blanco2010:
   note: Transition-density plots and the practice of reading them.
   topics: [dynamics, smfret]
 
+lerner2018h2mm:
+  authors: E. Lerner, A. Ingargiola, S. Weiss
+  title: "Characterizing highly dynamic conformational states: the transcription bubble in RNAP-promoter open complex as an example"
+  journal: Journal of Chemical Physics
+  year: 2018
+  volume: 148
+  pages: "123315"
+  doi: 10.1063/1.5004606
+  note: H2MM with a modified Bayesian information criterion for the number of states.
+  topics: [dynamics, smfret]
+
 schrimpf2018:
   authors: W. Schrimpf, A. Barth, J. Hendrix, D. C. Lamb
-  title: PAM - a framework for integrated analysis of imaging, single-molecule and fluorescence fluctuation spectroscopy data
+  title: "PAM: a framework for integrated analysis of imaging, single-molecule, and ensemble fluorescence data"
   journal: Biophysical Journal
   year: 2018
   volume: 114
   pages: 1518-1528
   doi: 10.1016/j.bpj.2018.02.035
-  note: A comparable open analysis framework; its H2MM implementation.
+  note: A comparable open analysis framework (burst analysis, PDA, FCS, lifetimes, imaging).
   topics: [dynamics, smfret]
 
 # ── Simulation of photon streams ────────────────────────────────────
@@ -2262,7 +2338,7 @@ huang2001:
   title: Spoken Language Processing - a guide to theory, algorithm and system development
   journal: Prentice Hall
   year: 2001
-  note: The scaled forward-backward recursions in the form used here.
+  note: MAP re-estimation of Gaussian-HMM parameters under conjugate priors (pp. 443-445), the M-step used here.
   topics: [dynamics]
 
 shaw1991:
@@ -2444,7 +2520,7 @@ halin1976:
   volume: 8
   pages: 171-186
   doi: 10.1007/BF01917434
-  note: Introduces the parameter later known as treewidth, under the name dimension.
+  note: A rediscovery of the parameter later called treewidth, introduced as 'dimension' by Bertelè and Brioschi (Nonserial Dynamic Programming, 1972).
   topics: [statistics]
 
 robertson1984:

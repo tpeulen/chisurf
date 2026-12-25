@@ -121,11 +121,12 @@ magnitude, compare error *values* rather than trusting an argmin, or raise the
 repeat count.
 
 **It needs the answer to predict how well you can measure it.** $D$ enters the
-prediction. In practice this is less circular than it sounds — a literature
-value or an order-of-magnitude guess is enough, because the optimum moves
-logarithmically — but it does mean the sensible use is to try a plausible range
-of $D$ and check that your chosen dwell is tolerable across all of it, rather
-than optimising against one guessed number.
+prediction. In practice this is less circular than it sounds — a literature value is
+usually enough, because the minimum is broad: a dwell time off by a factor of two costs
+little. The optimum itself scales roughly as $1/D$, so a guess wrong by an order of
+magnitude is not good enough. It does mean the sensible use is to try a plausible range
+of $D$ and check that your chosen dwell is tolerable across all of it, rather than
+optimising against one guessed number.
 
 **Precision is quoted per frame count, not per unit time.** The frame count is
 held fixed while the dwell is swept, so a slower scan in the comparison is also
@@ -147,9 +148,11 @@ which no amount of averaging removes.
 
 ## Practical consequences
 
-* The dwell time should bracket $\tau_D$ over the fitted lag window. Fast
-  samples (free dye, $D \sim 100\ \mu\mathrm{m^2/s}$) want microseconds; slow
-  ones (membrane proteins, $D < 1$) want tens to hundreds.
+* The dwell time should bracket $\tau_D$ over the fitted lag window. With the default
+  frame the best dwell is about 90 µs at $D = 1\ \mu\mathrm{m^2/s}$ and about 16 µs at
+  $D = 10$. Small proteins in solution ($D \sim 100$) and free dyes ($D \approx 400$,
+  {cite}`gendron2008`) move so fast that the *line* axis can carry the information
+  instead, so the error has two minima; ask the planner for your frame.
 * One dwell time cannot serve two species that differ by orders of magnitude in
   $D$. If you need both, that is an argument for two acquisitions, not a
   compromise setting — and the planner shows the cost of the compromise
@@ -167,4 +170,5 @@ which no amount of averaging removes.
 
 - {cite}`longfils2019` — RICSPE: bias and covariance of the RICS estimator, and the MSRE this planner predicts.
 - {cite}`saffarian2003` — the FCS estimator's standard deviation and bias, which RICSPE extends to a raster.
-- {cite}`digman2005` — scanning FCS: the beam supplies the sampling that a stationary focus cannot.
+- {cite}`digman2005` — raster image correlation spectroscopy (RICS): the raster scan
+  itself supplies the time axis, from pixel dwell to line time.

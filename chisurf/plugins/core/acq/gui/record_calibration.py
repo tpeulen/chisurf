@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from emtk import im
+from emtk import style as _style
 from emtk.i18n import tr
 
 HERE = Path(__file__).resolve().parent
@@ -1112,7 +1113,6 @@ class ReferenceWizard:
             em, ex = spectrum.get("em_nm"), spectrum.get("abs_nm")
             short = dye.split(" (", 1)[0]
             r, g, b = wavelength_rgb(em)
-            bright = 0.299 * r + 0.587 * g + 0.114 * b > 0.5
             chosen = dye == name
             label = ("● " if chosen else "") + short + (f"  {ex:g}/{em:g} nm" if em and ex else "")
             w = im.calc_text_size(label)[0] + 2 * style.frame_padding[0]
@@ -1122,6 +1122,7 @@ class ReferenceWizard:
             else:
                 x_used = w
             scale = 1.0 if chosen else 0.75  # the chosen chip at full colour
+            chip = tuple(255 * scale * v for v in (r, g, b))
             im.push_style_color(im.Col.BUTTON, (r * scale, g * scale, b * scale, 1.0))
             im.push_style_color(
                 im.Col.BUTTON_HOVERED,
@@ -1129,7 +1130,7 @@ class ReferenceWizard:
             )
             im.push_style_color(im.Col.BUTTON_ACTIVE, (r, g, b, 1.0))
             im.push_style_color(
-                im.Col.TEXT, (0.05, 0.05, 0.05, 1.0) if bright else (0.97, 0.97, 0.97, 1.0)
+                im.Col.TEXT, _style.most_readable(chip, (13, 13, 13), (247, 247, 247))
             )
             if im.button(f"{label}##ref_dye_{k}"):
                 self.model.set_reference_dye(step["id"], dye)

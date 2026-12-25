@@ -20,7 +20,7 @@ Pages cite a work by its **key** — the name each entry is anchored under below
 and the citation renders as a link to the paper. The source of truth is
 [`bibliography.yaml`](bibliography.yaml) — add a work there and it appears here.
 
-*386 works.*
+*393 works.*
 
 
 ## FRET: mechanism, accuracy and corrections
@@ -39,11 +39,6 @@ and the citation renders as a link to the paper. The source of truth is
 **[Blumen & Manz (1979)](https://doi.org/10.1063/1.438253)** — A. Blumen, J. Manz. *On the concentration and time dependence of the energy transfer to randomly distributed acceptors*. Journal of Chemical Physics **71**, 4694-4702. (1979).  
 *The general $d$-dimensional result, $\exp[-\Gamma(1-d/6)\, n V_d R_0^d (t/\tau)^{d/6}]$, for $d = 1, 2, 3$.*
 
-(chen2012)=
-
-**[Chen (2012)](https://doi.org/10.1371/journal.pone.0046838)** — H. Chen, et al. *Fluorescence of Alexa Fluor dye tracks protein folding*. PLOS ONE **7**, e46838. (2012).  
-*Alexa 488 quenching by tryptophan changes between folded, molten-globule and unfolded states - the donor quantum yield is a property of the conformation.*
-
 (clegg1995)=
 
 **[Clegg (1995)](https://doi.org/10.1016/0958-1669(95)80016-6)** — R. M. Clegg. *Fluorescence resonance energy transfer*. Current Opinion in Biotechnology **6**, 103-110. (1995).  
@@ -51,7 +46,7 @@ and the citation renders as a link to the paper. The source of truth is
 
 (dale1979)=
 
-**[Dale et al. (1979)](https://doi.org/10.1016/S0006-3495(79)85271-6)** — R. E. Dale, J. Eisinger, W. E. Blumberg. *The orientational freedom of molecular probes - the orientation factor in intramolecular energy transfer*. Biophysical Journal **26**, 161-193. (1979).  
+**[Dale et al. (1979)](https://doi.org/10.1016/S0006-3495(79)85243-1)** — R. E. Dale, J. Eisinger, W. E. Blumberg. *The orientational freedom of molecular probes - the orientation factor in intramolecular energy transfer*. Biophysical Journal **26**, 161-193. (1979).  
 *How measured depolarization bounds kappa-squared, and hence the systematic distance error.*
 
 (dexter1953)=
@@ -144,10 +139,19 @@ and the citation renders as a link to the paper. The source of truth is
 **[Lerner et al. (2018)](https://doi.org/10.1126/science.aan1133)** — E. Lerner, T. Cordes, A. Ingargiola, Y. Alhadid, S. Chung, X. Michalet, S. Weiss. *Toward dynamic structural biology - two decades of single-molecule Förster resonance energy transfer*. Science **359**, eaan1133. (2018).  
 *A review of the field, including the model-selection criteria used with H2MM.*
 
+(lindhoud2012)=
+
+**[Lindhoud et al. (2012)](https://doi.org/10.1371/journal.pone.0046838)** — S. Lindhoud, A. H. Westphal, A. J. W. G. Visser, J. W. Borst, C. P. M. van Mierlo. *Fluorescence of Alexa Fluor dye tracks protein folding*. PLOS ONE **7**, e46838. (2012).  
+*Alexa 488 quenching by tryptophan changes between folded, molten-globule and unfolded states - the donor quantum yield is a property of the conformation.*
+
 (murphy2004)=
 
 **[Murphy et al. (2004)](https://doi.org/10.1021/jp0301406)** — C. B. Murphy, Y. Zhang, T. Troxler, V. Ferry, J. J. Martin, W. E. Jones. *Probing Förster and Dexter Energy-Transfer Mechanisms in Fluorescent Conjugated Polymer Chemosensors*. The Journal of Physical Chemistry B **108**, 1537-1543. (2004).  
 *Foerster and Dexter transfer separated experimentally in one system - how the two mechanisms are told apart.*
+
+(muschielok2008)=
+
+**[Muschielok et al. (2008)](https://doi.org/10.1038/nmeth.1259)** — A. Muschielok, J. Andrecka, A. Jawhari, F. Brückner, P. Cramer, J. Michaelis. *A nano-positioning system for macromolecular structural analysis*. Nature Methods **5**, 965-971. (2008).
 
 (obrien2009)=
 
@@ -271,6 +275,11 @@ and the citation renders as a link to the paper. The source of truth is
 **[Kudryavtsev et al. (2012)](https://doi.org/10.1002/cphc.201100822)** — V. Kudryavtsev, M. Sikor, S. Kalinin, D. Mokranjac, C. A. M. Seidel, D. C. Lamb. *Combining MFD and PIE for Accurate Single-Pair Förster Resonance Energy Transfer Measurements*. ChemPhysChem **13**, 1060-1078. (2012).  
 *PIE with multiparameter detection; stoichiometry and corrections for accurate smFRET.*
 
+(lerner2018h2mm)=
+
+**[Lerner et al. (2018)](https://doi.org/10.1063/1.5004606)** — E. Lerner, A. Ingargiola, S. Weiss. *Characterizing highly dynamic conformational states: the transcription bubble in RNAP-promoter open complex as an example*. Journal of Chemical Physics **148**, 123315. (2018).  
+*H2MM with a modified Bayesian information criterion for the number of states.*
+
 (vandemeent2014)=
 
 **[Meent et al. (2014)](https://doi.org/10.1016/j.bpj.2013.12.055)** — J.-W. van de Meent, J. E. Bronson, C. H. Wiggins, R. L. Gonzalez Jr. *Empirical Bayes methods enable advanced population-level analyses of single-molecule FRET experiments*. Biophysical Journal **106**, 1327-1337. (2014).  
@@ -302,8 +311,8 @@ and the citation renders as a link to the paper. The source of truth is
 
 (schrimpf2018)=
 
-**[Schrimpf et al. (2018)](https://doi.org/10.1016/j.bpj.2018.02.035)** — W. Schrimpf, A. Barth, J. Hendrix, D. C. Lamb. *PAM - a framework for integrated analysis of imaging, single-molecule and fluorescence fluctuation spectroscopy data*. Biophysical Journal **114**, 1518-1528. (2018).  
-*A comparable open analysis framework; its H2MM implementation.*
+**[Schrimpf et al. (2018)](https://doi.org/10.1016/j.bpj.2018.02.035)** — W. Schrimpf, A. Barth, J. Hendrix, D. C. Lamb. *PAM: a framework for integrated analysis of imaging, single-molecule, and ensemble fluorescence data*. Biophysical Journal **114**, 1518-1528. (2018).  
+*A comparable open analysis framework (burst analysis, PDA, FCS, lifetimes, imaging).*
 
 (sisamakis2010)=
 
@@ -370,7 +379,7 @@ and the citation renders as a link to the paper. The source of truth is
 (huang2001)=
 
 **[Huang et al. (2001)](https://search.crossref.org/search/works?q=Spoken+Language+Processing+-+a+guide+to+theory%2C+algorithm+and+system+development+Prentice+Hall+2001&from_ui=yes)** — X. Huang, A. Acero, H.-W. Hon. *Spoken Language Processing - a guide to theory, algorithm and system development*. Prentice Hall. (2001).  
-*The scaled forward-backward recursions in the form used here.*
+*MAP re-estimation of Gaussian-HMM parameters under conjugate priors (pp. 443-445), the M-step used here.*
 
 (pirchi2016)=
 
@@ -481,6 +490,10 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Felekyan et al. (2012)](https://doi.org/10.1002/cphc.201100897)** — S. Felekyan, S. Kalinin, H. Sanabria, A. Valeri, C. A. M. Seidel. *Filtered FCS: species auto- and cross-correlation functions highlight binding and dynamics in biomolecules*. ChemPhysChem **13**, 1036-1053. (2012).
 
+(gendron2008)=
+
+**[Gendron et al. (2008)](https://doi.org/10.1007/s10895-008-0357-7)** — P.-O. Gendron, F. Avaltroni, K. J. Wilkinson. *Diffusion Coefficients of Several Rhodamine Derivatives as Determined by Pulsed Field Gradient–Nuclear Magnetic Resonance and Fluorescence Correlation Spectroscopy*. Journal of Fluorescence **18**, 1093-1101. (2008).
+
 (gregor2005)=
 
 **[Gregor et al. (2005)](https://doi.org/10.1002/cphc.200400319)** — Ingo Gregor, Digambara Patra, Jörg Enderlein. *Optical Saturation in Fluorescence Correlation Spectroscopy under Continuous‐Wave and Pulsed Excitation*. ChemPhysChem **6**, 164-170. (2005).  
@@ -520,6 +533,10 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Kapusta et al. (2007)](https://doi.org/10.1007/s10895-006-0145-1)** — P. Kapusta, M. Wahl, A. Benda, M. Hof, J. Enderlein. *Fluorescence lifetime correlation spectroscopy*. Journal of Fluorescence **17**, 43-48. (2007).  
 *Lifetime filtering of correlation curves.*
+
+(kapusta2010)=
+
+**[Kapusta (2010)](https://www.picoquant.com/images/uploads/page/files/7353/appnote_diffusioncoefficients.pdf)** — P. Kapusta. *Absolute Diffusion Coefficients - Compilation of Reference Data for FCS Calibration*. PicoQuant application note. (2010).
 
 (kask1999)=
 
@@ -742,7 +759,7 @@ and the citation renders as a link to the paper. The source of truth is
 
 (cardarelli2010)=
 
-**[Cardarelli & Gratton (2010)](https://doi.org/10.1016/j.bpj.2009.12.4114)** — F. Cardarelli, E. Gratton. *In vivo imaging of single-molecule translocation through nuclear pore complexes by pair correlation functions*. PLoS ONE **5**, e10475. (2010).
+**[Cardarelli & Gratton (2010)](https://doi.org/10.1371/journal.pone.0010475)** — F. Cardarelli, E. Gratton. *In vivo imaging of single-molecule translocation through nuclear pore complexes by pair correlation functions*. PLoS ONE **5**, e10475. (2010).
 
 (clayton2004)=
 
@@ -763,6 +780,10 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Dalal et al. (2008)](https://doi.org/10.1002/jemt.20526)** — R. B. Dalal, M. A. Digman, A. F. Horwitz, V. Vetri, E. Gratton. *Determination of Particle Number and Brightness Using a Laser Scanning Confocal Microscope Operating in the Analog Mode*. Microscopy Research and Technique **71**, 69-81. (2008).  
 *Analog-detector N&B: gain S and offset from a static-gradient calibration; B = (σ² − σ₀²)/(⟨k⟩ − offset).*
+
+(deschout2010)=
+
+**[Deschout et al. (2010)](https://doi.org/10.1364/OE.18.022886)** — H. Deschout, J. Hagman, S. Fransson, J. Jonasson, M. Rudemo, N. Lorén, K. Braeckmans. *Straightforward FRAP for quantitative diffusion measurements with a laser scanning microscope*. Optics Express **18**, 22886. (2010).
 
 (digman2005)=
 
@@ -791,9 +812,13 @@ and the citation renders as a link to the paper. The source of truth is
 **[Dorn et al. (2003)](https://doi.org/10.1103/PhysRevLett.91.233901)** — R. Dorn, S. Quabis, G. Leuchs. *Sharper focus for a radially polarized light beam*. Physical Review Letters **91**, 233901. (2003).  
 *At NA 0.9 the radial focus is tighter than the linear one only with an annular aperture (0.16 vs 0.26 lambda^2); over the full aperture its total spot is larger.*
 
+(hansen2018)=
+
+**[Hansen et al. (2018)](https://doi.org/10.7554/eLife.33125)** — A. S. Hansen, M. Woringer, J. B. Grimm, L. D. Lavis, R. Tjian, X. Darzacq. *Robust model-based analysis of single-particle tracking experiments with Spot-On*. eLife **7**, e33125. (2018).
+
 (hebert2005)=
 
-**[Hebert et al. (2005)](https://doi.org/10.1529/biophysj.104.054874)** — B. Hebert, S. Costantino, P. W. Wiseman. *Spatiotemporal image correlation spectroscopy (STICS)*. Biophysical Journal **88**, 3601-3614. (2005).
+**[Hebert et al. (2005)](https://doi.org/10.1529/biophysj.104.054874)** — B. Hebert, S. Costantino, P. W. Wiseman. *Spatiotemporal image correlation spectroscopy (STICS) theory, verification, and application to protein velocity mapping in living CHO cells*. Biophysical Journal **88**, 3601-3614. (2005).
 
 (vanheel2005)=
 
@@ -1112,7 +1137,7 @@ and the citation renders as a link to the paper. The source of truth is
 
 (li2004)=
 
-**[Li et al. (2004)](https://search.crossref.org/search/works?q=A+syntaxin+1%2C+G%CE%B1o%2C+and+N-type+calcium+channel+complex+at+a+presynaptic+nerve+terminal+Journal+of+Neuroscience+2004&from_ui=yes)** — Q. Li, A. Lau, T. J. Morris, et al. *A syntaxin 1, Gαo, and N-type calcium channel complex at a presynaptic nerve terminal*. Journal of Neuroscience **24**, 4070-4081. (2004).
+**[Li et al. (2004)](https://doi.org/10.1523/JNEUROSCI.0346-04.2004)** — Q. Li, A. Lau, T. J. Morris, et al. *A syntaxin 1, Gαo, and N-type calcium channel complex at a presynaptic nerve terminal: analysis by quantitative immunocolocalization*. Journal of Neuroscience **24**, 4070-4081. (2004).
 
 (manders1993)=
 
@@ -1364,6 +1389,11 @@ and the citation renders as a link to the paper. The source of truth is
 
 ## Anisotropy
 
+(belford1972)=
+
+**[Belford et al. (1972)](https://doi.org/10.1073/pnas.69.6.1392)** — G. G. Belford, R. L. Belford, G. Weber. *Dynamics of fluorescence polarization in macromolecules*. Proceedings of the National Academy of Sciences **69**, 1392-1393. (1972).  
+*The anisotropy decay of a rigid ellipsoid is a sum of up to five exponentials; three for an ellipsoid of revolution.*
+
 (debye1929)=
 
 **[Debye (1929)](https://search.crossref.org/search/works?q=Polar+Molecules+Chemical+Catalog+Company%2C+New+York+1929&from_ui=yes)** — P. Debye. *Polar Molecules*. Chemical Catalog Company, New York. (1929).  
@@ -1380,7 +1410,7 @@ and the citation renders as a link to the paper. The source of truth is
 
 (perrin1926)=
 
-**[Perrin (1926)](https://search.crossref.org/search/works?q=Polarisation+de+la+lumi%C3%A8re+de+fluorescence.+Vie+moyenne+des+mol%C3%A9cules+dans+l%27%C3%A9tat+excit%C3%A9+Journal+de+Physique+et+le+Radium+1926&from_ui=yes)** — F. Perrin. *Polarisation de la lumière de fluorescence. Vie moyenne des molécules dans l'état excité*. Journal de Physique et le Radium **7**, 390-401. (1926).  
+**[Perrin (1926)](https://doi.org/10.1051/jphysrad:01926007012039000)** — F. Perrin. *Polarisation de la lumière de fluorescence. Vie moyenne des molécules dans l'état excité*. Journal de Physique et le Radium **7**, 390-401. (1926).  
 *Depolarization by rotational diffusion; the equation relating anisotropy, lifetime and correlation time.*
 
 (perrin1934)=
@@ -1501,14 +1531,9 @@ and the citation renders as a link to the paper. The source of truth is
 **[Levitus (2020)](https://doi.org/10.1088/2050-6120/ab7e10)** — M. Levitus. *Tutorial: measurement of fluorescence spectra and determination of relative fluorescence quantum yields of transparent samples*. Methods and Applications in Fluorescence **8**, 033001. (2020).  
 *A working tutorial for relative quantum yields: inner filter, refractive index and the corrections that get skipped.*
 
-(vandeLinde2018)=
-
-**[Linde (2017)](https://search.crossref.org/search/works?q=Photon+antibunching+reveals+static+and+dynamic+quenching+interaction+of+tryptophan+with+Atto-655+Journal+of+Physical+Chemistry+Letters+2017&from_ui=yes)** — S. van de Linde, et al. *Photon antibunching reveals static and dynamic quenching interaction of tryptophan with Atto-655*. Journal of Physical Chemistry Letters **8**, 5821-5826. (2017).  
-*ATTO 655 and tryptophan - a ground-state complex, a sphere of action and a dynamic term in one system.*
-
 (lippert1955)=
 
-**[Lippert (1955)](https://search.crossref.org/search/works?q=Dipolmoment+und+Elektronenstruktur+von+angeregten+Molek%C3%BClen+Zeitschrift+f%C3%BCr+Naturforschung+A+1955&from_ui=yes)** — E. Lippert. *Dipolmoment und Elektronenstruktur von angeregten Molekülen*. Zeitschrift für Naturforschung A **10**, 541-545. (1955).  
+**[Lippert (1955)](https://doi.org/10.1515/zna-1955-0707)** — E. Lippert. *Dipolmoment und Elektronenstruktur von angeregten Molekülen*. Zeitschrift für Naturforschung A **10**, 541-545. (1955).  
 *General solvent effects; the orientation-polarizability form of the Stokes shift.*
 
 (marme2003)=
@@ -1518,7 +1543,7 @@ and the citation renders as a link to the paper. The source of truth is
 
 (mataga1956)=
 
-**[Mataga et al. (1956)](https://search.crossref.org/search/works?q=Solvent+effects+upon+fluorescence+spectra+and+the+dipole+moments+of+excited+molecules+Bulletin+of+the+Chemical+Society+of+Japan+1956&from_ui=yes)** — N. Mataga, Y. Kaifu, M. Koizumi. *Solvent effects upon fluorescence spectra and the dipole moments of excited molecules*. Bulletin of the Chemical Society of Japan **29**, 465-470. (1956).  
+**[Mataga et al. (1956)](https://doi.org/10.1246/bcsj.29.465)** — N. Mataga, Y. Kaifu, M. Koizumi. *Solvent effects upon fluorescence spectra and the dipole moments of excited molecules*. Bulletin of the Chemical Society of Japan **29**, 465-470. (1956).  
 *The independent derivation usually cited together with Lippert.*
 
 (mujumdar1993)=
@@ -1548,7 +1573,7 @@ and the citation renders as a link to the paper. The source of truth is
 
 (rehm1970)=
 
-**[Rehm & Weller (1970)](https://search.crossref.org/search/works?q=Kinetics+of+fluorescence+quenching+by+electron+and+H-atom+transfer+Israel+Journal+of+Chemistry+1970&from_ui=yes)** — D. Rehm, A. Weller. *Kinetics of fluorescence quenching by electron and H-atom transfer*. Israel Journal of Chemistry **8**, 259-271. (1970).  
+**[Rehm & Weller (1970)](https://doi.org/10.1002/ijch.197000029)** — D. Rehm, A. Weller. *Kinetics of fluorescence quenching by electron and H-atom transfer*. Israel Journal of Chemistry **8**, 259-271. (1970).  
 *The free-energy expression, and the measurement showing the rate plateaus at the diffusion limit instead of turning over.*
 
 (reichardt1994)=
@@ -1570,6 +1595,11 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Shaner et al. (2005)](https://doi.org/10.1038/nmeth819)** — N. C. Shaner, P. A. Steinbach, R. Y. Tsien. *A guide to choosing fluorescent proteins*. Nature Methods **2**, 905-909. (2005).  
 *Brightness, photostability, pH sensitivity and oligomerisation across fluorescent proteins.*
+
+(sharma2017)=
+
+**[Sharma et al. (2017)](https://doi.org/10.1021/acs.jpclett.7b02430)** — A. Sharma, J. Enderlein, M. Kumbhakar. *Photon antibunching reveals static and dynamic quenching interaction of tryptophan with Atto-655*. Journal of Physical Chemistry Letters **8**, 5821-5826. (2017).  
+*ATTO 655 and tryptophan - a ground-state complex, a sphere of action and a dynamic term in one system.*
 
 (skala2007)=
 
@@ -1739,7 +1769,7 @@ and the citation renders as a link to the paper. The source of truth is
 (halin1976)=
 
 **[Halin (1976)](https://doi.org/10.1007/BF01917434)** — R. Halin. *S-functions for graphs*. Journal of Geometry **8**, 171-186. (1976).  
-*Introduces the parameter later known as treewidth, under the name dimension.*
+*A rediscovery of the parameter later called treewidth, introduced as 'dimension' by Bertelè and Brioschi (Nonserial Dynamic Programming, 1972).*
 
 (jaynes1957)=
 
@@ -1963,7 +1993,7 @@ and the citation renders as a link to the paper. The source of truth is
 
 (xu1996)=
 
-**[Xu et al. (1996)](https://doi.org/10.1364/JOSAB.13.000481)** — C. Xu, W. Zipfel, J. B. Shear, R. M. Williams, W. W. Webb. *Measurement of two-photon excitation cross sections of molecular fluorophores with data from 690 to 1050 nm*. Journal of the Optical Society of America B **13**, 481-491. (1996).  
+**[Xu & Webb (1996)](https://doi.org/10.1364/JOSAB.13.000481)** — C. Xu, W. W. Webb. *Measurement of two-photon excitation cross sections of molecular fluorophores with data from 690 to 1050 nm*. Journal of the Optical Society of America B **13**, 481-491. (1996).  
 *The cross-section tables in GM units that power budgets are built from, and the $\delta\cdot\Phi$ action cross-section convention.*
 
 

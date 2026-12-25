@@ -76,12 +76,11 @@ $$
 \tau_f = \frac{\sum x \tau^2}{\sum x \tau} .
 $$
 
-Sweeping $R$ traces the line. Doing it this way — rather than through
-$E$ and a single-exponential donor — is what makes the line correct for a
-**multi-exponential donor**, which most real donors are; the simplified relation
-$\tau_f = \tau_x^2/\tau_0$ holds only for a single-exponential donor
-with a delta distance distribution, and the difference is exactly the deviation
-a static line is used to detect.
+Sweeping $R$ traces the line. Doing it this way — rather than through $E$ and a
+single-exponential donor — is what makes the line correct for a **multi-exponential
+donor**, which most real donors are; the simplified relation $\tau_f = \tau_x$, i.e.
+$E = 1 - \tau_f/\tau_0$, holds only for a single-exponential donor at one fixed
+distance, and the difference is exactly the deviation a static line is used to detect.
 
 ### Dynamic FRET Line
 
@@ -102,11 +101,12 @@ vary as the **population fraction** of the states changes.
 For a two-state system with fractions $x_1$ and $x_2 = 1 - x_1$, the observed lifetimes are:
 
 $$
-\tau_x = x_1 \cdot \tau_{x,1} + x_2 \cdot \tau_{x,2}
-\tau_f = \frac{x_1 \cdot \tau_{x,1}^2 + x_2 \cdot \tau_{x,2}^2}{x_1 \cdot \tau_{x,1} + x_2 \cdot \tau_{x,2}}
+\tau_x = x_1 \tau_{x,1} + x_2 \tau_{x,2}, \qquad
+\tau_f = \frac{x_1 \tau_{x,1}\tau_{f,1} + x_2 \tau_{x,2}\tau_{f,2}}{x_1 \tau_{x,1} + x_2 \tau_{x,2}}
 $$
 
-where $\tau_{x,i}$ is the species-averaged lifetime of state $i$.
+where $\tau_{x,i}$ and $\tau_{f,i}$ are the species- and fluorescence-averaged
+lifetimes of state $i$. They are equal only for a state with a single lifetime.
 
 ## Key Parameters
 
@@ -117,26 +117,26 @@ Both static and dynamic FRET lines depend on several fundamental parameters:
    - Distance at which the FRET efficiency is 50%
    - Typical values: 30-60 Å for common dye pairs (e.g., Alexa 488/Alexa 647: ~52 Å)
    - Depends on the spectral overlap between donor emission and acceptor absorption
-   - In ChiSurf: Set via `R0` parameter (default: 52 Å)
+   - In ChiSurf: `line.parameter("fret.forster_radius")` (default: 52 Å)
 
 2. **Donor Lifetime Without FRET** ($\tau_0$)
 
    - Fluorescence lifetime of the donor in the absence of FRET
    - Typical values: 1-10 ns
-   - In ChiSurf: Set via `t0` parameter (default: 4 ns)
+   - In ChiSurf: `line.parameter("donor.tau.0")` (default: 4 ns)
 
 3. **Distance Distribution Width** ($\sigma$)
 
    - Width of the Gaussian distance distribution
    - Accounts for conformational flexibility and dye linker flexibility
    - Typical values: 5-15 Å
-   - In ChiSurf: Set via `sigma` parameter (default: 6 Å for examples)
+   - In ChiSurf: `line.sigma` (default: 6 Å)
 
 4. **Orientation Factor** ($\kappa^2$)
 
    - Describes the relative orientation of donor and acceptor dipoles
    - For isotropic averaging: $\kappa^2 = 2/3 \approx 0.667$
-   - In ChiSurf: Set via `k2` parameter
+   - In ChiSurf: `line.parameter("fret.kappa2")` (default: 0.667)
 
 ## Creating FRET Lines in ChiSurf
 
@@ -144,7 +144,7 @@ Both static and dynamic FRET lines depend on several fundamental parameters:
 
 To create a static FRET line programmatically:
 
-```
+```python
 import numpy as np
 import chisurf.core.fluorescence.fret.fret_line
 
@@ -177,7 +177,7 @@ print(static_fl.conversion_function_string)
 
 To create a dynamic FRET line with two states:
 
-```
+```python
 import numpy as np
 import chisurf.core.fluorescence.fret.fret_line
 
@@ -239,7 +239,7 @@ the weight of state 2, `distance.amplitude.1`
 
 FRET lines can be visualized using matplotlib:
 
-```
+```python
 import matplotlib.pyplot as plt
 
 # Plot static FRET line
@@ -258,7 +258,7 @@ plt.show()
 
 For dynamic FRET lines, you can use a color gradient to show the transition:
 
-```
+```python
 import matplotlib.pyplot as plt
 
 # Plot dynamic FRET line
@@ -286,10 +286,11 @@ plt.show()
 
 **Static FRET Line Interpretation:**
 
-- **Distance range**: The x-axis represents the mean donor-acceptor distance $R$
-- **Bend direction**: The line bends **away** from the 1:1 line as FRET efficiency increases
-- **At small R**: High FRET efficiency, large deviation from 1:1 line
-- **At large R**: Low FRET efficiency, approaches 1:1 line
+- **Distance range**: the mean donor-acceptor distance $R$ is swept along the line; the axes are $\tau_f$ and $\tau_x$
+- **Bend direction**: the line lies on the long-$\tau_f$ side of the 1:1 line, because long-lived molecules
+  contribute more photons
+- **Largest deviation**: at high efficiency, near $E \approx 0.8$ for $\sigma = 6$ Å
+- **At large R**: low efficiency, the line approaches the 1:1 line
 - **Slope**: The curvature depends on $R_0$ and $\sigma$
 
 **Dynamic FRET Line Interpretation:**
@@ -333,7 +334,7 @@ of the conformational states present in your sample.
 Here's a complete example showing how to create, calculate, and visualize both types of
 FRET lines:
 
-```
+```python run
 """Complete FRET Lines Example"""
 import numpy as np
 import matplotlib.pyplot as plt
@@ -396,15 +397,16 @@ plt.show()
 
 # Print some information
 print("Static FRET Line:")
-print(f"  R0 = {static_fl.model.parameter_dict['R0'].value} Å")
-print(f"  tau0 = {static_fl.model.parameter_dict['t0'].value} ns")
+print(f"  R0 = {static_fl.parameter('fret.forster_radius').value} Å")
+print(f"  tau0 = {static_fl.donor_species_averaged_lifetime} ns")
 print(f"  sigma = {static_fl.sigma} Å")
 
 print("\nDynamic FRET Line:")
-print(f"  R0 = {dynamic_fl.model.parameter_dict['R0'].value} Å")
-print(f"  tau0 = {dynamic_fl.model.parameter_dict['t0'].value} ns")
-print(f"  State 1: R = {dynamic_fl.mean_distance_1} Å, sigma = {dynamic_fl.sigma_1} Å")
-print(f"  State 2: R = {dynamic_fl.mean_distance_2} Å, sigma = {dynamic_fl.sigma_2} Å")
+print(f"  R0 = {dynamic_fl.parameter('fret.forster_radius').value} Å")
+print(f"  tau0 = {dynamic_fl.donor_species_averaged_lifetime} ns")
+for i, sigma in enumerate(dynamic_fl.sigma):
+    mean = dynamic_fl.parameter(f"distance.mean.{i}").value
+    print(f"  State {i + 1}: R = {mean} Å, sigma = {sigma} Å")
 ```
 
 ## Theoretical Background
@@ -461,7 +463,7 @@ state, weighted by the state fractions.
 1. **The distances do not reach far enough**: the distance axis belongs to the
 model. Set it on the line's model before updating:
 
-```
+```python
 static_fl.model.set_scalar("rda_min", 1.0)
 static_fl.model.set_scalar("rda_max", 500.0)
 static_fl.model.set_scalar("rda_resolution", 512)
@@ -471,8 +473,6 @@ static_fl.model.set_scalar("rda_resolution", 512)
 (`distance.mean.0`, `fret.x_donly`) or by the name the editor shows;
 `line.model.parameters_all` lists both.
 
-4. **SVD convergence errors**: These can occur with certain parameter combinations. Try
-adjusting the distance range or number of points.
 
 ## References
 
@@ -493,24 +493,3 @@ multi-laboratory benchmark study. *Nat. Methods*, 15(9), 669-676.
 - {doc}`Influence of FRET efficiency <influence_of_fret_efficiency>`
 - {doc}`Fluorescence Lifetime <fluorescence_lifetime>`
 - {doc}`Reference curves <reference_curves>`
-
-## Example Script
-
-A complete runnable example is available at `examples/fret_lines_example.py` in the
-ChiSurf repository. This script demonstrates:
-
-- Creating both static and dynamic FRET lines
-- Setting parameters (R0=52, sigma=6, tau0=4)
-- Calculating the conversion functions
-- Generating plots
-- Interpreting the results
-
-To run the example:
-
-```
-cd /path/to/chisurf
-python examples/fret_lines_example.py
-```
-
-This will generate a plot file `fret_lines_example.png` showing both static and dynamic
-FRET lines.

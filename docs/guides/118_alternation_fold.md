@@ -1,8 +1,8 @@
 ---
 type: Guide
 title: Folding the µs-ALEX alternation
-description: Where the "Fold ALEX alternation" setting lives (H2MM, Gopich-Szabo, BVA, SVA, burst-wise PDA, burst-wise FCS), what it changes on real µs-ALEX data, how to turn it off, and how to use the fold headless and from Python.
-tags: [guides, bursts, pda, fcs, headless, python]
+description: Where the "Fold ALEX alternation" setting lives (H2MM, Gopich-Szabo, BVA, SVA, burst-wise FCS), what it changes on real µs-ALEX data, how to turn it off, and how to use the fold headless and from Python.
+tags: [guides, alex, bursts, hmm, pda, fcs]
 ---
 
 # Folding the µs-ALEX alternation
@@ -26,9 +26,8 @@ Every tool that analyses photon times has a **Fold ALEX alternation** check box,
 |---|---|---|
 | [H2MM](19_h2mm_hidden_markov.md) | Optimisation, under *Macro-time scale* | the photons are fitted on the folded clock, inside the common window of the aligned gates and in whole periods; rates and dwell times stay in real seconds |
 | Gopich–Szabo (`burst_gs`) | `load_photons(fold_alternation=…)` | as H2MM |
-| [BVA](08_burst_variance_analysis.md) | BVA Settings, under *Photons per slice* | time windows (*Min window length*) cover donor-excitation time only; photon slices are unchanged |
-| [SVA](117_burst_sva.md) | Windows, under *Window length* | windows are whole periods from the first complete one |
-| [Burst PDA](117_burst_sva.md) | Windows, under *Window T* | every window of length *T* holds the same donor-excitation time |
+| [BVA](119_burst_variance.md) | Burst variance, *FRET variance (BVA)* tab | time windows cover donor-excitation time only; photon slices are unchanged |
+| [SVA](117_burst_sva.md) | Burst variance, *Stoichiometry variance (SVA)* tab | windows are whole periods from the first complete one |
 | Burst-wise FCS | Settings, under *Padding* | the macro-time correlation runs on the folded clock, lags in real ms |
 
 ```{figure} figures/118_h2mm_fold_setting.png
@@ -37,13 +36,9 @@ Every tool that analyses photon times has a **Fold ALEX alternation** check box,
 H2MM: the setting sits with the other options of the photon time base.
 ```
 
-```{figure} figures/118_sva_folded_bmra.png
-:alt: SVA of a BmrA µs-ALEX run on the folded clock: S-SD scatter with the static region and the p-value histogram.
-
-SVA of a µs-ALEX run (BmrA, 2026-11-05, run `cusum_All 0.1500#60`) on the folded clock: 306 of
-12 852 tested bursts outside the static region, φ₀ = 1.57 (raw clock: 272 of 12 864, φ₀ = 1.53;
-the difference is the partial first and last period no longer entering a window).
-```
+For SVA the difference is small but systematic: on the ALEX Suite's example with 0.2 ms windows,
+26 of 491 bursts are dynamic on the folded clock (φ₀ = 1.24) and 30 on the raw clock (φ₀ = 1.07),
+because the incomplete first and last periods no longer enter a window.
 
 ## What it changes on real data
 
@@ -57,8 +52,7 @@ The same BmrA run, 1500 bursts with at least 90 photons, streams DD/DA/AA, H2MM 
   acceptor-excitation phases of the period — cycling at 4.9–5.3·10⁴ s⁻¹. These are the lasers.
 
 The choice is recorded with every result (`alternation_fold` in H2MM's result, in SVA's
-`parameters`, in the PDA curve's `meta_data["burst_selection"]`, `fold_alternation` in BVA's
-and FCS's stored parameters): the period, slot starts, aligned windows, common window and the
+`parameters`, `fold_alternation` in BVA's and FCS's stored parameters): the period, slot starts, aligned windows, common window and the
 tick scale that converted folded ticks to seconds.
 
 ## Headless
@@ -67,8 +61,8 @@ Each command has the switch, on by default:
 
 ```bash
 csc h2mm compute <folder> --no-fold-alternation            # raw clock
-csc bva compute <folder> --fold-alternation
-csc burst-sva run "m.pto/<run>" --no-fold-alternation
+csc burst-bva compute <folder> --no-fold-alternation
+csc burst-variance run "m.pto/<run>" --analysis sva --set sva.fold_alternation=false
 ```
 
 ## Python

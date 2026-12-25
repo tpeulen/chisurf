@@ -130,7 +130,7 @@ STEPS: list[dict[str, Any]] = [
         "name": "3.2 Burst cleanup (optional)",
         "icon": "🧹",
         "role": "cleanup",
-        "help": str(PLUGINS / "burst" / "burst_cleanup" / "gui" / "cleanup_help.md"),
+        "help": str(PLUGINS / "burst" / "burst_cleanup" / "gui" / "help.md"),
         "advanced": True,
         "optional": True,
         "description": "Before a population analysis: remove photophysics and multi-molecule outliers of the S "

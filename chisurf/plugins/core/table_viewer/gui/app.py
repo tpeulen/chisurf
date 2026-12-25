@@ -16,6 +16,10 @@ from emtk.file_dialog import FileDialog
 from emtk.widgets.data_table import TableBinding, TableModel, draw_table
 
 from chisurf.core.datastore import column_names, column_values
+from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.plugins.emtk_layout import action_button
+
+HERE = Path(__file__).parent
 
 
 def _json_columns(document):
@@ -391,6 +395,16 @@ class TableViewerApp(ImApp):
         self.dialog = None
         self.dialog_window = None
         self.message = ""
+        self.item_rects: dict[str, tuple] = {}
+        self.help_window = EmTkHelpWindow(
+            title="Table Viewer — Help", resource=HERE / "help.md", owner=self
+        )
+        self.tour = EmTkGuidedTour(
+            steps=HERE / "guide.json",
+            owner=self,
+            wait_for_controls=True,
+            get_target_rect=self.item_rects.get,
+        )
         super().__init__(self.render, continuous=False)
 
     @property
@@ -443,6 +457,12 @@ class TableViewerApp(ImApp):
     def render(self):
         vp = im.get_main_viewport()
         im.begin(self.window_title, (*vp.pos, *vp.size))
+        self.item_rects.clear()
+        if action_button("guide"):
+            self.tour.start()
+        im.same_line()
+        if action_button("help"):
+            self.help_window.show()
         if self.tabs and im.begin_tab_bar("table_viewer_tabs"):
             requested = self.active_tab if self._select_active else None
             self._select_active = False
@@ -463,6 +483,7 @@ class TableViewerApp(ImApp):
                     if tab in self.tabs and (requested is None or tab is requested):
                         self.active_tab = tab
                         im.text_wrapped(tab.status)
+                        self.item_rects["status"] = im.get_item_rect()
                         if (
                             not tab.read_only
                             and tab.container_path is not None
@@ -494,8 +515,13 @@ class TableViewerApp(ImApp):
                                 filters="CSV (*.csv)",
                             )
                             self.dialog_window = DialogWindow("Save edited table", size=(720, 520))
+                            self.tour.notify_used("save_copy")
+                        if not tab.read_only:
+                            self.item_rects["save_copy"] = im.get_item_rect()
                         if self.message:
                             im.text_wrapped(self.message)
+                        x, y = im.get_cursor_screen_pos()
+                        self.item_rects["table"] = (x, y, *im.get_content_region_avail()[:2])
                         draw_table(tab.table, f"data_{tab.serial}")
                     im.end_tab_item()
                 im.set_item_tooltip(tab.address)
@@ -517,6 +543,8 @@ class TableViewerApp(ImApp):
                 self.request_frame()
             elif result is False or pressed == "close":
                 self.dialog = None
+        self.help_window.draw((*vp.pos, *vp.size))
+        self.tour.draw(*vp.size)
 
     def close(self):
         """No external resources are held after reading the selected data."""

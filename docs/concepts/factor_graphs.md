@@ -136,13 +136,12 @@ standard three-step pipeline {cite}`lauritzen1988`, and ChiSurf runs exactly it:
    to say exactly when they are **not** conditionally independent given the rest.
    This, like the two steps below, runs in `IMP.bff.InferenceFactorGraph`, which
    {src}`chisurf/core/fitting/factorgraph.py#FactorGraph.engine` builds.
-2. **Triangulate.** Eliminate the variables one at a time; each eliminated
-   variable together with its then-remaining neighbours becomes a clique. The
-   result is a **chordal** graph, and chordality is what makes the rest cheap:
-   listing all maximal cliques of a chordal graph is polynomial, while on a
-   general graph it is NP-complete. An elimination order that adds no edges at
-   all is a *perfect elimination ordering*, and a graph has one precisely when it
-   is already chordal.
+2. **Triangulate.** Eliminate the variables one at a time; each eliminated variable together with
+   its then-remaining neighbours becomes a clique. The result is a **chordal** graph, and chordality
+   is what makes the rest cheap: a chordal graph has at most as many maximal cliques as vertices and
+   they are read off the elimination order, while a general graph can have exponentially many and
+   even finding its largest one is NP-hard. An elimination order that adds no edges at all is a
+   *perfect elimination ordering*, and a graph has one precisely when it is already chordal.
 3. **Build the junction tree.** Take the maximal cliques as nodes and connect
    them by the maximum-weight spanning tree of the clique graph weighted by
    shared-variable count — the standard construction guaranteeing the *running
@@ -163,10 +162,10 @@ is sufficient for the shapes real global fits take.
 
 ### What treewidth means
 
-Treewidth is `max clique size − 1`. Informally it measures **how far a graph is
-from being a tree**: the minimum is 1, and the graphs of treewidth 1 are exactly
-the trees and forests. Equivalently it is the largest clique in a chordal
-completion, minus one — which is why the triangulation step above computes it.
+Treewidth is `max clique size − 1`. Informally it measures **how far a graph is from being a tree**:
+the graphs of treewidth at most 1 are exactly the trees and forests (0 means that no two parameters
+are coupled at all). Equivalently it is the largest clique in a chordal completion, minus one —
+which is why the triangulation step above computes it.
 
 It is the fit's structural difficulty in a precise sense. The cost of exact
 marginalisation is exponential in it, and it is the dimension a blocked sampler
@@ -179,10 +178,7 @@ treewidth *however many datasets it holds*, and that is the structural reason
 global analysis scales.
 
 ```{note}
-The parameter was introduced by {cite}`halin1976` under the name *dimension* and
-rediscovered independently; the name "tree-width" and the tree-decomposition
-formulation now used everywhere come from {cite}`robertson1984`. Older
-literature calls the same quantity by either name.
+The parameter was introduced by U. Bertelè and F. Brioschi (*Nonserial Dynamic Programming*, Academic Press, 1972) under the name *dimension* and rediscovered by {cite}`halin1976`; the name "tree-width" and the tree-decomposition formulation now used everywhere come from {cite}`robertson1984`.
 ```
 
 ### Identifiability: what the fit actually couples
@@ -240,13 +236,12 @@ Every line changes in a way worth reading:
   not make the problem structurally harder — which is why global fits over many
   datasets remain tractable.
 
-The last line is worth unpacking, because treewidth 1 is not "small", it is a
-statement about shape: **the graphs of treewidth 1 are exactly the trees and
-forests.** Both structures here are one. Before linking the moralised graph is
-three disjoint `a—tau` edges, a forest of three components. After linking it has
-four variables and three edges in one component — a *star*, with the shared
-`tau` at the centre and each dataset's private amplitude hanging off it. Every
-maximal clique is a single edge, so the largest is 2 and the treewidth is 1.
+The last line is worth unpacking, because treewidth 1 is not "small", it is a statement about shape:
+**the graphs of treewidth at most 1 are exactly the trees and forests.** Both structures here are
+one. Before linking the moralised graph is three disjoint `a—tau` edges, a forest of three
+components. After linking it has four variables and three edges in one component — a *star*, with
+the shared `tau` at the centre and each dataset's private amplitude hanging off it. Every maximal
+clique is a single edge, so the largest is 2 and the treewidth is 1.
 
 That shape is the general one for global analysis, and it is why the method
 scales: adding a fourth, tenth or hundredth dataset adds another leaf to the

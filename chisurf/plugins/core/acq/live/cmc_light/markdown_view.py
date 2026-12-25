@@ -12,13 +12,7 @@ from __future__ import annotations
 
 import re
 
-TEXT = (225, 228, 235, 255)
-DIM = (150, 155, 165, 255)
-HEADING = (140, 180, 255, 255)
-CODE = (235, 200, 120, 255)
-CODE_BG = (28, 30, 36, 255)
-RULE = (80, 86, 100, 255)
-BG = (40, 43, 52, 255)
+from emtk import style as _style
 
 _INLINE = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`)")
 
@@ -250,7 +244,7 @@ class MarkdownView:
         self._box = (x, y, w, h)
         self._layout(p, w - 14.0)
         self.scroll(0)  # clamp after a resize
-        p.fill_rect(x, y, w, h, BG)
+        p.fill_rect(x, y, w, h, _style.HOST_BG)
         p.push_clip(x, y, w, h)
         lh = self._line_h
         align = ALIGN_LEFT | ALIGN_VCENTER
@@ -261,11 +255,11 @@ class MarkdownView:
 
         def draw_runs(line, left, top, dim=False):
             for rx, word, style in line:
-                colour = DIM if dim else TEXT
+                colour = _style.DIM if dim else _style.TEXT
                 if style == "code":
                     tw = p.text_width(word) + 2.0
-                    p.fill_rect(left + rx - 1, top + 1, tw, lh - 2, CODE_BG)
-                    p.text(left + rx, top, tw, lh, align, word, CODE)
+                    p.fill_rect(left + rx - 1, top + 1, tw, lh - 2, _style.CODE_BG)
+                    p.text(left + rx, top, tw, lh, align, word, _style.GOLD)
                 else:
                     p.text(left + rx, top, w, lh, align, word, colour, style == "bold")
 
@@ -286,7 +280,7 @@ class MarkdownView:
                             lh * scale,
                             align,
                             word,
-                            HEADING if level <= 2 else TEXT,
+                            _style.HEADING_1 if level <= 2 else _style.TEXT,
                             True,
                         )
                     if scaled:
@@ -295,21 +289,21 @@ class MarkdownView:
                     indent, line, dim = data
                     if visible(top, lh):
                         if dim:
-                            p.fill_rect(x0, top, 3.0, lh, RULE)
+                            p.fill_rect(x0, top, 3.0, lh, _style.BORDER)
                         draw_runs(line, x0 + indent, top, dim)
                 elif kind == "marker":
                     if visible(top, lh):
-                        p.text(x0 + 6.0, top, 16.0, lh, align, data, HEADING)
+                        p.text(x0 + 6.0, top, 16.0, lh, align, data, _style.HEADING_1)
                 elif kind == "hr":
                     if visible(top, 2):
-                        p.fill_rect(x0, top, w - 20.0, 1.0, RULE)
+                        p.fill_rect(x0, top, w - 20.0, 1.0, _style.BORDER)
                 elif kind == "codebg":
                     height = data * lh + 6.0
                     if visible(top, height):
-                        p.fill_rect(x0, top, w - 20.0, height, CODE_BG)
+                        p.fill_rect(x0, top, w - 20.0, height, _style.CODE_BG)
                 elif kind == "codeline":
                     if visible(top, lh):
-                        p.text(x0 + 8.0, top, w, lh, align, data, CODE)
+                        p.text(x0 + 8.0, top, w, lh, align, data, _style.GOLD)
                 elif kind == "table":
                     rows, widths = data
                     ty = top
@@ -329,7 +323,7 @@ class MarkdownView:
                         row_h = lh * height + 2.0
                         if visible(ty, row_h):
                             if r_i == 0:
-                                p.fill_rect(x0, ty, sum(widths), row_h, (52, 58, 74, 255))
+                                p.fill_rect(x0, ty, sum(widths), row_h, _style.TABLE_HEADER_BG)
                             cx = x0
                             for c, wrapped in enumerate(wrapped_cells):
                                 for k, line in enumerate(wrapped):
@@ -337,13 +331,13 @@ class MarkdownView:
                                         line = [(rx, word, "bold") for rx, word, _ in line]
                                     draw_runs(line, cx + 5.0, ty + k * lh)
                                 cx += widths[c]
-                            p.fill_rect(x0, ty + row_h - 1, sum(widths), 1.0, RULE)
+                            p.fill_rect(x0, ty + row_h - 1, sum(widths), 1.0, _style.BORDER)
                         ty += row_h
             # scroll indicator
             if self._height > h:
                 frac = h / self._height
                 bar_h = max(20.0, h * frac)
                 bar_y = y + (h - bar_h) * (self.scroll_y / max(1.0, self._height - h + 10.0))
-                p.fill_rect(x + w - 6.0, bar_y, 4.0, bar_h, (110, 120, 140, 255))
+                p.fill_rect(x + w - 6.0, bar_y, 4.0, bar_h, _style.SCROLL_THUMB)
         finally:
             p.pop_clip()

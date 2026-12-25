@@ -7,17 +7,18 @@ tags: [getting-started, settings]
 
 # Settings, theme and fonts
 
-**Settings** (the ⚙️ entry under *File → Setup* in the **Tools** tree, or *Settings → Edit*)
+**Settings** (*File → Setup → Settings*, or *Settings → Edit*)
 opens the Settings tool: a list of destinations on the left, the selected one on the right.
 Every destination edits `settings_chisurf.yaml` in your settings folder (or a file beside it);
 the packaged defaults sit underneath it, so the file holds only what you changed.
 
 ## Theme
 
-*Settings → Dark theme* and *Settings → Light theme* switch the colours of the whole window at
-once: docks, tabs, tables, fields, menus, plots, the console and the workspace. The choice is
-saved to `gui.theme` (`dark`, the default, or `light`), so the next start opens in it. Both
-themes keep text readable on every surface (WCAG contrast of at least 4.5:1). The colours of
+*Settings → Themes* lists the colour themes: **Dark Blue**, **Dark**, **Light**, **Dark Green**,
+**Dark Orange** and **Dark Violet**. A click switches the whole window at once: docks, tabs, tables,
+fields, menus, plots, the console and the workspace. The choice is saved, so the next start opens in
+it. The
+*Dark* and *Light* themes keep text readable on every surface (WCAG contrast of at least 4.5:1). The colours of
 data in a plot, task colours and button roles (the blue main action, the red destructive one)
 each have a light and a dark variant of their own.
 

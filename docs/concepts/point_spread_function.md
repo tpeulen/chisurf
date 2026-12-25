@@ -73,13 +73,12 @@ for an immersion objective.
 
 ## The Gaussian approximation
 
-A Gaussian with $\sigma \approx 0.21\,\lambda/\mathrm{NA}$ matches the core of the
-Airy pattern closely {cite}`zhang2007` and is what most simulations use. It has
-no rings. Beyond the Airy first zero a Gaussian of the same FWHM holds 1.6 % of
-its energy, while the Airy pattern holds 16.2 %. That tenfold difference is
-where out-of-focus background and crosstalk between neighbouring detector
-elements come from, so a background estimated with a Gaussian PSF inherits the
-error.
+A Gaussian with $\sigma \approx 0.21\,\lambda/\mathrm{NA}$ matches the core of the Airy
+pattern closely {cite}`zhang2007` and is what most simulations use. It has no rings.
+Beyond the Airy first zero a Gaussian of the same FWHM holds 2.0 % of its energy, while
+the Airy pattern holds 16.2 %. That eightfold difference is where out-of-focus
+background and crosstalk between neighbouring detector elements come from, so a
+background estimated with a Gaussian PSF inherits the error.
 
 ## The vectorial focus: Richards–Wolf
 

@@ -12,8 +12,7 @@ photon files, the micro-time windows the analysis uses, the background counts to
 IRF to the data. **Phasor-FLIM** (step 5) and **Pixel-wise MLE** (step 6) use this calibration; without it they use the
 raw data. The step is optional: skip it in the imaging workflow to calibrate nothing.
 
-The calibration is a step of the [Image Tools pipeline](98_imaging_tools.md) (**4. IRF & BG**), and the window also opens
-on its own (**Spectroscopy → Imaging → IRF & BG**).
+The calibration is a step of the [Image Tools pipeline](98_imaging_tools.md) (**Spectroscopy → Imaging → Image Tools**, step **4. IRF & BG**).
 
 ## 1. Choose the photons and the detector
 

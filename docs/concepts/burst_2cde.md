@@ -79,12 +79,12 @@ scheme {cite}`ingargiola2016`, which `tttrlib.TwoCDE` reproduces bit-exactly. Th
 averages $(E)_D$, $(1-E)_A$ and the small-$N$ factors, which use the burst's own
 photon counts.
 
-The kernel time constant $\tau$ sets the timescale over which brightness is
-averaged. It should be short enough to resolve within-burst changes yet long
-enough to accumulate several photons per kernel. Tomov used
-$\tau = 100\ \mu\mathrm{s}$ {cite}`tomov2012`, ChiSurf's default; useful values lie between tens and a few hundred µs, well
-below the millisecond burst duration and above the microsecond inter-photon
-spacing.
+The kernel time constant $\tau$ sets the timescale over which brightness is averaged. It
+should be short enough to resolve within-burst changes yet long enough to accumulate
+several photons per kernel. Tomov used $\tau = 45\ \mu\mathrm{s}$ for FRET-2CDE and
+$75\ \mu\mathrm{s}$ for ALEX-2CDE {cite}`tomov2012`; ChiSurf's default is
+$100\ \mu\mathrm{s}$ for both. Useful values lie between tens and a few hundred µs, well
+below the millisecond burst duration and above the microsecond inter-photon spacing.
 
 ## FRET-2CDE: a per-burst dynamics score
 
@@ -108,17 +108,16 @@ $$
 
 (Tomov eqs. 6–8 {cite}`tomov2012`).
 
-The logic is the **temporal (anti)correlation** of the two colours. In a static
-burst the donor and acceptor rates rise and fall together (both track the same
-molecule crossing the beam), so $(E)_D + (1-E)_A \approx 1$ and FRET-2CDE settles
-near a fixed baseline of $\approx 10$, independent of the actual efficiency. If
-the molecule switches FRET state mid-burst, the donor and acceptor brightness
-become **anticorrelated in time** — donor bright while acceptor dim, then the
-reverse — the two weighted estimates no longer sum to one, and FRET-2CDE rises,
-typically into the 30–100 range for clear millisecond dynamics. Bursts near the
-static baseline are treated as static and bursts above a cutoff as dynamic:
-Tomov split at 15 {cite}`tomov2012`; ChiSurf's `dynamic_fraction` defaults to
-12.
+The logic is the **temporal (anti)correlation** of the two colours. In a static burst
+the donor and acceptor rates rise and fall together (both track the same molecule
+crossing the beam), so $(E)_D + (1-E)_A \approx 1$ and FRET-2CDE settles near a fixed
+baseline of $\approx 10$, independent of the actual efficiency. If the molecule switches
+FRET state mid-burst, the donor and acceptor brightness become **anticorrelated in
+time** — donor bright while acceptor dim, then the reverse — the two weighted estimates
+no longer sum to one, and FRET-2CDE rises, typically into the 30–100 range for clear
+millisecond dynamics. Bursts near the static baseline are treated as static and bursts
+above a cutoff as dynamic: Tomov split at 11 for simulated data and at 15 for DNA
+hairpins {cite}`tomov2012`; ChiSurf's `dynamic_fraction` defaults to 12.
 
 ## ALEX-2CDE: a brightness-heterogeneity / purity score
 
@@ -172,11 +171,11 @@ the burst browser or in ndX.
 
 ## Settings, and what 2CDE cannot tell you
 
-ChiSurf's defaults are $\tau = 100\ \mu\mathrm{s}$ with the Laplace kernel
-(Tomov's original), and `dynamic_fraction(threshold=12.0)` for the
-static/dynamic split. The kernels are truncated for speed — at $5\tau$ (Laplace,
-as in {cite}`tomov2012`) and $3\tau$ (Gaussian, as in FRETBursts) — where the
-neglected tail is below $e^{-5}$ and $e^{-4.5}$ of the peak.
+ChiSurf's defaults are $\tau = 100\ \mu\mathrm{s}$ with the Laplace kernel (the kernel
+Tomov used), and `dynamic_fraction(threshold=12.0)` for the static/dynamic split. The
+kernels are truncated for speed — at $5\tau$ (Laplace, as in {cite}`tomov2012`) and
+$3\tau$ (Gaussian, as in FRETBursts) — where the neglected tail is below $e^{-5}$ and
+$e^{-4.5}$ of the peak.
 
 **2CDE has a timescale window, and it is set by $\tau$ and the burst duration.**
 Exchange much faster than $\tau$ is averaged inside the kernel and the burst

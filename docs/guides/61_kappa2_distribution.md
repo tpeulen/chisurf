@@ -12,7 +12,7 @@ $\kappa^2 = 2/3$. This guide runs ChiSurf's **κ² Distribution Calculator** to
 turn measured anisotropies into the range of distances your data actually
 supports. The theory is in {ref}`concept-kappa2-orientation`.
 
-**Open it:** *Structure ▸ FRET ▸ Kappa2 Distribution*, or
+**Open it:** *Tools → Calculators → Kappa2 Distribution*, or
 `csg_kappa2distribution` from a shell.
 
 If this is your first time, press **Guide** in the tool for a six-step walk

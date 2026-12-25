@@ -102,7 +102,7 @@ their algorithm (`recurrence_probability`), their settings and their parent edge
 the source search record — so every reader takes them as a run. The **source** run
 gains an optional `fusion groups` table giving each original burst its fused-burst
 number, so the grouping can be inspected or gated on where the original bursts
-live. (A legacy burst-analysis folder handed to the headless `csc fusion` command
+live. (A legacy burst-analysis folder handed to the headless `csc burst-fusion` command
 is still fused into a new folder beside it.)
 
 ## Where it sits

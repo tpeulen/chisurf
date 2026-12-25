@@ -110,12 +110,13 @@ direct excitation). Missing ones default to the neutral values (γ = β = 1,
 applied. `auto_calibrate` fills them from the measurement (ALEX/PIE: all four; cw:
 leakage from the donor-only bursts); explicit values win.
 
-**Width.** `fit_distance_distribution` fits the distribution width σ by default.
-Holding σ biases the mean distance: the model sees the FRET rate averaged over the
-distribution, which is steeper than the rate at the mean (simulated E = 0.75,
-truth 43.3 Å: held σ = 5 Å gives 39.7 Å, fitted σ gives 42.9–44.7 Å). The fit
-window starts at the decay maximum, because the amplitude model is not convolved
-with the instrument response.
+**Width.** `fit_distance_distribution` fits the distribution width σ by default. Holding
+σ at a value the sample does not have biases the mean distance: the long distances of
+the assumed distribution transfer slowly and dominate the tail of the donor decay, so a
+σ that is too large pulls the fitted mean inwards (simulated E = 0.75, truth 43.3 Å:
+held σ = 5 Å gives 39.7 Å, fitted σ gives 42.9–44.7 Å). The fit window starts at the
+decay maximum, because the amplitude model is not convolved with the instrument
+response.
 
 **Validated on.** Simulated cw and PIE measurements (`fret_check.sim`). On PIE the
 S gate removes acceptor-only molecules an E-only gate keeps, and the chain recovers
@@ -128,7 +129,7 @@ close it; until then, read PIE distances with that bias in mind.
 The model is reached over an OpenAI-compatible HTTP API
 (`chisurf/core/agent/llm.py`). Providers are declared in
 `chisurf/core/settings/ai_settings.py`, ordered by where the data is processed:
-Mistral (EU, the default), Local (Ollama, LM Studio), OpenAI, OpenRouter, Z.ai
+Local (the default: a small model on this computer; also Ollama and LM Studio), Mistral (EU), OpenAI, OpenRouter, Z.ai
 (GLM, `glm-5.3-flash` by default), an ACP agent over stdio, and any custom
 OpenAI-compatible endpoint.
 

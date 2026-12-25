@@ -401,9 +401,9 @@ failure:
 
 | $\hat k$ | meaning |
 | --- | --- |
-| below 0.5 | behaves like ordinary Monte Carlo |
-| 0.5 – 0.7 | usable, converging slowly; treat tail quantiles with caution |
-| above 0.7 | **not usable** — the weight variance is infinite; sample again |
+| below 0.5 | the weights have a finite variance; behaves like ordinary Monte Carlo |
+| 0.5 – 0.7 | the raw weights have an infinite variance, the smoothed estimate is still usable but converges slowly; with $S$ draws it is reliable only for $\hat k < 1 - 1/\log_{10} S$, and tail quantiles need caution |
+| above 0.7 | **not usable** — large bias and impractically slow convergence; sample again |
 
 That diagnostic is the reason to prefer this over raw importance sampling: it
 gives an honest refusal instead of a confident wrong answer. Reweighting shares

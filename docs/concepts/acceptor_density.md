@@ -160,12 +160,11 @@ no convolution, density released from a deliberately wrong start):
 | **2-D**, $C/C_0 = 1.3$ | 1.820, SSR 2e-02 | **1.300**, SSR 3e-14 | 0.866, SSR 7e-03 |
 | **3-D**, $C/C_0 = 0.9$ | 1.415, SSR 7e-02 | 1.070, SSR 2e-02 | **0.900**, SSR 1e-13 |
 
-The right law recovers the density exactly and the residual falls to numerical
-noise; the wrong ones are eight to eleven orders of magnitude worse. On real
-data the separation is smaller — noise, an imperfect instrument response and a
-donor that is not single-exponential all narrow it — but the ordering is robust,
-and this is what makes the decay shape a measurement of geometry rather than an
-assumption about it.
+The right law recovers the density exactly and the residual falls to numerical noise;
+the wrong ones are eleven orders of magnitude worse. On real data the separation is
+smaller — noise, an imperfect instrument response and a donor that is not
+single-exponential all narrow it — but the ordering is robust, and this is what makes
+the decay shape a measurement of geometry rather than an assumption about it.
 
 :::{warning}
 Note what the wrong rows still do: they return a **plausible** density. Fitting

@@ -33,7 +33,7 @@ The plugin follows the client-server / Qt-free-core standard:
 
 ## GUI usage
 
-1. Launch from **Imaging → Region MLE**.
+1. Open **Spectroscopy → Imaging → Image Tools** and pick **Region MLE**.
 2. Drag CLSM imaging file(s) and an IRF file into the two lists.
 3. Set the detector channels (even = parallel, odd = perpendicular), the
    micro-time fit window, and the segmentation / Fit23 options.

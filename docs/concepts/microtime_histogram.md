@@ -9,10 +9,11 @@ anchor: concept-microtime-histogram
 (concept-microtime-histogram)=
 # Micro-time histograms: the decay of a detector, a polarization and a window
 
-A TCSPC photon carries a **micro time** (the bin of the time between the photon and the next laser pulse), a **routing
-channel** (the detector) and a macro time. The decay that lifetime fits need is the histogram of the micro times of the
-photons that belong together: one detector (or several that look at the same signal), one excitation window, optionally
-only the photons of selected bursts ({ref}`concept-tcspc-lifetime` explains what is done with it).
+A TCSPC photon carries a **micro time** (the binned delay of the photon after the laser pulse), a
+**routing channel** (the detector) and a macro time. The decay that lifetime fits need is the
+histogram of the micro times of the photons that belong together: one detector (or several that look
+at the same signal), one excitation window, optionally only the photons of selected bursts
+({ref}`concept-tcspc-lifetime` explains what is done with it).
 
 ## Selecting photons
 

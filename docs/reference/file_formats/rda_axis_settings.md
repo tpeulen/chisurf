@@ -30,7 +30,10 @@ The axis is used by:
 The TCSPC FRET models are BFF descriptions and carry their own axis as the
 scalars `rda_min`, `rda_max`, `rda_resolution` and `rda_linear`.
 
-**Settings → FRET RDA axis…** edits the four values (**R_DA min**,
+The scale also decides the weights: on a logarithmic axis a distance distribution is weighted by
+$1/R$ ([the weights on the distance axis](../../concepts/distance_distributions.md#the-weights-on-the-distance-axis)).
+
+The **FRET distance axis** page of the Settings window (**File → Setup → Settings**) edits the four values (**R_DA min**,
 **R_DA max**, **N points**, **Scale**). **Save axis** writes them to the
 settings, rebuilds `chisurf.core.fluorescence.rda_axis` and updates the open
 fits, so their distance distributions use the new axis.

@@ -982,8 +982,8 @@ class MleNativeApp(TourTarget, ImApp):
         im.text_wrapped(
             tr(
                 "Measured IRF files replace the estimate from the non-burst photons for the "
-                "detectors they are set for; buffer files correct a scatter IRF. The background of "
-                "the fit is always the photons outside the bursts."
+                "detectors they are set for. Buffer files correct a scatter IRF and give the "
+                "background of the fit; without them it comes from the photons outside the bursts."
             )
         )
         target = self.model.values_snapshot() if running else self.model

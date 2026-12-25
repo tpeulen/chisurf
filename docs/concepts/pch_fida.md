@@ -38,19 +38,21 @@ $$
 \mathrm{Var}(k) - \langle k\rangle = \gamma_2\,N\,(\epsilon\,T)^2 ,
 $$
 
-where $T$ is the bin time, $\epsilon$ the molecular brightness in counts per
-second per molecule (so $\epsilon T$ is counts per molecule per bin), and
-$\gamma_2$ a shape factor of the detection volume (for a 3-D Gaussian,
-$\gamma_2 = 1/2^{3/2} \approx 0.354$). The first equation is just the mean; the
-second — the **excess variance** — is quadratic in $\epsilon T$ and only linear
-in $N$, so mean and variance together solve for both. This is the **moment /
-Number & Brightness (N&B)** route ({cite}`qian1990`): from the apparent
-brightness $B = \mathrm{Var}(k)/\langle k\rangle$ a photon-counting detector
-gives $\epsilon T = B - 1$ and $N = \langle k\rangle/(\epsilon T)$, the classic
-N&B convention that folds $\gamma_2$ into the reported brightness (so N&B
-brightnesses are *apparent* and compare only within one instrument). Moments
-are fast but throw away the shape of $P(k)$; PCH and FIDA fit the *whole*
-histogram and so tolerate multiple species and background far better.
+where $T$ is the bin time, $\epsilon$ the molecular brightness in counts per second per
+molecule (so $\epsilon T$ is counts per molecule per bin), and $\gamma_2$ a shape factor
+of the detection volume (for a 3-D Gaussian, $\gamma_2 = 1/2^{3/2} \approx 0.354$). $N$
+is the mean number of molecules in $V = \int \bar{PSF}\,\mathrm{d}V$. The PCH model
+counts its `avgN` in a larger reference volume, $4\pi w^3$: $\mathrm{avgN} = 6.38\,N$
+and $\langle k\rangle = 0.157\,\mathrm{avgN}\,\epsilon T$. The first equation is just
+the mean; the second — the **excess variance** — is quadratic in $\epsilon T$ and only
+linear in $N$, so mean and variance together solve for both. This is the **moment /
+Number & Brightness (N&B)** route ({cite}`qian1990`): from the apparent brightness
+$B = \mathrm{Var}(k)/\langle k\rangle$ a photon-counting detector gives
+$\epsilon T = B - 1$ and $N = \langle k\rangle/(\epsilon T)$, the classic N&B convention
+that folds $\gamma_2$ into the reported brightness (so N&B brightnesses are *apparent*
+and compare only within one instrument). Moments are fast but throw away the shape of
+$P(k)$; PCH and FIDA fit the *whole* histogram and so tolerate multiple species and
+background far better.
 
 **Worked numbers — why intensity alone is not enough.** Two samples, both giving
 the *same* mean count rate at $T = 50\ \mu\mathrm{s}$:
@@ -143,8 +145,7 @@ an ideal 3-D Gaussian gives $w(x)\propto(-\ln x)^{1/2}/x$
 the way that biases brightness, and FIDA corrects for it by fitting a modified
 $w(x)$ (the first- and second-order spatial corrections of {cite}`kask1999`). The
 histogram is recovered as the Taylor coefficients of $G$ — evaluate $G$ on the
-complex unit circle and inverse-FFT ({src}`chisurf/core/models/pch/fida.py#fida_pch`). FIDA and PCH are two
-computational routes to the *same* observables $(\epsilon, N)$; FIDA handles
+complex unit circle and inverse-FFT ({src}`chisurf/core/models/pch/fida.py#fida_pch`). FIDA and PCH are two computational routes to the same brightness $\epsilon$. Their particle numbers refer to different volumes: $w(x)$ of a Gaussian cannot be normalized down to $x = 0$, so FIDA's $N$ is the number inside the volume brighter than the cut-off ($x_\mathrm{min} = 10^{-4}$ on the default grid) and PCH's the number in $4\pi w^3$. Compare $\epsilon$ between the two, not $N$. FIDA handles
 non-ideal volumes and many species more gracefully, PCH is more transparent.
 
 ## Relation to N&B and to FCS
@@ -152,9 +153,10 @@ non-ideal volumes and many species more gracefully, PCH is more transparent.
 PCH, FIDA, N&B and FCS all read the same underlying molecular brightness and
 concentration, at different levels of detail:
 
-- **N&B** uses only the first two moments (mean and variance) of $P(k)$;
-  it is the low-order truncation of PCH/FIDA and maps to it via
-  $\epsilon T = B-1$, $N=\langle k\rangle/(\epsilon T)$.
+- **N&B** uses only the first two moments (mean and variance) of $P(k)$; it is the
+  low-order truncation of PCH/FIDA and maps to it via $B - 1 = \gamma_2\,\epsilon T$ and
+  $\langle k\rangle/(B-1) = N/\gamma_2$; N&B quotes these apparent values, i.e. it sets
+  $\gamma_2 = 1$.
 - **Cumulants** sit between the two. Taking moments beyond the second — the
   route that historically came first {cite}`palmer1989` — recovers brightness
   without ever building the full histogram, and the cumulant form makes the
@@ -189,14 +191,16 @@ averages toward the mean, the histogram narrows toward Poisson, and the fitted
 $\epsilon$ is **biased low** while $N$ is biased high — smoothly, with no
 warning sign in the fit quality.
 
-Pushing $T$ down has its own limit: once $\langle k\rangle \ll 1$ the histogram
-is almost all zeros and ones and carries little shape, so precision comes only
-from very many bins. With a typical confocal $\tau_D \approx 200\ \mu\mathrm{s}$
-for a small dye, $T \approx \tau_D/10 = 20\ \mu\mathrm{s}$ with
-$\langle k\rangle$ of order 0.1–5 is a reasonable working point. Fitting the same
-data at two or three bin times is the cheapest sanity check available: a
-brightness that drifts systematically with $T$ means the assumption is being
-violated.
+Pushing $T$ down has its own limit: once $\langle k\rangle \ll 1$ the histogram is
+almost all zeros and ones and carries little shape, so precision comes only from very
+many bins. With a typical confocal $\tau_D \approx 200\ \mu\mathrm{s}$ for a small dye,
+$T \approx \tau_D/10 = 20\ \mu\mathrm{s}$ with $\langle k\rangle$ of order 0.1–5 is a
+reasonable working point. The PCH model sums occupancies up to 30 molecules in its
+reference volume, so keep `avgN` below about 15, i.e.
+$\langle k\rangle \lesssim 2.4\,\epsilon T$; above that the model curve loses its
+normalization. Dilute, or use FIDA. Fitting the same data at two or three bin times is
+the cheapest sanity check available: a brightness that drifts systematically with $T$
+means the assumption is being violated.
 
 **Brightness resolution is coarse.** Separating two species by brightness alone
 is far harder than separating them by lifetime. Below a brightness ratio of

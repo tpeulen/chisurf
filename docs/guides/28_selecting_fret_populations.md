@@ -27,9 +27,10 @@ doubly-labelled species.
 
 ## In ChiSurf
 
-The **Burst Browser** loads a folder of per-burst `.bur` results into a sortable
-table and live histogram; the **Burst gates** panel gates the population by
-efficiency, stoichiometry and burst size before histogramming any column:
+The **Burst Browser** loads a burst run of a `.pto` container, or a folder of exported
+`.bur` files, into a sortable table and live histogram; the **Burst gates** panel gates
+the population by efficiency, stoichiometry and burst size before histogramming any
+column:
 
 ```{figure} figures/burst_browser.png
 :name: fig-burst-browser

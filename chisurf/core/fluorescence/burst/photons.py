@@ -49,6 +49,7 @@ __all__ = [
     "is_sentinel_file_reference",
     "load_bur_dataframe",
     "load_tttrs_for_dataframe",
+    "named_measurement",
     "stream_index_arrays",
     "streams_from_dicts",
 ]
@@ -441,7 +442,8 @@ def is_sentinel_file_reference(value: object) -> bool:
     Those rows carry ``"0"`` (or an empty cell) instead of a measurement name, and
     ``tttrlib`` does *not* raise on the resulting non-existent path — it returns an
     empty object — so a caller that reads the header of "the first file" silently
-    reads the header of nothing.
+    reads the header of nothing. A real name whose file is gone does the same:
+    :func:`named_measurement` is what raises for it.
 
     The cell reaches this function in whichever spelling the reader produced,
     and that is not one spelling. A ``First File`` column whose *every* value
@@ -469,6 +471,28 @@ def is_sentinel_file_reference(value: object) -> bool:
     except ValueError:
         # A measurement name, which is the overwhelmingly common case.
         return False
+
+
+def named_measurement(data_dir: str | pathlib.Path, name: object) -> pathlib.Path:
+    """The raw file a burst table's ``First File`` cell names, in *data_dir*.
+
+    Parameters
+    ----------
+    data_dir : path-like
+        Directory a relative name resolves against.
+    name : object
+        A ``First File`` cell that is no sentinel (:func:`is_sentinel_file_reference`).
+
+    Raises
+    ------
+    FileNotFoundError
+        If there is no such file. ``tttrlib`` opens a missing file as a stream without
+        photons, and an analysis of its bursts would return numbers for nothing.
+    """
+    path = pathlib.Path(data_dir) / str(name)
+    if not path.is_file():
+        raise FileNotFoundError(f"{path}: the burst table names this raw file, and it is not there")
+    return path
 
 
 def load_tttrs_for_dataframe(

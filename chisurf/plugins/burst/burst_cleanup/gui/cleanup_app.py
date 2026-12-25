@@ -132,8 +132,8 @@ class CleanupApp(RunStepApp):
 
     PLUGIN = PLUGIN
     SPEC = "cleanup.view.json"
-    HELP = "cleanup_help.md"
-    GUIDE = "cleanup_guide.json"
+    HELP = "help.md"
+    GUIDE = "guide.json"
     TITLE = "Burst cleanup"
     PLOTS_TITLE = "Cut quantities inside the S selection"
 

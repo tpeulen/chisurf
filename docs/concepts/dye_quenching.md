@@ -44,12 +44,13 @@ stacked contact complexes {cite}`vaiana2003`, and experiments separate a
 dynamic, diffusion-limited part from a static part due to complexes present
 before excitation {cite}`doose2005`.
 
-**Which residues.** For oxazine and rhodamine dyes, tryptophan is essentially
-the only amino-acid quencher {cite}`marme2003,doose2005`. The xanthene
-Alexa488 is also quenched by tyrosine, methionine and histidine
-{cite}`chen2010`. Free-dye titrations on MalE give the ranking per dye: AF488
-Trp > Tyr > Met ≈ His; Cy3B by Trp alone; Atto655 most strongly, per
-molecule, by Tyr ({ref}`concept-quenching-inference`).
+**Which residues.** For the red oxazines (MR121, ATTO 655, ATTO 680) tryptophan is
+almost the only amino-acid quencher in steady-state titrations; rhodamines that absorb
+at shorter wavelengths are also quenched by tyrosine {cite}`marme2003,doose2005`.
+Alexa488, a sulfonated rhodamine, is quenched by tryptophan, tyrosine, methionine and
+histidine {cite}`chen2010`. Lifetime titrations of the free dye with free amino acids
+give the ranking per dye: AF488 Trp > Tyr > Met ≈ His; Cy3B by Trp alone; Atto655 most
+strongly, per molecule, by Tyr ({ref}`concept-quenching-inference`).
 
 ## What quenching does to the observables
 

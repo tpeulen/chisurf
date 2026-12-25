@@ -20,8 +20,8 @@ arrival *times* sees it as a property of the molecule:
 - an [H2MM](h2mm.md) of FRET bursts with the streams DD, DA and AA finds states that cycle
   DD/DA → AA at the alternation rate. In a µs-ALEX data set of the transporter BmrA (2026-11,
   *P* = 100 µs) the model selected six states with rates of ~60 000 s⁻¹ — the lasers;
-- a correlation curve between the two excitations is zero at lags below half a period and
-  oscillates with *P*;
+- a correlation curve between the two excitations is zero at lags shorter than the gap
+  between the windows, rises to its maximum near half a period and oscillates with *P*;
 - a time window shorter than a period sees one laser only, and a window of 2.5 periods holds two
   or three donor half-periods depending on where it starts.
 
@@ -92,7 +92,7 @@ period are not resolved by µs-ALEX anyway.
 | BVA time windows | folded | a window shorter than *P* falls into the acceptor half on the raw clock; photon slices are unchanged |
 | SVA windows | folded, whole periods from the first complete one | counts are those of the raw clock without the partial edge periods |
 | burst-wise PDA windows | folded, from the first complete period | every window of length *T* holds the same donor-excitation time |
-| burst-wise FCS | folded (macro-time grid) | the cross-excitation curve no longer vanishes below *P*/2; the fine grid is not folded |
+| burst-wise FCS | folded (macro-time grid) | the cross-excitation curve is no longer suppressed below *P*/2; the fine grid is not folded |
 | burst search, burst duration, count rates | **real** | they describe residence time and photons per real second; a folded duration would only be shorter by the tick scale |
 
 Each tool has a **Fold ALEX alternation** setting (default on, no effect on PIE or TCSPC data —

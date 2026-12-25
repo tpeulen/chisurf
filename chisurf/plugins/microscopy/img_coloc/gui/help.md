@@ -28,9 +28,11 @@ Every coefficient is computed on **background-subtracted** data, and most of the
 only on pixels that are **above threshold** in both channels.
 
 * **Background** is a per-channel offset (dark counts, out-of-cell signal).
-  Leaving it in inflates Manders' overlap coefficient badly and Pearson's
-  coefficient mildly. *Auto background* takes the lower 5 % quantile of each
-  channel; override it with a measured dark level if you have one.
+  Leaving it in inflates Manders' overlap coefficient badly and shifts the
+  thresholds, and with them M1 and M2. Pearson's coefficient over all pixels does
+  not change with a constant offset, only with a background that varies over the
+  image. *Auto background* takes the lower 5 % quantile of each channel; override
+  it with a measured dark level if you have one.
 * **Thresholds** decide what "present" means. Choosing them by hand is the single
   largest source of colocalization numbers that cannot be compared between
   images or between people. **Costes thresholds** derive them from the data: an

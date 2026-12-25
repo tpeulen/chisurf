@@ -20,7 +20,7 @@
     },
     {
       "title": "Set the G-factor",
-      "text": "r(t) = (VV - g VH) / (VV + 2 g VH). The G-factor corrects the different sensitivity of the two detection channels; a wrong g tilts the whole curve, so take it from a reference measurement.",
+      "text": "r(t) = (VV - g VH) / (VV + 2 g VH). The G-factor corrects the different sensitivity of the two detection channels; a wrong g shifts the whole curve, and with it r∞, by a nearly constant amount (about 0.035 for 10 %), so take it from a reference measurement.",
       "target": {
         "attr": "g_factor"
       },

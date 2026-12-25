@@ -60,11 +60,11 @@ count distribution instead of its first two moments
 
 Two requirements pull $\Delta t$ in opposite directions:
 
-* **Coarse enough to see a level.** Two levels $I_1$ and $I_2$ separate when
-  their difference exceeds the shot noise, roughly
+* **Coarse enough to see a level.** Two levels $I_1$ and $I_2$ separate when their
+  difference exceeds the shot noise, roughly
   $|I_1 - I_2|\,\Delta t \gtrsim 2\sqrt{\bar I \Delta t}$, that is
-  $\Delta t \gtrsim 4\bar I/(I_1 - I_2)^2$. At 20 kHz against 10 kHz that is
-  about 1 ms; at 2 kHz against 1 kHz it is 10 ms.
+  $\Delta t \gtrsim 4\bar I/(I_1 - I_2)^2$. At 20 kHz against 10 kHz that is about 0.6
+  ms; at 2 kHz against 1 kHz it is 6 ms.
 * **Fine enough to see a dwell.** A visit shorter than one bin is averaged into
   its neighbours and disappears; a visit a few bins long is smeared at both
   ends. Nothing faster than $\Delta t$ can be resolved, and every transition is

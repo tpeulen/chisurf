@@ -55,7 +55,7 @@ tuple in the donor-only order `(dd, da, aa)` does not fail — it returns
 
 ### In the Accurate FRET tool
 
-**Spectroscopy ▸ FRET ▸ Accurate FRET** does the same from a burst table:
+**Accurate FRET**, a side tool of **Spectroscopy → Single-Molecule → Burst Analysis** (tick *Advanced*), does the same from a burst table:
 pick the burst table in its **Input** section (drop it on ChiSurf first), map its columns under *Channels* (**I_DD (donor)**,
 **I_DA (FRET)**, **I_AA (acceptor)**, optional **Donor lifetime**), optionally
 fill *Dyes (database)*, *Photophysics*, *Background*, *Optics prior (light path)*

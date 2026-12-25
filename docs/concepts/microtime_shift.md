@@ -9,16 +9,17 @@ anchor: concept-microtime-shift
 (concept-microtime-shift)=
 # Micro-time shift: putting detectors on one time axis
 
-A TCSPC card stamps every photon with a **micro time**: the number of the
-time bin, out of $N$, between the photon and the next excitation pulse (see
-{ref}`concept-tcspc-lifetime`). The bin is only meaningful relative to the
-laser: a detector behind a longer cable, a slower amplifier or a longer optical
-path delivers the same photon a few hundred picoseconds later, and the whole
-decay of that detector sits at a different place on the axis. Two detectors
-that look at the same sample therefore show the **same decay at different
-offsets**, and anything that treats the axis as common — a lifetime fit with
-one IRF, a PIE or time-gating window, a combined decay of two polarisation
-channels, a per-pixel phasor — is wrong by the offset.
+A TCSPC card stamps every photon with a **micro time**: the number of the time bin, out
+of $N$, of the photon's delay after the excitation pulse (cards in reversed start–stop
+mode measure the time to the *next* pulse; the reader turns the value round, so the axis
+runs forward either way) (see {ref}`concept-tcspc-lifetime`). The bin is only meaningful
+relative to the laser: a detector behind a longer cable, a slower amplifier or a longer
+optical path delivers the same photon a few hundred picoseconds later, and the whole
+decay of that detector sits at a different place on the axis. Two detectors that look at
+the same sample therefore show the **same decay at different offsets**, and anything
+that treats the axis as common — a lifetime fit with one IRF, a PIE or time-gating
+window, a combined decay of two polarisation channels, a per-pixel phasor — is wrong by
+the offset.
 
 ## The cyclic shift
 

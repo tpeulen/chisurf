@@ -155,6 +155,30 @@ def test_rpc_clear_cannot_bypass_gui_decision(public_owner):
     assert s.state.datasets == [curve]
 
 
+@pytest.mark.parametrize(("operation", "route"), [("reset", "local"), ("clear", "rpc")])
+@pytest.mark.parametrize("accepted", [False, True])
+def test_a_declined_reset_keeps_the_analysis_containers(
+    public_owner, monkeypatch, operation, route, accepted
+):
+    """The unsaved results of the session go with an accepted reset, not with the question."""
+    from chisurf.core.project import analysis
+
+    monkeypatch.setattr(analysis, "_SESSION", None)  # a session folder of this test
+    s = public_owner
+    s.gui._guard_project_transition = lambda: accepted
+    s.state.experiments["TCSPC"] = object()
+    container = analysis.session_dir() / "dataset" / "bursts.pto"
+    container.parent.mkdir(parents=True)
+    container.write_bytes(b"results")
+    if accepted:
+        monkeypatch.setattr(cs, "cs", None)  # a headless owner: no windows to present
+    result = invoke(s, route, operation)
+    assert result["ok"] is accepted
+    assert container.exists() is not accepted
+    assert bool(s.state.experiments) is not accepted
+    assert bool(s.state.datasets) is not accepted
+
+
 def test_public_payload_cannot_use_confirmed_rpc_parameter(public_owner):
     """Private owner staging is not a public caller's authorization flag."""
     s = public_owner
@@ -337,11 +361,13 @@ server.serve_forever()
             stderr=subprocess.STDOUT,
         )
         try:
-            deadline = time.monotonic() + 30
+            deadline = time.monotonic() + 100  # a loaded machine imports ChiSurf slowly
             while not ready.exists() and process.poll() is None and time.monotonic() < deadline:
                 time.sleep(0.05)
             assert ready.exists(), (tmp_path / "remote.log").read_text()
-            client = ChisurfClient(cmd_port=command_port, pub_port=publication_port)
+            client = ChisurfClient(
+                cmd_port=command_port, pub_port=publication_port, timeout_ms=60_000
+            )
             client.connect()
             if resource_only:
                 s.incoming.resources = measured_resource

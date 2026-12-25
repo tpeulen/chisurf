@@ -62,7 +62,7 @@ or a `.tif` / `.npy` mask image for tools that read nothing else. **Load
 regions** reads all of those back, plus a Cellpose `_seg.npy` segmentation, which
 arrives as one region per detected object.
 
-The tool is **Spectroscopy ▸ Imaging ▸ CLSM-Draw** (`chisurf/plugins/microscopy/clsm/`);
+The tool is **CLSM Draw** in **Spectroscopy → Imaging → Image Tools** (`chisurf/plugins/microscopy/clsm/`);
 **Load example** opens a small simulated scan. Its left
 window holds the controls: **Open TTTR / imaging**, **Build CLSM**,
 **Add representation**, **Compute decay**, the exports, the **Setup preset** (PTU,

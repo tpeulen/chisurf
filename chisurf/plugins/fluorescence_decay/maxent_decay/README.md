@@ -29,7 +29,7 @@ core `chisurf` models.
 
 1. In ChiSurf, load or create a TCSPC **fit** (lifetime or FRET model).
 2. Open the plugin via the menu:
-   - `Plugins → Fluorescence decay → MaxEnt lifetime MEM`.
+   - **Spectroscopy → Decay → MaxEnt MEM**.
 
 The plugin opens in its own window with a **control panel** on the left
 and four plots (decay, residuals, distribution, L‑curve) on the right.

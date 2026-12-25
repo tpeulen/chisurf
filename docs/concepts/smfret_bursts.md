@@ -159,13 +159,15 @@ species form a horizontal band near $S\approx0.5$ (spread along $E$ resolving
 conformational states); donor-only contamination sits at $S\to1$, acceptor-only
 at $S\to0$. Gating the FRET band removes the singly-labelled corners.
 
-On the *raw* plot the FRET species do **not** lie on a horizontal line —
-$S_\text{raw}$ drifts with $E_\text{raw}$ because the detection imbalance changes
-the photon budget as FRET moves photons from donor to acceptor. The population
-centres follow a straight line
+Before the $\gamma$ and $\beta$ corrections the FRET species do **not** lie on a
+horizontal line — $S$ drifts with $E$ because the detection imbalance changes the photon
+budget as FRET moves photons from donor to acceptor. With leakage and direct excitation
+subtracted, $F_A = F_{da} - \alpha F_{dd} - \delta F_{aa}$,
+$E_\text{PR} = F_A/(F_{dd}+F_A)$ and $S_\text{PR} = (F_{dd}+F_A)/(F_{dd}+F_A+F_{aa})$,
+the population centres follow a straight line
 
 $$
-\frac{1}{S_\text{raw}} = \Omega + \Sigma\,E_\text{raw},
+\frac{1}{S_\text{PR}} = \Omega + \Sigma\,E_\text{PR},
 $$
 
 and fitting it across several FRET standards recovers the factors from the data,
@@ -210,24 +212,24 @@ $$
 \frac{\mathrm{d}R}{R} = -\frac{1}{6}\,\frac{\mathrm{d}E}{E\,(1-E)} .
 $$
 
-Near $E = 0.5$ the prefactor is smallest, so precision in $R$ is best there: a
-$\pm0.07$ uncertainty in $E$ maps to about $\pm5\%$ in distance. Near the ends it
-degrades sharply — at $E = 0.95$ the same $\pm0.07$ in $E$ is roughly $\pm25\%$ in
-$R$. In practice smFRET reports distances reliably only over roughly
-$0.5\,R_0$ to $1.5\,R_0$; with a typical $R_0 \approx 50$ Å that is about
-25–75 Å. Outside that window the measurement says "much closer than $R_0$" or
-"much further", and no amount of averaging fixes it.
+Near $E = 0.5$ the prefactor is smallest, so precision in $R$ is best there: a $\pm0.07$
+uncertainty in $E$ maps to about $\pm5\%$ in distance. Near the ends it degrades sharply
+— at $E = 0.95$ the same $\pm0.07$ in $E$ is roughly $\pm25\%$ in $R$. In practice
+smFRET reports distances reliably only over roughly $0.6\,R_0$ to $1.6\,R_0$
+{cite}`hellenkamp2018`; with a typical $R_0 \approx 50$ Å that is about 30–80 Å. Outside
+that window the measurement says "much closer than $R_0$" or "much further", and no
+amount of averaging fixes it.
 
 ## Accuracy: what limits the absolute numbers
 
 Precision (above) and accuracy are different problems. The corrections make $E$
 comparable between instruments, but several systematic terms remain:
 
-- **$\gamma$ dominates the error budget.** It multiplies the donor channel
-  directly, so a 10 % error in $\gamma$ shifts $E$ by several hundredths — more
-  than the statistical error on a well-sampled population. It also depends on the
-  *acceptor* quantum yield, which can change with conformation, so a $\gamma$
-  determined on one state is not automatically right for another.
+- **$\gamma$ dominates the error budget.** It multiplies the donor channel directly, so
+  a 10 % error in $\gamma$ shifts $E$ by up to 0.025 (at $E = 0.5$) — more than the
+  statistical error on a well-sampled population. It also depends on the *acceptor*
+  quantum yield, which can change with conformation, so a $\gamma$ determined on one
+  state is not automatically right for another.
 - **$R_0$ carries its own uncertainty**, chiefly through the donor quantum yield,
   the spectral overlap integral, and the orientation factor $\kappa^2$.
   The usual $\kappa^2 = 2/3$ assumes both dyes rotate freely and isotropically on
@@ -249,11 +251,10 @@ comparable between instruments, but several systematic terms remain:
   distance" is the classic misinterpretation — this is why the static/dynamic
   tests matter before any structural interpretation.
 
-The multi-laboratory benchmark study {cite}`hellenkamp2018` puts numbers on
-this: with a carefully executed protocol, inter-laboratory agreement on
-$E$ is a few hundredths, corresponding to ~1 Å or better on well-behaved
-reference samples — but that is the *best* case, on standards chosen to avoid the
-dye artefacts above.
+The multi-laboratory benchmark study {cite}`hellenkamp2018` puts numbers on this: with a
+carefully executed protocol the laboratories agree on $E$ with a standard deviation of
+0.02–0.05, an uncertainty of the distance below 5 % (a few ångström) — but that is the
+*best* case, on standards chosen to avoid the dye artefacts above.
 
 ## References
 

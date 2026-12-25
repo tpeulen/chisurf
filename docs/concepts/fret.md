@@ -70,8 +70,7 @@ which sets the useful dynamic range of any dye pair.
 ```
 
 :::{note}
-FRET averages the transfer **rate**, not the distance. When the separation is a
-*distribution* $P(R)$ (flexible linkers, conformational heterogeneity), the
+FRET averages the transfer **efficiency**, not the distance. (Only motion faster than the donor lifetime averages the transfer rate instead.) When the separation is a *distribution* $P(R)$ (flexible linkers, conformational heterogeneity), the
 efficiency must be averaged first and inverted only afterward — see
 {ref}`concept-accessible-volume` for the three distinct "distances" that fall out
 of one distribution.
@@ -135,12 +134,13 @@ The three forms of $E$ map onto three experimental routes:
   detection/quantum-yield budget $\gamma$. In single-molecule burst experiments
   this correction algebra is central — see {ref}`concept-smfret-bursts` and
   {doc}`/guides/14_multiparameter_es`.
-- **Lifetime.** Use $E = 1 - \tau_{DA}/\tau_D$. This is **self-calibrating** — no
-  reference sample, no $\gamma$ — and time-resolved donor decays additionally
-  resolve a whole *distribution* of distances rather than a single mean.
-  ChiSurf's TCSPC FRET models and **FRET-lines** (which plot fluorescence-averaged
-  against species-averaged donor lifetime to diagnose dynamics and dye artefacts)
-  live in this route.
+- **Lifetime.** Use $E = 1 - \tau_{DA}/\tau_D$. This needs no $\gamma$ and no crosstalk
+  correction, only the donor lifetime $\tau_D$ without acceptor, from a donor-only
+  sample or from the donor-only population of the same measurement. Time-resolved donor
+  decays additionally resolve a whole *distribution* of distances rather than a single
+  mean. ChiSurf's TCSPC FRET models and **FRET-lines** (which plot fluorescence-averaged
+  against species-averaged donor lifetime to diagnose dynamics and dye artefacts) live
+  in this route.
 - **(Anti)correlation.** Donor–acceptor anti-correlation in FCS, or filtered-FCS,
   reports the microsecond-to-millisecond exchange between FRET states rather than
   a static distance.

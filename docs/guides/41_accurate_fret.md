@@ -99,10 +99,10 @@ Alternatively press **From ndX** (under *Data, session and catalogue actions*)
 to take the columns of an open ndX window, so the calibration runs on exactly the bursts currently
 selected there.
 
-Reached as the *Accurate FRET* step of the **Burst Analysis** workflow, the step
-arrives ready: it takes the first `.bur` the burst-selection step wrote *and* the
-detector setup that step selected, so neither has to be picked again. Anything
-you change afterwards stays — the workflow only re-applies a setup when the
+Opened as the *Accurate FRET* side tool of **Burst Analysis**, or as step 5 of the
+**ALEX Suite**, the tool arrives ready: it takes the bursts the burst-selection step
+found *and* the detector setup that step used, so neither has to be picked again.
+Anything you change afterwards stays — the workflow only re-applies a setup when the
 upstream one actually changes.
 
 ### 2. Check the channel mapping
@@ -358,11 +358,11 @@ is plain JSON, so it can be read, diffed and mailed without this program.
 Loading never changes anything silently: it shows which constants would change,
 and from what to what, before applying them.
 
-Step 4 is not redundant. ndX's own efficiency equation corrects donor
-leakage but has **no direct-excitation term**, so pushing constants alone cannot
-make its native `FRET efficiency` column accurate; the injected column is the
-fully corrected one. ndX's own columns and equations are left untouched, so
-nothing is corrected twice.
+Step 4 is not redundant. ndX's own `Fr` subtracts leakage (`alpha`) and, when the table
+has an acceptor-excitation signal, direct excitation (`beta`); without that signal it
+falls back to an equation **without the direct-excitation term**. The injected column
+carries the calibration it was made with, whichever equation ndX could evaluate. ndX's
+own columns and equations are left untouched, so nothing is corrected twice.
 
 A dialog reports what changed — every constant with its old and new value, the
 factors with their uncertainties, and the populations that were found.

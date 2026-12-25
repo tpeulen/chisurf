@@ -48,7 +48,7 @@ import math
 from datetime import date, datetime
 from pathlib import Path
 
-from emtk import im
+from emtk import im, style
 from emtk.app import ImApp
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
@@ -1790,9 +1790,7 @@ class CalibrationPanel(ImApp):
             im.WindowFlags.NO_DECORATION | im.WindowFlags.NO_MOVE | im.WindowFlags.NO_SAVED_SETTINGS
         )
         if im.begin(tr("Power calibration") + "##panel", None, flags):
-            im.text_colored(
-                (0.85, 0.85, 0.88, 1.0), tr("Power calibration — measured entries only")
-            )
+            im.text_colored(style.HEADING_4, tr("Power calibration — measured entries only"))
             im.text_disabled(
                 tr(
                     "The laser is driven from the Record tool; this panel "
@@ -1852,10 +1850,10 @@ class CalibrationPanel(ImApp):
             )
         )
         if model.error:
-            im.text_colored((0.90, 0.25, 0.20, 1.0), tr("⚠ {e}").format(e=model.error))
+            im.text_colored(style.TEXT_DANGER, tr("⚠ {e}").format(e=model.error))
         elif model.laser_nm is not None and draft.validate() == []:
             im.text_colored(
-                (0.30, 0.75, 0.30, 1.0),
+                style.TEXT_TIP,
                 tr("Complete: ready to adopt (expires {e}).").format(e=draft.expires_on()),
             )
         im.separator()
@@ -1863,11 +1861,11 @@ class CalibrationPanel(ImApp):
     def _draw_laser_status(self, section, model: CalibrationPanelModel, state, width) -> None:
         simulated = str(getattr(model.laser, "kind", "")) == "simulated"
         colour = (
-            (0.95, 0.70, 0.10, 1.0)
+            style.TEXT_WARNING
             if simulated
-            else (0.55, 0.55, 0.58, 1.0)
+            else style.TEXT_DISABLED
             if model.laser is None
-            else (0.30, 0.75, 0.30, 1.0)
+            else style.TEXT_TIP
         )
         im.text_colored(colour, model.laser_status_text())
 
@@ -1904,7 +1902,7 @@ class CalibrationPanel(ImApp):
             if model.laser_nm is not None
             else (False, "no laser selected")
         )
-        colour = (0.30, 0.75, 0.30, 1.0) if ok else (0.90, 0.55, 0.10, 1.0)
+        colour = style.TEXT_TIP if ok else style.TEXT_WARNING
         im.text_colored(
             colour,
             tr("Captured {at} ({route}): {states}").format(
@@ -1918,7 +1916,7 @@ class CalibrationPanel(ImApp):
         )
         if not ok:
             im.text_colored(
-                (0.90, 0.55, 0.10, 1.0),
+                style.TEXT_WARNING,
                 tr("Not usable for {head}: {why}").format(head=model.key_name, why=why),
             )
         if model.emission_evidence:
@@ -1931,13 +1929,13 @@ class CalibrationPanel(ImApp):
             return
         ok, why = dark.emission.all_off_confirmed()
         im.text_colored(
-            (0.30, 0.75, 0.30, 1.0) if ok else (0.90, 0.55, 0.10, 1.0),
+            style.TEXT_TIP if ok else style.TEXT_WARNING,
             tr("Dark raw {raw:g} (captured {when})").format(
                 raw=dark.raw, when=dark.measured or "?"
             ),
         )
         if not ok:
-            im.text_colored((0.90, 0.55, 0.10, 1.0), tr("Not a zero: {why}").format(why=why))
+            im.text_colored(style.TEXT_WARNING, tr("Not a zero: {why}").format(why=why))
 
     def _draw_curve(self, section, model: CalibrationPanelModel, state, width: float) -> None:
         from emtk import implot
@@ -1975,7 +1973,7 @@ class CalibrationPanel(ImApp):
         model.probe()
         text = model.probe_text()
         valid = model._probe is not None and model._probe.valid
-        im.text_colored((0.30, 0.75, 0.30, 1.0) if valid else (0.90, 0.60, 0.15, 1.0), text)
+        im.text_colored(style.TEXT_TIP if valid else style.TEXT_WARNING, text)
 
 
 def make_app(model: CalibrationPanelModel | None = None) -> CalibrationPanel:

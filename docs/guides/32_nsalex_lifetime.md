@@ -58,11 +58,11 @@ On `m000.spc` of the double-labelled DNA fixture this gives 203 bursts, 90 of
 them with ≥ 20 donor photons, and a median mean delay of 3.9 ns (measured from
 the start of the TAC, so it still contains the IRF position).
 
-The per-burst donor lifetime proper is fitted by maximum likelihood in
-**Burst MLE** ([tutorial 21](21_lifetime_from_bursts.md), step 6 of Burst
-Analysis); the E–τ plot with the static-FRET line is drawn by the **Accurate
-FRET** tool ([accurate FRET](41_accurate_fret.md)) and by ndX. PIE/ALEX streams
-are prepared by the **ALEX Creator** ([guide 100](100_alex_creator.md)) and the micro-time-gating tools.
+The per-burst donor lifetime proper is fitted by maximum likelihood in **Burst MLE**
+([tutorial 21](21_lifetime_from_bursts.md), step 3 of Burst Analysis); the E–τ plot with
+the static-FRET line is drawn by the **Accurate FRET** tool
+([accurate FRET](41_accurate_fret.md)) and by ndX. PIE/ALEX streams are prepared by the
+**ALEX Creator** ([guide 100](100_alex_creator.md)) and the micro-time-gating tools.
 
 **H2MM** adds the lifetime per *state* rather than per burst: its *Decays*
 tab (plot *Per-state decay*) histograms the micro times of the photons each state was assigned,

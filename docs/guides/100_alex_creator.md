@@ -102,15 +102,15 @@ written: every export folds the photons the same way and keeps routing
 channels, event types and header.
 
 ```python
+from chisurf.core.fluorescence.excitation.alex import auto_excitation_regions, measure_alex_period
 from chisurf.plugins.tttr.ptu_alex_creator import core
 
 tttr = core.load("measurement.ptu", "PTU")
 period, shift = 8000, 0  # the measured instrument setting, in macro-time ticks
-measured = core.measure_alex_period(tttr.macro_times, tttr.routing_channels)
+measured = measure_alex_period(tttr.macro_times, tttr.routing_channels)
 print(measured["period"], measured["confidence"])  # what Detect period sets
 phase = core.apply_alex(tttr, period, shift).micro_times
-result = core.auto_excitation_regions(phase, tttr.routing_channels,
-                                      alex_period=period)
+result = auto_excitation_regions(phase, tttr.routing_channels, alex_period=period)
 for region in result["regions"]:
     print(region["ranges"], region["ambiguous"])
 ```

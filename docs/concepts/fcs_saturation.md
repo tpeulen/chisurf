@@ -133,11 +133,12 @@ rate is ~3.7×10⁴ µs⁻¹ against a 250 µs⁻¹ decay rate, and the steady s
 S0 = 0.001    S1 = 0.167    T1 = 0.832
 ```
 
-— the molecule is almost never in the ground state because it is re-excited the
-moment it returns, and most of the population has piled into the dark state,
-which empties 500× more slowly than it fills. `S0` climbs back to 1 outside the
-beam, where there is no light. `S1` is clamped near `1/(1 + k_ISC/k_T)`, which is
-what makes the emission profile flat-topped, which is the saturation.
+— the molecule is almost never in the ground state because it is re-excited the moment
+it returns, and most of the population has piled into the dark state, which empties 5×
+more slowly than it is fed from S1 (and 500× more slowly than S1 itself decays). `S0`
+climbs back to 1 outside the beam, where there is no light. `S1` is clamped near
+`1/(1 + k_ISC/k_T)`, which is what makes the emission profile flat-topped, which is the
+saturation.
 
 Plot the emission on the same axis as the populations, not scaled to its own
 peak: with one bright state it *is* that state's curve, and rescaling it would

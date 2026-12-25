@@ -18,7 +18,7 @@ import threading
 import time
 import traceback
 
-from emtk import im
+from emtk import im, style
 
 try:
     from cmc_light import preview_edit, seqcore, steps_text
@@ -58,11 +58,6 @@ def text_field(label, value, hint=""):
     return changed, text, entered
 
 
-TEXT_COL = (225, 228, 235, 255)
-DIM_COL = (150, 155, 165, 255)
-
-
-DIM_TEXT = (128, 128, 128, 255)  # emtk's dark style TEXT_DISABLED
 WRAP_MIN_W = 240.0  # wrapped text needs at least this width, whatever width it fills now
 
 
@@ -95,7 +90,7 @@ class flex:
 def wrapped(text, colour=None):
     """Dim (or coloured) text broken to the window width, so long hints are never cut off."""
     avail = im.get_content_region_avail()[0]
-    im.push_style_color(im.Col.TEXT, colour if colour is not None else DIM_TEXT)
+    im.push_style_color(im.Col.TEXT, colour if colour is not None else style.TEXT_DISABLED)
     with flex(avail - WRAP_MIN_W):
         im.text_wrapped(text)
     im.pop_style_color()
@@ -112,7 +107,7 @@ def label(text, col=None, dim=False, colour=None, last=False):
     tw, th = im.calc_text_size(text)[:2]
     fh = im.get_frame_height()
     im.get_window_draw_list().add_text(
-        (x, y + max(0.0, (fh - th) / 2.0)), colour or (DIM_COL if dim else TEXT_COL), text
+        (x, y + max(0.0, (fh - th) / 2.0)), colour or (style.DIM if dim else style.TEXT), text
     )
     im.dummy(tw, fh)
     if last:
@@ -207,7 +202,7 @@ class NumField:
             bad = True
         if bad and text != fmt % value:
             im.same_line()
-            label("%s .. %s" % (fmt % lo, fmt % hi), colour=(255, 110, 110, 255), last=True)
+            label("%s .. %s" % (fmt % lo, fmt % hi), colour=style.TEXT_DANGER, last=True)
         if not ((changed and live) or entered):
             return False, value
         try:
@@ -1068,21 +1063,16 @@ class LaserGui:
     def draw_toolbar(self, w, h):
         self.sync_sequence()  # the table is kept on the MCU without anyone pressing upload
         if self.show_on_button():
-            im.push_style_color(im.Col.BUTTON, (30, 130, 50, 255))
-            im.push_style_color(im.Col.BUTTON_HOVERED, (50, 170, 70, 255))
-            if im.button("ON##power", (90, 24)):
+            if im.button("ON##power", (90, 24), role="success"):
                 self.turn_on()
         else:
-            im.push_style_color(im.Col.BUTTON, (180, 30, 30, 255))
-            im.push_style_color(im.Col.BUTTON_HOVERED, (220, 50, 50, 255))
-            if im.button("OFF##power", (90, 24)):
+            if im.button("OFF##power", (90, 24), role="danger"):
                 self.all_off()
-        im.pop_style_color(2)
         im.same_line()
         if self.src is not None:
-            label("connected (%s)" % self.src.link, colour=(120, 220, 120, 255))
+            label("connected (%s)" % self.src.link, colour=style.TEXT_TIP)
         else:
-            label("not connected", colour=(200, 160, 80, 255))
+            label("not connected", colour=style.TEXT_WARNING)
         im.same_line()
         self._mode_status()
         if self.worker.busy:
@@ -1092,7 +1082,7 @@ class LaserGui:
             )
         if self.worker.error:
             im.same_line()
-            label(self.worker.error[:160], colour=(255, 110, 110, 255), last=True)
+            label(self.worker.error[:160], colour=style.TEXT_DANGER, last=True)
         elif self.message:
             im.same_line()
             label(self.message[:160], dim=True, last=True)
@@ -1322,7 +1312,7 @@ class LaserGui:
             ):
                 self.set_power_mode(key)
         if self.pwm_warning:
-            wrapped(self.pwm_warning, (255, 150, 90, 255))
+            wrapped(self.pwm_warning, style.TEXT_WARNING)
         if self.power_mode == "cycles":
             wrapped(
                 "Sequences: a laser below 100 % lights its whole windows in that fraction "
@@ -1356,7 +1346,7 @@ class LaserGui:
             if total is not None
             else ("%.2f a.u. total" % lux if lux is not None else "no reading"),
             dim=lux is None,
-            colour=(150, 220, 150, 255) if total is not None else None,
+            colour=style.TEXT_TIP if total is not None else None,
         )
         im.same_line()
         im.begin_disabled(bool(self.worker.busy) or self.src is None)
@@ -1371,7 +1361,7 @@ class LaserGui:
             self.diode_cal_open()
         if self.monitor_busy:
             im.same_line()
-            label(self.monitor_busy, colour=(255, 190, 90, 255), last=True)
+            label(self.monitor_busy, colour=style.TEXT_WARNING, last=True)
         else:
             label("", last=True)
         if self.monitor_per_laser:
@@ -1620,7 +1610,7 @@ class LaserGui:
                 % (w["step"] + 1, len(w["levels"]), name, w["levels"][w["step"]])
             )
             if w["busy"] or w["au"] is None:
-                label("measuring the diode...", colour=(255, 190, 90, 255), last=True)
+                label("measuring the diode...", colour=style.TEXT_WARNING, last=True)
             else:
                 label("diode reads", col=80)
                 label("%.2f a.u. (dark %.2f)" % (w["au"], w["dark"]), last=True)
@@ -1647,7 +1637,7 @@ class LaserGui:
                 label("%8.2f a.u.  =  %s" % (au, fmt_power(watt)), dim=True, last=True)
         if w["status"]:
             im.separator()
-            wrapped(w["status"], (150, 220, 150, 255))
+            wrapped(w["status"], style.TEXT_TIP)
 
     def measure_per_laser(self):
         """Each laser's own power: the others must be dark while it is measured."""
@@ -1743,7 +1733,7 @@ class LaserGui:
         if self.stopped:
             text, colour = "stopped (press ON)", None
         elif running:
-            text, colour = "sequence on the MCU (running)", (120, 220, 120, 255)
+            text, colour = "sequence on the MCU (running)", style.TEXT_TIP
         elif self._sync_at is not None or self.worker.busy == "start":
             text, colour = "uploading the table...", None
         elif not any(self.enabled):
@@ -1774,7 +1764,7 @@ class LaserGui:
                 last=True,
             )
             if not running and not any(self.enabled):  # wrapped: it must not widen the window
-                wrapped("Nothing to play: tick a laser 'on' in Laser power.", (230, 190, 90, 255))
+                wrapped("Nothing to play: tick a laser 'on' in Laser power.", style.TEXT_WARNING)
         else:
             label("not connected", dim=True, last=True)
         _, run_ms = labelled_slider(
@@ -1877,7 +1867,7 @@ class LaserGui:
             self.custom_text = steps_text.format_steps(self.steps(), names)
             self.text_error = ""
         if self.text_error:
-            wrapped(self.text_error, (255, 110, 110, 255))
+            wrapped(self.text_error, style.TEXT_DANGER)
 
     def draw_table(self, w, h):
         """Sequence table window: toolbar; the spreadsheet itself is an overlay below it."""
@@ -1916,7 +1906,7 @@ class LaserGui:
         period = sum(int(d) for d, _ in self.custom)
         label("%d steps, %.3f ms" % (len(self.custom), period / 1000.0), dim=True, last=True)
         if sheet.message:
-            wrapped(sheet.message, (255, 190, 90, 255))
+            wrapped(sheet.message, style.TEXT_WARNING)
         _, cy = im.get_cursor_screen_pos()
         self.table_top = cy + 2.0
         from cmc_light.spreadsheet import HEAD_H, ROW_H
@@ -1954,12 +1944,12 @@ class LaserGui:
                 wins = preview_edit.laser_windows(steps, len(enabled))
                 intervals = [wins[k] if dith[k] else intervals[k][:] for k in range(len(enabled))]
         except Exception as e:
-            wrapped(str(e), (255, 110, 110, 255))
+            wrapped(str(e), style.TEXT_DANGER)
             self._pv = None
             return
         if not any(self.enabled):
             im.text_colored(
-                (230, 190, 90, 255), "no laser is switched 'on' - nothing will be emitted"
+                style.TEXT_WARNING, "no laser is switched 'on' - nothing will be emitted"
             )
         periods = 2
         lane_h, label_w = 22.0, 70.0
@@ -1982,19 +1972,19 @@ class LaserGui:
         durations = [d for d, _ in steps]
         if editable:
             y = y0
-            dl.add_text((x0, y + 3), (160, 165, 175, 255), "steps")
+            dl.add_text((x0, y + 3), style.DIM, "steps")
             t = 0
             for idx, (dur, mask) in enumerate(steps):
                 for p in range(periods):
                     a, b = xpos(p * period + t), xpos(p * period + t + dur)
-                    shade = (60, 64, 76, 255) if idx % 2 == 0 else (48, 52, 62, 255)
+                    shade = style.TABLE_HEADER_BG if idx % 2 == 0 else style.TABLE_ROW_BG_ALT
                     if mask == 0:
-                        shade = (30, 32, 38, 255)
+                        shade = style.PLOT_BG
                     active = (drag and drag[0] == "move" and drag[1] == idx) or (
                         hover == ("move", idx)
                     )
                     if active:
-                        shade = (70, 110, 170, 255)
+                        shade = style.TAB_SELECTED
                     dl.add_rect_filled((a + 1, y + 3), (max(a + 2, b - 1), y + lane_h - 3), shade)
                 t += dur
             for jdx, tb in preview_edit.boundaries(durations):
@@ -2004,7 +1994,7 @@ class LaserGui:
                         "edge",
                         jdx,
                     )
-                    col = (255, 210, 90, 255) if active else (150, 160, 180, 255)
+                    col = style.THUMB_HELD if active else style.SCROLL_THUMB_HOT
                     dl.add_rect_filled(
                         (x - 2, y + 2), (x + 2, y + y0 - y0 + lane_h * n_lanes - 2), col
                     ) if active else dl.add_rect_filled(
@@ -2012,8 +2002,10 @@ class LaserGui:
                     )
         for row, (k, ch) in enumerate(lanes):
             y = y0 + (row + step_lane) * lane_h
-            dl.add_text((x0, y + 3), (200, 200, 200, 255), ch["name"])
-            dl.add_line((xpos(0), y + lane_h - 4), (xpos(total), y + lane_h - 4), (80, 80, 80, 255))
+            dl.add_text((x0, y + 3), style.TEXT, ch["name"])
+            dl.add_line(
+                (xpos(0), y + lane_h - 4), (xpos(total), y + lane_h - 4), style.PLOT_AXIS_LINE
+            )
             col = hex_rgb(ch["color"])
             granted = preview_edit.laser_windows(steps, len(self.channels))[k] if editable else []
             for p in range(periods):
@@ -2023,9 +2015,7 @@ class LaserGui:
                     active = drag and drag[0].startswith("lwin") and drag[1] == k
                     dl.add_rect_filled((a, y + 3), (max(a + 1, b), y + lane_h - 3), light)
                     if active or (hover and hover[0].startswith("lwin") and hover[1] == k):
-                        dl.add_rect(
-                            (a, y + 3), (max(a + 1, b), y + lane_h - 3), (255, 210, 90, 255)
-                        )
+                        dl.add_rect((a, y + 3), (max(a + 1, b), y + lane_h - 3), style.THUMB_HELD)
                 lit_col = (
                     col
                     if factor == 1 or not dith[k]
@@ -2038,29 +2028,27 @@ class LaserGui:
                     dl.add_rect_filled((a, y + 5), (max(a + 1, b), y + lane_h - 5), lit_col)
         if sync_lane:
             y = y0 + (n_lanes - 1) * lane_h
-            dl.add_text((x0, y + 3), (200, 200, 200, 255), "sync")
-            dl.add_line((xpos(0), y + lane_h - 4), (xpos(total), y + lane_h - 4), (80, 80, 80, 255))
+            dl.add_text((x0, y + 3), style.TEXT, "sync")
+            dl.add_line(
+                (xpos(0), y + lane_h - 4), (xpos(total), y + lane_h - 4), style.PLOT_AXIS_LINE
+            )
             n = len(self.channels)
             step_sync = preview_edit.laser_windows(steps, n + 1)[n]
             lit = preview_edit.merge_windows(step_sync)
             for p in range(periods):
                 for a_us, b_us in lit:
                     a, b = xpos(p * period + a_us), xpos(p * period + b_us)
-                    dl.add_rect_filled(
-                        (a, y + 8), (max(a + 1, b), y + lane_h - 4), (230, 230, 230, 255)
-                    )
+                    dl.add_rect_filled((a, y + 8), (max(a + 1, b), y + lane_h - 4), style.TEXT)
                 for a_us, b_us in step_sync:  # sync steps can be dragged like laser bars
                     a, b = xpos(p * period + a_us), xpos(p * period + b_us)
                     active = (drag and drag[0].startswith("lwin") and drag[1] == n) or (
                         hover and hover[0].startswith("lwin") and hover[1] == n
                     )
                     if active:
-                        dl.add_rect(
-                            (a, y + 3), (max(a + 1, b), y + lane_h - 3), (255, 210, 90, 255)
-                        )
+                        dl.add_rect((a, y + 3), (max(a + 1, b), y + lane_h - 3), style.THUMB_HELD)
         for p in range(periods + 1):
             x = xpos(p * period)
-            dl.add_line((x, y0), (x, y0 + n_lanes * lane_h), (120, 120, 120, 255))
+            dl.add_line((x, y0), (x, y0 + n_lanes * lane_h), style.PLOT_AXIS_LINE)
         with flex(width - 160.0):  # the lanes stretch with the window
             im.dummy(label_w + width, n_lanes * lane_h + 4)
         hint = "; drag a bar to move a laser (or sync), its ends to change its length; bars may overlap"
@@ -2634,7 +2622,7 @@ class App:
             self._build_windows(w, h)
         self._sync_windows()
         self.menubar.set_viewport(x + w, y + h)
-        painter.fill_rect(x, y + MENU_H, w, TOOLBAR_H, (32, 34, 42, 255))
+        painter.fill_rect(x, y + MENU_H, w, TOOLBAR_H, style.MENU_BAR_BG)
         with emtk.frame(
             painter, (x, y + MENU_H, w, TOOLBAR_H), io=self.toolbar_io, storage=self.toolbar_storage
         ):

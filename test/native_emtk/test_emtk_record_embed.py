@@ -47,8 +47,9 @@ def test_a_recording_is_embedded_in_the_project_and_reopens(shell, tmp_path):  #
     model = RecordModel(output_dir=tmp_path / "unused", realtime=False)
     model.load_example()
     model.duration_s = 4.0
+    model.stop_after = True  # a run measures until Stop otherwise
     model.run_name = "first_run"
-    assert model.recording_store == "embed"  # a fresh recording is stored in the project
+    model.recording_store = "embed"  # instead of the .ptu beside the project, the default
     assert model.start()
     end = time.monotonic() + 120
     while model.running:

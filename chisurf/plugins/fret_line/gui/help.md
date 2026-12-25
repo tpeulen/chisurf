@@ -26,7 +26,9 @@ The Components, Sweep and FRET lines tabs are on the left, the live model editor
 
 With τ_D0 = 4 ns and R0 = 52 Å, the static line passes E = 0.559 at
 τ_F = 2.0 ns, where the diagonal gives 0.500. The 40 ↔ 70 Å dynamic line reaches
-τ_F = 2.96 ns at E = 0.493.
+τ_F = 2.96 ns at E = 0.493. The closed-form functions named below give 0.557 and
+0.481: they sample the Gaussian evenly in the distance, while FD (Gaussian) samples it
+on a logarithmic distance axis, which weights it by 1/R.
 
 ## Headless
 

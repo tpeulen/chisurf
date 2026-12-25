@@ -14,7 +14,7 @@ everything that measures a burst.
 | Field | Value |
 | --- | --- |
 | Plugin id | `burst_fusion` |
-| Menu path | `Spectroscopy:Single-Molecule:Burst Fusion` (`menu_hidden`; reached as step 3 of Burst Analysis) |
+| Menu path | `Spectroscopy:Single-Molecule:Burst Fusion` (`menu_hidden`; reached as step 2.1 of Burst Analysis) |
 | Category | Spectroscopy, Single-Molecule |
 | Maturity | `active` |
 | Architecture | `client-server` + `declarative-ui` (Qt-free core, RPC service, AutoForm view) |
@@ -34,7 +34,7 @@ everything that measures a burst.
    molecules crossed the focus and ~60 % of the crossings were cut up, runs the
    real burst search over it, and loads the result — so the tour can be walked,
    and the answer checked against a declared number.
-4. **Headless.** `csc fusion curve` reports; `csc fusion fuse` writes; both take
+4. **Headless.** `csc burst-fusion curve` reports; `csc burst-fusion fuse` writes; both take
    the same options. `burst_fusion.jobs.analyze` / `.fuse` do the same over RPC.
 
 ## Inputs And Outputs
@@ -81,8 +81,8 @@ A `ChisurfDockTool` hosting one AutoForm (`gui/fusion.view.json`):
 | Python API | `core.fusion.write_fused_analysis(analysis, …)` | Write the fused folder from an analysis. |
 | Python API | `core.fusion.fuse_folder(folder, settings, …)` | Both, in one call. |
 | Python API | `demo.create_demo()` | Generate (or reuse) the demo measurement + burst folder. |
-| CLI | `csc fusion curve FOLDER [--threshold …] [--json]` | Report what a threshold would do. |
-| CLI | `csc fusion fuse FOLDER [--output …] [--detectors/--setup …]` | Write the fused folder. |
+| CLI | `csc burst-fusion curve FOLDER [--threshold …] [--json]` | Report what a threshold would do. |
+| CLI | `csc burst-fusion fuse FOLDER [--output …] [--detectors/--setup …]` | Write the fused folder. |
 | RPC | `burst_fusion.jobs.analyze` | Curve + statistics for a folder. |
 | RPC | `burst_fusion.jobs.fuse` | Write the fused folder. |
 | RPC | `burst_fusion.workflow.prepare` | Resolve folder + detectors from a workflow context. |
@@ -98,7 +98,7 @@ A `ChisurfDockTool` hosting one AutoForm (`gui/fusion.view.json`):
   the table merge) and `…burst.recurrence.pair_statistics` (the estimator shared
   with RASP).
 - `backend/services.py` — RPC handlers; database-free, Qt-free.
-- `cli/main.py` — `csc fusion`.
+- `cli/main.py` — `csc burst-fusion`.
 - `gui/` — view model (Qt-free), the AutoForm view spec, one custom section (the
   action bar), the guided tour and the help page.
 - `demo.py` — the simulated measurement, generated through the real burst search.

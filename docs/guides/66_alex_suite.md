@@ -43,8 +43,8 @@ front of it, and like Burst Analysis it has a **Simple** and an **Advanced** mod
 | Burst search | CUSUM-SPRT, S/B 20, α = β = 0.05, ≥ 60 photons, dT_max 0.15 ms; background rate from the inter-photon tail (> 0.5 ms) |
 | Background | strict-selection rate of every gated stream, stored beside the run |
 | Accurate FRET | α, β, γ, δ from the donor-only, acceptor-only and FRET populations (20 bootstrap resamples), R0 52 Å unless typed |
-| SVA | windows of 2 alternation periods; the 99 % static region ([SVA](../concepts/sva.md)) |
-| Cleanup | 0.3 ≤ S ≤ 0.75 on the accurate S; Tukey fences on \|T_GX − T_RR\|, ALEX-2CDE, log photons, duration; SVA ([cleanup](../concepts/burst_cleanup.md)) |
+| Burst variance | BVA (slices of 5 photons) and SVA (1 ms windows of whole alternation periods), each burst against its own 95 % static bound ([burst variance](119_burst_variance.md)) |
+| Cleanup | 0.3 ≤ S ≤ 0.75 on the accurate S; Tukey fences on \|T_GX − T_RR\|, ALEX-2CDE, log photons, duration; bursts of SVA class 0 removed ([cleanup](../concepts/burst_cleanup.md)) |
 
 ```{figure} figures/66_alex_simple_results.png
 :name: fig-alex-suite-simple
@@ -54,6 +54,11 @@ Simple mode on the demo measurement, no input but the file: the list of automati
 (left) and the accurate E–S map with the bursts the cleanup kept in colour (right). PDA of
 that population: gate it in ndX and send it to the [PDA histograms](120_pda_histograms.md) tool.
 ```
+
+One default to check on your data: a burst needs at least two SVA windows to be tested, so with 1 ms
+windows only bursts longer than 2 ms are. On the example (bursts of about 1.2 ms) that is 17 of 491.
+For short bursts open *Advanced*, step 4.2, set **Window length** on the SVA tab to two alternation
+periods (0.2 ms at 100 µs), run it again, and then run the cleanup.
 
 The same run headless: `chisurf.plugins.burst.alex_suite.api.auto.run_auto(files)`.
 
@@ -84,8 +89,7 @@ fences ready to be set on the demo's bursts.
 ```
 
 The side tools below the line — burst properties, background and titration — read the same
-bursts and are not part of the Next walk. (BVA, a side tool before, is sub-step 4.2; the
-background, a numbered step before, is estimated by itself and kept as a side tool.)
+bursts and are not part of the Next walk.
 
 ## Where each window went
 
@@ -100,8 +104,8 @@ background, a numbered step before, is estimated by itself and kept as a side to
 | *E vs S Histogram* **and** *Dataset Viewer* | **6. E–S histogram** (ndX) |
 | *Burst Properties* | **Burst properties** |
 | *Titration* | **Titration** |
-| *BVA* | **4.2 Burst BVA** |
-| — (new) | **4.4 SVA**, **7. Burst cleanup** |
+| *BVA* | **4.2 Burst variance**, tab *FRET variance (BVA)* |
+| — (new) | the SVA and AVA tabs of 4.2, **4.3 2CDE**, **7. Burst cleanup** |
 
 *Export* (the five CSVs) is gone from the pipeline on purpose: the analysis
 lives in the `.pto` container, and the old files are the converter's job

@@ -109,10 +109,14 @@ by index.
 
 **Dwell times are truncated by the burst.** Any dwell longer than the remaining
 burst is cut short, biasing the distribution toward short times and the exit
-rates upward. The first and last dwell of every burst are censored by
-construction; exclude them (the per-dwell table carries an *Is Edge* flag) or
-account for the censoring before reading rate constants off dwell histograms
-rather than off the transition matrix.
+rates upward. The first and last dwell of every burst are censored: the burst
+ended them, not the state. Dropping them does not remove the bias. The dwells
+that remain are only those short enough to begin and end inside a burst: with a
+true dwell time of 1 ms, bursts of 1 ms leave a mean of 0.28 ms and bursts of 3 ms
+one of 0.61 ms. The *Dwell times* plot shows these complete dwells, so do not read
+rates off it. Take the rates from the transition matrix, or estimate them from the
+per-dwell table as (number of exits from the state) / (total time in the state,
+*Is Edge* dwells included).
 
 **`< x` in the Rates table is a transition the data do not show.** A rate below
 one event in the time spent inside the bursts (`x` = 1 / that time) cannot be

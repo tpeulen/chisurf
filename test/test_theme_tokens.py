@@ -93,8 +93,9 @@ _DRAW_CALLS = {
     "add_bezier_cubic",
 }
 #: Games draw boards in a palette of their own (a game is its own world, as a photo is);
-#: the splash is artwork drawn before any theme is applied.
-_EXEMPT = ("chisurf/plugins/misc/games/", "chisurf/emtk/splash.py")
+#: the splash is artwork drawn before any theme is applied, as is the window that shows the
+#: same artwork while ChiSurf is still loading (it runs without emtk).
+_EXEMPT = ("chisurf/plugins/misc/games/", "chisurf/emtk/splash.py", "chisurf/_fast_splash.py")
 #: A module constant named like one of these is a window surface or its text: it must come
 #: from the theme. Data colours (a series, a gate, a region, a graph edge) and accent rims
 #: are free to be constants.
@@ -287,9 +288,8 @@ def test_the_shell_settings_menu_switches_the_theme(settings_dir):
     app = EmtkShellApp({}, loader=lambda plugin_id: None)
     try:
         settings = next(items for title, items in app.session_menus() if "Settings" in title)
-        # The session menus are flat (d09a926fd): one checked entry per style,
-        # directly in Settings, not a "styles" submenu.
-        child_actions = {action.key: action for action in settings}
+        themes = next(action for action in settings if action.key == "styles")
+        child_actions = {action.key: action for action in themes.children}
         assert "style_light" in child_actions
         assert "style_dark" in child_actions
         assert "style_dark_blue" in child_actions

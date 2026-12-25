@@ -13,9 +13,12 @@ stack here, export it, and open the corrected stack where the analysis continues
 
 For a plain intensity image, drift is a cosmetic blur in the summed projection.
 For anything that correlates frames it is a **systematic error**, because a
-translation between two frames is indistinguishable from the decorrelation that
-diffusion produces. Leave it in and a diffusion fit over frame lags — STICS,
-TICS, iMSD — absorbs it by reporting a larger diffusion coefficient.
+translation lowers the overlap of two frames just as diffusion does. TICS, which
+looks at zero spatial lag only, reports a larger diffusion coefficient. STICS sees
+the correlation peak move and reports a flow that is not there. iMSD does the same
+when its fit lets the peak move, and gives a larger diffusion coefficient when the
+peak is kept at the origin (flow fixed at 0, the default of ChiSurf's image
+correlation model).
 
 The number to look at is the **maximum drift** in the status line:
 

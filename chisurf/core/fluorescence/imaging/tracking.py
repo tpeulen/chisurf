@@ -196,9 +196,10 @@ class Tracks:
     def filter_by_length(self, min_length: int) -> Tracks:
         """Return a copy keeping only tracks with at least *min_length* points.
 
-        Short tracks are not merely uninformative — they are **biased**. A
-        particle is more likely to be detected twice in a row if it happened to
-        stay put, so the shortest tracks over-represent the slowest motion.
+        Track length and mobility are correlated: a fast particle exceeds the
+        linking distance or leaves the focal plane sooner. Short tracks
+        over-represent fast motion, so a minimum length lowers the noise per
+        track but shifts the kept tracks towards slow motion.
 
         Parameters
         ----------

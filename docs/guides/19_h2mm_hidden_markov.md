@@ -61,30 +61,27 @@ uncertainties are supported.
 
 ### The H2MM tool
 
-Step *7. Burst segmentation (H2MM)* of **Spectroscopy ▸ Single-Molecule ▸ Burst
-Analysis** (no menu entry of its own; `python -m chisurf.emtk --plugin burst_h2mm`
-opens it alone). The left dock has two tabs.
-**H2MM settings** has the action buttons (**Browse folder**, **Run H2MM**,
-**Restart**, **Stop**, **Bootstrap**, **LL scan**, **Save plot**, **Dwells in
-ndX**, **Export dwells**, **Save settings** (a saved file comes back as a *setup* row of the workspace), **Guide**,
-**Help**) above the settings form: *Data* (the **Burst folder**, and which
-detector is the **Donor detector**, the **Acceptor detector** and the optional
-**Aex detector**),
-*Model selection* (**Min/Max states**, **Criterion** bic/icl, **Scan
-patience**), *Optimisation* (**Engine**, **Restarts**, **Seed**, **Max
-iterations**, **Min photons / burst**, **Macro-time scale**, **Nanotime
-divisors**) and *Output* (**Decoder** and **Decoder
-seed**, **Write state photons**, **State photons as PTU**, **State photons
-sidecar**). The settings file stores the analysis options, not the detector
-setup. **Detector setup** is the shared detector
-editor (reading routine, PIE windows, detectors with their routing channels and
-micro-time gates): the detectors defined there are what the three detector choices
-offer. On the right, *Rates and states* lists the fitted rates and
-the per-state E and occupancy, and the plots are tabs: **Dwell FRET**,
-**Selection** (BIC/ICL), **Decays**, **LL scan**, **TDP**, **Dwell times** and
-**State path** (the **Burst** field and **Dynamic bursts only** pick the burst).
-**Run** keeps a fit whose inputs and settings did not change; **Restart**
-refits it.
+Step *3.1 Burst segmentation (H2MM)* (tick *Advanced*) of **Spectroscopy ▸
+Single-Molecule ▸ Burst Analysis** (no menu entry of its own;
+`python -m chisurf.emtk --plugin burst_h2mm` opens it alone). The left dock has two
+tabs. **H2MM settings** has the action buttons (**Browse folder**, **Run H2MM**,
+**Restart**, **Stop**, **Bootstrap**, **LL scan**, **Save plot**, **Dwells in ndX**,
+**Export dwells**, **Save settings** (a saved file comes back as a *setup* row of the
+workspace), **Guide**, **Help**) above the settings form: *Data* (the **Burst folder**,
+and which detector is the **Donor detector**, the **Acceptor detector** and the optional
+**Aex detector**), *Model selection* (**Min/Max states**, **Criterion** bic/icl, **Scan
+patience**), *Optimisation* (**Engine**, **Restarts**, **Seed**, **Max iterations**,
+**Min photons / burst**, **Macro-time scale**, **Nanotime divisors**) and *Output*
+(**Decoder** and **Decoder seed**, **Write state photons**, **State photons as PTU**,
+**State photons sidecar**). The settings file stores the analysis options, not the
+detector setup. **Detector setup** is the shared detector editor (reading routine, PIE
+windows, detectors with their routing channels and micro-time gates): the detectors
+defined there are what the three detector choices offer. On the right, *Rates and
+states* lists the fitted rates and the per-state E and occupancy, and the plots are
+tabs: **Dwell FRET**, **Selection** (BIC/ICL), **Decays**, **LL scan**, **TDP**, **Dwell
+times** and **State path** (the **Burst** field and **Dynamic bursts only** pick the
+burst). **Run** keeps a fit whose inputs and settings did not change; **Restart** refits
+it.
 
 ```{figure} figures/19_h2mm_tool.png
 :name: fig-19-h2mm-tool
@@ -100,11 +97,9 @@ kinetic scheme as horizontal arrows above the histogram, line width scaled by
 the rate.
 ```
 
-In the burst workflow, **step 7 starts fitting as soon as you open it**. A state
-scan with restarts runs for minutes, so it runs off the GUI thread and **Stop**
-ends it — a stopped scan is discarded rather than reported as the
-answer, and coming back to the step does not restart it. Opening the step again
-does not refit either; see [53 — Reusing results](53_reusing_results.md).
+A state scan with restarts runs for minutes. The window stays usable meanwhile and
+**Stop** ends the scan; a stopped scan is discarded, not reported as the answer. Opening
+the step again does not refit; see [53 — Reusing results](53_reusing_results.md).
 
 ## Reproducing a scan
 

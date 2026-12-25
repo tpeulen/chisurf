@@ -4,8 +4,8 @@ This tool imports legacy burstwise analysis folders into the project, as measure
 conformant to the flrCIF dictionary. Drop the folder on the ChiSurf window: the drop hands it to this
 tool. After **Run**, each measurement's photon file is a photon stream of the Datasets workspace and
 its burst runs are children of it; the containers are kept in the project (`.cs.pto`), not written
-beside the legacy folder. The command line (`burstwise-import convert -o …`) still writes
-containers to a folder of your choice.
+beside the legacy folder. The command line writes the containers to a folder of your choice:
+`csc chisurf-formats burst-folders convert <folder> -o <output folder>`.
 
 ## Legacy folder structure
 The importer recognizes the multi-file legacy burst analysis format:

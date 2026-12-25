@@ -83,7 +83,7 @@
     },
     {
       "title": "Read the residuals, then move the range",
-      "text": "<b>Results</b> shows species fractions (they sum to 1 — not intensity fractions), lifetimes, χ² and the fit range, above the fit and its weighted residuals.<br/><br/>Structure in the residuals means the model is wrong in a way χ² hides. Then change <code>start_fraction</code> or <code>area</code> and fit again: on the example decay the short lifetime moves from 0.78 to 1.35 ns between two reasonable ranges. A lifetime that moves with the window is not determined by the data.",
+      "text": "<b>Results</b> shows species fractions (they sum to 1 — not intensity fractions), lifetimes, χ² and the fit range, above the fit and its weighted residuals.<br/><br/>Structure in the residuals means the model is wrong in a way χ² hides. Then change <code>start_fraction</code> or <code>area</code> and fit again: on the example decay the short lifetime moves from 0.78 to 1.27 ns between two reasonable ranges. A lifetime that moves with the window is not determined by the data.",
       "target": {
         "tab": "Results"
       }

@@ -121,8 +121,7 @@ as a window of its own.
 :width: 100%
 
 The **Burst Selection** tab after **Run** on copies of `m000.spc` and `m001.spc`:
-198 bursts (71 and 127), 45 868 of 353 909 photons selected, results in a
-`bi4_bur/` folder beside each file. Right: the count rate of the first 10 s of
+198 bursts (71 and 127), 45 868 of 353 909 photons selected. Right: the count rate of the first 10 s of
 `m000.spc` and the proximity-ratio histogram of its 71 bursts.
 ```
 
@@ -167,8 +166,11 @@ features, so there is no separate duration tab. A range set for another feature 
 data. The decay is binned as the setup reads the micro times (its micro-time binning); the
 histogram's **Bins** sit in the **Histogram** panel.
 
-The **Burst Selection** tab lists the inputs and says where results go. Burst runs are stored
-inside each measurement's `.pto`; the legacy `bi4_bur/` layout is an explicit export.
+The **Burst Selection** tab lists the inputs and says where results go. The window stores the
+burst runs in the project, beside the photons of each measurement; they are saved with it. From
+the command line, `csc burst-selection analyze *.spc` writes them into `m000.pto` beside
+`m000.spc`. The old `bi4_bur/` folder is written only when you ask for it
+([Exporting burst data](34_exporting_burst_data.md)).
 The ten files above gave 1130 bursts from 1 791 775 photons (264 806
 selected) in `sliding_window_All 0.1500#60/`; `m000.spc` alone gives 71 bursts
 (mean 4.28 ms, 211 photons). **Summary** shows the figures of the run; on the right, **Bursts** is the
@@ -321,11 +323,11 @@ is what fitting its proximity-ratio histogram needs
 ([FRET-histogram fitting](29_fret_histogram_fitting.md)). The diagnostic plots
 stay on the active file.
 
-The count-rate trace is a **count rate**, in Hz, not counts per bin — so changing the
-bin width sharpens or smooths the trace without moving it up and down, and a
-burst can be compared against the background rate (the **Background** step of
-Burst Analysis) directly. With 0.25 ms bins one photon is 4 kHz, which is why the
-background in {numref}`fig-burst-selection-mcs` sits in 4 kHz steps.
+The count-rate trace is a **count rate**, in kHz, not counts per bin — so changing the
+bin width sharpens or smooths the trace without moving it up and down, and a burst can
+be compared against the background rate (the **Background** step of Burst Analysis)
+directly. With 0.25 ms bins one photon is 4 kHz, which is why the background in
+{numref}`fig-burst-selection-mcs` sits in 4 kHz steps.
 
 The trace is drawn as stairs, one step per bin, and the bursts of the table are shaded
 behind it; "burst photons" are the photons of those bursts (gap fill and the photon
@@ -337,16 +339,3 @@ and one shaded span with a ragged top is one burst whose bins fluctuate.
 ## See also
 
 - `chisurf/plugins/burst/burst_selection/`; `chisurf/core/fluorescence/burst/`.
-
-## Known defects
-
-- **A fresh settings directory with a `detector_setups.json` stops the panel
-  from opening.** On construction the setup list migrates the JSON file into
-  MMFDB stamped with the active user, `user_default`
-  (`chisurf/plugins/core/formats/setup_store.py`, `resolve_active_user_id`), which a new
-  database does not contain; `save_setup` fails with *FOREIGN KEY constraint
-  failed* and the panel does not open
-  (`tttr_detector_setups.py`, `load_detector_setups`). Reproduced with an empty
-  `CHISURF_SETTINGS_DIR` plus one setup file.
-- **The search writes beside the input.** Running it on the bundled test files
-  creates `sliding_window_All …/` inside the source tree; copy test data first.

@@ -103,8 +103,9 @@ channel (and optional micro-time window).
   (dominant state, transition count, mean FRET, photons, `H2MM Fitted`);
 * `h2mm dwells` — one row per Viterbi dwell (state, photons, duration, E/S, `Is Edge`),
   `Burst` the row in the burst table;
-* `h2mm states` — the Viterbi `State` of every analysed photon, keyed by `Photon` (its position
-  in the measurement): what **Burst MLE split by state** (step 8) reads;
+* `h2mm states` — the Viterbi `State` of every analysed photon, keyed by `Photon` (its
+  position in the measurement): what **Split by H2MM state** in Burst MLE (step 3)
+  reads;
 * `h2mm state decays` — the per-state micro-time histograms per channel.
 
 **Export** (the H2MM tool's *Export H2MM tables*, or the CLI's `--output`) writes the same as
@@ -136,8 +137,8 @@ against simulated data with a known answer in
 
 ### GUI
 
-Open step 7 of **Burst Analysis** (**Spectroscopy → Single-Molecule → Burst
-Analysis → 7. Burst segmentation (H2MM)**). Under **H2MM settings**, pick the
+Open **Spectroscopy → Single-Molecule → Burst Analysis**, tick *Advanced* and choose step
+**3.1 Burst segmentation (H2MM)**. Under **H2MM settings**, pick the
 burst folder with **Browse folder** (or drop it on **Burst folder**), assign the
 **Donor detector**, **Acceptor detector** and optional **Aex detector**
 (acceptor excitation; the detectors themselves are defined under **Detector

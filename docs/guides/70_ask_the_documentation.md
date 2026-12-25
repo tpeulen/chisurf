@@ -14,8 +14,8 @@ together with the pages it was taken from — and one click from the answer to
 the page, so you can read the rest of it.
 
 **What you need:** a language-model provider configured in **AI Settings**
-(**File → Settings → AI Settings**, or **Provider settings…** in the Ask Docs
-pane; "Settings → AI" below). The same one the {ref}`assistant that operates ChiSurf <guide-ai-assistant>`
+(**File → Setup → Settings → AI Settings**, or **Provider settings…** in the Ask Docs
+pane). The same one the {ref}`assistant that operates ChiSurf <guide-ai-assistant>`
 uses; if you already set that up there is nothing more to do.
 
 ## When you need it
@@ -90,7 +90,7 @@ not as `$\Delta G = \ldots$`.
 
 ## Which model
 
-The assistant uses whatever is configured in **Settings → AI**; a fresh install
+The assistant uses whatever is configured in **AI Settings**; a fresh install
 is on **Mistral**, which processes in the EU, with `mistral-large-latest`.
 
 The model size shows on exactly one thing: whether it goes and *reads*. Asked
@@ -163,10 +163,10 @@ If you are writing documentation, the header is generated and checked — see
 
 | It says | What to do |
 | --- | --- |
-| *no AI provider is configured* | Set one in **Settings → AI**. A local provider (Ollama, LM Studio) needs no key. |
-| *no API key for …* | The provider needs one; paste it in **Settings → AI**, or export the usual environment variable (`MISTRAL_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`). |
+| *no AI provider is configured* | Set one in **AI Settings**. A local provider (Ollama, LM Studio) needs no key. |
+| *no API key for …* | The provider needs one; paste it in **AI Settings**, or export the usual environment variable (`MISTRAL_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`). |
 | *the API key … was rejected* | The key is wrong or expired. |
-| *lack of credit* | The account has run out, or `max_tokens` in **Settings → AI** reserves more than it can afford. |
+| *lack of credit* | The account has run out, or `max_tokens` in **AI Settings** reserves more than it can afford. |
 | *the documentation has nothing on …* | It is telling the truth. Try the words the pages use, or browse the tree. |
 | *No documentation page was opened* | It answered from itself. Ask again more specifically, or search the tree yourself — the answer is not grounded. |
 

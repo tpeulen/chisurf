@@ -101,9 +101,9 @@ accumulated from the scaling factors.
 Fitting maximizes $\mathcal{L}$ at fixed $K$ with the **Baum-Welch** algorithm
 (EM for HMMs):
 
-- **E-step.** From $\alpha$ and $\beta$, compute for every photon the posterior
-  state probability $\gamma_t(i)$ and for every gap the posterior transition
-  probability $\xi_t(i,j)$.
+- **E-step.** From $\alpha$ and $\beta$, compute for every photon the posterior state
+  probability $\gamma_t(i)$ and for every gap the expected number $\xi_t(i,j)$ of
+  $i \to j$ one-tick transitions among its $\Delta t_t$ hidden steps.
 - **M-step.** Re-estimate the parameters as posterior-weighted averages,
   $\pi_i = \gamma_1(i)$, $A_{ij} \propto \sum_t \xi_t(i,j)$,
   $B_{ic} \propto \sum_{t:\,c_t=c} \gamma_t(i)$.
@@ -123,13 +123,12 @@ $$
 \mathrm{BIC} = -2\ln\mathcal{L} + p\ln n,
 $$
 
-with $p$ free parameters and $n$ photons (**Bayesian Information Criterion**,
-applied to H2MM in {cite}`pirchi2016`), and the **Integrated Complete
-Likelihood** ($\mathrm{ICL}$), which adds a term for the entropy of the Viterbi
-state assignment — rewarding models whose states are *cleanly separable* and
-distrusting extra states that merely overlap. Plot both against $K$ and take the
-minimum; where they disagree, ICL's separability penalty ({cite}`harris2022`)
-is the safer default.
+with $p$ free parameters and $n$ photons (**Bayesian Information Criterion**;
+{cite}`lerner2018h2mm` introduced a modified form for H2MM), and the **Integrated
+Complete Likelihood** ($\mathrm{ICL}$), which adds a term for the entropy of the Viterbi
+state assignment — rewarding models whose states are *cleanly separable* and distrusting
+extra states that merely overlap. Plot both against $K$ and take the minimum; where they
+disagree, ICL's separability penalty ({cite}`harris2022`) is the safer default.
 
 ## Outputs — reading a fitted model
 
@@ -295,8 +294,7 @@ $\mathbf{A}$.
   {doc}`/guides/31_h2mm_simulation_validation`; binned-HMM alternative
   {doc}`/guides/20_ebfret_binned_hmm`.
 - Plugin: `chisurf/plugins/burst/burst_h2mm/`; engine `tttrlib.HMM`.
-- Key literature: {cite}`pirchi2016` is H2MM itself; {cite}`harris2022` is
-  burstH2MM, whose plots this plugin follows; {cite}`schrimpf2018` a comparable
-  framework with its own implementation; {cite}`gopich2009` the photon-by-photon
-  theory underneath all three.
+- Key literature: {cite}`pirchi2016` is H2MM itself; {cite}`harris2022` is burstH2MM,
+  whose plots this plugin follows; {cite}`schrimpf2018` (PAM) a comparable framework;
+  {cite}`gopich2009` the photon-by-photon theory underneath.
 

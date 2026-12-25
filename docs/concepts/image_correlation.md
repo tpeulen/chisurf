@@ -126,8 +126,12 @@ $$
 \mathrm{MSD}(\tau) = 4 D \tau^{\alpha}
 $$
 
-and $\delta x, \delta y$ the scan displacement in µm, reduced by any flow
-travelled during $\tau$.
+and $\delta x, \delta y$ the scan displacement in µm, reduced by any flow travelled
+during $\tau$: $\delta x = a\,\xi - v_x\tau$ with pixel size $a$. The carpet correlates
+frame $i$ with frame $i+\Delta$ in the order that moves its peak *against* the flow
+({ref}`concept-pair-correlation`), so on a carpet with **Max frame lag Δ** > 0 the
+fitted `v_x`, `v_y` have the opposite sign to the velocity of the sample and to **Flow
+Maps**.
 
 **The width term is not an iMSD.** The spatial Gaussian has width
 $w_r^2 + \mathrm{MSD}(\tau)$, the quantity an iMSD analysis measures slice by

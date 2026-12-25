@@ -146,8 +146,10 @@ def build_report(
         dye.pop("_for", None)
         db = get_dye(dye.get("dye", "")) if dye.get("dye") else None
         volume = dict(entry.get("volume") or {})
-        fit = {k: volume[k] for k in _FIT_KEYS if k in volume}
-        fit.update({f"{k}_err": volume[f"{k}_err"] for k in _FIT_KEYS if f"{k}_err" in volume})
+        volume_fit = {k: volume[k] for k in _FIT_KEYS if k in volume}
+        volume_fit.update(
+            {f"{k}_err": volume[f"{k}_err"] for k in _FIT_KEYS if f"{k}_err" in volume}
+        )
         g = {
             det: {
                 k: v
@@ -166,7 +168,7 @@ def build_report(
             "D25_um2_s": (db or {}).get("d25_um2_s"),
             "g_factor": g,
             "g_applied": {d: (applied_g or {}).get(d) for d in g},
-            "volume_fit": fit,
+            "volume_fit": volume_fit,
         }
     keep = (
         "shift_vv",

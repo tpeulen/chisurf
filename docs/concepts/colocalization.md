@@ -48,9 +48,11 @@ is exactly why it is the default.
 
 Two properties matter in practice:
 
-- It is *not* invariant to an **offset**. A background pedestal compresses the
-  dynamic range of both channels and drags $\rho$ toward the value of whatever
-  correlation the background itself has.
+- A uniform **offset** cancels too, because the mean is subtracted. The **choice of
+  pixels** does matter: empty background pixels are dark in both channels, count as
+  correlated and inflate $\rho$ {cite}`dunn2011`, and clipping at zero after a
+  background subtraction changes it. Restrict the coefficient to the structure of
+  interest.
 - A single number cannot express asymmetry. If protein A is entirely inside
   compartment B, but B extends far beyond A, $\rho$ reports one intermediate
   value and hides the asymmetry completely.
@@ -278,7 +280,7 @@ A defensible colocalization result is not one number but a small set:
 
 ## See also
 
-- Tools in ChiSurf: **Colocalization** (**Spectroscopy → Imaging → Colocalization**, `chisurf/plugins/microscopy/img_coloc/`) computes the coefficients above, the cross-correlation profiles, intensity-resolved PCC and object-based statistics on a TIFF stack or a photon-stream image, with the Costes randomisation test. Workflow: {doc}`/guides/38_colocalization`.
+- Tools in ChiSurf: **Colocalization** (**Spectroscopy → Imaging → Image Tools → Colocalization**, `chisurf/plugins/microscopy/img_coloc/`) computes the coefficients above, the cross-correlation profiles, intensity-resolved PCC and object-based statistics on a TIFF stack or a photon-stream image, with the Costes randomisation test. Workflow: {doc}`/guides/38_colocalization`.
 
 ## References
 

@@ -39,12 +39,12 @@ no photon-level access needed.
 
 ### In the GUI: the same-molecule probability
 
-The $P_\text{same}(\tau)$ curve is drawn by **Burst Fusion** — step
-**3. Burst Fusion (optional)** of **Spectroscopy → Single-Molecule → Burst Analysis** (it has no
-menu entry of its own; `python -m chisurf.emtk --plugin burst_fusion` opens it alone). **Open burst folder**
-takes a burst-analysis folder (the one Burst Selection wrote). **Estimate**
-computes $P_\text{same}$ over all bursts of the folder, writes nothing, and reads
-off the longest lag at which it still meets **P(same) ≥**.
+The $P_\text{same}(\tau)$ curve is drawn by **Burst Fusion** — step **2.1 Burst Fusion
+(optional)** of **Spectroscopy → Single-Molecule → Burst Analysis** (tick *Advanced*; it
+has no menu entry of its own; `python -m chisurf.emtk --plugin burst_fusion` opens it
+alone). **Open burst folder** takes a burst-analysis folder (the one Burst Selection
+wrote). **Estimate** computes $P_\text{same}$ over all bursts of the folder, writes
+nothing, and reads off the longest lag at which it still meets **P(same) ≥**.
 
 ```{figure} figures/02_rasp_p_same.png
 :name: fig-rasp-p-same

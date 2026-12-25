@@ -16,16 +16,17 @@ with the same settings only writes the bursts it found.
 ## How a burst is found
 
 A measurement is a long timestamp stream that is mostly background. The
-**sliding-window** search runs a window of *m* consecutive photons along it and
-computes the instantaneous count rate — *m* divided by the time those photons
-span. A burst opens where that rate rises above a threshold set **relative to
-the local background**, typically a factor *F* ≈ 6 with *m* ≈ 10, and closes when
-it falls back.
+**sliding-window** search runs a window of *m* consecutive photons along it. A
+burst opens where these *m* photons fall inside a time *T*, that is where the
+local count rate exceeds *m*/*T* (default 10 photons in 0.5 ms = 20 kHz), and
+closes when the rate falls back.
 
-Tying the threshold to the *local* background is the part that matters. Laser
-power and buffer conditions drift over a long acquisition; a fixed rate threshold
-silently changes what it selects as they do, and a background-relative one does
-not.
+*m*/*T* is **one fixed threshold for the whole measurement**. Set *T* so that
+*m*/*T* is several times the background rate (about six times is common), and
+check it again when the background or the laser power drifts over a long
+acquisition. **Max-tree**, **Kalman**, **Bayesian changepoint (BOCPD)** and
+**Bayesian Blocks** in the same list have no global rate threshold; they
+follow the local rate.
 
 **Search detectors** selects the photons that drive burst detection. Check one
 or several detectors; each uses its routing channels and its own PIE gate.

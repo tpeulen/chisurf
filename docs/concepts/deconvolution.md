@@ -111,10 +111,11 @@ Three routes, in decreasing order of trust:
    \sigma_{z} \approx \frac{0.66\,\lambda\,n}{\mathrm{NA}^{2}}
    $$
 
-   Good to a few percent up to about NA 1.0 and progressively optimistic above
-   it; at NA 1.4 the true PSF has structure a Gaussian cannot represent. Note
-   the asymmetry — axial resolution is two to three times worse than lateral,
-   which is why a deconvolved stack gains most in $z$.
+   Good to a few percent up to about NA 1.0 and progressively optimistic above it; at NA
+   1.4 the true PSF has structure a Gaussian cannot represent. Note the asymmetry: these
+   formulas make the axial width about $3\,n/\mathrm{NA}$ times the lateral one (3.4 at
+   NA 1.4 in oil; the exact focus there has a ratio of about 2.4), which is why a
+   deconvolved stack gains most in $z$.
 3. **Guessed.** Only for a first look.
 
 ## Single photons: the pixel is a sweep, not a sample
@@ -124,20 +125,19 @@ instrument it is not. The measurement is a list of detections, and the pixel gri
 is something the reader imposes afterwards — a photon's position along the fast
 axis comes from its macro time within the line, and is known continuously.
 
-Binning throws that away, and it does something worse than lose precision: it
-**bakes in a blur that is not in the optics**. During a pixel's dwell the beam
-sweeps a whole pixel width, so a binned pixel is a line integral along the scan,
-not a point sample. The measured intensity is therefore convolved with a
-rectangle one pixel wide — standard deviation $1/\sqrt{12} = 0.289$ px — on top
-of the PSF. Deconvolving with the optical PSF alone under-corrects by exactly
-that amount, and at Nyquist sampling it is comparable to the PSF itself:
+Binning throws that away, and it does something worse than lose precision: it **bakes in
+a blur that is not in the optics**. During a pixel's dwell the beam sweeps a whole pixel
+width, so a binned pixel is a line integral along the scan, not a point sample. The
+measured intensity is therefore convolved with a rectangle one pixel wide — standard
+deviation $1/\sqrt{12} = 0.289$ px — on top of the PSF. Deconvolving with the optical
+PSF alone under-corrects by exactly that amount:
 
 $$
 \sigma_\text{eff} = \sqrt{\sigma^2 + \tfrac{1}{12}}
 $$
 
-on the fast axis only. For $\sigma = 1.3$ px that is 1.332 — a 2.5% widening;
-for $\sigma = 0.9$ px it is 0.945, a 5% one.
+on the fast axis only. For $\sigma = 1.3$ px that is 1.332 — a 2.5% widening; for
+$\sigma = 0.9$ px, about the value at Nyquist sampling, it is 0.945, a 5% one.
 
 Two other terms map time onto position through the scan speed, and both are
 normally negligible — which is worth knowing before spending effort on them:

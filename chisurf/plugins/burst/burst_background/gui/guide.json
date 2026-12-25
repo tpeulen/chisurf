@@ -14,8 +14,8 @@
       }
     },
     {
-      "title": "Estimated from the measurement, not from a blank",
-      "text": "Pick, in the Input section, the photon streams of the Datasets workspace you ran the burst search on.<br/><br/>A buffer-only acquisition measures the background of <i>that</i> acquisition — not the sample in the beam, not the laser power after it drifted for two hours, and not the dim out-of-focus molecules that genuinely contribute. Estimating from the measurement itself tracks all of it and costs no extra beam time.",
+      "title": "Estimated from the measurement itself",
+      "text": "Pick, in the Input section, the photon streams of the Datasets workspace you ran the burst search on.<br/><br/>The estimate follows drifts of the laser power and includes the dim out-of-focus molecules that also lie under the bursts. A <b>buffer</b> measurement gives the background without any molecules; Burst Analysis uses it when step 1 has one. Compare the two when you have both.",
       "target": {
         "name": "workspace_input_rows"
       }
@@ -39,7 +39,7 @@
     },
     {
       "title": "Two checks before you use these numbers",
-      "text": "1. <b>Do the rates look like a detector?</b> A few hundred Hz to a few kHz is dark counts. Tens of kHz is scattered or ambient light — worth fixing at the microscope rather than subtracting.<br/>2. <b>Do repeats agree?</b> Files from one session should give consistent rates. A rate that drifts across a session is real information about the sample or the laser, and averaging it away hides that.<br/><br/>The <b>?</b> button has the long version and the references.",
+      "text": "1. <b>Are the rates plausible?</b> A few hundred Hz to a few kHz per detector is typical; the detector's dark counts are the smaller part of it. Tens of kHz is scattered or ambient light — worth fixing at the microscope rather than subtracting.<br/>2. <b>Do repeats agree?</b> Files from one session should give consistent rates. A rate that drifts across a session is real information about the sample or the laser, and averaging it away hides that.<br/><br/>The <b>?</b> button has the long version and the references.",
       "target": {
         "key": "bg_rate_plot"
       }

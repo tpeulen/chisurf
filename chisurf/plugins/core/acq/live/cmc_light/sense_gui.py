@@ -19,7 +19,7 @@ import threading
 import time
 from collections import deque
 
-from emtk import im
+from emtk import im, style
 
 try:
     from cmc_light.sense import CHANNELS, RANGE_STATES, SenseError, Sensor, find_sensors
@@ -34,9 +34,6 @@ CH_COLOURS = {
     "B": (90, 140, 255, 255),
     "S": (230, 230, 230, 255),
 }
-DIM = (128, 128, 128, 255)
-WARN = (255, 190, 90, 255)
-BAD = (255, 110, 110, 255)
 
 
 def fmt_power(w):
@@ -892,9 +889,9 @@ class SensorPanel:
         if worker.busy:
             label("(%s...)" % worker.busy, dim=True, last=True)
         if worker.error:
-            wrapped(worker.error, BAD)
+            wrapped(worker.error, style.TEXT_DANGER)
         if self.message:
-            wrapped(self.message, DIM)
+            wrapped(self.message, style.TEXT_DISABLED)
         im.separator()
 
         # range
@@ -962,9 +959,9 @@ class SensorPanel:
             label("no reading yet", dim=True, last=True)
             return
         state_col = (
-            WARN
+            style.TEXT_WARNING
             if r.range_state in (2, 3)
-            else (DIM if r.range_state == 1 else (120, 220, 120, 255))
+            else (style.TEXT_DISABLED if r.range_state == 1 else style.TEXT_TIP)
         )
         label(
             "exposure %d lines  gain %d (x%.2f)  %.1f fps" % (r.exposure, r.gain, r.gain_x, r.fps)
@@ -972,7 +969,7 @@ class SensorPanel:
         label(RANGE_STATES.get(r.range_state, "?"), colour=state_col, last=not r.saturated)
         if r.saturated:
             im.same_line()
-            label("%d saturated px" % r.saturated, colour=BAD, last=True)
+            label("%d saturated px" % r.saturated, colour=style.TEXT_DANGER, last=True)
         # readout table
         from cmc_light.sense_cal import d4sigma_um
 
@@ -1035,7 +1032,7 @@ class SensorPanel:
             "them afterwards. 1: pixel response (exposure sweep, continuous light). 2: gain factors. "
             "3: absolute: switch on only that laser, measure its power at the sensor position with a "
             "power meter, type it in, press set.",
-            DIM,
+            style.TEXT_DISABLED,
         )
         im.separator()
         label("background", col=90)
@@ -1091,7 +1088,10 @@ class SensorPanel:
         )
         label(status, dim=True, last=True)
         if self.cal_report:
-            wrapped(self.cal_report, WARN if "failed" in self.cal_report else DIM)
+            wrapped(
+                self.cal_report,
+                style.TEXT_WARNING if "failed" in self.cal_report else style.TEXT_DISABLED,
+            )
         for line in list(self.cal_log)[-2:]:
             label(line, dim=True, last=True)
 
@@ -1111,7 +1111,7 @@ class SensorPanel:
             "Each colour channel of the camera sees a mixture of the lasers. The crosstalk "
             "matrix holds each laser's share of R, G, B (its column sums to 1); the corrected "
             "signals below solve the mixture for the lasers.",
-            DIM,
+            style.TEXT_DISABLED,
         )
         im.separator()
 
@@ -1185,7 +1185,7 @@ class SensorPanel:
         im.end_disabled()
         if self.profiling:
             im.same_line()
-            label("measuring %s..." % self.profiling, colour=WARN, last=True)
+            label("measuring %s..." % self.profiling, colour=style.TEXT_WARNING, last=True)
 
         # crosstalk-corrected signals, per laser
         im.separator()
@@ -1205,7 +1205,10 @@ class SensorPanel:
             a = cal.absolute.get(name)
             label(fmt_power(value * a["w_per_unit"]) if a else "-", last=True)
         if self.cal_report:
-            wrapped(self.cal_report, WARN if "failed" in self.cal_report else DIM)
+            wrapped(
+                self.cal_report,
+                style.TEXT_WARNING if "failed" in self.cal_report else style.TEXT_DISABLED,
+            )
 
     MAX_HISTORY_POINTS = 200  # drawn points per channel: enough for a 500 px wide plot
 
@@ -1264,7 +1267,7 @@ class SensorPanel:
                 self.worker.history_s = span  # keep only what is shown
         if self.profiling:
             im.same_line()
-            label("profiling %s..." % self.profiling, colour=WARN, last=True)
+            label("profiling %s..." % self.profiling, colour=style.TEXT_WARNING, last=True)
         if r is None:
             label("no reading yet", dim=True, last=True)
             return
@@ -1295,7 +1298,7 @@ class SensorPanel:
         proj_w, proj_h = map_w * side, map_h * side
         x0, y0 = im.get_cursor_screen_pos()
         sc = map_w / float(r.width)
-        frame_col, grid_col, bg_col = (90, 94, 110, 255), (40, 42, 52, 255), (18, 19, 23, 255)
+        frame_col, grid_col, bg_col = style.PLOT_AXIS_LINE, style.PLOT_GRID, style.PLOT_BG
 
         # --- the map: sensor frame, grid every 40 px, contour ellipses ---
         dl.add_rect_filled((x0, y0), (x0 + map_w, y0 + map_h), bg_col)
@@ -1322,7 +1325,7 @@ class SensorPanel:
                 )
             dl.add_line((cx - 6, cy), (cx + 6, cy), col)
             dl.add_line((cx, cy - 6), (cx, cy + 6), col)
-        dl.add_text((x0 + 4, y0 + 2), DIM, "%dx%d px" % (r.width, r.height))
+        dl.add_text((x0 + 4, y0 + 2), style.TEXT_DISABLED, "%dx%d px" % (r.width, r.height))
 
         # --- x projection below the map, y projection beside it (same pixel axes) ---
         bx, by = x0, y0 + map_h + 4
@@ -1348,8 +1351,8 @@ class SensorPanel:
                     for i, v in enumerate(py)
                 ]
                 dl.add_polyline(pts, col, 0, 1.5)
-        dl.add_text((bx + 4, by + 2), DIM, "x")
-        dl.add_text((rx + 4, ry + 2), DIM, "y")
+        dl.add_text((bx + 4, by + 2), style.TEXT_DISABLED, "x")
+        dl.add_text((rx + 4, ry + 2), style.TEXT_DISABLED, "y")
         # the corner: centre and width of every series
         tx, ty = rx, by
         for j, (name, reading, ch, col) in enumerate(series[: max(0, int((proj_h - 4) // 14))]):
@@ -1395,7 +1398,7 @@ class SensorPanel:
                 for d in range(lo_d, hi_d + 1):
                     yy = hy + hh - 4 - (d - lo_d) / float(hi_d - lo_d) * (hh - 8)
                     dl.add_line((hx, yy), (hx + hw, yy), grid_col)
-                    dl.add_text((hx + 3, yy - 13), DIM, "1e%d" % d)
+                    dl.add_text((hx + 3, yy - 13), style.TEXT_DISABLED, "1e%d" % d)
                 for c in CHANNELS:
                     if not self.show[c]:
                         continue
@@ -1414,7 +1417,7 @@ class SensorPanel:
                         dl.add_polyline(pts, CH_COLOURS[c], 0, 1.5)
                 dl.add_text(
                     (hx + hw - 210, hy + 2),
-                    DIM,
+                    style.TEXT_DISABLED,
                     "signal, log scale, last %s"
                     % ("%.0f s" % span if span < 60 else "%g min" % (span / 60)),
                 )
@@ -1445,6 +1448,6 @@ class SensorPanel:
                         text,
                         colour=hex_rgb(self.laser.channels[k]["color"])
                         if i == 0
-                        else (BAD if (i == 4 and pr.saturated) else None),
+                        else (style.TEXT_DANGER if (i == 4 and pr.saturated) else None),
                         last=i == len(vals) - 1,
                     )

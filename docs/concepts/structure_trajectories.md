@@ -185,14 +185,13 @@ dipole-centre distance of 27.1 ± 5.7 Å and:
 | static, $\langle E\rangle$ | 0.967 | 0.840 |
 | dynamic, $\langle k\rangle$ | 0.994 | 0.993 |
 
-The distances alone move $E$ by 0.03 between regimes. The per-frame
-orientations move the static value by 0.15, because a quarter of the frames
-have $\kappa^2 < 0.1$ and those frames barely transfer at all. (Backbone bond
-vectors are not dye dipoles. The table illustrates the size of the effect,
-not a prediction for a labelled T4 lysozyme.) MD–FRET studies that follow
-$\kappa^2(t)$ explicitly reach the same conclusion. Replacing $\kappa^2(t)$
-with 2/3 is only safe when orientational relaxation is fast, and $\kappa^2$
-and $R$ can be correlated {cite}`hoefling2011,schroder2005`.
+The distances alone move $E$ by 0.03 between regimes. The per-frame orientations move
+the static value by 0.13, because a quarter of the frames have $\kappa^2 < 0.1$ and
+those frames barely transfer at all. (Backbone bond vectors are not dye dipoles. The
+table illustrates the size of the effect, not a prediction for a labelled T4 lysozyme.)
+MD–FRET studies that follow $\kappa^2(t)$ explicitly reach the same conclusion.
+Replacing $\kappa^2(t)$ with 2/3 is only safe when orientational relaxation is fast, and
+$\kappa^2$ and $R$ can be correlated {cite}`hoefling2011,schroder2005`.
 
 **Dyes on a structure without dyes.** Most trajectories contain the protein
 only. The dye position is then modelled per frame by an accessible volume, and

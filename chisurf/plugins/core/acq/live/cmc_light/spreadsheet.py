@@ -13,19 +13,13 @@ table as tab-separated text, Ctrl+V pastes rows (from Excel or a CSV).
 
 from __future__ import annotations
 
+from emtk import style
+
 ROW_H = 22.0
 HEAD_H = 24.0
 NUM_W, DUR_W, LASER_W, START_W = 36.0, 110.0, 56.0, 86.0
 MAX_DURATION = 60_000_000
 
-BG = (30, 32, 38, 255)
-ROW_ALT = (36, 38, 46, 255)
-HEAD_BG = (52, 58, 74, 255)
-GRID = (70, 74, 88, 255)
-TEXT = (230, 232, 238, 255)
-DIM = (150, 155, 165, 255)
-SEL = (66, 150, 250, 255)
-EDIT_BG = (20, 22, 28, 255)
 
 # Qt key codes as delivered by the host (emtk.keys uses the same numbers)
 K_LEFT, K_UP, K_RIGHT, K_DOWN = 0x01000012, 0x01000013, 0x01000014, 0x01000015
@@ -101,13 +95,13 @@ class StepSheet:
         rows = self.rows_get()
         cols = self.columns()
         n = self.n_lasers()
-        p.fill_rect(x, y, w, h, BG)
+        p.fill_rect(x, y, w, h, style.HOST_BG)
         p.push_clip(x, y, w, h)
         try:
             cx = x
-            p.fill_rect(x, y, w, HEAD_H, HEAD_BG)
+            p.fill_rect(x, y, w, HEAD_H, style.TABLE_HEADER_BG)
             for name, cw in cols:
-                p.text(cx + 4, y, cw - 8, HEAD_H, ALIGN_CENTER, name, TEXT, True)
+                p.text(cx + 4, y, cw - 8, HEAD_H, ALIGN_CENTER, name, style.TEXT, True)
                 cx += cw
             self.top = max(0, min(self.top, max(0, len(rows) + 1 - self.visible_rows())))
             starts, t = [], 0
@@ -120,22 +114,32 @@ class StepSheet:
                     break
                 if r == len(rows):
                     if len(rows) < self.max_rows:
-                        p.text(x + 8, ry, w, ROW_H, ALIGN_LEFT | ALIGN_VCENTER, "+ new row", DIM)
+                        p.text(
+                            x + 8, ry, w, ROW_H, ALIGN_LEFT | ALIGN_VCENTER, "+ new row", style.DIM
+                        )
                     break
                 dur, on = rows[r]
                 if r % 2:
-                    p.fill_rect(x, ry, w, ROW_H, ROW_ALT)
+                    p.fill_rect(x, ry, w, ROW_H, style.TABLE_ROW_BG_ALT)
                 cx = x
                 for col, (_, cw) in enumerate(cols):
                     selected = self.sel == (r, col)
                     if col == 0:
-                        p.text(cx, ry, cw - 6, ROW_H, ALIGN_RIGHT | ALIGN_VCENTER, str(r + 1), DIM)
+                        p.text(
+                            cx,
+                            ry,
+                            cw - 6,
+                            ROW_H,
+                            ALIGN_RIGHT | ALIGN_VCENTER,
+                            str(r + 1),
+                            style.DIM,
+                        )
                     elif col == 1:
                         text = self.edit if (selected and self.edit is not None) else str(dur)
                         if selected and self.edit is not None:
-                            p.fill_rect(cx + 1, ry + 1, cw - 2, ROW_H - 2, EDIT_BG)
+                            p.fill_rect(cx + 1, ry + 1, cw - 2, ROW_H - 2, style.FRAME_BG)
                             text = text + "|"
-                        p.text(cx, ry, cw - 8, ROW_H, ALIGN_RIGHT | ALIGN_VCENTER, text, TEXT)
+                        p.text(cx, ry, cw - 8, ROW_H, ALIGN_RIGHT | ALIGN_VCENTER, text, style.TEXT)
                     elif col < 2 + n:
                         k = col - 2
                         is_on = k < len(on) and on[k]
@@ -148,7 +152,7 @@ class StepSheet:
                             ROW_H,
                             ALIGN_CENTER,
                             "1" if is_on else "0",
-                            (0, 0, 0, 255) if is_on else DIM,
+                            (0, 0, 0, 255) if is_on else style.DIM,
                         )
                     else:
                         p.text(
@@ -158,21 +162,21 @@ class StepSheet:
                             ROW_H,
                             ALIGN_RIGHT | ALIGN_VCENTER,
                             "%.3f" % (starts[r] / 1000.0),
-                            DIM,
+                            style.DIM,
                         )
                     if selected:
-                        p.stroke_rect(cx + 1, ry + 1, cw - 2, ROW_H - 2, SEL)
+                        p.stroke_rect(cx + 1, ry + 1, cw - 2, ROW_H - 2, style.NAV_CURSOR)
                     cx += cw
                 ry += ROW_H
             # grid lines, down to the last row only
             grid_h = min(h, HEAD_H + (len(rows) - self.top) * ROW_H)
             cx = x
             for _, cw in cols:
-                p.fill_rect(cx, y, 1, grid_h, GRID)
+                p.fill_rect(cx, y, 1, grid_h, style.TABLE_BORDER_LIGHT)
                 cx += cw
-            p.fill_rect(cx, y, 1, grid_h, GRID)
-            p.fill_rect(x, y + grid_h - 1, cx - x, 1, GRID)
-            p.fill_rect(x, y + HEAD_H - 1, w, 1, GRID)
+            p.fill_rect(cx, y, 1, grid_h, style.TABLE_BORDER_LIGHT)
+            p.fill_rect(x, y + grid_h - 1, cx - x, 1, style.TABLE_BORDER_LIGHT)
+            p.fill_rect(x, y + HEAD_H - 1, w, 1, style.TABLE_BORDER_LIGHT)
             if len(rows) + 1 > self.visible_rows():
                 frac = self.visible_rows() / float(len(rows) + 1)
                 bar_h = max(16.0, (h - HEAD_H) * frac)
@@ -182,7 +186,7 @@ class StepSheet:
                     + (h - HEAD_H - bar_h)
                     * (self.top / max(1.0, len(rows) + 1 - self.visible_rows()))
                 )
-                p.fill_rect(x + w - 5, bar_y, 4, bar_h, (110, 120, 140, 255))
+                p.fill_rect(x + w - 5, bar_y, 4, bar_h, style.SCROLL_THUMB)
         finally:
             p.pop_clip()
 

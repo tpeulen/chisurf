@@ -68,13 +68,13 @@ B = \frac{V}{I}, \qquad
 n = \frac{\gamma I^2}{V - S I} .
 $$
 
-$S$ and $k_0$ are not guesses. Image a sample that does **not** fluctuate but
-spans a range of intensities (a dye film under an illumination gradient): every
-pixel then carries only detector noise, $\sigma^2 = S(\langle k\rangle - k_0) +
-\sigma_0^2$, and a straight line through the $(\langle k\rangle, \sigma^2)$ cloud
-gives the slope $S$ and, with $\sigma_0^2$ from a dark measurement, the offset.
-Using the photon-counting formula on analog data inflates $\varepsilon$ by roughly
-the gain.
+$S$ and $k_0$ are not guesses. Image a sample that does **not** fluctuate but spans a
+range of intensities (a dye film under an illumination gradient): every pixel then
+carries only detector noise, $\sigma^2 = S(\langle k\rangle - k_0) + \sigma_0^2$, and a
+straight line through the $(\langle k\rangle, \sigma^2)$ cloud gives the slope $S$ and,
+with $\sigma_0^2$ from a dark measurement, the offset. Using the photon-counting formula
+on analog data returns $S(1+\varepsilon) - 1$ instead of $\varepsilon$ (at
+$\gamma = 1$): for a dim molecule that is essentially the gain, whatever the brightness.
 
 ## Cross N&B
 

@@ -65,7 +65,7 @@ RESULTS_TABLE = {
         {
             "type": "custom",
             "key": "data_table",
-            "description": "Orientation statistics of the κ² distribution; SD R_app/R_DA is the relative "
+            "description": "Orientation statistics of the κ² distribution; SD R_DA/R_app is the relative "
             "systematic uncertainty on the distance -- the number to quote.",
             "options": {
                 "source": "result_rows",
@@ -336,8 +336,8 @@ class Kappa2Gui(TourTarget):
         return [
             {"quantity": tr("Mean κ²"), "value": f"{m.k2_mean:.4f}"},
             {"quantity": tr("SD κ²"), "value": f"{m.k2_sd:.4f}"},
-            {"quantity": tr("Mean R_app/R_DA"), "value": f"{m.Rapp_mean:.4f}"},
-            {"quantity": tr("SD R_app/R_DA"), "value": f"{m.RappSD:.4f}"},
+            {"quantity": tr("Mean R_DA/R_app"), "value": f"{m.Rapp_mean:.4f}"},
+            {"quantity": tr("SD R_DA/R_app"), "value": f"{m.RappSD:.4f}"},
             {"quantity": tr("δ (deg)"), "value": f"{m.delta_deg:.2f}"},
             {"quantity": tr("SD₂ (donor)"), "value": f"{m.SD2:.4f}"},
             {"quantity": tr("Sₐ₂ (acceptor)"), "value": f"{m.SA2:.4f}"},
@@ -578,8 +578,8 @@ def make_app(kappa2: float = 0.667, **kwargs):
             f"# Mean kappa2: {m.k2_mean:.6f}",
             f"# SD kappa2: {m.k2_sd:.6f}",
             f"# Assumed kappa2: {m.kappa2_true:.6f}",
-            f"# Mean Rapp: {m.Rapp_mean:.6f}",
-            f"# SD Rapp: {m.RappSD:.6f}",
+            f"# Mean R_DA/R_app: {m.Rapp_mean:.6f}",
+            f"# SD R_DA/R_app: {m.RappSD:.6f}",
             "#",
             "# kappa2,probability",
         ]

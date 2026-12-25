@@ -10,14 +10,27 @@ tags: [reference, fitting, user, models]
 This document explains how to add or change models **without modifying the
 installed package**.
 
-There are two independent mechanisms, and they solve different problems:
+There are three ways, from the simplest to the most flexible:
 
 | | What it does | Use it when |
 |---|---|---|
-| **{ref}`Registering a model class <user-models-register>`** | Adds a *new* model to an experiment's model list | You wrote a new model |
+| **{ref}`Typing an equation <user-models-equation>`** | Fits any formula you can write down | The model is an equation in *x* |
+| **{ref}`Registering a model class <user-models-register>`** | Adds a *new* model to an experiment's model list | The model needs code |
 | **{ref}`Override files <user-models-override>`** | Replaces the code of an *existing* module at startup | You want to tweak a built-in model |
 
-Both read from your **user settings folder**, which is `~/.chisurf` on Windows,
+(user-models-equation)=
+## Typing an equation
+
+No file and no code are needed for a model that is a formula. Choose **Parse-Model** (TCSPC, FCS,
+PCF) or **Parse stopped-flow** as the model of the fit, pick the closest equation in **Model**, and
+change it in the field **f(x)** of the *Equation* box. The syntax is Python; `x` is the axis of the
+data, and every other name becomes a fit parameter in the table below when you leave the field. The
+equation is stored with the fit and with the project, so a saved fit opens with it on any computer.
+{doc}`/manual/equation_parsing` describes the syntax.
+
+## The settings folder
+
+Override files live in your **user settings folder**, which is `~/.chisurf` on Windows,
 Linux and macOS. You can confirm the location from a running ChiSurf with:
 
 ```python
@@ -30,16 +43,15 @@ print(get_path('settings'))          # -> ~/.chisurf
 (user-models-register)=
 ## 1. Registering a new model class
 
-ChiSurf builds each experiment's model list from **dotted class paths** listed in
-`experiment_configs.yaml`. Adding a model therefore means writing an importable
-class and naming it in that file — there is no registration decorator and no
-folder that is auto-imported.
+Every experiment keeps a list of model classes. The built-in ones come from
+{src}`chisurf/core/registry/data_types.json`; your own class is added to the list
+from the **Console** or from a macro, once per session.
 
 ### 1.1 Write the model
 
 A model is a subclass of `chisurf.core.models.model.Model`. For an ordinary 1-D
 curve model, subclass `ModelCurve`, which combines `Model` with ChiSurf's curve
-type. The only **abstract** method you must implement is `update_model`, which
+type. The only **abstract** method you must implement is `_update_model`, which
 computes the model from the current parameter values and the data on `self.fit`:
 
 ```python
@@ -60,7 +72,7 @@ class MyScaledModel(ModelCurve):
             value=1.0, name='scale', lb=0.0, ub=100.0, bounds_on=True
         )
 
-    def update_model(self, **kwargs):
+    def _update_model(self, **kwargs):
         data = self.fit.data
         self.x = np.copy(data.x)
         self.y = self.scale.value * np.copy(data.y)
@@ -78,80 +90,51 @@ class). See {doc}`/development/index` for that framework.
 
 ### 1.2 Make it importable
 
-The class path is resolved with a plain `importlib.import_module`, so the module
-must be on `sys.path`. Any of these work:
+The module must be on `sys.path`. Any of these work:
 
 - install your package (`pip install -e .`) into the same environment;
 - put the module inside an existing importable package;
 - set `PYTHONPATH` to the directory containing it before launching ChiSurf.
 
 Dropping a `.py` file into `~/.chisurf/models/` is **not** enough on its own —
-that folder is scanned only for `__override__` files (section 5), not imported as
+that folder is scanned only for `__override__` files (section 4), not imported as
 a package.
 
-### 1.3 List it in `experiment_configs.yaml`
+### 1.3 Add it to the experiment
 
-Edit `~/.chisurf/experiment_configs.yaml` and add the dotted path under the
-`models:` key of the experiment you want it to appear in:
+In the **Console** (or in a macro, *Macro → Run Macro…*):
 
-```yaml
-tcspc:
-  models:
-    - my_package.my_models.MyScaledModel        # <- your model
+```python
+import chisurf
+from my_package.my_models import MyScaledModel
+
+chisurf.experiment["TCSPC"].add_model_class(MyScaledModel)
 ```
 
-:::{note}
-**`models:` lists add, other lists replace.** The user file is deep-merged onto the
-packaged default. For a `models:` list the shipped models always stay and the
-entries you add are appended, so a user file that names only your model keeps
-every built-in model, and a model added or renamed in a later release still
-appears. Any other list (`readers:`) **replaces** the packaged one wholesale.
+*My scaled model* now appears in the **Model** list of every TCSPC dataset. The addition
+lasts until ChiSurf closes; keep the lines in a macro and run it after the start.
+A script does the same after `chisurf.core.experiments.bootstrap.ensure_experiments_registered()`,
+which fills `chisurf.experiment`.
 
-The packaged default lives at
-{src}`chisurf/core/settings/experiment_configs.yaml` inside the installation.
+The keys of `chisurf.experiment` are the names shown in the **Experiment** list: `TCSPC`, `FCS`,
+`PCF`, `Image correlation`, `PCH`, `PDA`, `MFD`, `DEER`, `Stopped flow`, `Modelling`, `Global`.
+Three more carry no models: `Single photon counting` (photon streams and their burst runs),
+`Imaging` (photon and intensity images) and `Instrument setup`. Tools analyse those data, models do
+not fit them.
+
+:::{note}
+Older versions read a file `experiment_configs.yaml` in the settings folder. It is ignored now; a
+model listed there has to be added as above.
 :::
 
-Your user copy is created on first run by `copy_settings_to_user_folder`, which
-copies each packaged settings file **only if it does not already exist**. An
-existing `~/.chisurf/experiment_configs.yaml` is therefore never refreshed
-automatically, so a file written by an older ChiSurf keeps its other entries
-(`readers:`, `experiment_types:`) as they were. The boarding plugin can re-sync it
-from the packaged default when entries appear to be missing.
-
-### 1.4 Restart
-
-Experiments are registered once at startup
-(`chisurf.core.experiments.bootstrap.ensure_experiments_registered`). Restart ChiSurf; the model then appears in
-`Experiment.model_names` and in the **Model** combobox for that experiment.
-
 ---
 
-## 2. Which experiment key to use
-
-Use the **top-level section key** from `experiment_configs.yaml` — `tcspc`,
-`fcs`, `pda`, `stopped_flow`, and so on. Each such section carries its own
-`readers:` and `models:` lists. The `experiment_types:` mapping at the top of the
-file only sets each experiment's display `name` and `hidden` flag; models are
-attached to the section key, not the display name.
-
-If a section exists without a matching `experiment_types:` entry, ChiSurf still
-creates an `Experiment` for it, so adding a new experiment section works even if
-you forget the registry entry.
-
-Three sections carry no models at all: `photon_counting` (*Single photon
-counting*: photon streams and their burst runs), `imaging` (*Imaging*: photon and
-intensity images) and `instrument_setup` (*Instrument setup*). Their readers link
-a file into the workspace instead of reading it into memory
-(`chisurf.core.experiments.linked`); tools analyse that data, models do not fit it.
-
----
-
-## 3. Turning a plain function into a model
+## 2. Turning a plain function into a model
 
 For simple cases you do not need to write a class at all.
 `chisurf.core.models.function_to_model_decorator` wraps a callable into a `Model`
-subclass backed by a `chinet` node, deriving the fitting parameters from the
-node's ports (output ports become fixed parameters):
+subclass, deriving the fitting parameters from the function's arguments and results
+(results become fixed parameters):
 
 ```python
 from chisurf.core.models import function_to_model_decorator
@@ -160,38 +143,29 @@ from chisurf.core.models import function_to_model_decorator
 def my_callback():
     ...
 
-# my_callback is now a Model subclass and can be listed in experiment_configs.yaml
+# my_callback is now a Model subclass and can be added with add_model_class
 ```
 
 ---
 
-## 4. Error handling and logging
+## 3. If the model does not appear
 
-Model registration is defensive at every step, which means **a broken entry is
-skipped without a dialog**:
-
-- if the dotted path cannot be imported or the attribute is missing,
-  `chisurf.core.experiments.bootstrap.resolve_class` returns `None` and the
-  entry is skipped (it logs only at DEBUG level: `cannot import …` /
-  `… has no attribute …`);
-- a broken user model never prevents the other models or experiments from
-  loading.
-
-If your model does not appear in the dropdown, check the ChiSurf log with the
-level at DEBUG (`log_level: 10` in `settings_chisurf.yaml`) — a typo in the
-dotted path and a module that is not importable both fail this way, and neither
-raises a dialog. `resolve_class("my_package.my_models.MyScaledModel")` in the
-console tells you directly whether the path resolves.
+- `add_model_class` ignores a class that is already in the list; after changing the code, restart
+  ChiSurf or use the Code face of section 4.
+- A model can refuse a dataset (`supports_data`); the **Model** list shows only the models that
+  accept the selected dataset.
+- An error while the fit is created is shown in the status line and in the **Logging** dock, for
+  example *Can't instantiate abstract class … '_update_model'* when the method is missing.
 
 ---
 
 (user-models-override)=
-## 5. In-place model code editing (the Code face)
+## 4. In-place model code editing (the Code face)
 
-This is the second mechanism: instead of adding a class, it **replaces the code
+This is the third way: instead of adding a class, it **replaces the code
 of an existing module** at startup.
 
-### 5.1 Using the code view
+### 4.1 Using the code view
 
 **Code** in a fit window's title bar turns the window over: instead of the plots
 it shows the source of the fit's model, with the model's `view.json` open in a
@@ -208,7 +182,7 @@ second tab. **Plots** turns it back. The face is drawn by emtk, like the plots:
 Ctrl+F opens a find bar; Ctrl/Cmd-click on a name, or F12 with the caret on it,
 goes to its definition — in the open file, else in a module the file imports.
 
-### 5.2 Saving and applying changes
+### 4.2 Saving and applying changes
 
 **Save/Apply** handles the change according to your permissions:
 
@@ -217,12 +191,12 @@ goes to its definition — in the open file, else in a module the file imports.
 2. **Read-only installations** — the change goes to `~/.chisurf/models/` as a
    versioned user override named for the fully-qualified module plus a
    timestamp, e.g. `chisurf.core.models.tcspc.fret__override__20260609_120000.py`,
-   which is applied again at every start (5.3). A `view.json` is saved there as
+   which is applied again at every start (4.3). A `view.json` is saved there as
    a timestamped copy and is not applied.
 
 The status line under the editor says which file was written.
 
-### 5.3 Instant application and startup injection
+### 4.3 Instant application and startup injection
 
 The edited code is injected into the running session immediately, updating the
 active fit. At every launch, `inject_user_models()` scans `~/.chisurf/models/`
@@ -240,7 +214,7 @@ Two consequences follow from it being an `exec` into an existing module:
 Only files whose name contains `__override__` are considered; any other `.py`
 file in that folder is ignored.
 
-### 5.4 Reverting changes
+### 4.4 Reverting changes
 
 - Go to `~/.chisurf/models/`.
 - Delete or rename the relevant `__override__` files.
@@ -248,16 +222,15 @@ file in that folder is ignored.
 
 ---
 
-## 6. Quick checklist
+## 5. Quick checklist
 
 **Adding a new model**
 
-- [ ] Write a `Model` / `ModelCurve` subclass implementing `update_model`.
+- [ ] If the model is an equation, type it into **f(x)** of *Parse-Model*; stop here.
+- [ ] Write a `Model` / `ModelCurve` subclass implementing `_update_model`.
 - [ ] Set a short, descriptive `name` — it is the dropdown label.
 - [ ] Make the module importable (installed package or `PYTHONPATH`).
-- [ ] Add its dotted path to the `models:` list of the right experiment section
-      in `~/.chisurf/experiment_configs.yaml`.
-- [ ] Restart ChiSurf; if it does not appear, check the dotted path and the import.
+- [ ] Add it with `chisurf.experiment[…].add_model_class(…)`, in a macro if you need it often.
 
 **Changing a built-in model**
 

@@ -198,7 +198,7 @@ from chisurf.core.fitting import factorgraph
 import chisurf.core.fitting.sample
 
 joint = factorgraph.posterior_model(fit)   # the global model
-joint.update_model()
+joint.update()
 r = chisurf.core.fitting.sample.walk_mcmc_blocked(
     fit=fit, steps=5000, step_size=0.02, thin=1, model=joint
 )
