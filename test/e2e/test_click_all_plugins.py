@@ -1197,6 +1197,9 @@ def exercise_context_menus(driver, recorder, result):
                 if dialog_open(CURRENT_APP):
                     driver.escape()
                     driver.frame()
+                # A menu that is up is drawn again; one of a plot that a finished job replaced is not.
+                frames["__implot__"].clear()
+                driver.frame()
                 still = _open_popups(frames)
                 held = held_overlays(*_frame_storages(frames))
                 if still or held:
