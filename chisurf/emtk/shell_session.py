@@ -1015,9 +1015,7 @@ class ShellProject:
 
         def clear() -> None:
             def call() -> Any:
-                from chisurf.core.project.analysis import clear_containers
-
-                clear_containers()
+                # the analysis containers go in after(), when the reset went through
                 result = self._live_channel.api.session_restore()
                 if isinstance(result, dict) and result.get("ok") is False:
                     raise RuntimeError(result.get("error") or "?")
