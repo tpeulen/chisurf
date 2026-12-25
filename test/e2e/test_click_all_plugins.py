@@ -369,7 +369,25 @@ def _guards(stack, result):
         )
         raise Blocked("E2E blocks external process launch")
 
-    stack.enter_context(patch.object(subprocess, "Popen", no_external_process))
+    launch = subprocess.Popen
+
+    class OwnPythonOnly(launch):
+        """Several tools compute in a second ChiSurf Python; the compute variant lets those run."""
+
+        def __init__(self, args, *rest, **kwargs):
+            command = [args] if isinstance(args, (str, os.PathLike)) else list(args)
+            program = os.path.realpath(str(command[0]))
+            scratch = os.path.realpath(Path(result["stub_dir"]).parent)  # a demo's stand-in program
+            own = program == os.path.realpath(sys.executable) or program.startswith(
+                scratch + os.sep
+            )
+            manager = {"pip", "conda", "mamba"} & {str(part) for part in command}
+            if not own or manager or kwargs.get("shell"):
+                no_external_process()
+            super().__init__(args, *rest, **kwargs)
+
+    popen = OwnPythonOnly if VARIANT.get("compute") else no_external_process
+    stack.enter_context(patch.object(subprocess, "Popen", popen))
     for method in dir(os):
         if method.startswith(("exec", "spawn")) or method in ("system", "popen", "startfile"):
             if callable(getattr(os, method)):
@@ -1944,6 +1962,34 @@ def exercise_settle(driver, result):
             driver.frame()
 
 
+#: Tools that draw all the time by design.
+ALWAYS_ANIMATED = {
+    "acq": "live streams, and the simulated devices of the example keep running",
+    "tetris": "a game",
+    "breakout": "a game",
+    "pong": "a game",
+}
+
+
+def exercise_rest(driver, plugin_id, result):
+    """Nobody touches the tool: it must stop asking for frames.
+
+    A tool that wants every frame for good keeps the whole ChiSurf window redrawing, and a CPU core
+    busy, for as long as it is open.
+    """
+    animating = getattr(driver.app, "animating", None)
+    if plugin_id in ALWAYS_ANIMATED or not callable(animating):
+        return
+    end, quiet = time.monotonic() + 20.0, 0
+    while quiet < 5 and time.monotonic() < end:
+        time.sleep(0.02)
+        driver.frame()
+        quiet = 0 if animating() else quiet + 1
+    result["rests"] = quiet >= 5
+    if quiet < 5:
+        result["errors"].append("never rests: the tool asks for every frame while nothing happens")
+
+
 def _native(plugin_id, result, png_path):
     """Draw a real app, visit safe controls, audit its tour and tooltips."""
     from emtk import im, keys
@@ -2134,6 +2180,10 @@ def _native(plugin_id, result, png_path):
                 row["visit_id"]: dict(row) for row in recorder.rows if row["kind"] in CLICKABLE
             }
             findings.scan()
+            if phase_on("rest"):
+                result["phase"] = "rest"
+                checkpoint(result)
+                exercise_rest(driver, plugin_id, result)
             result["phase"] = "auto_range"
             checkpoint(result)
             if phase_on("auto_range"):
@@ -2436,7 +2486,11 @@ def run_one(plugin_id, mode, variant=None):
             "MMFDB_OBJECT_STORE_ROOT": str(Path(scratch) / "objects"),
             "XDG_CACHE_HOME": str(Path(scratch) / "cache"),
             "LUMIS_QUEST_HOME": str(Path(scratch) / "lumis"),
+            # Some tools keep a folder of their own in the home folder (HydroPro: ~/.hydropp_gui).
+            "HOME": str(Path(scratch) / "home"),
+            "USERPROFILE": str(Path(scratch) / "home"),
         }
+        Path(env["HOME"]).mkdir()
         if VARIANT.get("lang"):
             env["EMTK_LANG"] = VARIANT["lang"]
         with patch.dict(os.environ, env), ExitStack() as stack:

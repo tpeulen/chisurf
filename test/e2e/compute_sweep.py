@@ -43,6 +43,8 @@ FORBIDDEN = re.compile(
 )
 #: Tools whose computing buttons drive an instrument, a package manager or a service.
 EXCLUDED_TOOLS = re.compile(r"(^|_)(acq|acquisition|updater|laser|shutter|instrument|stage)(_|$)")
+#: Pages of a hub that drive the package manager: drawn, their buttons left alone.
+EXCLUDED_PAGES = re.compile(r"^\W*(packages|environments|updates)\b", re.I)
 #: A programming error that reached the user as text.
 PROGRAMMING_ERROR = re.compile(
     r"(NoneType|has no attribute|unexpected keyword|positional argument|not subscriptable|"
@@ -84,8 +86,18 @@ class _Watch(logging.Handler):
             self.warnings.append(f"{record.name}: {message}"[:300])
 
 
-def _wait(driver, seconds):
-    """Draw until no job is left; whether that happened within *seconds*."""
+def _animating(driver):
+    """Whether the tool asks for frames by itself, as it does while a worker runs."""
+    animating = getattr(driver.app, "animating", None)
+    return bool(callable(animating) and animating())
+
+
+def _wait(driver, seconds, always_animated=False):
+    """Draw until no job is left; whether that happened within *seconds*.
+
+    Workers that bypass the job gate show only in the tool's request for frames, so that counts
+    too -- unless the tool animates all the time (*always_animated*: a game).
+    """
     from chisurf.emtk import job_gate
 
     end = time.monotonic() + seconds
@@ -95,12 +107,25 @@ def _wait(driver, seconds):
             driver.settle(timeout=max(0.1, min(5.0, end - time.monotonic())))
         except TimeoutError:
             continue
-        if not job_gate.active():
+        if not job_gate.active() and (always_animated or not _animating(driver)):
             driver.frame(3)
             return True
         time.sleep(0.01)
         driver.frame()
     return False
+
+
+def _busy_with(driver):
+    """What a tool that did not come to rest is waiting for, for the finding's text."""
+    from chisurf.emtk import idle, job_gate
+
+    app = driver.app
+    held = [name for name in idle._OWNERS if idle.at_work(getattr(app, name, None))]
+    if job_gate.active():
+        held.append("a job of the gate")
+    if getattr(app, "wants_frame", False):
+        held.append("a widget asks for frames")
+    return ", ".join(held) or "its own animating()"
 
 
 def compute(harness, plugin_id, result, png_path):
@@ -167,6 +192,7 @@ def compute(harness, plugin_id, result, png_path):
     recorder = Recorder()
     seen_messages: set = set()
     reported: set = set()
+    unrested = plugin_id in harness.ALWAYS_ANIMATED
 
     def rows(kinds):
         """The controls of *kinds* on screen now, in reading order."""
@@ -214,11 +240,14 @@ def compute(harness, plugin_id, result, png_path):
                 window = getattr(owner, attr, None)
                 if callable(getattr(window, "hide", None)):
                     window.hide()
+        # Escape closes the window under the pointer: a preview or a question in the middle.
+        width, height = harness._layout_size(driver)
         for _ in range(3):
-            if not harness.dialog_open(app):
-                break
+            driver.hover((width / 2.0, height / 2.0))
             driver.escape()
             driver.frame()
+            if not harness.dialog_open(app):
+                break
 
     def take_workspace_row():
         """Without an example of its own a tool gets the workspace's: pick the first seeded row."""
@@ -232,8 +261,8 @@ def compute(harness, plugin_id, result, png_path):
                 return "Using " not in texts
 
         if harness.pick_workspace_row(driver, Waiting(), result):
-            if not _wait(driver, JOB_TIMEOUT):
-                result["errors"].append("workspace row: still loading")
+            if not _wait(driver, JOB_TIMEOUT, unrested):
+                result["errors"].append(f"workspace row: still loading ({_busy_with(driver)})")
             judge("workspace row")
             dismiss()
 
@@ -250,9 +279,12 @@ def compute(harness, plugin_id, result, png_path):
         """Click one control, wait for its job, judge the window."""
         result.update(phase="compute", current_control=where)
         harness.checkpoint(result)
+        before = _animating(driver)
         driver.click(row["rect"])
-        if not _wait(driver, JOB_TIMEOUT):
-            result["errors"].append(f"{where}: still running after {JOB_TIMEOUT:g} s")
+        if not _wait(driver, JOB_TIMEOUT, before):
+            result["errors"].append(
+                f"{where}: still running after {JOB_TIMEOUT:g} s ({_busy_with(driver)})"
+            )
             return False
         judge(where)
         dismiss()
@@ -305,8 +337,8 @@ def compute(harness, plugin_id, result, png_path):
                 except AssertionError as error:
                     result["example_not_loaded"] = str(error)[:300]
                 tour.stop()
-                if not _wait(driver, JOB_TIMEOUT):
-                    result["errors"].append("example: still loading")
+                if not _wait(driver, JOB_TIMEOUT, unrested):
+                    result["errors"].append(f"example: still loading ({_busy_with(driver)})")
                 judge("example")
                 dismiss()
             if result.get("workspace") and (tour is None or "example_not_loaded" in result):
@@ -332,7 +364,8 @@ def compute(harness, plugin_id, result, png_path):
                     if not press(row, f"page {page}"):
                         break
                     result["pages"].append(page)
-                    if work(page) or len(result["pages"]) <= 3:
+                    pressed = 0 if EXCLUDED_PAGES.search(page) else work(page)
+                    if pressed or len(result["pages"]) <= 3:
                         shoot(page)
             job_gate.disarm()
         judge("end")
