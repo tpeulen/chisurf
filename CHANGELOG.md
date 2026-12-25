@@ -75,6 +75,8 @@ Corrected calculations. A result computed before differs by the amount given.
   isomer back, with 0.04 of the absorption of the trans form. About 40 % of the molecules are in the
   isomer at low FCS powers instead of 97 %, and the predicted G(0) at 0.05 mW and 640 nm is 2.5
   instead of 270 times the unsaturated one.
+- **κ² from anisotropies (`AnisotropyToKappaModel`)** takes the positive order parameter for a donor
+  with r∞/r0 above 1/4. κ² came out negative there, or not at all (r∞ = 0.1 for both dyes).
 
 ### Added
 

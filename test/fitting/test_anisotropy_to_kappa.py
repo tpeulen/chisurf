@@ -18,7 +18,9 @@ def model() -> AnisotropyToKappaModel:
 
 
 def _reference(model: AnisotropyToKappaModel, r_d: float, r_a: float, r_s: float) -> float:
-    s2_donor = -np.sqrt(r_d / model.r0)
+    s2_donor = np.sqrt(r_d / model.r0)
+    if s2_donor <= 0.5:  # (3 cos^2 - 1) / 2 has no value below -1/2
+        s2_donor = -s2_donor
     s2_acceptor = np.sqrt(r_a / model.r0)
     _, delta = s2delta(s2_donor=s2_donor, s2_acceptor=s2_acceptor, r_inf_AD=r_s, r_0=model.r0)
     return kappasq(delta=delta, sD2=s2_donor, sA2=s2_acceptor, beta1=0.0, beta2=0.0)
@@ -35,6 +37,11 @@ def test_kappa_squared_matches_the_closed_form(model, r_donor, r_acceptor, r_sen
     model._update_model()
     expected = _reference(model, r_donor, r_acceptor, r_sensitized)
     assert model.kappa_squared.value == pytest.approx(expected, abs=1e-9)
-    # NB: the closed form itself goes negative for these inputs (kappasq with
-    # beta1 = beta2 = 0); the port pins model-vs-reference equality, the sign
-    # question is recorded as a known issue against k2dfun's domain.
+    # kappa^2 is a square, at most 4; with an order parameter below -1/2 it came out negative
+    assert 0.0 <= model.kappa_squared.value <= 4.0
+
+
+def test_the_default_input_has_a_kappa_squared(model):
+    """r_inf / r0 = 0.26 for the donor: the negative root gave NaN."""
+    model._update_model()
+    assert 0.0 <= model.kappa_squared.value <= 4.0
