@@ -133,6 +133,7 @@ def test_native_mplay_from_a_command_wakes_the_host(app):
 
 def test_native_qt_blocked_factory():
     """The factory import path never needs a QApplication."""
+    import os
     import subprocess
     import sys
 
@@ -148,7 +149,8 @@ def test_native_qt_blocked_factory():
         capture_output=True,
         text=True,
         timeout=120,
-        env={"PATH": "/usr/bin:/bin"},
+        # no display; the settings folder of the test run stays, or it writes to the user's own
+        env={k: v for k, v in os.environ.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY")},
     )
     # A clean headless machine may lack wgpu/rendercanvas; both a built viewer
     # and a recorded load error are acceptable, a Qt abort is not.
