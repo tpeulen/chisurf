@@ -45,6 +45,10 @@ Corrected calculations. A result computed before differs by the amount given.
 - **FRET calculator, Gaussian distances.** The average runs over ±3.5σ instead of ±1.5σ,
   which had a real width of 0.74σ. Far from R₀ the efficiency changes: 70 Å with σ = 12 Å
   and R₀ = 52 Å gives E = 0.197 instead of 0.176; near R₀ it stays within 0.005.
+- **Simulated confocal lifetime images** (Spot Finder and Region MLE examples, CLSM
+  Simulator): photons emitted after the laser period are counted in the next one. They were
+  left out, so a periodic fit of the example gave 3.30 and 2.08 ns for 3.6 and 2.2 ns; it
+  now gives 3.54 and 2.15 ns. The stored example files are written again.
 
 ### Added
 
