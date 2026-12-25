@@ -24,6 +24,7 @@ tool says in its result what the next one will pick up.
 from __future__ import annotations
 
 import logging
+from dataclasses import asdict
 from typing import Any
 
 import numpy as np
@@ -290,6 +291,7 @@ def run_burst_analysis(
     from chisurf.plugins.burst.burst_selection.api.io import write_container
     from chisurf.plugins.burst.fret_check import entry as fret_check
     from chisurf.plugins.burst.fret_check import jobs as fret_jobs
+    from chisurf.plugins.burst.fret_check.pipeline import BurstSettings
 
     resolved = context.resolve_path(str(path))
     if not resolved.exists():
@@ -330,13 +332,14 @@ def run_burst_analysis(
     # reads — not a private cache format.
     n = bursts.n
     table = {**bursts.columns(), "First File": [resolved.name] * n}
-    parameters: dict[str, Any] = {
-        "min_photons": int(min_photons_burst),
-        "T_s": float(window_ms) * 1e-3,
-    }
+    search = BurstSettings(**settings)
+    # every setting of the search, those left at their default included
+    parameters: dict[str, Any] = asdict(search)
     if correct:
         parameters["factors"] = {k: float(v) for k, v in merged_factors.items()}
-    container = write_container(resolved, table, parameters=parameters, run="burstwise")
+    container = write_container(
+        resolved, table, parameters=parameters, run="burstwise", algorithm=search.algorithm
+    )
     run_path = f"{container}/burstwise"
 
     qc = result.get("qc") or {}

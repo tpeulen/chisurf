@@ -7,7 +7,6 @@ import logging
 import shutil
 import time
 from collections.abc import Callable, Iterable
-from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -53,7 +52,7 @@ from .models import (
     DeltaMacroTimeFilterSettings,
     PhotonFilterSettings,
 )
-from .serialization import to_jsonable
+from .record import recorded_settings, search_that_runs
 
 
 def _recorded_alex(tttr) -> dict:
@@ -93,30 +92,16 @@ _FILTER_ALGORITHM = {
     BurstFilterMode.BOCPD: "bocpd",
     BurstFilterMode.KALMAN: "kalman",
     BurstFilterMode.CUSUM: "cusum_sprt",
+    BurstFilterMode.LEE: "lee",
 }
 
 
-def _selection_algorithm(settings) -> str:
-    """The mmfdb term for the search `settings` selected, or "" if unrecorded."""
-    try:  # an enum member or its string value
-        used = BurstFilterMode(getattr(settings, "used_filter", None))
-    except ValueError:
-        return ""
+def _selection_algorithm(photon_filter: PhotonFilterSettings) -> str:
+    """The mmfdb term for the search *photon_filter* leads to, or "" if it has none."""
+    used = search_that_runs(photon_filter)
     if used == BurstFilterMode.TTTRLIB:
-        return str(getattr(getattr(settings, "tttrlib_search", None), "algorithm", "") or "")
+        return photon_filter.tttrlib_search.algorithm
     return _FILTER_ALGORITHM.get(used, "")
-
-
-def _manifest_settings(analysis_settings) -> dict:
-    """The burst-search settings, in a JSON-safe shape for the manifest."""
-    try:
-        return {
-            k: v
-            for k, v in asdict(analysis_settings).items()
-            if isinstance(v, (bool, int, float, str, list, dict, type(None)))
-        }
-    except Exception:
-        return {}
 
 
 def _delta_macro_time_ms(tttr: tttrlib.TTTR) -> np.ndarray:
@@ -161,14 +146,14 @@ def _run_burst_search(
     pre-filter) rather than the whole file.
     """
     len(tttr)
-    used_filter = BurstFilterMode(settings.used_filter)
+    used_filter = search_that_runs(settings)
 
     # A registry-driven tttrlib search needs the tttrlib burst-search registry.
     # When the installed tttrlib does not publish it, fall back to the built-in
     # sliding-window burst search instead of aborting the whole analysis (which
     # would leave every downstream plot empty). Warn once so the substitution is
     # visible; the user can upgrade tttrlib or pick a built-in mode explicitly.
-    if used_filter == BurstFilterMode.TTTRLIB and not tttrlib_search.is_available():
+    if used_filter != BurstFilterMode(settings.used_filter):
         if tttrlib_search.SEARCH_DETECTORS in (settings.tttrlib_search.parameters or {}):
             raise RuntimeError(
                 "Detector-scoped burst search requires a tttrlib burst-search registry."
@@ -180,7 +165,6 @@ def _run_burst_search(
             "registry; falling back to the built-in sliding-window burst search. "
             "Upgrade tttrlib or choose a built-in filter mode to silence this."
         )
-        used_filter = BurstFilterMode.BURST
 
     if used_filter == BurstFilterMode.LEE:
         from chisurf.core.fluorescence.burst.lee import lee_burst_mask, tttrlib_lee_mask
@@ -599,7 +583,7 @@ def _write_legacy_output_info(request: AnalysisRequest, output_folder: Path) -> 
     """Write legacy ``Info`` files for a request."""
     info_dir = output_folder / "Info"
     info_dir.mkdir(parents=True, exist_ok=True)
-    payload = asdict(request.settings)
+    payload = recorded_settings(request.settings)
     payload.update(request.legacy_parameters)
     payload.update(
         {
@@ -819,7 +803,7 @@ def analyze_file(
                             },
                         )
                     ],
-                    settings=_manifest_settings(analysis_settings),
+                    settings=recorded_settings(analysis_settings),
                     software_version=getattr(chisurf, "__version__", None),
                 )
             except Exception:
@@ -946,7 +930,7 @@ def _store_file(path, request: AnalysisRequest, table, alex_phase: dict) -> dict
     # dataset itself is linked or embedded.
     raw_data = "sidecar" if str(path) in request.container_dirs else "embed"
     parameters = {
-        **to_jsonable(request.settings),
+        **recorded_settings(request.settings),
         "micro_time_windows": request.windows,
         "detectors": request.detectors,
         "channel_settings": request.channel_settings,
@@ -959,7 +943,7 @@ def _store_file(path, request: AnalysisRequest, table, alex_phase: dict) -> dict
         path,
         table,
         parameters=parameters,
-        algorithm=_selection_algorithm(request.settings),
+        algorithm=_selection_algorithm(request.settings.photon_filter),
         out_dir=out_dir,
         raw_data=raw_data,
         # Named the way the folder layout names its directory, so a container holding
@@ -998,6 +982,7 @@ def store_results(request: AnalysisRequest, result: dict[str, Any]) -> AnalysisR
     frames = dict(result.get("dataframes") or {})
     tables = dict(result.get(RESULT_TABLES) or {})
     metadata = dict(result.get("metadata") or {})
+    metadata["settings"] = recorded_settings(request.settings)
     phases = dict(metadata.get("alex_phase_by_file") or {})
     output_paths: dict[str, str] = {}
     by_file: dict[str, dict[str, str]] = {}
@@ -1134,6 +1119,8 @@ def analyze_request(
     # explicitly empty `output_formats` means "write nothing" and stays that.
     if request.legacy_output and not legacy_output and "pto" not in request.settings.output_formats:
         request.settings.output_formats = list(request.settings.output_formats) + ["pto"]
+    # The search that runs, complete; whoever keeps the result keeps this with it.
+    metadata["settings"] = recorded_settings(request.settings)
     legacy_output_folder = _prepare_legacy_output_folder(request) if legacy_output else None
     bur_output_dir = (
         legacy_output_folder / "bi4_bur"

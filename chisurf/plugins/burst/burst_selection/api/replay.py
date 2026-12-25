@@ -7,15 +7,17 @@ compute spec's parameters (``settings_from_parameters`` is the inverse of
 outputs through :class:`BurstMMFDBPipeline` so the replay lands in the same shape as a
 normal run (a burst-table artifact derived from the source plus its sidecars).
 
-Faithful replay depends on the compute spec capturing the full reproducible parameter
-set — including the detector ``channels`` stream mask (role-indexed) and the GMM
-determinism fields — which the ``burst_selection`` ``.dic`` schema now declares.
+The compute spec holds the search that ran with all of its settings, the windows and the
+detectors (``search_settings``). A record from before that is completed from the metadata of its
+operation, which already named the search; failing that it is replayed as the count-rate search
+of that time, and the log says so.
 
 Importing this module self-registers the executor (the same idiom as ``api/transformer``).
 """
 
 from __future__ import annotations
 
+import json
 import tempfile
 from typing import Any
 
@@ -26,8 +28,22 @@ from chisurf.plugins.burst.burst_selection.api.models import AnalysisRequest, MM
 from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
 from chisurf.plugins.burst.burst_selection.api.transformer import (
     OPERATION_TYPE,
+    recorded_context,
     settings_from_parameters,
 )
+
+
+def _recorded_parameters(spec: ComputeSpec, db: Any) -> dict[str, Any]:
+    """The parameters of *spec*, an older record's completed from its operation's metadata."""
+    parameters = dict(spec.parameters)
+    if parameters.get("search") or parameters.get("search_settings"):
+        return parameters
+    operation = db.get_operation(spec.recorded_operation_id) if spec.recorded_operation_id else None
+    metadata = json.loads((operation or {}).get("metadata_json") or "{}")
+    if (metadata.get("photon_filter") or {}).get("used_filter"):
+        names = ("photon_filter", "burst_detection", "gmm", "filetype", "windows", "detectors")
+        parameters["search_settings"] = json.dumps({k: metadata[k] for k in names if k in metadata})
+    return parameters
 
 
 def burst_selection_replay_executor(spec: ComputeSpec, db: Any) -> str:
@@ -43,11 +59,14 @@ def burst_selection_replay_executor(spec: ComputeSpec, db: Any) -> str:
     work_dir = tempfile.mkdtemp(prefix="mmfdb_replay_burst_")
     src_path = db.materialize_artifact_file(source_id, into=work_dir)
 
+    parameters = _recorded_parameters(spec, db)
     request = AnalysisRequest(
         files=[src_path],
-        settings=settings_from_parameters(spec.parameters),
-        filetype=spec.parameters.get("filetype"),
+        settings=settings_from_parameters(
+            parameters, f"the operation {spec.recorded_operation_id or 'to replay'}"
+        ),
         output_dir=work_dir,
+        **recorded_context(parameters),
         mmfdb=MMFDBContext(
             enabled=True,
             register_missing_inputs=False,

@@ -154,6 +154,13 @@ assert report.is_exact, (report.n_stored, report.n_reproduced)
 Nothing is written: the search runs on the container in place with every output
 switched off.
 
+A run records the search and *all* of its settings, the ones left at their default
+included, so the check does not depend on the defaults of the version that runs it. The
+same record goes into the MMFDB database, where replaying a burst selection repeats the
+search that ran. A record written before the search was recorded is read as the
+count-rate search with the settings of that time, unless its metadata name the search;
+the log says when that happens.
+
 ## Export legacy
 
 **Export legacy…** is the one way to get the old folder layout out of a container:

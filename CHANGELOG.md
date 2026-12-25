@@ -80,6 +80,18 @@
 
 ### Fixed
 
+- **A replayed burst selection repeats the search that ran.** The MMFDB record of a burst selection
+  held the numbers of the count-rate search but not which search ran, so a replay always ran the
+  count-rate search: with the sliding window, max-tree or any other search it gave other bursts than
+  the run it repeats. Every record of a burst search (the measurement's `.pto`, the `Info` file of a
+  legacy folder, MMFDB, the result returned to the CLI, RPC and Python) now names the search and
+  holds all of its settings, defaults written out, and the windows and detectors; replay,
+  `reproduce_burst_search` and what-if replays read them. An older record without a search is
+  replayed as the count-rate search with the settings of that time, and the log says so; if its
+  metadata name the search, that one runs. The assistant's burst analysis and the live acquisition
+  record their search the same way. The container's operation also names the algorithm, which was
+  always empty. (`burst_selection/api/record.py`)
+
 - Saving a detector or FCS setup waits while another ChiSurf process writes to the same database;
   the save was lost with "database is locked".
 

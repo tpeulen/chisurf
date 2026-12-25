@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 import tttrlib
 
+from chisurf.core.fluorescence.burst import tttrlib_search
 from chisurf.plugins.core.acq.live import settings_file
 from chisurf.plugins.core.acq.live.lifetime import lifetime_analyzer
 from chisurf.plugins.core.acq.live.setups import (
@@ -109,12 +110,16 @@ def test_settings_files_keep_the_choice_and_old_ones_do_not_change_it():
 
 def test_provenance_names_the_search():
     assert BurstParameters(30, 10, 1e-3).record() == {
+        "algorithm": "sliding_window",
         "min_photons": 30,
         "window_photons": 10,
         "window_time_s": 1e-3,
     }
     r = BurstParameters(30, algorithm="maxtree").record()
+    assert r["algorithm"] == "maxtree"
     assert r["min_significance"] == 6.0 and r["block_s"] == 0.5 and "window_photons" not in r
+    # the parameters left at tttrlib's default too: a later version may have another default
+    assert set(tttrlib_search.defaults("maxtree")) <= set(r)
 
 
 def test_labels_match_the_registry():
