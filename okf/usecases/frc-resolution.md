@@ -137,11 +137,8 @@ What surrounds that estimator is weaker.
   1700 px window, so the same 300 × 300 arrays appear ~2.2× apart. That defeats
   the panel's own stated purpose ("both should show the same structure"). At the
   minimum 900 × 600 they are equal. **RF-666.**
-- **The frequency axis never says what it is in.** The label is the static
-  *"spatial frequency (1/nm or 1/px)"* although the result knows which, and the
-  plot backend appends a `(x0.001)` multiplier that is clipped at 1500 px width
-  and gone entirely at the tool's own minimum size, where the axis reads
-  *"atial frequency (1/n"* over ticks `0 … 5`. **RF-667.**
+- **The frequency axis names its unit** (1/nm or 1/px, from the result) since bc14387ab.
+  **RF-667.**
 - **Measure is never disabled.** Three clicks started three concurrent
   `compute()` calls on the same view model (peak concurrency 3, measured), each
   writing `_result` and `_status`. **RF-668.**

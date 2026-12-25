@@ -12,6 +12,7 @@
 - UI coverage page: 127 tools and 43 model editors by sweep, CI's 36 failures sorted, what is left ([UI coverage](workflows/ui-coverage.md)).
 - 2026-12-25 — Behaviour found while checking the manual, fixed: command line, RPC and Python search bursts as the window does (sliding window; `--search count_rate` is the old one); the window, RPC and Python sample with the sampler of the settings; the action parameter.link makes the source follow the target; SVA cut and report use the stored quantile; the FCS filter's *invert* inverts the filter only; settings no code reads are gone (`RETIRED_KEYS` in `settings_utils.py`).
 - 2026-12-25 — MMFDB opens deferred transactions, which SQLite refuses at once with "database is locked" when another process wrote in between (its busy timeout does not apply): `setup_store.save_setups` repeats the save. Any other writer to MMFDB has the same gap; the lasting fix is BEGIN IMMEDIATE in mmfdb.
+- UI test, second round: the IRF estimator finds the lifetimes of its own example (blind_irf.py; the class IRFEstimator is gone), converting a recording again no longer empties a container with analyses, the burst run of a .pto has its row in the workspace, CHISURF_SETTINGS_DIR moves every user folder, FRC axis and filter legends are whole. Compute sweeps of alex_suite, img_pixel_nb and maxent_decay pass, each run alone. See workflows/ui-coverage.md; RF-172 and RF-667 fixed.
 
 ## 2026-12-21
 

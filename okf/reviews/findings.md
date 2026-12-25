@@ -2316,11 +2316,11 @@ Findings RF-169..RF-173.
 - **Fix note:**
 
 ### RF-172
-- **Status:** OPEN
+- **Status:** FIXED
 - **Severity:** S2 (a nonsense lifetime is presented as a result to four decimals, with no warning and with the plot rendered unreadable)
 - **Location:** `chisurf/core/fluorescence/tcspc/irf_estimation.py` (`IRFEstimator.find_t0_t1` → `fit_exponential`), surfaced by `chisurf/plugins/fluorescence_decay/irf_estimator/gui/tool.py:723-764` (`estimate_irf` → `_update_results`)
 - **Finding:** `find_t0_t1` can select a tail window inside the **zero-padded** end of a decay, and the exponential fit that follows is then fitted to nothing. Verified on `test/data/tcspc/Jordi/02_18-577+7.5uM(577)UP_8ps.dat` (VV half: 2048 channels, peak at 380, last non-zero channel 1806): `find_t0_t1(window_length=11, polyorder=3)` returns `t0 = 1807`, `t1 = 2047`, and `fit_exponential` returns `k = 470.85` per channel, i.e. a decay to 1/e in **1/470 of one channel**. The GUI prints that straight into *Estimation Results* as `Lifetime (τ) = 0.0021 ns`, `Decay Rate (k) = 470.850919 ns⁻¹`, and the "IRF ⊗ Exp (Forward Model)" overlay degenerates into a dense comb spanning the whole plot that hides both the measured decay and the estimated IRF (screenshot). The neighbouring file `H2O_8-0 ps_2048 ch.dat` takes the good branch (`t0 = 381`, `k = 0.0362`/channel) from the same button with the same settings, so this is data-dependent and silent. A sanity check on the fitted rate (e.g. `1/k` must be several channels and `t0` must sit within the region carrying counts) belongs either in `find_t0_t1` or in front of `_update_results`.
-- **Fix note:**
+- **Fix note:** `IRFEstimator` is gone (94ec02d59). The estimate is `chisurf/core/fluorescence/tcspc/blind_irf.py` (897843d15): it fits the lifetimes and the response together, with Poisson weights, and ends the tail before the zero-padded or rising edge of the window (ec976974f). The file named here gives a reduced chi-square of 1.38 in the fitted window; `test/tcspc/test_blind_irf.py` covers a cut window.
 
 ### RF-173
 - **Status:** OPEN
@@ -7781,11 +7781,11 @@ Findings RF-664..RF-669 are about what surrounds that. Use case recorded in
 - **Fix note:**
 
 ### RF-667
-- **Status:** OPEN
+- **Status:** FIXED
 - **Severity:** S3 (the frequency axis states neither its unit nor its decade at the tool's own minimum size)
 - **Location:** `chisurf/plugins/microscopy/img_frc/gui/frc.view.json:170` (`"x_label": "spatial frequency (1/nm or 1/px)"`), against `view_model.py:307` (`ring_rows` already resolves the unit) and `core.FrcAnalysis.unit`
 - **Finding:** the plot's x label is a static *"spatial frequency (1/nm or 1/px)"* although the result knows which of the two is in force — the info box, the ring table and the CSV header all resolve it correctly, only the axis does not. Worse, the plot backend appends its own decade multiplier: at a 1500 px window the label renders as *"spatial frequency (1/nm or 1/px) (x0"* — the multiplier is cut off — and at the tool's own `setMinimumSize(900, 600)` it renders as *"atial frequency (1/n"* over ticks `0 … 5`, so the axis silently reads in units of 10⁻³ with nothing on screen saying so (screenshots `03_tiff_measured`, `40_min_size`). Set the label from `result.unit` after each run (`spatial frequency [1/nm]`), and either fix the axis scale or keep the label short enough to survive the minimum width.
-- **Fix note:**
+- **Fix note:** The axis takes its label from the result: `options.x_label_source` names `FrcViewModel.frequency_label`, which says 1/nm or 1/px (bc14387ab).
 
 ### RF-668
 - **Status:** OPEN
