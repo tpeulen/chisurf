@@ -222,6 +222,25 @@ def container_for(source: str | Path, out_dir: str | Path | None = None) -> Path
     return (Path(out_dir) if out_dir is not None else src.parent) / (src.stem + ".pto")
 
 
+def move_aside(container: str | Path, why: str) -> Path:
+    """Rename *container* to ``<stem>.stale-<time>.pto`` and say so; return where it is now.
+
+    For a container that is about to be written anew: its analyses exist nowhere else.
+    """
+    import logging
+    import time
+
+    container = Path(container)
+    stem = f"{container.stem}.stale-{time.strftime('%Y%m%d-%H%M%S')}"
+    aside, n = container.with_name(stem + container.suffix), 1
+    while aside.exists():
+        n += 1
+        aside = container.with_name(f"{stem}-{n}{container.suffix}")
+    container.rename(aside)
+    logging.getLogger(__name__).warning("%s; the old container was moved to %s", why, aside.name)
+    return aside
+
+
 def open_measurement(
     source: str | Path,
     out_dir: str | Path | None = None,
@@ -254,16 +273,7 @@ def open_measurement(
     if is_measurement(target) and _stale(source, target):
         # The instrument file was written after its container (re-recorded, replaced): the container's
         # photons are another measurement's. Keep it aside, never analyse it as this file.
-        import logging
-        import time
-
-        aside = target.with_name(
-            f"{target.stem}.stale-{time.strftime('%Y%m%d-%H%M%S')}{target.suffix}"
-        )
-        target.rename(aside)
-        logging.getLogger(__name__).warning(
-            "%s is newer than its container; the old container was moved to %s", source, aside.name
-        )
+        move_aside(target, f"{source} is newer than its container")
     if not _ahead:
         with _creating(target):  # a container being made ahead (ensure_container) is waited for
             pass

@@ -314,6 +314,28 @@ class AlexHubApp(BurstAnalysisHubApp):
         return TitrationStepApp()
 
     # -- the conversion becomes the workflow's data and setup -------------------------------------------------- #
+    def _forget_bursts_not_in(self, containers: list[Path]) -> None:
+        """Drop the current bursts unless they lie in one of *containers*: a conversion with
+        another period starts a new container, and the later steps would ask it for a run it
+        does not have."""
+        from chisurf.plugins.core.formats.analysis_path import list_runs, split_container_path
+
+        if self.context.burst_folder is None:
+            return
+        container, run = split_container_path(self.context.burst_folder)
+        if container in containers:
+            runs = list_runs(container)
+            if run in runs or (runs and not run):  # a bare container is its newest run
+                return
+        self.context.burst_folder = None
+        self.context.legacy_burst_folder = None
+        self.context.bur_files = []
+        self._fused_folder = None
+        self.status = (
+            "The photons were converted anew: search the bursts again. The earlier analyses are "
+            "kept beside the measurement (*.stale-*.pto)."
+        )
+
     def adopt_alex_conversion(self, setup: dict, converted) -> None:
         """Take the alternation step's output as the workflow's files and detector setup.
 
@@ -324,6 +346,7 @@ class AlexHubApp(BurstAnalysisHubApp):
         """
         converted = [Path(p) for p in converted or () if Path(p).exists()]
         if converted:
+            self._forget_bursts_not_in(converted)
             self.context.raw_files = converted
             selection = self.children.get("selection")
             if selection is not None and list(selection.model.files) != converted:
