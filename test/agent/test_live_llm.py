@@ -40,8 +40,8 @@ LIVE_OPT_IN = os.environ.get("CHISURF_AGENT_TEST_LIVE", "") == "1"
 #: Provider and model under test; override to exercise another provider.
 PROVIDER = os.environ.get("CHISURF_AGENT_TEST_PROVIDER", "openrouter")
 DEFAULT_MODELS = {
-    "openrouter": "openai/gpt-4o-mini",
-    "openai": "gpt-4o-mini",
+    "openrouter": "openai/gpt-6-luna",
+    "openai": "gpt-6-luna",
     "mistral": "mistral-small-latest",
     "zai": "glm-5.3-flash",
 }

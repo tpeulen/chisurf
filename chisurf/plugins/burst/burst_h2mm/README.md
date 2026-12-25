@@ -43,7 +43,7 @@ core/        Qt-free numeric core
   analysis.py    state scan, BIC/ICL selection, dwell/transition diagnostics
 api/         models.py (H2mmSettings/H2mmResult), contract.py, serialization.py
 backend/     services.py — register_services + RPC handlers + shared runner
-cli/         main.py — `chisurf h2mm compute`
+cli/         main.py — `csc h2mm compute`
 gui/         client.py (H2mmClient), native.py (emtk app), model.py (H2mmViewModel), plots.py
 ```
 
@@ -84,7 +84,7 @@ donor (G|G) and acceptor (R|G) detectors and the state range, then **Run**.
 **CLI**
 
 ```bash
-chisurf h2mm compute /path/to/burst_folder \
+csc h2mm compute /path/to/burst_folder \
     --file-type SPC-130 --donor-channels 0,8 --acceptor-channels 1,9 \
     --min-states 1 --max-states 3 --criterion bic
 ```

@@ -149,7 +149,9 @@ def photon_filter_settings_from_wizard(wizard_filter: Any) -> PhotonFilterSettin
     # The selected tttrlib search and its parameters, both free-form so that a
     # new algorithm needs no field here.
     tttrlib_settings = TttrlibSearchSettings(
-        algorithm=str(getattr(wizard_filter, "tttrlib_algorithm", "") or "maxtree"),
+        algorithm=str(
+            getattr(wizard_filter, "tttrlib_algorithm", "") or TttrlibSearchSettings().algorithm
+        ),
         parameters=dict(getattr(wizard_filter, "tttrlib_parameters", {}) or {}),
     )
 
@@ -529,10 +531,12 @@ def make_ui_dataframe(df):
 
     for name in present:
         if name not in columns:
-            try:
-                columns[name] = numeric_column(rows, name)
-            except Exception:
-                pass
+            values = np.asarray(rows[name])
+            numbers = numeric_column(rows, name)
+            # File names stay text: as numbers every burst's file read NaN, and the histogram
+            # of the visible window could not tell the files apart.
+            text = values.dtype.kind in "OSU" and not np.isfinite(numbers).any()
+            columns[name] = values if text else numbers
 
     pr = proximity_ratio_from_frame(rows)
     if pr is not None:

@@ -16,6 +16,7 @@ from chisurf.plugins.burst.burst_selection.api.models import (
     AnalysisRequest,
     AnalysisSettings,
     BurstDetectionSettings,
+    BurstFilterMode,
     CountRateFilterSettings,
     DeltaMacroTimeFilterSettings,
     GMMSettings,
@@ -73,6 +74,8 @@ def settings_from_parameters(parameters: dict) -> AnalysisSettings:
         photon_filter=PhotonFilterSettings(
             channels=_channels_from_parameters(p),
             filter_active=bool(p.get("filter_active", True)),
+            # The recorded parameters are those of the count-rate filter.
+            used_filter=BurstFilterMode.COUNT_RATE,
             count_rate_filter=CountRateFilterSettings(
                 n_ph_max=int(p.get("count_rate_n_ph_max", 60)),
                 time_window=float(p.get("count_rate_time_window", 1e-3)),
@@ -80,7 +83,9 @@ def settings_from_parameters(parameters: dict) -> AnalysisSettings:
             delta_macro_time_filter=DeltaMacroTimeFilterSettings(
                 dT_min=float(p.get("delta_macro_time_min", 1e-4)),
                 dT_max=float(p.get("delta_macro_time_max", 0.15)),
+                dT_min_active=True,
             ),
+            max_gap=4,
         ),
         burst_detection=BurstDetectionSettings(
             min_photons=int(p.get("min_photons", 60)),

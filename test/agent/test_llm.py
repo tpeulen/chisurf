@@ -228,3 +228,31 @@ def test_the_request_body_round_trips_as_json():
     llm, session = client([FakeResponse(payload=completion("hi"))])
     llm.complete([{"role": "user", "content": "x"}], [{"type": "function", "function": {}}])
     json.dumps(session.requests[0]["json"])
+
+
+def test_a_retired_model_says_what_to_do():
+    """OpenAI answers 404, OpenRouter 400; other 400s keep their own text."""
+    llm, _ = client([])
+    for status, body in ((404, "no such model"), (400, "openai/gpt-4o is not a valid model ID")):
+        message = llm._explain_status(status, body)
+        assert "Settings → AI" in message and body in message
+    assert "Settings → AI" not in llm._explain_status(400, "model does not support images")
+
+
+@pytest.mark.parametrize("model", ["gpt-6-luna", "openai/gpt-6-luna"])
+def test_the_default_openai_model_gets_tools_without_reasoning(model):
+    """gpt-6-luna refuses function calls on /chat/completions unless reasoning is off."""
+    request = LLMClient(LLMSettings(base_url="https://x/v1", model=model)).build_payload([], [])
+    assert request["reasoning_effort"] == "none"
+    assert request["max_completion_tokens"] == 4096 and "max_tokens" not in request
+    other = LLMClient(LLMSettings(base_url="https://x/v1", model="mistral-large-latest"))
+    request = other.build_payload([], [])
+    assert request["max_tokens"] == 4096 and "reasoning_effort" not in request
+
+
+def test_no_default_model_is_one_openai_switches_off():
+    from chisurf.core.settings.ai_settings import DEFAULT_PROVIDER_SETTINGS
+
+    retired = {"gpt-4o", "gpt-4o-mini"}  # 14 January 2027
+    for provider, defaults in DEFAULT_PROVIDER_SETTINGS.items():
+        assert defaults["text_model"].rpartition("/")[2] not in retired, provider

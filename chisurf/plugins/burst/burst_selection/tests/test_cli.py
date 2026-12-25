@@ -36,6 +36,7 @@ def real_data_settings() -> AnalysisSettings:
         channels=STREAM_CHANNELS,
         filter_active=False,
         delta_macro_time_filter=DeltaMacroTimeFilterSettings(dT_min=0.0),
+        max_gap=4,
     )
     settings.burst_detection = BurstDetectionSettings(
         min_photons=20,
@@ -236,3 +237,63 @@ def test_contract_command_outputs_workflow_contract() -> None:
     assert "AnalyzeFiles" in payload["inputs"]
     assert "AnalysisResult" in payload["outputs"]
     assert "burst_selection.jobs.analyze_files" in payload["rpc_methods"]
+
+
+def _n_bursts(*options: str, path: Path) -> int:
+    result = CliRunner().invoke(cli_module, ["analyze", str(path), *options])
+    assert result.exit_code == 0, result.output
+    rows = [r for t in json.loads(result.output)["dataframes"].values() for r in t]
+    return sum(1 for r in rows if (r.get("Number of Photons") or 0) > 0)
+
+
+def test_the_command_line_searches_as_the_window_does(tmp_path: Path) -> None:
+    """``analyze`` without options gives the window's bursts, not the count-rate filter's."""
+    import shutil
+
+    from chisurf.plugins.burst.burst_selection.gui.model import BurstSelectionModel
+
+    window = BurstSelectionModel().analysis_settings()
+    window.output_formats = []
+    rows = analyze_file(DATA_FILE, settings=window).dataframes
+    wanted = sum(1 for t in rows.values() for r in t if (r.get("Number of Photons") or 0) > 0)
+    assert wanted == 71
+
+    copies = [Path(shutil.copy(DATA_FILE, tmp_path / f"{i}.spc")) for i in range(3)]
+    assert _n_bursts(path=copies[0]) == wanted
+    assert _n_bursts("--search", "count_rate", path=copies[1]) != wanted
+    assert _n_bursts("--n-ph-max", "60", path=copies[2]) != wanted  # names the same filter
+
+
+def test_options_not_given_leave_the_settings_file_alone(tmp_path: Path) -> None:
+    """The option defaults used to overwrite the file's values."""
+    from chisurf.plugins.burst.burst_selection.api.models import BurstFilterMode
+    from chisurf.plugins.burst.burst_selection.cli.main import create_settings
+
+    path = tmp_path / "settings.json"
+    path.write_text(
+        json.dumps(
+            {
+                "burst_detection": {"min_photons": 35, "photon_window": 7, "time_window": 0.002},
+                "photon_filter": {
+                    "used_filter": "count_rate",
+                    "count_rate_filter": {"n_ph_max": 25, "time_window": 0.003},
+                },
+                "output_formats": ["bur"],
+            }
+        )
+    )
+    s = create_settings(str(path))
+    assert (s.burst_detection.min_photons, s.burst_detection.photon_window) == (35, 7)
+    assert s.burst_detection.time_window == 0.002 and s.output_formats == ["bur"]
+    assert s.photon_filter.count_rate_filter.n_ph_max == 25
+    assert s.photon_filter.used_filter == BurstFilterMode.COUNT_RATE
+    # An option given wins.
+    s = create_settings(str(path), min_photons=80, search="sliding_window", time_window=0.001)
+    assert s.burst_detection.min_photons == 80
+    assert s.photon_filter.used_filter == BurstFilterMode.TTTRLIB
+    assert s.photon_filter.tttrlib_search.parameters == {"T": 0.001}
+
+
+def test_an_unknown_search_is_named(tmp_path: Path) -> None:
+    result = CliRunner().invoke(cli_module, ["analyze", str(DATA_FILE), "--search", "nonsense"])
+    assert result.exit_code == 2 and "Unknown search 'nonsense'" in result.output

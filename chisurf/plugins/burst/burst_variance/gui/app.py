@@ -247,6 +247,11 @@ class VarianceModel(RunStepModel):
                 )
                 if abs(r.dispersion - 1.0) > 1e-12:
                     part += f", φ₀ = {r.dispersion:.2f}"
+                untested = s["bursts"] - s["tested"]
+                if untested:
+                    part += f"; {untested} of {s['bursts']} bursts untested (fewer than two slices)"
+                    if untested > s["tested"] and r.parameters.get("mode") == "time":
+                        part += ", a shorter Window length tests more"
                 parts.append(part + ".")
         self.summary_text = " ".join(parts + list(self.notes))
 

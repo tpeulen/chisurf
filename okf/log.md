@@ -10,6 +10,8 @@
 
 - Manual and user guide checked against the program: PhotonMLE in Burst MLE (guide 21), the current BVA window (guide 08), convolution types of the decay models (a parsed equation is always convolved for one laser pulse), parameter.link direction (action: target follows; RPC: the named parameter follows). New doc tests: unrendered heading ids and table rows with a wrong column count.
 - UI coverage page: 127 tools and 43 model editors by sweep, CI's 36 failures sorted, what is left ([UI coverage](workflows/ui-coverage.md)).
+- 2026-12-25 — Behaviour found while checking the manual, fixed: command line, RPC and Python search bursts as the window does (sliding window; `--search count_rate` is the old one); the window, RPC and Python sample with the sampler of the settings; the action parameter.link makes the source follow the target; SVA cut and report use the stored quantile; the FCS filter's *invert* inverts the filter only; settings no code reads are gone (`RETIRED_KEYS` in `settings_utils.py`).
+- 2026-12-25 — MMFDB opens deferred transactions, which SQLite refuses at once with "database is locked" when another process wrote in between (its busy timeout does not apply): `setup_store.save_setups` repeats the save. Any other writer to MMFDB has the same gap; the lasting fix is BEGIN IMMEDIATE in mmfdb.
 
 ## 2026-12-21
 

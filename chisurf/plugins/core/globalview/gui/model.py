@@ -718,7 +718,7 @@ class GlobalViewModel:
         from chisurf.core import graph as cg
 
         path = (
-            self.ask_save_path("Save network", "CS-GraphML (*.gml)") if self.ask_save_path else ""
+            self.ask_save_path("Save network", "GraphML (*.graphml)") if self.ask_save_path else ""
         )
         if not path:
             return
@@ -732,7 +732,7 @@ class GlobalViewModel:
 
         if path is None:
             path = (
-                self.ask_open_path("Load network", "CS-GraphML (*.gml)")
+                self.ask_open_path("Load network", "GraphML (*.graphml *.gml)")
                 if self.ask_open_path
                 else ""
             )

@@ -42,6 +42,7 @@ def real_data_settings() -> AnalysisSettings:
         channels=STREAM_CHANNELS,
         filter_active=False,
         delta_macro_time_filter=DeltaMacroTimeFilterSettings(dT_min=0.0),
+        max_gap=4,
     )
     settings.burst_detection = BurstDetectionSettings(
         min_photons=20,

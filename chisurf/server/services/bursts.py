@@ -25,8 +25,8 @@ This module adds the other two:
     P(k) — assumes the counting bins are a *fair sample of the trace*, including
     the empty stretches between molecules. Bursts are, by construction, the
     bright stretches. Binning only burst interiors therefore truncates the
-    low-k side of P(k), and fitting brightness to it will overestimate epsilon
-    and underestimate N.
+    low-k side of P(k), and fitting brightness to it will underestimate epsilon
+    and overestimate N.
 
     Both readings are offered, because both are legitimately wanted:
 

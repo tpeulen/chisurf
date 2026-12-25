@@ -1,7 +1,7 @@
 """CLI entry point of the burst-fusion step.
 
-``csc fusion curve`` reports the same-molecule probability of a burst folder and
-what a threshold would fuse, without writing anything; ``csc fusion fuse``
+``csc burst-fusion curve`` reports the same-molecule probability of a burst folder and
+what a threshold would fuse, without writing anything; ``csc burst-fusion fuse``
 writes the fused burst folder. The two share every option, so a threshold can be
 scanned first and applied second.
 """

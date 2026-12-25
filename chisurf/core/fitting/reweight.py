@@ -64,14 +64,14 @@ __all__ = [
     "PARETO_K_WARN",
 ]
 
-#: Fitted Pareto shape above which importance sampling is not reliable. Above
-#: this the variance of the weights is infinite and the central limit theorem
-#: does not apply, so the reweighted estimate has no usable error bar. From
-#: Vehtari et al.; the practical recommendation is to sample again instead.
+#: Fitted Pareto shape above which importance sampling is not reliable: the bias
+#: is large and the estimate converges too slowly for any usable number of draws.
+#: From Vehtari et al.; the practical recommendation is to sample again instead.
 PARETO_K_THRESHOLD = 0.7
 
-#: Shape above which the estimate is usable but converging slowly enough to be
-#: worth mentioning. Below it, the reweighting behaves like ordinary Monte Carlo.
+#: Shape from which the raw weights have an infinite variance. The smoothed estimate
+#: is still usable but converges slowly enough to be worth mentioning. Below it, the
+#: reweighting behaves like ordinary Monte Carlo.
 PARETO_K_WARN = 0.5
 
 
@@ -456,8 +456,8 @@ def reweight(
         )
     elif k_hat > PARETO_K_THRESHOLD:
         warnings.append(
-            f"Pareto k = {k_hat:.2f} exceeds {PARETO_K_THRESHOLD}: the weight "
-            f"variance is infinite and these numbers should not be used -- the "
+            f"Pareto k = {k_hat:.2f} exceeds {PARETO_K_THRESHOLD}: the bias is "
+            f"large and these numbers should not be used -- the "
             f"new prior favours a region this chain did not explore, so sample "
             f"again under it"
         )

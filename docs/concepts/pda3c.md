@@ -228,7 +228,7 @@ The exchange scheme is a matrix of ordinary fitting parameters, one state per
 distance population: $k_{ij}$ is the rate from state $i$ to state $j$ in Hz, and
 every off-diagonal entry can be freed, fixed or linked. The *topology* is
 therefore data rather than a mode — a linear chain is the fully connected scheme
-with the long-range rates fixed at zero, detailed balance is a link between two
+with the long-range rates fixed at zero, rates that share a value are a link between two
 parameters, and leaving every rate at zero means "no scheme", which keeps the
 static mixture. Because the rates are absolute, $T_{\text{window}}$ must match
 how the data was segmented.

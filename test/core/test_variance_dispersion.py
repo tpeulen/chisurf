@@ -148,6 +148,7 @@ def test_tukey_fences_remove_the_bright_tail_and_the_sva_flags():
         "tgx_trr": np.abs(rng.normal(0, 0.05, n)),
         "alex_2cde": rng.gamma(3.0, 4.0, n),
         "sva_static": (rng.random(n) > 0.02).astype(float),
+        "sva_quantile": 0.95,
     }
     selected = np.ones(n, bool)
     keep, thresholds, removed = cleanup.cleanup_mask(values, selected)

@@ -347,13 +347,13 @@
           "type": "toggle",
           "attr": "p2s_twoIstar",
           "label": "2I*: P+2S",
-          "description": "Score the rotation-free sum P + 2S with its exact likelihood (Maus et al. 2001) instead of the default global VV/VH likelihood. PhotonMLE uses the global likelihood."
+          "description": "Score the rotation-free sum P + 2S with its exact likelihood (Maus et al. 2001) instead of the default global VV/VH likelihood. Not available with PhotonMLE, which has only the global likelihood."
         },
         {
           "type": "toggle",
           "attr": "BIFL_scatter",
           "label": "BIFL scatter",
-          "description": "Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23 and PhotonMLE; without one, fit23's historical term, which weighs a single photon. Off by default."
+          "description": "Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23; without one, fit23's historical term, which weighs a single photon. Not available with PhotonMLE: Background from the rate alone sets its prior. Off by default."
         },
         {
           "type": "toggle",

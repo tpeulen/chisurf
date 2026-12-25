@@ -71,9 +71,6 @@ gui:
   # Colour theme of the window (Settings > Theme): dark (the default) or light.
   # emtk.theme holds the colours; switching applies at once and is kept here.
   theme: dark
-  # Global application UI font point size. On macOS this compensates for the
-  # low-resolution stability mode; set 0 to keep the platform default.
-  application_font_size: 13
   # Fonts of the ChiSurf window (Settings > Fonts; emtk.fonts). Per role: a
   # family -- a name, a generic (monospace = the built-in interface face,
   # prose, sans-serif, serif) or a comma-separated fallback chain --, a size in
@@ -99,27 +96,9 @@ gui:
 
     "
   editor:
-    caret_line_background_color: "#afafaf"
-    caret_line_visible: false
-    color_scheme: ChiSurf
-    default_color: "#000006"
+    # Start the language server (completion, errors) with the code editor, until the editor's
+    # own settings say otherwise. Its fonts and colours are set in the editor itself.
     enable_lsp: true
-    font_family: Courier New
-    font_size: 9
-    language: Python
-    line_numbers_visible: true
-    margins_background_color: "#808080"
-    marker_background_color: "#f0f0f0"
-    paper_color: "#cfcfcf"
-  table:
-    font_family: ""
-    font_size: 10
-    font_bold: false
-    row_height: 18
-    header_height: 18
-  fit_models:
-    n_columns: 2
-  fit_progress_close_delay_ms: 200
   plot:
     # Edited in Settings > Plots; read when a plot draws (chisurf.core.plotting.appearance).
     # Point size of the axis text (ticks, axis names, legend). 0 follows the
@@ -167,15 +146,8 @@ gui:
       grid_spacing: 24.0
       # The disc radius a new Global View starts its node-size control at.
       node_size: 13.0
-  dock_tab_colors:
-    "Read data": "#3b4a67"
-    "Datasets": "#3b674a"
-    "Analysis": "#674a3b"
-    "Plot settings": "#5c3b67"
-    "Logging": "#3b6767"
   # Active EMTK style sheet (Settings > Styles). Shipped in EMTK or in user styles.
   style_sheet: dark_blue.css
-  memory_widget_update_interval_ms: 5000 # Memory usage widget update interval in milliseconds
   acquisition:
     # Standard output folder for new acquisition runs. When left empty, the
     # acquisition dock and the runtime fall back to <working_path>/acquisition
@@ -184,25 +156,8 @@ gui:
     # field is left blank; the folder is created before a run writes files.
     output_path: ""
   # mcp_autostart removed — server is always auto-started on a dynamic port
-  collapsible_box:
-    auto_fold_timeout_ms: 1500  # -1 disables auto-fold globally
-  ribbon:
-    auto_fold: true # Enable automatic ribbon folding after inactivity
-    auto_fold_delay_ms: 1000 # Delay before auto-folding starts (milliseconds)
-    auto_fold_speed_ms: 500 # Speed of folding animation (milliseconds)
-    pinned: true # Pin ribbon open (disable auto-fold on startup)
-    max_rows: 3 # Maximum number of rows for ribbon panels (reduces ribbon height)
-    ribbon_height: 110
   use_ribbon_interface: true # Enable ribbon interface by default
   modal_blur: true # Blur what lies behind a dialog (Settings > Styles)
-  dev_mode:
-    show_code_badge: true
-    badge_locations:
-      docks: true
-      mdi_windows: true
-      parameter_groups: true
-      experiment_panels: true
-    default_editor_line: true
 # Log level: 10=DEBUG, 20=INFO, 30=WARNING, 40=ERROR, 50=CRITICAL
 # WARNING by default: INFO logs every plot update and file operation (ndX in
 # particular), which is noise during normal use. Set 20 here to get INFO back.

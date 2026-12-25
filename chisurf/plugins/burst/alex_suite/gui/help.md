@@ -37,7 +37,7 @@ batch. To fit PDA, send the cleaned population from ndX to the **PDA histograms*
    selection (Tukey fences) and the bursts with SVA Class 0 (S changed inside the burst).
 
 Each step hands its result to the next one, so from files to a cleaned population
-is Next presses only (**>>** walks all remaining steps). The status line at the
+is Next presses only (**Run remaining** walks all steps that are left). The status line at the
 bottom says what the open step needs. Steps marked *(optional)* are never run by
 Next. **Guide** starts by pointing at **Load example** in Files and waits for your
 click. Generated photons and their parameter sidecar live in

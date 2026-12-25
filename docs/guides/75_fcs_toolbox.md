@@ -187,8 +187,8 @@ traces. No photon-index truncation was used for this render.
     probabilities). **Fill gaps** bridges short
     rejections.
 * **enable** switches the burst/count-rate part off while keeping the channel,
-  µt and dMT selections. **invert** keeps the rejected photons — note that it
-  inverts the whole selection, channel and dMT cuts included.
+  µt and dMT selections. **invert** keeps the photons this filter rejects;
+  the channel, µt and dMT selections still apply.
 * **Plot settings** — the count-rate trace bin (*MCS bin*) and the photon range
   of the inter-photon-time plot.
 

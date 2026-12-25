@@ -22,7 +22,7 @@ micro-time ranges, for example `0-2048;3000-4095`. This is how one excitation wi
 measurement is cut out.
 
 **Macro time interval.** Keeps photons whose time since the previous photon (*dMT*) lies between *min dMT* and
-*max dMT*. Each limit works only while its **use** box is ticked. At the start only the upper limit is on,
+*max dMT*. Each limit works only while its box (**use min**, **use max**) is ticked. At the start only the upper limit is on,
 at 1.5 ms.
 
 **Filter.** Works while **enable** is ticked.
@@ -33,8 +33,8 @@ at 1.5 ms.
 | *count_rate* | Regions of **low** count rate: at most *Min photons* photons within *max dMT*. Use it to remove aggregates from an FCS measurement. |
 | *bocpd*, *kalman*, *cusum* | Regions found by a change-point search in the count rate. |
 
-**invert** keeps the photons that were rejected. In all modes but *count_rate* this includes the photons rejected by
-channel, micro time and *dMT*; leave those open when you invert.
+**invert** keeps the photons the filter rejects instead. Channel, micro time and *dMT* still select: to get all
+photons between the bursts, untick **use max**, which otherwise drops those that arrive alone.
 
 ```{warning}
 The default mode is made for diluted molecules. In a normal FCS measurement with many molecules in the

@@ -65,7 +65,7 @@ The same run headless: `chisurf.plugins.burst.alex_suite.api.auto.run_auto(files
 ## Advanced mode: every step, every control
 
 **Advanced** is the full pipeline, walked with **Next** (each step hands its result to the
-next; **>>** walks the rest; **Guide** walks it with you on the demo). The steps are Burst
+next; **Run remaining** walks the rest; **Guide** walks it with you on the demo). The steps are Burst
 Analysis's own panels, so an analysis started here is an ordinary ChiSurf burst analysis.
 After a Simple run, Advanced opens every step on what Simple produced.
 

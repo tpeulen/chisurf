@@ -65,15 +65,15 @@ def test_missing_tttrlib_fields_fall_back_to_a_valid_search():
     assert not hasattr(fake, "tttrlib_algorithm")
     settings = photon_filter_settings_from_wizard(fake)
     assert settings.tttrlib_search == TttrlibSearchSettings()
-    assert settings.tttrlib_search.algorithm == "maxtree"
+    assert settings.tttrlib_search.algorithm == "sliding_window"
     assert settings.tttrlib_search.parameters == {}
 
 
-def test_blank_tttrlib_algorithm_falls_back_to_maxtree():
+def test_blank_tttrlib_algorithm_falls_back_to_the_default_search():
     settings = photon_filter_settings_from_wizard(
         _FakeFilter(tttrlib_algorithm="", tttrlib_parameters=None)
     )
-    assert settings.tttrlib_search.algorithm == "maxtree"
+    assert settings.tttrlib_search.algorithm == "sliding_window"
     assert settings.tttrlib_search.parameters == {}
 
 

@@ -59,9 +59,10 @@ environment; ChiSurf accepts the usual spellings, so `MISTRAL_API_KEY`,
 Any model with tool-calling support works; models without it fall back to a
 text protocol and are noticeably less reliable. The defaults are
 `LiquidAI/LFM3-1.7B-GGUF:Q4_K_M` on this computer, `mistral-large-latest`,
-`gpt-4o` and `glm-5.3-flash` (Z.ai). OpenAI switches `gpt-4o` and `gpt-4o-mini` off on 14 January 2027 and names
-`gpt-6-luna` as the [replacement](https://developers.openai.com/api/docs/deprecations): with OpenAI or OpenRouter,
-enter a current model in **AI Settings**.
+`gpt-6-luna` (OpenAI, and through OpenRouter) and `glm-5.3-flash` (Z.ai). OpenAI switches the
+earlier defaults `gpt-4o` and `gpt-4o-mini` off on 14 January 2027
+([deprecations](https://developers.openai.com/api/docs/deprecations)). A model you saved in
+**AI Settings** stays as it is: if it is one of these two, enter a current one there.
 
 **Running the local model yourself.** If something already answers at the
 base URL, ChiSurf uses it and starts nothing — so a server you run yourself

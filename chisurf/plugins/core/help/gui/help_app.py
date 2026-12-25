@@ -13,6 +13,7 @@ import logging
 import pathlib
 import re
 import threading
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
 from queue import Empty, Queue
@@ -286,6 +287,31 @@ def _split_directive_body(body_lines: list[str]) -> tuple[dict[str, str], str]:
         idx += 1
     caption = "\n".join(body_lines[idx:]).strip()
     return options, caption
+
+
+def table_cells(line: str) -> list[str]:
+    """Cells of one Markdown table row; ``\\|`` is a pipe inside a cell (GitHub Markdown)."""
+    cells = re.split(r"(?<!\\)\|", line.strip().removeprefix("|"))
+    if len(cells) > 1 and not cells[-1].strip():
+        cells.pop()  # after the closing pipe
+    return [c.strip().replace("\\|", "|") for c in cells]
+
+
+def table_column_widths(
+    natural: Sequence[float], minimal: Sequence[float], available: float
+) -> list[float]:
+    """Widths of a table's columns within *available*.
+
+    *natural* is a column's widest cell on one line, *minimal* its longest word. Columns get
+    their natural width if all fit; else each keeps its longest word and the wide ones share
+    the rest, so a column of short words does not collapse beside one of sentences.
+    """
+    if sum(natural) <= available:
+        return list(natural)
+    if sum(minimal) >= available:
+        return [m * available / max(1.0, sum(minimal)) for m in minimal]
+    share = (available - sum(minimal)) / (sum(natural) - sum(minimal))
+    return [m + (n - m) * share for n, m in zip(natural, minimal)]
 
 
 def parse_markdown_blocks(
@@ -604,8 +630,7 @@ def parse_markdown_blocks(
             flush_p()
             table_rows: list[list[str]] = []
             while i < n and lines[i].strip().startswith("|") and lines[i].strip().endswith("|"):
-                r_strip = lines[i].strip()
-                cells = [c.strip() for c in r_strip.strip("|").split("|")]
+                cells = table_cells(lines[i])
                 if not all(re.match(r"^:?-+:?$", c) for c in cells):
                     table_rows.append(cells)
                 i += 1
@@ -2284,20 +2309,35 @@ class HelpGui:
                 rows = [item.split("\t") for item in block.items]
                 cols = max(len(r) for r in rows) if rows else 1
                 im.dummy(0.0, 4.0)
-                column_widths = [
-                    max(
-                        im.calc_text_size(
-                            self._expand_inline_markup(row[column] if column < len(row) else "")[
-                                0
-                            ].replace("`", "")
-                        )[0]
+                natural, minimal = [], []
+                for column in range(cols):
+                    texts = [
+                        self._expand_inline_markup(row[column])[0].replace("`", "")
                         for row in rows
+                        if column < len(row)
+                    ]
+                    words = [max(text.split(), key=len, default="") for text in texts]
+                    code = max(
+                        (
+                            word
+                            for row in rows
+                            if column < len(row)
+                            for span in re.findall(r"`([^`]+)`", row[column])
+                            for word in span.split()
+                        ),
+                        key=len,
+                        default="",
                     )
-                    + 24.0
-                    for column in range(cols)
-                ]
-                table_width = min(width, sum(column_widths))
-                scale = table_width / max(1.0, sum(column_widths))
+                    push_text_style("code", zoom=zoom)
+                    code_width = im.calc_text_size(code)[0] + 8.0 if code else 0.0
+                    pop_text_style()
+                    natural.append(max(im.calc_text_size(t)[0] for t in texts) + 24.0)
+                    minimal.append(
+                        max(code_width, *(im.calc_text_size(w)[0] for w in words)) + 24.0
+                    )
+                    natural[-1] = max(natural[-1], minimal[-1])
+                column_widths = table_column_widths(natural, minimal, max(100.0, width - 28.0))
+                table_width = sum(column_widths)
                 if im.begin_table(
                     f"tbl_{idx}",
                     cols,
@@ -2308,7 +2348,7 @@ class HelpGui:
                         im.table_setup_column(
                             str(column),
                             flags=im.TableColumnFlags.WIDTH_FIXED,
-                            init_width_or_weight=column_width * scale,
+                            init_width_or_weight=column_width,
                         )
                     for r_idx, row in enumerate(rows):
                         im.table_next_row()

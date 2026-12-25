@@ -204,19 +204,20 @@ channels and without the dT pre-filter of the panel.
 (burst-search-command-line)=
 
 The `burst-selection` command (`analyze`, `inspect`, `fit-gmm`) searches files without
-the window. Its default is a count-rate filter, not the sliding window of the panel. For
-the panel's search, name the method and the detectors in two small files:
+the window, with the panel's search and settings by default. Name the detectors in a small
+file:
 
 ```bash
-echo '{"photon_filter": {"used_filter": "tttrlib", "tttrlib_search": {"algorithm": "sliding_window", "parameters": {}}}}' > search.json
 echo '{"green": {"chs": [0, 8], "micro_time_ranges": [[0, 4096]]}, "red": {"chs": [1, 9], "micro_time_ranges": [[0, 4096]]}}' > detectors.json
-csc burst-selection analyze --settings-file search.json --detectors-json detectors.json *.spc
+csc burst-selection analyze --detectors-json detectors.json *.spc
 ```
 
 Each `m000.spc` gets a container `m000.pto` with the run `sliding_window_All 0.1500#60`;
-the printed `output_folder` gives the name. The ten files give 1119 bursts.
-`--min-photons` and the other options on the command line win over the settings file,
-also when you leave them at their defaults.
+the printed `output_folder` gives the name. The ten files give 1130 bursts, as in the window.
+`--search` picks another search by its registry name (`maxtree`, `cusum_sprt`, …),
+`count_rate` or `lee`; `--photon-window`, `--time-window` and `--min-photons` set the window
+and the size limit. All other settings go into a JSON file given with `--settings-file`; an
+option on the command line wins over the file.
 
 From the guided facade, bursts are selected on registered
 datasets:

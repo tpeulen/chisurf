@@ -17,7 +17,7 @@ population, each by a **Tukey upper fence** (Q3 + 1.5 IQR, measured inside the s
     Burst duration, the same tail in time.
 ``SVA``
     Stoichiometry variance analysis (the declared ``sva`` analysis, :mod:`.variance`): bursts whose window-S SD is above their
-    static bound (the BVA-style 99 % static region, scaled by the population's dispersion): S
+    static bound (the ``quantile`` the SVA was run with, 95 % by default, scaled by the population's dispersion): S
     changed inside the burst. Untested bursts are kept.
 
 FRET-2CDE is computed and stored but not cut: under conformational dynamics it is the signal.
@@ -147,7 +147,8 @@ def cleanup_mask(
     ----------
     values : mapping
         Per-burst arrays by cut ``source`` name (``tgx_trr``, ``alex_2cde``, ``photons``,
-        ``duration``) and, for the SVA cut, ``sva_static`` (1 inside the static region).
+        ``duration``) and, for the SVA cut, ``sva_static`` (1 inside the static region) with
+        ``sva_quantile``, the quantile of that region.
     selected : ndarray of bool
         The population the fences are measured on.
     cuts : sequence of str, optional
@@ -187,7 +188,7 @@ def cleanup_mask(
     if use_sva and "sva_static" in values:
         static = np.asarray(values["sva_static"], dtype=float)
         passes = ~(np.isfinite(static) & (static < 0.5))
-        thresholds["SVA"] = float(values.get("sva_quantile", 0.99))
+        thresholds["SVA"] = float(values["sva_quantile"])
         removed["SVA"] = int((selected & ~passes).sum())
         keep &= passes
     return keep, thresholds, removed
@@ -324,8 +325,11 @@ def compute_cleanup(
     if use_sva:
         from . import variance
 
-        classes = variance.stored(table, "sva", "classes")
-        if classes is None:  # the run has no SVA yet: computed (and stored) as the step would
+        columns, settings = variance.stored_run("sva", str(run))
+        classes = variance.stored(columns, "sva", "classes")
+        if (
+            classes is None or classes.size != values["photons"].size
+        ):  # the run has no SVA yet: computed (and stored) as the step would
             results, _notes = variance.analyse_run(
                 str(run), setup, {"sva": {"population": list(s_range), **dict(sva_options or {})}}
             )
@@ -335,8 +339,8 @@ def compute_cleanup(
                     + str(variance.runnable("sva", setup or {}))
                 )
             result = results["sva"][""]
-            classes = result.classes
-            values["sva_quantile"] = result.parameters["quantile"]
+            classes, settings = result.classes, result.parameters
+        values["sva_quantile"] = np.float64(settings.get("quantile", np.nan))
         # class 0: S changed inside the burst; static (1) and untested (-1) bursts are kept
         values["sva_static"] = (np.asarray(classes, dtype=float) != 0.0).astype(float)
     s, source = population_s(table)
