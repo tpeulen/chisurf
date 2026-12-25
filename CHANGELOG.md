@@ -87,9 +87,9 @@
 
 - The buttons, messages and tooltips of the laser window, the laser cards, the live-acquisition
   calibration table, the drop dialog and the table viewer that were English in every language are
-  translated (German, French), and every control has a tooltip. Labels the laser window draws
-  through its own helpers are still English. Record: *Embed* stores the photons in `.cs.pto`, not
-  `.cs.ptu`, as its help said.
+  translated (German, French), and every control has a tooltip. The Record window, and labels the
+  laser window draws through its own helpers, are still partly English. Record: *Embed* stores the
+  photons in `.cs.pto`, not `.cs.ptu`, as its help said.
 
 - A repeated analysis of the same bursts (SVA, BVA, 2CDE, ...) with other settings is read as its
   newest result everywhere: the burst table joined the oldest one while the burst cleanup read the

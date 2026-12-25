@@ -414,7 +414,11 @@ class TableViewerApp(ImApp):
 
     @property
     def status(self):
-        return self.active_tab.status if self.active_tab else "Select a table or curve in Datasets."
+        return (
+            self.active_tab.status
+            if self.active_tab
+            else tr("Select a table or curve in Datasets.")
+        )
 
     @property
     def address(self):

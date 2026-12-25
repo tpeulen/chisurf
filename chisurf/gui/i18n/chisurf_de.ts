@@ -84738,6 +84738,10 @@ s (κ): structure parameter (z0 / w0)</source>
             <source>clear</source>
             <translation>leeren</translation>
         </message>
+        <message>
+            <source>Select a table or curve in Datasets.</source>
+            <translation>Tabelle oder Kurve unter Datensätze wählen.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
