@@ -408,20 +408,9 @@ def _read_sidecar_link(local: Path) -> Path | None:
 
 
 def _tttrlib_source(local: Path, member: str) -> str:
-    """What the installed ``tttrlib`` accepts for *member* of the container *local*.
-
-    Addresses are ``<container>/<member>`` (:mod:`chisurf.plugins.core.formats.address`). A tttrlib
-    that exports ``split_address`` reads that form itself.
-    """
-    if not member:
-        return str(local)
-    import tttrlib
-
-    # SHIM (2026-10-26): a tttrlib from before the address change spells a member
-    # "run.pto|m001.ptu". Delete this branch once pixi.lock carries a tttrlib that
-    # exports split_address -- this is the only place the old selector may appear.
-    separator = "/" if hasattr(tttrlib, "split_address") else "|"
-    return f"{local}{separator}{member}"
+    """The address ``tttrlib`` opens *member* of the container *local* under:
+    ``<container>/<member>`` (:mod:`chisurf.plugins.core.formats.address`)."""
+    return f"{local}/{member}" if member else str(local)
 
 
 #: Default RNG seed for LUT dithering. tttrlib's ``apply_luts_and_shifts``

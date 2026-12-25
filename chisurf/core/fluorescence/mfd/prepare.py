@@ -102,10 +102,10 @@ COUNT_AGREEMENT_REQUIRED = 0.98
 class UnresolvedPhotonSource(RuntimeError):
     """A burst folder's photon stream could not be located, opened, or read.
 
-    Raised rather than returning an empty stream. ``tttrlib`` answers an
-    unusable container type by printing to stderr and handing back an object with
-    zero photons, so the analysis that follows runs on nothing and reports a
-    measurement with no signal instead of a failure.
+    Raised rather than returning an empty stream: ``tttrlib`` raises for a file that
+    does not exist, but a file of the wrong container type can come back with zero
+    photons, and the analysis that follows would report a measurement with no signal
+    instead of a failure.
     """
 
 
@@ -694,11 +694,8 @@ def open_sources(resolution: SourceResolution) -> dict[str, Any]:
     Raises
     ------
     UnresolvedPhotonSource
-        If a file cannot be read at all, or opens with zero photons. Older
-        ``tttrlib`` builds reported an undecodable container by printing to
-        stderr and returning an *empty* object; current ones raise at
-        construction. Both present here as the same domain error, so a
-        caller never has to know which build it is on.
+        If a file cannot be read at all, or opens with zero photons (an
+        undecodable container can present either way).
     """
     from chisurf.plugins.core.formats.staging import open_tttr
 

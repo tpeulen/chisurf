@@ -316,10 +316,9 @@ def maps_fret_channels(path, extra_hints: dict | None = None) -> bool:
 
     try:
         columns = read_burst_table(resolved)
-        names = list(columns)
-        from chisurf.core.fluorescence.detector_names import guess_burst_columns
+        import tttrlib
 
-        mapped = guess_burst_columns(names, extra_hints)
+        mapped = tttrlib.guess_burst_columns(list(columns), extra_hints)
         ok = bool(mapped.get("i_dd")) and bool(mapped.get("i_da"))
     except Exception:
         # Unreadable is not "does not map" -- it is unknown, and refusing a run
