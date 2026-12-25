@@ -116,8 +116,8 @@ provider/header-derived step unless an explicit timing override is enabled.
 **FWHM** of the combined trace is shown beneath the run buttons. **Save** writes the VV bins followed by the VH bins
 when **Polarization resolved** is on, or one histogram of the selected channels when it is off, to
 *Output* (the name is built from the file, detector and channels and can be edited); **Save as…** asks for another
-name; with **Autosave after compute** the file is written as soon as the computation succeeds. **Transfer to ChiSurf**
-saves and adds a TCSPC dataset (polarization from the **Polarization** choice, time step, G-factor). The plot
+name; with **Autosave after compute** the file is written as soon as the computation succeeds. **Export dataset to
+Workspace** adds the decay to the **Datasets** of ChiSurf (polarization from the **Polarization** choice, time step, G-factor). The plot
 toggles above the decay show or hide each trace and switch the axis between logarithmic and linear; the wheel zooms
 and a drag pans.
 

@@ -17,7 +17,8 @@ See {ref}`concept-tcspc-lifetime` for the IRF and the reconvolution model it fee
 IRF estimation infers the instrument response function (IRF) blindly from a
 measured fluorescence decay, without a separate IRF measurement: a truncated
 exponential is fitted to the decay tail, and the IRF is recovered from the decay
-by Richardson–Lucy deconvolution with that exponential.
+by Richardson–Lucy deconvolution with that exponential. This works for a sample with
+**one lifetime**. Any faster component ends up in the recovered IRF.
 
 Two entry points:
 
@@ -27,10 +28,12 @@ Two entry points:
 
 ### Reference
 
-This implementation is based on the algorithm described in:
-
-**Adrián Gómez-Sánchez et al., "Blind instrument response function identification from fluorescence decays", _Biophysical Reports_, 2024.**  
-DOI: [10.1016/j.bpr.2024.100155](https://doi.org/10.1016/j.bpr.2024.100155)
+The method is the blind IRF identification of {cite}`gomezsanchez2024`: the tail of a
+mono-exponential decay fixes the exponential, and the rest of the decay then gives the IRF. The paper
+solves the last step by polynomial division, least squares or Fourier division. The pipeline used
+here (Savitzky–Golay search for the limits, truncated exponential, Richardson–Lucy deconvolution
+with a median filter) is that of the Python package
+[birfi](https://github.com/VicidominiLab/birfi).
 
 The core is `chisurf/core/fluorescence/tcspc/irf_estimation.py`. It handles
 several detector channels at once (they share one decay rate). `run()` computes
@@ -155,10 +158,8 @@ fit returns about 3.62 ns. Inspect the reconvolved forward curve and residual
 agreement as well as the recovered peak; an estimated IRF alone does not prove
 that a measured decay fits the assumed exponential model.
 
-1. **📂 Load Decay** reads a VV/VH `.dat` file (the VV channel is used; dropping
-   the file on the window does the same). **📊 Load from Dataset** lists the
-   decay curves already open in ChiSurf. Loading sets **Manual Background** to
-   the median of the last 10 % of channels.
+1. Pick the decay in the **Input** section, which lists the decays of the Datasets workspace. Drop a
+   file on the ChiSurf window to add one. **Load example** loads a simulated decay with a known IRF.
 2. Check **Time/Channel (ns)**. It comes from the file; a file without a time
    axis gives 1 ns per channel. The native window lets you correct it, which
    rescales the lifetime and rate without re-estimating.
@@ -449,7 +450,8 @@ Median filtering is applied after each RL iteration to reduce noise amplificatio
 
 ## Limitations
 
-1. **Assumes Exponential Decay**: Works best with single or multi-exponential decays
+1. **Needs a mono-exponential decay**, for example of a reference dye. With several lifetimes the faster
+   ones are pushed into the IRF, which comes out too broad, and every fit made with it is biased.
 2. **Shared Decay Rate**: All channels share the same decay rate k
 3. **Requires Clear Decay**: Needs sufficient signal-to-noise ratio
 4. **Needs the decay to reach baseline.** Step 2 fits a *truncated* exponential,
@@ -463,11 +465,9 @@ Median filtering is applied after each RL iteration to reduce noise amplificatio
    | 8.7 $\tau$ (true 3.8 ns) | 3.19 ns (−16 %) | 30 |
    | 12.5 $\tau$ (true 4.0 ns) | 3.62 ns (−9 %) | 10 |
 
-   Those come from `estimate_irf` — the plugin's own API, with its default
-   Savitzky–Golay window of 11 — so they are what this tool gives you. Calling
-   `IRFEstimator` directly with *its* defaults recovers 4.00 ns in the last row;
-   the difference is the smoothing window, not the tail, and it is worth knowing
-   that the two entry points do not agree out of the box.
+   Those come from `estimate_irf`, so they are what this tool gives you. `IRFEstimator` called directly with
+   the time per channel can stop at another value (4.0 ns in the last row), because the tool fits on
+   a grid of 1 per channel. Neither is reliable to better than about 10 %.
 
    The **IRF position** is recovered correctly in every one of those cases —
    it is $\tau$ and $C$ that degrade. So a short window still gives you a

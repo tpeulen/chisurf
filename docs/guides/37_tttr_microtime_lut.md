@@ -37,8 +37,9 @@ for one channel); **Adjust shifts…** aligns the channels on the decay. The sta
 **Compute LUT** mode is the tool you use; **settings.tttr.json (optional)** is
 file interchange only.
 
-Load one or more TTTR files of a **uniform-illumination** (uncorrelated-light /
-scatter) measurement — light that *should* produce a flat TAC histogram. TAC
+Load one or more TTTR files of a **uniform-illumination** measurement: light that is not
+correlated with the laser (room light, a lamp, an LED), which *should* give a flat TAC histogram. Do
+not use scattered laser light (water, Ludox). That is the instrument response. TAC
 differential non-linearity is **per routing channel**: pick a **Preview channel**,
 drag the orange region to mark the flat **linear plateau** (or press
 **Auto-detect region**), then press **Add all channels to setup**, which computes
@@ -177,7 +178,9 @@ perfectly linear TAC would need no correction and the two lines would coincide.
 The correction is **reproducible**: ChiSurf applies the LUT with a fixed dither
 seed, so reading the same file twice yields the same decay. It is also
 independent of the fit-model DNL correction (`correct_dnl`): the LUT fixes the
-*data*, the model correction fixes the *model* — use one or the other, not both.
+*data*, the model correction fixes the *model*. Do not correct the same non-linearity twice, with a LUT and
+a table from the same flat-light measurement. The two-stage LUT from a reference dye is made for both: the
+LUT holds the smooth part, the table the rest.
 
 ## Result
 

@@ -20,7 +20,7 @@ Press **Guide** in the tool for a five-step walk through the buttons.
 :name: fig-maxent-decay-window
 :width: 100%
 
-The MaxEnt window after a run on a synthetic two-lobe decay (1.1 and 3.6 ns). **Left**, the actions (Run MEM, L-curve, Sample, Save), the data buttons (Refresh, Load decay, IRF file, Clear IRF, Prior, Donor, JSON) and the settings forms; **right**, the decay with fit, IRF and fit range under its weighted residuals (one time axis), the recovered distribution and the L-curve of a sweep, whose corner (green diamond) the sweep has written into ν — the status line says so; press Run MEM to use it. The mouse wheel zooms every plot and a drag on the box in the decay plot moves the fit range.
+The MaxEnt window after a run on a synthetic two-lobe decay (1.1 and 3.6 ns). **Left**, the actions (Run MEM, L-curve, Sample, Save), the data buttons (Refresh, Clear IRF, JSON), the inputs and the settings forms; **right**, the decay with fit, IRF and fit range under its weighted residuals (one time axis), the recovered distribution and the L-curve of a sweep, whose corner (green diamond) the sweep has written into ν — the status line says so; press Run MEM to use it. The mouse wheel zooms every plot and a drag on the box in the decay plot moves the fit range.
 ```
 
 ```{figure} figures/maxent_native_amplitudes.png
@@ -45,12 +45,16 @@ information, only choose which of the many fitting answers you are shown.
 
 ## Step 1 — decay and IRF
 
-**Refresh** lists the fits and datasets of the session (choose one and press
-**Fit**: the decay, the fit range, the response, the background and the grid start
-follow it); **Load decay** and **IRF file** read two-column files instead, and
-dropping files on the window loads the first as the decay and the second as the
-IRF. The instrument response MEM fits in convolved space like every other TCSPC
-analysis, so both are required.
+Two ways lead in:
+
+- From the workspace: drop the decay and the IRF on the ChiSurf window and pick both in the
+  **Decay and IRF** input. The curve named *IRF* or *prompt* is the response, otherwise the
+  second one picked.
+- From a fit: **Refresh** lists the fits of the session. Choose one and press **Fit**. Decay, fit
+  range, response, background and grid follow it.
+
+**Load example** loads a simulated decay and solves it. Always use a measured response: without one the
+tool assumes an infinitely short pulse.
 
 An instrument response taken on a different day, at a different count rate, or
 after an optical adjustment no longer matches the data — and the mismatch does
@@ -108,8 +112,9 @@ Re-run at $\nu$ a factor of two either side of the corner and compare.
 Nothing in the goodness of fit distinguishes these. Only the sweep does.
 
 Then vary the grid range and spacing, and vary the prior. Two lifetimes closer
-than about a factor of two will merge at *any* $\nu$ — that information is not
-in the data, and no regularization recovers it.
+than about a factor of two usually merge into one band in a decay of $10^5$ to $10^6$ photons.
+More photons help only slowly. A fit with two lifetimes separates them better if you know
+that there are two ({doc}`76_decay_analysis_tools`).
 
 ## Step 5 — FRET mode
 
@@ -117,8 +122,8 @@ in the data, and no regularization recovers it.
 with the transfer kernel substituted. It is the model-free counterpart to the
 Gaussian and polymer distance models ({ref}`concept-distance-distributions`).
 
-It needs a donor-only reference: **Donor** (a file) or **Donor from fit** (the
-lifetimes of the selected live fit). Getting
+It needs a donor-only reference: a curve with lifetimes on x and amplitudes on y in the **Donor-only
+spectrum** input, or **Donor from fit** (the lifetimes of the selected fit). Getting
 that reference wrong puts the donor's own heterogeneity into your distance
 distribution, which is the most common way a MEM distance result goes wrong.
 

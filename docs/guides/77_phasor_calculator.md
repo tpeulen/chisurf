@@ -174,7 +174,9 @@ streams the photon library computes the moments directly (`tttrlib.DecayPhasor`,
 
 **Use the real repetition frequency.** The phasor of a TCSPC decay is only on the
 semicircle when $\omega$ is $2\pi$ times the laser rate (or a harmonic of it) and
-the decay has relaxed within one period. The headless example uses the TAC window
+the histogram covers the whole laser period. The decay need not have relaxed: the tail
+that wraps into the next period belongs to the signal. A window shorter than the period cuts
+the tail off and moves the phasor off the circle, unless the decay ends within the window. The headless example uses the TAC window
 because this file records no laser rate, and that is only safe because the decay
 is fully contained in the window.
 
