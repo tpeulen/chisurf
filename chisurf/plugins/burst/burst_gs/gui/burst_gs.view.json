@@ -244,7 +244,7 @@
                   "type": "toggle",
                   "attr": "cross_check_h2mm",
                   "label": "Cross-check with H2MM",
-                  "description": "Fit the same photons with the discrete-time H2MM engine and compare. The two share no code and parameterise time differently, so agreement is real evidence — and disagreement is worth chasing before you believe either."
+                  "description": "Fit the same photons with the discrete-time H2MM engine and compare. Both maximise the same likelihood with independent code: agreement shows that the fit converged and the clock tick is right. It does not test what both assume (no background, equal brightness of the states)."
                 }
               ]
             }

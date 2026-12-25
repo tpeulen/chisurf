@@ -38,9 +38,9 @@ role: the **measurements** are searched for bursts (step 2); the **buffer**, an 
 
 Computed in the background as they are assigned (the step waits behind a progress card):
 
-- **Buffer** — the background rate of every detector, `Bg_<detector>` in kHz; Burst MLE uses the
-  buffer to correct a scatter IRF. The background of the lifetime fit stays the photons outside
-  the bursts.
+- **Buffer** — the background rate of every detector, `Bg_<detector>` in kHz. Burst MLE takes the
+  background of the lifetime fit from it (its histogram and its rate) and corrects a scatter IRF
+  with it.
 - **IRF** — Burst MLE's measured IRF of the colour's detectors.
 - **Reference dye** — the **G factor** of the colour's detectors (the VV / VH tail ratio of a
   fast-rotating dye) and the **confocal volume** (w0, z0, V_eff) from the dye's correlation and

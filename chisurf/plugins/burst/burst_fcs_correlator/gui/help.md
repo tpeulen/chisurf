@@ -22,8 +22,8 @@ Unlike continuous FCS which computes autocorrelations across an entire photon st
 ## Fitting Modes
 
 1. **None**: Display computed raw correlation curves $G(\tau)$ without analytical fitting.
-2. **Simple**: Fit single-species 3D Brownian diffusion with triplet dynamics:
-   $$G(\tau) = G_0 \left(1 + \frac{\tau}{\tau_D}\right)^{-1} \left(1 + \frac{\tau}{S^2 \tau_D}\right)^{-1/2}$$
+2. **Simple**: Fit single-species 3D Brownian diffusion with an offset $b$ and the axial ratio $S = 3.5$ fixed. There is no triplet term, so set **t_min** above the triplet time (a few µs) to keep blinking out of the fit:
+   $$G(\tau) = b + G_0 \left(1 + \frac{\tau}{\tau_D}\right)^{-1} \left(1 + \frac{\tau}{S^2 \tau_D}\right)^{-1/2}$$
 3. **MaxEnt**: Non-parametric Maximum Entropy inversion yielding a continuous diffusion-time distribution $P(\tau_D)$.
 
 ---

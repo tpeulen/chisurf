@@ -8,8 +8,8 @@ Press **Guide** for the walk-through.
 
 ## How the rate is measured
 
-Not by staring at a blank region of the trace, and not from a buffer-only
-acquisition — from the measurement itself.
+From the measurement itself: no buffer measurement and no blank region of the
+trace is needed.
 
 Build the histogram of **inter-photon times**: the gap between each photon and
 the next, on one detector. Background photons arrive as a Poisson process, so
@@ -24,13 +24,17 @@ exponential to the tail and its rate constant *is* the background count rate.
 The approach follows Ingargiola *et al.*, PLoS ONE (2016), and the same tail fit
 used in PAM's `Estimate_Background_From_Burst.m`.
 
-## Why this beats a separate blank measurement
+## Buffer or measurement
 
-A buffer-only acquisition measures the background of *that* acquisition — not of
-the sample sitting in the beam, not at the laser power that drifted over the next
-two hours, and not including the dim, out-of-focus molecules that genuinely
-contribute. Estimating from the measurement itself tracks all of it, and it
-costs no extra acquisition time.
+Two sources exist, and they measure different things.
+
+- A **buffer** measured under the same conditions gives the background without any
+  molecules. Burst Analysis uses it when step 1 has one.
+- **This tool** estimates the background from the measurement itself. It follows
+  drifts of the laser power and includes the dim, out-of-focus molecules that also
+  lie under the bursts.
+
+Use this tool when there is no buffer, and compare the two when there is one.
 
 ## The one setting that matters
 
@@ -52,9 +56,11 @@ FRET difference.
 
 ## Before you use these numbers
 
-1. **Do the rates look like a detector?** Typical dark counts are a few hundred
-   Hz to a few kHz. A rate of tens of kHz is scattered light or ambient light,
-   not dark counts, and is worth fixing at the microscope instead.
+1. **Is the rate plausible?** Typical background rates are a few hundred Hz to a
+   few kHz per detector. The dark counts of the detector are the smaller part
+   (about 25 to 1500 counts/s for common SPAD modules, see the data sheet). A rate
+   of tens of kHz is scattered or ambient light and is worth fixing at the
+   microscope instead.
 2. **Do repeats agree?** Files from one session should give consistent rates. A
    rate that drifts across a session is real information — about the sample or
    the laser, not about the detector.
