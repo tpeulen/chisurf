@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 from pathlib import Path
 
@@ -259,3 +260,19 @@ def test_the_sdist_must_be_of_the_bundled_version():
     # bundled as an IMP module build, which reports only its commit
     assert match("imp_bff-0.15.0a2.dev248+g127e1b104.tar.gz", "127e1b1")
     assert not match("imp_bff-0.15.0a2.dev248+g127e1b104.tar.gz", "ab5de21")
+
+
+def test_the_start_check_of_every_installer_is_one_the_program_answers():
+    """The variables the pipeline sets are those the program reads: a start check that nothing
+    in the program closes stands until the pipeline ends it, on every system."""
+    from chisurf.emtk import smoke
+
+    source = Path(smoke.__file__).read_text(encoding="utf-8")
+    steps = _workflow("pixi-ci.yml")["jobs"]["build"]["steps"]
+    checks = [step["run"] for step in steps if step.get("name", "").startswith("Smoke-test ")]
+    assert len(checks) == 3
+    for run in checks:
+        names = set(re.findall(r"CHISURF_SMOKE_[A-Z_]+", run))
+        assert "CHISURF_SMOKE_TEST" in names
+        assert {name for name in names if f'"{name}"' not in source} == set()
+        assert smoke.LIMIT_S < 180 and "180" in run

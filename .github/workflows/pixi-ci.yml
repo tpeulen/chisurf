@@ -225,9 +225,9 @@ jobs:
           pixi run -e build build-installer
 
       # Launch the freshly built installable app on the runner OS and confirm it
-      # reaches the main window. CHISURF_SMOKE_TEST makes the app skip the
-      # interactive login, paint, write the sentinel, then quit (see
-      # chisurf/gui/__init__.py). macOS launches the .app bundle via `open`
+      # reaches the main window. CHISURF_SMOKE_TEST makes the app open its window,
+      # start its session, write the sentinel, then quit (see
+      # chisurf/emtk/smoke.py). macOS launches the .app bundle via `open`
       # (which does not propagate the exit code, hence the sentinel); Linux and
       # Windows launch their runtime directly and also rely on the exit code.
       - name: Smoke-test macOS .app (open)
@@ -238,14 +238,20 @@ jobs:
           APP="dist/${APP_NAME:-ChiSurf}.app"
           test -d "$APP" || { echo "ERROR: $APP not found"; exit 1; }
           SENTINEL="$PWD/dist/smoke_ok"
+          LOG="$PWD/dist/smoke.log"
           rm -f "$SENTINEL"
           export CHISURF_SMOKE_TEST=1 CHISURF_SMOKE_SENTINEL="$SENTINEL" CHISURF_SMOKE_DELAY_MS=5000
           # Watchdog: kill a hung app so the job fails fast instead of timing out.
           ( sleep 180; pkill -f "$PWD/dist/.*python" 2>/dev/null || true ) &
           WD=$!
-          open -W "$APP" || true
+          open -W --stdout "$LOG" --stderr "$LOG" "$APP" || true
           kill "$WD" 2>/dev/null || true
-          test -f "$SENTINEL" || { echo "ERROR: ChiSurf.app did not reach startup"; exit 1; }
+          cat "$LOG" || true
+          test -f "$SENTINEL" || {
+            echo "ERROR: ChiSurf.app did not reach startup"
+            tail -n 200 "$HOME"/.chisurf/crash_*.log "$HOME"/.chisurf/logs/*.log || true
+            exit 1
+          }
           echo "macOS .app started OK"
         env:
           APP_NAME: ChiSurf

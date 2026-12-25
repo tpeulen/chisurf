@@ -433,10 +433,11 @@ def run_with_splash(
     *brand* (:class:`chisurf.emtk.brand.Brand`, ChiSurf's by default) is whose logo and name the
     splash shows, both windows' icon and the Windows AppUserModelID, so the task bar shows the
     app with that icon rather than ``python.exe``.
-    Returns when the main window closes.
+    Returns the exit code when the main window closes (:mod:`chisurf.emtk.smoke` checks a start).
     """
     from emtk.logo import set_app_id, set_window_icon
 
+    from chisurf.emtk import smoke
     from chisurf.emtk.brand import CHISURF
 
     brand = brand or CHISURF
@@ -462,11 +463,20 @@ def run_with_splash(
     state._wake = app.request_frame
     state.start()
     loop = splash._loop
+    checks: list[smoke.SmokeCheck] = []
+    if smoke.requested():
+        smoke.limit()
+
+    def open_main(shell):
+        host = _open_main(shell, size, title, on_ready, brand)
+        if smoke.requested():
+            checks.append(smoke.SmokeCheck(shell, loop.call_later))
+        return host
 
     run = SplashRun(
         state,
         make_app,
-        open_main=lambda shell: _open_main(shell, size, title, on_ready, brand),
+        open_main=open_main,
         close_splash=splash.close,
         later=loop.call_soon,
     )
@@ -476,7 +486,7 @@ def run_with_splash(
         run.main.close()
     elif run.error is not None:
         raise run.error
-    return 0
+    return checks[0].exit_code if checks else 0
 
 
 def _open_main(shell, size, title, on_ready, brand=None):
