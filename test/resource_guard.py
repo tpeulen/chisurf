@@ -31,6 +31,7 @@ Only ``psutil`` is needed; without it the plugin does nothing.
 from __future__ import annotations
 
 import csv
+import gc
 import os
 import shutil
 import subprocess
@@ -48,6 +49,8 @@ except ImportError:  # pragma: no cover - psutil ships in every pixi env
     psutil = None
 
 _MB = 1024 * 1024
+#: A test that grew the process by more than this has the garbage collector run after it.
+_COLLECT_ABOVE = 50 * _MB
 _PROC = psutil.Process() if psutil is not None else None
 _STATE = {"current": "<collection>", "rows": [], "last_rss": 0, "start_rss": 0}
 _FIELDS = (
@@ -258,7 +261,12 @@ def pytest_runtest_logstart(nodeid, location):
 def pytest_runtest_logfinish(nodeid, location):
     if psutil is None:
         return
-    rss = _rss()
+    # What only waits for the collector is not kept by the test, but it counts for the cap. The
+    # collector counts Python objects: it does not see that the device of a closed window, one
+    # small object in a cycle, holds tens of megabytes with a software graphics adapter.
+    if _rss() - _STATE.get("last_own_rss", 0) > _COLLECT_ABOVE:
+        gc.collect()
+    rss = _STATE["last_own_rss"] = _rss()
     threads = threading.active_count()
     kids = _children()
     children = len(kids)
