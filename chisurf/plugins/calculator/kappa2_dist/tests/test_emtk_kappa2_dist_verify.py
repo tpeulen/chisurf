@@ -195,14 +195,14 @@ def test_the_statistics_are_the_analytic_ones(app):
 def test_the_table_shows_every_result_and_the_order_parameters(app):
     rows = {r["quantity"]: r["value"] for r in app.kappa2_gui.result_rows()}
     m = app.tool._model
-    assert rows["Mean κ²"] == f"{m.k2_mean:.4f}" and rows["SD R_app/R_DA"] == f"{m.RappSD:.4f}"
+    assert rows["Mean κ²"] == f"{m.k2_mean:.4f}" and rows["SD R_DA/R_app"] == f"{m.RappSD:.4f}"
     assert rows["δ (deg)"] == f"{m.delta_deg:.2f}"
     strings = draw(app).strings
     assert {
         "Mean κ²",
         "SD κ²",
-        "Mean R_app/R_DA",
-        "SD R_app/R_DA",
+        "Mean R_DA/R_app",
+        "SD R_DA/R_app",
         "δ (deg)",
         rows["Mean κ²"],
     } <= set(strings)
@@ -314,8 +314,8 @@ def test_save_writes_the_statistics_header_and_the_distribution_and_says_so(app,
         f"# Mean kappa2: {m.k2_mean:.6f}",
         f"# SD kappa2: {m.k2_sd:.6f}",
         f"# Assumed kappa2: {m.kappa2_true:.6f}",
-        f"# Mean Rapp: {m.Rapp_mean:.6f}",
-        f"# SD Rapp: {m.RappSD:.6f}",
+        f"# Mean R_DA/R_app: {m.Rapp_mean:.6f}",
+        f"# SD R_DA/R_app: {m.RappSD:.6f}",
         "#",
         "# kappa2,probability",
     ]

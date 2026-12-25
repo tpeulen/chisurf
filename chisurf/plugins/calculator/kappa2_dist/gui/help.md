@@ -7,7 +7,7 @@ range of distances your measurement actually supports.
 
 If you have not run it before, press **🧭** for the guided tour.
 
-The output to take away is not the mean κ² — it is **SD R_app/R_DA**, the
+The output to take away is not the mean κ² — it is **SD R_DA/R_app**, the
 relative systematic uncertainty on the distance.
 
 ## What you need to measure first
@@ -55,12 +55,11 @@ is the worst-case reference, not a model of a real sample.
 
 * **Mean κ²** near 2/3 does **not** mean the assumption is safe. A broad
   distribution with the right mean still spreads distances.
-* **SD R_app/R_DA** is the number to quote. Under ~0.10 is the usual outcome for
+* **SD R_DA/R_app** is the number to quote. Under ~0.10 is the usual outcome for
   long flexible linkers, and it is why κ² = 2/3 has survived as a convention.
-* **Direction of the ratio.** The tool computes the mean and SD of
-  (κ²/κ²_assumed)^(1/6). This is the factor that takes the apparent distance to the
-  true one, R_DA/R_app, although the label reads R_app/R_DA: a κ² above the assumed
-  value means that the true distance is longer than the apparent one.
+* **Direction of the ratio.** R_DA/R_app = (κ²/κ²_assumed)^(1/6) is the factor that
+  takes the apparent distance to the true one: a κ² above the assumed value means
+  that the true distance is longer than the apparent one.
 * **δ (deg)** near 0 with large order parameters is the bad case: both dyes
   restricted *and* mutually aligned.
 * Changing **Bins** must not change the reported mean. If it does, the result is

@@ -63320,5 +63320,13 @@ so a run started here can be finished anywhere.
             <source>Shortest track admitted to the fit. A higher value lowers the noise per track but removes fast particles preferentially, because they exceed the max step or leave the focal plane sooner: check that D does not change with it.</source>
             <translation>Pista más corta admitida al ajuste. Un valor mayor reduce el ruido por pista, pero elimina preferentemente las partículas rápidas, porque superan el paso máximo o salen antes del plano focal: compruebe que D no cambia con él.</translation>
         </message>
+        <message>
+            <source>Assumed orientation factor used for R_DA / R_app.</source>
+            <translation>Factor de orientación supuesto para R_DA / R_app.</translation>
+        </message>
+        <message>
+            <source>Mean R_DA/R_app</source>
+            <translation>R_DA/R_app medio</translation>
+        </message>
     </context>
 </TS>

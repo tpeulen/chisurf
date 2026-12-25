@@ -78662,6 +78662,34 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>Detection-efficiency ratio between the VV and VH channels; an error in it shifts the whole anisotropy decay (10 % too large: about 0.035 lower).</source>
             <translation>Rapport d'efficacité de détection entre les voies VV et VH ; une erreur sur ce rapport décale tout le déclin d'anisotropie (10 % trop grand : environ 0,035 plus bas).</translation>
         </message>
+        <message>
+            <source>Assumed orientation factor used for R_DA / R_app.</source>
+            <translation>Facteur d'orientation supposé utilisé pour R_DA / R_app.</translation>
+        </message>
+        <message>
+            <source>Mean R_DA/R_app</source>
+            <translation>R_DA/R_app moyen</translation>
+        </message>
+        <message>
+            <source>SD R_DA/R_app</source>
+            <translation>SD R_DA/R_app</translation>
+        </message>
+        <message>
+            <source>&lt;b&gt;SD R_DA/R_app&lt;/b&gt; is the answer — the relative systematic uncertainty κ² puts on your distance. Under about 0.10 is the usual result for long flexible linkers, and it is why 2/3 has survived as a convention.&lt;br/&gt;&lt;br/&gt;The fourth input, &lt;b&gt;r_AD∞&lt;/b&gt; (the FRET-sensitized acceptor), tightens the bound further by fixing the angle δ between the dyes — but only tick &lt;b&gt;r_AD known&lt;/b&gt; if you actually measured it. Without it, the wider bound is the honest one.&lt;br/&gt;&lt;br/&gt;Press &lt;b&gt;Help&lt;/b&gt; for the models and the theory.</source>
+            <translation>&lt;b&gt;SD R_DA/R_app&lt;/b&gt; est la réponse — l'incertitude systématique relative que κ² impose à votre distance. Sous environ 0,10 est le résultat usuel pour les longs lieurs flexibles, et c'est pourquoi 2/3 a survécu comme convention.&lt;br/&gt;&lt;br/&gt;La quatrième donnée, &lt;b&gt;r_AD∞&lt;/b&gt; (l'accepteur sensibilisé par FRET), resserre davantage la borne en fixant l'angle δ entre les colorants — mais ne cochez &lt;b&gt;r_AD connu&lt;/b&gt; que si vous l'avez réellement mesuré. Sans lui, la borne plus large est la plus honnête.&lt;br/&gt;&lt;br/&gt;Appuyez sur &lt;b&gt;Aide&lt;/b&gt; pour les modèles et la théorie.</translation>
+        </message>
+        <message>
+            <source>Change &lt;b&gt;r_D∞&lt;/b&gt;, press &lt;b&gt;Compute&lt;/b&gt;, and watch SD R_DA/R_app.</source>
+            <translation>Modifiez &lt;b&gt;r_D∞&lt;/b&gt;, appuyez sur &lt;b&gt;Calculer&lt;/b&gt;, et observez SD R_DA/R_app.</translation>
+        </message>
+        <message>
+            <source>Mean true-to-apparent donor–acceptor distance ratio for the assumed orientation factor.</source>
+            <translation>Rapport moyen entre la distance donneur-accepteur réelle et apparente pour le facteur d'orientation supposé.</translation>
+        </message>
+        <message>
+            <source>Standard deviation of the true-to-apparent distance ratio; the relative orientation-induced distance uncertainty.</source>
+            <translation>Écart-type du rapport distance réelle/apparente ; l'incertitude relative sur la distance induite par l'orientation.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

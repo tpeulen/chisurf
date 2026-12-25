@@ -53,7 +53,7 @@ not apply.
 3. Enter the anisotropies: `r₀`, `r_D∞`, `r_A∞`, and — only if you measured it —
    `r_AD∞` with **r_AD known** ticked. Without it the tool returns the wider,
    honest bound.
-4. **Compute**, then read **SD R_app/R_DA**: the relative systematic
+4. **Compute**, then read **SD R_DA/R_app**: the relative systematic
    uncertainty κ² puts on the distance. That, not the mean κ², is the output.
 5. **Save** writes the histogram as CSV with the model and order parameters in
    the header.
