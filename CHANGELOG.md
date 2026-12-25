@@ -80,6 +80,11 @@
 
 ### Fixed
 
+- **The action `parameter.link` links in the direction every other entrance does.** The *source*
+  parameter now follows the *target*, as over RPC, in Global View, in the history replay and for
+  `parameter.unlink`; the action alone had it the other way round. A script that dispatches it must
+  swap the two.
+
 - **The convolution type of a parsed decay equation works.** *Type* wrote a switch the model does
   not have, so it always showed *per* while the equation was convolved for one laser pulse. It now
   shows *exp* (the calculation is unchanged) and *per* convolves for a pulse train. The *Convolve*
