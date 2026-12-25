@@ -26,8 +26,10 @@ The consequences are quantitative and they all bias in the same direction:
 * **The apparent diffusion time grows.** A wider emission profile takes longer
   to traverse, so `τ_D` rises with power even though `D` has not changed.
 * **New relaxation terms appear.** Population cycling through dark states adds
-  a bunching component at the lags of those states' lifetimes — microseconds for
-  a triplet, milliseconds for a photo-isomer, i.e. right on top of diffusion.
+  a bunching component. Its relaxation time is $1/(k_\text{on}+k_\text{off})$, with $k_\text{on}$ the rate into the dark
+  state, and it gets shorter with power because the light drives $k_\text{on}$. At FCS powers it is
+  microseconds, for a triplet and also for the photo-isomer of Cy5 {cite}`widengren2000`, although that isomer
+  needs about a millisecond to return without light. The component overlaps with the start of the diffusion decay.
 
 ## The model
 

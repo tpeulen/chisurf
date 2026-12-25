@@ -38,14 +38,13 @@ Without it the tool averages over all angles $\delta$ between the two dye axes.
 Set **Model** to **Isotropic** and press **Compute**. No anisotropy inputs are used.
 
 The mean comes back at $2/3$ — the value everyone assumes — but look at the
-plot: the distribution is broad and piles up near zero, and **SD R_app/R_DA** is
+plot: the distribution is broad and piles up near zero, and **SD R_DA/R_app** is
 about 0.24. That is a 24% systematic uncertainty on every distance, from
 orientation alone.
 
 :::{note}
 The tool computes $(\kappa^2/\kappa^2_\text{assumed})^{1/6}$. This is $R_{DA}/R_\text{app}$, the true distance over
-the one you reported, although the fields are labelled *R_app/R_DA*. To correct a distance, **multiply** it by the
-mean: 0.89 here means that the true distances are on average 11% shorter.
+the one you reported. To correct a distance, **multiply** it by **Mean R_DA/R_app**: 0.89 here means that the true distances are on average 11% shorter.
 :::
 
 This is the reference, not a model of your sample. The point of running it first
@@ -61,8 +60,8 @@ Set **Model** to **WIC (Cone)** and enter your measured anisotropies.
 :align: center
 
 The calculator with a deliberately restricted pair ($r_{D\infty} = 0.15$,
-$r_{A\infty} = 0.20$). Mean $\kappa^2$ is still 0.66 — but **SD R_app/R_DA** in
-the **Orientation statistics** table is 0.15, so the distance carries a 15%
+$r_{A\infty} = 0.20$). Mean $\kappa^2$ is still 0.67 — but **SD R_DA/R_app** in
+the **Orientation statistics** table is 0.16, so the distance carries a 16%
 systematic range. The plot shows why: the distribution is broad, not the sharp
 spike a mobile pair gives.
 ```
@@ -74,11 +73,11 @@ numbers rather than taking it on trust.
 
 ## Step 3 — read the right number
 
-**SD R_app/R_DA** is the output. Everything else is diagnostic.
+**SD R_DA/R_app** is the output. Everything else is diagnostic.
 
 | Reading | What it means |
 |---|---|
-| SD R_app/R_DA < 0.05 | Orientation is not your dominant error. Report it and move on. |
+| SD R_DA/R_app < 0.05 | Orientation is not your dominant error. Report it and move on. |
 | 0.05 – 0.15 | Real, and worth quoting alongside the distance. |
 | > 0.15 | Orientation dominates. Change linkers, or measure $r_\infty^{AD}$ and use $\delta$. |
 | Mean κ² far from 2/3 | Check the inputs — a residual anisotropy above $r_0$ is not physical. |

@@ -58,7 +58,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
 | tau_D(0) (ns) | `donor_lifetime` | float |  | 0.01 … 100.0 (step 0.1) | Donor-only lifetime, measured on a donor-only sample. It anchors the FRET lines: the line ends at (tau_D(0), E = 0), so an error here tilts the whole lifetime-based calibration. |
-| R_0 (Å) | `forster_radius` | float |  | 1.0 … 200.0 (step 0.5) | Förster radius of the dye pair. It does not affect the efficiency at all — only the distance derived from it, and the shape of the FRET lines. |
+| R_0 (Å) | `forster_radius` | float |  | 1.0 … 200.0 (step 0.5) | Förster radius of the dye pair. It converts the efficiency into a distance and shapes the FRET lines. It enters the efficiency only when gamma is taken from the lifetime, through the static line. |
 | Linker width (Å) | `linker_sigma` | float |  | 0.0 … 30.0 (step 0.5) | Width of the donor-acceptor distance distribution caused by the dye linkers. It is what bends the static FRET line away from the straight E = 1 - tau/tau_D(0) diagonal; 6 Å is typical for common linkers. |
 | Dynamic line | `show_dynamic_line` | bool |  |  | Also draw the dynamic FRET line between the two extreme populations found. Populations lying on it (rather than on the static line) exchange between two states faster than the burst duration. |
 

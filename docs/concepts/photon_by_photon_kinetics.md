@@ -129,10 +129,11 @@ H2MM's EM is efficient and scales well; the continuous-time form returns rates
 without a tick convention to defend and extends naturally to schemes such as the
 transition-state model below.
 
-Because the two share no code and reach the answer by different routes,
-**fitting the same photons both ways is the sharpest available check on either**.
-ChiSurf's tool does this on request. Agreement to a few per cent is evidence;
-disagreement is worth chasing before believing either number.
+The two share no code, but they maximise the same likelihood. Fitting the same photons both ways, which ChiSurf's tool
+does on request, therefore checks the calculation: agreement to a few per cent shows that both fits converged and that
+the clock tick is right. It does **not** test what both assume, namely exponential dwell times, states of equal
+brightness and no background. For these, compare the result with an independent quantity, such as the burst variance
+({doc}`burst_variance`) or a simulation with the fitted rates.
 
 :::{note}
 H2MM's third photon stream is usually an ALEX/PIE *excitation window* used for

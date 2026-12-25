@@ -30,7 +30,7 @@ Start from a shipped scheme in the **Scheme** dropdown:
 | Two-state (ground + excited) | 2 | Pure excited-state saturation, no dark state |
 | Rhodamine 6G (3-state, triplet) | 3 | A typical green dye, ISC yield about 1 % in the preset |
 | Oxazine 1 (3-state, triplet) | 3 | A red dye with a higher triplet yield |
-| Cyanine 5 (4-state, isomer + triplet) | 4 | A dye whose dark state relaxes on the *diffusion* timescale |
+| Cyanine 5 (4-state, isomer + triplet) | 4 | A dye with a second dark state, the isomer. It returns thermally in 1 ms, but at 10–100 µW it relaxes within about 1 µs |
 
 A new scheme starts as the three-state singlet/triplet case, which is what most
 dyes do. A preset is a starting point, not a constraint: every rate,

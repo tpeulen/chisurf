@@ -70,7 +70,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Scan transition time | `scan_transition_time` | bool |  |  | After fitting, insert an explicit intermediate the molecule must cross and scan how long it takes. Two states only. Usually this returns an upper bound rather than a measurement, which is itself the useful answer. |
 | Scan points | `transit_points` | int |  | 5 … 200 | Points in the transition-time scan, spread logarithmically from 1 µs to 1 ms. |
 | Decode state path | `decode_states` | bool |  |  | Compute the most likely state of every photon (Viterbi). An illustration of the fitted model, not a measurement: it draws a definite path even where the photons support none. |
-| Cross-check with H2MM | `cross_check_h2mm` | bool |  |  | Fit the same photons with the discrete-time H2MM engine and compare. The two share no code and parameterise time differently, so agreement is real evidence — and disagreement is worth chasing before you believe either. |
+| Cross-check with H2MM | `cross_check_h2mm` | bool |  |  | Fit the same photons with the discrete-time H2MM engine and compare. Both maximise the same likelihood with independent code: agreement shows that the fit converged and the clock tick is right. It does not test what both assume (no background, equal brightness of the states). |
 
 ## JSON-RPC methods
 

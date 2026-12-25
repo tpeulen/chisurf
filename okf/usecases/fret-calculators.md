@@ -48,7 +48,7 @@ the natural smoke test for a fresh install. Defaults are a Förster radius
    **DWT (Diffusion)** or **Isotropic** — and enter the measured residual
    anisotropies (`r_0`, `r_D∞`, `r_A∞`, `r_AD∞`) and your `true κ²` / `FRET E`.
 7. Click **Compute**. Read *Mean κ²*, *SD κ²* and — the number that matters —
-   *Mean R_app/R_DA* and *SD R_app/R_DA*, the systematic and random distance
+   *Mean R_DA/R_app* and *SD R_DA/R_app*, the systematic and random distance
    error incurred by assuming κ² = 2/3. Click **Save** to export `p(κ²)`.
 8. Select **FRET line**. On the **Components** tab pick the model
    (`FRET: FD (Gaussian)`, `FD (Worm-like chain)`, `FD (Discrete)` or `Lifetime`)
@@ -75,7 +75,7 @@ the natural smoke test for a fresh install. Defaults are a Förster radius
   return the efficiency it came from.
 - Step 7: for the shipped anisotropies the three models give distinct, plausible
   distributions — WIC `⟨κ²⟩ = 0.744 ± 0.189`, DWT `0.684 ± 0.218`, Isotropic
-  `0.710 ± 0.719` — with `⟨R_app/R_DA⟩` within a few percent of 1 and
+  `0.710 ± 0.719` — with `⟨R_DA/R_app⟩` within a few percent of 1 and
   `δ = 57.66°`. The isotropic model's much larger SD is the point of the exercise.
 - Step 10: a static FRET line falls monotonically from `E ≈ 1` at `τ_F → 0` to
   `E = 0` at `τ_F = τ_D0 = 4 ns`, with 100 distinct points.

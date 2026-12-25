@@ -913,8 +913,8 @@ guides/figures/kappa2_models.png:
     (0.15, 0.20), with r_0 = 0.38 and seed 20260806. The cone model samples orientations, so the seed
     is what makes the figure reproducible.
 guides/figures/kappa2_tool.png:
-  caption: The kappa-squared calculator with a restricted dye pair -- mean kappa-squared still 0.66,
-    but a 15% systematic range on the distance.
+  caption: The kappa-squared calculator with a restricted dye pair -- mean kappa-squared still 0.67,
+    but a 16% systematic range on the distance.
   kind: screenshot
   origin: docs/guides/make_screenshots.py::_grab_kappa2_tool
   pages:
@@ -2506,17 +2506,6 @@ guides/figures/burst_native_selection_verified.png:
     data that page names, and save the grab as guides/figures/burst_native_selection_verified.png.
   pages:
   - docs/guides/13_burst_identification.md
-
-guides/figures/bva_native_primary_window.png:
-  kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
-  recipe: >-
-    No script draws this image. Open the tool described in docs/guides/08_burst_variance_analysis.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/bva_native_primary_window.png.
-  pages:
-  - docs/guides/08_burst_variance_analysis.md
 
 guides/figures/channel_definition_json_editor.png:
   kind: screenshot

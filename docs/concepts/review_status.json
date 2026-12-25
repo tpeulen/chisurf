@@ -192,7 +192,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "214ea46d45712ea02848683a8b9ade97e738ed34136d9be03ddd9a2733aa7903",
+    "sha256": "139a35d60e70b1ab3d5a571644a20b223298572f5ba3f0e14f8c18e3d254c48f",
     "status": "ai-reviewed"
   },
   "file_tools.md": {
@@ -458,7 +458,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "d1e56f29963addab5c60f00b0bc45fd4c20ae93fd67e7d929935287037a5e26f",
+    "sha256": "5bbaa15024a80d81b2ac10f1934f60000f6e3c86310f41d1cc4bfe7482a61f62",
     "status": "ai-reviewed"
   },
   "photon_container.md": {

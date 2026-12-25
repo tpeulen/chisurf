@@ -52,7 +52,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "1d81d13eb3a4236b6f8452502f638beedcbec2a01483d4e85e0ce7cf900241f1",
+    "sha256": "d8447f776a14322167124241304bf1748aa005d29b9c6196d861bd3f07095279",
     "status": "ai-reviewed"
   },
   "09_diffusion_fcs.md": {
@@ -227,7 +227,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "b369a54a7565371a74db274ea8cd1d96521c9d99ba7c9874b1aeec64e29fa1fa",
+    "sha256": "285eac2432a0eae86e67cca579c26b13965f82157450c1c7432cb2c107060977",
     "status": "ai-reviewed"
   },
   "13_burst_identification.md": {
@@ -535,7 +535,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "ea7c9dcff33ebd788a132756a9c43ec67da4e50f94ed5d3b3af45f6db4705d64",
+    "sha256": "cc0efa264bb0c88e0fff10e139b47208431cb07302717c5285eb48fae9ed372a",
     "status": "ai-reviewed"
   },
   "57_mfd_fitting.md": {
@@ -570,7 +570,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "aac6cf35f7b332b1b6403171c2f244f515dcec9ac8cf697af8479f3e455eb12d",
+    "sha256": "a0ea94542f50cd4e317c502bf9f211598ca89067b2258a8a54e465b17da603ab",
     "status": "ai-reviewed"
   },
   "62_maxent_decay.md": {

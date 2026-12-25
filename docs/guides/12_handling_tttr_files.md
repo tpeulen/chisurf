@@ -107,6 +107,7 @@ import numpy as np
 import tttrlib
 
 d = tttrlib.TTTR("measurement.ptu", "PTU")      # or "HT3", "SPC-130", "PHOTON-HDF5"
+assert len(d), "no photons: wrong path or type"  # a missing file gives an empty stream, no error
 macro = np.asarray(d.macro_times)               # experiment-clock ticks
 micro = np.asarray(d.micro_times)               # TCSPC channel per photon
 route = np.asarray(d.routing_channels)          # detector per photon
