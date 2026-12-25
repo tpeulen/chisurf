@@ -478,18 +478,13 @@ static_fl.model.set_scalar("rda_resolution", 512)
 
 For a detailed theoretical treatment of FRET and FRET lines, see:
 
-1. Peulen, T. O., Opanasyuk, O., & Seidel, C. A. M. (2017). Combining Graphical and Analytical
-Methods with Molecular Simulations To Analyze Time-Resolved FRET Measurements of Labeled
-Macromolecules Accurately. *J. Phys. Chem. B.*, 121(35), 8211-8241.
-2. Kalinin, S., Valeri, A., Antonik, M., Felekyan, S., & Seidel, C. A. (2010). Detection of
-structural dynamics by FRET: a photon distribution and fluorescence lifetime analysis of
-systems with multiple states. *J. Phys. Chem. B.*, 114(23), 7983-7995.
-3. Hellenkamp, B., et al. (2018). Precision and accuracy of single-molecule FRET measurements—a
-multi-laboratory benchmark study. *Nat. Methods*, 15(9), 669-676.
+- {cite}`peulen2017` — FRET lines and the analysis of time-resolved FRET decays.
+- {cite}`kalinin2010` — dynamics from photon distributions and fluorescence lifetimes.
+- {cite}`hellenkamp2018` — accurate FRET efficiencies, a multi-laboratory study.
 
 ## See Also
 
 - {doc}`Discrete FRET rate constants <discrete_fret_rate_constants>`
-- {doc}`Influence of FRET efficiency <influence_of_fret_efficiency>`
+- {doc}`FRET dynamics in FCS curves <fcs_fret_dynamics>`
 - {doc}`Fluorescence Lifetime <fluorescence_lifetime>`
 - {doc}`Reference curves <reference_curves>`

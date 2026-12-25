@@ -81,7 +81,7 @@ parameters**, each with a **Fixed** box, optional bounds (**Lo**, **Hi**,
 **Bounds**) and, after a fit, its **Error**.
 
 Note: ChiSurf comes with a catalogue of predefined equations; you can modify them
-or add your own models (see {doc}`adding_the_membranediffusion_models`).
+or add your own models (see {doc}`/reference/user_models`).
 
 ```{image} figures/fcs_model_parameters.png
 :align: center
@@ -208,4 +208,5 @@ Finally, save the fits with **File → Current Fit** (Ctrl+Alt+S) or **All Fits*
 :align: center
 ```
 
-Save the results of all measurements, we will need the fit results in the next step.
+Save the results of all measurements. The next step uses $t_D$, $s$ and $N$ for the detection volume and
+the concentration: {doc}`fcs_calibration`.

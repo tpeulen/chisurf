@@ -23,6 +23,26 @@ foerster1948:
   note: The 1/R^6 mechanism itself.
   topics: [fret]
 
+hemmen2021:
+  authors: K. Hemmen, S. Choudhury, M. Friedrich, J. Balkenhol, F. Knote, M. J. Lohse, K. G. Heinze
+  title: Dual-Color Fluorescence Cross-Correlation Spectroscopy to Study Protein-Protein Interaction and Protein Dynamics in Live Cells
+  journal: Journal of Visualized Experiments
+  year: 2021
+  volume: 178
+  pages: e62954
+  doi: 10.3791/62954
+  topics: [fcs]
+
+bacia2012:
+  authors: K. Bacia, Z. Petrášek, P. Schwille
+  title: Correcting for Spectral Cross-Talk in Dual-Color Fluorescence Cross-Correlation Spectroscopy
+  journal: ChemPhysChem
+  year: 2012
+  volume: 13
+  pages: 1221-1231
+  doi: 10.1002/cphc.201100801
+  topics: [fcs]
+
 hellenkamp2018:
   authors: B. Hellenkamp, S. Schmid, O. Doroshenko, et al.
   title: Precision and accuracy of single-molecule FRET measurements — a multi-laboratory benchmark study

@@ -86,51 +86,12 @@ Linking parameters <linking_parameters>
 
 ```{toctree}
 :maxdepth: 1
-:caption: Worked example — calibrating an FCS setup
+:caption: Worked example — FCS and FCCS
 
-Computing FCS curves <computing_fluorescence_correlation_spectroscopy_curves>
-Data format <data_format>
-Test data: calibration <provided_test_data__calibration>
-Test data: live-cell experiments <provided_test_data__live_cell_experiments>
-Test data: simulation <provided_test_data__simulation>
-Determination of background / dark count rate <determination_of_background___dark_count_rate>
-Calibration of detection volume – green excitation <calibration_of_detection_volume__green_excitation>
-Fit of the green-excitation FCS curve <fit_of_a_fcs_curve>
-Calculation of confocal volume <calculation_of_confocal_volume>
-Estimation of the fluorophore concentration <estimation_of_the_fluorophore_concentration>
-Calibration of detection volume – red excitation <calibration_of_detection_volume__red_excitation>
-Fit of the red-excitation FCS curve <fit_of_fcs_curve>
-Calculation of the red detection volume <calculations>
-Correction factors for spectral crosstalk & direct acceptor excitation <correction_factors_for_spectral_crosstalk__direct_acceptor_excitation>
-Spectral crosstalk of green fluorescence into red detection channel <spectral_crosstalk_of_green_fluorescence_into_red_detection_channel>
-Determination of direct excitation of red fluorophore by green excitation <determination_of_direct_excitation_of_red_fluorophore_by_green_excitation>
-Determination of molecular brightness <determination_of_molecular_brightness>
-Determination of overlap of green & red detection volume <determination_of_overlap_of_green__red_detection_volume>
-Global fit of FCS curves <global_fit_of_fcs_curves>
-Calculation of the overlap volume and co-diffusion amplitude <calculations_2>
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: Worked example — live-cell FCS & FCCS
-
-Analysis of live cell experiments <analysis_of_live_cell_experiments>
-Adding the membrane-diffusion models <adding_the_membranediffusion_models>
-Fit of autocorrelation curves <fit_of_autocorrelation_curves>
-Crosstalk-induced correlations <crosstalkinduced_correlations>
-Fit of auto- and cross-correlation curves <fit_of_auto_and_crosscorrelation_curves>
-Calculation of co-diffusing molecules <calculation_of_codiffusing_molecules>
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: Worked example — simulated FCS data
-
-Simulation details <simulation_details>
-Global fit of auto- and cross-correlation curves <global_fit_of_auto_and_crosscorrelation_curves>
-Influence of FRET efficiency <influence_of_fret_efficiency>
-Influence of triplet blinking <influence_of_triplet_blinking>
-Species-filtered FCS to recover dynamics <speciesfiltered_fcs_to_recover_dynamics>
+Fit of an FCS curve, step by step <fit_of_a_fcs_curve>
+Calibrating an FCS/FCCS setup <fcs_calibration>
+Live-cell FCS and FCCS <fcs_live_cell>
+FRET dynamics in FCS curves <fcs_fret_dynamics>
 ```
 
 ```{toctree}
@@ -155,5 +116,4 @@ Re-using the parameters to analyse the actual samples <reusing_the_parameter_to_
 :maxdepth: 1
 :caption: References
 
-References <references>
 ```

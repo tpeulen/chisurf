@@ -1,23 +1,9 @@
 {
-  "adding_the_membranediffusion_models.md": {
-    "date": "2026-10-06",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "2931fe498cef2441db739cb6ca469cc3644646622971812247e435929f5685e8",
-    "status": "ai-reviewed"
-  },
   "analysis_dock.md": {
     "date": "2026-10-20",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "fcc69a4345f78de2f44bf4f4afbb086d627c697880929396229eaaef400884b6",
-    "status": "ai-reviewed"
-  },
-  "analysis_of_live_cell_experiments.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "fad5a9b6666ee9c992bade831881e8cd148fdc6ce9213bd975799bbf07b31130",
     "status": "ai-reviewed"
   },
   "anisotropy_wizard.md": {
@@ -27,67 +13,11 @@
     "sha256": "71c2b2e39ad5366054ca1132589b1ee3cc67ff4c26dfa51b9c066057b736ac52",
     "status": "ai-reviewed"
   },
-  "calculation_of_codiffusing_molecules.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "51513500d3508dc8e472e00ca9accd43feaad814cfddf9dfcdb88f48657b103c",
-    "status": "ai-reviewed"
-  },
-  "calculation_of_confocal_volume.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "48daa34e5e0d27eaa451ea27174b0030a1b6e037b88cd7a13df35b7c0835075e",
-    "status": "ai-reviewed"
-  },
-  "calculations.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "4c68be62506f7f56e92b17fde63187389c37d78aa11a3ed9de324381df224e89",
-    "status": "ai-reviewed"
-  },
-  "calculations_2.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "8280208925980a29b87557b1c518b40f6dd9373f0e6b1bc5c9356ddfd4627ef7",
-    "status": "ai-reviewed"
-  },
-  "calibration_of_detection_volume__green_excitation.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "62b8091097c295a1095c89ad39f5f98aea0ad2d5349dd7be8648fb0aca77a01e",
-    "status": "ai-reviewed"
-  },
-  "calibration_of_detection_volume__red_excitation.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "45785ab6823a8adeb6b57f9ad597c9644128266bc24d5de97bd55cd2b538fd2f",
-    "status": "ai-reviewed"
-  },
   "changing_visualizations.md": {
     "date": "2026-10-06",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "b1cbf6c2878e2fde3f16f99158d2c6cb2829397f9ccedaff790efb7d81ad8f49",
-    "status": "ai-reviewed"
-  },
-  "computing_fluorescence_correlation_spectroscopy_curves.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "6c0e256b64a41471edeef56452aaee1a0b4603e8be890c2fcdc981d266889f2e",
-    "status": "ai-reviewed"
-  },
-  "correction_factors_for_spectral_crosstalk__direct_acceptor_excitation.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "a0c1622572e49fd592a0efc4999fb7ef9f4ac8da875e98f2c15330a20f5f59bd",
     "status": "ai-reviewed"
   },
   "correlation_merging.md": {
@@ -111,20 +41,6 @@
     "sha256": "8c73bf90e58c40940f89b390d8a68433ae4a24c809f1562a5ad1398439171ef7",
     "status": "ai-reviewed"
   },
-  "crosstalkinduced_correlations.md": {
-    "date": "2026-11-04",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "4d03a96555d2ff0791c4f336fb1eb2a99b6d41aa4ade5ac4583f403fbd8d5b4f",
-    "status": "ai-reviewed"
-  },
-  "data_format.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "8060a49bd0629a39e3962b07456f3e6540e13127f221b9bc57cb77aac20ca3bc",
-    "status": "ai-reviewed"
-  },
   "data_import.md": {
     "date": "2026-10-26",
     "reviewer": "claude",
@@ -139,39 +55,11 @@
     "sha256": "3a3f0750b5e610a222df14ce4457dc9c8f1b4b5c290a912fc1b7338af4be8165",
     "status": "ai-reviewed"
   },
-  "determination_of_background___dark_count_rate.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "c04d180cd13ddab6b3b7ba884ccb6d81c8f2e3752e3b5743212bbc714d792cdd",
-    "status": "ai-reviewed"
-  },
-  "determination_of_direct_excitation_of_red_fluorophore_by_green_excitation.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "4fa88b175ac2d2510e49538870ee0018ea73603be8d7ec624e737ec6b7ee300e",
-    "status": "ai-reviewed"
-  },
   "determination_of_gfactor_and_depolarization_factors_using_chisurf.md": {
     "date": "2026-09-28",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "4e32346133e0b3968944b0b475894474d274c26f42e9d0a44d6884f77d86d0ae",
-    "status": "ai-reviewed"
-  },
-  "determination_of_molecular_brightness.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "6f50da61e95b1661fc36139a6939dbf4c446e103da88431890d427c5bcbfd76a",
-    "status": "ai-reviewed"
-  },
-  "determination_of_overlap_of_green__red_detection_volume.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "2fad48cbea1165c01adea5f848d8a31bd77b38ec802e57d14c010022a9a2609a",
     "status": "ai-reviewed"
   },
   "discrete_fret_rate_constants.md": {
@@ -188,18 +76,32 @@
     "sha256": "53df11a0a7b8e619c1652d9febeeed319e3c67c45772dec5cf9f685ab7da247f",
     "status": "ai-reviewed"
   },
-  "estimation_of_the_fluorophore_concentration.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "d15a33a77b9d0946c200c7a350b295054cf03df7f096a0d397aed9a93ca88c62",
-    "status": "ai-reviewed"
-  },
   "fcalculator.md": {
     "date": "2026-10-20",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "b7d7687a0a31f5156219cad8b1e4bf02856f50e68b04808ad43c0cbe2ec29edc",
+    "status": "ai-reviewed"
+  },
+  "fcs_calibration.md": {
+    "date": "2026-12-25",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "7f538c6f747bbc0a4384d84f0c504831f78070667f615a79c6bb9a3b252d440e",
+    "status": "ai-reviewed"
+  },
+  "fcs_fret_dynamics.md": {
+    "date": "2026-12-25",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "56bce63c277a8887696dd5bd46ca39fa457ba843b80d9e7890d5ad109cdab08e",
+    "status": "ai-reviewed"
+  },
+  "fcs_live_cell.md": {
+    "date": "2026-12-25",
+    "reviewer": "agent",
+    "reviewer_kind": "ai",
+    "sha256": "3f04a93823a3f6c9e5053947c413299521ad4e0b8d80bd11abcd8daa6cd324f6",
     "status": "ai-reviewed"
   },
   "fit_interface.md": {
@@ -217,31 +119,10 @@
     "status": "ai-reviewed"
   },
   "fit_of_a_fcs_curve.md": {
-    "date": "2026-10-13",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "b2efa6b7a97f8328a6e860812a2a069da5b0c077259c5b73c61233a69aa876e1",
-    "status": "ai-reviewed"
-  },
-  "fit_of_auto_and_crosscorrelation_curves.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "8a9a060b53e3cc93ef1514743f7de450cdc43a711c32421ae5d880bbe61ca11a",
-    "status": "ai-reviewed"
-  },
-  "fit_of_autocorrelation_curves.md": {
-    "date": "2026-11-04",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "63aa866e7772c8825e7972b5ce7890ea57fe5407bf381844f2838d35ec109b39",
-    "status": "ai-reviewed"
-  },
-  "fit_of_fcs_curve.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "e97017cea44e09149f6fb233b94db8f0a2400d603333e39c1fdc64a31cee70f4",
+    "sha256": "2f7e961b26cd578f6335b09867f88c672e6a2ded579f861b1e054b5f5753773a",
     "status": "ai-reviewed"
   },
   "fit_plots.md": {
@@ -262,21 +143,7 @@
     "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "0b61fa124ddd2254c658cad368e189a83538a976ac1ea7b18fe5fae3692c6098",
-    "status": "ai-reviewed"
-  },
-  "global_fit_of_auto_and_crosscorrelation_curves.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "6223636b31e6681bb79bf5be424e25a780f11fc55ed5cbe14e30eb7c4d6d7748",
-    "status": "ai-reviewed"
-  },
-  "global_fit_of_fcs_curves.md": {
-    "date": "2026-11-04",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "fa4c922e7b5f06c885ba5f63210ca6cc564876e2c5d7f0ba5681287370b648ff",
+    "sha256": "68a96cb61b1c59b7d99b35ae2bb8434f8b7bb0dc50703c82381226d9b96e3cdf",
     "status": "ai-reviewed"
   },
   "index.md": {
@@ -284,20 +151,6 @@
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "7843458c8058d06c173c32278c7c516a9dc7bfbde4608b8490099eef3040ac77",
-    "status": "ai-reviewed"
-  },
-  "influence_of_fret_efficiency.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "af3aac10a8a40d6bfd10495add2099e1e21593c5fdb761712358e8fd2773349e",
-    "status": "ai-reviewed"
-  },
-  "influence_of_triplet_blinking.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "087dfa4ca62488c89af1f6d38ac4215620e04e53b9c654e21e1ce71f293000c4",
     "status": "ai-reviewed"
   },
   "introduction.md": {
@@ -433,39 +286,11 @@
     "sha256": "325aa2abdd4be1ee1b57dcba34fab6aac7fad8a8d32e718b552884e868e57127",
     "status": "ai-reviewed"
   },
-  "provided_test_data__calibration.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "c2ecfd3570bc83a2163b4f3be66dedc4c2c85da82ac253ad451c20758242137c",
-    "status": "ai-reviewed"
-  },
-  "provided_test_data__live_cell_experiments.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "308390e8729005f21e971b95c00ff885eb797e144a5c365ca371f0767772173b",
-    "status": "ai-reviewed"
-  },
-  "provided_test_data__simulation.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "4f4dc3fe6b3ee00d65c3b705bb2c15c18cd40cd9fd7cb8b2e41e652bdbfc6e16",
-    "status": "ai-reviewed"
-  },
   "reference_curves.md": {
     "date": "2026-10-06",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "0a1969352bdaf323f3c82b8b063d25711eedf21a68a3c6d1e59a6c11cd0eee1b",
-    "status": "ai-reviewed"
-  },
-  "references.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "9846c7b9b8dabc98a602b775f3bfb50f003179aed240084e8e607b0d230ce301",
     "status": "ai-reviewed"
   },
   "reusing_the_parameter_to_analyse_the_actual_samples.md": {
@@ -494,27 +319,6 @@
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "19f5639ec57d7b5e84f91b01c8646bf776f0f51578bff0014daa6a0f4a102f95",
-    "status": "ai-reviewed"
-  },
-  "simulation_details.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "20dbade1d5f74ac4cc69b55634dcced6684703906028491dc23ac8e5ff5c2ae5",
-    "status": "ai-reviewed"
-  },
-  "speciesfiltered_fcs_to_recover_dynamics.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "577cca2bc32ef2b7b6022e58b0a5dd0436123e16c0fc261eed541fe21c951a29",
-    "status": "ai-reviewed"
-  },
-  "spectral_crosstalk_of_green_fluorescence_into_red_detection_channel.md": {
-    "date": "2026-09-28",
-    "reviewer": "agent",
-    "reviewer_kind": "ai",
-    "sha256": "9c6372aa4aa7cf9784616a857e9014c91eab6a7af61da4e3012ca5849ce7ed41",
     "status": "ai-reviewed"
   },
   "step_1_approximating_gfactor_with_small_fluorophore.md": {

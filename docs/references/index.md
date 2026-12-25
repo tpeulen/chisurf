@@ -20,7 +20,7 @@ Pages cite a work by its **key** — the name each entry is anchored under below
 and the citation renders as a link to the paper. The source of truth is
 [`bibliography.yaml`](bibliography.yaml) — add a work there and it appears here.
 
-*393 works.*
+*395 works.*
 
 
 ## FRET: mechanism, accuracy and corrections
@@ -422,6 +422,10 @@ and the citation renders as a link to the paper. The source of truth is
 
 ## Fluorescence correlation spectroscopy
 
+(bacia2012)=
+
+**[Bacia et al. (2012)](https://doi.org/10.1002/cphc.201100801)** — K. Bacia, Z. Petrášek, P. Schwille. *Correcting for Spectral Cross-Talk in Dual-Color Fluorescence Cross-Correlation Spectroscopy*. ChemPhysChem **13**, 1221-1231. (2012).
+
 (banks2005)=
 
 **[Banks & Fradin (2005)](https://doi.org/10.1529/biophysj.104.051078)** — D. S. Banks, C. Fradin. *Anomalous Diffusion of Proteins Due to Molecular Crowding*. Biophysical Journal **89**, 2960-2971. (2005).  
@@ -508,6 +512,10 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Haustein & Schwille (2007)](https://doi.org/10.1146/annurev.biophys.36.040306.132612)** — E. Haustein, P. Schwille. *Fluorescence correlation spectroscopy: novel variations of an established technique*. Annual Review of Biophysics and Biomolecular Structure **36**, 151-169. (2007).  
 *A readable survey of the model variants.*
+
+(hemmen2021)=
+
+**[Hemmen et al. (2021)](https://doi.org/10.3791/62954)** — K. Hemmen, S. Choudhury, M. Friedrich, J. Balkenhol, F. Knote, M. J. Lohse, K. G. Heinze. *Dual-Color Fluorescence Cross-Correlation Spectroscopy to Study Protein-Protein Interaction and Protein Dynamics in Live Cells*. Journal of Visualized Experiments **178**, e62954. (2021).
 
 (hess2002)=
 

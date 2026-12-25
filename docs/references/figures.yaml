@@ -796,14 +796,7 @@ manual/_images/image_rId101.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/speciesfiltered_fcs_to_recover_dynamics.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId103.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/speciesfiltered_fcs_to_recover_dynamics.md
+  - docs/manual/fcs_fret_dynamics.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId104.png:
@@ -874,151 +867,39 @@ manual/_images/image_rId143.png:
   pages:
   - docs/manual/reusing_the_parameter_to_analyse_the_actual_samples.md
   recipe: python docs/guides/screenshots/handmade_replacements.py manual_anisotropy_rid (emtk shell, two Jordi recordings through the anisotropy wizard, joint Global fit; scratch settings).
-manual/_images/image_rId72.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/estimation_of_the_fluorophore_concentration.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId73.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/estimation_of_the_fluorophore_concentration.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId74.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/fit_of_fcs_curve.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId75.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/calculations.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId76.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/calculations.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId77.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/correction_factors_for_spectral_crosstalk__direct_acceptor_excitation.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId79.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/determination_of_molecular_brightness.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId80.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/determination_of_molecular_brightness.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId81.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/global_fit_of_fcs_curves.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId82.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/calculations_2.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId85.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/fit_of_autocorrelation_curves.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId86.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/fit_of_autocorrelation_curves.md
+  - docs/manual/fcs_calibration.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId87.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/crosstalkinduced_correlations.md
+  - docs/manual/fcs_live_cell.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId89.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/crosstalkinduced_correlations.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId91.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/fit_of_auto_and_crosscorrelation_curves.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId92.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/calculation_of_codiffusing_molecules.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId94.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/global_fit_of_auto_and_crosscorrelation_curves.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId95.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/influence_of_fret_efficiency.md
-  recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
-    older interface and should be replaced by a fresh screenshot of the current one.
-manual/_images/image_rId96.png:
-  kind: legacy screenshot
-  origin: docs/_old_manual/manual.docx
-  pages:
-  - docs/manual/influence_of_triplet_blinking.md
+  - docs/manual/fcs_live_cell.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId97.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/speciesfiltered_fcs_to_recover_dynamics.md
+  - docs/manual/fcs_fret_dynamics.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 manual/_images/image_rId99.png:
   kind: legacy screenshot
   origin: docs/_old_manual/manual.docx
   pages:
-  - docs/manual/speciesfiltered_fcs_to_recover_dynamics.md
+  - docs/manual/fcs_fret_dynamics.md
   recipe: Extracted from the historical Word manual by build_tools/docs/convert_manual.py. It shows an
     older interface and should be replaced by a fresh screenshot of the current one.
 guides/figures/jablonski.png:
@@ -2623,17 +2504,6 @@ guides/figures/alex_suite_alternation.png:
     Run the script named in origin (see the function that saves alex_suite_alternation.png);
     it drives the tool headlessly (QT_QPA_PLATFORM=offscreen or the emtk
     renderer) into the state the guide describes and writes the PNG here.
-  pages:
-  - docs/guides/66_alex_suite.md
-
-guides/figures/alex_suite_hub.png:
-  kind: screenshot
-  origin: hand-driven headless capture of the tool the guide describes (no generating script)
-  recipe: >-
-    No script draws this image. Open the tool described in docs/guides/66_alex_suite.md,
-    drive it headlessly (QT_QPA_PLATFORM=offscreen, or the emtk renderer for
-    native windows) into the state the surrounding text describes, using the
-    data that page names, and save the grab as guides/figures/alex_suite_hub.png.
   pages:
   - docs/guides/66_alex_suite.md
 
@@ -5052,3 +4922,11 @@ guides/figures/ndxplorer_background_parameters.png:
     No script was kept for this image. The caption on the page names the data, the settings and
     the state of the window; open the tool on them and capture it with
     docs/guides/screenshots/emtk_shot.py to retake it.
+
+manual/figures/fcs_fret_ccf_models.png:
+  caption: Green-red cross-correlation of a two-state FRET exchange, computed with the shipped FCS models, without and with triplet blinking.
+  kind: plot
+  origin: docs/manual/make_figures.py::fig_fret_ccf
+  pages:
+  - docs/manual/fcs_fret_dynamics.md
+  recipe: Run `python docs/manual/make_figures.py` from the repository root; it evaluates the equations of chisurf/core/models/fcs/models.yaml with the fitted values of the page.
