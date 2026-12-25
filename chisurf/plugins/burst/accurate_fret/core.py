@@ -327,9 +327,11 @@ def subtract_background(channels, rates, columns):
     Returns
     -------
     tuple
-        ``(channels, missing)``: the corrected channels (never negative) and the
-        rates that could not be subtracted: no duration column, or no finite rate
-        (NaN is a rate that could not be estimated).
+        ``(channels, missing)``: the corrected channels and the rates that could
+        not be subtracted: no duration column, or no finite rate (NaN is a rate
+        that could not be estimated). A burst with fewer photons than its mean
+        background is below 0, as in ndX: cut at 0, the mean of a channel that is
+        mostly background is too high and donor-only bursts pile up at S = 1.
     """
     out, missing = [], []
     for values, rate, (name, detector) in zip(channels, rates, BACKGROUND_RATES):
@@ -347,8 +349,21 @@ def subtract_background(channels, rates, columns):
             missing.append(name)
             out.append(values)
             continue
-        out.append(np.clip(values - rate * durations, 0.0, None))
+        out.append(values - rate * durations)
     return out, missing
+
+
+def removed_background(measured, corrected) -> dict:
+    """What :func:`subtract_background` took off I_DA and I_AA, for ``calibrate(removed=...)``.
+
+    delta comes from the bursts below a cut in S; how many photons with a background they
+    were chosen by belongs to the correction for that cut.
+    """
+    return {
+        key: np.asarray(before, dtype=float) - after
+        for key, before, after in zip(("removed_da", "removed_aa"), measured[1:], corrected[1:])
+        if before is not None and after is not None
+    }
 
 
 def calibrate(
@@ -369,6 +384,7 @@ def calibrate(
     min_population: int = 20,
     dynamic_distances=None,
     calibration: CalibrationParameters | None = None,
+    removed: dict | None = None,
 ) -> CalibrationResult:
     """Run the automatic calibration and package everything the GUI/CLI shows.
 
@@ -406,6 +422,8 @@ def calibrate(
         efficiency extremes of the found populations are used when omitted.
     calibration : CalibrationParameters, optional
         Group to refine in place (e.g. the session calibration).
+    removed : dict, optional
+        The background counts already taken off per burst (:func:`removed_background`).
 
     Returns
     -------
@@ -437,6 +455,7 @@ def calibrate(
         use_priors=use_priors,
         max_fret_populations=int(max_fret_populations),
         min_population=int(min_population),
+        columns=removed,
     )
 
     split = result.split

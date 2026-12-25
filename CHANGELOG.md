@@ -99,6 +99,13 @@ Corrected calculations. A result computed before differs by the amount given.
 - **FRET calculator, Gaussian distances.** The average runs over ±3.5σ instead of ±1.5σ,
   which had a real width of 0.74σ. Far from R₀ the efficiency changes: 70 Å with σ = 12 Å
   and R₀ = 52 Å gives E = 0.197 instead of 0.176; near R₀ it stays within 0.005.
+- **Accurate FRET, background.** The photons left after the background are no longer cut at 0,
+  in Accurate FRET, the ALEX Suite and ndX's calibration. The cut raised the mean of a channel
+  that is mostly background and gave donor-only bursts S = 1 exactly; a burst may now have a
+  negative count, and E or S outside 0 to 1. The direct excitation (δ) is corrected for the cut
+  in S that selects its bursts; it was 2-3 % too low. ndX's calibration of the cal1 ALEX example
+  now gives γ 0.782, α 0.141, β 1.027, δ 0.037. A factor whose uncertainty could not be
+  determined has none.
 - **Simulated confocal lifetime images** (Spot Finder and Region MLE examples, CLSM
   Simulator): photons emitted after the laser period are counted in the next one. They were
   left out, so a periodic fit of the example gave 3.30 and 2.08 ns for 3.6 and 2.2 ns; it

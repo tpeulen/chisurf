@@ -926,7 +926,10 @@ def calibrate_from_samples(
     donor_only : tuple, optional
         ``(i_dd, i_da)`` for the donor-only sample.
     acceptor_only : tuple, optional
-        ``(i_da, i_aa[, i_dd])`` for the acceptor-only sample.
+        ``(i_da, i_aa[, i_dd])`` for the acceptor-only sample: a separate sample, not the bursts
+        of a mixture below a stoichiometry cut. That cut selects on ``i_da`` itself and gives a
+        ``delta`` 2-3 % too low; for a mixture use :func:`tttrlib.auto_calibrate` or
+        ``tttrlib.direct_excitation_below_stoichiometry``.
     refine : bool, optional
         If True, run the prior-regularized ``gamma`` refinement.
 

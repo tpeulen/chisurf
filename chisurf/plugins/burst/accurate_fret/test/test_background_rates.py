@@ -18,8 +18,41 @@ def test_a_rate_is_taken_off_each_burst_times_its_duration():
     i_da = np.array([5.0, 5.0, 5.0])
     (dd, da, aa), missing = _core.subtract_background([i_dd, i_da, None], (1.5, 2.0, 0.4), columns)
     np.testing.assert_allclose(dd, [8.5, 7.0, 4.0])
-    np.testing.assert_allclose(da, [3.0, 1.0, 0.0])  # never negative
+    # Not cut at 0: the bursts of a channel that is all background are 0 on average.
+    np.testing.assert_allclose(da, [3.0, 1.0, -3.0])
     assert aa is None and missing == []
+    removed = _core.removed_background([i_dd, i_da, None], [dd, da, aa])
+    assert list(removed) == ["removed_da"]
+    np.testing.assert_allclose(removed["removed_da"], [2.0, 4.0, 8.0])
+
+
+def test_the_factors_do_not_depend_on_the_background_that_was_taken_off():
+    """Donor-only, acceptor-only and two FRET populations of known factors: with 1, 3 and 1 kHz
+    of background, delta is that of its 9000 acceptor-only bursts to 1.8 %."""
+    truth = {"gamma": 0.8, "alpha": 0.07, "beta": 0.9, "delta": 0.05}
+    rates, deltas = (1.0, 3.0, 1.0), []
+    for seed in range(3):
+        rng = np.random.default_rng(seed)
+        sizes = {(0.0, 1, 0): 500, (0.0, 0, 1): 3000, (0.3, 1, 1): 1500, (0.75, 1, 1): 1500}
+        kind = np.repeat(np.array(list(sizes), float), list(sizes.values()), axis=0)
+        e, donor, acceptor = kind.T
+        n, ms = len(e), rng.uniform(1.0, 3.0, len(e))
+        photons = rng.gamma(4.0, 30.0, n) + 40.0
+        dd = photons * (1 - e) / truth["gamma"] * donor
+        aa = truth["beta"] * photons * acceptor
+        da = photons * e * donor * acceptor + truth["alpha"] * dd + truth["delta"] * aa
+        measured = [rng.poisson(v + r * ms).astype(float) for v, r in zip((dd, da, aa), rates)]
+        left, _missing = _core.subtract_background(measured, rates, {"Duration (ms)": ms})
+        result = _core.calibrate(
+            *left,
+            use_priors=False,
+            n_bootstrap=5,
+            removed=_core.removed_background(measured, left),
+        )
+        deltas.append(result.factors["delta"])
+        for name, tolerance in (("gamma", 0.03), ("alpha", 0.01), ("beta", 0.03)):
+            assert result.factors[name] == pytest.approx(truth[name], abs=tolerance), name
+    assert np.mean(deltas) == pytest.approx(truth["delta"], rel=0.018)
 
 
 def test_the_burst_duration_wins_and_no_duration_is_reported():

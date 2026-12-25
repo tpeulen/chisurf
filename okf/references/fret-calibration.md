@@ -80,6 +80,10 @@ Moved here unchanged: notes that are history, done work or standing rules rather
    gated photon columns, starting from the window's constants: 0.7502. With
    `background="none"` the menu gives 0.8243, with the window's constant
    backgrounds 0.8092. The background choice is the whole difference.
+   **Since ndXplorer 3ce1eee and tttrlib 94c02a01e (2026-12-25)** the default gives gamma 0.782,
+   alpha 0.141, beta 1.027, delta 0.037: the photons that are left after the background are no
+   longer cut at 0. The cut raised the mean of a channel that is mostly background. A factor whose
+   uncertainty was not determined has NaN there; ChiSurf stores and shows only finite ones.
 
 - the **light-path calculator** supplies each factor's **prior** — a
   physically-motivated Gaussian centred on the value computed from the optics

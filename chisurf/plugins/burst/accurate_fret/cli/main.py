@@ -180,9 +180,9 @@ def cli(
 
         stored = background_from_container(burst_table)
         background = [stored.get(name, 0.0) for name, _detector in _core.BACKGROUND_RATES]
-    (i_dd, i_da, i_aa), missing = _core.subtract_background(
-        [_column("i_dd"), _column("i_da"), _column("i_aa")], background, columns
-    )
+    measured = [_column("i_dd"), _column("i_da"), _column("i_aa")]
+    left, missing = _core.subtract_background(measured, background, columns)
+    i_dd, i_da, i_aa = left
     if missing:
         click.echo(
             f"no burst duration or no finite rate: {', '.join(missing)} not subtracted", err=True
@@ -201,6 +201,7 @@ def cli(
         lightpath=prior,
         use_priors=not no_priors,
         max_fret_populations=max_populations,
+        removed=_core.removed_background(measured, left),
     )
 
     if as_json:

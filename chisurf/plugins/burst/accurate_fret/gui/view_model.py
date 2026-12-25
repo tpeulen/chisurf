@@ -472,13 +472,11 @@ class AccurateFretViewModel:
             progress(0.1, "Reading columns")
         if not (self.background_dd or self.background_da or self.background_aa):
             self.take_stored_background()  # estimated after the table was read
-        (i_dd, i_da, i_aa), background_note = self._background_subtracted(
-            [
-                self._channel(self.column_i_dd),
-                self._channel(self.column_i_da),
-                self._channel(self.column_i_aa),
-            ]
-        )
+        measured = [
+            self._channel(name) for name in (self.column_i_dd, self.column_i_da, self.column_i_aa)
+        ]
+        left, background_note = self._background_subtracted(measured)
+        i_dd, i_da, i_aa = left
         tau_f = self._channel(self.column_tau_f)
         if progress:
             progress(0.3, "Calibrating")
@@ -498,6 +496,7 @@ class AccurateFretViewModel:
                 use_priors=self.use_priors,
                 max_fret_populations=self.max_fret_populations,
                 min_population=self.min_population,
+                removed=_core.removed_background(measured, left),
             )
         except CancelledError:
             # The user pressed Cancel: the progress callback raised through the

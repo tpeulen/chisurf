@@ -163,9 +163,9 @@ def accurate_fret(run: str, forster_radius: float, bootstrap: int) -> tuple[dict
 
     stored = background_from_container(run)
     background = [stored.get(name, 0.0) for name, _detector in core.BACKGROUND_RATES]
-    (i_dd, i_da, i_aa), missing = core.subtract_background(
-        [column("i_dd"), column("i_da"), column("i_aa")], background, columns
-    )
+    measured = [column("i_dd"), column("i_da"), column("i_aa")]
+    left, missing = core.subtract_background(measured, background, columns)
+    i_dd, i_da, i_aa = left
 
     def calibrate(tau_f, donor_lifetime):
         return core.calibrate(
@@ -181,6 +181,7 @@ def accurate_fret(run: str, forster_radius: float, bootstrap: int) -> tuple[dict
             lightpath=None,
             use_priors=True,
             max_fret_populations=3,
+            removed=core.removed_background(measured, left),
         )
 
     # From the intensities; its donor-only bursts then give the lifetime without FRET.
