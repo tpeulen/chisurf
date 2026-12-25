@@ -167,7 +167,7 @@ def test_live_aliased_state_preserves_macro_history_route_and_cached_identity(pr
     assert len(cs.imported_datasets) == 1
     _assert_pair(cs.imported_datasets[0], group)
     assert all(got is old for got, old in zip(cs.imported_datasets[0], group))
-    assert recorded and recorded[-1]["action_type"] == "dataset_add"
+    assert recorded and recorded[-1]["action_type"] == "dataset.add"
 
 
 def test_scalar_inline_contract_remains_valid_without_group_envelope():

@@ -34,7 +34,7 @@ class TestActionDispatcher(unittest.TestCase):
         self.assertIsNotNone(event)
         rows = history.list_events()
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["action_type"], "parameter_value")
+        self.assertEqual(rows[0]["action_type"], "parameter.value")
         self.assertEqual(rows[0]["payload"]["parameter_name"], "g")
         self.assertIn("replayable", rows[0]["payload"])
 
@@ -124,7 +124,7 @@ class TestActionDispatcher(unittest.TestCase):
         self.assertIsNotNone(event)
         rows = history.list_events()
         self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["action_type"], "project_save")
+        self.assertEqual(rows[0]["action_type"], "project.save")
 
     def test_chisurf_action_execute_accessor(self):
         executor = getattr(cs, "action_execute")

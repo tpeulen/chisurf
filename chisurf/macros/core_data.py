@@ -100,7 +100,7 @@ def restore_global_fit_dataset(
             pass
         cs.imported_datasets.append(dataset)
         _record_history(
-            action_type="dataset_restore_global_fit",
+            action_type="dataset.restore_global_fit",
             summary="restore global-fit dataset",
             payload={"dataset_name": str(getattr(dataset, "name", name))},
         )
@@ -194,7 +194,7 @@ def group_datasets(
     dn.append(dg)
     cs.imported_datasets = dn
     _record_history(
-        action_type="dataset_group",
+        action_type="dataset.group",
         summary=f"group datasets into '{getattr(dg, 'name', 'Data-Group')}'",
         payload={
             "dataset_indices": [int(i) for i in dataset_indices],
@@ -268,7 +268,7 @@ def ungroup_datasets(
 
     cs.imported_datasets = new_imported
     _record_history(
-        action_type="dataset_ungroup",
+        action_type="dataset.ungroup",
         summary=f"ungroup {len(group_names)} dataset group(s)",
         payload={
             "dataset_indices": sorted(idx_set),
@@ -368,7 +368,7 @@ def remove_datasets(
             new_imported.append(d)
     cs.imported_datasets = new_imported
     _record_history(
-        action_type="dataset_remove",
+        action_type="dataset.remove",
         summary=f"remove {len(removed_names)} dataset(s)",
         payload={
             "dataset_indices": [int(i) for i in actual_indices],
@@ -642,7 +642,7 @@ def add_dataset(
             loaded_uids = []
 
         _record_history(
-            action_type="dataset_add",
+            action_type="dataset.add",
             summary=f"add dataset(s): {', '.join(loaded_names) if loaded_names else 'unknown'}",
             payload={
                 "filename": primary_filename,
@@ -679,7 +679,7 @@ def reinitialize_application(main_window=None, progress_callback=None) -> None:
     import gc
 
     _record_history(
-        action_type="app_reinitialize_start",
+        action_type="app.reinitialize.start",
         summary="start application reinitialize",
         payload={
             "has_main_window": bool(main_window is not None),
@@ -857,7 +857,7 @@ def reinitialize_application(main_window=None, progress_callback=None) -> None:
     _run("Resetting GUI components", _reset_gui_components, 10)
 
     _record_history(
-        action_type="app_reinitialize_finish",
+        action_type="app.reinitialize.finish",
         summary="finish application reinitialize",
         payload={
             "has_main_window": bool(main_window is not None),

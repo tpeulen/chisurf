@@ -418,7 +418,7 @@ def register_dataset(dataset):
     datasets.append(dataset)
     index = len(datasets) - 1
     _record_history(
-        "dataset_add",
+        "dataset.add",
         f"add dataset(s): {name}",
         {
             "filename": getattr(dataset, "filename", None),
@@ -460,7 +460,7 @@ def publish_fit_group(group, dataset, model_name):
     name = str(getattr(group, "name", ""))
     uid = str(getattr(group, "unique_identifier", ""))
     _record_history(
-        "fit_add",
+        "fit.add",
         f"add fit group '{name}' for dataset '{getattr(dataset, 'name', '')}' with model '{model_name}'",
         {
             "fit_group_name": name,
@@ -472,7 +472,7 @@ def publish_fit_group(group, dataset, model_name):
     )
     if followers:
         _record_history(
-            "fit_group_auto_link",
+            "fit.group_auto_link",
             f"auto-link non-nuisance parameters for fit group '{name}'",
             {
                 "fit_group_name": name,

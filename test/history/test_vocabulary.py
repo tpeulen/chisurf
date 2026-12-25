@@ -73,3 +73,18 @@ def test_coarse_operation_mapping_comes_from_dictionary():
     assert item.enum_details.get("project.save") == "project_archive"
     # fine-grained actions carry the mmCIF null marker, i.e. no operation
     assert item.enum_details.get("parameter.value") in (".", "", "?")
+
+
+def test_the_history_holds_the_dictionary_spelling():
+    """An event the database refuses (``dataset_add``) kept the project from being saved to it."""
+    from chisurf.history.core import OperationHistory
+
+    _dic, enum = _action_enum()
+    history = OperationHistory()
+    for spelling in enum:
+        event = history.record(canonical(spelling), "written with underscores")
+        assert event["action_type"] == spelling
+    old = [dict(e, action_type=canonical(e["action_type"])) for e in history.list_events()]
+    loaded = OperationHistory()
+    loaded.load_events(old)
+    assert [e["action_type"] for e in loaded.list_events()] == list(enum)

@@ -84,6 +84,15 @@ def json_safe_payload(payload: typing.Any, _depth: int = 0) -> typing.Any:
     return payload
 
 
+def dictionary_name(action_type: str) -> str:
+    """*action_type* as the MMFDB dictionary spells it: ``dataset_add`` is ``dataset.add``.
+
+    The database takes no other spelling: one event with underscores kept a whole project from
+    being saved there. Projects written before the callers used the dotted names hold such events.
+    """
+    return cs.action_registry.resolve_name(str(action_type))
+
+
 class OperationHistory:
     """Document-owned audit events and acknowledged scientific restoration states."""
 
@@ -137,7 +146,7 @@ class OperationHistory:
         event = {
             "event_id": str(uuid.uuid4()),
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "action_type": str(action_type),
+            "action_type": dictionary_name(action_type),
             "source_uid": None if source_uid is None else str(source_uid),
             "target_uid": None if target_uid is None else str(target_uid),
             "payload": json_safe_payload(payload or {}),
@@ -598,6 +607,7 @@ class OperationHistory:
             if event["event_id"] in seen:
                 raise ValueError(f"Duplicate history event ID at index {index}")
             seen.add(event["event_id"])
+            event["action_type"] = dictionary_name(event["action_type"])
         return rows
 
     def subscribe(self, callback: typing.Callable[[typing.Dict[str, typing.Any]], None]) -> None:

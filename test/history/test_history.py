@@ -29,7 +29,7 @@ class TestHistory(unittest.TestCase):
 
         self.assertEqual(len(history.list_events()), 1)
         self.assertEqual(len(seen), 1)
-        self.assertEqual(event["action_type"], "parameter_value")
+        self.assertEqual(event["action_type"], "parameter.value")
         self.assertEqual(event["payload"]["name"], "tau")
         self.assertEqual(event["source_uid"], "fit-1")
         self.assertEqual(event["target_uid"], "param-1")

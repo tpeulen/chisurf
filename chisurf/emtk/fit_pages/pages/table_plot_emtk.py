@@ -608,7 +608,7 @@ class FitTablePlotEmtk(plotbase.Plot):
         try:
             fit_group_name = str(getattr(self.fit, "name", ""))
             record_action(
-                action_type="fit_mask_set",
+                action_type="fit.mask_set",
                 summary=(
                     f"set fit mask for '{fit_group_name}' "
                     f"({int(np.count_nonzero(m))}/{int(m.size)} active)"

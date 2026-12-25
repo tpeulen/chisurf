@@ -423,7 +423,7 @@ def export_action_catalog(
         )
 
     _record_history(
-        action_type="action_catalog_export",
+        action_type="action.catalog.export",
         summary=f"export action catalog to '{out_path.as_posix()}'",
         payload={
             "target_path": out_path.as_posix(),
@@ -856,7 +856,7 @@ def add_fit(
                 pass
 
             _record_history(
-                action_type="fit_add_start",
+                action_type="fit.add.start",
                 summary=(
                     f"start add fit for dataset '{getattr(data_set, 'name', '')}' "
                     f"with model '{model_name}'"
@@ -889,7 +889,7 @@ def add_fit(
             linked_masters, linked_followers = _auto_link_non_nuisance_group_parameters(fit_group)
             cs.fits.append(fit_group)
             _record_history(
-                action_type="fit_add",
+                action_type="fit.add",
                 summary=(
                     f"add fit group '{getattr(fit_group, 'name', '')}' for dataset "
                     f"'{getattr(data_set, 'name', '')}' with model '{model_name}'"
@@ -904,7 +904,7 @@ def add_fit(
             )
             if linked_followers > 0:
                 _record_history(
-                    action_type="fit_group_auto_link",
+                    action_type="fit.group_auto_link",
                     summary=(
                         f"auto-link non-nuisance parameters for fit group '{getattr(fit_group, 'name', '')}' "
                         f"({linked_masters} master parameter(s), {linked_followers} follower link(s))"
@@ -1083,7 +1083,7 @@ def close_fit(idx: int | None = None):
         pass
 
     _record_history(
-        action_type="fit_close",
+        action_type="fit.close",
         summary=f"close fit '{fit_name}'",
         payload={
             "fit_index": int(idx_int),
@@ -1251,7 +1251,7 @@ def link_fit_group(fitting_parameter_name: str, csi: int = 0) -> None:
 
     if csi == 2:
         _record_history(
-            action_type="fit_group_link",
+            action_type="fit.group_link",
             summary=(
                 f"link fit group parameter '{fitting_parameter_name}' across "
                 f"{linked_count} follower(s)"
@@ -1265,7 +1265,7 @@ def link_fit_group(fitting_parameter_name: str, csi: int = 0) -> None:
         )
     elif csi == 0:
         _record_history(
-            action_type="fit_group_unlink",
+            action_type="fit.group_unlink",
             summary=(
                 f"unlink fit group parameter '{fitting_parameter_name}' across "
                 f"{unlinked_count} local fit(s)"
@@ -1381,7 +1381,7 @@ def build_project_archive(
     archive = ProjectArchive()
     if include_save_history_event and target_path is not None:
         _record_history(
-            action_type="project_save",
+            action_type="project.save",
             summary=f"save project '{project_name}' to '{target_path.as_posix()}'",
             payload={
                 "project_path": target_path.as_posix(),
