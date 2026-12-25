@@ -281,6 +281,7 @@ def test_estimate_runs_on_the_worker_and_fills_results_plot_and_buttons(loaded):
     loaded.type_into("rl_iterations", "100")
     loaded.click("request_estimate")
     assert loaded.app.future is not None and loaded.shown("Estimating IRF...")
+    assert loaded.app.busy  # what a host (and the click sweep) waits for
     assert not loaded.app.form_model.enabled(
         "rl_iterations"
     )  # the parameters are greyed while it runs

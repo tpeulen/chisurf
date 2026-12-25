@@ -341,8 +341,13 @@ class IRFEstimatorApp(ImApp):
                 self.rerun = False
                 self.start_estimate(quick=True)
 
+    @property
+    def busy(self) -> bool:
+        """An estimate runs on the worker; the controls wait for it."""
+        return self.future is not None
+
     def animating(self):
-        return self.future is not None or super().animating()
+        return self.busy or super().animating()
 
     def close(self):
         """Drop a pending estimate (a running one finishes on the worker, unread) and the windows."""
