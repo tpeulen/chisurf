@@ -173,6 +173,27 @@ def test_a_tool_wider_than_its_dock_floats_at_its_declared_size():
         shell.close()
 
 
+def test_calculators_float_initially_and_remain_dockable():
+    from emtk import im
+    from emtk.app import ImApp
+    from chisurf.emtk.plugins import manifests
+
+    catalog = {key: manifests()[key] for key in ("f_test", "fcs_calculator")}
+    shell = EmtkShellApp(catalog, loader=lambda name: ImApp(lambda: im.text_unformatted(name)),
+                         console_history=False, console_session_file=False)
+    driver = Driver(shell, (1200, 800))
+    try:
+        driver.frame(2)
+        for name in ("f_test", "fcs_calculator"):
+            hosted = shell.open_plugin(name)
+            driver.frame(2)
+            assert hosted.key in shell.docks.floating()
+            shell.docks.dock(hosted.key, "center")
+            assert shell.docks.region_of(hosted.key) == "center"
+    finally:
+        shell.close()
+
+
 def test_a_wide_tool_the_user_docked_stays_docked():
     """The choice is remembered: docked by hand, closed and reopened (this run or the next,
     through the saved layout), the wide tool goes back to its dock."""

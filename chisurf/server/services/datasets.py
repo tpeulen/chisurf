@@ -104,18 +104,36 @@ def _dataset_dto(
     """
     members = _dataset_members(dataset)
     empty_group = members is not None and not members
+    exp = (
+        ""
+        if empty_group
+        else str(getattr(getattr(dataset, "experiment", None), "name", None) or getattr(dataset, "experiment", "") or "")
+    )
+    if not exp and members:
+        for m in members:
+            m_exp = str(getattr(getattr(m, "experiment", None), "name", None) or getattr(m, "experiment", "") or "")
+            if m_exp:
+                exp = m_exp
+                break
+
+    k = "" if empty_group else str(kind_of(dataset) or "")
+    if not k and members:
+        for m in members:
+            m_k = str(kind_of(m) or "")
+            if m_k:
+                k = m_k
+                break
+
     dto: dict[str, Any] = {
         "index": index,
         "uid": str(getattr(dataset, "unique_identifier", "") or ""),
         "name": str(getattr(dataset, "name", "") or ""),
         "type": type(dataset).__name__,
-        "experiment": ""
-        if empty_group
-        else str(getattr(getattr(dataset, "experiment", None), "name", "") or ""),
+        "experiment": exp,
         "filename": str(getattr(dataset, "filename", "") or ""),
         # What the dataset is (decay, correlation, photons, ...): the workspace filters by it and a
         # plugin declares the kinds it takes (chisurf.core.data_kinds); "" when it has none.
-        "kind": "" if empty_group else str(kind_of(dataset) or ""),
+        "kind": k,
     }
     # A linked dataset (chisurf.core.project.links) says whether its file was found and matches.
     link_status = getattr(dataset, "link_status", None)

@@ -104,3 +104,16 @@ def test_legacy_burst_label_is_readable_without_changing_the_record():
     assert _dataset_display_name(row) == "CUSUM · 0,2 · 0.1500 · ≥30 photons"
     assert row["name"] == "cusum_sprt_0,2 0.1500#30"
     assert _dataset_display_name({"kind": "table", "name": "cusum_sprt_0,2 0.1500#30"}) == row["name"]
+
+
+def test_pda_dataset_row_offers_pda_models_and_enables_add_analysis(shell):  # noqa: F811
+    driver = Driver(shell, size=(1300, 900))
+    _loaded(driver, shell)
+    model = shell.data.datasets
+    row = dict(next(r for r in _rows(shell) if r["name"] == DECAY), kind="histogram", experiment="PDA")
+    model.select_dataset(row)
+    assert model.selected_kind_is_fittable()
+    names = model.model_names()
+    assert "PDA2c-Gaussian-distance" in names
+    assert model.enabled("add_fit")
+

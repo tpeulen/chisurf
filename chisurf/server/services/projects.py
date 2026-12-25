@@ -345,6 +345,10 @@ def _project_from_payload(project: Project | dict, resources: dict | None) -> Pr
 def reset_project(state: SessionState) -> ServiceResult:
     """Replace with canonical empty science through the public lifecycle boundary."""
     try:
+        from chisurf.core.project.analysis import clear_containers
+
+        clear_containers()
+        state.clear()
         return _public_transition(
             state, lambda: (capture_session([], [], name="untitled"), None), reset=True
         )

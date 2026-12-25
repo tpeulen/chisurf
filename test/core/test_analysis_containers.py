@@ -152,3 +152,14 @@ def test_an_unchanged_file_is_hashed_once_and_a_changed_one_again(tmp_path, monk
     os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
     assert links.file_digest(path) == changed  # the cache cannot tell...
     assert links.verify(link).status == "hash changed"  # ...the check can
+
+
+def test_clearing_this_session_leaves_the_folders_of_other_windows(tmp_path):
+    own = analysis.container_dir("photons-1")
+    (own / "m000.pto").write_bytes(b"own")
+    other = analysis.session_dir().parent / "4242-other" / "photons-2"
+    other.mkdir(parents=True)
+    (other / "unsaved.pto").write_bytes(b"another window's results")
+    analysis.clear_containers()
+    assert not own.exists() and analysis.session_dir().is_dir()
+    assert (other / "unsaved.pto").read_bytes() == b"another window's results"

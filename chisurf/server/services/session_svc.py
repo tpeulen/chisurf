@@ -45,6 +45,7 @@ def session_clear(state: SessionState, event_bus: Any = None) -> ServiceResult:
     from chisurf.server.services.projects import reset_project
 
     del event_bus
+    state.clear()
     return reset_project(state)
 
 

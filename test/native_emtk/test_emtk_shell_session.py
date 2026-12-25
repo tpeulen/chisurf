@@ -506,3 +506,21 @@ def test_the_settings_forms_draw_their_controls(shell):
         driver.click(project.form.rects["close"])
         driver.frame(2)
         assert project.form is None
+
+
+def test_reinitialize_clears_all_scientific_data(shell):
+    """Reinitialize (Ctrl+R) unconditionally clears all datasets, fits, and views."""
+    driver = Driver(shell, size=(1400, 900))
+    driver.frame(2)
+    _demo_fit(driver, shell)
+    assert any(r["name"] == "fcs_demo" for r in shell.data.datasets.datasets)
+    assert shell.data.datasets.fits
+
+    shell.project.close_project(reinitialize=True)
+    _settle(driver, lambda: _idle(shell) and not shell.data.datasets.datasets, "reinitialization")
+    assert not shell.data.datasets.datasets
+    assert not shell.data.datasets.fits
+    assert not shell.data.windows
+    assert shell.data.session.api.list_datasets() == []
+    assert shell.data.session.api.list_fits() == []
+

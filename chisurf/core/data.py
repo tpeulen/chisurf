@@ -1094,22 +1094,59 @@ class ExperimentDataGroup(DataGroup[_D]):
     @property
     def setup(self):
         """Return the setup of the current dataset."""
+        if len(self) == 0:
+            return getattr(self, "_setup", None)
         return self[self._current_dataset].setup
 
     @setup.setter
     def setup(self, v):
-        # TODO: needs docstring — setter is a no-op; unclear why it exists
-        pass
+        self._setup = v
+        for item in self:
+            try:
+                item.setup = v
+            except (AttributeError, TypeError):
+                pass
 
     @property
     def experiment(self):
         """Return the experiment of the current dataset."""
+        if len(self) == 0:
+            return getattr(self, "_experiment", None)
         return self[self._current_dataset].experiment
 
     @experiment.setter
     def experiment(self, v):
-        # TODO: needs docstring — setter is a no-op; unclear why it exists
-        pass
+        self._experiment = v
+        for item in self:
+            try:
+                item.experiment = v
+            except (AttributeError, TypeError):
+                pass
+
+    @property
+    def data_kind(self) -> str:
+        """Return the data_kind of the group, falling back to member kind."""
+        if hasattr(self, "_data_kind") and self._data_kind:
+            return self._data_kind
+        if len(self) > 0:
+            member = self[self._current_dataset]
+            kind = getattr(member, "data_kind", None)
+            if kind:
+                return str(kind)
+            from chisurf.core.data_kinds import kind_of
+            k = kind_of(member)
+            if k:
+                return str(k)
+        return ""
+
+    @data_kind.setter
+    def data_kind(self, v: str):
+        self._data_kind = str(v or "")
+        for item in self:
+            try:
+                item.data_kind = self._data_kind
+            except (AttributeError, TypeError):
+                pass
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -1352,6 +1389,12 @@ class PhotonStreamDataset(LinkedDataset):
             raise FileNotFoundError(self.link_problem or f"{self.address} is not available")
         from chisurf.plugins.core.formats.staging import open_tttr
 
+        files = self.meta_data.get("files")
+        if files and len(files) > 1:
+            stream = open_tttr(files[0])
+            for f in files[1:]:
+                stream.append(open_tttr(f))
+            return stream
         return open_tttr(self.read_address)
 
 

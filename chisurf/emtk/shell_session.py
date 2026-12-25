@@ -1014,6 +1014,9 @@ class ShellProject:
 
         def clear() -> None:
             def call() -> Any:
+                from chisurf.core.project.analysis import clear_containers
+
+                clear_containers()
                 result = self._live_channel.api.session_restore()
                 if isinstance(result, dict) and result.get("ok") is False:
                     raise RuntimeError(result.get("error") or "?")
@@ -1024,7 +1027,130 @@ class ShellProject:
                 if self.temporary:
                     self._drop_temporary()
                 self.document.reset()
+
+                # Close all hosted plugins (e.g. ndX, ndX #2, PCH, etc.)
+                if hasattr(self.shell, "hosted"):
+                    for pid in list(self.shell.hosted):
+                        try:
+                            self.shell.close_plugin(pid)
+                        except Exception:
+                            pass
+                    self.shell.hosted.clear()
+
+                # Close any open ndX apps
+                try:
+                    from chisurf.plugins.ndxplorer.gui.app import open_ndx_apps
+
+                    for ndx_app in open_ndx_apps():
+                        try:
+                            ndx_app.close()
+                        except Exception:
+                            pass
+                except Exception:
+                    pass
+
+                # Clear session sources (cached ndx, project_links, etc.)
+                try:
+                    from chisurf.emtk.session_sources import _sources
+
+                    _sources.clear()
+                except Exception:
+                    pass
+
+                # Close all non-core tool docks from the main docks (ndX tabs, agent, etc.)
+                if hasattr(self.shell, "docks") and hasattr(self.shell.docks, "windows"):
+                    for key, win in list(self.shell.docks.windows.items()):
+                        if not getattr(win, "core", False):
+                            try:
+                                self.shell.docks.remove_window(key)
+                            except Exception:
+                                pass
+                    if "workspace" in self.shell.docks.windows:
+                        self.shell.docks.show("workspace")
+                        self.shell.docks.focus("workspace")
+
+                # Close all non-core workspace document docks (e.g. fit plots)
+                if hasattr(self.shell, "workspace_docks"):
+                    for key, win in list(self.shell.workspace_docks.windows.items()):
+                        if not getattr(win, "core", False):
+                            self.shell.workspace_docks.remove_window(key)
+                    if "start" in self.shell.workspace_docks.windows:
+                        self.shell.workspace_docks.show("start")
+                        self.shell.workspace_docks.focus("start")
+
+                # Clear fit dock windows and dataset selections
+                if hasattr(self, "data") and self.data is not None:
+                    if hasattr(self.data, "windows"):
+                        for uid in list(self.data.windows):
+                            self.data.close_window(uid)
+                    if hasattr(self.data, "datasets"):
+                        getattr(self.data.datasets, "datasets", []).clear()
+                        getattr(self.data.datasets, "fits", []).clear()
+                        if hasattr(self.data.datasets, "selection"):
+                            self.data.datasets.selection.clear()
+                        if hasattr(self.data.datasets, "expanded"):
+                            self.data.datasets.expanded.clear()
+                        if hasattr(self.data.datasets, "seen_results"):
+                            self.data.datasets.seen_results.clear()
+                        self.data.datasets.selected = {}
+                        if hasattr(self.data.datasets, "_shown"):
+                            from chisurf.emtk.fit_docks import _Rows
+                            self.data.datasets._shown = ((), _Rows())
+                    if hasattr(self.data, "_known_datasets"):
+                        self.data._known_datasets.clear()
+                    if hasattr(self.data, "_lengths"):
+                        self.data._lengths.clear()
+                    self.data._dirty |= {"datasets", "fits", "windows", "current"}
+
+                # Clear process-global imported datasets and fits
+                import chisurf as cs
+
+                server = getattr(cs, "__chisurf_rpc_server__", None)
+                state = getattr(server, "state", None)
+                if state is not None:
+                    state.clear()
+
+                session = getattr(self.data, "session", None) or getattr(self, "_session", None)
+                if session is not None and getattr(session, "server", None) is not None:
+                    session.server.state.clear()
+                    ensure_global = getattr(session, "ensure_global_dataset", None)
+                    if callable(ensure_global):
+                        try:
+                            ensure_global()
+                        except Exception:
+                            pass
+
+                channel = getattr(self, "channel", None)
+                if channel is not None:
+                    if hasattr(channel, "api"):
+                        api_state = getattr(channel.api, "_state", None)
+                        if api_state is not None:
+                            api_state.clear()
+                    if getattr(channel, "client", None) is not None:
+                        try:
+                            channel.client.call("session.clear")
+                        except Exception:
+                            pass
+
+                if hasattr(cs, "imported_datasets"):
+                    getattr(cs, "imported_datasets", []).clear()
+                if hasattr(cs, "fits"):
+                    getattr(cs, "fits", []).clear()
+
+                # Clean analysis working containers
+                try:
+                    from chisurf.core.project.analysis import clear_containers
+
+                    clear_containers()
+                except Exception:
+                    pass
+
                 self._refresh_docks()
+                if hasattr(self.data, "_sync"):
+                    try:
+                        self.data._sync()
+                    except Exception:
+                        pass
                 self.start_temporary()
                 if reinitialize:
                     self.dialogs.message(
@@ -1042,6 +1168,9 @@ class ShellProject:
                 failed=lambda error: self.dialogs.message(failed_title, str(error)),
             )
 
+        if reinitialize:
+            clear()
+            return True
         return self.guard(clear)
 
     def _reset_history(self) -> None:

@@ -28,6 +28,7 @@ __all__ = [
     "container_dir",
     "on_container_changed",
     "containers",
+    "clear_containers",
     "derived_datasets",
     "is_derived",
     "project_files",
@@ -75,11 +76,36 @@ def containers() -> dict[str, list[Path]]:
     """The analysis containers of this session, by the photon dataset they belong to."""
     out: dict[str, list[Path]] = {}
     root = session_dir()
+    if not root.is_dir():
+        return out
     for folder in sorted(p for p in root.iterdir() if p.is_dir()):
         found = sorted(folder.glob("*.pto"))
         if found:
             out[folder.name] = found
     return out
+
+
+def clear_containers() -> None:
+    """Remove all analysis containers and working files from this session's working folder.
+
+    Only this session's: the folders beside it belong to other ChiSurf windows that may be
+    running, with results nobody has saved yet.
+    """
+    import shutil
+
+    try:
+        root = session_dir()
+        if root.is_dir():
+            for folder in list(root.iterdir()):
+                if folder.is_dir():
+                    shutil.rmtree(folder, ignore_errors=True)
+                else:
+                    try:
+                        folder.unlink(missing_ok=True)
+                    except OSError:
+                        pass
+    except Exception:
+        pass
 
 
 def is_derived(address: Any) -> bool:
