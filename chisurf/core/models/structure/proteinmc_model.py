@@ -34,7 +34,7 @@ from chisurf.core.models.structure.proteinmc import (
     list_flexfit_sets,
     load_json,
 )
-from chisurf.core.structure.insertion_code import residue_mask, site_residue
+from chisurf.core.support.insertion_code import residue_mask, site_residue
 
 if TYPE_CHECKING:
     from chisurf.core.structure import Structure

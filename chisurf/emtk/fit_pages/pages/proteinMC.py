@@ -18,8 +18,8 @@ from emtk import style as _style
 import chisurf as cs
 import chisurf.core.plotting.appearance as appearance
 import chisurf.core.settings
-from chisurf.core.structure.insertion_code import residue_mask, site_residue
 from chisurf.core.support.i18n import tr
+from chisurf.core.support.insertion_code import residue_mask, site_residue
 from chisurf.emtk.chimol_view import ChimolView
 from chisurf.emtk.fit_pages.pages import native
 from chisurf.emtk.fit_pages.pages.plotbase import Plot

@@ -8,7 +8,15 @@ import numpy as np
 import chisurf.core.fluorescence
 import chisurf.core.structure
 import chisurf.core.structure.av
-from chisurf.core.structure.potential import kernels
+from chisurf.core.structure.potential.kernels import (
+    accessible_area,
+    backbone_hbond_energy,
+    clash_energy,
+    contact_energy,
+    go_energy,
+    go_matrices,
+    sphere_points,
+)
 
 
 def centroid2(
@@ -444,7 +452,7 @@ class HPotential:
         s1 = self.structure
         cca2 = self.cutoffCA**2
         ch2 = self.cutoffH**2
-        nHbond, Ehbond = kernels.backbone_hbond_energy(
+        nHbond, Ehbond = backbone_hbond_energy(
             s1.l_res, _ca_gate(s1.dist_ca, exclude_neighbours=True), s1.xyz, self.hPot, cca2, ch2
         )
         self.E = Ehbond
@@ -516,7 +524,7 @@ class GoPotential:
             getattr(self, "nnEFactor", 0.7) if getattr(self, "non_native_contact_on", True) else 0.0
         )
         cutoff = getattr(self, "cutoff", 6.5) if getattr(self, "native_cutoff_on", True) else 1e6
-        self.eMatrix, self.sMatrix = kernels.go_matrices(c.dist_ca, self.epsilon, nnEFactor, cutoff)
+        self.eMatrix, self.sMatrix = go_matrices(c.dist_ca, self.epsilon, nnEFactor, cutoff)
 
     def getEnergy(self):
         """Calculate and return the Gō potential energy.
@@ -527,7 +535,7 @@ class GoPotential:
         c = self.structure
         if getattr(self, "eMatrix", None) is None:
             self.setGo()
-        Etot = kernels.go_energy(c.dist_ca, self.eMatrix, self.sMatrix)
+        Etot = go_energy(c.dist_ca, self.eMatrix, self.sMatrix)
         self.E = Etot
         return Etot
 
@@ -585,7 +593,7 @@ class MJPotential:
     def getEnergy(self):
         """Calculate and return the Miyazawa-Jernigan potential energy."""
         c = self.structure
-        nCont, Emj = kernels.contact_energy(
+        nCont, Emj = contact_energy(
             # Plain distances on purpose: the kernel's C-alpha gate assumes the
             # contact site sits within 1.6 Å of the C-alpha, which a side-chain
             # centroid does not, so a squared gate would drop real contacts.
@@ -708,7 +716,7 @@ class ASA:
         self.structure = structure
         self.probe = probe
         self.n_sphere_point = n_sphere_point
-        self.sphere_points = kernels.sphere_points(n_sphere_point)
+        self.sphere_points = sphere_points(n_sphere_point)
         self.radius = radius
 
     def getEnergy(self) -> float:
@@ -721,7 +729,7 @@ class ASA:
         # PRO has, so the C-alpha is put there.
         look = np.array(c.l_res[:, :7], dtype=np.int32, copy=True)
         look[:, 6] = c.l_res[:, a2id["CA"]]
-        asa_val = kernels.accessible_area(
+        asa_val = accessible_area(
             c.xyz, look, _ca_gate(c.dist_ca), self.sphere_points, self.probe, self.radius
         )
         return float(asa_val)
@@ -760,7 +768,7 @@ class ClashPotential:
         c = self.structure
         if c is None:
             raise ValueError("ClashPotential has no structure to evaluate")
-        return kernels.clash_energy(c.xyz, c.vdw, self.clash_tolerance, self.covalent_radius)
+        return clash_energy(c.xyz, c.vdw, self.clash_tolerance, self.covalent_radius)
 
 
 class RadiusGyration:

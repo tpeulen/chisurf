@@ -366,7 +366,7 @@ class QuestSession:
         trace = np.asarray(atoms["xyz"])[keep]
 
         def site(attachment):
-            from chisurf.core.structure.insertion_code import parse_residue, residue_mask
+            from chisurf.core.support.insertion_code import parse_residue, residue_mask
 
             try:
                 # number + insertion code (52A): residue 52 is not 52A

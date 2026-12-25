@@ -6,7 +6,7 @@ from collections import OrderedDict
 
 import numpy as np
 
-from chisurf.core.structure.insertion_code import (
+from chisurf.core.support.insertion_code import (
     insertion_codes,
     parse_residue,
     residue_label,

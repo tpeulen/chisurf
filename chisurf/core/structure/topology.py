@@ -25,7 +25,7 @@ import dataclasses
 
 import numpy as np
 
-from chisurf.core.structure.insertion_code import FIELD, insertion_codes
+from chisurf.core.support.insertion_code import FIELD, insertion_codes
 
 from .selection import select, selection_mask
 
@@ -104,7 +104,7 @@ class Atom:
 
     def __repr__(self) -> str:
         """Return the atom with its residue, as PyMOL-ish shorthand."""
-        return f"Atom({self.residue.name}{self.residue.label}-{self.name})"
+        return f"Atom({self.residue.name}{self.residue.label}-{self.name})"  # nomenclature: ok
 
 
 @dataclasses.dataclass(frozen=True)

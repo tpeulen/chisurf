@@ -4,7 +4,7 @@ from typing import Any, Dict, Generator, Optional, Tuple, Union
 
 import numpy as np
 
-from chisurf.core.structure.insertion_code import parse_residue, residue_label
+from chisurf.core.support.insertion_code import parse_residue, residue_label
 
 
 def load_fps_json(path_or_dict: Union[Path, str, dict]) -> dict:

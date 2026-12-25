@@ -45,7 +45,7 @@ import re
 
 import numpy as np
 
-from chisurf.core.structure.insertion_code import has_insertion_codes, insertion_codes
+from chisurf.core.support.insertion_code import has_insertion_codes, insertion_codes
 
 __all__ = ["SelectionError", "select", "selection_mask"]
 

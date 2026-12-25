@@ -37,7 +37,7 @@ import numpy as np
 import chisurf as cs
 import chisurf.core.support.common
 import chisurf.plugins.core.formats as io
-from chisurf.core.structure.insertion_code import (
+from chisurf.core.support.insertion_code import (
     insertion_codes,
     parse_residue,
     residue_label,

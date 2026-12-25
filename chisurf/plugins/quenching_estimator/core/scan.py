@@ -17,7 +17,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable, Iterator, Mapping, MutableMapping, Optional, Tuple
 
-from chisurf.core.structure.insertion_code import site_residue
+from chisurf.core.support.insertion_code import site_residue
 
 __all__ = [
     "MIN_QUENCHED_FRACTION",

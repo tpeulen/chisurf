@@ -11,7 +11,7 @@ import numpy as np
 
 import chisurf.plugins.core.formats
 from chisurf.core.structure import trajectory_data as md
-from chisurf.core.structure.insertion_code import site_residue
+from chisurf.core.support.insertion_code import site_residue
 
 
 @dataclass(frozen=True)

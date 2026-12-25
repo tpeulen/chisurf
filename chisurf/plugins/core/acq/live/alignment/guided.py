@@ -22,9 +22,8 @@ from typing import Callable
 
 import numpy as np
 
-from . import scan as AL
+from .scan import CHANNELS, Photons, RateObjective, align_group, fcs_fit, spiral_search
 
-CHANNELS = AL.CHANNELS
 LABELS = {"s_short": "S1", "s_long": "S2", "p_short": "P1", "p_long": "P2"}
 
 
@@ -33,7 +32,7 @@ class Instrument:
     """motors (named MotorAxis), a photon reader (alignment.Photons), and the instrument's own reference numbers"""
 
     def __init__(
-        self, axes: dict, photons: AL.Photons, reference: dict | None = None, power_monitor=None
+        self, axes: dict, photons: Photons, reference: dict | None = None, power_monitor=None
     ):
         self.axes = axes
         self.photons = photons
@@ -53,9 +52,7 @@ class Instrument:
         ph = self.photons.read(dwell)
         a = ph["channel"] == CHANNELS.index(f"s_{band}")
         b = ph["channel"] == CHANNELS.index(f"p_{band}")
-        N, td, rate, _ = AL.fcs_fit(
-            ph["macro"][a], ph["macro"][b], ph["macro_ns"], dwell, aspect=5.0
-        )
+        N, td, rate, _ = fcs_fit(ph["macro"][a], ph["macro"][b], ph["macro_ns"], dwell, aspect=5.0)
         return {
             "N": N,
             "tauD_us": td * 1e6 if np.isfinite(td) else np.nan,
@@ -399,13 +396,13 @@ class GuidedAlignment:
         first, until the count rate is clearly above the dark rate"""
         dark = self.inst.reference.get("dark_hz", 4 * 300.0)
         floor = self.limits.min_signal_over_dark * dark
-        obj = AL.RateObjective(AL.CHANNELS, 0.2)
+        obj = RateObjective(CHANNELS, 0.2)
         for gname in self.SEARCH_GROUPS:
             g = next((x for x in groups if x.name == gname), None)
             if g is None or len(g.axes) != 2:
                 continue
             start = {n: self.inst.axes[n].position() for n in g.axes}
-            if AL.spiral_search(g, self.inst.axes, self.inst.photons, obj, floor, log):
+            if spiral_search(g, self.inst.axes, self.inst.photons, obj, floor, log):
                 # light above dark is not yet dye: scatter, a reflection or a noise spike pass the floor too. A
                 # short FCS must show molecules (a finite, plausible N), or the search goes on from the start
                 if self._dye_seen():
@@ -437,7 +434,7 @@ class GuidedAlignment:
                 )
             self.op.say(f"signal found with the {found} motors", "info")
         for g in groups:
-            AL.align_group(g, self.inst.axes, self.inst.photons, log)
+            align_group(g, self.inst.axes, self.inst.photons, log)
             problems.update(getattr(g, "problems", {}) or {})
         r = self.inst.rates(1.0)
         lash = {

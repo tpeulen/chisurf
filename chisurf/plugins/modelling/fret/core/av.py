@@ -23,7 +23,7 @@ from functools import lru_cache
 
 import numpy as np
 
-from chisurf.core.structure.insertion_code import residue_label, site_residue
+from chisurf.core.support.insertion_code import residue_label, site_residue
 
 logger = logging.getLogger(__name__)
 

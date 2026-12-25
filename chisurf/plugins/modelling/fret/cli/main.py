@@ -71,7 +71,7 @@ def info(fps: str):
 
     positions, distances, score_sets, extra = io.read_fps_json(fps)
     from chisurf.core.structure.av import av_defaults
-    from chisurf.core.structure.insertion_code import residue_label, site_residue
+    from chisurf.core.support.insertion_code import residue_label, site_residue
 
     defaults = av_defaults()
     click.echo(f"Positions: {len(positions)}")

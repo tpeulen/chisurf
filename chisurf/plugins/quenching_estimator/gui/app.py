@@ -28,7 +28,7 @@ def pick_site(session, target: str, chain: str, residue: int, insertion_code: st
     The atom is CB (CA for glycine), as the Qt widget's pick used CB. Choosing the acceptor switches FRET on.
     *insertion_code* is the residue's PDB insertion code (52A); the site carries it only when there is one.
     """
-    from chisurf.core.structure.insertion_code import parse_residue, residue_label, residue_mask
+    from chisurf.core.support.insertion_code import parse_residue, residue_label, residue_mask
 
     residue, insertion_code = parse_residue(residue, insertion_code)
     model = session.model
@@ -87,7 +87,7 @@ def residues(session) -> list[tuple]:
     A residue with a PDB insertion code (52A) is its own entry, with the code as a fourth element:
     ``(chain, 52, name, "A")``.
     """
-    from chisurf.core.structure.insertion_code import insertion_codes
+    from chisurf.core.support.insertion_code import insertion_codes
 
     if session.backbone() is None or session.structure is None:
         return []
@@ -214,7 +214,7 @@ def make_app():
                 if atoms is None and self.session.structure is not None:
                     atoms = self.session.structure.atoms
                 if atoms is not None:
-                    from chisurf.core.structure.insertion_code import insertion_codes
+                    from chisurf.core.support.insertion_code import insertion_codes
 
                     chain = str(atoms["chain"][idx])
                     residue = int(atoms["res_id"][idx])

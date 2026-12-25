@@ -167,7 +167,7 @@ def get_info(req: InfoRequest) -> InfoResponse:
         from chisurf.core.structure.av import av_defaults
 
         defaults = av_defaults()
-        from chisurf.core.structure.insertion_code import site_insertion_code
+        from chisurf.core.support.insertion_code import site_insertion_code
 
         pos_list = []
         for name, d in sorted(positions.items()):
