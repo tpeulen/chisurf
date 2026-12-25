@@ -11,7 +11,7 @@ def test_the_manifest_resolves_to_the_code_editor_chat_app():
         (Path(__file__).parents[3] / "chisurf/plugins/core/agent/manifest.json").read_text()
     )
     assert manifest["id"] == "agent"
-    assert "Tools" in manifest["categories"]
+    assert "Help" in manifest["categories"]
     module_name, _, attribute = manifest["entrypoints"]["emtk"].partition(":")
     import importlib
 

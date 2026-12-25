@@ -24,7 +24,7 @@ DYNAMIC_KAPPA2 = 2.0 / 3.0
 
 
 #: The κ² regimes: one κ² (dynamic), a static distribution, or κ² averaged over the
-#: time since excitation (IMP.bff PRD-161; holds the other two as its limits).
+#: time since excitation (computed by IMP.bff; holds the other two as its limits).
 MODES = ("fast", "slow", "time_resolved")
 
 
@@ -94,7 +94,7 @@ def set_kappa2_motion(model: Any, **motion: float) -> dict:
     return kappa2_motion(model)
 
 
-#: The three ways to set the dyes' motion (tpeulen's routes, PRD-161).
+#: The three ways to set the dyes' motion (the owner's routes).
 ROUTES = ("precalculated", "residual_anisotropy", "anisotropy_decay")
 
 
@@ -186,7 +186,7 @@ def used_kappa2_pairs(parameter: Any, scalar: float) -> list[tuple[float, float]
 
 
 def window_kappa2_pairs(motion: dict, window: float) -> list[tuple[float, float]]:
-    """``(w, κ̄²)`` of κ² averaged over one *window* (ns) by dyes with *motion* (IMP.bff PRD-161).
+    """``(w, κ̄²)`` of κ² averaged over one *window* (ns) by dyes with *motion* (IMP.bff).
 
     The time-resolved regime uses this distribution at every time since excitation;
     *show κ²* draws it at τ0, the window of a donor that lives its lifetime.

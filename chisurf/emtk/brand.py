@@ -99,22 +99,7 @@ def brand_for(app: str = "") -> Brand:
 def _font(size: int):
     from PIL import ImageFont
 
-    candidates = list(FONTS)
-    try:
-        import matplotlib
-
-        candidates.append(
-            str(
-                Path(matplotlib.__file__).parent
-                / "mpl-data"
-                / "fonts"
-                / "ttf"
-                / "DejaVuSans-BoldOblique.ttf"
-            )
-        )
-    except Exception:  # noqa: BLE001 - optional
-        pass
-    for candidate in candidates:
+    for candidate in FONTS:
         if Path(candidate).is_file():
             return ImageFont.truetype(candidate, size)
     return ImageFont.load_default(size)

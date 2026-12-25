@@ -277,7 +277,6 @@ def test_bva_time_windows_run_on_the_folded_clock(monkeypatch):
 
 # -- guardrail: no alternation states by default ------------------------------------------------ #
 def _h2mm(fold_alternation):
-    pytest.importorskip("numba")
     from chisurf.plugins.burst.burst_h2mm.core.analysis import analyze
     from chisurf.plugins.burst.burst_h2mm.core.photons import bursts_from_dataframe
 

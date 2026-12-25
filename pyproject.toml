@@ -189,6 +189,8 @@ namespaces = true
     # chigame's shaders are read from disk at pipeline build time, so an
     # installed copy without them raises where a source checkout works.
     "*.wgsl",
+    # The laser source's and the camera's firmware: the user flashes the board from it.
+    "*.cpp", "*.h", "*.ino",
     # Agent skills ship as SKILL.md documents beside the code that uses them.
     "*.md",
     # Example structures in mmCIF (QuEst's MalE analysis: 1OMP apo, 1ANF holo).

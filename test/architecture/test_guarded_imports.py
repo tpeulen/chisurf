@@ -29,6 +29,9 @@ OPTIONAL = {
     "mcculw": "Measurement Computing DAQ SDK, Windows-only",
     "phacq": "the PicoQuant device package of the acquisition computer",
     "cmc_light": "the stand-alone laser package; without it the laser window opens without an instrument",
+    "serial": "pyserial, the USB line to the cmc-light laser source; without it the panel is offline",
+    "cv2": "OpenCV, the camera of the acquisition computer; without it there is no live video",
+    "mnemosyne": "an optional memory store of the AI agent; without it the agent keeps its own notes",
     "quest": "optional QuEsT accessible-volume extension",
     # the pyodide runtime the web page runs on: js and pyodide.ffi exist
     # only inside the browser (the ?app= plugin pages import them guarded)

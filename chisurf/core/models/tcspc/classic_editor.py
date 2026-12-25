@@ -737,7 +737,7 @@ class FRETParameters(_Group):
                 "fret.forster_radius",
                 "fret.kappa2",
                 "fret.x_donly",
-                # The dyes' motion, used by time-resolved κ² (PRD-161).
+                # The dyes' motion, used by time-resolved κ².
                 "fret.d_donor",
                 "fret.d_acceptor",
                 "fret.s_donor",
@@ -800,7 +800,7 @@ class OrientationParameter:
         else:
             self._spectrum = np.asarray(values, dtype=float) if values else None
 
-    #: The description's switch to κ² averaged over the time since excitation (PRD-161).
+    #: The description's switch to κ² averaged over the time since excitation.
     #: Its dyes' motion are fit parameters: rotational diffusion coefficients D (1/ns) and
     #: order parameters S, shown with the FRET parameters and freed, fixed or linked like them.
     TIME_RESOLVED = "time_resolved_kappa2"
@@ -813,7 +813,7 @@ class OrientationParameter:
 
     @property
     def has_time_resolved(self) -> bool:
-        """Whether the description offers the time-resolved regime (an IMP.bff with PRD-161)."""
+        """Whether the description offers the time-resolved regime (an IMP.bff that averages κ² over time)."""
         return self.TIME_RESOLVED in self._view.scalar_names()
 
     @property
@@ -831,7 +831,7 @@ class OrientationParameter:
         names = self._view.scalar_names()
         if value == "time_resolved":
             if self.TIME_RESOLVED not in names:
-                raise ValueError("this model's IMP.bff has no time-resolved κ² (PRD-161)")
+                raise ValueError("this model's IMP.bff has no time-resolved κ²")
             self._view.set_scalar(self.TIME_RESOLVED, 1.0)
             return
         if self.TIME_RESOLVED in names:
@@ -855,7 +855,7 @@ class OrientationParameter:
             if key not in self.MOTION:
                 raise KeyError(f"the dye motion has no {key!r}")
             if key not in found:
-                raise ValueError("this model's IMP.bff has no time-resolved κ² (PRD-161)")
+                raise ValueError("this model's IMP.bff has no time-resolved κ²")
             found[key].value = float(value)
 
 

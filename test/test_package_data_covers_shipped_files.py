@@ -68,9 +68,6 @@ KNOWN_UNCOVERED = {
     ".xlsx",
     ".xlsm",  # potential-energy databases
     ".pdf",  # reference document beside those databases
-    ".icns",
-    ".ico",  # icons (the Qt resource manifest went with the Qt shell)
-    ".ini",
     ".yml",  # device and plugin configuration
     ".bmp",  # one more icon the installed copy would lack
 }
