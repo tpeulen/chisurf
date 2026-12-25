@@ -52,7 +52,7 @@ first, the single entries follow.
   `INVALID_INPUT` -32005, `INVALID_STATE` -32006, `OPERATION_FAILED` -32007. The codes -32600 to
   -32603 now mean an error of the protocol only.
 - `chisurf.core.fio` has moved to `chisurf.plugins.core.formats`.
-- tttrlib 0.27 is required, and the IMP.bff commit named in `pixi.toml`.
+- tttrlib 0.27 is required, and the IMP.bff commit named in `pixi.lock`.
 
 **Known limits:** [okf/references/known-issues.md](okf/references/known-issues.md).
 
@@ -119,6 +119,10 @@ Corrected calculations. A result computed before differs by the amount given.
   order Cys, Met, Phe ..., so each pair scored with the energy of another one (Cys-Cys −2.72,
   that of Ala-Ala, instead of −5.44). T4 lysozyme frames score −1121 instead of −910 on
   average. A table of your own must be in the order given in `POTENTIAL_FILES.md`.
+- **Distance distributions narrower than the step of their axis** give the result of the single
+  distance (IMP.bff). They had too little weight, and a width of zero gave NaN.
+- **An accessible volume without a grid point** has no mean distance and no efficiency (NaN); it
+  was a crash.
 - **H2MM, unmeasured rates.** A rate out of a state is listed as a bound when it predicts
   less than one event in the time spent in that state, not in all bursts. For a state with
   4 % occupancy the bound is 25 times higher (7 instead of 0.25 1/s in the DNA example).
