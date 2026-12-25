@@ -230,7 +230,7 @@ def settings_from_setup(setup: dict) -> dict:
     if prompt:
         acceptor = result.get("acceptor_channels", [1, 9])
         names = pair["names"]
-        donor_gates = {}
+        donor_gates: dict[int, list] = {}
         for role, name in zip(("donor", "acceptor"), names):
             ranges = gated(detectors.get(name, {}), prompt)
             if not ranges:

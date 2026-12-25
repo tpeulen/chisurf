@@ -61,12 +61,12 @@ def synthetic(
         t.append(tb)
         ch.append(c)
         micro.append(m)
-    t = np.concatenate(t)
-    order = np.argsort(t)
-    macro = (t[order] / RES).astype(np.uint64)
+    times = np.concatenate(t)
+    order = np.argsort(times)
+    macro = (times[order] / RES).astype(np.uint64)
     routing = np.concatenate(ch)[order].astype(np.int8)
-    micro = np.concatenate(micro)[order].astype(np.uint16)
-    d = tttrlib.TTTR(macro, micro, routing, np.zeros(macro.size, np.int8))
+    micro_times = np.concatenate(micro)[order].astype(np.uint16)
+    d = tttrlib.TTTR(macro, micro_times, routing, np.zeros(macro.size, np.int8))
     d.header.set_macro_time_resolution(RES)
     return d
 

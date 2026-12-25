@@ -240,3 +240,19 @@ def test_cancel_stops_the_job_and_keeps_the_page_usable():
     s.simulate()
     s.wait()
     assert s.bursts is not None
+
+
+def test_no_report_while_another_file_is_analysed():
+    """A new file keeps the last bursts on show, but its experiment is not known yet."""
+    from chisurf.plugins.burst.fret_check.app.session import Session
+
+    s = Session(runner="sync")
+    s.simulate()
+    written: list = []
+    s.download = lambda name, data, mime: written.append(name)
+    s.export_report()
+    assert len(written) == 1
+    s.exp = None  # what _start leaves until the new file's result is in
+    assert s.bursts is not None and s.enabled("export_report")
+    s.export_report()
+    assert len(written) == 1

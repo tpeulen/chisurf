@@ -313,7 +313,7 @@ class AccurateFretViewModel:
         hints: dict[str, list[str]] = {}
         for window in self.detectors:
             low = str(window).strip().lower()
-            channel = by_role.get(detector_role(str(window)))
+            channel = by_role.get(detector_role(str(window)) or "")
             if channel is None:
                 channel = next(
                     (c for c, words in keywords.items() if any(w in low for w in words)), None

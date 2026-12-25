@@ -540,7 +540,7 @@ def _vv_vh(
         vv = row[:half] if vv is None else vv + row[:half]
         vh = row[half:] if vh is None else vh + row[half:]
         dt_ns = float(tttr.header.micro_time_resolution) * 1e9 * binning
-    if vv is None:
+    if vv is None or vh is None:
         return np.zeros(0), np.zeros(0), 0.0
     return vv, vh, dt_ns
 
@@ -832,7 +832,7 @@ def confocal_volume(
             )
             for det in candidates
         }
-        detector = max(counts, key=counts.get)
+        detector = max(counts, key=lambda det: counts[det])
     info = detectors[detector]
     taus, gs, sems = [], [], []
     seconds = 0.0

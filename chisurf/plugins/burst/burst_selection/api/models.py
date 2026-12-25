@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 
 class BurstFilterMode(str, Enum):
@@ -318,6 +318,10 @@ class AnalysisResult:
     metadata: dict[str, Any] = field(default_factory=dict)
     mmfdb_artifacts: dict[str, Any] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+
+    if TYPE_CHECKING:  # set by the search for an in-process caller; no fields, never exported
+        _table: Any = field(init=False)
+        _tables: Any = field(init=False)
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON-serializable dictionary representation."""

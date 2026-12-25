@@ -60,7 +60,8 @@ class PdaHistogramApp(ReaderSettingsApp):
         self.selection_label = ""
         #: The photon streams (or burst runs, Burst IDs) handed over, and the burst processing their
         #: containers record (``associated_bursts``); ``choice`` indexes :attr:`bursts_options`.
-        self.sources: list[str] = []
+        #: (Not ``sources``: those are the reader form's declared file inputs.)
+        self.handed_over: list[str] = []
         self.choices: list[dict] = []
         self.choice = 0
         self._queued: list[str] = []
@@ -165,9 +166,11 @@ class PdaHistogramApp(ReaderSettingsApp):
         from chisurf.plugins.burst.burst_ids_input import associated_bursts
         from chisurf.plugins.core.formats.address import container_of
 
-        self.sources = [str(a) for a in addresses]
-        choices, seen, newest = [], set(), {}
-        for address in self.sources:
+        self.handed_over = [str(a) for a in addresses]
+        choices: list[dict] = []
+        seen: set = set()
+        newest: dict = {}
+        for address in self.handed_over:
             for choice in associated_bursts(address):
                 if choice["address"] not in seen:
                     seen.add(choice["address"])
@@ -214,14 +217,14 @@ class PdaHistogramApp(ReaderSettingsApp):
             # A plain file (no container), or something handed over the container does not list.
             self.choice = 0
         # Whole streams of a container are its photon members, not a burst run or a selection.
-        self._streams = [a for a in self.sources if a not in seen] or [
-            str(container_of(a) or a) for a in self.sources
+        self._streams = [a for a in self.handed_over if a not in seen] or [
+            str(container_of(a) or a) for a in self.handed_over
         ]
         self.apply_choice()
 
     def _only_given_streams(self, slices: dict) -> dict:
         """*slices* of the photon streams handed over, when streams (not their bursts) were handed."""
-        given = {s for s in getattr(self, "_streams", []) if s in self.sources}
+        given = {s for s in getattr(self, "_streams", []) if s in self.handed_over}
         kept = {k: v for k, v in slices.items() if k in given}
         return kept or slices
 
@@ -230,7 +233,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         from chisurf.plugins.burst.burst_ids_input import entry_slices, selection_payload
 
         if self.choice <= 0 or self.choice > len(self.choices):
-            self.take_files(getattr(self, "_streams", self.sources))
+            self.take_files(getattr(self, "_streams", self.handed_over))
             return
         choice = self.choices[self.choice - 1]
         if choice["kind"] == "together":
@@ -271,7 +274,7 @@ class PdaHistogramApp(ReaderSettingsApp):
             "and the burst runs recorded in the measurement container of the chosen photons, "
             "newest first; the whole streams only when nothing was processed."
         )
-        if not self.sources:
+        if not self.handed_over:
             tooltip += "\n\n" + self.data_hint
         elif 0 < self.choice <= len(self.choices):
             tooltip += "\n\n" + self.choices[self.choice - 1]["tooltip"]
@@ -285,7 +288,7 @@ class PdaHistogramApp(ReaderSettingsApp):
     @property
     def has_data(self) -> bool:
         """Whether photons were handed over (or, in advanced mode, dropped on the file list)."""
-        return bool(self.sources or self.model.files)
+        return bool(self.handed_over or self.model.files)
 
     @property
     def data_hint(self) -> str:
@@ -401,7 +404,7 @@ class PdaHistogramApp(ReaderSettingsApp):
         draw_toggle()
         self._remember("advanced")
         im.separator()
-        if self.sources:
+        if self.handed_over:
             self._draw_bursts_choice()
         self.action_form.rects.clear()
         draw_form(self.action_spec, self, self.action_form)

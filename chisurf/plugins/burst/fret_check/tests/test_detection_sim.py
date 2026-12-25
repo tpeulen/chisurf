@@ -19,7 +19,7 @@ from chisurf.plugins.burst.fret_check.detect import detect_experiment, with_phas
 from chisurf.plugins.burst.fret_check.pipeline import analyse  # noqa: E402
 from chisurf.plugins.burst.fret_check.sim import SCENARIOS, simulate  # noqa: E402
 
-_cache = {}
+_cache: dict = {}
 
 
 def _detected(sc):

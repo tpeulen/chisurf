@@ -293,7 +293,8 @@ class BvaViewModel(WindowsPreflightMixin):
         from chisurf.core.fluorescence.burst import variance
 
         total = row_count(df_v)
-        s = variance.summary(variance.stored(self._table(df_v), "bva", "classes"))
+        classes = variance.stored(self._table(df_v), "bva", "classes")
+        s = variance.summary(classes if classes is not None else np.zeros(0))
         self.status_text = (
             f"Done – {s['tested']} of {total} bursts tested, {s['dynamic']} dynamic "
             f"({100 * (s['dynamic_fraction'] if s['tested'] else 0.0):.1f} %) at the "
@@ -320,9 +321,10 @@ class BvaViewModel(WindowsPreflightMixin):
 
         columns = cls._table(table)
         mean, sd = variance.stored(columns, "bva", "mean"), variance.stored(columns, "bva", "sd")
-        if mean is None or sd is None:
+        classes = variance.stored(columns, "bva", "classes")
+        if mean is None or sd is None or classes is None:
             return np.zeros(0), np.zeros(0)
-        keep = variance.stored(columns, "bva", "classes") >= 0
+        keep = classes >= 0
         return mean[keep], sd[keep]
 
     @classmethod
@@ -332,12 +334,11 @@ class BvaViewModel(WindowsPreflightMixin):
 
         columns = cls._table(table)
         classes = variance.stored(columns, "bva", "classes")
-        if classes is None:
+        mean, sd = variance.stored(columns, "bva", "mean"), variance.stored(columns, "bva", "sd")
+        if mean is None or sd is None or classes is None:
             return np.zeros(0), np.zeros(0)
         dyn = classes == 0
-        return variance.stored(columns, "bva", "mean")[dyn], variance.stored(columns, "bva", "sd")[
-            dyn
-        ]
+        return mean[dyn], sd[dyn]
 
     @staticmethod
     def average_histogram(

@@ -39,8 +39,8 @@ class ResultsModel:
         self.result = None
         self.error = ""
         self._thread: threading.Thread | None = None
-        self._done = None
-        self._live = None
+        self._done: Any = None  # the AutoResult, or the exception that ended the run
+        self._live: Any = None
         #: Called with the finished :class:`..api.auto.AutoResult` (the hub adopts it).
         self.on_done = None
 

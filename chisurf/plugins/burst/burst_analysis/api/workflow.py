@@ -36,7 +36,7 @@ import base64
 import socket
 import tempfile
 import threading
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from socketserver import ThreadingMixIn
@@ -690,7 +690,7 @@ class Bursts:
     _search: dict[str, Any] = field(repr=False, default_factory=dict)
     _window_checks: dict[Any, list[str]] = field(repr=False, default_factory=dict)
 
-    def window_warnings(self, streams: dict[str, tuple[Sequence[int], Sequence]]) -> list[str]:
+    def window_warnings(self, streams: Mapping[str, tuple[Sequence[int], Sequence]]) -> list[str]:
         """The excitation-window pre-flight of the micro-time ranges an analysis applies.
 
         Parameters
@@ -894,7 +894,7 @@ class Bursts:
         )
         if aex and self.setup.windows.get("delayed"):
             lo, hi = self.setup.windows["delayed"]
-            aex_ranges = [
+            aex_ranges: Sequence[tuple[int, int]] | None = [
                 (max(start, lo), min(end, hi - 1))
                 for start, end in aex.bva_ranges()
                 if max(start, lo) <= min(end, hi - 1)

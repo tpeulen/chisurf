@@ -23,6 +23,7 @@ def _photons_and_table(container_run: Path):
     keep = [c for c in column_names(table) if not c.startswith("_") and c != "burst_file"]
     ahead = concat_stores([{c: table[c] for c in keep}])
     box, run = split_container_path(container_run)
+    assert box is not None
     photons = Path(box).parent / f"{Path(box).stem}.ptu"
     assert photons.is_file(), photons
     return photons, ahead, Path(box) / (run or "demo")

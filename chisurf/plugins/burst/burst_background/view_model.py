@@ -16,6 +16,7 @@ import logging
 import os
 import pathlib
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 
@@ -495,7 +496,9 @@ class BackgroundViewModel:
             # (``in_project``: never a container beside the user's photons); only a file named
             # through the API keeps its own container.
             in_project = uid or getattr(self, "in_project", False)
-            target = {"out_dir": container_dir(uid), "raw_data": "sidecar"} if in_project else {}
+            target: dict[str, Any] = (
+                {"out_dir": container_dir(uid), "raw_data": "sidecar"} if in_project else {}
+            )
             try:
                 with open_measurement(path, **target) as measurement:
                     rates = store_from_arrays(
