@@ -38,6 +38,7 @@ LEAVE_ALONE = re.compile(
 REFUSALS = (
     "BFF model search is unavailable",  # MCTS on a model IMP.bff has no graph for (PDA, reactions)
     "initial model-search structure did not converge",
+    "a least-squares fit needs at least as many residuals as parameters",  # the small demo data
     "computes from the fit to remove",  # a mixture's source, or a member another model reads
 )
 
