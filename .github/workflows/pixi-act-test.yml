@@ -8,6 +8,8 @@ env:
   # tpeulen/mmfdb's main is older than ChiSurf needs (curation, links, insertion
   # codes); the release branch carries them until it is merged there.
   MMFDB_REF: release-prep
+  # The same for chimol: its release branch has what the pinned IMP.bff needs.
+  CHIMOL_REF: release-prep
   # See test-coverage.yml: pixi.toml's per-task env didn't reach the pytest
   # subprocess on real CI; setting it at the workflow level is unambiguous.
   PYTHONUNBUFFERED: "1"
