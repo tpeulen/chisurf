@@ -340,8 +340,8 @@ def fig_pch_brightness():
     k = np.arange(0, 12)
     # N counts molecules in the volume of the PSF; the function's avgN in 4 pi w^3
     per_psf_volume = 4 * np.pi / (np.pi / 2) ** 1.5
-    few_bright = pch_open_system(k, 1.0, 2.0 * per_psf_volume, maxN=120)
-    many_dim = pch_open_system(k, 0.5, 4.0 * per_psf_volume, maxN=120)
+    few_bright = pch_open_system(k, 1.0, 2.0 * per_psf_volume)
+    many_dim = pch_open_system(k, 0.5, 4.0 * per_psf_volume)
 
     fig, ax = plt.subplots(figsize=(5.4, 3.2))
     width = 0.4

@@ -64,6 +64,10 @@ Corrected calculations. A result computed before differs by the amount given.
   counted from the maximum of the decay and corrected for the end of the window: 3.96 instead of
   8.85 ns for 4 ns. With ρ = 16 ns that moves the expected anisotropy from 0.245 to 0.304, and
   l1 = l2 with it. **Load example** keeps all three slow references.
+- **PCH.** The model sums over any number of molecules; it stopped at 30. Fits with `avgN` below
+  15 do not change. At 20 the mean of the model curve was 0.9 % low, at 30 it was 13 % low, and
+  above about 40 the model could not reach the measured mean at all, so the brightness came out
+  too high. `pch_open_system` has no `maxN` any more.
 
 ### Added
 

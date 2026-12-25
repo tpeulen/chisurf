@@ -174,3 +174,45 @@ def test_brightness_matches_the_independent_three_dimensional_gaussian_route():
         )
         assert result["ok"] is True
         assert np.isclose(result["result"]["epsilons"][0], q, rtol=0.05)
+
+
+def test_the_open_system_is_not_cut_at_thirty_molecules():
+    """Mean and variance of a compound Poisson distribution are N<k>_1 and N<k^2>_1.
+
+    The sum over occupancies ended at 30 molecules: at N = 30 the histogram summed
+    to 0.55, and its mean was 13 % low after normalisation.
+    """
+    k_vals = np.arange(300, dtype=float)
+    p1 = pch_single_species(k_vals, 1.0)
+    for avg_n in (2.0, 20.0, 30.0, 100.0, 300.0):
+        p = pch_open_system(k_vals, 1.0, avg_n)
+        mean = (k_vals * p).sum()
+        assert np.isclose(p.sum(), 1.0, rtol=1e-9)
+        assert np.isclose(mean, avg_n * (k_vals * p1).sum(), rtol=1e-9)
+        assert np.isclose(
+            (k_vals**2 * p).sum() - mean**2, avg_n * (k_vals**2 * p1).sum(), rtol=1e-9
+        )
+
+
+def test_the_open_system_is_the_poisson_sum_over_occupancies():
+    k_vals = np.arange(40, dtype=float)
+    p1 = pch_single_species(k_vals, 2.0)
+    weight, total = np.exp(-6.0), np.zeros(40)
+    for n in range(60):
+        total += weight * _convolve_pch_reference(p1, n, 40)
+        weight *= 6.0 / (n + 1)
+    np.testing.assert_allclose(pch_open_system(k_vals, 2.0, 6.0), total, rtol=1e-10)
+
+
+def test_a_mixture_is_the_convolution_of_its_species():
+    k_vals = np.arange(80, dtype=float)
+    one, two = pch_open_system(k_vals, 3.0, 25.0), pch_open_system(k_vals, 8.0, 1.0)
+    mixture = pch_mixture(k_vals, [3.0, 8.0, 0.0, 2.0], [25.0, 1.0, 4.0, 0.0])
+    np.testing.assert_allclose(mixture, np.convolve(one, two)[:80], rtol=1e-10)
+
+
+def test_thousands_of_molecules_do_not_underflow():
+    k_vals = np.arange(3000, dtype=float)
+    p = pch_open_system(k_vals, 1.0, 12000.0)  # P(0) = exp(-1600)
+    assert np.isclose(p.sum(), 1.0, rtol=1e-6)
+    assert np.isclose((k_vals * p).sum(), 0.1566642 * 12000.0, rtol=1e-4)
