@@ -302,3 +302,16 @@ def test_component_groups_render_as_tables(spec_name):
 
     for section in walk(spec["sections"]):
         assert section.get("style") == "table", f"{spec_name}: {section['target']}"
+
+
+def test_the_correction_factors_belong_to_the_present_parameters():
+    """They were stored by a model update; one that failed left those of earlier values."""
+    n = _gaussian_fit().model.nuisance
+    n.gG, n.cGD, n.QYD, n.gR, n.cRA, n.QYA = 1.0, 1.0, 0.8, 1.5, 1.0, 0.4
+    assert n.gamma == pytest.approx(0.75)
+    n.QYA = 0.8
+    assert n.gamma == pytest.approx(1.5)
+    n.gG = 0.0  # no donor detection: there is no gamma, and no 0 either
+    assert np.isnan(n.gamma)
+    n.ExDG = 0.0
+    assert np.isnan(n.delta)

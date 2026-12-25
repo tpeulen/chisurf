@@ -320,8 +320,13 @@ class Parameter(chisurf.core.base.Base):
         if self._callable:
             try:
                 v = float(np.atleast_1d(self._callable())[0])
-            except Exception:
-                v = float(np.atleast_1d(self._port.value)[0])
+            except Exception as error:
+                # NaN, not the port's value: that is the start value or an earlier
+                # result. Logged once per cause, a display reads this on every frame.
+                if self.__dict__.get("_callable_error") != str(error):
+                    self.__dict__["_callable_error"] = str(error)
+                    chisurf.logging.warning(f"{self.name} could not be computed: {error}")
+                v = float("nan")
             raw = None  # callable result always differs from the stored value
         else:
             pv = self._port.value

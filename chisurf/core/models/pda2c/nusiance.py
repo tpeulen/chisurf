@@ -262,7 +262,7 @@ class Pda2cFretNuisance(FittingParameterGroup):
 
         Quantum yields (QYD, QYA), detection efficiencies (gG, gR), excitation
         probabilities (ExDG, ExAG) and the emission/detection matrix (cGD, cGA,
-        cRD, cRA). :meth:`update_correction_factors` derives gamma from them.
+        cRD, cRA). :meth:`correction_factors` derives gamma from them.
         """
         return [
             self._QYD,
@@ -299,13 +299,9 @@ class Pda2cFretNuisance(FittingParameterGroup):
             alpha = R_D0 / (G_D0 + R_D0)
 
         with G_D0 and R_D0 computed from gG/gR and cGD/cRD. The value is
-        populated by PDA models that use this nuisance group and is not
-        varied during fitting.
+        an output, NaN where undefined, and is not varied during fitting.
         """
-        try:
-            return float(self._alpha.value)
-        except Exception:
-            return float("nan")
+        return float(self._alpha.value)
 
     @property
     def alpha_A(self) -> float:
@@ -317,13 +313,9 @@ class Pda2cFretNuisance(FittingParameterGroup):
             alpha_A = G_A0 / (G_A0 + R_A0)
 
         with G_A0 and R_A0 computed from gG/gR and cGA/cRA. The value is
-        populated by PDA models that use this nuisance group and is not
-        varied during fitting.
+        an output, NaN where undefined, and is not varied during fitting.
         """
-        try:
-            return float(self._alpha_A.value)
-        except Exception:
-            return float("nan")
+        return float(self._alpha_A.value)
 
     @property
     def gamma(self) -> float:
@@ -334,14 +326,10 @@ class Pda2cFretNuisance(FittingParameterGroup):
 
             gamma = (gR * cRA * QYA) / (gG * cGD * QYD)
 
-        It is populated by PDA models from the more general
-        detector-efficiency / crosstalk description and is not varied
-        during fitting.
+        It follows from the more general detector-efficiency / crosstalk
+        description, NaN where undefined, and is not varied during fitting.
         """
-        try:
-            return float(self._gamma.value)
-        except Exception:
-            return float("nan")
+        return float(self._gamma.value)
 
     @property
     def delta(self) -> float:
@@ -352,59 +340,40 @@ class Pda2cFretNuisance(FittingParameterGroup):
 
             delta = ExAG / ExDG
 
-        Populated by PDA models; not varied during fitting.
+        An output, NaN where undefined; not varied during fitting.
         """
-        try:
-            return float(self._delta.value)
-        except Exception:
-            return float("nan")
+        return float(self._delta.value)
 
-    def update_correction_factors(self) -> None:
-        """Recompute the read-only alpha / gamma / delta correction factors.
+    def correction_factors(self) -> dict[str, float]:
+        """alpha, alpha_A, gamma and delta of the present physical parameters.
 
-        These derive from the detector efficiencies (gG/gR), the emission
-        crosstalk matrix (cGD/cGA/cRD/cRA), the quantum yields (QYD/QYA) and
-        the excitation probabilities (ExDG/ExAG). They mirror the standard MFD
-        correction factors and are exposed as fixed, output-only parameters
-        (like CPM in the FCS widgets).
+        They follow from the detector efficiencies (gG/gR), the emission crosstalk
+        matrix (cGD/cGA/cRD/cRA), the quantum yields (QYD/QYA) and the excitation
+        probabilities (ExDG/ExAG), and are NaN where these leave them undefined. The
+        parameters :meth:`correction_outputs` read them here, so they always belong to
+        the present values.
         """
         eps = 1e-12
-        gG = float(self.gG)
-        gR = float(self.gR)
-        cGD = float(self.cGD)
-        cGA = float(self.cGA)
-        cRD = float(self.cRD)
-        cRA = float(self.cRA)
-        QYD = float(self.QYD)
-        QYA = float(self.QYA)
-        ExDG = float(self.ExDG)
-        ExAG = float(self.ExAG)
 
-        # alpha: donor bleed-through into red for a donor-only sample.
-        num_d = gR * cRD
-        den_d = gG * cGD + num_d
-        alpha_d = num_d / den_d if den_d > eps else float("nan")
-        # alpha_A: acceptor bleed-through into green for an acceptor-only sample.
-        num_a = gG * cGA
-        den_a = gR * cRA + num_a
-        alpha_a = num_a / den_a if den_a > eps else float("nan")
-        # gamma: acceptor/donor detection ratio (incl. quantum yields).
-        den_g = gG * cGD * QYD
-        gamma = (gR * cRA * QYA) / den_g if den_g > eps else float("nan")
-        # delta: direct acceptor excitation relative to donor excitation.
-        delta = ExAG / ExDG if abs(ExDG) > eps else float("nan")
+        def ratio(numerator: float, denominator: float) -> float:
+            return numerator / denominator if denominator > eps else float("nan")
 
-        for param, value in (
-            (self._alpha, alpha_d),
-            (self._alpha_A, alpha_a),
-            (self._gamma, gamma),
-            (self._delta, delta),
-        ):
-            try:
-                param.value = value
-                param.fixed = True
-            except Exception:
-                pass
+        gG, gR = float(self.gG), float(self.gR)
+        cGD, cGA = float(self.cGD), float(self.cGA)
+        cRD, cRA = float(self.cRD), float(self.cRA)
+        return {
+            # donor bleed-through into red, of a donor-only sample
+            "alpha": ratio(gR * cRD, gG * cGD + gR * cRD),
+            # acceptor bleed-through into green, of an acceptor-only sample
+            "alpha_A": ratio(gG * cGA, gR * cRA + gG * cGA),
+            # acceptor/donor detection ratio, with the quantum yields
+            "gamma": ratio(gR * cRA * float(self.QYA), gG * cGD * float(self.QYD)),
+            # direct acceptor excitation relative to donor excitation
+            "delta": ratio(float(self.ExAG), float(self.ExDG)),
+        }
+
+    def update_correction_factors(self) -> None:
+        """Nothing to do: the factors are computed when read. Kept for scripts that call it."""
 
     def apply_lightpath_matrices(
         self,
@@ -421,8 +390,8 @@ class Pda2cFretNuisance(FittingParameterGroup):
         simulator (``LightPathSimulator.get_crosstalk_matrices()`` /
         ``simulate_lightpath(...)['crosstalk_matrices']``). It maps the
         excitation matrix (laser x dye) onto ExDG/ExAG and the emission matrix
-        (dye x detector) onto the cGD/cGA/cRD/cRA emission-detection matrix,
-        then refreshes the derived alpha/gamma/delta factors.
+        (dye x detector) onto the cGD/cGA/cRD/cRA emission-detection matrix; the
+        derived alpha/gamma/delta factors follow.
 
         Parameters
         ----------
@@ -450,8 +419,6 @@ class Pda2cFretNuisance(FittingParameterGroup):
         self.cRD = _matrix_cell(emi, donor, red_detector, self.cRD)
         self.cGA = _matrix_cell(emi, acceptor, green_detector, self.cGA)
         self.cRA = _matrix_cell(emi, acceptor, red_detector, self.cRA)
-
-        self.update_correction_factors()
 
     def __init__(self, name: str = "PDA-FRET-nuisance", **kwargs):
         """Initialize the PDA FRET nuisance parameter group.
@@ -548,11 +515,9 @@ class Pda2cFretNuisance(FittingParameterGroup):
             fixed=True,
             description="Emission crosstalk: fraction of acceptor emission detected on R|G.",
         )
-        # Derived legacy-style crosstalk parameters. These are populated by
-        # PDA models that use this nuisance group and are shown as fixed,
-        # read-only parameters (analogous to CPM in FCS widgets).
+        # Derived correction factors: fixed, read-only outputs computed when read.
         self._alpha = FittingParameter(
-            value=float("nan"),
+            value=lambda: self.correction_factors()["alpha"],
             name="alpha",
             label_text="&alpha;<sub>D</sub>",
             fixed=True,
@@ -560,7 +525,7 @@ class Pda2cFretNuisance(FittingParameterGroup):
             description="Output: donor excitation fraction (derived from ExDG/ExAG).",
         )
         self._alpha_A = FittingParameter(
-            value=float("nan"),
+            value=lambda: self.correction_factors()["alpha_A"],
             name="alpha_A",
             label_text="&alpha;<sub>A</sub>",
             fixed=True,
@@ -570,7 +535,7 @@ class Pda2cFretNuisance(FittingParameterGroup):
         # Derived MFD correction factors (read-only outputs, like alpha):
         # gamma (acceptor/donor detection ratio) and delta (direct excitation).
         self._gamma = FittingParameter(
-            value=float("nan"),
+            value=lambda: self.correction_factors()["gamma"],
             name="gamma",
             label_text="&gamma;",
             fixed=True,
@@ -578,7 +543,7 @@ class Pda2cFretNuisance(FittingParameterGroup):
             description="Output: gamma correction factor (acceptor/donor detection efficiency ratio).",
         )
         self._delta = FittingParameter(
-            value=float("nan"),
+            value=lambda: self.correction_factors()["delta"],
             name="delta",
             label_text="&delta;",
             fixed=True,
