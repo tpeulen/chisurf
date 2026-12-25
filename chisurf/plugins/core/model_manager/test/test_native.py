@@ -30,3 +30,28 @@ def test_native_model_manager_renders_tooltips():
     app.draw(painter, 0, 0, 980, 700)
     assert "Registered models" in painter.strings and "Selected model" in painter.strings
     assert "Active" in painter.strings
+
+
+def test_a_model_docstring_is_readable_markdown():
+    """Roles, double backticks and NumPy entries are Sphinx's: the page shows Markdown."""
+    import re
+
+    from chisurf.plugins.core.model_manager.api.records import collect_model_rows
+    from chisurf.plugins.core.model_manager.gui.view_model import docstring_markdown
+
+    text = docstring_markdown(
+        """A model.
+
+        Attributes
+        ----------
+        mode : {"a", "b"}
+            Type, ``"a"`` by default; see :attr:`~pkg.mod.other`.
+        """
+    )
+    assert text == (
+        'A model.\n\n#### Attributes\n\n- **mode** ({"a", "b"}): '
+        'Type, `"a"` by default; see `other`.\n'
+    ).rstrip("\n")
+    for row in collect_model_rows():
+        shown = docstring_markdown(row.doc)
+        assert not re.search(r":[a-z:]+:`|``", shown), (row.name, shown)
