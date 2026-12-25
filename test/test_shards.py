@@ -77,3 +77,85 @@ def test_the_summary_names_failures_and_missing_parts(tmp_path, capsys):
     assert "| linux-1 | 2 | 1 | 0 | 1.1 |" in out and "`test.test_shards::b` no\n" in out
     assert "1 of 2 parts left no report" in out
     assert shards.record([str(folder / "junit.xml")])["test/test_shards.py"] == 63.0
+
+
+#: The hooks of the repository's conftest.py that a shard needs, for a tree of its own.
+_CONFTEST = """
+import importlib.util, pathlib
+
+def load(name):
+    path = pathlib.Path(__file__).parent / "test" / (name + ".py")
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+def pytest_addoption(parser):
+    parser.addoption("--shard")
+
+def pytest_configure(config):
+    config.pluginmanager.register(load("resource_guard"), "guard")
+    config.pluginmanager.register(load("shards").Shard(config.getoption("--shard")))
+"""
+
+
+def _run_shard(root, tests: dict[str, str], groups: int):
+    """``shards.py run`` over *tests* in the tree *root*: exit code, output, folder of reports."""
+    (root / "test").mkdir(parents=True)
+    (root / "pytest.ini").write_text("[pytest]\n")
+    (root / "conftest.py").write_text(_CONFTEST)
+    for name in ("shards.py", "resource_guard.py", "resource_watchdog.py"):
+        source = (ROOT / "test" / name).read_text(encoding="utf-8")
+        (root / "test" / name).write_text(source, encoding="utf-8")
+    for name, body in tests.items():
+        (root / "test" / name).write_text(body)
+    out = subprocess.run(
+        [sys.executable, "test/shards.py", "run", "--shard", "1/1", "--groups", str(groups)]
+        + ["-q", "-p", "no:cacheprovider"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        timeout=300,
+    )
+    reports = root / "reports" / "junit-linux-1"
+    reports.parent.mkdir()
+    (root / "junit").rename(reports)
+    return out.returncode, out.stdout + out.stderr, reports.parent
+
+
+def test_a_part_runs_in_several_processes(tmp_path):
+    body = "import os\ndef test_it():\n    open(f'pid-{os.getpid()}', 'w').close()\n"
+    code, out, reports = _run_shard(tmp_path / "t", {f"test_{i}.py": body for i in range(4)}, 2)
+    assert code == 0, out
+    assert len(list((tmp_path / "t").glob("pid-*"))) == 2
+    table, parts, failed = shards.summary(reports)
+    assert (parts, failed) == (1, 0) and "| linux-1 | 4 | 0 | 0 |" in table
+
+
+def test_a_killed_group_is_a_failure_and_the_others_still_run(tmp_path):
+    ends = "import os\ndef test_first():\n    pass\ndef test_kills():\n    os._exit(137)\n"
+    tests = {"test_a.py": ends, "test_b.py": "def test_b():\n    pass\n"}
+    code, out, reports = _run_shard(tmp_path / "t", tests, 2)
+    assert code == 1 and "ok     group 2 (2/2)" in out, out
+    table, _, failed = shards.summary(reports)
+    assert failed == 1
+    assert (
+        "pytest ended with 137 and left no report; last finished: test/test_a.py::test_first"
+        in table
+    )
+    assert "| linux-1 | 2 | 1 | 0 |" in table  # test_b and the error in the place of test_a's
+
+
+def test_a_group_without_a_selected_test_is_no_failure(tmp_path):
+    code, out, _ = _run_shard(tmp_path / "t", {"test_a.py": "def test_a():\n    pass\n"}, 2)
+    assert code == 0 and "exit 5" in out, out
+
+
+def test_the_shard_task_selects_what_the_test_task_selects():
+    import tomllib
+
+    tasks = tomllib.loads((ROOT / "pixi.toml").read_text(encoding="utf-8"))["tasks"]
+    prefix = "python test/shards.py run "
+    assert tasks["test-shard"]["cmd"].removeprefix(prefix) == tasks["test"]["cmd"].removeprefix(
+        "pytest "
+    )

@@ -371,6 +371,8 @@ test-app-linux = { cmd = "echo 'test-app-linux: requires native pixi environment
 # ran in every default sweep. The slow ones build whole windows and grab them --
 # a minute against seconds for the rest -- and `test-slow` is how to ask for them.
 test = { cmd = "pytest -v -m 'not slow and not e2e and not gui and not widget' --timeout=120 --durations=20", depends-on = ["build-extensions"], env = { PYTHONUNBUFFERED = "1", PYTHONUTF8 = "1", LC_NUMERIC = "C", OMP_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1" } }
+# One CI job: add --shard K/N --groups G (test/shards.py). Same selection as `test`.
+test-shard = { cmd = "python test/shards.py run -v -m 'not slow and not e2e and not gui and not widget' --timeout=120 --durations=20", depends-on = ["build-extensions"], env = { PYTHONUNBUFFERED = "1", PYTHONUTF8 = "1", LC_NUMERIC = "C", OMP_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1" } }
 test-slow = { cmd = "pytest -m slow", depends-on = ["build-extensions"] }
 test-gui = { cmd = "pytest -m '(gui or widget) and not slow and not e2e'", depends-on = ["build-extensions"], env = { PYTHONUNBUFFERED = "1", PYTHONUTF8 = "1", LC_NUMERIC = "C", OMP_NUM_THREADS = "1", OPENBLAS_NUM_THREADS = "1", MKL_NUM_THREADS = "1" } }
 test-doctest = { cmd = "pytest test --doctest-modules", depends-on = ["build-extensions"] }

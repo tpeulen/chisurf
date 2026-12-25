@@ -56,6 +56,12 @@ pixi run test-smoke     # fast smoke test (test/test_basic.py)
 pixi run test-doctest   # doctests
 ```
 
+CI runs the default suite as `pixi run test-shard --shard K/N --groups G` (`test/shards.py`): part K of N
+of the test files, in G pytest processes one after another, so the memory a test keeps goes with its
+process and a killed process takes only its own files with it (its report then holds one error). Started
+by hand, `test-coverage.yml` runs Linux only; `-f systems=all` adds macOS (two jobs at a time) and Windows.
+Tags, `main`, `development`, release branches (`26`) and pull requests run all three.
+
 The four suites partition the whole tree by **marker**, never by path list or
 `-k` substring (a node id that merely contained "gui" once fell out of every
 suite, and `tests/` directories were on no list); precedence is slow, then e2e,

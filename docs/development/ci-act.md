@@ -31,12 +31,12 @@ The job installs Pixi, builds editable modules, and executes `pixi run test` und
 
 ## Running the Full CI Linux Job
 
-To reproduce the Linux matrix entry from `Pixi Tests & Quality` locally:
+To reproduce the Linux tests of `Pixi Tests & Quality` (`test-shards.yml` holds the steps) locally:
 
 ```bash
-act push \
+act workflow_dispatch \
   -W .github/workflows/test-coverage.yml \
-  -j tests \
+  -j linux \
   -P ubuntu-latest=catthehacker/ubuntu:full-latest
 ```
 
