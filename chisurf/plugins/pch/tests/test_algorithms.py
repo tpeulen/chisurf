@@ -1,4 +1,6 @@
 import numpy as np
+import pytest
+import tttrlib
 
 from chisurf.plugins.pch.api.algorithms import (
     compute_p1,
@@ -192,6 +194,15 @@ def test_the_open_system_is_not_cut_at_thirty_molecules():
         assert np.isclose(
             (k_vals**2 * p).sum() - mean**2, avg_n * (k_vals**2 * p1).sum(), rtol=1e-9
         )
+
+
+def test_tttrlib_gives_the_same_mixture():
+    """Both use the recursion of the compound Poisson distribution, here for 50 molecules."""
+    k_vals = np.arange(300, dtype=float)
+    theirs = np.asarray(tttrlib.pch_mixture(299, [1.0, 4.0], [50.0, 2.0]))
+    if theirs.sum() < 0.9:
+        pytest.skip("this tttrlib adds up at most 30 molecules per species")
+    np.testing.assert_allclose(pch_mixture(k_vals, [1.0, 4.0], [50.0, 2.0]), theirs, atol=1e-12)
 
 
 def test_the_open_system_is_the_poisson_sum_over_occupancies():

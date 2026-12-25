@@ -72,8 +72,8 @@ This is a compound Poisson distribution, so the sum over all n follows exactly f
 
     k P(k) = N Σ_{j=1..k} j p1(j) P(k − j),   P(0) = exp(−N (1 − p1(0)))
 
-- `chisurf/core/models/pch/pch.py::pch_open_system`. The sum over n in
-  `tttrlib.pch_mixture` ends at 30 molecules (1 % of the norm lost at N = 20, 45 % at 30).
+- `chisurf/core/models/pch/pch.py::pch_open_system`, and `tttrlib.pch_mixture` since tttrlib a256e4290
+  (2026-12-25). Before, its sum over n ended at 30 molecules (1 % of the norm lost at N = 20, 45 % at 30).
 
 ## Multiple species — successive convolution
 

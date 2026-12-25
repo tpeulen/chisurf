@@ -214,8 +214,9 @@ def pch_mixture(k_vals, epsilons, avgNs):
         w_j = \sum_s N_s\, p^{(1)}_s(j), \qquad
         P(0) = e^{-\sum_j w_j}
 
-    ``tttrlib.pch_mixture`` adds up at most 30 molecules per species instead,
-    which loses 1 % of the histogram at ``avgN`` = 20 and 45 % at 30.
+    ``tttrlib.pch_mixture`` uses the same recursion; builds before 2026-12-25 added up at
+    most 30 molecules per species, which loses 1 % of the histogram at ``avgN`` = 20 and
+    45 % at 30.
 
     Parameters
     ----------
