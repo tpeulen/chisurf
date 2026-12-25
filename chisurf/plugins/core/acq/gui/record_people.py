@@ -57,6 +57,9 @@ class SessionNamesMixin(RecordHost):
             path.write_text(json.dumps(doc, indent=1, ensure_ascii=False), encoding="utf-8")
         except OSError:
             pass
+        # Two names kept within one tick of the file system's clock leave the same time stamp:
+        # the second would start from the list before the first and drop it.
+        self.__dict__.pop("_names_cache", None)
 
     # -- the Session panel's choices ---------------------------------------------------------
     def operator_options(self) -> list:
