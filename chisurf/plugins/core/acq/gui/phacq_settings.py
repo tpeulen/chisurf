@@ -994,13 +994,7 @@ class SettingsPanel:
             else:
                 im.text_colored(style.TEXT_DISABLED, "○")
             im.same_line()
-            im.text_unformatted(str(entry["label"]))
-            im.same_line()
-            im.text_disabled(str(entry["detail"]))
-            if connected:
-                im.same_line()
-                im.text_colored(style.TEXT_TIP, tr("in use"))
-            im.same_line()
+            # before the texts: their length must not push the button out of a narrow dock
             if busy:
                 im.begin_disabled()
             if im.button(f"{tr('Use')}##laser_use"):
@@ -1009,6 +1003,12 @@ class SettingsPanel:
             if busy:
                 im.end_disabled()
             im.set_item_tooltip(tr("Connect this laser system for the session."))
+            im.same_line()
+            im.text_unformatted(str(entry["label"]))
+            if connected:
+                im.same_line()
+                im.text_colored(style.TEXT_TIP, tr("in use"))
+            im.text_disabled(str(entry["detail"]))
             im.pop_id()
 
     def _draw_camera_actions(self) -> None:
