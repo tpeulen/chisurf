@@ -1261,7 +1261,8 @@
                         "select_first": {},
                         "single": {},
                         "target": {},
-                        "title": {}
+                        "title": {},
+                        "workspace": {}
                       },
                       "additionalProperties": false
                     }

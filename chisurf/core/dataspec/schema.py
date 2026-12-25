@@ -190,6 +190,7 @@ _CUSTOM_OPTION_KEYS: dict[str, set[str]] = {
         "add_tip",
         "add",
         "database",
+        "workspace",
     },
     "lcurve": {
         "compute_action",
