@@ -126,3 +126,40 @@ def test_suren_weights_stay_finite_and_positive():
     assert sd.shape == correlation.shape
     assert np.all(np.isfinite(sd))
     assert np.all(sd > 0.0)
+
+
+def test_suren_weights_are_the_scatter_of_a_simulated_curve():
+    """The standard deviation agrees with the spread of repeated measurements.
+
+    Counts are drawn from a fluctuating intensity whose correlation is
+    ``A * exp(-t / tau)``, correlated on their own time bins. The parameters put
+    most of the variance into the term "shot noise times signal", which was
+    divided by the number of bins squared instead of by bins times counts per
+    bin: the weights came out a quarter too small here.
+    """
+    amplitude, counts, width, tau, bins, lag = 0.04, 20.0, 1.0, 1.0, 2000, 2
+    repeats = 3000
+    rng = np.random.default_rng(3)
+    decay = np.exp(-width / tau)
+    intensity = np.empty((bins + lag, repeats))
+    intensity[0] = rng.standard_normal(repeats)
+    for i in range(1, bins + lag):
+        step = rng.standard_normal(repeats) * np.sqrt(1.0 - decay**2)
+        intensity[i] = decay * intensity[i - 1] + step
+    n = rng.poisson(np.clip(counts * (1.0 + np.sqrt(amplitude) * intensity), 0.0, None))
+    fluctuation = n / counts - 1.0
+    measured = (fluctuation[:bins] * fluctuation[lag:]).mean(axis=0).std()
+
+    times = width * np.arange(1, 9)
+    curve = 1.0 + np.zeros_like(times)
+    curve[0] += amplitude  # the amplitude window is the first point, the baseline the last
+    sd = fcs.noise(
+        times,
+        curve,
+        measurement_duration=bins * width / 1000.0,
+        mean_count_rate=counts / width,
+        weight_type="suren",
+        correlation_amplitude_range=(0, 1),
+        diffusion_time=tau,
+    )
+    assert sd[lag - 1] == pytest.approx(measured, rel=0.05)

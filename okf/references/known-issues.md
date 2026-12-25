@@ -3845,9 +3845,8 @@ Found while writing `docs/guides/75_fcs_toolbox.md` ("Known issue" boxes).
    reverted; left for the owner.) Related: `apply_preset` looks for
    bins/cascades under `pair["correlator"]`; the editor saves them top-level.
 2. **Default `suren` noise differs from Koppel 1974.** `core/fluorescence/fcs/__init__.py::noise`
-   codes the middle term `2*G0/ns**2*(1+B)` where Koppel has
-   `2*G0*(1+B)/(ns*na)`, and scales variance by 10 ms/τ above `time_upper`
-   without reason. Affects fit weights everywhere.
+   scales the variance by 10 ms/τ above `time_upper` without reason. (Its
+   middle term, `2*G0/ns**2*(1+B)`, is Koppel's `2*G0*(1+B)/(ns*na)` since 2026-12-25.)
 3. `fcs_yaml.read_yaml` is a stub: YAML conversion is write-only (TypeError).
 4. Readers disagree on the plateau (ALV +1 → 1; PyCorrFit/.pqres/.dat → 0);
    the converter preserves the source's convention.

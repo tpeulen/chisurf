@@ -55,17 +55,21 @@ def read_china_mat(
 
         for measurement_number in range(1, n_measurements):
             correlation_amplitude = m[correlation_key][:, measurement_number] + 1.0
+            # The traces are count rates in Hz, whatever their bin width.
             if isinstance(intensity_key, list):
                 k = intensity_key[0]
                 intensity = np.zeros_like(m[k][:, measurement_number])
                 intensity_time = m[k][:, 0]
                 for k in intensity_key:
                     intensity += m[k][:, measurement_number]
+                # The noise model wants the mean rate per detector, as for the
+                # other two-detector files.
+                mean_count_rate = intensity.mean() / len(intensity_key) / 1000.0
             else:
                 intensity_time = m[intensity_key][:, 0]
                 intensity = m[intensity_key][:, measurement_number]
+                mean_count_rate = intensity.mean() / 1000.0
             aquisition_time = intensity_time[-1]
-            mean_count_rate = intensity.sum() / (aquisition_time * 1000.0)
             w = 1.0 / cs.core.fluorescence.fcs.noise(
                 correlation_time,
                 correlation_amplitude,

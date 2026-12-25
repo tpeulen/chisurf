@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+### Results that change
+
+Corrected calculations. A result computed before differs by the amount given.
+
+- **FCS: modelled error bars.** The noise model `suren`, used for every curve without
+  its own uncertainties, divided its term "shot noise times signal" by the number of
+  channels squared instead of by channels times counts per channel (Koppel 1974). Error
+  bars were up to 1.4 times too small around and above the diffusion time; the first
+  lags are unchanged. χ²r of fits to such curves falls, and parameters move slightly.
+- **FCS: error of merged curves.** The merger divides by n − 1, as the correlator does.
+  Error bars grow by 5 % for ten curves, 22 % for three, 41 % for two.
+- **FCS: China `.mat` files.** The mean count rate is the mean of the trace. It was too
+  large by one over the bin width in seconds (10 times for the 0.1 s bins of the
+  instrument), and for the cross-correlation it is now per detector. This also corrects
+  the error bars and the counts per molecule.
+
 ### Added
 
 - **Every fixed-structure fit with a complete BFF graph can now declare the

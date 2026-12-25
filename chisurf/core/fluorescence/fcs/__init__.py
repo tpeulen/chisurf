@@ -53,8 +53,10 @@ def noise(
 
     Weighting methods:
 
-    - **suren**: Applies a noise model that accounts for shot noise and fluctuations
-      in the correlation function. (Publication details are unclear for this method.)
+    - **suren**: The variance of Koppel (Phys. Rev. A 10, 1938, 1974) for a curve that
+      decays exponentially: number fluctuations, shot noise times signal, and pure shot
+      noise. Above `time_upper` the variance is multiplied by 10 ms / lag time, which is
+      not part of Koppel's formula.
     - **starchev**: Implements the noise model described by Starchev in:
 
           Starchev, O. Y. (2001). Noise on fluorescence correlation spectroscopy.
@@ -76,7 +78,7 @@ def noise(
         Mean count rate in kHz.
     weight_type : str, optional
         Type of weighting to use. Options include 'suren', 'starchev', and 'uniform'.
-        Default is 'starchev'.
+        Default is 'suren'.
     skip_points : int, optional
         Number of initial data points to skip (e.g., to avoid afterpulsing effects).
         Default is 0.
@@ -111,6 +113,9 @@ def noise(
 
     References
     ----------
+    Koppel, D. E. (1974). Statistical accuracy in fluorescence correlation
+    spectroscopy. Physical Review A, 10, 1938–1945.
+
     Starchev, O. Y. (2001). Noise on fluorescence correlation spectroscopy.
     Journal of Colloid and Interface Science, 233, 50–55.
 
@@ -119,8 +124,6 @@ def noise(
     - The diffusion time is estimated by finding the first time point where the correlation
       falls below half of its mean amplitude (after background subtraction). If no such point
       is found, the middle of the time array is used.
-    - The 'suren' weighting method is mentioned in the literature, but its publication details
-      remain unclear.
     """
     if verbose:
         print("Calculating FCS weights")
@@ -166,7 +169,7 @@ def noise(
         m = times / dt
         S = (
             mean_correlation_amplitude**2 / ns * ((1 + A) * (1 + B) + 2 * m * (1 - A) * B) / (1 - A)
-            + 2 * mean_correlation_amplitude / ns**2.0 * (1 + B)
+            + 2 * mean_correlation_amplitude / (ns * na) * (1 + B)
             + (1 + mean_correlation_amplitude * np.sqrt(B)) / (ns * na**2)
         )
         S *= (times < time_upper) + (times >= time_upper) * 10 ** (
