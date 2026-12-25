@@ -107,6 +107,10 @@ _CLSM_MAX = 16
 #: The windowed images of at most this many files are kept: the tools work on one measurement
 #: at a time, and a per-entry bound let 16 images of 16 different scans pile up in the worker.
 _CLSM_FILES = 2
+#: Together they hold at most this many pixels (frames x lines x pixels); the newest is always
+#: kept. A pixel takes 16 bytes (its photon list), so a scan of 93 frames of 512 x 512 px is
+#: 0.4 GB; it is built again in 0.4 s.
+_CLSM_PIXELS = 30_000_000
 
 
 def get_tttr(filename: str) -> Any:
@@ -127,6 +131,19 @@ def get_tttr(filename: str) -> Any:
     from chisurf.plugins.core.formats.staging import open_tttr
 
     return open_tttr(str(filename))
+
+
+def _n_pixels(clsm: Any) -> int:
+    """Pixels of all frames of *clsm*."""
+    return int(clsm.n_frames) * int(clsm.n_lines) * int(clsm.n_pixel)
+
+
+def _forget_clsm(clsm: Any) -> None:
+    """Drop *clsm* from the cache: tttrlib keeps 40 bytes per pixel of every frame in an image that
+    a per-frame lifetime or phasor was computed from (1 GB for 93 frames of 512 x 512 px)."""
+    with _CACHE_LOCK:
+        for key in [k for k, kept in _CLSM_CACHE.items() if kept is clsm]:
+            del _CLSM_CACHE[key]
 
 
 def cached_clsm(
@@ -157,7 +174,9 @@ def cached_clsm(
         recent = list(dict.fromkeys(k[0] for k in reversed(_CLSM_CACHE)))[:_CLSM_FILES]
         for stale in [k for k in _CLSM_CACHE if k[0] not in recent]:
             del _CLSM_CACHE[stale]
-        while len(_CLSM_CACHE) > _CLSM_MAX:
+        while len(_CLSM_CACHE) > _CLSM_MAX or (
+            len(_CLSM_CACHE) > 1 and sum(map(_n_pixels, _CLSM_CACHE.values())) > _CLSM_PIXELS
+        ):
             _CLSM_CACHE.popitem(last=False)
     return clsm
 
@@ -285,6 +304,21 @@ def calibration_histograms(filename, chs, ch_p, ch_s, irf_files) -> dict:
 # separate process keeps it responsive. Spawn is cheap here because this module
 # is Qt-free (the child does NOT re-import the Qt stack). A single worker keeps
 # the read/fill cached across windows; only the resulting arrays cross back.
+def _movie_counts(stack: np.ndarray) -> np.ndarray:
+    """Per-frame photon counts in the smallest integer type that holds them.
+
+    A scan of 93 frames of 512 x 512 px is 195 MB as float64, once per window and imaging step, in
+    the worker and again in the program; its counts of 0 to 9 fit 24 MB.
+    """
+    return stack.astype(np.min_scalar_type(int(stack.max(initial=0))), copy=False)
+
+
+def _intensity_and_movie(clsm: Any) -> tuple[np.ndarray, np.ndarray]:
+    """The summed intensity image and the per-frame counts of *clsm* (:func:`_movie_counts`)."""
+    stack = clsm_intensity_counts(clsm)
+    return stack.sum(axis=0), _movie_counts(stack)
+
+
 def _window_worker(payload):
     """Compute one window's maps (with optional per-detector IRF / BG calibration).
 
@@ -306,11 +340,11 @@ def _window_worker(payload):
             "n": nb["n"],
             "mean": nb["mean"],
             "variance": nb["variance"],
-            "frames": stack,
+            "frames": _movie_counts(stack),
         }
     if kind == "mean_micro_time":
         tttr = get_tttr(filename)
-        stack = clsm_intensity_counts(clsm)
+        intensity, frames = _intensity_and_movie(clsm)
         # Resolve the micro-time resolution (s → ns) so the map is in nanoseconds;
         # -1 keeps tttrlib's default (units of the micro-time channel).
         res_ns = float(params.get("microtime_resolution", -1.0) or -1.0)
@@ -324,22 +358,20 @@ def _window_worker(payload):
             mt = mt[0]
         # Unstacked (per-frame) stack for the movie dock — computed here in the
         # worker so the movie never rebuilds a CLSM on the UI/pipeline thread.
-        mt_frames = np.maximum(
-            np.nan_to_num(
-                np.asarray(clsm.get_mean_micro_time(tttr, res_ns, n_ph, False), dtype=float)
-            ),
-            0.0,
-        )
+        mt_frames = np.array(clsm.get_mean_micro_time(tttr, res_ns, n_ph, False), dtype=np.float32)
+        np.nan_to_num(mt_frames, copy=False)
+        np.maximum(mt_frames, 0.0, out=mt_frames)
+        _forget_clsm(clsm)
         return {
-            "intensity": stack.sum(axis=0),
+            "intensity": intensity,
             # tttrlib uses -1 for below-threshold pixels; imaging tools have
             # always represented those discriminated pixels as zero.
             "mean_micro_time": np.maximum(np.nan_to_num(mt), 0.0),
-            "frames": stack,
+            "frames": frames,
             "mt_frames": mt_frames,
         }
     if kind == "phasor":
-        stack = clsm_intensity_counts(clsm)
+        intensity, frames = _intensity_and_movie(clsm)
         # Per-detector IRF list (from the calibration step) takes precedence.
         irf_file = (irf_files[0] if irf_files else None) or params.get("irf")
         irf = get_tttr(irf_file) if irf_file else None
@@ -348,12 +380,13 @@ def _window_worker(payload):
         n_ph = params.get("n_ph_min", 2)
         ph = phasor_maps(clsm, tttr, frequency=freq, tttr_irf=irf, n_ph_min=n_ph)
         pf = phasor_frames(clsm, tttr, frequency=freq, tttr_irf=irf, n_ph_min=n_ph)
+        _forget_clsm(clsm)
         return {
-            "intensity": stack.sum(axis=0),
+            "intensity": intensity,
             "g": ph["g"],
             "s": ph["s"],
             "n_photons": ph["n_photons"],
-            "frames": stack,
+            "frames": frames,
             "g_frames": pf["g"],
             "s_frames": pf["s"],
         }
@@ -372,7 +405,7 @@ def _window_worker(payload):
             "durations": durations,
             "n_pixel": n_pixel,
             "bg": float(bg),
-            "frames": clsm_intensity_counts(clsm),
+            "frames": _movie_counts(clsm_intensity_counts(clsm)),
         }
     raise ValueError(f"unknown window kind {kind!r}")
 
@@ -686,7 +719,7 @@ def phasor_frames(
     """
     ph = np.asarray(
         clsm.get_phasor(tttr, tttr_irf, float(frequency), int(n_ph_min), False),
-        dtype=float,
+        dtype=np.float32,  # shown as a movie only; float64 doubles hundreds of MB
     )
     # (n_frames, n_lines, n_pixel, 2) with stack_frames=False.
     return {"g": np.nan_to_num(ph[..., 0]), "s": np.nan_to_num(ph[..., 1])}
@@ -770,15 +803,10 @@ def read_imaging_source(path: str) -> str | None:
     """
     from chisurf.core.datastore import read_table
 
-    store = read_table(path)
-    if store is None:
+    meta = read_table(path, group="meta")  # not the pixel table beside it
+    if meta is None or "source_tttr" not in meta.column_names():
         return None
-    try:
-        if "meta" in list(store.group_names()):
-            return str(store.group("meta")["source_tttr"].numpy()[0])
-    except Exception:
-        pass
-    return None
+    return str(meta["source_tttr"].numpy()[0])
 
 
 def read_imaging_table(path: str, key: str = "results"):

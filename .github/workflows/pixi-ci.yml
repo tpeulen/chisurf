@@ -29,7 +29,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # windows-2022: CMake finds its Visual Studio by itself (windows-latest has 2026, which
+        # the pinned CMake does not know), as in the test jobs.
+        os: [ubuntu-latest, macos-latest, windows-2022]
 
     env:
       OUT_DIR: conda-bld
@@ -105,7 +107,7 @@ jobs:
           exit 1
 
       # `git config core.symlinks true` (above) is not enough on GitHub's
-      # stock windows-latest runner: creating a real symlink additionally
+      # stock windows-2022 runner: creating a real symlink additionally
       # needs SeCreateSymbolicLinkPrivilege enabled in the process token,
       # which even the runneradmin account doesn't have without Developer
       # Mode. Git silently falls back to writing modules/<name> as a plain

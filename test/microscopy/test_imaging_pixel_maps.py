@@ -539,3 +539,26 @@ def test_imaging_gates_carry_width_and_convert_for_each_source():
     assert ranges_for_data(
         window["micro_time_ranges"], window["micro_time_resolution_ps"], coarse
     ) == [[4, 10]]
+
+
+def test_a_long_scan_does_not_fill_the_memory():
+    """93 frames of 512 x 512 px: the movies stay small, and no image is kept once tttrlib holds
+    40 bytes per pixel of every frame in it. All imaging steps together took 5 GB before."""
+    from pathlib import Path
+
+    from chisurf.core.fluorescence.imaging import pixel_maps
+
+    scan = str(Path(__file__).resolve().parents[1] / "data/clsm/Leica_SP8.ptu")
+    pixel_maps.clear_imaging_cache()
+    try:
+        window = (scan, [0, 1], [], [], [(0, 4095)])
+        maps = pixel_maps._window_worker((*window, "intensity", {}, [], 0.0, None))
+        assert maps["frames"].shape == (93, 512, 512) and maps["frames"].dtype == np.uint8
+        assert np.array_equal(maps["frames"].sum(axis=0), maps["n_par"])
+        pixel_maps.cached_clsm(scan, [2])  # another image: only the newest is kept
+        assert [key[1] for key in pixel_maps._CLSM_CACHE] == [(2,)]
+        maps = pixel_maps._window_worker((*window, "mean_micro_time", {}, [], 0.0, None))
+        assert maps["mt_frames"].dtype == np.float32 and maps["mt_frames"].max() > 0
+        assert (scan, (0, 1), ((0, 4095),)) not in pixel_maps._CLSM_CACHE
+    finally:
+        pixel_maps.clear_imaging_cache()
