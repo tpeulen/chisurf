@@ -2,7 +2,7 @@
 
 Run standalone from the repo root with::
 
-    PYTHONPATH=modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:. \
+    PYTHONPATH=modules/mmfdb/src:modules/chinet:. \
         python docs/guides/screenshots/guides_15_25.py _grab_15_background ...
 """
 

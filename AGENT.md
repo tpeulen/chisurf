@@ -26,7 +26,7 @@ key `mcpServers`):
     "chisurf": {
       "command": "python",
       "args": ["-m", "chisurf.core.agent.mcp_server"],
-      "env": { "PYTHONPATH": "/path/to/chisurf/modules/mmfdb/src:/path/to/chisurf/modules/imp-tricks/src:/path/to/chisurf" }
+      "env": { "PYTHONPATH": "/path/to/chisurf/modules/mmfdb/src:/path/to/chisurf" }
     }
   }
 }

@@ -272,7 +272,7 @@ panel. Add this block to the client's MCP config (Claude Desktop:
 
 Use the python of the environment where ChiSurf is installed (pixi/conda), so
 no `PYTHONPATH` is needed; from a source checkout add
-`"env": {"PYTHONPATH": "<repo>/modules/mmfdb/src:<repo>/modules/imp-tricks/src:<repo>"}`.
+`"env": {"PYTHONPATH": "<repo>/modules/mmfdb/src:<repo>"}`.
 In Hermes: `hermes mcp add chisurf --command <env-python> --args -m
 chisurf.core.agent.mcp_server`. Then ask the client in plain words, e.g.
 *"use the chisurf tools: list the files in ./measurements, load the decay and
