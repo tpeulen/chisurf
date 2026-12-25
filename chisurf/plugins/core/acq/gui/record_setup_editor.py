@@ -17,11 +17,14 @@ that changes outside the editor (another settings file loaded), the editor follo
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from emtk.i18n import tr
 
 from chisurf.plugins.core.acq.gui.record_settings import SETTINGS_SETUP
+
+if TYPE_CHECKING:
+    from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 
 
 def _text(setup: dict | None) -> str:
@@ -37,7 +40,7 @@ class SetupEditorWindow:
 
     def __init__(self, app: Any) -> None:
         self.app = app
-        self.editor = None
+        self.editor: ChannelDefinitionWidget | None = None
         #: the setup last loaded into, or sent by, the editor (as JSON): an outside change differs
         self._seen: str | None = None
         self._loading = False
@@ -103,6 +106,7 @@ class SetupEditorWindow:
     def draw_page(self) -> None:
         """The editor, in the Settings' content pane (the Detector setup page)."""
         self._follow()
+        assert self.editor is not None  # made by _follow
         self.editor.draw()
         self._drawn = True
 

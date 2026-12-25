@@ -179,6 +179,9 @@ class RecordModel(
         self.ui_mode = "simple"
         self._last_ui_mode = "simple"
         self._guided_start_authorized = False
+        #: the reference stage a guided start measures, and its limits (``GuidedRecordSession``)
+        self._guided_analysis_stage = ""
+        self._guided_analysis_limits: dict | None = None
         # -- the simulated FCS sample: one diffusing species with a known answer -----------------
         self.fcs_n = 4.0
         self.fcs_d_um2_per_s = 80.0
@@ -471,7 +474,9 @@ class RecordModel(
         """The imperfections the simulator adds (the preset's, or the edited values)."""
         if self.realism_preset in REALISM_PRESETS:
             return REALISM_PRESETS[self.realism_preset]
-        edited = {name: float(getattr(self, f"real_{name}")) for name in self._REALISM_FIELDS}
+        edited: dict[str, Any] = {
+            name: float(getattr(self, f"real_{name}")) for name in self._REALISM_FIELDS
+        }
         return _replace(REALISTIC, name="custom", **edited)
 
     def store_options(self) -> list:
@@ -1679,7 +1684,7 @@ class RecordModel(
             self.saved_path = None
         else:
             self.saved_path = recording_dir(self.output_dir) / f"{name}.ptu"
-        session_type = RecordSession
+        session_type: type[RecordSession] = RecordSession
         session_options = {"analyzer": prebuilt_analyzer} if prebuilt_analyzer is not None else {}
         if self._guided_start_authorized:
             from chisurf.plugins.core.acq.live.guided_analysis import GuidedRecordSession
@@ -1977,7 +1982,7 @@ class RecordModel(
         if mean is not None:
             rates.append((tr("Mean recorded"), mean))
         rates = self.filter_rates(rates)  # Settings: Count rates
-        rows = []
+        rows: list[dict] = []
         for channel, hz in rates:
             hz = float(hz)
             if not np.isfinite(hz) or hz < 0:
@@ -2163,14 +2168,17 @@ class RecordModel(
         if self.survey_active:
             self.survey_stop()  # the tile's run ends; the survey keeps what it has
             if self.points_running:
+                assert self.sequence is not None
                 self.sequence.stop()
-            elif self.busy:
+            elif self.busy and self.session is not None:
                 self.session.stop()
             return True
         if self.points_running:
+            assert self.sequence is not None
             self.sequence.stop()
             return True
-        self.session.stop()
+        if self.session is not None:  # None: the points ended just now, on their own
+            self.session.stop()
         return True
 
     def reveal_saved(self) -> None:
@@ -2245,7 +2253,8 @@ class RecordModel(
                 )
                 self.status_detail = tr("Count rate > 1 MHz/ch — Excitation shutter closed.")
         if not session.running and session.result is not None and not self._registered:
-            if getattr(self, "_stopped_session", None) is not session:
+            stopped_session: Any = getattr(self, "_stopped_session", None)
+            if stopped_session is not session:
                 self._stopped_session = session
                 # a run's end closes the shutters the settings name (the excitation one); the
                 # laser is not touched -- the shutter keeps the light off the sample
@@ -2355,6 +2364,7 @@ class RecordModel(
         if self.survey_active:
             self.survey_stop()
         if self.points_running:
+            assert self.sequence is not None
             self.sequence.stop()
             self.sequence.wait(10.0)
         if self.session is not None and self.session.running:
@@ -3509,7 +3519,7 @@ class RecordApp(ImApp):
         self.video_form = FormState()
         self.video_form.custom["video_frame"] = self._draw_video_frame
         self._video_frame = None
-        self._video_gain = None
+        self._video_gain: float | None = None
         self._video_texture = None
         self.sections = json.loads((HERE / "record.view.json").read_text(encoding="utf-8"))[
             "sections"
@@ -3544,7 +3554,7 @@ class RecordApp(ImApp):
         #: the generated device / laser forms: their own form state, their spec per form
         self._sub_forms: dict[str, tuple[Any, dict, FormState]] = {}
         self.save_dialog = None
-        self.save_window = None
+        self.save_window: Any | None = None
         from chisurf.plugins.core.acq.gui.record_setup_editor import SetupEditorWindow
 
         self.setup_editor = SetupEditorWindow(self)
@@ -3575,9 +3585,9 @@ class RecordApp(ImApp):
             )
         self.docks.tab_workspace()
         self._user_dock_overrides: dict[str, bool] = {}
-        self._mode_shown = None
+        self._mode_shown: tuple | None = None
         self._sync_docks_to_mode(force=True)
-        self._setup_quality_advanced = None
+        self._setup_quality_advanced: bool | None = None
         self._video_seen = False
         #: which dock draws each control (attr, action, custom key): a tour step on a control
         #: of a tab in the back brings that tab forward
@@ -4461,8 +4471,9 @@ class RecordApp(ImApp):
             )
             self.form.rects["device_dot"] = im.get_item_rect()
             im.same_line()
+            badge_role: str | None
             if model.running and getattr(model, "test_mode", False):
-                badge, role, tip = (
+                badge, badge_role, tip = (
                     f"● {model.ui.badge or 'TEST'}",
                     "warning",
                     tr(
@@ -4470,25 +4481,25 @@ class RecordApp(ImApp):
                     ),
                 )
             elif model.running:
-                badge, role, tip = (
+                badge, badge_role, tip = (
                     "● REC",
                     "danger",
                     tr("Recording active: saving measurement data to disk.")
                     + (f"\n{model.saved_path}" if model.saved_path else ""),
                 )
             elif getattr(model, "test_mode", False):
-                badge, role, tip = (
+                badge, badge_role, tip = (
                     f"○ {model.ui.badge or 'TEST'}",
                     "warning",
                     tr("Test mode (instrument set-up): a run writes nothing to disk."),
                 )
             else:
-                badge, role, tip = (
+                badge, badge_role, tip = (
                     "○ IDLE",
                     None,
                     tr("Acquisition idle: no measurement in progress."),
                 )
-            im.button(f"{badge}##acq_indicator", role=role)
+            im.button(f"{badge}##acq_indicator", role=badge_role)
             im.set_item_tooltip(tip)
             self.form.rects["acq_indicator"] = im.get_item_rect()
             im.pop_style_var()
@@ -5250,8 +5261,8 @@ class RecordApp(ImApp):
         im.image(self._video_texture, (size, size * h / w))
 
     def _draw_image(self, section, model: RecordModel, state: FormState, width: float) -> None:
-        snap = model.image_snapshot
-        images = (snap or {}).get("images") or {}
+        snap = model.image_snapshot or {}
+        images = snap.get("images") or {}
         if not images:
             self._placeholder(
                 state, "live_image", tr("Start a scan: the image builds up here."), width
@@ -5322,7 +5333,7 @@ class RecordApp(ImApp):
                     (0.7, 0.7, 0.7, 1.0),
                 )
                 _plot_point_trace(p, self._avail())
-            else:
+            elif molecule is not None:
                 m = molecule
                 _short_line(
                     tr("Molecule {k} · {n} states · {s} step(s)").format(
@@ -5362,7 +5373,7 @@ class RecordApp(ImApp):
                 (0.7, 0.7, 0.7, 1.0),
             )
             _plot_mirrored_trace(
-                model.recoloured_trace(trace),
+                model.recoloured_trace(trace) or trace,
                 self._avail(),
                 fill=bool(getattr(model, "trace_fill", False)),
             )
@@ -5619,8 +5630,9 @@ class RecordApp(ImApp):
                     tr("Windows from a measurement"), key="record_windows"
                 )
             self.windows_review.show(review)
-        if getattr(self, "windows_review", None) is not None:
-            self.windows_review.draw(box)
+        dialog = getattr(self, "windows_review", None)
+        if dialog is not None:
+            dialog.draw(box)
 
     def _draw_inert_background(self, box):
         from emtk import IO, frame

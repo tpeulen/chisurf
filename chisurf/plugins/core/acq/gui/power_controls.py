@@ -55,6 +55,7 @@ from emtk.message_dialog import (
 )
 from emtk.view_form import FormState, draw_sections
 
+from chisurf.plugins.core.acq.gui.record_host import RecordHost
 from chisurf.plugins.core.acq.live.average_power import PowerBook, PowerServo
 from chisurf.plugins.core.acq.live.diode_context import DiodeContext, UnknownContribution
 from chisurf.plugins.core.acq.live.instrument_sim import (
@@ -74,23 +75,12 @@ _DIODE_TIMEOUT_S = 2.0
 _POLL_S = 0.02
 
 
-class AveragePowerMixin:
+class AveragePowerMixin(RecordHost):
     """Share one calibration book between the Laser page, calibration and wizard."""
 
     if TYPE_CHECKING:
-        # The host's side of the seam (RecordModel): what this mixin reads and calls.
+        #: a LaserBackend, or a laser that also reads its own diode (``get_parameter``)
         laser: Any
-        shutters: Any
-        laser_connected: bool
-        laser_program: dict
-        running: bool
-        output_dir: Path
-        recorded_paths: list
-        session: Any
-        wizard: Any
-
-        def laser_off(self) -> None: ...
-        def set_shutter(self, name: str, open_: bool) -> bool: ...
 
     def init_average_power(self):
         self.power_selected_slot = -1

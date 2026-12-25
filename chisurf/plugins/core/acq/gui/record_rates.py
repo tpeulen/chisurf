@@ -77,12 +77,9 @@ class CountRateSettingsMixin(CurveColoursMixin):
 
     # -- what exists, what is chosen ------------------------------------------------------------
     def _rates_setup(self) -> dict | None:
+        session = getattr(self, "session", None)
         try:
-            return (
-                self.session.experiment.setup
-                if getattr(self, "session", None) is not None
-                else self.setup_editor_setup()
-            )
+            return session.experiment.setup if session is not None else self.setup_editor_setup()
         except Exception:  # noqa: BLE001 - no setup: the inputs only
             return None
 
@@ -149,9 +146,10 @@ class CountRateSettingsMixin(CurveColoursMixin):
         from chisurf.plugins.core.acq.live.trace import trace_streams
 
         setup = unwrap(self._rates_setup() or {})
+        session = getattr(self, "session", None)
         preset = (
-            self.session.experiment.preset
-            if getattr(self, "session", None) is not None
+            session.experiment.preset
+            if session is not None
             else str(getattr(self, "preset", "") or "")
         )
         if preset not in ("pie", "alex", "mfd", "single_color", "three_color_pie", "two_color"):
@@ -302,7 +300,8 @@ class CountRateSettingsMixin(CurveColoursMixin):
                     rows.append(
                         (
                             str(r.get("channel", "")),
-                            float(v) * {"MHz": 1e6, "kHz": 1e3, "Hz": 1.0}.get(r.get("unit"), 1.0),
+                            float(v)
+                            * {"MHz": 1e6, "kHz": 1e3, "Hz": 1.0}.get(str(r.get("unit")), 1.0),
                         )
                     )
             return rows or inputs

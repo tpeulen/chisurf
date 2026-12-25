@@ -14,10 +14,12 @@ from pathlib import Path
 
 from emtk.i18n import tr
 
+from chisurf.plugins.core.acq.gui.record_host import RecordHost
+
 NAMES_FILE = "session_names.json"
 
 
-class SessionNamesMixin:
+class SessionNamesMixin(RecordHost):
     """The Record model's operator and project lists (mixed into it)."""
 
     def _names_path(self) -> Path:

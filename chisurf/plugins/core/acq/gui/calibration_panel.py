@@ -47,6 +47,7 @@ import json
 import math
 from datetime import date, datetime
 from pathlib import Path
+from typing import Any
 
 from emtk import im
 from emtk.app import ImApp
@@ -138,7 +139,8 @@ class CalibrationPanelModel:
         self.head_name = ""
 
         # -- attached hardware (read-only)
-        self.laser = None  # a LaserBackend; the panel only ever reads state()
+        #: the panel only ever reads its state()
+        self.laser: laser_mod.LaserBackend | None = None
         self.laser_kind = ""
         self.diode_device = None  # a phacq shutters device (its diode_raw parameter)
         self.diode_section = ""
@@ -291,7 +293,7 @@ class CalibrationPanelModel:
                 self.laser = None
                 return False
             try:
-                backend = laser_mod.SepiaBackend()
+                backend: laser_mod.LaserBackend = laser_mod.SepiaBackend()
                 backend.open(0)
             except Exception as exc:  # noqa: BLE001 - shown; nothing captured
                 self.laser = None
@@ -439,6 +441,7 @@ class CalibrationPanelModel:
                         f"start the measurement for this head again"
                     )
                     return False
+                assert self.laser_nm is not None  # a draft is a selected laser's
                 self._draft = PowerCalibration(
                     self.key_name,
                     float(self.laser_nm),
@@ -691,9 +694,10 @@ class CalibrationPanelModel:
         if self.laser_nm is None:
             self.error = "select a verified laser first"
             return ["no laser selected"]
-        self._draft.conditions = self.conditions()
-        self._draft.calibrated = date.today().isoformat()
-        problems = self._draft.validate()
+        draft = self.draft
+        draft.conditions = self.conditions()
+        draft.calibrated = date.today().isoformat()
+        problems = draft.validate()
         if problems:
             self.error = "the calibration is not complete: " + "; ".join(problems)
             return problems
@@ -702,12 +706,11 @@ class CalibrationPanelModel:
         same = [
             c
             for c in self.book.calibrations
-            if c.key.matches(self._draft.key)
-            and not c.conditions.differences(self._draft.conditions)
+            if c.key.matches(draft.key) and not c.conditions.differences(draft.conditions)
         ]
         for c in same:
             self.book._calibrations.remove(c)
-        self.book.add(self._draft)
+        self.book.add(draft)
         try:
             self.save_all()
         except Exception as exc:  # noqa: BLE001 - shown; the draft is kept
@@ -903,7 +906,7 @@ class CalibrationPanelModel:
         joined = "; ".join(problems).lower()
         fit = cal.linear_fit() if self.laser_nm is not None else None
         today = date.today()
-        rows = []
+        rows: list[dict[str, Any]] = []
 
         def limits_text(key: str) -> str:
             lim = self.limits.get(key)

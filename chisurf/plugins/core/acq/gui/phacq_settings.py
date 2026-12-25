@@ -773,7 +773,8 @@ class SettingsPanel:
 
             draw_trigger_table(m, app.form, width, key="trigger_rows_settings")
         groups = self.DEVICE_GROUPS[self.category]
-        if getattr(self, "_device_spec", (None,))[0] is not form:
+        shown_form: Any = getattr(self, "_device_spec", (None,))[0]
+        if shown_form is not form:
             from chisurf.emtk.reader_settings import native_reader_spec
 
             spec = native_reader_spec(form.view_spec())
