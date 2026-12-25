@@ -78722,6 +78722,14 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>Rate scheme k_ij (state i to j, Hz), one state per distance population. Every entry is a fitting parameter: zero the transitions the scheme does not have, free the ones it does, link rates that share a value. All zero means no scheme. Rates are absolute — T_window must match how the data was segmented.</source>
             <translation>Schéma de taux k_ij (état i vers j, Hz), un état par population de distances. Chaque entrée est un paramètre d'ajustement : mettez à zéro les transitions absentes du schéma, libérez celles qui existent, liez les taux qui partagent une valeur. Tout à zéro signifie aucun schéma. Les taux sont absolus — T_window doit correspondre à la façon dont les données ont été segmentées.</translation>
         </message>
+        <message>
+            <source>&lt;b&gt;Next&lt;/b&gt; runs the open step where it has something to run, waits for it, and opens the next one. &lt;b&gt;Run remaining&lt;/b&gt; does that for every step left. Steps marked &lt;i&gt;(optional)&lt;/i&gt; are never run by Next.</source>
+            <translation>&lt;b&gt;Suivant&lt;/b&gt; exécute l'étape ouverte là où elle a quelque chose à exécuter, attend, puis ouvre l'étape suivante. &lt;b&gt;Exécuter le reste&lt;/b&gt; fait cela pour chaque étape restante. Les étapes marquées &lt;i&gt;(facultatif)&lt;/i&gt; ne sont jamais exécutées par Suivant.</translation>
+        </message>
+        <message>
+            <source>Run remaining</source>
+            <translation>Exécuter le reste</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

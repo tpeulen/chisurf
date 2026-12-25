@@ -720,9 +720,20 @@ class ToolHubApp(ImApp):
         if im.begin(
             f"{self.title} status", flags=im.WindowFlags.NO_TITLE_BAR | im.WindowFlags.NO_RESIZE
         ):
-            buttons_x = max(120.0, width - left - (300.0 if self.finish_ready() else 230.0))
+            forward = tr(
+                "Stop" if self.fast_forwarding else getattr(self, "fast_forward_caption", ">>")
+            )
             # The status keeps to the room left of Back / >> / Next (cut, whole text as tooltip):
             # it must not run under the buttons, however long a step's message is.
+            captions = [tr("Back"), *([forward] if self.steps else []), tr("Next")]
+            captions += [tr("Finish")] if self.show_finish() else []
+            style = im.get_style()
+            row = sum(
+                im.calc_text_size(text)[0] + 2.0 * style.frame_padding[0] + style.item_spacing[0]
+                for text in captions
+            )
+            row = max(row + style.item_spacing[0], 300.0 if self.finish_ready() else 230.0)
+            buttons_x = max(120.0, width - left - row)
             im.text_ellipsis(tr(self.status), buttons_x - 2.0 * im.get_style().item_spacing[0])
             self.item_rects["status"] = im.get_item_rect()
             im.same_line(buttons_x)
@@ -734,11 +745,7 @@ class ToolHubApp(ImApp):
             im.end_disabled()
             im.same_line()
             if self.steps:
-                if im.button(
-                    tr("Stop")
-                    if self.fast_forwarding
-                    else tr(getattr(self, "fast_forward_caption", ">>"))
-                ):
+                if im.button(forward):
                     self.fast_forward()
                 self.item_rects["fast_forward"] = im.get_item_rect()
                 im.set_item_tooltip(

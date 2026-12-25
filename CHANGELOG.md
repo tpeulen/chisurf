@@ -80,6 +80,10 @@
 
 ### Fixed
 
+- ALEX Suite: the button beside *Next* reads *Run remaining* as in Burst Analysis (it read `>>`),
+  and a setup proposed from the first file is to be reviewed in *1. Setup* (the message said "step
+  0").
+
 - The contracts of the plugins name the commands `csc` has (`csc burst-fusion`, `csc burst-bva`, …;
   some named a `chisurf …` command that does not exist). The help of the PDA rate schemes no longer
   says that linking two rates imposes detailed balance: a link makes them equal.

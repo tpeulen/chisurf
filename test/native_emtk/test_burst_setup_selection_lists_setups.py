@@ -113,6 +113,24 @@ def test_without_a_stored_setup_the_hub_proposes_one_from_the_file(monkeypatch):
     assert hub.setup_model.current_name in ("", None)
 
 
+@pytest.mark.parametrize("hub_module", ["burst_analysis", "alex_suite"])
+def test_a_proposed_setup_is_reviewed_in_the_step_the_rail_shows(monkeypatch, hub_module):
+    """The ALEX Suite numbers its setup step 1 and said "review it in step 0"."""
+    import importlib
+
+    from chisurf.plugins.burst.burst_selection.tests.test_cli import DATA_FILE
+
+    monkeypatch.setattr(
+        ChannelDefinition, "read_setups_payload", lambda self: {"setups": {}, "last_used": ""}
+    )
+    hub = importlib.import_module(f"chisurf.plugins.burst.{hub_module}.gui.native").create_app()
+    hub.context.raw_files = [str(DATA_FILE)]
+    hub._propose_setup_from_first_file()
+    name = next(panel["name"] for panel in hub.tools if panel["role"] == "setup")
+    assert f"review it in {name} and save it" in hub.status
+    assert hub.fast_forward_caption == "Run remaining"
+
+
 def test_a_restored_unsaved_setup_yields_to_the_last_used_one(store):
     """A session saved with an unsaved definition (ch0..ch3 proposed from a PTU) used to come back on
     every start and hide the library: the hub now opens the last used setup instead."""

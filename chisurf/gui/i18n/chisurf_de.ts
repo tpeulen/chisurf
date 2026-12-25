@@ -78584,6 +78584,14 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <source>Rate scheme k_ij (state i to j, Hz), one state per distance population. Every entry is a fitting parameter: zero the transitions the scheme does not have, free the ones it does, link rates that share a value. All zero means no scheme. Rates are absolute — T_window must match how the data was segmented.</source>
             <translation>Ratenschema k_ij (Zustand i nach j, Hz), ein Zustand je Abstandspopulation. Jeder Eintrag ist ein Fitparameter: Setzen Sie die Übergänge, die das Schema nicht hat, auf null, geben Sie die vorhandenen frei und verknüpfen Sie Raten, die denselben Wert haben. Alle null bedeutet kein Schema. Die Raten sind absolut — T_window muss dazu passen, wie die Daten segmentiert wurden.</translation>
         </message>
+        <message>
+            <source>&lt;b&gt;Next&lt;/b&gt; runs the open step where it has something to run, waits for it, and opens the next one. &lt;b&gt;Run remaining&lt;/b&gt; does that for every step left. Steps marked &lt;i&gt;(optional)&lt;/i&gt; are never run by Next.</source>
+            <translation>&lt;b&gt;Weiter&lt;/b&gt; führt den geöffneten Schritt aus, sofern er etwas auszuführen hat, wartet darauf und öffnet den nächsten. &lt;b&gt;Rest ausführen&lt;/b&gt; tut das für jeden verbleibenden Schritt. Als &lt;i&gt;(optional)&lt;/i&gt; markierte Schritte führt Weiter nie aus.</translation>
+        </message>
+        <message>
+            <source>Run remaining</source>
+            <translation>Rest ausführen</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
