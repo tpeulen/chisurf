@@ -45,7 +45,8 @@ obsolete command registrations are removed; its examples consume
 library populations rather than introducing protein screening.
 
 The complete bff taxonomy is in `54b36b4`: probe and protein-sidechain
-libraries, ProbeRotamer/FRETRotamer/FPSRotamer, photophysics producers,
+libraries, ProbeRotamer/FPSRotamer (the FRET-named driver became
+ProbeRotamer on 2026-12-11), photophysics producers,
 bridge/command/compute/OpenMP/compatibility names, and direct ptolib usage.
 The owner explicitly superseded the old reader hold. Downstream consumers
 are committed in ChiSurf `fafb002e4` and imp-tricks `9cce724`.

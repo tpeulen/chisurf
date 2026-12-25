@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: "TCSPC lifetime theory — reconvolution fitting of fluorescence decays"
-description: The physics behind ChiSurf's time-resolved fluorescence-lifetime fitting — the TCSPC measurement, the multi-exponential decay model, the IRF and the reconvolution integral, why the fit lives in convolved space, the background/scatter/pile-up/DNL nuisances, amplitude- vs intensity-weighted average lifetimes, species vs intensity fractions, and how all of this maps to chisurf's convolution helpers, lifetime models and the fit2x Poisson-MLE path.
+description: The physics behind ChiSurf's time-resolved fluorescence-lifetime fitting — the TCSPC measurement, the multi-exponential decay model, the IRF and the reconvolution integral, why the fit lives in convolved space, the background/scatter/pile-up/DNL nuisances, amplitude- vs intensity-weighted average lifetimes, species vs intensity fractions, and how all of this maps to chisurf's convolution helpers, lifetime models and the MLE decay-model Poisson-MLE path.
 tags: [reference, tcspc, lifetime, reconvolution, irf, mle, pedagogy]
 timestamp: '2026-07-24T00:00:00Z'
 ---
