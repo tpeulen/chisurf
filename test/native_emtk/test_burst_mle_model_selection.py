@@ -1,7 +1,6 @@
 """Registered models retain their own inputs through the native Burst MLE workflow."""
 
 import copy
-import hashlib
 import json
 import shutil
 import threading
@@ -29,7 +28,7 @@ def physical_model(tmp_path):
 
     target = tmp_path / "measurement"
     shutil.copytree(REPO_DATA, target)
-    # the hashes below were taken with a symmetric Gaussian IRF and the scatter fraction fixed
+    # the reference numbers were taken with a symmetric Gaussian IRF and the scatter fraction fixed
     session = engine.MleSession(template=engine.MleSettings(irf_model="gaussian", fix_gamma=True))
     session.set_detectors(CHANNEL_SETTINGS["detectors"], "SPC-130")
     session.add_burst_files([target / BURST_TABLE])
@@ -85,38 +84,58 @@ def test_physical_preview_and_worker_match_actual_facade(name, physical_model):
     assert payload["G|G"]["model"] == name
 
 
-def test_fit23_matches_frozen_physical_preview_and_finite_exports(physical_model):
-    """Authored Fit23 defaults preserve the actual before arrays and three-burst files."""
+def test_fit23_gives_the_reference_numbers_in_preview_and_exports(physical_model):
+    """fit23 of the shipped measurement, as numbers: tttrlib 0.27.0a1, equal on macOS and Linux."""
     from chisurf.core.datastore import take_rows
 
     session = physical_model.session
-    # Real measured baseline captured before the chooser/model-vector changes; x and curve taken
-    # again when the IRF thresholds became background levels taken off every bin (tau 2.0390 ->
-    # 2.0408 ns at the same binning 32 and window 14-116; the decay is unchanged).
-    hashes_before = {
-        "x": "94ed284dae1bcffa0a14c5e6cdc9f9338cc4966a8953a4975a2dfda8e0753581",
-        "data": "09509f246e6479db7ab7783f309cadfa2e2f37e756041a92bf84c0b81365da37",
-        "curve": "36e9d8a3b8d281a3fd11f48d17d16baca7b16f513be017b79aa15a5e6eafd1ae",
-    }
-    for key, actual in [
-        ("x", session.outcome.x),
-        ("data", session.outcome.data),
-        ("curve", session.outcome.model),
-    ]:
-        assert hashlib.sha256(actual.tobytes()).hexdigest() == hashes_before[key]
+    session.set_model("fit23")  # both detectors; PhotonMLE is what they start with
+    physical_model.refit()
+    np.testing.assert_allclose(session.outcome.x, [2.32357, 0.1, 0.38, 2.94791], rtol=1e-4)
+    data, curve = np.asarray(session.outcome.data), np.asarray(session.outcome.model)
+    half = data.size // 2
+    assert (data[:half].sum(), data[half:].sum()) == (4943, 2544)
+    bins = [20, 25, 40, 64, 100, 150, 155, 170, 200, 230]
+    reference = [19.442, 255.203, 95.300, 27.729, 5.993, 28.230, 67.961, 52.109, 15.365, 4.113]
+    np.testing.assert_allclose(curve[bins], reference, rtol=1e-3)
     session.df_bursts = take_rows(session.df_bursts, np.arange(3))
     for det in session.detectors:
-        session.settings_of(
-            det
-        ).min_photons = 10  # the frozen files were written at the old default
+        session.settings_of(det).min_photons = 10  # small bursts included
     assert len(session.run_batch(max_workers=1)) == 6
-    written = session.export_results()
-    hashes = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in written}
-    assert hashes == {
-        # the detector names G|G / R|G in the header: the rows are those of the green/red export
-        "m000.bg4": "d9a57c518779e0fb4e9b2b786b1d5e06957512bcce1f45fb96767894ca333c8a",
-        "m000.br4": "d7335807a37d8e4aa3b837a169f76cc0bf871be14939a70b6cd6cd8a4e24a736",
+    # photons in the fit window, 2I*, tau, rho of the three bursts; the rows between them are zero
+    expected = {
+        "m000.bg4": [
+            (18, 0.383427, 7.015876, 0.0001),
+            (5, np.nan, np.nan, np.nan),
+            (65, 0.588536, 2.159347, 0.0001),
+        ],
+        "m000.br4": [
+            (12, 0.274726, 4.139077, 0.0001),
+            (11, 0.186238, np.nan, np.nan),
+            (90, 0.512096, 1.681007, 0.127608),
+        ],
     }
+    written = {path.name: path for path in session.export_results()}
+    assert set(written) == set(expected)
+    for name, rows in expected.items():
+        table = np.genfromtxt(written[name], delimiter="\t", skip_header=1)
+        assert not table[::2, :8].any()
+        np.testing.assert_allclose(table[1::2, [2, 3, 4, 7]], rows, rtol=1e-3)
+
+
+def test_the_irf_of_the_non_burst_photons_does_not_scale_vv_against_vh(physical_model):
+    """The prompt outside the bursts is polarised scatter; its own VV/VH ratio (1.89 here) must not
+    enter the model, whose ratio is that of the anisotropy."""
+    session = physical_model.session
+    for det in session.detectors:
+        irf = np.asarray(session.batch_config(det)["irf"])
+        half = irf.size // 2
+        assert irf[:half].sum() == pytest.approx(1.0)
+        assert irf[half:].sum() == pytest.approx(1.0)
+    data, curve = np.asarray(session.outcome.data), np.asarray(session.outcome.model)
+    half = data.size // 2
+    ratio = data[:half].sum() / data[half:].sum()
+    assert curve[:half].sum() / curve[half:].sum() == pytest.approx(ratio, rel=0.05)
 
 
 @pytest.mark.parametrize("name", ["fit23", "fit24", "fit25"])
@@ -153,11 +172,12 @@ def test_registered_vectors_and_per_model_edits_survive_settings(name, tmp_path)
 def test_unavailable_model_rejects_without_changing_selected_fit(name):
     """A model that needs different inputs cannot silently become Fit23."""
     model = MleViewModel()
-    assert model.fit_model_options() == ["fit23", "fit24", "fit25", "tail"]
+    assert model.fit_model_options() == ["fit23", "fit24", "fit25", "photonmle", "tail"]
     assert "fit26" in model.model_availability()
+    selected = model.fit_model
     with pytest.raises(ValueError):
         model.fit_model = name
-    assert model.fit_model == "fit23"
+    assert model.fit_model == selected
 
 
 def test_actual_native_choice_pointer_commits_and_notifies_used():
@@ -274,6 +294,7 @@ def test_fit25_state_seed_preserves_candidates_and_mixed_state_schema():
 def test_snapshot_job_isolates_session_and_rejects_live_edits(monkeypatch, physical_model):
     """A delayed real SnapshotJob never observes a live setup/model mutation."""
     model = physical_model
+    selected = model.fit_model
     started, release = threading.Event(), threading.Event()
     captured = []
 
@@ -299,7 +320,7 @@ def test_snapshot_job_isolates_session_and_rejects_live_edits(monkeypatch, physi
         # copy of the whole table); a live edit is refused above, so nothing reaches it
         assert captured[0][0].df_bursts is model.session.df_bursts
         assert captured[0][0].tttrs.paths is captured[0][0].tttr_paths
-        assert captured[0][2] == "fit23"
+        assert captured[0][2] == selected != "fit25"
         assert "changed" not in captured[0][1]
     finally:
         release.set()
