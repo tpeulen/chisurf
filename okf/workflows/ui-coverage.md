@@ -280,6 +280,7 @@ Found by running the tests of every tool this branch touched. Each fails in the 
 | `test_tour_titles_translated.py` (2) | Expects a first guide step "Load a VV/VH file" that is not shown |
 | `test_tttr_guide_await.py` (2) | The guides of header editor and splitter do not wait where the test expects it (not analysed) |
 | `test_emtk_shell_whole_gaps.py`, log dock | "TAC range clipped" is listed twice, expected once (not analysed: may be a real double entry) |
+| `test_datasets_remove_burst_run.py` (2 of 3) | Waits in vain for two burst runs under their photons, and for a removed 2CDE analysis to go; the third test passes (not analysed: may be a real defect of Remove in the workspace) |
 | `quenching_estimator/test/test_inference_site_model.py`, pinned geometry | Values differ by 7e-6 to 7e-5 from the pinned ones, limit 1e-8 |
 
 Only on the Linux server: `test_web_release.py`, `test_web_docs.py` (no tttrlib wheel for Pyodide
