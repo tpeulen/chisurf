@@ -34,6 +34,9 @@ jobs:
     env:
       OUT_DIR: conda-bld
       PIXI_VERSION: latest
+      # tpeulen/mmfdb's main is older than ChiSurf needs (curation, links, insertion
+      # codes); the release branch carries them until it is merged there.
+      MMFDB_REF: release-prep
       CHIMOL_KEY: ${{ secrets.CHIMOL_DEPLOY_KEY }}
 
     steps:
@@ -126,7 +129,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake ninja-build build-essential xvfb \
-            libgl1-mesa-dev libfuse2 qtbase5-dev patchelf desktop-file-utils file
+            libgl1-mesa-dev mesa-vulkan-drivers libfuse2 patchelf desktop-file-utils file
 
       - name: Set macOS SDK
         if: runner.os == 'macOS'
@@ -403,6 +406,6 @@ jobs:
             artifacts/source/*.tar.gz
             conda-packages/**/*.conda
           generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, 'a') || contains(github.ref_name, 'b') || contains(github.ref_name, 'rc') }}
+          prerelease: ${{ github.event.release.prerelease || contains(github.ref_name, 'a') || contains(github.ref_name, 'b') || contains(github.ref_name, 'rc') }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
