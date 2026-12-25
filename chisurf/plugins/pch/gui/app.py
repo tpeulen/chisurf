@@ -142,7 +142,10 @@ class PchApp(ImApp):
         if implot.begin_plot("Intensity trace##trace", (-1.0, height), implot.FLAGS_NO_LEGEND):
             implot.setup_axes("Time (s)", "Photon Counts")
             if len(model.trace_x):
-                implot.plot_line("counts", model.trace_x, model.trace_y)
+                if model.selection_ranges is None:
+                    implot.plot_line("counts", model.trace_x, model.trace_y)
+                else:
+                    implot.plot_scatter("counts", model.trace_x, model.trace_y)
             implot.end_plot()
         self.item_rects["trace_plot"] = im.get_item_rect()
 
@@ -238,6 +241,34 @@ def receive_file(app: Any, payload: dict) -> bool:
     if not address:
         return False
     return bool(app.model.open_file(read_address(str(address))))
+
+
+def receive_bursts(app: Any, payload: dict) -> bool:
+    """Open an ndX selection as independent, complete counting intervals."""
+    from pathlib import Path
+
+    from chisurf.core.plugin.workspace_input import read_address
+    from chisurf.plugins.burst.workspace_io import recorded_setup_for_runs
+    from chisurf.plugins.core.formats.address import container_of
+
+    files = [read_address(str(path)) for path in payload.get("files", [])]
+    ranges = payload.get("ranges") or {}
+    if len(files) != 1:
+        raise ValueError("PCH currently accepts selected bursts from one measurement at a time.")
+    container = str(Path(container_of(files[0])).resolve())
+    by_container = {str(Path(container_of(read_address(str(path)))).resolve()): pairs
+                    for path, pairs in ranges.items()}
+    selected = by_container.get(container)
+    if not selected:
+        raise ValueError("No selected burst intervals were supplied for the measurement.")
+    setup = recorded_setup_for_runs(files)
+    detectors = setup.get("detectors") or {}
+    detector = detectors.get("G|G") or next(iter(detectors.values()), {})
+    app.model.pending_selection = {"file": container, "ranges": selected,
+                                   "label": str(payload.get("selection") or ""),
+                                   "artifact": payload.get("selection_artifact"),
+                                   "channels": detector.get("chs") or []}
+    return app.model._run("load_selected")
 
 
 def make_app() -> PchApp:

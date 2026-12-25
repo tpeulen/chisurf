@@ -50,9 +50,9 @@
           "description": "Mean number of molecules of this species in the detection volume. Starting value for the fit; replaced by the fitted value. Double click to edit."}
        ]},
       {"type": "panel", "title": "Fit results", "description": "Fitted parameters and goodness of fit.", "sections": [
-        {"type": "info", "source": "results_text"}
+        {"type": "info", "source": "results_text", "wrap": true}
       ]}
     ]},
-    {"type": "info", "source": "status_line"}
+    {"type": "info", "source": "status_line", "wrap": true}
   ]
 }

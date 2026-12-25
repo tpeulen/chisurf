@@ -82,6 +82,7 @@ class PCHClient:
         bin_time_us: float = 100.0,
         micro_time_min: int = 0,
         micro_time_max: int = 65535,
+        ranges: list[list[int]] | None = None,
     ) -> dict[str, Any]:
         """Compute a PCH histogram from a TTTR file.
 
@@ -115,6 +116,8 @@ class PCHClient:
         }
         if channels is not None:
             params["channels"] = channels
+        if ranges is not None:
+            params["ranges"] = ranges
         result = self._client.call("pch.compute", params)
         if not result.get("ok", True):
             raise RuntimeError(result.get("error", "compute failed"))

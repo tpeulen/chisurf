@@ -65,23 +65,50 @@ def _compute_handler(
     micro_time_min: int = 0,
     micro_time_max: int = 65535,
     reading_routine: str = "PTU",
+    ranges: list[list[int]] | None = None,
     **kwargs: Any,
 ) -> dict[str, Any]:
     try:
         from chisurf.plugins.core.formats.staging import open_tttr
 
         tttr = open_tttr(filename)
-        channels = channels or [0, 2]
+        channels = channels or (list(map(int, np.unique(tttr.routing_channels))) if ranges is not None else [0, 2])
         mask = np.isin(tttr.routing_channels, channels)
         bin_t = bin_time_us * 1e-6
+        if bin_t <= 0:
+            raise ValueError("Bin time must be positive")
         masks_mt = micro_time_mask(tttr.micro_times, [(micro_time_min, micro_time_max)], inclusive=True)
         combined_mask = mask & masks_mt
-        times = tttr.macro_times[combined_mask] * tttr.header.macro_time_resolution
-        t_max = times.max()
-        n_bins = int(np.ceil(t_max / bin_t))
-        range_end = bin_t * n_bins
-        counts, edges = np.histogram(times, bins=n_bins, range=(0, range_end))
-        tcent = ((edges[:-1] + edges[1:]) / 2).tolist()
+        if ranges is None:
+            times = tttr.macro_times[combined_mask] * tttr.header.macro_time_resolution
+            t_max = times.max()
+            n_bins = int(np.ceil(t_max / bin_t))
+            range_end = bin_t * n_bins
+            counts, edges = np.histogram(times, bins=n_bins, range=(0, range_end))
+            tcent = ((edges[:-1] + edges[1:]) / 2).tolist()
+        else:
+            macro = np.asarray(tttr.macro_times)
+            resolution = float(tttr.header.macro_time_resolution)
+            parts, centers = [], []
+            for first, last in ranges:
+                first, last = int(first), int(last)
+                if first < 0 or last < first or last >= len(tttr):
+                    raise ValueError("Selected burst contains invalid photon indices")
+                duration = float(macro[last] - macro[first]) * resolution
+                n_bins = int(np.floor(duration / bin_t))
+                if not n_bins:
+                    continue
+                # Each burst has its own origin: discarded partial bins and gaps
+                # must not become empty observations in the selected histogram.
+                offsets = (macro[first:last + 1][combined_mask[first:last + 1]] - macro[first]) * resolution
+                valid = offsets < n_bins * bin_t
+                part = np.bincount((offsets[valid] / bin_t).astype(np.int64), minlength=n_bins)
+                parts.append(part)
+                centers.append(float(macro[first]) * resolution + (np.arange(n_bins) + .5) * bin_t)
+            if not parts:
+                raise ValueError("No complete counting bins in selected bursts; reduce the bin time.")
+            counts = np.concatenate(parts)
+            tcent = np.concatenate(centers).tolist()
         hist_counts = np.bincount(counts, minlength=int(counts.max()) + 1)
         total_bins = int(counts.size)
         k_vals = np.arange(hist_counts.size, dtype=float)
@@ -100,6 +127,7 @@ def _compute_handler(
                     "bin_time_us": bin_time_us,
                     "micro_time_min": micro_time_min,
                     "micro_time_max": micro_time_max,
+                    "selected_bursts": ranges is not None,
                 },
             },
         }

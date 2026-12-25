@@ -233,6 +233,12 @@
         "many": false,
         "key": "file"
       }
+    },
+    {
+      "name": "bursts",
+      "summary": "Count photons in selected burst intervals.",
+      "receive": "chisurf.plugins.pch.gui.app:receive_bursts",
+      "required": ["files", "ranges"]
     }
   ]
 }

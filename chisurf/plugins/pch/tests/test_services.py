@@ -100,3 +100,48 @@ def test_the_fit_is_poisson_weighted_and_its_chi2_is_meaningful():
     assert res["avg_Ns"][0] == pytest.approx(0.8, rel=0.03)
     assert 0.2 < res["reduced_chi2"] < 3.0, res["reduced_chi2"]
     assert res["dof"] == int((counts > 0).sum()) - 2, "empty bins carry no degree of freedom"
+def test_selected_bursts_count_complete_bins_without_gaps(monkeypatch):
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from chisurf.plugins.core.formats import staging
+    from chisurf.plugins.pch.backend.services import _compute_handler
+
+    class Stream:
+        macro_times = np.array([0, 1, 2, 3, 100, 101, 102, 103], dtype=np.uint64)
+        micro_times = np.zeros(8, dtype=np.uint16)
+        routing_channels = np.ones(8, dtype=np.int8)
+        header = SimpleNamespace(macro_time_resolution=1.0)
+
+        def __len__(self):
+            return len(self.macro_times)
+
+    monkeypatch.setattr(staging, "open_tttr", lambda _: Stream())
+    result = _compute_handler("selected.ptu", bin_time_us=1e6, ranges=[[0, 3], [4, 7]])
+    assert result["ok"], result
+    assert result["result"]["total_bins"] == 6
+    assert result["result"]["hist_counts"] == [0, 6]
+    assert result["result"]["settings"]["selected_bursts"] is True
+
+
+def test_selected_bursts_with_no_complete_bins_report_error(monkeypatch):
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from chisurf.plugins.core.formats import staging
+    from chisurf.plugins.pch.backend.services import _compute_handler
+
+    class Stream:
+        macro_times = np.array([0, 1], dtype=np.uint64)
+        micro_times = np.zeros(2, dtype=np.uint16)
+        routing_channels = np.zeros(2, dtype=np.int8)
+        header = SimpleNamespace(macro_time_resolution=1.0)
+
+        def __len__(self):
+            return 2
+
+    monkeypatch.setattr(staging, "open_tttr", lambda _: Stream())
+    result = _compute_handler("selected.ptu", bin_time_us=2e6, ranges=[[0, 1]])
+    assert not result["ok"] and "reduce the bin time" in result["error"]

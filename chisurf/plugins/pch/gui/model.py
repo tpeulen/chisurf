@@ -10,6 +10,7 @@ method, so it runs headless and inside :class:`chisurf.emtk.jobs.SnapshotJob`.
 from __future__ import annotations
 
 import csv
+import json
 import logging
 from pathlib import Path
 from typing import Any, Callable
@@ -98,6 +99,10 @@ class PchModel:
         self.pending_path = ""
         # -- data settings ------------------------------------------------
         self.filename = ""
+        self.selection_ranges = None
+        self.selection_label = ""
+        self.selection_artifact = None
+        self.pending_selection = None
         self.example_folder: Path | None = None  # None: the plugin's demo cache
         self.channels = "0,2"
         self.bin_time_us = 100.0
@@ -161,7 +166,9 @@ class PchModel:
             return False
         if name == "compute":
             return bool(self.filename)
-        if name in ("fit", "save"):
+        if name == "fit":
+            return self.result is not None and self.selection_ranges is None
+        if name == "save":
             return self.result is not None
         return True
 
@@ -246,6 +253,9 @@ class PchModel:
 
     def fit(self) -> None:
         """Fit the species model to the histogram (off the draw thread when the app has a job)."""
+        if self.selection_ranges is not None:
+            self._fail("The standard PCH model does not account for burst selection; fitting is unavailable.")
+            return
         if self.result is None:
             self._fail("Compute the histogram first.")
             return
@@ -276,6 +286,9 @@ class PchModel:
             self._fail(f"Cannot load the file: {exc}")
             return False
         self.filename = str(path)
+        self.selection_ranges = None
+        self.selection_label = ""
+        self.selection_artifact = None
         self.folder = str(Path(path).parent)
         self.result = None
         self.fit_result = None
@@ -294,6 +307,17 @@ class PchModel:
         """Worker: load the file :meth:`open_file` was asked for."""
         self.load_path(self.pending_path)
 
+    def load_selected(self) -> None:
+        """Load and histogram the selected bursts without counting gaps between them."""
+        pending = self.pending_selection
+        if pending is None or not self.load_path(pending["file"]):
+            return
+        self.selection_ranges = pending["ranges"]
+        self.selection_label = pending["label"]
+        self.selection_artifact = pending.get("artifact")
+        self.channels = ",".join(str(c) for c in pending.get("channels", []))
+        self.compute_now()
+
     def parse_channels(self) -> list[int] | None:
         """The channel list typed in the form; ``None`` when it is empty."""
         text = self.channels.strip()
@@ -311,15 +335,21 @@ class PchModel:
         self.status_text = "Binning photons…"
         self.notify("progress")
         try:
-            result = PchResult.from_dict(
-                self.client.compute(
+            args = dict(
                     filename=self.filename,
                     channels=channels,
                     bin_time_us=float(self.bin_time_us),
                     micro_time_min=int(self.micro_time_min),
                     micro_time_max=int(self.micro_time_max),
                 )
-            )
+            if self.selection_ranges is not None:
+                args["ranges"] = self.selection_ranges
+            result = PchResult.from_dict(self.client.compute(**args))
+            if self.selection_ranges is not None:
+                result.settings["selection"] = self.selection_label
+                result.settings["selection_artifact"] = self.selection_artifact
+                result.settings["selection_ranges"] = self.selection_ranges
+                result.settings["filename"] = self.filename
         except Exception as exc:
             self._fail(f"Computing the histogram failed: {exc}")
             return
@@ -333,6 +363,8 @@ class PchModel:
         self.status_text = (
             f"Computed PCH: {result.total_bins:,} bins, {len(result.k_vals)} k-values"
         )
+        if self.selection_ranges is not None:
+            self.status_text += "; selected bursts only (standard PCH fit unavailable)"
 
     def fit_now(self) -> None:
         """Worker: fit the species model over the selected k range."""
@@ -449,6 +481,7 @@ class PchModel:
             p_exp=self.result.p_exp,
             p_fit=p_fit_arr,
             fit_results=self.results_text.splitlines(),
+            settings_json=json.dumps(self.result.settings),
         )
         with open(f"{base}.csv", "w", newline="", encoding="utf-8") as csvfile:
             writer = csv.writer(csvfile)
@@ -488,7 +521,10 @@ class PchModel:
         win = Figure(rows=2, cols=1, size=(900, 800), title="Photon counting histogram")
         trace = win.ax(0, 0)
         if self.trace_x.size:
-            trace.line(self.trace_x, self.trace_y, color="C0", label="counts")
+            if self.selection_ranges is None:
+                trace.line(self.trace_x, self.trace_y, color="C0", label="counts")
+            else:
+                trace.scatter(self.trace_x, self.trace_y, color="C0", label="counts")
         trace.set_labels(x="Time (s)", y="Photon Counts")
         trace.set_title("Intensity trace")
         self._draw_histogram_panel(win.ax(1, 0))
