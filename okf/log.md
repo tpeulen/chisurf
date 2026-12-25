@@ -23134,7 +23134,7 @@ front, not this).
   [PRD-69](prds/prd-69.md).
 
 * **RF-168: one BVA static line, with a docstring that is actually reachable.**
-  `compute_static_bva_line` in [chisurf/core/fluorescence/burst/bva.py](../chisurf/core/fluorescence/burst/bva.py)
+  `compute_static_bva_line` in `chisurf/core/fluorescence/burst/bva.py`
   opened with a one-line summary, then `import pandas as pd`, and only then its
   28-line NumPy docstring — which, following a statement, was a discarded string
   expression rather than `__doc__`, so every parameter description was invisible

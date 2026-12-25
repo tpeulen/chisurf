@@ -1,3 +1,9 @@
+---
+type: Report
+title: ChiSurf and burst workflow issues, 2026-11-18
+description: The owner's list of 2026-11-18 for ndX, the burst tools and the data dialogs, with what was fixed and what still wants a look in the live window.
+---
+
 # ChiSurf and burst workflow issues — 2026-11-18
 
 User-reported work list, in order. Status updated **2026-11-19** after the `chisurf.smfret` Codex continuation (headless regressions + FCS exposure path).

@@ -199,6 +199,7 @@ class Bundle:
             if not owner:
                 return None
             repo = Path(owner)
+            path = Path(os.path.realpath(path))  # git names the folder a linked checkout is in
             revision = str(self.revision) if repo == self.repo else "HEAD"
         relative = path.relative_to(repo)
         tree = self._tree(repo, revision)
@@ -377,6 +378,19 @@ def fm(bundle: Bundle, fix: bool) -> list[Finding]:
     return findings
 
 
+def _elsewhere(bundle: Bundle, page: Path) -> bool:
+    """Whether *page* is in another project's bundle that is not checked out beside this repository.
+
+    ``../../../cmc/okf/index.md`` cannot be judged on a machine without that project (a CI runner);
+    where it is there, a page it does not have is still a finding.
+    """
+    try:
+        project, folder = Path(os.path.abspath(page)).relative_to(bundle.repo.parent).parts[:2]
+    except ValueError:
+        return False
+    return folder == "okf" and not (bundle.repo.parent / project).exists()
+
+
 def links(bundle: Bundle, fix: bool) -> list[Finding]:
     """Resolve local Markdown destinations under the bundle-root convention."""
     findings: list[Finding] = []
@@ -402,7 +416,7 @@ def links(bundle: Bundle, fix: bool) -> list[Finding]:
                     else path.parent / value
                 )
             )
-            if foreign or repo_link or not bundle.exists(resolved):
+            if foreign or repo_link or not (bundle.exists(resolved) or _elsewhere(bundle, resolved)):
                 repair = (foreign or repo_link) and bundle.exists(resolved)
                 findings.append(
                     bundle.finding(

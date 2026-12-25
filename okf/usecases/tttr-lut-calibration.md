@@ -19,7 +19,20 @@ detector setup, and from then on every TTTR read is linearized automatically.
 
 ## Where to pick this up
 
-**Full-decay validation, hGBP1 SPC-130 (2026-12-18), read this first.** Joint VV/VH fits
+- Open: per-setting code width from the full model built into `build_reference_tables`, in place of
+  the tail-only width scan.
+- Open: a stage-2 table estimator in tttrlib that takes several references with fixed or free
+  lifetimes and the IRF-convolved periodic model.
+- Open: the IRF of the Q525C setting at the rise; DNA needs two lifetimes plus the buffer term (it
+  takes 33-56 % of the DNA counts), its lifetimes are not trustworthy yet.
+- Open: install the new tttrlib into `arm64`, an RPC method for the reference path, a GUI action for
+  the two-stage settings (details below).
+- Measure: more Rh110 for the Q525C setting (at least 10 times the sample), and flat light plus Rh110
+  at two delays on one SPC-130.
+
+### Full-decay validation, hGBP1 SPC-130 (2026-12-18), read this first
+
+Joint VV/VH fits
 (ch8 = VV, ch0 = VH, G = 0.84-0.89 from the Rh110 tail, l1 = l2 = 0) of the whole recorded range.
 Scripts in `home:/data/reflut/scripts` (`common.py`, `jfit.py`, `selfcal2.py`, `dtscan.py`,
 `synth2.py`); per-code histograms in `home:/data/reflut/reflut_hist`. Findings, in order of weight:
@@ -58,17 +71,15 @@ Scripts in `home:/data/reflut/scripts` (`common.py`, `jfit.py`, `selfcal2.py`, `
    3.945 (Q525C) vs 3.784 (Q344C.Q525C) from the first bin but agrees from peak+1 ns; Q525C fits
    push c to its 0 bound, the IRF shift to +-0.3 ns, and rho is unstable once the rise is cut. The
    H2O scatter peak is not the right IRF at the rise; fix that before trusting full-range tau.
-**Next:** per-setting code width from the full model built into `build_reference_tables`
-(replace the tail-only width scan); a stage-2 table estimator in tttrlib that takes several
-references with fixed/free lifetimes and the IRF-convolved periodic model; then the Q525C IRF.
-DNA needs two lifetimes plus the buffer term (it takes 33-56 % of DNA counts); not trustworthy yet.
+
+### The LUT from a reference dye (2026-12-11)
 
 LUT from a **reference-dye decay** (no flat light) landed 2026-12-11: estimator
 `tttrlib.ReferenceDecayLinearization` (tttrlib bc9ce8a86, test
 `test/python/tttr/test_reference_decay_linearization.py`), chisurf wrapper
 `tttr_lut_tools/api/reference.py` (no algorithm copy), the *LUT from* choice and
 *Reference decay* panel of ① Compute LUT, `csc lut-tools reference`, theory in
-`docs/concepts/tac_linearization.md`, usage in guide 37. Open, in order:
+`docs/concepts/tac_linearization.md`, usage in guide 37. Notes, in order:
 
 1. **Install the new tttrlib into `arm64`.** chisurf only sees it from the build
    tree (`DYLD_LIBRARY_PATH=<every build/reflut dir holding libtttrlib_*.dylib>`,

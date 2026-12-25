@@ -111,6 +111,19 @@ def test_bundle_root_link_resolves_and_absolute_link_is_rewritten(bundle: Path) 
     assert not findings(bundle, "LINK")
 
 
+def test_another_projects_bundle_is_judged_only_where_it_is_checked_out(bundle: Path) -> None:
+    """A CI runner has no other project beside this one; a page missing there cannot be known."""
+    write(bundle, "references/a.md", page("# A\n\n[Backend](../../../device/okf/backend.md)\n"))
+    assert not findings(bundle, "LINK")
+    other = bundle.parent.parent / "device" / "okf"
+    other.mkdir(parents=True)
+    assert len(findings(bundle, "LINK")) == 1
+    (other / "backend.md").write_text("# Backend\n")
+    assert not findings(bundle, "LINK")
+    write(bundle, "references/b.md", page("# B\n\n[Gone](../../../nowhere/doc/page.md)\n"))
+    assert len(findings(bundle, "LINK")) == 1
+
+
 def test_missing_link_is_unfixable_and_external_links_are_ignored(bundle: Path) -> None:
     """A repair cannot silently erase a missing local target."""
     path = write(

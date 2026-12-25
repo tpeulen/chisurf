@@ -1,5 +1,7 @@
 ---
+type: Handover
 title: chisurf.smfret codex session — resume 2026-11-19
+description: State of the single-molecule FRET, ndX and burst work when the session of 2026-11-19 stopped, what had landed and what was open.
 status: complete
 ---
 

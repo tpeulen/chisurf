@@ -1,5 +1,7 @@
 ---
+type: Report
 title: Burst and integrated-analysis plugin audit
+description: Which burst tools the integrated workflow replaces, which stay, and what each still needs before it can go (2026-11-19).
 status: active
 ---
 

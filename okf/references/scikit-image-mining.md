@@ -49,7 +49,7 @@ The checkout is `junk/scikit-image/`, annotated in place with
 | `util` | `view_as_windows`, `montage`, `block_reduce`, `img_as_*`, `apply_parallel` | **Not ours** | Sliding windows are `numpy.lib.stride_tricks`; the dtype conversions exist to paper over scikit-image's own float/uint conventions, which nothing here shares. |
 | `color` | RGB↔Lab↔HSV, `label2rgb` | **Not ours** | ChiSurf's colour handling is colormaps over scalar data, not colour-space science. `label2rgb` is a lookup the plot layer already does. |
 | `draw` | `polygon`, `disk`, `line`, `ellipse` rasterisation | **Already covered** | [`chisurf/core/roi/`](/../chisurf/core/roi/) rasterises its own shapes, with the coordinate convention this tree uses. |
-| `io` | `imread`, `imsave` | **Deliberately refused** | It routes through `imageio`, a retired dependency. [`chisurf.core.fio.image`](/../chisurf/core/fio/image.py) is the seam, over the photon library's bundled libtiff. A guard test exists for exactly this. |
+| `io` | `imread`, `imsave` | **Deliberately refused** | It routes through `imageio`, a retired dependency. [`chisurf.plugins.core.formats.image`](/../chisurf/plugins/core/formats/image.py) is the seam, over the photon library's bundled libtiff. A guard test exists for exactly this. |
 | `data` | Sample images | **Not ours** | The fixtures here are photon data. |
 | `future` / `Cascade` / `fisher_vector` | Object detection, graph cuts | **Not ours** | |
 
