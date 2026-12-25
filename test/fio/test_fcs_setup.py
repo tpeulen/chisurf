@@ -7,12 +7,6 @@ from unittest.mock import patch
 
 from mmfdb.repository import MFDatabase
 
-from chisurf.plugins.core.formats.setup_store import (
-    load_mmfdb_setups,
-)
-from chisurf.plugins.core.formats.setup_store import (
-    setup_id_for_name as _sifn_shared,
-)
 from chisurf.core.fluorescence.fcs.channel_setups import (
     _fcs_config,
     _fcs_row_to_data,
@@ -20,6 +14,12 @@ from chisurf.core.fluorescence.fcs.channel_setups import (
     build_channels_from_setup,
     load_fcs_channel_setups,
     save_fcs_channel_setups,
+)
+from chisurf.plugins.core.formats.setup_store import (
+    load_mmfdb_setups,
+)
+from chisurf.plugins.core.formats.setup_store import (
+    setup_id_for_name as _sifn_shared,
 )
 
 FCS_CONFIG = _fcs_config()
@@ -580,8 +580,8 @@ def test_default_fcs_save_uses_mmfdb_no_json(tmp_path: Path) -> None:
     """Default save (no file_path) writes to MMFDB and does NOT create a JSON
     side-file at the canonical path.
     """
-    import chisurf.plugins.core.formats.setup_store as utils
     import chisurf.core.fluorescence.fcs.channel_setups as fcs_mod
+    import chisurf.plugins.core.formats.setup_store as utils
 
     # Point canonical file to temp location so we don't depend on real config
     orig_file = fcs_mod.FCS_CHANNEL_SETUPS_FILE

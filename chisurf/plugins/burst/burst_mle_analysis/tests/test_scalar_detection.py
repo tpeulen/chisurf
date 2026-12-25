@@ -44,8 +44,11 @@ def test_scalar_facade_uses_one_native_channel_and_counts_once():
 
 
 def test_scalar_burst_columns_omit_anisotropy_and_parallel_perp():
-    from chisurf.plugins.burst.burst_mle_analysis.engine import burst_result_columns, state_result_columns
     from chisurf.plugins.burst.burst_mle_analysis._mp_worker import _record
+    from chisurf.plugins.burst.burst_mle_analysis.engine import (
+        burst_result_columns,
+        state_result_columns,
+    )
 
     cols = burst_result_columns("G|G", "fit23", ["tau", "gamma", "r0", "rho"], polarization_resolved=False)
     assert "Tau (G|G)" in cols

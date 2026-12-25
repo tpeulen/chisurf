@@ -8,9 +8,16 @@ import pytest
 pytest.importorskip("tttrlib")
 pytest.importorskip("mmfdb")
 
-from chisurf.plugins.core.formats.curve_set import CurveSetError, read_curves_container, write_curves_container  # noqa: E402
 from chisurf.plugins.core.formats.core.curves import (  # noqa: E402
-    cut, import_curves, read_paris_info, sniff_layout,
+    cut,
+    import_curves,
+    read_paris_info,
+    sniff_layout,
+)
+from chisurf.plugins.core.formats.curve_set import (  # noqa: E402
+    CurveSetError,
+    read_curves_container,
+    write_curves_container,
 )
 
 INFO = """\tParis main\tExperiment:\t6 channels

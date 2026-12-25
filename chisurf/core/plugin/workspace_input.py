@@ -314,6 +314,7 @@ def resolve_dataset(address: str) -> Any:
     """The session dataset named by *address* (``@<uid>``, or a linked dataset's address); ``None``
     when no dataset of the session has it."""
     from pathlib import Path
+
     from chisurf.core.api import dataset_objects
     from chisurf.core.data import DataGroup
     from chisurf.plugins.core.formats.address import container_of

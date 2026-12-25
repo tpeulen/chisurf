@@ -276,6 +276,7 @@ def test_source_stop_is_called_once_despite_repeated_session_stop():
 def test_device_source_stop_is_idempotent_without_probing_hardware():
     import threading
     from types import SimpleNamespace
+
     from chisurf.plugins.core.acq.live.devices import DeviceSource
     calls = []
     device = SimpleNamespace(stop=lambda: calls.append('stop'))

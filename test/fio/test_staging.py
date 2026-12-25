@@ -280,8 +280,8 @@ def test_a_container_ignores_the_vendor_routine_of_its_setup(tmp_path):
     where twelve were planted, with no error.
     """
     tttrlib = pytest.importorskip("tttrlib")
-    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.burst.burst_selection import demo
+    from chisurf.plugins.core.formats.pto import Measurement
 
     spc = demo.make_demo(tmp_path)
     with Measurement.create(spc) as m:

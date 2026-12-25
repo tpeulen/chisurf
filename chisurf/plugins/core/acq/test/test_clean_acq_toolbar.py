@@ -1,5 +1,5 @@
 """Routine acquisition toolbar stays small; workflows have their own entries."""
-from chisurf.plugins.core.acq.gui.record_app import RecordApp,RecordModel
+from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 

@@ -6,10 +6,10 @@ import logging
 import numpy as np
 
 import chisurf.core.base
-import chisurf.plugins.core.formats
-import chisurf.plugins.core.formats.ascii
 import chisurf.core.math
 import chisurf.core.support.decorators
+import chisurf.plugins.core.formats
+import chisurf.plugins.core.formats.ascii
 from chisurf import typing
 
 logger = logging.getLogger(__name__)

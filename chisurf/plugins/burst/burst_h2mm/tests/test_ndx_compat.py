@@ -179,12 +179,12 @@ def test_the_burst_states_line_up_with_the_burst_rows(tmp_path):
     import numpy as np
     import pandas as pd
 
-    from chisurf.plugins.core.formats.fluorescence.burst_companion import read_companion
-    from chisurf.plugins.core.formats.fluorescence.legacy_export import export_legacy
     from chisurf.plugins.burst.burst_h2mm.core.export import (
         H2MM_COMPANION_COLUMNS,
         write_burst_states,
     )
+    from chisurf.plugins.core.formats.fluorescence.burst_companion import read_companion
+    from chisurf.plugins.core.formats.fluorescence.legacy_export import export_legacy
 
     class _Data:
         burst_offsets = np.array([0, 3, 6])

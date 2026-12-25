@@ -19,7 +19,6 @@ from chisurf.plugins.core.acq.live.calibration.lasers import (
     NotInstalled,
 )
 
-
 # -- the inventory: available is NOT installed ----------------------------------------------------
 
 def test_available_models_are_the_owner_s_four_lines():

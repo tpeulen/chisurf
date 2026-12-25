@@ -6,8 +6,8 @@ import math
 import numpy as np
 
 import chisurf as cs
-import chisurf.plugins.core.formats.structure
 import chisurf.core.math.linalg
+import chisurf.plugins.core.formats.structure
 from chisurf.core.structure.structure import Structure
 
 internal_formats = ["i4", "i4", "i4", "i4", "f8", "f8", "f8"]

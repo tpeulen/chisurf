@@ -28,9 +28,9 @@ pytestmark = pytest.mark.skipif(
 @pytest.fixture
 def folder_and_run(tmp_path):
     """One measurement's legacy folder, and a run of the same bursts in an analysis container."""
+    from chisurf.plugins.burst.burst_selection.api.io import write_container
     from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
     from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
-    from chisurf.plugins.burst.burst_selection.api.io import write_container
 
     data = tmp_path / "data"
     (data / RUN / "bi4_bur").mkdir(parents=True)

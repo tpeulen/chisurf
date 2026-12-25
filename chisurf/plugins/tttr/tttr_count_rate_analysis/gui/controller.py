@@ -17,13 +17,13 @@ from emtk.i18n import tr
 from tttrlib import setup_channel_map
 
 from chisurf.core.data_io.detector_setups import setup_lut_open_kwargs
-from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS, open_tttr
 from chisurf.core.fluorescence.excitation import (
     WindowsPreflightMixin,
     format_ranges,
     windows_message,
 )
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
+from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS, open_tttr
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 from chisurf.plugins.tttr.workspace_io import NamedWorkspaceInput
 

@@ -39,6 +39,7 @@ import math
 import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
+
 from emtk import im
 from emtk.i18n import tr
 from emtk.message_dialog import (
@@ -52,9 +53,13 @@ from emtk.message_dialog import (
     _w,
 )
 from emtk.view_form import FormState, draw_sections
+
 from chisurf.plugins.core.acq.live.average_power import PowerBook, PowerServo
 from chisurf.plugins.core.acq.live.diode_context import DiodeContext, UnknownContribution
-from chisurf.plugins.core.acq.live.instrument_sim import laser_diode_threshold, laser_diode_power_fraction
+from chisurf.plugins.core.acq.live.instrument_sim import (
+    laser_diode_power_fraction,
+    laser_diode_threshold,
+)
 
 HERE = Path(__file__).parent
 

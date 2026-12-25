@@ -183,10 +183,13 @@ def _touch(path):
 def test_burst_ids_are_filed_in_a_folder_of_their_burst_run(tmp_path):
     """The first export makes the ``Burst IDs`` group under the run; the next export joins it."""
     import chisurf as cs
+    from chisurf.core.api import dataset_objects
     from chisurf.core.data import ExperimentDataGroup, LinkedDataset
     from chisurf.core.plugin.workspace_input import register_result
-    from chisurf.plugins.ndxplorer.selection_provenance import BURST_IDS_FOLDER, _file_in_burst_ids_folder
-    from chisurf.core.api import dataset_objects
+    from chisurf.plugins.ndxplorer.selection_provenance import (
+        BURST_IDS_FOLDER,
+        _file_in_burst_ids_folder,
+    )
 
     before = len(dataset_objects())
     first = register_result(str(_touch(tmp_path / "a.json")), kind="burst_ids", name="Burst IDs: a")
@@ -233,9 +236,9 @@ def test_a_processor_reads_the_exported_burst_ids(tmp_path):
 
 
 def _saved_selection(tmp_path):
+    from ndxplorer.app.session_state import gate_state
     from ndxplorer.core.data_source import DataSource
     from ndxplorer.core.gates import GateList
-    from ndxplorer.app.session_state import gate_state
 
     path = tmp_path / "measurement.pto"
     handle = tttrlib.PtoFile()

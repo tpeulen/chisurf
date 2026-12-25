@@ -34,8 +34,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
-
-from chisurf.core.fluorescence.channels import channel_mask
 import tttrlib
 from tttrlib import micro_time_mask
 
@@ -43,6 +41,7 @@ from chisurf.core.fluorescence.burst.background import (
     estimate_background_from_interphoton_times,
 )
 from chisurf.core.fluorescence.burst.burst import burst_filter
+from chisurf.core.fluorescence.channels import channel_mask
 from chisurf.core.fluorescence.tcspc.irf import detect_rising_edge
 
 __all__ = [

@@ -628,7 +628,11 @@ def _gate_mask(tttr, channels, gates, setup: Mapping) -> np.ndarray:
     converted to the data's micro-time channels)."""
     import tttrlib
 
-    from chisurf.core.fluorescence.burst.streams import FULL_MICRO_TIME, ranges_in_data, ranges_to_inclusive
+    from chisurf.core.fluorescence.burst.streams import (
+        FULL_MICRO_TIME,
+        ranges_in_data,
+        ranges_to_inclusive,
+    )
 
     width = tttrlib.setup_micro_time_resolution(dict(setup or {}))
     routing = np.asarray(tttr.routing_channels)
@@ -716,7 +720,10 @@ def _gates_in_data(tttr, sides, setup) -> list[tuple[int, int]]:
 def _clock(tttr, setup, settings: dict, sides=()) -> tuple[dict, float, dict]:
     """The slicing keywords of :func:`burst_variance` on the clock the settings ask for, the
     seconds per unit of its time axis, and the provenance of the clock."""
-    from chisurf.core.fluorescence.excitation.alternation_fold import alternation_fold_for, fold_provenance
+    from chisurf.core.fluorescence.excitation.alternation_fold import (
+        alternation_fold_for,
+        fold_provenance,
+    )
 
     resolution = float(tttr.header.macro_time_resolution)
     macro = np.asarray(tttr.macro_times, dtype=np.int64)

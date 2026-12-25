@@ -185,7 +185,10 @@ def write_report(
     made of a measurement belongs together, and a new search gets a report of its own while the
     old run keeps its. Without one (no bursts yet) it is the container's, from the photons."""
     from chisurf.plugins.core.formats.analysis_path import artifact_name
-    from chisurf.plugins.core.formats.fluorescence.burst_container import burst_table_name, open_measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
+        burst_table_name,
+        open_measurement,
+    )
 
     name = artifact_name(run, REPORT_NAME)
     from .calibration_cif import calibration_cif

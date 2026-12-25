@@ -1,12 +1,12 @@
 """Real SDT decays retain their file calibration and all measured curves."""
 
-from chisurf.core.experiments import packaged_experiment_config
 from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
+from chisurf.core.experiments import packaged_experiment_config
 from chisurf.core.experiments.tcspc.sdt_reader import SDTReader
 from chisurf.plugins.core.formats.fluorescence.sdtfile import SdtFile
 

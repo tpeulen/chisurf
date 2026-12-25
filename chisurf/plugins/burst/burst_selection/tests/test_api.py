@@ -10,7 +10,6 @@ import pandas as pd
 import pytest
 
 from chisurf.core.datastore import column_names, numeric_column, row_count
-from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
 from chisurf.plugins.burst.burst_selection.api import selection as selection_module
 from chisurf.plugins.burst.burst_selection.api.contract import (
     METHOD_ANALYZE_FILES,
@@ -46,6 +45,7 @@ from chisurf.plugins.burst.burst_selection.gui.adapter import (
     burst_rows_for_display,
     make_ui_dataframe,
 )
+from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
 
 DATA_DIR = Path(__file__).resolve().parent / "data" / "bh_spc132_sm_dna"
 BH_SPC_FILE = DATA_DIR / "m000.spc"

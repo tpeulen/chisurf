@@ -501,10 +501,10 @@ def adopt_into_project(containers) -> int:
     """
     import shutil
 
-    from chisurf.plugins.core.formats.classify import container_entries
-    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.core.plugin.workspace_input import register_result
     from chisurf.core.project.analysis import container_dir
+    from chisurf.plugins.core.formats.classify import container_entries
+    from chisurf.plugins.core.formats.pto import Measurement
 
     added = 0
     for container in map(Path, containers):

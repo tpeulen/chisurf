@@ -19,11 +19,11 @@ from __future__ import annotations
 import functools
 import json
 import pathlib
+import typing
 
 import numpy as np
 
 from chisurf import types
-import typing
 from chisurf.core.fitting import factorgraph
 from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
 from chisurf.core.models.model import ModelCurve
@@ -172,7 +172,7 @@ class DescriptionGroup(FittingParameterGroup):
         return [p for p in self.parameters_all if p.canonical_id in used]
 
     # --- components ------------------------------------------------------------
-    def component_bases(self) -> typing.List[str]:
+    def component_bases(self) -> list[str]:
         """The per-component parameter kinds, in description order (amplitude, tau)."""
         return list(
             dict.fromkeys(
@@ -332,7 +332,7 @@ class _Selection:
     never finds the same parameter twice through a panel.
     """
 
-    def __init__(self, view: DescriptionModel, ids: typing.Tuple[str, ...]):
+    def __init__(self, view: DescriptionModel, ids: tuple[str, ...]):
         self._view = view
         self.ids = ids
         self.name = ""
@@ -440,11 +440,11 @@ class DescriptionModel(ModelCurve):
     #: An authored editor for this model class (a catalogue's own view file).
     view_file: pathlib.Path | str | None = None
     #: The catalogue equations this class offers (all of them when empty).
-    catalogue_entries: typing.Tuple[str, ...] = ()
+    catalogue_entries: tuple[str, ...] = ()
     #: Editor labels by parameter id, beside the layout's (a catalogue's own symbols).
-    parameter_labels: typing.Dict[str, str] = {}
+    parameter_labels: dict[str, str] = {}
     #: Plot normalisations offered beside the description's own (see `for_catalogue`).
-    reference_modes: typing.Tuple[str, ...] = ()
+    reference_modes: tuple[str, ...] = ()
     name = "BFF model"
 
     @property
@@ -464,7 +464,7 @@ class DescriptionModel(ModelCurve):
         return dict(self._catalogue)
 
     @property
-    def catalogue_names(self) -> typing.List[str]:
+    def catalogue_names(self) -> list[str]:
         return list(self._catalogue)
 
     @property
@@ -537,15 +537,15 @@ class DescriptionModel(ModelCurve):
         super().__init__(fit, **kwargs)
         self.family = family
         self.name = type(self).__dict__.get("name") or self._document.get("title", family)
-        self.missing: typing.List[str] = []
-        self._sources: typing.Dict[str, typing.Any] = {}
-        self._scalars: typing.Dict[str, float] = {}
-        self._groups: typing.Dict[str, DescriptionGroup] = {}
+        self.missing: list[str] = []
+        self._sources: dict[str, typing.Any] = {}
+        self._scalars: dict[str, float] = {}
+        self._groups: dict[str, DescriptionGroup] = {}
         #: The models this one reads a published output of (a mixture's species).
         # A ``kind: values`` description binds plain arrays instead of models.
-        self._source_models: typing.List[DescriptionModel | np.ndarray] = []
-        self._source_names: typing.List[str] = []
-        self._bound_ports: typing.List[str] = []
+        self._source_models: list[DescriptionModel | np.ndarray] = []
+        self._source_names: list[str] = []
+        self._bound_ports: list[str] = []
         # A port the description gives a default for (a MaxEnt prior) is bound
         # to it, so the model builds before anyone supplies one.
         for name, info in (self._document.get("ports") or {}).items():
@@ -606,13 +606,13 @@ class DescriptionModel(ModelCurve):
                 return slot
         return list(self._spec.get_dataset_names())[0]
 
-    def dataset_slots(self) -> typing.List[str]:
+    def dataset_slots(self) -> list[str]:
         """Every measurement slot, required then optional, primary excluded."""
         slots = list(self._spec.get_dataset_names())
         slots += list(self._document.get("optional_datasets", []))
         return [s for s in slots if s != self.primary_dataset]
 
-    def scalar_names(self) -> typing.List[str]:
+    def scalar_names(self) -> list[str]:
         names = list(self._spec.get_scalar_names())
         names += [n for n in self._document.get("optional_scalars", {}) if n not in names]
         return names
@@ -861,7 +861,7 @@ class DescriptionModel(ModelCurve):
             **layout.get("family_labels", {}).get(self.family, {}),
             **type(self).parameter_labels,
         }
-        by_group: typing.Dict[str, list] = {}
+        by_group: dict[str, list] = {}
         known = {p.canonical_id: p for g in self._groups.values() for p in g.parameters_all}
         for canonical in problem.get_parameter_ids():
             entry = document["parameters"].get(canonical, {})
@@ -1084,7 +1084,7 @@ class DescriptionModel(ModelCurve):
                 ),
             ),
         ]
-        settings: typing.List[vs.Section] = []
+        settings: list[vs.Section] = []
         # A description that presents its scalars lists the ones a user sets;
         # the rest (a fit window the view fills itself) stay out of the editor.
         presented = set(scalar_info) if scalar_info else None
@@ -1453,7 +1453,7 @@ class DescriptionModel(ModelCurve):
             self.append_model(source)
 
     @property
-    def model_names(self) -> typing.List[str]:
+    def model_names(self) -> list[str]:
         return list(self._source_names)
 
     def _bind_sources(self) -> None:
@@ -1510,7 +1510,7 @@ class DescriptionModel(ModelCurve):
         ]
 
     # --- topology --------------------------------------------------------------
-    def structure_options(self) -> typing.List[typing.Tuple[str, str]]:
+    def structure_options(self) -> list[tuple[str, str]]:
         structures = self._document.get("structures", {})
         return [(k, structures.get(k, {}).get("label", k)) for k in self._spec.get_structure_keys()]
 
@@ -1528,16 +1528,16 @@ class DescriptionModel(ModelCurve):
         factorgraph.bump_structure_version()
         self.update()
 
-    def structure_parameter_ids(self) -> typing.List[str]:
+    def structure_parameter_ids(self) -> list[str]:
         problem = self.problem
         if problem is None:
             return []
         return list(problem.get_structure_parameter_ids(problem.get_active_structure()))
 
-    def _component_counts(self, problem, structure: str) -> typing.Dict[str, int]:
+    def _component_counts(self, problem, structure: str) -> dict[str, int]:
         """How many components each group has in *structure*."""
         parameters = self._document.get("parameters", {})
-        indices: typing.Dict[str, set] = {}
+        indices: dict[str, set] = {}
         for canonical in problem.get_structure_parameter_ids(structure):
             index = _component_index(canonical)
             if index is not None:
@@ -1545,7 +1545,7 @@ class DescriptionModel(ModelCurve):
                 indices.setdefault(group, set()).add(index)
         return {group: len(found) for group, found in indices.items()}
 
-    def _structure_with(self, problem, group: str, wanted: int, others: typing.Dict[str, int]):
+    def _structure_with(self, problem, group: str, wanted: int, others: dict[str, int]):
         """A topology with *wanted* components in *group* and the others unchanged."""
         for key in self._spec.get_structure_keys():
             counts = self._component_counts(problem, key)
@@ -1728,7 +1728,7 @@ class DescriptionModel(ModelCurve):
             return float(self._call_report(problem, presentation["reports"][key]))
         return self._node_value(presentation["values"][key])
 
-    def nuisance_parameter_names(self) -> typing.Set[str]:
+    def nuisance_parameter_names(self) -> set[str]:
         """The names of the parameters in the description's instrument groups.
 
         What a fit group keeps local to each curve when it links the rest:
@@ -1782,8 +1782,8 @@ class DescriptionModel(ModelCurve):
         high = center + 2.0 if log10_max is None else float(log10_max)
         weights = np.linspace(low, high, max(2, int(n_points)))
         held = port.fixed
-        misfit_values: typing.List[float] = []
-        solution_values: typing.List[float] = []
+        misfit_values: list[float] = []
+        solution_values: list[float] = []
         try:
             port.fixed = False
             for weight in weights:
@@ -1989,7 +1989,7 @@ class DescriptionModel(ModelCurve):
                 )
         for structure in problem.get_structure_keys():
             # Native graph nodes (IMP.bff), untyped.
-            pending: typing.List[typing.Any] = [problem.get_structure_objective(structure)]
+            pending: list[typing.Any] = [problem.get_structure_objective(structure)]
             visited = set()
             while pending:
                 node = pending.pop()
@@ -2171,7 +2171,7 @@ class DescriptionModel(ModelCurve):
         factorgraph.bump_structure_version()
 
 
-_FAMILIES: typing.Dict[str, type] = {}
+_FAMILIES: dict[str, type] = {}
 
 
 def for_family(family: str) -> type:
@@ -2180,7 +2180,7 @@ def for_family(family: str) -> type:
     if cls is None:
         document = json.loads(_bff.ModelSearchSpec.from_name(family).get_description_json())
         layout = _layout_for(family) or {}
-        bases: typing.Tuple[type, ...] = (DescriptionModel,)
+        bases: tuple[type, ...] = (DescriptionModel,)
         if layout.get("classic_editor"):
             # The groups the classic editor's view files address (convolve,
             # generic, lifetimes, anisotropy, ...), over this view's parameters.
@@ -2241,7 +2241,7 @@ def for_catalogue(
             attributes["catalogue_entries"] = tuple(entries)
         if labels:
             attributes["parameter_labels"] = dict(labels)
-        bases: typing.Tuple[type, ...] = (*mixins, DescriptionModel)
+        bases: tuple[type, ...] = (*mixins, DescriptionModel)
         if (_layout_for(frame) or {}).get("classic_editor"):
             from chisurf.core.models.tcspc.classic_editor import ClassicTCSPCEditor
 

@@ -7,10 +7,11 @@ vanishing from the model combobox).  Explicitly covers the new ``FidaModel``.
 
 from __future__ import annotations
 
-from chisurf.core.experiments import packaged_experiment_config
 import importlib
 
 import pytest
+
+from chisurf.core.experiments import packaged_experiment_config
 
 
 def _pch_model_paths():

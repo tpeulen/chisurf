@@ -205,9 +205,9 @@ def _export_burst_ids(container, run, n):
 def test_photons_of_the_workspace_come_with_their_burst_processing(tmp_path, monkeypatch):
     """A photon stream handed over offers the burst runs and Burst IDs its container records and
     takes the newest: the bursts the user already chose, not the whole stream."""
+    from chisurf.plugins.burst.burst_variance.tests.demo_run import demo_run
     from chisurf.plugins.core.formats.address import split_address
     from chisurf.plugins.core.formats.pto import Measurement
-    from chisurf.plugins.burst.burst_variance.tests.demo_run import demo_run
 
     run_address, _setup = demo_run(tmp_path)
     container, run = split_address(run_address)
@@ -256,9 +256,9 @@ def test_a_stream_without_burst_processing_is_read_whole(tmp_path):
 
 def _measurement(folder):
     """A demo measurement with a burst run: ``(container, run, stream address)``."""
+    from chisurf.plugins.burst.burst_variance.tests.demo_run import demo_run
     from chisurf.plugins.core.formats.address import split_address
     from chisurf.plugins.core.formats.pto import Measurement
-    from chisurf.plugins.burst.burst_variance.tests.demo_run import demo_run
 
     folder.mkdir(parents=True, exist_ok=True)
     run_address, _setup = demo_run(folder)

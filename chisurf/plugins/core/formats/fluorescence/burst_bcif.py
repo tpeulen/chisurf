@@ -22,7 +22,13 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from chisurf.core.datastore import as_store, column_names, column_values, row_count, store_from_arrays
+from chisurf.core.datastore import (
+    as_store,
+    column_names,
+    column_values,
+    row_count,
+    store_from_arrays,
+)
 
 # Only mappings with identical meaning and units are automatic. All other
 # columns, including arbitrary detector names, remain in their original form.
@@ -96,10 +102,11 @@ def write_burst_bcif(path, table, *, provenance: Mapping[str, Any], block: str =
     ``first_photon`` and ``last_photon`` are inclusive, zero-based source indices.
     The returned path is written only after the complete file has been encoded.
     """
+    import io
+
     import ihm
     import ihm.format
     import ihm.format_bcif
-    import io
 
     if not isinstance(provenance, Mapping):
         raise TypeError("provenance must be the recorded provenance mapping")
@@ -197,8 +204,8 @@ def write_burst_bcif(path, table, *, provenance: Mapping[str, Any], block: str =
                     # decimals; preserve the measured value in the CIF item.
                     row[item] = format(row[item], ".17g")
             loop.write(id=i + 1, **row)
-    from chisurf.plugins.core.formats.fluorescence.burstwise_import import dictionary_columns
     from chisurf.core.support.units import canonical
+    from chisurf.plugins.core.formats.fluorescence.burstwise_import import dictionary_columns
 
     terms = dictionary_columns()
     import re

@@ -484,8 +484,8 @@ def test_save_settings_writes_the_json_and_load_settings_reads_it_back(app, tmp_
     type_into(app, "threshold", "0.2")
     type_into(app, "max_gap_ms", "9")
     # The saved file comes back as a setup row of the workspace (no Load dialog).
-    from chisurf.plugins.core.formats.classify import classify
     from chisurf.plugins.burst.burst_fusion.gui.app import receive_settings
+    from chisurf.plugins.core.formats.classify import classify
 
     assert classify(str(written)) == "setup"
     receive_settings(app, {"settings": str(written)})

@@ -311,8 +311,8 @@ def window_warning(tttr, name: str, windows: dict | None, detectors: dict | None
     """
     if not windows:
         return None
-    from chisurf.core.fluorescence.excitation import windows_message, windows_preflight
     from chisurf.core.fluorescence.burst.streams import gates_record
+    from chisurf.core.fluorescence.excitation import windows_message, windows_preflight
 
     try:
         message = windows_message(windows_preflight(tttr, gates_record(detectors or {}, micro_time_resolution_ps, windows), detectors=detectors or None))

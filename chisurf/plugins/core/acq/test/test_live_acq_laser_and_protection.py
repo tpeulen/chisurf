@@ -6,8 +6,9 @@
 5. Laser controls UI (concise display with tooltips).
 """
 import time
-import pytest
+
 import numpy as np
+import pytest
 
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
@@ -31,7 +32,7 @@ def test_adjust_laser_power_and_drive_during_acquisition(tmp_path):
         assert m.running
 
         # 1. Adjust drive directly while running
-        from chisurf.plugins.core.acq.gui.laser_cards import _set_drive, _request
+        from chisurf.plugins.core.acq.gui.laser_cards import _request, _set_drive
         _set_drive(m, 200, 35.0)
         assert m.laser.state().heads[0].intensity_pct == pytest.approx(35.0)
         assert m.running

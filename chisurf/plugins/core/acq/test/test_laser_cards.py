@@ -1,5 +1,5 @@
 """Every connected head stays visible; no color/laser combobox hides it."""
-from chisurf.plugins.core.acq.gui.record_app import RecordApp,RecordModel
+from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 

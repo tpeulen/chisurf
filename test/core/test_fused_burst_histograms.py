@@ -16,7 +16,10 @@ import pytest
 tttrlib = pytest.importorskip("tttrlib")
 
 from chisurf.core.fluorescence.burst import fused_pipeline  # noqa: E402
-from chisurf.plugins.burst.burst_mle_analysis.engine import period_bins, vv_vh_period_histograms  # noqa: E402
+from chisurf.plugins.burst.burst_mle_analysis.engine import (  # noqa: E402
+    period_bins,
+    vv_vh_period_histograms,
+)
 from test.core.test_fused_burst_pipeline import _stream  # noqa: E402
 
 pytestmark = pytest.mark.skipif(not fused_pipeline.available(), reason="tttrlib without BurstPipeline")

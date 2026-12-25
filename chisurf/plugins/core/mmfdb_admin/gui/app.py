@@ -30,9 +30,9 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.emtk.side_rail import SideRail
 from chisurf.emtk.node_editor.control import GraphControl, NodeContentRenderer
 from chisurf.emtk.node_editor.document import GraphDocument
+from chisurf.emtk.side_rail import SideRail
 from chisurf.plugins.emtk_layout import action_button, action_caption, window_size
 
 from .native.model import AdminModel

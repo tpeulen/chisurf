@@ -208,11 +208,11 @@ def test_mean_micro_time_matches_the_writer_for_the_same_photons(preparation):
     existed must yield the same ``<t>`` as one written after. Rather than trusting
     that, the writer's own helper is run over the same photon selection.
     """
+    from chisurf.core.fluorescence.burst.photons import stream_index_arrays
     from chisurf.plugins.core.formats.fluorescence.burst import (
         mean_micro_time_ns,
         micro_time_resolution_ns,
     )
-    from chisurf.core.fluorescence.burst.photons import stream_index_arrays
 
     tttrs = preparation.summary["_tttrs"]
     green = preparation.channel_index("green")

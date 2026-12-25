@@ -18,7 +18,6 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from chisurf.core.fluorescence.burst import gopich_szabo as gs
-from chisurf.core.fluorescence.excitation.alternation_fold import fold_provenance
 from chisurf.core.fluorescence.burst.photons import (
     StreamDef,
     alternation_folds,
@@ -29,6 +28,7 @@ from chisurf.core.fluorescence.burst.photons import (
     load_tttrs_for_dataframe,
     streams_from_dicts,
 )
+from chisurf.core.fluorescence.excitation.alternation_fold import fold_provenance
 
 __all__ = [
     "H2MM_MEMORY_BUDGET",
@@ -739,7 +739,10 @@ def write_container(
         Path of the container written.
     """
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for, open_measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
+        container_for,
+        open_measurement,
+    )
     from chisurf.plugins.core.formats.pto import Measurement
 
     fit = analysis.fit

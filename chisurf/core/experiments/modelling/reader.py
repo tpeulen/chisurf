@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 
 import chisurf.core.base
-import chisurf.plugins.core.formats
 import chisurf.core.structure
 import chisurf.core.support.decorators
+import chisurf.plugins.core.formats
 from chisurf import typing
 from chisurf.core.experiments.core.reader import ExperimentReader
 from chisurf.core.support.i18n import tr

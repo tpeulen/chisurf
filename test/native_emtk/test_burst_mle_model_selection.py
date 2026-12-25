@@ -207,8 +207,8 @@ def test_actual_native_choice_pointer_commits_and_notifies_used():
 def test_actual_container_stores_registry_parameter_units(name, tmp_path):
     """The actual PTO writer records units for model-aware lifetime parameter columns."""
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.burst.burst_mle_analysis.core.export import write_mle_container
+    from chisurf.plugins.core.formats.pto import Measurement
 
     source = tmp_path / "measurement.ptu"
     source.write_bytes(b"")

@@ -54,10 +54,10 @@ def workspace():
 def burst_run(measurement, workspace):
     """The demo's bursts as a run of its measurement container, in the workspace as the drop puts
     it: the photon stream, and the run as its child row."""
-    from chisurf.plugins.core.formats.classify import container_entries
-    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
     from chisurf.core.plugin.workspace_input import register_result
     from chisurf.plugins.burst.burst_selection.api.io import write_container
+    from chisurf.plugins.core.formats.classify import container_entries
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
 
     bur = sorted((measurement / "bi4_bur").glob("*.bur"))[0]
     container = write_container(

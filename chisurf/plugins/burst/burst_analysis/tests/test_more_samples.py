@@ -281,8 +281,8 @@ def test_the_batch_admits_samples_by_memory():
 
 
 def test_parallel_samples_share_fit_threads_and_report_fit_progress(monkeypatch, tmp_path):
-    from chisurf.plugins.burst.burst_analysis import more_samples as ms
     from chisurf.core.project import analysis
+    from chisurf.plugins.burst.burst_analysis import more_samples as ms
 
     queue = ms.SampleQueue()
     queue.budget = 4

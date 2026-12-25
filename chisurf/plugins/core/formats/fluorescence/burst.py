@@ -662,7 +662,11 @@ def _read_burst_analysis_from_container(path: pathlib.Path) -> tuple:
         If the container holds no burst table, or none under the named run.
     """
     from chisurf.core.datastore import set_constant
-    from chisurf.plugins.core.formats.analysis_path import resolve_run, run_path, split_container_path
+    from chisurf.plugins.core.formats.analysis_path import (
+        resolve_run,
+        run_path,
+        split_container_path,
+    )
     from chisurf.plugins.core.formats.fluorescence.burst_tree import OPERATION, RUN_COLUMN
     from chisurf.plugins.core.formats.staging import open_tttr
 

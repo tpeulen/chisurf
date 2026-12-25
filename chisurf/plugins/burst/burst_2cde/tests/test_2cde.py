@@ -317,8 +317,8 @@ def test_fractional_alternation_period_is_not_truncated(monkeypatch):
 def test_cli_reads_recorded_setup(tmp_path, monkeypatch):
     from click.testing import CliRunner
 
-    from chisurf.plugins.core.formats.fluorescence.burst_manifest import write_analysis_manifest
     from chisurf.plugins.burst.burst_2cde.cli import main
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import write_analysis_manifest
 
     write_analysis_manifest(tmp_path, [{"path": "x", "settings": {
         "detectors": {"green": {"chs": [3]}, "red": {"chs": [4]}},
@@ -343,11 +343,11 @@ def test_cli_reads_recorded_setup(tmp_path, monkeypatch):
 
 
 def test_setup_from_run_restores_recorded_window_width(tmp_path):
-    from chisurf.plugins.core.formats.fluorescence.burst_manifest import write_analysis_manifest
     from chisurf.plugins.burst.burst_2cde.backend.services import (
         settings_from_setup,
         setup_from_run,
     )
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import write_analysis_manifest
 
     recorded = {
         "detectors": {"green": {"chs": [0]}, "red": {"chs": [1]}},

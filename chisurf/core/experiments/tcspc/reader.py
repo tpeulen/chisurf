@@ -5,10 +5,10 @@ import pathlib
 
 import chisurf.core.base
 import chisurf.core.data
-import chisurf.plugins.core.formats.fluorescence.tcspc as tcspc_io
 import chisurf.core.fluorescence
 import chisurf.core.fluorescence.tcspc
 import chisurf.core.settings
+import chisurf.plugins.core.formats.fluorescence.tcspc as tcspc_io
 from chisurf import typing
 from chisurf.core.experiments.core.reader import ExperimentReader
 

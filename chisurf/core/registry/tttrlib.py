@@ -168,9 +168,8 @@ def _group_sections(sections, properties, title, description, folded=False):
 
     Returns a tuple of :class:`PanelSection`, the entry's own panel first.
     """
-    from chisurf.core.dataspec.rpc import SHOWN_SUFFIX
-
     from chisurf.core.dataspec import PanelSection
+    from chisurf.core.dataspec.rpc import SHOWN_SUFFIX
 
     main, grouped = [], {}
     for section in sections:

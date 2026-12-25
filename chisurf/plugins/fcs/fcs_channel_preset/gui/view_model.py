@@ -80,8 +80,8 @@ class FCSChannelViewModel:
             self.current_setup = names[0]
 
     def _reload_detector_setups_data(self) -> None:
-        from chisurf.plugins.core.formats import setup_store
         from chisurf.core.setup_channel_definition import ChannelDefinition
+        from chisurf.plugins.core.formats import setup_store
 
         db = setup_store.get_db(self._db_path) if self._detector_file is None else None
         try:
@@ -332,8 +332,8 @@ class FCSChannelViewModel:
         config.setdefault("setups", {}).pop(self.current_setup, None)
         config["last_used_setup"] = None
         if self._preset_file is None:
-            from chisurf.plugins.core.formats import setup_store as store
             from chisurf.core.fluorescence.fcs import channel_setups as fcs
+            from chisurf.plugins.core.formats import setup_store as store
 
             if not self.can_edit_public:
                 raise PermissionError("Only the owner may delete this preset.")

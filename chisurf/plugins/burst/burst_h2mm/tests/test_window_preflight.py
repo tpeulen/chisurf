@@ -16,11 +16,11 @@ import pytest
 
 tttrlib = pytest.importorskip("tttrlib")
 
-from chisurf.plugins.burst.burst_bva.tests import pie_folder  # noqa: E402
 from chisurf.core.fluorescence.burst.streams import (  # noqa: E402
     stream_detectors,
     window_warnings,
 )
+from chisurf.plugins.burst.burst_bva.tests import pie_folder  # noqa: E402
 from chisurf.plugins.burst.burst_h2mm.backend.services import run_analysis  # noqa: E402
 from chisurf.plugins.burst.burst_h2mm.core.photons import StreamDef  # noqa: E402
 

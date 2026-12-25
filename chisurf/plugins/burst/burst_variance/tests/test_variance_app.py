@@ -67,9 +67,8 @@ def test_run_stores_both_analyses_beside_the_bursts(run):
 
 def test_controls_have_tooltips_and_the_tour_points_at_them(run):
     sys.modules.pop("test", None)
-    from test.gui.emtk_port_parity import emtk_inventory
-
     from chisurf.plugins.burst.burst_variance.gui.app import create_app
+    from test.gui.emtk_port_parity import emtk_inventory
 
     app = create_app()
     app.model.set_run(*run)

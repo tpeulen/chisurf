@@ -6,7 +6,6 @@ from pathlib import Path
 from threading import Event
 
 import tttrlib
-
 from emtk import im
 from emtk.app import ImApp
 from emtk.docking import DockManager, Region, Split
@@ -268,8 +267,8 @@ class BidToAnalysisApp(ImApp, TourTarget):
                     raise FileNotFoundError("Matching TTTR file not found")
                 if not row["bid"]:
                     raise FileNotFoundError("No burst-ID selection beside the measurement")
-                from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
                 from chisurf.core.project.analysis import container_dir
+                from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
 
                 # A workspace stream's import goes into its analysis container in the project.
                 into = container_dir(row["uid"]) if row.get("uid") else None
@@ -328,8 +327,8 @@ class BidToAnalysisApp(ImApp, TourTarget):
     def _register_runs(self):
         """Show each imported selection in the workspace: the bursts of the container written for
         a workspace stream become a child row of that stream."""
-        from chisurf.plugins.core.formats.classify import container_entries
         from chisurf.core.plugin.workspace_input import register_result
+        from chisurf.plugins.core.formats.classify import container_entries
 
         for row in self.rows:
             if row["status"] != "Done" or not row.get("uid") or not row.get("container"):

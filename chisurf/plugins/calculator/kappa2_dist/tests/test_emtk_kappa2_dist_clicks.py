@@ -7,7 +7,6 @@ statistics table, dialog, windows).
 
 from __future__ import annotations
 
-
 import numpy as np
 import pytest
 from emtk import keys

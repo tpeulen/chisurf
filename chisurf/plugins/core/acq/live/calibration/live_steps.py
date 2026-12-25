@@ -137,7 +137,7 @@ def irf_shapes(run: dict, reference: dict | None = None) -> tuple[dict, list[str
 
     res = float(run.get("micro_res_ns") or 0.0)
     hists = _channels(run)
-    windows = dict((unwrap(run.get("setup") or {}).get("windows") or {}))
+    windows = dict(unwrap(run.get("setup") or {}).get("windows") or {})
     out, missing = {}, []
     for ch in used_channels(run):
         h = hists.get(ch)

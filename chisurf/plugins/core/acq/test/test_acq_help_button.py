@@ -1,7 +1,8 @@
 """Help must open visibly from an actual toolbar click, including a narrow host."""
 import pytest
 from emtk.keys import KEY_ESCAPE
-from chisurf.plugins.core.acq.gui.record_app import RecordApp,RecordModel
+
+from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 

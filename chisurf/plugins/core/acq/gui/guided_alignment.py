@@ -269,8 +269,9 @@ def make_app(model: GuidedAlignmentModel | None = None) -> GuidedAlignmentPanel:
 
 def twin_procedure(config: dict | None = None, scenario: str | None = None, realtime: float = 4.0):
     """the procedure on the rvzingle digital twin (rvz_twin must be importable), with a misaligned instrument"""
-    from rvz_twin.core.guided_study import Bench, scenarios
     from rvz_twin.acq import alignment as AL
+    from rvz_twin.core.guided_study import Bench, scenarios
+
     from chisurf.plugins.core.acq.live.alignment.guided import GuidedAlignment, Instrument
 
     bench = Bench(config)

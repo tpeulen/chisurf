@@ -404,9 +404,9 @@ def test_every_writer_that_knows_its_estimator_records_it(tmp_path: Path):
     term, and a mapping that names a term mmfdb does not declare would be
     caught only at write time on a real run -- which is too late.
     """
-    from chisurf.plugins.core.formats.pto import _ALGORITHM, _terms
     from chisurf.plugins.burst.burst_mle_analysis.core.export import _IRF_ALGORITHM
     from chisurf.plugins.burst.burst_selection.api.selection import _FILTER_ALGORITHM
+    from chisurf.plugins.core.formats.pto import _ALGORITHM, _terms
 
     allowed = _terms(_ALGORITHM)
     assert allowed, "mmfdb declares no algorithm enumeration"

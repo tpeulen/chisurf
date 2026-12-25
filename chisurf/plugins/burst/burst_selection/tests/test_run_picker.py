@@ -27,9 +27,9 @@ def model(tmp_path: Path, monkeypatch):
     # a session folder of its own: the runs other tests wrote there are not this file's
     monkeypatch.setenv("CHISURF_ANALYSIS_DIR", str(tmp_path / "analysis"))
     monkeypatch.setattr(analysis, "_SESSION", None)
-    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
     from chisurf.plugins.burst.burst_selection.api.io import write_container
     from chisurf.plugins.burst.burst_selection.gui.model import BurstSelectionModel
+    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for
 
     raw = tmp_path / "m000.spc"
     shutil.copy(SPC, raw)

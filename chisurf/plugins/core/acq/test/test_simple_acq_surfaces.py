@@ -1,5 +1,5 @@
 """Simple mode has only warnings; detailed quality and range controls are expert-only."""
-from chisurf.plugins.core.acq.gui.record_app import RecordApp,RecordModel
+from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.core.acq.gui.video_panel import VideoPanel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 

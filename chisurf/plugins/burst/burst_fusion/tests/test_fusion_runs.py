@@ -48,9 +48,9 @@ def run_address(tmp_path):
     """A burst run in an analysis container (photons linked), as a project session holds it."""
     if not DATA.is_dir():
         pytest.skip("burst-selection test data not available")
+    from chisurf.plugins.burst.burst_selection.api.io import write_container
     from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
     from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
-    from chisurf.plugins.burst.burst_selection.api.io import write_container
 
     data = tmp_path / "data"
     data.mkdir()

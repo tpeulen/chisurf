@@ -6,6 +6,7 @@ import os
 import numpy as np
 
 import chisurf.core.base
+import chisurf.core.fluorescence.fcs as fcs_utils
 import chisurf.plugins.core.formats
 import chisurf.plugins.core.formats as io
 import chisurf.plugins.core.formats.ascii
@@ -19,7 +20,6 @@ import chisurf.plugins.core.formats.fluorescence.fcs.pq_dat
 import chisurf.plugins.core.formats.fluorescence.fcs.pycorrfit
 import chisurf.plugins.core.formats.fluorescence.fcs.ries_mat
 import chisurf.plugins.core.formats.fluorescence.fcs.sin_correlator
-import chisurf.core.fluorescence.fcs as fcs_utils
 from chisurf import typing
 from chisurf.plugins.core.formats.fluorescence.fcs.definitions import FCSDataset
 

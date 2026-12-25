@@ -22,7 +22,7 @@ from collections import deque
 from emtk import im
 
 try:
-    from cmc_light.sense import CHANNELS, RANGE_STATES, Sensor, SenseError, find_sensors
+    from cmc_light.sense import CHANNELS, RANGE_STATES, SenseError, Sensor, find_sensors
 except ImportError:
     CHANNELS = RANGE_STATES = ()
     Sensor = SenseError = find_sensors = None
@@ -67,7 +67,7 @@ class SensorWorker:
         self.debug = debug
         self.sensor: Sensor | None = None
         self.target = ""
-        self.jobs: "queue.Queue" = queue.Queue()
+        self.jobs: queue.Queue = queue.Queue()
         self.reading = None
         # (t, {channel: signal}, exposure, gain, saturated). A list, not a deque: the GUI
         # thread reads it while this thread appends, and appending to a list never moves

@@ -16,7 +16,6 @@ import time
 
 import pytest
 
-
 # -- slice 1: the shared dark is counted once and the offset servo is correct ---------------
 
 class SummedRig:
@@ -102,7 +101,7 @@ def test_default_servo_without_offset_is_backwards_compatible(tmp_path):
 # -- slice 2: the session-only attribution ledger ----------------------------------------------
 
 def make_state(green_drive=20., red_drive=0., blocked=False, divider=1, outputs=(True, True)):
-    from chisurf.plugins.core.acq.live.laser import LaserState, HeadState, OscillatorState
+    from chisurf.plugins.core.acq.live.laser import HeadState, LaserState, OscillatorState
     osc = OscillatorState(slot=100, base_hz=20e6, divider=divider,
                           burst_lengths=[1, 1, 0, 0, 0, 0, 0, 0],
                           output_enabled=list(outputs) + [False] * (8 - len(outputs)))

@@ -87,8 +87,8 @@ def test_mismatched_irf_resolution_is_rejected_before_shutters_open(tmp_path, mo
 
 
 def test_failed_session_start_closes_run_shutters(tmp_path, monkeypatch):
-    from chisurf.plugins.core.acq.gui.record_app import RecordModel
     import chisurf.plugins.core.acq.gui.record_app as record_module
+    from chisurf.plugins.core.acq.gui.record_app import RecordModel
 
     class FailingSession:
         def __init__(self, *args, **kwargs):

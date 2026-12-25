@@ -11,7 +11,11 @@ import numpy as np
 import pytest
 
 from chisurf.plugins.core.acq.live.alignment.guided import (
-    GuidedAlignment, Instrument, KnobTask, Meter, Operator,
+    GuidedAlignment,
+    Instrument,
+    KnobTask,
+    Meter,
+    Operator,
 )
 
 SIZE = (760, 720)
@@ -104,7 +108,10 @@ def env(tmp_path, monkeypatch):
 
 
 def test_panel_runs_a_procedure_with_a_question_and_a_knob(env):
-    from chisurf.plugins.core.acq.gui.guided_alignment import GuidedAlignmentModel, GuidedAlignmentPanel
+    from chisurf.plugins.core.acq.gui.guided_alignment import (
+        GuidedAlignmentModel,
+        GuidedAlignmentPanel,
+    )
     from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
     seen = {}

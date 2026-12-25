@@ -854,7 +854,9 @@ class ReferenceWizard:
             self._irf_table(width)
         if watch is not None and "plot_correlation" in (step.get("plots") or []):
             # the plot shows the curve the watch judges: the dye colour's own cross-correlation
-            from chisurf.plugins.core.acq.live.calibration.reference_watch import colour_correlation_key
+            from chisurf.plugins.core.acq.live.calibration.reference_watch import (
+                colour_correlation_key,
+            )
 
             key = colour_correlation_key((self.model.snapshot or {}).get("correlations") or {},
                                          watch.colour)

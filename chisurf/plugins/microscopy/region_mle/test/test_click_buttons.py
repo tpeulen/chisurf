@@ -12,7 +12,14 @@ import numpy as np
 import pytest
 from emtk.testing import Driver
 
-from .test_emtk_region_mle import TAU_RTOL, TRUE_TAU, demo, loaded_model, taus, workdir  # noqa: F401
+from .test_emtk_region_mle import (  # noqa: F401
+    TAU_RTOL,
+    TRUE_TAU,
+    demo,
+    loaded_model,
+    taus,
+    workdir,
+)
 
 
 def _app(model=None):

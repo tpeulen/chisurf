@@ -264,10 +264,9 @@ def build(
     -------
     GlobalPda
     """
+    import chisurf.core.curve
     from chisurf.core.fitting.fit import Fit
     from chisurf.core.models.description import for_family
-
-    import chisurf.core.curve
 
     datasets = list(datasets)
     if not datasets:

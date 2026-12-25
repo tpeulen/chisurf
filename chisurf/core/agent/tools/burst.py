@@ -823,7 +823,7 @@ def process_alex_data(
         burst_files = sorted(
             f for f in target_dir.iterdir()
             if f.is_file() and not f.name.startswith(".") and (
-                ("_alex" in f.name.lower() or "_apbs" in f.name.lower() or f.suffix.lower() in (".bur", ".pto"))
+                "_alex" in f.name.lower() or "_apbs" in f.name.lower() or f.suffix.lower() in (".bur", ".pto")
             )
         )
 
@@ -1069,7 +1069,7 @@ def calibrate_accurate_fret(
         find_ndx_windows,
         optimize_calibration_from_ndx,
     )
-    from chisurf.plugins.ndxplorer.gui.app import open_in_ndx, ChiSurfNdxSource
+    from chisurf.plugins.ndxplorer.gui.app import ChiSurfNdxSource, open_in_ndx
 
     resolved = None
     if path:
@@ -1152,12 +1152,12 @@ def calibrate_accurate_fret(
                 raise ToolError(f"accurate FRET calibration failed: {calib_res.get('error', 'unknown error')}")
 
         if bridge is not None:
-    
+
             factors = calib_res.get("factors") or {}
             uncertainties = calib_res.get("uncertainties") or {}
             populations = calib_res.get("populations") or []
             report = calib_res.get("report") or ""
-    
+
             app = getattr(bridge, "app", None)
             x_set = False
             y_set = False
@@ -1174,7 +1174,7 @@ def calibrate_accurate_fret(
                     y_set = True
                 except Exception as exc:
                     logger.warning("could not set axes on ndx app: %s", exc)
-    
+
             data_source = getattr(bridge, "data_source", None)
             if data_source is not None:
                 try:
@@ -1195,7 +1195,7 @@ def calibrate_accurate_fret(
                             self.S = c.get(y, c.get("Stoichiometry", c.get("Sraw")))
                         def columns(self):
                             return self._c
-    
+
                     context.extras[_CACHE_KEY] = {
                         "path": str(resolved or getattr(bridge, "path", "ndx")),
                         "experiment": "ALEX",
@@ -1211,14 +1211,14 @@ def calibrate_accurate_fret(
                     }
                 except Exception as exc:
                     logger.debug("could not update cache after calibration: %s", exc)
-    
+
             host = context.extras.get("gui")
             if host is not None and hasattr(host, "sync"):
                 try:
                     host.sync()
                 except Exception:
                     pass
-    
+
             n_bursts = len(data_source) if data_source is not None else 0
             msg = (
                 f"Accurate FRET calibration completed on {n_bursts} bursts.\n"
@@ -1229,7 +1229,7 @@ def calibrate_accurate_fret(
                 f"Found {len(populations)} population(s).\n"
                 f"NDXplorer 2D histogram plot configured: {x} vs {y}."
             )
-    
+
             return {
                 "ok": True,
                 "factors": {k: _round(float(v), 4) for k, v in factors.items()},
@@ -1242,13 +1242,15 @@ def calibrate_accurate_fret(
                 "report": report,
                 "message": msg,
             }
-    
+
     if resolved is None:
         raise ToolError("no open NDXplorer window and no burst path specified for calibration")
 
-    from chisurf.plugins.burst.accurate_fret.core import calibrate as accurate_calibrate, guess_columns
     import sys
     from pathlib import Path
+
+    from chisurf.plugins.burst.accurate_fret.core import calibrate as accurate_calibrate
+    from chisurf.plugins.burst.accurate_fret.core import guess_columns
     root = Path(__file__).resolve().parents[4] / "modules" / "ndxplorer"
     if root.is_dir() and str(root) not in sys.path:
         sys.path.insert(0, str(root))

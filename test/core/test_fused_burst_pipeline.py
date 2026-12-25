@@ -101,12 +101,12 @@ def _settings(algorithm="cusum_sprt"):
 @pytest.mark.parametrize("algorithm", ["cusum_sprt", "sliding_window"])
 def test_search_and_table_equal_the_python_path(algorithm):
     from chisurf.core.datastore import column_names
-    from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
     from chisurf.plugins.burst.burst_selection.api.selection import (
         apply_photon_filters,
         drop_short_bursts,
         find_bursts,
     )
+    from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
 
     tttr = _stream()
     settings = _settings(algorithm)

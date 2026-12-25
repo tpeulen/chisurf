@@ -16,10 +16,10 @@ from __future__ import annotations
 
 import numpy as np
 
-import chisurf.plugins.core.formats
-import chisurf.plugins.core.formats.structure.coordinates
 import chisurf.core.parameter
 import chisurf.core.structure
+import chisurf.plugins.core.formats
+import chisurf.plugins.core.formats.structure.coordinates
 from chisurf.core.parameter import ParameterGroup
 
 

@@ -922,8 +922,8 @@ def test_the_last_used_setup_is_written_and_reopened(make, tmp_path):
 def test_the_last_used_setup_is_remembered_in_the_mmfdb_too(tmp_path):
     from mmfdb.repository import MFDatabase
 
-    from chisurf.plugins.core.formats import setup_store
     from chisurf.core.setup_channel_definition import ChannelDefinition
+    from chisurf.plugins.core.formats import setup_store
 
     db = MFDatabase(str(tmp_path / "m.sqlite"))
     db.ensure_user(setup_store.resolve_active_user_id())

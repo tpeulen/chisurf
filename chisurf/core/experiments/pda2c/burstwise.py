@@ -60,7 +60,7 @@ class Stream:
     micro_time_range: tuple[int, int]
 
     @classmethod
-    def from_detector(cls, detector: Mapping) -> "Stream":
+    def from_detector(cls, detector: Mapping) -> Stream:
         """From a setup detector (``{"chs": [...], "micro_time_ranges": [[start, stop)]}``)."""
         ranges = detector.get("micro_time_ranges") or [[0, 2**31]]
         start, stop = (int(v) for v in ranges[0])
@@ -367,8 +367,8 @@ def pda_curve(
         record_provenance=False,
     )
     import chisurf as cs
-    from chisurf.core.experiments.bootstrap import ensure_experiments_registered
     from chisurf.core.experiments import types as experiment_types
+    from chisurf.core.experiments.bootstrap import ensure_experiments_registered
 
     try:
         ensure_experiments_registered()

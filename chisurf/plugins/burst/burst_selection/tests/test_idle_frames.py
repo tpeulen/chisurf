@@ -12,8 +12,8 @@ import time
 
 from chisurf.plugins.emtk_test_input import Driver
 
-from .test_search_ahead import step  # noqa: F401  (fixture)
 from .test_emtk_native_app import files  # noqa: F401  (fixture)
+from .test_search_ahead import step  # noqa: F401  (fixture)
 
 
 def _until(drv, predicate, timeout=120.0):

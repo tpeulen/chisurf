@@ -66,8 +66,8 @@ def inputs(tmp_path_factory, hermetic_env):
     bur = Path(demo.make_demo(folder / "demo"))
     # pto-first: pack the demo's photons and its burst table as one container --
     # the .bur stays on disk for parity checks, the app gets the container.
-    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
     from chisurf.plugins.burst.burst_selection.api.io import write_container
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
 
     bur = Path(
         write_container(bur.parents[2] / "synthetic_mle.ptu", read_bur_file(bur), run="demo")

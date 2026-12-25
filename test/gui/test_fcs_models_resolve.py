@@ -12,9 +12,9 @@ Qt-free pure models rendered by the emtk shell from their ``view.json``.
 
 from __future__ import annotations
 
-from chisurf.core.experiments import packaged_experiment_config
 import importlib
 
+from chisurf.core.experiments import packaged_experiment_config
 
 
 def _fcs_model_paths():

@@ -159,6 +159,7 @@ def test_the_optics_catalog_is_a_editable_skeleton_without_invented_numbers():
 
 def test_the_calibration_backend_imports_no_hardware_module():
     import inspect
+
     from chisurf.plugins.core.acq.live import calibration
 
     pkg_dir = calibration.__path__[0]

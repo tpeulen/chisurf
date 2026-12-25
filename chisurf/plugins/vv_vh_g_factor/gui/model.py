@@ -10,9 +10,9 @@ from typing import Any, Callable, Protocol
 
 import numpy as np
 
+from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
 from chisurf.plugins.core.formats import read_vv_vh
 from chisurf.plugins.core.formats.vv_vh import write_vv_vh
-from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
 
 from ..core.calculations import (
     calculate_g_factor_core,

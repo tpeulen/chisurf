@@ -242,7 +242,7 @@ def container_state_array(container, n_photons: int) -> tuple[np.ndarray | None,
                 found = str(obj.name)  # the most recent run's
         if not found:
             return None, 0
-        from chisurf.core.datastore import column_values, column_names
+        from chisurf.core.datastore import column_names, column_values
 
         store = m.get_store(found)
         names = column_names(store)

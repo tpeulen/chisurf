@@ -27,8 +27,8 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form, draw_sections
 
-from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 from chisurf.plugins.emtk_layout import (
     NUMBER_WIDTH,
     LabelColumn,
@@ -1104,8 +1104,8 @@ def receive_photons(app: MicrotimeShifterApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``photons``): queue ``payload["files"]``, TTTR files
     picked in the workspace. A stream inside a container is refused with the reason: the shifter
     writes a shifted copy beside a vendor file, so unpack the container first (TTTR ⇄ .pto)."""
-    from chisurf.plugins.core.formats.address import container_of
     from chisurf.core.plugin.workspace_input import read_address
+    from chisurf.plugins.core.formats.address import container_of
 
     given = payload["files"]
     addresses = [read_address(str(a)) for a in ([given] if isinstance(given, str) else given)]

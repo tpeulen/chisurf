@@ -38,8 +38,11 @@ from typing import Any
 
 import numpy as np
 
-from chisurf.plugins.core.formats.fluorescence.burst_companion import CompanionError, write_companion
 from chisurf.core.fluorescence import detector_names
+from chisurf.plugins.core.formats.fluorescence.burst_companion import (
+    CompanionError,
+    write_companion,
+)
 
 __all__ = [
     "COMPANIONS",

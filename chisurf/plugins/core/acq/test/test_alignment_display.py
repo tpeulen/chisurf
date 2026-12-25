@@ -1,5 +1,5 @@
 """A detector-row double click opens genuinely large, updating alignment digits."""
-from chisurf.plugins.core.acq.gui.record_app import RecordApp,RecordModel
+from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.core.acq.gui.video_panel import VideoPanel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 

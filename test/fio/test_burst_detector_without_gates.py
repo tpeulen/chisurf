@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 
 from chisurf.core.datastore import numeric_column
-from chisurf.plugins.burst.burst_selection.api.selection import summarize_bursts
 from chisurf.plugins.burst.burst_selection.api.io import load_tttr
+from chisurf.plugins.burst.burst_selection.api.selection import summarize_bursts
 
 DATA = Path(__file__).resolve().parents[2] / "chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/m000.spc"
 

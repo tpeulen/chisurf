@@ -2559,7 +2559,10 @@ class MleSession:
         inputs = getattr(self, "_shift_inputs", {}).get(det)
         if not inputs or "fit_chi2r" not in entry:
             return
-        from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import R0, reference_fit
+        from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import (
+            R0,
+            reference_fit,
+        )
 
         try:
             fit = reference_fit(
@@ -3096,7 +3099,11 @@ class MleSession:
 
     def create_fit(self):
         """The ``DecayMLE`` of the current detector, IRF and background."""
-        from chisurf.core.fluorescence.mle.decay_mle import DecayMLE, DecayMLEModel, DecayMLESettings
+        from chisurf.core.fluorescence.mle.decay_mle import (
+            DecayMLE,
+            DecayMLEModel,
+            DecayMLESettings,
+        )
 
         tttr = self.current_tttr()
         dt, period = self.timing_ns(tttr, self.settings.micro_time_binning)
@@ -3463,11 +3470,12 @@ class MleSession:
             cfg["half_len"] = max(1, cfg["irf"].size // 2) if cfg["irf"].size else max(1, period_bins)
         # Capture the effective inputs, not merely the UI starts: the fitted
         # patterns, gates and polarisation may be calibrated or estimated.
+        import importlib
+
         from chisurf.core.runtime import analysis_cache
+        from chisurf.plugins.burst.burst_analysis.calibration_report import file_entry
         from chisurf.plugins.core.formats.lut_context import get_active_setup_lut
         from chisurf.plugins.core.formats.staging import LUT_DITHER_SEED
-        from chisurf.plugins.burst.burst_analysis.calibration_report import file_entry
-        import importlib
 
         luts, shifts, apply_lut = get_active_setup_lut()
 
@@ -3700,7 +3708,7 @@ class MleSession:
                 if box is not None and run:
                     run_of.setdefault(str(Path(box).resolve()), str(path))
 
-            @functools.lru_cache(maxsize=None)
+            @functools.cache
             def address(first: str) -> str:
                 box = split_container_path(first)[0]
                 key = str(Path(box if box is not None else first).resolve())

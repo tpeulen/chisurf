@@ -14,11 +14,10 @@ Nothing here imports Qt, emtk or ``chisurf.gui``.
 
 from __future__ import annotations
 
-import time
-
 import copy
 import json
 import threading
+import time
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Callable
@@ -183,8 +182,8 @@ def load_setups() -> dict[str, dict[str, Any]]:
 
 def save_setup(name: str, data: dict[str, Any]) -> None:
     """Write one setup to that store (the other setups are left alone)."""
-    from chisurf.plugins.core.formats import setup_store
     from chisurf.core.setup_channel_definition import CONFIG, _save_row
+    from chisurf.plugins.core.formats import setup_store
 
     payload = {k: v for k, v in data.items() if k not in ("_owner",)}
     if not setup_store.save_setups({"setups": {name: payload}}, CONFIG, save_row_fn=_save_row):
@@ -836,8 +835,8 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         """The :class:`AnalysisSettings` of a run."""
         parameters = copy.deepcopy(self.parameters)
         if self.algorithm == "coincident":
-            from chisurf.core.fluorescence.detector_names import DONOR, ACCEPTOR, find
             from chisurf.core.fluorescence.burst.tttrlib_search import SEARCH_DETECTORS
+            from chisurf.core.fluorescence.detector_names import ACCEPTOR, DONOR, find
 
             selected = (self.selected_detectors if self.selected_detectors is not None
                         else [find(self.detectors, role) for role in (DONOR, ACCEPTOR)])
@@ -1922,11 +1921,15 @@ class BurstSelectionModel(RunPickerMixin, WindowsPreflightMixin):
         """Write burst data and recorded settings with MMFDB dictionary categories."""
         if self.display_frame is None or row_count(self.display_frame) == 0:
             raise ValueError("No burst data to export.")
-        from chisurf.plugins.core.formats.fluorescence.burst_bcif import write_burst_bcif, write_burst_cif
-        from chisurf.plugins.burst.burst_analysis.calibration_report import file_entry
         import hashlib
         from importlib.metadata import PackageNotFoundError, version
         from uuid import uuid4
+
+        from chisurf.plugins.burst.burst_analysis.calibration_report import file_entry
+        from chisurf.plugins.core.formats.fluorescence.burst_bcif import (
+            write_burst_bcif,
+            write_burst_cif,
+        )
 
         target = Path(path)
         request = self.request()

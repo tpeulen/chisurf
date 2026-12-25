@@ -18,7 +18,6 @@ import chisurf.core.base
 import chisurf.core.curve
 import chisurf.core.data
 import chisurf.core.experiments
-import chisurf.plugins.core.formats
 import chisurf.core.fitting.diagnostics
 import chisurf.core.fitting.engine
 import chisurf.core.fitting.factorgraph
@@ -33,6 +32,7 @@ import chisurf.core.math.statistics
 import chisurf.core.models
 import chisurf.core.settings
 import chisurf.logging
+import chisurf.plugins.core.formats
 from chisurf import typing
 from chisurf.core.math.optimization import OptimizationCancelled
 

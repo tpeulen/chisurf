@@ -39,18 +39,18 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
-from chisurf.plugins.core.acq.gui.record_points import ScanPointsMixin
-from chisurf.plugins.core.acq.gui.record_settings import SETTINGS_SETUP, LaserSettingsMixin
-from chisurf.plugins.core.acq.gui.record_test_mode import TestModeMixin
-from chisurf.plugins.core.acq.gui.record_calibration import CalibrationMixin
-from chisurf.plugins.core.acq.gui.record_people import SessionNamesMixin
-from chisurf.plugins.core.acq.gui.record_correlation import CorrelationSettingsMixin
-from chisurf.plugins.core.acq.gui.record_rates import CountRateSettingsMixin
-from chisurf.plugins.core.acq.gui.record_alignment import AlignmentMixin
-from chisurf.plugins.core.acq.gui.refreshed import holds_hardware
-from chisurf.plugins.core.acq.gui.record_survey import SurveyMixin, draw_survey_map
-from chisurf.plugins.core.acq.gui.record_windows import WindowCheckMixin
 from chisurf.plugins.core.acq.gui.power_controls import AveragePowerMixin
+from chisurf.plugins.core.acq.gui.record_alignment import AlignmentMixin
+from chisurf.plugins.core.acq.gui.record_calibration import CalibrationMixin
+from chisurf.plugins.core.acq.gui.record_correlation import CorrelationSettingsMixin
+from chisurf.plugins.core.acq.gui.record_people import SessionNamesMixin
+from chisurf.plugins.core.acq.gui.record_points import ScanPointsMixin
+from chisurf.plugins.core.acq.gui.record_rates import CountRateSettingsMixin
+from chisurf.plugins.core.acq.gui.record_settings import SETTINGS_SETUP, LaserSettingsMixin
+from chisurf.plugins.core.acq.gui.record_survey import SurveyMixin, draw_survey_map
+from chisurf.plugins.core.acq.gui.record_test_mode import TestModeMixin
+from chisurf.plugins.core.acq.gui.record_windows import WindowCheckMixin
+from chisurf.plugins.core.acq.gui.refreshed import holds_hardware
 from chisurf.plugins.core.acq.live import devices
 from chisurf.plugins.core.acq.live.analyzer import PRESETS
 from chisurf.plugins.core.acq.live.fcs import (
@@ -73,7 +73,6 @@ from chisurf.plugins.core.acq.live.scanner import (
     ScanSettings,
 )
 from chisurf.plugins.core.acq.live.session import RecordSession
-from chisurf.plugins.core.acq.live.window_check import convert_setup_windows
 from chisurf.plugins.core.acq.live.setups import (
     BURST_ALGORITHMS,
     PRESET_LABELS,
@@ -91,6 +90,7 @@ from chisurf.plugins.core.acq.live.sources import (
     SimulatedPieSource,
     SourceUnavailable,
 )
+from chisurf.plugins.core.acq.live.window_check import convert_setup_windows
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_SETUP = "default"
@@ -823,7 +823,10 @@ class RecordModel(SessionNamesMixin, CorrelationSettingsMixin, CountRateSettings
         if self.source_kind == "device":
             # the device records the scanner's line markers; the scanner rasters (live.scanning)
             from chisurf.plugins.core.acq.live.scanning import (
-                ScannedSource, line_markers, scanner_scan)
+                ScannedSource,
+                line_markers,
+                scanner_scan,
+            )
 
             if self.device is None:
                 raise SourceUnavailable(tr("Connect the device first."))
@@ -3081,7 +3084,7 @@ class RecordApp(ImApp):
         self.power_form.custom["power_target_slider"] = self._draw_power_target_slider
         from chisurf.plugins.core.acq.gui.record_calibration import ReferenceWizard
         self.reference_wizard = ReferenceWizard(self)
-        from chisurf.plugins.core.acq.gui.phacq_settings import SettingsPanel, PhacqSettingsPanel
+        from chisurf.plugins.core.acq.gui.phacq_settings import PhacqSettingsPanel, SettingsPanel
         self.settings_panel = SettingsPanel(self.model, self)
         self.phacq_settings = self.settings_panel
         from chisurf.plugins.core.acq.gui.video_panel import VideoPanel
@@ -3450,7 +3453,10 @@ class RecordApp(ImApp):
                                "(the measurement's own time is not known here)."))
 
         # Form as an aligned ImGui table
-        from chisurf.plugins.core.acq.gui.setup_quality import REFERENCE_DYES, compute_confocal_parameters
+        from chisurf.plugins.core.acq.gui.setup_quality import (
+            REFERENCE_DYES,
+            compute_confocal_parameters,
+        )
         if im.begin_table("##setup_cal_table", 2, im.TableFlags.BORDERS_INNER_H | im.TableFlags.ROW_BG):
             im.table_setup_column("Property", im.TableColumnFlags.WIDTH_FIXED, 130.0)
             im.table_setup_column("Value", im.TableColumnFlags.WIDTH_STRETCH)
@@ -4444,6 +4450,7 @@ class RecordApp(ImApp):
 
         rem_h = max(80.0, h - 80.0)
         from emtk import implot
+
         from chisurf.core.fluorescence.anisotropy.rt import rt_curves
 
         has_data = decay_par.size > 0 and decay_perp.size > 0 and decay_par.size == decay_perp.size and (i_par + i_perp > 0)
@@ -4799,7 +4806,7 @@ class RecordApp(ImApp):
             self.windows_review.draw(box)
 
     def _draw_inert_background(self,box):
-        from emtk import frame,IO
+        from emtk import IO, frame
         ctx=im.get_current_context()
         self._rendering_inert=True
         if hasattr(self,'_head_edits'):self._head_edits.clear()

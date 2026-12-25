@@ -4,6 +4,7 @@ import numpy as np
 
 def test_mirrored_trace_keeps_acceptor_below_zero(monkeypatch):
     from emtk import implot
+
     from chisurf.plugins.core.acq.gui.record_app import _plot_mirrored_trace
     captured = {}
     monkeypatch.setattr(implot, 'begin_plot', lambda *a, **k: True)

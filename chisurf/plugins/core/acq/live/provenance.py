@@ -111,8 +111,8 @@ def _put(source, uid: str, name: str, table: dict, *, artifact_kind: str, operat
          units: dict | None = None) -> str:
     """One record into the analysis container of the dataset *uid* (its recording *source*):
     derived from the recording itself, the container left beside it (sidecar, never a copy)."""
-    from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
     from chisurf.core.project.analysis import container_changed, container_dir
+    from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
 
     with open_measurement(str(source), container_dir(uid), raw_data="sidecar") as m:
         m.put_table(name, table, artifact_kind=artifact_kind, operation_type=operation_type,
@@ -292,8 +292,8 @@ def _container_record(uid: str, name: str) -> dict | None:
     if not uid:
         return None
     from chisurf.core.datastore import column_names, numeric_column
-    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.core.project.analysis import container_dir
+    from chisurf.plugins.core.formats.pto import Measurement
 
     for path in sorted(container_dir(uid).glob("*.pto")):
         try:

@@ -1,5 +1,6 @@
 """Complete instrument simulation: PIE heads, shutters, diode, and wizard."""
 import time
+
 import pytest
 
 

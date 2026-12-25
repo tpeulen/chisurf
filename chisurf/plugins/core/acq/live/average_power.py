@@ -8,12 +8,12 @@ and refuses mixed-laser readings or extrapolation.
 from __future__ import annotations
 
 import calendar
-from datetime import date
 import json
 import math
 import os
-from pathlib import Path
 import time
+from datetime import date
+from pathlib import Path
 
 
 def _number(value):

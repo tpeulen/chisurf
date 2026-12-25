@@ -8,9 +8,10 @@ computes but cannot be opened is not a feature.
 
 from __future__ import annotations
 
-from chisurf.core.experiments import packaged_experiment_config
 import numpy as np
 import pytest
+
+from chisurf.core.experiments import packaged_experiment_config
 
 
 def _simulated_fit(correlation: float = 0.0, n_bursts: int = 1500, seed: int = 3):

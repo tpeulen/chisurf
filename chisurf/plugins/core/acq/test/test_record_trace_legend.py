@@ -6,9 +6,8 @@ unlabelled item ("##DD"), which a legend click could not reach: only the fill we
 
 from __future__ import annotations
 
-import numpy as np
-
 import emtk
+import numpy as np
 from emtk import implot
 from emtk.implot_internal import pools
 from emtk.testing import RecordingPainter

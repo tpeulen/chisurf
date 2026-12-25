@@ -160,6 +160,7 @@ def test_every_session_menu_item_is_drawn(shell):
 
 def test_themes_are_in_a_submenu_and_keep_their_selection(shell, monkeypatch):
     from emtk import theme
+
     from chisurf.core.settings import theme as stored_theme
 
     chosen = []

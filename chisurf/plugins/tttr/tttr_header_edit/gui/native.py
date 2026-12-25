@@ -148,8 +148,8 @@ def create_app(json_data=None):
 def receive_photons(app: NativeHeaderEditor, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``photons``): read the header of ``payload["file"]``,
     an address as the workspace hands it (a TTTR file or a container's photon stream)."""
-    from chisurf.plugins.core.formats.address import container_of
     from chisurf.core.plugin.workspace_input import read_address
+    from chisurf.plugins.core.formats.address import container_of
 
     address = read_address(str(payload["file"]))
     if not container_of(address).is_file():

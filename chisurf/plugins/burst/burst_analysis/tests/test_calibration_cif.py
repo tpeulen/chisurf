@@ -3,7 +3,8 @@ import shutil
 import pytest
 
 from chisurf.plugins.burst.burst_analysis.calibration_cif import (
-    calibration_cif, detector_calibration_categories,
+    calibration_cif,
+    detector_calibration_categories,
 )
 
 
@@ -49,10 +50,11 @@ def test_report_rebuild_preserves_original_calibration_snapshot():
 
 
 def test_validated_companion_roundtrips_with_json_report(tmp_path):
-    from chisurf.plugins.core.pto_inspector.test.test_core import PTU
-    from chisurf.plugins.core.formats.pto import Measurement
-    from chisurf.plugins.burst.burst_analysis.calibration_report import read_report, write_report
     from mmfdb.schema.cif_validate import validate_cif
+
+    from chisurf.plugins.burst.burst_analysis.calibration_report import read_report, write_report
+    from chisurf.plugins.core.formats.pto import Measurement
+    from chisurf.plugins.core.pto_inspector.test.test_core import PTU
 
     if not PTU.exists():
         pytest.skip("instrument sample unavailable")

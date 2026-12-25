@@ -1,5 +1,6 @@
 """Instrument simulator tests use generated photons, never an instrument."""
 import time
+
 import numpy as np
 
 

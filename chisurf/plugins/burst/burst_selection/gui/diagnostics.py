@@ -5,7 +5,6 @@ Nothing in this module imports a toolkit.
 
 from __future__ import annotations
 
-
 from typing import Any
 
 import numpy as np

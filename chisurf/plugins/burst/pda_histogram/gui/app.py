@@ -29,11 +29,10 @@ _log = logging.getLogger(__name__)
 
 def _new_reader() -> Any:
     """A PDA reader of the PDA experiment, with the reader's defaults."""
+    import chisurf as cs
     from chisurf.core.experiments import types as experiment_types
     from chisurf.core.experiments.bootstrap import ensure_experiments_registered
     from chisurf.core.experiments.pda2c import Pda2cReader
-
-    import chisurf as cs
 
     try:
         ensure_experiments_registered()

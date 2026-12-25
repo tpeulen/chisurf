@@ -9,9 +9,9 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import column_names, numeric_column, row_count
+from chisurf.plugins.burst.burst_bva.core.computation import compute_bva, read_burst_analysis
 from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
 from chisurf.plugins.core.formats.fluorescence.burst_companion import write_companion
-from chisurf.plugins.burst.burst_bva.core.computation import compute_bva, read_burst_analysis
 
 DATA = (
     Path(__file__).resolve().parents[2]

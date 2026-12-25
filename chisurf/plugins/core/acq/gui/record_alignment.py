@@ -23,7 +23,6 @@ import time
 from collections import deque
 
 import numpy as np
-
 from emtk import im
 from emtk.i18n import tr
 

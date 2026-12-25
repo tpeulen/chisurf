@@ -1,6 +1,7 @@
 """Real GUI gestures apply µW without a second Set button, with confirmation."""
 from pathlib import Path
-from chisurf.plugins.core.acq.gui.record_app import RecordApp,RecordModel
+
+from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 

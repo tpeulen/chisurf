@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import pathlib
+
 import pytest
 
 from chisurf.core.agent.context import AgentContext
 from chisurf.core.agent.tools.data import simulate_tttr_and_correlate
-from chisurf.core.agent.tools.fitting import create_fit, resolve_model_name, run_fit
 from chisurf.core.agent.tools.decay import plot_fit
+from chisurf.core.agent.tools.fitting import create_fit, resolve_model_name, run_fit
 
 
 def test_resolve_model_name_fcs_aliases():

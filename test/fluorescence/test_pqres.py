@@ -77,9 +77,9 @@ def test_read_tcspc_pqres():
 
 
 def test_each_pqres_curve_can_be_opened_in_the_table_viewer(monkeypatch):
+    import chisurf.core.api
     from chisurf.core.plugin.workspace_input import resolve_dataset
     from chisurf.plugins.core.table_viewer.gui.app import columns_for_dataset
-    import chisurf.core.api
 
     group = chisurf.core.experiments.tcspc.TCSPCReader().read(filename=TCSPC_FILE)
     monkeypatch.setattr(chisurf.core.api, "dataset_objects", lambda: [group])

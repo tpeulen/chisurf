@@ -21,7 +21,6 @@ from emtk.docking import DockManager, Region, Split
 from emtk.file_dialog import FileDialog
 from emtk.view_form import FormState, draw_form
 
-from chisurf.plugins.core.formats.decimate import thin_for_plot
 from chisurf.core.plugin.workspace_input import (
     WorkspaceInputMixin,
     read_address,
@@ -32,6 +31,7 @@ from chisurf.core.plugin.workspace_input import (
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.plugins.core.formats.decimate import thin_for_plot
 from chisurf.plugins.emtk_layout import button_row
 from chisurf.plugins.emtk_layout import window_size as shared_window_size
 

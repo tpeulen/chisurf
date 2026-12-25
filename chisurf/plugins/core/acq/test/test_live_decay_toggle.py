@@ -5,6 +5,7 @@ import pytest
 
 def test_decay_display_uses_total_or_selected_burst_photons(monkeypatch):
     from emtk import implot
+
     from chisurf.plugins.core.acq.gui.record_app import _plot_decays
     captured = {}
     monkeypatch.setattr(implot, 'begin_plot', lambda *a, **k: True)
@@ -23,6 +24,7 @@ def test_decay_display_uses_total_or_selected_burst_photons(monkeypatch):
 
 def test_burst_decay_mode_never_falls_back_to_total(monkeypatch):
     from emtk import implot
+
     from chisurf.plugins.core.acq.gui.record_app import _plot_decays
     captured = []
     monkeypatch.setattr(implot, 'begin_plot', lambda *a, **k: True)

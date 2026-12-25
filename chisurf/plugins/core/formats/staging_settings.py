@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import pathlib
 
-from chisurf.plugins.core.formats import staging
 from chisurf.core.settings.settings_utils import set_data_loading_settings
+from chisurf.plugins.core.formats import staging
 
 #: The view spec of the form.
 VIEW_JSON = pathlib.Path(__file__).with_name("staging_settings.view.json")

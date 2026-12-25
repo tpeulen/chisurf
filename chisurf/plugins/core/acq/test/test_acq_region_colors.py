@@ -1,6 +1,7 @@
 """Task accents separate acquisition, illumination, analysis and monitoring."""
 from emtk.style import contrast_ratio
-from chisurf.plugins.core.acq.gui.record_app import RecordApp,RecordModel
+
+from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.core.acq.gui.video_panel import VideoPanel
 
 

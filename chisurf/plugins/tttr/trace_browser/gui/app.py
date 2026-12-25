@@ -55,12 +55,12 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form
 
 from chisurf.core import setup_channel_definition as definition
-from chisurf.plugins.core.formats import setup_store as store
-from chisurf.core.setup_channel_definition import ChannelDefinition
 from chisurf.core.fluorescence import detector_names as dn
+from chisurf.core.setup_channel_definition import ChannelDefinition
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
 from chisurf.emtk.jobs import SnapshotJob
+from chisurf.plugins.core.formats import setup_store as store
 from chisurf.plugins.emtk_layout import action_button, action_caption, action_tooltip, window_size
 
 from .handoffs import default_request_handler

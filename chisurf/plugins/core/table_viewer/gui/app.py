@@ -1,8 +1,8 @@
 """Inspect and edit copies of table and curve datasets."""
 from __future__ import annotations
 
-import json
 import csv
+import json
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -10,8 +10,8 @@ from uuid import uuid4
 import numpy as np
 from emtk import im
 from emtk.app import ImApp
-from emtk.file_dialog import FileDialog
 from emtk.dialog_window import DialogWindow
+from emtk.file_dialog import FileDialog
 from emtk.widgets.data_table import TableBinding, TableModel, draw_table
 
 from chisurf.core.datastore import column_names, column_values
@@ -109,7 +109,7 @@ def columns_for_dataset(address, uid=""):
 
         store, _provenance = read_burst_bcif(address)
         return {name: column_values(store, i) for i, name in enumerate(column_names(store))}
-    from chisurf.plugins.core.formats.analysis_path import split_container_path, read_tables
+    from chisurf.plugins.core.formats.analysis_path import read_tables, split_container_path
     container, target = split_container_path(address)
     if container is not None and str(target).startswith("ndx_selection/"):
         return _burst_ids_columns(address)

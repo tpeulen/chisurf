@@ -8,8 +8,8 @@ from click.testing import CliRunner
 pytest.importorskip("tttrlib")
 pytest.importorskip("mmfdb")
 
-from chisurf.plugins.core.formats.curve_set import read_curves_container  # noqa: E402
 from chisurf.plugins.core.formats.cli import cli  # noqa: E402
+from chisurf.plugins.core.formats.curve_set import read_curves_container  # noqa: E402
 
 INFO = "\toutput setup\tTAC cal.:\t64.00000000E-3\n\toutput setup\tgreen ch#.[0]:\t1\n\toutput setup\tgreen ch#.[1]:\t0\n"
 

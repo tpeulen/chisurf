@@ -109,8 +109,9 @@ def test_scan_autopick_and_point_measurements_in_the_simulator(tmp_path, monkeyp
 
 
 def test_image_and_trace_publication_never_replace_existing_files(tmp_path, monkeypatch):
-    from chisurf.plugins.core.acq.live.image_storage import allocate_image, publish_point
     import os
+
+    from chisurf.plugins.core.acq.live.image_storage import allocate_image, publish_point
 
     _, image = allocate_image(tmp_path, "scan")
     image.write_bytes(b"original image")
@@ -155,6 +156,7 @@ def test_successful_publication_survives_cleanup_failure(tmp_path, monkeypatch):
 
 def test_failed_trace_publication_reports_and_retains_recording(tmp_path, monkeypatch):
     import os
+
     import tttrlib
 
     model = RecordModel(output_dir=tmp_path, realtime=False)

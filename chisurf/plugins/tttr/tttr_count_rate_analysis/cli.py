@@ -11,6 +11,7 @@ from typing import Any
 import click
 import numpy as np
 import tttrlib
+from tttrlib import micro_time_mask, setup_channel_map
 
 from chisurf.core.cli.support import DidYouMeanGroup
 from chisurf.core.data_io.detector_setups import load_detector_setups
@@ -20,7 +21,6 @@ from chisurf.core.fluorescence.excitation import (
     windows_message,
     windows_preflight,
 )
-from tttrlib import micro_time_mask, setup_channel_map
 
 
 def count_photons(micro: np.ndarray, info: dict[str, Any]) -> int:

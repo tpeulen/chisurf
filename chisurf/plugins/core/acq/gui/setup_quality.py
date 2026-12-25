@@ -1,11 +1,10 @@
 """User-entered and FCS-derived reference fits for setup quality and cross-day monitoring."""
-from datetime import datetime, timezone
 import math
-from pathlib import Path
 import statistics
+from datetime import datetime, timezone
+from pathlib import Path
 
 from chisurf.plugins.core.acq.live.reference_history import ReferenceHistory, ReferenceHistoryError
-
 
 REFERENCE_DYES = [
     ('Rh110', 'Rhodamine 110 (Rh110)'),

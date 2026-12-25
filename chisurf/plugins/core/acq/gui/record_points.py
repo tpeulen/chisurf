@@ -399,7 +399,9 @@ class ScanPointsMixin:
                                     bleach_s=float(self.img_bleach_s), speed=float(self.speed),
                                     realtime=self.realtime)
             if self.simulation_connected:
-                from chisurf.plugins.core.acq.live.instrument_sim import SimulatedImagingIllumination
+                from chisurf.plugins.core.acq.live.instrument_sim import (
+                    SimulatedImagingIllumination,
+                )
                 return SimulatedImagingIllumination(self._instrument_sim, source, seed=self.sim_seed)
             return source
         raise RuntimeError(tr("Point measurements need the simulator or a TCSPC device."))

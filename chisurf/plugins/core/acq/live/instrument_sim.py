@@ -6,8 +6,8 @@ acceptance values are test fixtures, never laboratory reference measurements.
 """
 from __future__ import annotations
 
-from dataclasses import replace
 import time
+from dataclasses import replace
 
 import numpy as np
 

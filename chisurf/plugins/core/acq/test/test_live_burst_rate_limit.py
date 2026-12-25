@@ -36,8 +36,9 @@ def test_below_the_limit_nothing_changes():
 
 def test_above_the_limit_the_displays_take_every_kth_photon_counted_k_times():
     """The trace, the per-second totals and the decays keep their scale while decimated."""
-    import numpy as np
     from types import SimpleNamespace
+
+    import numpy as np
 
     session = _session(limit_hz=5e5)
     clock = session.source.info.macro_clock_s

@@ -19,8 +19,8 @@ from chisurf.core.datastore import numeric_column, row_count
 from chisurf.plugins.burst.burst_selection.api.contract import IN_PROCESS, RESULT_TABLES
 from chisurf.plugins.burst.burst_selection.gui.client import BurstSelectionClient
 
-from .test_search_ahead import step  # noqa: F401  (fixture)
 from .test_emtk_native_app import files  # noqa: F401  (fixture)
+from .test_search_ahead import step  # noqa: F401  (fixture)
 
 
 class _JsonClient:

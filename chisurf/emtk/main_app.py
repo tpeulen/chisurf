@@ -2853,8 +2853,8 @@ class EmtkShellApp(ImApp):
         """Files dropped on a tool enter the workspace as any drop does; those of a kind the tool
         takes are handed to it (:meth:`feed_from_workspace`) once they are linked -- a PTU dropped
         on Burst Analysis' file list is in Datasets *and* in the list."""
-        from chisurf.plugins.core.formats.classify import classify
         from chisurf.core.plugin.workspace_input import spec_for
+        from chisurf.plugins.core.formats.classify import classify
 
         manifest = self.catalog.get(plugin_id)
         wanted = set()
@@ -2872,8 +2872,8 @@ class EmtkShellApp(ImApp):
         tool they were dropped on (grouped by kind; a container gives its photon streams)."""
         if not self._drop_feeds:
             return
-        from chisurf.plugins.core.formats.address import container_of
         from chisurf.core.plugin.workspace_input import _flatten, address_of, matches, spec_for
+        from chisurf.plugins.core.formats.address import container_of
 
         rows = _flatten(list(self.data.datasets.datasets))
         now = time.monotonic()

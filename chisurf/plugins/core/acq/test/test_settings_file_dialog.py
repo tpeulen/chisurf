@@ -12,7 +12,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from emtk.i18n import tr
 
 from chisurf.plugins.core.acq.gui.record_app import RecordModel

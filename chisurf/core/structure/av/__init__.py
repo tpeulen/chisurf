@@ -44,13 +44,13 @@ import os
 import numpy as np
 
 import chisurf as cs
+import chisurf.core.settings
+import chisurf.core.support.common
 import chisurf.plugins.core.formats as io
 import chisurf.plugins.core.formats.structure
 import chisurf.plugins.core.formats.structure.coordinates
-import chisurf.core.settings
-import chisurf.core.support.common
-from chisurf.core.structure.insertion_code import parse_residue, residue_mask
 from chisurf.core.structure.av import radii as _radii
+from chisurf.core.structure.insertion_code import parse_residue, residue_mask
 
 package_directory = os.path.dirname(__file__)
 dye_file = os.path.join(chisurf.core.settings.package_directory, "dye_definition.json")

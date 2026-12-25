@@ -361,8 +361,8 @@ def test_settings_round_trip_through_the_file_dialog(app, tmp_path):
     app.dialog.filename = "s.json"
     drv.click_text("Save")
     assert (tmp_path / "s.json").exists()
-    from chisurf.plugins.core.formats.classify import classify
     from chisurf.plugins.burst.burst_mle_analysis.gui.native import receive_settings
+    from chisurf.plugins.core.formats.classify import classify
 
     assert classify(str(tmp_path / "s.json")) == "setup"  # back through the workspace
     app.model.tau = 1.0

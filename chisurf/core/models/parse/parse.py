@@ -9,10 +9,10 @@ from typing import Callable
 import numpy
 from numpy import *
 
-import chisurf.plugins.core.formats
 import chisurf.core.parameter
 import chisurf.core.support.decorators
 import chisurf.logging
+import chisurf.plugins.core.formats
 from chisurf.core.fitting.parameter import FittingParameter, FittingParameterGroup
 from chisurf.core.models.catalogue import EquationCatalogueMixin
 from chisurf.core.models.model import ModelCurve

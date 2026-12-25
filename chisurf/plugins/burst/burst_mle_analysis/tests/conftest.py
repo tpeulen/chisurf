@@ -133,8 +133,8 @@ def pto_bursts(sample_copy):
     one run -- the pto-first twin of ``bi4_bur/*.bur``. The engine merges the runs
     of every container exactly as it merged the ``.bur`` files: 2980 bursts total.
     """
-    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
     from chisurf.plugins.burst.burst_selection.api.io import write_container
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
 
     for bur in sorted((sample_copy / BURST_TABLE).parent.glob("*.bur")):
         raw = sample_copy / f"{bur.stem}.spc"

@@ -10,7 +10,12 @@ pytest.importorskip("tttrlib")
 pytest.importorskip("mmfdb")
 
 from chisurf.plugins.core.formats.curve_set import (  # noqa: E402
-    Curve, CurveSet, CurveSetError, PROFILE, read_curves_container, write_curves_container,
+    PROFILE,
+    Curve,
+    CurveSet,
+    CurveSetError,
+    read_curves_container,
+    write_curves_container,
 )
 from chisurf.plugins.core.formats.pto import Measurement  # noqa: E402
 

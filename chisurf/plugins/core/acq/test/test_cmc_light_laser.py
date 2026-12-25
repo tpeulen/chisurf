@@ -1,6 +1,8 @@
 """Tests for CMC Light laser backend integration (3-laser SCPI driver for the tricolor laser box, from the old cmc_light repo).
 """
 import pytest
+
+from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.core.acq.live.laser import (
     CmcLightBackend,
     cmc_light_available,
@@ -9,7 +11,6 @@ from chisurf.plugins.core.acq.live.laser import (
     propose_pie_windows,
     ptu_tags,
 )
-from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 

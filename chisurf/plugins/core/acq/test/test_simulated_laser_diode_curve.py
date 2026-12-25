@@ -2,9 +2,10 @@
 and the physical laser diode L-I power curve.
 """
 import pytest
-from chisurf.plugins.core.acq.live.laser import HeadState, laser_diode_threshold
-from chisurf.plugins.core.acq.live.instrument_sim import laser_diode_power_fraction
+
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
+from chisurf.plugins.core.acq.live.instrument_sim import laser_diode_power_fraction
+from chisurf.plugins.core.acq.live.laser import HeadState, laser_diode_threshold
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 

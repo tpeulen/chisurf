@@ -1,5 +1,6 @@
 """Camera startup and controls use simulated sources only."""
 import time
+
 import numpy as np
 
 from chisurf.plugins.core.acq.gui import video_panel

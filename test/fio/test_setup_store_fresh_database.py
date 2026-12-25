@@ -15,8 +15,8 @@ import pytest
 
 mmfdb = pytest.importorskip("mmfdb.repository")
 
-from chisurf.plugins.core.formats import setup_store  # noqa: E402
 from chisurf.core.setup_channel_definition import CONFIG  # noqa: E402
+from chisurf.plugins.core.formats import setup_store  # noqa: E402
 
 SETUP = {
     "setup_name": "ALEX Suite (auto)",

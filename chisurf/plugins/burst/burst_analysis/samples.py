@@ -123,7 +123,11 @@ def guess_sample_type(path: str | Path) -> str:
     else is a measurement. The rules are those Burst MLE uses to find such files beside a
     measurement (:mod:`chisurf.plugins.core.formats.reference_files`); a guess is only a start.
     """
-    from chisurf.plugins.core.formats.reference_files import BACKGROUND_PATTERN, IRF_PATTERN, reference_dye
+    from chisurf.plugins.core.formats.reference_files import (
+        BACKGROUND_PATTERN,
+        IRF_PATTERN,
+        reference_dye,
+    )
 
     stem = Path(str(path)).stem
     if IRF_PATTERN.search(stem):
@@ -673,7 +677,9 @@ def _g_of(vv, vh, dt_ns, info, setup, tail_offset_ns, calculate_g_factor_core) -
         "g_factor_stddev_corrected" if background is not None else "g_factor_stddev_uncorrected"
     )
     sem = _g_poisson_error(vv, vh, region, background)
-    from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import reference_anisotropy
+    from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import (
+        reference_anisotropy,
+    )
 
     return {
         # the dye's anisotropy right after the pulse with this G: below -0.05 the detector's VV
@@ -777,9 +783,8 @@ def confocal_volume(
         ``veff_fl``, ``concentration_nM``, ``chi2r``, ``counts`` and the curve (``tau_ms``,
         ``g``, ``sem``, ``model``).
     """
-    from chisurf.core.math.numerics import least_squares
-
     from chisurf.core.fluorescence.diffusion import effective_volume, lateral_waist
+    from chisurf.core.math.numerics import least_squares
 
     paths = list(paths)
     subset = None if detectors is None else list(detectors)

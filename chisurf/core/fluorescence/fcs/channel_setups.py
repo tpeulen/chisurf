@@ -57,10 +57,10 @@ def _save_setup_row(
     user_id: str | None = None,
     is_public: bool | int | None = None,
 ) -> None:
+    from chisurf.core.settings import cs_settings as _cs
     from chisurf.plugins.core.formats.setup_store import (
         save_setup_row as _save_row,
     )
-    from chisurf.core.settings import cs_settings as _cs
 
     correlator = data.get("correlator") or {}
     pairs = data.get("pairs") or []

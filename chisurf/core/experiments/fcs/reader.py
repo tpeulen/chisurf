@@ -4,10 +4,10 @@ import pathlib
 import typing
 
 import chisurf.core.data
+import chisurf.core.fluorescence.fcs
 import chisurf.plugins.core.formats.ascii
 import chisurf.plugins.core.formats.fluorescence
 import chisurf.plugins.core.formats.fluorescence.fcs
-import chisurf.core.fluorescence.fcs
 from chisurf.core.experiments.core.reader import ExperimentReader
 
 _VIEW_JSON = pathlib.Path(__file__).parent / "fcs.view.json"

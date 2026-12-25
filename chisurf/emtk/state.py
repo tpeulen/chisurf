@@ -7,9 +7,9 @@ construction; callers can disable it when loading isolated test controls.
 from __future__ import annotations
 
 import math
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 from emtk.docking import DockManager, LayoutStore, load_states, save_states
 

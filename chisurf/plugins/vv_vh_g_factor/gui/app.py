@@ -16,8 +16,8 @@ from emtk.file_dialog import FileDialog
 from emtk.i18n import mark, tr
 from emtk.view_form import FormState, draw_form
 
-from chisurf.plugins.core.formats import read_vv_vh
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.plugins.core.formats import read_vv_vh
 from chisurf.plugins.emtk_layout import (
     LabelColumn,
     action_caption,

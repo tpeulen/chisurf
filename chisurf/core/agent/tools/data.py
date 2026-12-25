@@ -642,8 +642,10 @@ def simulate_tttr_and_correlate(
 ) -> dict[str, Any]:
     """Simulate diffusing TTTR photon stream, correlate into an FCS curve, and add to session."""
     import pathlib
+
     import numpy as np
     import tttrlib
+
     from chisurf.core.fluorescence.fcs.simulate import simulate_lifetime_fcs
 
     context.ensure_experiments()

@@ -1,7 +1,7 @@
 """Actual Record ellipsis routing and inert chooser background, not helper-only tests."""
-from chisurf.plugins.core.acq.gui.record_app import RecordApp,RecordModel
+from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.core.acq.gui.video_panel import VideoPanel
-from chisurf.plugins.core.acq.live import devices,settings_file
+from chisurf.plugins.core.acq.live import devices, settings_file
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 

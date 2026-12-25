@@ -16,7 +16,7 @@ def test_count_rate_rows_keep_sync_detectors_units_and_mean(tmp_path):
 
 
 def test_rate_dock_uses_a_table_and_smaller_default_region(tmp_path):
-    from chisurf.plugins.core.acq.gui.record_app import RecordModel,RecordApp,_layout
+    from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel, _layout
     from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
     m=RecordModel(output_dir=tmp_path);m.device_rates_hz=[20e6,1000,0,2000]
     app=RecordApp(m)

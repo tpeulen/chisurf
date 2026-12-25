@@ -9,9 +9,9 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import numeric_column
-from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.burst.burst_fcs_correlator.core.export import write_fcs_results_container
 from chisurf.plugins.burst.burst_fcs_correlator.gui.app import create_app
+from chisurf.plugins.core.formats.pto import Measurement
 
 REPO = Path(__file__).resolve().parents[5]
 

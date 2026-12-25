@@ -532,7 +532,7 @@ class Kappa2MotionForm:
     dyes' D and S by the chosen route and writes them into the motion fields.
     """
 
-    def __init__(self, views: "SectionViews", section: str, motion: dict) -> None:
+    def __init__(self, views: SectionViews, section: str, motion: dict) -> None:
         self.views = views
         self.section = section
         self.route = "precalculated"
@@ -632,7 +632,7 @@ class Kappa2MotionDialog(_Window):
 
     SPEC = Path(__file__).resolve().parent / "kappa2_motion.view.json"
 
-    def __init__(self, views: "SectionViews", section: str, motion: dict) -> None:
+    def __init__(self, views: SectionViews, section: str, motion: dict) -> None:
         import json
 
         from emtk.view_form import FormState

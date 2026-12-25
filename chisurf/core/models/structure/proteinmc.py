@@ -12,11 +12,10 @@ from typing import Any
 
 import numpy as np
 
-from chisurf.core.structure.insertion_code import residue_mask, site_residue
-
 import chisurf.core.settings
 from chisurf.core.math.rand import mc, weighted_choice
 from chisurf.core.structure import ProteinCentroid, Structure, Universe
+from chisurf.core.structure.insertion_code import residue_mask, site_residue
 
 from .rmf import ProteinMCRmfWriter
 

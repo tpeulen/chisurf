@@ -61,8 +61,8 @@ assert 'qtpy' not in sys.modules
 
 
 def test_background_preview_roi_export_and_failure_rows(tmp_path):
-    from chisurf.plugins.core.formats.fluorescence.region_container import list_region_sets
     from chisurf.core.roi import RectangleROI
+    from chisurf.plugins.core.formats.fluorescence.region_container import list_region_sets
     from chisurf.plugins.microscopy.spot_finder.gui.app import make_app
 
     good = write_field(tmp_path / "field.tif")

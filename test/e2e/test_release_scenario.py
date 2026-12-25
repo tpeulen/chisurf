@@ -199,8 +199,8 @@ class Scenario:
 
     def load_demo_pto(self):
         """The demo photon stream, packed into its measurement container; the vendor file goes."""
-        from chisurf.plugins.core.formats.pto import Measurement
         from chisurf.plugins.burst.burst_selection import demo
+        from chisurf.plugins.core.formats.pto import Measurement
 
         spc = demo.make_demo(self.scratch / "data")
         with Measurement.create(spc, title="Burst Selection demo") as m:

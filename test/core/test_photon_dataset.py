@@ -15,10 +15,10 @@ import pytest
 
 from chisurf.core.data import LinkedDataset, PhotonStreamDataset
 from chisurf.core.data_kinds import kind_of
-from chisurf.plugins.core.formats.classify import classify, container_entries
 from chisurf.core.project import links
 from chisurf.core.project.project import Project
 from chisurf.core.project.session import capture_session, restore_session
+from chisurf.plugins.core.formats.classify import classify, container_entries
 
 REPO = Path(__file__).resolve().parents[2]
 SPC = REPO / "test" / "data" / "tttr" / "BH" / "132" / "BH_SPC132.spc"

@@ -46,8 +46,8 @@ WINDOWS = {"prompt": (0, 2048), "delayed": (2048, 4096)}
 @pytest.fixture(scope="module")
 def produced(tmp_path_factory):
     """Run the real burst pipeline and return the folder it wrote."""
-    from chisurf.plugins.burst.burst_selection.api.models import AnalysisSettings
     from chisurf.core.fluorescence.burst.streams import gates_record
+    from chisurf.plugins.burst.burst_selection.api.models import AnalysisSettings
     from chisurf.plugins.burst.burst_selection.api.selection import analyze_file
 
     out = tmp_path_factory.mktemp("burst-pipeline")

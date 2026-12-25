@@ -47,6 +47,7 @@ def test_a_first_calibration_is_written():
 
 def test_cached_calibration_is_reapplied_after_library_setup_restore(tmp_path, monkeypatch):
     import copy
+
     from chisurf.plugins.burst.burst_analysis import demo
     from chisurf.plugins.burst.burst_analysis.gui.native import create_app
 

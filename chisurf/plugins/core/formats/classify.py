@@ -231,9 +231,9 @@ def is_burst_folder(path: str | Path) -> bool:
 
 def classify(path: str | Path) -> str:
     """Return what *path* holds — one of the kinds in the module docstring."""
+    from chisurf.core.project.pto import PROJECT_SUFFIX
     from chisurf.plugins.core.formats.pto import SIDECAR_ONLY_EXTENSIONS
     from chisurf.plugins.core.formats.staging import VENDOR_EXTENSIONS
-    from chisurf.core.project.pto import PROJECT_SUFFIX
 
     if is_burst_folder(path):
         return "burst_folder"

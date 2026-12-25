@@ -56,8 +56,8 @@ def test_a_segmentation_arrives_as_objects_not_as_one_blob(tmp_path):
     because a label image is also a valid mask — and the per-object numbers
     downstream would then describe the whole field.
     """
-    from chisurf.plugins.core.formats.image import imwrite
     from chisurf.core.roi import RegionCollection, regionprops
+    from chisurf.plugins.core.formats.image import imwrite
     from chisurf.plugins.microscopy.clsm.gui.view_model import ClsmViewModel
 
     labels = np.zeros((24, 24), dtype=np.uint16)

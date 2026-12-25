@@ -339,8 +339,8 @@ def test_a_window_that_wraps_past_phase_zero_is_unwrapped_by_a_period_shift(monk
     shift that puts phase 0 between the windows instead of refusing the
     measurement -- and reports the shift it used.
     """
-    from chisurf.plugins.burst.alex_suite.api.convert import detect_and_convert
     import chisurf.plugins.tttr.ptu_alex_creator.core as core
+    from chisurf.plugins.burst.alex_suite.api.convert import detect_and_convert
 
     t, routing = alternating_stream()
     t = t + 6000  # the green window (300..3700) now straddles phase 0 of the recording

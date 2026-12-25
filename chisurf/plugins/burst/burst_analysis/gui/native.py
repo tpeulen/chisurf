@@ -455,8 +455,8 @@ class BurstAnalysisHubApp(ToolHubApp):
         files = [str(p) for p in self.context.raw_files]
 
         def work() -> None:
-            from chisurf.plugins.core.formats.fluorescence.burst_container import ensure_container
             from chisurf.core.project.analysis import container_dir
+            from chisurf.plugins.core.formats.fluorescence.burst_container import ensure_container
 
             for path in files:
                 try:
@@ -1189,8 +1189,8 @@ class BurstAnalysisHubApp(ToolHubApp):
             controller = getattr(child, "controller", None)
             if controller is None or getattr(controller, "running", False):
                 return
-            from . import background_tasks
             from ..more_samples import _stamp_args
+            from . import background_tasks
 
             try:
                 started = background_tasks.start_two_cde(controller)
@@ -1245,8 +1245,8 @@ class BurstAnalysisHubApp(ToolHubApp):
                 threads = list(getattr(self, "_background_threads", []))
                 for other_run in runs[1:]:
                     def _work(r=other_run, s=setup, opts=recipe):
-                        from chisurf.core.project.analysis import container_changed
                         from chisurf.core.fluorescence.burst import variance
+                        from chisurf.core.project.analysis import container_changed
 
                         try:
                             variance.analyse_run(str(r), s or None, opts["analyses"],

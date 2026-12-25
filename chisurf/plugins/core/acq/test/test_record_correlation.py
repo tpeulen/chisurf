@@ -246,6 +246,7 @@ def test_laser_on_restarts_heads_a_restart_forgot(tmp_path, monkeypatch):
 def test_a_correlator_behind_gets_a_random_subset_with_its_rate_scaled_back():
     """Random thinning keeps the normalised curve and the count rate (scaled back)."""
     import numpy as np
+
     from chisurf.plugins.core.acq.live.fcs import LiveCorrelations
     from chisurf.plugins.core.acq.live.setups import default_setup
 

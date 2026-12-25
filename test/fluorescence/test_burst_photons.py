@@ -15,12 +15,12 @@ import pandas as pd
 import pytest
 
 from chisurf.core.datastore import numeric_column, row_count
-from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
 from chisurf.core.fluorescence.burst.photons import (
     StreamDef,
     default_streams,
     extract_burst_photons,
 )
+from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
 
 N_PHOTONS = 400
 CHANNELS = (0, 1, 8, 9)

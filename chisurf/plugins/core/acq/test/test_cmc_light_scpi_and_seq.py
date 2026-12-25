@@ -1,6 +1,7 @@
 """Tests for the integrated cmc_light SCPI engine, sequence compiler, and optical sensor.
 """
 import pytest
+
 from chisurf.plugins.core.acq.live.cmc_light import (
     Calibration,
     Instrument,
@@ -13,9 +14,9 @@ from chisurf.plugins.core.acq.live.cmc_light import (
     format_steps,
     make_instrument,
     parse_steps,
+    seqcore,
 )
 from chisurf.plugins.core.acq.live.cmc_light import preview_edit as pe
-from chisurf.plugins.core.acq.live.cmc_light import seqcore
 
 
 def test_integrated_cmc_scpi_command_set():

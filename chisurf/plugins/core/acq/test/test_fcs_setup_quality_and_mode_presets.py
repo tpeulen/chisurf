@@ -6,11 +6,16 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+
 import numpy as np
 import pytest
 
-from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel, DOCKS, _fit_fcs_curve
-from chisurf.plugins.core.acq.gui.setup_quality import SetupQualityModel, compute_confocal_parameters, REFERENCE_DYES
+from chisurf.plugins.core.acq.gui.record_app import DOCKS, RecordApp, RecordModel, _fit_fcs_curve
+from chisurf.plugins.core.acq.gui.setup_quality import (
+    REFERENCE_DYES,
+    SetupQualityModel,
+    compute_confocal_parameters,
+)
 from chisurf.plugins.core.acq.live.fcs import LiveFcs
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 

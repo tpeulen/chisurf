@@ -19,7 +19,6 @@ from pathlib import Path
 
 import pytest
 
-from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.burst.burst_selection.api.models import (
     AnalysisRequest,
     AnalysisSettings,
@@ -28,6 +27,7 @@ from chisurf.plugins.burst.burst_selection.api.models import (
     PhotonFilterSettings,
 )
 from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
+from chisurf.plugins.core.formats.pto import Measurement
 
 DATA = Path(__file__).resolve().parent / "data" / "bh_spc132_sm_dna"
 SPC = DATA / "m000.spc"

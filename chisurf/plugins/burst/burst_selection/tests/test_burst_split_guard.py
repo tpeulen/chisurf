@@ -15,11 +15,11 @@ import pytest
 tttrlib = pytest.importorskip("tttrlib")
 
 from chisurf.core.fluorescence.burst import tttrlib_search  # noqa: E402
+from chisurf.core.fluorescence.burst.utils import create_array_with_ones  # noqa: E402
 from chisurf.plugins.burst.burst_selection.api.selection import (  # noqa: E402
     drop_short_bursts,
     find_bursts,
 )
-from chisurf.core.fluorescence.burst.utils import create_array_with_ones  # noqa: E402
 
 RES = 25e-9  # s per macro-time tick
 BACKGROUND_CPS = 3300.0
@@ -87,7 +87,10 @@ def test_trace_is_drawn_from_full_bins_and_burst_photons(monkeypatch, tmp_path):
     monkeypatch.setenv("MMFDB_DATABASE_PATH", str(tmp_path / "m.sqlite"))
     (tmp_path / "s").mkdir()
     (tmp_path / "m").mkdir()
-    from chisurf.plugins.burst.burst_selection.gui.model import TRACE_PLOT_POINTS, BurstSelectionModel
+    from chisurf.plugins.burst.burst_selection.gui.model import (
+        TRACE_PLOT_POINTS,
+        BurstSelectionModel,
+    )
 
     tttr, _ = _transit_stream()
     raw, final = _owner_bursts(tttr)

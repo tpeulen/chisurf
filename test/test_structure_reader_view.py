@@ -1,12 +1,12 @@
 """The native structure settings bind to the existing single-file reader."""
 
-from chisurf.core.experiments import packaged_experiment_config
 from pathlib import Path
 
 import numpy as np
 import pytest
 from emtk.testing import Driver
 
+from chisurf.core.experiments import packaged_experiment_config
 from chisurf.core.experiments.modelling.reader import StructureReader
 from chisurf.emtk.reader_settings import ReaderSettingsApp
 

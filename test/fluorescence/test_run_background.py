@@ -131,8 +131,8 @@ def test_the_native_selection_gives_the_python_rates(monkeypatch):
     """The fused ``StrictBackground`` path (no photon mask, GIL released) and the Python mask keep
     the same photons over the same time; the rates differ only by the tail-rate fit's rounding
     (``np.polyfit`` against tttrlib's closed-form least squares, ~1e-11 relative on DNA13bp_3)."""
-    from chisurf.plugins.core.formats.fluorescence import run_background as rb
     from chisurf.core.fluorescence.burst import fused_pipeline
+    from chisurf.plugins.core.formats.fluorescence import run_background as rb
 
     if not fused_pipeline.available():
         pytest.skip("tttrlib without the fused pipeline")

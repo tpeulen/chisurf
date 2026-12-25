@@ -1,16 +1,18 @@
 """Tests for Agent Skills management and Code Editor integration."""
 
 import pathlib
+
 import pytest
+
 from chisurf.core.agent.skills import (
-    SkillLibrary,
     Skill,
-    create_user_skill,
-    copy_skill_to_user,
+    SkillLibrary,
     builtin_skill_directory,
+    copy_skill_to_user,
+    create_user_skill,
     user_skill_directory,
 )
-from chisurf.plugins.core.code_editor.gui.editor_app import EditorModel, CodeEditorApp
+from chisurf.plugins.core.code_editor.gui.editor_app import CodeEditorApp, EditorModel
 
 
 def test_builtin_skills_exist_and_group():

@@ -6,7 +6,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel, DOCKS
+from chisurf.plugins.core.acq.gui.record_app import DOCKS, RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
 SIZE = (1500, 950)

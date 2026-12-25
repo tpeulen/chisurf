@@ -25,9 +25,9 @@ def test_trace_limits_follow_run_means_not_an_extreme_peak():
 
 
 def test_record_app_connects_preview_on_startup(monkeypatch, tmp_path):
-    from chisurf.plugins.core.acq.gui.video_panel import VideoPanel
-    from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
     from chisurf.plugins.core.acq.gui import record_app
+    from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
+    from chisurf.plugins.core.acq.gui.video_panel import VideoPanel
     monkeypatch.setattr(record_app.sys, 'platform', 'win32')
     calls = []
     monkeypatch.setattr(VideoPanel, 'connect', lambda self: calls.append(self.address))

@@ -2256,8 +2256,8 @@ class CodeEditorGui:
             return
         from chisurf.core.agent.skills import (
             SkillLibrary,
-            create_user_skill,
             copy_skill_to_user,
+            create_user_skill,
         )
 
         closed = self.skills_window.begin((0.0, 0.0, width, height)) == "close"

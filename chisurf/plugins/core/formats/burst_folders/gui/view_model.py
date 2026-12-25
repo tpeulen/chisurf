@@ -6,17 +6,17 @@ import logging
 from pathlib import Path
 from typing import Any, Callable
 
+from chisurf.plugins.core.formats.burst_folders import (
+    create_auto_resolver,
+    create_beside_resolver,
+    create_mti_resolver,
+)
 from chisurf.plugins.core.formats.fluorescence.burstwise_import import (
     BurstwiseImportError,
     ImportReport,
     convert_folder,
     parse_mti,
     scan_folder,
-)
-from chisurf.plugins.core.formats.burst_folders import (
-    create_auto_resolver,
-    create_beside_resolver,
-    create_mti_resolver,
 )
 
 logger = logging.getLogger(__name__)

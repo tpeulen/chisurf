@@ -1,9 +1,11 @@
 """Lee-filtered inter-photon-time burst search (the legacy Paris burstwise search)."""
 import numpy as np
 
-from chisurf.core.fluorescence.burst.lee import lee_bursts, lee_burst_mask, lee_filter
+from chisurf.core.fluorescence.burst.lee import lee_burst_mask, lee_bursts, lee_filter
 from chisurf.plugins.burst.burst_selection.api.models import (
-    BurstFilterMode, LeeFilterSettings, PhotonFilterSettings,
+    BurstFilterMode,
+    LeeFilterSettings,
+    PhotonFilterSettings,
 )
 
 
@@ -49,6 +51,7 @@ def test_tttrlib_search_equals_the_definition():
     """With a tttrlib that has 'lee', ChiSurf's mode runs it; same bursts as the numpy definition."""
     import pytest
     import tttrlib
+
     from chisurf.core.fluorescence.burst.lee import tttrlib_has_lee, tttrlib_lee_mask
     if not tttrlib_has_lee():
         pytest.skip("installed tttrlib has no 'lee' burst search")

@@ -197,8 +197,8 @@ def test_the_folder_carries_the_settings_it_ran_with(tmp_path, spc_tttr):
 
 def test_a_real_analysis_records_settings_that_can_be_read_back(tmp_path):
     """End to end: run an analysis, then restore what it ran with."""
-    from chisurf.plugins.core.formats.fluorescence.burst_manifest import restore_settings
     from chisurf.plugins.burst.burst_selection.api import selection as sel
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import restore_settings
 
     staged = tmp_path / "m000.spc"
     staged.write_bytes(SPC.read_bytes())

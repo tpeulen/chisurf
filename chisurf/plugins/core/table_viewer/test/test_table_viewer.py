@@ -1,7 +1,12 @@
-import numpy as np
 from types import SimpleNamespace
 
-from chisurf.plugins.core.table_viewer.gui.app import TableViewerApp, columns_for_dataset, receive_data
+import numpy as np
+
+from chisurf.plugins.core.table_viewer.gui.app import (
+    TableViewerApp,
+    columns_for_dataset,
+    receive_data,
+)
 
 
 def test_curve_workspace_dataset_columns(monkeypatch):
@@ -117,7 +122,9 @@ def test_close_tabs_on_either_side(monkeypatch):
 
 def test_cif_artifact_preserves_canonical_items_and_loop_rows(tmp_path):
     import shutil
+
     import pytest
+
     from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.core.pto_inspector.test.test_core import PTU
 
@@ -182,7 +189,9 @@ def test_double_click_on_photon_dataset_opens_photon_table():
 
 def test_stored_analysis_table_is_read_by_its_exact_name(tmp_path):
     import shutil
+
     import pytest
+
     from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.core.pto_inspector.test.test_core import PTU
 
@@ -200,7 +209,9 @@ def test_stored_analysis_table_is_read_by_its_exact_name(tmp_path):
 
 def test_save_edits_as_separate_project_artifact_with_lineage(tmp_path):
     import shutil
+
     import pytest
+
     from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.core.pto_inspector.test.test_core import PTU
     if not PTU.exists():
@@ -231,7 +242,9 @@ def test_save_edits_as_separate_project_artifact_with_lineage(tmp_path):
 
 def test_project_save_refuses_changed_source(tmp_path):
     import shutil
+
     import pytest
+
     from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.core.pto_inspector.test.test_core import PTU
     if not PTU.exists():
@@ -271,7 +284,9 @@ def test_existing_burst_dataset_can_gain_its_photon_parent(monkeypatch):
 def test_calibration_json_artifact_opens_in_viewer(tmp_path):
     import json
     import shutil
+
     import pytest
+
     from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.core.pto_inspector.test.test_core import PTU
 

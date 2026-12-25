@@ -35,9 +35,8 @@ import urllib.request
 import numpy as np
 
 import chisurf as cs
-import chisurf.plugins.core.formats as io
 import chisurf.core.support.common
-
+import chisurf.plugins.core.formats as io
 from chisurf.core.structure.insertion_code import (
     insertion_codes,
     parse_residue,

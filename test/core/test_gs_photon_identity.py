@@ -8,8 +8,8 @@ import pytest
 import tttrlib
 
 from chisurf.core.datastore import column_names
-from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.burst.burst_gs import core
+from chisurf.plugins.core.formats.pto import Measurement
 
 DATA = (
     Path(__file__).resolve().parents[2]

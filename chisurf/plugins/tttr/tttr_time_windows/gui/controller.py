@@ -210,8 +210,8 @@ class TimeWindowController(WorkspaceInputMixin):
 
     def _register_runs(self, output_paths: dict, duration_ms: float) -> None:
         """Each container's new ``time_window`` run enters the workspace as a child of its stream."""
-        from chisurf.plugins.core.formats.address import join_address
         from chisurf.core.plugin.workspace_input import register_result
+        from chisurf.plugins.core.formats.address import join_address
 
         from ..api.io import run_name
 
@@ -346,8 +346,8 @@ def receive_files(app, payload: dict) -> None:
     ``window_ms``, when given, sets the time window. A stream that is missing or not a TTTR stream
     raises (the host says why); the streams already queued stay.
     """
-    from chisurf.plugins.core.formats.address import container_of
     from chisurf.core.plugin.workspace_input import read_address
+    from chisurf.plugins.core.formats.address import container_of
 
     tool = app.tool
     given = payload["files"]

@@ -281,11 +281,11 @@ def write_regions(
     str
         Path of the container written.
     """
+    from chisurf.core.roi.segmentation import relabel_sequential
     from chisurf.plugins.core.formats.fluorescence.imaging_container import (
         write_image,
         write_imaging_table,
     )
-    from chisurf.core.roi.segmentation import relabel_sequential
 
     labels = np.ascontiguousarray(np.asarray(labels))
     if labels.ndim != 2:

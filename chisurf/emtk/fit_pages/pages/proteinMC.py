@@ -13,13 +13,12 @@ import time
 import typing
 
 import numpy as np
-
-from chisurf.core.structure.insertion_code import residue_mask, site_residue
 from emtk import style as _style
 
 import chisurf as cs
 import chisurf.core.plotting.appearance as appearance
 import chisurf.core.settings
+from chisurf.core.structure.insertion_code import residue_mask, site_residue
 from chisurf.core.support.i18n import tr
 from chisurf.emtk.chimol_view import ChimolView
 from chisurf.emtk.fit_pages.pages import native

@@ -81,8 +81,8 @@ def reference():
 
 
 def _read(path):
-    from chisurf.plugins.core.formats.trajectory.dcd import read_times
     from chisurf.core.structure import trajectory_data as md
+    from chisurf.plugins.core.formats.trajectory.dcd import read_times
 
     return md.load(str(path), top=TOP), read_times(str(path))
 

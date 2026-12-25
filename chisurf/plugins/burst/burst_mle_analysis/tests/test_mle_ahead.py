@@ -108,6 +108,7 @@ def test_ahead_does_not_attach_a_different_burst_table(inputs):  # noqa: F811
 
 def test_export_refuses_partial_file_or_detector_results_before_writing(monkeypatch):
     import dataclasses
+
     import numpy as np
 
     session = engine.MleSession()
@@ -229,6 +230,7 @@ def test_the_app_fits_ahead_and_writes_after_next(inputs):  # noqa: F811
 def test_prepared_decay_is_visible_while_ahead_fitting_runs(inputs, monkeypatch):  # noqa: F811 - the fixture
     import threading
     import time
+
     from chisurf.plugins.burst.burst_mle_analysis import demo
     from chisurf.plugins.burst.burst_mle_analysis.gui.native import create_app
 
@@ -302,6 +304,7 @@ def test_ahead_fit_is_discarded_if_reference_g_changes_before_attach(monkeypatch
 
 def test_changed_g_refits_stored_bursts_instead_of_writing_ahead_results(inputs):  # noqa: F811 - the fixture
     import copy
+
     from chisurf.plugins.burst.burst_mle_analysis import demo
     from chisurf.plugins.burst.burst_mle_analysis.gui.native import create_app
 
@@ -335,6 +338,7 @@ def test_changed_g_refits_stored_bursts_instead_of_writing_ahead_results(inputs)
 
 def test_handoff_prepares_once_with_the_new_setup(inputs, monkeypatch):  # noqa: F811 - the fixture
     import copy
+
     from chisurf.plugins.burst.burst_mle_analysis import demo
     from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel
 
@@ -357,6 +361,7 @@ def test_handoff_prepares_once_with_the_new_setup(inputs, monkeypatch):  # noqa:
 
 def test_ahead_without_references_prepares_once_and_fits(inputs, monkeypatch):  # noqa: F811 - the fixture
     import copy
+
     from chisurf.plugins.burst.burst_mle_analysis import demo
     from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel
 

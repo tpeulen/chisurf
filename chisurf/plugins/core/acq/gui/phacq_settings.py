@@ -13,8 +13,7 @@ from emtk import im
 from emtk.i18n import tr
 
 from chisurf.emtk.typed_field import parse_number, typed_number_field
-from chisurf.plugins.core.acq.live import devices
-from chisurf.plugins.core.acq.live import settings_file
+from chisurf.plugins.core.acq.live import devices, settings_file
 
 
 class SettingsPanel:

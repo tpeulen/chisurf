@@ -116,7 +116,10 @@ def _burst_run(source: str | Path, out_dir=None) -> tuple[str, str]:
     """``(run, burst table)`` of the burst search *source* names (``m.pto/<run>``), else the
     newest search of the container; ``("", "")`` when it has none."""
     from chisurf.plugins.core.formats.analysis_path import split_artifact_name, split_container_path
-    from chisurf.plugins.core.formats.fluorescence.burst_container import burst_table_name, container_for
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
+        burst_table_name,
+        container_for,
+    )
     from chisurf.plugins.core.formats.pto import Measurement, is_measurement
 
     container, source_run = split_container_path(source)
@@ -186,7 +189,10 @@ def write_mle_container(
     """
     from chisurf.core.datastore import column_names, store_from_arrays, store_from_rows
     from chisurf.plugins.core.formats.analysis_path import artifact_name
-    from chisurf.plugins.core.formats.fluorescence.burst_container import analysis_run, write_burst_artifact
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
+        analysis_run,
+        write_burst_artifact,
+    )
 
     # The fits are members of the burst run they were fitted from (``<run>/mle G|G``),
     # derived from that run's burst table -- as its 2CDE is: one Burst Analysis

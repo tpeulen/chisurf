@@ -31,9 +31,9 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_form, draw_sections
 from emtk.widgets.view_spec import load_view_spec
 
-from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
 from chisurf.plugins.burst.workspace_io import NamedWorkspaceInput
+from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS
 from chisurf.plugins.emtk_layout import action_caption, action_tooltip, button_row
 
 HERE = Path(__file__).resolve().parent

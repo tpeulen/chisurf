@@ -1,8 +1,10 @@
 """The committed µW target is the only power-setting gesture."""
 import copy
-from pathlib import Path
 import time
+from pathlib import Path
+
 import pytest
+
 from chisurf.plugins.core.acq.gui.record_app import RecordModel
 
 

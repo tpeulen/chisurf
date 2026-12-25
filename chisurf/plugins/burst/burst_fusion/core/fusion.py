@@ -50,17 +50,6 @@ from chisurf.core.datastore import (
     take_where,
     write_csv_table,
 )
-from chisurf.plugins.core.formats.fluorescence.burst import (
-    generate_burst_dataframe,
-    read_bur_file,
-    write_mti_summary,
-)
-from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
-    describe_tttr_source,
-    read_analysis_manifest,
-    reading_settings_for,
-    write_analysis_manifest,
-)
 from chisurf.core.fluorescence.burst.fusion import (
     fuse_burst_frame,
     fusion_statistics,
@@ -73,6 +62,17 @@ from chisurf.core.fluorescence.excitation import (
     STORED_WINDOWS_KEY,
     applied_windows,
     stored_micro_time_windows,
+)
+from chisurf.plugins.core.formats.fluorescence.burst import (
+    generate_burst_dataframe,
+    read_bur_file,
+    write_mti_summary,
+)
+from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
+    describe_tttr_source,
+    read_analysis_manifest,
+    reading_settings_for,
+    write_analysis_manifest,
 )
 
 from ..api.models import FusionAnalysis, FusionSettings, MeasurementFusion
@@ -944,7 +944,11 @@ def write_fused_runs(
     dict
         ``runs`` (the fused run addresses), per-measurement burst counts and the recurrence window.
     """
-    from chisurf.plugins.core.formats.analysis_path import artifact_name, run_path, split_container_path
+    from chisurf.plugins.core.formats.analysis_path import (
+        artifact_name,
+        run_path,
+        split_container_path,
+    )
     from chisurf.plugins.core.formats.fluorescence.burst_container import write_burst_artifact
     from chisurf.plugins.core.formats.fluorescence.burst_tree import TABLE
     from chisurf.plugins.core.formats.staging import open_tttr

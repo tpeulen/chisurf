@@ -12,9 +12,9 @@ from __future__ import annotations
 import math
 
 import numpy as np
+import pytest
 
 from chisurf.core.fluorescence.mle.decay_mle import DecayMLE
-import pytest
 
 pytest.importorskip("tttrlib")
 

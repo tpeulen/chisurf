@@ -9,7 +9,9 @@ from __future__ import annotations
 from emtk.events import LEFT_BUTTON
 from emtk.testing import Driver
 
-from chisurf.emtk.side_rail import FOLD as RAIL_FOLD, FOLDED as RAIL_FOLDED, GRIP as RAIL_GRIP
+from chisurf.emtk.side_rail import FOLD as RAIL_FOLD
+from chisurf.emtk.side_rail import FOLDED as RAIL_FOLDED
+from chisurf.emtk.side_rail import GRIP as RAIL_GRIP
 
 from .test_emtk_native_hub import files, hub  # noqa: F401 - fixtures
 

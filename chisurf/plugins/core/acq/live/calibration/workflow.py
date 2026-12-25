@@ -134,8 +134,8 @@ class StepSpec:
     requires: tuple[str, ...] = ()
     reference: str = ""
     skippable: bool = False
-    guards: tuple[Callable[["CalibrationWorkflow", "StepSpec"], str | None], ...] = ()
-    result_builders: tuple[Callable[["CalibrationWorkflow", "StepSpec"], list], ...] = ()
+    guards: tuple[Callable[[CalibrationWorkflow, StepSpec], str | None], ...] = ()
+    result_builders: tuple[Callable[[CalibrationWorkflow, StepSpec], list], ...] = ()
 
     def input(self, key: str) -> InputSpec | None:
         for spec in self.inputs:
@@ -203,7 +203,7 @@ class MeasuredResult:
         }
 
     @classmethod
-    def from_dict(cls, doc: dict) -> "MeasuredResult":
+    def from_dict(cls, doc: dict) -> MeasuredResult:
         return cls(
             quantity=doc["quantity"], value=doc["value"], unit=doc.get("unit", ""),
             step_id=doc.get("step_id", ""), step_name=doc.get("step_name", ""),
@@ -662,7 +662,7 @@ class CalibrationWorkflow:
         Path(path).write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
     @classmethod
-    def load(cls, path: str | Path, inventory=None) -> "CalibrationWorkflow":
+    def load(cls, path: str | Path, inventory=None) -> CalibrationWorkflow:
         from . import library  # local import: the library imports this module
 
         doc = json.loads(Path(path).read_text(encoding="utf-8"))

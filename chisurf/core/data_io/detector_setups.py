@@ -5,6 +5,7 @@ import logging
 import pathlib
 from typing import TYPE_CHECKING, Any
 
+from chisurf.core.settings.path_utils import get_path
 from chisurf.plugins.core.formats.setup_store import (
     SetupTypeConfig,
     close_owned_db,
@@ -15,7 +16,6 @@ from chisurf.plugins.core.formats.setup_store import (
     save_setups,
 )
 from chisurf.plugins.core.formats.setup_store import save_setup_row as _save_row
-from chisurf.core.settings.path_utils import get_path
 
 if TYPE_CHECKING:
     from mmfdb.repository import MFDatabase

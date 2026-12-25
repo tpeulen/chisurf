@@ -2,11 +2,11 @@ import os
 import sys
 from unittest.mock import patch
 
+from chisurf.plugins.core.updater.conda_manager import CondaManager
 from chisurf.plugins.core.updater.updater import (
     PackageManager,
     normalize_list_results,
 )
-from chisurf.plugins.core.updater.conda_manager import CondaManager
 
 
 def test_normalize_list_results_micromamba_format():

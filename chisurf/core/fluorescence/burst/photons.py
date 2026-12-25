@@ -25,10 +25,6 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
-
-from chisurf.core.fluorescence.channels import channel_mask
-from chisurf.core.fluorescence.excitation.alternation_fold import AlternationFold
-from chisurf.core.fluorescence.detector_names import ACCEPTOR, DONOR
 import tttrlib
 from tttrlib import micro_time_mask
 
@@ -39,6 +35,9 @@ from chisurf.core.datastore import (
     row_count,
     take_columns,
 )
+from chisurf.core.fluorescence.channels import channel_mask
+from chisurf.core.fluorescence.detector_names import ACCEPTOR, DONOR
+from chisurf.core.fluorescence.excitation.alternation_fold import AlternationFold
 
 __all__ = [
     "PhotonMeta",

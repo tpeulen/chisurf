@@ -298,14 +298,13 @@ def write_bva_container(
     list of str
         The containers written.
     """
+    from chisurf.core.fluorescence.burst import variance
     from chisurf.plugins.core.formats.fluorescence.burst_container import (
         as_table,
         destination_for,
         run_column,
         write_per_source,
     )
-
-    from chisurf.core.fluorescence.burst import variance
 
     container, search_from = destination_for(analysis_folder)
     parameters = dict(parameters or {})

@@ -18,8 +18,8 @@ import pytest
 tttrlib = pytest.importorskip("tttrlib")
 
 from chisurf.core.fluorescence.burst.photons import StreamDef  # noqa: E402
-from chisurf.plugins.burst.mfd_prepare.api.prepare import window_warnings  # noqa: E402
 from chisurf.core.fluorescence.simulation.pie_demo import make_demo  # noqa: E402
+from chisurf.plugins.burst.mfd_prepare.api.prepare import window_warnings  # noqa: E402
 
 PROMPT_DELAYED = {"prompt": [50, 1613], "delayed": [1613, 3125]}
 WRONG = {"prompt": [0, 2048], "delayed": [2048, 4095]}
@@ -115,10 +115,15 @@ def test_the_window_shows_the_warning_and_offers_no_replacement(demo, tmp_path):
 
 def test_manifest_streams_convert_for_each_measurement_binning():
     from types import SimpleNamespace
+
     import numpy as np
     import pandas as pd
+
     from chisurf.core.fluorescence.burst.photons import StreamDef
-    from chisurf.core.fluorescence.mfd.prepare import _mean_micro_time_from_photons, PhotonIndexConvention
+    from chisurf.core.fluorescence.mfd.prepare import (
+        PhotonIndexConvention,
+        _mean_micro_time_from_photons,
+    )
 
     def source(width, micro):
         return SimpleNamespace(header=SimpleNamespace(micro_time_resolution=width),

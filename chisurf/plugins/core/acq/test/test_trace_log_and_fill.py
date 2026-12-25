@@ -1,11 +1,11 @@
 """The running trace: lines alone by default (fill on request); on a log y axis nothing is drawn
 at or below zero -- every stream upward, no coincidence, no baseline."""
 
-import numpy as np
-
 import emtk
+import numpy as np
 from emtk import implot
 from emtk.testing import RecordingPainter
+
 from chisurf.plugins.core.acq.gui import record_app
 
 

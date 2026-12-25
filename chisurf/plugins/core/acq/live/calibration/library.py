@@ -24,8 +24,8 @@ from __future__ import annotations
 
 import datetime
 
-from . import measurements, workflow
 from .. import power_calibration
+from . import measurements, workflow
 from .lasers import AVAILABLE_LASERS_NM
 
 __all__ = ["build_workflow", "optics_catalog", "step_spec", "STEP_SPECS"]

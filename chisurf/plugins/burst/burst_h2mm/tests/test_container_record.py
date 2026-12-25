@@ -12,10 +12,10 @@ from chisurf.plugins.core.formats.fluorescence.burst_states import UNASSIGNED, c
 @pytest.fixture(scope="module")
 def recorded(tmp_path_factory):
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
     from chisurf.plugins.burst.burst_h2mm.core.export import write_burst_states
     from chisurf.plugins.burst.burst_h2mm.core.h2mm import BurstPhotons
     from chisurf.plugins.burst.burst_h2mm.core.photons import PhotonMeta
+    from chisurf.plugins.core.formats.fluorescence.burst_container import open_measurement
 
     from .test_export import _dataset_via_tttrlib
 

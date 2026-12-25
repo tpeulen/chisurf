@@ -176,6 +176,7 @@ def test_a_tool_wider_than_its_dock_floats_at_its_declared_size():
 def test_calculators_float_initially_and_remain_dockable():
     from emtk import im
     from emtk.app import ImApp
+
     from chisurf.emtk.plugins import manifests
 
     catalog = {key: manifests()[key] for key in ("f_test", "fcs_calculator")}

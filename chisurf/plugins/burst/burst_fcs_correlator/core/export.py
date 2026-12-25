@@ -93,7 +93,10 @@ def write_fcs_container(
     """
     from chisurf.core.datastore import column_names
     from chisurf.plugins.core.formats.analysis_path import artifact_name
-    from chisurf.plugins.core.formats.fluorescence.burst_container import analysis_run, write_burst_artifact
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
+        analysis_run,
+        write_burst_artifact,
+    )
 
     # A run of its own, derived from the burst table it correlated.
     run, parent = analysis_run(source, "burst fcs", parameters, out_dir=out_dir)

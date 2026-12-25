@@ -270,7 +270,6 @@ def test_the_burst_table_names_the_measurement_not_the_box(tmp_path: Path):
     would otherwise look for an `m000.pto` that is not there beside the
     `m000.spc` it just recovered.
     """
-    from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
     from chisurf.plugins.burst.burst_selection.api.models import (
         AnalysisRequest,
         AnalysisSettings,
@@ -278,6 +277,7 @@ def test_the_burst_table_names_the_measurement_not_the_box(tmp_path: Path):
         PhotonFilterSettings,
     )
     from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
     from chisurf.plugins.core.tttr_to_pto import api as pto_api
 
     source = tmp_path / SPC.name
@@ -309,8 +309,6 @@ def test_a_merged_container_produces_a_sane_burst_table(tmp_path: Path):
     the guard is on the *table*: durations that fit inside the measurement,
     macro times that do too, and a burst that has photons having a duration.
     """
-    from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
-    from chisurf.plugins.core.formats.staging import open_tttr
     from chisurf.plugins.burst.burst_selection.api.models import (
         AnalysisRequest,
         AnalysisSettings,
@@ -319,6 +317,8 @@ def test_a_merged_container_produces_a_sane_burst_table(tmp_path: Path):
         PhotonFilterSettings,
     )
     from chisurf.plugins.burst.burst_selection.api.selection import analyze_request
+    from chisurf.plugins.core.formats.fluorescence.burst_tree import read_burst_table
+    from chisurf.plugins.core.formats.staging import open_tttr
     from chisurf.plugins.core.tttr_to_pto import api as pto_api
 
     sources = sorted(DATA.glob("m00*.spc"))

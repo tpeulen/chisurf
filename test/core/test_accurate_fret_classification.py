@@ -11,11 +11,11 @@ import pytest
 import tttrlib
 
 from chisurf.core.datastore import numeric_column, row_count
-from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.core.fluorescence.fret.accurate import AutoCalibration
 from chisurf.plugins.burst.accurate_fret import core
 from chisurf.plugins.burst.accurate_fret.gui.view_model import AccurateFretViewModel
 from chisurf.plugins.burst.accurate_fret.test.test_accurate_fret_plugin import _simulate
+from chisurf.plugins.core.formats.pto import Measurement
 
 REPO = Path(__file__).resolve().parents[2]
 REAL_BUR = REPO / (

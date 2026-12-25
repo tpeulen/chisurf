@@ -4,8 +4,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from chisurf.plugins.core.formats.structure.coordinates import formats, keys
 from chisurf.core.structure.structure import Structure
+from chisurf.plugins.core.formats.structure.coordinates import formats, keys
 
 from . import io
 

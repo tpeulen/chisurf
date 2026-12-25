@@ -369,8 +369,8 @@ def test_save_pairs_load_pairs_and_show_json(drv, tmp_path):
     saved = tmp_path / "burst_fcs_pairs.json"
     assert json.loads(saved.read_text())["fcs_pairs"][0]["pair_name"] == "ACF_0"
     ctrl(drv).apply_pairs(json.dumps([{"pair_name": "x", "chs_a": [0], "chs_b": [0]}]))
-    from chisurf.plugins.core.formats.classify import classify
     from chisurf.plugins.burst.burst_fcs_correlator.gui.app import receive_pairs
+    from chisurf.plugins.core.formats.classify import classify
 
     assert classify(str(saved)) == "setup"  # the saved pairs come back as a workspace setup row
     receive_pairs(drv.app, {"file": str(saved), "datasets": []})
@@ -506,8 +506,8 @@ def test_save_and_load_settings_dialogs_round_trip(drv, tmp_path):
         and data["maxent_reg"] == pytest.approx(0.01)
     )
     drv.type_into("n_bins", "9")
-    from chisurf.plugins.core.formats.classify import classify
     from chisurf.plugins.burst.burst_fcs_correlator.gui.app import receive_settings
+    from chisurf.plugins.core.formats.classify import classify
 
     settings = tmp_path / "burst_fcs_settings.json"
     assert classify(str(settings)) == "setup"  # back through the workspace, not a Load dialog

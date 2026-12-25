@@ -98,7 +98,11 @@ def compute(
         fold_alternation=settings.fold_alternation,
     )
 
-    from chisurf.core.fluorescence.burst.streams import gates_record, stream_detectors, window_warnings
+    from chisurf.core.fluorescence.burst.streams import (
+        gates_record,
+        stream_detectors,
+        window_warnings,
+    )
 
     detectors = stream_detectors(
             {

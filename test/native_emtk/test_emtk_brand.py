@@ -5,7 +5,14 @@ import pytest
 
 pytest.importorskip("PIL")
 
-from chisurf.emtk.brand import BAND, CHISURF, LOGO_BOX, NAME_BOX, brand_for, splash_art  # noqa: E402
+from chisurf.emtk.brand import (  # noqa: E402
+    BAND,
+    CHISURF,
+    LOGO_BOX,
+    NAME_BOX,
+    brand_for,
+    splash_art,
+)
 from chisurf.emtk.splash import ART  # noqa: E402
 
 

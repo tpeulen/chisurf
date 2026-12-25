@@ -240,8 +240,8 @@ class Journeys:
     def container_open(self):
         """W1 leg 1: Add files -> the demo .pto -> the run appears; no sibling folder needed."""
         self.need("burst_tool")
-        from chisurf.plugins.core.formats.pto import Measurement
         from chisurf.plugins.burst.burst_selection import demo
+        from chisurf.plugins.core.formats.pto import Measurement
 
         spc = demo.make_demo(self.scratch / "data")
         with Measurement.create(spc, title="Journey demo") as m:

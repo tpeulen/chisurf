@@ -19,9 +19,9 @@ from chisurf.plugins.core.acq.gui.record_app import (
     HERE,
     RecordApp,
     RecordModel,
+    _view_limit,
     detector_rates,
     overall_mean_khz,
-    _view_limit,
 )
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver, hermetic_env
 

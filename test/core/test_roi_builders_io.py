@@ -257,9 +257,9 @@ def test_load_regions_reads_each_kind_by_what_the_file_holds(tmp_path):
     silently, because a label image is also a valid mask. Consumers were each
     re-implementing that dispatch — and each getting the same case wrong.
     """
-    from chisurf.plugins.core.formats.image import imwrite
     from chisurf.core.roi import RectangleROI
     from chisurf.core.roi.io import load_region, load_regions
+    from chisurf.plugins.core.formats.image import imwrite
 
     labels = np.zeros((12, 12), dtype=np.uint16)
     labels[1:4, 1:4] = 1

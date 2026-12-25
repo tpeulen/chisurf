@@ -6,8 +6,8 @@ import pytest
 
 def _read(path):
     """Read a written trajectory back, without needing a topology."""
-    from chisurf.plugins.core.formats.trajectory import read_dcd, read_times
     from chisurf.core.structure import trajectory_data as md
+    from chisurf.plugins.core.formats.trajectory import read_dcd, read_times
 
     xyz, _, _ = read_dcd(path)
     return md.Trajectory(xyz, time=read_times(path))

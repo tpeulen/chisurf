@@ -16,7 +16,6 @@ import json
 from pathlib import Path
 
 import numpy as np
-
 from emtk.i18n import tr
 
 FORMAT = "chisurf-correlations/1"

@@ -8,9 +8,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from chisurf.plugins.core.formats.lut_context import clear_active_setup_lut, get_active_setup_lut
 from chisurf.core.setup_channel_definition import ChannelDefinition
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
+from chisurf.plugins.core.formats.lut_context import clear_active_setup_lut, get_active_setup_lut
 from chisurf.plugins.emtk_layout import action_caption
 
 

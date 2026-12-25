@@ -11,12 +11,12 @@ from typing import Any
 import numpy as np
 from tttrlib import setup_channel_map, setup_gates
 
-from chisurf.plugins.core.formats.staging import open_tttr
 from chisurf.core.fluorescence.excitation import (
     remembered_gate_check,
     setup_in_data,
     windows_message,
 )
+from chisurf.plugins.core.formats.staging import open_tttr
 
 try:
     import tttrlib

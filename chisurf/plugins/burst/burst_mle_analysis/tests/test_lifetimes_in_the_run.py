@@ -11,14 +11,15 @@ measurement, packed into a container with two runs.
 from __future__ import annotations
 
 import json
+
 import numpy as np
 import pytest
 
 from chisurf.core.datastore import column_names, row_count, take_where
-from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
-from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.burst.burst_mle_analysis.gui.model import MleViewModel
 from chisurf.plugins.burst.burst_selection.api.io import write_container
+from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+from chisurf.plugins.core.formats.pto import Measurement
 
 from .conftest import BURST_TABLE, CHANNEL_SETTINGS
 

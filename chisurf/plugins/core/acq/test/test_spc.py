@@ -3,7 +3,12 @@ the verdict."""
 
 import numpy as np
 
-from chisurf.plugins.core.acq.live.spc import assess, capability, individuals_limits, rule_violations
+from chisurf.plugins.core.acq.live.spc import (
+    assess,
+    capability,
+    individuals_limits,
+    rule_violations,
+)
 
 
 def test_individuals_limits_from_the_moving_range():

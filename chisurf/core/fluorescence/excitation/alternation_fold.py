@@ -149,7 +149,7 @@ class AlternationFold:
         return self.period / self.slot_length
 
     @classmethod
-    def equal(cls, period: int, n_slots: int = 2, offset: int = 0) -> "AlternationFold":
+    def equal(cls, period: int, n_slots: int = 2, offset: int = 0) -> AlternationFold:
         """*n_slots* equal slots, the first at phase *offset* (period must divide evenly)."""
         period, n_slots = int(period), int(n_slots)
         if n_slots < 1 or period <= 0 or period % n_slots:
@@ -159,7 +159,7 @@ class AlternationFold:
 
     @classmethod
     def from_windows(cls, period: int, windows: Iterable[Sequence[int]],
-                     n_lasers: int = 2) -> "AlternationFold":
+                     n_lasers: int = 2) -> AlternationFold:
         """Slots placed so every inclusive excitation window lies inside one.
 
         Overlapping windows merge (one laser is listed once per detector). With as many equal

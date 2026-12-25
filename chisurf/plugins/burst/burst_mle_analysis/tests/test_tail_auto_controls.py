@@ -1,8 +1,8 @@
 """Tail-window editing is available in Advanced, with a safe Simple default."""
 from types import SimpleNamespace
 
-from chisurf.plugins.burst.burst_mle_analysis.gui.native import create_app
 from chisurf.core.fluorescence.burst.fused_pipeline import _fit_entry
+from chisurf.plugins.burst.burst_mle_analysis.gui.native import create_app
 
 
 def test_tail_window_controls_are_advanced_only(monkeypatch):

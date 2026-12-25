@@ -127,8 +127,8 @@ class JoinTrajectoriesViewModel:
         ValueError
             If the atom counts (time mode) or frame counts (atoms mode) differ.
         """
-        from chisurf.plugins.core.formats.trajectory import DCDWriter
         from chisurf.core.structure import trajectory_data as md
+        from chisurf.plugins.core.formats.trajectory import DCDWriter
 
         topology = self.topology_filename or None
 

@@ -17,10 +17,10 @@ from collections import deque
 from copy import deepcopy
 from pathlib import Path
 
+from chisurf.core.plugin.workspace_input import WorkspaceInputMixin
 from chisurf.plugins.core.formats import staging
 from chisurf.plugins.core.formats.pto import SIDECAR_ONLY_EXTENSIONS, Measurement, is_measurement
 from chisurf.plugins.core.formats.pto import SUFFIX as PTO_SUFFIX
-from chisurf.core.plugin.workspace_input import WorkspaceInputMixin
 from chisurf.plugins.core.tttr_to_pto import api
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 

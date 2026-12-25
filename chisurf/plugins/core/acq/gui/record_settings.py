@@ -19,12 +19,11 @@ settings document (``live.settings_file``):
 
 from __future__ import annotations
 
-import numpy as np
-
 import time
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from emtk.i18n import tr
 
 from chisurf.plugins.core.acq.live import laser as laser_mod

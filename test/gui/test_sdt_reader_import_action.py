@@ -1,11 +1,11 @@
 """The configured SDT reader imports every curve of a real file."""
 
-from chisurf.core.experiments import packaged_experiment_config
 from importlib import import_module
 from pathlib import Path
 
 import numpy as np
 
+from chisurf.core.experiments import packaged_experiment_config
 from chisurf.core.experiments.core import Experiment
 from chisurf.core.experiments.tcspc.sdt_reader import SDTReader
 from chisurf.plugins.core.formats.fluorescence.sdtfile import SdtFile

@@ -26,11 +26,12 @@ this file is the first thing to run.
 
 from __future__ import annotations
 
-from chisurf.core.experiments import packaged_experiment_config
 import importlib
 
 import numpy as np
 import pytest
+
+from chisurf.core.experiments import packaged_experiment_config
 
 
 def _default_tcspc_model_paths():

@@ -11,7 +11,6 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-
 from emtk import implot
 from emtk.i18n import tr
 

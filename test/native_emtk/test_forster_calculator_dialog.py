@@ -8,7 +8,6 @@ gets the R0 the spectra give (computed here from the fixture's Gaussian spectra)
 
 from __future__ import annotations
 
-
 import numpy as np
 import pytest
 

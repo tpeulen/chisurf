@@ -73,8 +73,8 @@ class RunStepModel:
 
     @staticmethod
     def _stored_setup(run: str) -> dict:
-        from chisurf.plugins.burst.workspace_io import recorded_setup_for_runs
         from chisurf.plugins.burst.alex_suite.gui.alternation_model import container_setup
+        from chisurf.plugins.burst.workspace_io import recorded_setup_for_runs
         from chisurf.plugins.core.formats.address import split_address
 
         recorded = recorded_setup_for_runs([run])

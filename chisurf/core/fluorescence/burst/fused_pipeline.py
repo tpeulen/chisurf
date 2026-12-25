@@ -145,9 +145,9 @@ def search_config(tttr, settings, detectors: dict, windows: dict, *,
     channel / micro-time pre-filter. *detectors* and *windows* are the ones applied to this
     measurement (``applied_windows``), as ``generate_burst_dataframe`` gets them.
     """
-    from chisurf.plugins.core.formats.fluorescence.burst import micro_time_resolution_ns
     from chisurf.core.fluorescence.burst import tttrlib_search
     from chisurf.plugins.burst.burst_selection.api.models import BurstFilterMode
+    from chisurf.plugins.core.formats.fluorescence.burst import micro_time_resolution_ns
 
     pf = settings.photon_filter
     if pf.channels or pf.microtime_ranges:
@@ -238,8 +238,8 @@ def burst_table(result, file_name: str, detectors: dict, windows: dict,
     import pathlib
 
     from chisurf.core.datastore import store_from_arrays
-    from chisurf.plugins.core.formats.fluorescence.burst import burst_feature_declaration
     from chisurf.core.fluorescence import detector_names as dn
+    from chisurf.plugins.core.formats.fluorescence.burst import burst_feature_declaration
 
     n = len(result)
     file_name = pathlib.Path(file_name).name  # as generate_burst_dataframe writes it

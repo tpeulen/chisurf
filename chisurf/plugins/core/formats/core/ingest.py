@@ -43,8 +43,8 @@ def _curve_set_summary(path: str) -> dict:
 
 
 def ingest_one(path: str | pathlib.Path) -> Item:
-    from chisurf.plugins.core.formats.classify import classify, curve_reader
     from chisurf.core.registry.data_types import data_type
+    from chisurf.plugins.core.formats.classify import classify, curve_reader
 
     path = str(path)
     found = data_type(path)

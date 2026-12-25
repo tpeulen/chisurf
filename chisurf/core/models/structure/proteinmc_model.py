@@ -24,8 +24,6 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from chisurf.core.structure.insertion_code import residue_mask, site_residue
-
 import chisurf.core.fitting
 from chisurf import logging
 from chisurf.core.fitting.parameter import FittingParameter
@@ -36,6 +34,7 @@ from chisurf.core.models.structure.proteinmc import (
     list_flexfit_sets,
     load_json,
 )
+from chisurf.core.structure.insertion_code import residue_mask, site_residue
 
 if TYPE_CHECKING:
     from chisurf.core.structure import Structure

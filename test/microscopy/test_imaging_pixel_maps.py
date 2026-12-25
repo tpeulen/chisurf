@@ -522,7 +522,8 @@ def test_add_maps_still_creates_a_missing_file():
 
 def test_imaging_gates_carry_width_and_convert_for_each_source():
     from types import SimpleNamespace
-    from chisurf.core.fluorescence.imaging.pixel_maps import windows_from_payload, ranges_for_data
+
+    from chisurf.core.fluorescence.imaging.pixel_maps import ranges_for_data, windows_from_payload
 
     setup = {"tttr_reading": {"micro_time_resolution": 8.0},
              "detectors": {"green": {"chs": [0], "micro_time_ranges": [[8, 20]]}}}

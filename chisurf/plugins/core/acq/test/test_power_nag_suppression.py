@@ -1,7 +1,9 @@
 """Tests for nag-free laser power adjustments in advanced mode and ignore checkbox in simple mode."""
-from pathlib import Path
 import time
+from pathlib import Path
+
 import pytest
+
 from chisurf.plugins.core.acq.gui.laser_cards import _confirm_or_apply
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver

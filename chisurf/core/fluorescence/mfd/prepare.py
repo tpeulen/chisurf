@@ -44,11 +44,6 @@ import numpy as np
 from tttrlib import micro_time_mask, ranges_to_inclusive
 
 from chisurf.core.datastore import column_names, row_count, take_where
-from chisurf.plugins.core.formats.fluorescence.burst import DETECTOR_SENTINEL
-from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
-    read_analysis_manifest,
-    reading_settings_for,
-)
 from chisurf.core.fluorescence.burst.photons import (
     StreamDef,
     is_sentinel_file_reference,
@@ -56,8 +51,14 @@ from chisurf.core.fluorescence.burst.photons import (
     stream_index_arrays,
     streams_from_dicts,
 )
+
 # Imported by name: this module has its own `detector_names(frame)`.
 from chisurf.core.fluorescence.detector_names import ACCEPTOR, DONOR, detector_of_role, role
+from chisurf.plugins.core.formats.fluorescence.burst import DETECTOR_SENTINEL
+from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
+    read_analysis_manifest,
+    reading_settings_for,
+)
 
 __all__ = [
     "fret_channels",
@@ -1142,7 +1143,9 @@ def prepare_burst_folder(
     if is_container_path(folder):
         # A burst run of a measurement container (``m000.pto/<run>``): read as every burst analysis
         # reads a run, with the container's photon stream opened by the same reader.
-        from chisurf.plugins.core.formats.fluorescence.burst import _read_burst_analysis_from_container
+        from chisurf.plugins.core.formats.fluorescence.burst import (
+            _read_burst_analysis_from_container,
+        )
 
         frame, preopened = _read_burst_analysis_from_container(pathlib.Path(str(folder)))
         from chisurf.plugins.core.formats.analysis_path import split_container_path

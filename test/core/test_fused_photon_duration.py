@@ -7,7 +7,6 @@ from chisurf.core.fluorescence.burst import fused_pipeline
 from chisurf.plugins.burst.burst_mle_analysis.engine import MleSession, MleSettings
 from test.core.test_fused_fit_chunks import BINNING, _configs, _session
 
-
 pytestmark = pytest.mark.skipif(not tttrlib.decay_fit_is_registered("photonmle"),
                                 reason="tttrlib without registered PhotonMLE")
 

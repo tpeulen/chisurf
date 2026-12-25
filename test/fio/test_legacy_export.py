@@ -215,10 +215,10 @@ def test_mle_h2mm_fcs_are_runs_of_their_own_derived_from_the_burst_table(
     """H2MM and FCS are picker rows of their own; Burst MLE's lifetimes are members of the burst run
     they were fitted from (``<run>/mle G|G``). Each traces to the photons through the search and
     exports."""
-    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.burst.burst_fcs_correlator.core.export import write_fcs_container
     from chisurf.plugins.burst.burst_h2mm.core.export import write_h2mm_container
     from chisurf.plugins.burst.burst_mle_analysis.core.export import write_mle_container
+    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.core.pto_inspector.core import run_rows_for
 
     box = container_for(measurement)

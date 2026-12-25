@@ -1282,8 +1282,8 @@ def register_runs(model, sources: dict) -> None:
     the photon dataset (*sources*: ``{resolved path: dataset uid}``), read from that dataset's
     analysis container in the project (the run is not stored as a dataset; the container is its
     record). Burst Analysis' *More samples* registers its runs the same way."""
-    from chisurf.plugins.core.formats.classify import container_entries
     from chisurf.core.plugin.workspace_input import register_result
+    from chisurf.plugins.core.formats.classify import container_entries
 
     folders = model.container_dirs()
     for path in model.files:

@@ -184,9 +184,9 @@ class PotentialEnergyViewModel:
         """
         import numpy as np
 
-        import chisurf.plugins.core.formats as io
         import chisurf.core.structure
         import chisurf.core.structure.protein
+        import chisurf.plugins.core.formats as io
         from chisurf.core.structure import trajectory_data as mdtraj
 
         if not self.trajectory_file:

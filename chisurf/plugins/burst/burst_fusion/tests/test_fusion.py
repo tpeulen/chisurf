@@ -17,7 +17,6 @@ import pytest
 from tttrlib import micro_time_windows, setup_gates
 
 from chisurf.core.datastore import column_names, numeric_column, row_count
-from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
 from chisurf.plugins.burst.burst_fusion.api.models import FusionSettings
 from chisurf.plugins.burst.burst_fusion.core.fusion import (
     FusionError,
@@ -28,6 +27,7 @@ from chisurf.plugins.burst.burst_fusion.core.fusion import (
     read_measurements,
     write_fused_analysis,
 )
+from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
 
 DATA = (
     pathlib.Path(__file__).resolve().parents[2]

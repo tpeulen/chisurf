@@ -96,9 +96,9 @@ def detector_setups_summary() -> dict:
     any migration side effect.
     """
     try:
+        from chisurf.core.setup_channel_definition import CONFIG, DETECTOR_SETUPS_FILE, _row_data
         from chisurf.plugins.core.formats.setup_store import get_db as _db
         from chisurf.plugins.core.formats.setup_store import load_mmfdb_setups
-        from chisurf.core.setup_channel_definition import CONFIG, DETECTOR_SETUPS_FILE, _row_data
     except Exception:
         return {"count": None, "store": "unknown", "detail": ""}
 

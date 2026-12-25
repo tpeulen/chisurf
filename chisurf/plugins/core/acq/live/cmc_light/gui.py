@@ -282,7 +282,7 @@ class DeviceWorker:
     def __init__(self, debug=False):
         self.debug = debug
         self.src: LaserSource | None = None
-        self.jobs: "queue.Queue" = queue.Queue()
+        self.jobs: queue.Queue = queue.Queue()
         self.latest: dict = {}  # key -> callable, coalesced
         self.lock = threading.Lock()
         self.status = {}
@@ -1967,9 +1967,8 @@ class App:
 
     def __init__(self, panel: LaserGui, on_exit=None, state_path=None, sensor_panel=None):
         import emtk
-        from emtk.widgets.menus import Menu, MenuBar, MenuItem
-
         from cmc_light.windows import WindowManager
+        from emtk.widgets.menus import Menu, MenuBar, MenuItem
 
         self.panel = panel
         self.on_exit = on_exit
@@ -2015,9 +2014,7 @@ class App:
 
     # -- windows --------------------------------------------------------------- #
     def _build_windows(self, w, h):
-        from cmc_light.windows import Window
-
-        from cmc_light.windows import GAP
+        from cmc_light.windows import GAP, Window
 
         p, top = self.panel, self.wm.top
         # apart by a small gap: every window moves on its own until it is snapped onto another
@@ -2395,9 +2392,8 @@ class App:
 
 
 def run(autoconnect=None, debug=False):
-    from qtpy import QtCore, QtWidgets
-
     from emtk.qt_host import ControlHost
+    from qtpy import QtCore, QtWidgets
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     panel = LaserGui(DeviceWorker(debug=debug), autoconnect=autoconnect)

@@ -12,10 +12,10 @@ import pytest
 import tttrlib
 
 from chisurf.core.datastore import numeric_column
+from chisurf.core.fluorescence.burst.table import read_burst_table
 from chisurf.plugins.core.formats.fluorescence.burst import read_bur_with_companions
 from chisurf.plugins.core.formats.fluorescence.burst_companion import write_companion
 from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
-from chisurf.core.fluorescence.burst.table import read_burst_table
 
 DATA = (
     Path(__file__).resolve().parents[2] / "chisurf/plugins/burst/burst_selection/tests/data/"

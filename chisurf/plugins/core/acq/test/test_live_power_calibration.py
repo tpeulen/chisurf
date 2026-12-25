@@ -43,7 +43,7 @@ def _solo(on_laser="Red", verified=True, extra_off=()) -> P.EmissionState:
 
 def _alloff(*names, verified=True) -> P.EmissionState:
     names = names or ("Red", "Blue")
-    return P.EmissionState(((n, False, verified) for n in names))
+    return P.EmissionState((n, False, verified) for n in names)
 
 
 #: The verified configuration the examples were calibrated in: two heads, read back.

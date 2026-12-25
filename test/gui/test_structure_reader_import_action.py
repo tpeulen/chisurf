@@ -1,11 +1,11 @@
 """The configured structure reader keeps single-file import."""
 
-from chisurf.core.experiments import packaged_experiment_config
 from importlib import import_module
 from pathlib import Path
 
 import numpy as np
 
+from chisurf.core.experiments import packaged_experiment_config
 from chisurf.core.experiments.core import Experiment
 from chisurf.core.experiments.modelling.reader import StructureReader
 

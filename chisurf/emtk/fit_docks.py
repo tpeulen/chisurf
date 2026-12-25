@@ -181,8 +181,8 @@ def _is_run_row(row: dict) -> bool:
     """Whether *row* is an analysis of the project's analysis containers -- a burst run, or an
     analysis of a run (BVA, 2CDE, lifetimes, ...) -- whose record is the container, so removing it
     removes it there; a run of a dropped user file is not."""
-    from chisurf.plugins.core.formats.analysis_path import split_container_path
     from chisurf.core.project.analysis import is_derived
+    from chisurf.plugins.core.formats.analysis_path import split_container_path
 
     address = str(row.get("address") or "")
     if row.get("kind") not in ("bursts", "table") or not address or not is_derived(address):
@@ -1854,8 +1854,8 @@ class DataDocks:
         An analysis of the project's analysis container is not a dataset of its own: the container
         is its record, so one that only left the workspace would come back with the next restore.
         """
-        from chisurf.plugins.core.formats.analysis_path import split_container_path
         from chisurf.core.project.analysis import dependents, remove_analysis
+        from chisurf.plugins.core.formats.analysis_path import split_container_path
 
         if not runs or self.session is None:
             return False
@@ -2356,8 +2356,8 @@ class DataDocks:
     def link_selection(self, selection: Any) -> bool:
         """Add the picked MMFDB artifact *selection* as a linked dataset, then fetch it."""
         from chisurf.core.data import LinkedDataset, PhotonStreamDataset
-        from chisurf.plugins.core.formats.classify import classify
         from chisurf.core.project.remote_links import link_for
+        from chisurf.plugins.core.formats.classify import classify
 
         meta = dict(getattr(selection, "metadata", {}) or {})
         name = str(getattr(selection, "label", "") or meta.get("original_filename") or "")
@@ -2416,9 +2416,9 @@ class DataDocks:
         def build() -> tuple[list, list[str]]:
             from chisurf.core.data import LinkedDataset, PhotonStreamDataset
             from chisurf.core.experiments.linked import reader_for_kind
+            from chisurf.core.project.links import add_link
             from chisurf.plugins.core.formats.address import container_of, split_address
             from chisurf.plugins.core.formats.classify import container_entries
-            from chisurf.core.project.links import add_link
 
             items: list[tuple[str, str]] = []
             problems: list[str] = []

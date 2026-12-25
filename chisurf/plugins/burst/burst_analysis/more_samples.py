@@ -462,8 +462,8 @@ def search_task(handle, path: str, uid: str, container_dir: str) -> str:
     it (a worker of the shared pool): the run goes into *container_dir*, the folder of the
     measurement's analysis container (given, not derived: a worker has a session of its own).
     Returns the run written."""
-    from chisurf.plugins.core.formats.staging import open_tttr
     from chisurf.plugins.burst.burst_selection.gui.model import BurstSelectionModel
+    from chisurf.plugins.core.formats.staging import open_tttr
 
     from .workflow_context import searched_runs
 
@@ -538,10 +538,9 @@ def _fuse(recipe: Recipe, run: Path) -> Path:
 
 def _stamp_args(tool: str, run: Path, settings: dict) -> tuple[str, list, dict]:
     """The fingerprint, inputs and parameters the step's own run stamps its result with."""
-    from chisurf.plugins.core.formats.fluorescence.burst_manifest import source_inputs
     from chisurf.core.runtime import analysis_cache
-
     from chisurf.plugins.burst.burst_2cde.gui.view_model import ALGORITHM_VERSION
+    from chisurf.plugins.core.formats.fluorescence.burst_manifest import source_inputs
 
     tag = "2cde"
     inputs = [f for d in sorted(run.glob("bi4_bur")) for f in sorted(d.glob("*")) if f.is_file()]

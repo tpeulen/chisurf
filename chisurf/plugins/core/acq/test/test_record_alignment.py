@@ -4,7 +4,7 @@ import time
 
 from emtk import Key
 
-from chisurf.plugins.core.acq.gui.record_alignment import AlignmentSound, FRAME_S
+from chisurf.plugins.core.acq.gui.record_alignment import FRAME_S, AlignmentSound
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver, hermetic_env
 

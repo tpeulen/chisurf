@@ -1,5 +1,6 @@
 """Optional analysis cannot backpressure the capture loop or join over gaps."""
 import threading
+
 import numpy as np
 
 from chisurf.plugins.core.acq.live.bounded_analysis import BoundedAnalysis

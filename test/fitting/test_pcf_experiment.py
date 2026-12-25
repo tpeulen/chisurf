@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from chisurf.core.experiments import packaged_experiment_config
 import numpy as np
+
+from chisurf.core.experiments import packaged_experiment_config
 
 
 def test_pcf_registered_in_experiment_types():

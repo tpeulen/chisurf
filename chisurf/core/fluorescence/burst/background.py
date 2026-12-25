@@ -14,10 +14,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
-
-from chisurf.core.fluorescence.channels import channel_mask
 import tttrlib
 from tttrlib import micro_time_mask
+
+from chisurf.core.fluorescence.channels import channel_mask
 
 
 @dataclass

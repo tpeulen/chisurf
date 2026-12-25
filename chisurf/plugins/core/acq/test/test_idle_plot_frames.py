@@ -1,5 +1,5 @@
 """Idle acquisition keeps actual empty axes instead of collapsing the plot docks."""
-from chisurf.plugins.core.acq.gui.record_app import RecordApp,RecordModel
+from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.core.acq.gui.video_panel import VideoPanel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 

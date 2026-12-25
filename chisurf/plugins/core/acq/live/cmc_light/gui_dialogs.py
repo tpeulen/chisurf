@@ -187,9 +187,8 @@ class HelpViewer:
     """
 
     def __init__(self):
-        from emtk.widgets.text_editor import Language, TextEditor
-
         from cmc_light.markdown_view import MarkdownView
+        from emtk.widgets.text_editor import Language, TextEditor
 
         text = help_text()
         self.formatted = MarkdownView(text)

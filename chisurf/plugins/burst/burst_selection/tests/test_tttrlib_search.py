@@ -111,8 +111,8 @@ def test_coincident_search_respects_detector_pie_gates():
 
 
 def test_selected_detector_seeds_search_not_the_other_bright_channel():
-    from chisurf.plugins.burst.burst_selection.api.selection import apply_photon_filters
     from chisurf.plugins.burst.burst_selection.api.models import DeltaMacroTimeFilterSettings
+    from chisurf.plugins.burst.burst_selection.api.selection import apply_photon_filters
 
     ticks = np.r_[[0, 5000], 10000 + np.arange(20), [15000, 20000]].astype(np.uint64)
     routing = np.r_[[0, 0], np.ones(20), [0, 0]].astype(np.int8)
@@ -128,8 +128,8 @@ def test_selected_detector_seeds_search_not_the_other_bright_channel():
 
 
 def test_selected_detector_search_retains_other_photons_inside_burst():
-    from chisurf.plugins.burst.burst_selection.api.selection import apply_photon_filters
     from chisurf.plugins.burst.burst_selection.api.models import DeltaMacroTimeFilterSettings
+    from chisurf.plugins.burst.burst_selection.api.selection import apply_photon_filters
 
     ticks = np.arange(40, dtype=np.uint64)
     routing = (np.arange(40) % 2).astype(np.int8)

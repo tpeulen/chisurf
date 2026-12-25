@@ -15,11 +15,11 @@ import pandas as pd
 import pytest
 
 from chisurf.core.datastore import numeric_column
-from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.burst.burst_fcs_correlator import demo
 from chisurf.plugins.burst.burst_fcs_correlator.core import algorithms as core
 from chisurf.plugins.burst.burst_fcs_correlator.gui.controller import BurstFcsController
 from chisurf.plugins.burst.burst_selection.api.io import write_container
+from chisurf.plugins.core.formats.pto import Measurement
 
 from .driving import BIG, BurstDriver, hermetic_env
 

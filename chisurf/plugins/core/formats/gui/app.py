@@ -32,7 +32,9 @@ class FormatsApp(ImApp):
         self.curve_sections = spec["sections"]
         self.form = FormState()
         self.curves.workspace_input_app = self
-        from chisurf.plugins.core.formats.burst_folders.gui.app import create_app as burst_folders_app
+        from chisurf.plugins.core.formats.burst_folders.gui.app import (
+            create_app as burst_folders_app,
+        )
 
         self.burst_folders = burst_folders_app()
         self.docks = DockManager(Region("main"), name="formats")

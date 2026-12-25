@@ -37,7 +37,7 @@ def test_reference_fits_are_stored_and_compared_only_at_matching_conditions(tmp_
 
 
 def test_setup_quality_is_reachable_in_record_app(tmp_path):
-    from chisurf.plugins.core.acq.gui.record_app import RecordApp,RecordModel
+    from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
     from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
     model=RecordModel(output_dir=tmp_path)
     model.ui_mode='advanced'; model.ui_mode_changed()
@@ -87,6 +87,7 @@ def test_quality_rows_cache_and_external_change_invalidation(tmp_path, monkeypat
 
 def test_verified_bounds_produce_per_metric_verdicts_only(tmp_path):
     from datetime import datetime, timezone  # noqa: PLC0415
+
     from chisurf.plugins.core.acq.gui.record_app import RecordModel
     from chisurf.plugins.core.acq.gui.setup_quality import SetupQualityModel
     m = RecordModel(output_dir=tmp_path)

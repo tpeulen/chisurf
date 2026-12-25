@@ -1,5 +1,6 @@
 """Live reference curves and scalar checks use generated photons, not fixtures of results."""
 import numpy as np
+
 from chisurf.plugins.core.acq.live.sources import PhotonBatch
 
 

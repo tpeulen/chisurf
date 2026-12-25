@@ -4,7 +4,6 @@ import time
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 
-
 ACTION = 'Replace the sample, check alignment, and repeat the reference measurement.'
 DETAIL = 'This is the explanation of the measured quality metric.'
 

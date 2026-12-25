@@ -12,11 +12,10 @@ Runs toolkit-free in a desktop window (:mod:`emtk.native`), or in a WebGPU brows
 from __future__ import annotations
 
 import json
-
-import numpy as np
 from pathlib import Path
 from typing import Any, Callable
 
+import numpy as np
 from emtk import im, implot, style
 from emtk.app import ImApp
 from emtk.i18n import tr

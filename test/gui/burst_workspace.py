@@ -33,13 +33,13 @@ def burst_run_in_workspace(root: Path, run: str = "runBursts#1"):
     """A demo measurement in the workspace as a session holds it: the photon file (a dataset), and
     a burst run of it in that dataset's analysis container of the project (its child row).
     Returns the run's dataset (``.address``, ``.unique_identifier``)."""
-    from chisurf.plugins.core.formats.classify import container_entries
-    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
-    from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
     from chisurf.core.plugin.workspace_input import register_result
     from chisurf.core.project.analysis import container_dir
     from chisurf.plugins.burst.burst_2cde.tests.demo_folder import build
     from chisurf.plugins.burst.burst_selection.api.io import write_container
+    from chisurf.plugins.core.formats.classify import container_entries
+    from chisurf.plugins.core.formats.fluorescence.burst import read_bur_file
+    from chisurf.plugins.core.formats.fluorescence.burst_container import deinterleave_bursts
 
     measurement = build(Path(root) / "measurement")
     photons = measurement.parent / "m000.spc"

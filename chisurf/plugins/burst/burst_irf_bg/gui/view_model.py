@@ -119,6 +119,8 @@ class IrfBackgroundViewModel:
         if reason is not None:
             raise ValueError(reason)
 
+        from tttrlib import micro_time_mask
+
         from chisurf.core.fluorescence.burst import (
             extract_irf_background,
             extract_mle_irf_background,
@@ -126,7 +128,6 @@ class IrfBackgroundViewModel:
             strict_background_mask,
         )
         from chisurf.core.fluorescence.channels import channel_mask
-        from tttrlib import micro_time_mask
         channels = self._channels()
         time_window_s = float(self.time_window_ms) / 1000.0
         q = float(np.clip(self.baseline_quantile, 0.0, 1.0))

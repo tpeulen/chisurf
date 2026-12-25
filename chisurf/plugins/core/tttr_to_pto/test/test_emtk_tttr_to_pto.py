@@ -306,8 +306,8 @@ def test_picked_workspace_streams_are_packed_and_the_container_comes_back_as_chi
 @needs_data
 def test_a_stream_of_a_container_unpacks_the_container(tmp_path, workspace):
     """A .pto stream handed over (Open in…, a drag) unpacks its container."""
-    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.core.plugin.workspace_input import register_result
+    from chisurf.plugins.core.formats.pto import Measurement
 
     make_folder(tmp_path)
     app = make_app()

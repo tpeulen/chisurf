@@ -190,8 +190,9 @@ class BurstMoreSamplesApp(TourTarget, ImApp):
 
     def files_dropped(self, paths):
         """Accept measurement files dropped on More Samples, register them in workspace and take them."""
-        from .data_selection_app import _EXTENSIONS, expand_paths
         from chisurf.core.plugin.workspace_input import register_result
+
+        from .data_selection_app import _EXTENSIONS, expand_paths
 
         paths = list(paths)
         measurements = [p for p in expand_paths(paths) if p.suffix.lower().lstrip(".") in _EXTENSIONS]

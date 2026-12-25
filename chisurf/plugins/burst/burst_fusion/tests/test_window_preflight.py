@@ -27,8 +27,8 @@ def _burst_run(ptu, out_dir) -> str:
     """A burst run of *ptu*'s analysis container: closely spaced bursts, so fusion has work."""
     import tttrlib
 
-    from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
     from chisurf.plugins.burst.burst_selection.api.io import write_container
+    from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe
 
     tttr = tttrlib.TTTR(str(ptu))
     n = len(tttr)

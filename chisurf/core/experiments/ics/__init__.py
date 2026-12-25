@@ -14,12 +14,12 @@ import pathlib
 
 import numpy as np
 import tttrlib
+from tttrlib import ranges_to_inclusive, setup_gates
 
 import chisurf.core.data
 import chisurf.plugins.core.formats.image
 from chisurf.core.experiments.core.reader import ExperimentReader
 from chisurf.core.fluorescence.excitation import WindowsPreflightMixin
-from tttrlib import ranges_to_inclusive, setup_gates
 from chisurf.core.fluorescence.imaging.drift import correct_drift
 from chisurf.core.roi import ROI, as_roi
 

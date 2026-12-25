@@ -21,7 +21,7 @@ from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import (
     reference_lifetime,
 )
 
-from .test_irf_from_references import DT, N, OS, _fine_irf
+from .test_irf_from_references import DT, OS, N, _fine_irf
 
 
 def _alexa_like(tau=1.15, rho=1.0, r0=0.15, g=1.5, seed=5):

@@ -103,7 +103,7 @@ class TcpTransport:
         while b"\n" not in self._buf:
             try:
                 chunk = self.sock.recv(4096)
-            except socket.timeout:
+            except TimeoutError:
                 raise TimeoutError("no reply from instrument")
             if not chunk:
                 raise ConnectionError("instrument closed the connection")
@@ -119,7 +119,7 @@ class TcpTransport:
         try:
             while self.sock.recv(4096):
                 pass
-        except (socket.timeout, BlockingIOError):
+        except (TimeoutError, BlockingIOError):
             pass
         finally:
             self.sock.settimeout(self._timeout)

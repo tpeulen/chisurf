@@ -9,8 +9,8 @@ import pytest
 import tttrlib
 
 from chisurf.core.datastore import numeric_column
-from chisurf.plugins.core.formats.pto import Measurement
 from chisurf.plugins.burst.burst_background.view_model import BackgroundViewModel
+from chisurf.plugins.core.formats.pto import Measurement
 
 
 @pytest.fixture

@@ -5,14 +5,14 @@ import unittest
 import numpy as np
 import scipy.stats
 
-import chisurf.plugins.core.formats
-import chisurf.plugins.core.formats.fluorescence
 import chisurf.core.fluorescence
 import chisurf.core.fluorescence.anisotropy
 import chisurf.core.fluorescence.fcs
 import chisurf.core.fluorescence.fret
 import chisurf.core.fluorescence.general
 import chisurf.core.fluorescence.tcspc
+import chisurf.plugins.core.formats
+import chisurf.plugins.core.formats.fluorescence
 from chisurf.core.fluorescence.anisotropy.decay import calculcate_spectrum
 from chisurf.core.fluorescence.tcspc.corrections import compute_linearization_table
 

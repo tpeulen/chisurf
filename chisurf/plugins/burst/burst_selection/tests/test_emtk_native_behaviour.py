@@ -76,6 +76,7 @@ def test_detector_selection_keeps_its_pie_gate(model):  # noqa: F811 - the fixtu
 
 def test_dcbs_uses_donor_excitation_detectors_in_both_modes(model):  # noqa: F811 - the fixture
     import tttrlib
+
     from chisurf.plugins.burst.burst_selection.api.selection import apply_photon_filters
 
     model.detectors = {
@@ -110,6 +111,7 @@ def test_dcbs_uses_donor_excitation_detectors_in_both_modes(model):  # noqa: F81
 
 def test_multiple_detectors_keep_each_gate_and_round_trip(model):  # noqa: F811 - the fixture
     import tttrlib
+
     from chisurf.core.fluorescence.burst.tttrlib_search import _detector_mask
     model.detectors = {"G|G": {"chs": [0], "micro_time_ranges": [[0, 50]]},
                        "R|G": {"chs": [1], "micro_time_ranges": [[0, 50]]},
@@ -320,8 +322,8 @@ def test_mmfdb_output_needs_a_sample_and_registers_the_raw_files_to_it(
     from mmfdb.models import SampleDefinition
     from mmfdb.samples.sample_manager import create_sample
 
-    from chisurf.plugins.core.formats.setup_store import setup_id_for_name
     from chisurf.plugins.burst.burst_selection.api.mmfdb import sample_id_for_raw_path
+    from chisurf.plugins.core.formats.setup_store import setup_id_for_name
 
     db, session = _database(tmp_path, "gui-context-user")
     sample_id = create_sample(db, SampleDefinition(name="Registered sample"))

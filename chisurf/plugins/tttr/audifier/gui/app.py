@@ -913,8 +913,8 @@ def receive_photons(app: AudifierApp, payload: dict) -> None:
     """Hand-off receiver (manifest ``accepts`` ``photons``): load ``payload["file"]`` -- a TTTR file
     or a container's photon stream, as the workspace hands it; a ``setup`` row chosen with it loads
     that detector definition first."""
-    from chisurf.plugins.core.formats.address import container_of
     from chisurf.core.plugin.workspace_input import read_address
+    from chisurf.plugins.core.formats.address import container_of
     from chisurf.plugins.tttr.workspace_io import read_setup
 
     address = read_address(str(payload["file"]))

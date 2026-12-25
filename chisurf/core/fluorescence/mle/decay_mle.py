@@ -556,7 +556,7 @@ class DecayMLE:
         self._result_names = tuple(tttrlib.result_names(name))
 
     @classmethod
-    def from_batch_config(cls, cfg: dict) -> "DecayMLE":
+    def from_batch_config(cls, cfg: dict) -> DecayMLE:
         """The estimator of one detector's batch configuration (``BurstMleSession.batch_config``).
 
         The batch worker, the state split, the native burst pipeline and the interactive

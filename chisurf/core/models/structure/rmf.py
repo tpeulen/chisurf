@@ -261,8 +261,8 @@ class StructureRmfWriter:
             else:
                 raise ValueError(f"Unexpected transform shape {t.shape}")
 
-        from chisurf.plugins.core.formats.structure.coordinates import atom_dtype
         from chisurf.core.structure.structure import Structure
+        from chisurf.plugins.core.formats.structure.coordinates import atom_dtype
 
         atoms = np.zeros(len(xyz), dtype=atom_dtype)
         atoms["i"] = np.arange(1, len(xyz) + 1)

@@ -6,8 +6,8 @@ from typing import Any
 import numpy as np
 
 import chisurf.core.data
-import chisurf.plugins.core.formats
 import chisurf.core.fluorescence
+import chisurf.plugins.core.formats
 
 
 class PQResReader:

@@ -8,8 +8,14 @@ from typing import Any
 import numpy as np
 
 from chisurf.plugins.core.formats import curve_set as cs_mod
-from chisurf.plugins.core.formats.curve_set import KINDS, ROLES, CurveSetError, channel_polarization, write_curves_container
 from chisurf.plugins.core.formats.core import curves as L
+from chisurf.plugins.core.formats.curve_set import (
+    KINDS,
+    ROLES,
+    CurveSetError,
+    channel_polarization,
+    write_curves_container,
+)
 
 
 def stored_setups() -> dict[str, dict]:

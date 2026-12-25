@@ -53,7 +53,7 @@ class InstallationRecord:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, doc: dict) -> "InstallationRecord":
+    def from_dict(cls, doc: dict) -> InstallationRecord:
         return cls(**doc)
 
 
@@ -130,7 +130,7 @@ class LaserInventory:
         Path(path).write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
     @classmethod
-    def load(cls, path: str | Path) -> "LaserInventory":
+    def load(cls, path: str | Path) -> LaserInventory:
         doc = json.loads(Path(path).read_text(encoding="utf-8"))
         inv = cls()
         for rec in doc.get("installed", []):

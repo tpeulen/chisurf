@@ -54,7 +54,10 @@ def test_a_container_made_ahead_is_the_one_the_search_writes_into(tmp_path):
     meanwhile waits for it instead of making a second one."""
     import threading
 
-    from chisurf.plugins.core.formats.fluorescence.burst_container import ensure_container, open_measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
+        ensure_container,
+        open_measurement,
+    )
 
     photons = tmp_path / "m000.spc"
     shutil.copy(DATA, photons)

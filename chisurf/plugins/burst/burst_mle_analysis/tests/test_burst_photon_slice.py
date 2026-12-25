@@ -34,7 +34,10 @@ MARKER_BIN = 100
 
 
 def test_burst_coverage_merges_unsorted_overlapping_and_adjacent_intervals():
-    from chisurf.plugins.burst.burst_mle_analysis.engine import burst_photon_indices, burst_photon_runs
+    from chisurf.plugins.burst.burst_mle_analysis.engine import (
+        burst_photon_indices,
+        burst_photon_runs,
+    )
 
     table = {"stem": np.array(["sample"] * 6 + ["other"]),
              "First Photon": np.array([20, 2, 5, 4, 30, 29, 100]),

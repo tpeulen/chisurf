@@ -3,7 +3,11 @@
 import numpy as np
 
 from chisurf.core.datastore import column_names
-from chisurf.plugins.core.formats.fluorescence.burst_bcif import read_burst_bcif, write_burst_bcif, write_burst_cif
+from chisurf.plugins.core.formats.fluorescence.burst_bcif import (
+    read_burst_bcif,
+    write_burst_bcif,
+    write_burst_cif,
+)
 
 
 def test_burst_bcif_round_trips_columns_and_provenance(tmp_path):
@@ -31,6 +35,7 @@ def test_burst_bcif_round_trips_columns_and_provenance(tmp_path):
     assert columns_for_dataset(path)["First Photon"].tolist() == [1, 2**31 + 9]
 
     import ihm.format_bcif
+
     from chisurf.plugins.core.formats.fluorescence.burst_bcif import _Rows
 
     rows = _Rows(["id", "file", "first_photon", "last_photon", "tau_green"], floats=["tau_green"])
@@ -45,10 +50,12 @@ def test_burst_bcif_round_trips_columns_and_provenance(tmp_path):
 
 def test_written_categories_validate_against_mmfdb_and_flrcif_dictionaries(tmp_path):
     import io
+
     import ihm.format
     import ihm.format_bcif
     import msgpack
     from mmfdb.schema.cif_validate import validate_cif
+
     from chisurf.plugins.core.formats.fluorescence.burst_bcif import _Rows
 
     path = tmp_path / "bursts.bcif"
@@ -103,6 +110,7 @@ def test_burst_bcif_keeps_both_files_for_a_cross_file_burst(tmp_path):
 
 def test_standard_reader_sees_complete_unicode_file_names(tmp_path):
     import ihm.format_bcif
+
     from chisurf.plugins.core.formats.fluorescence.burst_bcif import _Rows
 
     path = write_burst_bcif(tmp_path / "unicode.bcif", {
@@ -186,6 +194,7 @@ def test_standard_column_metadata_preserves_dictionary_units(tmp_path):
 
 def test_structural_binary_cif_is_not_classified_as_a_burst_table(tmp_path):
     import msgpack
+
     from chisurf.plugins.core.formats.classify import classify
 
     path = tmp_path / "structure.bcif"

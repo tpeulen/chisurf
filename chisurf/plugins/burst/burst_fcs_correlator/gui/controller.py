@@ -42,7 +42,10 @@ class BurstFcsController(RunPickerMixin):
         super().select_run(row)
         if not self.run_path:
             return
-        from chisurf.plugins.core.formats.analysis_path import is_container_path, split_container_path
+        from chisurf.plugins.core.formats.analysis_path import (
+            is_container_path,
+            split_container_path,
+        )
 
         container = split_container_path(self.run_path)[0]
         for i, path in enumerate(self.files):
@@ -237,7 +240,11 @@ class BurstFcsController(RunPickerMixin):
         self._resolved_roots = []
         self._resolved_indices = []
         self._resolved_counts = []
-        from chisurf.plugins.core.formats.analysis_path import is_container_path, resolve_run, run_path
+        from chisurf.plugins.core.formats.analysis_path import (
+            is_container_path,
+            resolve_run,
+            run_path,
+        )
         from chisurf.plugins.core.formats.fluorescence.burst_tree import OPERATION
 
         for entry in self.checked_files():
@@ -466,11 +473,11 @@ class BurstFcsController(RunPickerMixin):
         if not self._curves:
             self.status = "No correlation curves to export: run correlation first."
             return
-        from chisurf.core.data import DataCurve, DataGroup
-        from chisurf.core.plugin.workspace_input import register_result, resolve_dataset
         import chisurf as cs
-        from chisurf.core.experiments.bootstrap import ensure_experiments_registered
+        from chisurf.core.data import DataCurve, DataGroup
         from chisurf.core.experiments import types as experiment_types
+        from chisurf.core.experiments.bootstrap import ensure_experiments_registered
+        from chisurf.core.plugin.workspace_input import register_result, resolve_dataset
 
         try:
             ensure_experiments_registered()

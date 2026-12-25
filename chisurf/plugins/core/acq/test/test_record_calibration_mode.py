@@ -10,8 +10,12 @@ import numpy as np
 
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.core.acq.gui.record_calibration import load_steps
-from chisurf.plugins.core.acq.live.calibration.live_steps import (ANALYSES, check_spec,
-                                                                  run_analyses, run_analysis)
+from chisurf.plugins.core.acq.live.calibration.live_steps import (
+    ANALYSES,
+    check_spec,
+    run_analyses,
+    run_analysis,
+)
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver, hermetic_env
 
 SETUP = {"detectors": {"G|G": {"chs": [3, 0]}, "R|G": {"chs": [2, 1]}},

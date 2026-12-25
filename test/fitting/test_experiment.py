@@ -11,8 +11,8 @@ TOPDIR = pathlib.Path(__file__).parent.parent
 utils.set_search_paths(TOPDIR)
 
 import chisurf.core.experiments
-import chisurf.plugins.core.formats
 import chisurf.core.models
+import chisurf.plugins.core.formats
 
 
 class Tests(unittest.TestCase):

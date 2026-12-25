@@ -14,10 +14,10 @@ import numpy as np
 import pytest
 
 from chisurf.core.datastore import row_count, rows_from_table
+from chisurf.core.math.signal import find_bursts
 from chisurf.plugins.core.formats.fluorescence.burst import (
     generate_burst_dataframe,
 )
-from chisurf.core.math.signal import find_bursts
 
 MACRO_TIME_RESOLUTION = 1e-6  # 1 µs per macro-time unit
 

@@ -1,5 +1,6 @@
 def test_driver_advertised_limit_is_used_instead_of_stale_one_hour_text(tmp_path):
     from types import SimpleNamespace
+
     from chisurf.plugins.core.acq.gui.record_app import RecordModel
     m=RecordModel(output_dir=tmp_path)
     class Device:

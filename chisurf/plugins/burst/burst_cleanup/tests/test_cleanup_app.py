@@ -44,9 +44,9 @@ def test_cleanup_stores_a_mask(run):
 
 
 def test_run_step_prefers_the_run_recorded_setup(monkeypatch):
-    from chisurf.plugins.burst.run_step import RunStepModel
     from chisurf.plugins.burst import workspace_io
     from chisurf.plugins.burst.alex_suite.gui import alternation_model
+    from chisurf.plugins.burst.run_step import RunStepModel
 
     recorded = {"detectors": {"G|G": {"chs": [7]}}}
     monkeypatch.setattr(workspace_io, "recorded_setup_for_runs", lambda _runs: recorded)
@@ -57,9 +57,8 @@ def test_run_step_prefers_the_run_recorded_setup(monkeypatch):
 
 def test_controls_have_tooltips_and_the_tour_points_at_them(run):
     sys.modules.pop("test", None)
-    from test.gui.emtk_port_parity import emtk_inventory
-
     from chisurf.plugins.burst.burst_cleanup.gui.cleanup_app import create_app
+    from test.gui.emtk_port_parity import emtk_inventory
 
     app = create_app()
     app.model.set_run(*run)

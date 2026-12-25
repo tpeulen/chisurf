@@ -1,4 +1,5 @@
 import platform
+
 import pytest
 
 from chisurf.core.system_info import (

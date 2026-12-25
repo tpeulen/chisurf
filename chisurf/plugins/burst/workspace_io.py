@@ -120,8 +120,8 @@ def input_spec(manifest_path, handoff: str = "", *, title: str = "Input") -> dic
 def register_container(container) -> list:
     """Put a measurement container into the workspace the way the drop does: its photon streams,
     and its burst runs as children of the stream (a demo the tool generated enters this way)."""
-    from chisurf.plugins.core.formats.classify import container_entries
     from chisurf.core.plugin.workspace_input import register_result
+    from chisurf.plugins.core.formats.classify import container_entries
 
     added, stream = [], None
     for kind, address in container_entries(container):

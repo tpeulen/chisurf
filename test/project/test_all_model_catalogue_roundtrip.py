@@ -4,7 +4,6 @@ The complete matrix deliberately exposes unsupported scientific paths as failure
 Passing class resolution is recorded separately from scientific file roundtrips.
 """
 
-from chisurf.core.experiments import packaged_experiment_config
 import importlib
 import json
 import os
@@ -16,6 +15,7 @@ import numpy as np
 import pytest
 
 from chisurf.core.data import DataCurve
+from chisurf.core.experiments import packaged_experiment_config
 from chisurf.core.experiments.core.experiment import Experiment
 from chisurf.core.fitting.fit import Fit
 from chisurf.core.project.session import capture_session, restore_session

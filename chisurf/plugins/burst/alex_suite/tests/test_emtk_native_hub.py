@@ -207,8 +207,8 @@ def test_next_alone_takes_the_demo_from_files_to_an_es_histogram(hub, settings):
     press_next(drv)  # Next cleans up (SVA computed and stored when it did not run), stays on the cleanup
     assert cleanup.model.result is not None, cleanup.model.status_text
     assert 0.5 < cleanup.model.result.kept_of_selected <= 1.0
-    from chisurf.core.fluorescence.burst.cleanup import read_cleanup_mask
     from chisurf.core.fluorescence.burst import variance as burst_variance
+    from chisurf.core.fluorescence.burst.cleanup import read_cleanup_mask
 
     assert read_cleanup_mask(str(ctx.burst_folder)).sum() == cleanup.model.result.keep.sum()
     assert burst_variance.column("sva", "classes") in burst_variance.read("sva", str(ctx.burst_folder))

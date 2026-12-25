@@ -254,8 +254,8 @@ def test_open_in_ndxplorer_tool():
 def test_load_data_refuses_burst_folder():
     """load_data prevents loading burst directories as decay curves."""
     from chisurf.core.agent.context import AgentContext
-    from chisurf.core.agent.tools.data import load_data
     from chisurf.core.agent.spec import ToolError
+    from chisurf.core.agent.tools.data import load_data
 
     ctx = AgentContext()
     with pytest.raises(ToolError, match="burst analysis folder"):
@@ -300,7 +300,7 @@ def test_calibrate_accurate_fret_tool():
         pytest.skip("set CHISURF_TEST_ALEX_DATA to a folder of ALEX measurements")
 
     from chisurf.core.agent.context import AgentContext
-    from chisurf.core.agent.tools.burst import process_alex_data, calibrate_accurate_fret
+    from chisurf.core.agent.tools.burst import calibrate_accurate_fret, process_alex_data
 
     ctx = AgentContext(working_directory=str(data_dir))
     proc = process_alex_data(ctx, str(data_dir), open_ndx=False)

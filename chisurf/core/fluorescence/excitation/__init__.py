@@ -40,14 +40,14 @@ from .setup import (
     GATE_CODES,
     STORED_WINDOWS_KEY,
     applied_windows,
-    setup_in_data,
-    stored_micro_time_windows,
-    windows_in_data,
     format_ranges,
     gate_check,
     gate_setup,
     merge_gates,
     remembered_gate_check,
+    setup_in_data,
+    stored_micro_time_windows,
+    windows_in_data,
 )
 
 __all__ = [

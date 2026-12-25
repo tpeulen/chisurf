@@ -133,7 +133,10 @@ def test_saved_pto_population_is_delivered_to_real_pda_receiver(monkeypatch, tmp
     from chisurf.core.plugin import handoff
     from chisurf.plugins.burst.pda_histogram.gui.app import receive_burst_ids
     from chisurf.plugins.ndxplorer.gui.app import open_burst_selection
-    from chisurf.plugins.ndxplorer.selection_provenance import persist_burst_selection, read_burst_selection
+    from chisurf.plugins.ndxplorer.selection_provenance import (
+        persist_burst_selection,
+        read_burst_selection,
+    )
 
     container = tmp_path / "measurement.pto"
     handle = tttrlib.PtoFile()

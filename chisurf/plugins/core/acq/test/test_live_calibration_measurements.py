@@ -16,7 +16,6 @@ import pytest
 
 from chisurf.plugins.core.acq.live.calibration import measurements as m
 
-
 # -- the water IRF ------------------------------------------------------------------------------
 
 def _gaussian_hist(sigma_ns, bin_ns, n_bins=2000, peak=10000.0, mu_ns=20.0):

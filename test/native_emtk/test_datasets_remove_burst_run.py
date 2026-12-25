@@ -16,8 +16,8 @@ import pytest
 from emtk.testing import Driver
 
 from chisurf.core.datastore import store_from_arrays
-from chisurf.plugins.core.formats.analysis_path import list_runs
 from chisurf.core.project import analysis
+from chisurf.plugins.core.formats.analysis_path import list_runs
 from test.native_emtk.test_emtk_shell_fits import DATASETS_KEY, SHOTS, _settle
 
 PTU = Path(__file__).resolve().parents[1] / "data" / "clsm" / "Leica_SP5.ptu"
@@ -68,7 +68,10 @@ def _bur(n: int, name: str):
 
 def _runs_of(raw: Path, uid: str) -> Path:
     """A burst search of *raw* in *uid*'s analysis container, and a fusion of it."""
-    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for, write_burst_artifact
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
+        container_for,
+        write_burst_artifact,
+    )
 
     out = analysis.container_dir(uid)
     bursts = f"{RUN}/bi4_bur/{raw.stem}.bur"

@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import numpy as np
 
+from .calibration.measurements import irf_fwhm_ns
 from .fcs import LiveFcs
 from .session import RecordSession
-from .calibration.measurements import irf_fwhm_ns
 
 
 class GuidedLiveAnalysis:

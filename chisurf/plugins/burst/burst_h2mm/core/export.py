@@ -356,7 +356,10 @@ def write_h2mm_container(
         Path of the container written.
     """
     from chisurf.plugins.core.formats.analysis_path import artifact_name
-    from chisurf.plugins.core.formats.fluorescence.burst_container import analysis_run, write_burst_artifact
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
+        analysis_run,
+        write_burst_artifact,
+    )
 
     # A run of its own, derived from the burst table the HMM read.
     run, parent = analysis_run(source, "h2mm", parameters)

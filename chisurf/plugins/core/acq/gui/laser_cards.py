@@ -1,5 +1,6 @@
 """One visible control block per connected head; never a head selector."""
-from emtk import im, SliderFlags
+from emtk import SliderFlags, im
+
 from chisurf.plugins.core.acq.live.laser import laser_diode_threshold
 
 

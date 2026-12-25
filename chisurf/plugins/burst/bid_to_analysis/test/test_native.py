@@ -18,10 +18,10 @@ def test_native_conversion_outputs_and_original_provenance(tmp_path, caplog):
     """The container is the one output: original BID in, burst table out -- written into the
     photon stream's analysis container in the project, never beside the measurement."""
     from chisurf.core.datastore import row_count
-    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.core.plugin.workspace_input import register_result
     from chisurf.core.project.analysis import container_dir
     from chisurf.plugins.burst.bid_to_analysis.gui.app import receive_photons
+    from chisurf.plugins.core.formats.pto import Measurement
     from test.gui.burst_workspace import restore_workspace
 
     path = selection(tmp_path)
@@ -236,8 +236,8 @@ def test_tour_waits_for_real_example_and_process(tmp_path, monkeypatch):
 
 
 def test_import_records_original_window_width_and_gates(tmp_path):
-    from chisurf.plugins.core.formats.pto import Measurement
     from chisurf.plugins.burst.bid_to_analysis import convert_bid_file
+    from chisurf.plugins.core.formats.pto import Measurement
 
     path = selection(tmp_path)
     detectors = {"green": {"chs": [0, 8], "micro_time_ranges": [[100, 400]]}}

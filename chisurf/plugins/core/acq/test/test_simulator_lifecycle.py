@@ -102,6 +102,7 @@ def test_restore_device_profile_does_not_connect_hardware(tmp_path, monkeypatch)
 
 def test_real_profile_does_not_replace_simulated_clock_or_program(tmp_path):
     from pathlib import Path
+
     from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
     from chisurf.plugins.core.acq.live import settings_file
     model = RecordModel(output_dir=tmp_path)
@@ -122,6 +123,7 @@ def test_real_profile_does_not_replace_simulated_clock_or_program(tmp_path):
 
 def test_image_and_point_simulation_obey_rig_and_preserve_markers(tmp_path):
     import numpy as np
+
     from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
     from chisurf.plugins.core.acq.live.sources import PhotonBatch
     model = RecordModel(output_dir=tmp_path, realtime=False)
@@ -179,6 +181,7 @@ def test_leaving_simulator_restores_laser_backend_for_explicit_connect(tmp_path,
 
 def test_measurement_settings_never_offer_real_windows_in_simulation(tmp_path, monkeypatch):
     from pathlib import Path
+
     from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
     from chisurf.plugins.core.acq.live import settings_file
     model = RecordModel(output_dir=tmp_path)

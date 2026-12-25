@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -65,7 +65,7 @@ def _manifests():
     yield from (_PACKAGE / "plugins").rglob("manifest.json")
 
 
-@lru_cache(maxsize=None)
+@cache
 def brand_for(app: str = "") -> Brand:
     """The brand of the plugin ``--app app`` starts; ChiSurf's for none or one without a brand."""
     if not app:

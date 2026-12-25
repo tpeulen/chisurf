@@ -107,7 +107,7 @@ class LiveLifetimes:
         self.analyzer = analyzer
 
     @classmethod
-    def for_session(cls, experiment, info) -> "LiveLifetimes | None":
+    def for_session(cls, experiment, info) -> LiveLifetimes | None:
         try:
             a = lifetime_analyzer(experiment.setup, experiment.preset, experiment.burst,
                                   macro_clock_s=info.macro_clock_s, micro_res_s=info.micro_res_s,

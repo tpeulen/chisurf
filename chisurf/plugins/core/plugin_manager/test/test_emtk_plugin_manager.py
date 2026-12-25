@@ -413,7 +413,7 @@ def test_a_deprecated_plugin_shows_why_it_needs_attention():
     assert ("fact", "Status: deprecated") in blocks
     note = [t for k, t in blocks if k == "note"]
     assert note and note[0].startswith("Deprecated — ")
-    assert "> **Deprecated**" in model.details_text()  
+    assert "> **Deprecated**" in model.details_text()
 
 
 # ── 4. switches and choices: dirty, Save, Revert ────────────────────────

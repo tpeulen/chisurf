@@ -63,7 +63,6 @@ from typing import Any
 
 import numpy as np
 
-
 TARGET_N = 5.0
 
 

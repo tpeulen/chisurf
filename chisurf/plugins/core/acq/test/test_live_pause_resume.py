@@ -1,10 +1,12 @@
 """Pause live analysis while preserving the full raw recording and TCSPC clock."""
 import queue
 import time
+
 import numpy as np
 import tttrlib
-from chisurf.plugins.core.acq.live.sources import PhotonBatch, PhotonSource, SourceInfo
+
 from chisurf.plugins.core.acq.live.session import RecordSession
+from chisurf.plugins.core.acq.live.sources import PhotonBatch, PhotonSource, SourceInfo
 
 
 class ControlledSource:

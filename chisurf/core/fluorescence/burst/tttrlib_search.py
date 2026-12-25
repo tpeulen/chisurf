@@ -170,7 +170,6 @@ def _detector_mask(tttr: typing.Any, detectors: typing.Mapping[str, typing.Any])
     from tttrlib import micro_time_mask
 
     from chisurf.core.fluorescence.channels import channel_mask
-
     from chisurf.plugins.core.formats.photon_views import photon_column
 
     routing = photon_column(tttr, "routing_channels")  # views, not copies of the stream

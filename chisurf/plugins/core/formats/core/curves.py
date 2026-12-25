@@ -15,9 +15,9 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from chisurf.core.fluorescence import detector_names as dn
 from chisurf.plugins.core.formats import curve_set as cs_mod
 from chisurf.plugins.core.formats.curve_set import Curve, CurveSet, CurveSetError
-from chisurf.core.fluorescence import detector_names as dn
 
 LAYOUTS: dict[str, str] = {
     "columns": "Numeric columns. A strictly increasing first column is the x axis (a linear one "

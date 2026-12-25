@@ -17,12 +17,6 @@ import tttrlib
 import chisurf
 import chisurf.core.fluorescence.burst.kalman as kalman_mod
 from chisurf.core.datastore import rows_from_table, store_from_rows
-from chisurf.plugins.core.formats.fluorescence.burst import generate_burst_dataframe, write_mti_summary
-from chisurf.plugins.core.formats.fluorescence.burst_container import new_run_name
-from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
-    describe_tttr_source,
-    write_analysis_manifest,
-)
 from chisurf.core.fluorescence.burst import (
     burst_filter,
     count_rate_filter,
@@ -32,7 +26,17 @@ from chisurf.core.fluorescence.burst import (
 from chisurf.core.fluorescence.burst.tttrlib_search import tttrlib_burst_filter
 from chisurf.core.math.signal import fill_small_gaps_in_array
 from chisurf.core.math.signal import find_bursts as signal_find_bursts
+from chisurf.plugins.core.formats.fluorescence.burst import (
+    generate_burst_dataframe,
+    write_mti_summary,
+)
+from chisurf.plugins.core.formats.fluorescence.burst_container import new_run_name
+from chisurf.plugins.core.formats.fluorescence.burst_manifest import (
+    describe_tttr_source,
+    write_analysis_manifest,
+)
 
+from .contract import RESULT_TABLES
 from .io import (
     get_unique_folder_path,
     load_tttr,
@@ -40,7 +44,6 @@ from .io import (
     write_container,
     zip_output_folder,
 )
-from .contract import RESULT_TABLES
 from .models import (
     AnalysisRequest,
     AnalysisResult,
@@ -1013,7 +1016,10 @@ def _prepare_container(path, out_dir, raw_data: str):
     """Create *path*'s container in a thread, if it does not exist yet; the thread (or ``None``)."""
     import threading
 
-    from chisurf.plugins.core.formats.fluorescence.burst_container import container_for, open_measurement
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
+        container_for,
+        open_measurement,
+    )
     from chisurf.plugins.core.formats.pto import is_measurement
 
     if is_measurement(container_for(path, out_dir)):

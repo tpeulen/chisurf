@@ -2,6 +2,7 @@
 combined Laser & Shutter dock, and foldable settings.
 """
 import re
+
 from chisurf.plugins.core.acq.gui.record_app import RecordApp, RecordModel
 from chisurf.plugins.microscopy.imaging_emtk.testing import Driver
 

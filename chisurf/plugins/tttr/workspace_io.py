@@ -199,8 +199,8 @@ def add_setup(path: str | Path, setup: dict) -> str:
 def register_container(path: str | Path, *, result_of: str = "") -> list[Any]:
     """Register what the container at *path* holds as the shell's drop lists it -- its photon
     streams and its burst runs -- as children of *result_of*; returns the datasets added."""
-    from chisurf.plugins.core.formats.classify import container_entries
     from chisurf.core.plugin.workspace_input import register_result
+    from chisurf.plugins.core.formats.classify import container_entries
 
     path = Path(path)
     added = []

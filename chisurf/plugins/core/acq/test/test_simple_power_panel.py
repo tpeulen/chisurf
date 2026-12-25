@@ -3,8 +3,8 @@ import pytest
 
 
 def test_simple_panel_needs_only_laser_diode_and_power(tmp_path):
-    from chisurf.plugins.core.acq.gui.record_app import RecordModel
     from chisurf.plugins.core.acq.gui.power_controls import SimplePowerPanelModel
+    from chisurf.plugins.core.acq.gui.record_app import RecordModel
     record = RecordModel(output_dir=tmp_path)
     panel = SimplePowerPanelModel(record)
     panel.laser_name = '488 nm'

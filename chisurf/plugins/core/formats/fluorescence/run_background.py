@@ -216,7 +216,10 @@ def write_run_background(
     """
     from chisurf.core.datastore import store_from_arrays
     from chisurf.plugins.core.formats.analysis_path import artifact_name
-    from chisurf.plugins.core.formats.fluorescence.burst_container import burst_table_name, units_for
+    from chisurf.plugins.core.formats.fluorescence.burst_container import (
+        burst_table_name,
+        units_for,
+    )
 
     names = [d for d, v in rates.items() if v is not None and np.isfinite(float(v))]
 

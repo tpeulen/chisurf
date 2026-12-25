@@ -1,8 +1,8 @@
 import json
 from types import SimpleNamespace
 
-from chisurf.plugins.burst.burst_selection.api.selection import _recorded_alex
 from chisurf.plugins.burst.burst_2cde.backend.services import settings_from_setup
+from chisurf.plugins.burst.burst_selection.api.selection import _recorded_alex
 
 
 def test_recorded_phase_roundtrip_to_engine_ticks():

@@ -71,6 +71,7 @@ def test_a_hand_off_reuses_the_open_window_unless_it_asks_for_a_new_one(new, win
 
 def test_workspace_open_in_ndx_creates_independent_views():
     import copy
+
     from chisurf.emtk.fit_docks import DatasetsModel
 
     catalog = copy.deepcopy(CATALOG)

@@ -9,7 +9,10 @@ import numpy as np
 from emtk.testing import Driver
 
 from chisurf.plugins.fluorescence_decay.irf_estimator.core.extraction import irf_from_reference
-from chisurf.plugins.fluorescence_decay.irf_estimator.gui.app import IRFEstimatorApp, receive_irf_source
+from chisurf.plugins.fluorescence_decay.irf_estimator.gui.app import (
+    IRFEstimatorApp,
+    receive_irf_source,
+)
 
 N, DT, OS = 500, 0.08, 16
 
