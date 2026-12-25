@@ -206,8 +206,9 @@ class BvaController:
                         setattr(self.model, name, value)
                 except ValueError:
                     pass
-        if "fold_alternation" in values:
-            self.model.fold_alternation = values.get("fold_alternation", "True") == "True"
+        for name in ("fold_alternation", "slice_by_photons"):
+            if name in values:
+                setattr(self.model, name, values[name] == "True")
         if values.get("last_folder"):
             self.model.data_folder = self.model.analysis_folder = Path(values["last_folder"])
 
@@ -220,7 +221,8 @@ class BvaController:
             name: str(getattr(self.model, name))
             for name in ("window_length", "photons_per_slice", "quantile", "bins_x", "bins_y")
         }
-        config["General"]["fold_alternation"] = str(bool(self.model.fold_alternation))
+        for name in ("fold_alternation", "slice_by_photons"):
+            config["General"][name] = str(bool(getattr(self.model, name)))
         if self.model.analysis_folder:
             config["General"]["last_folder"] = str(self.model.analysis_folder)
         self.settings_path.parent.mkdir(parents=True, exist_ok=True)

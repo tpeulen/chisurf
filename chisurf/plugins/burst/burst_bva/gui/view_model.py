@@ -41,6 +41,8 @@ class BvaViewModel(WindowsPreflightMixin):
         # Parameters
         self.window_length: float = 0.01
         self.photons_per_slice: int = 10
+        #: Slices of :attr:`photons_per_slice` photons; off: windows of :attr:`window_length`.
+        self.slice_by_photons: bool = True
         #: The static bound a burst is classified against (quantile of its static simulations).
         self.quantile: float = 0.95
         self.fold_alternation: bool = True
@@ -189,7 +191,9 @@ class BvaViewModel(WindowsPreflightMixin):
             "acceptor_channels": self.acceptor_channels,
             "acceptor_micro_time_ranges": self.acceptor_micro_time_ranges,
             "minimum_window_length": float(self.window_length),
-            "number_of_photons_per_slice": int(self.photons_per_slice),
+            "number_of_photons_per_slice": int(self.photons_per_slice)
+            if self.slice_by_photons
+            else -1,
             "fold_alternation": bool(self.fold_alternation),
             "quantile": float(self.quantile),
             "file_type": self.file_type.strip(),
@@ -358,15 +362,24 @@ class BvaViewModel(WindowsPreflightMixin):
             sd[i] = np.sqrt(max(m2 - m1 * m1, 0.0)) / np.sqrt(s)
         return mean, sd
 
+    def static_line_photons(self) -> float:
+        """Photons per slice of the static line: those of the run that is shown, else the setting.
+
+        Slices of a fixed time hold different photon numbers; their median stands for them, and
+        without a run there is none (NaN).
+        """
+        run = getattr(self.df, "bva_diagnostics", None) or {}
+        if run.get("mode") == "photons":
+            return float(run["photons_per_slice"])
+        if run.get("mode") == "time":
+            return float(run.get("median_slice_photons", np.nan))
+        return float(self.photons_per_slice) if self.slice_by_photons else float("nan")
+
     def get_plot_data(self) -> dict[str, Any] | None:
-        # Static line is always available
-        n_photons = self.photons_per_slice
-        if n_photons < 0:
-            n_photons = 100
         from chisurf.core.fluorescence.burst import variance
 
         mean_sim = np.linspace(0, 1, 131)
-        std_sim = variance.shot_noise_sd(mean_sim, float(n_photons))
+        std_sim = variance.shot_noise_sd(mean_sim, self.static_line_photons())
 
         res: dict[str, Any] = {
             "static_x": mean_sim,

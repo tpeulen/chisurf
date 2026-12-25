@@ -296,7 +296,7 @@ class VarianceModel(RunStepModel):
         p = np.linspace(0.0, 1.0, 201)
         out = {f"shot noise (mean), n = {n:.0f}": (p, variance.shot_noise_sd(p, n))}
         if abs(r.dispersion - 1.0) > 1e-12:
-            out[f"φ₀ = {r.dispersion:.2f} × shot noise"] = (
+            out[f"√φ₀ × shot noise, φ₀ = {r.dispersion:.2f}"] = (
                 p,
                 variance.shot_noise_sd(p, n, r.dispersion),
             )

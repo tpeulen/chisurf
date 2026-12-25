@@ -54,13 +54,12 @@ the line, not an arch. That distinction is the whole point of the plot.
 many slices and sensitivity to fast exchange, but a noisier per-burst σ and a
 taller static line; large *n* smooths σ and lowers the line but goes blind to the
 fastest dynamics. Typical values are 5–10. The **same** *n* must be used for the
-data and for the static line. The line is drawn for the current value: with *Auto
-update* off, run again after changing it.
+data and for the static line, so the line is drawn for the value the shown run used.
 
 **Min window length** belongs to slicing by a fixed time instead of a fixed photon
 count, which is the right choice when the count rate varies strongly across a
-burst. This window always slices by photons, so the field has no effect here. To
-slice by time, use the **Burst Variance** tool with *Slice by photons* off.
+burst. It takes effect with *Slice by photons* off. The windows then hold different
+photon numbers, and the static line is drawn for their median.
 
 **Donor (G|G) and acceptor (R|G)** come from the detector setup on the *Channel
 Definitions* tab. Get them backwards and the analysis still completes.
