@@ -122,7 +122,6 @@ MARK.txt
 # in mmfdb's MFDatabase/parse_database_target now prevents these; the pattern
 # catches strays (with their -wal/-shm sidecars) from older runs
 <sqlite3.Connection object at 0x*
-/modules/imp-tricks
 
 # Fluorophore staging database (relocated from _dev/fluorophore_db) — operational data, not tracked
 chisurf/plugins/spectra_downloader/spectra.db

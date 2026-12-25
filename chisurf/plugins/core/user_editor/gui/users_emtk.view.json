@@ -73,6 +73,7 @@
         {
           "type": "info",
           "source": "status_text",
+          "wrap": true,
           "description": "How many accounts were found, who you are signed in as, why an action was refused, and whether anything is unsaved."
         }
       ]
@@ -161,6 +162,7 @@
         {
           "type": "info",
           "source": "password_feedback",
+          "wrap": true,
           "description": "What the password still lacks, or why it was refused."
         },
         {
@@ -185,6 +187,7 @@
         {
           "type": "info",
           "source": "confirm_text",
+          "wrap": true,
           "description": "What will happen if you confirm."
         },
         {

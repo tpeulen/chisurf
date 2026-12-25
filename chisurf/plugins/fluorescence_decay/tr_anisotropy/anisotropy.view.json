@@ -29,7 +29,7 @@
              "description": "Vertical-excitation, vertical-emission sample decay."},
             {"type": "value", "label": "Data VH", "kind": "file", "attr": "data_vh_path",
              "description": "Vertical-excitation, horizontal-emission sample decay."},
-            {"type": "info", "source": "data_html", "height": 120}
+            {"type": "info", "source": "data_html", "wrap": true, "height": 120}
           ]
         },
         {

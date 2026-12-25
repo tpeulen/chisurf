@@ -11,6 +11,7 @@
         {
           "type": "info",
           "source": "windows_check_text",
+          "wrap": true,
           "hidden_when": {"attr": "windows_check_quiet", "equals": true},
           "description": "The excitation-window check of the last photon file read: the micro-time ranges the stack is filled through (from the detector of the setup) do not hold the measurement's excitation pulses (another TAC range or PIE delay), so the image holds the wrong excitation or nothing. The gate detected in the data is named."
         },

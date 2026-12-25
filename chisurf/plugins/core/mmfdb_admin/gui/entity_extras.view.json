@@ -62,6 +62,7 @@
     {
       "type": "info",
       "source": "x_validation_text",
+      "wrap": true,
       "description": "The result of the last validation."
     }
   ],

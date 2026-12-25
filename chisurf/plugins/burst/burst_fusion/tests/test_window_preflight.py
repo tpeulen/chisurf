@@ -82,7 +82,7 @@ def _fuse(run, windows):
 def test_wrong_windows_are_reported_in_the_result(pie_run):
     result = _fuse(pie_run, WRONG)
     assert any("PIE windows do not match" in w for w in result["warnings"]), result["warnings"]
-    assert "prompt 50–1613" in result["warnings"][0]
+    assert "prompt 50:1613" in result["warnings"][0]
 
 
 def test_matching_windows_say_nothing(pie_run):

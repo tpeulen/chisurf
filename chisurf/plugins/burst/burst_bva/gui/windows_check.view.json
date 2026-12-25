@@ -4,6 +4,7 @@
     {
       "type": "info",
       "source": "windows_check_text",
+      "wrap": true,
       "hidden_when": {"attr": "windows_check_quiet", "equals": true},
       "description": "The donor and acceptor micro-time ranges held against the excitation pulses the measurements show (the check every PIE analysis runs): a warning when a range leaves out a pulse its detector sees, holds almost none of its photons or lies beyond the data's channels. Detectors of the setup on the same routing channels are checked with the pair (PIE's prompt/delayed split of one detector). The BVA result is not changed by it."
     },

@@ -59,7 +59,7 @@
       "description": "How many of the structures of the run are done."
     },
     {
-      "type": "info", "source": "output_text",
+      "type": "info", "source": "output_text", "wrap": true,
       "description": "What the run is doing: Ready, Starting, Cancelling, Finished or Failed."
     },
     {

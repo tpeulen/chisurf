@@ -397,12 +397,24 @@ def test_every_setting_reaches_the_fit(demo):
     assert reference.fit.log_likelihood == pytest.approx(m.fit.log_likelihood, rel=1e-9)
 
 
-def test_fields_are_greyed_while_a_fit_runs_and_edits_are_not_lost(demo):
+def test_fields_are_greyed_while_a_fit_runs_and_edits_are_not_lost(demo, monkeypatch):
+    import threading
+
+    from chisurf.plugins.core.hmm.gui import view_model
+
+    seen, real = threading.Event(), view_model.fit_traces
+
+    def held(*args, **kwargs):  # the fit lasts until the greyed fields were looked at
+        seen.wait(60)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(view_model, "fit_traces", held)
     m = demo.app.model
     m.n_states = 3
     demo.click_name("request_run")
     demo.draw(1)
     assert demo.app.job.busy and not demo.app.model.enabled("request_run")
+    seen.set()
     demo.settle()
     assert demo.app.model.enabled("request_run") and demo.app.model.fit is not None
 

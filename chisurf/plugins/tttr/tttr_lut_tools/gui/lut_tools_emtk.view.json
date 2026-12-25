@@ -196,7 +196,7 @@
       "type": "panel", "name": "status", "title": "Status",
       "description": "The result of the last action.",
       "sections": [
-        {"type": "info", "source": "status_text",
+        {"type": "info", "source": "status_text", "wrap": true,
          "description": "What just happened, or what to do next."}
       ]
     }

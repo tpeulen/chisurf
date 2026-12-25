@@ -17,7 +17,7 @@ build:
   # Python -- setup.py compiles no C++ (the burbulator library it used to build
   # is retired) -- so the whole build is one pip install and the build/host
   # lists below carry no toolchain. The rest of the runtime (tttrlib,
-  # mmfdb, imp-tricks, the local modules/*) is assembled on top of this package
+  # mmfdb, the local modules/*) is assembled on top of this package
   # by build_tools/build_installer.py, which is what a user actually installs.
   #
   # An inline `script` is what rattler-build runs; a build.sh/build.bat beside

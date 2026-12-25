@@ -778,12 +778,8 @@ def read_burst_analysis(
         first of those is a load.
 
         Sentinel rows are skipped. A ``.bur`` table is ``2n+1`` interleaved and
-        every other row carries ``"0"`` instead of a measurement name; tttrlib
-        does not raise on the resulting non-existent path -- it prints a note and
-        returns an *empty* object whose header reports a negative macro-time
-        resolution. Caching that under the key ``"0"`` puts an empty measurement
-        into a mapping whose whole purpose is to answer "which photons does this
-        burst refer to".
+        every other row carries ``"0"`` instead of a measurement name. Any other
+        name whose file is not there raises (tttrlib names the path).
 
         Parameters
         ----------

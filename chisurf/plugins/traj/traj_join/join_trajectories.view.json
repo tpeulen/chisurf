@@ -47,6 +47,7 @@
         {
           "type": "info",
           "source": "log_html",
+          "wrap": true,
           "description": "Input trajectories, join mode and the frame and atom counts written to the joined trajectory.",
           "height": 100
         }

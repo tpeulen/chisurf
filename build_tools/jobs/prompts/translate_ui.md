@@ -7,7 +7,7 @@ and git rules, and honour them strictly.
 
 1. **Extract.** Regenerate the `.ts` catalogues so newly added UI strings appear:
    run `pixi run i18n-extract` (fallback if pixi is unavailable:
-   `PYTHONPATH="modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:." python build_tools/i18n/extract_strings.py`
+   `PYTHONPATH="modules/mmfdb/src:modules/chinet:." python build_tools/i18n/extract_strings.py`
    using the project's arm64 conda env). This is non-destructive — it preserves
    finished translations and only adds new `type="unfinished"` entries.
 

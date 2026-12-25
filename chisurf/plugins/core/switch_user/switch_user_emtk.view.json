@@ -63,7 +63,7 @@
           ]
         },
         {
-          "type": "info", "source": "status_text",
+          "type": "info", "source": "status_text", "wrap": true,
           "description": "The result of the last attempt, or what to do next."
         }
       ]
@@ -75,7 +75,7 @@
       "description": "A message about the sign-in that has to be read before the window goes on.",
       "sections": [
         {
-          "type": "info", "source": "notice_text",
+          "type": "info", "source": "notice_text", "wrap": true,
           "description": "What happened."
         },
         {

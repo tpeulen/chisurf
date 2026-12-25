@@ -159,6 +159,7 @@
             {
               "type": "info",
               "source": "summary_html",
+              "wrap": true,
               "title": "Resolution",
               "height": 0,
               "max_height": 150,

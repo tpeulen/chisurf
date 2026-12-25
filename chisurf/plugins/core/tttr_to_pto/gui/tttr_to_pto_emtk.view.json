@@ -20,7 +20,7 @@
       ]
     },
     {
-      "type": "info", "key": "status_text", "source": "status_text",
+      "type": "info", "key": "status_text", "source": "status_text", "wrap": true,
       "description": "How many conversions were asked for and how they ended."
     },
     {

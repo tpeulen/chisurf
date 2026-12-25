@@ -39,6 +39,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
 | Detector | `current_detector` | choice |  | choices: `detector_names` | The detector (colour) whose decay is shown and fitted. Define detectors in the Detector setup tab. |
+| Polarization resolved | `polarization_resolved` | bool |  |  | Fit parallel and perpendicular detection separately. Off: combine the detector channels into one scalar lifetime observation with no anisotropy or rotational correlation parameters. A single detection channel always uses the scalar fit. |
 | Current file | `current_file` | int |  | 0 … 100000 | Index of the burst file whose decay is shown (0 is the first). |
 | Window start [bin] | `micro_time_start` | int |  | 0 … 100000 | First micro-time bin of the fit window, in bins of the setup's micro-time binning. Drag the green line or type it; until set, the window is the detector's gate. It may reach past the gate. |
 | Window stop [bin] | `micro_time_stop` | int |  | 1 … 100000 | Micro-time bin after the last bin of the fit window. Leave out the noisy tail. Until set, the window is the detector's gate; it may reach past the gate. |
@@ -48,25 +49,15 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| IRF model | `irf_model` | choice |  | choices: `irf_model_choices` | Shape of the IRF estimated from the non-burst photons, the last resort when there is neither a scatter (water, Ludox) nor a reference-dye (Rh110, Alexa647) measurement beside the data. Skewed Gaussian (default): a skew-normal fitted to the prompt, following the detector's slow edge without the fluorescent tail. Gaussian: symmetric. Experimental: the raw baseline-subtracted histogram, which still holds fluorescence. A measured IRF file replaces the estimate. |
 | IRF: one for all | `irf_one_for_all` | bool |  |  | The IRF files serve every detector; each detector reads its own channels from them. Off: files are set for the selected detector only. |
 | Background: one for all | `bg_one_for_all` | bool |  |  | The buffer files serve every detector; each detector reads its own channels from them. Off: files are set for the selected detector only. |
 | Save VV/VHs | `save_vv_vhs` | bool |  |  | Write the VV and VH histogram of every IRF or background file beside it (&lt;file>_&lt;channels>.dat) when it is read. |
 
-### IRF
+### IRF from
 
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
-| VH shift [bin] | `shift` | int |  | -9999 … 9999 | Integer shift of the perpendicular decay, IRF and background relative to the parallel one. |
-| VV sub-bin shift [bin] | `shift_sp` | float |  | -100.0 … 100.0 | Fractional shift of the parallel IRF (interpolated). |
-| VH sub-bin shift [bin] | `shift_ss` | float |  | -100.0 … 100.0 | Fractional shift of the perpendicular IRF (interpolated). |
-| IRF start [bin] | `irf_start` | int |  | -1 … 999999 | First IRF bin kept; earlier bins are zeroed. -1 keeps all. |
-| IRF stop [bin] | `irf_stop` | int |  | -1 … 999999 | Last IRF bin kept; later bins are zeroed. -1 keeps all. |
-| VV background level | `irf_threshold_vv` | float |  | 0.0 … 1.0 | The level, as a fraction of the parallel IRF's peak, at and below which it counts as background: it is taken off every bin of the IRF and what falls below zero is zero. |
-| VH background level | `irf_threshold_vh` | float |  | 0.0 … 1.0 | The level, as a fraction of the perpendicular IRF's peak, at and below which it counts as background: it is taken off every bin of the IRF and what falls below zero is zero. |
-| 2I*: P+2S | `p2s_twoIstar` | bool |  |  | Use the P+2S form of the 2I* statistic. |
-| BIFL scatter | `BIFL_scatter` | bool |  |  | Treat the scattered light as burst-integrated fluorescence lifetime scatter (soft). |
-| Opt iterations | `opt_iterations` | int |  | 5 … 999 | Number of fits the Opt button may spend searching the VH shift, sub-bin shifts, IRF window and IRF thresholds for the lowest 2I*. |
+| irf_from | `irf_from` | choice |  | choices: `irf_from_choices` | Where the IRF of this detector comes from. Auto is right for a typical run: the reference dye, else the IRF measurement, else the photons outside the bursts, else an estimate from the data. A choice whose measurement is missing is greyed. |
 
 ### H2MM states
 
@@ -74,6 +65,16 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | --- | --- | --- | --- | --- | --- |
 | Split by H2MM state | `split_by_state` | bool |  |  | Fit each burst once more per H2MM state (Tau S0 (G\|G) ... beside Tau (G\|G)), after a fit of each state's decay pooled over the measurement, whose lifetime also starts the per-burst fits. Needs an H2MM run of this burst folder. |
 | State min photons | `state_min_photons` | int |  | 1 … 100000 | A burst's state with fewer photons in the window is not fitted (its columns stay empty). |
+
+### Fit options
+
+| Parameter | Attribute | Type | Default | Range / options | Meaning |
+| --- | --- | --- | --- | --- | --- |
+| 2I*: P+2S | `p2s_twoIstar` | bool |  |  | Score the rotation-free sum P + 2S with its exact likelihood (Maus et al. 2001) instead of the default global VV/VH likelihood. PhotonMLE uses the global likelihood. |
+| BIFL scatter | `BIFL_scatter` | bool |  |  | Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23 and PhotonMLE; without one, fit23's historical term, which weighs a single photon. Off by default. |
+| Background from the rate | `background_prior` | bool |  |  | Hold a free background fraction at the background the rate predicts: the burst's background photons are Poisson with mean rate x burst duration (fit23 and PhotonMLE). The rate is the buffer's when one is attached, else the burst pipeline's background estimate. Without it the fraction trades off against the lifetime when the background looks like fluorescence (free dye), and r Scatter rises past r0. The burst table records the expected background per burst. On by default. |
+| Background from burst duration | `duration_background` | bool |  |  | Experimental: use the measured buffer rate and first-to-last selected-photon duration in the PhotonMLE likelihood. Requires a buffer measurement and a free background fraction. Assumes a stationary Poisson rate; burst-search selection and rate uncertainty are not yet modeled. |
+| Opt iterations | `opt_iterations` | int |  | 5 … 999 | Number of fits the Opt button may spend searching the VH shift, sub-bin shifts, IRF window and IRF thresholds for the lowest 2I*. |
 
 ### Burst
 

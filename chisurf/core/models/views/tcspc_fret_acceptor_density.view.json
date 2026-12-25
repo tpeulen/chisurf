@@ -169,6 +169,7 @@
         {
           "type": "info",
           "source": "derived_html",
+          "wrap": true,
           "max_height": 40,
           "description": "Transfer efficiency and absolute acceptor density implied by the fitted C/C0 -- computed, not fitted, so neither carries an error bar of its own."
         }

@@ -54,14 +54,10 @@ def test_a_gate_that_misses_the_only_pulse_a_detector_sees_warns(scan):
 
 
 def test_a_tiff_stack_is_not_checked(tmp_path):
-    import tifffile
+    from chisurf.plugins.core.formats import image
 
     path = tmp_path / "stack.tif"
-    tifffile.imwrite(
-        str(path),
-        np.random.default_rng(0).poisson(5, (4, 32, 32)).astype(np.uint16),
-        photometric="minisblack",
-    )
+    image.imwrite(path, np.random.default_rng(0).poisson(5, (4, 32, 32)).astype(np.uint16))
     reader, meta = _read(str(path), [[2048, 4095]])
     assert meta["warnings"] == [] and reader.windows_check is None
 

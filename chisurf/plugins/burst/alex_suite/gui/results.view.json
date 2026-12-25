@@ -13,7 +13,7 @@
       {"action": "run", "label": "Run again", "icon": "▶", "role": "primary",
        "description": "Run the whole analysis again on the files (it runs by itself when they arrive): alternation, burst search, background, accurate FRET, SVA, cleanup."}
     ]},
-    {"type": "info", "source": "status_text",
+    {"type": "info", "source": "status_text", "wrap": true,
      "description": "Which step is running, or that the analysis is done (or why it stopped)."},
     {"type": "info", "source": "report_text", "is_markdown": true,
      "description": "Every automatic choice and its outcome, step by step: what was measured, which settings were used, how many bursts each step kept. Switch to Advanced to change any of them."}

@@ -16,6 +16,7 @@
             {
               "type": "info",
               "source": "status_line",
+              "wrap": true,
               "description": "What the tool is doing or has done: the loaded stream, the running step, the resolved lifetimes or an error."
             },
             {

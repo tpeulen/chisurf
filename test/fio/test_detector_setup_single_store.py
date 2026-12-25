@@ -31,7 +31,8 @@ def test_rpc_save_is_visible_in_the_shared_loader(db_path):
     result = save_setup(SessionState(), "ALEX run", SETUP)
     assert result["ok"], result
     listed = load_detector_setups()["setups"]
-    assert listed["ALEX run"]["detectors"]["green"]["chs"] == [0, 2]
+    # saved with a historic name, read under the emission|excitation one
+    assert listed["ALEX run"]["detectors"]["G|G"]["chs"] == [0, 2]
 
 
 def test_rejected_store_write_is_reported(db_path, monkeypatch):

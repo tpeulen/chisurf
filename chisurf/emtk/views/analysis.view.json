@@ -151,7 +151,8 @@
     },
     {
       "type": "info",
-      "source": "fit_summary"
+      "source": "fit_summary",
+      "wrap": true
     },
     {
       "type": "table",

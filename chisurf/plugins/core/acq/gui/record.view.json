@@ -863,6 +863,7 @@
         {
           "type": "info",
           "source": "window_check_text",
+          "wrap": true,
           "hidden_when": {
             "attr": "window_check_quiet",
             "equals": true
@@ -872,6 +873,7 @@
         {
           "type": "info",
           "source": "window_check_detail",
+          "wrap": true,
           "hidden_when": {
             "attr": "window_check_asking",
             "equals": false
@@ -1661,6 +1663,7 @@
             {
               "type": "info",
               "source": "survey_text",
+              "wrap": true,
               "hidden_when": {
                 "attr": "survey_active",
                 "equals": "true"

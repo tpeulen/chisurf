@@ -2,7 +2,7 @@
   "panels": {
     "reference_prompt": {
       "sections": [
-        {"type": "info", "source": "reference_info", "description": "Prepared independent reference and stored raw TAC-channel tail."},
+        {"type": "info", "source": "reference_info", "wrap": true, "description": "Prepared independent reference and stored raw TAC-channel tail."},
         {"type": "button_row", "buttons": [
           {"label": "Run headlessly", "role": "primary", "action": "calibration_headless", "description": "Use the stored tail to calculate and archive this independent reference without opening the interactive calculator."},
           {"label": "Open calculator", "action": "calibration_interactive", "description": "Open the existing native G-factor calculator to inspect and edit the reference, background, tail and mixing."},

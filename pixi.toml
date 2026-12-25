@@ -70,7 +70,7 @@ pillow = "*"
 # scipy was dropped: its numerics are IMP.bff's (optimisers, special
 # functions, distributions, ODEs) and tttrlib's (image, spatial, signal, MAT
 # files); nothing shipped imports it (okf/subsystems/scipy-retirement.md).
-# numba was dropped: nothing in chisurf, ndxplorer, imp-tricks or quest imports
+# numba was dropped: nothing in chisurf, ndxplorer or quest imports
 # it (2026-10-05); kernels are vectorised NumPy, and compiled speed lives in
 # tttrlib (photons, curves) or IMP.bff (coordinates).
 # boost-cpp was dropped: nothing links it. The C++ that used to want Boost --
@@ -152,7 +152,9 @@ rmf = ">=1.7.0,<2"
 # just in pyproject.toml's [project.dependencies], because pixi.toml's own
 # [pypi-dependencies] is what the solver actually reads -- pyproject.toml's
 # list is metadata for a bare `pip install chisurf`, not consumed by pixi.
-emtk = { git = "https://github.com/tpeulen/emtk.git", branch = "main" }
+# Pinned to the 0.1.58 release commit (branch release-prep): emtk's main is older than
+# chisurf.emtk.requirement.EMTK_MIN_VERSION. `branch = "main"` again once it is merged there.
+emtk = { git = "https://github.com/tpeulen/emtk.git", rev = "51782274212e09081c07e4ad72f73afe606b0fde" }
 # imp-bff (PyPI name; imports as IMP.bff) is the structure/dye-simulation/
 # scoring engine: AV backend, structure I/O and kappa-squared correction all
 # import it unguarded. Bare `imp` (the full IMP suite) is no longer a chisurf
@@ -338,10 +340,6 @@ PATH = "%VCPKG_INSTALLATION_ROOT%\\installed\\x64-windows\\bin;%PATH%"
      "modules/mmfdb/pyproject.toml",
      "modules/mmfdb/src/**",
  ] }
- build-imp-tricks = { cmd = "pip install -e modules/imp-tricks --no-deps", inputs = [
-     "modules/imp-tricks/pyproject.toml",
-     "modules/imp-tricks/src/**",
- ] }
  build-tttrlib = { cmd = "python build_tools/build_tttrlib.py", inputs = [
      "build_tools/build_tttrlib.py",
      "modules/tttrlib/pyproject.toml",
@@ -354,7 +352,6 @@ PATH = "%VCPKG_INSTALLATION_ROOT%\\installed\\x64-windows\\bin;%PATH%"
       "build-tttrlib",
      "build-chimol",
      "build-mmfdb",
-     "build-imp-tricks",
  ] }
  chisurf = { cmd = "python -m chisurf", depends-on = ["build-extensions"] }
 

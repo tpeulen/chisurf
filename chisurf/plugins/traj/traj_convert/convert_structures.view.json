@@ -83,6 +83,7 @@
         {
           "type": "info",
           "source": "log_html",
+          "wrap": true,
           "description": "Input frame range, output files and the frame and atom counts written during conversion.",
           "height": 100
         }

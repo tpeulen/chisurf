@@ -94,6 +94,7 @@
         {
           "type": "info",
           "source": "summary_text",
+          "wrap": true,
           "description": "The loaded image, the pair of channels and the Pearson coefficient; a warning of the analysis when there is one -- also the excitation-window check of a photon stream filled through a setup's gated windows: their micro-time gates do not hold the measurement's excitation pulses (another TAC range or PIE delay), and the gates detected in the data are named."
         },
         {

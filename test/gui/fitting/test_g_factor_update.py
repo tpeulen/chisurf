@@ -10,16 +10,17 @@ from test.gui.test_cell_text_editing import page as page
 
 
 def two_detectors(page: Any) -> tuple[Any, Any, list[str]]:
-    """Create two auto-named detectors using the visible native Add control."""
+    """Add two detectors by their names, picked from the list of the native Add control."""
     native, ui, _ = page
     settings = native.get_settings()
     settings["detectors"] = {}
     native.set_settings(settings)
     ui.draw(2)
-    ui.click("add_detector")
-    ui.click("add_detector")
+    for name in ("G|G", "R|G"):
+        ui.click("add_detector")
+        ui.click(name)
     names = list(native.detectors)
-    assert len(names) == 2 and names[0] != names[1]
+    assert names == ["G|G", "R|G"]
     edit_g(native, ui, 0, "1.234")
     edit_g(native, ui, 1, "2.345")
     return native, ui, names

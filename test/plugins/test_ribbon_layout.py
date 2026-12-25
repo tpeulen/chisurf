@@ -29,7 +29,7 @@ SETTINGS = pathlib.Path(chisurf.__file__).parent / "core" / "settings" / "settin
 #: tab → group → button labels, in ribbon order.
 EXPECTED = {
     "File": {
-        "Setup": ["Menu Switch", "Settings", "Switch User"],
+        "Setup": ["Excitation Windows", "Menu Switch", "Settings", "Switch User"],
         "Data": [
             "BID\u2192Analysis",
             "Formats",
@@ -41,12 +41,13 @@ EXPECTED = {
             "Split/Convert",
             "TTTR Inspector",
             "TTTR\u2192Time-Window BIDs",
+            "Table Viewer",
             "Zenodo deposit",
             "\u21c4 .pto",
         ],
     },
     "Main": {
-        "Help": ["About ChiSurf", "Documentation"],
+        "Help": ["AI Agent", "About ChiSurf", "Documentation"],
     },
     "Spectroscopy": {
         "Decay": [
@@ -70,8 +71,10 @@ EXPECTED = {
         "Single-Molecule": [
             "ALEX Suite",
             "Burst Analysis",
+            "Burst Variance",
             "FRET check",
             "Intensity trace",
+            "PDA histograms",
             "Trace Browser",
             "ebFRET",
         ],
@@ -121,7 +124,7 @@ EXPECTED = {
         ],
         "Wizards": ["Anisotropy Wizard", "Batch Analysis"],
         "Views": ["Acquisition", "Global View", "ndX"],
-        "System": ["Agent", "Code Editor", "MMFDB Admin", "Python Terminal", "Terminal"],
+        "System": ["Code Editor", "MMFDB Admin", "Python Terminal", "Terminal"],
         "Games": ["Breakout", "Minesweeper", "Number Quest", "Pong", "Tetris"],
     },
 }

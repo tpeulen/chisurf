@@ -89,7 +89,7 @@
            {"key": "action", "label": "Action", "description": "What changed."},
            {"key": "summary", "label": "Summary", "description": "The change in words."}
          ]},
-        {"type": "info", "source": "history_details",
+        {"type": "info", "source": "history_details", "wrap": true,
          "description": "The selected step, as it is recorded."}
       ]}
     ]}

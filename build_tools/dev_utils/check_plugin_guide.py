@@ -18,7 +18,7 @@ Usage
 ::
 
     CHISURF_SETTINGS_DIR=/tmp/qa-settings \\
-    PYTHONPATH="modules/mmfdb/src:modules/imp-tricks/src:." \\
+    PYTHONPATH="modules/mmfdb/src:." \\
     python build_tools/dev_utils/check_plugin_guide.py \\
         burst_analysis /tmp/shots
 
