@@ -18,6 +18,16 @@ def isolate(tmp_path, monkeypatch):
     monkeypatch.setenv("MMFDB_DATABASE_PATH", str(tmp_path / "db.sqlite"))
 
 
+def _copied_plugin(tmp_path, monkeypatch, owner, spec):
+    """The window reads *spec*, and the manifest beside it, from a copy of the plugin's folder."""
+    gui = tmp_path / "lltf" / "gui"
+    gui.mkdir(parents=True)
+    (gui / "lltf.view.json").write_text(json.dumps(spec))
+    manifest = Path(owner.__file__).parents[1] / "manifest.json"
+    (gui.parent / "manifest.json").write_bytes(manifest.read_bytes())
+    monkeypatch.setattr(owner, "__file__", str(gui / "app.py"))
+
+
 def test_raw_primary_default_reaches_factory_before_section_slicing(tmp_path, monkeypatch):
     """Initial geometry comes from the raw primary spec, not the controls-only copy."""
     isolate(tmp_path, monkeypatch)
@@ -44,8 +54,7 @@ def test_authored_dimensions_reach_real_constructor(tmp_path, monkeypatch):
 
     spec = json.loads(Path(owner.__file__).with_name("lltf.view.json").read_text())
     spec["window"] = {"width": 960, "height": 640}
-    (tmp_path / "lltf.view.json").write_text(json.dumps(spec))
-    monkeypatch.setattr(owner, "__file__", str(tmp_path / "app.py"))
+    _copied_plugin(tmp_path, monkeypatch, owner, spec)
     app = owner.make_app()
     try:
         assert app.window_size == (960, 640)
@@ -61,8 +70,7 @@ def test_absent_declaration_uses_family_fallback(tmp_path, monkeypatch):
 
     spec = json.loads(Path(owner.__file__).with_name("lltf.view.json").read_text())
     spec.pop("window")
-    (tmp_path / "lltf.view.json").write_text(json.dumps(spec))
-    monkeypatch.setattr(owner, "__file__", str(tmp_path / "app.py"))
+    _copied_plugin(tmp_path, monkeypatch, owner, spec)
     app = owner.make_app()
     try:
         assert app.window_size == (1100, 720)

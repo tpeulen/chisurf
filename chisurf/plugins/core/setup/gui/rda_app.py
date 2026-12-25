@@ -43,6 +43,16 @@ class RdaSettingsApp(ImApp):
         im.end_child()
         im.end()
 
+    def export_settings(self) -> dict:
+        """Which sections are folded (the axis itself lives in the settings file)."""
+        return {"folds": dict(self.form.folds)}
+
+    def restore_settings(self, settings: dict) -> None:
+        """Restore :meth:`export_settings`."""
+        folds = settings.get("folds", {}) if isinstance(settings, dict) else {}
+        if isinstance(folds, dict):
+            self.form.folds.update({str(k): bool(v) for k, v in folds.items()})
+
     def close(self):
         """No external resources are held."""
 

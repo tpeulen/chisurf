@@ -65,7 +65,7 @@ def test_default_preserves_analysis_regions_and_decay_addresses(tmp_path, monkey
         drv = Driver(app, size=(1100, 720))
         drv.draw(3)
         assert all(app.docks.window(key) is not None for key in ("analysis", "regions", "decay"))
-        assert {"request_demo", "request_preview", "request_run"} <= app.form.rects.keys()
+        assert {"load_example", "request_preview", "request_run"} <= app.form.rects.keys()
         for key in ("regions", "decay", "analysis"):
             app.docks.focus(key)
             drv.draw(2)

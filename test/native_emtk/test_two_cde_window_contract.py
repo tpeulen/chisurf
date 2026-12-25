@@ -77,11 +77,20 @@ def test_resizing_preserves_real_worker_result_and_declared_settings(app, tmp_pa
     """Actual photon-stream analysis survives narrow/default/custom host redraws."""
     from chisurf.core.datastore import numeric_column
     from chisurf.plugins.burst.burst_2cde.core import computation as core
-    from chisurf.plugins.burst.burst_2cde.tests.demo_folder import build
+    from chisurf.plugins.burst.burst_2cde.tests.demo_folder import PIE_WINDOWS, build
 
-    app.model.folder = str(build(tmp_path / "measurement", n_bursts=12, photons=80, seed=3))
-    app.model.donor_channels_text = "0"
-    app.model.acceptor_channels_text = "1"
+    # ALEX-2CDE compares donor with acceptor excitation, so it needs both windows
+    direct = 0.3 if variant == "alex" else 0.0
+    folder = build(
+        tmp_path / "measurement", n_bursts=12, photons=80, seed=3, acceptor_excitation=direct
+    )
+    app.model.apply_channel_settings(
+        {
+            "detectors": {"G|G": {"chs": [0]}, "R|G": {"chs": [1]}},
+            "windows": PIE_WINDOWS if variant == "alex" else {},
+        }
+    )
+    app.model.folder = str(folder)
     app.model.variant = variant
     app.model.tau_us = 50.0
     app.controller.run(force=True)
@@ -90,7 +99,7 @@ def test_resizing_preserves_real_worker_result_and_declared_settings(app, tmp_pa
         app.controller.poll()
         time.sleep(0.01)
     assert not app.controller.running
-    assert app.model.df is not None
+    assert app.model.df is not None, app.model.status_text
     column = core.column_for_variant(variant)
     values = numeric_column(app.model.df, column).copy()
     assert values.shape == (12,)

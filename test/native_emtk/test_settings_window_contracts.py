@@ -48,8 +48,8 @@ def settings_tools(tmp_path, monkeypatch):
     setup = {
         "windows": {"prompt": [0, 64]},
         "detectors": {
-            "green": {"chs": [0], "micro_time_ranges": [[0, 32]]},
-            "red": {"chs": [1], "micro_time_ranges": [[0, 32]]},
+            "G|G": {"chs": [0], "micro_time_ranges": [[0, 32]]},
+            "R|G": {"chs": [1], "micro_time_ranges": [[0, 32]]},
         },
     }
     detectors.write_text(json.dumps({"setups": {"bench": setup}}))
@@ -62,8 +62,8 @@ def settings_tools(tmp_path, monkeypatch):
                         "pairs": [
                             {
                                 "name": "GR",
-                                "channel_a": "green",
-                                "channel_b": "red",
+                                "channel_a": "G|G",
+                                "channel_b": "R|G",
                                 "n_bins": 8,
                                 "n_casc": 12,
                                 "make_fine": False,
@@ -99,7 +99,7 @@ def test_declared_factory_default_reaches_state_and_preserves_configuration(
             assert app.model.temperature == 0.4
         else:
             assert app.model.current_setup == "bench"
-            assert app.model.channel_names == ["green", "red"]
+            assert app.model.channel_names == ["G|G", "R|G"]
             assert app.model.pairs[0]["name"] == "GR"
         assert [path.read_bytes() for path in paths] == before
     finally:

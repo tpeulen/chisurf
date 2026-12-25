@@ -79,10 +79,16 @@ def test_clamped_fret_toggle_keeps_entire_caption_and_changes_real_preference(ap
     """A narrow donor-only constraint remains readable and reachable."""
     app.model.settings.mode = "fret"
     driver = Driver(app, (736, 552))
-    painter = driver.draw(3)
-    caption = next(record for record in painter.texts if record[5] == "fix donor-only fraction")
-    x, y, _, height, _, label, *_ = caption
+    driver.draw(3)
     dock = app.docks.region_boxes["controls"]
+    for _ in range(20):  # below the Input section: scrolled to, as a user does
+        painter = driver.draw(3)
+        shown = [r for r in painter.texts if r[5] == "fix donor-only fraction"]
+        if shown and shown[0][1] + shown[0][3] <= dock[1] + dock[3]:
+            break
+        driver.wheel(-1, at=(120, 420))
+    x, y, _, height, _, label, *_ = shown[0]
+    assert dock[1] <= y < y + height <= dock[1] + dock[3]
     assert x + painter.text_width(label) <= dock[0] + dock[2]
     driver.click((x + 6, y + height / 2))
     assert app.model.fix_x_donly

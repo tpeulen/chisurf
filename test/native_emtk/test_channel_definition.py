@@ -144,7 +144,9 @@ logging.getLogger().addHandler(Errors())
 class Painter:
     def text_width(self,text):return len(str(text))*7
     def line_height(self):return 14
-    def __getattr__(self,name):return lambda *a,**kw:None
+    def __getattr__(self,name):
+        if name=='px':raise AttributeError(name)  # it has no pixels
+        return lambda *a,**kw:None
 from emtk import frame,im
 from chisurf.core.setup_channel_definition import ChannelDefinition
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget

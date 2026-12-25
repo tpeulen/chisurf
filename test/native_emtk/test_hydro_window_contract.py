@@ -59,7 +59,12 @@ def test_format_fixture_and_csv_survive_default_and_narrow(tmp_path):
             Driver(app, size).draw(3)
             assert model.result_rows() == rows
             assert model.export_settings() == settings
-            assert {"run", "save_csv", "select_files", "select_exe"} <= app.form.rects.keys()
+            assert {
+                "run",
+                "save_csv",
+                "workspace_input_rows",
+                "select_exe",
+            } <= app.form.rects.keys()
         export = tmp_path / "result.csv"
         assert model.write_csv(export)
         assert "DiffusionCoefficient(cm^2/s)" in export.read_text()

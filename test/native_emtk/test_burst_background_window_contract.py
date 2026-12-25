@@ -88,7 +88,7 @@ def test_resize_preserves_real_background_worker_physics(app, tmp_path):
     intervals = {key: value.copy() for key, value in app.model._interphoton[str(source)].items()}
     detectors = app.model._channels()
     window = app.model.fit_range()
-    assert set(rates) == {"green", "red"}
+    assert set(rates) == {"G|G", "R|G"}
     assert all(value > 0 for value in rates.values())
     for size in [(736, 552), (1100, 720), (1330, 870)]:
         Driver(app, size).draw(3)

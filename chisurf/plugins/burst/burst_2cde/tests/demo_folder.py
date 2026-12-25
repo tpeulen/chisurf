@@ -15,16 +15,28 @@ import numpy as np
 
 TICK = 12.5e-9
 
+#: Donor excitation in the first half of the micro-time range, acceptor excitation in the second.
+PIE_WINDOWS = {"prompt": [0, 2048], "delayed": [2048, 4096]}
+
 
 def build(
-    root: pathlib.Path, n_bursts: int = 60, photons: int = 120, seed: int = 3
+    root: pathlib.Path,
+    n_bursts: int = 60,
+    photons: int = 120,
+    seed: int = 3,
+    acceptor_excitation: float = 0.0,
 ) -> pathlib.Path:
-    """Write the measurement and its burst table under *root*; return the analysis folder."""
+    """Write the measurement and its burst table under *root*; return the analysis folder.
+
+    With *acceptor_excitation*, this fraction of the photons is acceptor emission after acceptor
+    excitation, in the second half of the micro-time range (:data:`PIE_WINDOWS`).
+    """
     import tttrlib
 
     rng = np.random.default_rng(seed)
     macro: list[int] = []
     chan: list[int] = []
+    micro: list[int] = []
     rows: list[tuple[int, int]] = []
     t = 0
     for b in range(n_bursts):
@@ -36,12 +48,16 @@ def build(
             p_acc = (low if k < photons // 2 else high) if dynamic else low
             macro.append(t)
             chan.append(1 if rng.random() < p_acc else 0)
+            direct = acceptor_excitation > 0 and rng.random() < acceptor_excitation
+            micro.append(2500 if direct else 0)
+            if direct:
+                chan[-1] = 1
         rows.append((start, len(macro) - 1))
         t += 40_000_000  # 0.5 s between bursts
     data = tttrlib.TTTR()
     data.append_events(
         np.asarray(macro, np.uint64),
-        np.zeros(len(macro), np.uint16),
+        np.asarray(micro, np.uint16),
         np.asarray(chan, np.int8),
         np.zeros(len(macro), np.int8),
         False,

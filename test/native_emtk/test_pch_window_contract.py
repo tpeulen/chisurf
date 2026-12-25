@@ -56,7 +56,10 @@ def test_saved_resize_and_species_preferences_win_on_reopen(tmp_path, monkeypatc
 
 
 def test_default_retains_plots_settings_and_primary_action_addresses(tmp_path, monkeypatch):
-    """The two docks and four workflow actions retain their real addresses."""
+    """The two docks and four workflow actions retain their real addresses.
+
+    The photons come from the workspace (Input section), so there is no file dialog to open.
+    """
     isolate(tmp_path, monkeypatch)
     from chisurf.plugins.pch.gui.app import make_app
 
@@ -65,10 +68,8 @@ def test_default_retains_plots_settings_and_primary_action_addresses(tmp_path, m
         drv = Driver(app, size=(1100, 720))
         drv.draw()
         assert all(app.docks.window(key) is not None for key in ("plots", "settings"))
-        assert {"load", "compute", "fit", "save"} <= app.form.rects.keys()
+        assert {"load_example", "compute", "fit", "save"} <= app.form.rects.keys()
         assert {"trace_plot", "region", "help", "guide"} <= app.item_rects.keys()
-        drv.click("load")
-        drv.draw(3)
-        assert app.dialog is not None and app.dialog_kind == "open"
+        assert "filename" in app.form.rects
     finally:
         app.close()
