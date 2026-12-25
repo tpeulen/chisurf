@@ -222,6 +222,30 @@ def _restore_ui_language():
     i18n._explicit = explicit
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _restore_ui_theme():
+    """A test file leaves the toolkit theme, and the stored choice of it, as it found them.
+
+    A theme is a set of module colours: a test that picks "Light" in the menu hands every later
+    file light plots, and one that looks for a plot's border by its colour finds none. Per file:
+    an application of a module-scoped fixture keeps the theme it was opened with.
+    """
+    theme = sys.modules.get("emtk.theme")
+    before = theme.current_theme() if theme is not None else None
+    settings = sys.modules.get("chisurf.core.settings")
+    gui = (getattr(settings, "cs_settings", None) or {}).get("gui")
+    keys = ("theme", "style_sheet")
+    stored = {k: gui[k] for k in keys if k in gui} if isinstance(gui, dict) else None
+    yield
+    theme = sys.modules.get("emtk.theme")
+    if theme is not None and theme.current_theme() != (before or "dark"):
+        theme.apply_theme(before or "dark")
+    if stored is not None and {k: gui[k] for k in keys if k in gui} != stored:
+        for key in keys:
+            gui.pop(key, None)
+        gui.update(stored)
+
+
 @pytest.fixture(autouse=True)
 def _restore_application_palette_and_font():
     """Leave the ``QApplication`` palette and font as the test found them.
