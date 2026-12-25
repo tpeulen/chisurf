@@ -191,6 +191,7 @@
             {
               "type": "info",
               "source": "summary_html",
+              "wrap": true,
               "title": "Flow",
               "height": 150,
               "description": "The headline numbers: mean speed, mean direction, and how coherent the field is. A low coherence with a high mean speed is a structured flow, not a failed measurement."

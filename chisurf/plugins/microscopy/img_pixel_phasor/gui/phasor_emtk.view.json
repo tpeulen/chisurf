@@ -102,6 +102,7 @@
         {
           "type": "info",
           "source": "windows_check_text",
+          "wrap": true,
           "hidden_when": {"attr": "windows_check_quiet", "equals": true},
           "description": "The excitation-window check of the photon stream, made when Run is pressed: the detector windows' micro-time gates (from the Detectors tab or the Imaging Tools setup step) do not hold the measurement's excitation pulses (another TAC range or PIE delay), so a gated window images the wrong excitation or nothing. The gates detected in the data are named."
         },
@@ -172,6 +173,7 @@
         {
           "type": "info",
           "source": "summary_text",
+          "wrap": true,
           "description": "What was computed: the file, the size of the image and the detector windows."
         },
         {

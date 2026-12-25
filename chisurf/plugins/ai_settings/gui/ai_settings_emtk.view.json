@@ -299,6 +299,7 @@
         {
           "type": "info",
           "source": "status_text",
+          "wrap": true,
           "description": "The result of the last Fetch models, Test connection, Save or Reset."
         }
       ]

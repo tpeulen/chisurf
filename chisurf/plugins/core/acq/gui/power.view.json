@@ -1,7 +1,7 @@
 {
   "title": "Power calibration",
   "sections": [
-    {"type":"info", "source":"message"},
+    {"type":"info", "source":"message", "wrap": true},
     {"type":"choice", "attr":"laser_name", "label":"Laser / color", "options_source":"laser_options", "description":"The laser whose average power you are measuring. Only connected heads need calibration."},
     {"type":"value", "attr":"raw", "kind":"float", "style":"spin", "label":"Diode value", "minimum":0, "maximum":1000000000, "description":"Diode reading automatically sampled from connected diode."},
     {"type":"value", "attr":"uw", "kind":"float", "style":"spin", "label":"Objective power (µW)", "minimum":0, "maximum":1000000, "description":"Enter the simultaneous objective power reading from your calibrated external meter."},

@@ -27,7 +27,7 @@
           "source": "added_potentials",
           "description": "Potentials used to score each frame; double-click a row or select it and press Delete to remove it.",
           "activated_call": "remove_potential_activated",
-          "height": 120,
+          "height": 96,
           "columns": [
             {"key": "name", "label": "Potential", "description": "Potential type."},
             {"key": "weight", "label": "Weight", "description": "Scaling factor applied to this potential."}
@@ -41,6 +41,7 @@
         {
           "type": "info",
           "source": "log_html",
+          "wrap": true,
           "description": "Input files, added potentials, processing progress and the number of energy rows written.",
           "height": 100
         }

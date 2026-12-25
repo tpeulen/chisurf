@@ -97,6 +97,7 @@
         {
           "type": "info",
           "source": "log_html",
+          "wrap": true,
           "description": "Trajectory-loading messages, processing progress and completed frame counts for the FRET export.",
           "height": 110
         }

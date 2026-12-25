@@ -30,6 +30,7 @@
         {
           "type": "info",
           "source": "json_error",
+          "wrap": true,
           "description": "Validation error; the draft and previous working definition remain available."
         },
         {

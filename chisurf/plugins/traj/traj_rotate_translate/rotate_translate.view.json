@@ -25,6 +25,7 @@
         {
           "type": "info",
           "source": "log_html",
+          "wrap": true,
           "height": 100
         }
       ]

@@ -38,6 +38,7 @@
             {
               "type": "info",
               "source": "windows_check_text",
+              "wrap": true,
               "hidden_when": {"attr": "windows_check_quiet", "equals": true},
               "description": "The stream detectors' micro-time gates held against the excitation pulses of the measurements the last fit read (the check every PIE analysis runs): a warning when a gate leaves out a pulse its detector sees, holds almost none of its photons or lies beyond the data's channels; detectors on one routing channel split by their gates (prompt red, delayed yellow) are understood. The fit is not changed by it."
             },

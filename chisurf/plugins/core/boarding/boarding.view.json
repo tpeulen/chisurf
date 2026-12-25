@@ -32,7 +32,7 @@
           "subtitle": "Review your user settings files; open the editor when needed.",
           "complete_when": {"attr": "settings_ok", "equals": "True"},
           "sections": [
-            {"type": "info", "source": "status_html"},
+            {"type": "info", "source": "status_html", "wrap": true},
             {
               "type": "button_row",
               "buttons": [
@@ -59,7 +59,7 @@
                  "description": "Replace current user settings files with packaged defaults."}
               ]
             },
-            {"type": "info", "source": "repair_status_html", "height": 60}
+            {"type": "info", "source": "repair_status_html", "wrap": true, "height": 60}
           ]
         },
         {

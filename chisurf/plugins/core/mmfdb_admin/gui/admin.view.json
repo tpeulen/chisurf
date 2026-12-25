@@ -129,7 +129,7 @@
       "title": "Confirm",
       "description": "Asks before something changes the database.",
       "sections": [
-        {"type": "info", "source": "confirm_text", "description": "What will happen if you confirm."},
+        {"type": "info", "source": "confirm_text", "wrap": true, "description": "What will happen if you confirm."},
         {"type": "button_row", "description": "Confirm or cancel.",
          "buttons": [
            {"action": "yes", "label_source": "yes_caption", "label": "Yes", "description": "Do it."},
@@ -143,7 +143,7 @@
       "title": "Message",
       "description": "A result or a warning.",
       "sections": [
-        {"type": "info", "source": "message_text", "description": "The message."},
+        {"type": "info", "source": "message_text", "wrap": true, "description": "The message."},
         {"type": "button_row", "description": "Close the message.",
          "buttons": [{"action": "ok", "label": "OK", "description": "Close this message."}]}
       ]
@@ -167,7 +167,7 @@
       "title": "Choose",
       "description": "Pick one value.",
       "sections": [
-        {"type": "info", "source": "prompt_text", "description": "What to pick."},
+        {"type": "info", "source": "prompt_text", "wrap": true, "description": "What to pick."},
         {"type": "choice", "attr": "value", "label": "Value", "options_source": "option_list",
          "description": "The value to apply."},
         {"type": "button_row", "description": "Apply or cancel.",
@@ -183,7 +183,7 @@
       "title": "Enter a value",
       "description": "Type one value.",
       "sections": [
-        {"type": "info", "source": "prompt_text", "description": "What to type."},
+        {"type": "info", "source": "prompt_text", "wrap": true, "description": "What to type."},
         {"type": "value", "kind": "str", "attr": "value", "label": "Value", "description": "The value to apply."},
         {"type": "button_row", "description": "Apply or cancel.",
          "buttons": [
@@ -199,7 +199,7 @@
       "description": "Sign in to an MMFDB server.",
       "include": "connection_auth.view.json",
       "sections": [
-        {"type": "info", "source": "error_text", "description": "Why the last attempt was refused (empty: nothing to report)."},
+        {"type": "info", "source": "error_text", "wrap": true, "description": "Why the last attempt was refused (empty: nothing to report)."},
         {"type": "button_row", "description": "Sign in or give up.",
          "buttons": [
            {"action": "ok", "label": "OK", "description": "Connect and sign in with these values."},
@@ -220,7 +220,7 @@
          "description": "Type the new password again; it must match."},
         {"type": "progress", "attr": "password_fraction", "text_source": "password_strength_text",
          "description": "How strong the password is: length, lower case, upper case, a digit and a special character."},
-        {"type": "info", "source": "password_feedback", "description": "What the password still lacks, or why it was refused."},
+        {"type": "info", "source": "password_feedback", "wrap": true, "description": "What the password still lacks, or why it was refused."},
         {"type": "button_row", "description": "Save, clear or cancel.",
          "buttons": [
            {"action": "save", "label": "Save", "icon": "💾", "description": "Save the password."},
@@ -242,7 +242,7 @@
          "description": "A name for the branch (optional; the server picks one when empty)."},
         {"type": "value", "kind": "str", "attr": "description", "label": "Description",
          "description": "What the branch is for (optional)."},
-        {"type": "info", "source": "error_text", "description": "Why the branch cannot be made yet."},
+        {"type": "info", "source": "error_text", "wrap": true, "description": "Why the branch cannot be made yet."},
         {"type": "button_row", "description": "Create or cancel.",
          "buttons": [
            {"action": "ok", "label": "Jump", "description": "Create the branch and make it the user's active branch."},
@@ -256,7 +256,7 @@
       "title": "Analysis details",
       "description": "An analysis run's parameters and linked products.",
       "sections": [
-        {"type": "info", "source": "summary_text", "description": "The run: id, type and convergence status."},
+        {"type": "info", "source": "summary_text", "wrap": true, "description": "The run: id, type and convergence status."},
         {"type": "panel", "title": "Parameters", "description": "The fitted parameters.",
          "sections": [
            {"type": "custom", "key": "data_table", "title": "", "description": "One row per parameter.",

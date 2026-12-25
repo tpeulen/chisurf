@@ -43,6 +43,6 @@
         {"type": "custom", "key": "simulator_decay", "height": 420, "description": "Log-counts VM or VV/VH decay with the selected instrument response overlaid."}
       ]}
     ]},
-    {"type": "info", "source": "status", "description": "Simulation or input validation status."}
+    {"type": "info", "source": "status", "wrap": true, "description": "Simulation or input validation status."}
   ]
 }

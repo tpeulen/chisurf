@@ -37,6 +37,7 @@
         {
           "type": "info",
           "source": "equation_html",
+          "wrap": true,
           "description": "The compound fitting equation currently active: the selected diffusion term times any active bunching/anticorrelation factors."
         }
       ],

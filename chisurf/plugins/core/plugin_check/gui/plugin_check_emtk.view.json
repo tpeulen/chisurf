@@ -84,6 +84,7 @@
         {
           "type": "info",
           "source": "status_text",
+          "wrap": true,
           "description": "What the sweep is doing, or how many plugins were found and whether the dependency resolver has complaints."
         },
         {

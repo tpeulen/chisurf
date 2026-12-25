@@ -73,7 +73,7 @@
            {"key": "b", "label": "b", "format": "%.3f", "description": "Anisotropy amplitude; they sum to r0."},
            {"key": "rho", "label": "ρ (ns)", "format": "%.3f", "description": "Rotational correlation time in ns."}
          ]},
-        {"type": "info", "source": "results_summary"}
+        {"type": "info", "source": "results_summary", "wrap": true}
       ]
     }
   ]

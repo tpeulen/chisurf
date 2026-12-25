@@ -193,6 +193,7 @@
                 {
                   "type": "info",
                   "source": "results_html",
+                  "wrap": true,
                   "height": 250,
                   "max_height": 900
                 }

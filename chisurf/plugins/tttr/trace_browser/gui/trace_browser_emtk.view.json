@@ -98,11 +98,11 @@
       ]
     },
     {
-      "type": "info", "source": "status_line",
+      "type": "info", "source": "status_line", "wrap": true,
       "description": "How many files were found in the folder and how many pass the filter, or what went wrong."
     },
     {
-      "type": "info", "source": "windows_check_text",
+      "type": "info", "source": "windows_check_text", "wrap": true,
       "hidden_when": {"attr": "windows_check_quiet", "equals": true},
       "description": "The excitation-window check of the file shown: the setup's detector gates (micro-time ranges) do not hold the measurement's excitation pulses (another TAC range or PIE delay), so a gated detector counts the wrong excitation or nothing. The windows and gates detected in the data are named."
     },

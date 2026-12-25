@@ -121,6 +121,7 @@
         {
           "type": "info",
           "source": "output_text",
+          "wrap": true,
           "description": "Where the results go is decided by the input: a .pto keeps its bursts inside itself; a vendor file gets the bi4_bur/ companion folder beside it."
         },
         {
@@ -211,6 +212,7 @@
         {
           "type": "info",
           "source": "windows_check_text",
+          "wrap": true,
           "hidden_when": {
             "attr": "windows_check_quiet",
             "equals": true

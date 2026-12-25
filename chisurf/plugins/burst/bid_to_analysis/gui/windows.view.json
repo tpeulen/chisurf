@@ -4,6 +4,7 @@
     {
       "type": "info",
       "source": "windows_check_text",
+      "wrap": true,
       "hidden_when": {"attr": "windows_check_quiet", "equals": true},
       "description": "The detector setup's PIE windows held against the excitation pulses the first queued measurement shows (the check every PIE analysis runs; every converted file is checked again and reported in the log): a warning when a window misses a pulse, cuts one, mixes two or lies outside the data, or a detector gate hides a pulse; a note when only one pulse is seen (donor-only or not PIE)."
     },

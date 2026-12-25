@@ -38,9 +38,9 @@
       {"action": "run", "label": "Clean up", "icon": "🧹", "role": "primary",
        "description": "Compute every cut quantity (2CDE and SVA when the run has none), set the fences, and store the keep mask beside the bursts (<run>/cleanup) with the thresholds. Next does the same; the PDA step reads the mask."}
     ]},
-    {"type": "info", "source": "summary_text",
+    {"type": "info", "source": "summary_text", "wrap": true,
      "description": "Kept bursts of the selection, the thresholds and how many each cut removed."},
-    {"type": "info", "source": "status_text",
+    {"type": "info", "source": "status_text", "wrap": true,
      "description": "What the cleanup is doing, or why it cannot run."}
   ]
 }

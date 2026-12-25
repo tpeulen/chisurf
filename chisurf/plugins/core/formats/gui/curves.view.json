@@ -2,7 +2,7 @@
   "window": {"width": 1250, "height": 820},
   "title": "Curve import",
   "sections": [
-    {"type": "info", "key": "status", "source": "status_text",
+    {"type": "info", "key": "status", "source": "status_text", "wrap": true,
      "description": "What was read, mapped or written last."},
     {"type": "panel", "title": "Setup", "sections": [
       {"type": "choice", "attr": "setup_name", "label": "Detector setup", "options_source": "setup_options",

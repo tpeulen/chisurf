@@ -7,7 +7,7 @@
       "collapsible": true,
       "collapsed": false,
       "sections": [
-        {"type": "info", "source": "equation_html",
+        {"type": "info", "source": "equation_html", "wrap": true,
          "description": "The compound fitting equation currently active, including any bunching terms."}
       ],
       "description": "The correlation equation currently active (diffusion, triplet / bunching terms), or the catalogue / typed Python equation for a user-defined model."

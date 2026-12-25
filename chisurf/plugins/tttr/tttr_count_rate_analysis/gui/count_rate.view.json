@@ -55,6 +55,7 @@
                 {
                   "type": "info",
                   "source": "windows_check_text",
+                  "wrap": true,
                   "hidden_when": {"attr": "windows_check_quiet", "equals": true},
                   "description": "The PIE windows and detector gates held against the excitation pulses the analysed files show (the check every PIE analysis runs): a warning when a window or gate misses a pulse, cuts one, mixes two or lies outside the data; a note when only one pulse is seen (donor-only or not PIE). The count rates are not changed by it."
                 },
