@@ -80,6 +80,11 @@
 
 ### Fixed
 
+- Settings no code read are gone from the shipped `settings_chisurf.yaml` and leave a user file when
+  it is loaded: `gui.application_font_size`, `table`, `fit_models`, `dock_tab_colors`,
+  `fit_progress_close_delay_ms`, `memory_widget_update_interval_ms`, `collapsible_box`, `ribbon`,
+  `dev_mode`, and the fonts and colours of `gui.editor` (the code editor keeps its own).
+
 - Burst variance says how many bursts were too short to be tested, and that a shorter *Window
   length* tests more when most were (the default window of 1 ms leaves out most bursts of about 1
   ms).

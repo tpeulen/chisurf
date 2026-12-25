@@ -18,8 +18,7 @@ Settings are grouped and ordered as in the YAML files:
 - `settings_chisurf.yaml` – core application and analysis settings
 - `settings_colors.yaml` – predefined color palette used by plotting code
 
-The keys described here are the ones the program reads. The file also ships some keys that nothing reads any more;
-they are listed in {ref}`Keys without effect <keys-without-effect>`.
+The keys described here are the ones the program reads.
 
 ---
 
@@ -90,8 +89,7 @@ Used by: `chisurf.core.base.Data` for embedding raw files into YAML/JSON save fi
 
 - **`enable_experimental`**  
   Experimental mode: the ribbon and menus also list experimental, CLI-only and
-  disabled plugins (`chisurf/emtk/shell_ribbon.py`), and
-  `chisurf.settings.is_dev_mode()` turns on the developer code badges.
+  disabled plugins (`chisurf/emtk/shell_ribbon.py`).
 
 - **`verbose`**  
   Global verbosity flag. Used in multiple modules (e.g. `chisurf.__init__`,
@@ -223,29 +221,11 @@ keys the console reads ({src}`chisurf/emtk/console.py`):
 
 #### 1.5.3 Script editor
 
-Fields under `gui.editor` control the integrated text editor:
+- **`editor.enable_lsp`**  
+  Start the language server (completion and errors) with the code editor (shipped `true`), until the
+  editor's own settings say otherwise.
 
-- **`font_family`**, **`font_size`**  
-  Default font family and size for the editor.
-
-- **`default_color`**, **`paper_color`**  
-  Default text color and background color.
-
-- **`caret_line_background_color`**  
-  Highlight color for the current caret line.
-
-- **`margins_background_color`**, **`marker_background_color`**  
-  Colors used for margin gutters and marker backgrounds.
-
-- **`language`**  
-  Default language mode (e.g. `Python`) used by the editor for syntax
-  highlighting.
-
-- **`color_scheme`**  
-  Name of the editor's colour scheme (shipped `ChiSurf`).
-
-- **`caret_line_visible`**, **`enable_lsp`**  
-  Highlight the line of the caret; use the language server for completion and errors.
+Font, colours, language mode and line numbers are set in the editor itself, which keeps them in its own settings.
 
 #### 1.5.4 Plotting defaults (`gui.plot`)
 
@@ -289,7 +269,10 @@ distribution plots, protein MC plots, the photon-filter wizard).
 
 Retired keys -- `backend` (emtk is the only renderer), `pyqtgraph_config` (the
 options of the removed pyqtgraph renderer) and `hideTitle` (read by no plot) --
-are removed from a user's settings file when it is loaded.
+are removed from a user's settings file when it is loaded, as are the keys of `gui` that
+belonged to the earlier Qt window: `application_font_size` (use `fonts`), `table`, `fit_models`,
+`dock_tab_colors`, `fit_progress_close_delay_ms`, `memory_widget_update_interval_ms`,
+`collapsible_box`, `ribbon`, `dev_mode` and the fonts and colours of `editor`.
 
 ---
 
@@ -600,15 +583,6 @@ Read by `chisurf.plugins.core.formats.staging`; edited in **Settings ▸ Data lo
 - **`fused_pipeline`**  
   Run burst search, burst table, background and per-burst fits as one compiled tttrlib call per stage (shipped
   `true`). The environment variable `CHISURF_FUSED_BURST_PIPELINE` overrides it.
-
----
-
-(keys-without-effect)=
-### 1.15 Keys without effect
-
-These keys of `gui` belonged to the earlier Qt window. They are still in the shipped file, but changing them does
-nothing: `application_font_size` (use `fonts`), `table`, `fit_models`, `dock_tab_colors`,
-`fit_progress_close_delay_ms`, `memory_widget_update_interval_ms`, `collapsible_box`, `ribbon` and `dev_mode`.
 
 ---
 
