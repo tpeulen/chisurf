@@ -21,7 +21,7 @@ experiment/model registry, and the example scripts in `examples/scripts/`.
 Run the real Qt UI offscreen and interact with it programmatically:
 
 - Set `QT_QPA_PLATFORM=offscreen`, and use the project's arm64 env with
-  `PYTHONPATH="modules/mmfdb/src:modules/chinet:modules/imp-tricks/src:."` (per
+  `PYTHONPATH="modules/mmfdb/src:modules/chinet:."` (per
   `CLAUDE.md`) — or `pixi run` where it works.
 - Prefer real user entry points: instantiate the plugin tool / model editor /
   wizard widget, or drive the main window; feed it **real sample data** (example
