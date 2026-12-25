@@ -167,6 +167,42 @@ def test_cancel_stops_a_running_simulation_by_click(app, pdb):
     assert not s.running
 
 
+def test_a_cancelled_simulation_ends_before_its_next_stage(app, pdb):
+    from chisurf.plugins.quenching_estimator.core.simulation import simulate_project
+    from chisurf.plugins.quenching_estimator.core.tasks import CancelledError
+
+    app.session.load_structure(str(pdb))
+    m = app.session.model
+    m.n_photons, m.t_max, m.parallel_trajectories = 2000, 30.0, 1
+    asked = []
+
+    def cancel():
+        asked.append(True)
+        return len(asked) == 4  # the walk is the next stage
+
+    with pytest.raises(CancelledError):
+        simulate_project(m.to_project_dict(), cancel=cancel)
+    assert len(asked) == 4
+
+
+def test_photons_without_a_seed_differ_and_take_one_seed_per_call(monkeypatch):
+    import numpy as np
+
+    from chisurf.plugins.quenching_estimator.core import photon
+
+    bff = pytest.importorskip("IMP.bff")
+    seeds, kernel = [], bff.simulate_photon_trace
+
+    def recorded(n, rates, step, tau, seed):
+        seeds.append(seed)
+        return kernel(n, rates, step, tau, seed)
+
+    monkeypatch.setattr(bff, "simulate_photon_trace", recorded)
+    rates = np.full(1000, 0.1)
+    first, second = (photon.simulate_photon_trace_rate(500, rates, 0.05, 4.0)[0] for _ in "ab")
+    assert min(seeds) >= 0 and not np.array_equal(first, second)
+
+
 def test_a_simulated_result_equals_the_engine_for_the_same_project(app, pdb):
     import numpy as np
 

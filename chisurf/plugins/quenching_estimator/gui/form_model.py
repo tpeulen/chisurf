@@ -669,10 +669,15 @@ class ProjectFormModel:
 
         def worker() -> None:
             from chisurf.plugins.quenching_estimator.api.local import simulate_project
+            from chisurf.plugins.quenching_estimator.core.tasks import CancelledError
             from chisurf.plugins.quenching_estimator.rpc.contract import error_code_for
 
             try:
-                result = simulate_project(project, save_outputs=False)
+                result = simulate_project(
+                    project, save_outputs=False, cancel=manager.canceller(job.job_id)
+                )
+            except CancelledError:
+                manager.finish(job.job_id)
             except Exception as error:  # noqa: BLE001 — re-raised on the GUI thread
                 self._sim_error = error
                 manager.fail(job.job_id, str(error), error_code_for(error))
@@ -736,13 +741,11 @@ class ProjectFormModel:
     def cancel_simulation(self) -> bool:
         """Ask a running simulation to stop. Returns whether anything was asked.
 
-        **Honest about what this delivers**: cancellation is cooperative and a
-        single simulation has essentially one checkpoint, because
-        `simulate_traj` computes the whole trajectory inside one compiled
-        IMP.bff call, and compiled code cannot poll a Python flag ([tasks.md]). So this
-        marks the run `CANCELLING`, the form stops waiting on it, and the
-        result is discarded when the kernel eventually returns — it does not
-        stop the computation. A scan, which checks between sites, does stop.
+        **Honest about what this delivers**: cancellation is cooperative. The
+        run ends before its next stage (volumes, walk, photons, FRET, curves);
+        the stage it is in runs to its end, because each is one compiled call
+        that cannot poll a Python flag ([tasks.md]). A scan also checks
+        between sites.
         """
         from chisurf.plugins.quenching_estimator.core.tasks import default_manager
 

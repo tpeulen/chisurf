@@ -15,7 +15,7 @@ import json
 import struct
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping, MutableMapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Mapping, MutableMapping, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -978,6 +978,7 @@ def simulate_project(
     project_dir: Optional[Path | str] = None,
     save_outputs: bool = False,
     render_data: Optional[bool] = None,
+    cancel: Optional[Callable[[], bool]] = None,
 ) -> DecaySimulationResult:
     """Run a full QuEst simulation from a project dictionary.
 
@@ -1036,7 +1037,18 @@ def simulate_project(
         and should pass ``render_data=False``: thinning point clouds it never
         reads is pure overhead when the same structure is simulated once per
         residue.
+    cancel:
+        Asked before every stage (accessible volumes, walk, photons, FRET, the
+        curves to draw); when it returns ``True`` the run ends there with
+        :class:`~.tasks.CancelledError`. A stage itself is compiled code and is
+        not interrupted.
     """
+    from chisurf.plugins.quenching_estimator.core.tasks import CancelledError
+
+    def stage(_fraction: float = 0.0, _message: str = "") -> None:
+        if cancel is not None and cancel():
+            raise CancelledError("quenching simulation cancelled")
+
     if render_data is None:
         render_data = True
 
@@ -1108,7 +1120,8 @@ def simulate_project(
             # If anything unexpected happens, fall back to the original count.
             pass
 
-    model.update_all(verbose=False)
+    model.update_all(verbose=False, progress=stage)
+    stage()
 
     if decay_mode == "curve":
         time, donor_counts = _curve_decay_from_model(
@@ -1126,6 +1139,7 @@ def simulate_project(
     fret_eff: Optional[float] = None
 
     if getattr(model, "fret_enabled", False):
+        stage()
         xf, yf = model.get_histogram_fret(nbins=effective_nbins, range=tac_range)
         if xf is not None and yf is not None:
             fret_counts = yf
@@ -1140,6 +1154,7 @@ def simulate_project(
     av_points: Optional[np.ndarray] = None
     acv_points: Optional[np.ndarray] = None
     aa_residence: list[dict[str, Any]] = []
+    stage()
     try:
         if render_data and hasattr(model, "diffusion") and model.diffusion is not None:
             max_trajectory_points = int(project_dict.get("trajectory_display_points", 2000))

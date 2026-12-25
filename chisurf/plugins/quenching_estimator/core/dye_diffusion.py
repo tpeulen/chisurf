@@ -1234,9 +1234,8 @@ class DonorDecay:
     def _photon_seed(self):
         """Seed for the photon trace, derived from but distinct from the walk's.
 
-        Returns ``None`` when the project sets no ``random_seed``, which keeps
-        the faster multi-threaded photon kernel in play. Offsetting the base
-        seed stops the photon trace from replaying the same draw sequence as
+        Returns ``None`` when the project sets no ``random_seed``: every run then
+        draws other photons. Offsetting the base seed stops the photon trace from replaying the same draw sequence as
         the diffusion trajectory it is scored against.
         """
         if getattr(self, "random_seed", None) is None:

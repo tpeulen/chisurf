@@ -22,10 +22,10 @@ side is now :mod:`quest.runs` and this module owns "job".
 # Cancellation is cooperative, and a single simulation is nearly atomic
 
 Setting the flag asks; the worker notices at its next checkpoint. A **scan**
-checks between sites, so it stops within one site. A single `simulate` has
-essentially one checkpoint: `simulate_traj` computes the whole trajectory in
-one compiled IMP.bff call, and compiled code cannot poll a Python flag. Cancelling one
-site therefore means "do not start the next stage", not "stop now".
+checks between sites and a single `simulate` before each of its stages
+(volumes, walk, photons, FRET, curves). A stage is one compiled IMP.bff call,
+and compiled code cannot poll a Python flag, so cancelling means "do not start
+the next stage", not "stop now".
 
 That limitation is stated rather than hidden, because a cancel button that
 implies more than it delivers is worse than none: `CANCELLING` is a distinct

@@ -21,6 +21,7 @@ Imports are lazy: ``import quest.core`` must not pull ``IMP`` in
 
 from __future__ import annotations
 
+import secrets
 from typing import Tuple
 
 import numpy as np
@@ -28,6 +29,15 @@ import numpy as np
 from .av import cxx_seed
 
 __all__ = ["simulate_photon_trace_rate", "simulate_decay_quench"]
+
+
+def _kernel_seed(random_seed: int | None) -> int:
+    """The kernel's seed: the caller's, or one drawn here for the whole call.
+
+    Without a seed the kernel asks the system's random device twice for every photon. On a virtual
+    machine one such read can take microseconds, and two million photons took minutes.
+    """
+    return secrets.randbelow(2**31) if random_seed is None else cxx_seed(random_seed)
 
 
 def simulate_photon_trace_rate(
@@ -40,7 +50,7 @@ def simulate_photon_trace_rate(
     """Monte-Carlo photon trace against a per-frame quenching rate.
 
     Delegates to :func:`IMP.bff.simulate_photon_trace`. Passing ``random_seed``
-    makes the trace reproducible, at the cost of running single-threaded.
+    makes the trace reproducible.
     """
     from IMP.bff import simulate_photon_trace
 
@@ -49,7 +59,7 @@ def simulate_photon_trace_rate(
         np.ascontiguousarray(kQ, dtype=np.float64).ravel(),
         float(t_step),
         float(tau0),
-        cxx_seed(random_seed),
+        _kernel_seed(random_seed),
     )
     return np.asarray(delays), np.asarray(emitted)
 
@@ -83,5 +93,5 @@ def simulate_decay_quench(
         np.ascontiguousarray(k_quench, dtype=np.float64).ravel(),
         float(t_step),
         float(tau0),
-        cxx_seed(random_seed),
+        _kernel_seed(random_seed),
     )
