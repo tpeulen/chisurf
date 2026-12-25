@@ -19555,7 +19555,7 @@ Enregistrer un fichier LUT ou un settings.tttr.json (onglet ②) est optionnel �
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2132" />
             <source>spatial frequency</source>
-            <translation type="obsolete">fréquence spatiale</translation>
+            <translation>fréquence spatiale</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11644" />
@@ -84467,6 +84467,14 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>The tail is fitted, the IRF deconvolved, and both are plotted; the lifetimes with their shares and the background stand under &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. The circularity.&lt;/b&gt; An IRF estimated from a decay and then used to fit &lt;i&gt;that same decay&lt;/i&gt; gives an excellent fit no matter what, because the IRF absorbed whatever the model could not describe. &lt;b&gt;A good χ² here is not evidence.&lt;/b&gt; At minimum, fit a &lt;i&gt;different&lt;/i&gt; measurement with it.&lt;br/&gt;&lt;b&gt;2. The tail fit is an assumption.&lt;/b&gt; It is described with one to three lifetimes, as many as the counts support. What the tail cannot show — a component as short as the IRF itself, a decay that is no sum of exponentials — goes into the "IRF".&lt;br/&gt;&lt;b&gt;3. Does it look like an instrument response?&lt;/b&gt; One sharp peak, fast rise, short tail. Structure, a shoulder, or a width comparable to the lifetime you are measuring is a failed deconvolution — which will still convolve happily.&lt;br/&gt;&lt;br/&gt;And if every lifetime you care about is far longer than the pulse, fit the tail directly instead: a method that needs no IRF beats one that invents one. The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
             <translation>La queue est ajustée, la FRI déconvoluée, et les deux sont tracées ; les durées de vie avec leurs parts et le fond figurent sous &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. La circularité.&lt;/b&gt; Une FRI estimée à partir d'un déclin puis utilisée pour ajuster &lt;i&gt;ce même déclin&lt;/i&gt; donne un excellent ajustement quoi qu'il arrive, car la FRI a absorbé tout ce que le modèle ne pouvait pas décrire. &lt;b&gt;Un bon χ² ici n'est pas une preuve.&lt;/b&gt; À tout le moins, ajustez une &lt;i&gt;autre&lt;/i&gt; mesure avec elle.&lt;br/&gt;&lt;b&gt;2. L'ajustement de queue est une hypothèse.&lt;/b&gt; La queue est décrite par une à trois durées de vie, autant que les coups le permettent. Ce qu'elle ne peut pas montrer — une composante aussi brève que la FRI elle-même, un déclin qui n'est pas une somme d'exponentielles — passe dans la « FRI ».&lt;br/&gt;&lt;b&gt;3. Ressemble-t-elle à une réponse instrumentale ?&lt;/b&gt; Un pic net, une montée rapide, une queue courte. Une structure, un épaulement, ou une largeur comparable à la durée de vie que vous mesurez est une déconvolution ratée — qui se déconvoluera tout de même sans problème.&lt;br/&gt;&lt;br/&gt;Et si chaque durée de vie qui vous importe est bien plus longue que l'impulsion, ajustez plutôt la queue directement : une méthode qui n'a pas besoin de FRI vaut mieux qu'une qui en invente une. Le bouton &lt;b&gt;?&lt;/b&gt; donne le reste.</translation>
+        </message>
+        <message>
+            <source>spatial frequency (1/nm)</source>
+            <translation>fréquence spatiale (1/nm)</translation>
+        </message>
+        <message>
+            <source>spatial frequency (1/px)</source>
+            <translation>fréquence spatiale (1/px)</translation>
         </message>
     </context>
     <context>

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 from pathlib import Path
@@ -597,15 +598,27 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
         ]
         return palette[int(hashlib.sha1(label.encode()).hexdigest()[:8], 16) % len(palette)]
 
+    def curve_names(self, detector, role, what, suffix=""):
+        """``(caption, identity)`` of a curve: short for the legend, complete for its tooltip.
+
+        The detector is part of the caption only when there are several.
+        """
+        several = len({entry["detector"] for entry in self.model.results()}) > 1
+        caption = [detector if several else "", role, what.split(" / ")[0] if suffix else what]
+        return " ".join(filter(None, caption)), " ".join(
+            filter(None, [detector, role, what, suffix])
+        )
+
     @staticmethod
-    def plot_line(label, x, y, **kwargs):
+    def plot_line(names, x, y, **kwargs):
         """Keep legend captions bounded and expose the complete curve identity on hover."""
-        caption = label
-        while caption and im.calc_text_size(caption + "…")[0] > 160:
-            caption = caption[:-1]
+        caption, label = names
+        shown = caption
+        while shown and im.calc_text_size(shown + "…")[0] > 160:
+            shown = shown[:-1]
         # A fixed display budget keeps this identifier stable when the window resizes.
         # The toolkit keeps the complete string as its ID; ## only hides its suffix.
-        plot_label = label if caption == label else caption + "…##" + label
+        plot_label = (caption if shown == caption else shown + "…") + "##" + label
         implot.plot_line(plot_label, x, y, **kwargs)
         if implot.is_legend_entry_hovered(plot_label):
             im.set_tooltip(label)
@@ -628,8 +641,9 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
                             else (names[i] if i < len(names) else f"filter {i}")
                         )
                         self.plot_line(
-                            f"{entry['detector']} {role} {label}"
-                            + (" [rejected]" if rejected else ""),
+                            self.curve_names(
+                                entry["detector"], role, label, "[rejected]" if rejected else ""
+                            ),
                             np.arange(len(weights)),
                             weights,
                             spec=implot.PlotSpec(
@@ -645,6 +659,7 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
         """The measured decays and their reconstructions under the weighted residuals."""
 
         def draw_data():
+            implot.setup_legend(implot.LOCATION_NORTH_EAST)  # the rise stays in sight
             peaks = [
                 float(np.nanmax(getattr(entry["result"], attr)))
                 for entry in self.model.results()
@@ -669,16 +684,16 @@ class FilterApp(RestsWhenIdle, TourTarget, ImApp):
                     if total is None:
                         continue
                     x = np.arange(len(total))
-                    label = f"{entry['detector']} {role}"
+                    names = functools.partial(self.curve_names, entry["detector"], role)
                     implot.set_next_line_style((255, 255, 255, 255), 1.5)
-                    self.plot_line(label + " measured", x, np.clip(total, FLOOR, None))
+                    self.plot_line(names("measured"), x, np.clip(total, FLOOR, None))
                     implot.set_next_line_style((230, 40, 40, 255), 1.5)
-                    self.plot_line(label + " reconstruction", x, np.clip(recon, FLOOR, None))
+                    self.plot_line(names("reconstruction"), x, np.clip(recon, FLOOR, None))
                     irf = self.model._irf_by_detector.get(entry["detector"])
                     if irf is not None and np.max(irf) > 0:
                         implot.set_next_line_style((0, 200, 230, 255), 1.5)
                         self.plot_line(
-                            label + " IRF",
+                            names("IRF"),
                             np.arange(len(irf)),
                             np.clip(irf / np.max(irf) * np.max(total), FLOOR, None),
                         )

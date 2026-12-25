@@ -19582,7 +19582,7 @@ Das Speichern einer LUT-Datei oder einer settings.tttr.json (Reiter ②) ist opt
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="2132" />
             <source>spatial frequency</source>
-            <translation type="obsolete">Ortsfrequenz</translation>
+            <translation>Raumfrequenz</translation>
         </message>
         <message>
             <location filename="../../../build_tools/i18n/_i18n_autogen.py" line="11644" />
@@ -84329,6 +84329,14 @@ s (κ): structure parameter (z0 / w0)</source>
         <message>
             <source>The tail is fitted, the IRF deconvolved, and both are plotted; the lifetimes with their shares and the background stand under &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. The circularity.&lt;/b&gt; An IRF estimated from a decay and then used to fit &lt;i&gt;that same decay&lt;/i&gt; gives an excellent fit no matter what, because the IRF absorbed whatever the model could not describe. &lt;b&gt;A good χ² here is not evidence.&lt;/b&gt; At minimum, fit a &lt;i&gt;different&lt;/i&gt; measurement with it.&lt;br/&gt;&lt;b&gt;2. The tail fit is an assumption.&lt;/b&gt; It is described with one to three lifetimes, as many as the counts support. What the tail cannot show — a component as short as the IRF itself, a decay that is no sum of exponentials — goes into the "IRF".&lt;br/&gt;&lt;b&gt;3. Does it look like an instrument response?&lt;/b&gt; One sharp peak, fast rise, short tail. Structure, a shoulder, or a width comparable to the lifetime you are measuring is a failed deconvolution — which will still convolve happily.&lt;br/&gt;&lt;br/&gt;And if every lifetime you care about is far longer than the pulse, fit the tail directly instead: a method that needs no IRF beats one that invents one. The &lt;b&gt;?&lt;/b&gt; button has the rest.</source>
             <translation>Der Schwanz wird angepasst, das IRF entfaltet, und beides wird aufgetragen; die Lebensdauern mit ihren Anteilen und der Hintergrund stehen unter &lt;b&gt;Est Results&lt;/b&gt;.&lt;br/&gt;&lt;br/&gt;&lt;b&gt;1. Die Zirkularität.&lt;/b&gt; Ein IRF, das aus einem Zerfall geschätzt und dann zur Anpassung &lt;i&gt;genau dieses Zerfalls&lt;/i&gt; verwendet wird, ergibt in jedem Fall eine ausgezeichnete Anpassung, denn das IRF hat alles aufgenommen, was das Modell nicht beschreiben konnte. &lt;b&gt;Ein guter χ²-Wert ist hier kein Beleg.&lt;/b&gt; Passen Sie mindestens eine &lt;i&gt;andere&lt;/i&gt; Messung damit an.&lt;br/&gt;&lt;b&gt;2. Die Schwanzanpassung ist eine Annahme.&lt;/b&gt; Der Schwanz wird mit einer bis drei Lebensdauern beschrieben, so vielen, wie die Zählungen tragen. Was er nicht zeigen kann (eine Komponente, so kurz wie das IRF selbst, oder ein Zerfall, der keine Summe von Exponentialfunktionen ist), geht in das „IRF“ ein.&lt;br/&gt;&lt;b&gt;3. Sieht es wie eine Instrumentantwort aus?&lt;/b&gt; Ein scharfer Peak, schneller Anstieg, kurzer Schwanz. Struktur, eine Schulter oder eine Breite, die der gemessenen Lebensdauer nahekommt, ist eine gescheiterte Entfaltung, die sich trotzdem bereitwillig faltet.&lt;br/&gt;&lt;br/&gt;Und wenn jede Lebensdauer, die Sie interessiert, weit länger als der Puls ist, passen Sie stattdessen den Schwanz direkt an: Ein Verfahren ohne IRF ist besser als eines, das ein IRF erfindet. Die Schaltfläche &lt;b&gt;?&lt;/b&gt; enthält den Rest.</translation>
+        </message>
+        <message>
+            <source>spatial frequency (1/nm)</source>
+            <translation>Raumfrequenz (1/nm)</translation>
+        </message>
+        <message>
+            <source>spatial frequency (1/px)</source>
+            <translation>Raumfrequenz (1/px)</translation>
         </message>
     </context>
     <context>
