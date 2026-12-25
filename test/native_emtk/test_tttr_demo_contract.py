@@ -2,6 +2,7 @@
 
 import importlib
 import json
+import os
 
 import numpy as np
 import pytest
@@ -45,7 +46,9 @@ def test_cache_reuse_and_repair_retain_a_complete_photon_stream(
     demo = importlib.import_module(f"chisurf.plugins.tttr.{plugin}.demo")
     path = demo.make_demo(tmp_path)
     original_data = path.read_bytes()
-    original_mtime = path.stat().st_mtime_ns
+    # an hour back: a file written again within one tick of the disk's clock would keep its time
+    original_mtime = path.stat().st_mtime_ns - 3_600_000_000_000
+    os.utime(path, ns=(original_mtime, original_mtime))
     assert demo.make_demo(tmp_path) == path
     assert path.read_bytes() == original_data
     assert path.stat().st_mtime_ns == original_mtime

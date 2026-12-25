@@ -42,6 +42,7 @@ ONE_COMMAND_PER_PLUGIN = {
     "annotations": "annotations_load",
     "smlm": "smlm_npc",
     "pseudobonds": "pbond_load",  # the renderer rework (okf/specs/chimol.md)
+    "agent": "agent",
 }
 
 #: Plugins that register no command at all -- what each contributes is named

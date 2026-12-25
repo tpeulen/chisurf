@@ -10,7 +10,7 @@ from chisurf.emtk.plugins import load_plugin
 
 @pytest.mark.parametrize(
     ("locale", "expected"),
-    [("fr", "Charger un fichier VV/VH"), ("de", "VV/VH-Datei laden")],
+    [("fr", "Définir le facteur G"), ("de", "G-Faktor setzen")],
 )
 def test_tour_card_title_is_translated(locale, expected):
     from emtk.testing import Driver
@@ -20,7 +20,7 @@ def test_tour_card_title_is_translated(locale, expected):
         set_locale(locale)
         driver = Driver(app, (1100, 720))
         driver.settle()
-        app.tour.start(0)
+        app.tour.start(2)  # "Set the G-factor"
         driver.frame(3)
         drawn = " | ".join(t[5] for t in driver.painter.texts)
         assert expected in drawn, drawn[:600]

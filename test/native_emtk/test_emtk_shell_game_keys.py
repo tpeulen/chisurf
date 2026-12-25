@@ -63,8 +63,8 @@ def test_tetris_in_the_shell_moves_once_per_tap_and_stops_after_a_hold():
         assert not app.keys.held, "the release reached the game"
         assert app.game.x == 3, "nothing keeps landing after the key went up"
         driver.hold_key(KEY_LEFT, 1.0)
-        after_hold = app.game.x
-        assert after_hold == 0, "a held direction repeats to the wall"
+        wall = -min(x for x, _y in app.game.coords)  # the piece is random; so is its overhang
+        assert app.game.x == wall, "a held direction repeats to the wall"
         app.game.x = 5
         driver.frame(60)
         assert app.game.x == 5, "the repeat stops when the key goes up"

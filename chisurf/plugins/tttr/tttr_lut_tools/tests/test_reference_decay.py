@@ -111,8 +111,8 @@ def test_the_tool_computes_every_channel_from_a_reference_decay():
 
     model = LutToolModel()
     compute = model.ws.compute
-    decay = _counts(WIDTHS, seed=7)
-    micro = np.repeat(CODES, decay.astype(int)).astype(np.uint16)
+    decay = _counts(WIDTHS, seed=7, n_photons=3e7)
+    micro = np.repeat(CODES.astype(np.uint16), decay.astype(int))
     compute._micro_all = np.concatenate([micro, micro])
     compute._route_all = np.concatenate(
         [np.zeros(micro.size, np.int8), np.full(micro.size, 8, np.int8)]
@@ -144,7 +144,7 @@ def test_the_cli_writes_a_settings_file_from_a_photon_file(tmp_path, monkeypatch
     from chisurf.plugins.tttr.tttr_lut_tools.cli.main import cli
 
     decay = _counts(WIDTHS, seed=8, n_photons=3e7)
-    micro = np.repeat(CODES, decay.astype(int)).astype(np.uint16)
+    micro = np.repeat(CODES.astype(np.uint16), decay.astype(int))
     monkeypatch.setattr(
         _io,
         "load_micro_and_routing",
