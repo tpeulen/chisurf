@@ -537,7 +537,7 @@ NO_GUIDE = {
 }
 
 
-def seed_workspace(plugin_id, scratch, result, always=False):
+def seed_workspace(plugin_id, scratch, result):
     """Put example data of the kinds a tool takes into the Datasets workspace, as a drop does.
 
     A tool fed from the workspace has no file dialog, and its guide awaits a picked row: with an
@@ -551,8 +551,6 @@ def seed_workspace(plugin_id, scratch, result, always=False):
         Hermetic scratch root.
     result : dict
         Worker result.
-    always : bool
-        Seed every tool that takes workspace data; else only one that ships no example of its own.
     """
     from chisurf.emtk.plugins import manifests
 
@@ -561,7 +559,7 @@ def seed_workspace(plugin_id, scratch, result, always=False):
         for accepted in (manifests().get(plugin_id) or {}).get("accepts") or ()
         for kind in (accepted.get("from_workspace") or {}).get("kinds") or ()
     }
-    if not kinds or not (always or kinds & {"bursts", "burst_ids"}):
+    if not kinds:
         return
     names = result.setdefault("workspace", [])
     try:
@@ -570,6 +568,18 @@ def seed_workspace(plugin_id, scratch, result, always=False):
 
             run = burst_run_in_workspace(Path(scratch) / "workspace")
             names += [str(run.name), "m000.spc"]
+        if "image" in kinds:
+            import numpy as np
+            import tifffile
+
+            from chisurf.core.plugin.workspace_input import register_result
+
+            # One bright and one dim square on background; also a map in ns for a lifetime input.
+            image = np.full((48, 48), 0.5, dtype=np.float32)
+            image[8:20, 8:20], image[28:40, 24:42] = 4.0, 2.0
+            path = Path(scratch) / "example image.tif"
+            tifffile.imwrite(path, image)
+            names.append(str(register_result(str(path), kind="image").name))
         if kinds & {"decay", "correlation"}:
             import numpy as np
 
@@ -1504,6 +1514,9 @@ def operate_awaited_tour_step(driver, tour, result, recorder, spec=None):
                 driver.press(keys.KEY_RETURN)
                 driver.frame(2)
                 result["tour_choice_steps"] = result.get("tour_choice_steps", 0) + 1
+        if tour.awaiting and pick_workspace_row(driver, tour, result):
+            # The step's own name for the Input list (``data_loaded``, ``open_source``).
+            result.setdefault("tour_companions", []).append(WORKSPACE_TABLE)
         settle_with_cancel(driver, recorder, result)
         assert not tour.awaiting, f"real interaction with {target!r} did not satisfy tour await"
     finish_tour_step(driver, tour, result, before)
@@ -2511,7 +2524,7 @@ def run_one(plugin_id, mode, variant=None):
                 if demo_dir:
                     result["demo_dir"] = str(demo_dir)
                 result["stub_dir"] = str(Path(scratch) / "stubs")
-                seed_workspace(plugin_id, scratch, result, always=bool(VARIANT.get("compute")))
+                seed_workspace(plugin_id, scratch, result)
                 _guards(stack, result)
                 with warnings.catch_warnings(record=True):
                     warnings.simplefilter("always")
