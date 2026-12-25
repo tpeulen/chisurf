@@ -52,7 +52,7 @@ def definition(tmp_path):
     return ChannelDefinition(
         {
             "detectors": {
-                "green": {
+                "G|G": {
                     "chs": [8, 0],
                     "micro_time_ranges": [[0, 4095]],
                     "g_factor": 1.25,
@@ -91,15 +91,15 @@ def test_complete_definition_export_preserves_metadata_and_named_unknown_fields(
     data = definition.get_settings()
     definition.current_name = "Validation"
     data["_owner"] = setup_store.resolve_active_user_id()
-    data["detectors"]["green"]["stored_only"] = {"preserve": 9}
+    data["detectors"]["G|G"]["stored_only"] = {"preserve": 9}
     definition.setups = {"Validation": data}
     target = tmp_path / "definition.json"
     definition.export_definition(target, update_named=True)
     written = json.loads(target.read_text())
     assert written == definition.get_settings()
     saved = json.loads(Path(definition.file_path).read_text())["setups"]["Validation"]
-    assert saved["detectors"]["green"]["stored_only"] == {"preserve": 9}
-    assert saved["detectors"]["green"]["g_factor_calibration_id"] == "calibration-id"
+    assert saved["detectors"]["G|G"]["stored_only"] == {"preserve": 9}
+    assert saved["detectors"]["G|G"]["g_factor_calibration_id"] == "calibration-id"
 
 
 def test_named_definition_export_preserves_remaining_metadata_without_resurrecting_deleted_detector(
@@ -110,14 +110,14 @@ def test_named_definition_export_preserves_remaining_metadata_without_resurrecti
 
     stored = definition.get_settings()
     stored["_owner"] = setup_store.resolve_active_user_id()
-    stored["detectors"]["green"]["stored_only"] = {"keep": True}
-    stored["detectors"]["deleted"] = copy.deepcopy(stored["detectors"]["green"])
+    stored["detectors"]["G|G"]["stored_only"] = {"keep": True}
+    stored["detectors"]["deleted"] = copy.deepcopy(stored["detectors"]["G|G"])
     definition.current_name = "Validation"
     definition.setups = {"Validation": stored}
     definition.export_definition(tmp_path / "definition.json", update_named=True)
     saved = json.loads(Path(definition.file_path).read_text())["setups"]["Validation"]
-    assert set(saved["detectors"]) == {"green"}
-    assert saved["detectors"]["green"]["stored_only"] == {"keep": True}
+    assert set(saved["detectors"]) == {"G|G"}
+    assert saved["detectors"]["G|G"]["stored_only"] == {"keep": True}
 
 
 def test_definition_export_serialization_failure_keeps_existing_file(definition, tmp_path):
