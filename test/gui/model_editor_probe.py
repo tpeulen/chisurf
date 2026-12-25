@@ -28,7 +28,7 @@ SIZE = (1500, 1300)
 MAX_PRESSES = 45
 #: Controls that write or read files, leave the editor or stop work.
 LEAVE_ALONE = re.compile(
-    r"(save|load|open|browse|export|import|folder|file|delete|close|quit|stop|cancel|"
+    r"(save|load|open|browse|export|import|folder|file|delete|remove|clear|close|quit|stop|cancel|"
     r"run_fit|fetch|download|copy|guide|help|agent)",
     re.I,
 )
@@ -38,6 +38,7 @@ LEAVE_ALONE = re.compile(
 REFUSALS = (
     "BFF model search is unavailable",  # MCTS on a model IMP.bff has no graph for (PDA, reactions)
     "initial model-search structure did not converge",
+    "computes from the fit to remove",  # a mixture's source, or a member another model reads
 )
 
 
@@ -124,12 +125,14 @@ def _probe(directory: Path, out: Path, case: str, report: dict) -> None:
             app.data.show_fit(row["uid"])
             app.docks.focus(ANALYSIS_KEY)
             settle(f"showing {row['label']}")
-            _editor(app, driver, recorder, settle, watch, record, out, f"{case}_f{number}")
+            _editor(
+                app, driver, recorder, settle, watch, record, out, f"{case}_f{number}", row["uid"]
+            )
     app.close()
     session.close()
 
 
-def _editor(app, driver, recorder, settle, watch, record, out, stem) -> None:
+def _editor(app, driver, recorder, settle, watch, record, out, stem, uid) -> None:
     """Unfold, look at, press and run one fit's editor."""
     from chisurf.emtk.fit_docks import ANALYSIS_KEY
     from test.e2e import compute_sweep
@@ -245,6 +248,14 @@ def _editor(app, driver, recorder, settle, watch, record, out, stem) -> None:
         dismiss()
         record["chi2r"] = app.data.analysis.info.get("chi2r_current")
         look("fitted")
+    # Last, because nothing of this fit's editor can be tested after it.
+    rect = app.item_rects.get("analysis.remove_fit")
+    assert rect is not None, "the Analysis dock has no Remove fit"
+    driver.click(rect)
+    settle("Remove fit")
+    judge("Remove fit")
+    dismiss()
+    record["removed"] = not any(row["uid"] == uid for row in app.data.datasets.fits)
     window.draw = draw
 
 

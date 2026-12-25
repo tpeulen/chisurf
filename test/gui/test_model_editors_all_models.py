@@ -64,4 +64,5 @@ def test_every_control_of_the_editor_works(case, tmp_path):
     assert not report["errors"], report["errors"][0]
     assert report["fits"], "no fit was opened"
     for fit in report["fits"]:
+        assert fit["removed"] or report["refused"], f"{fit['label']}: Remove fit did nothing"
         assert not fit["errors"], f"{fit['label']}: " + "\n".join(fit["errors"])
