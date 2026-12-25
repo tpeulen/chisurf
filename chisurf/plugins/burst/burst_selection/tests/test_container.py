@@ -312,7 +312,7 @@ def test_a_pto_source_writes_no_folder_even_when_one_is_asked_for(tmp_path: Path
 
     analysis = result.output_paths["output_folder"]
     assert is_container_path(analysis)
-    assert split_container_path(analysis) == (container, "countrate_All 0.2000#60")
+    assert split_container_path(analysis) == (container, "sliding_window_All 0.2000#60")
     assert not Path(analysis).exists()
 
 
