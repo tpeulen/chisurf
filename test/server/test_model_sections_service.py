@@ -303,3 +303,27 @@ def test_kappa2_controls_time_resolved_regime_and_dye_motion(session):
         "ok"
     ]
     assert model.orientation_parameter.mode == "slow"
+
+
+def test_a_plain_fit_takes_and_drops_a_curve_and_gets_a_range(session):
+    """Projects of the MFD preparation hold fits that are no group, on data without a file type."""
+    from chisurf.core.data import DataCurve
+    from chisurf.core.fitting.fit import Fit
+
+    api, state = session
+    group = state.fits[_index(state, _fit(state, "FRET: Gaussian distances"))]
+    curve = group.data
+    plain = Fit(
+        data=DataCurve(x=curve.x, y=curve.y, ey=curve.ey), model_class=type(group.model), xmax=10
+    )
+    state.fits.append(plain)
+    uid = str(plain.unique_identifier)
+    prompt = str(state.datasets[0].unique_identifier)
+    assert api.model_curve_set("convolve.irf", prompt, fit_uid=uid)["ok"]
+    assert api.model_curve_unload("convolve.irf", fit_uid=uid)["ok"]
+    result = api.auto_fit_range(fit_uid=uid)
+    assert (result["xmin"], result["xmax"]) == (0, len(curve.x) - 1)
+
+
+def _index(state, uid: str) -> int:
+    return next(i for i, fit in enumerate(state.fits) if str(fit.unique_identifier) == uid)

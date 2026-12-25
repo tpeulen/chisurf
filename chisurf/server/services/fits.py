@@ -1381,9 +1381,11 @@ def fit_range_auto(
         if data is None:
             return service_error("fit has no data", error_code=INVALID_STATE)
         reader = getattr(data, "data_reader", None)
-        if reader is None or not hasattr(reader, "autofitrange"):
-            return service_error("data reader has no autofitrange", error_code=INVALID_STATE)
-        fit_range = reader.autofitrange(data)
+        choose = getattr(reader, "autofitrange", None)
+        if callable(choose):
+            fit_range = choose(data)
+        else:  # data made by a tool or a script, without a file type: all of it
+            fit_range = (0, len(data) - 1)
         xmin, xmax = fit_range
         fit.fit_range = (int(xmin), int(xmax))
         result: dict[str, Any] = {

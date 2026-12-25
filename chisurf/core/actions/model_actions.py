@@ -181,7 +181,7 @@ def set_model_dataset(
     member_uid: str | None = None,
 ):
     """Bind a loaded curve to one measurement slot of a described model."""
-    from chisurf.macros.model import _resolve_selected_curve
+    from chisurf.macros.model import _from_selected, _resolve_selected_curve
 
     fit = _resolve_fit(fit_index)
     if fit is None:
@@ -194,7 +194,7 @@ def set_model_dataset(
     curve = _resolve_selected_curve(int(idx), str(name), **identity)
     if curve is None:
         return {}
-    for f in fit[fit.selected_fit_index :]:
+    for f in _from_selected(fit):
         f.model.set_dataset(str(slot), curve)
     fit.update()
     return {}
@@ -203,10 +203,12 @@ def set_model_dataset(
 @action("model.unset_dataset", schema={"slot": str})
 def unset_model_dataset(slot: str, fit_index: typing.Optional[int] = None):
     """Forget the curve bound to one measurement slot of a described model."""
+    from chisurf.macros.model import _from_selected
+
     fit = _resolve_fit(fit_index)
     if fit is None:
         return {}
-    for f in fit[fit.selected_fit_index :]:
+    for f in _from_selected(fit):
         f.model.unset_dataset(str(slot))
     fit.update()
     return {}
