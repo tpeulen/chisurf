@@ -171,6 +171,8 @@ lines is built by editing and pressing again.
 | dynamic, two states | two *FD (Gaussian)*, R_DA = state 1 and state 2 | `fraction · C0` | 0–1 |
 | chain | one *FD (Worm-like chain)* | `l` (contour length) or `lp` | e.g. 30–150 Å |
 
+The chain model weights each distance by the end-to-end vector density, without the factor 4πR², so its mean distance is shorter than that of the chain ([details](../concepts/distance_distributions.md)).
+
 The dynamic line can also be made inside a single *FD (Gaussian)* component
 with two distances (**Add subcomponent** under *distances*), sweeping the amplitude
 `x1` of the second distance from 0 up to a large value.

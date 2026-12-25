@@ -20,7 +20,7 @@ Pages cite a work by its **key** — the name each entry is anchored under below
 and the citation renders as a link to the paper. The source of truth is
 [`bibliography.yaml`](bibliography.yaml) — add a work there and it appears here.
 
-*391 works.*
+*393 works.*
 
 
 ## FRET: mechanism, accuracy and corrections
@@ -781,6 +781,10 @@ and the citation renders as a link to the paper. The source of truth is
 **[Dalal et al. (2008)](https://doi.org/10.1002/jemt.20526)** — R. B. Dalal, M. A. Digman, A. F. Horwitz, V. Vetri, E. Gratton. *Determination of Particle Number and Brightness Using a Laser Scanning Confocal Microscope Operating in the Analog Mode*. Microscopy Research and Technique **71**, 69-81. (2008).  
 *Analog-detector N&B: gain S and offset from a static-gradient calibration; B = (σ² − σ₀²)/(⟨k⟩ − offset).*
 
+(deschout2010)=
+
+**[Deschout et al. (2010)](https://doi.org/10.1364/OE.18.022886)** — H. Deschout, J. Hagman, S. Fransson, J. Jonasson, M. Rudemo, N. Lorén, K. Braeckmans. *Straightforward FRAP for quantitative diffusion measurements with a laser scanning microscope*. Optics Express **18**, 22886. (2010).
+
 (digman2005)=
 
 **[Digman et al. (2005)](https://doi.org/10.1529/biophysj.105.062836)** — M. A. Digman, C. M. Brown, P. Sengupta, P. W. Wiseman, A. R. Horwitz, E. Gratton. *Measuring fast dynamics in solutions and cells with a laser scanning microscope*. Biophysical Journal **89**, 1317-1327. (2005).
@@ -807,6 +811,10 @@ and the citation renders as a link to the paper. The source of truth is
 
 **[Dorn et al. (2003)](https://doi.org/10.1103/PhysRevLett.91.233901)** — R. Dorn, S. Quabis, G. Leuchs. *Sharper focus for a radially polarized light beam*. Physical Review Letters **91**, 233901. (2003).  
 *At NA 0.9 the radial focus is tighter than the linear one only with an annular aperture (0.16 vs 0.26 lambda^2); over the full aperture its total spot is larger.*
+
+(hansen2018)=
+
+**[Hansen et al. (2018)](https://doi.org/10.7554/eLife.33125)** — A. S. Hansen, M. Woringer, J. B. Grimm, L. D. Lavis, R. Tjian, X. Darzacq. *Robust model-based analysis of single-particle tracking experiments with Spot-On*. eLife **7**, e33125. (2018).
 
 (hebert2005)=
 

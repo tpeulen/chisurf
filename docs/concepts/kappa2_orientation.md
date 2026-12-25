@@ -210,12 +210,12 @@ rather than a uniformly restricted linker.
 
 ## From a κ² distribution to a distance error
 
-The output that matters is not $\langle\kappa^2\rangle$ but the spread of
-distances consistent with the data. For each sampled $\kappa^2$ the apparent
-distance rescales as
+The output that matters is not $\langle\kappa^2\rangle$ but the spread of distances
+consistent with the data. For each sampled $\kappa^2$ the true distance is related to
+the apparent one, which was computed with the assumed $\kappa^2$, by
 
 $$
-\frac{R_{\text{app}}}{R_{DA}}
+\frac{R_{DA}}{R_{\text{app}}}
   = \left(\frac{\kappa^2}{\kappa^2_{\text{assumed}}}\right)^{1/6},
 $$
 

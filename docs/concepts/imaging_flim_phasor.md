@@ -129,7 +129,7 @@ circle is, by construction, multi-exponential.
 :name: fig-phasor-circle
 :width: 100%
 
-**The universal circle at 80 MHz.** Single exponentials land on the arc — marked at 0.5, 1, 2, 4 and 8 ns, short lifetimes to the right. A pixel mixing a 0.6 ns and a 4 ns species lies on the chord between them, at the position the lever rule gives for its fractional intensities (quarter points shown). Anything strictly inside the arc is multi-exponential; nothing outside it is physical.
+**The universal circle at 80 MHz.** Single exponentials land on the arc — marked at 0.5, 1, 2, 4 and 8 ns, short lifetimes to the right. A pixel mixing a 0.6 ns and a 4 ns species lies on the chord between them, at the position the lever rule gives for its fractional intensities (quarter points shown). Anything strictly inside the arc is multi-exponential. A calibrated point outside it needs a negative amplitude, i.e. a rise, as in sensitised acceptor emission; otherwise it points to noise, a wrong calibration or a truncated decay.
 ```
 
 ## Apparent lifetimes

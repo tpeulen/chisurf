@@ -66,6 +66,10 @@ Defaults (τ₁ = 1 ns, D₁ = 8 µm²/ms; τ₂ = 4 ns, D₂ = 0.5 µm²/ms; k 
 the static cross-correlation (green) is flat at 1. Filter condition number 3.3.
 ```
 
+The default diffusion coefficients make a short simulation, not a typical sample: 8 µm²/ms is 20 times
+a free dye in water (about 0.4 µm²/ms, {cite}`gendron2008`).
+
+
 ### Setting up species and kinetics in the GUI
 
 The acquisition simulator's setup dialog

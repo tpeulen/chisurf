@@ -14,10 +14,11 @@ the wavelength of the light it collects — about 200 nm for visible excitation
 {cite}`abbe1873`. The limit is a property of the optics, not of the sample, and
 no amount of magnification or exposure removes it.
 
-Every method on this page evades that limit rather than repealing it, and they
-all do so the same way: **make the emitters distinguishable in something other
-than position**, then read position out one distinguishable group at a time.
-What differs is the property used and whether the experimenter chooses it.
+Every method on this page evades that limit rather than repealing it, and all but
+structured illumination, which moves high spatial frequencies into the passband, do so
+the same way: **make the emitters distinguishable in something other than position**,
+then read position out one distinguishable group at a time. What differs is the property
+used and whether the experimenter chooses it.
 
 This page explains what the methods produce, so the analyses ChiSurf runs on
 localization data — {ref}`concept-frc-resolution`,
@@ -64,9 +65,10 @@ sets these against each other.
 
 ## What sets localization precision
 
-Localizing an isolated spot is not limited by its width but by how well its
-centre is determined. For $N$ detected photons from a spot of standard deviation
-$s$, with pixel size $a$ and background $b$ per pixel, the uncertainty is
+Localizing an isolated spot is not limited by its width but by how well its centre is
+determined. For $N$ detected photons from a spot of standard deviation $s$, with pixel
+size $a$ and background noise $b$ (the standard deviation of the background per pixel,
+so $b^2$ is the background count of a photon-counting camera), the uncertainty is
 approximately
 
 $$

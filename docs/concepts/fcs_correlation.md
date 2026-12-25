@@ -234,9 +234,12 @@ $w_{xy}=\sqrt{4D\,\tau_D}$.
 
 ## The photodynamics factor
 
-- **Triplet / blinking** (`… bunching`, `… triplet`) — a transiently dark
-  fraction *bunches* photons, raising the curve at short lag:
-  $\big(1+\tfrac{\Theta}{1-\Theta}e^{-\tau/\tau_\text{trip}}\big)$.
+- **Triplet / blinking** (`… bunching`, `… triplet`) — a transiently dark fraction
+  *bunches* photons, raising the curve at short lag:
+  $\big(1-\Theta+\Theta\,e^{-\tau/\tau_\text{trip}}\big)$. In this form the fitted $N$
+  counts the molecules that are not dark, $N = N_\text{total}(1-\Theta)$. The form
+  $1+\tfrac{\Theta}{1-\Theta}e^{-\tau/\tau_\text{trip}}$ found in the literature has the
+  same shape and gives $N_\text{total}$.
 - **Anti-correlation** — a short-lag *dip* from reversible reaction/conformational
   exchange, relaxation time $\tau_R=(k_\text{on}+k_\text{off})^{-1}$.
 - **Rotational depolarization** also fluctuates the detected signal, on the

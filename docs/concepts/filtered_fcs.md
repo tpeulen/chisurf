@@ -111,10 +111,10 @@ channels — its anisotropy, say — as contrast, not only the decay shape.
 ## Afterpulse removal with a flat pattern
 
 Detector **afterpulsing** and **dark counts** are uncorrelated with the excitation
-pulse, so their micro-time distribution is (to first order) *flat*. Adding a
-uniform pattern $p_\text{ap}(t) = 1/N_\text{bins}$ as an extra "species" builds a
-filter that soaks up this flat contribution, and the fluorescence filters that
-come out are **afterpulse-free** — the classic Enderlein trick that lets FLCS
+pulse, so their micro-time distribution is (to first order) *flat*. Adding a uniform
+pattern $p_\text{ap}(t) = 1/N_\text{bins}$ as an extra "species" builds a filter that
+soaks up this flat contribution, and the fluorescence filters that come out are
+**afterpulse-free** — the method of {cite}`enderlein2005afterpulsing`, which lets FLCS
 reach sub-microsecond lag times where afterpulsing would otherwise dominate the
 autocorrelation. No second detector or cross-correlation is needed.
 
@@ -131,9 +131,10 @@ species correlations come out noisy. Two levers help:
 - **Tikhonov / ridge** regularisation, $\big(D^{\mathsf T} W D + \lambda I\big)^{-1}$,
   which trades a little species bias for much lower noise.
 
-The condition number of $D^{\mathsf T} W D$ is a cheap diagnostic: if it is $\gg 1$,
-the patterns are too similar to separate cleanly and no amount of correlation time
-will fix it.
+The condition number of $D^{\mathsf T} W D$ is a cheap diagnostic: the larger it is, the
+more the inversion amplifies both the shot noise, which only a much longer measurement
+averages out, and any error of the reference patterns, which no measurement time
+removes.
 
 **Worked numbers.** Two mono-exponential patterns on a 25 ns window with 32 ps
 bins, mixed 50:50, with $\tau_1 = 2$ ns fixed and $\tau_2$ varied
@@ -147,12 +148,13 @@ bins, mixed 50:50, with $\tau_1 = 2$ ns fixed and $\tau_2$ varied
 | 2.5 ns | 1.25 | 82.9 | 34.3 |
 | 2.2 ns | 1.1 | 443 | 107 |
 
-The two columns move together, which is the whole story: halving the lifetime
-*contrast* from a factor 2 to a factor 1.1 inflates the condition number by ~40×
-and the filter amplitudes with it. Because the variance of a filtered correlation grows with the *mean square*
-filter amplitude, going from a factor-3 to a factor-1.1 lifetime contrast — a
-~35× rise in filter magnitude — costs roughly **three orders of magnitude in
-photons** for the same precision.
+The two columns move together, which is the whole story: halving the lifetime *contrast*
+from a factor 2 to a factor 1.1 inflates the condition number by ~40× and the filter
+amplitudes with it. A correlation multiplies two weights, so its shot-noise variance
+grows with the *square* of the mean-square filter value $\langle w^2\rangle$. Going from
+a factor-3 to a factor-1.1 lifetime contrast raises $\langle w^2\rangle$ from 1.5 to
+111, about 75×. The same precision then needs about 75 times the count rate or, at an
+unchanged count rate, about $75^2 \approx 5600$ times the **measurement time**.
 
 The practical rule: aim for a lifetime ratio of **at least 1.5** (condition number
 in the tens). Below a ratio of ~1.25, regularise (`rcond` or `tikhonov`) and treat

@@ -95,12 +95,9 @@ used since the first decay-based distance distributions {cite}`haas1975`. On the
 the weights are those of $G(R)/R$ rather than $G(R)$, see
 [the weights on the distance axis](#the-weights-on-the-distance-axis).
 
-**Worm-like chain** (`FRET: worm-like chain`). $p(R)$ from a contour length
-and a persistence length, the standard model for a semi-flexible chain such as
-duplex DNA or an unfolded but stiff peptide; ChiSurf evaluates the analytical
-radial distribution of {cite}`becker2010`. Two physical parameters instead of
-a free shape, so it is far better conditioned — when the model is right. An
-optional linker width broadens the result to account for the dye clouds.
+**Worm-like chain** (`FRET: worm-like chain`). A distribution from a contour length and a persistence length, the standard model for a semi-flexible chain such as duplex DNA or an unfolded but stiff peptide, evaluated with the analytical solution of {cite}`becker2010`. Two physical parameters instead of a free shape, so it is far better conditioned — when the model is right. An optional linker width broadens the result to account for the dye clouds.
+
+ChiSurf uses the end-to-end *vector* density without the factor $4\pi R^2$ as the weight of each distance, so short distances weigh more than in the distance distribution $p(R)$. For a contour length of 100 Å and a persistence length of 30 Å the mean distance is 34.6 Å instead of 52.1 Å, and $E$ at $R_0 = 52$ Å 0.77 instead of 0.50 (linear axis, no linker). Compare fitted lengths with each other, not with literature values.
 
 **SAW-ν** (`FRET: self-avoiding chain (SAW-ν)`). A self-avoiding walk parameterized by the RMS
 end-to-end distance and the Flory scaling exponent $\nu$

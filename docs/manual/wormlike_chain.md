@@ -30,8 +30,7 @@ ChiSurf evaluates the radial distribution function of the worm-like chain from
 the multi-piece solution of Becker, Rosa & Everaers, *Eur. Phys. J. E*
 **32** (2010) 53-69
 ([10.1140/epje/i2010-10596-0](https://doi.org/10.1140/epje/i2010-10596-0)),
-on the $R_{DA}$ axis configured in the settings. That distribution is then
-converted into a FRET-induced donor decay in the usual way: every distance
+on the model's own $R_{DA}$ axis. It uses the end-to-end *vector* density without the factor $4\pi R^2$, so short distances weigh more than in the distance distribution $p(R)$: with the default lengths the mean distance is 34.6 Å instead of 52.1 Å (linear axis). Fitted lengths are therefore comparable with each other, not with literature values. The weights are then converted into a FRET-induced donor decay in the usual way: every distance
 contributes a transfer rate $k_T = (1/\tau_D)(R_0/R)^6$, and the decay is
 the amplitude-weighted sum over the distribution.
 

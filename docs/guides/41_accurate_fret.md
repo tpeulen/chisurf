@@ -358,11 +358,11 @@ is plain JSON, so it can be read, diffed and mailed without this program.
 Loading never changes anything silently: it shows which constants would change,
 and from what to what, before applying them.
 
-Step 4 is not redundant. ndX's own efficiency equation corrects donor
-leakage but has **no direct-excitation term**, so pushing constants alone cannot
-make its native `FRET efficiency` column accurate; the injected column is the
-fully corrected one. ndX's own columns and equations are left untouched, so
-nothing is corrected twice.
+Step 4 is not redundant. ndX's own `Fr` subtracts leakage (`alpha`) and, when the table
+has an acceptor-excitation signal, direct excitation (`beta`); without that signal it
+falls back to an equation **without the direct-excitation term**. The injected column
+carries the calibration it was made with, whichever equation ndX could evaluate. ndX's
+own columns and equations are left untouched, so nothing is corrected twice.
 
 A dialog reports what changed — every constant with its old and new value, the
 factors with their uncertainties, and the populations that were found.

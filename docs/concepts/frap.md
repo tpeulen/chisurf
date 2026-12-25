@@ -53,20 +53,20 @@ The half-time of the fit is a derived, reported quantity
 normalised against pre-bleach and unbleached references before fitting
 ({src}`chisurf/core/fluorescence/imaging/frap.py#normalise_frap_stack`).
 
-The closed-form route descends from the analytical recovery solutions of
-{cite}`soumpasis1983`; the original spot-bleach treatment is
-{cite}`axelrod1976`.
+The rectangle model is that of {cite}`deschout2010`. {cite}`soumpasis1983` gives the
+closed-form recovery of a uniformly bleached disc, {cite}`axelrod1976` the original
+spot-bleach treatment.
 
 ## Recovery is not always diffusion
 
-{cite}`sprague2004` separates the regimes. If molecules *bind* while they
-diffuse, the recovery shape depends on which process is slower: in the
-reaction-dominant regime the curve reports the binding off-rate and the
-diffusion coefficient is only a lower bound. The practical diagnostic is the
-**bleach size**: a pure diffusive process gives a recovery time that scales
-with the square of the region size; a reaction-limited one recovers at the same
-rate whatever the size. A bleach-size dependence where none is expected is the
-signature of binding, not of slower diffusion.
+{cite}`sprague2004` separates the regimes. If molecules *bind* while they diffuse, the
+recovery shape depends on which process is slower: in the reaction-dominant regime the
+curve reports the binding off-rate and the diffusion coefficient is only a lower bound.
+The practical diagnostic is the **bleach size**: a pure diffusive process gives a
+recovery time that scales with the square of the region size; a reaction-limited one
+recovers at the same rate whatever the size. A recovery time that does *not* change with
+the bleach size is therefore the signature of binding; one that grows with the square of
+the size points to diffusion, possibly slowed by fast binding.
 
 ## What artefacts look like in data
 

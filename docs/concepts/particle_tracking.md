@@ -122,10 +122,11 @@ on the order anything is visited in.
 
 ### The maximum linking distance is the entire safety margin
 
-It is what stops a particle that blinked out being linked to an unrelated one
-across the field. Set it from the physics — a Brownian particle moves about
-$\sqrt{4 D \Delta t}$ between frames — and never from what makes the tracks look
-longest.
+It is what stops a particle that blinked out being linked to an unrelated one across the
+field. Set it from the physics and never from what makes the tracks look longest: the
+rms step of a Brownian particle between frames is $\sqrt{4 D \Delta t}$. A limit of one
+rms step cuts 37 % of the true steps and biases $D$ low; 2–3 times that keeps 98–99.99
+%.
 
 ### Crowding, not the algorithm, is the limit
 
@@ -175,10 +176,11 @@ averages only $N-n$ displacements, and those *overlap*, so the points are few an
 strongly correlated. Fitting the whole curve lets the noisy tail dominate; a
 quarter of the lags is the usual compromise.
 
-**Short tracks are biased, not merely noisy.** A particle is likelier to be
-detected twice in a row if it happened to stay put, so the shortest tracks
-over-represent the slowest motion. A minimum track length is a bias correction,
-not a tidiness rule.
+**Track length and mobility are correlated.** Fast particles leave the focal plane or
+ exceed the linking distance sooner, so short tracks over-represent fast motion and long
+ tracks slow motion {cite}`hansen2018`. A minimum track length lowers the noise of the
+ per-track $D$ but removes fast particles preferentially: check that the result does not
+ move with it, and correct for the loss when fractions matter.
 
 **$D$ and $\alpha$ are nearly degenerate.** A fit too high in one is too low in
 the other and the curve still passes through the points. Fitting both roughly

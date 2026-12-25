@@ -1016,6 +1016,16 @@ balzarotti2017:
   note: "MINFLUX: probing with a zero-intensity point rather than a maximum, so few photons localise very precisely."
   topics: [resolution]
 
+hansen2018:
+  authors: A. S. Hansen, M. Woringer, J. B. Grimm, L. D. Lavis, R. Tjian, X. Darzacq
+  title: Robust model-based analysis of single-particle tracking experiments with Spot-On
+  journal: eLife
+  year: 2018
+  volume: 7
+  pages: e33125
+  doi: 10.7554/eLife.33125
+  topics: [imaging]
+
 thompson2002:
   authors: R. E. Thompson, D. R. Larson, W. W. Webb
   title: Precise Nanometer Localization Analysis for Individual Fluorescent Probes
@@ -1900,6 +1910,16 @@ axelrod1976:
   doi: 10.1016/s0006-3495(76)85755-4
   note: The FRAP analysis itself - the recovery curve, and the diffusion coefficient and mobile fraction read from it.
   topics: [frap, imaging]
+
+deschout2010:
+  authors: H. Deschout, J. Hagman, S. Fransson, J. Jonasson, M. Rudemo, N. Lorén, K. Braeckmans
+  title: Straightforward FRAP for quantitative diffusion measurements with a laser scanning microscope
+  journal: Optics Express
+  year: 2010
+  volume: 18
+  pages: "22886"
+  doi: 10.1364/OE.18.022886
+  topics: [imaging]
 
 soumpasis1983:
   authors: D. M. Soumpasis

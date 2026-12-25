@@ -168,11 +168,11 @@ empirical-Bayes pooling exists to rescue. Pooling fixes the *prior*, not the
 information content: 500 traces with one transition each still constrain the
 rate far less well than the frame count suggests.
 
-**Photobleaching censors the slowest state.** A state whose dwell time is
-comparable to the bleaching lifetime is systematically under-observed — its long
-dwells are truncated, biasing its exit rate upward. Trace lengths are set by the
-dye, not the molecule, so the slowest resolvable rate is bounded by bleaching
-regardless of how long you record.
+**Photobleaching censors the slowest state.** A state whose dwell time is comparable to
+the bleaching lifetime has its long dwells cut off by bleaching. A histogram of
+completed dwells then overestimates the exit rate. The rate of the hidden Markov model,
+which counts every frame spent in the state, does not have this bias, but each trace
+contributes few transitions, so slow rates need many traces.
 
 **Gaussian emissions are an approximation that degrades at low counts.** FRET
 efficiency is bounded to $[0,1]$, but a Gaussian is not; at few photons per
