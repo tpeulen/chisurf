@@ -208,7 +208,7 @@ irf_estimation
 | [Polymer inter-dye distance distributions](03_polymer_distance_distributions.md) | `rdf.saw_nu`, `rdf.ising_chain` |
 | [FIDA — photon-counting histograms](04_fida_pch.md) | `core.models.pch.fida` |
 | [Enderlein MDF & two-focus FCS](05_enderlein_mdf_two_focus_fcs.md) | `core.fluorescence.fcs.enderlein` |
-| [ns-FCS second-order correlation](06_nsfcs_second_order.md) | `core.fluorescence.fcs.correlate.second_order_correlation` |
+| [Three-photon correlation g(3)](06_nsfcs_second_order.md) | `core.fluorescence.fcs.correlate.second_order_correlation` |
 | [RCM detection calibration](07_rcm_calibration.md) | `tttrlib.rcm_from_dye_solutions` |
 | [Burst Variance Analysis (BVA)](08_burst_variance_analysis.md) | `tttrlib.BurstVariance`, `burst_bva` plugin |
 | [Diffusion FCS](09_diffusion_fcs.md) | FCS models + `fcs_correlator` plugin |

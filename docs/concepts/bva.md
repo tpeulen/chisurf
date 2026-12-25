@@ -139,14 +139,12 @@ efficiencies and will be read as dynamics if it is not excluded first:
 - **Donor–acceptor distance changes that are not the process of interest** —
   linker dynamics, dye sticking to the biomolecule and releasing, or rotational
   states with different quantum yields.
-- **Background and its drift.** Background photons are uncorrelated with the
-  molecule, so they push $\bar{E}$ toward the background ratio and inflate the
-  scatter, most severely in dim bursts. Because the static line is computed for
-  *pure* binomial sampling, an uncorrected background lifts the whole population
-  off it.
-- **Spectral crosstalk and direct excitation** compress the accessible $E$ range,
-  which changes where the population sits relative to the line even when the
-  variance is unchanged.
+- **Background** shifts the mean toward the background ratio. Its share is larger
+  at the dim edges of a burst, which adds a little variance: 1–3 % of the standard
+  deviation at 2–5 kHz background and 40–100 kHz peak rate, more in dimmer bursts.
+- **Spectral crosstalk and direct excitation** shift and compress the axis. The
+  slices stay binomial with the new probability, so a static population moves
+  *along* the static line, not off it.
 - **Too few slices.** $s_E$ estimated from $m$ slices is itself a random
   variable with relative uncertainty of order $1/\sqrt{2m}$; short bursts
   (few slices) therefore scatter widely in *both* directions. Apply a minimum

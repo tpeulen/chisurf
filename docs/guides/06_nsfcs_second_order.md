@@ -1,11 +1,11 @@
 ---
 type: Guide
-title: ns-FCS second-order correlation
-description: The ordinary (pair) correlation function $g^{(2)}(tau)$ measures two-photon coincidences.
+title: Three-photon correlation g(3)
+description: The third-order (three-photon) correlation of an intensity trace, computed from Python.
 tags: [guides, fcs, correlation, photons]
 ---
 
-# ns-FCS second-order correlation
+# Three-photon correlation $g^{(3)}$
 
 :::{admonition} Theory
 :class: seealso
@@ -14,18 +14,19 @@ See {ref}`concept-fcs-correlation` for the correlation function and the photon-a
 
 ## What it does
 
-The ordinary (pair) correlation function $g^{(2)}(\tau)$ measures two-photon
+The ordinary (pair, second-order) correlation function $g^{(2)}(\tau)$ measures two-photon
 coincidences. Some dynamics — higher-order kinetics, and the distinction between
 a genuinely three-state process and a mixture — only show up in the
-**second-order (three-photon) correlation**
+**third-order (three-photon) correlation**
 
 $$g^{(3)}(\tau_1,\tau_2) =
 \frac{\langle I(t)\,I(t+\tau_1)\,I(t+\tau_1+\tau_2)\rangle}
      {\langle I\rangle\,\langle I'\rangle\,\langle I''\rangle}.$$
 
 It equals `1` for an uncorrelated (Poisson) stream and departs from `1` where
-three-photon correlations are present — the observable used in ns-FCS to resolve
-higher-order photon statistics beyond the pair correlation.
+three-photon correlations are present. It goes beyond ns-FCS, which uses pair correlations at
+nanosecond lags {cite}`nettels2007`. The function is called `second_order_correlation` because it has two
+lags.
 
 ## In ChiSurf
 
@@ -55,7 +56,7 @@ lag stays short, the pair bunching keeps it above 1.
 :name: fig-g3
 :width: 90%
 
-Second-order correlation g^(3).
+The three-photon correlation g^(3) against its two lags.
 ```
 
 ## See also

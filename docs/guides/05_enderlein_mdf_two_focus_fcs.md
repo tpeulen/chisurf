@@ -16,8 +16,8 @@ See {ref}`concept-fcs-correlation` for the FCS correlation function, the confoca
 
 The ordinary FCS models approximate the confocal detection volume by a 3-D
 Gaussian, which is only a rough description of a real confocal spot. The
-**molecule-detection function** (MDF; {cite}`enderlein2005`) is a more faithful,
-semi-analytic profile — a **Gauss–Lorentz** shape built from the overlap of a
+**molecule-detection function** (MDF; {cite}`enderlein2005`) is described here by the semi-analytic two-parameter
+profile of {cite}`dertinger2007`: a **Gauss–Lorentz** shape built from the overlap of a
 Gaussian excitation beam and a Gaussian-imaged pinhole, whose lateral width and
 collection efficiency vary with axial position:
 
@@ -28,11 +28,11 @@ $V_\text{eff}=\pi(\int\kappa\,dz)^2/\int(\kappa^2/w^2)\,dz$ — hence absolute
 concentrations — and the diffusion autocorrelation without the Gaussian
 approximation.
 
-**Two-focus FCS** cross-correlates two foci a *known* distance `d` apart. The
+**Two-focus FCS** {cite}`dertinger2007` cross-correlates two foci a *known* distance `d` apart. The
 lateral overlap of the two MDFs is attenuated by
-$\exp[-d^2/(4D\tau + (w^2+w'^2)/2)]$, which decays with lag and yields an
-**absolute** diffusion coefficient calibrated by `d` (no separate volume
-calibration).
+$\exp[-d^2/(4D\tau + (w^2+w'^2)/2)]$. The factor is small at short lag and
+approaches 1 at long lag, so the cross-correlation peaks at a finite lag set by $d^2/D$. With the
+known `d` this gives an **absolute** diffusion coefficient, without a separate volume calibration.
 
 ## In ChiSurf
 

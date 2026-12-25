@@ -70,9 +70,9 @@ both invents a particle for the linker to mis-assign.
 
 ## 2. Link
 
-**Max step** is the whole safety margin. Set it from the physics — a Brownian
-particle moves about `sqrt(4·D·dt)` per frame — not from what makes the tracks
-look longest. That temptation is exactly the failure mode: a generous linking
+**Max step** is the whole safety margin. Set it from the physics, not from what makes
+the tracks look longest. The rms step of a Brownian particle is `sqrt(4·D·dt)` per frame,
+and 37 % of the steps are longer. Two to three times this value loses at most 2 % of them. That temptation is exactly the failure mode: a generous linking
 distance produces long, beautiful, wrong tracks.
 
 **Max gap** lets a track bridge frames where the particle was missed. Every

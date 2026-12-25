@@ -219,7 +219,7 @@ The lag axis is in ms; these are measured photons, not the **Load example** simu
   each. This is what gives the merger repeats to average and to reject; one split
   means one curve and no error bars.
 * **Fine** / **µt bin** — correlate on the micro-time grid for ns-FCS
-  (antibunching, rotation; {doc}`06_nsfcs_second_order`); **µt bin** coarsens the
+  (antibunching, rotation; {ref}`concept-fcs-correlation`); **µt bin** coarsens the
   micro-time axis first.
 * **Load filters… / Unload / Filter Calc…** — switch to lifetime-filtered
   correlation: load a Filter-Calculator `.json` (or a `.npy`/`.npz`
@@ -257,7 +257,8 @@ and the workflow's Correlator view label lag time in ms.
   curve. A chunk whose count rate stands out is where an aggregate or a
   focus jump went through — untick it.
 * The merged curve is the point-by-point **mean** of the ticked curves, with the
-  standard error of the mean as its uncertainty; acquisition times add and the
+  standard error of the mean as its uncertainty (computed with $n$, not $n-1$, so it is 5 % too small for ten
+  curves and 18 % for three); acquisition times add and the
   count rate is duration-weighted (see {ref}`concept-fcs-error-bars`). The first
   lag point is dropped. With a single curve there is no spread and no
   uncertainty column is written; the fit then falls back to the photon-noise
@@ -386,9 +387,7 @@ What survives:
 The workflow in Python — correlate ten chunks of a stream, merge, write the
 `.cor` the GUI would:
 
-This example uses ten chunks, four bins and twenty-six cascades; it illustrates
-the same normalization and averaging API with different settings from the
-two-chunk screenshot above.
+The settings are those of the Correlator figure above: ten chunks, four bins, twenty-six cascades.
 
 ```python
 import numpy as np

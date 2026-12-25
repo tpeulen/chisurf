@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: FCS saturation and focal-volume expansion
-description: 'Tool: Spectroscopy → Correlation → FCS Saturation · CLI: csc fcs-saturation · Model: FCS (kinetics)'
+description: 'Tool: Tools → Calculators → FCS Saturation · CLI: csc fcs-saturation · Model: FCS (kinetics)'
 tags: [guides, fcs, correlation, cli, headless, kinetics]
 ---
 
@@ -28,7 +28,7 @@ Start from a shipped scheme in the **Scheme** dropdown:
 | Scheme | States | Use it for |
 | --- | --- | --- |
 | Two-state (ground + excited) | 2 | Pure excited-state saturation, no dark state |
-| Rhodamine 6G (3-state, triplet) | 3 | A typical green dye with ~1 % ISC yield |
+| Rhodamine 6G (3-state, triplet) | 3 | A typical green dye, ISC yield about 1 % in the preset |
 | Oxazine 1 (3-state, triplet) | 3 | A red dye with a higher triplet yield |
 | Cyanine 5 (4-state, isomer + triplet) | 4 | A dye whose dark state relaxes on the *diffusion* timescale |
 
@@ -48,7 +48,8 @@ Three fields, in this order:
    wavelength** off the stored absorption spectrum. This is the step people skip:
    the catalogued ε is the *peak* value, and exciting off the maximum can mean a
    factor of hundreds. Leave the box empty to type ε in yourself.
-3. **Laser power** — total average power at the objective back aperture, in mW.
+3. **Laser power** — average power in the sample, in mW: the power measured before the
+   objective times its transmission.
    The **Power (log)** slider below it is logarithmic, so the whole 0.001–100 mW range is reachable with
    even resolution. Drag it and the FCS curve follows: computed results are
    cached, so sweeping back over a power you already visited is instant.
@@ -57,31 +58,31 @@ Then set `w_r`, `w_z` and `D` in the **Optics and measurement** table under the
 **State diagram**. At **P = 0** the saturated curve is identical to the unsaturated
 Gaussian — that is the definition of unsaturated, and a useful sanity check.
 
-## 3. A worked case: Rhodamine 6G at 488 nm
+## 3. A worked case: Rhodamine 6G at 514 nm
 
-Set the Rhodamine 6G preset, λ = 488 nm, ε = 100 000 M⁻¹cm⁻¹ (its value *at
-488 nm* — the 530 nm peak is ~116 000), `w_r` = 250 nm, `w_z` = 1000 nm,
+Set the Rhodamine 6G preset, λ = 514 nm, ε = 65 000 M⁻¹cm⁻¹ (its value *at
+514 nm*; the peak at 530 nm is 116 000, and at 488 nm only 27 000 is left), `w_r` = 250 nm, `w_z` = 1000 nm,
 D = 400 µm²/s. The unsaturated diffusion time is `w_r²/4D` = 39 µs. Now sweep
 the power:
 
 | Power | k_exc(0,0) | V_eff/V₀ | apparent τ_D | G(0) vs unsaturated, no bunching |
 | --- | --- | --- | --- | --- |
 | 0 | 0 | 1.00 | 39 µs | 1.00 |
-| 0.05 mW | 48 µs⁻¹ | 1.33 | 47 µs | 0.76 |
-| 0.2 mW | 191 µs⁻¹ | 1.83 | 58 µs | 0.55 |
-| 1 mW | 957 µs⁻¹ | 2.80 | 78 µs | 0.36 |
-| 2 mW | 1914 µs⁻¹ | 3.33 | 87 µs | 0.30 |
-| 5 mW | 4784 µs⁻¹ | 4.11 | 100 µs | 0.24 |
+| 0.05 mW | 33 µs⁻¹ | 1.24 | 45 µs | 0.81 |
+| 0.2 mW | 131 µs⁻¹ | 1.66 | 55 µs | 0.60 |
+| 1 mW | 654 µs⁻¹ | 2.54 | 73 µs | 0.39 |
+| 2 mW | 1309 µs⁻¹ | 3.03 | 82 µs | 0.33 |
+| 5 mW | 3272 µs⁻¹ | 3.77 | 95 µs | 0.27 |
 
 The last column is the volume effect alone (`--no-bunching`). With the
-photokinetic bunching term on — the default — G(0) *rises* instead (1.30 at
-0.05 mW, 1.32 at 2 mW, CLI `amplitude_ratio`), because the triplet blinking adds
+photokinetic bunching term on — the default — G(0) *rises* instead (1.23 at
+0.05 mW, 1.40 at 2 mW, CLI `amplitude_ratio`), because the triplet blinking adds
 its own amplitude; neither is a reliable concentration.
 
 Read the middle column as **the factor by which an unsaturated fit
 overestimates N**. At 50 µW — a power most people would call gentle — it is
-already 33 %; at 2 mW the concentration is out by more than threefold and the
-apparent diffusion coefficient by more than two. The curve still looks like a
+already 24 %; at 2 mW the concentration is out by a factor of three and the
+apparent diffusion coefficient by two. The curve still looks like a
 good FCS curve at every one of those powers, and still fits.
 
 ## 4. Read the four outputs
@@ -91,7 +92,7 @@ good FCS curve at every one of those powers, and still fits.
 :width: 100%
 
 The calculator (emtk window, FCS curve tab) on its default Rhodamine 6G scheme at 2 mW and 488 nm
-(ε = 80 000 M⁻¹cm⁻¹, `w_r` = 200 nm, `w_z` = 1000 nm, D = 400 µm²/s). The
+(the tool starts with ε = 80 000 M⁻¹cm⁻¹, three times the value of the real dye at 488 nm; `w_r` = 200 nm, `w_z` = 1000 nm, D = 400 µm²/s). The
 saturated curve (red) sits on its own one-component fit (grey) — residual below
 it — although it is 2.39× slower than the unperturbed Gaussian (blue). The
 **Info** tab reports a peak focal rate of 2392 µs⁻¹, G(0) 0.9959 →
@@ -150,7 +151,8 @@ may carry brightness — see the concept page for why.
 ```bash
 # Built-in scheme, JSON summary
 python -m chisurf.plugins.calculator.fcs_saturation_calc.cli.main \
-    --scheme triplet --power 2.0 --wavelength 488 --extinction 100000 --json
+    --scheme triplet --power 2.0 --wavelength 514 --extinction 65000 \
+    --diffusion 400 --json
 
 # Read epsilon(lambda) from the dye repository, write the curves out
 python -m chisurf.plugins.calculator.fcs_saturation_calc.cli.main \
@@ -173,10 +175,10 @@ from chisurf.plugins.calculator.fcs_saturation_calc.api import (
 dark, exc, q = triplet_scheme(lifetime_ns=4.0, isc_yield=0.01,
                               triplet_lifetime_us=2.0)
 tau_ms, g_ideal, g_sat = simulate_saturation(
-    (dark, exc, q), power_mW=2.0, extinction=1e5, wavelength_nm=488.0,
+    (dark, exc, q), power_mW=2.0, extinction=6.5e4, wavelength_nm=514.0,
     w_r_nm=250.0, w_z_nm=1000.0, D_um2s=400.0,
 )
-print(volume_expansion(2.0, 1e5, dark, exc, q, 250.0, 1000.0))
+print(volume_expansion(2.0, 6.5e4, dark, exc, q, 250.0, 1000.0, wavelength_nm=514.0))
 ```
 
 ## 8. Fitting real data

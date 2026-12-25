@@ -7,42 +7,49 @@ tags: [guides, fret, calibration]
 
 # The G-factor of a polarised setup (VV/VH G-Factor Calculator)
 
-**What you get:** the factor $G$ that makes the parallel (VV) and perpendicular (VH) channels of your
-instrument comparable, with its standard deviation, an estimate of the linked polarisation mixing
-$l_1 = l_2$, a check of the corrected anisotropy $r(t)$, and the tail anisotropy $r_\infty$ (mean corrected $r(t)$ over the tail region) of any
-number of further decays under the same calibration.
+**What you get:** the factor $G$ that makes the parallel (VV) and perpendicular (VH)
+ channels of your instrument comparable, with its standard deviation, an estimate of the
+ linked polarisation mixing $l_1 = l_2$, a check of the corrected anisotropy $r(t)$, and
+ the tail anisotropy $r_\infty$ (mean corrected $r(t)$ over the tail region) of any
+ number of further decays under the same calibration.
 
 ## Theory
 
-Gratings, mirrors and detectors are not polarisation-neutral: the two channels see the same photons with
-different efficiency. The ratio is $G = S_\mathrm{VV}/S_\mathrm{VH}$ and it multiplies $I_\mathrm{VH}$ in
-$r(t) = (I_\mathrm{VV} - G I_\mathrm{VH})/(I_\mathrm{VV} + 2 G I_\mathrm{VH})$, so an error in $G$ scales
-every anisotropy you report. $G$ is measured on a dye that depolarises within the pulse width: in the
-tail its anisotropy is zero and $I_\mathrm{VV}/I_\mathrm{VH}$ equals $G$ alone (tail matching). A high
-numerical aperture additionally mixes the polarisations geometrically; one steady-state observable
-(a slow, long-lived reference with a known Perrin anisotropy) fixes only the single linked value
-$l_1 = l_2$, and an estimate outside 0 to 0.5 is shown but not applied. See {ref}`concept-anisotropy`.
+Gratings, mirrors and detectors are not polarisation-neutral: the two channels see the
+same photons with different efficiency. The ratio is $G = S_\mathrm{VV}/S_\mathrm{VH}$
+and it multiplies $I_\mathrm{VH}$ in
+$r(t) = (I_\mathrm{VV} - G I_\mathrm{VH})/(I_\mathrm{VV} + 2 G I_\mathrm{VH})$, so an
+error in $G$ shifts every anisotropy by nearly the same amount: 10 % too large a $G$
+lowers $r$ by about 0.035. That is a tenth of $r_0$ but most of a small residual
+anisotropy. $G$ is measured on a dye that depolarises within the pulse width: in the
+tail its anisotropy is zero and $I_\mathrm{VV}/I_\mathrm{VH}$ equals $G$ alone (tail
+matching). A high numerical aperture additionally mixes the polarisations geometrically;
+one steady-state observable (a slow, long-lived reference with a known Perrin
+anisotropy) fixes only the single linked value $l_1 = l_2$, and an estimate outside 0 to
+0.5 is shown but not applied. See {ref}`concept-anisotropy`.
 
 ## 1. Open the tool and load the fast reference
 
 *Spectroscopy → Decay → VV/VH G-Factor Calculator*. Press **Fast reference...** and choose the
-VV/VH file of the fast dye (or drop it on the window). The status line reports $G$ and the results table
-lists $G$ raw and its standard deviation.
+VV/VH file of the fast dye (or drop it on the window). The status line reports $G$ and
+the results table lists $G$ raw and its standard deviation.
 
-To learn the tool without your own references, press **🧪 Load example** (the **Guide** waits for it). It
-writes simulated references to the settings folder (`demos/vv_vh_g_factor`, from the plugin's `demo.py`):
-a dye that depolarises within the pulse (ρ 0.2 ns), a slow protein (ρ 16 ns), and two batch decays
-(ρ 8 and 30 ns), all with τ 4 ns, r0 0.38, 3 background counts per bin, no polarisation mixing and the VH
-channel detected with 1/1.2 the efficiency of VV. It loads them as the fast and slow references, queues
-the two batch decays, and sets dt 0.05 ns/bin, ρ, r0, the 4 ns lifetime and background correction. Tail
-matching then gives G = 1.239 (SD 0.13; the simulated 1.2 is within it) and the linked mixing estimate
-l1 = l2 = 0.014 (simulated 0).
+To learn the tool without your own references, press **🧪 Load example** (the **Guide**
+waits for it). It writes simulated references to the settings folder
+(`demos/vv_vh_g_factor`, from the plugin's `demo.py`): a dye that depolarises within the
+pulse (ρ 0.2 ns), a slow protein (ρ 16 ns), and two batch decays (ρ 8 and 30 ns), all
+with τ 4 ns, r0 0.38, 3 background counts per bin, no polarisation mixing and the VH
+channel detected with 1/1.2 the efficiency of VV. It loads them as the fast and slow
+references, queues the two batch decays, and sets dt 0.05 ns/bin, ρ, r0, the 4 ns
+lifetime and background correction. Tail matching then gives G = 1.239 (SD 0.13; the
+simulated 1.2 is within it) and the linked mixing estimate l1 = l2 = 0.014 (simulated
+0).
 
 The **G-factor and mixing** and **Batch anisotropy** tabs share the reference, background, shift and
-mixing settings; **Help** explains the controls and **Guide** walks through them. **Stop** discards a
-pending calculation; an archival already running may finish. The window opens at 1100 × 720 unless a
-saved geometry takes precedence; the saved state restores the reference files and settings and
-recomputes, it stores no decay arrays.
+mixing settings; **Help** explains the controls and **Guide** walks through them.
+**Stop** discards a pending calculation; an archival already running may finish. The
+window opens at 1100 × 720 unless a saved geometry takes precedence; the saved state
+restores the reference files and settings and recomputes, it stores no decay arrays.
 
 As a standalone window:
 
@@ -64,11 +71,13 @@ background; the plots use TAC bins. Simulated photons, not an instrument calibra
 
 ## 2. Match the tails
 
-Set the tail with **Tail start** / **Tail stop** (type a bin and press Enter, use the arrows, or drag the
-yellow lines in the plot; the mouse wheel zooms). Tick **Background correction** and set the blue region
-on a signal-free stretch when the pre-pulse level matters: the table then shows $G$ corrected and the
-background of each channel. **VH shift** moves the VH axis by fractional bins; **Flip VV/VH** swaps the
-channels of a file written the other way round. **Manual G** replaces the calculated value by one you type.
+Set the tail with **Tail start** / **Tail stop** (type a bin and press Enter, use the
+arrows, or drag the yellow lines in the plot; the mouse wheel zooms). Tick **Background
+correction** and set the blue region on a signal-free stretch when the pre-pulse level
+matters: the table then shows $G$ corrected and the background of each channel. **VH
+shift** moves the VH axis by fractional bins; **Flip VV/VH** swaps the channels of a
+file written the other way round. **Manual G** replaces the calculated value by one you
+type.
 
 $G$ is the ratio of the summed VV and VH counts in the selected tail (background-subtracted when
 ticked), not the mean of the per-bin ratios, which runs high where the tail nears the background.
@@ -80,9 +89,10 @@ change the view rather than the tail-matching calculation.
 
 ## 3. Slow reference and mixing
 
-**Slow protein...** loads the slow reference. Set **dt**, **rho** and **r0**; the first-moment lifetime and
-the Perrin steady anisotropy give the linked $l_1 = l_2$ estimate in the *Mixing estimate* table. The
-manual toggles override the lifetime, the target anisotropy or the mixing parameter.
+**Slow protein...** loads the slow reference. Set **dt**, **rho** and **r0**; the
+ first-moment lifetime and the Perrin steady anisotropy give the linked $l_1 = l_2$
+ estimate in the *Mixing estimate* table. The manual toggles override the lifetime, the
+ target anisotropy or the mixing parameter.
 
 One steady-state observable determines only the linked mixing estimate. If it
 is missing or outside the physical range, the detector-calibration handoff
@@ -94,18 +104,26 @@ lifetime or the Perrin estimate.
 
 ## 4. Target sample anisotropy
 
-The **Sample anisotropy** tab evaluates a target VV/VH decay using the determined calibration ($G$, $l_1$, $l_2$, shift, and background subtraction):
-- Press **Load sample...** (or drop a single decay file on the window) to load a VV/VH decay. Alternatively, press **Use Fast as sample** or **Use Slow as sample** to copy from the loaded reference decays.
-- Set **r-inf start** and **r-inf stop** (or drag the green vertical boundaries in the Anisotropy plot) to choose the tail interval where $r(t)$ is averaged into $r_\infty$.
-- Press **Save outputs...** to export the shifted decay pair (`<stem>_shifted.dat`), the full three-column anisotropy trace (`<stem>_anisotropy.txt`: channel, $r(t)$, and $r(t) - r_\infty$), and the metadata summary (`<stem>_rinf.csv`).
+The **Sample anisotropy** tab evaluates a target VV/VH decay using the determined
+calibration ($G$, $l_1$, $l_2$, shift, and background subtraction):
+- Press **Load sample...** (or drop a single decay file on the window) to load a VV/VH
+  decay. Alternatively, press **Use Fast as sample** or **Use Slow as sample** to copy
+  from the loaded reference decays.
+- Set **r-inf start** and **r-inf stop** (or drag the green vertical boundaries in the
+  Anisotropy plot) to choose the tail interval where $r(t)$ is averaged into $r_\infty$.
+- Press **Save outputs...** to export the shifted decay pair (`<stem>_shifted.dat`), the
+  full three-column anisotropy trace (`<stem>_anisotropy.txt`: channel, $r(t)$, and
+  $r(t) - r_\infty$), and the metadata summary (`<stem>_rinf.csv`).
 
 ## 5. Batch, export, archive
 
-The **Batch anisotropy** tab queues further decays (**Add files**, **Folder**, **Database**; **Remove**
-drops the selected one, **Clear** all),
-**Run batch** evaluates $r_\infty$ of each with the calibrated $G$, $l_1$, $l_2$, and backgrounds, and **Save table...** writes a
-tab-separated file with per-file $r_\infty$, bounds, and error reports. **Export calibration JSON...** writes the values and settings;
-**Archive reference calibration** registers the reference decay, corrected traces and provenance in MMFDB.
+The **Batch anisotropy** tab queues further decays (**Add files**, **Folder**,
+**Database**; **Remove** drops the selected one, **Clear** all), **Run batch** evaluates
+$r_\infty$ of each with the calibrated $G$, $l_1$, $l_2$, and backgrounds, and **Save
+table...** writes a tab-separated file with per-file $r_\infty$, bounds, and error
+reports. **Export calibration JSON...** writes the values and settings; **Archive
+reference calibration** registers the reference decay, corrected traces and provenance
+in MMFDB.
 
 The archive uses one resolved MMFDB session for the reference, processed traces
 and calibration, including their operation and ACL ownership. It also retains
@@ -129,16 +147,17 @@ not replace the detector page's loaded measurement or preview. A valid saved
 raw tail offers **Run headlessly** or **Open calculator**. The separate
 **Preview G** action estimates G from the already loaded detector preview,
 updates that working value without archival and clears its old calibration
-identifiers. See [independent reference calibration](87_channel_definition.md#6-independent-reference-calibration).
+identifiers. See [independent reference
+calibration](87_channel_definition.md#6-independent-reference-calibration).
 
 In that detector workflow, use **Apply calibration and close** to publish a
 valid completed result after any pending field commit/recomputation, or
 **Discard calibration** to retain the previous calibration. Escape cancels a
-nested Help window or file chooser while leaving the calculator open. Closing a completed, valid calculator also publishes once.
-Closing while work is pending or after an error, cancelling the reference, or
-using a read-only definition leaves the working detector calibration
-unchanged. Repeated closure does not apply or archive it again. A changed
-selected setup or reloaded fast input requires a fresh **Calc G** TTTR handoff;
+nested Help window or file chooser while leaving the calculator open. Closing a
+completed, valid calculator also publishes once. Closing while work is pending or after
+an error, cancelling the reference, or using a read-only definition leaves the working
+detector calibration unchanged. Repeated closure does not apply or archive it again. A
+changed selected setup or reloaded fast input requires a fresh **Calc G** TTTR handoff;
 the old detector context is not applied to a replacement reference.
 
 Reference aggregation uses the detector's alternating VV/VH routing-channel
@@ -192,5 +211,6 @@ to your reference rather than copying the synthetic figure's region blindly.
 
 ## See also
 
-- Concept: {ref}`concept-anisotropy`; workflow: [Fluorescence lifetime and anisotropy decay fitting](10_lifetime_anisotropy_fitting.md).
+- Concept: {ref}`concept-anisotropy`; workflow: [Fluorescence lifetime and anisotropy
+  decay fitting](10_lifetime_anisotropy_fitting.md).
 - The g-factor and l1/l2 enter the [Anisotropy Wizard](10_lifetime_anisotropy_fitting.md).

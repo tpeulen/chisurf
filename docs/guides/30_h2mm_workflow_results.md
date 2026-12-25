@@ -84,9 +84,10 @@ path** — and the *Rates and states* tables, beside the *H2MM settings* and
 The per-dwell table — one row per Viterbi dwell, with its state, photon count,
 duration, measured E/S, per-colour mean micro time and the `Is Edge` flag — is
 written to `h2mm_dwells.csv`, and **Dwells in ndX** opens exactly that table
-in ndX (**Export dwells** writes it as CSV). Gate on state and duration, drop the censored dwells with `Is Edge`, and
-plot any pair of columns against each other; it is the same builder the CSV
-comes from, so what you explore is what a later reader gets.
+in ndX (**Export dwells** writes it as CSV). Gate on state and duration and
+plot any pair of columns against each other. `Is Edge` marks dwells cut off by the end of the
+burst. Do not drop them to read off rates: the dwells that remain are too short on average
+({ref}`why <concept-h2mm>`). Take the rates from the transition matrix. The window and the CSV use the same table.
 
 ```{figure} figures/30_h2mm_results.png
 :name: fig-30-h2mm-results
@@ -119,5 +120,6 @@ events) is the slowest measured rate.
 
 ## See also
 
-- `chisurf/plugins/burst/burst_h2mm/` (`core/analysis.py`, `gui/native.py`); theory in {ref}`concept-h2mm`.
+- `chisurf/plugins/burst/burst_h2mm/` (`core/analysis.py`, `gui/native.py`); theory in
+  {ref}`concept-h2mm`.
 - Uncertainty & simulation validation: [tutorial 31](31_h2mm_simulation_validation.md).

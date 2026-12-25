@@ -939,7 +939,7 @@ and the citation renders as a link to the paper. The source of truth is
 (soumpasis1983)=
 
 **[Soumpasis (1983)](https://doi.org/10.1016/s0006-3495(83)84410-5)** — D. M. Soumpasis. *Theoretical analysis of fluorescence photobleaching recovery experiments*. Biophysical Journal **41**, 95-97. (1983).  
-*The closed-form recovery solutions for common bleach geometries, without the approximations of the original treatment.*
+*The exact closed-form recovery for a uniform circular bleach spot.*
 
 (sprague2004)=
 

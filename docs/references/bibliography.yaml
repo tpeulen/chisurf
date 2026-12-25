@@ -1949,7 +1949,7 @@ soumpasis1983:
   volume: 41
   pages: 95-97
   doi: 10.1016/s0006-3495(83)84410-5
-  note: The closed-form recovery solutions for common bleach geometries, without the approximations of the original treatment.
+  note: The exact closed-form recovery for a uniform circular bleach spot.
   topics: [frap, imaging]
 
 sprague2004:
