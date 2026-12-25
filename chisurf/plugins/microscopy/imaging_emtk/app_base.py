@@ -341,15 +341,20 @@ class ImagingToolApp(ImApp):
                 self.tour.notify_used(action)
 
     def _demo_module(self):
-        """The plugin's demo module when it ships one (the *Load example* affordance)."""
+        """The plugin's demo module when it can load into the app (the toolbar's *Load example*).
+
+        A tool whose model loads its own example (colocalization, flow, pixel MLE, N&B) has the
+        button in its form; its demo module has no ``load_into`` and the toolbar offers none.
+        """
         import importlib
 
         try:
-            return importlib.import_module(
+            demo = importlib.import_module(
                 f"chisurf.plugins.microscopy.{self.GUI_DIR.parent.name}.demo"
             )
         except ModuleNotFoundError:
             return None
+        return demo if callable(getattr(demo, "load_into", None)) else None
 
     def load_example(self) -> None:
         """The demo affordance: the plugin's shared synthetic stack in, the tool's run on it.
