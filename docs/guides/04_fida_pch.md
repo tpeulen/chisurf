@@ -31,7 +31,7 @@ $$G(\xi) = \exp\!\Big\{\sum_i N_i\!\int_0^1\! w(x)\big[e^{(\xi-1)q_i x}-1\big]dx
 and $P(k)$ is recovered as the Taylor coefficients of $G$ (evaluate on the
 complex unit circle, inverse-FFT). This handles arbitrary (non-Gaussian)
 detection volumes and multiple species cleanly, recovering each species'
-brightness $q$ and mean number $N$.
+brightness $q$ and mean number $N$ (in the volume the profile covers, see [below](#which-number-is-n)).
 
 ## In ChiSurf
 
@@ -65,7 +65,7 @@ data of {numref}`fig-pch-tool` one component gives ε = 0.308, ⟨N⟩ = 1.92 an
 χ²ᵣ = 196 — a single species does not describe a burst-rich histogram — and two
 components (starting values ε = 2, ⟨N⟩ = 3 per species) give ε = 9.57 and
 0.084, ⟨N⟩ = 0.0185 and 6.18, χ²ᵣ = 3.6. Components may come back in either order; a
-pair (ε, ⟨N⟩) stays together. **Save Results** writes `<base>.npz`, `.csv` and
+pair (ε, ⟨N⟩) stays together. What ⟨N⟩ counts is [below](#which-number-is-n). **Save Results** writes `<base>.npz`, `.csv` and
 `.txt` plus `<base>_histogram.png` (P(k) with its fit) and `<base>_window.png`
 (the intensity trace above it).
 
@@ -122,6 +122,20 @@ histogram above, one species gives χ²ᵣ = 8.4 × 10⁶; two species
 (`species_guess=[(0.5, 0.2), (5.0, 0.01)]`) give χ²ᵣ = 7.47 with
 (q, N) = (0.098, 120) and (10.8, 0.38) — the bright species agrees with the
 editor fit, the dim one trades `q` against `N`.
+
+### Which number is N
+
+The brightness does not depend on conventions, the number does. Each method counts the molecules in
+another reference volume:
+
+| Method | Reference volume | Mean count per bin | Number an FCS amplitude gives, $1/G(0)$ |
+| --- | --- | --- | --- |
+| PCH tool | $4\pi w^3$ of the spherical Gaussian | $0.157\,\varepsilon\langle N\rangle$ | $0.443\,\langle N\rangle$ |
+| FIDA, default profile | everything brighter than $10^{-4}$ of the centre | $0.0069\,\sum_i q_i N_i + \lambda_\text{bg}$ | $N/51$ |
+
+{cite}`chen1999` count in the volume of the PSF, for which the mean count is simply $\varepsilon\bar N$: their
+$\bar N$ is $0.157\,\langle N\rangle$. The FIDA number also changes with the grid of the profile. For a
+concentration, use FCS or calibrate with a solution of known concentration.
 
 ## Result
 

@@ -15,7 +15,7 @@ mamba or conda) to install the version you pick.
 
 ## 1. Open the tool
 
-The updater is a panel of **Setup → Settings → Updates**. It opens with a check by itself.
+The updater is a panel of **File → Setup → Settings → Updates**. It opens with a check by itself.
 
 ```{figure} figures/updater_checked.png
 :name: fig-updater-checked
@@ -48,7 +48,7 @@ there is no stable release yet, so the changelog is read from the development br
 ## 5. Package Manager
 
 **Package Manager** opens a window with four pages and an operation log; the same window is the **Packages**
-panel of **Setup → Settings**. Every call reaches the same solver
+panel of **File → Setup → Settings**. Every call reaches the same solver
 (micromamba, mamba or conda) the updater uses; nothing runs before you press a button, and the destructive ones ask first.
 
 ```{figure} figures/updater_pm_installed.png

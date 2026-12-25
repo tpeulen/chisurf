@@ -5,7 +5,8 @@ description: This section describes how to load image data for image correlation
 tags: [reference, file-formats, imaging, correlation, tttr, photons]
 ---
 
-# Image-correlation (ICS) files {#ics-image-correlation}
+(ics-image-correlation)=
+# Image-correlation (ICS) files
 
 This section describes how to load image data for **image correlation
 spectroscopy** — RICS, STICS, TICS and iMSD — from TTTR files and image stacks

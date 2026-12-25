@@ -35,13 +35,14 @@ Tools tree). Each opens directly in its own window with its own **?** help and *
 | IRF Estimation | **Spectroscopy → Decay → IRF Estimation** | estimates an IRF from the decay itself when none was measured | {doc}`irf_estimation` |
 | MaxEnt MEM | **Spectroscopy → Decay → MaxEnt MEM** | lifetime or FRET-distance distribution without a component count | {doc}`62_maxent_decay` |
 | Lazy Lifetime Analysis | **Spectroscopy → Decay → Lazy Lifetime Analysis** (marked experimental). Headless: `csc lltf fit`, `csc lltf fit-vvvh` | discrete multi-exponential fit of one decay file, or a joint fit of a VV/VH pair with rotational correlation times (below) | this page |
-| Histogram-Microtime | **Spectroscopy → Decay → Histogram-Microtime** | builds the decay from a TTTR photon file | {doc}`73_tttr_decay_and_correlation` |
-| VV/VH G-Factor Calculator | **Spectroscopy → Decay → VV/VH G-Factor Calculator** | $G$ from a pair of polarized decays | {doc}`10_lifetime_anisotropy_fitting` |
+| Histogram-Microtime | **Spectroscopy → Decay → Histogram-Microtime** | builds the decay from a TTTR photon file | {doc}`89_microtime_histogram` |
+| VV/VH G-Factor Calculator | **Spectroscopy → Decay → VV/VH G-Factor Calculator** | $G$ from a pair of polarized decays | {doc}`91_vv_vh_g_factor` |
 | VV/VH Anisotropy Decay | **Spectroscopy → Decay → VV/VH Anisotropy Decay** (deprecated) | the anisotropy decay $r(t)$ of one VV/VH file, with $G$, backgrounds and a VH shift | {doc}`10_lifetime_anisotropy_fitting` |
 | Synthetic Decay Generator | **Spectroscopy → Decay → Synthetic Decay Generator**. Headless: `csc synth-decay`, or the `synthetic_decay.compute*` RPC methods | decays whose lifetimes you chose, for checking a fit against a known answer | [below](#synthetic-decay-generator) |
 
-Nothing is passed from one tool to the next: an IRF estimated with IRF Estimation has to be saved
-and loaded into the fit that uses it.
+The tools take their curves from the Datasets workspace or from files. **Transfer to ChiSurf** in IRF
+Estimation puts the IRF there, ready for a fit. Lazy Lifetime Analysis reads files, so save the IRF first
+(**Save IRF**).
 
 The same generator also drives the synthetic components of the FCS Filter
 Calculator ({doc}`17_filtered_fcs`) and the decay dialog of the simulated TCSPC
@@ -71,9 +72,11 @@ with $\mathrm{IRF}_\delta$ the IRF shifted by $\delta$ (linear interpolation),
 $b_\text{IRF}$ a constant added to the IRF, $b$ the decay background and $s$ a
 scale solved in closed form at every step. Amplitudes are renormalized to sum
 to one, so the table reports species fractions $x_i$ (take the intensity
-fractions as $x_i\tau_i/\sum_j x_j\tau_j$). There is no scatter term. The
-residuals are weighted by $1/\sqrt{\max(y_k,1)}$ and minimized with
-Levenberg–Marquardt; lifetimes are bounded to 0–10 ns.
+fractions as $x_i\tau_i/\sum_j x_j\tau_j$). There is no scatter term. By default
+(`noise_model: poisson`) the fit minimizes the Poisson deviance $2I^*$, the sum of the squares of
+$\operatorname{sign}(y_k-m_k)\sqrt{2\,(m_k-y_k+y_k\ln(y_k/m_k))}$. With `noise_model: neyman` the
+residuals are $(y_k-m_k)/\sqrt{\max(y_k,1)}$. Levenberg–Marquardt minimizes both; lifetimes are bounded
+to 0–10 ns.
 
 "Lazy" means that the choices around the fit are made by rules rather than by
 hand, in this order:
@@ -323,7 +326,7 @@ calibration** (CLI `-g`, `--l1`, `--l2`) uses the panel's values. The result
 records which source each came from, and after a fit the greyed fields show the
 values used. $G$ is not fitted: fitting the demo below with $G = 1.0$ instead of
 1.2 gives $\chi^2_r$ 1.40 and $\rho$ = 2.61 ns instead of 1.5 ns. Measure $G$ with
-the VV/VH G-Factor Calculator ({doc}`10_lifetime_anisotropy_fitting`).
+the VV/VH G-Factor Calculator ({doc}`91_vv_vh_g_factor`).
 
 **Load example** simulates a pair whose answer is known with the example IRF:
 lifetimes 1 and 4 ns (fractions 0.3, 0.7), one rotation $\rho$ = 1.5 ns with

@@ -36,7 +36,7 @@ import numpy as np
 from chisurf.core.fluorescence.fcs.filtered import calc_ffcs_filters
 
 patterns = np.vstack([decay_species_1, decay_species_2])   # normalised micro-time patterns
-filters, reconstruction, weights = calc_ffcs_filters(total_decay, patterns)
+filters, reconstruction, weighted_residuals = calc_ffcs_filters(total_decay, patterns)
 # weight each photon by filters[:, its micro-time channel], then correlate
 ```
 
@@ -166,7 +166,8 @@ plugin's own inversions, pass `basis=api.exp_curves(...).binned_log` and its
 When a species is a coupled smFRET decay rather than a plain lifetime spectrum,
 its `G|G`/`R|G`/`R|R` patterns depend on the correction factors, so the filter
 calculator carries an **Instrument** tab holding $\alpha$ (donor leakage),
-$\beta$ (excitation-flux ratio of the acceptor to the donor laser), $\gamma$
+$\beta$ (excitation rate of the acceptor under its laser over that of the donor under its laser,
+$\sigma_{A|R}I_R/(\sigma_{D|G}I_G)$), $\gamma$
 (detection / quantum yield), $\delta$ (direct acceptor excitation), the
 polarization calibration $G$, $l_1$, $l_2$, the Förster radius $R_0$ and the
 laser period.

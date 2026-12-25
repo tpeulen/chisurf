@@ -109,3 +109,76 @@ def test_every_doc_link_resolves():
             if not (base.with_suffix(".md").exists() or base.with_suffix(".rst").exists()):
                 bad.append(f"{path.relative_to(REPO).as_posix()}: {{doc}}`{target}`")
     assert not bad, "links to pages that do not exist:\n" + "\n".join(sorted(set(bad)))
+
+
+def _markup_sphinx_prints_as_text(text: str) -> list[str]:
+    """Lines whose markup the HTML site shows literally, without a build warning."""
+    found, code, in_math = [], False, False
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            code = not code
+        if code:
+            continue
+        if re.match(r"#{1,6} .*\{#[-\w]+\}\s*$", line):
+            found.append(f"{i + 1}: heading anchor {{#...}}; write (label)= above the heading")
+        if line[:1].isspace() and stripped.startswith("$$"):
+            before = lines[i - 1].strip() if i else ""
+            after = lines[i + 1].strip() if i + 1 < len(lines) else ""
+            opens, one_line = not in_math, stripped.count("$$") == 2
+            if (opens and before) or ((one_line or not opens) and after):
+                found.append(f"{i + 1}: $$ in a list item needs a blank line before and after")
+            in_math = opens and not one_line
+    return found
+
+
+def test_no_markup_is_printed_as_text():
+    """``{#id}`` on a heading and ``$$`` glued to list text appear verbatim on the HTML site."""
+    bad = [
+        f"{page.relative_to(DOCS)}:{problem}"
+        for page in sorted(DOCS.rglob("*.md"))
+        if "_old_manual" not in page.parts
+        for problem in _markup_sphinx_prints_as_text(page.read_text(encoding="utf-8"))
+    ]
+    assert not bad, "\n".join(bad)
+
+
+def test_the_markup_check_can_fail():
+    assert _markup_sphinx_prints_as_text("## Title {#here}\n")
+    assert _markup_sphinx_prints_as_text("- text\n  $$a$$\n  more\n")
+    assert _markup_sphinx_prints_as_text("- text\n\n  $$\n  a\n  $$\n  more\n")
+    assert not _markup_sphinx_prints_as_text("- text\n\n  $$\n  a\n  $$\n\n  more\n")
+
+
+def _rows_with_the_wrong_number_of_cells(text: str) -> list[str]:
+    """Table rows an unescaped ``|`` (as in ``G|G``) splits into more cells than the header has."""
+    found, columns, code = [], None, False
+    for number, line in enumerate(text.split("\n"), 1):
+        if line.lstrip().startswith("```"):
+            code = not code
+        if code or not (line.startswith("|") and line.rstrip().endswith("|")):
+            columns = None
+            continue
+        bars = len(re.findall(r"(?<!\\)\|", line))
+        if columns is None:
+            columns = bars
+        elif bars != columns:
+            found.append(f"{number}: {bars - 1} cells, the header has {columns - 1}")
+    return found
+
+
+def test_every_table_row_has_the_columns_of_its_header():
+    bad = [
+        f"{page.relative_to(DOCS)}:{problem}"
+        for page in sorted(DOCS.rglob("*.md"))
+        if "_old_manual" not in page.parts
+        for problem in _rows_with_the_wrong_number_of_cells(page.read_text(encoding="utf-8"))
+    ]
+    assert not bad, "\n".join(bad)
+
+
+def test_the_table_check_can_fail():
+    head = "| a | b |\n|---|---|\n"
+    assert _rows_with_the_wrong_number_of_cells(head + "| `G|G` | 1 |\n")
+    assert not _rows_with_the_wrong_number_of_cells(head + "| `G\\|G` | 1 |\n")

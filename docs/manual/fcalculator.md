@@ -1,23 +1,23 @@
 ---
 type: Manual Page
 title: F-Calculator
-description: Fig.25 F-Calculator. Convert between the quantities of a FRET measurement, and compute the F-values used to put a confidence level on a parameter scan.
+description: Compare nested fits, get the chi-square limit of a confidence level, and convert between FRET quantities.
 tags: [manual, fret, fcalculator]
 ---
 
 # F-Calculator
 
-```{image} figures/manual_calculators.png
-:align: center
-```
+```{figure} figures/manual_calculators.png
+:width: 100%
 
-**Fig.25 Two calculators** of **Tools → Calculators**, each a window of its own. (**a**)
+**Two calculators** of **Tools → Calculators**, each a window of its own. (**a**)
 *F-test / χ²-max*: compare two nested fits (χ²(1), n₁ against χ²(2), n₂ gives
 the confidence that the second is better) and compute the χ²-max upper limit of
 a single fit at a confidence level, used to put a confidence level on a
 {doc}`parameter scan <parameter_scan>`. (**b**) *FRET / homoFRET*: convert
 between the quantities of a FRET measurement, with the distance and rate-constant
 distributions they imply.
+```
 
 The FRET calculator is **Tools → Calculators → FRET Calculator** (HeteroFRET and HomoFRET
 tabs). It is a small

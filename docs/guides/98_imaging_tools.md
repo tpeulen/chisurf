@@ -15,7 +15,7 @@ the right, and the window keeps what they share, so you define the detectors onc
 :width: 100%
 
 The Spectroscopy ribbon's Imaging group: Image Tools and the four imaging tools that are buttons of their own (CLSM
-Generator, Drift Correction, PSF Determination, Particle Tracking). Where the ribbon is too narrow the group collapses
+Simulator, Drift Correction, PSF Determination, Particle Tracking). Where the ribbon is too narrow the group collapses
 into one button whose menu lists them.
 ```
 
@@ -81,8 +81,8 @@ between sessions. A file dropped on the window goes to the open tool.
   finished maps when you arrive. Changing the detector setup makes those maps stale and they are recomputed with the
   new detector windows; the status line reads *Computing imaging steps in background ...* and then *Imaging steps ready.*
 
-The steps themselves also hand off: **Next** inside a step moves to the following step of the pipeline (Browser,
-Resolution, then the numbered steps), skipping Flow, Colocalization and the steps below the rule.
+The steps themselves also hand off: **Next** in the Browser hands its image to **1. Intensity**; in the other
+steps it moves on to the next one (Resolution, then the numbered steps), skipping Flow, Colocalization and the steps below the rule.
 
 ## 5. Help and the guided tour
 
@@ -94,7 +94,7 @@ its own **Help** and **Guide**.
 
 * [Image browser](86_image_browser.md), [FRC resolution](51_frc_resolution.md), [Colocalization](38_colocalization.md),
   standalone: [Drift correction](43_drift_correction.md), [Particle tracking](50_particle_tracking.md),
-  [CLSM generator](98_clsm_generator.md); [Number and brightness](67_number_and_brightness.md),
+  [CLSM simulator](98_clsm_generator.md); [Number and brightness](67_number_and_brightness.md),
   [Spot finder](84_spot_finder.md), [Regions](48_regions.md), [Detector setup](87_channel_definition.md).
 * [Plugin reference: Image Tools](../reference/plugins/imaging_tools.md)
 

@@ -78,7 +78,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 ## Theory and workflow
 
 - **Theory** — [File tools: operations on the container, not the measurement](/concepts/file_tools.md), [Extracting the instrument response](/concepts/irf_extraction.md), [Legacy export: the burst folder and the ALEX-Suite CSVs as views of a container](/concepts/legacy_export.md), [Micro-time shift: putting detectors on one time axis](/concepts/microtime_shift.md)
-- **Workflow** — [Handling TTTR files (and Photon-HDF5)](/guides/12_handling_tttr_files.md), [Photon burst identification and the burst list](/guides/13_burst_identification.md), [Fluorescence lifetime from photon bursts](/guides/21_lifetime_from_bursts.md), [Exporting burst data](/guides/34_exporting_burst_data.md), [TAC linearization: microtime LUTs](/guides/37_tttr_microtime_lut.md)
+- **Workflow** — [Handling TTTR files (and Photon-HDF5)](/guides/12_handling_tttr_files.md), [Exporting burst data](/guides/34_exporting_burst_data.md), [TAC linearization: microtime LUTs](/guides/37_tttr_microtime_lut.md)
 
 ## Source
 

@@ -70,9 +70,9 @@ both invents a particle for the linker to mis-assign.
 
 ## 2. Link
 
-**Max step** is the whole safety margin. Set it from the physics — a Brownian
-particle moves about `sqrt(4·D·dt)` per frame — not from what makes the tracks
-look longest. That temptation is exactly the failure mode: a generous linking
+**Max step** is the whole safety margin. Set it from the physics, not from what makes
+the tracks look longest. The rms step of a Brownian particle is `sqrt(4·D·dt)` per frame,
+and 37 % of the steps are longer. Two to three times this value loses at most 2 % of them. That temptation is exactly the failure mode: a generous linking
 distance produces long, beautiful, wrong tracks.
 
 **Max gap** lets a track bridge frames where the particle was missed. Every
@@ -107,9 +107,10 @@ the shortest lengths means linking is shattering trajectories.
 Set **Pixel size** and **Frame interval** and D comes out in µm²/s; leave them at
 1 and it is in pixels² per frame. Nothing else changes.
 
-**Min track length** is a bias correction, not tidiness. A particle is likelier
-to be found twice in a row if it happened to stay put, so the shortest tracks
-over-represent the slowest motion.
+**Min track length** removes tracks too short for an MSD and most false links. It also selects: fast
+particles leave the focus or exceed **Max step** sooner and make the short tracks, slow ones the long
+tracks. Change it and see whether $D$ moves. If it does, the sample has more than one $D$, or **Max step** is too
+small.
 
 **Leave "Fit anomalous exponent" off** unless the question genuinely is whether
 the motion is anomalous. D and α are nearly degenerate — a fit too high in one is

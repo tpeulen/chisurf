@@ -34,16 +34,16 @@ same way.
 :align: center
 ```
 
-```{image} figures/main_mdi_tabbed.png
-:align: center
-```
+```{figure} figures/main_mdi_tabbed.png
+:width: 100%
 
-**Fig.17 The Workspace.** Top: two fit windows tiled in the Workspace (**Tile**); the *Histogram-Microtime*
+**The Workspace.** Top: two fit windows tiled in the Workspace (**Tile**); the *Histogram-Microtime*
 and *FRET Calculator* tools are docks, tabs beside the *Workspace* tab. Middle: the fits cascaded (**Cascade**), the first minimized
 to the strip along the Workspace's bottom, and the **Windows** list open -- it lists the fits only. Bottom:
 the fits as tabs (**Tabbed**), one shown at a time and chosen by its tab. The tools stay tabbed beside the
 Workspace throughout.
 **×** on a fit window closes only the window; the fit stays in the session.
+```
 
 ## Arranging the windows
 
@@ -66,10 +66,4 @@ arrangement -- which fits and tools are open, where they are, which are minimize
 window layout and comes back at the next start; a tool that an older layout had put into the Workspace
 comes back as a dock.
 
-Selecting another fit window calls:
-
-```
-cs.current_fit = chisurf.fits[0]
-```
-
-in the shell. The index "0" is the position of the selected window's fit in the list of open fits.
+The **Analysis** and **Plot settings** docks follow the fit window you clicked last.

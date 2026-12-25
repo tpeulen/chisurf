@@ -38,9 +38,9 @@ from chisurf.core.structure import Structure
 from chisurf.core.structure.av import BasicAV
 
 s = Structure(filename="test/data/atomic_coordinates/pdb_files/148l.pdb")   # T4 lysozyme
-kw = dict(linker_length=20.5, linker_width=1.5, radius1=3.5, simulation_type="AV1")
-donor    = BasicAV(s, residue_seq_number=27, atom_name="CA", **kw)
-acceptor = BasicAV(s, residue_seq_number=95, atom_name="CA", **kw)
+kw = dict(linker_length=20.0, linker_width=4.5, radius1=3.5, simulation_type="AV1")
+donor    = BasicAV(s, residue_seq_number=44, atom_name="CB", **kw)
+acceptor = BasicAV(s, residue_seq_number=150, atom_name="CB", **kw)
 
 p, r = donor.pRDA(acceptor)          # inter-dye distance distribution P(R_DA)
 rda = donor.dRDA(acceptor)           # <R_DA>
@@ -56,9 +56,18 @@ $P(R_{DA})$ of each structure directly, and the FRET-docking tools use AV clouds
 restraints. The coarse-grained dye models for docking come from the external
 molecular-modelling framework.
 
-On 148L (residues 27 and 95, CA, AV1 as above) this gives $P(R_{DA})$ on 96
-bins, $R_\text{mp} = 40.4$ Å, $\langle R_{DA}\rangle = 44.1$ Å and
-$\langle R_{DA}\rangle_E = 45.2$ Å ($R_0 = 52$ Å).
+On 148L (residues 44 and 150, CB, AV1 as above) this gives $P(R_{DA})$ on 96
+bins, $R_\text{mp} = 50.8$ Å, $\langle R_{DA}\rangle = 53.1$ Å and
+$\langle R_{DA}\rangle_E = 52.6$ Å ($R_0 = 52$ Å).
+
+`p` is the probability per bin and `r` the **lower edge** of each bin of the default logarithmic axis. For a plot or
+your own average use the bin centres, `r * (r[1] / r[0]) ** 0.5`; with the edges the mean comes out 1.3 Å too short
+here. The structure-ensemble decay model places the same histogram on the upper edges, so its distances are about
+2.6 % too long. `dRmp`, `dRDA` and `dRDAE` are not affected.
+
+Attach the dye to a residue at the surface. A buried one (residue 27 of this structure) leaves no room for a
+linker 4.5 Å wide: the cloud is empty and the distance call stops with *both point clouds must be
+non-empty*. Do not make the linker thinner to get a cloud; choose another site.
 
 ### The FPS JSON editor (ChiMOL's labelling window)
 

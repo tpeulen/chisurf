@@ -142,25 +142,27 @@ log/dog, `spot.sigma`. On this image the two centroids differ by a median
 0.08 px.
 
 **How precise is a position?** For the median spot here, 2660 net photons
-($N$, background-subtracted), σ = 1.27 px, and $b$ = 128 photons per pixel,
-the mean over pixels away from any region (`background_rate()`). Thompson's
+($N$, background-subtracted), σ = 1.27 px, and a background of 128 photons per pixel,
+the mean over pixels away from any region (`background_rate()`). $b$ is the background
+*noise*, here $\sqrt{128}$ = 11.3 photons. Thompson's
 estimate {cite}`thompson2002` with pixel $a$ = 1:
 
 $$
 \sigma_{xy}^2 \approx \frac{s^2 + a^2/12}{N} + \frac{8\pi s^4 b^2}{a^2 N^2}
-\quad\Rightarrow\quad \sigma_{xy} \approx 0.39\ \text{px},
+\quad\Rightarrow\quad \sigma_{xy} \approx 0.043\ \text{px},
 $$
 
-of which photon counting alone is 0.025 px. The cytoplasmic background is the
-limit, not the photons. The weighted centroid and least-squares fits
+of which photon counting alone is 0.025 px. This is a lower limit: a structured
+cytoplasm scatters more from pixel to pixel than photon noise. Measure $b$ as the standard
+deviation of background pixels. The weighted centroid and least-squares fits
 used here are not efficient estimators; a maximum-likelihood fit with the
 right noise model reaches the Cramér–Rao bound {cite}`mortensen2010`.
 
 **Picks.** Clicking the **Regions** image fits a 2-D Gaussian (least squares)
 in a **Fit window** square around the click. Clicked 1.8 px off 40 detected
 spots, 34 fits converged and landed a median 0.38 px from the weighted
-centroid: the fit undoes the click offset, and the remaining disagreement is
-the size of the Thompson estimate. **Add picks** adds them only where nothing was found.
+centroid. The fit undoes the click offset. The remaining 0.38 px is about ten times the photon
+limit; it comes from the uneven background and from the different ways the two positions are computed. **Add picks** adds them only where nothing was found.
 
 ## 5. Where the result goes
 

@@ -282,9 +282,10 @@ $$
 and every sample pixel is rotated by $\Delta\varphi$ and scaled by $m$
 {cite}`ranjit2018`. Two conditions make it exact: the reference must be a single
 exponential at the frequency used, and $\omega$ must be the true repetition
-frequency (or a harmonic of it) with the decay fully relaxed within one period —
-a TCSPC window shorter than the period truncates the decay, and the truncated
-decay's phasor is no longer on the circle.
+frequency (or a harmonic of it) with the decay recorded over one full period. The
+decay need not have relaxed within the period: the tail of the earlier pulses folds
+back and leaves the phasor on the circle. A TCSPC window shorter than the period
+truncates the decay, and the truncated decay's phasor is no longer on the circle.
 
 On the donor-only decay in `test/data/tcspc/ibh_sample` (window as period,
 17.3 MHz), $P_\text{meas}/P_\text{IRF}$ lands 0.0008 outside the circle — on it,

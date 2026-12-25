@@ -1,6 +1,6 @@
 {
   "absorption_and_emission.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "88f9c89b5a74ce5935e1062959b45db7405d5b74f810889472ea7911a7e78f88",
@@ -21,70 +21,70 @@
     "status": "ai-reviewed"
   },
   "fluorophores.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "e6db06a5b3d0c40b80817462614654b69f345499333f0a31bbac4b1b16df5fff",
     "status": "ai-reviewed"
   },
   "index.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "b0ebd82225a4f6ce4a0af14e8aa10a766a9484a993a2ecba1245b5984afb7e48",
     "status": "ai-reviewed"
   },
   "instrumentation.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "b22f9d581c06a47a6b9db4ad67d3d60b83581879e4f98c0d93b6d5ac15dcda42",
     "status": "ai-reviewed"
   },
   "lifetime_and_quantum_yield.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "9fead0352ee07da55b9df570bcc258e6a48c45ecd9704084706b3c8d4502307d",
+    "sha256": "d8c4f077ff77a53be6ec21caf0d35462c14ec1f55dc1ba813539d573b1c85c4f",
     "status": "ai-reviewed"
   },
   "photon_counting.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "ceae2f80a7366943a686d4f7285a44a98fcd6d5ba43c01bc7791ec227a9d47b2",
+    "sha256": "3d9a97e83de9030274107a2bc983cdbc3dfaabba96a7979114bbaf8faa01cc25",
     "status": "ai-reviewed"
   },
   "photon_statistics.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "c6bd1952ae49b3e3290f38bacba2bd3a561981656f0a684095f3eced30dee1d7",
+    "sha256": "2dab1d5c4047e377534bbed2be09c01b7c95bc8f13723e969317ec9de39259a0",
     "status": "ai-reviewed"
   },
   "polarization_and_rotation.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "7adcc40c40cb59ca9603b39920318e3f05d54d6d6097ad8a63c9227cceeacd69",
+    "sha256": "5d3d3cea0d9e5571e492a5e9a524cc38d8d0acd4272995633e8e0bf75f249f79",
     "status": "ai-reviewed"
   },
   "quenching_and_photophysics.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "0170d1c67b7c75e419bfa35fd3376618597b134c9cbebb9ddc511991ac8f80a0",
+    "sha256": "6814c83e63b98d7f38e7d6559891d933e4fd261d60cbd96c953ab452d8ac26a9",
     "status": "ai-reviewed"
   },
   "quenching_mechanisms.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "7722ac7cb59e48b09f9dc84a118ef1d89a6bde7d8d3d70a0594a2572e7a1e3b5",
+    "sha256": "de667d6340a3138a731f013571da60bef0f3897b8b26ca03404d081749011a52",
     "status": "ai-reviewed"
   },
   "solvent_and_environment.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
     "sha256": "efebd80f630ba7514cf09123a66be5efb48a27fd2f8d7d521ef4f8941b05cd11",

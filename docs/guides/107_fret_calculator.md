@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: The FRET calculator
-description: 'Tool: Tools → FRET-Calculator (fret_calculator). Converts between donor-acceptor distance, lifetime, efficiency and transfer rate for a single distance or a distance distribution, and between anisotropy migration time and distance for homo-FRET.'
+description: 'Tool: Tools → Calculators → FRET Calculator (fret_calculator). Converts between donor-acceptor distance, lifetime, efficiency and transfer rate for a single distance or a distance distribution, and between anisotropy migration time and distance for homo-FRET.'
 tags: [guides, fret, tcspc, lifetime, anisotropy]
 ---
 
@@ -32,7 +32,9 @@ width σ. Edit one and the others follow:
 With σ > 0 the efficiency is averaged over the distance distribution, $\langle E\rangle=\sum_i p(R_i)\,E(R_i)$,
 and $\tau_\mathrm{DA}=\tau_{D0}(1-\langle E\rangle)$. The rate shown is the one consistent with $\langle E\rangle$,
 $k=\langle E\rangle/\bigl((1-\langle E\rangle)\tau_{D0}\bigr)$, because the mean of $k(R)\propto R^{-6}$ diverges at
-contact. The inverse fields (lifetime, efficiency, rate to distance) describe one effective distance and are not
+contact. The Gaussian is evaluated only on $R\pm1.5\sigma$, so its real standard deviation is $0.75\,\sigma$. Near
+$R_0$ this does not matter; far from it, it does: 70 Å with σ 12 Å gives $\langle E\rangle$ = 0.176, the full Gaussian
+0.197. Use the **χ distribution** (range $\pm3.5\sigma$) for a broad distribution. The inverse fields (lifetime, efficiency, rate to distance) describe one effective distance and are not
 the exact inverse of a broad distribution. The **χ distribution** toggle replaces the Gaussian by the radial
 distribution of an isotropic three-dimensional Gaussian, which is non-negative and vanishes at contact; $\kappa^2$ is fixed at 2/3.
 For a case with the example's numbers: 50 Å, σ 6 Å, $R_0$ 52 Å gives $\langle E\rangle$ = 0.560 and

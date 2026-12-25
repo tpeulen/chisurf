@@ -20,14 +20,15 @@ BIC/ICL — is explained in the concept page {ref}`concept-h2mm`.
 directly to the **photon stream** — not to binned intensities — so it resolves
 sub-burst FRET-state dynamics down to the microsecond scale, well below the bin
 sizes an intensity-trace HMM needs. It maximises the photon-by-photon likelihood
-over the state emission rates and the transition-rate matrix, selecting the
+over the emission probabilities of the states and the transition probabilities per clock tick
+(shown as rates in 1/s), selecting the
 number of states by BIC/ICL, and recovers the most-likely state path (Viterbi),
 per-state dwell times and the transition-density map.
 
 ## In ChiSurf
 
-The `burst_h2mm` plugin is a Qt-free numba engine (with an equivalent C++
-`tttrlib.H2MM`) under an RPC service and GUI, embedded in the burst workflow:
+The `burst_h2mm` plugin runs the compiled engine of tttrlib (`tttrlib.HMM`) and is part of the
+burst workflow:
 
 ```python
 from chisurf.plugins.burst.burst_h2mm.core.analysis import analyze
@@ -44,13 +45,14 @@ Headless on a burst-analysis folder (donor 0,8 and acceptor 1,9 are the
 defaults):
 
 ```bash
-csc h2mm compute "burstwise_All 0.1000#15" --no-photons   # or the h2mm console script
+csc h2mm compute "burstwise_All 0.1000#15" --no-photons
 ```
 
 On the BH SPC-132 sample folder
 (`chisurf/plugins/burst/burst_selection/tests/data/bh_spc132_sm_dna/`) this
 reads 2980 bursts / 228 338 photons and selects 3 states by BIC
-(BIC 273 709 → 220 224 → 214 494 for 1 → 3 states), E = 0.029, 0.422, 0.866,
+(BIC 273 709 → 220 224 → 214 494 for 1 → 3 states; it still falls at the end of the range, see the
+[note](#how-many-states)), E = 0.029, 0.422, 0.866,
 Viterbi populations 0.391 / 0.572 / 0.038 against posterior occupancy
 0.391 / 0.566 / 0.042; it records the run in the measurement's `.pto` container
 (per-burst states, dwells, per-photon states, per-state decays) and writes no loose files.
@@ -64,12 +66,12 @@ uncertainties are supported.
 Step *3.1 Burst segmentation (H2MM)* (tick *Advanced*) of **Spectroscopy ▸
 Single-Molecule ▸ Burst Analysis** (no menu entry of its own;
 `python -m chisurf.emtk --plugin burst_h2mm` opens it alone). The left dock has two
-tabs. **H2MM settings** has the action buttons (**Browse folder**, **Run H2MM**,
+tabs. **H2MM settings** has the action buttons (**Run H2MM**,
 **Restart**, **Stop**, **Bootstrap**, **LL scan**, **Save plot**, **Dwells in ndX**,
-**Export dwells**, **Save settings** (a saved file comes back as a *setup* row of the
-workspace), **Guide**, **Help**) above the settings form: *Data* (the **Burst folder**,
-and which detector is the **Donor detector**, the **Acceptor detector** and the optional
-**Aex detector**), *Model selection* (**Min/Max states**, **Criterion** bic/icl, **Scan
+**Export dwells**, **Export tables**, **Save settings** (a saved file comes back as a *setup* row of the
+workspace), **Guide**, **Help**) above the settings form: *Input* (the burst run, picked
+from the workspace; inside Burst Analysis it is the result of Burst Selection), *Data* (**Donor (G|G)**,
+**Acceptor (R|G)** and the optional **Aex detector**), *Model selection* (**Min/Max states**, **Criterion** bic/icl, **Scan
 patience**), *Optimisation* (**Engine**, **Restarts**, **Seed**, **Max iterations**,
 **Min photons / burst**, **Macro-time scale**, **Nanotime divisors**) and *Output*
 (**Decoder** and **Decoder seed**, **Write state photons**, **State photons as PTU**,
@@ -100,6 +102,17 @@ the rate.
 A state scan with restarts runs for minutes. The window stays usable meanwhile and
 **Stop** ends the scan; a stopped scan is discarded, not reported as the answer. Opening
 the step again does not refit; see [53 — Reusing results](53_reusing_results.md).
+
+## How many states
+
+A criterion selects a model only if it has a **minimum inside** the scanned range. If BIC still falls at
+the largest number of states, it has selected nothing, only reached the end. On real photon streams
+BIC often keeps falling: here it does up to four states ({doc}`30_h2mm_workflow_results`).
+
+Then use **Criterion** *icl*, which counts how well the states are separated and which {cite}`harris2022` use as the
+first criterion. Here it has its minimum at three states. Widen the range until the criterion turns up, and
+ask of every extra state whether it can be real: an acceptor that blinks, or a species without acceptor, is also a
+state.
 
 ## Reproducing a scan
 
@@ -157,10 +170,6 @@ result.populations            # counted from the draw
 result.posterior_populations  # the unbiased occupancy
 result.dwell_decoder          # "viterbi" — see above
 ```
-
-The sampling decoders need the `tttrlib` C++ backend; with
-`CHISURF_H2MM_BACKEND=numba` they raise rather than silently falling back to the
-biased answer they exist to avoid.
 
 ## Writing the states back into the photons
 

@@ -1,30 +1,29 @@
 ---
 type: Manual Page
 title: Parameters
-description: A key attribute of parameters is their value.
+description: Free, fixed, bounded and linked parameters, and the table that edits them.
 tags: [manual, parameters]
 ---
 
 # Parameters
 
-A key attribute of parameters is their value. Parameter values are either fixed or variable floating-point numbers. Parameters can be part of a model. Variable parameters associated to a model instance are varied during model fitting/optimization and model sampling. A parameter can be bounded to restrict its range during sampling/optimization. An instance of a parameter can be connected (linked) to another parameter instance ({doc}`linking_parameters`). A parameter that is linked to another parameter will report the value of the other parameter as its own value. This allows to introduce dependencies across different model instances.
+A model has parameters. A **free** parameter is varied by fitting and sampling, a **fixed** one is not, and a
+**linked** one takes the value of another parameter ({doc}`linking_parameters`).
 
-```{image} figures/manual_parameter_table.png
-:align: center
+```{figure} figures/manual_parameter_table.png
+:width: 100%
+
+(a) The parameters of a lifetime fit's *Convolution* section. Fixed ones are grey. (b) The right-click menu
+of a row, with the links.
 ```
 
-**Fig.10 Fitting parameters.** (**a**) Parameters are shown as rows of a table
-in the Analysis dock, here the Convolution box of a lifetime fit: the *Value*,
-*Fixed*, the lower and upper bound *Lo*/*Hi* with *Bounds* to enforce them, and
-the fitted *Error*. Fixed parameters are drawn grey. (**b**) A right click on
-a parameter row opens its link menu, here for the IRF time shift *ts*
-(`timeshift`): **Link timeshift to** lists the fits and their parameters,
-**Unlink** removes the link (greyed while *ts* is not linked).
-
-A parameter value is changed by editing its *Value* cell (**Fig.10**, **a**),
-or in the table. *Fixed* fixes it, *Bounds* enables the *Lo*/*Hi*
-range. A parameter is linked to another one from the table's right-click menu
-(**b**, {doc}`linking_parameters`).
+| Column | Meaning |
+| --- | --- |
+| *Value* | Click to edit. |
+| *Fixed* | Holds the value during fitting and sampling. |
+| *Lo*, *Hi*, *Bounds* | The allowed range; it applies while *Bounds* is ticked. |
+| *Error* | The uncertainty from the last fit. |
+| *Prior* | What is known about the parameter besides its bounds. |
 
 The last column, *Prior*, says what the fit believes about the parameter besides
 its bounds. **Box** (the default) is the plain *Lo*/*Hi* range; a family
@@ -38,52 +37,24 @@ clears it. A linked parameter follows its master: its row is drawn in blue, its
 tooltip says *linked to* the master's name, and its cells are read only until
 **Unlink**.
 
-Actions in the user interface on parameters can be called from the shell. In the ChiSurf shell script below, two parameters are created, values are assigned to the respective parameters, and parameters are linked to each other, to illustrate how to create and interact with parameters.
+## From the console
 
-```
-from chisurf.core.parameter import Parameter
-
-p1 = Parameter(name='p1', value=0)
-p2 = Parameter(name='p2', value=0)
-p1.value = 1
-p2.value = 2
-p1.link = p2
-p1.value == 2 # True
+```python
+uid = api.list_fits()[0]["uid"]
+api.get_parameter("N", fit_uid=uid)                       # value, fixed, bounds, error_estimate, linked_to
+api.set_parameter_value("N", 2.0, fit_uid=uid)
+api.set_parameter_fixed("N", True, fit_uid=uid)
+api.set_parameter_bounds("N", (0.0, 10.0), fit_uid=uid)
+api.set_parameter_bounds_on("N", True, fit_uid=uid)
 ```
 
-Links are removed by assigning None to a link attribute.
+Links are made between the unique identifiers of two parameters:
 
-```
-p1.link = None
-p1.value == 1 # True
-```
+```python
+def parameter_uid(fit_index, name):
+    member = api.get_fit_info(fit_index=fit_index)["members"][0]
+    return next(p["uid"] for p in member["parameters_all"] if p["name"] == name)
 
-The variable parameters of the current fit model are accessed using the parameter_dict attribute.
-
+api.link_parameter(parameter_uid(1, "N"), parameter_uid(0, "N"))   # fit 1 follows fit 0
+api.unlink_parameter(parameter_uid(1, "N"))
 ```
-cs.current_fit.model
-cs.current_fit.model.parameter_dict
-```
-
-All parameters (fixed & variable) of the current fit model are accessed using the parameters_all_dict attribute.
-
-```
-cs.current_fit.model.parameters_all_dict
-```
-
-Parameter bounds can be enabled, assigned and disabled in the shell by setting the bounds_on attribute and assigning upper and lower bounds. Here, is an example for the parameter named 'sc'.
-
-```
-chisurf.fits[0].model.parameters_all_dict['sc'].bounds_on = True
-chisurf.fits[0].model.parameters_all_dict['sc'].bounds = (0.0, 1.0)
-chisurf.fits[0].model.parameters_all_dict['sc'].bounds_on = False
-```
-
-Parameters can be fixed and made variable parameter as follows:
-
-```
-chisurf.fits[0].model.parameters_all_dict['sc'].fixed = True
-chisurf.fits[0].model.parameters_all_dict['sc'].fixed = False
-```
-
-Fixed parameters are not varied during fitting and sampling.

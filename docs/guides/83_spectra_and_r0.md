@@ -67,7 +67,7 @@ The window has four panels in its left list (select one, or step with **Back** /
 |---|---|---|
 | FPbase {cite}`lambert2019` | 432 fluorescent proteins, some dyes, 68 detectors | [data free of copyright](https://www.fpbase.org/terms/); attribute the original authors named on each protein page |
 | Chroma | filters, dichroics, dye excitation and emission spectra | no data licence published; the site's terms cover sales only |
-| Thorlabs | filters and one APD, via the `thor2` R package's digitised curves | the `thor2` repository declares no licence |
+| Thorlabs | filters and one APD, via the curves in the `thor2` R package | the package is GPL-2; Thorlabs itself states no licence for the data |
 | PhotochemCAD {cite}`taniguchi2018` | 331 compounds with absorption, emission, ε and quantum yield | © Lindsey, Taniguchi, Du; the mirror used declares no licence |
 | ATTO-TEC | ATTO dyes with ε, QY and lifetime, recovered from the Internet Archive (the live site moved to Leica and dropped the spectra) | vendor data |
 | 3DOptix, Omega | metadata only / dead URLs; off by default | — |
@@ -108,7 +108,8 @@ press **calc R0** in the κ² row. The **Förster Radius Calculator** opens:
 :width: 70%
 
 The calculator on the seed MMFDB: donor Alexa488 (Q_D 0.92 filled from the
-database), acceptor Alexa594 (ε_max 87 000 M⁻¹ cm⁻¹ filled from the database),
+database), acceptor Alexa594 (ε_max 87 000 M⁻¹ cm⁻¹ filled from the database; the manufacturer gives 92 000, which raises
+R₀ to 58.4 Å),
 n = 1.33. R₀ = 57.8 Å, J = 2.17×10¹⁵ M⁻¹ cm⁻¹ nm⁴, from the measured 201-point
 emission and 426-point excitation curves of the seed (handbook value: 60 Å).
 ```
@@ -159,16 +160,17 @@ pairs](https://www.thermofisher.com/us/en/home/references/molecular-probes-the-h
 
 | pair | spectra | $Q_D$ | ε_max (M⁻¹ cm⁻¹) | $J$ (M⁻¹ cm⁻¹ nm⁴) | $R_0$ ChiSurf | $R_0$ table |
 |---|---|---|---|---|---|---|
+| Alexa Fluor 488 → 594 | Chroma em. / exc. | 0.92 | 92 000 | 2.31×10¹⁵ | 58.4 Å | 60 Å |
 | Alexa Fluor 488 → 594 | Chroma em. / exc. | 0.92 | 73 000 | 1.83×10¹⁵ | 56.2 Å | 60 Å |
 | Alexa Fluor 488 → 647 | Chroma em. / exc. | 0.92 | 270 000 | 1.57×10¹⁵ | 54.8 Å | 56 Å |
 | Alexa Fluor 488 → 647 | Chroma em. / exc. | 0.92 | 239 000 | 1.39×10¹⁵ | 53.7 Å | 56 Å |
 | Atto 488 → ATTO 647N | Chroma em. / ATTO-TEC abs. | 0.80 | 150 000 | 1.32×10¹⁵ | 52.0 Å | — |
 
 $Q_D$ = 0.92 is the handbook's quantum yield for Alexa Fluor 488; the ε values
-are the manufacturer's (Alexa Fluor 647 is quoted as both 270 000 and 239 000).
+are the manufacturer's (older lists give 73 000 for Alexa Fluor 594 and 239 000 for Alexa Fluor 647; use the current 92 000 and 270 000).
 The handbook does not state its $\kappa^2$ and $n$.
 
-ChiSurf lands 2–6 % below the table. Two things account for it, and both are
+ChiSurf lands 2–3 % below the table with the current ε values, and 4–6 % with the older ones. Two things account for it, and both are
 in the inputs, not in the integral:
 
 * **Excitation is not absorption.** Chroma ships excitation spectra for its

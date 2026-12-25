@@ -71,8 +71,7 @@ model is fitted changes.
 | `surrogate` | Amortised neural estimator — one forward pass, no iteration | approximate |
 | `surrogate-refine` | Surrogate seed + a few EM polish maps | ≈ exact |
 
-The exact engine runs several-fold faster than `H2MM_C` and reaches the identical
-maximum-likelihood estimate. The **surrogate** engine (see below) is an
+The exact engine reaches the same maximum-likelihood estimate as `H2MM_C`. The **surrogate** engine (see below) is an
 *optional*, opt-in simulation-based-inference fast path: it trades a little
 statistical precision for a large speed-up and is appropriate for exploration on
 over-determined data (many bursts) — use `em` for final numbers and model
@@ -108,7 +107,7 @@ channel (and optional micro-time window).
   reads;
 * `h2mm state decays` — the per-state micro-time histograms per channel.
 
-**Export** (the H2MM tool's *Export H2MM tables*, or the CLI's `--output`) writes the same as
+**Export** (the H2MM tool's **Export tables**, or the CLI's `--output`) writes the same as
 CSV files on request: `h2mm_result.json`, `h2mm_photons.csv`, `h2mm_bursts.csv`,
 `h2mm_dwells.csv`, `h2mm_state_decays.csv`.
 
@@ -138,9 +137,9 @@ against simulated data with a known answer in
 ### GUI
 
 Open **Spectroscopy → Single-Molecule → Burst Analysis**, tick *Advanced* and choose step
-**3.1 Burst segmentation (H2MM)**. Under **H2MM settings**, pick the
-burst folder with **Browse folder** (or drop it on **Burst folder**), assign the
-**Donor detector**, **Acceptor detector** and optional **Aex detector**
+**3.1 Burst segmentation (H2MM)**. It takes the bursts of Burst Selection; opened alone, pick the
+burst run under **Input**. Under **H2MM settings** assign
+**Donor (G|G)**, **Acceptor (R|G)** and the optional **Aex detector**
 (acceptor excitation; the detectors themselves are defined under **Detector
 setup**), choose the state range, criterion, engine and decoder, then press
 **Run H2MM**. The window defaults to the `em-float32` engine (*Fast EM
@@ -158,8 +157,8 @@ of each state, **Dwells in ndX** opens the per-dwell table in ndX and
 :name: fig-h2mm-gui
 :width: 100%
 
-The H2MM window after a 1–4-state scan of 2980 bursts from ten BH SPC-130
-files of a double-labelled DNA sample; BIC selects four states. Walked through
+The H2MM window after a 1–4-state scan of 2980 bursts from the ten BH SPC-132
+files (file type `SPC-130`) of a double-labelled DNA sample. BIC falls up to four states, ICL has its minimum at three. Walked through
 in [H2MM results](30_h2mm_workflow_results.md).
 ```
 
@@ -199,6 +198,10 @@ The plugin ships its own examples under
   python -m chisurf.plugins.burst.burst_h2mm.examples.generate_example_data --out ./h2mm_example
   csc h2mm compute ./h2mm_example --file-type auto
   ```
+
+  The file has no macro-time resolution. The efficiencies and the number of states are right, but dwell times
+  come out negative and rates are per clock tick
+  ([known defects](31_h2mm_simulation_validation.md)).
 
 ## See also
 

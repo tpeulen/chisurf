@@ -298,6 +298,11 @@ def _figure_rows(figures, provenance) -> tuple[list[str], int]:
     return rows, unrecorded
 
 
+#: Longest text of a register cell. The help window shares its width among the columns by their
+#: longest line; a longer caption squeezes the number column until its text runs into the next.
+CELL_LENGTH = 120
+
+
 def _cell(text: str) -> str:
     """Return *text* as one table cell, shortened without breaking its markup.
 
@@ -313,9 +318,9 @@ def _cell(text: str) -> str:
     # and one that survives whole points somewhere the row cannot show anyway.
     text = re.sub(r"\{(?:src|cite|doc|ref|numref)\}`([^`]*)`", r"`\1`", text)
     text = text.replace("|", "\\|")
-    if len(text) <= 160:
+    if len(text) <= CELL_LENGTH:
         return text or "—"
-    cut = 160
+    cut = CELL_LENGTH
     while cut > 40 and (text.count("$", 0, cut) % 2 or text.count("`", 0, cut) % 2):
         cut -= 1
     return text[:cut].rstrip() + "…"

@@ -33,7 +33,7 @@ Editable parameters exposed by the plugin's declarative (AutoForm) interface, gr
 | Parameter | Attribute | Type | Default | Range / options | Meaning |
 | --- | --- | --- | --- | --- | --- |
 | lag | `dT_ms` | float |  | 0.0 … 1000000.0 (step 0.1) | Macro-time lag dT at which the 2D fluorescence-decay correlation is built. Pick a value within the dynamics timescale to see lifetime cross-peaks. |
-| win | `ddT_ms` | float |  | 0.0 … 1000000.0 (step 0.1) | Half-width of the macro-time lag window (ddT). Wider = more photon pairs but coarser lag resolution. |
+| win | `ddT_ms` | float |  | 0.0 … 1000000.0 (step 0.1) | Full width of the macro-time lag window (ddT): pairs from lag - win/2 to lag + win/2 count. Wider = more photon pairs but coarser lag resolution. |
 | tmin | `tmin_ns` | float |  | 0.0 … 1000.0 | Lower micro-time gate (ns) for the decay axis. |
 | tmax | `tmax_ns` | float |  | 0.0 … 1000.0 | Upper micro-time gate (ns) for the decay axis. |
 | bins | `max_bins` | int |  | 16 … 256 | Block-rebin the 2D-FDC down to this many bins before inversion (speed vs resolution). |

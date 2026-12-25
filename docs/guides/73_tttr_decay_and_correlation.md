@@ -100,7 +100,7 @@ steps; in **4. Correlator**:
    micro times first divided by **µt bin**; the lag step becomes one TAC
    channel. Use it only when the macro clock is the laser period.
 6. **Correlate**; **Next** correlates and goes on to **5. FCS Merger**, which
-   averages the splits (errors: standard error of the splits, or the Suren noise
+   averages the splits (errors: standard deviation of the splits over √n, or the Suren noise
    model for a single curve) and writes the curve for fitting.
 
 **Load filters…** switches to lifetime-filtered (FLCS) species correlation
@@ -122,7 +122,7 @@ fitting:
   non-linearity. It belongs in the fit's linearization table, not in extra
   lifetime components.
 * **Photons per laser pulse** — the count rate over the repetition rate
-  (a few kHz over tens of MHz, well below 0.01 %) — is what pile-up scales with. In
+  (a few kHz over tens of MHz, about 0.01 %) — is what pile-up scales with. In
   single-molecule data use the rate inside bursts, which is far higher than the
   mean. Anything near a per cent needs the pile-up nuisance in the fit.
 
@@ -188,7 +188,7 @@ from chisurf.core.fluorescence.tcspc import counting_noise
 decay_curve = DataCurve(x=t_ns, y=decay, ey=counting_noise(decay=decay), name="decay_ch0")
 
 T = (macro[-1] - macro[0]) * h.macro_time_resolution            # s
-rate_khz = (np.sum(route == 0) + np.sum(route == 8)) / T / 1e3
+rate_khz = (np.sum(route == 0) + np.sum(route == 8)) / 2 / T / 1e3   # mean rate per stream
 sd = noise(tau_ms, g, T, rate_khz, weight_type="suren")          # the merger's single-curve model
 fcs_curve = DataCurve(x=tau_ms, y=g, ey=sd, name="ccf_0_8")
 

@@ -25,9 +25,9 @@ plots. This is the machinery every analysis in ChiSurf goes through.
 a plain multi-exponential decay to FRET distance distributions.
 - *Correlator plugin* and *Parameter dependency graphs* — the two tools that sit
 beside the fitting window most often.
-- *Worked examples* — calibrating an FCS setup, live-cell FCS/FCCS, simulated
-data, and a joint anisotropy analysis that determines the g-factor and the
-depolarisation factors. Each is a complete analysis with screenshots.
+- *Worked examples* — calibrating an FCS set-up, FCS and FCCS in live cells, FRET dynamics in a
+simulated cross-correlation, and a joint anisotropy analysis that determines the g-factor and the
+depolarisation factors.
 
 The other two layers of the documentation answer different questions.
 {doc}`Concepts </concepts/index>` explain the *theory* — what a correlation
@@ -36,12 +36,3 @@ curve is ({ref}`concept-fcs-correlation`), what a lifetime measures
 ({ref}`concept-anisotropy`) — and the {doc}`Guides </guides/index>` are
 task-focused walkthroughs of the single-molecule analyses. Where a page here
 explains *which control*, the concept page explains *why*.
-
-```{note}
-This manual was written alongside an earlier version of the interface. Where
-a screenshot and the running application disagree, the application is right;
-the workflows themselves have not changed. Pages are checked and signed off
-one at a time — the *Authoring* toolbar in the documentation browser shows
-which of them have been.
-
-```

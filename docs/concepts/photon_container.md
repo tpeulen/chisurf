@@ -240,9 +240,9 @@ Nothing accumulates, and parameters never have to be encoded in a directory name
 
 ## What this replaces, and what still works
 
-The legacy layouts are still **read**, and still written where the input calls
-for them: Burst Selection keeps the bursts of a `.pto` inside it, and gives a
-vendor file the `bi4_bur/` companion folder beside it.
+The legacy layouts are still **read**. They are written only when you ask for them
+({doc}`legacy_export`): Burst Selection keeps the bursts of a `.pto` inside it and makes a new `.pto` for a
+vendor file.
 
 Vendor files still open directly — nothing forces you through the container;
 *File → Data → ⇄ .pto* packs one into a container (and unpacks it again).

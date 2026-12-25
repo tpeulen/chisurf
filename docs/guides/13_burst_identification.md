@@ -201,8 +201,24 @@ bursts = d.burst_search(L=20, m=10, T=0.5e-3).reshape(-1, 2)   # (first, last) p
 reshape it to rows. On `m000.spc` it finds 223 bursts, directly on all
 channels and without the dT pre-filter of the panel.
 
-The `burst-selection` CLI (`analyze`, `inspect`, `fit-gmm`) runs the panel's
-search on files. From the guided facade, bursts are selected on registered
+(burst-search-command-line)=
+
+The `burst-selection` command (`analyze`, `inspect`, `fit-gmm`) searches files without
+the window. Its default is a count-rate filter, not the sliding window of the panel. For
+the panel's search, name the method and the detectors in two small files:
+
+```bash
+echo '{"photon_filter": {"used_filter": "tttrlib", "tttrlib_search": {"algorithm": "sliding_window", "parameters": {}}}}' > search.json
+echo '{"green": {"chs": [0, 8], "micro_time_ranges": [[0, 4096]]}, "red": {"chs": [1, 9], "micro_time_ranges": [[0, 4096]]}}' > detectors.json
+csc burst-selection analyze --settings-file search.json --detectors-json detectors.json *.spc
+```
+
+Each `m000.spc` gets a container `m000.pto` with the run `sliding_window_All 0.1500#60`;
+the printed `output_folder` gives the name. The ten files give 1119 bursts.
+`--min-photons` and the other options on the command line win over the settings file,
+also when you leave them at their defaults.
+
+From the guided facade, bursts are selected on registered
 datasets:
 
 ```python

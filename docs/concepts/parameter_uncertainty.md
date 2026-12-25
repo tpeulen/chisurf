@@ -167,7 +167,9 @@ ChiSurf therefore reports, per parameter:
   agree and $\hat R \to 1$. Above **1.01** the chains have not mixed.
 - **Effective sample size (ESS)** — successive draws are correlated, so $N$
   draws are worth fewer than $N$ independent samples:
+
   $$\mathrm{ESS} = \frac{N}{\tau}, \qquad \tau = 1 + 2\sum_{t\ge1}\rho_t ,$$
+
   with $\rho_t$ the autocorrelation at lag $t$. Below ~400 the reported
   quantiles are mostly sampling noise.
 - **Integrated autocorrelation time $\tau$** — how many draws must pass for one
@@ -290,7 +292,9 @@ approximation:**
   exactly one component, so run $c$ reports
   $\chi^2_{\text{run},c} = \chi^2_c(\theta_c) + [\chi^2_0 - \chi^2_c(\theta^0_c)]$.
   Summing over the $C$ components and cancelling the shared reference gives
+
   $$\chi^2(\theta) = \sum_c \chi^2_{\text{run},c} - (C-1)\,\chi^2_0 ,$$
+
   and the log-prior, being a sum over parameters, obeys the same identity. Both
   are exact and cost no extra model evaluation.
 

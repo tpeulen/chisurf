@@ -139,7 +139,8 @@ have a Cα pair closer than that and are dropped. 762 frames are kept.
 
 The test does not exclude bonded atoms and uses no per-element radii (see the
 concept). Use it on a sparse set such as Cα, with a threshold below the 3.8 Å
-spacing of consecutive Cα atoms. On the example: 0 frames are flagged at
+spacing of consecutive Cα atoms. Across a *cis* peptide bond (mostly before proline) they are only 2.9 Å apart:
+for such a protein stay below 2.9 Å, as the default of 2.85 Å does. On the example: 0 frames are flagged at
 3.0 Å, 132 at 3.5 Å, 420 at 3.7 Å and all 894 at 3.8 Å. On all heavy atoms,
 2.0 Å flags every frame because of the covalent bonds. The log says how many
 frames were kept (*Kept N of M frames*).
@@ -352,7 +353,7 @@ distances and κ² do not need it, because they are internal coordinates.
 the reference, so the other domain's motion shows relative to it.
 
 **Filter clashes on Cα, not on all atoms.** The filter has no bond exclusion.
-Start below 3.5 Å and look at how many frames go. If a threshold drops most of
+Start at the default 2.85 Å, go up to 3.5 Å at most, and look at how many frames go. If a threshold drops most of
 the ensemble, the threshold is wrong, not the ensemble.
 
 **Keep the times.** Stride, clash removal and joining all change which frames
@@ -372,7 +373,7 @@ Measured on the example data. File references are to the current tree.
   ångström (the T4L coordinates span −29…34, and `compute_distances` itself
   says Å). As a result, `compute_efficiencies` in
   `chisurf/plugins/modelling/fret/core/trajectory.py` still multiplies by 10
-  as a "nm → Å" step. That gives E ≈ 2×10⁻⁵ where 0.97 is correct for a 27 Å
+  as a "nm → Å" step. That gives E ≈ 5×10⁻⁵ where 0.98 is correct for a 27 Å
   pair at R0 = 52 Å, and `rmsd_matrix` there is 10× too large.
 
 ## See also

@@ -1,82 +1,51 @@
 ---
 type: Manual Page
 title: Parameter optimization
-description: ChiSurf uses the lmdif and the lmder algorithm implemented in MINPACK to optimize variable parameters.
+description: Run a fit, judge it, and the settings of the optimiser.
 tags: [manual, parameter, optimization]
 ---
 
 # Parameter optimization
 
-ChiSurf uses the lmdif and the lmder algorithm implemented in MINPACK to optimize variable parameters. Variable parameters are optimized either by clicking on the 'Fit' button in the data optimization and sampling interface (**Fig.13**) or using the shell:
+**Fit** in the **Analysis** dock varies the free parameters until the score is minimal, with the
+Levenberg-Marquardt algorithm. Start from values that are roughly right: the algorithm finds the nearest
+minimum, not necessarily the best one. Press **Fit** again until χ²ᵣ no longer changes.
 
-```
-fit = cs.current_fit
-fit.run()
-```
+```{figure} figures/manual_fit_before_after.png
+:width: 100%
 
-Grouped fits offer the option to first optimize local variable parameters before optimizing the global fit.
-
-```
-fit = cs.current_fit
-fit.run(local_first=True)
+A lifetime fit of the IBH sample before (a) and after (b) **Fit**. The lifetime moves from its start value
+to the optimum and gets an *Error*. The residuals lose their structure and χ²ᵣ drops to about 1.6.
 ```
 
-The effect of optimizing (fitting) variable model parameters to data for a fluorescence decay curve are displayed in **Fig.13**.
+For a group, **Local first** optimises each member on its own before the global fit.
 
-```{image} figures/manual_fit_before_after.png
-:align: center
+From the console:
+
+```python
+uid = api.list_fits()[0]["uid"]
+api.run_fit(fit_uid=uid)                      # returns chi2_before and chi2_after
+api.run_fit(fit_uid=uid, local_first=True)    # a group
 ```
-
-**Fig.13 Optimizing variable parameters.** A lifetime fit of the IBH sample
-decay before (**a**) and after (**b**) pressing **Fit** in the Fit box. The
-Lifetimes table shows the lifetime τ_L moving from its start value to the
-optimum, with its fitted *Error*; the *Fit* plot shows the data (orange), the
-IRF (blue) and the model (magenta), with the weighted residuals and their
-autocorrelation above. Before the fit both carry structure; after it the
-residuals scatter around zero and the box in the plot reports χ²ᵣ ≈ 1.6.
 
 ## Settings
 
-The optimiser's own parameters live in the `optimization` section of the
-{doc}`settings file </reference/settings>` (**Fig.14**):
+**⚙** beside **Fit** opens the settings of the optimiser and the sampler. They are stored in the
+`optimization` section of the {doc}`settings file </reference/settings>`:
 
-```
+```yaml
 optimization:
   global_optimize_local_first: false
-  global_threaded_model_update: false
-  global_structure_aware_update: true
   leastsq:
     epsfcn: 1.0e-06
     factor: 100
     ftol: 1.49012e-08
-    full_output: true
     gtol: 0
     maxfev: 0
-    xtol: 1.49012e-08
-  mem:
-    factr: 10
-    lower_bound: 1.0e-08
-    maxfun: 1500000
-    maxiter: 150000
-    reg_scale: 1
-    upper_bound: 10000000
-  sampling:
-    method: blocked
-    steps: 1000
-    thin: 1
-    chi2max: 1000000000
-    n_runs: 10
+    xtol: 1.0e-10
 ```
 
-The `leastsq` block is passed straight to MINPACK. One of its entries is worth
-knowing about: `epsfcn` sets the relative step used for the forward-difference
-Jacobian. Left at 0 — MINPACK's "use machine epsilon" — the step is far below the
-numerical accuracy of a reconvolved decay model, the Jacobian columns are then
-dominated by rounding noise, and the optimiser fails to move the lifetimes at all
-from many starting points. The shipped default is deliberately larger.
-
-The `mem` block configures the maximum-entropy (regularised) fits, and
-`sampling` the defaults used by {doc}`parameter_sampling`.
-
-**Fig.14 Optimization section of the settings file.** Every setting is
-listed in the {doc}`settings reference </reference/settings>`.
+Two values are chosen on purpose. `epsfcn` sets the step of the numerical derivative; with 0 the step
+drowns in the rounding noise of a convolved decay and the lifetimes often do not move. `xtol` ends the fit
+once the steps are smaller than this fraction of the parameters; a larger value stops global anisotropy
+fits at their start values.
