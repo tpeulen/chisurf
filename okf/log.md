@@ -3,6 +3,7 @@
 ## 2026-12-25
 
 - 2026-12-25 — Release preparation: ChiSurf no longer needs imp-tricks. The structural potentials call IMP.bff's kernels directly (`chisurf/core/structure/potential/kernels.py`, same numbers); `build-imp-tricks` could not work on a fresh checkout because `modules/imp-tricks` is not tracked.
+- 2026-12-25 — Documentation release pass: concepts, guides and manual checked against the program and the literature; the manual is down to one page per task; `test/test_docs_commands_and_menus.py` checks that every `csc` command and ribbon path on a page exists. Record: [documentation browser](subsystems/documentation-browser.md).
 
 ## 2026-12-21
 

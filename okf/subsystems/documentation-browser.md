@@ -9,6 +9,12 @@ timestamp: '2026-08-06T00:00:00Z'
 
 # Where to pick this up
 
+**Commands and menu paths on pages are tested.** `test/test_docs_commands_and_menus.py`
+resolves every `csc <command> [sub] [--option]` against the registered click commands and every
+`Tab → Group → Name` against the plugin manifests (hidden tools do not count). Write a ribbon
+path from its tab (`File → Setup → Settings → ...`), and a misspelled example goes into
+`LITERAL_EXAMPLES`. Button and field labels are still checked by hand only.
+
 **Text sizes come from emtk's type scale (emtk 8c39495).** The emtk reader
 (`help_app.py` `_draw_markdown_reader`), the emtk Markdown widget and every
 `EmTkHelpWindow` draw through `emtk.type_scale` roles (body = the interface
@@ -126,8 +132,11 @@ drawn figure's rectangle, so a click is matched against it directly.
    makes it stale. Pages rewritten from the source rather than merely tidied:
    `partial_donordonor_energy_migration`, `wormlike_chain`, `fcalculator`,
    `fluorescence_lifetime`, `discrete_fret_rate_constants`, `parameter_sampling`,
-   `parameter_optimization`, `adding_the_membranediffusion_models`,
-   `introduction`, `fit_models`.
+   `parameter_optimization`, `introduction`, `fit_models`.
+   **The manual was cut to one page per task in December 2026**: the FCS/FCCS example is
+   four pages (`fcs_calibration`, `fcs_live_cell`, `fcs_fret_dynamics`, `fit_of_a_fcs_curve`),
+   the anisotropy example two (`anisotropy_g_factor`, `anisotropy_wizard`), and the interface
+   pages describe the emtk window. Each procedure was run in the program with shipped data.
 2. Open: **The rest of the documentation has not had its first pass.** Review tracking
    now covers `fundamentals`, `concepts`, `guides`, `getting_started`,
    `reference` and `references` as well as `manual`; `csc help review-list`

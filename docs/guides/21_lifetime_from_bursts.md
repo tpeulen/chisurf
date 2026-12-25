@@ -676,7 +676,7 @@ window and the estimated IRF keep the recovery from being exact.
 rho free it takes it from the decay's steady-state anisotropy (Perrin,
 $\rho = \tau/(r_0/r - 1)$, $r$ corrected for the background fraction γ), so a
 free rho costs no stability -- on simulated bursts it never failed a fit. A
-fixed 1.22 ns described no dye: Rh110 rotates in 0.16 ns, and its Fit23 fit
+fixed 1.22 ns described no dye: Rh110 rotates in 0.17 ns, and its Fit23 fit
 went from χ²ᵣ 212 (ρ 1.22 fixed) to 1.21 (ρ free, the burst floor). Below ~50
 photons a burst's ρ is biased low (−40 % at 20 photons): read it from the
 distribution or the summed decay.

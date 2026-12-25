@@ -1,13 +1,13 @@
 ---
 type: Guide
 title: 'The Settings window: one list, every settings panel'
-description: 'Tool: Setup → Settings (setup). One window holds the Getting Started assistant and fifteen settings destinations.'
+description: 'Tool: File → Setup → Settings (setup). One window holds the Getting Started assistant and fifteen settings destinations.'
 tags: [guides, settings]
 ---
 
 # The Settings window: one list, every settings panel
 
-**Tool:** *Setup → Settings* (`setup`). One window holds the **Getting Started** assistant and fifteen settings
+**Tool:** *File → Setup → Settings* (`setup`). One window holds the **Getting Started** assistant and fifteen settings
 destinations. Each destination is the dedicated panel of its own tool, hosted inside the window; nothing is a generic
 file editor except the destination that edits `settings_chisurf.yaml` itself.
 

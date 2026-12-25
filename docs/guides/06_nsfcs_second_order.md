@@ -5,7 +5,7 @@ description: The third-order (three-photon) correlation of an intensity trace, c
 tags: [guides, fcs, correlation, photons]
 ---
 
-# Three-photon correlation $g^{(3)}$
+# Three-photon correlation g(3)
 
 :::{admonition} Theory
 :class: seealso

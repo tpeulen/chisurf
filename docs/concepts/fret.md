@@ -170,9 +170,10 @@ buys very different distance precision depending on where you sit:
 
 This is the quantitative version of "most informative near $R_0$": a 2 %
 efficiency error is a 1.3 % distance error mid-range but a 7 % error out in the
-tails, where $E$ is also hardest to measure accurately. In practice it sets the
-usable window at roughly $0.5\,R_0 < R < 1.5\,R_0$ ($E \approx 0.98$ down to
-$0.08$).
+tails, where $E$ is also hardest to measure accurately. In practice
+distances are reliable at roughly $0.6\,R_0 < R < 1.6\,R_0$ ($E \approx 0.96$ down to
+$0.06$) {cite}`hellenkamp2018`. Transfer can still be detected from about $0.5\,R_0$ to $2\,R_0$, but there it gives
+only a limit for the distance.
 
 **Systematic error in $R_0$.** Here the sixth root works *for* you. $R_0$
 scales as $(\kappa^2 Q_D n^{-4} J)^{1/6}$, so an error factor $f$ in any input

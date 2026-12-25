@@ -210,10 +210,10 @@
     "status": "ai-reviewed"
   },
   "fret.md": {
-    "date": "2026-10-14",
+    "date": "2026-12-25",
     "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "1d84ad409282fa19bd094bb9447483b3752f8739357f3c09bf3a2132383d8e78",
+    "sha256": "2ef18efe6f8ccb9e924606821267cf8c47ae48c618a1d72d4bef26ef853eef95",
     "status": "ai-reviewed"
   },
   "fret_check.md": {
@@ -427,10 +427,10 @@
     "status": "ai-reviewed"
   },
   "photon_container.md": {
-    "date": "2026-10-26",
-    "reviewer": "claude",
+    "date": "2026-12-25",
+    "reviewer": "agent",
     "reviewer_kind": "ai",
-    "sha256": "3841d83a6969cb88e6378d2ae1462009c1e33204c9750be3bebf1202918aa9d1",
+    "sha256": "d4280bade63d16d2fc1eae4f149113916a0eb7ba893d3771d09e94f812fd820a",
     "status": "ai-reviewed"
   },
   "photophysics_simulation.md": {

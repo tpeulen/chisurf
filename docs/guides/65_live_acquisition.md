@@ -343,7 +343,7 @@ Its windows (Acquisition, Laser, Analysis, Quality, the plots), sources, laser
 program, settings files and measurement types are described in the tool's own
 **Help** and walked through by its **Guide**. In short:
 
-1. Open **Setup → Settings → Acquisition** to set the defaults the tool starts
+1. Open **File → Setup → Settings → Acquisition** to set the defaults the tool starts
    from: the simulator's scalar parameters (excitation mode, photon counts,
    seeds, geometry, micro time, performance) and the standard **output folder**.
    Set **Acquisition → Mode** to *Pulsed* if you want to see a decay: with CW
@@ -354,7 +354,7 @@ program, settings files and measurement types are described in the tool's own
    :name: fig-65-acquisition-settings
    :width: 70%
 
-   Setup → Settings → Acquisition with the simulator selected and switched to
+   File → Setup → Settings → Acquisition with the simulator selected and switched to
    pulsed excitation. The per-species table (molecules in the box M, diffusion
    coefficient D, brightness per detector), the kinetics and the decay
    lifetimes are edited in the simulation setup dialog
@@ -634,7 +634,7 @@ the answer without changing anything you can see.
   and a phasor near (0, 0).
 - A photon stop condition overshoots by up to one chunk; for an exact count,
   cut the saved raw words afterwards.
-- Set the output folder deliberately: the standard folder of Setup → Settings →
+- Set the output folder deliberately: the standard folder of File → Setup → Settings →
   Acquisition is where runs are written.
 
 ## Known behaviour
