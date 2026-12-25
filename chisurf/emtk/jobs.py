@@ -26,6 +26,20 @@ class SnapshotJob:
         self.thread = None
         #: ``(attr, value)`` of the form edits made to the model while the job runs, in order.
         self.edits: list[tuple[str, object]] = []
+        #: What :meth:`poll` calls once the running job has ended well (:meth:`then`).
+        self._after: list = []
+
+    def then(self, action) -> None:
+        """Call *action* when the running job has ended without an error; now if none runs.
+
+        For work of several jobs (load the example, then measure it) started by one click: waiting
+        for the first job in the click's handler froze the window. Actions queue: one that starts
+        the next job puts the actions after it behind that job. An error or a stop drops them.
+        """
+        if self.busy:
+            self._after.append(action)
+        else:
+            action()
 
     def _record_edit(self, model, attr, value) -> None:
         if model is self.model and self.busy:
@@ -159,4 +173,7 @@ class SnapshotJob:
                     changed = True
                 else:
                     self.edits = []
+                after, self._after = self._after, []
+                for action in after if snapshot is not None else ():
+                    self.then(action)
         return changed
