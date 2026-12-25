@@ -55,7 +55,8 @@
     }
   ],
   "requires": {
-    "tttr_splitter": "*"
+    "tttr_splitter": "*",
+    "formats": "*"
   },
   "optional_requires": {
     "tttr_to_pto": "*"

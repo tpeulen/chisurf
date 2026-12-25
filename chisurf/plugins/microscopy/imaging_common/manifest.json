@@ -1,6 +1,9 @@
 {
   "id": "imaging_common",
   "version": "1.0.0",
+  "optional_requires": {
+    "formats": "*"
+  },
   "display_name": "Imaging Common",
   "description": "Shared base classes for the per-pixel imaging tools: the common tool shell, the image/frame plumbing and the MMFDB bridge they all reuse.",
   "authors": [

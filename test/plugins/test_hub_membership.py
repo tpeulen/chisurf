@@ -44,13 +44,18 @@ SHARED.update(
             "burst_background",
             "accurate_fret",
             "burst_browser",
-            "burst_bva",
+            "burst_variance",
+            "burst_2cde",
+            "burst_fusion",
+            "burst_cleanup",
         )
     }
 )
 
 #: Hosted plugins that keep their own ribbon button, with the reason.
 VISIBLE_CHILDREN = {
+    "burst_variance": "BVA, SVA and AVA of any burst run: a step of Burst Analysis, and its own Spectroscopy › "
+    "Single-Molecule button for a run of the workspace.",
     "ndxplorer": "a standalone application; the ALEX suite embeds it as its E-S histogram.",
     "burst_fcs_correlator": "Burst-wise FCS is a burst-analysis step and its own Spectroscopy › "
     "Correlation tool (an FCS method).",
@@ -59,6 +64,8 @@ VISIBLE_CHILDREN = {
 
 #: Hidden plugins with a GUI that no hub hosts, with the reason.
 UNHOSTED = {
+    "burst_bva": "the BVA window of one burst run, opened with Open in… on a run in Datasets; Burst Analysis "
+    "computes BVA in its Burst variance step.",
     "project_browser": "File › Project › Project Browser opens it.",
 }
 
@@ -92,12 +99,20 @@ def plugin_of(ref: str) -> str | None:
     return None
 
 
+#: Plugins a hub's code imports as a library (it reads files with them); importing hosts nothing.
+LIBRARIES = ("chisurf.plugins.core.formats",)
+
+
 def _module_refs(*paths: pathlib.Path) -> list[str]:
     """Plugins a hub's panel code names: imported modules and ``"plugin": "family/name"`` keys."""
     refs = []
     for path in paths:
         text = path.read_text(encoding="utf-8")
-        refs += re.findall(r"from (chisurf\.plugins\.[\w.]+) import", text)
+        refs += [
+            module
+            for module in re.findall(r"from (chisurf\.plugins\.[\w.]+) import", text)
+            if not module.startswith(LIBRARIES)
+        ]
         refs += re.findall(r'"plugin":\s*"([\w/-]+)"', text)
     return refs
 

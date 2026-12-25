@@ -147,7 +147,8 @@
   "events": [],
   "menu_hidden": true,
   "optional_requires": {
-    "img_flow": "*"
+    "img_flow": "*",
+    "formats": "*"
   },
   "accepts": [
     {

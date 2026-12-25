@@ -150,6 +150,9 @@
     "mle_common": "*",
     "psf_determination": "*"
   },
+  "optional_requires": {
+    "formats": "*"
+  },
   "menu_hidden": true,
   "accepts": [
     {

@@ -1,6 +1,9 @@
 {
   "id": "tttr_image_browser",
   "version": "2.0.0",
+  "requires": {
+    "formats": "*"
+  },
   "display_name": "Spectroscopy:Imaging:Tools:Image Browser",
   "description": "Browse TTTR files in a folder and preview intensity images for all DetectorWizard-defined detector windows.",
   "authors": [

@@ -23,7 +23,8 @@
     "emtk": "chisurf.plugins.traj.potential_energy.app:make_app"
   },
   "optional_requires": {
-    "fret_docking": "*"
+    "fret_docking": "*",
+    "formats": "*"
   },
   "accepts": [
     {

@@ -102,6 +102,7 @@
     }
   ],
   "requires": {
-    "tttr_splitter": "*"
+    "tttr_splitter": "*",
+    "formats": "*"
   }
 }

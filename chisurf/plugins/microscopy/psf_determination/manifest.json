@@ -1,6 +1,9 @@
 {
   "id": "psf_determination",
   "version": "2.0.0",
+  "optional_requires": {
+    "formats": "*"
+  },
   "display_name": "Spectroscopy:Imaging:PSF Determination",
   "description": "3D Gaussian PSF fitting and bead detection for confocal microscopy.",
   "authors": [

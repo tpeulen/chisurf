@@ -9,7 +9,7 @@
   "categories": ["Tools", "Views", "Acquisition"],
   "icon": "📷",
   "brand": {"name": "PhAcq", "logo": "gui/phacq.png", "icon": "gui/phacq.ico", "app_id": "Peulen.PhAcq"},
-  "optional_requires": {"burst_selection": "*", "fret_check": "*"},
+  "optional_requires": {"burst_selection": "*", "fret_check": "*", "formats": "*", "hmm": "*", "intensity_trace": "*", "spot_finder": "*"},
   "state_namespace": "acq",
   "state_schema": {
     "$schema": "http://json-schema.org/draft-07/schema#",

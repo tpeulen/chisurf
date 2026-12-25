@@ -18,7 +18,8 @@
  "optional_requires": {
   "fcs_channel_preset": "*",
   "fcs_filter_calculator": "*",
-  "fcs_merger": "*"
+  "fcs_merger": "*",
+  "formats": "*"
  },
  "accepts": [
   {

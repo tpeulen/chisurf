@@ -1,6 +1,9 @@
 {
   "id": "tr_anisotropy",
   "version": "1.0.0",
+  "optional_requires": {
+    "formats": "*"
+  },
   "display_name": "Tools:Wizards:Anisotropy Wizard",
   "description": "Guided setup of a linked VV/VH global time-resolved anisotropy fit: load polarised decays, background-correct the IRFs, set instrument corrections and define lifetime/rotation spectra.",
   "authors": [

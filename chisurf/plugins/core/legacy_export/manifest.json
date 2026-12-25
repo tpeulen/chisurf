@@ -19,6 +19,7 @@
     "alex_suite": "*",
     "burst_bva": "*",
     "burst_selection": "*",
-    "fret_check": "*"
+    "fret_check": "*",
+    "formats": "*"
   }
 }

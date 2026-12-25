@@ -81,7 +81,7 @@
     "spot_finder": "*",
     "mle_common": "*"
   },
-  "optional_requires": {},
+  "optional_requires": {"formats": "*"},
   "menu_hidden": true,
   "accepts": [
     {

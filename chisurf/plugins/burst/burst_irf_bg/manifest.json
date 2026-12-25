@@ -25,6 +25,9 @@
   "requires": {
     "burst_background": "*"
   },
+  "optional_requires": {
+    "formats": "*"
+  },
   "menu_hidden": true,
   "accepts": [
     {

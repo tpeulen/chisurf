@@ -1,6 +1,9 @@
 {
   "id": "chimol",
   "version": "0.2.0",
+  "optional_requires": {
+    "formats": "*"
+  },
   "display_name": "Structure:Modelling:ChiMOL",
   "description": "Molecular structure viewer and protein analysis plugin for ChiSurf; its labelling editor builds fps.json plans (Tools > Labelling), and its RPC checks plans and fetches structures headlessly.",
   "authors": [

@@ -1,6 +1,9 @@
 {
   "id": "tttr_splitter",
   "version": "1.0.0",
+  "optional_requires": {
+    "formats": "*"
+  },
   "display_name": "File:Data:Split/Convert",
   "icon": "✂️",
   "description": "Split a TTTR file into files of a fixed photon count, convert it to another container format, or bin its micro-times; one file or a batch.",

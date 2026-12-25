@@ -1,6 +1,9 @@
 {
   "id": "fcs_convert",
   "version": "1.0.0",
+  "requires": {
+    "formats": "*"
+  },
   "display_name": "Spectroscopy:Correlation:FCS Converter",
   "icon": "🔁",
   "description": "Convert correlation-curve files between the supported FCS formats from the command line (csc).",

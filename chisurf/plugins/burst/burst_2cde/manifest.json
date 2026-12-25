@@ -61,7 +61,8 @@
     "burst_2cde"
   ],
   "requires": {
-    "burst_bva": "*"
+    "burst_bva": "*",
+    "formats": "*"
   },
   "optional_requires": {
     "burst_selection": "*"

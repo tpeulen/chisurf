@@ -1,6 +1,9 @@
 {
   "id": "burst_fusion",
   "version": "1.0.0",
+  "requires": {
+    "formats": "*"
+  },
   "display_name": "Spectroscopy:Single-Molecule:Burst Fusion",
   "description": "Fuse bursts the same molecule produced, using the recurrence same-molecule probability, into a new burst run of the same measurement.",
   "authors": [

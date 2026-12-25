@@ -67,6 +67,9 @@
   "requires": {
     "tttr_splitter": "*"
   },
+  "optional_requires": {
+    "formats": "*"
+  },
   "accepts": [
     {
       "name": "curves",

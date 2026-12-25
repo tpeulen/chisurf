@@ -1,6 +1,9 @@
 {
   "id": "burst_analysis",
   "version": "1.0.0",
+  "requires": {
+    "formats": "*"
+  },
   "display_name": "Spectroscopy:Single-Molecule:Burst Analysis",
   "icon": "💥",
   "description": "Integrated burst workflow with burst selection, BVA, burst MLE, burst browser, and background estimation.",
@@ -35,7 +38,11 @@
     "burst_irf_bg": "*",
     "burst_mle_analysis": "*",
     "burst_selection": "*",
-    "mmfdb_admin": "*"
+    "mmfdb_admin": "*",
+    "burst_cleanup": "*",
+    "burst_variance": "*",
+    "irf_estimator": "*",
+    "vv_vh_g_factor": "*"
   },
   "menu_hidden": false,
   "accepts": [

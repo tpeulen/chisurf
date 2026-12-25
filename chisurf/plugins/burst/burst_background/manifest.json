@@ -1,6 +1,9 @@
 {
   "id": "burst_background",
   "version": "1.0.0",
+  "optional_requires": {
+    "formats": "*"
+  },
   "display_name": "Spectroscopy:Single-Molecule:Burst Background Estimation",
   "icon": "🌑",
   "description": "Estimate detector background rates from TTTR burst data.",

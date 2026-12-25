@@ -156,11 +156,13 @@
     "burst_selection"
   ],
   "optional_requires": {
-    "ndxplorer": "*"
+    "ndxplorer": "*",
+    "burst_analysis": "*"
   },
   "menu_hidden": true,
   "requires": {
     "metadata_editor": "*",
-    "pto_inspector": "*"
+    "pto_inspector": "*",
+    "formats": "*"
   }
 }

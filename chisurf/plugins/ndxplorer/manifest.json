@@ -57,6 +57,12 @@
   "optional_requires": {
     "accurate_fret": "*",
     "burst_fcs_correlator": "*",
-    "burst_mle_analysis": "*"
+    "burst_mle_analysis": "*",
+    "burst_selection": "*",
+    "fcs_correlator": "*",
+    "formats": "*",
+    "microtime_histogram": "*",
+    "pch": "*",
+    "pda_histogram": "*"
   }
 }

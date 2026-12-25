@@ -147,6 +147,7 @@
     "pto_inspector": "*"
   },
   "optional_requires": {
-    "burst_selection": "*"
+    "burst_selection": "*",
+    "formats": "*"
   }
 }

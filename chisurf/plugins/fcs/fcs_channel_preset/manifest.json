@@ -1,6 +1,9 @@
 {
   "id": "fcs_channel_preset",
   "version": "1.0.0",
+  "optional_requires": {
+    "formats": "*"
+  },
   "display_name": "Setup:FCS Definitions",
   "description": "Define which detector channels are correlated with which, per detector setup.",
   "authors": [

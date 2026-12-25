@@ -76,7 +76,8 @@
     "photon_hmm"
   ],
   "optional_requires": {
-    "ndxplorer": "*"
+    "ndxplorer": "*",
+    "formats": "*"
   },
   "menu_hidden": true,
   "requires": {

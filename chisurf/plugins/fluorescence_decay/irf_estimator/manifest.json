@@ -1,6 +1,9 @@
 {
   "id": "irf_estimator",
   "version": "2.0.0",
+  "requires": {
+    "formats": "*"
+  },
   "display_name": "Spectroscopy:Decay:IRF Estimation",
   "icon": "⚡",
   "description": "Blind IRF estimation from fluorescence decay data using truncated exponential fitting and Richardson-Lucy deconvolution.",

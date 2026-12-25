@@ -1,6 +1,9 @@
 {
   "id": "mfd_prepare",
   "version": "1.0.0",
+  "optional_requires": {
+    "formats": "*"
+  },
   "display_name": "File:Data:MFD Prepare",
   "description": "Prepare a burst folder for multiparameter-fluorescence (MFD) analysis: resolve photon sources, verify channel counts, compute mean micro times, and inspect the preparation report.",
   "authors": [

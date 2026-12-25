@@ -33,5 +33,5 @@
   },
   "rpc_methods": [],
   "events": [],
-  "optional_requires": {}
+  "optional_requires": {"formats": "*"}
 }

@@ -130,6 +130,7 @@ STEPS: list[dict[str, Any]] = [
         "name": "3.2 Burst cleanup (optional)",
         "icon": "🧹",
         "role": "cleanup",
+        "plugin": "burst/burst_cleanup",
         "help": str(PLUGINS / "burst" / "burst_cleanup" / "gui" / "help.md"),
         "advanced": True,
         "optional": True,

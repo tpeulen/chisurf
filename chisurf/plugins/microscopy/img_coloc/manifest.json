@@ -1,6 +1,10 @@
 {
   "id": "img_coloc",
   "version": "1.0.0",
+  "optional_requires": {
+    "formats": "*",
+    "imaging_common": "*"
+  },
   "display_name": "Spectroscopy:Imaging:Colocalization",
   "description": "Two-channel colocalization (Pearson, Manders, Costes, Li ICQ) on TIFF stacks and photon-stream images, with an interactive intensity scatter gate.",
   "authors": [

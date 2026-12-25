@@ -1,6 +1,9 @@
 {
   "id": "burst_ebfret",
   "version": "0.2.0",
+  "optional_requires": {
+    "formats": "*"
+  },
   "display_name": "Spectroscopy:Single-Molecule:ebFRET",
   "description": "ebFRET, ported from its MATLAB GUI: empirical-Bayes hidden Markov analysis of binned donor/acceptor smFRET time series. The same window -- time series with the Viterbi path, the ensemble histograms and parameter distributions, series/crop/state controls -- the same menus (load/save session, raw/SF-Tracer/SMD import, photobleaching and outlier removal, priors, summary/trace/SMD export) and the same analysis loop, run on the backend. Ships a simulated four-state demo.",
   "icon": "🪜",

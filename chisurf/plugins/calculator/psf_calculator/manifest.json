@@ -1,6 +1,9 @@
 {
   "id": "psf_calculator",
   "version": "1.0.0",
+  "optional_requires": {
+    "formats": "*"
+  },
   "display_name": "Tools:Calculators:PSF Calculator",
   "description": "Compute and view a 3-D point-spread function: scalar, Airy or vectorial Richards-Wolf, with the input polarization at the objective pupil.",
   "authors": [

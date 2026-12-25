@@ -1,1 +1,42 @@
-{"id":"table_viewer","version":"1.0.0","display_name":"File:Data:Table Viewer","description":"Inspect a dataset's numeric columns, a stored table, or an exported Burst IDs selection with its provenance.","categories":["File","Data"],"icon":"📋","single_instance":true,"entrypoints":{"emtk":"chisurf.plugins.core.table_viewer.gui.app:make_app"},"accepts":[{"name":"data","summary":"Inspect dataset columns.","receive":"chisurf.plugins.core.table_viewer.gui.app:receive_data","required":["address"],"from_workspace":{"kinds":["table","bursts","decay","correlation","histogram","trace","burst_ids"],"many":false,"key":"address"}}]}
+{
+  "id": "table_viewer",
+  "version": "1.0.0",
+  "optional_requires": {
+    "formats": "*",
+    "ndxplorer": "*"
+  },
+  "display_name": "File:Data:Table Viewer",
+  "description": "Inspect a dataset's numeric columns, a stored table, or an exported Burst IDs selection with its provenance.",
+  "categories": [
+    "File",
+    "Data"
+  ],
+  "icon": "📋",
+  "single_instance": true,
+  "entrypoints": {
+    "emtk": "chisurf.plugins.core.table_viewer.gui.app:make_app"
+  },
+  "accepts": [
+    {
+      "name": "data",
+      "summary": "Inspect dataset columns.",
+      "receive": "chisurf.plugins.core.table_viewer.gui.app:receive_data",
+      "required": [
+        "address"
+      ],
+      "from_workspace": {
+        "kinds": [
+          "table",
+          "bursts",
+          "decay",
+          "correlation",
+          "histogram",
+          "trace",
+          "burst_ids"
+        ],
+        "many": false,
+        "key": "address"
+      }
+    }
+  ]
+}

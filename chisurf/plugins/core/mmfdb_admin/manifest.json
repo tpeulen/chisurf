@@ -1074,6 +1074,7 @@
   "optional_requires": {
     "burst_selection": "*",
     "ndxplorer": "*",
-    "project_browser": "*"
+    "project_browser": "*",
+    "formats": "*"
   }
 }

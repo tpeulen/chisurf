@@ -23,6 +23,7 @@
     "emtk": "chisurf.plugins.tttr.tttr_count_rate_analysis.gui.controller:create_app"
   },
   "requires": {
-    "tttr_splitter": "*"
+    "tttr_splitter": "*",
+    "formats": "*"
   }
 }

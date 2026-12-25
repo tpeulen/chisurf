@@ -106,6 +106,10 @@
     "pto_inspector": "*"
   },
   "optional_requires": {
-    "burst_selection": "*"
+    "burst_selection": "*",
+    "burst_analysis": "*",
+    "formats": "*",
+    "help": "*",
+    "irf_estimator": "*"
   }
 }

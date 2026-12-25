@@ -1,6 +1,12 @@
 {
   "id": "burst_browser",
   "version": "1.0.0",
+  "requires": {
+    "formats": "*"
+  },
+  "optional_requires": {
+    "accurate_fret": "*"
+  },
   "display_name": "Spectroscopy:Single-Molecule:Burst Browser",
   "icon": "📇",
   "description": "Inspect burstwise analysis tables and plots.",

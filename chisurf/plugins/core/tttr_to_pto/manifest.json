@@ -25,6 +25,7 @@
     "measurement_import"
   ],
   "requires": {
-    "tttr_splitter": "*"
+    "tttr_splitter": "*",
+    "formats": "*"
   }
 }
