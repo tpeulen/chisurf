@@ -1226,6 +1226,16 @@ class MleSettings:
     #: :meth:`MleSession.irf_pattern`): a skewed Gaussian follows the detector's slow edge.
     irf_model: str = "skewed"
 
+    def uses_score(self, name: str) -> bool:
+        """Whether the fit uses the score option *name* (``p2s_twoIstar``, ``BIFL_scatter``).
+
+        PhotonMLE has one score, the global VV/VH likelihood: an option left on from Fit23
+        does not apply to it.
+        """
+        return (
+            bool(getattr(self, name)) and self.polarization_resolved and self.model != "photonmle"
+        )
+
     def parameter_state(self) -> tuple[list[str], np.ndarray, np.ndarray]:
         """Return free facade names, starts and fixed flags for this selected model."""
         from chisurf.core.fluorescence.mle.decay_mle import parameter_names_of
@@ -3379,8 +3389,8 @@ class MleSession:
             g_factor=gf,
             l1=l1,
             l2=l2,
-            p2s_twoIstar=self.settings.p2s_twoIstar,
-            soft_bifl_scatter=self.settings.BIFL_scatter,
+            p2s_twoIstar=self.settings.uses_score("p2s_twoIstar"),
+            soft_bifl_scatter=self.settings.uses_score("BIFL_scatter"),
             fit_window=fit_window(self.window_ranges(), irf.size // 2),
             polarization_resolved=self.polarization_resolved(),
         )
@@ -3668,8 +3678,8 @@ class MleSession:
             "g_factor": float(info.get("g_factor", 1.0)) if st.polarization_resolved else 1.0,
             "l1": float(info.get("l1", 0.0)) if st.polarization_resolved else 0.0,
             "l2": float(info.get("l2", 0.0)) if st.polarization_resolved else 0.0,
-            "p2s_twoIstar": bool(st.p2s_twoIstar) if st.polarization_resolved else False,
-            "BIFL_scatter": bool(st.BIFL_scatter) if st.polarization_resolved else False,
+            "p2s_twoIstar": st.uses_score("p2s_twoIstar"),
+            "BIFL_scatter": st.uses_score("BIFL_scatter"),
             "duration_background": bool(st.duration_background),
             "background_rate_khz": (
                 float(duration_rate)

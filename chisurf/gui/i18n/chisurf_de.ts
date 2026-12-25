@@ -78556,6 +78556,14 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <source>Convolution of the model decay with the instrument response function (IRF): IRF curve, excitation mode and IRF time shift.</source>
             <translation>Faltung des Modellzerfalls mit der Gerätefunktion (IRF): IRF-Kurve, Anregungsmodus und IRF-Zeitverschiebung.</translation>
         </message>
+        <message>
+            <source>Score the rotation-free sum P + 2S with its exact likelihood (Maus et al. 2001) instead of the default global VV/VH likelihood. Not available with PhotonMLE, which has only the global likelihood.</source>
+            <translation>Die rotationsfreie Summe P + 2S mit ihrer exakten Likelihood (Maus et al. 2001) bewerten statt mit der globalen VV/VH-Likelihood. Nicht verfügbar mit PhotonMLE, das nur die globale Likelihood kennt.</translation>
+        </message>
+        <message>
+            <source>Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23; without one, fit23's historical term, which weighs a single photon. Not available with PhotonMLE: Background from the rate alone sets its prior. Off by default.</source>
+            <translation>Weiches BIFL. Mit einer Untergrundrate (Untergrund aus der Rate) ist es der Prior auf die Untergrundphotonen von fit23; ohne sie der historische Term von fit23, der nur ein Photon wiegt. Nicht verfügbar mit PhotonMLE: dort setzt allein Untergrund aus der Rate den Prior. Standardmäßig aus.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

@@ -78694,6 +78694,14 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>Convolution of the model decay with the instrument response function (IRF): IRF curve, excitation mode and IRF time shift.</source>
             <translation>Convolution de la décroissance modèle avec la fonction de réponse instrumentale (IRF) : courbe IRF, mode d’excitation et décalage temporel de l’IRF.</translation>
         </message>
+        <message>
+            <source>Score the rotation-free sum P + 2S with its exact likelihood (Maus et al. 2001) instead of the default global VV/VH likelihood. Not available with PhotonMLE, which has only the global likelihood.</source>
+            <translation>Évaluer la somme P + 2S, indépendante de la rotation, par sa vraisemblance exacte (Maus et al. 2001) au lieu de la vraisemblance globale VV/VH. Indisponible avec PhotonMLE, qui n'a que la vraisemblance globale.</translation>
+        </message>
+        <message>
+            <source>Soft BIFL. With a background rate (Background from the rate) it is the background count prior of fit23; without one, fit23's historical term, which weighs a single photon. Not available with PhotonMLE: Background from the rate alone sets its prior. Off by default.</source>
+            <translation>BIFL doux. Avec un taux de fond (Fond à partir du taux), c'est l'a priori sur les photons de fond de fit23 ; sans taux, le terme historique de fit23, qui pèse un seul photon. Indisponible avec PhotonMLE : seul Fond à partir du taux y fixe l'a priori. Désactivé par défaut.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

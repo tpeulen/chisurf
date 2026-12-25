@@ -80,6 +80,10 @@
 
 ### Fixed
 
+- **Burst MLE: a Fit23 score left on no longer stops a PhotonMLE fit.** *2I\*: P+2S* and *BIFL
+  scatter* belong to Fit23; with PhotonMLE they are greyed out and not used. Before, the fit ended
+  with an error.
+
 - **The action `parameter.link` links in the direction every other entrance does.** The *source*
   parameter now follows the *target*, as over RPC, in Global View, in the history replay and for
   `parameter.unlink`; the action alone had it the other way round. A script that dispatches it must

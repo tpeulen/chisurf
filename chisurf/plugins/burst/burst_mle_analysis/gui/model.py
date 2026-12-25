@@ -686,8 +686,12 @@ class MleViewModel(RunPickerMixin):
         self.notify("files")
 
     def enabled(self, name: str) -> bool:
-        """Demo input replacement is unavailable during an immutable snapshot job."""
-        return not self._snapshot_running.is_set() if name == "load_example" else True
+        """No demo input during an immutable snapshot job; no Fit23 score with PhotonMLE."""
+        if name == "load_example":
+            return not self._snapshot_running.is_set()
+        if name in ("p2s_twoIstar", "BIFL_scatter"):
+            return self.fit_model != "photonmle"
+        return True
 
     def select_file(self, record) -> None:
         """A row of the file table was selected: show that file's decay."""

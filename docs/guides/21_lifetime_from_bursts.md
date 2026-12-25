@@ -388,8 +388,8 @@ Select **Fit model** before running the preview or batch:
 (photonmle-or-fit23)=
 **PhotonMLE or Fit23?** Both describe one lifetime with a rotation, take the same four parameters and use the
 same rule for a free `rho`, so their results can be compared directly. Fit23 allows two scores that PhotonMLE does
-not have: with PhotonMLE leave **2I\*: P+2S** off, and do not tick **BIFL scatter**; both stop the preview fit with
-an error. To use either, choose Fit23 first. In a simulation (300 bursts, τ 3.0 ns, ρ 1.2 ns, 10 % flat background,
+not have, **2I\*: P+2S** and **BIFL scatter**: they are greyed out with PhotonMLE. To use either, choose Fit23
+first. In a simulation (300 bursts, τ 3.0 ns, ρ 1.2 ns, 10 % flat background,
 fit window 230 of 256 bins, `tau`, `gamma` and `rho` free) the median lifetimes with their spread were:
 
 | Photons per burst | PhotonMLE (ns) | Fit23 (ns) |
