@@ -102,11 +102,13 @@ requirements:
   run:
     - python 3.12.*
     - numpy
-    # Mandatory: structure I/O, AV backend and kappa-squared correction import
-    # IMP.bff unguarded. Bare `imp` (the full IMP suite) is no longer needed --
-    # nothing in this tree imports IMP/IMP.atom/IMP.em/IMP.rmf, only IMP.bff.
-    # PyPI name is imp-bff. See okf/references/imp-ecosystem.md, PRD-137.
-    - imp-bff
+    # NOT HERE, AND NEEDED: imp-bff (structure I/O, accessible volumes, kappa
+    # squared), emtk (the UI toolkit of the window, the plugins and chimol) and
+    # tttrlib (photon files). No conda channel carries them at the version
+    # ChiSurf needs, and one name the solver cannot find fails the whole install.
+    # build_tools/build_installer.py puts them into the installer (install_pinned
+    # takes the versions of pixi.lock). Move a name back here once its package is
+    # on a channel, and out of install_pinned.
     - pyyaml
     # msgpack-python provides `import msgpack` (the plain `msgpack` conda pkg is
     # the C lib); it backs the MMFDB payload codec / JSON-RPC service.
@@ -124,10 +126,6 @@ requirements:
     # imports them. tqdm removed: chisurf.core.runtime.progress draws the two
     # terminal progress bars the tree needs.
     # qtpy / pyqt removed: the window is the emtk shell and nothing imports Qt.
-    # The UI toolkit the window, the plugins, the node editor and chimol draw
-    # with. emtk is on PyPI but not conda-forge:
-    # `pip install emtk` (source: github.com/tpeulen/emtk).
-    - emtk >=0.1.58
     # WebGPU, which emtk draws with: wgpu is the graphics API, rendercanvas the
     # per-platform surface, glfw the native window backend.
     # conda-forge spells it wgpu-py; PyPI spells it wgpu, imported as `wgpu`

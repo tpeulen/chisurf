@@ -64,7 +64,8 @@ class RateObjective:
 def fcs_fit(macro_a, macro_b, macro_ns, duration_s, aspect=2.4):
     """cross-correlation of two detectors and a 3D diffusion fit: (N, tauD s, rate Hz, curve)"""
     import tttrlib
-    from scipy.optimize import curve_fit
+
+    from chisurf.core.math.numerics import curve_fit
 
     c = tttrlib.Correlator()
     c.n_bins, c.n_casc = 8, 25

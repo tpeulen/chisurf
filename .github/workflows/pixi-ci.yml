@@ -209,6 +209,10 @@ jobs:
       # the one build tool everywhere (dev, tests, and release).
       - name: Build conda package + installer (pixi)
         shell: bash -l {0}
+        env:
+          # build_installer.py downloads the imp-bff wheel of the commit in pixi.lock; GitHub
+          # hands out a workflow artifact only to a request with a token.
+          GH_TOKEN: ${{ github.token }}
         run: |
           CHISURF_VERSION=$(pixi run -e build python rattler-recipe/generate_version.py --print)
           echo "CHISURF_VERSION=$CHISURF_VERSION" >> $GITHUB_ENV

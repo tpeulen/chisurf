@@ -182,17 +182,19 @@ def test_read_burst_analysis_skips_json_sidecar_and_isolates_bi4_bur(tmp_path, m
     # Stub TTTR loading — we are testing the table read, not real photon files.
     monkeypatch.setattr(bva_core.tttrlib, "TTTR", lambda *a, **k: object())
 
-    (tmp_path / "bi4_bur").mkdir()
-    (tmp_path / "bv4").mkdir()
+    run = tmp_path / "run"
+    (run / "bi4_bur").mkdir(parents=True)
+    (run / "bv4").mkdir()
+    (tmp_path / "m000.spc").touch()
     rows = ["First Photon\tLast Photon\tFirst File"]
     for i in range(4):
         rows.append("0\t0\t")
         rows.append(f"{i}\t{i + 1}\tm000.spc")
-    (tmp_path / "bi4_bur" / "m000.bur").write_text("\n".join(rows))
-    (tmp_path / "bv4" / "bva_settings.json").write_text(json.dumps({"min_window": 0.01}))
+    (run / "bi4_bur" / "m000.bur").write_text("\n".join(rows))
+    (run / "bv4" / "bva_settings.json").write_text(json.dumps({"min_window": 0.01}))
 
     # 2CDE's path: only the burst tables, never the bv4 sidecars.
-    df, tttrs = bva_core.read_burst_analysis(tmp_path, "SPC-130", pattern="bi4_bur")
+    df, tttrs = bva_core.read_burst_analysis(run, "SPC-130", pattern="bi4_bur")
     assert "First File" in column_names(df)
     assert list(np.asarray(df["First File"])) == ["m000.spc"] * 4
     assert list(tttrs) == ["m000.spc"]

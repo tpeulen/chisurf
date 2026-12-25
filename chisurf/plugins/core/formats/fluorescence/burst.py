@@ -779,7 +779,7 @@ def read_burst_analysis(
 
         Sentinel rows are skipped. A ``.bur`` table is ``2n+1`` interleaved and
         every other row carries ``"0"`` instead of a measurement name. Any other
-        name whose file is not there raises (tttrlib names the path).
+        name whose file is not there raises ``FileNotFoundError`` with the path.
 
         Parameters
         ----------
@@ -793,14 +793,17 @@ def read_burst_analysis(
         dict
             Updated cache dictionary.
         """
-        from chisurf.core.fluorescence.burst.photons import is_sentinel_file_reference
+        from chisurf.core.fluorescence.burst.photons import (
+            is_sentinel_file_reference,
+            named_measurement,
+        )
 
         # dict.fromkeys, not set(): first-appearance order, so the first entry
         # is the first real measurement of the table.
         for ff in dict.fromkeys(np.asarray(df["First File"]).tolist()):
             if ff in tttrs or is_sentinel_file_reference(ff):
                 continue
-            tttrs[ff] = tttrlib.TTTR(str(data_path / str(ff)), tttr_file_type)
+            tttrs[ff] = tttrlib.TTTR(str(named_measurement(data_path, ff)), tttr_file_type)
         return tttrs
 
     from chisurf.plugins.core.formats.fluorescence.burst_tree import is_container_path
@@ -836,12 +839,15 @@ def read_burst_analysis(
         df.append_columns(other, tttrlib.DataStore.OnDuplicate_KeepFirst)
 
     # Everything arrived as text; a column that is numeric becomes numeric, and
-    # one that is not stays as it is rather than failing the whole read.
+    # one that is not stays as it is rather than failing the whole read. The file
+    # names stay text even with the "0" of the sentinel rows among them: as a
+    # number that "0" is the only name left, and no raw file is opened.
     typed = new_store()
     for name in column_names(df):
         values = np.asarray(df[name])
         numbers = numeric_column(df, name)
-        typed.add(name, values if np.isnan(numbers).all() and values.size else numbers)
+        text = name in ("First File", "Last File") or np.isnan(numbers).all()
+        typed.add(name, values if text and values.size else numbers)
     typed.set_n_rows(row_count(df))
     df = typed
 

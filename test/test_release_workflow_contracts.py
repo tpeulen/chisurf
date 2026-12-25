@@ -170,7 +170,7 @@ def test_the_installer_builds_the_sdist_and_names_it_in_the_notice():
     from build_tools import build_installer
 
     body = inspect.getsource(build_installer.make_runtime)
-    assert "build_imp_bff_sdist(py, DIST)" in body
+    assert "build_imp_bff_sdist(py, DIST, imp_bff_commit)" in body
     assert "imp_bff_sdist=sdist.name" in body
     notice = (build_installer.LICENCES_DIR / "NOTICE.txt").read_text(encoding="utf-8")
     assert "{imp_bff_sdist}" in notice and "same release page" in notice

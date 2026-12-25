@@ -636,11 +636,18 @@ def _load_tttrs(df, data_dir: pathlib.Path, file_type: str):
     ``<tttr-folder>/<analysis-folder>/bi4_bur/*.bur`` while the ``First File``
     column stores only ``m000.spc``.  Search upward from the ``.bur`` directory
     so those relative references resolve back to the original TTTR folder.
+
+    Raises
+    ------
+    FileNotFoundError
+        If a file the table names is in none of those folders. Without it the model would
+        be fitted to the bursts of the other files, and nothing would say so.
     """
     import tttrlib
 
     data_dir = pathlib.Path(data_dir)
     tttrs: dict[str, Any] = {}
+    missing: list[str] = []
     # dict.fromkeys, not Series.unique: the burst table is a store now, and both
     # keep first-appearance order.
     for ff in dict.fromkeys(np.asarray(df["First File"]).tolist()):
@@ -656,8 +663,15 @@ def _load_tttrs(df, data_dir: pathlib.Path, file_type: str):
                     ftype = tttrlib.inferTTTRFileType(str(path))
                 tttrs[ff] = tttrlib.TTTR(str(path), ftype)
                 break
+        else:
+            missing.append(str(ff))
+    if missing:
+        raise FileNotFoundError(
+            f"{', '.join(missing)}: named by the burst table, and neither in {data_dir} "
+            "nor in a folder above it"
+        )
     if not tttrs:
-        raise FileNotFoundError("could not locate any TTTR file referenced by the .bur data")
+        raise FileNotFoundError(f"the burst table in {data_dir} names no raw file")
     return tttrs
 
 

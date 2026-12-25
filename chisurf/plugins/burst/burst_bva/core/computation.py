@@ -120,17 +120,18 @@ def read_burst_analysis(
 
     # One pass over the *distinct* file names, not over the burst rows: a
     # measurement of 20 000 bursts names one file 20 000 times. Sentinel rows
-    # ("0") name no measurement and are skipped; any other name that is not there
-    # raises, with the path tttrlib was given.
-    from chisurf.core.fluorescence.burst.photons import is_sentinel_file_reference
+    # ("0") name no measurement and are skipped; any other name whose file is not
+    # there raises FileNotFoundError with the path.
+    from chisurf.core.fluorescence.burst.photons import (
+        is_sentinel_file_reference,
+        named_measurement,
+    )
 
     tttrs: dict[str, tttrlib.TTTR] = {}
     for ff in dict.fromkeys(np.asarray(table["First File"]).tolist()):
         if ff in tttrs or is_sentinel_file_reference(ff):
             continue
-        # ``ff`` is a filename string; coerce defensively so a stray numeric
-        # value can't raise ``PosixPath / float`` on the path join.
-        tttrs[ff] = tttrlib.TTTR(str(data_path / str(ff)), tttr_file_type)
+        tttrs[ff] = tttrlib.TTTR(str(named_measurement(data_path, ff)), tttr_file_type)
 
     return table, tttrs
 
