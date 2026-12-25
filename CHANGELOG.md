@@ -80,6 +80,9 @@
 
 ### Fixed
 
+- Help reader: a `\|` inside a table cell is a bar and no longer starts a new column (23 pages
+  showed shifted columns), and narrow columns keep their longest word.
+
 - **Burst MLE: a Fit23 score left on no longer stops a PhotonMLE fit.** *2I\*: P+2S* and *BIFL
   scatter* belong to Fit23; with PhotonMLE they are greyed out and not used. Before, the fit ended
   with an error.
