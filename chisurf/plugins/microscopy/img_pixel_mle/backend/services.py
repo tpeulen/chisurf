@@ -102,6 +102,7 @@ def _handle_analyze(params: dict[str, Any]) -> dict[str, Any]:
             core_settings = PixelMleSettings(
                 channels_parallel=settings.detector_chs_p,
                 channels_perpendicular=settings.detector_chs_s,
+                polarization_resolved=bool(settings.detector_chs_s),
                 irf=irf,
                 period=period_ns,
                 background=background,

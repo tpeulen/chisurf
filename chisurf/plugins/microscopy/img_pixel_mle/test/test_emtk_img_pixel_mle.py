@@ -207,7 +207,9 @@ def test_run_is_greyed_and_says_why_until_everything_is_given(app, drv, files):
     assert m.can_run()[1] == "Empty micro-time fit window."
     m.micro_time_start, m.micro_time_stop = 0, 250
     m.channels_parallel_text = ""
-    assert m.can_run()[1] == "Both VV and VH channels are required."
+    assert m.can_run()[1] == "A detection channel is required."
+    m.channels_parallel_text, m.channels_perpendicular_text = "0", ""
+    assert m.can_run()[0]
     m.channels_parallel_text, m.channels_perpendicular_text = "0 1", "1"
     assert m.can_run()[1] == "VV and VH channels must be distinct."
 

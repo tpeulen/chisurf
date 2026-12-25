@@ -160,6 +160,8 @@ class PixelMleSettings:
     fix_gamma: bool = True
     fix_r0: bool = True
     fix_rho: bool = True
+    #: False when the detector is one channel (VV and VH already combined). Anisotropy is then held.
+    polarization_resolved: bool = True
     g_factor: float = 1.0
     l1: float = 0.0
     l2: float = 0.0
@@ -222,6 +224,7 @@ def _decay_mle_settings_kwargs(s: PixelMleSettings, dt: float) -> dict:
         g_factor=s.g_factor,
         l1=s.l1,
         l2=s.l2,
+        polarization_resolved=bool(s.polarization_resolved),
         convolution_stop=s.convolution_stop,
         p2s_twoIstar=bool(s.p2s_twoIstar),
         soft_bifl_scatter=bool(s.soft_bifl_scatter),
@@ -265,14 +268,18 @@ def _extract_vv_vh_fast(clsm_p, clsm_s, tttr, binning, start, stop):
     dec_p = np.asarray(
         clsm_p.get_fluorescence_decay(tttr, micro_time_coarsening=binning, stack_frames=False)
     )
-    dec_s = np.asarray(
-        clsm_s.get_fluorescence_decay(tttr, micro_time_coarsening=binning, stack_frames=False)
-    )
-    # get_fluorescence_decay returns uint8 counts; detect saturation before cast.
-    saturated = bool(dec_p.max() >= 255 or dec_s.max() >= 255)
     n_frames, n_lines, n_pixel, _ = dec_p.shape
     hp = dec_p.reshape(-1, dec_p.shape[-1])[:, start:stop].astype(np.int64)
-    hs = dec_s.reshape(-1, dec_s.shape[-1])[:, start:stop].astype(np.int64)
+    if clsm_s is None:
+        hs = np.zeros_like(hp)
+        saturated = bool(np.asarray(dec_p).size and dec_p.max() >= 255)
+    else:
+        dec_s = np.asarray(
+            clsm_s.get_fluorescence_decay(tttr, micro_time_coarsening=binning, stack_frames=False)
+        )
+        # get_fluorescence_decay returns uint8 counts; detect saturation before cast.
+        saturated = bool(dec_p.max() >= 255 or dec_s.max() >= 255)
+        hs = dec_s.reshape(-1, dec_s.shape[-1])[:, start:stop].astype(np.int64)
     vv_vh = np.ascontiguousarray(np.concatenate([hp, hs], axis=1))
     return vv_vh, n_frames, n_lines, n_pixel, saturated
 
@@ -288,7 +295,7 @@ def _extract_vv_vh_loop(clsm_p, clsm_s, tttr, binning, start, stop, n_channels):
         for j in range(n_lines):
             for k in range(n_pixel):
                 idx_p = clsm_p[i][j][k].tttr_indices
-                idx_s = clsm_s[i][j][k].tttr_indices
+                idx_s = [] if clsm_s is None else clsm_s[i][j][k].tttr_indices
                 if len(idx_p) > 0 and start < n_channels:
                     hp = np.bincount(micro[idx_p], minlength=n_channels)[start:stop]
                 else:
@@ -353,6 +360,9 @@ def fit_pixel_lifetimes(
     binning = max(1, int(settings.binning_factor))
     ch_p = list(settings.channels_parallel)
     ch_s = list(settings.channels_perpendicular)
+    if not ch_s or not settings.polarization_resolved:
+        settings = dataclasses.replace(settings, polarization_resolved=False)
+        ch_s = []
 
     n_channels = tttr.header.number_of_micro_time_channels // binning
     start = int(settings.micro_time_start)
@@ -371,10 +381,11 @@ def fit_pixel_lifetimes(
         dt = tttr.header.micro_time_resolution * 1e9 * binning
 
     clsm_p = tttrlib.CLSMImage(tttr, channels=ch_p, fill=True)
-    clsm_s = tttrlib.CLSMImage(tttr, channels=ch_s, fill=True)
+    clsm_s = tttrlib.CLSMImage(tttr, channels=ch_s, fill=True) if ch_s else None
     if settings.stack_frames:
         clsm_p.stack_frames()
-        clsm_s.stack_frames()
+        if clsm_s is not None:
+            clsm_s.stack_frames()
 
     engine = (settings.engine or "auto").lower()
     if engine in ("auto", "fast"):
@@ -428,7 +439,7 @@ def fit_pixel_lifetimes(
     flat_rho = rho_map.reshape(-1)
     if len(fit_rows):
         flat_tau[fit_rows] = params[:, 0]
-        if model is DecayMLEModel.FIT23:
+        if model is DecayMLEModel.FIT23 and settings.polarization_resolved:
             flat_rho[fit_rows] = params[:, 3]
 
     coords = np.indices((n_frames, n_lines, n_pixel)).reshape(3, -1)
@@ -493,6 +504,10 @@ def fit_pixel_lifetimes(
             *names,
             "2I*",
         ]
+    if not settings.polarization_resolved:
+        for name in ("r0", "rho"):
+            if name in columns:
+                columns[name] = _column()
     # Below-threshold pixels report zero photons in the fit window (matches the
     # historical schema, where intensity/count columns come from the Intensity
     # tool rather than the MLE).

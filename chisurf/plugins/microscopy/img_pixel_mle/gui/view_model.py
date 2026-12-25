@@ -259,10 +259,11 @@ class PixelMleViewModel(MleObserverMixin):
         setup = parse_detector_setup(payload)
         if not payload:
             return
-        if setup.channels_parallel:
-            self.settings.detector_chs_p = setup.channels_parallel
-        if setup.channels_perpendicular:
-            self.settings.detector_chs_s = setup.channels_perpendicular
+        if payload.get("detectors"):
+            # A one-channel detector clears VH. Leaving the previous pair would
+            # fit an anisotropy the measurement does not have.
+            self.settings.detector_chs_p = list(setup.channels_parallel)
+            self.settings.detector_chs_s = list(setup.channels_perpendicular)
         if setup.micro_range is not None:
             self.settings.micro_time_start = setup.micro_range[0]
             self.settings.micro_time_stop = setup.micro_range[1]
@@ -501,13 +502,13 @@ class PixelMleViewModel(MleObserverMixin):
             return False, "No IRF file selected."
         if int(self.settings.micro_time_stop) <= int(self.settings.micro_time_start):
             return False, "Empty micro-time fit window."
-        if not self.settings.detector_chs_p or not self.settings.detector_chs_s:
-            return False, "Both VV and VH channels are required."
+        if not self.settings.detector_chs_p:
+            return False, "A detection channel is required."
         if int(self.settings.micro_time_binning) < 1 or int(self.settings.min_photons) < 1:
             return False, "Binning and minimum photons must be positive."
         if float(self.settings.g_factor) <= 0:
             return False, "G factor must be positive."
-        if set(self.settings.detector_chs_p) & set(self.settings.detector_chs_s):
+        if self.settings.detector_chs_s and set(self.settings.detector_chs_p) & set(self.settings.detector_chs_s):
             return False, "VV and VH channels must be distinct."
         return True, ""
 
@@ -564,6 +565,7 @@ class PixelMleViewModel(MleObserverMixin):
                 core_settings = PixelMleSettings(
                     channels_parallel=list(s.detector_chs_p),
                     channels_perpendicular=list(s.detector_chs_s),
+                    polarization_resolved=bool(s.detector_chs_s),
                     irf=irf,
                     period=period_ns,
                     background=background,
