@@ -156,8 +156,9 @@ jobs:
         run: |
           sudo apt-get update
           # mesa-vulkan-drivers: lavapipe, the only WebGPU adapter a runner without a GPU has
+          # fonts-droid-fallback: the CJK glyphs, which no font of the runner has
           sudo apt-get install -y cmake ninja-build build-essential xvfb libgl1-mesa-dev \
-            mesa-vulkan-drivers
+            mesa-vulkan-drivers fonts-droid-fallback
 
       - name: Checkout repository
         uses: actions/checkout@v4
