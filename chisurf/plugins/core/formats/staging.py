@@ -430,8 +430,17 @@ def _photon_groups(path: Path) -> list[str]:
         if file.read(8) != b"\x89HDF\r\n\x1a\n":
             return []
         with mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as content:
-            # group names stand in the file as plain text
-            numbers = {int(m.group(1)) for m in re.finditer(rb"photon_data(\d{1,4})\0", content)}
+            # Group names stand in the file as plain text: ended by a zero byte (old layout), or
+            # with their length in the byte before (new layout).
+            numbers = set()
+            for m in re.finditer(rb"(?s)(.)photon_data(\d{1,4})(\0?)", content):
+                length = m[1][0] - len(b"photon_data")
+                if 0 <= length <= len(m[2]):
+                    digits = m[2][:length]
+                else:
+                    digits = m[2] if m[3] else b""
+                if digits:
+                    numbers.add(int(digits))
     return [f"/photon_data{number}" for number in sorted(numbers)]
 
 
