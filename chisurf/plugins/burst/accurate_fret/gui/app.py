@@ -306,11 +306,13 @@ class AccurateFretGui(TourTarget):
             elif section.get("type") != "info":
                 draw_sections([section], self.model, self.form_state, n_col=1, titles=False)
         im.end_disabled()
+        im.begin_disabled(not (controller and controller.running))
         self._button(
             "Stop calibration / read",
             "Cancel at the next numerical checkpoint and keep the previous successful result.",
             controller.stop,
         )
+        im.end_disabled()
         self._button(
             "Guide",
             "Start a step-by-step tour of accurate FRET calibration.",
