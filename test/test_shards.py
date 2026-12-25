@@ -22,6 +22,12 @@ def test_the_parts_are_the_whole_tree_once(count):
     assert not [n for n in names if "cookiecutter-chisurf-plugin" in n or "/repro/" in n]
 
 
+@pytest.mark.timing
+def test_a_test_that_measures_time_runs_without_the_coverage_tracer(request):
+    """The root conftest marks it for pytest-cov: every CI group runs under ``--cov``."""
+    assert request.node.get_closest_marker("no_cover") is not None
+
+
 def test_the_parts_take_about_the_same_time():
     seconds = {f"test_{i}.py": float(1 + i % 7) for i in range(200)}
     parts = shards.split([*seconds, "test_new.py"], 4, seconds)

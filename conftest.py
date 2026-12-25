@@ -145,6 +145,16 @@ def pytest_configure(config):
         config.pluginmanager.register(shards.Shard(config.getoption("--shard")), "chisurf_shard")
 
 
+def pytest_collection_modifyitems(items):
+    """A test that measures time runs without the coverage tracer (pytest-cov's ``no_cover``).
+
+    The tracer is called for every line: a frame of 30 ms took 137 ms under it.
+    """
+    for item in items:
+        if item.get_closest_marker("timing"):
+            item.add_marker("no_cover")
+
+
 @pytest.fixture(autouse=True)
 def _restore_api_globals():
     """Hand ``chisurf.fits``, ``imported_datasets``, ``__client__`` and the published server back.
