@@ -221,7 +221,9 @@ class KineticSaturationTerms(FittingParameterGroup):
         )
         setattr(self._power, "description", "Laser excitation power P in mW")
         self._extinction = FittingParameter(
-            value=80000.0,
+            # Rhodamine 6G at 488 nm, like the default rates and wavelength (PhotochemCAD:
+            # 116 000 at the maximum of 530 nm, 27 000 here)
+            value=27000.0,
             name="extinction",
             # Not floored at a "sensible" 1e3: this is epsilon *at the excitation
             # wavelength*, and exciting a dye well off its maximum legitimately

@@ -1,7 +1,7 @@
 r"""Photon-counting-histogram distributions for a mixture of species.
 
-The maths is tttrlib's (``PhotonCountingHistogram.cpp``); this module is the
-argument checking in front of it. What is worth knowing before changing either
+The single-molecule distribution is tttrlib's (``PhotonCountingHistogram.cpp``);
+:func:`pch_mixture` sums it over the molecules in the volume. What is worth knowing before changing either
 half is the pair of conventions the two implementations have to agree on,
 because a mismatch in them does not change a number, it changes what a number
 *means*:
@@ -180,7 +180,7 @@ def pch_single_species(k_vals, brightness):
     )
 
 
-def pch_open_system(k_vals, brightness, avgN, maxN=30):
+def pch_open_system(k_vals, brightness, avgN):
     r"""PCH of one species in an open volume (Poisson-distributed occupancy).
 
     Parameters
@@ -192,22 +192,30 @@ def pch_open_system(k_vals, brightness, avgN, maxN=30):
     avgN : float
         Mean number of molecules in the reference volume (see the module
         docstring for which volume that is).
-    maxN : int
-        Largest occupancy kept in the Poisson sum.
 
     Returns
     -------
     numpy.ndarray
         ``P(k)``, the photon-counting histogram of the species.
     """
-    return np.asarray(
-        tttrlib.pch_open_system(_k_max(k_vals), float(brightness), float(avgN), int(maxN)),
-        dtype=float,
-    )
+    return pch_mixture(k_vals, [brightness], [avgN])
 
 
 def pch_mixture(k_vals, epsilons, avgNs):
-    """PCH of a mixture of independent species (convolution of their PCHs).
+    r"""PCH of a mixture of independent species (convolution of their PCHs).
+
+    The number of molecules is Poisson distributed, so ``P(k)`` is a compound
+    Poisson distribution and follows exactly, summed over any number of
+    molecules, from the recursion of its generating function
+    :math:`G(z) = \exp\sum_s N_s (g_s(z) - 1)`:
+
+    .. math::
+        k P(k) = \sum_{j=1}^{k} j\, w_j\, P(k - j), \qquad
+        w_j = \sum_s N_s\, p^{(1)}_s(j), \qquad
+        P(0) = e^{-\sum_j w_j}
+
+    ``tttrlib.pch_mixture`` adds up at most 30 molecules per species instead,
+    which loses 1 % of the histogram at ``avgN`` = 20 and 45 % at 30.
 
     Parameters
     ----------
@@ -221,32 +229,13 @@ def pch_mixture(k_vals, epsilons, avgNs):
     Returns
     -------
     numpy.ndarray
-        ``P(k)`` of the mixture.
+        ``P(k)`` of the mixture. Species without brightness or occupancy
+        contribute nothing.
 
     Raises
     ------
     ValueError
         If the two per-species lists have different lengths.
-
-    Notes
-    -----
-    **Fixed upstream, 2026-08-10** (tttrlib ``okf/BUGS.md``, "``pch_mixture``
-    indexes ``avg_numbers`` by the length of ``brightnesses``, and reads past
-    the end"): a mismatched pair used to iterate the brightnesses and
-    subscript the occupancies with the same index, with no bounds check, so
-    an unequal pair read past the end of a ``std::vector``. It did not crash
-    -- the memory there was zero, the ``avg_numbers[s] <= 0.0`` guard on the
-    next line then skipped the species whose occupancy was never supplied,
-    and the result was a normalised finite histogram of *fewer species than
-    were asked for*, silently. ``pch_mixture`` now throws
-    ``std::invalid_argument`` naming both sizes, which this wrapper surfaces
-    as the same :class:`ValueError` below. Recorded in this repo's
-    ``okf/references/known-issues.md`` under the same title.
-
-    The length check here is kept anyway, deliberately, as defense in depth:
-    it fails one call earlier, with a message this module controls, and it
-    means this wrapper does not depend on which tttrlib build a given
-    environment happens to have linked.
     """
     eps = [float(e) for e in epsilons]
     ns = [float(n) for n in avgNs]
@@ -255,4 +244,22 @@ def pch_mixture(k_vals, epsilons, avgNs):
             f"a mixture needs one occupancy per brightness, got {len(eps)} "
             f"brightness value(s) and {len(ns)} occupancy value(s)."
         )
-    return np.asarray(tttrlib.pch_mixture(_k_max(k_vals), eps, ns), dtype=float)
+    size = _k_max(k_vals) + 1
+    weights = np.zeros(size)
+    log_p0 = 0.0
+    for brightness, n in zip(eps, ns):
+        if brightness > 0.0 and n > 0.0:
+            single = pch_single_species(k_vals, brightness)
+            weights += n * single
+            log_p0 -= n * (1.0 - single[0])
+    weights *= np.arange(size)
+    # P(0) underflows for thousands of molecules: start at 1 and carry its logarithm
+    p = np.zeros(size)
+    p[0] = 1.0
+    for k in range(1, size):
+        p[k] = np.dot(weights[1 : k + 1], p[k - 1 :: -1]) / k
+        if p[k] > 1e200:
+            log_p0 += np.log(p[k])
+            p[: k + 1] /= p[k]
+    with np.errstate(divide="ignore"):
+        return np.exp(np.log(p) + log_p0)

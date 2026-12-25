@@ -711,12 +711,9 @@ def operate(drv, step):
     if key == "wavelength_nm":
         drv.type_into("wavelength_nm", "488")
     elif key == "optics":
-        if step["title"].startswith("Step 2"):
-            edit(drv, "optics_rows", 2, "value", "27000")
-        else:
-            edit(drv, "optics_rows", 3, "value", "250")
-            edit(drv, "optics_rows", 4, "value", "1000")
-            edit(drv, "optics_rows", 5, "value", "400")
+        edit(drv, "optics_rows", 3, "value", "250")
+        edit(drv, "optics_rows", 4, "value", "1000")
+        edit(drv, "optics_rows", 5, "value", "400")
     elif key == "power_mW":
         value = re.findall(r"type <b>([\d.]+)</b>", step["text"], flags=re.I)
         drv.type_into("power_mW", value[0] if value else "0.2")
@@ -751,7 +748,6 @@ def test_the_tour_is_walked_to_the_end_with_the_user_operating_each_highlighted_
     assert not tour.active
     assert waited == [
         "wavelength_nm",
-        "optics",
         "optics",
         "power_mW",
         "power_mW",

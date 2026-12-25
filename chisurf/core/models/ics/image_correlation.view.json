@@ -18,7 +18,7 @@
     {
       "type": "panel",
       "title": "Imaging (acquisition)",
-      "description": "Scan timing and PSF. These fix the lag time tau = |xi*t_pix + psi*t_line + Delta*t_frame|, i.e. what 'time' each part of the carpet means.",
+      "description": "Scan timing and PSF. These fix the lag time tau = |xi*t_pix + psi*t_line - Delta*t_frame|, i.e. what 'time' each part of the carpet means.",
       "collapsible": true,
       "collapsed": true,
       "sections": [

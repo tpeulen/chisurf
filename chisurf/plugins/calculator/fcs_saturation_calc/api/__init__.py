@@ -103,13 +103,15 @@ def isomerisation_scheme(
     isomer_lifetime_ms: float = 1.0,
     isc_yield: float = 0.004,
     triplet_lifetime_us: float = 5.0,
+    back_isomerisation: float = 0.04,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """A four-state cyanine-like scheme: emitter, dark isomer and dark trap.
 
     States are ``1`` ground, ``2`` excited, ``3`` isomer, ``4`` trapped. The
-    isomer is populated from the excited state and recovers thermally on a
-    millisecond timescale — that separation of timescales is what makes it
-    visible in an FCS curve.
+    isomer is populated from the excited state. The excitation light also drives
+    it back, so at FCS powers it relaxes within microseconds and holds about half
+    of the molecules (Widengren & Schwille, J. Phys. Chem. A 104 (2000) 6416);
+    without light it recovers on a millisecond timescale.
 
     Parameters
     ----------
@@ -123,6 +125,11 @@ def isomerisation_scheme(
         Branching yield into the trapped state.
     triplet_lifetime_us : float
         Lifetime of the trapped state (us).
+    back_isomerisation : float
+        Cross-section of the light-driven return relative to the absorption of the
+        ground state; 0 leaves the thermal return alone. The default is Cy5 at
+        638 nm, 0.25 to 6.2 (1e-16 cm^2; Sandberg et al., Int. J. Mol. Sci. 24
+        (2023) 1990).
 
     Returns
     -------
@@ -138,6 +145,7 @@ def isomerisation_scheme(
     dark[0, 3] = 1e6 / float(triplet_lifetime_us)
     exc = np.zeros((4, 4))
     exc[1, 0] = 1.0
+    exc[0, 2] = float(back_isomerisation)
     return dark, exc, np.array([0.0, 1.0, 0.0, 0.0])
 
 

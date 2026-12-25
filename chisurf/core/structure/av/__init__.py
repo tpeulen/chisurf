@@ -451,14 +451,14 @@ class BasicAV:
     def pRDA(self, av, rda_axis=None, same_size: bool = True, **kwargs):
         """Distance distribution against a second accessible volume.
 
-        Two ChiSurf conventions the upstream kernel does not carry, applied
-        here because they are ChiSurf's and not the library's:
+        The default axis is ``chisurf.core.fluorescence.rda_axis``, so every
+        distribution in the application shares one distance grid. ``p[i]`` is
+        the probability of the distances closest to ``axis[i]``: ChiSurf plots,
+        averages and fits ``(p, axis)`` as a pair, so the axis holds the bins'
+        centres, not their edges.
 
-        * the default axis is ``chisurf.core.fluorescence.rda_axis``, so every
-          distribution in the application shares one distance grid;
-        * ``same_size`` pads the histogram with a trailing zero so it is as long
-          as the axis. ``np.histogram`` returns ``len(bins) - 1`` counts, and
-          ChiSurf plots ``(p, rda_axis)`` as a pair.
+        With ``same_size=False`` the axis holds the bin edges, as in
+        ``np.histogram``, and ``p`` is one element shorter.
         """
         from IMP.bff import histogram_rda
 
@@ -466,15 +466,17 @@ class BasicAV:
 
         if rda_axis is None:
             rda_axis = chisurf.core.fluorescence.rda_axis
-        rda_axis = np.ascontiguousarray(rda_axis, dtype=np.float64)
+        axis = np.ascontiguousarray(rda_axis, dtype=np.float64)
+        edges = axis
+        if same_size:
+            middle = 0.5 * (axis[1:] + axis[:-1])
+            first = max(0.0, 1.5 * axis[0] - 0.5 * axis[1])
+            edges = np.concatenate([[first], middle, [1.5 * axis[-1] - 0.5 * axis[-2]]])
         p = histogram_rda(
             np.ascontiguousarray(self.points, dtype=np.float64),
             np.ascontiguousarray(av.points, dtype=np.float64),
-            rda_axis,
+            edges,
         )
-        axis = rda_axis
-        if same_size and len(p) == len(axis) - 1:
-            p = np.append(p, [0])
         return p, axis
 
     @property

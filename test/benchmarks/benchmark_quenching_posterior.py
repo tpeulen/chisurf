@@ -25,7 +25,7 @@ the posterior and its correlations. So this samples with
 :func:`chisurf.core.fitting.diagnostics.summarize` -- credible intervals with
 R-hat and ESS beside them -- not an argmax with a curvature error bar.
 
-**The prior.** ``IMP.bff.PET_QUENCHING_REFERENCE`` ships with the sentence
+**The prior.** The table of ``IMP.bff.pet_quenching_reference()`` came with the sentence
 *"starting values meant to be calibrated against measured lifetimes, not fixed
 constants"*. That is a prior, and a bounded uniform search over
 ``kQ_scale in [0.05, 10]`` throws it away. Here it is a log-normal centred on the
@@ -53,14 +53,7 @@ import IMP.atom
 import IMP.bff
 import IMP.core
 import numpy as np
-from IMP.bff import (
-    GridDiffusionSolver,
-    atomic_quenching_parameters,
-    diffusion_coefficient_map,
-    diffusion_stability_limit,
-    equilibrium_occupancy,
-    quenching_rate_map,
-)
+from IMP.bff import DynamicAccessibleVolume, diffusion_stability_limit
 
 from chisurf.core.fitting import deviance_residuals
 from chisurf.core.fitting.diagnostics import convergence_warnings, summarize
@@ -115,6 +108,7 @@ PRIORS = [p[2] for p in PARAMETERS]
 BOUNDS = np.array([[0.05, 10.0], [0.3, 5.0], [0.5, 25.0], [0.80, 1.0]])
 
 TAU0 = 4.0
+DYE_RADIUS = 3.5
 T_MAX = 25.0
 N_TIME = 64
 N_PEAK_COUNTS = 10_000
@@ -148,89 +142,66 @@ def load_atoms(pdb_path):
     return np.array(rows, dtype=dtype)
 
 
-def quencher_table(kQ_scale: float, rC: float):
-    return {
-        residue: {
-            atom: (float(ref["kQ"]) * kQ_scale, rC) for atom in IMP.bff.QUENCHER_ATOMS[residue]
-        }
-        for residue, ref in IMP.bff.PET_QUENCHING_REFERENCE.items()
-    }
+def obstacle_atoms(atoms):
+    """The atom table as the obstacles of IMP.bff's field model."""
+    obstacles = IMP.bff.ObstacleAtoms()
+    obstacles.chains = atoms["chain"].tolist()
+    obstacles.res_ids = atoms["res_id"].tolist()
+    obstacles.res_names = atoms["res_name"].tolist()
+    obstacles.atom_names = atoms["atom_name"].tolist()
+    obstacles.coords = atoms["coord"].ravel().tolist()
+    return obstacles
 
 
 class Site:
     """One labelling site: geometry once, then a decay per parameter vector."""
 
-    def __init__(self, pdb_path, atoms, site, resolution):
+    def __init__(self, atoms, site, resolution):
         self.site = site
-        self.atoms = atoms
+        attachment = atoms["coord"][
+            (atoms["chain"] == site["chain"])
+            & (atoms["res_id"] == site["residue"])
+            & (atoms["atom_name"] == site["atom"])
+        ]
+        if len(attachment) != 1:
+            raise ValueError(f"{site} matches {len(attachment)} atoms, need one")
         self.av = IMP.bff.get_av(
-            np.zeros((1, 4)),
-            np.zeros(3),
-            20.0,
-            0.5,
-            (3.5, 3.5, 3.5),
-            disc_step=resolution,
-            pdb_path=pdb_path,
-            source_info={
-                "chain_identifier": site["chain"],
-                "residue_seq_number": site["residue"],
-                "atom_name": site["atom"],
-                "simulation_type": "AV1",
-                "linker_length": 20.0,
-                "linker_width": 0.5,
-                "radius1": 3.5,
-                "allowed_sphere_radius": 2.1,
-            },
+            np.column_stack([atoms["coord"], atoms["radius"]]),
+            attachment[0].tolist(),
+            linker_length=20.0,
+            linker_width=0.5,
+            r1=DYE_RADIUS,
+            grid_resolution=resolution,
+            allowed_sphere_radius=2.1,
         )
-        self.dg = float(self.av.grid_step)
-        if abs(self.dg - float(resolution)) > 1e-9:
-            raise RuntimeError(f"asked for {resolution} A, got {self.dg} A")
-        self.density = np.ascontiguousarray(self.av.density, dtype=np.float64)
-        self.x0 = np.asarray(self.av.attachment_point, dtype=np.float64)
-        self.bounds = (self.density > 0).astype(np.float64)
-        self.xyz = np.ascontiguousarray(self.atoms["coord"], dtype=np.float64)
-        edge = self.bounds.copy()
-        edge[1:-1, 1:-1, 1:-1] = 0.0
-        if edge.any():
-            for name in ("density", "bounds"):
-                grid = getattr(self, name)
-                padded = np.zeros(tuple(n + 2 for n in grid.shape))
-                padded[1:-1, 1:-1, 1:-1] = grid
-                setattr(self, name, np.ascontiguousarray(padded))
+        self.obstacles = obstacle_atoms(atoms)
         self.time = np.linspace(0.0, T_MAX, N_TIME)
         # One time step for every theta: deriving it from D_max would make the
         # discretisation error a function of the parameter being sampled.
-        self.t_step = 0.5 * diffusion_stability_limit(float(BOUNDS[2, 1]), self.dg)
+        self.t_step = 0.5 * diffusion_stability_limit(float(BOUNDS[2, 1]), self.av.grid_step)
         self.n_evaluations = 0
 
     def decay(self, theta) -> np.ndarray:
-        kQ_scale, rC, free_diffusion, slow_factor = theta
+        kQ_scale, rC, free_diffusion, slow_factor = (float(v) for v in theta)
         self.n_evaluations += 1
-        d_map = diffusion_coefficient_map(
-            self.density,
-            self.x0,
-            self.dg,
-            self.xyz,
+        field = DynamicAccessibleVolume(
+            self.av,
+            self.obstacles,
+            tau0=TAU0,
+            probe_radius=DYE_RADIUS,
             free_diffusion=free_diffusion,
-            min_distance=CONTACT_DISTANCE,
+            contact_distance=CONTACT_DISTANCE,
             slow_factor=slow_factor,
-        )
-        kQ, rC_atoms = atomic_quenching_parameters(self.atoms, quencher_table(kQ_scale, rC))
-        rate = quenching_rate_map(
-            self.density, self.x0, self.dg, self.xyz, kQ, rC_atoms, tau0=TAU0, dye_radius=3.5
-        )
-        start = equilibrium_occupancy(d_map, self.bounds, "smoluchowski")
-        solver = GridDiffusionSolver(
-            d_map,
-            self.bounds,
-            start,
-            rate,
-            t_step=self.t_step,
-            dg=self.dg,
             flux_form="smoluchowski",
         )
-        result = solver.run(max(1, int(T_MAX / self.t_step)), n_out=64)
-        curve = np.interp(self.time, result.time, result.fluorescence)
+        field.update_diffusion_map()
+        field.update_quenching_map(
+            IMP.bff.reference_pet_parameters(rate_scale=kQ_scale, attenuation_length=rC)
+        )
+        field.update_occupancy()
+        # every step: the last argument is the interval between stored points, not their number
+        result = field.donor_decay(T_MAX, self.t_step, 1)
+        curve = np.interp(self.time, result.get_time(), result.get_fluorescence())
         return curve / curve[0] if curve[0] > 0 else curve
 
     def counts(self, theta) -> np.ndarray:
@@ -375,7 +346,7 @@ def main() -> int:
     print("priors: " + ", ".join(f"{n}~{type(p).__name__}" for n, p in zip(NAMES, PRIORS)))
     print(f"contact_distance fixed at {CONTACT_DISTANCE} A (uninformative; see PRD-111)")
 
-    sites = [Site(pdb_path, atoms, s, args.resolution) for s in SITES]
+    sites = [Site(atoms, s, args.resolution) for s in SITES]
     rng = np.random.default_rng(args.seed)
     observed = [rng.poisson(site.counts(TRUTH)).astype(np.float64) for site in sites]
     print(f"\ndata: {len(sites)} decays, genuine Poisson draws peaking at {N_PEAK_COUNTS} counts")

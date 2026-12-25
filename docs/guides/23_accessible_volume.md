@@ -60,10 +60,8 @@ On 148L (residues 44 and 150, CB, AV1 as above) this gives $P(R_{DA})$ on 96
 bins, $R_\text{mp} = 50.8$ Å, $\langle R_{DA}\rangle = 53.1$ Å and
 $\langle R_{DA}\rangle_E = 52.6$ Å ($R_0 = 52$ Å).
 
-`p` is the probability per bin and `r` the **lower edge** of each bin of the default logarithmic axis. For a plot or
-your own average use the bin centres, `r * (r[1] / r[0]) ** 0.5`; with the edges the mean comes out 1.3 Å too short
-here. The structure-ensemble decay model places the same histogram on the upper edges, so its distances are about
-2.6 % too long. `dRmp`, `dRDA` and `dRDAE` are not affected.
+`p[i]` is the probability of the distances closest to `r[i]`, on the default logarithmic axis: `(p * r).sum()` is the
+mean distance. With `same_size=False`, `r` holds the bin edges instead and `p` has one element less.
 
 Attach the dye to a residue at the surface. A buried one (residue 27 of this structure) leaves no room for a
 linker 4.5 Å wide: the cloud is empty and the distance call stops with *both point clouds must be

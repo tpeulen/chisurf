@@ -299,8 +299,8 @@ parallel/perpendicular intensity ratios therefore differ from the orientationall
 averaged anisotropy assumed by the fixed r0 and rho settings. Inspect **Decay**:
 the split-channel residuals can be strongly systematic even when the lifetime
 matches the explicit reference. This example does not validate anisotropy or a
-good polarized fit. Longer lifetimes also carry the finite 8.192 ns period
-bias: a finite laser period wraps the unrelaxed tail ({ref}`concept-tcspc-synthetic-decays`).
+good polarized fit. A photon emitted after the end of the 8.192 ns laser period is counted in
+the next one, in the simulated stream and in the fit ({ref}`concept-tcspc-synthetic-decays`).
 
 ```{figure} figures/region_mle_native_wide_counts.png
 :name: fig-region-mle-demo

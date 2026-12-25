@@ -20,6 +20,8 @@ def compute_average_correlations(correlations: list[dict]) -> dict:
     Mirrors the legacy ``WizardFcsMerger.compute_average_correlations``: the
     per-curve Suren weights are used only when more than one curve is merged,
     the acquisition time is summed, and the count rate is duration-weighted.
+    The uncertainty ``ey`` is the standard error of the mean, from the sample
+    standard deviation (n - 1) of the curves.
     """
     taus: list[np.ndarray] = []
     cors: list[np.ndarray] = []
@@ -44,7 +46,7 @@ def compute_average_correlations(correlations: list[dict]) -> dict:
     if n_curves == 1:
         ey = np.zeros_like(ys[0])
     else:
-        ey = np.std(ys, axis=0) / np.sqrt(n_curves)
+        ey = np.std(ys, axis=0, ddof=1) / np.sqrt(n_curves)
 
     return {
         "x": np.array(taus).mean(axis=0)[1:],

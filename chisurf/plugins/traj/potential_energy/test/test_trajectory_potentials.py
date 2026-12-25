@@ -74,6 +74,34 @@ def test_iso_unres(tmp_path):
     assert np.ptp(energy) > 0.0
 
 
+def test_iso_unres_is_in_units_of_kT():
+    """The UNRES table is in kcal/mol (well depths up to 1.6, Liwo et al. 1997); kT = 0.592 at 298 K.
+
+    The energy was multiplied by kT instead of divided, 2.8 times too small beside
+    the other terms of a Monte Carlo run.
+    """
+    from types import SimpleNamespace
+
+    from chisurf.core.structure.potential.potentials import CEPotential
+    from chisurf.core.structure.protein import res2id
+
+    # Three residues with only a C-beta (column 4); the last one is not scored.
+    lookup = np.full((3, 5), -1, dtype=np.int32)
+    lookup[:, 4] = range(3)
+    distance = 6.0
+    pair = SimpleNamespace(
+        xyz=np.array([[0.0, 0.0, 0.0], [distance, 0.0, 0.0], [90.0, 0.0, 0.0]]),
+        dist_ca=np.full((3, 3), distance),
+        residue_types=np.array([res2id["ILE"], res2id["LEU"], res2id["ALA"]]),
+        l_res=lookup,
+    )
+    potential = CEPotential(pair)
+    kcal_per_mol = potential.potential[res2id["ILE"], res2id["LEU"], round(distance / 0.05)]
+    assert -1.6 < kcal_per_mol < -0.5
+    boltzmann = 1.987204e-3  # kcal / (mol K)
+    assert potential.getEnergy() == pytest.approx(kcal_per_mol / (boltzmann * 298.15), rel=2e-3)
+
+
 def test_miyazawa_jernigan(tmp_path):
     _, energy, potential = _score(tmp_path, "Miyazawa-Jernigan")
     # A folded protein has many favourable side-chain contacts.

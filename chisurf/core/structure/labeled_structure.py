@@ -273,14 +273,9 @@ class LabeledStructure(Structure):
 
     @acceptor_label.setter
     def acceptor_label(self, v):
-        """Set the acceptor label description and recompute acceptor AV.
-
-        Note: implementation currently uses *donor* description; the body
-        may need fixing but the meaning of the setter is clear.
-        """
-        # TODO: needs docstring — body recomputes donor AV; should likely be ``self._acceptor_description``
+        """Set the acceptor label description and recompute acceptor AV."""
         self._acceptor_description = v
-        self._acceptor_av = chisurf.core.structure.av.ACV(self, **self._donor_description)
+        self._acceptor_av = chisurf.core.structure.av.ACV(self, **self._acceptor_description)
 
     @property
     def distance_distribution(self):

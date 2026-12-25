@@ -100,6 +100,24 @@ def test_t4l_ca_labels_give_a_distance_distribution():
         fret_structure.av_distance_distribution(structure, axis, res_1=44, res_2=100)
 
 
+def test_the_distribution_the_fit_uses_has_the_mean_distance_of_the_labels():
+    """The histogram stood on the upper bin edges: 2.6 % too long on the model's axis."""
+    from chisurf.core.structure.av import ACV
+
+    structure = chisurf.core.structure.Structure(str(PDBS / "148l.pdb"))
+    volumes = [ACV(structure, residue_seq_number=res, atom_name="CA") for res in (44, 132)]
+    rng = np.random.default_rng(5)
+    ends = []
+    for av in volumes:
+        weight = av.points[:, 3] / av.points[:, 3].sum()
+        ends.append(av.points[rng.choice(len(weight), 200_000, p=weight), :3])
+    sampled = np.sqrt(((ends[0] - ends[1]) ** 2).sum(axis=1)).mean()
+
+    axis = np.logspace(0.0, np.log10(130.0), 96)
+    p = fret_structure.av_distance_distribution(structure, axis, res_1=44, res_2=132)
+    np.testing.assert_allclose(np.sum(axis * p) / p.sum(), sampled, rtol=0.008)
+
+
 def test_the_label_defaults_are_imp_bffs_av_defaults():
     """The structure fit's labels are FPS's defaults as IMP.bff declares them."""
     from chisurf.core.structure.av import av_defaults

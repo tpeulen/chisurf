@@ -51,11 +51,10 @@ def kappasq_dwt(
     Parameters
     ----------
     sD2 : float
-        Second rank order parameter S² of the donor dye (can correspond to the
-        fraction of trapped donor dye).
+        Fraction of trapped donor dyes, r_inf / r_0 (0 to 1): a trapped dye keeps
+        r_0, a free one depolarizes completely. Not the order parameter, its square.
     sA2 : float
-        Second rank order parameter S² of the acceptor dye (can correspond to the
-        fraction of trapped acceptor dye).
+        Fraction of trapped acceptor dyes, r_inf / r_0 (0 to 1).
     fret_efficiency : float
         FRET efficiency.
     n_samples : int, optional
@@ -359,6 +358,39 @@ def kappa(donor_dipole: np.ndarray, acceptor_dipole: np.ndarray) -> typing.Tuple
     1.0
     """
     return kappa_distance(donor_dipole[0], donor_dipole[1], acceptor_dipole[0], acceptor_dipole[1])
+
+
+def order_parameters(r_donor: float, r_acceptor: float, r_0: float) -> typing.Tuple[float, float]:
+    """
+    Second-rank order parameters of donor and acceptor from residual anisotropies.
+
+    The anisotropy gives the square, S² = r_inf / r_0, and leaves the sign open.
+    ChiSurf takes the negative root for the donor and the positive one for the
+    acceptor. S = <3 cos² - 1> / 2 is never below -1/2, so for a donor with
+    r_inf / r_0 > 1/4 only the positive root exists.
+
+    Parameters
+    ----------
+    r_donor, r_acceptor : float
+        Residual anisotropies of the donor and of the directly excited acceptor.
+        Negative values count as zero.
+    r_0 : float
+        Fundamental anisotropy.
+
+    Returns
+    -------
+    tuple
+        A tuple (S_donor, S_acceptor).
+
+    Examples
+    --------
+    >>> order_parameters(0.04, 0.09, 0.4)[0] < 0.0 < order_parameters(0.2, 0.09, 0.4)[0]
+    True
+    """
+    r_0 = max(float(r_0), 1e-10)
+    s_donor = float(np.sqrt(max(r_donor / r_0, 0.0)))
+    s_acceptor = float(np.sqrt(max(r_acceptor / r_0, 0.0)))
+    return (-s_donor if s_donor <= 0.5 else s_donor), s_acceptor
 
 
 def s2delta(

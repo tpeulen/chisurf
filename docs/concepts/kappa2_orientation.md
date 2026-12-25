@@ -111,7 +111,7 @@ heterogeneity instead.
 :width: 100%
 
 All three distributions have a mean of $2/3$ — and imply distance errors of 2%,
-15% and 24%. **A correct mean is not a safe assumption**; it is the spread that
+8% and 24%. **A correct mean is not a safe assumption**; it is the spread that
 moves distances. Mobile dyes (green) are sharply peaked, restricted dyes
 (orange) are broad, and the static isotropic case (grey) piles up near zero
 where the inferred distance diverges. Computed with
@@ -135,9 +135,9 @@ It is 0 for a freely reorienting dye and ±1 for a rigidly fixed one. ChiSurf us
 $S^{(2)}_D = -\sqrt{r_{\infty,D}/r_0}$ for the donor and
 $S^{(2)}_A = +\sqrt{r_{\infty,A}/r_0}$ for the acceptor, obtained from the residual
 anisotropies of the donor and of the *directly excited* acceptor. An order parameter
-cannot be smaller than $-\tfrac{1}{2}$, so the negative sign is physical only up to
-$r_{\infty,D}/r_0 = 0.25$; above it the calculated distribution contains impossible
-negative $\kappa^2$.
+cannot be smaller than $-\tfrac{1}{2}$, so the negative sign is possible only up to
+$r_{\infty,D}/r_0 = 0.25$; above it ChiSurf takes the positive root for the donor too
+({src}`chisurf/core/fluorescence/anisotropy/kappa2.py#order_parameters`).
 
 A third measurement adds the piece the first two cannot supply. $S^{(2)}_D$ and
 $S^{(2)}_A$ describe how much each dye moves, but not how the two are oriented

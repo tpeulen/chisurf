@@ -50,8 +50,12 @@ is that a laser-scanning microscope visits pixels **sequentially**. A
 displacement in the carpet is therefore a delay:
 
 ```
-tau(xi, psi, Delta) = | xi*t_pixel + psi*t_line + Delta*t_frame |
+tau(xi, psi, Delta) = | xi*t_pixel + psi*t_line - Delta*t_frame |
 ```
+
+The frame term has the other sign because an element pairs pixel r + (xi, psi) of
+frame i with pixel r of frame i + Delta. Before the absolute value is taken this is
+the time by which flow displaces the peak: a*xi = v_x * (xi*t_pixel + psi*t_line - Delta*t_frame).
 
 This is the whole unification. The three lag axes are three clocks running at
 wildly different rates, and the named methods are simply which clock dominates:

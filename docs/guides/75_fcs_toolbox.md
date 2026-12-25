@@ -257,8 +257,7 @@ and the workflow's Correlator view label lag time in ms.
   curve. A chunk whose count rate stands out is where an aggregate or a
   focus jump went through — untick it.
 * The merged curve is the point-by-point **mean** of the ticked curves, with the
-  standard error of the mean as its uncertainty (computed with $n$, not $n-1$, so it is 5 % too small for ten
-  curves and 18 % for three); acquisition times add and the
+  standard error of the mean as its uncertainty; acquisition times add and the
   count rate is duration-weighted (see {ref}`concept-fcs-error-bars`). The first
   lag point is dropped. With a single curve there is no spread and no
   uncertainty column is written; the fit then falls back to the photon-noise
@@ -446,10 +445,9 @@ curves = read_fcs("scan.cor", reader_name="kristine", weight_mode="file")
 
 :::{admonition} Known deviation
 :class: warning
-The `suren` model departs from Koppel's formula
-({ref}`concept-fcs-error-bars`) in two places: the middle, shot-noise-times-signal
-term is divided by $M^2$ instead of $M\langle n\rangle$, and above
-`time_upper` (10 ms) the variance is additionally scaled by $10\,\text{ms}/\tau$.
+The `suren` model is Koppel's formula ({ref}`concept-fcs-error-bars`) up to
+`time_upper` (10 ms); above it the variance is additionally scaled by
+$10\,\text{ms}/\tau$, so long lags count more than photon statistics allow.
 Error bars from repeats (the merger's column 4) are unaffected.
 :::
 

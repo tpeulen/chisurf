@@ -56,9 +56,6 @@ from chisurf.plugins.quenching_estimator.core.structure.reader import read as _r
 # `IMP` in (okf/references/known-issues.md).
 # ---------------------------------------------------------------------------
 
-#: The dye sphere radius the reference contact distances are offset by (Angstrom), when IMP.bff does not name one.
-_FALLBACK_DYE_RADIUS = 3.5
-
 _PET = None
 
 
@@ -77,7 +74,8 @@ def _pet():
                 k: {"kQ": float(v.kQ), "contact_distance": float(v.contact_distance)}
                 for k, v in dict(bff.pet_quenching_reference()).items()
             },
-            DEFAULT_DYE_RADIUS=getattr(bff, "DEFAULT_DYE_RADIUS", _FALLBACK_DYE_RADIUS),
+            # the radius the reference contact distances are offset by (Angstrom)
+            DEFAULT_DYE_RADIUS=float(bff.DEFAULT_PROBE_RADIUS),
             amino_acid_quenching_defaults=bff.amino_acid_quenching_defaults,
             normalize_amino_acid_quenching=bff.normalize_amino_acid_quenching,
         )

@@ -112,14 +112,15 @@ The same dashboard panels drawn from a simulated fit (script figure).
 ```
 
 A transition the data do not show is listed as a bound, not as a rate: below
-one event in the time spent inside the bursts (3.96 s here) the fit cannot
-measure it, so *Rates and states* shows `< 0.25` 1/s with a waiting time
-`> 3.96e+03` ms, and the *Dwell FRET* kinetic scheme draws no arrow for it. Most
+one event in the time spent in the state it leaves, the fit cannot measure it.
+That time is the occupancy of the state times the time inside the bursts (3.96 s
+here). For S0 it is 0.39 × 3.96 s = 1.5 s and *Rates and states* shows `< 0.65` 1/s with a
+waiting time `> 1.54e+03` ms; for the rare S3 it is 0.14 s and the bound is `< 7` 1/s. The
+*Dwell FRET* kinetic scheme draws no arrow for such a transition. Most
 such rates sit at the numerical floor of the transition matrix (1e-12 per tick,
 7.4e-05 1/s on this sample's 13.5 ns clock). In the four-state fit above,
 S0 → S2/S3, S2 → S3 and S3 → S0/S1 are bounds; S1 → S0 = 1.1 1/s is the slowest
-listed rate. It rests on about one event: the expected number is the rate times the time spent in that
-state (occupancy 0.28 × 3.96 s = 1.1 s), not the whole time. Check such a rate with **Bootstrap**.
+listed rate. It rests on about one event (1.1 1/s × 0.28 × 3.96 s). Check such a rate with **Bootstrap**.
 
 ## See also
 

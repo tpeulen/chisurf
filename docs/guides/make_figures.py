@@ -917,11 +917,8 @@ def fig_av():
     accept = BasicAV(s, residue_seq_number=150, atom_name="CB", **kw)
 
     p, r = donor.pRDA(accept)
-    # ``r`` holds the lower edges of the logarithmic bins and ``p`` the
-    # probability per bin: go to the bin centres and to a density.
-    ratio = r[1] / r[0]
-    width = r * (ratio - 1.0)
-    r = r * np.sqrt(ratio)
+    # ``p`` is the probability per point of the logarithmic axis: go to a density.
+    width = np.gradient(r)
     R0 = 52.0
     mean_r = float(donor.dRDA(accept))
     mean_E = float(np.sum(p / (1.0 + (r / R0) ** 6)) / np.sum(p))
@@ -1849,7 +1846,7 @@ def fig_kappa2_models():
         scale = np.asarray(res["k2_scale"], float)
         hist = np.asarray(res["k2_hist"], float)
         centres = 0.5 * (scale[:-1] + scale[1:])
-        area = np.trapz(hist, centres)
+        area = np.trapezoid(hist, centres)
         ax.plot(centres, hist / (area if area > 0 else 1.0), lw=1.9,
                 color=colour, label=label)
         rows.append((label.split("\n")[0], res["k2_mean"], res["k2_sd"],

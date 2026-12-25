@@ -46,9 +46,26 @@ def _rows(ana):
 
 
 def test_the_bound_is_one_event_in_the_burst_time():
-    assert np.isclose(result_view.rate_bound(_analysis()), 1.0 / T_BURSTS)
+    np.testing.assert_allclose(result_view.rate_bound(_analysis()), 1.0 / T_BURSTS)
     # without the burst time, the EM floor (with its margin) is the bound
-    assert np.isclose(result_view.rate_bound(_analysis(float("nan"))), 2.0 * MIN_TRANS / BASE)
+    np.testing.assert_allclose(
+        result_view.rate_bound(_analysis(float("nan"))), 2.0 * MIN_TRANS / BASE
+    )
+
+
+def test_the_bound_of_a_rare_state_is_one_event_in_the_time_spent_there():
+    """k_ij * T_i transitions are expected: 1 1/s out of a state seen for 0.025 s is no result."""
+    ana = _analysis()
+    ana.posterior_populations = np.array([0.54, 0.45, 0.01])
+    ana.trans_rates = np.full((3, 3), 1.0)
+    np.testing.assert_allclose(
+        result_view.rate_bound(ana), 1.0 / (T_BURSTS * ana.posterior_populations)
+    )
+    rows = _rows(ana)
+    assert rows["S0 -> S1"]["rate"] == "1"  # 1.35 events
+    assert rows["S2 -> S0"]["rate"] == "< 40" and rows["S2 -> S0"]["time"] == "> 25"
+    arrows = {(i, j) for i, j, *_ in result_view.transition_arrows(ana, 1000.0)}
+    assert arrows == {(0, 1), (0, 2), (1, 0), (1, 2)}
 
 
 def test_burst_time_is_first_to_last_photon_of_each_burst():

@@ -68,6 +68,25 @@ def test_a_merged_error_column_never_holds_a_zero(tmp_path):
     assert np.all(np.isfinite(weights))
 
 
+def test_the_merged_error_is_the_scatter_of_the_mean():
+    """The mean of n noisy repeats scatters by sigma / sqrt(n); ``ey`` estimates that.
+
+    For three curves the old error (divided by n, not n - 1) was 18 % too small.
+    """
+    from chisurf.plugins.fcs.fcs_merger.core import compute_average_correlations
+
+    n_curves, sigma = 3, 0.01
+    rng = np.random.default_rng(7)
+    curves = [
+        {**_corr(1), "x": np.arange(1.0, 20001.0), "y": 1.0 + rng.normal(0.0, sigma, 20000)}
+        for _ in range(n_curves)
+    ]
+    merged = compute_average_correlations(curves)
+    estimate = np.sqrt(np.mean(np.asarray(merged["ey"]) ** 2))
+    scatter = np.std(np.asarray(merged["y"]) - 1.0)
+    np.testing.assert_allclose(estimate, scatter, rtol=0.03)
+
+
 def test_count_rate_survives_the_cor_round_trip(tmp_path):
     """The kHz count rate written to a ``.cor`` chunk must come back unchanged (RF-621)."""
     from chisurf.core.fluorescence.fcs.merge import _correlation_from_cor_array
