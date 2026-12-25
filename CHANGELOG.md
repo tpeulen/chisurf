@@ -83,7 +83,9 @@
 - A repeated analysis of the same bursts (SVA, BVA, 2CDE, ...) with other settings is read as its
   newest result everywhere: the burst table joined the oldest one while the burst cleanup read the
   newest. Going back to earlier settings rewrites that result and makes it the newest again; what
-  was derived from it keeps its parent. (`core/formats/pto.py`; the join is ndXplorer's
+  was derived from it keeps its parent. A result that a gap in the container would take in front
+  of an earlier one of the same name is written behind it; the same holds for pictures, summaries
+  and the description of the sample. (`core/formats/pto.py`; the join is ndXplorer's
   `io/pto_reader.py`)
 
 - **A replayed burst selection repeats the search that ran.** The MMFDB record of a burst selection

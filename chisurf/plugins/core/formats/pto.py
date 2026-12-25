@@ -1164,14 +1164,16 @@ class Measurement:
 
         existing = self._find_run(operation_type, run, artifact_kind, name)
         tttrlib = _tttrlib()
-        if existing and self._f.find(name) != existing:
-            # Settings A, then B, then A again: rewritten in place, A would stay before B and
-            # every reader would take B for the newest result.
-            uid = self._rewrite_as_newest(existing, artifact_kind, name, store, reserve)
-        elif existing:
+        if existing and self._is_newest(existing, name):
             if not tttrlib.pto_update_store(self._f, existing, store):
                 raise PtoMfdbError(f"could not update {name}: {self._f.error()}")
             uid = existing
+            if not self._is_newest(uid, name):  # it grew and went into a gap further in front
+                uid = self._rewrite_as_newest(uid, artifact_kind, name, store, reserve)
+        elif existing:
+            # Settings A, then B, then A again: rewritten in place, A would stay before B and
+            # every reader would take B for the newest result.
+            uid = self._rewrite_as_newest(existing, artifact_kind, name, store, reserve)
         else:
             # A quarter of the payload, which is what the docstring has always
             # said. The code said `rows * 64` -- 64 bytes of slack per row, on
@@ -1382,9 +1384,7 @@ class Measurement:
         self._require_writable()
         text = metadata if isinstance(metadata, str) else _metadata_to_cif(metadata)
         payload = text.encode("utf-8")
-        uid = self._f.add("sample_metadata", "cif", name, payload)
-        if not uid:
-            raise PtoMfdbError(f"could not write {name}: {self._f.error()}")
+        uid = self._add_bytes("sample_metadata", "cif", name, payload)
         self._describe(
             uid,
             data_format="cif",
@@ -1416,11 +1416,11 @@ class Measurement:
         Returns
         -------
         str
-            The block as written. Empty when the container carries none, which
-            means the measurement was never described — not that it has no
-            sample.
+            The block as written, of several the one written last. Empty when
+            the container carries none, which means the measurement was never
+            described — not that it has no sample.
         """
-        for obj in self._f.objects():
+        for obj in reversed(self._f.objects()):
             if obj.kind == "sample_metadata":
                 return bytes(self._f.read(obj.uid)).decode("utf-8", "replace")
         return ""
@@ -1466,9 +1466,7 @@ class Measurement:
             _check_term(operation_type, _OPERATION_TYPE)
 
         payload = bytes(data)
-        uid = self._f.add(artifact_kind, data_format, name, payload)
-        if not uid:
-            raise PtoMfdbError(f"could not write {name}: {self._f.error()}")
+        uid = self._add_bytes(artifact_kind, data_format, name, payload)
 
         self._describe(
             uid,
@@ -2072,6 +2070,28 @@ class Measurement:
         """Add *store* as the last object; its UID."""
         slack = reserve if reserve is not None else max(8192, _payload_bytes(store) // 4)
         uid = _tttrlib().pto_add_store(self._f, artifact_kind, name, store, slack)
+        if not uid:
+            raise PtoMfdbError(f"could not write {name}: {self._f.error()}")
+        return uid
+
+    def _is_newest(self, uid: int, name: str) -> bool:
+        """Whether no other object called *name* lies behind *uid* in the file.
+
+        A reopened container lists its objects by their place in the file, so the place decides
+        which of several results of one name a reader takes for the newest.
+        """
+        place = self._f.object(uid).offset
+        return all(o.offset <= place for o in self._f.objects() if o.name == name)
+
+    def _add_bytes(self, artifact_kind: str, data_format: str, name: str, payload: bytes) -> int:
+        """Add *payload* behind every earlier object called *name*; its UID."""
+        uid = self._f.add(artifact_kind, data_format, name, payload)
+        if uid and not self._is_newest(uid, name):
+            # It went into a gap in front of an earlier one. With more room than any gap has it
+            # goes to the end of the file.
+            self._f.remove(uid)
+            room = max(gap.bytes for gap in self._f.free_extents())
+            uid = self._f.add(artifact_kind, data_format, name, payload, room)
         if not uid:
             raise PtoMfdbError(f"could not write {name}: {self._f.error()}")
         return uid
