@@ -228,7 +228,10 @@ def test_every_golden_row_on_the_prototype_tables(golden):
 
 
 @pytest.mark.slow
-def test_every_stage_on_todays_geometry(golden, tmp_path):
+def test_every_stage_on_todays_geometry(golden, tmp_path, monkeypatch):
+    # The pinned volumes were searched with the FPS link search; IMP.bff's default is "fast" since
+    # 2026-12-01 and moves these numbers by about 1 %.
+    monkeypatch.setenv("IMP_BFF_AV_LINK_SEARCH", "fps")
     lib = sm.SiteLibrary(cache_dir=tmp_path, settings_=SHELL)
     for stage, v in golden["site_lifetimes"].items():
         if stage == "note":
