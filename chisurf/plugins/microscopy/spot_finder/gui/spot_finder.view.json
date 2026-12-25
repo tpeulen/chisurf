@@ -56,7 +56,7 @@
               {"type": "toggle", "attr": "clear_border", "label": "Clear border",
                "description": "Drop regions touching the frame edge. A partly-imaged object has a truncated area and a biased centroid — but on a crowded field this can remove most of the data."}
             ]},
-            {"type": "panel", "description": "Click an image to add or inspect a spot at that position.", "title": "Pick by clicking", "n_col": 2, "collapsed": true, "sections": [
+            {"type": "panel", "description": "Click an image to add or inspect a spot at that position.", "title": "Pick by clicking", "n_col": 1, "collapsed": true, "sections": [
               {"type": "info", "wrap": true, "source": "pick_help", "height": 46},
               {"type": "value", "attr": "pick_window", "kind": "int", "label": "Fit window (px)", "minimum": 5, "maximum": 99,
                "description": "Side of the square the fit sees. Wide enough to hold background as well as the spot — a window cropped to the spot has no baseline — and narrow enough not to contain the neighbouring spot, which is what pulls a fit sideways."},
