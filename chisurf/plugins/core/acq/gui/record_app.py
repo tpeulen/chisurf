@@ -5151,7 +5151,7 @@ class RecordApp(ImApp):
             if im.button(tr("Calculate G from live counts")):
                 from chisurf.plugins.core.acq.live.calibration.measurements import g_factor
 
-                val, detail = g_factor(i_par=i_par, i_perp=i_perp, r_assumed=model.pol_ref_r)
+                val, detail = g_factor(i_vv=i_par, i_vh=i_perp, r_assumed=model.pol_ref_r)
                 if val is not None:
                     model.pol_g_factor = val
                     model.status_detail = tr("G-factor calibrated: {g:.3f}").format(g=val)

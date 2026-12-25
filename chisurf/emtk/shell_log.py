@@ -55,6 +55,12 @@ class LogRecords(logging.Handler):
             return [f"{r['level']} {r['origin']}: {r['message']}" for r in self.records]
 
     def emit(self, record: logging.LogRecord) -> None:
+        # Installed on the root logger and on chisurf's own (which do not always propagate):
+        # a record that reaches both is one row.
+        docks = record.__dict__.setdefault("_log_docks", set())
+        if id(self) in docks:
+            return
+        docks.add(id(self))
         try:
             msg = record.getMessage()
             if record.exc_info:

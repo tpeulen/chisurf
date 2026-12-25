@@ -7,7 +7,7 @@ from pathlib import Path
 from chisurf.core.fluorescence.simulation import pie_demo
 
 #: The example's parameters: a two-colour PIE measurement whose pulses are known.
-DEMO = {"seed": pie_demo.SEED, "n_photons": 300_000, **pie_demo.TRUTH}
+DEMO = {"seed": pie_demo.SEED, **pie_demo.TRUTH}
 
 
 def demo_folder() -> Path:
@@ -22,4 +22,4 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
     folder = demo_folder() if folder is None else Path(folder)
     if overwrite:
         (folder / pie_demo.STEM).unlink(missing_ok=True)
-    return pie_demo.make_demo(folder, n_photons=DEMO["n_photons"])
+    return pie_demo.make_demo(folder)
