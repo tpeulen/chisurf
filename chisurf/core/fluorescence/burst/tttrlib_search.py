@@ -224,12 +224,12 @@ def detector_backgrounds_cps(tttr: typing.Any, detectors: typing.Mapping[str, ty
     out = {}
     for name, dt in gaps.items():
         if dt.size < 2:
-            out[name] = 0.0
+            out[name] = float("nan")
             continue
         fit = bg.interphoton_time_diagnostics(
             dt, binsize_ms=0.1, tail_fraction=0.8, min_counts=1, tail_range_ms=window
         )
-        out[name] = max(0.0, float(fit.rate_khz) * 1e3)
+        out[name] = fit.estimate_khz * 1e3
     return out
 
 
@@ -245,7 +245,7 @@ def _search_detectors(tttr, algorithm: str, parameters: dict, detectors) -> np.n
         return np.zeros((0, 2), dtype=np.int64)
     if algorithm == "cusum_sprt" and float(parameters.get("background_cps") or 0.0) <= 0.0:
         total = sum(detector_backgrounds_cps(tttr, detectors).values())
-        if total <= 0:
+        if not total > 0:  # NaN: a channel without an estimate
             total = estimate_background_cps(
                 tttr, sorted({c for d in detectors.values() for c in (d or {}).get("chs", [])})
             )
@@ -277,7 +277,7 @@ def estimate_background_cps(
     Returns
     -------
     float
-        Counts per second; ``0.0`` when there are too few photons or no duration.
+        Counts per second; NaN when there are too few photons or no duration.
     """
     macro = np.asarray(tttr.macro_times, dtype=np.int64)
     if channels is not None:
@@ -286,16 +286,16 @@ def estimate_background_cps(
         macro = macro[channel_mask(np.asarray(tttr.routing_channels), list(channels))]
     resolution = float(tttr.header.macro_time_resolution)
     if macro.size < 10 or resolution <= 0:
-        return 0.0
+        return float("nan")
     gaps = np.diff(macro)
     gaps = gaps[gaps > 0]
     if gaps.size < 10:
-        return 0.0
+        return float("nan")
     k = int(BACKGROUND_GAP_QUANTILE * (gaps.size - 1))
     t0 = np.partition(gaps, k)[k]
     excess = gaps[gaps > t0] - t0
-    if excess.size == 0 or excess.mean() <= 0:
-        return 0.0
+    if excess.size == 0:
+        return float("nan")
     return float(1.0 / (excess.mean() * resolution))
 
 

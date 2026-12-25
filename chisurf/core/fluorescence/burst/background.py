@@ -17,6 +17,7 @@ import numpy as np
 import tttrlib
 from tttrlib import micro_time_mask
 
+import chisurf.logging
 from chisurf.core.fluorescence.channels import channel_mask
 
 
@@ -39,7 +40,9 @@ class BackgroundDiagnostics:
     model : numpy.ndarray
         Fitted background model ``A·exp(-rate·centers)`` over every bin (counts).
     rate_khz : float
-        Estimated background rate (kHz == 1/ms).
+        Fitted background rate (kHz == 1/ms), NaN when the fit has none. Without any
+        inter-photon time there is no histogram and this is 0; :attr:`estimate_khz` is
+        NaN in both cases.
     amplitude : float
         Fitted pre-exponential amplitude ``A``.
     """
@@ -51,6 +54,11 @@ class BackgroundDiagnostics:
     rate_khz: float = 0.0
     amplitude: float = 0.0
 
+    @property
+    def estimate_khz(self) -> float:
+        """The background rate (kHz), NaN when there is no estimate."""
+        return float(self.rate_khz) if self.centers.size else float("nan")
+
 
 #: Lower bound used in place of zero for strictly positive fit parameters. Small
 #: enough to be no constraint on any physical amplitude or rate, large enough that
@@ -61,8 +69,10 @@ _POSITIVE = 1e-12
 def _fit_exponential_tail(centers, counts, max_dt, tail_fraction, min_counts, tail_range_ms=None):
     """Poisson-MLE exponential fit of the inter-photon-time tail.
 
-    Returns ``(amplitude, rate, tail_mask, success)``; ``rate`` falls back to the
-    inverse mean tail interval if the optimiser fails.  Shared by
+    Returns ``(amplitude, rate, tail_mask, success)``. Without an estimate -- fewer
+    than two populated bins, which leave an amplitude and a rate undetermined, or a
+    fit that did not converge -- ``success`` is False and the rate is NaN: a rate of
+    0 would say that there is no background.  Shared by
     :func:`estimate_background_from_interphoton_times` and
     :func:`interphoton_time_diagnostics` so both give identical rates.
 
@@ -78,8 +88,8 @@ def _fit_exponential_tail(centers, counts, max_dt, tail_fraction, min_counts, ta
     else:
         tail_threshold = tail_fraction * float(centers.max())
         valid = (centers > tail_threshold) & (counts >= min_counts)
-    if not np.any(valid):
-        return 0.0, 0.0, valid, False
+    if np.count_nonzero(valid) < 2:
+        return 0.0, float("nan"), valid, False
 
     xdata = centers[valid]
     ydata = counts[valid].astype(np.float64)
@@ -101,7 +111,6 @@ def _fit_exponential_tail(centers, counts, max_dt, tail_fraction, min_counts, ta
         term = ydata * np.log(np.maximum(ratio, eps)) - ydata + model_safe
         return float(np.sum(term))
 
-    A0 = float(counts[0]) if counts[0] > 0 else float(ydata.max())
     B0 = max(float(ydata[0]), 1.0)
     # The exponential's own estimate from the window: 1 / mean distance from x0.
     spread = float(np.average(xdata - x0, weights=ydata)) if ydata.sum() > 0 else 0.0
@@ -109,9 +118,7 @@ def _fit_exponential_tail(centers, counts, max_dt, tail_fraction, min_counts, ta
     # The bounds must exclude zero. The objective is ``+inf`` at ``A == 0`` or
     # ``lam == 0``, and L-BFGS-B evaluates *on* its bounds while building the
     # finite-difference gradient — so a closed bound at zero yields ``inf - inf``,
-    # a NaN gradient, and an early stop reported as failure. The fallback then
-    # returns the inverse mean tail interval instead of the fitted rate, which is
-    # a different (and biased) estimator arriving with no error at all.
+    # a NaN gradient, and an early stop reported as failure.
     # Imported here: IMP.bff loads behind it on first use, and this module is
     # reached from the burst RPC registration every server start-up runs.
     from chisurf.core.math.numerics import minimize
@@ -123,9 +130,7 @@ def _fit_exponential_tail(centers, counts, max_dt, tail_fraction, min_counts, ta
         bounds=((_POSITIVE, None), (_POSITIVE, None)),
     )
     if not result.success:
-        mean_dt = float(np.mean(xdata))
-        lam = 1.0 / mean_dt if mean_dt > 0.0 else 0.0
-        return A0, max(lam, 0.0), valid, False
+        return 0.0, float("nan"), valid, False
     B, lam = float(result.x[0]), float(result.x[1])
     return B * np.exp(lam * x0), max(lam, 0.0), valid, True
 
@@ -276,17 +281,22 @@ def estimate_background_from_interphoton_times(
     Returns
     -------
     float
-        Estimated background count rate in **kHz**. Returns 0.0 if the
-        estimate cannot be obtained (e.g. too few photons).
+        Estimated background count rate in **kHz**, NaN with a logged
+        warning if it cannot be obtained (e.g. too few photons).
     """
     hist = _histogram_interphoton(dt_ms, binsize_ms)
     if hist is None:
-        return 0.0
+        chisurf.logging.warning("No background rate: no inter-photon times.")
+        return float("nan")
     centers, counts, max_dt = hist
     # lambda has units 1/ms, treated as kHz (1/ms == kHz).
     _, lam, _, _ = _fit_exponential_tail(
         centers, counts, max_dt, tail_fraction, min_counts, tail_range_ms=tail_range_ms
     )
+    if np.isnan(lam):
+        chisurf.logging.warning(
+            f"No background rate: the tail of {counts.sum():.0f} inter-photon times could not be fitted."
+        )
     return float(lam)
 
 
@@ -335,13 +345,13 @@ def estimate_background_from_bursts(
     -------
     Dict[str, float]
         Mapping from detector name to estimated background rate in kHz.
-        Detectors for which no estimate can be obtained are assigned 0.0.
+        Detectors for which no estimate can be obtained are assigned NaN.
     """
     _check_gates(tttr, detectors, warnings, micro_time_resolution_ps)
     detectors = _applied_detectors(tttr, detectors, micro_time_resolution_ps)
     macro = np.asarray(tttr.macro_times, dtype=np.int64)
     if macro.size < 2:
-        return {name: 0.0 for name in detectors.keys()}
+        return {name: float("nan") for name in detectors.keys()}
 
     rout = np.asarray(tttr.routing_channel)
     micro = np.asarray(tttr.micro_times)
@@ -355,7 +365,7 @@ def estimate_background_from_bursts(
     for det_name, det_info in detectors.items():
         chs = np.asarray(det_info.get("chs", []), dtype=int)
         if chs.size == 0:
-            results[det_name] = 0.0
+            results[det_name] = float("nan")
             continue
 
         # Channel selection
@@ -366,7 +376,7 @@ def estimate_background_from_bursts(
 
         times = macro[mask]
         if times.size < 2:
-            results[det_name] = 0.0
+            results[det_name] = float("nan")
             continue
 
         dt_ms = np.diff(times.astype(np.float64)) * dt_scale

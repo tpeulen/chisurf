@@ -328,12 +328,17 @@ def subtract_background(channels, rates, columns):
     -------
     tuple
         ``(channels, missing)``: the corrected channels (never negative) and the
-        rates that could not be subtracted for want of a duration column.
+        rates that could not be subtracted: no duration column, or no finite rate
+        (NaN is a rate that could not be estimated).
     """
     out, missing = [], []
     for values, rate, (name, detector) in zip(channels, rates, BACKGROUND_RATES):
         rate = float(rate or 0.0)
         if values is None or not rate:
+            out.append(values)
+            continue
+        if not np.isfinite(rate):
+            missing.append(name)
             out.append(values)
             continue
         values = np.asarray(values, dtype=float)

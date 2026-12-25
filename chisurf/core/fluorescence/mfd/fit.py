@@ -208,9 +208,14 @@ def estimate_responses(
                 f"the {name} channel's non-burst micro times are flat: there is no "
                 "scatter prompt to take an instrument response from"
             )
-        rates, photons = zip(*background[name])
-        total = sum(photons) or 1.0
-        rate_khz = sum(r * n for r, n in zip(rates, photons)) / total
+        estimated = [(r, n) for r, n in background[name] if np.isfinite(r)]
+        total = sum(n for _r, n in estimated)
+        if not total > 0:
+            raise ValueError(
+                f"the background rate of the {name} channel cannot be estimated: too few "
+                "photons outside the bursts"
+            )
+        rate_khz = sum(r * n for r, n in estimated) / total
         # The background *rate* counts every non-burst photon, so the background
         # *shape* has to be every non-burst photon too. Pairing that rate with a
         # flat pattern is the inconsistency that used to put several nanoseconds of

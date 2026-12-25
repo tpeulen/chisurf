@@ -184,7 +184,9 @@ def cli(
         [_column("i_dd"), _column("i_da"), _column("i_aa")], background, columns
     )
     if missing:
-        click.echo(f"no burst duration in the table: {', '.join(missing)} not subtracted", err=True)
+        click.echo(
+            f"no burst duration or no finite rate: {', '.join(missing)} not subtracted", err=True
+        )
 
     result = _core.calibrate(
         i_dd,

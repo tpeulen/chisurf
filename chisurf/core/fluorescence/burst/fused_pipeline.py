@@ -197,7 +197,7 @@ def search_config(
                     total = sum(
                         tttrlib_search.detector_backgrounds_cps(tttr, search_detectors).values()
                     )
-                    if total <= 0:
+                    if not total > 0:  # NaN: a channel without an estimate
                         total = tttrlib_search.estimate_background_cps(
                             tttr,
                             sorted(
