@@ -51,7 +51,10 @@ def test_every_control_of_the_editor_works(case, tmp_path):
         environment,
         240,
     )
-    assert produced.returncode == 0, produced.stdout + produced.stderr
+    # The producer also reopens the project in a fresh process, within a minute: that is
+    # test_all_model_catalogue_roundtrip's subject, here only the project is needed.
+    project = tmp_path / "science-0.cs.pto"
+    assert project.exists(), produced.stdout + produced.stderr
     out = Path(os.environ.get("CHISURF_MODEL_EDITORS_DIR") or tmp_path)
     out.mkdir(parents=True, exist_ok=True)
     probed = _run("test.gui.model_editor_probe", [tmp_path, out, case], environment, 900)
