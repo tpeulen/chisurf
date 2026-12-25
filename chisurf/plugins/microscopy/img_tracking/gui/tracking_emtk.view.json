@@ -232,7 +232,7 @@
               "decimals": 2,
               "minimum": 0.1,
               "maximum": 1000.0,
-              "description": "Largest displacement that may be called the same particle between consecutive frames. This is the whole safety margin — set it from the physics (a Brownian particle moves about sqrt(4·D·dt) per frame), never from what makes the tracks look longest.",
+              "description": "Largest displacement that may be called the same particle between consecutive frames. This is the whole safety margin — set it from the physics, never from what makes the tracks look longest. The rms step of a Brownian particle is sqrt(4·D·dt) per frame and 37 % of the steps are longer: use two to three times the rms step.",
               "style": "spin",
               "step": 1.0
             },
@@ -287,7 +287,7 @@
               "kind": "int",
               "minimum": 3,
               "maximum": 10000,
-              "description": "Shortest track admitted to the fit. Short tracks are not merely noisy but biased: a particle is likelier to be found twice in a row if it happened to stay put, so the shortest tracks over-represent the slowest motion.",
+              "description": "Shortest track admitted to the fit. A higher value lowers the noise per track but removes fast particles preferentially, because they exceed the max step or leave the focal plane sooner: check that D does not change with it.",
               "style": "spin"
             },
             {
@@ -410,13 +410,13 @@
       "type": "panel",
       "title": "Track lengths",
       "dock": "views",
-      "description": "How long the tracks are. A distribution piled up at the shortest lengths means the linking is shattering trajectories — raise the max step or allow a gap — and it biases D low, because short tracks over-represent particles that stayed put.",
+      "description": "How long the tracks are. A distribution piled up at the shortest lengths means the linking is shattering trajectories — raise the max step or allow a gap — and it biases D low, because the long steps that end a track are missing from it.",
       "sections": [
         {
           "type": "custom",
           "key": "series_plot",
           "title": "Track lengths",
-          "description": "How long the tracks are. A distribution piled up at the shortest lengths means the linking is shattering trajectories — raise the max step or allow a gap — and it biases D low, because short tracks over-represent particles that stayed put.",
+          "description": "How long the tracks are. A distribution piled up at the shortest lengths means the linking is shattering trajectories — raise the max step or allow a gap — and it biases D low, because the long steps that end a track are missing from it.",
           "options": {
             "source": "length_series",
             "x_label": "track length / frames",

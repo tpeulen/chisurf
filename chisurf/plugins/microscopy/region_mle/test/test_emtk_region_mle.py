@@ -15,7 +15,8 @@ GUI = HERE.parent / "gui"
 #: Lifetimes (ns) simulated for the four objects of the plugin's own demo, in region order.
 TRUE_TAU = [1.0, 3.6, 2.2, 0.6]
 #: The Fit23 MLE of a region recovers its lifetime to within 10 %: the long ones come back
-#: low (about 3.3 and 2.1 ns) because a 3.6 ns decay is not finished in the 8.2 ns window.
+#: low (about 3.3 and 2.1 ns) because the simulation does not wrap late photons into the next 8.2 ns
+#: period while the fit is periodic.
 TAU_RTOL = 0.1
 
 

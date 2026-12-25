@@ -29,7 +29,7 @@
     },
     {
       "title": "Max step is the entire safety margin",
-      "text": "Linking is a global assignment, not nearest neighbour. Set <b>Max step</b> from the physics, about sqrt(4 D dt) per frame, never from what makes the tracks look longest: too large joins different particles, too small shatters every trajectory.",
+      "text": "Linking is a global assignment, not nearest neighbour. Set <b>Max step</b> from the physics, two to three times the rms step sqrt(4 D dt), never from what makes the tracks look longest: too large joins different particles, too small shatters every trajectory.",
       "target": {"attr": "max_distance"}
     },
     {

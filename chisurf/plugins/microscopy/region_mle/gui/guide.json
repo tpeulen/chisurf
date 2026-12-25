@@ -49,7 +49,7 @@
     },
     {
       "title": "Read the decay, not only the number",
-      "text": "Open the <b>Decay</b> tab, after choosing a region in the <b>Regions</b> tab. You get the data, the fitted model, the IRF and the background on a log axis, with the <b>weighted residuals</b> above sharing the time axis — so a systematic deviation lines up with the channel that caused it. It is the same panel the burst-wise MLE draws, because a region and a burst are the same measurement under different membership rules.<br/><br/>Check the fitted τ against the demo's 1.0, 3.6, 2.2 and 0.6 ns. The long ones come back a few percent low, and that is real: a 3.6 ns decay is not finished inside this simulation's 8.2 ns excitation period.",
+      "text": "Open the <b>Decay</b> tab, after choosing a region in the <b>Regions</b> tab. You get the data, the fitted model, the IRF and the background on a log axis, with the <b>weighted residuals</b> above sharing the time axis — so a systematic deviation lines up with the channel that caused it. It is the same panel the burst-wise MLE draws, because a region and a burst are the same measurement under different membership rules.<br/><br/>Check the fitted τ against the demo's 1.0, 3.6, 2.2 and 0.6 ns. The long ones come back low (about 3.3 for 3.6 ns). That comes from the simulation: it does not carry late photons into the next 8.2 ns period, while the fit is periodic and expects them there. A real measurement does not show this bias.",
       "target": {
         "title": "Decay"
       }
