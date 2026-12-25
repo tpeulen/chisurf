@@ -1,6 +1,6 @@
 ---
 type: Plugin Reference
-title: Agent
+title: AI Agent
 description: 'Drive ChiSurf in plain words: the agent runs the analysis tools of the loaded session, asks when a request is ambiguous, and scripts pipelines over the plugin and core APIs.'
 resource: chisurf/plugins/core/agent/
 tags: [reference, plugins, agent, tools, system, ai]
@@ -9,7 +9,7 @@ generator: build_tools/docs/generate_plugin_docs.py
 ---
 
 (plugin-agent)=
-# Agent
+# AI Agent
 
 Drive ChiSurf in plain words: the agent runs the analysis tools of the loaded session, asks when a request is ambiguous, and scripts pipelines over the plugin and core APIs.
 
@@ -18,7 +18,7 @@ Drive ChiSurf in plain words: the agent runs the analysis tools of the loaded se
 | Field | Value |
 | --- | --- |
 | Plugin id | `agent` |
-| Menu path | Tools → System → **Agent** |
+| Menu path | Help → **AI Agent** |
 | Categories | Tools, System, AI |
 | Version | 1.0.0 |
 | Surfaces | emtk |

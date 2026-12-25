@@ -2,7 +2,7 @@
 type: Guide
 title: PDA histograms from Burst IDs and photon streams
 description: Turn a gated burst population (Burst IDs exported from ndX) or whole photon streams into S1S2 histograms of the PDA experiment with the PDA histograms tool — detector rows, segmentation, photon-number window, time windows — and fit them in Analysis.
-tags: [guides, pda, fret, bursts, ndx]
+tags: [guides, pda, bursts, photons, fitting]
 ---
 
 # PDA histograms from Burst IDs and photon streams

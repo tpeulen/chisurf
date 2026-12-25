@@ -31,11 +31,12 @@ This plugin's window is an EMTK app without declarative parameter sections: its 
 ## Theory and workflow
 
 - **Theory** — [Simulating single-molecule photon streams](/concepts/photophysics_simulation.md)
-- **Workflow** — [A complete µs-ALEX smFRET burst-analysis workflow](/guides/27_alex_smfret_workflow.md), [Working with timestamps and bursts (the data model)](/guides/33_timestamps_and_bursts.md), [Combining measurements / technical repeats](/guides/35_combining_repeats.md), [Accurate FRET: calibration](/guides/fret_calibration.md)
+- **Workflow** — [More samples, processed the same way](/guides/116_more_samples.md), [A complete µs-ALEX smFRET burst-analysis workflow](/guides/27_alex_smfret_workflow.md), [Working with timestamps and bursts (the data model)](/guides/33_timestamps_and_bursts.md), [Combining measurements / technical repeats](/guides/35_combining_repeats.md), [Accurate FRET: calibration](/guides/fret_calibration.md)
 
 ## Source
 
 - Plugin package: `chisurf/plugins/burst/burst_analysis/`
 - Manifest: {src}`chisurf/plugins/burst/burst_analysis/manifest.json`
 - UI spec: {src}`chisurf/plugins/burst/burst_analysis/gui/data_selection.view.json`
+- UI spec: {src}`chisurf/plugins/burst/burst_analysis/gui/more_samples.view.json`
 - UI spec: {src}`chisurf/plugins/burst/burst_analysis/gui/setup_selection_strip.view.json`

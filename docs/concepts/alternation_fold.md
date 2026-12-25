@@ -2,7 +2,7 @@
 type: Concept
 title: Folding the µs-ALEX alternation out of the clock
 description: Why every time-resolved analysis of µs-ALEX photons (H2MM, Gopich-Szabo, BVA, SVA, burst-wise PDA, burst-wise FCS) runs on a folded clock by default, how the fold is defined, how its time scale is converted back to real seconds, and which quantities deliberately stay on the real clock.
-tags: [concepts, alex, bursts, hmm, fcs, pda]
+tags: [concepts, bursts, pda, fcs]
 anchor: concept-alternation-fold
 ---
 

@@ -2,7 +2,7 @@
 type: Guide
 title: SVA and burst cleanup
 description: Stoichiometry variance analysis (bursts whose S changes inside the burst), and the burst cleanup before a population analysis (Tukey fences, the SVA static region) — as steps of Burst Analysis and the ALEX Suite, headless with csc, and from Python.
-tags: [guides, smfret, bursts, alex, pie, pda]
+tags: [guides, bursts, headless, python]
 ---
 
 # SVA and burst cleanup

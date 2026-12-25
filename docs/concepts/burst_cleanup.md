@@ -2,7 +2,7 @@
 type: Concept
 title: Burst cleanup before a population analysis
 description: Removing photophysics and multi-molecule outliers from a stoichiometry-selected FRET population before PDA — Tukey upper fences on |T_GX − T_RR|, ALEX-2CDE, photons and duration, and the SVA static region.
-tags: [concepts, bursts, alex, pie, photophysics, pda]
+tags: [concepts, bursts, fret, pda]
 anchor: concept-burst-cleanup
 ---
 

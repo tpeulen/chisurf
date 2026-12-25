@@ -2,7 +2,7 @@
 type: Concept
 title: Calibrating with a buffer, an IRF and a reference dye
 description: The G factor from a fast-rotating reference dye, the confocal volume from its correlation and known diffusion coefficient, and the background rate from the buffer.
-tags: [concepts, bursts, anisotropy, fcs, calibration]
+tags: [concepts, calibration, correlation, diffusion, corrections]
 anchor: concept-reference-dye-calibration
 ---
 

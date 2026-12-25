@@ -2,7 +2,7 @@
 type: Concept
 title: Stoichiometry variance analysis (SVA)
 description: Burst variance analysis with the stoichiometry S instead of E — tests whether a burst's S changes inside the burst (two molecules, acceptor bleaching), with fixed-time windows of whole alternation periods, a quasi-binomial null and a BVA-style static region.
-tags: [concepts, bursts, alex, pie, photophysics]
+tags: [concepts, bursts, fret]
 anchor: concept-sva
 ---
 

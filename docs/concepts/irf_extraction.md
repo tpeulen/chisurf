@@ -2,7 +2,7 @@
 type: Concept
 title: Extracting the instrument response
 description: Where an IRF comes from -- a scatter, a reference dye of known lifetime, the photons outside the bursts, or a blind estimate -- and how each is recovered, by one implementation every tool calls.
-tags: [concepts, tcspc, decay, bursts]
+tags: [concepts, tcspc, lifetime, bursts]
 anchor: concept-irf-extraction
 ---
 
