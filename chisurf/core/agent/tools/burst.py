@@ -296,7 +296,7 @@ def run_burst_analysis(
     resolved = context.resolve_path(str(path))
     if not resolved.exists():
         raise ToolError(f"no such file: {resolved}. The {context.describe_working_directory()}")
-    settings = {
+    settings: dict[str, Any] = {
         "min_photons": int(min_photons_burst),
         "T": float(window_ms) * 1e-3,
     }

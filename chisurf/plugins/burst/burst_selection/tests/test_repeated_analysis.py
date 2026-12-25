@@ -49,6 +49,7 @@ def _write(run: str, value: float, setting: int) -> None:
 
 def _read_everywhere(run: str) -> dict[str, float]:
     container, member = split_container_path(run)
+    assert container is not None
     with Measurement.open(container) as m:
         by_name = m.get_store(f"{member}/sva")
         first = np.asarray(by_name["repeat"])[0]

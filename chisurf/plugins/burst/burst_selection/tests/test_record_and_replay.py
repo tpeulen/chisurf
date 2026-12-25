@@ -115,9 +115,9 @@ def _bursts(db, artifact_id: str, tmp_path: Path):
     return np.array(_intervals(read_csv_table(path)))
 
 
-def _record(db, settings: AnalysisSettings, **request) -> str:
+def _record(db, settings: AnalysisSettings, **options) -> str:
     request = AnalysisRequest(
-        files=[str(SPC)], settings=settings, mmfdb=MMFDBContext(enabled=True), **request
+        files=[str(SPC)], settings=settings, mmfdb=MMFDBContext(enabled=True), **options
     )
     registered = BurstMMFDBPipeline(db=db, session=db.session_context).register_run(
         request, analyze_request(request)
