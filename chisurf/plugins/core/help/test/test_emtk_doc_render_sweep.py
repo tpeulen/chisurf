@@ -218,3 +218,66 @@ def test_an_svg_figure_is_drawn_at_its_css_size(app, tmp_path):
     assert images, "the SVG figure was not drawn"
     assert images[0][3] == pytest.approx(100.0 * MAX_UPSCALE, abs=1.0)
     assert images[0][4] == pytest.approx(50.0 * MAX_UPSCALE, abs=1.0)
+
+
+def _page_of_screenshots(folder, count: int):
+    """A page with *count* pictures that together need more texels than the image atlas has."""
+    from PIL import Image
+
+    for i in range(count):
+        Image.new("RGB", (1500, 1000), (20 + 10 * i, 90, 160)).save(folder / f"shot_{i}.png")
+    page = folder / "shots.md"
+    page.write_text(
+        "# Shots\n\n"
+        + "\n\n".join(f"Text {i}.\n\n![shot {i}](shot_{i}.png)" for i in range(count)),
+        encoding="utf-8",
+    )
+    return page
+
+
+def test_scrolling_through_a_page_of_screenshots_keeps_them_sharp(app, tmp_path):
+    """Figures scrolled away leave the GPU atlas; they used to fill it.
+
+    The figures after the first dozen were then stored at half size, and a letter that was not in
+    the atlas yet found no place in it: the whole page stopped drawing.
+    """
+    count = 14
+    page = _page_of_screenshots(tmp_path, count)
+    driver = RealisticDriver(app, (1400, 900))
+    app.model.open_page(page)
+    driver.frame(2)
+    atlas = driver.painter.image_uv_resolver.__self__
+    assert count * 1500 * 1000 > 0.9 * atlas.max_size**2, "the page does not fill the atlas"
+    names = {f"shot_{i}.png" for i in range(count)}
+    seen: set[str] = set()
+    x, y, w, h = app.help_gui.item_rects["doc_reader"]
+    for _ in range(400):
+        textures = {
+            id(t): (name.rsplit("::", 1)[1], t)
+            for name, t in app.help_gui.texture_mgr._fig_cache.items()
+            if t is not None
+        }
+        for call in driver.painter.calls:
+            if call[0] == "image" and id(call[5]) in textures:
+                name, texture = textures[id(call[5])]
+                assert atlas._placed[id(texture)][4:6] == (1500, 1000), name
+                seen.add(name)
+        if seen == names:
+            break
+        driver.wheel(-3, at=(x + w / 2, y + h / 2))
+        driver.frame(1)
+    assert seen == names
+
+
+def test_a_figure_out_of_sight_keeps_its_place(app, tmp_path, monkeypatch):
+    """The page is laid out the same whether a figure is drawn or only its place reserved."""
+    from emtk import im
+
+    page = _page_of_screenshots(tmp_path, 4)
+    driver = RealisticDriver(app, (1000, 700))
+    app.model.open_page(page)
+    driver.frame(3)
+    reserved = list(app.help_gui.figure_rects)
+    monkeypatch.setattr(im, "is_rect_visible", lambda *_args: True)
+    driver.frame(3)
+    assert len(reserved) == 4 and app.help_gui.figure_rects == reserved

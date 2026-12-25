@@ -155,12 +155,42 @@ class HelpTextureManager:
     #: texel size it stays sharp on a 2x display.
     SVG_SCALE = 2.0
 
+    #: Texels of the figures kept in the GPU image atlas (4096 x 4096 at most, for everything).
+    ATLAS_TEXELS = 6_000_000
+
     def __init__(self) -> None:
         self._fig_cache: dict[str, Texture | None] = {}
         self._fig_doc: pathlib.Path | None = None
         #: ``id(texture) -> display scale`` (texels per logical pixel; 0.5 for an SVG).
         self._fig_scale: dict[int, float] = {}
         self._math_cache: dict[tuple[str, str, float], Texture | None] = {}
+        #: Figures the GPU image atlas holds: ``cache key -> texels``, longest ago drawn first.
+        self._drawn: dict[str, int] = {}
+
+    def figure_drawn(self, rel_path: str, doc_path: pathlib.Path | None = None) -> None:
+        """The figure is drawn in this frame; figures scrolled away long ago leave the atlas.
+
+        The atlas is one texture that also holds the glyphs. A page of screenshots filled it, so
+        its later figures were stored at half size and a letter could find no room at all.
+        """
+        key = f"{doc_path}::{rel_path.strip()}"
+        texture = self._fig_cache.get(key)
+        if texture is None:
+            return
+        self._drawn.pop(key, None)
+        self._drawn[key] = texture.width * texture.height
+        while len(self._drawn) > 1 and sum(self._drawn.values()) > self.ATLAS_TEXELS:
+            old = next(iter(self._drawn))
+            del self._drawn[old]
+            gone = self._fig_cache.get(old)
+            if gone is not None:
+                # The same picture in a new handle: the atlas frees the place of the old one.
+                fresh = Texture(1, 1, filter=gone.filter)
+                fresh.width, fresh.height, fresh.px = gone.width, gone.height, gone.px
+                self._fig_cache[old] = fresh
+                scale = self._fig_scale.pop(id(gone), None)
+                if scale is not None:
+                    self._fig_scale[id(fresh)] = scale
 
     def figure_scale(self, texture: Texture) -> float:
         """How large to draw *texture* relative to its texel size (an SVG is rasterised at 2x)."""
@@ -206,6 +236,7 @@ class HelpTextureManager:
             # space in the GPU image atlas, and every page browsed used to keep its own.
             self._fig_cache.clear()
             self._fig_scale.clear()
+            self._drawn.clear()
             self._fig_doc = doc_path
         arg = rel_path.strip()
         cache_key = f"{doc_path}::{arg}"
@@ -2232,8 +2263,16 @@ class HelpGui:
                         target_max_w,
                         max_height=max(160.0, height - 40.0),
                     )
-                    im.image(tex, size=shown, align_center=True)
-                    self._figure_click(tex, block.arg, scale, shown)
+                    column = im.get_content_region_avail()[0]
+                    if im.is_rect_visible((max(column, shown[0]), shown[1])):
+                        self.texture_mgr.figure_drawn(block.arg, self.model.current_path)
+                        im.image(tex, size=shown, align_center=True)
+                        self._figure_click(tex, block.arg, scale, shown)
+                    else:  # scrolled away: its place, not its pixels
+                        x, y = im.get_cursor_screen_pos()
+                        left = x + max(0.0, (column - shown[0]) * 0.5)
+                        self.figure_rects.append((left, y, *shown, block.arg))
+                        im.dummy(column, shown[1])
                 else:
                     self._draw_missing_figure(block.arg, width)
                 if caption:
