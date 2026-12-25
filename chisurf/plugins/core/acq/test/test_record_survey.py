@@ -199,25 +199,31 @@ def test_the_survey_on_screen(tmp_path):
         app.focus_dock("points")
         app.form.folds.update({"Survey": True, "Auto-pick": False, "Measurement": False})
         ui.draw(2)
+        # The survey waits at the points of a later tile until its picture is taken: on a busy
+        # computer it had finished before the loop below looked at it again.
+        step, held = model.survey_step, []
+
+        def step_up_to_a_later_tile():
+            done = sum(t.state == "done" for t in model.survey_tiles)
+            if held or (done >= 3 and model.survey_active and model._survey["phase"] == "points"):
+                held.append(True)
+            else:
+                step()
+
+        model.survey_step = step_up_to_a_later_tile
         ui.click("survey_start")
         assert model.survey_active
         end = time.monotonic() + 300
         ui.hover(5, SIZE[1] - 10)
-
-        def measuring_a_later_tile():
-            return (
-                sum(t.state == "done" for t in model.survey_tiles) >= 3
-                and model.points_running
-                and (model.snapshot or {}).get("point_trace")
-            )
-
-        while model.survey_active and not measuring_a_later_tile():
+        while not held or (model.points_running and not (model.snapshot or {}).get("point_trace")):
+            assert model.survey_active, model.survey_text
             assert time.monotonic() < end
             ui.draw(1)
             time.sleep(0.02)  # yield: a tight draw loop starves the realtime worker (51 ms frames)
         SHOTS.mkdir(parents=True, exist_ok=True)
         save_png(app, str(SHOTS / "record_survey_running.png"), size=SIZE)
         assert "Tile" in model.survey_text
+        model.survey_step = step
         while model.survey_active:
             assert time.monotonic() < end
             ui.draw(1)

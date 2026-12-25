@@ -34,6 +34,8 @@ finishes before the check ("Survey area done: 16 tile(s) ..."). Fails about one 
 alone or in the suite, independent of the code under change. Fix: hold the survey (or the
 source) at a known tile before asserting the mid-run state, rather than racing it.
 
+status: resolved 2026-12-25 — the test holds the survey at the points of a later tile.
+
 ## Uncommitted work held back after the 2026-11-24 targeted commits (found 2026-11-24)
 
 The shared tree's other-session work was split into tested units and committed on 2026-11-24
