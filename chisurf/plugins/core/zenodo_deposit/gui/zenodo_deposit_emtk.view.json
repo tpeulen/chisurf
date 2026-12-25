@@ -8,6 +8,7 @@
     "sections": [
         {
             "type": "info",
+            "wrap": true,
             "key": "next_step",
             "source": "next_step",
             "is_markdown": true,
@@ -147,6 +148,7 @@
                                 },
                                 {
                                     "type": "info",
+                                    "wrap": true,
                                     "key": "new_name_problem",
                                     "source": "new_name_problem",
                                     "is_markdown": true,
@@ -157,6 +159,7 @@
                         },
                         {
                             "type": "info",
+                            "wrap": true,
                             "key": "no_record_hint",
                             "source": "no_record_hint",
                             "is_markdown": true,
@@ -222,6 +225,7 @@
                                 },
                                 {
                                     "type": "info",
+                                    "wrap": true,
                                     "key": "add_target",
                                     "source": "add_target",
                                     "is_markdown": true,
@@ -355,6 +359,7 @@
                                 },
                                 {
                                     "type": "info",
+                                    "wrap": true,
                                     "key": "metadata_status",
                                     "source": "metadata_status",
                                     "is_markdown": true,
@@ -496,6 +501,7 @@
                                 },
                                 {
                                     "type": "info",
+                                    "wrap": true,
                                     "key": "config_status",
                                     "source": "config_status",
                                     "is_markdown": true,
@@ -645,6 +651,7 @@
                         },
                         {
                             "type": "info",
+                            "wrap": true,
                             "key": "item_text",
                             "source": "item_text",
                             "is_markdown": true,
@@ -685,6 +692,7 @@
                                 },
                                 {
                                     "type": "info",
+                                    "wrap": true,
                                     "key": "preflight_text",
                                     "source": "preflight_text",
                                     "is_markdown": true,
@@ -692,6 +700,7 @@
                                 },
                                 {
                                     "type": "info",
+                                    "wrap": true,
                                     "key": "metadata_only_text",
                                     "source": "metadata_only_text",
                                     "is_markdown": true,
@@ -744,6 +753,7 @@
                             "sections": [
                                 {
                                     "type": "info",
+                                    "wrap": true,
                                     "key": "zenodo_text",
                                     "source": "zenodo_text",
                                     "is_markdown": true,
@@ -762,6 +772,7 @@
                                 },
                                 {
                                     "type": "info",
+                                    "wrap": true,
                                     "key": "links_text",
                                     "source": "links_text",
                                     "is_markdown": true,
@@ -793,6 +804,7 @@
                                 },
                                 {
                                     "type": "info",
+                                    "wrap": true,
                                     "key": "gate_text",
                                     "source": "gate_text",
                                     "is_markdown": true,
@@ -829,6 +841,7 @@
                                 },
                                 {
                                     "type": "info",
+                                    "wrap": true,
                                     "key": "upload_hint",
                                     "source": "upload_hint",
                                     "description": "Why Upload draft is grey, if it is."
@@ -858,6 +871,7 @@
                                 },
                                 {
                                     "type": "info",
+                                    "wrap": true,
                                     "key": "reserved_doi_text",
                                     "source": "reserved_doi_text",
                                     "is_markdown": true,
@@ -865,6 +879,7 @@
                                 },
                                 {
                                     "type": "info",
+                                    "wrap": true,
                                     "key": "uploads_text",
                                     "source": "uploads_text",
                                     "is_markdown": true,
@@ -910,6 +925,7 @@
                     "sections": [
                         {
                             "type": "info",
+                            "wrap": true,
                             "key": "token_text",
                             "source": "token_text",
                             "is_markdown": true,

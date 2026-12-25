@@ -643,6 +643,10 @@ class Pda2cGaussianDistanceModel(Pda2cModelMixin, ModelCurve):
                 extra["pda_gaussians_n"] = int(len(distances))
         except Exception:
             pass
+        if distances is not None and hasattr(
+            distances, "limited_width"
+        ):  # widths in % of the distance: another prediction
+            extra["pda_limited_width"] = bool(distances.limited_width)
         return state
 
     def set_state(self, state: dict) -> None:
@@ -670,4 +674,6 @@ class Pda2cGaussianDistanceModel(Pda2cModelMixin, ModelCurve):
                     distances.pop()
         except Exception:
             pass
+        if distances is not None and hasattr(distances, "limited_width"):
+            distances.limited_width = bool(extra.get("pda_limited_width", False))
         super().set_state(state)

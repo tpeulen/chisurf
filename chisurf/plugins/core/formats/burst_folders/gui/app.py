@@ -14,6 +14,7 @@ from emtk.docking import DockManager, Region, Split
 from emtk.i18n import tr
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow, TourTarget
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.emtk_layout import (
     action_button,
     action_caption,
@@ -25,7 +26,7 @@ from .view_model import BurstwiseImportViewModel
 logger = logging.getLogger(__name__)
 
 
-class BurstwiseImportApp(ImApp, TourTarget):
+class BurstwiseImportApp(RestsWhenIdle, ImApp, TourTarget):
     """EMTK application for importing legacy burstwise analysis folders into PTO containers."""
 
     def __init__(self, model: BurstwiseImportViewModel | None = None) -> None:
@@ -35,7 +36,7 @@ class BurstwiseImportApp(ImApp, TourTarget):
         spec = {"window": {"width": 1100, "height": 720}}
         self.window_size = window_size(spec, (1100, 720))
 
-        super().__init__(self._draw_ui, continuous=True)
+        super().__init__(self._draw_ui)
 
         self.running: bool = False
         #: The folder picker of *Locate folder…*, and its window, while open.

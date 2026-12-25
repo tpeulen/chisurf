@@ -167,3 +167,26 @@ def test_normalised_file_types_and_the_setup_summary() -> None:
     assert "SPC-130" in diag.setup_summary("probe", "SPC-130") and "probe" in diag.setup_summary(
         "probe", "SPC-130"
     )
+
+
+def test_the_visible_window_counts_the_bursts_of_its_file_only() -> None:
+    """With several files searched, First File read NaN and the window's histogram pooled them."""
+    from chisurf.core.datastore import store_from_arrays
+    from chisurf.plugins.burst.burst_selection.gui.diagnostics import display_frame, rows_in_window
+
+    def table(name: str, n: int):
+        return store_from_arrays(
+            {
+                "First File": np.full(n, name, dtype=object),
+                "First Photon": np.arange(n) * 100.0,
+                "Last Photon": np.arange(n) * 100.0 + 50.0,
+                "Number of Photons": np.full(n, 51.0),
+                "Duration (ms)": np.full(n, 1.0),
+                "Mean Macro Time (ms)": np.arange(n) + 1.0,
+            }
+        )
+
+    frame = display_frame([table("a.spc", 3), table("b.spc", 5)])
+    assert sorted(set(np.asarray(frame["First File"]).astype(str))) == ["a.spc", "b.spc"]
+    for name, n in (("a.spc", 3), ("b.spc", 5)):
+        assert len(rows_in_window(frame, 0.0, 10.0, name)["Duration (ms)"]) == n

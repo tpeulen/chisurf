@@ -1226,6 +1226,16 @@ class MleSettings:
     #: :meth:`MleSession.irf_pattern`): a skewed Gaussian follows the detector's slow edge.
     irf_model: str = "skewed"
 
+    def uses_score(self, name: str) -> bool:
+        """Whether the fit uses the score option *name* (``p2s_twoIstar``, ``BIFL_scatter``).
+
+        PhotonMLE has one score, the global VV/VH likelihood: an option left on from Fit23
+        does not apply to it.
+        """
+        return (
+            bool(getattr(self, name)) and self.polarization_resolved and self.model != "photonmle"
+        )
+
     def parameter_state(self) -> tuple[list[str], np.ndarray, np.ndarray]:
         """Return free facade names, starts and fixed flags for this selected model."""
         from chisurf.core.fluorescence.mle.decay_mle import parameter_names_of
@@ -1437,11 +1447,11 @@ class MleSession:
         """The model each detector starts with, from its role in the setup.
 
         The donor (``G|G``) is ``photonmle`` (polarisation-resolved when it has a parallel and a
-        perpendicular channel), and so is the acceptor under its own laser (``R|R``). The
-        FRET-sensitised acceptor (``R|G``) sees a rise from the donor, then the acceptor's decay --
-        where a deconvolution with the IRF does not apply: the tail fit. A detector whose name
-        carries no role is judged by its place: the first is the donor, one gated on a later PIE
-        window ``photonmle``, any other the tail fit.
+        perpendicular channel). The FRET-sensitised acceptor (``R|G``) sees a rise from the donor,
+        then the acceptor's decay -- where a deconvolution with the IRF does not apply: the tail
+        fit. The acceptor under its own laser (``R|R``) starts with the tail fit too. A detector
+        whose name carries no role is judged by its place: the first is the donor, one gated on a
+        later PIE window ``photonmle``, any other the tail fit.
         """
         from chisurf.core.fluorescence.detector_names import role
 
@@ -2679,7 +2689,7 @@ class MleSession:
                 warnings.append(
                     f"VV and VH look swapped on {source}: the reference's anisotropy at its peak is "
                     f"{anisotropy:+.2f} (a free dye's is positive); swap the order of its channels in "
-                    "the detector setup (step 0) -- G and the rotation are wrong until then"
+                    "the detector setup -- G and the rotation are wrong until then"
                 )
         warning = "; ".join(warnings)
         entry = {
@@ -3379,8 +3389,8 @@ class MleSession:
             g_factor=gf,
             l1=l1,
             l2=l2,
-            p2s_twoIstar=self.settings.p2s_twoIstar,
-            soft_bifl_scatter=self.settings.BIFL_scatter,
+            p2s_twoIstar=self.settings.uses_score("p2s_twoIstar"),
+            soft_bifl_scatter=self.settings.uses_score("BIFL_scatter"),
             fit_window=fit_window(self.window_ranges(), irf.size // 2),
             polarization_resolved=self.polarization_resolved(),
         )
@@ -3668,8 +3678,8 @@ class MleSession:
             "g_factor": float(info.get("g_factor", 1.0)) if st.polarization_resolved else 1.0,
             "l1": float(info.get("l1", 0.0)) if st.polarization_resolved else 0.0,
             "l2": float(info.get("l2", 0.0)) if st.polarization_resolved else 0.0,
-            "p2s_twoIstar": bool(st.p2s_twoIstar) if st.polarization_resolved else False,
-            "BIFL_scatter": bool(st.BIFL_scatter) if st.polarization_resolved else False,
+            "p2s_twoIstar": st.uses_score("p2s_twoIstar"),
+            "BIFL_scatter": st.uses_score("BIFL_scatter"),
             "duration_background": bool(st.duration_background),
             "background_rate_khz": (
                 float(duration_rate)

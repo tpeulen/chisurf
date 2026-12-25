@@ -35,7 +35,9 @@ from __future__ import annotations
 import collections
 import contextlib
 import logging
+import mmap
 import os
+import re
 import shutil
 import tempfile
 import threading
@@ -422,6 +424,26 @@ def _tttrlib_source(local: Path, member: str) -> str:
 LUT_DITHER_SEED = 42
 
 
+def _photon_groups(path: Path) -> list[str]:
+    """The numbered photon groups (``/photon_data0``, ...) of a multispot Photon-HDF5 file."""
+    with open(path, "rb") as file:
+        if file.read(8) != b"\x89HDF\r\n\x1a\n":
+            return []
+        with mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_READ) as content:
+            # Group names stand in the file as plain text: ended by a zero byte (old layout), or
+            # with their length in the byte before (new layout).
+            numbers = set()
+            for m in re.finditer(rb"(?s)(.)photon_data(\d{1,4})(\0?)", content):
+                length = m[1][0] - len(b"photon_data")
+                if 0 <= length <= len(m[2]):
+                    digits = m[2][:length]
+                else:
+                    digits = m[2] if m[3] else b""
+                if digits:
+                    numbers.add(int(digits))
+    return [f"/photon_data{number}" for number in sorted(numbers)]
+
+
 def open_tttr(
     src,
     routine=None,
@@ -576,6 +598,11 @@ def open_tttr(
                 tttr = tttrlib.TTTR(spec)
             else:
                 tttr = tttrlib.TTTR(spec, container)
+        if len(tttr) == 0 and (groups := _photon_groups(path)):
+            raise ValueError(
+                f"{path} keeps its photons in one group per spot ({', '.join(groups)}); only a "
+                "single /photon_data group can be read. Write each spot to a file of its own."
+            )
         apply_setup_lut(
             tttr, channel_luts, channel_shifts, apply_lut=bool(apply_lut), lut_seed=lut_seed
         )

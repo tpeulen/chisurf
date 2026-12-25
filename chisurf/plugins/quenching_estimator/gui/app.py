@@ -173,7 +173,9 @@ def make_app():
                 self.analysis.status = self.analysis.model.status
 
         def animating(self) -> bool:
-            return super().animating() or self.analysis.animating()
+            # Not analysis.animating(): the card is drawn in this app's frame, so its own request
+            # for a frame is never served and would keep the window redrawing for good.
+            return super().animating() or bool(self.analysis.model.busy)
 
         def next_frame_in(self):
             times = [

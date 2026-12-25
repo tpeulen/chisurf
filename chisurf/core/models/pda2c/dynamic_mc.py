@@ -11,8 +11,8 @@ Any number of states, any scheme
 The number of states is a settable ``n_states``, and **every** off-diagonal rate
 ``k_ij`` is an ordinary fitting parameter. Nothing about the scheme is baked in:
 fix the rates you do not want (a linear chain is the cycle with ``k_13`` and
-``k_31`` at zero), free the ones you do, and link them to impose detailed balance
-or a symmetry. The rate matrix is ``K[target, source]`` in Hz, and since the
+``k_31`` at zero), free the ones you do, and link those that share a value, for
+a symmetry. The rate matrix is ``K[target, source]`` in Hz, and since the
 model knows its dataset's observation time the rates are absolute rather than
 per-window.
 

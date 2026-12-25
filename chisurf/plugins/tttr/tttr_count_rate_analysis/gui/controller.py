@@ -23,6 +23,7 @@ from chisurf.core.fluorescence.excitation import (
     windows_message,
 )
 from chisurf.emtk.channel_definition import ChannelDefinitionWidget
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.plugins.core.formats.staging import TTTR_EXTENSIONS, open_tttr
 from chisurf.plugins.tttr.tttr_splitter.gui.jobs import BackgroundJob
 from chisurf.plugins.tttr.workspace_io import NamedWorkspaceInput
@@ -382,10 +383,9 @@ def _warning_text(lines: list[str]) -> str:
     return f" Excitation-window check: see Results per channel ({names}{more})."
 
 
-class _StandaloneApp(CountRateApp):
+class _StandaloneApp(RestsWhenIdle, CountRateApp):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.continuous = True
         self._file_window = DialogWindow("Choose analysis path", size=(760.0, 520.0), key="cr-file")
         self._file_window.show()
 

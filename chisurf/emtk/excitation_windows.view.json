@@ -8,7 +8,7 @@
       "description": "The photon stream the windows are detected from: a photons row of the Datasets workspace (drop a TTTR file on ChiSurf to add one).",
       "sections": [
         {"type": "custom", "key": "measurement_input", "description": "Pick the measurement in the workspace list; it is read and its windows detected."},
-        {"type": "info", "source": "source_text", "description": "Which measurement (or live decay) the detection used."},
+        {"type": "info", "wrap": true, "source": "source_text", "description": "Which measurement (or live decay) the detection used."},
         {
           "type": "button_row",
           "buttons": [

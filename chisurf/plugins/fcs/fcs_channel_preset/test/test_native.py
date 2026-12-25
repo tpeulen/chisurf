@@ -19,8 +19,8 @@ def files(tmp_path):
     setup = {
         "windows": {"prompt": [0, 64]},
         "detectors": {
-            "green": {"chs": [0], "micro_time_ranges": [[0, 32]]},
-            "red": {"chs": [1], "micro_time_ranges": [[0, 32]]},
+            "G|G": {"chs": [0], "micro_time_ranges": [[0, 32]]},
+            "R|G": {"chs": [1], "micro_time_ranges": [[0, 32]]},
         },
     }
     detectors.write_text(json.dumps({"setups": {"bench": setup, "other": setup}}))
@@ -33,14 +33,14 @@ def app_for(files, **kwargs):
 
 
 def add(app, name="GR"):
-    app.channel_a, app.channel_b, app.pair_name = "green", "red", name
+    app.channel_a, app.channel_b, app.pair_name = "G|G", "R|G", name
     app.add_pair()
 
 
 def test_pair_crud_save_reopen_optional_overrides_and_apply(files):
     applied = []
     app = app_for(files, apply_callback=lambda *args: applied.append(args))
-    assert app.model.channel_names == ["green", "red"]
+    assert app.model.channel_names == ["G|G", "R|G"]
     add(app)
     app.model.update_pair(0, "name", "renamed")
     app.model.update_pair(0, "n_bins", None)
@@ -49,8 +49,8 @@ def test_pair_crud_save_reopen_optional_overrides_and_apply(files):
     result = app.apply()
     assert result["pairs"][0] == {
         "name": "renamed",
-        "channel_a": "green",
-        "channel_b": "red",
+        "channel_a": "G|G",
+        "channel_b": "R|G",
         "kind": "CCF",
         "n_casc": 12,
         "make_fine": False,
@@ -69,7 +69,7 @@ def test_setup_drafts_restore_state_and_delete_only_fcs(files):
     app = app_for(files)
     add(app)
     app.select_setup("other")
-    app.model.add_pair("green", "green")
+    app.model.add_pair("G|G", "G|G")
     app.select_setup("bench")
     assert app.model.pairs[0]["name"] == "GR"
     state = app.export_settings()
@@ -127,7 +127,7 @@ def test_library_export_import_preserves_other_setups_and_active_selection(files
     add(app)
     app.save()
     app.select_setup("other")
-    app.model.add_pair("green", "green")
+    app.model.add_pair("G|G", "G|G")
     app.save()
     exported = tmp_path / "export.json"
     app.model.export_presets(exported)
@@ -162,14 +162,14 @@ def test_real_mmfdb_db_path_is_used_for_both_load_and_save(tmp_path, monkeypatch
         definition = ChannelDefinition(
             settings={
                 "windows": {"prompt": [0, 32]},
-                "detectors": {"green": {"chs": [0], "micro_time_ranges": [[0, 32]]}},
+                "detectors": {"G|G": {"chs": [0], "micro_time_ranges": [[0, 32]]}},
             },
             db=db,
         )
         definition.save_setup("bench")
     model = FCSChannelViewModel(db_path=db_path)
     assert model.setup_names() == ["bench"]
-    model.add_pair("green", "green", "auto")
+    model.add_pair("G|G", "G|G", "auto")
     model.is_public = True
     assert model.save()
     with MFDatabase(db_path) as db:
@@ -240,7 +240,7 @@ sys.meta_path.insert(0,Block())
 from chisurf.plugins.fcs.fcs_channel_preset.gui.app import create_app
 from emtk.testing import RecordingPainter
 app=create_app(detector_file=sys.argv[1],preset_file=sys.argv[2])
-app.channel_a='green'; app.channel_b='red'; app.add_pair()
+app.channel_a='G|G'; app.channel_b='R|G'; app.add_pair()
 from emtk import im
 tips=[]; original=im.set_item_tooltip
 def tip(value): tips.append(value); return original(value)

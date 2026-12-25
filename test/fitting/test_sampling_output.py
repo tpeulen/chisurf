@@ -104,3 +104,33 @@ def test_sampling_directory_structure(tmp_path):
 
 if __name__ == "__main__":
     pytest.main([__file__])
+
+
+def test_the_method_defaults_to_the_setting(tmp_path, monkeypatch):
+    """Python calls sampled with ``ensemble`` while the window and RPC follow the setting."""
+    import chisurf.core.fitting.sample as sample
+    import chisurf.core.settings as settings
+
+    asked = []
+
+    class Stop(Exception):
+        pass
+
+    def resolve(name):
+        asked.append(name)
+        raise Stop
+
+    class Model:
+        n_points = 3
+
+        def __getitem__(self, key):
+            return None
+
+    monkeypatch.setattr(sample, "resolve_sampler", resolve)
+    fit = type("AnyFit", (), {"model": Model()})()
+    sampling = settings.cs_settings["optimization"]["sampling"]
+    for configured, expected in ((sampling["method"], "blocked"), ("slice", "slice")):
+        monkeypatch.setitem(sampling, "method", configured)
+        with pytest.raises(Stop):
+            fit_module.sample_fit(fit, str(tmp_path))
+        assert asked.pop() == expected

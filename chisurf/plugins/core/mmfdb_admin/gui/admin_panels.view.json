@@ -36,7 +36,7 @@
              {"key": "label", "title": "label", "width": 200, "tooltip": "Its name or description."},
              {"key": "details", "title": "details", "tooltip": "A few of its fields."}
            ]}},
-        {"type": "info", "text": "Double-click any row to jump to the matching panel and select the item.",
+        {"type": "info", "wrap": true, "text": "Double-click any row to jump to the matching panel and select the item.",
          "description": "How to open a record."}
       ]
     },
@@ -94,7 +94,7 @@
          "sections": [
            {"type": "choice", "attr": "detail_key", "label": "Key", "options_source": "key_options", "filter": true,
             "description": "The key, from the mmCIF catalogue (type to filter it)."},
-           {"type": "info", "source": "key_help", "description": "What the key means (from the dictionary)."},
+           {"type": "info", "wrap": true, "source": "key_help", "description": "What the key means (from the dictionary)."},
            {"type": "value", "kind": "str", "attr": "detail_value", "label": "Value", "placeholder": "Value (autocomplete from DB)",
             "description": "The value."},
            {"type": "choice", "attr": "suggested_value", "label": "Known values", "options_source": "value_options",
@@ -182,7 +182,7 @@
          "description": "The spectra, normalised to their maximum: the selected component's, or every ticked one's."},
         {"type": "custom", "key": "component_form", "title": "",
          "description": "The selected component's fields (read-only)."},
-        {"type": "info", "source": "items_text", "description": "How many items are listed (of how many)."}
+        {"type": "info", "wrap": true, "source": "items_text", "description": "How many items are listed (of how many)."}
       ]
     },
     {
@@ -204,7 +204,7 @@
               {"action": "export_zip", "label": "Export ZIP", "description": "Export the provenance graph as a ZIP archive."}
             ]}
          ]},
-        {"type": "info", "source": "hint_text", "description": "How to load a graph."},
+        {"type": "info", "wrap": true, "source": "hint_text", "description": "How to load a graph."},
         {"type": "custom", "key": "data_table", "title": "",
          "description": "One row per provenance edge. Click a row to see its record on the right.",
          "options": {"source": "edge_rows", "row_key": "_row", "selected_call": "select_edge",
@@ -426,7 +426,7 @@
            {"type": "button_row", "weight": 0, "description": "Load it.",
             "buttons": [{"action": "load", "label": "Load", "description": "Load the entity's state and history."}]}
          ]},
-        {"type": "info", "source": "state_text", "description": "The entity's current state."},
+        {"type": "info", "wrap": true, "source": "state_text", "description": "The entity's current state."},
         {"type": "row", "n_col": 3, "wrap_indent": false, "description": "Move it to another state.",
          "sections": [
            {"type": "choice", "attr": "to_state", "label": "Transition to", "options_source": "to_options",

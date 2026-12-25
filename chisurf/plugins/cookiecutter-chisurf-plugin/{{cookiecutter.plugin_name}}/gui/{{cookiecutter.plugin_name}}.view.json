@@ -57,12 +57,14 @@
       "sections": [
         {
           "type": "info",
+          "wrap": true,
           "source": "result_text",
           "description": "The result of the last run.",
           "height": 60
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "status_text",
           "description": "What the last action did, or why it failed.",
           "height": 40

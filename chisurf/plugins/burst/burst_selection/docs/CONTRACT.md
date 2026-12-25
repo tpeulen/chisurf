@@ -26,7 +26,7 @@ not depend on PyQt widgets or legacy wizard state.
 CLI:
 
 ```bash
-chisurf burst-selection contract
+csc burst-selection contract
 ```
 
 RPC:

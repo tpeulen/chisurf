@@ -172,7 +172,7 @@ durations vary with the local photon flux and $T$ is only a lower bound.
 $n \times n$ transition-rate matrix in which every off-diagonal $k_{ij}$ is an
 ordinary fitting parameter. Nothing about the connectivity is built in: a linear
 chain is the fully-connected scheme with $k_{13}$ and $k_{31}$ held at zero, and
-a pair of rates can be linked to impose detailed balance. Because the model reads
+two rates that share a value can be linked. Because the model reads
 the observation time from its dataset, the rates are absolute (Hz).
 
 **Two states have a closed form; more do not.** The two-state occupation-time

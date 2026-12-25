@@ -80,6 +80,72 @@
 
 ### Fixed
 
+- Saving a detector or FCS setup waits while another ChiSurf process writes to the same database;
+  the save was lost with "database is locked".
+
+- `sample_fit` called from Python without `method` uses the sampler of the settings (shipped
+  `blocked`), as the window and the server do; it used `ensemble`.
+
+- ALEX Suite: the button beside *Next* reads *Run remaining* as in Burst Analysis (it read `>>`),
+  and a setup proposed from the first file is to be reviewed in *1. Setup* (the message said "step
+  0").
+
+- The contracts of the plugins name the commands `csc` has (`csc burst-fusion`, `csc burst-bva`, …;
+  some named a `chisurf …` command that does not exist). The help of the PDA rate schemes no longer
+  says that linking two rates imposes detailed balance: a link makes them equal.
+
+- FCS photon filter: *invert* keeps the photons the filter rejects and no longer brings back those
+  of other channels, micro times or above *max dMT* (modes *burst*, *bocpd*, *kalman*, *cusum*;
+  *count_rate* already did so). A Photon-HDF5 file with one group per spot (`/photon_data0`, …) is
+  refused with the groups named; it opened as an empty measurement.
+
+- Global View saves networks as `.graphml` (it wrote GraphML into a `.gml` file, which other
+  programs take for another format) and opens both. An `experiment_configs.yaml` left in the
+  settings folder, which is not read any more, is named in the log at the start.
+
+- Settings no code read are gone from the shipped `settings_chisurf.yaml` and leave a user file when
+  it is loaded: `gui.application_font_size`, `table`, `fit_models`, `dock_tab_colors`,
+  `fit_progress_close_delay_ms`, `memory_widget_update_interval_ms`, `collapsible_box`, `ribbon`,
+  `dev_mode`, and the fonts and colours of `gui.editor` (the code editor keeps its own).
+
+- Burst variance says how many bursts were too short to be tested, and that a shorter *Window
+  length* tests more when most were (the default window of 1 ms leaves out most bursts of about 1
+  ms).
+
+- The AI assistant asks `gpt-6-luna` by default with OpenAI and OpenRouter; OpenAI switches the
+  former defaults `gpt-4o` and `gpt-4o-mini` off on 14 January 2027. A model the provider no longer
+  has is reported with what to do (choose another one in Settings → AI). A saved model setting is
+  not changed.
+
+- Burst cleanup reports the quantile the SVA cut was made with (it said 99 % for a cut at 95 %), and
+  cuts on the newest SVA of a run when the SVA was repeated with other settings.
+
+- `csc burst-selection analyze`, the RPC jobs and `AnalysisSettings()` search as the Burst Selection
+  window does (sliding window; 1130 bursts in the ten example files). They used a count-rate filter
+  (4611 bursts); `--search count_rate` still selects it. Values of `--settings-file` are only
+  replaced by options given on the command line.
+
+- The Burst Selection window shows the names in *First File* and *Last File* (they were NaN), and
+  with several files its histogram and counts take the bursts of the shown file only.
+
+- Help reader: a `\|` inside a table cell is a bar and no longer starts a new column (23 pages
+  showed shifted columns), and narrow columns keep their longest word.
+
+- **Burst MLE: a Fit23 score left on no longer stops a PhotonMLE fit.** *2I\*: P+2S* and *BIFL
+  scatter* belong to Fit23; with PhotonMLE they are greyed out and not used. Before, the fit ended
+  with an error.
+
+- **The action `parameter.link` links in the direction every other entrance does.** The *source*
+  parameter now follows the *target*, as over RPC, in Global View, in the history replay and for
+  `parameter.unlink`; the action alone had it the other way round. A script that dispatches it must
+  swap the two.
+
+- **The convolution type of a parsed decay equation works.** *Type* wrote a switch the model does
+  not have, so it always showed *per* while the equation was convolved for one laser pulse. It now
+  shows *exp* (the calculation is unchanged) and *per* convolves for a pulse train. The *Convolve*
+  switch, which did nothing for parsed equations and the MaxEnt models, is gone from those three
+  editors.
+
 - **The RPC server could stop answering mid-session, and nothing said why.** A ZMQ context leaked by `rpc_is_available()` on its timeout path — the path it exists to answer — and by a closed client that silently reopened itself with a fresh context on the next call. Terminating a context blocks while a socket of that context is still open, and the destructor that terminates an abandoned one runs wherever the garbage collector happens to be: it ran on the server's own worker thread, in the middle of a request, and the server never answered again. Both are closed now, and a closed client stays closed until `connect()` reopens it. `test/server` went from 47 failures and a thirteen-minute hang to 694 passing in ninety seconds.
 
 - **Plugin manifests and view specs were never validated.** Both validators import `jsonschema` inside a `try`, and `jsonschema` was undeclared in every manifest — so the import failed, the `except` returned "no errors", and every document passed. It is a declared dependency now, and the validators no longer catch its absence.

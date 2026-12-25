@@ -19,6 +19,7 @@
           "sections": [
             {
               "type": "info",
+              "wrap": true,
               "text": "Which lifetime-efficiency line should your dyes follow? Enter measured donor-only lifetime and Förster radius, or load the illustrative pair.",
               "description": "Start with the donor-only lifetime and the radius under your model assumptions."
             }

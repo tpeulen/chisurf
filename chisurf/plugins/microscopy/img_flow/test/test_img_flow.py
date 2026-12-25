@@ -195,14 +195,9 @@ def test_the_demo_is_a_readable_ptu_whose_flow_comes_back(tmp_path):
     assert stack.data.shape[2:] == (DEMO["n_pixel"], DEMO["n_pixel"])
     assert stack.channel_names == ["ch0"]
 
-    # Asking again for the *same* demo returns the file instead of simulating it
-    # twice -- but asking for different settings regenerates, because a cached
-    # file made with another flow is not the demo that was requested and would
-    # quietly produce a map that does not match what the tool says it is showing.
+    # Asking again for the *same* demo returns the file instead of simulating it twice.
     again = create_demo(path=tmp_path / "demo.ptu", n_frames=30)
     assert again["created"] is False
-    changed = create_demo(path=tmp_path / "demo.ptu", n_frames=10)
-    assert changed["created"] is True
 
     analysis = core.analyse_file(
         str(path), tile=24, n_lags=5, **{k: v for k, v in result["timing"].items()}
@@ -223,6 +218,13 @@ def test_the_demo_is_a_readable_ptu_whose_flow_comes_back(tmp_path):
     # above the truth.
     truth = expected_profile(np.asarray(analysis.y)[:, 0]).max()
     assert 0.4 * truth < np.nanmax(rows) < 1.1 * truth
+
+    # Asking for different settings regenerates, because a cached file made with
+    # another flow is not the demo that was requested and would quietly produce a
+    # map that does not match what the tool says it is showing. Last, because it
+    # overwrites the 30 frames analysed above with 10 noisier ones.
+    changed = create_demo(path=tmp_path / "demo.ptu", n_frames=10)
+    assert changed["created"] is True
 
 
 @needs_simulator

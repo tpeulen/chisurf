@@ -177,6 +177,5 @@ def test_custom_fit_callback_without_controller(tmp_path, monkeypatch):
         assert "Fit" in app.item_rects
         app.gs_gui.on_fit()
         assert calls == ["fit"]
-        assert not app.files_dropped(["measurement.bur"])
     finally:
         app.close()

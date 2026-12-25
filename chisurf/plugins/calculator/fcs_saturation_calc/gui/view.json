@@ -207,6 +207,7 @@
           "sections": [
             {
               "type": "info",
+              "wrap": true,
               "source": "info_text"
             }
           ],

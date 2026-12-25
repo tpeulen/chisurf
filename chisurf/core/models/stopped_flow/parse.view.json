@@ -22,6 +22,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "description",
           "is_markdown": false,
           "max_height": 90

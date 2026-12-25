@@ -22,6 +22,7 @@ from emtk.docking import DockManager, Region, Split
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import action_button, window_size
 
@@ -32,7 +33,7 @@ HERE = Path(__file__).parent
 _SETTINGS, _ACTIONS = "settings", "actions"
 
 
-class AISettingsApp(ImApp):
+class AISettingsApp(RestsWhenIdle, ImApp):
     """Edit the AI provider settings."""
 
     def __init__(self, model: AISettingsModel | None = None) -> None:
@@ -75,7 +76,7 @@ class AISettingsApp(ImApp):
             closable=False,
             tooltip=str(self.panels["actions"].get("description", "")),
         )
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     # -- jobs -------------------------------------------------------------- #
     def start_request(self, work: Any, done: Any) -> bool:

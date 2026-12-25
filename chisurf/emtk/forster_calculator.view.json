@@ -25,6 +25,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "spectra_text",
           "description": "The spectra the overlap integral uses: kind, number of points and wavelength range."
         }
@@ -95,6 +96,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "detail",
           "description": "The overlap integral J, or that R₀ is MMFDB's tabulated value, or why there is no result."
         },

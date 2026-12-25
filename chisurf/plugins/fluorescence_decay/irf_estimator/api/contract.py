@@ -34,7 +34,7 @@ def contract_descriptor() -> dict[str, Any]:
         "contract_version": CONTRACT_VERSION,
         "transport": {
             "rpc": "JSON-RPC over ChiSurf ServiceDispatcher/ZMQ",
-            "cli": "chisurf irf-estimator",
+            "cli": "csc irf-estimator",
             "api": "chisurf.plugins.fluorescence_decay.irf_estimator.api",
         },
         "inputs": {

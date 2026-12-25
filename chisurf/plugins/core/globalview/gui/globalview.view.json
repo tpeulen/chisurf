@@ -16,13 +16,13 @@
             {
               "label": "Load…",
               "action": "load_network",
-              "description": "Load a parameter network from a GraphML (.gml) file and apply its values, fixed flags and links to the fits."
+              "description": "Load a parameter network from a GraphML file (.graphml; .gml of earlier versions) and apply its values, fixed flags and links to the fits."
             },
             {
               "label": "Save",
               "icon": "💾",
               "action": "save_network",
-              "description": "Save the current parameter network to a GraphML (.gml) file."
+              "description": "Save the current parameter network to a GraphML file (.graphml)."
             },
             {
               "label": "Refresh",
@@ -173,6 +173,7 @@
       "sections": [
         {
           "type": "info",
+          "wrap": true,
           "source": "selection_hint"
         },
         {

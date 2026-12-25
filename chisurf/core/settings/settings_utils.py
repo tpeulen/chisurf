@@ -88,11 +88,32 @@ FORMER_DEFAULTS: dict[tuple, tuple] = {
 #: Settings that no longer exist. A user file still holding one is cleaned on load,
 #: so a value that does nothing cannot sit in the file looking as if it did.
 #: ``gui.plot``: the renderer choice (emtk is the only one), the options of the
-#: removed pyqtgraph renderer, and a "hide titles" switch no plot ever read.
+#: removed pyqtgraph renderer, and a "hide titles" switch no plot ever read. The other ``gui``
+#: keys belonged to the removed Qt window; the code editor keeps its look in its own settings.
 RETIRED_KEYS: tuple[tuple, ...] = (
     ("gui", "plot", "backend"),
     ("gui", "plot", "pyqtgraph_config"),
     ("gui", "plot", "hideTitle"),
+    ("gui", "application_font_size"),
+    ("gui", "table"),
+    ("gui", "fit_models"),
+    ("gui", "fit_progress_close_delay_ms"),
+    ("gui", "dock_tab_colors"),
+    ("gui", "memory_widget_update_interval_ms"),
+    ("gui", "collapsible_box"),
+    ("gui", "ribbon"),
+    ("gui", "dev_mode"),
+    ("gui", "editor", "caret_line_background_color"),
+    ("gui", "editor", "caret_line_visible"),
+    ("gui", "editor", "color_scheme"),
+    ("gui", "editor", "default_color"),
+    ("gui", "editor", "font_family"),
+    ("gui", "editor", "font_size"),
+    ("gui", "editor", "language"),
+    ("gui", "editor", "line_numbers_visible"),
+    ("gui", "editor", "margins_background_color"),
+    ("gui", "editor", "marker_background_color"),
+    ("gui", "editor", "paper_color"),
 )
 
 

@@ -12,7 +12,7 @@
           "icon": "📋",
           "subtitle": "Apply one template fit to many datasets or files.",
           "sections": [
-            {"type": "info", "source": "welcome_html", "height": 260}
+            {"type": "info", "wrap": true, "source": "welcome_html", "height": 260}
           ]
         },
         {

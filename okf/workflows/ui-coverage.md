@@ -1,0 +1,320 @@
+---
+type: Playbook
+title: UI coverage before the prerelease
+description: Which window, control, computation and guide was exercised, with what result, what was fixed and what is left; how to run it again.
+tags: [testing, ui, e2e, release]
+timestamp: '2026-12-25T00:00:00Z'
+---
+
+# What this page answers
+
+"Everything in the UI was tested" -- by whom, how, and what was left out. Each table row is written
+by `test/e2e/coverage_table.py` from the results of the sweeps; the last column is written by hand.
+
+# Not covered
+
+* **Guides to their end.** Three guides were run to the last step (`fcs_channel_preset`,
+  `synthetic_decay`, `table_viewer`). Of all others the sweep follows the introduction and the first
+  step that waits for an action (column *Guide*); whether the later steps can be done was not tested
+  tool by tool.
+* **Instruments.** The acquisition window ran on its simulator only. No laser, camera, scanner,
+  shutter or photon counter was opened.
+* **Network.** Zenodo upload and token test, the spectra download, the updater's download, the
+  MMFDB server's own pages (only the disconnected state) and the quenching stages that fetch data.
+* **FRET docking.** The IMP.bff at hand had no docking engine; the tool was opened, clicked and its
+  refusal read, no docking was computed.
+* **Long computations.** The quenching estimator's Bayesian run, the maximum-entropy sampling and
+  the MCTS of the FCS kinetics model were started, not run to the end.
+* **Windows.** Linux (home, Mesa's software adapter, virtual display) and macOS (offscreen) only.
+* **Languages.** The click test in German and French covers the tools named `lang_de-*` and
+  `lang_fr-*` in the sweep, not every tool.
+* **Texts of the controls** were read by eye for about two thirds of the tools; for the rest only the
+  sweep's own check (clipped, overlapping, without tooltip) speaks.
+
+# How it was run
+
+| Sweep | What it does | Command |
+|---|---|---|
+| Click | Opens every tool in its own process and home folder, hands it workspace data, presses every safe control, opens every tab, choice and context menu, follows the guide through its introduction and the first step that waits for a real action, checks that the tool comes to rest | `pytest -m "e2e and not slow" test/e2e/test_click_all_plugins.py` |
+| Compute | The same tools: loads the example and presses what computes, waits for the result, records texts that are cut | `CHISURF_E2E_MATRIX=compute pytest -m "e2e and not slow" test/e2e/test_click_all_plugins.py -k real_use` |
+| Model editors | Opens a fit of each catalogued model in the main window, presses every control of its editor, fits, removes the fit | `pytest -m slow test/gui/test_model_editors_all_models.py` |
+| Release scenario | Example data to burst search, MLE, H2MM, FCS, ndX, project autosave and reload, in the main window | `pytest test/e2e/test_release_scenario.py` |
+| Journeys | Photons dropped on the window to bursts, decay, fit, FCS, images, acquisition on the simulator | `pytest -m "e2e or slow" test/e2e/test_workspace_journeys.py test/e2e/test_acq_journeys.py test/e2e/test_pto_journeys.py` |
+
+Write the tables again after a sweep:
+
+```bash
+python test/e2e/coverage_table.py okf/workflows/ui-coverage.md \
+    --click <CHISURF_E2E_DIR of the click sweep> --compute <of the compute sweep> \
+    --editors <CHISURF_MODEL_EDITORS_DIR>
+```
+
+# Tools
+
+*Clicked* counts the controls pressed by the click sweep. *Computed* names the actions of the compute sweep that ran to a result. *Result* is click / compute.
+
+<!-- tools:start -->
+| Tool | Opened | Clicked | Computed | Guide | Result | Found, fixed, left |
+|---|---|---|---|---|---|---|
+| `about` | yes | 1 | 1: 📖 Guide | first 2 steps | passed / passed |  |
+| `accurate_fret` | yes, 7 pages | 35 | 4: configure detector setup, Plot, Add, Auto-detect | first 8 steps | passed / passed | Stop was enabled at rest: fixed (56525b99c) |
+| `acq` | yes | 14 | 0 | first 3 steps | passed / passed | Tooltips added (7e98d6d34); the laser's Use button was cut at 800x600 (8ba24af15). No instrument was used: simulator only |
+| `agent` | yes | 3 | 0 | none by design | passed / passed | No guide on purpose; `gui/guide.json` and `help.md` in the plugin are orphaned (left) |
+| `ai_settings` | yes | 16 | 1: ♻ Reset | first 4 steps | passed / passed |  |
+| `alex_suite` | yes, 7 pages | 40 | 16: Use selected, 🧪 Load example, Next, 🚦 Detect alternation and convert, 📖 Guide, ❓ Help, +9 | first 3 steps | passed / failed | Status said "Unknown panel: mle" once bursts were found: fixed (b5ae0f2c7). The E–S page was then not swept again by the compute variant |
+| `batch_analysis` | yes, 6 pages | 9 | 6: Next, 🧪 Load example, Refresh, Use selected, Refresh fits, Run batch | first 3 steps | passed / passed |  |
+| `bid_to_analysis` | yes, 4 pages | 35 | 6: 🧪 Load example, Use selected, Plot, Process, Add, Auto-detect | first 3 steps | passed / passed |  |
+| `boarding` | yes, 7 pages | 47 | 5: Next, Refresh, Create missing files, Plot, Apply | first 2 steps | passed / passed |  |
+| `breakout` | yes | 1 | 2: 🔁 Restart, 📖 Guide | first 2 steps | passed / passed |  |
+| `burst_2cde` | yes | 8 | 2: ▶ Run, 🔁 Restart | first 3 steps | passed / passed |  |
+| `burst_analysis` | yes, 2 pages | 41 | 3: Run remaining, Use selected, Next | first 3 steps | passed / passed | Steps open in order. The demo simulation takes most of the click test's 120 s on a loaded machine |
+| `burst_background` | yes | 31 | 2: Use selected, Estimate Background | first 5 steps | passed / passed | File names overlapped, Stop enabled at rest: fixed (c7a02337a) |
+| `burst_browser` | yes | 10 | 0 | first 2 steps | passed / passed | Axis title "Number of Photons (red)" cut in a narrow plot (left) |
+| `burst_bva` | yes, 7 pages | 39 | 5: ▶ Run, 🔁 Restart, Plot, Add, Auto-detect | first 3 steps | passed / passed |  |
+| `burst_cleanup` | yes | 10 | 1: 🧹 Clean up | first 5 steps | passed / passed | Guide stopped after the run was picked: fixed (94e1385bb) |
+| `burst_ebfret` | yes | 11 | 4: 🧪 Load example, 📖 Guide, ❓ Help, ▶ Run | first 3 steps | passed / passed |  |
+| `burst_fcs_correlator` | yes | 9 | 5: Run FCS, 🧪 Load example, Use selected, Add pair, Show JSON | first 3 steps | passed / passed | "No fitted diffusion times" cut in a narrow plot (left) |
+| `burst_fusion` | yes, 6 pages | 20 | 3: 🚀 Run (Fuse), 🔄 Estimate, 🧪 Load example | first 3 steps | passed / passed |  |
+| `burst_gs` | yes | 23 | 1: ▶ Fit Kinetics | first 3 steps | passed / passed |  |
+| `burst_h2mm` | yes | 15 | 3: Run H2MM, 🔁 Restart, LL scan | first 3 steps | passed / passed |  |
+| `burst_irf_bg` | yes | 31 | 2: Use selected, 🌙 Compute | first 6 steps | passed / passed |  |
+| `burst_mle_analysis` | yes | 10 | 7: Use selected, 1. Auto IRF/background, Refit, Opt, 2. Fit bursts, 🔁 Restart, +1 | first 3 steps | passed / passed |  |
+| `burst_selection` | yes, 4 pages | 21 | 5: Plot, Auto range, Fit GMM, Add, Auto-detect | first 3 steps | passed / passed | Refused the photon stream of a dropped `.pto`: fixed (7b81c3c8c). A decay took other bursts than the histogram showed after the fallback to Duration: fixed (c1a77b7bd) |
+| `burst_variance` | yes, 7 pages | 29 | 1: ▶ Run variance analysis | first 3 steps | passed / passed | Guide stopped after the run was picked: fixed (94e1385bb) |
+| `chimol` | yes | 3 | 1: 🧪 Load example | first 3 steps | passed / passed |  |
+| `clsm` | yes | 52 | 5: 🧪 Load example, Build CLSM, Add representation, Reset view, Compute decay | first 3 steps | passed / passed |  |
+| `clsm_generator` | yes | 14 | 2: Use selected, Generate | first 2 steps | passed / passed |  |
+| `code_editor` | yes, 2 pages | 40 | 1: ▶ Run | first 3 steps | passed / passed |  |
+| `excitation_windows` | yes | 4 | 3: 🔍 Detect, 🧪 Load example, Use detected windows | first 2 steps | passed / passed |  |
+| `f_test` | yes | 13 | 1: 🧪 Load example | first 3 steps | passed / passed |  |
+| `fcs-lfcs-sim` | yes | 11 | 0 | first 7 steps | passed / failed | Compute variant: the job passes 30 s on a loaded machine without a Stop (not judged) |
+| `fcs_calculator` | yes | 17 | 1: Apply Dref | first 4 steps | passed / passed |  |
+| `fcs_channel_preset` | yes | 6 | 1: Apply | to the end (4 steps) | passed / passed |  |
+| `fcs_correlator` | yes, 4 pages | 53 | 7: Use selected, 🧪 Load example, Next, Correlate, Apply, 🚀 Add to ChiSurf | first 3 steps | passed / passed |  |
+| `fcs_filter_calculator` | yes | 16 | 9: Auto-fit, Compute filters, 🧪 Load example, From correlator, Add lifetime, Add spectrum, +3 | first 3 steps | passed / passed | Legend names longer than the plot (left, `gui/scientific.py:110`) |
+| `fcs_merger` | yes | 6 | 3: 🧪 Load example, Use selected, 🚀 Add to ChiSurf | first 3 steps | passed / passed |  |
+| `fcs_saturation` | yes | 17 | 1: Compute | first 3 steps | passed / passed |  |
+| `flc-2d` | yes | 33 | 2: 🧪 Load example, ▶ Run | first 3 steps | passed / passed | Load example froze the window: fixed (7c3f295ff) |
+| `formats` | yes | 9 | 1: Use selected | first 8 steps | passed / passed |  |
+| `fret_calculator` | yes, 2 pages | 21 | 0 | first 2 steps | passed / passed |  |
+| `fret_check` | yes | 4 | 4: Analyse, ❓ Help, 📖 Guide, Simulate | first 3 steps | passed / passed |  |
+| `fret_docking` | yes, 2 pages | 43 | 4: Run selection, Use selected, 🧪 Load example, ▶ Run | first 3 steps | passed / failed | Needs an IMP.bff with the docking engine: the standalone build has none and the tool shows "RuntimeError: this IMP.bff has no docking engine" (left: a sentence without the class name). Docking itself was not computed here |
+| `fret_line` | yes | 10 | 3: 🧪 Load example, Apply dye pair, Add FRET line | first 3 steps | passed / passed |  |
+| `globalview` | yes | 8 | 5: Refresh, Link, Unlink, Fit view, 📖 Guide | first 3 steps | passed / passed |  |
+| `help` | yes, 2 pages | 19 | 2: Next, Reset zoom | first 3 steps | passed / passed |  |
+| `hmm` | yes | 10 | 4: Fit, Scan states, 🧪 Load example, Use selected | first 3 steps | passed / passed |  |
+| `hydropro` | yes | 26 | 4: ▶ Run, 🧪 Load example, Executable…, Use selected | first 3 steps | passed / passed | First sweep pressed Run with the user's own HOME and overwrote a demo job; every worker has its own HOME since 29c6c3eb5 |
+| `imaging_tools` | yes, 14 pages | 409 | 24: Plot, Next, 🧪 Load example, Next → Intensity, Run all, ❓ Help, +15 | first 4 steps | passed / passed | 17 tools in one window, about 650 controls: the slowest click test (105 s on CI) |
+| `img_calibration` | yes | 3 | 1: Refresh | first 3 steps | passed / passed | Text above the editor was cut to one line: fixed (3ef8d2955) |
+| `img_coloc` | yes | 73 | 3: 🧪 Load example, ▶ Run, Estimate background | first 3 steps | passed / passed | More dock tabs than fit their captions (left) |
+| `img_drift` | yes | 6 | 2: 🧪 Load example, Measure | first 3 steps | passed / passed |  |
+| `img_flow` | yes | 16 | 0 | first 3 steps | passed / failed | Compute variant: the job passes 30 s on a loaded machine without a Stop (not judged) |
+| `img_frc` | yes | 19 | 3: 🧪 Load example, Measure, Reset view | first 3 steps | passed / passed | Load example froze the window: fixed (7c3f295ff). x label "spatial frequency (1/nm or 1/px)" cut in a narrow plot and names two units although the result knows which (left, `gui/frc_emtk.view.json:242`) |
+| `img_pixel_intensity` | yes | 2 | 2: ▶ Run, Create imaging HDF5 | first 3 steps | passed / passed |  |
+| `img_pixel_micro_time` | yes | 3 | 2: ▶ Run, Add mean micro-time to HDF5 | first 3 steps | passed / passed |  |
+| `img_pixel_mle` | yes, 2 pages | 27 | 1: Use selected | first 3 steps | passed / passed |  |
+| `img_pixel_nb` | yes | 58 | 0 | first 3 steps | passed / failed | Compute variant: Cancel needed more than 5 s on a loaded machine (not judged) |
+| `img_pixel_phasor` | yes | 41 | 2: ▶ Run, Add phasor to HDF5 | first 3 steps | passed / passed | More dock tabs than fit their captions (left) |
+| `img_tracking` | yes | 31 | 2: 🧪 Load example, Reset view | first 3 steps | passed / passed | Stop enabled while nothing plays: fixed (65dfe5a66) |
+| `intensity_trace` | yes | 41 | 2: 🧪 Load example, Processing | first 3 steps | passed / passed |  |
+| `irf_estimator` | yes | 15 | 2: 🧪 Load example, 🔮 Estimate IRF | first 4 steps | passed / passed | "w.res." stayed English: fixed (7bf606575). On its own example the estimate is wrong: tau 1.106 ns, chi2r 262; true 1.1 + 3.9 ns, FWHM 0.18 ns (left) |
+| `kappa2_dist` | yes | 12 | 2: Compute, 🧪 Load example | first 3 steps | passed / passed |  |
+| `legacy_export` | yes | 12 | 2: 🧪 Load example, Refresh | first 3 steps | passed / passed |  |
+| `lightpath_simulator` | yes, 5 pages | 31 | 4: Add to Graph, Reset to Default, Fit, Calculate Emission Intensity | first 3 steps | passed / passed |  |
+| `lltf` | yes, 5 pages | 24 | 3: 🧪 Load example, ▶ Fit, Use selected | first 3 steps | passed / passed |  |
+| `maxent_decay` | yes | 32 | 2: 🧪 Load example, Run MEM | first 3 steps | passed / failed | Compute variant: sampling still ran after 90 s (not judged) |
+| `metadata_editor` | yes | 7 | 2: Add entry, Apply | first 3 steps | passed / passed |  |
+| `mfd_prepare` | yes | 2 | 0 | first 3 steps | passed / passed | Guide stopped when no run was picked: the sweep now offers one |
+| `microtime_histogram` | yes, 1 pages | 27 | 3: Generate synthetic demo, ▶ Compute, Use selected | first 3 steps | passed / passed |  |
+| `microtime_shifter` | yes, 1 pages | 21 | 3: Use selected, 🧪 Load example, ⚡ Auto align | first 3 steps | passed / passed |  |
+| `minesweeper` | yes | 1 | 2: 🔁 Restart, 📖 Guide | first 2 steps | passed / passed |  |
+| `mmfdb_admin` | yes, 22 pages | 48 | 2: Refresh, Next | first 4 steps | passed / passed | Without a server: only the disconnected state was tested |
+| `model_manager` | yes | 7 | 1: Rescan | first 3 steps | passed / passed | Descriptions showed markup: fixed (925bae6a0) |
+| `ndxplorer` | yes | 52 | 5: Contrast, Update, Data, Cluster, ▶ Run | first 3 steps | passed / passed |  |
+| `number_quest` | yes | 1 | 2: 🔁 Restart, 📖 Guide | first 2 steps | passed / passed |  |
+| `pch` | yes | 8 | 3: 🧪 Load example, Compute PCH, Fit Model | first 3 steps | passed / passed |  |
+| `pda_histogram` | yes | 16 | 0 | first 8 steps | passed / passed | Guide stopped where no detector setup is saved: fixed (04904b754) |
+| `phasor_calculator` | yes | 26 | 0 | first 3 steps | passed / passed |  |
+| `photon_table` | yes | 10 | 2: 🧪 Load example, Next | first 3 steps | passed / passed |  |
+| `plot_settings` | yes | 32 | 1: Reset to defaults | first 3 steps | passed / passed |  |
+| `plugin_check` | yes | 7 | 1: Refresh | first 4 steps | passed / passed |  |
+| `plugin_manager` | yes | 14 | 1: Rescan | first 3 steps | passed / passed |  |
+| `pong` | yes | 1 | 2: 🔁 Restart, 📖 Guide | first 2 steps | passed / passed |  |
+| `project_browser` | yes | 7 | 2: Import Project, Refresh | first 3 steps | passed / passed |  |
+| `project_data` | yes | 7 | 4: 🧪 Load example, Search in folder…, Search MMFDB, Make self-contained | first 3 steps | passed / passed |  |
+| `psf_calculator` | yes | 17 | 0 | first 3 steps | passed / passed | A new volume takes about 13 s on a busy machine; the sweep now waits for a running job (3e459c449) |
+| `psf_determination` | yes, 3 pages | 20 | 5: 🧪 Load example, Detect, Fit selected, Fit all, Reset view | first 3 steps | passed / passed |  |
+| `pto_inspector` | yes | 7 | 3: Fit graph, 🧪 Load example, Use selected | first 3 steps | passed / passed |  |
+| `ptu_alex_creator` | yes | 10 | 5: Re-detect, 🧪 Load example, Detect period, Use selected, Run batch | first 3 steps | passed / passed |  |
+| `python_terminal` | yes | 8 | 2: Split ⇥, Split ⇣ | first 3 steps | passed / passed |  |
+| `quenching_estimator` | yes, 6 pages | 27 | 5: Analysis, 🧪 Load example, Use selected, ▶ Run, Build site tables | first 3 steps | passed / failed | Real run longer than 90 s, stages need the internet: not computed to the end. The link search "fps" gives about 1.4 % other rms than "fast" (left) |
+| `region_mle` | yes, 2 pages | 68 | 5: Use selected, 🧪 Load example, Preview, Reset view, ▶ Run | first 3 steps | passed / passed | Load example froze the window: fixed (7c3f295ff) |
+| `rics_precision` | yes | 22 | 1: Predict | first 3 steps | passed / passed |  |
+| `setup` | yes, 22 pages | 188 | 22: Next, Refresh, Next >, Reset to defaults, Apply, Reset styles, +16 | first 2 steps | passed / passed |  |
+| `setup_channel_definition` | yes, 4 pages | 30 | 3: Plot, Add, Auto-detect | first 4 steps | passed / failed | A dialog placed on half pixels redraws forever (left, emtk `emtk/dialog_window.py`, `_place`) |
+| `spectra_downloader` | yes, 2 pages | 13 | 4: Refresh, Next, Push selected, Add all to MMFDB | first 3 steps | passed / passed |  |
+| `spot_finder` | yes | 63 | 8: Use selected, Run, Region measurements, 🧪 Load example, Preview, Reset view, +2 | first 3 steps | passed / passed |  |
+| `style_manager` | yes | 13 | 5: Apply, Reset styles, Reset files, Button, Hover me | first 4 steps | passed / passed |  |
+| `switch_user` | yes | 6 | 0 | first 3 steps | passed / passed |  |
+| `synthetic_decay` | yes | 20 | 3: Generate, Fit group, Add | to the end (7 steps) | passed / passed |  |
+| `table_viewer` | yes | 2 | 0 | to the end (4 steps) | passed / passed |  |
+| `terminal` | yes | 7 | 2: Split ⇥, Split ⇣ | first 3 steps | passed / passed |  |
+| `tetris` | yes | 1 | 2: 🔁 Restart, 📖 Guide | first 2 steps | passed / passed |  |
+| `tr_anisotropy` | yes, 6 pages | 32 | 5: Use selected, 🧪 Load example, Next, Add component, Create fits | first 3 steps | passed / passed |  |
+| `trace_browser` | yes | 15 | 6: Use selected, ← Select setup, 🧪 Load example, Select all, Precompute | first 3 steps | passed / passed |  |
+| `traj_align` | yes | 8 | 2: Use selected, 🧪 Load example | first 3 steps | passed / passed |  |
+| `traj_convert` | yes | 15 | 3: Use selected, 🧪 Load example, ▶ Convert | first 3 steps | passed / passed |  |
+| `traj_energy_calculator` | yes | 18 | 4: Use selected, Add, 🧪 Load example, Process | first 3 steps | passed / passed |  |
+| `traj_fret` | yes | 28 | 3: Use selected, 🧪 Load example, ▶ Process trajectory | first 3 steps | passed / passed |  |
+| `traj_join` | yes | 12 | 2: Use selected, 🧪 Load example | first 3 steps | passed / passed |  |
+| `traj_remove_clashes` | yes | 9 | 2: Use selected, 🧪 Load example | first 3 steps | passed / passed |  |
+| `traj_rotate_translate` | yes | 19 | 2: Use selected, 🧪 Load example | first 3 steps | passed / passed |  |
+| `traj_save_topology` | yes | 6 | 2: Use selected, 🧪 Load example | first 3 steps | passed / passed |  |
+| `tttr_audifier` | yes | 6 | 2: 🧪 Load example, Update | first 3 steps | passed / passed |  |
+| `tttr_count_rate_analysis` | yes, 5 pages | 36 | 6: 🧪 Load example, Use selected, Calculate, Plot, Add, Auto-detect | first 3 steps | passed / passed |  |
+| `tttr_header_edit` | yes | 40 | 2: 🧪 Load example, ➕ Add | first 3 steps | passed / passed |  |
+| `tttr_image_browser` | yes, 6 pages | 45 | 9: 🧪 Load example, ❓ Help, 📖 Guide, Reset view, Use selected, Select all, +3 | first 3 steps | passed / passed |  |
+| `tttr_lut_tools` | yes | 19 | 6: Add all channels to setup, ❓ Help, 📖 Guide, 🧪 Load example, Use selected, Auto-detect region | first 3 steps | passed / passed | `lut_compute.view.json` holds four objects with duplicate keys (left) |
+| `tttr_splitter` | yes | 17 | 4: 🧪 Load example, Split, Use selected, ▶ Start batch | first 3 steps | passed / passed |  |
+| `tttr_time_windows` | yes, 1 pages | 10 | 3: 🧪 Load example, Use selected, Process | first 3 steps | passed / passed |  |
+| `tttr_to_pto` | yes | 4 | 2: Use selected, 🧪 Load example | first 2 steps | passed / passed |  |
+| `updater` | yes | 2 | 0 | first 3 steps | passed / passed |  |
+| `user_editor` | yes | 16 | 1: 🧪 Load example | first 3 steps | passed / passed |  |
+| `vv_vh_anisotropy` | yes | 10 | 2: Use selected, 🧪 Load example | first 3 steps | passed / passed |  |
+| `vv_vh_g_factor` | yes | 13 | 2: Use selected, 🧪 Load example | first 3 steps | passed / passed |  |
+| `zenodo_deposit` | yes, 2 pages | 8 | 0 | first 2 steps | passed / passed | No network: upload and token test not run |
+<!-- tools:end -->
+
+# Model editors
+
+<!-- editors:start -->
+| Model | Fits opened | Controls pressed | Fit run | Result | Found, fixed, left |
+|---|---|---|---|---|---|
+| `tcspc_polarized` | 1 | 13: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `tcspc_mixture` | 3 | 39: MCTS, Sample, ⚙, auto, …, Local first, +5 | 3 of 3 | passed |  |
+| `tcspc_fret_gaussian` | 1 | 13: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `tcspc_fret_discrete` | 1 | 13: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `tcspc_fret_worm_like_chain` | 1 | 13: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `tcspc_fret_saw_nu` | 1 | 13: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `tcspc_fret_ising_chain` | 1 | 13: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `tcspc_pddem` | 1 | 13: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `tcspc_fret_acceptor_density` | 1 | 13: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `ParseDecayModel` | 1 | 12: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `FRETStructure` | 1 | 13: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `tcspc_maxent_lifetime` | 1 | 12: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `tcspc_maxent_fret` | 1 | 12: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `AcquisitionModel` | 1 | 6: Sample, ⚙, auto, …, Local first, Search fit settings | 1 of 1 | passed |  |
+| `ParseStoppedFlowModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `ReactionModel` | 1 | 11: MCTS, Sample, ⚙, auto, …, Local first, +5 | 1 of 1 | passed |  |
+| `Pda2cSimpleModel` | 1 | 10: MCTS, Sample, ⚙, auto, …, Local first, +4 | 1 of 1 | passed |  |
+| `Pda2cGaussianDistanceModel` | 1 | 9: MCTS, Sample, ⚙, auto, …, Local first, +3 | 1 of 1 | passed | Limited width was not saved, so recording failed: fixed (b8061fa26) |
+| `Pda2cSawNuModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `Pda2cDynamicTwoStateModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `Pda2cDynamicNStateModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `Pda2cAnisotropyModel` | 1 | 8: MCTS, Sample, ⚙, auto, …, Local first, +2 | 1 of 1 | passed | An added species was not saved, so recording failed: fixed (b8061fa26) |
+| `Pda3cModel` | 1 | 9: MCTS, Sample, ⚙, auto, …, Local first, +2 | 1 of 1 | passed | The demo has fewer data points than parameters: the fit is refused with that reason |
+| `DeerGaussianModel` | 1 | 8: MCTS, Sample, ⚙, auto, …, Local first, +2 | 1 of 1 | passed |  |
+| `DeerRiceModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `DeerTikhonovModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `DeerMaxEntModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `ParseFCSModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `DyeShapeFCSModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `MdfFCSModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `GeneralFCSModel` | 1 | 10: MCTS, Sample, ⚙, auto, …, Local first, +4 | 1 of 1 | passed |  |
+| `FCSKineticsModel` | 0 | 0:  | 0 of 0 | 1 errors | MCTS still searched after 90 s (not judged); every control before it passed |
+| `MaxEntFCSModel` | 1 | 8: Sample, ⚙, auto, …, Local first, Search fit settings, +2 | 1 of 1 | passed | The corner button failed: fixed (cccbeb822) |
+| `MaxEntRHModel` | 1 | 6: Sample, ⚙, auto, …, Local first, Search fit settings | 1 of 1 | passed |  |
+| `ParsePCFModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `ImageCorrelationModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `IcsGaussian2DModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `Mfd2DModel` | 1 | 9: MCTS, Sample, ⚙, auto, …, Local first, +3 | 1 of 1 | passed | A state added in the table left the rate matrix at two states, so recording failed: fixed (e8e2436bb). Passed on a laptop afterwards; on the loaded server the fit was still busy after 240 s |
+| `PchMultiComponentModel` | 1 | 8: MCTS, Sample, ⚙, auto, …, Local first, +2 | 1 of 1 | passed |  |
+| `FidaModel` | 1 | 7: MCTS, Sample, ⚙, auto, …, Local first, +1 | 1 of 1 | passed |  |
+| `ProteinMCModel` | 1 | 7: Sample, ⚙, auto, …, Local first, Search fit settings, +1 | 0 of 1 | passed |  |
+| `GlobalFitModel` | 3 | 23: MCTS, Sample, ⚙, auto, …, Local first, +2 | 3 of 3 | passed | Removing a linked fit made every later recording fail: fixed (97829d8b9) |
+| `ParameterTransformModel` | 2 | 17: MCTS, Sample, ⚙, auto, …, Local first, +4 | 1 of 2 | passed | No data of its own: the fit is refused with that reason |
+<!-- editors:end -->
+
+# The main window itself
+
+| Part | How it was exercised | Result |
+|---|---|---|
+| Menus, docks, layout, View > Start, close and delete questions | shell tests in `test/native_emtk/test_emtk_shell_*.py`, `test/gui` | passed; closing a project lost its docks and View > Start did nothing: fixed (595c32603) |
+| Read-data forms of every experiment | the model editor sweep reads each model's sample data through them | passed |
+| Plot pages of the fit window | drawn by the model editor sweep for each fit | passed; w.res. and a.corr. stayed English: fixed (7bf606575) |
+| Fit: run, range, IRF, background, L-curve, MCTS, sampling, link, remove | model editor sweep, `test/server/test_model_sections_service.py` | plain fits refused an IRF: fixed (a2eb11b33); a removed fit left links behind and no change was recorded any more: fixed (97829d8b9); the L-curve's corner button failed: fixed (cccbeb822) |
+| Project: record, autosave, save, reload | release scenario, journeys, `test/project` | limited width and added species of PDA models were not saved: fixed (b8061fa26) |
+| Drop of photon files and containers | workspace and container journeys | Burst Selection refused the photons of a dropped `.pto`: fixed (7b81c3c8c) |
+
+# Left, with place
+
+| What a user sees | Place |
+|---|---|
+| A dialog that fits its height to its text redraws for good when it lands on half a pixel | emtk `emtk/dialog_window.py`, `_place` |
+| The status says "Reinitialization Complete: answered None" | emtk `emtk/message_dialog.py:310` |
+| The IRF estimator misses its own example: 1.106 ns, chi2r 262 instead of 1.1 and 3.9 ns | `chisurf/plugins/fluorescence_decay/irf_estimator` |
+| FRC plot: cut axis label that names two units | `chisurf/plugins/microscopy/img_frc/gui/frc_emtk.view.json:242` |
+| Docking without engine: "RuntimeError:" before the sentence | `chisurf/plugins/modelling/fret` |
+| VV/VH anisotropy: "ValueError:" before the sentence when only one curve is picked | `chisurf/plugins/vv_vh_anisotropy` |
+| Legend names wider than the plot | `chisurf/plugins/fcs/fcs_filter_calculator/gui/scientific.py:110` |
+| Dock captions cut where many docks share a bar (colocalization, pixel phasor) | `img_coloc`, `img_pixel_phasor` |
+| MCTS is offered for models without a graph and answers with a refusal | `chisurf/emtk/fit_docks.py` |
+| Remove fit in the Analysis dock does not ask | `chisurf/emtk/fit_docks.py:896` |
+| `~/.chisurf` is used although `CHISURF_SETTINGS_DIR` names another folder | `chisurf/plugins/__init__.py:37`, `chisurf/core/cli/__init__.py:231`, `chisurf/core/agent/user_okf.py:24`, `chisurf/core/agent/local_model.py:315` |
+| Four objects with duplicate keys in a form | `chisurf/plugins/tttr/tttr_lut_tools`, `lut_compute.view.json` |
+| Guide and help of the AI agent that no window opens | `chisurf/plugins/core/agent/gui/guide.json`, `help.md` |
+| Two legs of the container journey still look for controls that moved (decay row folded under its photons, no "add files" in burst FCS) | `test/e2e/test_pto_journeys.py`, `fit_the_decay`, `burstwise_fcs`; the workspace journeys cover both ways |
+
+# Window tests that fail, on release-prep as well
+
+Found by running the tests of every tool this branch touched. Each fails in the same way on
+`release-prep` 35d90713a, on macOS and on Linux; each was run alone.
+
+| Test | Cause |
+|---|---|
+| `test_emtk_styles_menu.py` | Expects the styles flat in Settings; they are in a submenu since b1e53246a |
+| `test_emtk_shell_datasets_stretch.py` `[size0-0.7]` | At 1100x720 the two tables take 185 of 274 px (0.675, asked 0.70). To decide: layout or limit |
+| `test_burst_guard_translations.py` (2) | The header editor has no `on_open` any more; a help text of the BID tool is not among those drawn |
+| `test_burst_mle_window_contract.py` | Expects the models without `photonmle` |
+| `test_tool_hub_numbering.py` | Expects steps 0 to 3 in burst analysis; there are 0 to 4 |
+| `test_tour_titles_translated.py` (2) | Expects a first guide step "Load a VV/VH file" that is not shown |
+| `test_tttr_guide_await.py` (2) | The guides of header editor and splitter do not wait where the test expects it (not analysed) |
+| `test_emtk_shell_whole_gaps.py`, log dock | "TAC range clipped" is listed twice, expected once (not analysed: may be a real double entry) |
+| `test_datasets_remove_burst_run.py` (2 of 3) | Waits in vain for two burst runs under their photons, and for a removed 2CDE analysis to go; the third test passes (not analysed: may be a real defect of Remove in the workspace) |
+| `quenching_estimator/test/test_inference_site_model.py`, pinned geometry | Values differ by 7e-6 to 7e-5 from the pinned ones, limit 1e-8 |
+
+Only on the Linux server: `test_web_release.py`, `test_web_docs.py` (no tttrlib wheel for Pyodide
+there), `test_chigame_audio.py` (speed, 3.7 s for 2 s), `test_reference_decay.py` of the LUT tools
+(4129 MB, cap 4096 MB; passes on macOS), `test_desktop_render.py` `[user_editor]` (a 5 s server answer
+came late) and its help document case (a fixture that is not in the repository).
+
+# The 36 failures of CI run 51819472502
+
+"Click every plugin (headless)" on `c71ba8127`, 2026-12-25: 36 failed, 171 passed. On the merged
+branch all 36 pass on Linux with Mesa's software adapter and a virtual display, as on the runner.
+None had its cause in the runner (display, fonts, adapter, permissions).
+
+| Tests | Cause | Now |
+|---|---|---|
+| `agent`, `lang_fr-agent` | The AI agent has no guide on purpose | The sweep knows it |
+| `formats`, `table_viewer` | No guide | Guides written on the help branch |
+| `burst_2cde`, `burst_browser`, `burst_bva`, `burst_h2mm`, `burst_variance`, `tttr_to_pto`, `img_pixel_intensity`, `img_pixel_micro_time` (+ `resize`), `img_pixel_phasor` (+ `size_800x600`), `mfd_prepare` (+ `resize`), `fret_check`, `img_calibration`, `clsm_generator` | The guide waits until data was picked, and the sweep's workspace was empty or had the wrong kind | The sweep offers data of every kind the tool takes (fbe6f47df, 735fb4a4f) |
+| `burst_cleanup` (+ `zoom_125`) | **Defect**: the guide did not go on after the run was picked | 94e1385bb |
+| `pda_histogram` | **Defect**: the guide stopped where no detector setup is saved | 04904b754 |
+| `acq` (+ `size_800x600`), `zenodo_deposit` | **Defect**: the guide could not pass a step whose control is not shown | 41d0b3611, 915aae63e; at 800x600 also a cut button, 8ba24af15 |
+| `img_frc` | **Defect**: Load example froze the window until the worker's time was over | 7c3f295ff |
+| `img_tracking` | **Defect**: Stop was enabled while nothing played | 65dfe5a66 |
+| `lang_fr-irf_estimator` | **Defect**: "w.res." stayed English | 7bf606575 |
+| `tttr_image_browser`, `fcs_filter_calculator` | The sweep's own checks: a tab's close button under an open preview, a sample on a plot's side edge | 8d7075dd7 |
+| `release_scenario[mle, h2mm, run_picker, autosave, reload]` | The test named the detectors "green" and "red" and looked for an autosave file beside the project; both were changed on purpose | 930d4e532, 0207863a0 |
+
+## Time-outs that only came from an overloaded machine
+
+The server used here was about four times slower than the CI runner (`help` in German: 99 s against
+20 s) because other work ran on it. In the last sweep of the merged branch 152 of 157 test
+processes passed; `imaging_tools`, `img_flow`, `intensity_trace`, `setup` and `tttr_lut_tools` passed
+the worker's limit of 120 s. Each of them passes without a limit (411, 146, 237, 172 and 75 s), and took 21 to
+105 s on the runner. The first four have 280 s now. **A runner much slower than today's could still
+exceed it with `imaging_tools`.** The model editors' `MCTS` of the FCS kinetics (90 s), the fit of the
+2-D MFD model (240 s; passes in 168 s in all on a laptop) and its project round trip (90 s) also
+ended only on the loaded server.

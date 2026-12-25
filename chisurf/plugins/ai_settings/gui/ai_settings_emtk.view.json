@@ -11,6 +11,7 @@
       "sections": [
         {
           "type": "info",
+          "wrap": true,
           "text": "Configure one endpoint per provider, with separate models for chat/code tasks and image generation.",
           "description": "What this window is for."
         },

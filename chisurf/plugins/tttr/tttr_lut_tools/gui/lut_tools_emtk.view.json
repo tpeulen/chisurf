@@ -126,7 +126,7 @@
            {"action": "request_export_corrected", "label": "Export corrected...",
             "description": "Optional: export the corrected micro-times of all photons of the shown channel."}
          ]},
-        {"type": "info", "source": "info_text",
+        {"type": "info", "wrap": true, "source": "info_text",
          "description": "The LUT of the shown channel: region, width, scale factor f and the mean count n_mean."}
       ]
     },

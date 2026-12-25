@@ -121,7 +121,7 @@ def contract_descriptor() -> dict[str, Any]:
         "contract_version": CONTRACT_VERSION,
         "transport": {
             "rpc": "JSON-RPC over ChiSurf ServiceDispatcher/ZMQ",
-            "cli": "chisurf microtime-shift",
+            "cli": "csc microtime-shift",
             "api": "chisurf.plugins.tttr.tttr_microtime_shifter.api",
         },
         "inputs": {

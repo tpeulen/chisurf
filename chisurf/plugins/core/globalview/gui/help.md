@@ -95,7 +95,7 @@ crowded to read — pan and zoom to explore it.
 
 ## Saving
 
-**Save…** writes the network as GraphML (`.gml`) — node values, fixed flags and links.
+**Save…** writes the network as GraphML (`.graphml`; earlier versions named it `.gml`) — node values, fixed flags and links.
 **Load…** applies all three back onto the current fits, which is how a linking
 scheme is reused on a new set of datasets.
 

@@ -159,8 +159,6 @@ NEEDS = {
 class AlexHubApp(BurstAnalysisHubApp):
     """The ALEX Suite workflow on the Burst Analysis hub."""
 
-    fast_forward_caption = ">>"
-
     def __init__(self, title: str = "ALEX Suite", steps: list[dict] | None = None) -> None:
         #: Burst sources already opened in the E–S step (a revisit does not reload them over the user's gates).
         self._es_loaded: list[str] = []
@@ -457,7 +455,7 @@ class AlexHubApp(BurstAnalysisHubApp):
         super().next_step()
 
     def fast_forward(self) -> None:
-        """>> (the tour's steps may wait for this button)."""
+        """Run remaining (the tour's steps may wait for this button)."""
         self.tour.notify_used("fast_forward")
         super().fast_forward()
 

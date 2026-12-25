@@ -25,6 +25,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import action_button, window_size
 
@@ -38,7 +39,7 @@ _ACCOUNTS, _ACCOUNT, _PASSWORD, _CONFIRM = "accounts", "account", "password", "c
 TABLE_NAME = "user_records"
 
 
-class UserEditorApp(ImApp):
+class UserEditorApp(RestsWhenIdle, ImApp):
     """Browse and edit the MMFDB user accounts."""
 
     def __init__(self, model: UserEditorModel | None = None, autoload: bool = True) -> None:
@@ -86,7 +87,7 @@ class UserEditorApp(ImApp):
         self.docks.add_window(
             "account", "Account", self.draw_account, dock="account", closable=False
         )
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     # ── jobs ───────────────────────────────────────────────────────────
     def start_job(self, method: str, *args: Any) -> bool:

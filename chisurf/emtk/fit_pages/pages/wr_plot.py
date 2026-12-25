@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 
 import chisurf.core.fitting
+from chisurf.core.support.i18n import tr
 from chisurf.emtk.fit_pages.pages import native, plotbase
 
 color_scheme = chisurf.core.settings.colors
@@ -69,6 +70,6 @@ class ResidualPlot(plotbase.Plot):
         self.panel.draw()
 
     def _render(self, size) -> None:
-        with native.plot("##weighted-residuals", size, y_label="w.res.") as shown:
+        with native.plot("##weighted-residuals", size, y_label=tr("w.res.")) as shown:
             if shown:
                 native.draw(self.curves)

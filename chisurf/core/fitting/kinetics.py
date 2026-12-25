@@ -20,7 +20,7 @@ Nothing about the scheme is baked in
 ------------------------------------
 Every off-diagonal entry is a parameter, so the *topology* is data rather than
 code: a linear chain is the fully connected scheme with the long-range rates
-fixed at zero, detailed balance is a link between two parameters, and a one-way
+fixed at zero, a symmetric exchange is a link between two parameters, and a one-way
 cycle is a set of zeros. There is no separate notion of "which scheme" for a
 model to get out of step with, and no scheme a model cannot express.
 
@@ -187,7 +187,8 @@ class RateMatrixMixin(_Host):
         """Return ``{"k<i>_<j>": parameter}`` for every off-diagonal rate.
 
         The handle for scripting a scheme: free the rates it has, fix the ones
-        it does not, and link a pair to impose detailed balance::
+        it does not, and link two that share a value (a link makes them equal, which is
+        not detailed balance: that relates the products of the rates around a cycle)::
 
             rates = model.states.rates_by_name()
             rates["k1_3"].value = 0.0        # no direct 1 <-> 3

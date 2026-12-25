@@ -24,6 +24,7 @@ from emtk.i18n import tr
 from emtk.view_form import FormState, draw_sections
 
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import action_button, layout_spec
 
@@ -214,7 +215,7 @@ class PackagePanel:
         self.model._observers.clear()
 
 
-class PackageApp(ImApp):
+class PackageApp(RestsWhenIdle, ImApp):
     """The package manager as a window of its own (and what the Settings panel embeds)."""
 
     window_title = "ChiSurf Package Manager"
@@ -233,7 +234,7 @@ class PackageApp(ImApp):
             get_target_rect=lambda key: self.item_rects.get(key) or self.panel.form.rects.get(key),
         )
         self.panel.on_used = self.tour.notify_used
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     @property
     def form(self) -> FormState:

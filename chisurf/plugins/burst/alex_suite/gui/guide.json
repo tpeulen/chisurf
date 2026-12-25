@@ -29,7 +29,7 @@
     },
     {
       "title": "Next walks the pipeline",
-      "text": "<b>Next</b> runs the open step where it has something to run, waits for it, and opens the next one. <b>>></b> does that for every remaining step. Steps marked <i>(optional)</i> are never run by Next.",
+      "text": "<b>Next</b> runs the open step where it has something to run, waits for it, and opens the next one. <b>Run remaining</b> does that for every step left. Steps marked <i>(optional)</i> are never run by Next.",
       "target": {
         "name": "next"
       },

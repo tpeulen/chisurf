@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import inspect
 import pathlib
+import re
 from typing import Any
 
 from chisurf.plugins.core.model_manager.api.records import ModelRow, collect_model_rows
@@ -11,6 +13,33 @@ _VIEW_JSON = pathlib.Path(__file__).parent / "models.view.json"
 
 #: The settings key the model combo filters on (``chisurf/gui/main.py``).
 DISABLED_KEY = "disabled_models"
+
+#: What a NumPy-style docstring has that Markdown has not: section titles, ``name : type`` entries, roles.
+_SECTION = re.compile(r"^(?P<title>[A-Z][A-Za-z ]+)\n-{3,}\n", re.M)
+_ENTRY = re.compile(
+    r"^(?P<name>[A-Za-z_][\w, *]*?) : (?P<kind>.+)\n"
+    r"(?P<text>(?:[ ]{2,}.*(?:\n|$)|\n(?=[ ]{2,}))+)",
+    re.M,
+)
+_ROLE = re.compile(r":[a-z:]+:`(?P<shown>[^`<]+?)(?:\s*<(?P<target>[^`>]+)>)?`")
+
+
+def docstring_markdown(doc: str) -> str:
+    """The class docstring *doc* (reStructuredText, NumPy sections) as the page's Markdown.
+
+    Shown as it is, ``:attr:`x``` kept its role and every double backtick opened a code span at
+    the wrong end, so whole paragraphs were drawn as code.
+    """
+    text = inspect.cleandoc(doc)
+    text = _SECTION.sub(lambda m: f"#### {m['title']}\n\n", text)
+    text = _ENTRY.sub(
+        lambda m: f"- **{m['name']}** ({m['kind']}): {' '.join(m['text'].split())}\n", text
+    )
+    text = _ROLE.sub(
+        lambda m: f"`{m['shown'].rsplit('.', 1)[-1] if m['shown'][0] == '~' else m['shown']}`", text
+    )
+    text = re.sub(r"``([^`]+)``", r"`\1`", text)
+    return re.sub(r"::$", ":", text, flags=re.M).strip()
 
 
 class ModelManagerViewModel:
@@ -126,7 +155,7 @@ class ModelManagerViewModel:
             )
         lines = [f"### {row.name}", ""]
         if row.doc:
-            lines += [row.doc, ""]
+            lines += [docstring_markdown(row.doc), ""]
         lines += [
             f"- **Experiment:** {row.experiment_label} (`{row.experiment}`)",
             f"- **Class:** `{row.module}.{row.qualname}`",

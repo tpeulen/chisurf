@@ -124,6 +124,7 @@
           "sections": [
             {
               "type": "info",
+              "wrap": true,
               "source": "details_text",
               "is_markdown": true,
               "description": "What the selected plugin is, where it lives, and how it is wired to the others.",

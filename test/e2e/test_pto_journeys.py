@@ -172,14 +172,6 @@ class Journeys:
         driver = Driver(app, size=(1440, 900))
         driver.frame(3)
 
-        from types import SimpleNamespace
-
-        chisurf.cs = app
-        app.modelLayout = None
-        app.plotOptionsLayout = None
-        app.mdiarea = SimpleNamespace(setUpdatesEnabled=lambda *a: None)
-        app._open_fit_subwindow = lambda *a: None
-        app._get_project_document = lambda: app.project.document
         chisurf.working_path = str(self.scratch / "work")
         (self.scratch / "work").mkdir(exist_ok=True)
 
@@ -204,41 +196,22 @@ class Journeys:
     def open_burst_tool(self):
         """The Burst Selection tool opens through the shell (a user's entry)."""
         self.need("app")
-        hosted = self.shell.open_plugin("burst_analysis")
+        hosted = self.shell.open_plugin("burst_selection")
         assert hosted is not None, "dead end: the shell cannot open the Burst Selection tool"
         self.wait_for(lambda: hosted.app is not None, timeout=60, what="the tool to build")
         assert not hosted.error, f"the tool failed to build: {hosted.error}"
-        tool = hosted.app
-        self.wait_for(
-            lambda: bool(getattr(tool, "item_rects", {})),
-            timeout=60,
-            what="the hub's navigation",
-        )
-        assert "nav.selection" in tool.item_rects, (
-            "dead end: the hub does not offer the Burst Selection step "
-            f"(drawn: {sorted(tool.item_rects)[:20]})"
-        )
-        self.drive(tool).click("nav.selection")
-        self.wait_for(
-            lambda: "selection" in getattr(tool, "children", {}),
-            timeout=30,
-            what="the selection step to open",
-        )
-        selection = tool.children["selection"]
+        selection = hosted.app
         self.wait_for(
             lambda: bool(getattr(selection, "item_rects", {})),
-            timeout=30,
-            what="the selection step's affordances",
+            timeout=60,
+            what="the tool's affordances",
         )
-        assert "add_files" in selection.item_rects, "the Add-files affordance is missing"
-        self.state.update(burst_tool=selection, burst_hosted=hosted, hub=tool)
-        return {
-            "hub_children": sorted(tool.children),
-            "affordances": sorted(selection.item_rects)[:12],
-        }
+        assert "workspace_input_rows" in selection.item_rects, "the Input section is missing"
+        self.state.update(burst_tool=selection)
+        return {"affordances": sorted(selection.item_rects)[:12]}
 
     def container_open(self):
-        """W1 leg 1: Add files -> the demo .pto -> the run appears; no sibling folder needed."""
+        """W1 leg 1: the demo .pto dropped on the shell is a row of the tool's Input section."""
         self.need("burst_tool")
         from chisurf.plugins.burst.burst_selection import demo
         from chisurf.plugins.core.formats.pto import Measurement
@@ -249,14 +222,27 @@ class Journeys:
         spc.unlink()  # from here on the container is the only copy of the photons
         spc.with_suffix(".json").unlink(missing_ok=True)
 
-        self._dialog_feed = [str(pto)]
-        self.click(self.state["burst_tool"], "add_files")
-        tool = self.state["burst_tool"]
+        assert self.shell.data.drop([str(pto)]), "the shell did not take the dropped container"
+        rows = self.wait_for(
+            lambda: [
+                row
+                for row in self.shell.data.datasets.dataset_rows() or []
+                if pto.name in Path(str(row.get("address") or "")).parts
+            ],
+            timeout=60,
+            what="the container's row in the workspace",
+        )
+        hosted = self.shell.feed_from_workspace("burst_selection", rows[:1])
+        assert hosted is not None, f"the tool does not take the container: {self.shell.status}"
+        self.wait_for(lambda: hosted.app is not None, timeout=60, what="the tool to build")
+        tool = self.state["burst_tool"] = hosted.app
         self.wait_for(
-            lambda: len(tool.model.files) > 0, timeout=20, what="the container in the files list"
+            lambda: self.pump(0.1) or self.drive(tool).frame(1) and len(tool.model.files) > 0,
+            timeout=20,
+            what="the container in the files list",
         )
         first = tool.model.files[0]
-        assert (Path(first) if not isinstance(first, Path) else first) == pto, first
+        assert pto in (Path(first), Path(first).parent), first
         self.state.update(pto=pto, demo=demo, tool_model=tool.model)
         return {"container": str(pto), "files": 1}
 

@@ -1031,7 +1031,7 @@ def _calibrate(rows, setup, *, dyes=None, progress=None) -> dict[str, Any]:
     out: dict[str, Any] = {"errors": [], "colours": {}}
     if not groups:
         if any(kind_of(k) != "measurement" for k in rows.values()):
-            out["errors"].append("Choose a detector setup (step 0) to calibrate with these files.")
+            out["errors"].append("Choose a detector setup to calibrate with these files.")
         return out
     if buffers:
         say("Background rates from the buffer …")

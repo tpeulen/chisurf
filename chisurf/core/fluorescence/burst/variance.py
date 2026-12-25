@@ -1092,6 +1092,29 @@ def read(name: str, run) -> dict[str, np.ndarray]:
     return out
 
 
+def stored_run(name: str, run) -> tuple[dict[str, np.ndarray], dict]:
+    """The columns and the settings of the newest result of analysis *name* in the container run
+    *run* (``({}, {})``: none).
+
+    A repeated analysis with other settings is stored beside the earlier one; the burst table
+    joins only one of them.
+    """
+    from chisurf.core.fluorescence.burst.table import columns_from_data
+    from chisurf.plugins.core.formats.address import split_address
+    from chisurf.plugins.core.formats.pto import Measurement
+
+    container, member = split_address(str(run))
+    if container is None:
+        return {}, {}
+    wanted = f"{member}/{analysis(name).get('run', name)}"
+    with Measurement.open(container) as measurement:
+        found = [a.uid for a in measurement.artifacts() if a.name == wanted]
+        if not found:
+            return {}, {}
+        settings = measurement.provenance(found[-1]).get("settings") or {}
+        return columns_from_data(measurement.get_store(found[-1])), dict(settings)
+
+
 def stored_background_khz(run) -> dict[str, float]:
     """The background the pipeline stored for *run* (``{detector: kHz}``; ``{}``: none or a folder)
     -- the rates ndX reads (:func:`ndxplorer.analysis.fret_background.stored_rates`)."""

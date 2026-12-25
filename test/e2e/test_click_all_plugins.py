@@ -61,7 +61,15 @@ VARIANTS = {
     "realistic": {"size": (1100, 720), "driver": "realistic"},
     # Settings > Fonts magnification 1.25 in an 800 x 600 window: a 640 x 480 layout drawn larger.
     "zoom_125": {"size": (800, 600), "driver": "realistic", "zoom": 1.25},
+    # Loads the tool's example and presses what the sweep skips: run, fit, compute (compute_sweep.py).
+    "compute": {"size": (1100, 720), "compute": True},
 }
+#: Seconds a worker may take where the usual 120 are too few on a slow machine; below pytest's 300.
+#: imaging_tools holds 17 tools with about 650 controls (105 s on a CI runner); the demo of img_flow
+#: is a simulation that runs twice (2 x 44 s on a busy server, a third of that on a runner);
+#: intensity_trace and setup took 58 s and 48 s on a runner, four times that on a busy server.
+WORKER_SECONDS = {"imaging_tools": 280, "img_flow": 280, "intensity_trace": 280, "setup": 280}
+
 #: The variant this worker runs (``--variant``); ``{}`` is the base sweep.
 VARIANT: dict = {}
 
@@ -210,7 +218,7 @@ def _isolated(plugin_id, mode, variant=None):
     if env.get("PYTHONPATH"):
         sources.append(env["PYTHONPATH"])
     env["PYTHONPATH"] = os.pathsep.join(sources)
-    timeout = float(os.environ.get("CHISURF_E2E_TIMEOUT", "120"))
+    timeout = float(os.environ.get("CHISURF_E2E_TIMEOUT") or WORKER_SECONDS.get(plugin_id, 120))
     command = [
         sys.executable,
         str(Path(__file__).resolve()),
@@ -223,6 +231,8 @@ def _isolated(plugin_id, mode, variant=None):
         command += ["--variant", variant]
         # A realistic click takes 8 frames, not 3; a big window draws more per frame.
         timeout *= 3.0 if VARIANTS[variant].get("driver") == "realistic" else 1.5
+        if VARIANTS[variant].get("compute"):
+            timeout *= 2.0  # real calculations, not frames
     try:
         completed = subprocess.run(
             command, cwd=REPO, env=env, capture_output=True, text=True, timeout=timeout
@@ -365,7 +375,25 @@ def _guards(stack, result):
         )
         raise Blocked("E2E blocks external process launch")
 
-    stack.enter_context(patch.object(subprocess, "Popen", no_external_process))
+    launch = subprocess.Popen
+
+    class OwnPythonOnly(launch):
+        """Several tools compute in a second ChiSurf Python; the compute variant lets those run."""
+
+        def __init__(self, args, *rest, **kwargs):
+            command = [args] if isinstance(args, (str, os.PathLike)) else list(args)
+            program = os.path.realpath(str(command[0]))
+            scratch = os.path.realpath(Path(result["stub_dir"]).parent)  # a demo's stand-in program
+            own = program == os.path.realpath(sys.executable) or program.startswith(
+                scratch + os.sep
+            )
+            manager = {"pip", "conda", "mamba"} & {str(part) for part in command}
+            if not own or manager or kwargs.get("shell"):
+                no_external_process()
+            super().__init__(args, *rest, **kwargs)
+
+    popen = OwnPythonOnly if VARIANT.get("compute") else no_external_process
+    stack.enter_context(patch.object(subprocess, "Popen", popen))
     for method in dir(os):
         if method.startswith(("exec", "spawn")) or method in ("system", "popen", "startfile"):
             if callable(getattr(os, method)):
@@ -507,6 +535,110 @@ def provision_demo(plugin_id, scratch, result=None):
     return None
 
 
+#: The generated Input section's table, which guides await as "pick a row".
+WORKSPACE_TABLE = "workspace_input_rows"
+#: Tools without a Guide on purpose, with the reason.
+NO_GUIDE = {
+    "agent": "the assistant answers questions itself (test_agent_panel: no Guide or ? button)",
+}
+
+
+def seed_workspace(plugin_id, scratch, result):
+    """Put example data of the kinds a tool takes into the Datasets workspace, as a drop does.
+
+    A tool fed from the workspace has no file dialog, and its guide awaits a picked row: with an
+    empty workspace that step can never be done. ``result["workspace"]`` lists the names of the rows.
+
+    Parameters
+    ----------
+    plugin_id : str
+        Manifest id.
+    scratch : Path
+        Hermetic scratch root.
+    result : dict
+        Worker result.
+    """
+    from chisurf.emtk.plugins import manifests
+
+    kinds = {
+        kind
+        for accepted in (manifests().get(plugin_id) or {}).get("accepts") or ()
+        for kind in (accepted.get("from_workspace") or {}).get("kinds") or ()
+    }
+    if not kinds:
+        return
+    names = result.setdefault("workspace", [])
+    try:
+        if kinds & {"bursts", "burst_ids", "photons"}:
+            from test.gui.burst_workspace import burst_run_in_workspace
+
+            run = burst_run_in_workspace(Path(scratch) / "workspace")
+            names += [str(run.name), "m000.spc"]
+        if "image" in kinds:
+            import numpy as np
+
+            from chisurf.core.plugin.workspace_input import register_result
+            from chisurf.plugins.core.formats.image import imwrite
+
+            # One bright and one dim square on background; also a map in ns for a lifetime input.
+            image = np.full((48, 48), 0.5, dtype=np.float32)
+            image[8:20, 8:20], image[28:40, 24:42] = 4.0, 2.0
+            path = Path(scratch) / "example image.tif"
+            imwrite(path, image)
+            names.append(str(register_result(str(path), kind="image").name))
+        if kinds & {"decay", "correlation"}:
+            import numpy as np
+
+            from test.gui.curve_workspace import add_curve
+
+            if "decay" in kinds:
+                time_ns = np.arange(1024) * 0.05
+                response = np.exp(-0.5 * ((time_ns - 5.0) / 0.12) ** 2)
+                model = np.convolve(response, np.exp(-time_ns / 4.0))[: time_ns.size]
+                counts = np.random.default_rng(1).poisson(2e4 * model / model.max() + 2.0)
+                add_curve(time_ns, counts, name="example decay", kind="decay")
+                add_curve(time_ns, np.round(2e4 * response), name="example IRF", kind="decay")
+                names += ["example decay", "example IRF"]
+            if "correlation" in kinds:
+                lag_ms = np.logspace(-4, 3, 140)
+                curve = 1.0 + 0.5 / (1.0 + lag_ms / 0.3) / np.sqrt(1.0 + lag_ms / 0.3 / 25.0)
+                add_curve(lag_ms, curve, name="example correlation", kind="correlation")
+                names.append("example correlation")
+    except Exception as error:  # noqa: BLE001 - recorded: the sweep goes on with an empty workspace
+        result["workspace_error"] = repr(error)
+
+
+def pick_workspace_row(driver, tour, result):
+    """Hand a seeded row over the way a user does: a click, else *Add to this tool*.
+
+    A tool with several Input lists (the data, the IRF) shows the row in each: they are tried from
+    top to bottom until the guide's step is done.
+    """
+    if not result.get("workspace"):
+        return False
+    driver.frame()
+    for name in result["workspace"]:
+        drawn = [entry[:4] for entry in driver.painter.texts if entry[5] == name]
+        for row in dict.fromkeys(tuple(map(float, rect)) for rect in drawn):
+            driver.click(row)
+            driver.frame(2)
+            for caption in ("Use selected", "Add to this tool"):
+                if not tour.awaiting:
+                    break
+                if caption == "Add to this tool":
+                    _right_click(driver, (row[0] + row[2] / 2.0, row[1] + row[3] / 2.0))
+                    driver.frame()
+                try:
+                    driver.click(caption)
+                except LookupError:
+                    continue
+                driver.frame(2)
+            if not tour.awaiting:
+                result["workspace_picked"] = name
+                return True
+    return False
+
+
 def control_tags(spec, control):
     """Read declared action tags before deciding whether a control may be clicked."""
     name = str(control).split("##")[-1]
@@ -631,7 +763,9 @@ def implot_clipped(plot):
                 continue
             lo, hi = axis.range_min, axis.range_max
             top, bottom = max(values), min(values)
-            if top >= hi or bottom <= lo:
+            # A sample on the left or right edge is drawn (bin 0 of a decay); a peak on the top is not.
+            edge = axis_name == "y" and (top == hi or bottom == lo)
+            if top > hi or bottom < lo or edge:
                 out.append(
                     f"{record.get('label')} {axis_name}: data {bottom:g}..{top:g} outside {lo:g}..{hi:g}"
                 )
@@ -1069,6 +1203,9 @@ def exercise_context_menus(driver, recorder, result):
                 if dialog_open(CURRENT_APP):
                     driver.escape()
                     driver.frame()
+                # A menu that is up is drawn again; one of a plot that a finished job replaced is not.
+                frames["__implot__"].clear()
+                driver.frame()
                 still = _open_popups(frames)
                 held = held_overlays(*_frame_storages(frames))
                 if still or held:
@@ -1305,7 +1442,17 @@ def operate_awaited_tour_step(driver, tour, result, recorder, spec=None):
             f"tour awaits unsafe control {target!r}: declared {sorted(declared)}"
         )
         rect = drawn_target_rect(driver, tour, recorder, target, result)
-        assert rect is not None, f"awaited guide target {target!r} is not drawn"
+        if rect is None:
+            # Not shown in the state the clicks left the tool in: the guide must let the user pass.
+            driver.frame(12)
+            assert not tour.awaiting, (
+                f"awaited guide target {target!r} is not drawn and Next stays grey"
+            )
+            result.setdefault("tour_hidden_targets", []).append(target)
+            return finish_tour_step(driver, tour, result, before)
+        if target == WORKSPACE_TABLE and pick_workspace_row(driver, tour, result):
+            settle_with_cancel(driver, recorder, result)
+            return finish_tour_step(driver, tour, result, before)
         chosen = resolved_tour_control(recorder.rows, target, rect)
         matches = [chosen] if chosen is not None else []
         if matches:
@@ -1390,8 +1537,16 @@ def operate_awaited_tour_step(driver, tour, result, recorder, spec=None):
                 driver.press(keys.KEY_RETURN)
                 driver.frame(2)
                 result["tour_choice_steps"] = result.get("tour_choice_steps", 0) + 1
+        if tour.awaiting and pick_workspace_row(driver, tour, result):
+            # The step's own name for the Input list (``data_loaded``, ``open_source``).
+            result.setdefault("tour_companions", []).append(WORKSPACE_TABLE)
         settle_with_cancel(driver, recorder, result)
         assert not tour.awaiting, f"real interaction with {target!r} did not satisfy tour await"
+    finish_tour_step(driver, tour, result, before)
+
+
+def finish_tour_step(driver, tour, result, before):
+    """Press Next after step *before* was done and record how far the guide got."""
     tour.next()
     driver.frame(2)
     if tour.active:
@@ -1843,6 +1998,44 @@ def exercise_settle(driver, result):
             driver.frame()
 
 
+#: Tools that draw all the time by design.
+ALWAYS_ANIMATED = {
+    "acq": "live streams, and the simulated devices of the example keep running",
+    "tetris": "a game",
+    "breakout": "a game",
+    "pong": "a game",
+}
+
+
+def exercise_rest(driver, plugin_id, result):
+    """Nobody touches the tool: it must stop asking for frames.
+
+    A tool that wants every frame for good keeps the whole ChiSurf window redrawing, and a CPU core
+    busy, for as long as it is open.
+    """
+    animating = getattr(driver.app, "animating", None)
+    if plugin_id in ALWAYS_ANIMATED or not callable(animating):
+        return
+    # A view that is still starting on its worker (the first ChiMOL of a process) is work, not unrest.
+    from chisurf.emtk.background_build import join_all
+    from chisurf.emtk.idle import at_work
+
+    join_all(60.0)
+    limit = time.monotonic() + 80.0
+    end, quiet = time.monotonic() + 20.0, 0
+    while quiet < 5 and time.monotonic() < end:
+        time.sleep(0.02)
+        driver.frame()
+        quiet = 0 if animating() else quiet + 1
+        if at_work(
+            driver.app
+        ):  # a job that runs is work too (a PSF volume: 13 s on a busy machine)
+            end = min(limit, time.monotonic() + 20.0)
+    result["rests"] = quiet >= 5
+    if quiet < 5:
+        result["errors"].append("never rests: the tool asks for every frame while nothing happens")
+
+
 def _native(plugin_id, result, png_path):
     """Draw a real app, visit safe controls, audit its tour and tooltips."""
     from emtk import im, keys
@@ -2033,6 +2226,10 @@ def _native(plugin_id, result, png_path):
                 row["visit_id"]: dict(row) for row in recorder.rows if row["kind"] in CLICKABLE
             }
             findings.scan()
+            if phase_on("rest"):
+                result["phase"] = "rest"
+                checkpoint(result)
+                exercise_rest(driver, plugin_id, result)
             result["phase"] = "auto_range"
             checkpoint(result)
             if phase_on("auto_range"):
@@ -2150,24 +2347,30 @@ def _native(plugin_id, result, png_path):
                     driver.frame(2)
                     result.setdefault("covering_windows_dismissed", []).append(raw_name)
                     revealed = reveal_control(driver, recorder, name)
-                    if revealed is not None:
-                        current, click_box = revealed
-                        recorder.pressed_ids.clear()
-                        recorder.contact_ids.clear()
-                        driver.click(click_box)
-                        proof = (
-                            recorder.pressed_ids
-                            if control["kind"]
-                            in {
-                                "button",
-                                "small_button",
-                                "radio_button",
-                                "selectable",
-                                "menu_item",
-                                "autoform_fold",
-                            }
-                            else recorder.pressed_ids | recorder.contact_ids
+                    if revealed is None:
+                        # Escape closed the window the control was on (a × under another window).
+                        visited.remove(name)
+                        result["skipped"].append(
+                            {"control": name, "reason": "its window closed with Escape"}
                         )
+                        continue
+                    current, click_box = revealed
+                    recorder.pressed_ids.clear()
+                    recorder.contact_ids.clear()
+                    driver.click(click_box)
+                    proof = (
+                        recorder.pressed_ids
+                        if control["kind"]
+                        in {
+                            "button",
+                            "small_button",
+                            "radio_button",
+                            "selectable",
+                            "menu_item",
+                            "autoform_fold",
+                        }
+                        else recorder.pressed_ids | recorder.contact_ids
+                    )
                 assert current["engine_id"] in proof, (
                     f"coverage: visible {raw_name!r} did not receive an actual click"
                 )
@@ -2235,11 +2438,21 @@ def _native(plugin_id, result, png_path):
             result["tab_presses"] = 20
             result["phase"] = "tour"
             checkpoint(result)
+            # A wizard the last click opened covers the tool: cancel it, as before starting a guide.
+            recorder.rows.clear()
+            driver.frame()
+            for row in list(recorder.rows):
+                if str(row.get("id", "")).endswith("wizard_cancel"):
+                    driver.click(visible_rectangle(row, _layout_size(driver)))
+                    driver.frame(2)
             tour = tour_for(app) if phase_on("tour") else False
             if tour is False:
                 pass
             elif tour is None:
-                result["errors"].append("missing guided tour on app or its declared guide owner")
+                if plugin_id not in NO_GUIDE:
+                    result["errors"].append(
+                        "missing guided tour on app or its declared guide owner"
+                    )
             else:
                 tour.start()
                 driver.frame(2)
@@ -2332,7 +2545,11 @@ def run_one(plugin_id, mode, variant=None):
             "MMFDB_OBJECT_STORE_ROOT": str(Path(scratch) / "objects"),
             "XDG_CACHE_HOME": str(Path(scratch) / "cache"),
             "LUMIS_QUEST_HOME": str(Path(scratch) / "lumis"),
+            # Some tools keep a folder of their own in the home folder (HydroPro: ~/.hydropp_gui).
+            "HOME": str(Path(scratch) / "home"),
+            "USERPROFILE": str(Path(scratch) / "home"),
         }
+        Path(env["HOME"]).mkdir()
         if VARIANT.get("lang"):
             env["EMTK_LANG"] = VARIANT["lang"]
         with patch.dict(os.environ, env), ExitStack() as stack:
@@ -2353,10 +2570,16 @@ def run_one(plugin_id, mode, variant=None):
                 if demo_dir:
                     result["demo_dir"] = str(demo_dir)
                 result["stub_dir"] = str(Path(scratch) / "stubs")
+                seed_workspace(plugin_id, scratch, result)
                 _guards(stack, result)
                 with warnings.catch_warnings(record=True):
                     warnings.simplefilter("always")
-                    _native(plugin_id, result, directory / f"{stem}.png")
+                    if VARIANT.get("compute"):
+                        from test.e2e.compute_sweep import compute
+
+                        compute(sys.modules[__name__], plugin_id, result, directory / f"{stem}.png")
+                    else:
+                        _native(plugin_id, result, directory / f"{stem}.png")
                 # A refused network/process attempt is evidence, not a failure by itself: the
                 # guard raised an OSError, so a plugin that survives its offline path passes,
                 # and one that lets it escape fails with the traceback of the click.

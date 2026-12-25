@@ -186,7 +186,7 @@ def _call_llm(prompt: str, provider: str | None = None) -> str | None:
     str or None
         Response text, or None on failure.
     """
-    from chisurf.core.settings.ai_settings import get_api_settings
+    from chisurf.core.settings.ai_settings import get_api_settings, request_for_model
     from chisurf.core.support import http
 
     if not _llm_available(provider):
@@ -213,7 +213,7 @@ def _call_llm(prompt: str, provider: str | None = None) -> str | None:
         resp = http.post(
             f"{base_url}/chat/completions",
             headers=headers,
-            json=payload,
+            json=request_for_model(payload),
             timeout=60,
         )
         resp.raise_for_status()

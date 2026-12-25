@@ -47,7 +47,7 @@ def contract_descriptor() -> dict[str, Any]:
         "contract_version": CONTRACT_VERSION,
         "transport": {
             "rpc": "JSON-RPC over ChiSurf ServiceDispatcher/ZMQ",
-            "cli": "chisurf maxent-decay",
+            "cli": "csc maxent-decay",
             "api": "chisurf.plugins.fluorescence_decay.maxent_decay.api",
         },
         "settings": {

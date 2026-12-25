@@ -48,13 +48,17 @@ def setup_summary(setup_name: str | None, filetype: str | None) -> str:
     return f"Detector setup: {setup_name} (file type: auto)"
 
 
+def feature_values(frame, feature: str) -> np.ndarray:
+    """*feature* of every burst of *frame* (NaN where a burst has none), without the zero
+    separator rows of Margarita."""
+    rows = burst_rows_for_display(frame)
+    data = proximity_ratio_from_frame(rows) if feature == PROXIMITY_RATIO_COLUMN else None
+    return np.asarray(numeric_column(rows, feature) if data is None else data, dtype=float)
+
+
 def histogram_data_from_frame(frame, feature: str) -> np.ndarray:
-    """Numeric histogram data excluding Margarita zero separator rows."""
-    if feature == PROXIMITY_RATIO_COLUMN:
-        data = proximity_ratio_from_frame(burst_rows_for_display(frame))
-        if data is not None:
-            return data[np.isfinite(data)]
-    data = numeric_column(burst_rows_for_display(frame), feature)
+    """The finite values of *feature*, for a histogram (:func:`feature_values` keeps every burst)."""
+    data = feature_values(frame, feature)
     return data[np.isfinite(data)]
 
 

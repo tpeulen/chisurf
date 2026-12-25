@@ -231,6 +231,7 @@ class RunStepApp(ImApp):
         )
         self.form.on_used = self.tour.notify_used
         self.input_form.on_used = self.tour.notify_used
+        self.input.workspace_input_on_used = self.tour.notify_used  # a run picked: Next is free
         self.docks = DockManager(Split("h", self.SPLIT, Region("settings"), Region("plots")))
         self.docks.add_window(
             "settings", self.TITLE, self.draw_settings, dock="settings", closable=False

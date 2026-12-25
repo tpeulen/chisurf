@@ -272,6 +272,18 @@ def action_tooltip(key: str, tooltip: str | None = None, shortcut: str | None = 
     return text
 
 
+def shorten_middle(text: str, width: float) -> str:
+    """*text* cut in the middle until it fits *width* pixels: file names of a run differ at the end."""
+    if im.calc_text_size(text)[0] <= width + 0.5:
+        return text
+    for keep in range(len(text) - 1, 1, -1):
+        tail = keep // 2
+        short = f"{text[: keep - tail]}…{text[-tail:]}"
+        if im.calc_text_size(short)[0] <= width + 0.5:
+            return short
+    return "…"
+
+
 def action_button(
     key: str,
     *,

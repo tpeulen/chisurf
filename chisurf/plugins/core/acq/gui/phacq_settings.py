@@ -950,6 +950,7 @@ class SettingsPanel:
                     if changed:
                         self._drafts[label] = new_val
 
+                im.set_item_tooltip(label)
                 if changed:
                     self._invalid_fields.pop(label, None)
                     value[key] = new_val
@@ -994,13 +995,7 @@ class SettingsPanel:
             else:
                 im.text_colored(style.TEXT_DISABLED, "○")
             im.same_line()
-            im.text_unformatted(str(entry["label"]))
-            im.same_line()
-            im.text_disabled(str(entry["detail"]))
-            if connected:
-                im.same_line()
-                im.text_colored(style.TEXT_TIP, tr("in use"))
-            im.same_line()
+            # before the texts: their length must not push the button out of a narrow dock
             if busy:
                 im.begin_disabled()
             if im.button(f"{tr('Use')}##laser_use"):
@@ -1009,6 +1004,12 @@ class SettingsPanel:
             if busy:
                 im.end_disabled()
             im.set_item_tooltip(tr("Connect this laser system for the session."))
+            im.same_line()
+            im.text_unformatted(str(entry["label"]))
+            if connected:
+                im.same_line()
+                im.text_colored(style.TEXT_TIP, tr("in use"))
+            im.text_disabled(str(entry["detail"]))
             im.pop_id()
 
     def _draw_camera_actions(self) -> None:
@@ -1027,17 +1028,21 @@ class SettingsPanel:
         if not getattr(v, "_connected", False):
             if im.button(f"🔌 {tr('Connect')}##cam_conn", role="success"):
                 v.connect()
+            im.set_item_tooltip(tr("Open the camera at the address above."))
         else:
             if im.button(f"🛑 {tr('Disconnect')}##cam_disconn", role="danger"):
                 v.disconnect()
+            im.set_item_tooltip(tr("Close the camera."))
 
         im.same_line()
         if getattr(v, "_recorder", None) is None:
             if im.button(f"⏺ {tr('Record')}##cam_rec"):
                 v.record()
+            im.set_item_tooltip(tr("Record the camera's frames to a file."))
         else:
             if im.button(f"⏹ {tr('Stop')}##cam_stop", role="danger"):
                 v.stop_recording()
+            im.set_item_tooltip(tr("Stop recording and close the file."))
 
         if v.status:
             im.text_disabled(f"{tr('Status')}: {v.status}")

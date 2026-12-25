@@ -337,6 +337,9 @@ def place_tour_card(
 class EmTkGuidedTour:
     """An interactive step-by-step Guided Tour rendered 100% inside EMTK."""
 
+    #: Frames an awaited control may be absent (a page being opened) before the step can be passed.
+    MISSING_FRAMES = 10
+
     def __init__(
         self,
         steps: list[dict[str, Any]] | str | Path,
@@ -347,6 +350,7 @@ class EmTkGuidedTour:
     ) -> None:
         self.wait_for_controls = wait_for_controls
         self.owner = owner
+        self._missing_frames = 0
         self._step_used = False
         self.get_target_rect = get_target_rect
         self.on_step_change = on_step_change
@@ -377,6 +381,7 @@ class EmTkGuidedTour:
             return
         self.active = True
         self._step_used = False
+        self._missing_frames = 0
         self.step_idx = max(0, min(step, len(self.steps) - 1))
         self._notify_change()
         _safe_request_frame()
@@ -391,6 +396,7 @@ class EmTkGuidedTour:
         if self.awaiting:
             return
         self._step_used = False
+        self._missing_frames = 0
         if self.step_idx >= len(self.steps) - 1:
             self.stop()
         else:
@@ -401,6 +407,7 @@ class EmTkGuidedTour:
         """Go back to previous step."""
         if self.step_idx > 0:
             self._step_used = False
+            self._missing_frames = 0
             self.step_idx -= 1
             self._notify_change()
 
@@ -427,6 +434,7 @@ class EmTkGuidedTour:
             and self.active
             and self.steps[self.step_idx].get("await")
             and not self._step_used
+            and self._missing_frames < self.MISSING_FRAMES
         )
 
     def notify_used(self, name: str) -> None:
@@ -466,6 +474,10 @@ class EmTkGuidedTour:
             target_key = self._target_key(target)
             if callable(self.get_target_rect):
                 target_rect = self.get_target_rect(str(target_key))
+        # An awaited control that the tool does not show in its present state (another page, an
+        # example hidden while a device is connected) cannot be used: Next must not wait for it.
+        shown = not target or target_rect is not None or not callable(self.get_target_rect)
+        self._missing_frames = 0 if shown else self._missing_frames + 1
 
         card_w = min(480.0, width - 40.0)
         # Height follows the text, so the card covers as little of the tool as it can.

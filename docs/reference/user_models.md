@@ -123,8 +123,8 @@ Three more carry no models: `Single photon counting` (photon streams and their b
 not fit them.
 
 :::{note}
-Older versions read a file `experiment_configs.yaml` in the settings folder. It is ignored now; a
-model listed there has to be added as above.
+Older versions read a file `experiment_configs.yaml` in the settings folder. It is ignored now, and the log
+says so when the program starts; a model listed there has to be added as above.
 :::
 
 ---

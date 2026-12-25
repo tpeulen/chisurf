@@ -20,6 +20,17 @@ def _current_fit() -> cs.core.fitting.fit.FitGroup | None:
     return host.current_fit
 
 
+def _from_selected(fit) -> list:
+    """The members of a group from its selected fit on; a fit that is no group is its own member.
+
+    Projects of the MFD preparation and the burst-wise PDA hold plain fits: loading an IRF or a
+    background into one of them failed.
+    """
+    if hasattr(fit, "selected_fit_index"):
+        return list(fit[fit.selected_fit_index :])
+    return [fit]
+
+
 def _named_copy(curve, name: str = "") -> cs.core.data.DataCurve:
     """A copy of *curve* under its name: the model's field shows it, and a later rescale stays local."""
     return cs.core.data.DataCurve(
@@ -89,7 +100,7 @@ def attach_curve(fit, select_action: str, curve, name: str = "", **fixed) -> Non
         For an action that attaches no curve.
     """
     attach = CURVE_SELECT[str(select_action)]
-    for f in fit[fit.selected_fit_index :]:
+    for f in _from_selected(fit):
         attach(f.model, curve, name, **fixed)
     fit.update()
 
@@ -97,7 +108,7 @@ def attach_curve(fit, select_action: str, curve, name: str = "", **fixed) -> Non
 def detach_curve(fit, unload_action: str, **fixed) -> None:
     """Unload the curve a ``curve_input`` holds (its ``unload_action``), then recompute."""
     unload = CURVE_UNLOAD[str(unload_action)]
-    for f in fit[fit.selected_fit_index :]:
+    for f in _from_selected(fit):
         unload(f.model, **fixed)
     fit.update()
 
@@ -140,7 +151,7 @@ def unload_lintable(fit: cs.core.fitting.fit.FitGroup | None = None) -> None:
     if fit is None:
         return
 
-    for f in fit[fit.selected_fit_index :]:
+    for f in _from_selected(fit):
         try:
             f.model.corrections.unload_lintable()
         except Exception:
@@ -157,7 +168,7 @@ def set_correction(
     if fit is None:
         return
 
-    for f in fit[fit.selected_fit_index :]:
+    for f in _from_selected(fit):
         try:
             setattr(f.model.corrections, correction_type, value)
         except Exception:
@@ -353,7 +364,7 @@ def unload_irf(fit: cs.core.fitting.fit.FitGroup | None = None) -> None:
     if fit is None:
         return
 
-    for f in fit[fit.selected_fit_index :]:
+    for f in _from_selected(fit):
         try:
             f.model.convolve.unload_irf()
         except Exception:
@@ -404,7 +415,7 @@ def unload_background_curve(fit: cs.core.fitting.fit.FitGroup | None = None) -> 
     if fit is None:
         return
 
-    for f in fit[fit.selected_fit_index :]:
+    for f in _from_selected(fit):
         # The group is ``generic`` -- this read ``f.model.nuisance`` for as long
         # as the action existed, so the AttributeError was swallowed by the bare
         # ``except`` below and unloading silently did nothing.

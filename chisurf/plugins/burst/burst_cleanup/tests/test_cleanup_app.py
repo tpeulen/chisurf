@@ -45,6 +45,20 @@ def test_cleanup_stores_a_mask(run):
     assert len(app.model.histograms()) == 4
 
 
+def test_the_sva_cut_is_reported_with_the_quantile_it_used(run):
+    """A stored SVA was reported as 99 % whatever its quantile, and the oldest one was cut on."""
+    from chisurf.core.fluorescence.burst import cleanup, variance
+
+    address, setup = run
+    for quantile in (0.95, 0.5):
+        results, _notes = variance.analyse_run(address, setup, {"sva": {"quantile": quantile}})
+        result = cleanup.compute_cleanup(address, setup)
+        assert result.thresholds["SVA"] == quantile
+        flagged = results["sva"][""].classes == 0
+        assert flagged.any()
+        assert np.array_equal(result.values["sva_static"] < 0.5, flagged)
+
+
 def test_run_step_prefers_the_run_recorded_setup(monkeypatch):
     from chisurf.plugins.burst import workspace_io
     from chisurf.plugins.burst.alex_suite.gui import alternation_model

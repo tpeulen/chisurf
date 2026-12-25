@@ -377,6 +377,7 @@ def test_a_photon_stream_picked_in_the_workspace_is_shown(sample):
 
     held = dataset_container()
     before = list(held)
+    held[:] = []  # the list is process-wide: a test before this one may have left its rows
     try:
         stream = register_result(str(sample), kind="photons")  # what the shell's drop does
         app = make_app()

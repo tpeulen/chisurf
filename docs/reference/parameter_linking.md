@@ -73,9 +73,9 @@ Through the action layer, which records the operation in the
 chisurf.core.actions.dispatch(
     name="parameter.link",
     payload={
-        "source_fit_index": 1,         # the master
+        "source_fit_index": 0,         # the follower
         "source_parameter": "t1",
-        "target_fit_index": 0,         # the follower
+        "target_fit_index": 1,         # the master
         "target_parameter": "t1",
     },
 )
@@ -83,9 +83,8 @@ chisurf.core.actions.dispatch(
 
 Over the [JSON-RPC server](../development/architecture_client_server.md)
 (`python -m chisurf.server`), `parameter.link` takes `fit_index` and `parameter_name` for the **follower**, and
-`target_fit_index` and `target_parameter_name` for the **master**. Note that this is the
-opposite of the action above, where *target* is the follower. `parameter_uid` /
-`target_parameter_uid` address a parameter outside any fit, such as a plugin's working model:
+`target_fit_index` and `target_parameter_name` for the **master**, the same direction as the action above:
+the follower points at the *target*. `parameter_uid` / `target_parameter_uid` address a parameter outside any fit, such as a plugin's working model:
 
 ```python
 client.call("parameter.link", {

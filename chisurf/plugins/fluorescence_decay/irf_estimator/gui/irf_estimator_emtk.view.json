@@ -58,6 +58,7 @@
         },
         {
           "type": "info",
+          "wrap": true,
           "source": "source_text",
           "description": "The loaded file or dataset, or why loading failed."
         },

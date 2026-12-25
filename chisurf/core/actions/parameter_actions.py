@@ -51,10 +51,14 @@ def link_parameters(
     source_fit_index: int = 0,
     target_fit_index: int = 0,
 ):
-    """Link two parameters together."""
+    """Let the source parameter follow the target parameter.
+
+    Same direction as ``parameter.link`` over RPC, as Global View and as the
+    history replay, and the *source* is what ``parameter.unlink`` releases.
+    """
     source_fit = cs.fits[int(source_fit_index)]
     target_fit = cs.fits[int(target_fit_index)]
-    target_fit.link_parameter(str(target_parameter), str(source_parameter), source_fit)
+    source_fit.link_parameter(str(source_parameter), str(target_parameter), target_fit)
     return {
         "source_uid": str(getattr(source_fit, "unique_identifier", "")),
         "target_uid": str(getattr(target_fit, "unique_identifier", "")),

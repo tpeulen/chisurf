@@ -59,12 +59,33 @@ LEGACY_PROVIDER_KEYS = {
     "local_llm": "local",
 }
 
+#: What a model needs in a ``/chat/completions`` request beside the usual fields, by its id
+#: without the vendor prefix. gpt-6-luna reasons by default, and then refuses function calls and
+#: a sampling temperature (developers.openai.com/api/docs/models/gpt-6-luna).
+MODEL_REQUEST_FIELDS: dict[str, dict[str, Any]] = {
+    "gpt-6-luna": {"reasoning_effort": "none"},
+}
+
+
+def request_for_model(payload: dict[str, Any]) -> dict[str, Any]:
+    """The chat-completion body *payload* as its model takes it: with the fields of
+    :data:`MODEL_REQUEST_FIELDS` (one already set stays), and there with ``max_completion_tokens``
+    for ``max_tokens``, which OpenAI deprecated and its newer models may refuse."""
+    fields = MODEL_REQUEST_FIELDS.get(str(payload.get("model") or "").rpartition("/")[2])
+    if fields is None:
+        return payload
+    request = {**fields, **payload}
+    if "max_tokens" in request:
+        request.setdefault("max_completion_tokens", request.pop("max_tokens"))
+    return request
+
+
 # Default settings for each provider
 DEFAULT_PROVIDER_SETTINGS = {
     "openai": {
         "base_url": "https://api.openai.com/v1",
-        "text_model": "gpt-4o",
-        "model": "gpt-4o",
+        "text_model": "gpt-6-luna",
+        "model": "gpt-6-luna",
         "image_model": "gpt-image-2",
         "api_key": "",
         "temperature": 0.3,
@@ -73,8 +94,8 @@ DEFAULT_PROVIDER_SETTINGS = {
     },
     "openrouter": {
         "base_url": "https://openrouter.ai/api/v1",
-        "text_model": "openai/gpt-4o-mini",
-        "model": "openai/gpt-4o-mini",
+        "text_model": "openai/gpt-6-luna",
+        "model": "openai/gpt-6-luna",
         "image_model": "",
         "api_key": "",
         "temperature": 0.3,

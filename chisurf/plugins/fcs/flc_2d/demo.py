@@ -59,20 +59,7 @@ def make_demo(folder: Path | None = None, *, overwrite: bool = False) -> Path:
 def load_into(app) -> Path:
     """Simulate the example stream, then run the analysis (both on the tool's worker)."""
     path = make_demo()
-    model = app.model
-    import time
-
-    def settle(deadline_s: float) -> None:
-        """Wait for the worker, polling the job the way a drawn frame would."""
-        end = time.monotonic() + deadline_s
-        while app.job.busy and time.monotonic() < end:
-            app.job.poll()
-            time.sleep(0.05)
-        app.job.poll()
-
-    model.sim_time_s = SIM_TIME_S
+    app.model.sim_time_s = SIM_TIME_S
     app.start_job("simulate")
-    settle(300.0)
-    app.start_job("run")
-    settle(300.0)
+    app.job.then(app.run_simulated)
     return path

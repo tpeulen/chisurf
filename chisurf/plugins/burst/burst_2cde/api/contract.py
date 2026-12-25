@@ -50,7 +50,7 @@ def contract_descriptor() -> dict[str, Any]:
         "contract_version": CONTRACT_VERSION,
         "transport": {
             "rpc": "JSON-RPC over ChiSurf ServiceDispatcher/ZMQ",
-            "cli": "chisurf 2cde",
+            "cli": "csc burst-2cde",
             "api": "chisurf.plugins.burst.burst_2cde.api",
         },
         "inputs": {

@@ -218,8 +218,13 @@ class Convolve(_Group):
 
     # -- switches --------------------------------------------------------------
     @property
+    def _periodic_switch(self) -> str:
+        """The scalar that selects a pulse train; parsed equations call it ``periodic``."""
+        return "periodic" if self._has("periodic") else "periodic_excitation"
+
+    @property
     def mode(self) -> str:
-        if self._get("periodic_excitation", 1.0):
+        if self._get(self._periodic_switch, 1.0):
             return "per"
         return "full" if self._full else "exp"
 
@@ -229,7 +234,7 @@ class Convolve(_Group):
         # "full" (numpy's full convolution of one excitation) is the former.
         value = str(value)
         self._full = value == "full"
-        self._set("periodic_excitation", 1.0 if value == "per" else 0.0)
+        self._set(self._periodic_switch, 1.0 if value == "per" else 0.0)
 
     @property
     def do_convolution(self) -> bool:
@@ -237,6 +242,8 @@ class Convolve(_Group):
 
     @do_convolution.setter
     def do_convolution(self, value: bool) -> None:
+        if not value and not self._has("convolve"):
+            raise ValueError(f"{self._view.name}: the convolution cannot be switched off")
         self._set("convolve", 1.0 if value else 0.0)
 
     # -- rows ------------------------------------------------------------------

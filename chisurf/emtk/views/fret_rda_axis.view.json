@@ -1,7 +1,7 @@
 {
   "title": "FRET RDA axis",
   "sections": [
-    {"type": "info", "text": "Distance axis used for FRET-related distance distributions: the grid of donor-acceptor distances (log or linear spacing) that FRET models evaluate their distributions on."},
+    {"type": "info", "wrap": true, "text": "Distance axis used for FRET-related distance distributions: the grid of donor-acceptor distances (log or linear spacing) that FRET models evaluate their distributions on."},
     {"type": "value", "kind": "float", "attr": "rda_min", "label": "R_DA min", "suffix": " Å",
      "decimals": 3, "minimum": 0.01, "maximum": 10000.0,
      "description": "The shortest distance of the axis."},

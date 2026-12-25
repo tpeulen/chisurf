@@ -1,4 +1,4 @@
-"""``csc variance``: the declared burst variance analyses of a burst run (``variance_analyses.yaml``)."""
+"""``csc burst-variance``: the declared burst variance analyses of a burst run (``variance_analyses.yaml``)."""
 
 from __future__ import annotations
 

@@ -39,6 +39,7 @@
     },
     {
       "type": "info",
+      "wrap": true,
       "text": "Import loads one structure from the selected PDB file. Atom and residue counts appear after import.",
       "description": "Structure import workflow."
     }

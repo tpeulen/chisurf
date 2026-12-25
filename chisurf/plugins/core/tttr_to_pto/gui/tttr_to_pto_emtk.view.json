@@ -4,7 +4,8 @@
   "title": "TTTR <-> .pto",
   "sections": [
     {
-      "type": "info", "key": "drop_hint",
+      "type": "info",
+      "wrap": true, "key": "drop_hint",
       "text": "Pick photon streams in the Input section: vendor files (.ptu, .spc, .ht3, ...) are packed into one .pto beside the first; a stream of a .pto unpacks the original vendor file(s) back out. The source is kept untouched, and what is written appears in the workspace under it.",
       "description": "What the tool does: what you pick decides the direction, and nothing is changed or deleted. Files enter ChiSurf by dropping them on the ChiSurf window."
     },

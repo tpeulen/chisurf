@@ -107,7 +107,7 @@
           "type": "toggle",
           "attr": "invert",
           "label": "invert",
-          "description": "Invert the selection (keep the rejected photons)."
+          "description": "Keep the photons this filter rejects instead. The channel, micro-time and dMT selections still apply."
         }
       ]
     },

@@ -23,6 +23,8 @@ error bars look like success.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import numpy as np
 
 import chisurf as cs
@@ -183,6 +185,8 @@ class MfdStates(FittingParameterGroup):
         self._donor_only = FittingParameter(
             name="donorOnly", value=0.2, lb=0.0, ub=1.0, bounds_on=True
         )
+        #: Called after the number of states changed (the model resizes its rates).
+        self.on_resize: Callable[[], None] | None = None
         self.n_states = n_states
 
     @property
@@ -218,6 +222,8 @@ class MfdStates(FittingParameterGroup):
                 )
             )
         self.find_parameters()
+        if self.on_resize is not None:
+            self.on_resize()
 
     @property
     def states(self) -> list[FretState]:
@@ -473,6 +479,7 @@ class Mfd2DModel(MfdImageMixin, ModelCurve):
         # would not reach the 100 Hz rates it had already built.
         self.kinetics = RateMatrixParameters(name="kinetics", n_states=n_states, default_rate=0.0)
         self.kinetics.set_rate_matrix(None)
+        self.state_group.on_resize = self._resize_kinetics
         self._last_summary: dict = {}
         self.find_parameters()
         self.seed_from_data()
@@ -552,10 +559,14 @@ class Mfd2DModel(MfdImageMixin, ModelCurve):
         """
         target = max(1, int(value))
         self.state_group.n_states = target
+        self._resize_kinetics()
+
+    def _resize_kinetics(self) -> None:
+        """Bring the rate matrix to the number of states, also after the states' own table grew."""
         # Keep the empty-scheme default across a resize too: a new state should not
         # arrive already exchanging.
         self.kinetics.default_rate = 0.0
-        self.kinetics.n_states = target
+        self.kinetics.n_states = self.state_group.n_states
         self.find_parameters()
 
     @property

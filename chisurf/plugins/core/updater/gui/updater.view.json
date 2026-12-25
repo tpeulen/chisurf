@@ -41,6 +41,7 @@
             },
             {
               "type": "info",
+              "wrap": true,
               "source": "branch_text",
               "description": "The branch the changelog is read from."
             }

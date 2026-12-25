@@ -2,6 +2,7 @@
   "sections": [
     {
       "type": "info",
+      "wrap": true,
       "source": "data_hint",
       "hidden_when": {"attr": "has_data", "equals": true},
       "description": "Where the photons come from: this tool takes what it is handed, it has no input list of its own."

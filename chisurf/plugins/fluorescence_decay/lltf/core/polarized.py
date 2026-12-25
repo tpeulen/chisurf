@@ -366,7 +366,7 @@ class PolarizedDecay:
         )
         r = r[np.isfinite(r)]
         r0 = float(np.clip(np.median(r[:3]) if r.size >= 3 else 0.3, 0.05, 0.38))
-        below = np.nonzero(r < r0 / np.e)[0]
+        below = np.nonzero(r < r0 / np.exp(1.0))[0]
         rho = float(np.clip((below[0] if below.size else 20) * width * self.dt, 0.1, 50.0))
         spread = 3.0 ** (np.arange(n_rotations) - (n_rotations - 1) / 2.0)
         return np.full(n_rotations, r0 / n_rotations), rho * spread

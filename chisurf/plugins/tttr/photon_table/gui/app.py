@@ -25,6 +25,7 @@ from emtk.view_form import FormState, draw_sections
 
 from chisurf.core.plugin.workspace_input import input_section, spec_for
 from chisurf.emtk.help_guide import EmTkGuidedTour, EmTkHelpWindow
+from chisurf.emtk.idle import RestsWhenIdle
 from chisurf.emtk.jobs import SnapshotJob
 from chisurf.plugins.emtk_layout import action_button, window_size
 
@@ -68,7 +69,7 @@ def _colour_kind_column(spec: dict) -> None:
                     column["background"] = kind_backgrounds()
 
 
-class PhotonTableApp(ImApp):
+class PhotonTableApp(RestsWhenIdle, ImApp):
     """Inspect the photons of a photon stream of the workspace in a table."""
 
     def __init__(self, model: PhotonTableViewModel | None = None) -> None:
@@ -114,7 +115,7 @@ class PhotonTableApp(ImApp):
             closable=True,
             tooltip=str(self.panels["photons"].get("description", "")),
         )
-        super().__init__(self.render, continuous=True)
+        super().__init__(self.render)
 
     # ── loading ────────────────────────────────────────────────────────
     def load_file(self, path: str) -> bool:

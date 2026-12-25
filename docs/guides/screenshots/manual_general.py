@@ -285,7 +285,7 @@ def global_view_save_load() -> None:
     chisurf.fits = fits
     tool = _global_view_app(fits)
     size = (1150, 760)
-    path = pathlib.Path(tempfile.mkdtemp(prefix="manual-gml-")) / "network.gml"
+    path = pathlib.Path(tempfile.mkdtemp(prefix="manual-gml-")) / "network.graphml"
     tool.model.ask_save_path = lambda *a, **k: str(path)
     tool.model.save_network()
     print("graphml:", *path.read_text(encoding="utf-8").splitlines()[:14], sep="\n", flush=True)

@@ -493,7 +493,7 @@ class BurstAnalysisHubApp(ToolHubApp):
     def _propose_setup_from_first_file(self) -> None:
         """No setup chosen or defined yet: open the setup the library says was used last; only a
         library without one gets detectors and excitation windows proposed from the first file
-        (editable in step 0, saveable to the Settings library), so a PTU can be analysed at once.
+        (editable in the setup step, saveable to the Settings library), so a PTU can be analysed at once.
 
         Photons handed in from the Datasets workspace ("Open in…") open the Data step before step 0
         ever drew, so step 0 had not opened the last used setup yet -- the proposal used to win."""
@@ -529,7 +529,7 @@ class BurstAnalysisHubApp(ToolHubApp):
         model.changed()
         self.status = (
             f"Setup proposed from {Path(files[0]).name}: detectors {', '.join(names)}; "
-            "review it in step 0 and save it to the library."
+            f"review it in {self._base_names['setup']} and save it to the library."
         )
 
     def _selection_done(self, model) -> None:
@@ -936,8 +936,8 @@ class BurstAnalysisHubApp(ToolHubApp):
         before the first store, and only with every photon file's table in this process."""
         selection = self.children.get("selection")
         ahead = getattr(selection, "ahead_bursts", None)
-        if not callable(ahead):
-            return
+        if not callable(ahead) or not any(tool["role"] == "mle" for tool in self.tools):
+            return  # a pipeline without Burst MLE (the ALEX suite) has nothing to run ahead
         found = ahead()
         mle = self.children.get("mle")
         if found is None:
