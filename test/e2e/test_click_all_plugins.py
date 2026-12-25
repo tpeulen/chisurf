@@ -61,6 +61,8 @@ VARIANTS = {
     "realistic": {"size": (1100, 720), "driver": "realistic"},
     # Settings > Fonts magnification 1.25 in an 800 x 600 window: a 640 x 480 layout drawn larger.
     "zoom_125": {"size": (800, 600), "driver": "realistic", "zoom": 1.25},
+    # Loads the tool's example and presses what the sweep skips: run, fit, compute (compute_sweep.py).
+    "compute": {"size": (1100, 720), "compute": True},
 }
 #: The variant this worker runs (``--variant``); ``{}`` is the base sweep.
 VARIANT: dict = {}
@@ -223,6 +225,8 @@ def _isolated(plugin_id, mode, variant=None):
         command += ["--variant", variant]
         # A realistic click takes 8 frames, not 3; a big window draws more per frame.
         timeout *= 3.0 if VARIANTS[variant].get("driver") == "realistic" else 1.5
+        if VARIANTS[variant].get("compute"):
+            timeout *= 2.0  # real calculations, not frames
     try:
         completed = subprocess.run(
             command, cwd=REPO, env=env, capture_output=True, text=True, timeout=timeout
@@ -505,6 +509,95 @@ def provision_demo(plugin_id, scratch, result=None):
                     return made if made.is_dir() else made.parent
                 return folder
     return None
+
+
+#: The generated Input section's table, which guides await as "pick a row".
+WORKSPACE_TABLE = "workspace_input_rows"
+#: Tools without a Guide on purpose, with the reason.
+NO_GUIDE = {
+    "agent": "the assistant answers questions itself (test_agent_panel: no Guide or ? button)",
+}
+
+
+def seed_workspace(plugin_id, scratch, result, always=False):
+    """Put example data of the kinds a tool takes into the Datasets workspace, as a drop does.
+
+    A tool fed from the workspace has no file dialog, and its guide awaits a picked row: with an
+    empty workspace that step can never be done. ``result["workspace"]`` lists the names of the rows.
+
+    Parameters
+    ----------
+    plugin_id : str
+        Manifest id.
+    scratch : Path
+        Hermetic scratch root.
+    result : dict
+        Worker result.
+    always : bool
+        Seed every tool that takes workspace data; else only one that ships no example of its own.
+    """
+    from chisurf.emtk.plugins import manifests
+
+    kinds = {
+        kind
+        for accepted in (manifests().get(plugin_id) or {}).get("accepts") or ()
+        for kind in (accepted.get("from_workspace") or {}).get("kinds") or ()
+    }
+    if not kinds or not (always or kinds & {"bursts", "burst_ids"}):
+        return
+    names = result.setdefault("workspace", [])
+    try:
+        if kinds & {"bursts", "burst_ids", "photons"}:
+            from test.gui.burst_workspace import burst_run_in_workspace
+
+            run = burst_run_in_workspace(Path(scratch) / "workspace")
+            names += [str(run.name), "m000.spc"]
+        if kinds & {"decay", "correlation"}:
+            import numpy as np
+
+            from test.gui.curve_workspace import add_curve
+
+            if "decay" in kinds:
+                time_ns = np.arange(1024) * 0.05
+                response = np.exp(-0.5 * ((time_ns - 5.0) / 0.12) ** 2)
+                model = np.convolve(response, np.exp(-time_ns / 4.0))[: time_ns.size]
+                counts = np.random.default_rng(1).poisson(2e4 * model / model.max() + 2.0)
+                add_curve(time_ns, counts, name="example decay", kind="decay")
+                add_curve(time_ns, np.round(2e4 * response), name="example IRF", kind="decay")
+                names += ["example decay", "example IRF"]
+            if "correlation" in kinds:
+                lag_ms = np.logspace(-4, 3, 140)
+                curve = 1.0 + 0.5 / (1.0 + lag_ms / 0.3) / np.sqrt(1.0 + lag_ms / 0.3 / 25.0)
+                add_curve(lag_ms, curve, name="example correlation", kind="correlation")
+                names.append("example correlation")
+    except Exception as error:  # noqa: BLE001 - recorded: the sweep goes on with an empty workspace
+        result["workspace_error"] = repr(error)
+
+
+def pick_workspace_row(driver, tour, result):
+    """Hand the first seeded row over the way a user does: a click, else *Add to this tool*."""
+    for name in result.get("workspace", ()):
+        try:
+            row = driver.rect(name)
+        except LookupError:
+            continue
+        driver.click(row)
+        driver.frame(2)
+        for caption in ("Use selected", "Add to this tool"):
+            if not tour.awaiting:
+                break
+            if caption == "Add to this tool":
+                _right_click(driver, (row[0] + row[2] / 2.0, row[1] + row[3] / 2.0))
+                driver.frame()
+            try:
+                driver.click(caption)
+            except LookupError:
+                continue
+            driver.frame(2)
+        if not tour.awaiting:
+            result["workspace_picked"] = name
+            return True
+    return False
 
 
 def control_tags(spec, control):
@@ -1306,6 +1399,9 @@ def operate_awaited_tour_step(driver, tour, result, recorder, spec=None):
         )
         rect = drawn_target_rect(driver, tour, recorder, target, result)
         assert rect is not None, f"awaited guide target {target!r} is not drawn"
+        if target == WORKSPACE_TABLE and pick_workspace_row(driver, tour, result):
+            settle_with_cancel(driver, recorder, result)
+            return finish_tour_step(driver, tour, result, before)
         chosen = resolved_tour_control(recorder.rows, target, rect)
         matches = [chosen] if chosen is not None else []
         if matches:
@@ -1392,6 +1488,11 @@ def operate_awaited_tour_step(driver, tour, result, recorder, spec=None):
                 result["tour_choice_steps"] = result.get("tour_choice_steps", 0) + 1
         settle_with_cancel(driver, recorder, result)
         assert not tour.awaiting, f"real interaction with {target!r} did not satisfy tour await"
+    finish_tour_step(driver, tour, result, before)
+
+
+def finish_tour_step(driver, tour, result, before):
+    """Press Next after step *before* was done and record how far the guide got."""
     tour.next()
     driver.frame(2)
     if tour.active:
@@ -2239,7 +2340,10 @@ def _native(plugin_id, result, png_path):
             if tour is False:
                 pass
             elif tour is None:
-                result["errors"].append("missing guided tour on app or its declared guide owner")
+                if plugin_id not in NO_GUIDE:
+                    result["errors"].append(
+                        "missing guided tour on app or its declared guide owner"
+                    )
             else:
                 tour.start()
                 driver.frame(2)
@@ -2353,10 +2457,16 @@ def run_one(plugin_id, mode, variant=None):
                 if demo_dir:
                     result["demo_dir"] = str(demo_dir)
                 result["stub_dir"] = str(Path(scratch) / "stubs")
+                seed_workspace(plugin_id, scratch, result, always=bool(VARIANT.get("compute")))
                 _guards(stack, result)
                 with warnings.catch_warnings(record=True):
                     warnings.simplefilter("always")
-                    _native(plugin_id, result, directory / f"{stem}.png")
+                    if VARIANT.get("compute"):
+                        from test.e2e.compute_sweep import compute
+
+                        compute(sys.modules[__name__], plugin_id, result, directory / f"{stem}.png")
+                    else:
+                        _native(plugin_id, result, directory / f"{stem}.png")
                 # A refused network/process attempt is evidence, not a failure by itself: the
                 # guard raised an OSError, so a plugin that survives its offline path passes,
                 # and one that lets it escape fails with the traceback of the click.

@@ -1,0 +1,364 @@
+"""Press what the click sweep leaves out: every button that computes, on the tool's own example.
+
+The click sweep (:mod:`test.e2e.test_click_all_plugins`) skips controls named *run*, *fit*,
+*compute*, *simulate* or *apply*: it checks delivery and layout, not science. So a calculation that
+raises on the tool's own example was in no test. This sweep loads the example the way the guided
+tour does, walks the pages (rail entries and tabs) and on each page presses the computing buttons
+from top to bottom, waits for the job and reads the window:
+
+* an exception, in the frame, on a worker thread or logged with a traceback;
+* a programming error shown as the message to the user (``'NoneType' object has no attribute ...``);
+* drawn text that is an unfilled template or an object's ``repr``.
+
+Messages that say what is missing ("Load a decay first") are the tool answering, not a defect; they
+are kept in the result under ``messages``. The harness's guards stay in place: no network, no other
+process, dialogs take the example's files or cancel.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import threading
+import time
+import traceback
+from pathlib import Path
+
+#: What a computing button is called.
+COMPUTE = re.compile(
+    r"(run|comput|calculat|analy[sz]|fit|simulat|apply|generat|optimi[sz]|estimat|correlat|"
+    r"process|build|make|create|refresh|recalc|preview|sampl|scan|find|detect|segment|select|"
+    r"classif|cluster|predict|evaluat|start|update|next|plot|show|add|auto|reset|guess|train|"
+    r"measure|execute|search|bin|split|merge|convert|import|load example|example|demo)",
+    re.I,
+)
+#: What stays untouched even with the guards: accounts, services, hardware, installs, whole-file or store removal.
+FORBIDDEN = re.compile(
+    r"(oauth|auth|login|logout|signin|account|credential|token|connect|upload|download|publish|"
+    r"deploy|submit|remote|server|hardware|device|acqui|record|shutdown|reset_database|drop|erase|"
+    r"terminate|install|archive|sync|send|commit|capture|laser|shutter|user[ _-]*editor|"
+    r"switch[ _-]*user|lsp|rpc|secret|reveal|quit|close_(window|about|app|host)|delete|remove|"
+    r"clear|(^|[^a-z])(save|export|browse|stop|cancel)([^a-z]|$))",
+    re.I,
+)
+#: Tools whose computing buttons drive an instrument, a package manager or a service.
+EXCLUDED_TOOLS = re.compile(r"(^|_)(acq|acquisition|updater|laser|shutter|instrument|stage)(_|$)")
+#: A programming error that reached the user as text.
+PROGRAMMING_ERROR = re.compile(
+    r"(NoneType|has no attribute|unexpected keyword|positional argument|not subscriptable|"
+    r"object is not (iterable|callable)|Traceback \(most|\b(Key|Type|Attribute|Name|Index|Value|"
+    r"Assertion|Runtime|ZeroDivision|Import|ModuleNotFound|NotImplemented)Error\b|"
+    r"name '\w+' is not defined|index out of range|out of bounds for axis|could not be broadcast|"
+    r"division by zero|unsupported operand|zero-size array|setting an array element|"
+    r"truth value of an array|<[\w.]+ object at 0x|wrong number or types of arguments)"
+)
+#: A template nobody filled: ``{0}``, ``{name}``, ``%s``, ``%(x)d``.
+TEMPLATE = re.compile(r"(\{\d*\}|\{[a-z_]+(:[^}]*)?\}|%\(\w+\)[sdf]|%[sd](?![a-z]))")
+#: A message worth reading in the result.
+MESSAGE = re.compile(
+    r"(error|fail|cannot|can't|could not|couldn't|invalid|missing|no data|not found)", re.I
+)
+#: Pages, buttons per page and pictures one tool may take.
+MAX_PAGES, MAX_BUTTONS, MAX_SHOTS = 40, 14, 8
+#: Seconds one job may take on the example.
+JOB_TIMEOUT = 90.0
+
+
+class _Watch(logging.Handler):
+    """Collect tracebacks from the log and from worker threads."""
+
+    def __init__(self):
+        super().__init__(level=logging.WARNING)
+        self.errors: list[str] = []
+        self.warnings: list[str] = []
+
+    def emit(self, record):
+        """Keep a record with a traceback as an error, the rest as a warning."""
+        message = record.getMessage()
+        if record.exc_info and record.exc_info[1] is not None:
+            text = "".join(traceback.format_exception(*record.exc_info))
+            self.errors.append(f"{record.name}: {message}\n{text}"[-3000:])
+        elif PROGRAMMING_ERROR.search(message):
+            self.errors.append(f"{record.name}: {message}"[-3000:])
+        else:
+            self.warnings.append(f"{record.name}: {message}"[:300])
+
+
+def _wait(driver, seconds):
+    """Draw until no job is left; whether that happened within *seconds*."""
+    from chisurf.emtk import job_gate
+
+    end = time.monotonic() + seconds
+    driver.frame(2)
+    while time.monotonic() < end:
+        try:
+            driver.settle(timeout=max(0.1, min(5.0, end - time.monotonic())))
+        except TimeoutError:
+            continue
+        if not job_gate.active():
+            driver.frame(3)
+            return True
+        time.sleep(0.01)
+        driver.frame()
+    return False
+
+
+def compute(harness, plugin_id, result, png_path):
+    """Load the example of *plugin_id*, press its computing buttons, judge what it shows.
+
+    Parameters
+    ----------
+    harness : module
+        The click sweep running as the worker (its helpers and its variant).
+    plugin_id : str
+        Manifest id.
+    result : dict
+        Worker result; findings are appended to ``errors``.
+    png_path : Path
+        Picture of the last state; the pages go beside it as ``<plugin>__NN.png``.
+    """
+    from emtk import im
+    from emtk.testing import Driver
+
+    from chisurf.emtk import job_gate
+    from chisurf.emtk.plugins import load_plugin
+    from test.gui.emtk_port_parity import ControlRecorder
+
+    class Recorder(ControlRecorder):
+        """Rows with the rectangle and the enabled state of each control."""
+
+        def _wrap(self, kind, func):
+            wrapped = super()._wrap(kind, func)
+
+            def record(*args, **kwargs):
+                outer = self._depth == 0
+                value = wrapped(*args, **kwargs)
+                if outer and self.rows:
+                    from emtk.im_core import ItemFlags
+
+                    ctx = im.get_current_context()
+                    self.rows[-1].update(
+                        rect=harness.painter_rectangle(ctx.p, im.get_item_rect()),
+                        clip_rect=harness.painter_rectangle(ctx.p, ctx.clip_rect),
+                        visit_id=f"{kind}:{id(ctx.storage)}:{im.get_item_id()!r}",
+                        enabled=not bool(ctx.item_flags & ItemFlags.DISABLED),
+                        scrollable=any(len(child) > 6 and child[6] for child in ctx._child),
+                    )
+                return value
+
+            return record
+
+    watch = _Watch()
+    root = logging.getLogger()
+    root.addHandler(watch)
+    hook, threading.excepthook = (
+        threading.excepthook,
+        lambda args: watch.errors.append(
+            "worker thread: "
+            + "".join(
+                traceback.format_exception(args.exc_type, args.exc_value, args.exc_traceback)
+            )[-3000:]
+        ),
+    )
+    result.update(phase="factory", computed=[], messages=[], pages=[], shots=[], empty_plots=[])
+    harness.checkpoint(result)
+    app = harness.CURRENT_APP = load_plugin(plugin_id, persist=False)
+    driver = Driver(app, harness.VARIANT.get("size", harness.SIZE))
+    recorder = Recorder()
+    seen_messages: set = set()
+    reported: set = set()
+
+    def rows(kinds):
+        """The controls of *kinds* on screen now, in reading order."""
+        recorder.rows.clear()
+        driver.frame()
+        size = harness._layout_size(driver)
+        found = {}
+        for row in recorder.rows:
+            if row.get("kind") in kinds and row.get("enabled", True) and row.get("rect"):
+                visible = harness.visible_rectangle(row, size)
+                if visible is not None:
+                    found[row["visit_id"]] = dict(row, rect=visible)
+        return sorted(found.values(), key=lambda r: (round(r["rect"][1] / 8), r["rect"][0]))
+
+    def judge(where):
+        """Read the window and the logs after *where*."""
+        texts = [str(entry[5]).strip() for entry in driver.painter.texts]
+        for text in texts:
+            finding = None
+            if PROGRAMMING_ERROR.search(text):
+                finding = "programming error shown"
+            elif TEMPLATE.search(text) and plugin_id not in harness.CONTENT_VIEWERS:
+                finding = "unfilled template shown"
+            if finding and (finding, text) not in reported:
+                reported.add((finding, text))
+                kind = "errors" if finding.startswith("programming") else "templates"
+                result.setdefault(kind, []).append(f"{where}: {finding}: {text[:400]}")
+            if MESSAGE.search(text) and text not in seen_messages:
+                seen_messages.add(text)
+                result["messages"].append(f"{where}: {text[:300]}")
+        while watch.errors:
+            error = watch.errors.pop(0)
+            last = error.strip().splitlines()[-1]
+            if last not in reported:
+                reported.add(last)
+                result["errors"].append(f"{where}: {error}")
+
+    def dismiss():
+        """Close a dialog, guide or help window a press opened."""
+        tour = harness.tour_for(app)
+        if tour is not None and getattr(tour, "active", False):
+            tour.stop()
+        for owner in (app, getattr(app, "header_gui", None)):
+            for attr in ("help_window", "help"):
+                window = getattr(owner, attr, None)
+                if callable(getattr(window, "hide", None)):
+                    window.hide()
+        for _ in range(3):
+            if not harness.dialog_open(app):
+                break
+            driver.escape()
+            driver.frame()
+
+    def take_workspace_row():
+        """Without an example of its own a tool gets the workspace's: pick the first seeded row."""
+
+        class Waiting:
+            """What :func:`pick_workspace_row` asks: whether nothing was handed over yet."""
+
+            @property
+            def awaiting(self):
+                texts = " ".join(str(entry[5]) for entry in driver.painter.texts)
+                return "Using " not in texts
+
+        if harness.pick_workspace_row(driver, Waiting(), result):
+            if not _wait(driver, JOB_TIMEOUT):
+                result["errors"].append("workspace row: still loading")
+            judge("workspace row")
+            dismiss()
+
+    def shoot(where):
+        """Keep a picture of this state."""
+        if len(result["shots"]) >= MAX_SHOTS:
+            return
+        path = Path(png_path).with_name(f"{Path(png_path).stem}__{len(result['shots']):02d}.png")
+        driver.hover((-1, -1))
+        driver.screenshot(path)
+        result["shots"].append([where, path.name])
+
+    def press(row, where):
+        """Click one control, wait for its job, judge the window."""
+        result.update(phase="compute", current_control=where)
+        harness.checkpoint(result)
+        driver.click(row["rect"])
+        if not _wait(driver, JOB_TIMEOUT):
+            result["errors"].append(f"{where}: still running after {JOB_TIMEOUT:g} s")
+            return False
+        judge(where)
+        dismiss()
+        return True
+
+    navigation = ("begin_tab_item", "selectable")
+    done: set = set()
+
+    def page_key(row):
+        """A page's identity: a fold is one page, open (▼) or closed (▶)."""
+        return row.get("kind"), str(row.get("id")).lstrip("▼▶ ")
+
+    def work(page):
+        """Press the computing buttons of the page that is shown."""
+        pressed = 0
+        while pressed < MAX_BUTTONS:
+            fresh = [
+                row
+                for row in rows(("button", "small_button"))
+                if (row.get("label"), row.get("id")) not in done
+                and COMPUTE.search(f"{row.get('id')} {row.get('label')}")
+                and not FORBIDDEN.search(f"{row.get('id')} {row.get('label')}")
+                and any(c.isalnum() for c in str(row.get("label") or row.get("id")).split("##")[0])
+            ]
+            if not fresh:
+                return pressed
+            row = fresh[0]
+            done.add((row.get("label"), row.get("id")))
+            name = f"{page} / {str(row.get('label') or row.get('id')).split('##')[0] or row['id']}"
+            if not press(row, name):
+                return pressed
+            result["computed"].append(name)
+            pressed += 1
+        return pressed
+
+    try:
+        with recorder.installed(), harness.recorded_plots():
+            driver.frame(4)
+            job_gate.arm()
+            job_gate.release()  # count the jobs, never hold them
+            tour = harness.tour_for(app)
+            if tour is not None:
+                result["phase"] = "example"
+                harness.checkpoint(result)
+                try:
+                    tour.start()
+                    driver.frame(2)
+                    if tour.active:
+                        harness.advance_tour(driver, tour, result, _Rows(recorder), None)
+                except AssertionError as error:
+                    result["example_not_loaded"] = str(error)[:300]
+                tour.stop()
+                if not _wait(driver, JOB_TIMEOUT):
+                    result["errors"].append("example: still loading")
+                judge("example")
+                dismiss()
+            if result.get("workspace") and (tour is None or "example_not_loaded" in result):
+                take_workspace_row()
+            shoot("example")
+            excluded = bool(EXCLUDED_TOOLS.search(plugin_id))
+            if not excluded:
+                if work("start"):
+                    shoot("start")
+                visited: set = set()
+                while len(visited) < MAX_PAGES:
+                    pages = [
+                        row
+                        for row in rows(navigation)
+                        if page_key(row) not in visited
+                        and not FORBIDDEN.search(f"{row.get('id')} {row.get('label')}")
+                    ]
+                    if not pages:
+                        break
+                    row = pages[0]
+                    visited.add(page_key(row))
+                    page = str(row.get("label") or row.get("id")).split("##")[0] or str(row["id"])
+                    if not press(row, f"page {page}"):
+                        break
+                    result["pages"].append(page)
+                    if work(page) or len(result["pages"]) <= 3:
+                        shoot(page)
+            job_gate.disarm()
+        judge("end")
+        result["warnings_logged"] = sorted(set(watch.warnings))[:40]
+        assert driver.painter.texts, "the window is empty after the sweep"
+    finally:
+        threading.excepthook = hook
+        root.removeHandler(watch)
+        try:
+            driver.hover((-1, -1))
+            driver.frame(2)
+            driver.screenshot(png_path)
+        finally:
+            close = getattr(app, "close", None)
+            if callable(close):
+                close()
+
+
+class _Rows:
+    """The recorder as the harness's tour helper reads it."""
+
+    def __init__(self, recorder):
+        self._recorder = recorder
+        self.input_values: dict = {}
+
+    @property
+    def rows(self):
+        """Rows of the frames drawn since the last clear."""
+        return self._recorder.rows
