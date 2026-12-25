@@ -30,6 +30,9 @@ def test_factory_reads_geometry_from_spec_instead_of_hardcoding(tmp_path, monkey
     app = module.make_app()
     try:
         assert app.window_size == (1280, 760)
+        # only the generated Input section (the manifest's workspace input) comes on top
+        assert app.spec["file"]["sections"][0]["title"] == "Input"
+        app.spec["file"]["sections"] = app.spec["file"]["sections"][1:]
         assert app.spec == spec["panels"]
     finally:
         app.close()

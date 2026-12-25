@@ -64,6 +64,6 @@ def test_workflow_controls_remain_reachable(tmp_path, monkeypatch):
     try:
         driver = Driver(app, size=(1100, 720))
         driver.draw(3)
-        assert {"alex_period", "period_shift", "load_input"} <= app.item_rects.keys()
+        assert {"alex_period", "period_shift", "choose_input"} <= app.item_rects.keys()
     finally:
         app.close()

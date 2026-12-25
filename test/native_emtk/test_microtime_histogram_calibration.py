@@ -16,7 +16,7 @@ def _setup(override, binning=1):
     """Declare validation-only25 ps calibration without claiming physical ground truth."""
     return {
         "setup_name": "validation-declared-25ps",
-        "detectors": {"green": {"chs": [8, 0, 3], "micro_time_ranges": [[0, 4095]]}},
+        "detectors": {"G|G": {"chs": [8, 0, 3], "micro_time_ranges": [[0, 4095]]}},
         "windows": {},
         "tttr_reading": {
             "file_type": "SPC-130",
@@ -128,7 +128,7 @@ def test_physical_inputs_polarization_toggle_keeps_routing_and_other_settings(mo
         assert app.model.perpendicular == []
         assert not app.editor.model.data["polarization_resolved"]
         if mode != "unconfigured":
-            assert app.editor.model.data["detectors"]["green"]["chs"] == ordered
+            assert app.editor.model.data["detectors"]["G|G"]["chs"] == ordered
         else:
             assert app.editor.model.data["detectors"] == {}
         assert values == (

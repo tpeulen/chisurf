@@ -69,13 +69,13 @@ def test_default_retains_docks_and_actual_demo_control(tmp_path, monkeypatch):
             app.docks.window(k) is not None for k in ("controls", "stack", "profiles", "results")
         )
         assert {
-            "demo",
+            "load_example",
             "detect_beads",
             "fit_selected",
             "fit_all",
             "export_csv",
         } <= app.item_rects.keys()
-        drv.click("demo")
+        drv.click("load_example")
         drv.draw(3)
         assert app.model.stack.shape == (21, 110, 100)
         assert app.model.pixel_size_nm == 100.0

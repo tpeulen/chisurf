@@ -104,7 +104,7 @@ def test_initial_clamped_legend_fits_and_hover_exposes_original_identity(app):
     driver = Driver(app, (736, 552))
     painter = driver.draw(3)
     entry = next(
-        record for record in painter.texts if "green" in record[5] and "Scatter" in record[5]
+        record for record in painter.texts if "G|G" in record[5] and "Scatter" in record[5]
     )
     x, y, _, height, _, text, *_ = entry
     assert x + painter.text_width(text) < 736
@@ -114,7 +114,7 @@ def test_initial_clamped_legend_fits_and_hover_exposes_original_identity(app):
     driver.draw(2)
     time.sleep(0.65)
     painter = driver.draw(4)
-    original = "green  Scatter / IRF (green, detector-IRF) [rejected]"
+    original = "G|G  Scatter / IRF (G|G, detector-IRF) [rejected]"
     assert original in " ".join(painter.strings)
 
 
@@ -126,7 +126,7 @@ def test_small_hosts_scroll_to_final_component_action_with_fixed_tabs(app, size)
     header = app.docks.tab_rect("sources")
     for _ in range(8):
         driver.wheel(-2, at=(150, size[1] - 120))
-    _, y, _, height = driver.rect("add_measured")
+    _, y, _, height = driver.rect("add_distance_distribution")
     assert 0 <= y < y + height <= size[1]
     assert app.docks.tab_rect("sources") == header
     assert app.docks.tab_rect("info")[0] + app.docks.tab_rect("info")[2] < size[0]
@@ -137,7 +137,7 @@ def test_legend_visibility_survives_resize_with_complete_original_identity(app):
     driver = Driver(app, (736, 552))
     painter = driver.draw(3)
     entry = next(
-        record for record in painter.texts if "green" in record[5] and "Scatter" in record[5]
+        record for record in painter.texts if "G|G" in record[5] and "Scatter" in record[5]
     )
     x, y, _, height, _, caption, colour, *_ = entry
     driver.click((x - 6, y + height / 2))

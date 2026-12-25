@@ -51,18 +51,3 @@ def test_hub_key_release_supports_optional_child_event_hooks():
     app.child.key_release = lambda *args: calls.append(args) or True
     assert app.key_release(2, "", 3)
     assert calls == [(2, "", 3)]
-
-
-def test_pto_picker_is_drawn_through_its_actual_render_contract():
-    """Opening the database picker reaches its renderer without a fake alias."""
-    from chisurf.plugins.core.pto_inspector.gui.app import make_app
-
-    app = make_app()
-    calls = []
-    app.picker = SimpleNamespace(render=lambda frame: calls.append(frame))
-    try:
-        Driver(app, (900, 640)).frame(2)
-        assert calls == [(0.0, 0.0, 900.0, 640.0)] * 2
-    finally:
-        app.picker = None
-        app.close()

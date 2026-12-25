@@ -81,10 +81,24 @@ def test_saved_geometry_inputs_and_layout_restore_without_generated_results(app)
         reopened.close()
 
 
+def _scroll_to(driver, app, control):
+    """Turn the wheel over the settings dock until *control* is inside it, as a user does."""
+    driver.draw(3)
+    for _ in range(30):
+        _, y, _, height = driver.rect(control)
+        _, top, _, dock = app.docks.region_boxes["settings"]
+        if top <= y and y + height <= top + dock:
+            return
+        driver.wheel(-1, at=(120, 420))
+        driver.draw(2)
+    raise AssertionError(f"{control} cannot be scrolled into the dock")
+
+
 def test_clamped_host_keeps_full_polarization_option_reachable(app):
     """The actual long mode caption fits its settings dock and a real press changes mode."""
     driver = Driver(app, (736, 552))
-    painter = driver.draw(3)
+    _scroll_to(driver, app, "polarization")
+    painter = driver.draw(1)
     caption = next(record for record in painter.texts if record[5] == "VV/VH (polarized)")
     x, y, _, height, _, text, *_ = caption
     dock = app.docks.region_boxes["settings"]
@@ -163,10 +177,7 @@ def test_real_measured_irf_physical_outputs_survive_resize(app, mode):
     "option,expected",
     [
         ("polarization.0", "Magic-angle decay; carries no anisotropy."),
-        (
-            "polarization.1",
-            "Parallel and perpendicular channels generated from the rotation spectrum.",
-        ),
+        ("polarization.1", "VV and VH channels generated from the rotation spectrum."),
     ],
 )
 def test_mode_options_expose_real_scientific_tooltips(app, option, expected):
@@ -174,7 +185,7 @@ def test_mode_options_expose_real_scientific_tooltips(app, option, expected):
     import time
 
     driver = Driver(app, (736, 552))
-    driver.draw(3)
+    _scroll_to(driver, app, "polarization")
     driver.hover(option)
     driver.draw(2)
     time.sleep(0.65)

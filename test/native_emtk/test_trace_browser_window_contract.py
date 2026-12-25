@@ -72,6 +72,6 @@ def test_both_workspaces_retain_real_controls(tmp_path, monkeypatch):
         drv.draw()
         assert app.model.page == "browser"
         assert all(app.browser_docks.window(key) is not None for key in ("files", "plot"))
-        assert {"back_to_setup", "choose_folder", "clear", "clear_caches"} <= app.form.rects.keys()
+        assert {"back_to_setup", "folder_text", "clear", "clear_caches"} <= app.form.rects.keys()
     finally:
         app.close()

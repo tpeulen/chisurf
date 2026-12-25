@@ -22,7 +22,10 @@ def test_irf_estimator_draws_its_padded_captions_in_french():
         toolkit.set_language("fr")
         app = load_plugin("irf_estimator", persist=False)
         try:
-            painter = Driver(app, (1100, 720)).frame(3)
+            driver = Driver(app, (1100, 720))
+            driver.frame(3)
+            driver.click("toggle_advanced")  # the numeric settings are folded away at first
+            painter = driver.frame(3)
             shown = {s.strip() for s in painter.strings}
             assert "Régularisation" in shown, sorted(s for s in shown if "gulari" in s)
             assert "Regularization" not in shown
