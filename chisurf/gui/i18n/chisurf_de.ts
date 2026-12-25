@@ -78552,6 +78552,10 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <source>Standard deviation of the true-to-apparent distance ratio; the relative orientation-induced distance uncertainty.</source>
             <translation>Standardabweichung des Verhältnisses von wahrem zu scheinbarem Abstand; die relative, durch die Orientierung bedingte Unsicherheit des Abstands.</translation>
         </message>
+        <message>
+            <source>Convolution of the model decay with the instrument response function (IRF): IRF curve, excitation mode and IRF time shift.</source>
+            <translation>Faltung des Modellzerfalls mit der Gerätefunktion (IRF): IRF-Kurve, Anregungsmodus und IRF-Zeitverschiebung.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

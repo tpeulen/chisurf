@@ -80,6 +80,12 @@
 
 ### Fixed
 
+- **The convolution type of a parsed decay equation works.** *Type* wrote a switch the model does
+  not have, so it always showed *per* while the equation was convolved for one laser pulse. It now
+  shows *exp* (the calculation is unchanged) and *per* convolves for a pulse train. The *Convolve*
+  switch, which did nothing for parsed equations and the MaxEnt models, is gone from those three
+  editors.
+
 - **The RPC server could stop answering mid-session, and nothing said why.** A ZMQ context leaked by `rpc_is_available()` on its timeout path — the path it exists to answer — and by a closed client that silently reopened itself with a fresh context on the next call. Terminating a context blocks while a socket of that context is still open, and the destructor that terminates an abandoned one runs wherever the garbage collector happens to be: it ran on the server's own worker thread, in the middle of a request, and the server never answered again. Both are closed now, and a closed client stays closed until `connect()` reopens it. `test/server` went from 47 failures and a thirteen-minute hang to 694 passing in ninety seconds.
 
 - **Plugin manifests and view specs were never validated.** Both validators import `jsonschema` inside a `try`, and `jsonschema` was undeclared in every manifest — so the import failed, the `except` returned "no errors", and every document passed. It is a declared dependency now, and the validators no longer catch its absence.

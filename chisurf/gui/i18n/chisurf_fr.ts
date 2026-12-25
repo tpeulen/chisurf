@@ -78690,6 +78690,10 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>Standard deviation of the true-to-apparent distance ratio; the relative orientation-induced distance uncertainty.</source>
             <translation>Écart-type du rapport distance réelle/apparente ; l'incertitude relative sur la distance induite par l'orientation.</translation>
         </message>
+        <message>
+            <source>Convolution of the model decay with the instrument response function (IRF): IRF curve, excitation mode and IRF time shift.</source>
+            <translation>Convolution de la décroissance modèle avec la fonction de réponse instrumentale (IRF) : courbe IRF, mode d’excitation et décalage temporel de l’IRF.</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
