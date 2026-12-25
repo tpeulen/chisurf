@@ -78520,6 +78520,10 @@ Lebensdauer τ: Poisson-log-linearer Fit des Abklingendes ({detail})</translatio
             <source>r(t) = (VV - g VH) / (VV + 2 g VH). The G-factor corrects the different sensitivity of the two detection channels; a wrong g shifts the whole curve, and with it r∞, by a nearly constant amount (about 0.035 for 10 %), so take it from a reference measurement.</source>
             <translation>r(t) = (VV - g VH) / (VV + 2 g VH). Der G-Faktor korrigiert die unterschiedliche Empfindlichkeit der beiden Detektionskanäle; ein falsches g verschiebt die ganze Kurve und mit ihr r∞ um einen nahezu konstanten Betrag (etwa 0,035 bei 10 %), daher stammt er aus einer Referenzmessung.</translation>
         </message>
+        <message>
+            <source>Detection-efficiency ratio between the VV and VH channels; an error in it shifts the whole anisotropy decay (10 % too large: about 0.035 lower).</source>
+            <translation>Detektionseffizienz-Verhältnis zwischen VV- und VH-Kanal; ein Fehler darin verschiebt den ganzen Anisotropiezerfall (10 % zu groß: etwa 0,035 tiefer).</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>

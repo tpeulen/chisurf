@@ -78658,6 +78658,10 @@ Durée de vie τ : ajustement log-linéaire de Poisson de la queue ({detail})</t
             <source>r(t) = (VV - g VH) / (VV + 2 g VH). The G-factor corrects the different sensitivity of the two detection channels; a wrong g shifts the whole curve, and with it r∞, by a nearly constant amount (about 0.035 for 10 %), so take it from a reference measurement.</source>
             <translation>r(t) = (VV - g VH) / (VV + 2 g VH). Le facteur G corrige la sensibilité différente des deux voies de détection ; un g faux décale toute la courbe, et avec elle r∞, d'une quantité presque constante (environ 0,035 pour 10 %), prenez-le donc d'une mesure de référence.</translation>
         </message>
+        <message>
+            <source>Detection-efficiency ratio between the VV and VH channels; an error in it shifts the whole anisotropy decay (10 % too large: about 0.035 lower).</source>
+            <translation>Rapport d'efficacité de détection entre les voies VV et VH ; une erreur sur ce rapport décale tout le déclin d'anisotropie (10 % trop grand : environ 0,035 plus bas).</translation>
+        </message>
     </context>
     <context>
         <name>SimulationSetup</name>
