@@ -7,7 +7,7 @@ tags: [manual, fitting, global-analysis, plugins]
 
 # Saving and loading networks
 
-The Global View displays all fits of the current ChiSurf session. **Save…** in its toolbar writes the network -- every parameter with its value and fixed flag, and the links -- to a GraphML file (**Fig.34**, the window in Fig.32). The file starts like this:
+The Global View displays all fits of the current ChiSurf session. **Save…** in its toolbar writes the network -- every parameter with its value and fixed flag, and the links -- to a GraphML file. The file starts like this:
 
 ```xml
 <?xml version='1.0' encoding='utf-8'?>
@@ -26,16 +26,16 @@ The Global View displays all fits of the current ChiSurf session. **Save…** in
     <node id="0">
 ```
 
-**Fig.34.** The beginning of a saved network: one node per fit and per parameter, with the attributes listed in the `key` elements.
+The file has one node per fit and per parameter, with the attributes listed in the `key` elements.
 
-**Load…** applies a saved network to the running session: parameter values, fixed flags and links. A parameter is matched by its unique identifier, or -- for a file from another session -- by the position of its fit and its name, so the fits must then be open in the same order as when the file was saved (**Fig.35**).
+**Load…** applies a saved network to the running session: parameter values, fixed flags and links. A parameter is matched by its unique identifier, or -- for a file from another session -- by the position of its fit and its name, so the fits must then be open in the same order as when the file was saved.
 
 ```{image} figures/globalview_before_load.png
 :align: center
 ```
 
-```{image} figures/globalview_after_load.png
-:align: center
-```
+```{figure} figures/globalview_after_load.png
+:width: 100%
 
-**Fig.35.** The two IBH sample fits of [Fig.1](overview.md) after their link was removed (top, "0 linked") and after **Load…** of the network saved before (bottom): the lifetime `t0` of the second fit follows the first again ("1 linked").
+The two IBH sample fits of the [overview](overview.md) after their link was removed (top, "0 linked") and after **Load…** of the network saved before (bottom): the lifetime `t0` of the second fit follows the first again ("1 linked").
+```

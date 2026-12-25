@@ -22,49 +22,47 @@ correlations between parameters and survives a posterior that is not a
 paraboloid.
 
 Sampling is started with the **Sample** button beside **▶ Fit** in the Fit box
-of the Analysis dock (**Fig.15**); **⚙** beside it holds the sampler, the chain
+of the Analysis dock; **⚙** beside it holds the sampler, the chain
 length and format.
 
-```{image} figures/manual_sampling.png
-:align: center
-```
+```{figure} figures/manual_sampling.png
+:width: 100%
 
-**Fig.15 A sampled lifetime fit.** **Sample** (Fit box, left) samples the free
+**A sampled lifetime fit.** **Sample** (Fit box, left) samples the free
 parameters and writes the chains to an output folder. The fit window then shows
 them: here the *Chain diagnostics* page, whose rank plot of the lifetime `t0`
 compares the four runs (flat = converged) and says whether the chains cover the
 same distribution; *Posterior graph* and *What-if* show the correlations. The
 chains can also be opened in nDXplorer, which ships with ChiSurf, to look at the
 distributions and their correlations.
+```
 
 Defaults for the number of steps, the number of independent runs and the chain
-format live in the `optimization.sampling` section of the settings file
-(**Fig.14**).
+format live in the `optimization.sampling` section of the {doc}`settings file </reference/settings>`.
 
-## From the shell
+## From the console
 
+```python
+uid = api.list_fits()[0]["uid"]
+job = api.start_sampling("/output/directory", fit_uid=uid, n_steps=1000, n_runs=4, method="blocked")
+api.sampling_status(job["job_id"])     # status, progress, then converged, warnings, diagnostics
 ```
-fit = cs.current_fit
-report = chisurf.core.fitting.fit.sample_fit(fit, "/output/directory")
-```
 
-The function is {src}`sample_fit <chisurf/core/fitting/fit.py#sample_fit>` —
-that link opens it in the code editor, at its definition.
+A time-stamped sub-directory of the output directory gets the chains, a `diagnostics.json` and the project.
+`diagnostics` holds mean, standard deviation, quantiles, effective sample size, split R-hat and
+autocorrelation time of every parameter. **Read the warnings before the numbers**: a chain that has not
+converged still gives a confident-looking standard deviation.
 
-The second argument is a **directory**, not a file name: a timestamped
-sub-directory is created inside it holding the chains and a `diagnostics.json`.
-The same report is returned — per-parameter mean, standard deviation, quantiles,
-effective sample size, split R-hat and autocorrelation time, plus a list of
-warnings. **Read the warnings before the numbers**: a chain that has not
-converged still produces a confident-looking standard deviation.
+In a script without the window, {src}`sample_fit <chisurf/core/fitting/fit.py#sample_fit>` does the same for
+a fit object and returns the report. Called directly, it uses `ensemble` unless you name a method.
 
 The sampler is chosen with `method`:
 
 | `method` | When to use it |
 | --- | --- |
-| `ensemble` | The default. An affine-invariant ensemble whose walkers take their scale from each other, so it needs no prior knowledge of the posterior — the fallback when nothing is known about it. |
+| `ensemble` | An affine-invariant ensemble whose walkers take their scale from each other. It needs no prior knowledge of the posterior: the fallback when nothing is known about it. |
 | `slice` | The same ensemble idea without an accept/reject step: every walker moves every step, at the cost of several model evaluations per step. |
-| `blocked` | Proposes from a per-block covariance seeded by the curvature at the optimum. The one to reach for on a strongly *correlated* posterior. |
+| `blocked` | The default of the program. Proposes from a per-block covariance seeded by the curvature at the optimum; good for *correlated* parameters. Fit first. |
 | `de` | Proposes from the differences within a population of chains: no gradient, no covariance, and so it cannot be misled by a covariance taken at the wrong point. Strong on curved posteriors started away from the optimum. |
 | `collapsed` | For a **linked global fit**: each data set's private parameters are integrated out analytically and only the shared parameters are sampled. |
 | `mcmc` | The historical diagonal random walk, kept for reproducing old analyses. |

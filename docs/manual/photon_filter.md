@@ -1,20 +1,45 @@
 ---
 type: Manual Page
 title: Photon filter
-description: The photon filter in Step 2 selects which photons of the stream are carried forward; only the selected ones are correlated in the later steps.
+description: Choose the photons that are correlated, by channel, micro-time range, and high or low count rate.
 tags: [manual, photons, photon, filter]
 ---
 
 # Photon filter
 
-The photon filter in Step 2 selects which photons of the stream are carried forward; only the selected ones are correlated in the later steps. Photons can be selected by the detection channel, micro time ranges, and by applying count rate filters to the photon stream. Macro time differences between photons, the selection mask, intensity time-traces, and micro time histograms of all photons and selected photons are displayed in the photon filtering window (**Fig.28**).
+Step **3. Photon / Burst Filter** of the **FCS** tool chooses the photons that are correlated. It is there
+only while *Count rate/burst filter* is ticked in step 2.
 
-*Channel & micro time selection.* The channel selection widget (**Fig.28, 2a**) is used to define selections based on the detector number of registered photons and to define micro time ranges. By default, all photons in the photon stream are selected. Specifying channel numbers restricts the selected photons to the specified channels. Channels are given as a list, and a micro-time range restricts the selection further — which is how a prompt or a delayed time window is cut out of a pulsed-interleaved measurement.
+```{figure} figures/fcs_hub_filter.png
+:width: 100%
 
-*Macro time interval.* The time between two consecutively registered photons can be used as a filter to select high count rate regions in a photon stream. Thresholds on minimum and maximum time between two consecutive photons are applied in the Macro time interval group (**Fig.28, 2b**). The selector in the macro time interval plot corresponds to the values set by the user in the "Macro time interval" group.
+The filter on the example. The plots show the time between photons and the count rate, for all and for the
+selected photons; the line below the settings counts the photons kept.
+```
 
-*Count rate filter.* For every photon, the photons falling within a time window around it are counted. If that count exceeds the threshold (maximum number of photons), the photon is rejected — which removes bright aggregates. Inverting the selection keeps those regions instead and discards the rest.
+**Channel selection.** *Channels* keeps the listed detector channels (empty: all). *µt range* keeps
+micro-time ranges, for example `0-2048;3000-4095`. This is how one excitation window of a pulsed interleaved
+measurement is cut out.
 
-Tab.1. Photon filter and plotting parameters.
+**Macro time interval.** Keeps photons whose time since the previous photon (*dMT*) lies between *min dMT* and
+*max dMT*. Each limit works only while its **use** box is ticked. At the start only the upper limit is on,
+at 1.5 ms.
 
-The photon filter creates a folder for the intermediate steps of the analysis pipeline, e.g., the generated 'sl5' folder contains compressed JSON file with the filter parameters and the photon selection mask.
+**Filter.** Works while **enable** is ticked.
+
+| Mode | What it keeps |
+| --- | --- |
+| *burst* (default) | Regions of **high** count rate: at least *Min photons* photons, with *Photon window* consecutive photons within *max dMT*. Use it for single molecules. |
+| *count_rate* | Regions of **low** count rate: at most *Min photons* photons within *max dMT*. Use it to remove aggregates from an FCS measurement. |
+| *bocpd*, *kalman*, *cusum* | Regions found by a change-point search in the count rate. |
+
+**invert** keeps the photons that were rejected. In all modes but *count_rate* this includes the photons rejected by
+channel, micro time and *dMT*; leave those open when you invert.
+
+```{warning}
+The default mode is made for diluted molecules. In a normal FCS measurement with many molecules in the
+focus, a burst filter selects fluctuations and distorts the curve. Skip the step, or use *count_rate* with
+a limit well above the mean count rate.
+```
+
+How a selection changes a correlation curve: {doc}`/guides/16_fret_fcs`.

@@ -11,7 +11,7 @@ To save the results, select the fit window and use **File ▸ Fits ▸ Current F
 (Ctrl+Alt+S) and choose a folder; **File ▸ Fits ▸ All Fits** (and the toolbar's
 *Save all fits*) saves every fit. The files of one fit share one base name, the
 dataset's file name without its extension. Saving the donor-only decay of the IBH
-sample (see [Overview](overview.md), Fig.1) writes:
+sample (see [Overview](overview.md)) writes:
 
 ```text
 Decay_577D.fit.cs.pto

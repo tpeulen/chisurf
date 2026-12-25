@@ -69,7 +69,7 @@ Anisotropy wizard <anisotropy_wizard>
 :caption: Correlator plugin
 
 Correlator: overview <overview_2>
-Loading & plotting data <loading__plotting_data>
+Loading the photon files <loading__plotting_data>
 Photon filter <photon_filter>
 Correlator <correlator>
 Correlation merging <correlation_merging>
@@ -100,10 +100,4 @@ FRET dynamics in FCS curves <fcs_fret_dynamics>
 :caption: Worked example — anisotropy
 
 g-factor and depolarisation factors from two dyes <anisotropy_g_factor>
-```
-
-```{toctree}
-:maxdepth: 1
-:caption: References
-
 ```

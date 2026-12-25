@@ -8,23 +8,23 @@ tags: [manual, fitting, settings]
 # Fit Plots
 
 Fits display (depending on the model) different plots, chosen from the tab bar of
-the fit window (**Fig.18**). The settings of the current plot are
+the fit window. The settings of the current plot are
 shown in the **Plot settings** dock; switching tabs, or fit windows, switches
 what the dock shows. A plot without settings says so in the dock.
 
-```{image} figures/fit_window_plot_settings.png
-:align: center
-```
+```{figure} figures/fit_window_plot_settings.png
+:width: 100%
 
-**Fig.18 Plots in fit windows.** Right: a lifetime fit of the IBH sample decay
+**Plots in fit windows.** Right: a lifetime fit of the IBH sample decay
 with its measured prompt; the tab bar of the fit window selects the plot (*Fit*,
 *Data table*, *Info*, *Parameter scan*, ...). Lower left: the **Plot settings** of the
 *Fit* plot. Both are drawn by emtk; the dock is one surface that draws the
 current plot's settings.
+```
 
 Most fit models display line plots of the data and the model function, with the
-weighted residuals and their autocorrelation above them (**Fig.18**, right). The
-*Fit* plot's settings (**Fig.18**, lower left):
+weighted residuals and their autocorrelation above them. The
+*Fit* plot's settings:
 
 | Control | What it does |
 |---|---|
@@ -36,19 +36,19 @@ weighted residuals and their autocorrelation above them (**Fig.18**, right). The
 | x-shift, y-shift | Shift every curve for display; the fit is unchanged. |
 | # / E / Name | The curves; untick **E** to hide one. |
 
-```{image} figures/fit_window_reference_settings.png
-:align: center
-```
+```{figure} figures/fit_window_reference_settings.png
+:width: 100%
 
-**Fig.18b logX.** The same fit with *logX* ticked: the rise and the IRF take the
+**logX.** The same fit with *logX* ticked: the rise and the IRF take the
 width they need, the tail is compressed.
-
-```{image} figures/fit_window_info_settings.png
-:align: center
 ```
 
-**Fig.18c The Info plot.** The fit report (right) and its settings (left): the
+```{figure} figures/fit_window_info_settings.png
+:width: 100%
+
+**The Info plot.** The fit report (right) and its settings (left): the
 analysis record (*Analysis*), free-form *Metadata*, *External data* references
 (drop files on the dock to add them) and the mmCIF *Export*.
+```
 
 The figures are made by `docs/guides/screenshots/fit_window_emtk.py`.
