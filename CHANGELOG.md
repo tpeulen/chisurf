@@ -80,6 +80,12 @@
 
 ### Fixed
 
+- A repeated analysis of the same bursts (SVA, BVA, 2CDE, ...) with other settings is read as its
+  newest result everywhere: the burst table joined the oldest one while the burst cleanup read the
+  newest. Going back to earlier settings rewrites that result and makes it the newest again; what
+  was derived from it keeps its parent. (`core/formats/pto.py`; the join is ndXplorer's
+  `io/pto_reader.py`)
+
 - **A replayed burst selection repeats the search that ran.** The MMFDB record of a burst selection
   held the numbers of the count-rate search but not which search ran, so a replay always ran the
   count-rate search: with the sliding window, max-tree or any other search it gave other bursts than

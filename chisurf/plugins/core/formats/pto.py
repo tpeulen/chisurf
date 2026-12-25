@@ -1098,6 +1098,10 @@ class Measurement:
     ) -> int:
         """Write a table, replacing any earlier run with the same settings.
 
+        Runs of one analysis with *other* settings are kept beside each other under the same
+        name, in the order they were written: the last one is the newest, and the one a reader
+        takes when asked by name.
+
         Parameters
         ----------
         name : str
@@ -1160,7 +1164,11 @@ class Measurement:
 
         existing = self._find_run(operation_type, run, artifact_kind, name)
         tttrlib = _tttrlib()
-        if existing:
+        if existing and self._f.find(name) != existing:
+            # Settings A, then B, then A again: rewritten in place, A would stay before B and
+            # every reader would take B for the newest result.
+            uid = self._rewrite_as_newest(existing, artifact_kind, name, store, reserve)
+        elif existing:
             if not tttrlib.pto_update_store(self._f, existing, store):
                 raise PtoMfdbError(f"could not update {name}: {self._f.error()}")
             uid = existing
@@ -1175,10 +1183,7 @@ class Measurement:
             # A fraction of the payload is the honest rule: slack exists so a
             # slightly larger *re-run* fits where the old one was, and "slightly
             # larger" is proportional to the result, not to its row count.
-            slack = reserve if reserve is not None else max(8192, _payload_bytes(store) // 4)
-            uid = tttrlib.pto_add_store(self._f, artifact_kind, name, store, slack)
-            if not uid:
-                raise PtoMfdbError(f"could not write {name}: {self._f.error()}")
+            uid = self._add_store(artifact_kind, name, store, reserve)
 
         self._describe(
             uid,
@@ -2062,6 +2067,36 @@ class Measurement:
             if column.name() == name:
                 return str(column.attribute("item") or "")
         return ""
+
+    def _add_store(self, artifact_kind: str, name: str, store: Any, reserve: int | None) -> int:
+        """Add *store* as the last object; its UID."""
+        slack = reserve if reserve is not None else max(8192, _payload_bytes(store) // 4)
+        uid = _tttrlib().pto_add_store(self._f, artifact_kind, name, store, slack)
+        if not uid:
+            raise PtoMfdbError(f"could not write {name}: {self._f.error()}")
+        return uid
+
+    def _rewrite_as_newest(
+        self, existing: int, artifact_kind: str, name: str, store: Any, reserve: int | None
+    ) -> int:
+        """Replace object *existing* by *store*, written last; its new UID.
+
+        The artifact id stays, and what was derived from the object names the new one as parent.
+        """
+        tttrlib = _tttrlib()
+        artifact_id = str(self.tag(existing, _ARTIFACT_ID) or "")
+        children = [obj.uid for obj in self._f.objects() if existing in self.parents(obj.uid)]
+        self._f.remove(existing)
+        uid = self._add_store(artifact_kind, name, store, reserve)
+        self._text(uid, _ARTIFACT_ID, artifact_id)
+        if children:
+            tags = tttrlib.PtoTagVector()
+            for tag in self._f.tags():
+                if tag.target in children and tag.type == tttrlib.PtoType_UID and tag.u == existing:
+                    tag.u = uid
+                tags.append(tag)
+            self._f.set_tags(tags)
+        return uid
 
     def _find_run(self, operation_type: str, run: str, artifact_kind: str, name: str) -> int:
         """Return the UID of the same output of an earlier identical run, or 0.

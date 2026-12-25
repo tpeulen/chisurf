@@ -98,7 +98,10 @@ _FILTER_ALGORITHM = {
 
 def _selection_algorithm(photon_filter: PhotonFilterSettings) -> str:
     """The mmfdb term for the search *photon_filter* leads to, or "" if it has none."""
-    used = search_that_runs(photon_filter)
+    try:
+        used = search_that_runs(photon_filter)
+    except (AttributeError, ValueError):  # no mode, or one this version does not know
+        return ""
     if used == BurstFilterMode.TTTRLIB:
         return photon_filter.tttrlib_search.algorithm
     return _FILTER_ALGORITHM.get(used, "")

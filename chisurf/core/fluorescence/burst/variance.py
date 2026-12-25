@@ -1096,8 +1096,7 @@ def stored_run(name: str, run) -> tuple[dict[str, np.ndarray], dict]:
     """The columns and the settings of the newest result of analysis *name* in the container run
     *run* (``({}, {})``: none).
 
-    A repeated analysis with other settings is stored beside the earlier one; the burst table
-    joins only one of them.
+    A repeated analysis with other settings is stored beside the earlier one, the newest last.
     """
     from chisurf.core.fluorescence.burst.table import columns_from_data
     from chisurf.plugins.core.formats.address import split_address

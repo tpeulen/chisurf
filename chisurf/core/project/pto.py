@@ -120,8 +120,8 @@ def _local_source(source: str, scratch: pathlib.Path) -> pathlib.Path:
     if not handle.open(str(container)):
         raise ProjectPtoError(f"Could not open {container}: {handle.error()}")
     try:
-        uid = next((obj.uid for obj in handle.objects() if obj.name == member), None)
-        if uid is None:
+        uid = handle.find(member)  # of several results of that name the newest
+        if not uid:
             raise ProjectPtoError(f"{pathlib.Path(container).name} holds no {member!r}")
         out = scratch / pathlib.PurePosixPath(member).name
         if not handle.extract(uid, str(out)):
